@@ -3,10 +3,6 @@ import assert from "node:assert/strict";
 
 import { regenerateNipDomain } from "./nip-suggestion";
 
-/**
- * The one thing Generate must never do is move the hostname to a different server.
- */
-
 const HEX = "cb00711e.nip.io"; // 203.0.113.30
 
 test("only the words change, and they do change", () => {
