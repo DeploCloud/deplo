@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { regenerateNipDomain } from "./nip-suggestion";
 
-const HEX = "cb00711e.nip.io"; // 203.0.113.30
+const HEX = "cb00711e.nip.io";
 
 test("only the words change, and they do change", () => {
   const first = `traefik-brave-otter-${HEX}`;
@@ -15,7 +15,6 @@ test("only the words change, and they do change", () => {
     assert.match(next, /^traefik-[a-z0-9]+-[a-z0-9]+-cb00711e\.nip\.io$/i);
     seen.add(next);
   }
-  // Fifty rolls of ~427k word pairs landing on one name would not be randomness.
   assert.ok(seen.size > 1, "Generate must actually generate");
 });
 
