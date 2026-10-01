@@ -14,6 +14,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gql, gqlAction } from "@/lib/graphql-client";
+import { joinNames, plural } from "@/lib/utils";
 
 type TransferTarget = {
   id: string;
@@ -31,6 +32,11 @@ type TransferInfo = {
   backupCount: number;
   githubConnected: boolean;
   gitConnectionLabel: string | null;
+  cronCount: number;
+  databasesLost: string[];
+  peopleLosingAccess: number;
+  tokensLosingAccess: number;
+  running: boolean;
   targets: TransferTarget[];
 };
 
@@ -44,6 +50,11 @@ const INFO_QUERY = /* GraphQL */ `
       backupCount
       githubConnected
       gitConnectionLabel
+      cronCount
+      databasesLost
+      peopleLosingAccess
+      tokensLosingAccess
+      running
       targets {
         id
         name
@@ -54,9 +65,6 @@ const INFO_QUERY = /* GraphQL */ `
     }
   }
 `;
-
-const plural = (n: number, one: string, many: string) =>
-  `${n} ${n === 1 ? one : many}`;
 
 export function TransferTeamDialog({
   trigger,
@@ -120,11 +128,14 @@ export function TransferTeamDialog({
       title={`Transfer ${appName} to another team?`}
       description={
         <>
-          The app moves with everything it owns - variables, domains, volumes,
-          deployment history, and keeps running throughout. Everyone in this
-          team loses access to it; from here the move is one-way, only a member
-          of the destination team can hand it back.
+          Everything it owns goes with it.{" "}
+          <strong>Only the new team can hand it back.</strong>
         </>
+      }
+      consequence={
+        info && info.databasesLost.length > 0
+          ? `It stops reaching ${joinNames(info.databasesLost)}, which ${info.databasesLost.length === 1 ? "stays" : "stay"} in this team.`
+          : "This team loses access to it."
       }
       confirmLabel="Transfer app"
       confirmText={appName}
@@ -159,7 +170,7 @@ export function TransferTeamDialog({
               <FieldLabel
                 htmlFor={selectId}
                 info="Only teams you belong to, and where you may deploy, can receive an app."
-                docs="team.overview"
+                docs="team.transfers"
               >
                 Destination team
               </FieldLabel>
@@ -216,11 +227,35 @@ export function TransferTeamDialog({
                     <li>
                       {plural(
                         info.backupCount,
-                        "backup schedule",
-                        "backup schedules",
+                        "backup schedule is removed: it writes",
+                        "backup schedules are removed: they write",
                       )}{" "}
-                      are removed: they write to this team&apos;s storage.
-                      Backups already taken stay here.
+                      to this team&apos;s storage. Backups already taken stay
+                      here.
+                    </li>
+                  )}
+                  {info.cronCount > 0 && (
+                    <li>
+                      {plural(info.cronCount, "cron job is", "cron jobs are")}{" "}
+                      removed.
+                    </li>
+                  )}
+                  {(info.peopleLosingAccess > 0 ||
+                    info.tokensLosingAccess > 0) && (
+                    <li>
+                      {joinNames(
+                        [
+                          info.peopleLosingAccess > 0 &&
+                            plural(info.peopleLosingAccess, "person", "people"),
+                          info.tokensLosingAccess > 0 &&
+                            plural(
+                              info.tokensLosingAccess,
+                              "API token",
+                              "API tokens",
+                            ),
+                        ].filter((x): x is string => Boolean(x)),
+                      )}{" "}
+                      with access to just this app lose it.
                     </li>
                   )}
                   {info.githubConnected &&
@@ -245,8 +280,9 @@ export function TransferTeamDialog({
                     </li>
                   )}
                   <li>
-                    The app keeps running on {info.serverName}, nothing is
-                    rebuilt or restarted.
+                    {info.running
+                      ? `It restarts briefly on ${target.name}'s network, on ${info.serverName}. Nothing is rebuilt.`
+                      : `It stays stopped, on ${info.serverName}.`}
                   </li>
                 </>
               )}
