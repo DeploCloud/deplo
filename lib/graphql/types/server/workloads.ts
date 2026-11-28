@@ -4,6 +4,11 @@ import {
   type ServerWorkload,
   type WorkloadContainer,
 } from "@/lib/data/servers/workloads";
+import {
+  getServerDiskUsage,
+  type DiskWorkload,
+  type ServerDiskUsage,
+} from "@/lib/data/servers/disk-usage";
 
 const WorkloadContainerRef = builder
   .objectRef<WorkloadContainer>("WorkloadContainer")
@@ -71,5 +76,54 @@ builder.queryFields((t) => ({
       "Every team's apps and databases on one server, with live status and usage. Instance admins only.",
     args: { id: t.arg.string({ required: true }) },
     resolve: (_r, { id }) => listServerWorkloads(id),
+  }),
+}));
+
+const DiskWorkloadRef = builder
+  .objectRef<DiskWorkload>("DiskWorkload")
+  .implement({
+    description: "An app or database and the bytes its data keeps on disk.",
+    fields: (t) => ({
+      id: t.exposeID("id"),
+      kind: t.exposeString("kind", { description: '"app" or "database".' }),
+      name: t.exposeString("name"),
+      logo: t.exposeString("logo", { nullable: true }),
+      logoTone: t.exposeString("logoTone", { nullable: true }),
+      engine: t.exposeString("engine", { nullable: true }),
+      href: t.exposeString("href", { nullable: true }),
+      bytes: t.exposeFloat("bytes"),
+    }),
+  });
+
+const ServerDiskUsageRef = builder
+  .objectRef<ServerDiskUsage>("ServerDiskUsage")
+  .implement({
+    description:
+      "What takes a server's disk, measured at most every few minutes.",
+    fields: (t) => ({
+      workloads: t.field({
+        type: [DiskWorkloadRef],
+        description: "Apps and databases keeping data, biggest first.",
+        resolve: (u) => u.workloads,
+      }),
+      cleanableBytes: t.exposeFloat("cleanableBytes", {
+        nullable: true,
+        description: "What a cleanup would free now; null when unknown.",
+      }),
+      measuredAt: t.exposeFloat("measuredAt", {
+        description: "Epoch milliseconds.",
+      }),
+    }),
+  });
+
+builder.queryFields((t) => ({
+  serverDiskUsage: t.field({
+    type: ServerDiskUsageRef,
+    nullable: true,
+    authScopes: { instanceAdmin: true },
+    description:
+      "What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its agent cannot measure.",
+    args: { serverId: t.arg.string({ required: true }) },
+    resolve: (_r, { serverId }) => getServerDiskUsage(serverId),
   }),
 }));

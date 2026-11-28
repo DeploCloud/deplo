@@ -24,6 +24,7 @@ import {
   type Metric,
 } from "@/components/monitoring/metric-panel";
 import { TopApps } from "@/components/monitoring/top-apps";
+import { DiskBreakdown } from "@/components/monitoring/disk-breakdown";
 import {
   LiveStatusLine,
   MAX_POINTS,
@@ -174,6 +175,8 @@ export function MonitoringDashboard({
     [samples],
   );
 
+  // The ring needs every team's apps, so it is an instance admin's view of the disk.
+  const diskRing = metric === "disk" && canManageServers;
   const inWindow = React.useMemo(() => {
     const from = (cur?.ts ?? 0) - windowMs;
     return samples.filter((s) => s.ts >= from);
@@ -290,20 +293,32 @@ export function MonitoringDashboard({
               <MetricDetail
                 metric={metric}
                 window={inWindow}
+                showStats={!diskRing}
                 chart={
-                  <TimeSeriesChart
-                    key={metric}
-                    height={240}
-                    unit={metric === "network" ? "bytesPerSec" : "percent"}
-                    windowMs={windowMs}
-                    points={points}
-                    series={METRIC_SERIES[metric]}
-                    ariaLabel={`${METRICS[metric].label} over time`}
-                  />
+                  diskRing ? (
+                    <DiskBreakdown
+                      serverId={selected.id}
+                      serverName={serverLabel(selected)}
+                      used={cur.diskUsed}
+                      total={cur.diskTotal}
+                      pct={cur.diskPct}
+                    />
+                  ) : (
+                    <TimeSeriesChart
+                      key={metric}
+                      height={240}
+                      unit={metric === "network" ? "bytesPerSec" : "percent"}
+                      windowMs={windowMs}
+                      points={points}
+                      series={METRIC_SERIES[metric]}
+                      ariaLabel={`${METRICS[metric].label} over time`}
+                    />
+                  )
                 }
                 action={
                   metric === "disk" &&
-                  canManageServers && (
+                  canManageServers &&
+                  !diskRing && (
                     <CleanupNowButton
                       serverId={selected.id}
                       serverName={serverLabel(selected)}

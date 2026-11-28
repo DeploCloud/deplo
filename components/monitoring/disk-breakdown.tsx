@@ -1,0 +1,244 @@
+"use client";
+
+import * as React from "react";
+import Link from "@/components/ui/link";
+import { AppLogo } from "@/components/shared/project-logo";
+import { DB_LOGOS } from "@/components/storage/db-engines";
+import { CleanupNowButton } from "@/components/monitoring/cleanup-now-button";
+import {
+  diskSlices,
+  type DiskSlice,
+  type DiskWorkloadRow,
+} from "@/components/monitoring/disk-slices";
+import { gqlAction } from "@/lib/graphql-client";
+import type { DatabaseType } from "@/lib/types/database";
+import { cn, friendlyBytes } from "@/lib/utils";
+
+const QUERY = /* GraphQL */ `
+  query MonitoringDiskUsage($serverId: String!) {
+    serverDiskUsage(serverId: $serverId) {
+      cleanableBytes
+      measuredAt
+      workloads {
+        id
+        kind
+        name
+        logo
+        logoTone
+        engine
+        href
+        bytes
+      }
+    }
+  }
+`;
+
+type Usage = {
+  workloads: DiskWorkloadRow[];
+  cleanableBytes: number | null;
+  measuredAt: number;
+};
+
+const POLL_MS = 60_000;
+const SUB: Partial<Record<DiskSlice["kind"], string>> = {
+  cleanable: "Old images and build cache",
+  system: "Deplo, the operating system and what apps run on",
+};
+
+// What takes the disk, as a ring: the apps, what a cleanup frees, the system and what is left.
+export function DiskBreakdown({
+  serverId,
+  serverName,
+  used,
+  total,
+  pct,
+}: {
+  serverId: string;
+  serverName: string;
+  used: number;
+  total: number;
+  pct: number;
+}) {
+  const [usage, setUsage] = React.useState<{
+    id: string;
+    data: Usage | null;
+  } | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const res = await gqlAction<{ serverDiskUsage: Usage | null }>(QUERY, {
+        serverId,
+      });
+      if (active && res.ok && res.data)
+        setUsage({ id: serverId, data: res.data.serverDiskUsage });
+    };
+    void load();
+    const iv = setInterval(load, POLL_MS);
+    return () => {
+      active = false;
+      clearInterval(iv);
+    };
+  }, [serverId]);
+
+  const data = usage?.id === serverId ? usage.data : undefined;
+  const slices = diskSlices({
+    workloads: data?.workloads ?? [],
+    cleanable: data?.cleanableBytes ?? null,
+    used,
+    total,
+  });
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-col items-center gap-x-12 gap-y-6 py-2 md:flex-row">
+        <Ring slices={slices} total={total} pct={pct} />
+        <div className="w-full min-w-0 flex-1 divide-y divide-border">
+          {slices.map((s) => (
+            <Row
+              key={s.key}
+              slice={s}
+              total={total}
+              action={
+                s.kind === "cleanable" ? (
+                  <CleanupNowButton
+                    serverId={serverId}
+                    serverName={serverName}
+                  />
+                ) : undefined
+              }
+            />
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {data === undefined
+          ? "Measuring what uses the disk."
+          : data === null
+            ? "This server cannot say yet what uses its disk."
+            : measuredLine(data.measuredAt)}
+      </p>
+    </div>
+  );
+}
+
+function measuredLine(at: number): string {
+  const min = Math.round((Date.now() - at) / 60_000);
+  return min < 1 ? "Measured just now." : `Measured ${min} min ago.`;
+}
+
+const R = 96;
+const STROKE = 26;
+const GAP = 2.5;
+
+function Ring({
+  slices,
+  total,
+  pct,
+}: {
+  slices: DiskSlice[];
+  total: number;
+  pct: number;
+}) {
+  const c = 2 * Math.PI * R;
+  const lens = slices.map((s) => (total > 0 ? (s.bytes / total) * c : 0));
+  const starts = lens.map((_, i) =>
+    lens.slice(0, i).reduce((a, b) => a + b, 0),
+  );
+  return (
+    <div className="relative size-60 shrink-0">
+      <svg viewBox="0 0 240 240" className="size-full" aria-hidden>
+        {slices.map((s, i) => {
+          const len = lens[i];
+          const offset = starts[i];
+          if (len <= 0) return null;
+          return (
+            <circle
+              key={s.key}
+              cx="120"
+              cy="120"
+              r={R}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={STROKE}
+              strokeDasharray={`${Math.max(0.8, len - GAP)} ${c}`}
+              strokeDashoffset={-offset}
+              transform="rotate(-90 120 120)"
+            />
+          );
+        })}
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">
+        <div>
+          <p className="text-[34px] leading-none font-semibold tracking-tight tabular-nums">
+            {Math.round(pct)}%
+          </p>
+          <p className="mt-1.5 text-xs text-muted-foreground">used</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({
+  slice: s,
+  total,
+  action,
+}: {
+  slice: DiskSlice;
+  total: number;
+  action?: React.ReactNode;
+}) {
+  const w = s.workload;
+  const share = total > 0 ? (s.bytes / total) * 100 : 0;
+  const name = (
+    <span className="block truncate text-sm" title={s.label}>
+      {s.label}
+    </span>
+  );
+  return (
+    <div className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_3.25rem] items-center gap-4 py-1.5">
+      <span className="flex min-w-0 items-center gap-2.5">
+        <span
+          aria-hidden
+          className={cn(
+            "size-2.5 shrink-0 rounded-[3px]",
+            s.kind === "free" && "ring-1 ring-border ring-inset",
+          )}
+          style={{ background: s.color }}
+        />
+        {w && (
+          <AppLogo
+            logo={
+              w.logo ??
+              (w.engine ? (DB_LOGOS[w.engine as DatabaseType] ?? null) : null)
+            }
+            tone={w.logoTone as "dark" | "light" | null}
+            size={20}
+          />
+        )}
+        <span className="min-w-0">
+          {w?.href ? (
+            <Link href={w.href} className="hover:underline">
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
+          {SUB[s.kind] && (
+            <span className="block truncate text-xs text-muted-foreground">
+              {SUB[s.kind]}
+            </span>
+          )}
+        </span>
+        {action && <span className="ml-2 shrink-0">{action}</span>}
+      </span>
+      <span className="text-right text-sm tabular-nums">
+        {friendlyBytes(s.bytes)}
+      </span>
+      <span className="text-right text-xs text-muted-foreground tabular-nums">
+        {share > 0 && share < 1 ? "<1" : Math.round(share)}%
+      </span>
+    </div>
+  );
+}

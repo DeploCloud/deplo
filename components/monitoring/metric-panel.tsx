@@ -185,11 +185,13 @@ export function MetricDetail({
   window,
   chart,
   action,
+  showStats = true,
 }: {
   metric: Metric;
   window: ServerMetrics[];
   chart: React.ReactNode;
   action?: React.ReactNode;
+  showStats?: boolean;
 }) {
   const cur = window[window.length - 1];
   const [lead, rest] = headline(metric, cur);
@@ -200,27 +202,29 @@ export function MetricDetail({
         <span className="text-muted-foreground">{rest}</span>
       </p>
       {chart}
-      <div className="flex flex-wrap items-center gap-y-3">
-        {stats(metric, window).map(([label, value], i) => (
-          <div
-            key={label}
-            className={cn("min-w-28 flex-1 pr-5", i > 0 && "border-l pl-5")}
-          >
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span
-                aria-hidden
-                className="size-2 rounded-[3px]"
-                style={{ background: METRICS[metric].color }}
-              />
-              {label}
-            </p>
-            <p className="mt-1 text-lg font-semibold tracking-tight tabular-nums">
-              {value}
-            </p>
-          </div>
-        ))}
-        {action}
-      </div>
+      {showStats && (
+        <div className="flex flex-wrap items-center gap-y-3">
+          {stats(metric, window).map(([label, value], i) => (
+            <div
+              key={label}
+              className={cn("min-w-28 flex-1 pr-5", i > 0 && "border-l pl-5")}
+            >
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span
+                  aria-hidden
+                  className="size-2 rounded-[3px]"
+                  style={{ background: METRICS[metric].color }}
+                />
+                {label}
+              </p>
+              <p className="mt-1 text-lg font-semibold tracking-tight tabular-nums">
+                {value}
+              </p>
+            </div>
+          ))}
+          {action}
+        </div>
+      )}
     </div>
   );
 }

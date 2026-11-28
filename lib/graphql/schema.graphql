@@ -3068,6 +3068,20 @@ enum DeviceKind {
   unknown
 }
 
+"""An app or database and the bytes its data keeps on disk."""
+type DiskWorkload {
+  bytes: Float
+  engine: String
+  href: String
+  id: ID
+
+  """"app" or "database"."""
+  kind: String
+  logo: String
+  logoTone: String
+  name: String
+}
+
 type DnsDelegationCheck {
   delegated: Boolean
   nameServers: [DnsDelegationNameServer!]
@@ -7022,6 +7036,11 @@ type Query {
   securityUpdatesStatus: SecurityUpdatesStatus
   server(id: String!): Server
 
+  """
+  What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its agent cannot measure.
+  """
+  serverDiskUsage(serverId: String!): ServerDiskUsage
+
   """A fresh live metrics snapshot for one server."""
   serverMetrics(serverId: String!): ServerMetrics
 
@@ -8005,6 +8024,18 @@ input ServerCertificateInput {
   The matching private key in PEM form, without a passphrase. It is sent to the server and is never readable afterwards.
   """
   privateKey: String!
+}
+
+"""What takes a server's disk, measured at most every few minutes."""
+type ServerDiskUsage {
+  """What a cleanup would free now; null when unknown."""
+  cleanableBytes: Float
+
+  """Epoch milliseconds."""
+  measuredAt: Float
+
+  """Apps and databases keeping data, biggest first."""
+  workloads: [DiskWorkload!]
 }
 
 """
