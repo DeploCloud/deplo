@@ -7,7 +7,7 @@ export function AppMonitoringHeader({ actions }: { actions: React.ReactNode }) {
       level="section"
       docs="monitoring.overview"
       title="Monitoring"
-      description="Real-time CPU, memory, network and disk I/O for this app's containers."
+      description="Real-time CPU, memory, disk and network for this app."
       actions={actions}
     />
   );

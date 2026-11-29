@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { replicaIndexOf, replicaLabels, replicaTag } from "./replica-names";
+import {
+  replicaIndexOf,
+  replicaLabels,
+  replicaTag,
+  serviceOf,
+} from "./replica-names";
 
 test("the index comes from the container name", () => {
   assert.equal(replicaIndexOf("deplo-web-deplo-web-3"), 3);
@@ -23,6 +28,16 @@ test("a compose service with copies is tagged by its own name", () => {
   );
   assert.equal(labels.get("deplo-shop-api-2")!.label, "api-2");
   assert.equal(labels.has("deplo-shop-db-1"), false, "one copy is no replica");
+});
+
+test("a container reads as the service the person named", () => {
+  assert.equal(
+    serviceOf("deplo-rybbit-rybbit_backend-1", "rybbit"),
+    "rybbit_backend",
+  );
+  assert.equal(serviceOf("deplo-shop-api-2", "shop"), "api");
+  assert.equal(serviceOf("deplo-web-deplo-web-1", "web"), "web");
+  assert.equal(serviceOf("deplo-web", "web"), "web");
 });
 
 test("one container is not a replica group", () => {

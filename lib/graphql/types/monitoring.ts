@@ -89,6 +89,13 @@ const ContainerInstanceMetricsRef = builder
           "`web-2` when this is one of several replicas, `web-2 · server-b` " +
           "when the app runs on several servers; else null.",
       }),
+      service: t.string({
+        nullable: true,
+        description:
+          "The service this container runs, as named in the app (`backend`). " +
+          "Null for a database.",
+        resolve: (i) => i.service ?? null,
+      }),
       server: t.string({
         nullable: true,
         description:

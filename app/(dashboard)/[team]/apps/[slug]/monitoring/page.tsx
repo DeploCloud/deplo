@@ -64,6 +64,7 @@ export default async function AppMonitoringPage(
         id={project.id}
         initialHistory={initialHistory}
         resources={project.resources}
+        limitsHref={`/apps/${slug}/settings/resources`}
         diskAction={
           canManageServers &&
           host && (
