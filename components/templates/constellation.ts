@@ -19,7 +19,7 @@ const H = 440;
 const BAR_HALF = 310;
 const TILE_CLEARANCE = 80;
 
-/** The top row in a shallow arc over the bar, the bottom row under it, each centred. */
+/** Two rows arched the same way around the bar, like a banner, each centred. */
 export function placeTiles(top: number, bottom: number): Spot[] {
   const row = (count: number, isTop: boolean) => {
     const step = Math.min(0.2, 0.72 / Math.max(1, count - 1));
@@ -27,7 +27,7 @@ export function placeTiles(top: number, bottom: number): Spot[] {
       const t = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
       return {
         x: 0.5 + (i - (count - 1) / 2) * step,
-        y: isTop ? 0.15 + 0.04 * t ** 4 : 0.83 - 0.07 * t ** 4,
+        y: (isTop ? 0.13 : 0.79) + 0.08 * t ** 2,
         top: isTop,
       };
     });

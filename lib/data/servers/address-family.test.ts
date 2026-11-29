@@ -9,10 +9,7 @@ import { __setTestDb, __resetTestDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
-import {
-  serverAddresses,
-  servers as serversTable,
-} from "../../db/schema/control-plane/servers";
+import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import {
   seedApp,
@@ -30,7 +27,6 @@ import {
   setServerAddressFamily,
   setServerPreferredAddress,
 } from "./address-family";
-import { followAddresses, isPrivateAddress } from "./address-checks";
 import { getServerById } from "./roster";
 
 const MEMBER = "usr_member";
@@ -57,7 +53,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table server_addresses, activities, membership_capabilities, memberships, users, teams restart identity cascade;`);
+    truncate table activities, membership_capabilities, memberships, users, teams restart identity cascade;`);
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner" },
@@ -157,147 +153,57 @@ test("only an instance admin may switch it", async () => {
   assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
 });
 
-const proven = (address: string) => ({
-  serverId: SERVER_1,
-  address,
-  origin: "machine",
-  seenAt: "2026-11-22T13:00:00.000Z",
-  checkedAt: "2026-11-22T13:00:00.000Z",
-  provenAt: "2026-11-22T13:00:00.000Z",
-});
-
-test("a new proven address moves every generated name on the server with it, and nothing else", async () => {
-  const MOVED = "198.51.100.7";
-  await db.insert(serverAddresses).values(proven(MOVED));
-  await asOwner(() => followAddresses(SERVER_1, V4));
-  const auto = `web-calm-fox-${ipToHex(MOVED)}.deplo.site`;
-  assert.deepEqual(await names(), [auto, "web.example.com"]);
-  const [app] = await db
-    .select({ url: appsTable.productionUrl })
-    .from(appsTable)
-    .where(eq(appsTable.id, "app_web"));
-  assert.equal(app.url, `http://${auto}`);
-});
-
-test("under Automatic a proven IPv4 carries the names; with none proven, the IPv6 does", async () => {
-  await db.insert(serverAddresses).values([proven(V4), proven(V6)]);
-  await asOwner(() => followAddresses(SERVER_1, V4));
-  assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
-  await db.delete(serverAddresses).where(eq(serverAddresses.address, V4));
-  await asOwner(() => followAddresses(SERVER_1, V4));
-  assert.deepEqual(await names(), [AUTO_V6, "web.example.com"]);
-});
-
-const SECOND = "198.51.100.9";
-const PRIVATE = "10.0.0.5";
+const TYPED = "198.51.100.9";
 const nameAt = (ip: string) => `web-calm-fox-${ipToHex(ip)}.deplo.site`;
 
-test("choosing a proven address moves every generated name to it; Automatic brings them back", async () => {
-  await db.insert(serverAddresses).values([proven(V4), proven(SECOND)]);
+test("a typed address moves every generated name to it; IPv4 brings them back", async () => {
   await asOwner(async () => {
     const { server, appsMoved } = await setServerPreferredAddress(
       SERVER_1,
-      SECOND,
+      ` ${TYPED} `,
     );
-    assert.equal(server.preferredAddress, SECOND);
+    assert.equal(server.preferredAddress, TYPED);
     assert.equal(appsMoved, 1);
   });
-  assert.deepEqual(await names(), [nameAt(SECOND), "web.example.com"]);
-  await asOwner(() => setServerPreferredAddress(SERVER_1, null));
-  assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
-});
-
-test("Automatic never names a private address; an admin may, and the row keeps the public one", async () => {
-  await db.insert(serverAddresses).values([proven(V4), proven(PRIVATE)]);
-  await asOwner(() => followAddresses(SERVER_1, V4));
-  assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
-  await asOwner(() => setServerPreferredAddress(SERVER_1, PRIVATE));
-  assert.deepEqual(await names(), [nameAt(PRIVATE), "web.example.com"]);
-  assert.equal((await getServerById(SERVER_1))!.ip, V4);
-});
-
-test("a chosen address that stops reaching the server hands its names back to Automatic", async () => {
-  await db.insert(serverAddresses).values([proven(V4), proven(SECOND)]);
-  await asOwner(() => setServerPreferredAddress(SERVER_1, SECOND));
-  await db.delete(serverAddresses).where(eq(serverAddresses.address, SECOND));
-  await asOwner(() => followAddresses(SERVER_1, SECOND));
-  assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
-});
-
-test("an address that does not reach the server, or a private IPv6, is refused and moves nothing", async () => {
-  await db.insert(serverAddresses).values([proven(V4), proven("fd00::5")]);
+  assert.deepEqual(await names(), [nameAt(TYPED), "web.example.com"]);
   await asOwner(async () => {
-    await assert.rejects(
-      () => setServerPreferredAddress(SERVER_1, SECOND),
-      /does not reach/,
-    );
-    await assert.rejects(
-      () => setServerPreferredAddress(SERVER_1, "fd00::5"),
-      /cannot carry/,
-    );
-    assert.equal((await getServerById(SERVER_1))!.preferredAddress, null);
-  });
-  await runWithIdentity({ userId: MEMBER, teamId: TEAM_A }, async () => {
-    await assert.rejects(() => setServerPreferredAddress(SERVER_1, V4));
-  });
-  assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
-});
-
-test("IPv4 or IPv6 only clears a chosen address", async () => {
-  await db
-    .insert(serverAddresses)
-    .values([proven(V4), proven(SECOND), proven(V6)]);
-  await asOwner(() => setServerPreferredAddress(SERVER_1, SECOND));
-  await asOwner(async () => {
-    const { server } = await setServerAddressFamily(SERVER_1, "ipv6");
+    const { server } = await setServerAddressFamily(SERVER_1, "ipv4");
     assert.equal(server.preferredAddress, null);
   });
+  assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
+});
+
+test("a typed IPv6 is stored in one spelling and carries the names", async () => {
+  await asOwner(() => setServerPreferredAddress(SERVER_1, "[2001:0db8::5]"));
+  assert.equal((await getServerById(SERVER_1))!.preferredAddress, V6);
   assert.deepEqual(await names(), [AUTO_V6, "web.example.com"]);
 });
 
-test("a server reached only on a private network keeps its generated names under Automatic", async () => {
-  await db
-    .update(serversTable)
-    .set({ ip: PRIVATE, host: PRIVATE })
-    .where(eq(serversTable.id, SERVER_1));
-  await db.insert(serverAddresses).values(proven(PRIVATE));
-  assert.equal(
-    await serverWildcardIp((await getServerById(SERVER_1))!),
-    PRIVATE,
-  );
+test("a host name, a loopback or a private IPv6 is refused and moves nothing", async () => {
+  await asOwner(async () => {
+    for (const bad of ["web.example.com", "127.0.0.1", "fd00::5", "::1"])
+      await assert.rejects(
+        () => setServerPreferredAddress(SERVER_1, bad),
+        /Enter an IPv4 address/,
+        bad,
+      );
+    assert.equal((await getServerById(SERVER_1))!.preferredAddress, null);
+  });
+  await runWithIdentity({ userId: MEMBER, teamId: TEAM_A }, async () => {
+    await assert.rejects(() => setServerPreferredAddress(SERVER_1, TYPED));
+  });
+  assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
 });
 
-test("on the Deplo host Automatic keeps the installer's address while proven, and takes the proven IPv6 once no IPv4 reaches it", async () => {
-  const PANEL = "203.0.113.200";
+test("on the Deplo host automatic keeps the installer's address", async () => {
   await db
     .update(serversTable)
     .set({ deploHost: true, ip: "127.0.0.1", host: "127.0.0.1" })
     .where(eq(serversTable.id, SERVER_1));
   const server = (await getServerById(SERVER_1))!;
+  assert.equal(await serverWildcardIp(server), "203.0.113.200");
   assert.equal(
-    await serverWildcardIp(server),
-    PANEL,
-    "none proven: the installer's",
+    await serverWildcardIp({ ...server, preferredAddress: TYPED }),
+    TYPED,
   );
-  await db.insert(serverAddresses).values([proven(PANEL), proven(V6)]);
-  assert.equal(await serverWildcardIp(server), PANEL);
-  await db
-    .update(serverAddresses)
-    .set({ provenAt: null })
-    .where(eq(serverAddresses.address, PANEL));
-  assert.equal(await serverWildcardIp(server), V6);
-});
-
-test("private covers RFC 1918, the VPN range and IPv6 unique local, nothing public", () => {
-  for (const a of [
-    "10.1.2.3",
-    "172.16.0.1",
-    "192.168.1.1",
-    "100.64.0.1",
-    "100.127.255.1",
-    "fd7a::1",
-  ])
-    assert.ok(isPrivateAddress(a), a);
-  for (const a of ["172.32.0.1", "100.128.0.1", "198.51.100.1", "2001:db8::1"])
-    assert.ok(!isPrivateAddress(a), a);
 });

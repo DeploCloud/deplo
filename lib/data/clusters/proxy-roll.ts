@@ -1,5 +1,9 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
+import { Resolver } from "node:dns/promises";
+import { isIP } from "node:net";
+import { connect } from "node:tls";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { eq } from "drizzle-orm";
@@ -9,16 +13,13 @@ import { getDb } from "../../db/client";
 import {
   clusterDnsZones,
   clusterMembers,
+  clusterNameServers,
 } from "../../db/schema/control-plane/clusters";
 import { setClusterZone } from "../../infra/agent-client/cluster-host";
 import { ADDRESS_PROVE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { messageOf } from "../../utils";
 import { withKeyedLock } from "../keyed-mutex";
-import {
-  checkAddress,
-  publishedServerAddresses,
-  zoneServed,
-} from "../servers/address-checks";
+import { serverAddresses } from "../servers/addresses";
 import { getServerById } from "../servers/roster";
 import { recordClusterActivity } from "./cluster-activity";
 import { getClusterById } from "./roster";
@@ -176,7 +177,7 @@ async function untilServing(serverId: string): Promise<boolean> {
   }
 }
 
-/** Its proxy answers on its proven addresses, its name server too; null when its agent cannot tell. */
+/** Its proxy answers on its addresses, its name server too; null when its agent cannot tell. */
 async function serving(serverId: string): Promise<boolean | null> {
   const { connectAgent } = await import("../../infra/agent-client/connect");
   let proof: { proxyCertificateSha256: string; dnsIdent: string };
@@ -193,20 +194,101 @@ async function serving(serverId: string): Promise<boolean | null> {
     return false;
   }
   if (!proof.proxyCertificateSha256) return false;
-  const name = (await getServerById(serverId))?.name ?? serverId;
-  const at = await publishedServerAddresses(serverId);
+  const at = await serverAddresses(await getServerById(serverId));
   const zone = await zoneServed(serverId);
   let checked = false;
-  for (const address of at ? [...at.v4, ...at.v6] : []) {
-    const out = await checkAddress(
-      address,
-      name,
-      { cert: proof.proxyCertificateSha256, ident: proof.dnsIdent, zone },
-      new Map(),
-    );
-    if (out.reaches) return true;
-    if (!("unchecked" in out && out.unchecked)) checked = true;
+  for (const address of [...at.v4, ...at.v6]) {
+    const out = await answersAs(address, proof, zone);
+    if (out === "yes") return true;
+    if (out === "no") checked = true;
   }
   // No address Deplo can reach it at: its own agent seeing its proxy answer is all there is.
   return !checked;
+}
+
+/** The zone a name server of this server's cluster answers, so 53 can be checked under it. */
+async function zoneServed(serverId: string): Promise<string | null> {
+  const [row] = await getDb()
+    .select({ zone: clusterDnsZones.name })
+    .from(clusterNameServers)
+    .innerJoin(
+      clusterDnsZones,
+      eq(clusterDnsZones.clusterId, clusterNameServers.clusterId),
+    )
+    .where(eq(clusterNameServers.serverId, serverId))
+    .limit(1);
+  return row?.zone ?? null;
+}
+
+const PROBE_TIMEOUT_MS = 5_000;
+type Probe = { ok: true; value: string } | { ok: false; unreachable: boolean };
+
+// Deplo has no route to that family: nothing is learned about the address.
+const failed = (e: unknown): Probe => ({
+  ok: false,
+  unreachable: ["ENETUNREACH", "EADDRNOTAVAIL", "EAFNOSUPPORT"].includes(
+    (e as { code?: string })?.code ?? "",
+  ),
+});
+
+/** The certificate digest that answers on an address's 443 for a name no route has. */
+function probeTls(address: string): Promise<Probe> {
+  return new Promise((resolve) => {
+    const socket = connect({
+      host: address,
+      port: 443,
+      servername: "deplo-address-check.invalid",
+      // Read, never trusted: compared with what the server's own agent sees.
+      rejectUnauthorized: false,
+      timeout: PROBE_TIMEOUT_MS,
+    });
+    const done = (r: Probe) => {
+      socket.destroy();
+      resolve(r);
+    };
+    socket.once("secureConnect", () => {
+      const raw = socket.getPeerCertificate()?.raw;
+      done(
+        raw
+          ? { ok: true, value: createHash("sha256").update(raw).digest("hex") }
+          : { ok: false, unreachable: false },
+      );
+    });
+    socket.once("timeout", () => done({ ok: false, unreachable: false }));
+    socket.once("error", (e) => done(failed(e)));
+  });
+}
+
+/** The ident a name server on an address's 53 answers for a zone. */
+async function probeDns(address: string, zone: string): Promise<Probe> {
+  const r = new Resolver({ timeout: PROBE_TIMEOUT_MS, tries: 2 });
+  r.setServers([isIP(address) === 6 ? `[${address}]` : address]);
+  try {
+    const txt = await r.resolveTxt(`_deplo-server.${zone}`);
+    return { ok: true, value: txt.flat().join("") };
+  } catch (e) {
+    const code = (e as { code?: string })?.code ?? "";
+    if (["ENOTFOUND", "ENODATA", "EREFUSED", "ESERVFAIL"].includes(code))
+      return { ok: true, value: "" };
+    return failed(e);
+  }
+}
+
+let probes = { tls: probeTls, dns: probeDns };
+export function __setProxyProbesForTest(p: Partial<typeof probes> | null) {
+  probes = p ? { ...probes, ...p } : { tls: probeTls, dns: probeDns };
+}
+
+/** Whether this server's proxy, and its name server for a zone, answer on an address. */
+async function answersAs(
+  address: string,
+  proof: { proxyCertificateSha256: string; dnsIdent: string },
+  zone: string | null,
+): Promise<"yes" | "no" | "unchecked"> {
+  const tls = await probes.tls(address);
+  if (!tls.ok) return tls.unreachable ? "unchecked" : "no";
+  if (tls.value !== proof.proxyCertificateSha256) return "no";
+  if (!zone || !proof.dnsIdent) return "yes";
+  const dns = await probes.dns(address, zone);
+  return dns.ok && dns.value === proof.dnsIdent ? "yes" : "no";
 }

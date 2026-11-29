@@ -4,10 +4,6 @@ import { serverRole } from "@/lib/data/servers/roster";
 import { getServerTeams } from "@/lib/data/servers/team-access";
 import { isBuildFallbackServer, isDeploHostServer } from "@/lib/deploy/domains";
 import { serverAddressChoices } from "@/lib/data/servers/addresses";
-import {
-  listServerAddresses,
-  type AddressView,
-} from "@/lib/data/servers/address-checks";
 import { serverAgentUpdate } from "@/lib/data/servers/agent-maintenance";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
@@ -20,37 +16,6 @@ export const ServerStatusEnum = builder.enumType("ServerStatus", {
 export const AddressFamilyEnum = builder.enumType("AddressFamily", {
   values: ["ipv4", "ipv6"] as const,
 });
-
-const AddressStateEnum = builder.enumType("ServerAddressState", {
-  values: ["inUse", "leaving", "checking", "notChecked", "notUsed"] as const,
-});
-
-const ServerAddressRef = builder
-  .objectRef<AddressView>("ServerAddress")
-  .implement({
-    description:
-      "One address Deplo found for a server, and whether it proved it reaches it (ADR-0050). Nobody types one.",
-    fields: (t) => ({
-      address: t.exposeString("address"),
-      family: t.field({ type: AddressFamilyEnum, resolve: (a) => a.family }),
-      isPrivate: t.exposeBoolean("isPrivate", {
-        description:
-          "On a private network or VPN (10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7): Automatic never uses it, setServerPreferredAddress may.",
-      }),
-      state: t.field({
-        type: AddressStateEnum,
-        description:
-          "inUse: proven, Deplo names it. leaving: proven before, failing now; it leaves at leavesAt unless it reaches the server again. checking: not checked yet. notChecked: Deplo cannot check its family from where it runs. notUsed: it does not reach the server.",
-        resolve: (a) => a.state,
-      }),
-      problem: t.exposeString("problem", {
-        description:
-          "One short line: why it is not used or leaving. Empty otherwise.",
-      }),
-      leavesAt: t.string({ nullable: true, resolve: (a) => a.leavesAt }),
-      checkedAt: t.string({ nullable: true, resolve: (a) => a.checkedAt }),
-    }),
-  });
 
 const GeneratedAddressesRef = builder
   .objectRef<{
@@ -161,21 +126,14 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       type: AddressFamilyEnum,
       nullable: true,
       description:
-        "Which addresses Deplo uses for this server: null is Automatic (every proven address; generated names on IPv4 when one is proven, IPv6 otherwise - and on the Deplo host, whichever the installer chose), ipv4 or ipv6 only. The generated names, the cluster zone's records and the domain hints follow it. setServerAddressFamily changes it.",
+        "Which kind of address the generated (.deplo.site) domains of apps on this server carry: its IPv4 or IPv6, read automatically. Null is automatic: IPv4 when the host has one, IPv6 otherwise - and on the Deplo host, whichever the installer chose. preferredAddress, when set, wins. setServerAddressFamily changes it.",
       resolve: (s) => s.generatedAddressFamily,
     }),
     preferredAddress: t.string({
       nullable: true,
       description:
-        "The one address an admin chose for this server's generated names; null is Automatic. Used while it still reaches the server, Automatic otherwise. setServerPreferredAddress changes it.",
+        "The IPv4 or IPv6 an admin typed for this server's generated (.deplo.site) domains; null reads it automatically (generatedAddressFamily). setServerPreferredAddress changes it.",
       resolve: (s) => s.preferredAddress,
-    }),
-    addresses: t.field({
-      type: [ServerAddressRef],
-      authScopes: { instanceAdmin: true },
-      description:
-        "Every address Deplo found for this server, on its own interfaces and where its traffic leaves from, and whether each reaches it. Checked every 2 minutes. Requires instanceAdmin.",
-      resolve: (s) => listServerAddresses(s.id),
     }),
     generatedAddresses: t.field({
       type: GeneratedAddressesRef,

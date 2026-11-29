@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm";
 import { activities } from "../../db/schema/control-plane/activity";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
-import { serverAddresses } from "../../db/schema/control-plane/servers";
 import { nowIso } from "../../ids";
 import { applyTraefikConfig } from "../../infra/agent-client/host-ops";
 import {
@@ -27,9 +26,12 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
 } from "../servers/addresses";
-import { __setAddressProbesForTest } from "../servers/address-checks";
 import { syncClusterZone } from "./dns-zone";
-import { __resetProxyRoll, proxyRollTiming } from "./proxy-roll";
+import {
+  __resetProxyRoll,
+  __setProxyProbesForTest,
+  proxyRollTiming,
+} from "./proxy-roll";
 import { addClusterDnsZone } from "./zone-settings";
 
 // ADR-0049: a cluster member's proxy restarts alone, out of its zone's answers until it serves again.
@@ -70,7 +72,7 @@ beforeEach(() => {
 afterEach(() => {
   Object.assign(proxyRollTiming, timing);
   __resetAgentAddressesForTest();
-  __setAddressProbesForTest(null);
+  __setProxyProbesForTest(null);
   __resetProxyRoll();
 });
 
@@ -136,16 +138,6 @@ test("a server in no cluster restarts at once, and no zone hears of it", async (
 test("a member stays out of the answers until its 443 and its name server answer", async () => {
   await zoned();
   const id = MEMBERS[0];
-  const address = "2001:db8::2";
-  const now = nowIso();
-  await db().insert(serverAddresses).values({
-    serverId: id,
-    address,
-    origin: "machine",
-    seenAt: now,
-    checkedAt: now,
-    provenAt: now,
-  });
   hosts[id].capabilities.push(ADDRESS_PROVE_CAPABILITY);
   hosts[id].extra.proveAddresses = async () => ({
     proxyCertificateSha256: "c".repeat(64),
@@ -154,7 +146,7 @@ test("a member stays out of the answers until its 443 and its name server answer
   });
   let probes = 0;
   let asked = 0;
-  __setAddressProbesForTest({
+  __setProxyProbesForTest({
     tls: async () => {
       probes++;
       // Out of the answers while it does not answer yet.
@@ -163,13 +155,13 @@ test("a member stays out of the answers until its 443 and its name server answer
         [FP[id]],
       );
       return probes < 3
-        ? { ok: false, why: "closed" }
+        ? { ok: false, unreachable: false }
         : { ok: true, value: "c".repeat(64) };
     },
     // Its name server answers once its proxy does, the second time it is asked.
     dns: async () =>
       ++asked < 2
-        ? { ok: false, why: "silent" }
+        ? { ok: false, unreachable: false }
         : { ok: true, value: "ident-2" },
   });
   proxyRollTiming.answerWithinMs = 60_000;
