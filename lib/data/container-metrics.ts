@@ -15,6 +15,7 @@ import {
   replicaIndexOf,
   replicaLabels,
   replicaTag,
+  serviceOf,
 } from "../deploy/replica-names";
 import { listAppMembers } from "./clusters/placement";
 import { getServerById } from "./servers/roster";
@@ -40,6 +41,8 @@ export interface ContainerInstanceMetrics {
   netNsHost: boolean;
   // `web-2` when this is one of several copies of its service, else null.
   replica?: string | null;
+  // The service as the person named it (`backend`); set where the App's slug is known.
+  service?: string | null;
   // Set only while several servers run the workload: the one this container is on.
   serverId?: string;
   server?: string | null;
@@ -138,6 +141,7 @@ export function tagReplicaMetrics(
   );
   const tagged = instances.map((i) => ({
     ...i,
+    service: serviceOf(i.name, slug),
     replica: labels.get(i.name)?.label ?? null,
   }));
   if (labels.size === 0) return tagged;

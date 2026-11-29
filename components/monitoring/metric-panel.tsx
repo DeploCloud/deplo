@@ -79,19 +79,35 @@ export function MetricIcon({
   );
 }
 
-// The four numbers are the chart's tabs: one chart, the metric you picked.
+/** A tab's number now and its trend over the window. */
+export type Readings = Record<Metric, { value: string; trend: number[] }>;
+
+export function serverReadings(samples: ServerMetrics[]): Readings | null {
+  const cur = samples[samples.length - 1];
+  if (!cur) return null;
+  const of = (m: Metric) => ({
+    value: formatMetric(m, metricValue(m, cur)),
+    trend: samples.map((s) => metricValue(m, s)),
+  });
+  return {
+    cpu: of("cpu"),
+    memory: of("memory"),
+    disk: of("disk"),
+    network: of("network"),
+  };
+}
+
+// The four numbers are the chart's tabs: one chart, the metric you picked. Null readings draw the skeleton.
 export function MetricTabs({
   active,
   onSelect,
-  samples,
-  loading = false,
+  readings,
 }: {
   active: Metric;
   onSelect: (m: Metric) => void;
-  samples: ServerMetrics[];
-  loading?: boolean;
+  readings: Readings | null;
 }) {
-  const cur = samples[samples.length - 1];
+  const loading = readings === null;
   return (
     <SlidingButtonGroup
       aria-label="Metric"
@@ -112,12 +128,12 @@ export function MetricTabs({
           <span className="flex items-end justify-between gap-3">
             <Bone loading={loading}>
               <span className="text-[26px] leading-none font-semibold tracking-tight tabular-nums">
-                {cur ? formatMetric(m, metricValue(m, cur)) : "12%"}
+                {readings?.[m].value ?? "12%"}
               </span>
             </Bone>
-            {!loading && (
+            {readings && (
               <Sparkline
-                values={samples.map((s) => metricValue(m, s))}
+                values={readings[m].trend}
                 width={96}
                 height={28}
                 color={METRICS[m].color}
@@ -132,7 +148,10 @@ export function MetricTabs({
   );
 }
 
-function headline(m: Metric, cur: ServerMetrics): [string, string] {
+export function serverHeadline(
+  m: Metric,
+  cur: ServerMetrics,
+): [string, string] {
   if (m === "cpu") return [pct(cur.cpu), `busy across ${cur.cpuCores} cores`];
   if (m === "memory")
     return [
@@ -147,7 +166,10 @@ function headline(m: Metric, cur: ServerMetrics): [string, string] {
   return [rate(cur.netRx), `in · ${rate(cur.netTx)} out`];
 }
 
-function stats(m: Metric, window: ServerMetrics[]): [string, string][] {
+export function serverStats(
+  m: Metric,
+  window: ServerMetrics[],
+): [string, string][] {
   const cur = window[window.length - 1];
   const of = (f: (s: ServerMetrics) => number) => window.map(f);
   const peak = (xs: number[]) => Math.max(...xs);
@@ -182,19 +204,21 @@ function stats(m: Metric, window: ServerMetrics[]): [string, string][] {
 // What the chart is about in one line above it, and three numbers under it.
 export function MetricDetail({
   metric,
-  window,
+  headline: [lead, rest],
+  stats,
   chart,
   action,
   showStats = true,
+  children,
 }: {
   metric: Metric;
-  window: ServerMetrics[];
+  headline: [string, string];
+  stats: [string, React.ReactNode][];
   chart: React.ReactNode;
   action?: React.ReactNode;
   showStats?: boolean;
+  children?: React.ReactNode;
 }) {
-  const cur = window[window.length - 1];
-  const [lead, rest] = headline(metric, cur);
   return (
     <div className="space-y-4">
       <p className="text-sm">
@@ -204,7 +228,7 @@ export function MetricDetail({
       {chart}
       {showStats && (
         <div className="flex flex-wrap items-center gap-y-3">
-          {stats(metric, window).map(([label, value], i) => (
+          {stats.map(([label, value], i) => (
             <div
               key={label}
               className={cn("min-w-28 flex-1 pr-5", i > 0 && "border-l pl-5")}
@@ -225,6 +249,7 @@ export function MetricDetail({
           {action}
         </div>
       )}
+      {children}
     </div>
   );
 }

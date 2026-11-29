@@ -31,7 +31,7 @@ export default async function DatabaseMonitoringPage(
         level="section"
         docs="monitoring.overview"
         title="Monitoring"
-        description="Real-time CPU, memory, network and disk I/O for this database's container."
+        description="Real-time CPU, memory, disk and network for this database."
         actions={
           <div className="flex items-center gap-2">
             {host && (
@@ -53,6 +53,7 @@ export default async function DatabaseMonitoringPage(
         id={db.id}
         initialHistory={initialHistory}
         resources={db.resources}
+        limitsHref={`/storage/databases/${db.id}/settings/resources`}
       />
     </div>
   );

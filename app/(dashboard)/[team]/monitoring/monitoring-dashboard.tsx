@@ -21,6 +21,9 @@ import {
   METRICS,
   MetricDetail,
   MetricTabs,
+  serverHeadline,
+  serverReadings,
+  serverStats,
   type Metric,
 } from "@/components/monitoring/metric-panel";
 import { TopApps } from "@/components/monitoring/top-apps";
@@ -314,11 +317,12 @@ export function MonitoringDashboard({
               <MetricTabs
                 active={metric}
                 onSelect={setMetric}
-                samples={inWindow}
+                readings={serverReadings(inWindow)}
               />
               <MetricDetail
                 metric={metric}
-                window={inWindow}
+                headline={serverHeadline(metric, cur)}
+                stats={serverStats(metric, inWindow)}
                 showStats={!diskRing}
                 chart={
                   diskRing ? (
@@ -389,7 +393,7 @@ export function MonitoringDashboardSkeleton() {
           </Bone>
           <WindowSelector windowMs={WINDOWS[0].ms} onChange={() => {}} />
         </div>
-        <MetricTabs loading active="cpu" onSelect={() => {}} samples={[]} />
+        <MetricTabs active="cpu" onSelect={() => {}} readings={null} />
         <Skeleton className="h-[240px] w-full rounded-lg" />
       </div>
     </div>

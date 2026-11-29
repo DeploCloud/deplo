@@ -29,6 +29,11 @@ function baseOf(service: string, slug: string): string {
   return own.replace(/^deplo-/, "") || slug;
 }
 
+/** The service a container runs, as the person named it: `backend` for `deplo-shop-backend-1`. */
+export function serviceOf(container: string, slug: string): string {
+  return baseOf(split(container)?.service ?? container, slug);
+}
+
 // Labels only the containers that have siblings: one copy of a service is not a replica.
 export function replicaLabels(
   containers: string[],

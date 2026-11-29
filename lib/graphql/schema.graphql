@@ -1883,6 +1883,11 @@ type ContainerInstanceMetrics {
   server: String
 
   """
+  The service this container runs, as named in the app (`backend`). Null for a database.
+  """
+  service: String
+
+  """
   Raw docker state: running | restarting | exited | created | paused | dead | removing. Empty from an agent too old to report it.
   """
   state: String
