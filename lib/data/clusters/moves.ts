@@ -86,9 +86,7 @@ export async function moveLanded(
   )
     .filter((d) => d.ssl)
     .map((d) => d.name);
-  const addrs = await serverAddresses(await getServerById(to), {
-    anyFamily: true,
-  });
+  const addrs = await serverAddresses(await getServerById(to));
   const all = [...addrs.v6, ...addrs.v4];
   let ok = names.length === 0 || all.length === 0;
   // A newer move, or one that ended, stops this wait.

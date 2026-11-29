@@ -29,7 +29,7 @@ import { unlinkedServerMessage } from "./panel-address";
 import { HOST_ADDRESS_ERROR, parseHostAddress } from "../../host-address";
 
 export const ADDRESSES_ARE_FOUND =
-  "Deplo finds a server's addresses itself and uses one once it reaches the server. Only a migration source takes one.";
+  "Deplo finds a server's addresses itself. To type the one its generated domains use, open its Advanced tab.";
 
 export interface UpdateServerAddressInput {
   id: string;

@@ -74,7 +74,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { instanceAdmin: true },
     description:
-      "Choose which kind of address (ipv4 | ipv6) the generated .deplo.site names of apps on this server carry; omit the family to go back to automatic. Every generated name already on the server is renamed at once, and the count of apps whose names moved is returned: each answers on its new name after its next deploy. Refused when the server has no address of that kind.",
+      "Choose which kind of address (ipv4 | ipv6), read automatically, the generated .deplo.site domains of apps on this server carry; omit the family to go back to automatic. Clears a typed address (setServerPreferredAddress). Every generated name already on the server is renamed at once, and the count of apps whose names moved is returned: each answers on its new name after its next deploy. Refused when the server has no address of that kind.",
     args: {
       id: t.arg.string({ required: true }),
       family: t.arg({ type: AddressFamilyEnum, required: false }),
@@ -86,7 +86,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { instanceAdmin: true },
     description:
-      "Choose the one address (from server.addresses, in use) the generated .deplo.site names of apps on this server carry; omit it to go back to Automatic. Any IPv4, private ones included, or a public IPv6. Clears setServerAddressFamily. Every generated name already on the server moves at once; returns the count of apps whose names moved.",
+      "Type the address the generated .deplo.site domains of apps on this server carry: any IPv4, or a public IPv6. Omit it to read it automatically again. Every generated domain already on the server moves at once; returns the count of apps whose domains moved.",
     args: {
       id: t.arg.string({ required: true }),
       address: t.arg.string({ required: false }),

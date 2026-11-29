@@ -65,7 +65,7 @@ export const FLEET: McpToolDef[] = [
     name: "update_server",
     title: "Change a server's role, teams or limits",
     description:
-      "Any of: role, teams, build fallback, which addresses it uses (automatic, IPv4 or IPv6 only, or one of its found addresses for generated names), deploy concurrency, timezone. Deplo finds its addresses; none is typed here.",
+      "Any of: role, teams, build fallback, the address its generated domains carry (its IPv4 or IPv6 read automatically, or one typed), deploy concurrency, timezone.",
     group: "Servers",
     requires: "instanceAdmin",
     idempotent: true,
@@ -79,13 +79,13 @@ export const FLEET: McpToolDef[] = [
         .enum(["ipv4", "ipv6", "automatic"])
         .optional()
         .describe(
-          "The addresses Deplo uses for it: automatic (every proven one; generated names on IPv4 when proven), IPv4 only, or IPv6 only.",
+          "Generated domains on its IPv4 or IPv6, read automatically; automatic picks IPv4 when the host has one.",
         ),
       preferredAddress: z
         .string()
         .optional()
         .describe(
-          'An address Deplo found and proved on it, for its generated names; "automatic" lets Deplo pick.',
+          'An IPv4 or public IPv6 typed by hand for its generated domains; "automatic" reads it again.',
         ),
       deployConcurrency: z.number().int().optional(),
       timezone: z.string().optional().describe("IANA zone."),
