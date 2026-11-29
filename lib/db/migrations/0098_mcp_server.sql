@@ -1,5 +1,5 @@
 -- The MCP server's two team switches (`/api/mcp`, protocol revision 2026-07-28).
--- See docs/adr/0021-the-mcp-server-is-a-first-party-route-not-a-plugin.md.
+-- See docs/adr/0021-the-mcp-server-is-a-first-party-route.md.
 --
 -- Deliberately JUST the columns: the `manage_mcp` backfill is 0099, because a
 -- backfill reads tables that a historical replay may not have created yet, while

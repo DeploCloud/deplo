@@ -15,7 +15,6 @@ import {
   sharedEnvVarTeams,
 } from "../db/schema/control-plane/env-vars";
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
-import { installedPlugins as installedPluginsTable } from "../db/schema/control-plane/integrations";
 import { currentIdentity } from "../auth/request-context";
 import {
   isInstanceAdmin,
@@ -23,7 +22,6 @@ import {
   setActiveTeam,
   teamsForUser,
 } from "../membership";
-import { pluginSlug, destroyPluginContainer } from "../plugins/runtime";
 import { mapLimit } from "../utils";
 import { withKeyedLock } from "./keyed-mutex";
 import { loadAppsByTeam } from "./app-graph-load";
@@ -121,7 +119,6 @@ export interface TeardownPlan {
   services: { id: string; slug: string; serverId: string }[];
   previewStacks?: { id: string; deployKey: string; serverId: string }[];
   databases: { id: string; host: string; serverId: string }[];
-  appSlugs: string[];
   backupSweeps?: {
     creds: DestinationWithSecrets;
     prefix: string;
@@ -203,9 +200,6 @@ export function teardownTeamResources(
         await teardownOrQueue(e).catch(() => false);
       });
     });
-    for (const slug of plan.appSlugs) {
-      await destroyPluginContainer(slug).catch(() => {});
-    }
   })().catch((e) =>
     console.warn(
       `[${tag}] background teardown failed: ${
@@ -271,21 +265,6 @@ export async function deleteTeam(teamId: string): Promise<void> {
         })
         .from(databasesTable)
         .where(eq(databasesTable.teamId, ctx.teamId));
-      const team = (
-        await db
-          .select({ slug: teamsTable.slug })
-          .from(teamsTable)
-          .where(eq(teamsTable.id, ctx.teamId))
-          .limit(1)
-      )[0];
-      const apps = await db
-        .select({
-          slug: installedPluginsTable.slug,
-          catalogId: installedPluginsTable.catalogId,
-        })
-        .from(installedPluginsTable)
-        .where(eq(installedPluginsTable.teamId, ctx.teamId));
-
       const viaServerId = services[0]?.serverId ?? databases[0]?.serverId ?? "";
       const destinationIds = (
         await db
@@ -345,9 +324,6 @@ export async function deleteTeam(teamId: string): Promise<void> {
         previewStacks,
         databases,
         backupSweeps,
-        appSlugs: apps.map(
-          (a) => a.slug || pluginSlug(a.catalogId, team?.slug ?? ""),
-        ),
       };
     },
   );
