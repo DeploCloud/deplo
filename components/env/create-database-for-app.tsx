@@ -129,6 +129,7 @@ export function CreateDatabaseForApp({
                 <FieldLabel
                   htmlFor="db-var"
                   info="Your app reads the connection string from this variable. Production only."
+                  docs="databases.connect"
                 >
                   Variable
                 </FieldLabel>
