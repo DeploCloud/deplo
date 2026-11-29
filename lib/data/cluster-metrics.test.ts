@@ -238,7 +238,9 @@ test("an App on one server reads exactly as it did: no shares, no server names, 
   assert.deepEqual(await asAdmin(() => getAppMetrics("prj_solo")), {
     ...second,
     unsupported: false,
-    instances: [{ ...container("deplo-solo", 9), replica: null }],
+    instances: [
+      { ...container("deplo-solo", 9), service: "solo", replica: null },
+    ],
   });
   assert.deepEqual(await asAdmin(() => getAppMetricsMarkers("prj_solo")), []);
 });
