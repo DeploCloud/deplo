@@ -217,9 +217,10 @@ const StoreResults = React.memo(function StoreResults({
         <div
           className={cn("grid gap-3", stories.length > 1 && "lg:grid-cols-2")}
         >
-          {stories.map(({ template, headline }) => (
+          {stories.map(({ template, headline }, i) => (
             <TemplateStory
               key={template.slug}
+              inverted={i === 0}
               template={template}
               headline={headline}
               placement={placement}

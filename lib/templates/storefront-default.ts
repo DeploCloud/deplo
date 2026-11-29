@@ -5,7 +5,7 @@ export const DEFAULT_STOREFRONT: Storefront = {
   stories: [
     {
       slug: "immich",
-      headline: "Your photo library, without the monthly plan",
+      headline: "Your photo library, no monthly plan",
     },
     {
       slug: "uptime-kuma",
