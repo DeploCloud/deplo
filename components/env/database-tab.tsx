@@ -12,6 +12,10 @@ import {
   type LinkTarget,
 } from "@/components/storage/database-link-form";
 import { gql, gqlAction } from "@/lib/graphql-client";
+import {
+  CreateDatabaseForApp,
+  type AppNewDatabase,
+} from "@/components/env/create-database-for-app";
 import { DEFAULT_LINK_KEY, type DatabaseReach } from "@/lib/databases/link";
 import type { DatabaseType } from "@/lib/types/database";
 
@@ -39,13 +43,26 @@ export function DatabaseTab({
 }) {
   const router = useRouter();
   const [options, setOptions] = React.useState<Option[] | null>(null);
+  const [create, setCreate] = React.useState<AppNewDatabase | null>(null);
 
   React.useEffect(() => {
     if (!active || options) return;
     let alive = true;
-    gql<{ appDatabaseOptions: Option[] }>(
+    gql<{
+      appDatabaseOptions: Option[];
+      appNewDatabase: AppNewDatabase | null;
+    }>(
       /* GraphQL */ `
         query ($appId: String!) {
+          appNewDatabase(appId: $appId) {
+            appName
+            appLogo
+            serverId
+            place
+            environment
+            onCluster
+            canExposePorts
+          }
           appDatabaseOptions(appId: $appId) {
             id
             name
@@ -60,7 +77,11 @@ export function DatabaseTab({
       `,
       { appId },
     )
-      .then((d) => alive && setOptions(d.appDatabaseOptions))
+      .then((d) => {
+        if (!alive) return;
+        setCreate(d.appNewDatabase);
+        setOptions(d.appDatabaseOptions);
+      })
       .catch(() => alive && setOptions([]));
     return () => {
       alive = false;
@@ -84,13 +105,32 @@ export function DatabaseTab({
       targets={targets ?? null}
       noun="database"
       bodyClassName={PANEL_BODY_MAX}
+      searchAction={
+        create && (
+          <CreateDatabaseForApp
+            appId={appId}
+            target={create}
+            takenKeys={appKeys}
+            onCreated={onDone}
+          />
+        )
+      }
       empty={
-        <EmptyState
-          icon={Database}
-          title="No databases"
-          description="Create a database in Storage, then connect it here."
-          className="py-10"
-        />
+        create ? (
+          <EmptyState
+            icon={Database}
+            title="No databases yet"
+            description={`Create one for ${create.appName} and it is connected at once.`}
+            className="py-10"
+          />
+        ) : (
+          <EmptyState
+            icon={Database}
+            title="No databases"
+            description="Create a database in Storage, then connect it here."
+            className="py-10"
+          />
+        )
       }
       onCancel={onDone}
       onConnect={async (databaseId, key) => {

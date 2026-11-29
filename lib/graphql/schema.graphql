@@ -455,6 +455,23 @@ type AppLinkOption {
 }
 
 """
+Where a database created from an app's variables goes: always the app's own server (or cluster) and Environment, so the app reaches it.
+"""
+type AppNewDatabase {
+  appLogo: String
+  appName: String
+  canExposePorts: Boolean
+
+  """"Project / Environment", null outside any."""
+  environment: String
+  onCluster: Boolean
+
+  """The app's server, or its cluster, by name."""
+  place: String
+  serverId: ID
+}
+
+"""
 An ephemeral deploy of one App for one open pull request, running as its own stack `deplo-<slug>__pr-<n>` with its own URL. Not an App and not an Environment.
 """
 type AppPreview {
@@ -2036,6 +2053,17 @@ input CreateBackupInput {
   schedule: String!
   targetKind: BackupTargetKind
   timezone: String
+}
+
+input CreateDatabaseForAppInput {
+  dbName: String
+  exposedPort: Int
+  exposedPublicly: Boolean
+  name: String!
+  password: String
+  type: DatabaseType!
+  username: String
+  version: String!
 }
 
 input CreateDatabaseInput {
@@ -4839,6 +4867,11 @@ type Mutation {
     targetKind: String!
   ): CronJob
   createDatabase(input: CreateDatabaseInput!): Database
+
+  """
+  Create a database on the app's own server (or cluster) and Environment, and connect it as `key`. Needs create_databases, and manage_env and reveal_secrets on the app; refused before anything is created.
+  """
+  createDatabaseForApp(appId: String!, input: CreateDatabaseForAppInput!, key: String!): Database
   createDestination(input: CreateDestinationInput!): BackupDestination
 
   """Add a custom environment to a Project container."""
@@ -6565,6 +6598,11 @@ type Query {
   Each move or failover of one app inside the metrics history window (oldest first), so a jump in a chart has its explanation beside it.
   """
   appMetricsMarkers(appId: String!): [MetricsMarker!]
+
+  """
+  Where a database created for this app would go. Null without create_databases, or manage_env and reveal_secrets on the app.
+  """
+  appNewDatabase(appId: String!): AppNewDatabase
 
   """Pull request previews for an app, plus why they may not work."""
   appPreviews(appId: ID!): AppPreviewsView

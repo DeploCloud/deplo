@@ -1,5 +1,11 @@
 import { builder } from "../builder";
+import { DatabaseRef } from "./database";
 import { DatabaseTypeEnum } from "./enums";
+import {
+  appNewDatabase,
+  createDatabaseForApp,
+  type AppNewDatabase,
+} from "@/lib/data/databases/create-for-app";
 import {
   connectDatabase,
   disconnectDatabase,
@@ -102,7 +108,55 @@ const DatabaseAppLinksRef = builder
     }),
   });
 
+const AppNewDatabaseRef = builder
+  .objectRef<AppNewDatabase>("AppNewDatabase")
+  .implement({
+    description:
+      "Where a database created from an app's variables goes: always the app's " +
+      "own server (or cluster) and Environment, so the app reaches it.",
+    fields: (t) => ({
+      appName: t.exposeString("appName"),
+      appLogo: t.exposeString("appLogo", { nullable: true }),
+      serverId: t.exposeID("serverId"),
+      place: t.exposeString("place", {
+        description: "The app's server, or its cluster, by name.",
+      }),
+      environment: t.exposeString("environment", {
+        nullable: true,
+        description: '"Project / Environment", null outside any.',
+      }),
+      onCluster: t.exposeBoolean("onCluster"),
+      canExposePorts: t.exposeBoolean("canExposePorts"),
+    }),
+  });
+
+const CreateDatabaseForAppInputType = builder.inputType(
+  "CreateDatabaseForAppInput",
+  {
+    fields: (t) => ({
+      name: t.string({ required: true }),
+      type: t.field({ type: DatabaseTypeEnum, required: true }),
+      version: t.string({ required: true }),
+      username: t.string({ required: false }),
+      dbName: t.string({ required: false }),
+      password: t.string({ required: false }),
+      exposedPublicly: t.boolean({ required: false }),
+      exposedPort: t.int({ required: false }),
+    }),
+  },
+);
+
 builder.queryFields((t) => ({
+  appNewDatabase: t.field({
+    type: AppNewDatabaseRef,
+    nullable: true,
+    authScopes: { loggedIn: true },
+    description:
+      "Where a database created for this app would go. Null without " +
+      "create_databases, or manage_env and reveal_secrets on the app.",
+    args: { appId: t.arg.string({ required: true }) },
+    resolve: (_r, { appId }) => appNewDatabase(appId),
+  }),
   appDatabaseOptions: t.field({
     type: [DatabaseLinkOptionRef],
     authScopes: { capability: "manage_env" },
@@ -124,6 +178,32 @@ builder.queryFields((t) => ({
 }));
 
 builder.mutationFields((t) => ({
+  createDatabaseForApp: t.field({
+    type: DatabaseRef,
+    authScopes: { capability: "create_databases" },
+    description:
+      "Create a database on the app's own server (or cluster) and Environment, " +
+      "and connect it as `key`. Needs create_databases, and manage_env and " +
+      "reveal_secrets on the app; refused before anything is created.",
+    args: {
+      appId: t.arg.string({ required: true }),
+      key: t.arg.string({ required: true }),
+      input: t.arg({ type: CreateDatabaseForAppInputType, required: true }),
+    },
+    resolve: (_r, { appId, key, input }) =>
+      createDatabaseForApp({
+        appId,
+        key,
+        name: input.name,
+        type: input.type,
+        version: input.version,
+        username: input.username ?? undefined,
+        dbName: input.dbName ?? undefined,
+        password: input.password ?? undefined,
+        exposedPublicly: input.exposedPublicly ?? undefined,
+        exposedPort: input.exposedPort ?? undefined,
+      }),
+  }),
   connectDatabase: t.field({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
