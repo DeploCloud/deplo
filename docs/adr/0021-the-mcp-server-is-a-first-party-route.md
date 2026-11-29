@@ -1,10 +1,6 @@
-# ADR-0021: The MCP server is a first-party route, not a plugin
+# ADR-0021: The MCP server is a first-party route
 
 - **Status**: Accepted - 2026-08-12.
-- **Amends**: [ADR-0013](0013-plugins-are-deferred-and-the-mcp-plugin-is-withdrawn.md), decision 3
-  ("the MCP plugin is withdrawn entirely"). That withdrawal stands: the _plugin_ is gone and is not
-  coming back in that shape. This ADR records what replaces it and why the four objections that
-  killed it do not apply to a route.
 - **Builds on**: [ADR-0015](0015-an-api-token-is-a-principal-with-its-own-capabilities.md) - the
   MCP server introduces no credential of its own.
 - **Constrains**: `lib/mcp/*`, `app/api/mcp/route.ts`, `app/(dashboard)/settings/mcp/*`.
@@ -16,21 +12,18 @@ needs - 306 GraphQL root fields behind bearer tokens with 45 fine-grained Capabi
 not have was a way for an agent to _find_ them: every client had to hand-write GraphQL against a
 4,000-line schema.
 
-An MCP server shipped once, in August 2026, and was withdrawn eleven days before this one. It was a
-**Plugin**: a relay container running on the control-plane host, installed from a catalog that
-defaulted to a private dev box, reached through a nav entry every `manage_infra` holder saw on first
-run. ADR-0013 named four reasons it did not hold up. None of them is about MCP:
+It ships as a route inside the control plane, not as anything installed beside it:
 
-| ADR-0013's objection                     | Why it does not apply here                                                                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A settings surface on the first-run path | One entry inside `/settings`, gated on a Capability most members do not hold. Nothing on the first-run path, no nav section, no catalog.                           |
-| Nobody was going to install it           | Nothing to install. The endpoint exists; connecting is one copied line.                                                                                            |
-| The catalog defaulted to a private host  | There is no catalog and no outbound call.                                                                                                                          |
-| The runtime owned the Docker socket      | No container and no socket. The route runs in the control plane and reaches hosts the way everything else does - `lib/data/*` → `connectAgent`, ADR-0006 unbroken. |
+- **Nothing on the first-run path.** One entry inside `/settings`, gated on a Capability most
+  members do not hold. No nav section, no catalog.
+- **Nothing to install.** The endpoint exists; connecting is one copied line.
+- **No outbound call**, and no catalog to fetch.
+- **No container and no socket.** The route runs in the control plane and reaches hosts the way
+  everything else does - `lib/data/*` → `connectAgent`, ADR-0006 unbroken.
 
-The remaining ADR-0013 constraint, "who is it for", is answered plainly: **the expert audience**,
-behind an opt-in surface, off the first-run path - while the connect flow itself is built to the
-non-expert bar, because copying one line is the whole product here.
+It is for **the expert audience**, behind an opt-in surface, off the first-run path - while the
+connect flow itself is built to the non-expert bar, because copying one line is the whole product
+here.
 
 ## Decision
 
@@ -89,8 +82,6 @@ non-expert bar, because copying one line is the whole product here.
 
 ## Considered options
 
-- **Revive the plugin**: rejected - it is the shape ADR-0013 withdrew, and the objections about the
-  socket and the catalog are structural, not cosmetic.
 - **One `graphql` passthrough tool** (query string in, JSON out): rejected as the _only_ surface -
   it never goes stale, but it makes the model author GraphQL against a 4,000-line schema, burns
   context on the SDL and produces bad errors on smaller models. Reconsider as an _additional_
@@ -123,5 +114,3 @@ non-expert bar, because copying one line is the whole product here.
   every document against the generated SDL, which is how a renamed field becomes a failing test
   rather than every tool at once quietly answering "Cannot query field" - the exact failure mode
   `docs/api/graphql.md` had been living with.
-- ADR-0013's `lib/plugins/*` remains dormant. Nothing here touches it, and the reserved
-  `/plugins/<slug>` path is untouched.

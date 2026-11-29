@@ -1,7 +1,7 @@
 # ADR-0022: The OAuth consent screen mints an API token
 
 - **Status**: Accepted - 2026-08-12.
-- **Resolves**: [ADR-0021](0021-the-mcp-server-is-a-first-party-route-not-a-plugin.md), "Considered
+- **Resolves**: [ADR-0021](0021-the-mcp-server-is-a-first-party-route.md), "Considered
   options" → _"OAuth 2.1 / Protected Resource Metadata: deferred, not rejected"_. That deferral is
   now closed; everything else ADR-0021 decided stands unchanged.
 - **Builds on**: [ADR-0015](0015-an-api-token-is-a-principal-with-its-own-capabilities.md) and

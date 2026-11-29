@@ -248,8 +248,7 @@ the token holds (ADR-0021). Beside the curated tools sit two **escape hatch** to
 `graphql_query` and `graphql_mutate`, which run a document the agent wrote against the same schema
 and the same gates, so the MCP surface covers the whole API; they refuse any root field that returns
 a credential or runs a command (ADR-0030).
-_Avoid_: MCP plugin (the withdrawn container relay, ADR-0013), MCP token / `MCP_BEARER` (there
-is no such credential), connector.
+_Avoid_: MCP token / `MCP_BEARER` (there is no such credential), connector.
 
 **Connected client**:
 A web AI app (Claude, ChatGPT) that a member has authorised to drive their teams over the **MCP
@@ -262,57 +261,6 @@ has registered but has never been approved holds nothing and reaches nothing.
 _Avoid_: connector, OAuth app, integration, MCP client (that is the software talking the protocol,
 not the thing Deplo has a row for), "connected app".
 
-### Plugins
-
-> **Deferred, not a live feature (ADR-0013).** Plugins have no UI, no GraphQL surface and no
-> catalog client today. The terms below describe the ground the feature returns on - the
-> `installed_plugins` table, `lib/plugins/*`, and the reserved `/plugins/<slug>` path, not
-> anything a user can reach. Don't build against them until ADR-0013's open questions are
-> settled; do keep using the words, so the revival doesn't invent a second vocabulary.
-
-**Plugin**:
-An optional, self-contained feature a team **installs** from a **plugin repository** to
-extend the platform. An installed plugin is a **host-managed container**
-(Deplo owns the container lifecycle → real start/stop/restart + true status), but it is
-**not an "App"**: it never appears on the Overview, in the app count, or the
-`apps` API. It is platform infrastructure that happens to run a container, like Traefik.
-It is **not** deployed through the deploy pipeline and gets **no per-plugin
-domain, sslip.io, or TLS cert**; when a plugin needs to be reached it is served on the **plugin
-path** under Deplo's own public URL. Its **status is never stored** - it is read
-**live** from the container, computed rather than managed. The UI never touches Docker:
-status and start/stop flow **UI → GraphQL → data layer → the host**, never UI → socket.
-_Avoid_: App (a plugin runs on host container machinery but is never an App, nor a
-Project container), extension, add-on. (The container/label identity `deplo-app-<slug>` and
-the `app_` id prefix persist for compatibility, but the concept is a **Plugin**.)
-
-**Plugin repository**:
-The remote, online catalog of installable plugins (`catalog.json` + per-plugin manifests) an
-operator points Deplo at. Deplo fetches it read-only and treats a manifest's `image` and `env`
-as **opaque** - validated for shape, never evaluated. The source of every plugin's image and
-manifest. Distinct from **Templates**, which are one-click compose stacks Deplo deploys as
-Apps; both are fetched from outside. **Which repository Deplo would ship pointing at is
-undecided** (ADR-0013) - the former default was a private host and has been removed.
-_Avoid_: app store, marketplace, registry (that is a container-image credential).
-
-**Plugin path**:
-The route under Deplo's **own public URL** at which a reachable plugin is served (e.g.
-`https://<deplo>/plugins/<slug>/…`), reusing Deplo's existing TLS. Deliberately **not** a
-per-plugin domain, sslip.io name, or `Domain` row - a plugin never gets its own cert. The path
-stays **reserved** while the feature is deferred: no dashboard route may claim `/plugins/*`.
-_Avoid_: plugin domain, plugin URL (it is a path on Deplo's domain, not a domain of its own),
-route (reserved for Traefik service routes).
-
-**Event**:
-Something that happened at a known Deplo lifecycle point (e.g. a deployment succeeded or
-failed), emitted by the control plane and delivered **observe-only** to subscriber plugins -
-fire-and-forget with retries, never blocking. A plugin reacts by calling the capability-scoped
-API back; it can _observe and then act_, but it can **never veto or pause** a pipeline. This
-is how a plugin "does things when something happens." Blocking gates (a true pre-deploy veto)
-are deliberately **out of scope** and reserved for a future ADR. _(Not built - deferred with
-the rest of the feature.)_
-_Avoid_: hook (implies blocking/in-process), webhook (that is the delivery mechanism, not
-the event), trigger.
-
 ### Structure
 
 **App**:
@@ -324,8 +272,7 @@ team top level, inside a **Folder**, and/or belong to a
 not migrated). The agent wire (`deplo.project=<id>` label, `deplo-<slug>` stack naming) also
 keeps the legacy token - it carries the App id.
 _Avoid_: service (that is now a **compose service** inside a stack, or a Traefik route),
-project (that is now the **container**), plugin (reserved for an installed **Plugin**),
-component (a compose service inside one stack).
+project (that is now the **container**), component (a compose service inside one stack).
 
 **App status**:
 `apps.status` is **INTENT**, the last thing the control plane was _asked_ to do, never an
@@ -681,8 +628,7 @@ switch. Distinct from **automatic deployments** (deploy-on-push), which a GitHub
 **Git connection** drives by registering its own push webhook; an app with neither (a bare
 Repository URL, a plain git server) has the deploy hook as its ONLY automatic trigger, which is
 why the UI hides the hook exactly when a provider already triggers the app and not before.
-_Avoid_: webhook on its own (ambiguous with the inbound provider webhook and with a plugin
-**Event**'s delivery), deploy key (that is an SSH credential), trigger URL.
+_Avoid_: webhook on its own (ambiguous with the inbound provider webhook), deploy key (that is an SSH credential), trigger URL.
 
 **Build server** (beta):
 A **server** that COMPILES for machines it does not run on. It exists because a host
