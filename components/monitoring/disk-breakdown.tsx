@@ -5,12 +5,13 @@ import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DB_LOGOS } from "@/components/storage/db-engines";
 import { CleanupNowButton } from "@/components/monitoring/cleanup-now-button";
+import { useKeptQuery } from "@/components/monitoring/tab-memory";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   diskSlices,
   type DiskSlice,
   type DiskWorkloadRow,
 } from "@/components/monitoring/disk-slices";
-import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseType } from "@/lib/types/database";
 import { cn, friendlyBytes } from "@/lib/utils";
 
@@ -59,41 +60,33 @@ export function DiskBreakdown({
   total: number;
   pct: number;
 }) {
-  const [usage, setUsage] = React.useState<{
-    id: string;
-    data: Usage | null;
-  } | null>(null);
-
-  React.useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const res = await gqlAction<{ serverDiskUsage: Usage | null }>(QUERY, {
-        serverId,
-      });
-      if (active && res.ok && res.data)
-        setUsage({ id: serverId, data: res.data.serverDiskUsage });
-    };
-    void load();
-    const iv = setInterval(load, POLL_MS);
-    return () => {
-      active = false;
-      clearInterval(iv);
-    };
-  }, [serverId]);
-
-  const data = usage?.id === serverId ? usage.data : undefined;
-  const slices = diskSlices({
-    workloads: data?.workloads ?? [],
-    cleanable: data?.cleanableBytes ?? null,
-    used,
-    total,
-  });
+  const data = useKeptQuery<{ serverDiskUsage: Usage | null }>(
+    QUERY,
+    { serverId },
+    POLL_MS,
+  )?.serverDiskUsage;
+  // Until the first answer the split is unknown, not all system.
+  const slices =
+    data === undefined
+      ? []
+      : diskSlices({
+          workloads: data?.workloads ?? [],
+          cleanable: data?.cleanableBytes ?? null,
+          used,
+          total,
+        });
 
   return (
     <div className="space-y-3">
       <div className="flex flex-col items-center gap-x-12 gap-y-6 py-2 md:flex-row">
         <Ring slices={slices} total={total} pct={pct} />
         <div className="w-full min-w-0 flex-1 divide-y divide-border">
+          {data === undefined &&
+            [0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex min-h-11 items-center py-1.5">
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+            ))}
           {slices.map((s) => (
             <Row
               key={s.key}
@@ -148,6 +141,17 @@ function Ring({
   return (
     <div className="relative size-60 shrink-0">
       <svg viewBox="0 0 240 240" className="size-full" aria-hidden>
+        {slices.length === 0 && (
+          <circle
+            cx="120"
+            cy="120"
+            r={R}
+            fill="none"
+            stroke="var(--muted)"
+            strokeWidth={STROKE}
+            className="animate-pulse"
+          />
+        )}
         {slices.map((s, i) => {
           const len = lens[i];
           const offset = starts[i];

@@ -28,6 +28,24 @@ export function pollIntervalFor(timestamps: readonly number[]): number {
 export const STALE_AFTER_MS = GAP_MS;
 export const MAX_POINTS = 1200;
 
+/** Both runs of samples as one, oldest first, one sample per instant. */
+export function mergeSamples<T extends { ts: number }>(
+  prev: readonly T[],
+  next: readonly T[],
+): T[] {
+  const byTs = new Map<number, T>();
+  for (const s of [...prev, ...next]) byTs.set(s.ts, s);
+  return [...byTs.values()].sort((a, b) => a.ts - b.ts).slice(-MAX_POINTS);
+}
+
+/** The newest row per server, so a row kept from an earlier visit never hides a fresher one. */
+export function newestRows<T extends { serverId: string; ts: number }>(
+  rows: readonly T[],
+): Record<string, T> {
+  const sorted = [...rows].sort((a, b) => a.ts - b.ts);
+  return Object.fromEntries(sorted.map((r) => [r.serverId, r]));
+}
+
 export const WINDOWS = [
   { label: "1m", ms: 60_000 },
   { label: "5m", ms: 300_000 },
