@@ -7,10 +7,12 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import {
+  isLoopbackIp,
   isWildcardIp,
   rehostWildcard,
   wildcardEmbeddedIp,
 } from "../../deploy/domains";
+import { parseHostAddress } from "../../host-address";
 import { recordActivity } from "../activity";
 import { syncProductionUrl } from "../domains/primary-domain";
 import { repointRedirects } from "../domains/www-pairing";
@@ -56,7 +58,7 @@ export async function rehostServerDomains(
   return moved.size;
 }
 
-/** Which kind of address this server's generated names carry; null goes back to automatic. */
+/** Generated domains on the server's IPv4 or IPv6, read automatically; clears a typed address. */
 export async function setServerAddressFamily(
   id: string,
   family: AddressFamily | null,
@@ -76,30 +78,18 @@ export async function setServerAddressFamily(
     const choices = await serverAddressChoices(next);
     if (!choices[family])
       throw new Error(
-        `${server.name} has no ${LABEL[family]} address Deplo can use, so its generated addresses cannot move there.`,
+        `${server.name} has no ${LABEL[family]} address Deplo can use, so its generated domains cannot move there.`,
       );
   }
-  const [fromIp, toIp] = await Promise.all([
-    serverWildcardIp(server),
-    serverWildcardIp(next),
-  ]);
-
-  await getDb()
-    .update(serversTable)
-    .set({ generatedAddressFamily: family, preferredAddress: null })
-    .where(eq(serversTable.id, id));
-  const appsMoved =
-    fromIp && toIp && fromIp !== toIp
-      ? await rehostServerDomains(id, fromIp, toIp)
-      : 0;
-
-  // The zone's records and glue, and the domain hints, follow the family too.
-  await (await import("./address-checks")).followAddresses(id, toIp);
+  const appsMoved = await moveTo(server, next, {
+    generatedAddressFamily: family,
+    preferredAddress: null,
+  });
   await recordActivity(
     "server",
     family
-      ? `Set ${server.name} to use ${LABEL[family]} only`
-      : `Set ${server.name} to use its addresses automatically`,
+      ? `Set the generated domains on ${server.name} to its ${LABEL[family]}`
+      : `Left ${server.name} to pick the address of its generated domains automatically`,
     user.name,
     null,
     teamId,
@@ -107,57 +97,51 @@ export async function setServerAddressFamily(
   return { server: (await getServerById(id))!, appsMoved };
 }
 
-/** The one address this server's generated names carry, or null for automatic; they move with it. */
+/** Generated domains on an IPv4 or IPv6 an admin typed; null goes back to the automatic one. */
 export async function setServerPreferredAddress(
   id: string,
   address: string | null,
 ): Promise<{ server: Server; appsMoved: number }> {
   const { teamId, user, server } = await requireAdminServer(id);
-  const chosen = address?.trim() || null;
-  if (chosen === server.preferredAddress && !server.generatedAddressFamily)
-    return { server, appsMoved: 0 };
-  if (chosen) {
-    if (!isWildcardIp(chosen))
-      throw new Error(
-        `${chosen} cannot carry a generated address. Pick any IPv4 or a public IPv6.`,
-      );
-    const { publishedServerAddresses } = await import("./address-checks");
-    const all = await publishedServerAddresses(id, Date.now(), {
-      includePrivate: true,
-    });
-    if (!all?.v4.includes(chosen) && !all?.v6.includes(chosen))
-      throw new Error(
-        `${chosen} does not reach ${server.name}, so its generated addresses cannot move there.`,
-      );
-  }
+  const typed = address?.trim() ? parseHostAddress(address) : null;
+  if (address?.trim() && (!typed || typed.kind === "hostname"))
+    throw new Error(MANUAL_ADDRESS_ERROR);
+  const chosen = typed?.host ?? null;
+  if (chosen && (!isWildcardIp(chosen) || isLoopbackIp(chosen)))
+    throw new Error(MANUAL_ADDRESS_ERROR);
+  if (chosen === server.preferredAddress) return { server, appsMoved: 0 };
 
-  const next = {
-    ...server,
-    preferredAddress: chosen,
-    generatedAddressFamily: null,
-  };
+  const next = { ...server, preferredAddress: chosen };
+  const appsMoved = await moveTo(server, next, { preferredAddress: chosen });
+  await recordActivity(
+    "server",
+    chosen
+      ? `Set the generated domains on ${server.name} to ${chosen}`
+      : `Left ${server.name} to pick the address of its generated domains automatically`,
+    user.name,
+    null,
+    teamId,
+  );
+  return { server: (await getServerById(id))!, appsMoved };
+}
+
+const MANUAL_ADDRESS_ERROR =
+  "Enter an IPv4 address like 203.0.113.7 or a public IPv6 address like 2001:db8::1.";
+
+async function moveTo(
+  server: Server,
+  next: Server,
+  set: Partial<Pick<Server, "generatedAddressFamily" | "preferredAddress">>,
+): Promise<number> {
   const [fromIp, toIp] = await Promise.all([
     serverWildcardIp(server),
     serverWildcardIp(next),
   ]);
   await getDb()
     .update(serversTable)
-    .set({ preferredAddress: chosen, generatedAddressFamily: null })
-    .where(eq(serversTable.id, id));
-  const appsMoved =
-    fromIp && toIp && fromIp !== toIp
-      ? await rehostServerDomains(id, fromIp, toIp)
-      : 0;
-
-  await (await import("./address-checks")).followAddresses(id, toIp);
-  await recordActivity(
-    "server",
-    chosen
-      ? `Set ${server.name} to use ${chosen} for its generated addresses`
-      : `Set ${server.name} to use its addresses automatically`,
-    user.name,
-    null,
-    teamId,
-  );
-  return { server: (await getServerById(id))!, appsMoved };
+    .set(set)
+    .where(eq(serversTable.id, server.id));
+  return fromIp && toIp && fromIp !== toIp
+    ? rehostServerDomains(server.id, fromIp, toIp)
+    : 0;
 }

@@ -1912,6 +1912,13 @@
       "when": 1796072200001,
       "tag": "0283_server_preferred_address",
       "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1796072260001,
+      "tag": "0284_drop_server_addresses",
+      "breakpoints": true
     }
   ]
 }

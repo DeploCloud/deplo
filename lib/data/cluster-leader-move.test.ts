@@ -6,10 +6,7 @@ import { eq } from "drizzle-orm";
 import type { TestDb } from "../db/test-harness";
 import { TEAM_B, USER_1 } from "./identity-test-helpers";
 import { SERVER_1 } from "./app-graph-test-helpers";
-import {
-  serverAddresses,
-  servers as serversTable,
-} from "../db/schema/control-plane/servers";
+import { servers as serversTable } from "../db/schema/control-plane/servers";
 import type { FakeClusterHost } from "../infra/agent-client/cluster-test-helpers";
 import { createCluster } from "./clusters/manage";
 import { ensureClusterLeader, getClusterLeader } from "./clusters/leader";
@@ -20,8 +17,7 @@ import {
   reconcileRetiredLeaders,
 } from "./clusters/leader-move";
 import { getClusterById } from "./clusters/roster";
-import { followAddresses } from "./servers/address-checks";
-import { nowIso } from "../ids";
+import { followServerAddress } from "./clusters/relay";
 import { keyFingerprint } from "./clusters/bundles";
 import {
   leaderLab,
@@ -250,16 +246,12 @@ test("a new address for the leader's server moves the relay's door, and every me
   hosts.srv_4.proxy.yaml = TRAEFIK;
   await asAdmin(() => moveClusterLeader(cluster.id, "srv_4"));
 
-  // Deplo found and proved the server's new public address: its row, and the relay's door, follow.
-  await db.insert(serverAddresses).values({
-    serverId: "srv_4",
-    address: "203.0.113.44",
-    origin: "machine",
-    seenAt: nowIso(),
-    checkedAt: nowIso(),
-    provenAt: nowIso(),
-  });
-  await asAdmin(() => followAddresses("srv_4", "10.0.0.4"));
+  // The server's row moved to its new public address: the relay's door follows.
+  await db
+    .update(serversTable)
+    .set({ ip: "203.0.113.44", host: "203.0.113.44" })
+    .where(eq(serversTable.id, "srv_4"));
+  await asAdmin(() => followServerAddress("srv_4"));
 
   assert.match(
     hosts.srv_4.proxy.yaml,

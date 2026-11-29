@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
-import { Globe, Loader2 } from "lucide-react";
+import { Globe } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -15,219 +16,183 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ConfirmAction } from "@/components/shared/confirm-action";
-import { Countdown, useEvery } from "@/components/shared/live-state";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ServerSummary } from "../server-detail-tabs";
 
-// The server's addresses, found and proven by Deplo, and the one choice left: which one its generated addresses use (ADR-0050).
+type Mode = "ipv4" | "ipv6" | "manual";
 
-const AUTOMATIC = "__auto__";
-const LEAVES_AFTER_MS = 30 * 60_000;
+interface Choices {
+  ipv4: string | null;
+  ipv6: string | null;
+  inUse: string | null;
+}
 
-export type ServerAddressView = {
-  address: string;
-  family: "ipv4" | "ipv6";
-  isPrivate: boolean;
-  state: "inUse" | "leaving" | "checking" | "notChecked" | "notUsed";
-  problem: string;
-  leavesAt: string | null;
-};
-
-const BADGE: Record<ServerAddressView["state"], string> = {
-  inUse: "In use",
-  leaving: "Failing",
-  checking: "Checking",
-  notChecked: "Not checked",
-  notUsed: "Not used",
-};
-
-// What a generated address can carry: any IPv4 it reaches, or a public IPv6.
-const canCarry = (a: ServerAddressView) =>
-  (a.state === "inUse" || a.state === "leaving") &&
-  (a.family === "ipv4" || !a.isPrivate);
+const kindOf = (address: string | null | undefined): Mode =>
+  address?.includes(":") ? "ipv6" : "ipv4";
 
 export function AddressFamilyPanel({ server }: { server: ServerSummary }) {
   const router = useRouter();
-  const current =
-    server.preferredAddress ?? server.generatedAddressFamily ?? AUTOMATIC;
-  const [asked, setAsked] = React.useState<string | null>(null);
-  const [addresses, setAddresses] = React.useState<ServerAddressView[] | null>(
-    server.addresses ?? null,
-  );
+  const saved: Mode = server.preferredAddress
+    ? "manual"
+    : (server.generatedAddressFamily ?? kindOf(server.generatedAddress));
+  // What the last change here set, until the refreshed server says it too.
+  const [done, setDone] = React.useState<Mode | null>(null);
+  const [prevSaved, setPrevSaved] = React.useState(saved);
+  if (saved !== prevSaved) {
+    setPrevSaved(saved);
+    setDone(null);
+  }
+  const effective = done ?? saved;
+  const [editing, setEditing] = React.useState(false);
+  const [typed, setTyped] = React.useState(server.preferredAddress ?? "");
+  const [asked, setAsked] = React.useState<{
+    mode: Mode;
+    address: string;
+  } | null>(null);
+  const [choices, setChoices] = React.useState<Choices | null>(null);
 
   const load = React.useCallback(async () => {
     const res = await gqlAction<{
-      server: { addresses: ServerAddressView[] } | null;
+      server: { generatedAddresses: Choices } | null;
     }>(
       /* GraphQL */ `
-        query ServerAddresses($id: String!) {
+        query ServerGeneratedAddresses($id: String!) {
           server(id: $id) {
-            addresses {
-              address
-              family
-              isPrivate
-              state
-              problem
-              leavesAt
+            generatedAddresses {
+              ipv4
+              ipv6
+              inUse
             }
           }
         }
       `,
       { id: server.id },
     );
-    if (res.ok && res.data?.server) setAddresses(res.data.server.addresses);
+    if (res.ok && res.data?.server)
+      setChoices(res.data.server.generatedAddresses);
   }, [server.id]);
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!server.addresses) void load();
-  }, [load, server.addresses]);
-  // Checked every 2 minutes on Deplo's side; the card follows on its own.
-  useEvery(10_000, () => void load());
+    void load();
+  }, [load]);
 
-  const choices = (addresses ?? []).filter(canCarry);
-  const askedPrivate = addresses?.some(
-    (a) => a.address === asked && a.isPrivate,
-  );
+  const shown: Mode = asked?.mode ?? (editing ? "manual" : effective);
+
+  function pick(next: string) {
+    const m = next as Mode;
+    setEditing(m === "manual");
+    const address = m === "manual" ? null : choices?.[m];
+    if (m !== effective && address) setAsked({ mode: m, address });
+  }
+
+  const found = (kind: "ipv4" | "ipv6") =>
+    choices ? (choices[kind] ?? "not found") : "checking";
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Globe className="size-4" />
-          Addresses
+          Generated domains
           <InfoTip
-            content={
-              <>
-                Deplo finds this server&apos;s addresses and uses one once it
-                reaches the server. Nobody types one.
-              </>
-            }
+            content="Pick IPv6 when visitors reach this server over IPv6 only, or type the address when it sits behind a router."
             docs="servers.generatedAddresses"
           />
         </CardTitle>
+        <p className="mt-1 text-sm text-muted-foreground">
+          The IP address your apps&apos; free *.deplo.site domains point at.
+        </p>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {addresses === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Reading its addresses
-          </p>
-        ) : addresses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Deplo is finding this server&apos;s addresses.
-          </p>
-        ) : (
-          <ul className="space-y-3">
-            {addresses.map((a) => (
-              <li key={a.address} className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 truncate font-mono text-sm">
-                    {a.address}
-                  </span>
-                  <Badge
-                    variant={a.state === "inUse" ? "secondary" : "outline"}
-                  >
-                    {a.state === "checking" && (
-                      <Loader2 className="size-3 animate-spin" />
-                    )}
-                    {BADGE[a.state]}
-                  </Badge>
-                  {a.address === server.generatedAddress && (
-                    <Badge variant="info">Primary</Badge>
-                  )}
-                  {a.isPrivate && <Badge variant="outline">Private</Badge>}
-                </div>
-                {a.problem && (
-                  <p className="text-xs text-muted-foreground">{a.problem}</p>
-                )}
-                {a.state === "leaving" && a.leavesAt && (
-                  <Countdown
-                    until={a.leavesAt}
-                    total={LEAVES_AFTER_MS}
-                    label="Leaves unless it reaches the server again"
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-          <div className="flex items-center gap-1.5 text-sm">
-            Generated addresses
-            <InfoTip content="The address in this server's generated addresses. Automatic uses a reachable IPv4, else IPv6. A private one answers only inside its network." />
-          </div>
-          <Select
-            value={current}
-            onValueChange={(next) => next !== current && setAsked(next)}
+      <CardContent className="space-y-3">
+        <Select value={shown} onValueChange={pick}>
+          <SelectTrigger
+            className="w-full sm:w-auto sm:min-w-80"
+            aria-label="Address of the generated domains"
           >
-            <SelectTrigger
-              className="w-full sm:w-72"
-              aria-label="Address its generated addresses use"
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(["ipv4", "ipv6"] as const).map((kind) => (
+              <SelectItem key={kind} value={kind} disabled={!choices?.[kind]}>
+                Automatic {kind === "ipv4" ? "IPv4" : "IPv6"}
+                <span className="ml-2 font-mono text-muted-foreground">
+                  {found(kind)}
+                </span>
+              </SelectItem>
+            ))}
+            <SelectItem value="manual">Manual</SelectItem>
+          </SelectContent>
+        </Select>
+        {shown === "manual" && (
+          <form
+            className="flex flex-col gap-2 sm:flex-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setAsked({ mode: "manual", address: typed.trim() });
+            }}
+          >
+            <Input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="203.0.113.7 or 2001:db8::1"
+              aria-label="IP address"
+              className="font-mono sm:w-80"
+              autoFocus={editing}
+            />
+            <Button
+              type="submit"
+              disabled={
+                !typed.trim() || typed.trim() === server.preferredAddress
+              }
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={AUTOMATIC}>Automatic</SelectItem>
-              {server.generatedAddressFamily && !server.preferredAddress && (
-                <SelectItem value={server.generatedAddressFamily} disabled>
-                  {server.generatedAddressFamily === "ipv6"
-                    ? "IPv6 only"
-                    : "IPv4 only"}
-                </SelectItem>
-              )}
-              {choices.map((a) => (
-                <SelectItem key={a.address} value={a.address}>
-                  <span className="font-mono">{a.address}</span>
-                  {a.isPrivate && <Badge variant="outline">Private</Badge>}
-                </SelectItem>
-              ))}
-              {server.preferredAddress &&
-                !choices.some((a) => a.address === server.preferredAddress) && (
-                  <SelectItem value={server.preferredAddress} disabled>
-                    <span className="font-mono">{server.preferredAddress}</span>
-                  </SelectItem>
-                )}
-            </SelectContent>
-          </Select>
-        </div>
-        <ConfirmAction
-          open={asked !== null}
-          onOpenChange={(v) => !v && setAsked(null)}
-          title={
-            asked === AUTOMATIC
-              ? `Pick ${server.name}'s address automatically?`
-              : `Use ${asked} on ${server.name}?`
-          }
-          description={
-            askedPrivate
-              ? "Its generated addresses move there now, and answer only inside its private network."
-              : "Its generated addresses move there now."
-          }
-          confirmLabel="Change"
-          variant="default"
-          successMessage="Addresses updated"
-          onConfirm={async () => {
-            const next = asked ?? AUTOMATIC;
-            const res = await gqlAction<{ setServerPreferredAddress: number }>(
-              /* GraphQL */ `
-                mutation SetServerPreferredAddress(
-                  $id: String!
-                  $address: String
-                ) {
-                  setServerPreferredAddress(id: $id, address: $address)
-                }
-              `,
-              { id: server.id, address: next === AUTOMATIC ? null : next },
-            );
-            if (res.ok) {
-              setAsked(null);
-              await load();
-              router.refresh();
-            }
-            return res;
-          }}
-        />
+              Save
+            </Button>
+          </form>
+        )}
       </CardContent>
+      <ConfirmAction
+        open={asked !== null}
+        onOpenChange={(v) => !v && setAsked(null)}
+        title={`Point ${server.name}'s generated domains at ${asked?.address}?`}
+        description="Every *.deplo.site domain of its apps changes to the new address now."
+        confirmLabel="Change"
+        variant="default"
+        successMessage="Generated domains updated"
+        onConfirm={async () => {
+          const manual = asked?.mode === "manual";
+          const res = manual
+            ? await gqlAction(
+                /* GraphQL */ `
+                  mutation SetServerPreferredAddress(
+                    $id: String!
+                    $address: String
+                  ) {
+                    setServerPreferredAddress(id: $id, address: $address)
+                  }
+                `,
+                { id: server.id, address: asked?.address },
+              )
+            : await gqlAction(
+                /* GraphQL */ `
+                  mutation SetServerAddressFamily(
+                    $id: String!
+                    $family: AddressFamily
+                  ) {
+                    setServerAddressFamily(id: $id, family: $family)
+                  }
+                `,
+                { id: server.id, family: asked?.mode },
+              );
+          if (res.ok) {
+            setDone(asked?.mode ?? null);
+            setEditing(false);
+            await load();
+            router.refresh();
+          }
+          return res;
+        }}
+      />
     </Card>
   );
 }

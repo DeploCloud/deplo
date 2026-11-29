@@ -516,7 +516,7 @@ export interface AgentConnection {
   setLinkAddresses(pair: LinkAddresses): Promise<LinkAddresses>;
   /** Closes the agent's own port for good; it takes this over its agent link only (ADR-0040). */
   stopListening(): Promise<void>;
-  /** Needs `address.prove` (ADR-0050): what tells this server apart, so Deplo can prove an address reaches it. */
+  /** Needs `address.prove`: what tells this server's proxy apart, so a proxy restart sees it answer again. */
   proveAddresses(echoUrl: string): Promise<{
     proxyCertificateSha256: string;
     trafficAddresses: string[];

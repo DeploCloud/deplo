@@ -35,7 +35,6 @@ import { ServerClusterState } from "./server-cluster-state";
 import { LeftByAnotherDeploNote } from "./left-by-another-deplo";
 import { leftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 import { diskWarnings } from "@/lib/data/servers/disk-full";
-import { serverAddressViews } from "@/lib/data/servers/address-checks";
 import { serverWildcardIp } from "@/lib/data/servers/addresses";
 
 export async function generateMetadata(
@@ -70,7 +69,6 @@ export default async function ServerDetailPage(
     workloads,
     agentUpdate,
     advice,
-    addresses,
     generatedAddress,
   ] = await Promise.all([
     getServerTeamIds(id),
@@ -80,7 +78,6 @@ export default async function ServerDetailPage(
     listServerWorkloads(id),
     serverAgentUpdate(id),
     offlineAdvice(server),
-    serverAddressViews(id),
     serverWildcardIp(server).catch(() => null),
   ]);
 
@@ -212,7 +209,6 @@ export default async function ServerDetailPage(
             buildFallback: isBuildFallbackServer(hydrated),
             generatedAddressFamily: hydrated.generatedAddressFamily,
             preferredAddress: hydrated.preferredAddress,
-            addresses,
             generatedAddress,
             isDeploHost,
             provisioning: hydrated.status === "provisioning",
