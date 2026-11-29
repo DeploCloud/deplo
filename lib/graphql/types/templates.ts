@@ -1,6 +1,3 @@
-import { revalidateTag } from "next/cache";
-import { assertUser } from "@/lib/auth/current-user";
-import { rateLimit } from "@/lib/security";
 import { builder } from "../builder";
 import { matchesQuery } from "@/lib/match-query";
 import {
@@ -136,24 +133,6 @@ builder.queryFields((t) => ({
 }));
 
 builder.mutationFields((t) => ({
-  refreshTemplates: t.boolean({
-    authScopes: { loggedIn: true },
-    description:
-      "Drop the cached template catalog so the next read hits the catalog service.",
-    resolve: async () => {
-      const { id } = await assertUser();
-      const limit = await rateLimit(`refresh-templates:${id}`, {
-        limit: 3,
-        windowMs: 60_000,
-      });
-      if (!limit.ok)
-        throw new Error(
-          `Too many refreshes. Try again in ${limit.retryAfterSec}s.`,
-        );
-      revalidateTag("templates", { expire: 0 });
-      return true;
-    },
-  }),
   createAppFromTemplate: t.field({
     type: AppRef,
     authScopes: { capability: "create_apps" },

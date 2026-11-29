@@ -3,17 +3,24 @@ import "server-only";
 import { z } from "zod";
 import { MAX_LOGO_BYTES } from "@/lib/apps/logo-shared";
 import { templatesApiBase } from "./api-base";
+import { DEFAULT_STOREFRONT } from "./storefront-default";
 import {
   apiTemplateSchema,
   slugSchema,
+  storefrontSchema,
   templateAssetPathSchema,
   templateListQuerySchema,
   templatesResponseSchema,
 } from "./schema";
-import type { ApiTemplate, CatalogTemplate, TemplateListQuery } from "./types";
+import type {
+  ApiTemplate,
+  CatalogTemplate,
+  Storefront,
+  TemplateListQuery,
+} from "./types";
 
 const CATALOG_TTL = 300;
-const FEATURED_TTL = 60;
+const STOREFRONT_TTL = 60;
 const IMAGE_TTL = 3600;
 
 function apiUrl(path: string): string {
@@ -68,7 +75,7 @@ export async function getTemplates(query: TemplateListQuery = {}) {
   return fetchJson(
     `/templates?${params}`,
     templatesResponseSchema,
-    parsed.featured ? FEATURED_TTL : CATALOG_TTL,
+    parsed.featured ? STOREFRONT_TTL : CATALOG_TTL,
   );
 }
 
@@ -84,11 +91,11 @@ function withAssetUrls(t: ApiTemplate): CatalogTemplate {
   };
 }
 
-export async function listFeaturedTemplates(
-  limit: number,
-): Promise<CatalogTemplate[]> {
-  const page = await getTemplates({ featured: true, limit });
-  return page.data.map(withAssetUrls);
+/** The storefront DeploClub publishes; an older or private catalog without one gets Deplo's own. */
+export async function getStorefront(): Promise<Storefront> {
+  return fetchJson("/storefront", storefrontSchema, STOREFRONT_TTL).catch(
+    () => DEFAULT_STOREFRONT,
+  );
 }
 
 export async function listCatalog(): Promise<CatalogTemplate[]> {

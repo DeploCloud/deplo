@@ -6,8 +6,7 @@ import { CatalogOfflineGraphic } from "@/components/templates/catalog-offline-gr
 import { hasCapability } from "@/lib/membership";
 import { resolveOverviewPlacement } from "@/lib/data/placement";
 import { placementFromSearchParams } from "@/lib/overview-links";
-import { FEATURED_LIMIT } from "@/components/templates/collections";
-import { listCatalog, listFeaturedTemplates } from "@/lib/templates/catalog";
+import { getStorefront, listCatalog } from "@/lib/templates/catalog";
 
 export const metadata = { title: "Templates" };
 
@@ -21,9 +20,9 @@ export default async function TemplatesPage(
     hasCapability("create_apps"),
   ]);
 
-  const [templates, featured] = await Promise.all([
+  const [templates, storefront] = await Promise.all([
     listCatalog().catch(() => null),
-    listFeaturedTemplates(FEATURED_LIMIT).catch(() => []),
+    getStorefront(),
   ]);
   if (!templates)
     return (
@@ -40,7 +39,7 @@ export default async function TemplatesPage(
   return (
     <TemplateStore
       templates={templates.map(toStoreTemplate)}
-      featured={featured.map(toStoreTemplate)}
+      storefront={storefront}
       canDeploy={canDeploy}
       placement={placement}
     />

@@ -12,12 +12,15 @@ export function TemplateRail({
   subtitle,
   icon,
   action,
+  shelf = false,
   children,
 }: {
   title: string;
   subtitle?: string;
   icon?: React.ReactNode;
   action?: React.ReactNode;
+  /** Three rows per column, the next column peeking in from the right. */
+  shelf?: boolean;
   children: React.ReactNode;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -87,7 +90,12 @@ export function TemplateRail({
         ref={ref}
         onScroll={measure}
         style={{ maskImage: mask, WebkitMaskImage: mask }}
-        className="-mx-1 scrollbar-none flex snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto px-1 py-1"
+        className={cn(
+          "-mx-1 scrollbar-none snap-x snap-mandatory scroll-px-1 overflow-x-auto px-1 py-1",
+          shelf
+            ? "grid auto-cols-[85%] grid-flow-col grid-rows-3 gap-x-6 sm:auto-cols-[45%] lg:auto-cols-[30%]"
+            : "flex gap-3",
+        )}
       >
         {children}
       </div>

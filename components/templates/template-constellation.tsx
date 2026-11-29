@@ -1,0 +1,338 @@
+"use client";
+
+import * as React from "react";
+import { ArrowRight, Search } from "lucide-react";
+import Link from "@/components/ui/link";
+import { LogoImage } from "@/components/shared/project-logo";
+import { plateClass } from "@/components/templates/veil";
+import type { StoreTemplate } from "@/components/templates/template-card";
+import {
+  demoFrame,
+  firstHold,
+  matchesQuery,
+  placeTiles,
+  scatter,
+  type Spot,
+} from "@/components/templates/constellation";
+import type { Storefront } from "@/lib/templates/types";
+import { cn } from "@/lib/utils";
+
+type Box = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  tile: number;
+};
+
+const silhouette = (src: string) => {
+  const mask = `url(${JSON.stringify(src)}) center / contain no-repeat`;
+  return { mask, WebkitMask: mask };
+};
+
+// A dashed line from a tile to the edge of the bar that faces it.
+function curve(spot: Spot, box: Box, width: number, height: number) {
+  const x = spot.x * width;
+  const y = spot.y * height;
+  const tx = Math.min(Math.max(x, box.left + 40), box.right - 40);
+  const ty = spot.top ? box.top : box.bottom;
+  const sy = spot.top ? y + box.tile / 2 + 34 : y - box.tile / 2 - 6;
+  const mid = (sy + ty) / 2;
+  return `M${x} ${sy} C${x} ${mid}, ${tx} ${mid}, ${tx} ${ty}`;
+}
+
+/** The idle bar's example search, paused while the visitor types or the field is out of view. */
+function useDemo(searches: string[], running: boolean) {
+  const elapsed = React.useRef(firstHold(searches));
+  const [frame, setFrame] = React.useState(() =>
+    demoFrame(searches, firstHold(searches)),
+  );
+  React.useEffect(() => {
+    if (!running || searches.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now() - elapsed.current;
+    const id = window.setInterval(() => {
+      elapsed.current = performance.now() - start;
+      const next = demoFrame(searches, elapsed.current);
+      setFrame((prev) =>
+        prev.index === next.index &&
+        prev.text === next.text &&
+        prev.holding === next.holding
+          ? prev
+          : next,
+      );
+    }, 40);
+    return () => window.clearInterval(id);
+  }, [running, searches]);
+  return frame;
+}
+
+function useInView(ref: React.RefObject<HTMLElement | null>) {
+  const [inView, setInView] = React.useState(true);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setInView(entry.isIntersecting),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return inView;
+}
+
+/** The Templates search: a real field, with the storefront's apps around it lighting up as it matches. */
+export function TemplateConstellation({
+  templates,
+  constellation,
+  query,
+  onQuery,
+  onSubmit,
+  hrefFor,
+  total,
+}: {
+  templates: StoreTemplate[];
+  constellation: Storefront["constellation"];
+  query: string;
+  onQuery: (next: string) => void;
+  onSubmit: () => void;
+  hrefFor: (slug: string) => string;
+  total: number;
+}) {
+  const field = React.useRef<HTMLDivElement>(null);
+  const bar = React.useRef<HTMLFormElement>(null);
+  const [focused, setFocused] = React.useState(false);
+  const [geometry, setGeometry] = React.useState<{
+    width: number;
+    height: number;
+    box: Box;
+  } | null>(null);
+
+  const bySlug = React.useMemo(
+    () => new Map(templates.map((t) => [t.slug, t])),
+    [templates],
+  );
+  const pick = React.useCallback(
+    (slugs: string[]) =>
+      slugs.flatMap((slug) => {
+        const t = bySlug.get(slug);
+        return t?.logo ? [t] : [];
+      }),
+    [bySlug],
+  );
+  const top = React.useMemo(
+    () => pick(constellation.top),
+    [pick, constellation.top],
+  );
+  const bottom = React.useMemo(
+    () => pick(constellation.bottom),
+    [pick, constellation.bottom],
+  );
+  const tiles = React.useMemo(() => [...top, ...bottom], [top, bottom]);
+  const spots = React.useMemo(
+    () => placeTiles(top.length, bottom.length),
+    [top.length, bottom.length],
+  );
+  const backdrop = React.useMemo(
+    () => pick(constellation.backdrop),
+    [pick, constellation.backdrop],
+  );
+  const stars = React.useMemo(
+    () => scatter(backdrop.length, spots),
+    [backdrop.length, spots],
+  );
+  // An example that lights nothing teaches nothing.
+  const searches = React.useMemo(
+    () =>
+      constellation.searches.filter((q) =>
+        tiles.some((t) => matchesQuery(t, q)),
+      ),
+    [constellation.searches, tiles],
+  );
+
+  const inView = useInView(field);
+  const typed = query.trim();
+  const frame = useDemo(searches, !typed && !focused && inView);
+
+  const lit = React.useMemo(() => {
+    const q = typed || (frame.holding && !focused ? searches[frame.index] : "");
+    if (!q) return new Set<string>();
+    return new Set(tiles.filter((t) => matchesQuery(t, q)).map((t) => t.slug));
+  }, [typed, frame, focused, searches, tiles]);
+  const found = React.useMemo(
+    () => (typed ? templates.filter((t) => matchesQuery(t, typed)).length : 0),
+    [templates, typed],
+  );
+
+  React.useEffect(() => {
+    const el = field.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const f = el.getBoundingClientRect();
+      const b = bar.current?.getBoundingClientRect();
+      const tile =
+        el.querySelector("[data-tile]")?.getBoundingClientRect().width ?? 64;
+      if (!b) return;
+      setGeometry({
+        width: f.width,
+        height: f.height,
+        box: {
+          left: b.left - f.left,
+          right: b.right - f.left,
+          top: b.top - f.top,
+          bottom: b.bottom - f.top,
+          tile,
+        },
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={field} className="relative h-[360px] sm:h-[440px]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1.4px)] [mask-image:radial-gradient(ellipse_55%_60%_at_50%_50%,#000_20%,transparent_85%)] [background-size:7px_7px]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 [mask-image:radial-gradient(ellipse_62%_70%_at_50%_50%,#000_45%,transparent_92%)]"
+      >
+        {stars.map((star, i) => (
+          <span
+            key={i}
+            className={cn(
+              "absolute -translate-1/2 max-sm:scale-75",
+              star.near ? "bg-ring" : "bg-input",
+              i % 2 === 1 && "max-sm:hidden",
+            )}
+            style={{
+              left: `${star.x * 100}%`,
+              top: `${star.y * 100}%`,
+              width: star.size,
+              height: star.size,
+              ...silhouette(backdrop[i % backdrop.length].logo!),
+            }}
+          />
+        ))}
+      </div>
+
+      <svg
+        aria-hidden
+        className="pointer-events-none absolute inset-0 size-full"
+      >
+        {geometry &&
+          tiles.map((t, i) => (
+            <path
+              key={t.slug}
+              d={curve(spots[i], geometry.box, geometry.width, geometry.height)}
+              fill="none"
+              stroke="var(--muted-foreground)"
+              strokeWidth="1.5"
+              strokeDasharray="4 6"
+              className="transition-opacity duration-300"
+              style={{ opacity: lit.has(t.slug) ? 1 : 0 }}
+            />
+          ))}
+      </svg>
+
+      {tiles.map((t, i) => {
+        const on = lit.has(t.slug);
+        return (
+          <Link
+            key={t.slug}
+            href={hrefFor(t.slug)}
+            aria-label={t.name}
+            className="group absolute -translate-1/2 rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            style={{
+              left: `${spots[i].x * 100}%`,
+              top: `${spots[i].y * 100}%`,
+            }}
+          >
+            <span
+              data-tile=""
+              className="relative flex size-12 items-center justify-center overflow-hidden rounded-[14px] border-2 border-border bg-card sm:size-16 sm:rounded-[18px]"
+            >
+              <span
+                aria-hidden
+                className="size-6 bg-ring sm:size-8"
+                style={silhouette(t.logo!)}
+              />
+              <span
+                className={cn(
+                  "absolute inset-0 flex items-center justify-center bg-card opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100",
+                  on && "opacity-100",
+                )}
+              >
+                <LogoImage
+                  src={t.logo}
+                  size={32}
+                  className={cn(
+                    "tpl-logo max-sm:scale-75",
+                    plateClass(t.accent),
+                  )}
+                  fallback={null}
+                />
+              </span>
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                "absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 text-[13px] whitespace-nowrap opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100",
+                on && "opacity-100",
+              )}
+            >
+              {t.name}
+            </span>
+          </Link>
+        );
+      })}
+
+      <form
+        ref={bar}
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit();
+        }}
+        className="absolute top-1/2 left-1/2 flex h-12 w-[min(540px,calc(100%-1rem))] -translate-1/2 items-center gap-3 rounded-full border-2 border-border bg-card pr-1.5 pl-4 transition-colors focus-within:border-ring sm:h-14 sm:pr-2 sm:pl-5"
+      >
+        <Search className="size-5 shrink-0 text-muted-foreground" />
+        <div className="relative flex min-w-0 flex-1 items-center">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => onQuery(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            aria-label="Search templates"
+            placeholder={focused ? "Search templates" : ""}
+            className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-lg [&::-webkit-search-cancel-button]:hidden"
+          />
+          {!query && !focused && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center truncate text-base text-muted-foreground opacity-60 sm:text-lg"
+            >
+              {frame.text}
+            </span>
+          )}
+        </div>
+        {typed && (
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            {found.toLocaleString("en-US")} of {total.toLocaleString("en-US")}
+          </span>
+        )}
+        <button
+          type="submit"
+          aria-label="Show results"
+          className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-10"
+        >
+          <ArrowRight className="size-4.5" />
+        </button>
+      </form>
+    </div>
+  );
+}

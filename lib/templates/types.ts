@@ -2,6 +2,7 @@ import type z from "zod";
 import type {
   apiTemplateSchema,
   apiTemplateVariantSchema,
+  storefrontSchema,
   templateListQuerySchema,
 } from "./schema";
 
@@ -9,6 +10,7 @@ export type TemplateListQuery = z.input<typeof templateListQuerySchema>;
 
 export type ApiTemplate = z.output<typeof apiTemplateSchema>;
 export type ApiTemplateVariant = z.output<typeof apiTemplateVariantSchema>;
+export type Storefront = z.output<typeof storefrontSchema>;
 
 export const DEFAULT_VARIANT_SLUG = "default";
 
