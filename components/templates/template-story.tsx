@@ -36,7 +36,7 @@ export function TemplateStory({
   return (
     <div
       className={cn(
-        "group relative isolate grid min-h-72 overflow-hidden rounded-2xl border transition-colors sm:grid-cols-[1fr_11rem]",
+        "group relative isolate grid min-h-72 overflow-hidden rounded-2xl border transition-colors sm:grid-cols-[1fr_9rem]",
         inverted
           ? "border-primary bg-primary text-primary-foreground"
           : "border-border bg-card focus-within:border-foreground/20 hover:border-foreground/20",
@@ -51,7 +51,7 @@ export function TemplateStory({
       />
       <div className="flex flex-col justify-between gap-6 p-6">
         <div>
-          <h3 className="line-clamp-2 text-3xl leading-tight font-semibold tracking-tight">
+          <h3 className="line-clamp-2 text-4xl leading-[1.1] font-semibold tracking-tight">
             <Link
               href={templateHref(template.slug, placement)}
               className="outline-none after:absolute after:inset-0"
@@ -63,7 +63,9 @@ export function TemplateStory({
             {template.shortDescription}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div
+          className={cn("flex items-center gap-3", canDeploy && "max-sm:pr-28")}
+        >
           <LogoTile
             src={template.logo}
             accent={template.accent}
@@ -82,19 +84,6 @@ export function TemplateStory({
               {template.category.name}
             </p>
           </div>
-          {canDeploy && (
-            <Button
-              asChild
-              size="sm"
-              variant={inverted ? "secondary" : "default"}
-              className={cn("relative z-10", REVEAL)}
-            >
-              <Link href={deployHref(template, placement)}>
-                Deploy
-                <ArrowUpRight className="size-4" />
-              </Link>
-            </Button>
-          )}
         </div>
       </div>
       <div
@@ -103,11 +92,24 @@ export function TemplateStory({
       >
         <LogoImage
           src={template.logo}
-          size={104}
+          size={88}
           className={cn("tpl-logo rounded-2xl", plateClass(template.accent))}
           fallback={<Package className="size-10 text-muted-foreground" />}
         />
       </div>
+      {canDeploy && (
+        <Button
+          asChild
+          size="sm"
+          variant={inverted ? "secondary" : "default"}
+          className={cn("absolute right-6 bottom-6 z-10", REVEAL)}
+        >
+          <Link href={deployHref(template, placement)}>
+            Deploy
+            <ArrowUpRight className="size-4" />
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }

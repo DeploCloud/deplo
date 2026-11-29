@@ -57,11 +57,11 @@ export function StoreRailsSkeleton() {
 
 function StorySkeleton() {
   return (
-    <div className="grid min-h-72 overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-[1fr_11rem]">
+    <div className="grid min-h-72 overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-[1fr_9rem]">
       <div className="flex flex-col justify-between gap-6 p-6">
         <div>
-          <TextLine shimmer type="text-3xl leading-tight" className="w-4/5" />
-          <TextLine shimmer type="text-3xl leading-tight" className="w-1/2" />
+          <TextLine shimmer type="text-4xl leading-[1.1]" className="w-4/5" />
+          <TextLine shimmer type="text-4xl leading-[1.1]" className="w-1/2" />
           <Description type="text-sm" />
         </div>
         <div className="flex items-center gap-3">
