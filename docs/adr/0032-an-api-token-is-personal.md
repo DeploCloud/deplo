@@ -3,7 +3,7 @@
 - **Status**: Accepted - 2026-09-04. Migration `0155`.
 - **Amends**: [ADR-0015](0015-an-api-token-is-a-principal-with-its-own-capabilities.md)
   (the "home team" that could edit a token, and "any reaching team may revoke");
-  [ADR-0021](0021-the-mcp-server-is-a-first-party-route-not-a-plugin.md) §5 (`manage_mcp`
+  [ADR-0021](0021-the-mcp-server-is-a-first-party-route.md) §5 (`manage_mcp`
   as the team switch's capability); [ADR-0022](0022-the-oauth-consent-screen-mints-an-api-token.md)
   §3-§4 (a connection defaults to the team it was approved from, and needs
   `manage_mcp` + `manage_tokens` in it) and its rejected "switch team" option.

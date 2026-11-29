@@ -1,7 +1,7 @@
 # ADR-0030: The MCP surface is a curated set plus an escape hatch
 
 - **Status**: Accepted - 2026-09-02.
-- **Amends**: [ADR-0021](0021-the-mcp-server-is-a-first-party-route-not-a-plugin.md). Its
+- **Amends**: [ADR-0021](0021-the-mcp-server-is-a-first-party-route.md). Its
   "Considered options" rejected a `graphql` passthrough _as the only surface_ and left it open
   "as an _additional_ escape hatch if the curated set proves too narrow". This takes that option.
   Its counts (76 tools, 306 root fields) are stale; the numbers live in the table and the schema,

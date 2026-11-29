@@ -103,14 +103,6 @@ export async function register(): Promise<void> {
     console.error("[deplo] could not read the takeover this install is:", e);
   }
   try {
-    const { retireInstalledPlugins } = await import("@/lib/plugins/retire");
-    void retireInstalledPlugins().catch((e) =>
-      console.error("[deplo] plugin retirement sweep failed:", e),
-    );
-  } catch (e) {
-    console.error("[deplo] plugin retirement sweep failed to start:", e);
-  }
-  try {
     const { reconcileInFlightDeployments } =
       await import("@/lib/deploy/build/deployment-state");
     const { startDeployQueue } = await import("@/lib/deploy/deploy-queue");

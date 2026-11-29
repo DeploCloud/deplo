@@ -2091,7 +2091,7 @@ DEPLO_EXPOSE="$(panel_ports)"
 # and the services in place and leaves the rest of the file alone, which is what
 # keeps the fallback router below alive across an edit from the panel. `priority: 2` keeps a
 # Host-only router a true fallback so any more-specific PathPrefix router on the
-# same host (an app's path override, or the reserved /plugins/<slug> route)
+# same host (an app's path override)
 # outranks it - Traefik would otherwise default it to its rule-string length and
 # shadow them. Traefik reaches the panel over the `deplo` network at the service's
 # own name: `deplo` is the PLATFORM's network - Traefik and the panel, nothing
