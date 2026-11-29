@@ -300,6 +300,8 @@ export function clusterRpc(
         fromServerId: s.fromServerId,
         relayed: s.relayed,
         diskBytes: Number(s.diskBytes ?? 0),
+        caughtUpAt: s.caughtUpAt,
+        clock: r.now,
       }));
     },
     async promoteClusterReplica(appId, fromServerId) {
