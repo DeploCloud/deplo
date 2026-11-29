@@ -15,8 +15,8 @@ describe("template constellation", () => {
     assert.equal(spots.length, 9);
     assert.ok(spots.slice(0, 4).every((s) => s.top && s.y < 0.5));
     assert.ok(spots.slice(4).every((s) => !s.top && s.y > 0.5));
-    // Both rows bend toward the bar: the ends sit nearer it than the middle.
-    assert.ok(spots[0].y > spots[1].y && spots[4].y < spots[6].y);
+    // Both rows arch the same way, like a banner: the middle sits higher than the ends.
+    assert.ok(spots[0].y > spots[1].y && spots[4].y > spots[6].y);
     assert.equal(spots[0].y, spots[3].y);
     assert.equal(spots[4].y, spots[8].y);
     const xs = spots.slice(4).map((s) => s.x);
