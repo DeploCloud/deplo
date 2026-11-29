@@ -3701,6 +3701,8 @@ export interface PromoteClusterReplicaResponse {
 
 export interface ClusterReplicaStatusResponse {
   replicas: ClusterReplicaState[];
+  /** RFC 3339, this member's clock as it answered: what a sender's copies caught up to is read against it. */
+  now: string;
 }
 
 export interface ClusterReplicaState {
@@ -3723,6 +3725,11 @@ export interface ClusterReplicaState {
   relayed: boolean;
   /** What this copy takes on this member's disk now, in bytes. */
   diskBytes: number;
+  /**
+   * RFC 3339 on its sender's clock: this copy holds every change the sender saw before it (Hello
+   * "cluster.replicas.caught-up"); empty while this stream has not said.
+   */
+  caughtUpAt: string;
 }
 
 export interface ClaimServerRequest {
@@ -30220,13 +30227,16 @@ export const PromoteClusterReplicaResponse: MessageFns<PromoteClusterReplicaResp
 };
 
 function createBaseClusterReplicaStatusResponse(): ClusterReplicaStatusResponse {
-  return { replicas: [] };
+  return { replicas: [], now: "" };
 }
 
 export const ClusterReplicaStatusResponse: MessageFns<ClusterReplicaStatusResponse> = {
   encode(message: ClusterReplicaStatusResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     for (const v of message.replicas) {
       ClusterReplicaState.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.now !== "") {
+      writer.uint32(18).string(message.now);
     }
     return writer;
   },
@@ -30252,6 +30262,14 @@ export const ClusterReplicaStatusResponse: MessageFns<ClusterReplicaStatusRespon
             message.replicas.push(ClusterReplicaState.decode(reader, reader.uint32()));
             continue;
           }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.now = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -30269,6 +30287,7 @@ export const ClusterReplicaStatusResponse: MessageFns<ClusterReplicaStatusRespon
       replicas: globalThis.Array.isArray(object?.replicas)
         ? object.replicas.map((e: any) => ClusterReplicaState.fromJSON(e))
         : [],
+      now: isSet(object.now) ? globalThis.String(object.now) : "",
     };
   },
 
@@ -30276,6 +30295,9 @@ export const ClusterReplicaStatusResponse: MessageFns<ClusterReplicaStatusRespon
     const obj: any = {};
     if (message.replicas?.length) {
       obj.replicas = message.replicas.map((e) => ClusterReplicaState.toJSON(e));
+    }
+    if (message.now !== "") {
+      obj.now = message.now;
     }
     return obj;
   },
@@ -30286,6 +30308,7 @@ export const ClusterReplicaStatusResponse: MessageFns<ClusterReplicaStatusRespon
   fromPartial<I extends Exact<DeepPartial<ClusterReplicaStatusResponse>, I>>(object: I): ClusterReplicaStatusResponse {
     const message = createBaseClusterReplicaStatusResponse();
     message.replicas = object.replicas?.map((e) => ClusterReplicaState.fromPartial(e)) || [];
+    message.now = object.now ?? "";
     return message;
   },
 };
@@ -30303,6 +30326,7 @@ function createBaseClusterReplicaState(): ClusterReplicaState {
     fromServerId: "",
     relayed: false,
     diskBytes: 0,
+    caughtUpAt: "",
   };
 }
 
@@ -30340,6 +30364,9 @@ export const ClusterReplicaState: MessageFns<ClusterReplicaState> = {
     }
     if (message.diskBytes !== 0) {
       writer.uint32(88).int64(message.diskBytes);
+    }
+    if (message.caughtUpAt !== "") {
+      writer.uint32(98).string(message.caughtUpAt);
     }
     return writer;
   },
@@ -30445,6 +30472,14 @@ export const ClusterReplicaState: MessageFns<ClusterReplicaState> = {
             message.diskBytes = longToNumber(reader.int64());
             continue;
           }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.caughtUpAt = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -30486,6 +30521,11 @@ export const ClusterReplicaState: MessageFns<ClusterReplicaState> = {
         : isSet(object.disk_bytes)
         ? globalThis.Number(object.disk_bytes)
         : 0,
+      caughtUpAt: isSet(object.caughtUpAt)
+        ? globalThis.String(object.caughtUpAt)
+        : isSet(object.caught_up_at)
+        ? globalThis.String(object.caught_up_at)
+        : "",
     };
   },
 
@@ -30524,6 +30564,9 @@ export const ClusterReplicaState: MessageFns<ClusterReplicaState> = {
     if (message.diskBytes !== 0) {
       obj.diskBytes = Math.round(message.diskBytes);
     }
+    if (message.caughtUpAt !== "") {
+      obj.caughtUpAt = message.caughtUpAt;
+    }
     return obj;
   },
 
@@ -30543,6 +30586,7 @@ export const ClusterReplicaState: MessageFns<ClusterReplicaState> = {
     message.fromServerId = object.fromServerId ?? "";
     message.relayed = object.relayed ?? false;
     message.diskBytes = object.diskBytes ?? 0;
+    message.caughtUpAt = object.caughtUpAt ?? "";
     return message;
   },
 };

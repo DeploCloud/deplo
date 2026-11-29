@@ -75,6 +75,10 @@ export interface ClusterReplicaReport {
   relayed?: boolean;
   /** What the copy takes on this member's disk; 0 from an agent that does not say. */
   diskBytes?: number;
+  /** On its sender's clock: the copy holds every change the sender saw before it; empty while it has not said. */
+  caughtUpAt?: string;
+  /** This agent's clock as it answered: a sender's, what its copies' `caughtUpAt` is read against. */
+  clock?: string;
 }
 
 /** One server's place on its cluster's network (ADR-0047): its tunnel address and every other server of the cluster. */

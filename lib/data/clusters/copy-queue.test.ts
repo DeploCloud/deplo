@@ -112,3 +112,80 @@ test("copies into one server go first come, first served, and a started one keep
     __forgetTurns();
   }
 });
+
+// c51: a copy into eu-3 cut mid-catch-up lost its turn, and was made again 74 s later behind the sender's other copies.
+test("a copy whose stream stalls or is made again keeps its turn until it caught up", async () => {
+  __forgetTurns();
+  for (const [id, serverId] of Object.entries(KIT))
+    await seedApp(db, { id, serverId });
+  const keep = turnWait.retryKeepMs;
+  // lab-kit-b and -d come from server-4, whose agent says what its clock reads.
+  const clock = "2026-11-29T10:01:00.000Z";
+  const behind = "2026-11-29T10:00:40.000Z";
+  let heldD = "";
+  const pass = async (
+    b: Partial<ClusterReplicaReport>,
+    d: Partial<ClusterReplicaReport> = {},
+  ) => {
+    const reports = [
+      copy("lab-kit-a", 64),
+      { ...copy("lab-kit-b", 64), ...b },
+      { ...copy("lab-kit-d", 64, heldD), ...d },
+    ];
+    const sender = [
+      copy("lab-kit-a", 64),
+      ...["lab-kit-b", "lab-kit-d"].map((id) => ({
+        ...copy(id, 0),
+        role: "sending" as const,
+        clock,
+      })),
+    ];
+    const q = await queuedCopies(
+      TABLE,
+      new Map([
+        ["srv_3", reports],
+        ["srv_4", sender],
+      ]),
+      new Map(),
+    );
+    heldD = q.holds.get("srv_3")?.get("lab-kit-d") ?? "";
+    return busyWith("srv_3");
+  };
+  const b = (over: Partial<ClusterReplicaReport>) => ({
+    bytes: 200 * MB,
+    ...over,
+  });
+  try {
+    await pass({});
+    assert.equal(await pass(b({}), { bytes: 100 * MB }), "a copy of lab-kit-b");
+    assert.match(heldD, /^Queued: /);
+    assert.equal(
+      await pass(b({ connected: false })),
+      "a copy of lab-kit-b",
+      "made again, it keeps its turn",
+    );
+    assert.equal(
+      await pass(b({ caughtUpAt: behind })),
+      "a copy of lab-kit-b",
+      "stalled 20 s behind its sender, it keeps its turn",
+    );
+    assert.equal(
+      await pass(b({ caughtUpAt: clock })),
+      "a copy of lab-kit-d",
+      "caught up, it lets the next one go",
+    );
+    assert.equal(
+      await pass(b({ caughtUpAt: clock }), { connected: false }),
+      "a copy of lab-kit-d",
+    );
+    // One that moved nothing for that long lets the next go, made again or not.
+    turnWait.retryKeepMs = 0;
+    assert.equal(
+      await pass(b({ caughtUpAt: clock }), { connected: false }),
+      null,
+    );
+  } finally {
+    turnWait.retryKeepMs = keep;
+    __forgetTurns();
+  }
+});
