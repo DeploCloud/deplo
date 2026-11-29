@@ -28,10 +28,12 @@ export function CategoryChips({
   categories,
   active,
   onSelect,
+  className,
 }: {
   categories: ChipCategory[];
   active: string;
   onSelect: (slug: string) => void;
+  className?: string;
 }) {
   const rowRef = React.useRef<HTMLDivElement>(null);
   const moreRef = React.useRef<HTMLButtonElement>(null);
@@ -113,6 +115,7 @@ export function CategoryChips({
         fits === null
           ? "-mx-1 -mt-1 scrollbar-none overflow-x-auto p-1"
           : "min-w-0",
+        className,
       )}
     >
       <Chip

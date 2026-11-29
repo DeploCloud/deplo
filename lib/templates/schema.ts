@@ -128,6 +128,28 @@ export const templatesResponseSchema = z.object({
   pagination: paginationSchema,
 });
 
+// The Templates page storefront, curated in DeploClub; the limits are the API's own.
+export const storefrontSchema = z.object({
+  stories: z
+    .array(z.object({ slug: slugSchema, headline: z.string().min(1).max(80) }))
+    .max(4),
+  collections: z
+    .array(
+      z.object({
+        title: z.string().min(1).max(40),
+        subtitle: z.string().max(80),
+        slugs: z.array(slugSchema).min(1).max(24),
+      }),
+    )
+    .max(8),
+  constellation: z.object({
+    top: z.array(slugSchema).max(5),
+    bottom: z.array(slugSchema).max(6),
+    searches: z.array(z.string().min(1).max(40)).max(12),
+    backdrop: z.array(slugSchema).max(80),
+  }),
+});
+
 export const templateAssetPathSchema = z.union([
   z
     .string()

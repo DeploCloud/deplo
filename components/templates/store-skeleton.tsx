@@ -1,14 +1,9 @@
 import type { CSSProperties } from "react";
 
 import { TemplateRail } from "@/components/templates/template-rail";
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Bone, Skeleton, TextLine } from "@/components/ui/skeleton";
-import { titleClass } from "@/components/shared/page-header";
-import {
-  COLLECTIONS,
-  FEATURED_LIMIT,
-} from "@/components/templates/collections";
+import { DOTS } from "@/components/templates/template-story";
+import { Skeleton, TextLine } from "@/components/ui/skeleton";
+import { DEFAULT_STOREFRONT } from "@/lib/templates/storefront-default";
 import { cn } from "@/lib/utils";
 
 const delay = (ms: number) =>
@@ -35,29 +30,23 @@ export function StoreChipsSkeleton() {
 export function StoreRailsSkeleton() {
   return (
     <div className="space-y-10">
-      <section className="space-y-3">
-        <h2 className={titleClass.section}>Featured</h2>
-        <div className="grid gap-3 xl:grid-cols-3">
-          <HeroCardSkeleton />
-          <div className="grid gap-3 sm:grid-cols-2 xl:col-span-2">
-            {Array.from({ length: FEATURED_LIMIT - 1 }, (_, i) => (
-              <SidekickSkeleton key={i} style={delay((i + 1) * 60)} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <StorySkeleton />
+        <StorySkeleton />
+      </div>
 
-      {COLLECTIONS.slice(0, 2).map((collection) => (
+      {DEFAULT_STOREFRONT.collections.slice(0, 2).map((collection) => (
         <TemplateRail
           key={collection.title}
           title={collection.title}
           subtitle={collection.subtitle}
+          shelf
         >
-          {Array.from({ length: 6 }, (_, i) => (
-            <CardSkeleton
+          {Array.from({ length: 9 }, (_, i) => (
+            <LockupSkeleton
               key={i}
-              className="w-72 shrink-0 snap-start"
-              style={delay(i * 60)}
+              divider={i % 3 !== 2}
+              style={delay(i * 40)}
             />
           ))}
         </TemplateRail>
@@ -66,43 +55,53 @@ export function StoreRailsSkeleton() {
   );
 }
 
-function HeroCardSkeleton() {
+function StorySkeleton() {
   return (
-    <div className="flex flex-col justify-between gap-5 rounded-xl border border-border bg-card p-5">
-      <div className="flex flex-col gap-4">
-        <Skeleton className="size-20 rounded-2xl" shimmer />
-        {/* The featured description fits one line from ~31rem. */}
-        <div className="@container">
-          <TextLine shimmer type="text-xl" className="w-40" />
-          <Description type="text-sm" last="@min-[31rem]:hidden" />
+    <div className="grid min-h-72 overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-[1fr_13rem]">
+      <div className="flex flex-col justify-between gap-6 p-6">
+        <div>
+          <TextLine shimmer type="text-2xl leading-tight" className="w-4/5" />
+          <TextLine shimmer type="text-2xl leading-tight" className="w-1/2" />
+          <Description type="text-sm" />
+        </div>
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 rounded-[11px]" shimmer />
+          <div className="min-w-0 flex-1">
+            <TextLine shimmer type="text-sm" className="w-24" />
+            <TextLine shimmer type="text-xs" className="w-16" />
+          </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Skeleton className="size-4" shimmer />
-          <Bone>Category</Bone>
-        </span>
-        <Bone box>
-          <Button disabled className="w-32">
-            Deploy
-            <ArrowUpRight className="size-4" />
-          </Button>
-        </Bone>
+      <div
+        className={cn(
+          "hidden items-center justify-center border-l border-border bg-muted sm:flex",
+          DOTS,
+        )}
+      >
+        <Skeleton className="size-32 rounded-[32px]" shimmer />
       </div>
     </div>
   );
 }
 
-function SidekickSkeleton({ style }: { style: CSSProperties }) {
+function LockupSkeleton({
+  divider,
+  style,
+}: {
+  divider: boolean;
+  style: CSSProperties;
+}) {
   return (
-    <div
-      style={style}
-      className="flex items-center gap-4 rounded-xl border border-border bg-card p-4"
-    >
-      <Skeleton className="size-12 rounded-xl" shimmer />
-      <div className="min-w-0 flex-1">
-        <TextLine shimmer type="text-sm" className="w-28" />
-        <Description type="text-xs" />
+    <div style={style} className="flex min-w-0 items-center gap-3 px-2">
+      <Skeleton className="size-14 rounded-[14px]" shimmer />
+      <div
+        className={cn(
+          "min-w-0 flex-1 self-stretch py-3",
+          divider && "border-b border-border",
+        )}
+      >
+        <TextLine shimmer type="text-sm" className="w-24" />
+        <TextLine shimmer type="text-xs" className="w-4/5" />
       </div>
     </div>
   );

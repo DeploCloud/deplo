@@ -59,6 +59,7 @@ export function newAppHref(
     installation?: string;
     connection?: string;
     detected?: string;
+    compose?: string;
   },
 ): string {
   const params = placementParams(p);

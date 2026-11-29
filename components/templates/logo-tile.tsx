@@ -10,14 +10,19 @@ export function LogoTile({
   size,
   logoSize,
   className,
+  flat = false,
 }: {
   src: string | null;
   accent?: LogoAccent | null;
   size: number;
   logoSize: number;
   className?: string;
+  /** No colour wash behind the logo, for tiles that sit on a card of their own. */
+  flat?: boolean;
 }) {
-  const veil = veilProps(accent, "on");
+  const veil: ReturnType<typeof veilProps> = flat
+    ? {}
+    : veilProps(accent, "on");
   return (
     <div
       style={{ ...veil.style, width: size, height: size }}

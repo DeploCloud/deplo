@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { apiTemplateVariantSchema, templatesResponseSchema } from "./schema";
+import {
+  apiTemplateVariantSchema,
+  storefrontSchema,
+  templatesResponseSchema,
+} from "./schema";
+import { DEFAULT_STOREFRONT } from "./storefront-default";
 
 const variant = {
   name: "Ghost",
@@ -98,4 +103,23 @@ test("a logo's accent is read when sound and dropped when not", () => {
     "blue",
   ])
     assert.equal(accent(unsound), null);
+});
+
+test("Deplo's own storefront passes the storefront schema", () => {
+  assert.deepEqual(
+    storefrontSchema.parse(DEFAULT_STOREFRONT),
+    DEFAULT_STOREFRONT,
+  );
+});
+
+test("a storefront outside the API's limits is refused", () => {
+  const five = Array.from({ length: 5 }, (_, i) => ({
+    slug: `app-${i}`,
+    headline: "Headline",
+  }));
+  assert.equal(
+    storefrontSchema.safeParse({ ...DEFAULT_STOREFRONT, stories: five })
+      .success,
+    false,
+  );
 });
