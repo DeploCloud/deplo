@@ -47,7 +47,7 @@ export function TemplatesNewMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button>
+          <Button variant="secondary">
             <Plus />
             New
             <ChevronDown />
