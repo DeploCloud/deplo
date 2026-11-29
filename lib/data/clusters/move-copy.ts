@@ -6,7 +6,10 @@ import { appDisk } from "../../apps/failover-copy";
 import { getDb } from "../../db/client";
 import { clusterMembers as membersTable } from "../../db/schema/control-plane/clusters";
 import { connectAgent } from "../../infra/agent-client/connect";
-import { CLUSTER_REPLICAS_MOVE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import {
+  CLUSTER_REPLICAS_CAUGHT_UP_CAPABILITY,
+  CLUSTER_REPLICAS_MOVE_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
 import type { App } from "../../types/app";
 import type { Cluster } from "../../types/cluster";
 import { messageOf } from "../../utils";
@@ -35,8 +38,15 @@ import { recordActivity } from "../activity";
 
 // A move between two members copies the App's data while it runs, and stops it only for the last changes (c44).
 
-/** Vars so tests hurry them: how often a move looks at its new member's copy, and how long it waits at most. */
-export const copyAheadWait = { everyMs: 2_000, maxMs: 30 * 60_000 };
+/**
+ * Vars so tests hurry them: how often a move looks at its new member's copy, how long it waits at most, and after
+ * how long a copy still catching up is said on Activity.
+ */
+export const copyAheadWait = {
+  everyMs: 2_000,
+  maxMs: 30 * 60_000,
+  sayAfterMs: 5_000,
+};
 
 const serverName = async (id: string) => (await getServerById(id))?.name ?? id;
 
@@ -63,6 +73,48 @@ async function cannotHandOver(
   return missing.length > 0
     ? `its copy on ${await serverName(to)} does not hold ${missing.join(", ")}`
     : null;
+}
+
+/** The sender's clock now, which a copy's `caughtUpAt` is read against; null where either member cannot say it. */
+async function senderClock(from: string, to: string): Promise<string | null> {
+  const able = await serversReporting(
+    [from, to],
+    CLUSTER_REPLICAS_CAUGHT_UP_CAPABILITY,
+  );
+  if (!able.has(from) || !able.has(to)) return null;
+  try {
+    const conn = await connectAgent(from);
+    try {
+      return (
+        (await conn.clusterReplicaStatus()).find((r) => r.clock)?.clock ?? null
+      );
+    } finally {
+      conn.close();
+    }
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the App's copy on `to` holds every change its sender saw before `asOf`, on the sender's clock. */
+async function caughtUpSince(
+  appId: string,
+  to: string,
+  asOf: string,
+): Promise<boolean> {
+  try {
+    const conn = await connectAgent(to);
+    try {
+      const r = (await conn.clusterReplicaStatus()).find(
+        (x) => x.appId === appId,
+      );
+      return !!r?.caughtUpAt && Date.parse(r.caughtUpAt) >= Date.parse(asOf);
+    } finally {
+      conn.close();
+    }
+  } catch {
+    return false;
+  }
 }
 
 /** How `to` stopped being a place for the move: it left the cluster, or is being removed from it; null while a member. */
@@ -124,7 +176,10 @@ export async function copyAhead(
     await copyReleaseToMembers(app.id, ref, from, [to]).catch(() => {});
   }
   if (!quick) await holdClusterFailoverImages(cluster.id).catch(() => {});
-  const until = Date.now() + (opts.within ?? copyAheadWait.maxMs);
+  const asked = Date.now();
+  const until = asked + (opts.within ?? copyAheadWait.maxMs);
+  // c51: a move asked as its App rewrote 120 MB read an old "Up to date" and carried the 120 MiB itself.
+  const asOf = await senderClock(from, to);
   const toName = await serverName(to);
   // c49: a move waited 2 minutes, and another 15 on a dead copy, with nothing on Activity.
   const told = new Set<string>();
@@ -141,7 +196,9 @@ export async function copyAhead(
         `${toName} ${gone}, so ${app.name} stays on ${await serverName(from)}.`,
       );
     const row = (await replicaRows([app.id])).find((r) => r.serverId === to);
-    if (row && following(row)) return true;
+    const follows = row && following(row);
+    if (follows && (!asOf || (await caughtUpSince(app.id, to, asOf))))
+      return true;
     if (
       row &&
       (row.error.includes(NO_ROOM_FOR_COPY) ||
@@ -156,7 +213,10 @@ export async function copyAhead(
       ? row.error.slice(QUEUED.length).trim()
       : "";
     const failed = row?.error && !turn ? row.error : "";
-    if (failed)
+    if (follows) {
+      if (Date.now() - asked >= copyAheadWait.sayAfterMs)
+        await say(`waits for its copy on ${toName} to catch up.`);
+    } else if (failed)
       await say(
         `still waits: its copy on ${toName} failed (${failed}). Deplo makes it again.`,
       );

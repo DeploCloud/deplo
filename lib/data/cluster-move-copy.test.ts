@@ -20,6 +20,7 @@ import type {
 } from "../infra/agent-client/connection";
 import {
   CLUSTER_REPLICAS_CAPABILITY,
+  CLUSTER_REPLICAS_CAUGHT_UP_CAPABILITY,
   CLUSTER_REPLICAS_MOVE_CAPABILITY,
   NEWEST_WINS_CAPABILITY,
   VOLUME_COPY_MEMBER_CAPABILITY,
@@ -416,4 +417,75 @@ test("a stopped App moves at once: nothing sends its changes, so no copy is wait
   await replicateCluster(cluster.id);
   await asAdmin(() => moveAppToCluster("fise", cluster.id, "srv_3"));
   assert.equal((await appRow("fise")).serverId, "srv_3");
+});
+
+/** Both members' agents say how far a copy is: srv_2's clock reads `clock`, srv_3's copy holds fise up to `caughtUpAt`. */
+async function caughtUpTo(clock: string, caughtUpAt: string) {
+  for (const id of ["srv_2", "srv_3"])
+    await db
+      .insert(serverAgentCapabilities)
+      .values({
+        serverId: id,
+        capability: CLUSTER_REPLICAS_CAUGHT_UP_CAPABILITY,
+        agentVersion: "0.5.5",
+        reportedAt: nowIso(),
+      })
+      .onConflictDoNothing();
+  hosts.get("srv_2")!.replicaReports = [
+    {
+      appId: "fise",
+      role: "sending",
+      connected: true,
+      streams: 1,
+      synced: false,
+      appliedAt: "",
+      bytes: 0,
+      error: "",
+      fromServerId: "",
+      clock,
+    },
+  ];
+  copyOnSrv3({ caughtUpAt });
+}
+
+// c51: a move asked the second lab-kit-b rewrote 120 MB read its copy "Up to date" and carried the 120 MiB itself.
+test("a move asked as its App writes waits, its App running, until its copy holds what it wrote, and says so", async () => {
+  copyAheadWait.everyMs = 5;
+  copyAheadWait.sayAfterMs = 50;
+  try {
+    const cluster = await fiseOnCluster();
+    await caughtUpTo("2026-11-29T10:00:10.000Z", "2026-11-29T10:00:08.000Z");
+    await replicateCluster(cluster.id);
+    await asAdmin(() => moveAppToCluster("fise", cluster.id, "srv_3"));
+    assert.equal((await appRow("fise")).serverId, "srv_2", "it runs there");
+    const says = "Deplo: Moving fise waits for its copy on srv_3 to catch up.";
+    const count = async () =>
+      (await activity()).filter((a) => a === says).length;
+    for (let i = 0; i < 200 && !(await count()); i++) await sleep(10);
+    await sleep(50);
+    assert.equal(await count(), 1, "said once");
+    assert.equal((await appRow("fise")).serverId, "srv_2", "it still waits");
+    assert.ok(!disks.get("srv_2")!.calls.includes("stop:fise"));
+    copyOnSrv3({ caughtUpAt: "2026-11-29T10:00:10.200Z" });
+    for (let i = 0; i < 400; i++) {
+      if ((await appRow("fise")).serverId === "srv_3") break;
+      await sleep(10);
+    }
+    assert.equal((await appRow("fise")).serverId, "srv_3");
+  } finally {
+    copyAheadWait.everyMs = 2_000;
+    copyAheadWait.sayAfterMs = 5_000;
+  }
+});
+
+test("a move whose copy holds every change made before it was asked goes at once, saying nothing", async () => {
+  const cluster = await fiseOnCluster();
+  await caughtUpTo("2026-11-29T10:00:10.000Z", "2026-11-29T10:00:10.000Z");
+  await replicateCluster(cluster.id);
+  await asAdmin(() => moveAppToCluster("fise", cluster.id, "srv_3"));
+  assert.equal((await appRow("fise")).serverId, "srv_3");
+  assert.ok(
+    !(await activity()).some((a) => a.includes("waits for its copy")),
+    (await activity()).join("\n"),
+  );
 });
