@@ -14,7 +14,6 @@ import {
   teams as teamsTable,
   users as usersTable,
 } from "../db/schema/control-plane/identity";
-import { installedPlugins as installedPluginsTable } from "../db/schema/control-plane/integrations";
 import {
   folders as foldersTable,
   projects as projectsTable,
@@ -23,7 +22,6 @@ import { getCurrentUser } from "../auth/current-user";
 import { requireInstanceAdmin } from "../membership";
 import { recordActivity } from "./activity";
 import { instanceOwnerUserId } from "./instance-owner";
-import { pluginSlug } from "../plugins/runtime";
 import { teardownTeamResources, type TeardownPlan } from "./team-delete";
 import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
@@ -411,19 +409,6 @@ export async function deleteUser(
             .from(databasesTable)
             .where(inArray(databasesTable.teamId, deletedTeamIds))
         : [];
-      const teamPlugins = deletedTeamIds.length
-        ? await tx
-            .select({
-              slug: installedPluginsTable.slug,
-              catalogId: installedPluginsTable.catalogId,
-              teamId: installedPluginsTable.teamId,
-            })
-            .from(installedPluginsTable)
-            .where(inArray(installedPluginsTable.teamId, deletedTeamIds))
-        : [];
-      const teamSlugById = new Map(
-        teamsToDelete.map((t) => [t.teamId, t.slug]),
-      );
 
       const ownedFolders = options.deleteOwnedWorkspaces
         ? await ownedFolderIds(tx, userId, survivingTeamIds)
@@ -513,17 +498,12 @@ export async function deleteUser(
           services: [...teamApps, ...looseApps.values()],
           previewStacks,
           databases: teamDatabases,
-          appSlugs: teamPlugins.map(
-            (p) =>
-              p.slug ||
-              pluginSlug(p.catalogId, teamSlugById.get(p.teamId) ?? ""),
-          ),
         } satisfies TeardownPlan,
       };
     },
   );
 
-  if (plan.services.length || plan.databases.length || plan.appSlugs.length)
+  if (plan.services.length || plan.databases.length)
     teardownTeamResources(plan, "user-delete");
 
   // One entry per team it concerns, naming nothing from another team.

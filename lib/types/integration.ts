@@ -19,12 +19,3 @@ export interface Registry {
   passwordEnc: string;
   createdAt: string;
 }
-
-export interface InstalledPlugin {
-  id: ID;
-  teamId: ID;
-  catalogId: string;
-  slug: string;
-  version: string;
-  createdAt: string;
-}

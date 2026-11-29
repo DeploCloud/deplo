@@ -13,7 +13,7 @@ on the deeper docs it links (this file points; it does not restate them).
   `fleet-rollout.md`, `cluster-rollout.md`.
 
 **Every count in this file is a snapshot of a moving tree** (46 Capabilities, 151 tables, 211 MCP
-tools, 49 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
+tools, 48 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
 ```sh
@@ -260,15 +260,8 @@ route `UI → GraphQL → lib/data/* → connectAgent(serverId) → agent`.
   and reads back how each copy stands; the agent that runs an App sends every change over the private network and
   the others keep a copy apart from live data, which a restore marked `fromReplica` puts in place. It is
   the only way such an App fails over, it gives every database a standby copy, and load balancing needs it.
-- **Don't generalize the exceptions:** installed **Plugins** (ADR-0005) are host-managed containers
-  where Deplo _does_ own the socket (`lib/plugins/runtime.ts`) - a Plugin is not an App. That
-  code is **dormant**: the feature is deferred (**ADR-0013**), so nothing installs a plugin and
-  the only live caller is the boot sweep that removes ones an older version left behind. Don't
-  wire anything new to it, and read ADR-0013 before reviving it - the return is expected to go
-  through the agent, not the socket.
-  `lib/infra/docker.ts` is the only local `docker` CLI wrapper left and the plugin sweep is its
-  only caller (the file says so at the top); every build now goes out through `runAgentDeploy`
-  (`lib/deploy/agent-deploy.ts`). A new import of `infra/docker` is a violation, not an exception.
+- **The control plane runs no `docker` of its own**: every build goes out through `runAgentDeploy`
+  (`lib/deploy/agent-deploy.ts`), and `lib/infra/docker.ts` only reads the stderr a server agent sends back.
 
 ## Tech stack
 
@@ -400,8 +393,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   regenerates it and fails on any drift.
 - Validation = **Pothos arg requiredness** + hand-rolled cleaners (`cleanName`,
   `normalizeHexColor`, `validateUsername`). Zod is for **schemas a machine reads**: every
-  `lib/mcp/tools/*` input shape (that is what MCP publishes), plus `types/auth.ts` and
-  `lib/plugins/manifest.ts`. Don't reach for it to validate a GraphQL arg.
+  `lib/mcp/tools/*` input shape (that is what MCP publishes), plus `types/auth.ts`.
+  Don't reach for it to validate a GraphQL arg.
 - Auth mutations (`login`/`logout`/`completeSetup`, `types/auth.ts`) are intentionally **public**
   (no `authScopes`) and keep their rate-limiting; the route owns cookie writes.
 - graphql-armor limits (depth 12 / aliases 30 / cost 5000) live only in `yoga.ts`.
@@ -735,8 +728,8 @@ no exceptions. Lowercase `deplo` survives only where it is a MACHINE token that 
 Use **CONTEXT.md's exact terms**; avoid its banned synonyms. **App** (the deployable unit, never
 "service"/"project"; a bare compose "service" is a different thing) · **Project** (the
 container-folder, never container/group/folder) · **Capability** (never permission/scope/grant) ·
-**server agent** / "the owning server" (never bare agent/node/worker/daemon) · **Plugin** (an
-installed catalog feature, never an App - deferred, see ADR-0013) · **active team** (never current/selected) ·
+**server agent** / "the owning server" (never bare agent/node/worker/daemon) ·
+**active team** (never current/selected) ·
 **Environment** (never "env target"). If a concept isn't in the glossary, you're probably inventing
 language - reconsider, or note the gap.
 
