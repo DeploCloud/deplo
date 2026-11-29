@@ -151,13 +151,17 @@ const placedDatabases = () =>
     )
     .leftJoin(projectsTable, eq(environmentsTable.projectId, projectsTable.id));
 
-async function appPlacement(
+export async function appPlacement(
   appId: string,
   teamId: string,
-): Promise<(Placement & { name: string; place: string | null }) | null> {
+): Promise<
+  | (Placement & { name: string; logo: string | null; place: string | null })
+  | null
+> {
   const [row] = await getDb()
     .select({
       name: appsTable.name,
+      logo: appsTable.logo,
       teamId: appsTable.teamId,
       environmentId: appsTable.environmentId,
       serverId: appsTable.serverId,

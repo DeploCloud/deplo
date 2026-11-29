@@ -40,10 +40,13 @@ export function DatabaseLinkForm({
   onConnect,
   onCancel,
   bodyClassName,
+  searchAction,
 }: {
   targets: LinkTarget[] | null;
   noun: "app" | "database";
   empty: React.ReactNode;
+  // Beside the search, and kept above `empty` when there is nothing to search.
+  searchAction?: React.ReactNode;
   onConnect: (id: string, key: string) => Promise<ActionResult<unknown>>;
   onCancel: () => void;
   bodyClassName?: string;
@@ -93,20 +96,25 @@ export function DatabaseLinkForm({
               <Skeleton key={i} className="h-12 w-full rounded-lg" />
             ))}
           </div>
-        ) : targets.length === 0 ? (
+        ) : targets.length === 0 && !searchAction ? (
           empty
         ) : (
           <>
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Search ${noun}s`}
-                className="h-9 pl-8"
-              />
+            <div className="flex items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={`Search ${noun}s`}
+                  className="h-9 pl-8"
+                />
+              </div>
+              {searchAction}
             </div>
-            {shown!.length === 0 ? (
+            {targets.length === 0 ? (
+              empty
+            ) : shown!.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 No {noun}s match “{query.trim()}”.
               </p>
