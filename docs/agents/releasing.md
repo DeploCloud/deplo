@@ -147,12 +147,32 @@ stable `0.3.0` is offered to canary instances as an update too.
 2. **Then** it creates the GitHub Release with generated notes. That order is deliberate
    (`bc600ac`): the release is published last so a release page always has an image behind it.
    `v1.1.0` once had one without, and `install.sh` on that version pulled a tag that never existed.
-3. `ci.yml` does **not** run on the tag: it already tested that commit on `main`, and the build
+3. `panel-bundle.yml` builds the panel on Node 24 and attaches `deplo-panel-X.Y.Z-linux-x64.tar.zst`
+   (with its `.sha256`) to that release once it exists: the panel this server runs, see below.
+4. `ci.yml` does **not** run on the tag: it already tested that commit on `main`, and the build
    refuses a tag on a commit that is not on `main`. Its result is **not** a gate on the build: a red
    on `main` tells you to pull the release, rather than letting one flaky test hold it hostage.
-4. Every running instance sees it within the hour: `getUpdateInfo` (`lib/data/updates.ts`) polls
+5. Every running instance sees it within the hour: `getUpdateInfo` (`lib/data/updates.ts`) polls
    `releases/latest`, the dashboard banner offers the update, and `deplo_update_available` fires
    once per version.
+
+## Putting a release live on this server
+
+The panel on this server is `deplo-panel.service` (`next start` in `/root/projects/deplo-live-current`).
+It is never built here any more: once the release shows the bundle, one command puts it live.
+
+```bash
+scripts/live-from-ci.sh v0.8.4-canary.4               # download, check, switch, restart
+scripts/live-from-ci.sh v0.8.4-canary.4 --no-switch   # lay it out only
+```
+
+It verifies the checksum, refuses a bundle built on another Node major or whose native modules do
+not load, copies `/root/projects/deplo/.env`, lays out `deplo-live-main-<sha8>-<UTC stamp>` (the name
+`deplo-main-host-cleanup` prunes), refuses while a deploy is queued or building, then switches the
+symlink and restarts. Migrations run at boot as before (`instrumentation.ts`). If `/login` does not
+answer within two minutes it switches back on its own; otherwise it prints the one command that does:
+`ln -sfn <previous dir> /root/projects/deplo-live-current && systemctl restart deplo-panel`.
+A tag cut before the workflow existed has no bundle: `gh workflow run panel-bundle.yml -f tag=<tag>`.
 
 ## The release notes
 
