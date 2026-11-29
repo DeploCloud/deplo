@@ -27,7 +27,7 @@ export function placeTiles(top: number, bottom: number): Spot[] {
       const t = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
       return {
         x: 0.5 + (i - (count - 1) / 2) * step,
-        y: isTop ? 0.15 + 0.04 * t ** 4 : 0.83 - 0.07 * t ** 4,
+        y: isTop ? 0.13 + 0.08 * t ** 2 : 0.87 - 0.08 * t ** 2,
         top: isTop,
       };
     });
