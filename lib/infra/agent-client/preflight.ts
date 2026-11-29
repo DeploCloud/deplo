@@ -30,21 +30,27 @@ import {
   METRICS_STREAM_CAPABILITY,
 } from "./hello-capabilities";
 
-export async function serverSupports(
+/** What a server's agent says it can do, or null when it does not answer: unknown, never "cannot". */
+export async function serverCapabilities(
   serverId: string,
-  capability: string,
-): Promise<boolean> {
+): Promise<string[] | null> {
   try {
     const conn = await connectAgent(serverId);
     try {
-      const hello = await conn.hello();
-      return hello.capabilities?.includes(capability) === true;
+      return (await conn.hello()).capabilities ?? [];
     } finally {
       conn.close();
     }
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function serverSupports(
+  serverId: string,
+  capability: string,
+): Promise<boolean> {
+  return (await serverCapabilities(serverId))?.includes(capability) === true;
 }
 
 // True only when the agent answered and does not know the capability; an unreachable one is not "too old".
@@ -52,17 +58,8 @@ export async function serverLacks(
   serverId: string,
   capability: string,
 ): Promise<boolean> {
-  try {
-    const conn = await connectAgent(serverId);
-    try {
-      const hello = await conn.hello();
-      return hello.capabilities?.includes(capability) !== true;
-    } finally {
-      conn.close();
-    }
-  } catch {
-    return false;
-  }
+  const caps = await serverCapabilities(serverId);
+  return caps !== null && !caps.includes(capability);
 }
 
 export async function agentPreflight(serverId: string): Promise<HelloResponse> {
