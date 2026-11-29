@@ -18,7 +18,7 @@ import {
   withAnswerSupport,
 } from "../../deploy/traefik-cluster";
 import { CLUSTER_ANSWERS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
-import { serverSupports } from "../../infra/agent-client/preflight";
+import { serverCapabilities } from "../../infra/agent-client/preflight";
 import type { CertProvider, DomainEntrypoint } from "../../types/domain";
 import { messageOf } from "../../utils";
 import { instanceFrozen } from "../deplo-move/freeze";
@@ -268,8 +268,10 @@ export async function syncAnswerProxies(
 ): Promise<void> {
   for (const serverId of await clusterMemberServerIds(clusterId)) {
     if (await instanceFrozen()) return;
-    const on =
-      wanted && (await serverSupports(serverId, CLUSTER_ANSWERS_CAPABILITY));
+    const caps = wanted ? await serverCapabilities(serverId) : [];
+    // c51: an agent too busy to answer keeps its proxy as it is until the next pass.
+    if (caps === null) continue;
+    const on = wanted && caps.includes(CLUSTER_ANSWERS_CAPABILITY);
     const seen = known().get(serverId);
     if (seen && seen.on === on && Date.now() - seen.at < KNOWN_FOR_MS) continue;
     try {

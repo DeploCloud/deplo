@@ -45,6 +45,8 @@ export interface FakeClusterHost {
   unimplemented: boolean;
   /** No connection opens at all, as to a server that is down. */
   unreachable: boolean;
+  /** The next this many hellos time out, as from an agent busy with a move. */
+  helloFails: number;
   status: ClusterHostStatus;
   /** What the leader answers a forwarded call; throws to refuse it. */
   leader: (method: string, payload: Uint8Array) => Uint8Array;
@@ -253,13 +255,18 @@ export function fakeClusterHosts(): {
           )
         : Promise.resolve().then(fn);
     const conn: Partial<AgentConnection> = {
-      hello: async () =>
-        HelloResponse.fromPartial({
+      hello: async () => {
+        if (h.helloFails > 0) {
+          h.helloFails--;
+          throw new Error("deadline exceeded");
+        }
+        return HelloResponse.fromPartial({
           agentVersion: "9.9.9",
           contractVersion: ContractVersion.CONTRACT_VERSION_V1,
           capabilities: h.capabilities,
           dockerAvailable: true,
-        }),
+        });
+      },
       clusterStatus: () => guard(() => ({ ...h.status })),
       installCluster: (version, binaries, relay) =>
         guard(() => {
@@ -533,6 +540,7 @@ export function fakeClusterHosts(): {
         ],
         unimplemented: false,
         unreachable: false,
+        helloFails: 0,
         status: { ...NOTHING },
         leader: (_m, p) => p,
         installs: [],

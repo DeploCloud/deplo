@@ -28,6 +28,7 @@ import { INSTALLED_WITH_PANEL } from "../deploy/traefik-stack-test-helpers";
 import { moveAppToCluster } from "./apps/source";
 import { joinOnLink } from "./clusters/join-requests";
 import { factsWait, joinWait } from "./clusters/member-choice";
+import { prepareJoiningProxy } from "./clusters/join-proxy";
 import { addClusterMember } from "./clusters/members";
 import { TEAM_A, USER_1 } from "./identity-test-helpers";
 import {
@@ -92,6 +93,17 @@ test("a joining server's proxy takes the cluster's answers and DNS resolver in o
   assert.ok(hasAnswerSupport(h.proxy.yaml), "it passes cluster domains on");
   assert.ok(hasDnsChallenge(h.proxy.yaml), "it has the DNS resolver");
   assert.ok(await isMember("srv_4"));
+});
+
+// c51: one hello missed while busy took the answers from a proxy; a joining one is refused instead.
+test("a joining server whose agent does not answer is refused, its proxy as it was", async () => {
+  const { cluster, h } = await answeringEu();
+  h.helloFails = 1;
+  await assert.rejects(
+    prepareJoiningProxy(cluster, { id: "srv_4", name: "eu-4" }),
+    /did not answer/,
+  );
+  assert.equal(h.proxy.yaml, INSTALLED_WITH_PANEL);
 });
 
 // c49: through eu-4, visitors met 404 and a self-signed certificate for 105 s, until the 2-minute answers pass.
