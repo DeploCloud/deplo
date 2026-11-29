@@ -6,6 +6,11 @@ on:
   push:
     tags:
       - "v*.*"
+    # Registers this workflow for workflow_dispatch before it reaches main; the job skips.
+    branches:
+      - canary
+    paths:
+      - .github/workflows/panel-bundle.yml
   workflow_dispatch:
     inputs:
       tag:
@@ -21,6 +26,7 @@ concurrency:
 
 jobs:
   bundle:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
