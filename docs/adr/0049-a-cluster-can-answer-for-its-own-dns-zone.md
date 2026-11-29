@@ -275,18 +275,18 @@ Decided by the owner after the tests above, shipped in panel v0.8.2-canary.74 (n
 
 Both ran while the lab had cut Deplo off from every member of eu (08:11 to 08:18 and 08:25 to 08:30): a backup is taken through the App's server agent, so none could be, and the next ones (08:45 on) were taken. Nothing was lost; the fault was the reason given, "This server is offline", while the servers ran on. A run that fails while Deplo reaches no server of the App's cluster now says `Deplo cannot reach cluster eu since 08:22 UTC, so it could not take this backup: its servers keep running without Deplo` (`outOfReachFailure`).
 
-## What the cluster guarantees, as measured (27 Nov 2026, c51)
+## What the cluster guarantees, as measured (27 Nov 2026, c51; three rows 29 Nov 2026, c52)
 
 Cluster eu, three one-core members on one shared disk, panel v0.8.3-canary.4, agent v0.5.4-canary.4, leader v0.1.1-canary.4.
 
-| Event                            | Guarantee                                                       | Measured                                                                                    |
-| -------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Power cut of an App's server     | back by name within 60 s, on its data, spread over the others   | kit Apps 36 s (two on each member), memos 45 s, fise 53 s                                   |
-| Power cut of the leader's server | an heir leads, no member fenced, Apps stay answered             | epoch in 10.3 to 10.9 s, survivors 10.9 s apart, 0 s unanswered                             |
-| Hang of a member (2 min)         | no second leader, its Apps without data move                    | no new epoch, App moved in 8 s                                                              |
-| Agent `kill -9`                  | the server keeps its Apps and its lease                         | first renewal 223 to 408 ms, visitors 1.0 to 1.9 s late, 0 reset after the return           |
-| Agent update through Deplo       | one member at a time, no renewal lost                           | renewals at most 1.31 s apart, hand-over 0.44 s, 0 s unanswered                             |
-| Move of an App with data         | its last changes only, once its copy is whole                   | 4 to 9 s by name (19 s for fise); a move asked as its data changes copies the change inline |
-| A member joining                 | in the cluster seconds after its link, a move asked early waits | 9 s; proxy 404 for 54 s at its first recreate after the join (open)                         |
-| A member leaving                 | its Apps and backups move first, none sent to it again          | 36 and 58 s, no backup pointed back at it                                                   |
-| Backups under load               | every run kept, the App paused a few ms                         | 8799 of 8799 answered, paused 5 to 13 ms                                                    |
+| Event                            | Guarantee                                                       | Measured                                                                                                          |
+| -------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Power cut of an App's server     | back by name within 60 s, on its data, spread over the others   | kit Apps 36 s (two on each member), memos 45 s, fise 53 s                                                         |
+| Power cut of the leader's server | an heir leads, no member fenced, Apps stay answered             | epoch in 10.3 to 10.9 s, survivors 10.9 s apart, 0 s unanswered                                                   |
+| Hang of a member (2 min)         | no second leader, its Apps without data move                    | no new epoch, App moved in 8 s                                                                                    |
+| Agent `kill -9`                  | the server keeps its Apps and its lease                         | first renewal 241 to 495 ms, visitors 0.75 to 2.2 s late, the ones in flight at the kill reset (c52)              |
+| Agent update through Deplo       | one member at a time, no renewal lost                           | renewals at most 1.06 s apart, hand-over 0.43 s; a member on a slow path to the panel is not updated (c52)        |
+| Move of an App with data         | its last changes only, once its copy is whole                   | 4 to 9 s by name (19 s for fise); a move asked as its data changes copies the change inline                       |
+| A member joining                 | in the cluster seconds after its link, a move asked early waits | 9 s; proxy 404 for 54 s at its first recreate after the join (open)                                               |
+| A member leaving                 | its Apps and backups move first, none sent to it again          | backups repointed at once; a backup move through a slow panel path stops, removal in seconds with none left (c52) |
+| Backups under load               | every run kept, the App paused a few ms                         | 8799 of 8799 answered, paused 5 to 13 ms                                                                          |

@@ -286,3 +286,13 @@ c50 left five open failures. Done (agent v0.5.4-canary.4, leader v0.1.1-canary.4
 3. **Every late renewal is traced**: the member says when the leader sent it, the leader which round or pass was late (deplo-agent#151, deplo-cluster#38).
 
 Live from 00:37 UTC on 27 Nov (ADR-0049, "What cluster eu showed", c51): the expiry sweep, the rollout, both member leaves, the kill test (first renewal under 500 ms each time, carried visitors no later than local ones), the hang, backups under load and the three power cuts passed; memos came back 45 s and fise 53 s after their server's power cut, on different members. **Not fixed**: a new member's proxy, recreated 36 s after its join, came up without its files and answered 404 for 54 s; a move asked as its App's data changes does not wait for the copy and sends the change inline (120 MiB); a copy cut for 20 s logs nothing on either side and is redone only after the sender's other copies (74 s); 2.00 s gaps in the lease file after a leader's server restart are traced by neither side; a proxy recreate reset 6 new visitors.
+
+## The lease file in order, routes a member keeps, copies redialed and caught up (29 Nov 2026)
+
+c51 left five open failures. Done on `canary` (agent v0.5.5-canary.1, panel v0.8.4-canary.2; the leader is unchanged at v0.1.1):
+
+1. **Every renewal reaches the lease file**, in order, and a write over a second says so on the member (deplo-agent 52e6924).
+2. **A member keeps the routes it passes on**, and a new proxy takes visitors only once it shows the standby's certificate and answer (deplo-agent 7d16575, 907bff9); a member whose agent misses one hello keeps its proxy, and a join whose agent does not answer is refused (deplo df4a74b2).
+3. **A stalled copy is redialed within about 10 s** and keeps its turn; a move waits until the new member's copy holds what the sender saw before the move was asked (deplo-agent 83c499d, deplo a03b0e08, 387170ad).
+
+Live from 15:59 UTC on 29 Nov (ADR-0049 lab results, c52), only in part: the lab's Cloudflare path to the panel ran at 1 to 130 KB/s, so the rollout updated eu-1 and Deplo's own machine only, and from 18:34 the owner's own build was live. Passed: the release check on a clone as the leader's server, eu-1's real self-update (renewals at most 1.06 s apart, hand-over 0.43 s), the kill test on eu-1 and a member leaving with no refusal line. **Not fixed**: a proxy recreate on eu-1 still reset 3 of 9480 new visitors. **Found**: every agent update and every backup move between members goes through the panel's public address, so a slow path to it leaves members behind (each SelfUpdate runs out at 600 s with nothing in the agent's journal) and stops a member's removal; a leader binary reaches a new member 6.5 min after its join.
