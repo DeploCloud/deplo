@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "canary"]
     # The CLA bot commits a signature here on every new contributor. Nothing in
     # lint, tests or tsc can see that file.
     paths-ignore: [".github/cla/**"]
