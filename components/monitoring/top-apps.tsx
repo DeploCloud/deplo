@@ -1,12 +1,11 @@
 "use client";
 
-import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DB_LOGOS } from "@/components/storage/db-engines";
 import { METRICS } from "@/components/monitoring/metric-panel";
-import { gqlAction } from "@/lib/graphql-client";
+import { useKeptQuery } from "@/components/monitoring/tab-memory";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import type { DatabaseType } from "@/lib/types/database";
 import { friendlyBytes } from "@/lib/utils";
@@ -42,28 +41,9 @@ export function TopApps({
   serverId: string;
   metric: "cpu" | "memory";
 }) {
-  const [rows, setRows] = React.useState<{ id: string; rows: Row[] } | null>(
-    null,
-  );
-
-  React.useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const res = await gqlAction<{ serverWorkloads: Row[] }>(QUERY, {
-        id: serverId,
-      });
-      if (active && res.ok && res.data)
-        setRows({ id: serverId, rows: res.data.serverWorkloads });
-    };
-    void load();
-    const iv = setInterval(load, POLL_MS);
-    return () => {
-      active = false;
-      clearInterval(iv);
-    };
-  }, [serverId]);
-
-  const all = rows?.id === serverId ? rows.rows : [];
+  const all =
+    useKeptQuery<{ serverWorkloads: Row[] }>(QUERY, { id: serverId }, POLL_MS)
+      ?.serverWorkloads ?? [];
   const value = (w: Row) => (metric === "cpu" ? w.cpu : w.memUsed) ?? 0;
   const top = all
     .filter((w) => value(w) > 0)

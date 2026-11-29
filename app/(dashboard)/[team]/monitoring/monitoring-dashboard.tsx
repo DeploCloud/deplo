@@ -27,12 +27,14 @@ import { TopApps } from "@/components/monitoring/top-apps";
 import { DiskBreakdown } from "@/components/monitoring/disk-breakdown";
 import {
   LiveStatusLine,
-  MAX_POINTS,
+  mergeSamples,
+  newestRows,
   pollIntervalFor,
   STALE_AFTER_MS,
   WindowSelector,
   WINDOWS,
 } from "@/components/monitoring/dashboard-parts";
+import { useKeep, useKept } from "@/components/monitoring/tab-memory";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ServerMetrics } from "@/lib/data/monitoring";
 import type { ServerStatus } from "@/lib/types/server";
@@ -55,31 +57,60 @@ const SERVER_FIELDS = `serverId online ts cpu cpuCores memUsed memTotal memPct
 const FLEET_FIELDS = `serverId online ts cpu memPct diskPct containers
   agentVersion expectedAgentVersion source spark { ts cpu mem }`;
 
+/** What the loading state needs to paint the dashboard again. */
+export type DashboardSnapshot = {
+  servers: ServerLite[];
+  canManageServers: boolean;
+};
+
 export function MonitoringDashboard({
   servers,
   initialHistory,
   initialFleet,
   canManageServers,
-}: {
-  servers: ServerLite[];
+}: DashboardSnapshot & {
   initialHistory: ServerMetrics[];
   initialFleet: FleetRow[];
-  canManageServers: boolean;
 }) {
-  const [selectedId, setSelectedId] = React.useState(servers[0]?.id ?? "");
-  const [windowMs, setWindowMs] = React.useState<number>(WINDOWS[0].ms);
-  const [history, setHistory] = React.useState<Record<string, ServerMetrics[]>>(
-    () =>
-      initialHistory.length && servers[0]
-        ? { [servers[0].id]: initialHistory }
-        : {},
+  useKeep(
+    "dashboard",
+    React.useMemo(
+      () => ({ servers, canManageServers }),
+      [servers, canManageServers],
+    ),
   );
-  const [fleet, setFleet] = React.useState<Record<string, FleetRow>>(() =>
-    Object.fromEntries(initialFleet.map((r) => [r.serverId, r])),
+  const [selectedId, setSelectedId] = useKept<string>("server", (kept) =>
+    kept && servers.some((s) => s.id === kept) ? kept : (servers[0]?.id ?? ""),
+  );
+  const [windowMs, setWindowMs] = useKept<number>(
+    "window",
+    (kept) => kept ?? WINDOWS[0].ms,
+  );
+  const [history, setHistory] = useKept<Record<string, ServerMetrics[]>>(
+    "history",
+    (kept) => {
+      const first = servers[0]?.id;
+      if (!first || !initialHistory.length) return kept ?? {};
+      return {
+        ...kept,
+        [first]: mergeSamples(kept?.[first] ?? [], initialHistory),
+      };
+    },
+  );
+  const [fleet, setFleet] = useKept<Record<string, FleetRow>>("fleet", (kept) =>
+    newestRows([...Object.values(kept ?? {}), ...initialFleet]),
   );
   const [now, setNow] = React.useState<number>(() => Date.now());
-  const [metric, setMetric] = React.useState<Metric>("cpu");
-  const [view, setView] = React.useState<"server" | "all">("server");
+  // Kept samples are old by nature: nothing is called stale before this visit's first answer.
+  const [answeredFor, setAnsweredFor] = React.useState<string | null>(null);
+  const [metric, setMetric] = useKept<Metric>(
+    "metric",
+    (kept) => kept ?? "cpu",
+  );
+  const [view, setView] = useKept<"server" | "all">(
+    "view",
+    (kept) => kept ?? "server",
+  );
   const [query, setQuery] = React.useState("");
 
   const selected = servers.find((s) => s.id === selectedId) ?? servers[0];
@@ -110,20 +141,14 @@ export function MonitoringDashboard({
           { serverId: selectedId },
           (d) => ({ history: d.serverMetricsHistory, fleet: d.fleetMetrics }),
         );
+        if (active) setAnsweredFor(selectedId);
         if (!active || !res.ok || !res.data) return;
-        if (res.data.fleet.length)
-          setFleet(
-            Object.fromEntries(res.data.fleet.map((r) => [r.serverId, r])),
-          );
+        if (res.data.fleet.length) setFleet(newestRows(res.data.fleet));
         const seeded = res.data.history;
         if (seeded.length === 0) return;
         setHistory((h) => {
           const prev = h[selectedId] ?? [];
-          const byTs = new Map<number, ServerMetrics>();
-          for (const s of [...prev, ...seeded]) byTs.set(s.ts, s);
-          const merged = [...byTs.values()]
-            .sort((a, b) => a.ts - b.ts)
-            .slice(-MAX_POINTS);
+          const merged = mergeSamples(prev, seeded);
           if (
             merged.length === prev.length &&
             merged[merged.length - 1]?.ts === prev[prev.length - 1]?.ts
@@ -151,14 +176,15 @@ export function MonitoringDashboard({
       window.removeEventListener("focus", onWake);
       window.removeEventListener("pageshow", onWake);
     };
-  }, [selectedId, online, pollMs]);
+  }, [selectedId, online, pollMs, setFleet, setHistory]);
 
   const samples = React.useMemo(
     () => history[selectedId] ?? [],
     [history, selectedId],
   );
   const cur = samples[samples.length - 1] ?? null;
-  const stale = cur ? now - cur.ts > STALE_AFTER_MS : false;
+  const stale =
+    cur && answeredFor === selectedId ? now - cur.ts > STALE_AFTER_MS : false;
 
   const points = React.useMemo(
     () =>
