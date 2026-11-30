@@ -24,7 +24,10 @@ import {
 } from "./backup-test-helpers";
 import { activities as activitiesTable } from "../db/schema/control-plane/activity";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { workloadPlacements } from "../db/schema/control-plane/clusters";
+import {
+  clusters as clustersTable,
+  workloadPlacements,
+} from "../db/schema/control-plane/clusters";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { __resetReleaseCacheForTests } from "../agent/release";
@@ -238,6 +241,11 @@ export async function eu(members = ["srv_2", "srv_3"]) {
   const cluster = await asAdmin(() =>
     createCluster("eu", { allTeams: true, teamIds: [] }),
   );
+  // These scenarios start with replication off, as clusters made before it was the default.
+  await db
+    .update(clustersTable)
+    .set({ replicationEnabled: false, loadBalancingEnabled: false })
+    .where(eq(clustersTable.id, cluster.id));
   for (const m of members) await asAdmin(() => addClusterMember(cluster.id, m));
   return cluster;
 }
