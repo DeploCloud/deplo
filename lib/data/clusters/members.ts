@@ -391,7 +391,9 @@ async function readMembers(
     ),
   );
   const cluster = await getClusterById(clusterId);
-  const heirs = cluster ? await clusterHeirs(cluster).catch(() => []) : [];
+  const heirs = cluster
+    ? await clusterHeirs(cluster, { dial: false }).catch(() => [])
+    : [];
   const noRoom = await copiesWithoutRoom(ids, viewer);
   return Promise.all(
     rows.map((r) =>
