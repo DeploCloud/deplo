@@ -226,6 +226,7 @@ export const FLEET: McpToolDef[] = [
           expiresInDays
           allTeams
           teamIds
+          keptOn
           usedBy {
             domain
             appName

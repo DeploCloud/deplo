@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 
 import {
   ACME_CERT,
+  ACME_ENCRYPTED_KEY,
   ACME_KEY,
+  CHAIN_CERT,
+  CHAIN_KEY,
+  RSA_CERT,
+  RSA_PKCS1_KEY,
   SHOP_WILDCARD_CERT,
   SHOP_WILDCARD_KEY,
 } from "../certificate-test-fixtures";
@@ -116,4 +121,41 @@ test("supersedes: a certificate replaces one whose every domain it covers", () =
   assert.equal(supersedes(new Set(["a.com"]), ["a.com", "b.com"]), false);
   assert.equal(supersedes(new Set(["a.com"]), ["z.com"]), false);
   assert.equal(supersedes(new Set(["a.com"]), []), false);
+});
+
+test("the formats a provider hands out are all read: RSA in PKCS#1, a full chain, Windows line endings", () => {
+  const rsa = parseCertificate({ certPem: RSA_CERT, keyPem: RSA_PKCS1_KEY });
+  assert.deepEqual(describeCertificate(rsa.certPem).domains, [
+    "rsa.example.com",
+  ]);
+
+  const chain = parseCertificate({ certPem: CHAIN_CERT, keyPem: CHAIN_KEY });
+  const info = describeCertificate(chain.certPem);
+  assert.equal(info.subject, "chain.example.com");
+  assert.equal(info.issuer, "Acme Test CA");
+  // The intermediates travel with it: browsers need them.
+  assert.equal(chain.certPem.match(/BEGIN CERTIFICATE/g)?.length, 2);
+
+  const crlf = (pem: string) => pem.replace(/\n/g, "\r\n");
+  const windows = parseCertificate({
+    certPem: crlf(ACME_CERT),
+    keyPem: crlf(ACME_KEY),
+  });
+  assert.ok(!windows.certPem.includes("\r") && !windows.keyPem.includes("\r"));
+  assert.deepEqual(describeCertificate(windows.certPem).domains, [
+    "acme.example.com",
+    "www.acme.example.com",
+  ]);
+});
+
+test("a key with a passphrase is refused with the way out, not a crash", () => {
+  assert.throws(
+    () => parseCertificate({ certPem: ACME_CERT, keyPem: ACME_ENCRYPTED_KEY }),
+    /remove its passphrase/i,
+  );
+});
+
+test("a host is matched whatever its case or a stray space", () => {
+  const names = describeCertificate(SHOP_WILDCARD_CERT).domains;
+  assert.equal(certificateCovers(names, " BLOG.Shop.Example.com "), true);
 });

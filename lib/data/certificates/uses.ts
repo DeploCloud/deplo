@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -72,7 +72,9 @@ export async function loadCertificates(): Promise<StoredCertificate[]> {
 }
 
 /** Every domain the proxy serves over HTTPS: a proxy holding a certificate for a name never orders another. */
-export async function loadServedDomains(): Promise<ServedDomain[]> {
+export async function loadServedDomains(
+  appId?: string,
+): Promise<ServedDomain[]> {
   const rows = await getDb()
     .select({
       name: domainsTable.name,
@@ -87,7 +89,14 @@ export async function loadServedDomains(): Promise<ServedDomain[]> {
     })
     .from(domainsTable)
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
-    .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId));
+    .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
+    // An App being deleted is already on its way out: its domains hold nothing.
+    .where(
+      and(
+        isNull(appsTable.deletingAt),
+        appId ? eq(appsTable.id, appId) : undefined,
+      ),
+    );
   // A temporary address never serves one (`temporaryAddressTls`), and a tunnel's HTTPS is Cloudflare's.
   return rows
     .filter(
@@ -130,6 +139,32 @@ export function domainsLosingCover(
     (d) =>
       current.some((c) => covers(c, d.name, d.teamId)) &&
       !next.some((c) => covers(c, d.name, d.teamId)),
+  );
+}
+
+/** HTTPS domains of teams it is not shared with that it would still be served for: the proxy picks by name alone. */
+export function foreignDomainsUnder(
+  cert: StoredCertificate,
+  domains: ServedDomain[],
+): ServedDomain[] {
+  const info = cert.info;
+  if (!info || info.expired) return [];
+  return domains.filter(
+    (d) =>
+      !grantedTo(cert, d.teamId) && certificateCovers(info.domains, d.name),
+  );
+}
+
+export function foreignError(found: ServedDomain[]): Error {
+  const names = [
+    ...new Set(found.map((d) => `${d.name} (${d.teamName})`)),
+  ].slice(0, 10);
+  const more =
+    found.length > names.length
+      ? ` and ${found.length - names.length} more`
+      : "";
+  return new Error(
+    `Other teams already serve names under it: ${names.join(", ")}${more}. Share it with those teams too.`,
   );
 }
 
