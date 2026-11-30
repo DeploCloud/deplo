@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { builtStackImages, stackReleaseTag } from "./stack-release";
+import {
+  builtStackImages,
+  checkoutVersion,
+  stackReleaseTag,
+} from "./stack-release";
 
 const STACK = `services:
   web:
@@ -29,4 +33,18 @@ test("a stack's release is the images Deplo built for it, and the tag they share
     null,
     "two releases mixed are no release to carry",
   );
+});
+
+test("a checkout is its commit, or the archive that was uploaded", () => {
+  const repo = {
+    provider: "github",
+    url: "u",
+    repo: "a/b",
+    branch: "main",
+  } as never;
+  const upload = { id: "upl_1" } as never;
+  assert.equal(checkoutVersion({ repo, upload: null }, "abc"), "git:abc");
+  assert.equal(checkoutVersion({ repo, upload: null }, ""), null);
+  assert.equal(checkoutVersion({ repo: null, upload }, ""), "upload:upl_1");
+  assert.equal(checkoutVersion({ repo: null, upload: null }, "abc"), null);
 });

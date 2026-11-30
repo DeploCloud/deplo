@@ -249,6 +249,7 @@ export function copyImageAfterDeploy(depId: string, serverId: string): void {
           imageRef: deploymentsTable.imageRef,
           previewId: deploymentsTable.previewId,
           deployKey: deploymentsTable.deployKey,
+          commitSha: deploymentsTable.commitSha,
         })
         .from(deploymentsTable)
         .where(eq(deploymentsTable.id, depId))
@@ -266,6 +267,7 @@ export function copyImageAfterDeploy(depId: string, serverId: string): void {
           app,
           serverId,
           deployKey: dep.deployKey,
+          commitSha: dep.commitSha,
         });
       return;
     }

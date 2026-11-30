@@ -185,6 +185,11 @@ export async function runClusterWatchTick(): Promise<void> {
       void reconcileClusterImages().catch((e) =>
         console.error("[cluster-images] retrying copies failed:", e),
       );
+      void import("../apps/stack-release")
+        .then((m) => m.reconcileClusterCheckouts())
+        .catch((e) =>
+          console.error("[stack-release] checkout pass failed:", e),
+        );
     }
     // A server whose agent just learned the network joins it, and the Servers page shows each pair's path as it is now.
     if (

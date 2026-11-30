@@ -1933,6 +1933,13 @@
       "when": 1796072380001,
       "tag": "0286_cluster_defaults_on",
       "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1796072440001,
+      "tag": "0287_cluster_checkout_copies",
+      "breakpoints": true
     }
   ]
 }

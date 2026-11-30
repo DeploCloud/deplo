@@ -1024,6 +1024,12 @@ export interface DeployRequest {
    * Advertised as `volumes.adopt`.
    */
   adoptVolumes: VolumeAdoption[];
+  /**
+   * A stack built from its source: only update the app's working copy at this
+   * source (git or upload), build and start nothing. Keeps a cluster member's
+   * checkout in step for a failover. Hello `deploy.compose.checkout`.
+   */
+  checkoutOnly: boolean;
 }
 
 export interface DeployRequest_EnvEntry {
@@ -5821,6 +5827,7 @@ function createBaseDeployRequest(): DeployRequest {
     restartRule: undefined,
     startAfterReady: [],
     adoptVolumes: [],
+    checkoutOnly: false,
   };
 }
 
@@ -5918,6 +5925,9 @@ export const DeployRequest: MessageFns<DeployRequest> = {
     }
     for (const v of message.adoptVolumes) {
       VolumeAdoption.encode(v!, writer.uint32(250).fork()).join();
+    }
+    if (message.checkoutOnly !== false) {
+      writer.uint32(256).bool(message.checkoutOnly);
     }
     return writer;
   },
@@ -6186,6 +6196,14 @@ export const DeployRequest: MessageFns<DeployRequest> = {
             message.adoptVolumes.push(VolumeAdoption.decode(reader, reader.uint32()));
             continue;
           }
+          case 32: {
+            if (tag !== 256) {
+              break;
+            }
+
+            message.checkoutOnly = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6342,6 +6360,11 @@ export const DeployRequest: MessageFns<DeployRequest> = {
         : globalThis.Array.isArray(object?.adopt_volumes)
         ? object.adopt_volumes.map((e: any) => VolumeAdoption.fromJSON(e))
         : [],
+      checkoutOnly: isSet(object.checkoutOnly)
+        ? globalThis.Boolean(object.checkoutOnly)
+        : isSet(object.checkout_only)
+        ? globalThis.Boolean(object.checkout_only)
+        : false,
     };
   },
 
@@ -6446,6 +6469,9 @@ export const DeployRequest: MessageFns<DeployRequest> = {
     if (message.adoptVolumes?.length) {
       obj.adoptVolumes = message.adoptVolumes.map((e) => VolumeAdoption.toJSON(e));
     }
+    if (message.checkoutOnly !== false) {
+      obj.checkoutOnly = message.checkoutOnly;
+    }
     return obj;
   },
 
@@ -6503,6 +6529,7 @@ export const DeployRequest: MessageFns<DeployRequest> = {
       : undefined;
     message.startAfterReady = object.startAfterReady?.map((e) => e) || [];
     message.adoptVolumes = object.adoptVolumes?.map((e) => VolumeAdoption.fromPartial(e)) || [];
+    message.checkoutOnly = object.checkoutOnly ?? false;
     return message;
   },
 };

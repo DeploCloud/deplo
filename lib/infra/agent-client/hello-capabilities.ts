@@ -193,3 +193,6 @@ export const STACK_PREBUILT_CAPABILITY = "deploy.compose.prebuilt";
 
 // ExportFiles/ImportFiles carry an app's checkout (`<slug>.src`), which a stack built from its source reads at start.
 export const FILES_SOURCE_CAPABILITY = "files.source";
+
+// A deploy request with checkout_only updates a stack's checkout to a commit and starts nothing.
+export const STACK_CHECKOUT_CAPABILITY = "deploy.compose.checkout";
