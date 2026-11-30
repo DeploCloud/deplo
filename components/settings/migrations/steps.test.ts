@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   needsYou,
   reportBadges,
+  runOutcome,
   reportLevel,
   reviewShows,
   stepAfterScan,
@@ -306,4 +307,15 @@ test("the log groups what blocks an app apart from information", () => {
 test("a source with no machines to install on goes straight to Review", () => {
   assert.equal(stepAfterScan([{ servers: [] }, { servers: [] }]), "review");
   assert.equal(stepAfterScan([{ servers: [] }, { servers: [{}] }]), "install");
+});
+
+test("a past run shows one state: the worst thing about it, else Done", () => {
+  const said = (status: string, blocking = 0, failed = 0) =>
+    runOutcome({ status, blocking, failed }).label;
+  assert.equal(said("running", 2, 3), "Running");
+  assert.equal(said("done", 1, 2), "Needs you");
+  assert.equal(said("done", 0, 2), "2 failed");
+  assert.equal(said("failed"), "Failed");
+  assert.equal(said("stopped"), "Stopped");
+  assert.equal(said("done"), "Done");
 });
