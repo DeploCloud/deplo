@@ -167,6 +167,8 @@ export function runOutcome(r: {
   variant: "info" | "warning" | "destructive" | "outline" | "success";
 } {
   if (r.status === "running") return { label: "Running", variant: "info" };
+  // Undone removed everything it made, so nothing left needs a look.
+  if (r.status === "reverted") return { label: "Undone", variant: "outline" };
   if (r.blocking > 0) return { label: "Needs you", variant: "warning" };
   if (r.failed > 0)
     return { label: `${r.failed} failed`, variant: "destructive" };
