@@ -9,5 +9,5 @@ export default async function LicensesRedirect(
     typeof license === "string"
       ? `&license=${encodeURIComponent(license)}`
       : "";
-  redirect(`/${team}/settings/deplo?tab=about${keep}`);
+  redirect(`/${team}/settings/deplo?view=about${keep}`);
 }
