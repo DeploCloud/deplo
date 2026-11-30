@@ -12,6 +12,7 @@ import { sql } from "drizzle-orm";
 import { isoTimestamptz } from "../columns";
 import { servers } from "./servers";
 
+// Unread: the cleanup is not configurable. Kept while the rollback stable still reads it.
 export const dockerCleanupPolicy = pgTable("docker_cleanup_policy", {
   id: text("id").primaryKey().default("default"),
   enabled: boolean("enabled").notNull(),
@@ -22,6 +23,7 @@ export const dockerCleanupPolicy = pgTable("docker_cleanup_policy", {
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 
+// Unread, like docker_cleanup_policy.
 export const dockerCleanupPolicyScopes = pgTable(
   "docker_cleanup_policy_scopes",
   {
@@ -33,6 +35,7 @@ export const dockerCleanupPolicyScopes = pgTable(
   (t) => [primaryKey({ columns: [t.policyId, t.scope] })],
 );
 
+// Unread, like docker_cleanup_policy.
 export const dockerCleanupExcludedServers = pgTable(
   "docker_cleanup_excluded_servers",
   {
@@ -71,6 +74,7 @@ export const dockerCleanupRuns = pgTable(
   ],
 );
 
+// Unwritten since runs keep no breakdown. Kept while the rollback stable still reads it.
 export const dockerCleanupRunItems = pgTable(
   "docker_cleanup_run_items",
   {

@@ -182,8 +182,6 @@ export const DOCS = {
   "servers.anotherDeplo":
     "operations/servers/add-a-server#a-machine-that-ran-another-deplo",
   "servers.cleanup": "operations/servers/cleanup",
-  "servers.cleanupScopes": "operations/servers/cleanup#what-gets-cleaned",
-  "servers.cleanupSettings": "operations/servers/cleanup#settings",
   "servers.remove": "operations/remove-a-server-or-uninstall",
   "servers.maintenance": "operations/servers/maintenance-and-advanced",
   "servers.advanced": "operations/servers/maintenance-and-advanced#advanced",

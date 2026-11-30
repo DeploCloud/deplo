@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import {
   AppWindow,
   Boxes,
-  Brush,
   Cpu,
   Gauge,
   Globe,
@@ -45,12 +44,9 @@ import {
   type TeamOption,
 } from "@/components/servers/server-team-access";
 import { ServerReadinessDialog } from "@/components/servers/server-readiness-dialog";
-import type { CleanupPolicy } from "@/lib/data/docker-cleanup/policy";
-import type { CleanupRunDTO } from "@/lib/data/docker-cleanup/run-history";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import { AgentVersionBadge } from "../agent-version-badge";
 import { ServerMaintenanceTab } from "./maintenance-tab";
-import { ServerCleanupTab } from "./cleanup-tab";
 import { ServerAdvancedTab } from "./advanced-tab/server-advanced-tab";
 import { ServerWorkloads } from "@/components/servers/server-workloads";
 import { AgentUpdateStatus } from "@/components/servers/agent-update-status";
@@ -85,26 +81,18 @@ export type ServerSummary = {
   clusterName?: string | null;
 };
 
-const TABS = [
-  "overview",
-  "apps",
-  "maintenance",
-  "cleanup",
-  "advanced",
-] as const;
+const TABS = ["overview", "apps", "maintenance", "advanced"] as const;
 type TabId = (typeof TABS)[number];
 
 export function ServerDetailTabs({
   server,
   teams,
   accessTeamIds,
-  cleanup,
   workloads,
 }: {
   server: ServerSummary;
   teams: TeamOption[];
   accessTeamIds: string[];
-  cleanup: { policy: CleanupPolicy; runs: CleanupRunDTO[] };
   workloads: ServerWorkload[];
 }) {
   const params = useSearchParams();
@@ -139,9 +127,6 @@ export function ServerDetailTabs({
       <TabsContent value="maintenance" className="space-y-4 pt-4">
         <ServerMaintenanceTab server={server} />
       </TabsContent>
-      <TabsContent value="cleanup" className="space-y-4 pt-4">
-        <ServerCleanupTab server={server} cleanup={cleanup} />
-      </TabsContent>
       <TabsContent value="advanced" className="space-y-4 pt-4">
         <ServerAdvancedTab server={server} />
       </TabsContent>
@@ -169,10 +154,6 @@ function TabBar() {
       <UnderlineTabsTrigger value="maintenance">
         <Wrench className="size-4" />
         Maintenance
-      </UnderlineTabsTrigger>
-      <UnderlineTabsTrigger value="cleanup">
-        <Brush className="size-4" />
-        Cleanup
       </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="advanced">
         <SlidersHorizontal className="size-4" />
