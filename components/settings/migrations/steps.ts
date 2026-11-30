@@ -157,6 +157,24 @@ export function reportBadges(r: ReportCounts): {
   ].filter((b) => b !== false);
 }
 
+// The one state a past run shows in the history: the worst thing about it, else Done.
+export function runOutcome(r: {
+  status: string;
+  blocking: number;
+  failed: number;
+}): {
+  label: string;
+  variant: "info" | "warning" | "destructive" | "outline" | "success";
+} {
+  if (r.status === "running") return { label: "Running", variant: "info" };
+  if (r.blocking > 0) return { label: "Needs you", variant: "warning" };
+  if (r.failed > 0)
+    return { label: `${r.failed} failed`, variant: "destructive" };
+  if (r.status === "failed") return { label: "Failed", variant: "destructive" };
+  if (r.status === "stopped") return { label: "Stopped", variant: "outline" };
+  return { label: "Done", variant: "success" };
+}
+
 export const REPORT_LEVELS = [
   "blocking",
   "failed",
