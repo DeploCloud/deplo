@@ -1,3 +1,4 @@
+import { STACK_PREBUILT_CAPABILITY } from "../infra/agent-client/hello-capabilities";
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 
@@ -22,11 +23,15 @@ import { appBuild, apps as appsTable } from "../db/schema/control-plane/apps";
 import { rerouteApp } from "../deploy/build/reroute";
 import {
   clusterLeaderKeys,
+  clusterMembers,
   clusters as clustersTable,
   failoverBundlePushes,
 } from "../db/schema/control-plane/clusters";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
-import { servers as serversTable } from "../db/schema/control-plane/servers";
+import {
+  serverAgentCapabilities,
+  servers as serversTable,
+} from "../db/schema/control-plane/servers";
 import { __resetReleaseCacheForTests } from "../agent/release";
 import { __setClusterPinForTest } from "../infra/agent-client/cluster-host";
 import {
@@ -617,7 +622,7 @@ test("the bundle tells the leader the App's 24-hour peak, so a failover finds re
   clearContainerHistory();
 });
 
-test("a stack that builds its own images says, once, that they exist only on its server", async () => {
+test("a stack that builds its own images says, once, that it does not fail over while an agent cannot start them", async () => {
   const cluster = await eu();
   const app = await clusterApp(cluster.id);
   const push = async (deploymentId: string, composeYaml: string) => {
@@ -647,9 +652,42 @@ test("a stack that builds its own images says, once, that they exist only on its
   assert.deepEqual(
     (await activityFor(app.id)).map((r) => `${r.actor}: ${r.message}`),
     [
-      "Deplo: web does not fail over yet: its compose file builds images, and they exist only on the server that built them. A compose file that names published images does.",
+      "Deplo: web does not fail over yet: its compose file builds images, and a server agent of its cluster is too old to start them on another server. Deplo updates it on its own.",
     ],
   );
+});
+
+test("a stack that builds its own images says nothing once every server agent starts them", async () => {
+  const cluster = await eu();
+  const app = await clusterApp(cluster.id);
+  // What each server agent last reported in its Hello.
+  for (const m of await db
+    .select({ id: clusterMembers.serverId })
+    .from(clusterMembers)
+    .where(eq(clusterMembers.clusterId, cluster.id)))
+    await db.insert(serverAgentCapabilities).values({
+      serverId: m.id,
+      capability: STACK_PREBUILT_CAPABILITY,
+      agentVersion: "9.9.9",
+      reportedAt: "2026-11-30T00:00:00.000Z",
+    });
+  await seedDeployment(db, { id: "dpl_1", appId: app.id });
+  await pushAppBundle({
+    appId: app.id,
+    deploymentId: "dpl_1",
+    stack: {
+      slug: app.slug,
+      projectId: app.id,
+      imageRef: "",
+      composeYaml:
+        "services:\n  web:\n    build: .\n    image: deplo/web-web:a\n",
+      network: "deplo-team-x",
+      env: {},
+      registryAuth: [],
+      composeUpArgs: [],
+    },
+  });
+  assert.deepEqual(await activityFor(app.id), []);
 });
 
 test("a bundle the leader holds for no App of the cluster is dropped", async () => {
