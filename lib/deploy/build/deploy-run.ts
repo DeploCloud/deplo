@@ -64,6 +64,7 @@ import {
 import { readyCheckFor } from "./ready-check";
 import { deployOtherMembers, planDeployReplicas } from "./spread-deploy";
 import { carryStackRelease } from "../../data/apps/stack-release";
+import { stopBeforeMove } from "./move-start";
 import { rerouteApp } from "./reroute";
 import type { PreviewEnvContext } from "./deploy-env";
 import { previewRouteTarget, routableForDeploy } from "./deploy-routes";
@@ -88,12 +89,15 @@ import { experimentOn } from "../../data/experiments";
 import { ensureAppCertificates } from "../../data/certificates/sync";
 
 export async function runDeploymentGuarded(depId: string): Promise<void> {
+  const resume = await stopBeforeMove(depId).catch(() => null);
   try {
     await runDeployment(depId);
   } catch (e) {
     log(depId, "error", e instanceof Error ? e.message : String(e));
     await setDep(depId, { status: "error" }, { onlyIfNotCanceled: true });
     await finalizeDeploymentLogs(depId);
+  } finally {
+    await resume?.();
   }
 }
 

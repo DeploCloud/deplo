@@ -86,6 +86,8 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   workload_placements: COPY,
   // Which member holds which release image of a cluster App.
   cluster_image_copies: { kind: "copy", needsServer: ["server_id"] },
+  // Which checkout version each member holds; a member left out is synced again by the next sweep.
+  cluster_checkout_copies: { kind: "copy", needsServer: ["server_id"] },
   // Read back from the server agents every pass: the copies themselves stay on those members.
   cluster_app_replicas: { kind: "skip", clear: true },
   // Chosen again within a minute by whichever Deplo watches the cluster.
