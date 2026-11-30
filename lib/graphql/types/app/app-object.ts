@@ -304,11 +304,6 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
         "When the server agent paused those restarts because the app kept failing; null while they are on.",
       resolve: (p) => p.restartsPausedAt,
     }),
-    zeroDowntimeDeploys: t.exposeBoolean("zeroDowntimeDeploys", {
-      description:
-        "Beta. Whether a redeploy keeps the old version online until the new one " +
-        "is ready. Off by default.",
-    }),
     replicas: t.exposeInt("replicas", {
       description:
         "How many replicas of this single-image app run on its server (1 to 10).",

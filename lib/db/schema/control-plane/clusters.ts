@@ -187,6 +187,26 @@ export const clusterImageCopies = pgTable(
   ],
 );
 
+// Which version of a stack's checkout each server holds (`git:<sha>` or `upload:<id>`), so it is copied only when it changes.
+export const clusterCheckoutCopies = pgTable(
+  "cluster_checkout_copies",
+  {
+    appId: text("app_id")
+      .notNull()
+      .references(() => apps.id, { onDelete: "cascade" }),
+    serverId: text("server_id")
+      .notNull()
+      .references(() => servers.id, { onDelete: "cascade" }),
+    version: text("version").notNull(),
+    error: text("error").notNull().default(""),
+    updatedAt: isoTimestamptz("updated_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.appId, t.serverId] }),
+    index("cluster_checkout_copies_server_idx").on(t.serverId),
+  ],
+);
+
 // The architectures a pulled image is published for, as its registry listed them. No row means not known.
 export const imageArchitectures = pgTable(
   "image_architectures",

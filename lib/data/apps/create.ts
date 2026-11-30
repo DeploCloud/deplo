@@ -466,7 +466,6 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     consoleEnabled: false,
     restartLoopGuard: true,
     screenshotsEnabled: true,
-    zeroDowntimeDeploys: false,
     restartWhenUnresponsive: true,
     restartsPausedAt: null,
     replicas: 1,

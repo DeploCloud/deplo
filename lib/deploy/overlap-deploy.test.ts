@@ -26,10 +26,6 @@ import { servers } from "../db/schema/control-plane/servers";
 import { ContractVersion, type DeployRequest } from "../agent/gen/agent";
 import { runDeploymentGuarded } from "./build/deploy-run";
 import { OVERLAP_CAPABILITY } from "./overlap";
-import {
-  turnOffExperiments,
-  turnOnExperiments,
-} from "../data/experiments-test-helpers";
 
 let db: TestDb;
 let pg: PGlite;
@@ -104,11 +100,7 @@ beforeEach(async () => {
   await seedApp(db, { id: "prj_1", teamId: TEAM_A, slug: "web", repo: null });
   await db
     .update(apps)
-    .set({
-      source: "docker-image",
-      dockerImage: "nginx:1.27",
-      zeroDowntimeDeploys: true,
-    })
+    .set({ source: "docker-image", dockerImage: "nginx:1.27" })
     .where(eq(apps.id, "prj_1"));
   await db.insert(domains).values({
     id: "dom_1",
@@ -122,7 +114,6 @@ beforeEach(async () => {
     createdAt: "2026-11-08T00:00:00.000Z",
   });
   await seedDeployment(db, { id: "dpl_1", appId: "prj_1", status: "queued" });
-  await turnOnExperiments(db, "zeroDowntime");
 });
 
 async function deploy(): Promise<DeployRequest> {
@@ -132,23 +123,7 @@ async function deploy(): Promise<DeployRequest> {
 }
 
 describe("a redeploy keeps the old version online", () => {
-  test("only an app that turned zero-downtime deploys on gets a stand-in", async () => {
-    await db
-      .update(apps)
-      .set({ zeroDowntimeDeploys: false })
-      .where(eq(apps.id, "prj_1"));
-    const req = await deploy();
-    assert.equal(req.standInComposeYaml, "");
-    assert.doesNotMatch(req.composeYaml, /healthcheck:/);
-  });
-
-  test("an app that turned it on swaps in place while the experiment is off", async () => {
-    await turnOffExperiments(db, "zeroDowntime");
-    const req = await deploy();
-    assert.equal(req.standInComposeYaml, "");
-  });
-
-  test("a current server gets the stand-in, and a live stack the proxy waits on", async () => {
+  test("every app gets the stand-in on a current server, and a live stack the proxy waits on", async () => {
     const req = await deploy();
     assert.match(req.standInComposeYaml, /container_name: deplo-web_next\n/);
     assert.match(req.standInComposeYaml, /aliases:\n\s+- deplo-web\n/);
@@ -188,16 +163,13 @@ describe("a redeploy keeps the old version online", () => {
 describe("replicas always deploy through the overlap path", () => {
   beforeEach(async () => {
     caps = [...CAPS, OVERLAP_CAPABILITY, REPLICAS_CAPABILITY];
-    await db
-      .update(apps)
-      .set({ replicas: 3, zeroDowntimeDeploys: false })
-      .where(eq(apps.id, "prj_1"));
+    await db.update(apps).set({ replicas: 3 }).where(eq(apps.id, "prj_1"));
   });
 
   const logs = async () =>
     (await db.select().from(deploymentLogs)).map((l) => l.text).join("\n");
 
-  test("with zero-downtime off, every copy starts beside the live ones", async () => {
+  test("every copy starts beside the live ones", async () => {
     const req = await deploy();
     for (const y of [req.composeYaml, req.standInComposeYaml]) {
       assert.doesNotMatch(y, /container_name:/);
@@ -238,10 +210,10 @@ describe("replicas always deploy through the overlap path", () => {
     );
   });
 
-  test("one copy keeps the in-place stack when zero-downtime is off", async () => {
+  test("back to one copy, the new version still starts beside the old one", async () => {
     await db.update(apps).set({ replicas: 1 }).where(eq(apps.id, "prj_1"));
     const req = await deploy();
-    assert.equal(req.standInComposeYaml, "");
+    assert.match(req.standInComposeYaml, /container_name: deplo-web_next\n/);
     assert.match(req.composeYaml, /container_name: deplo-web\n/);
   });
 });

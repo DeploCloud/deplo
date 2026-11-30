@@ -1024,6 +1024,12 @@ export interface DeployRequest {
    * Advertised as `volumes.adopt`.
    */
   adoptVolumes: VolumeAdoption[];
+  /**
+   * A stack built from its source: only update the app's working copy at this
+   * source (git or upload), build and start nothing. Keeps a cluster member's
+   * checkout in step for a failover. Hello `deploy.compose.checkout`.
+   */
+  checkoutOnly: boolean;
 }
 
 export interface DeployRequest_EnvEntry {
@@ -1452,6 +1458,11 @@ export interface ExportFilesRequest {
    * missing dir yields an empty archive, not an error.
    */
   slug: string;
+  /**
+   * The app's working copy (<stack_dir>/<slug>.src) instead of its files dir:
+   * a stack built from its source reads it at every start. Hello `files.source`.
+   */
+  source: boolean;
 }
 
 /**
@@ -1469,6 +1480,8 @@ export interface FilesChunk_Header {
   slug: string;
   /** Empty the target files dir before untarring (default true for a move). */
   wipeFirst: boolean;
+  /** Untar into the app's working copy instead (see ExportFilesRequest.source). */
+  source: boolean;
 }
 
 export interface ExportImageRequest {
@@ -5821,6 +5834,7 @@ function createBaseDeployRequest(): DeployRequest {
     restartRule: undefined,
     startAfterReady: [],
     adoptVolumes: [],
+    checkoutOnly: false,
   };
 }
 
@@ -5918,6 +5932,9 @@ export const DeployRequest: MessageFns<DeployRequest> = {
     }
     for (const v of message.adoptVolumes) {
       VolumeAdoption.encode(v!, writer.uint32(250).fork()).join();
+    }
+    if (message.checkoutOnly !== false) {
+      writer.uint32(256).bool(message.checkoutOnly);
     }
     return writer;
   },
@@ -6186,6 +6203,14 @@ export const DeployRequest: MessageFns<DeployRequest> = {
             message.adoptVolumes.push(VolumeAdoption.decode(reader, reader.uint32()));
             continue;
           }
+          case 32: {
+            if (tag !== 256) {
+              break;
+            }
+
+            message.checkoutOnly = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -6342,6 +6367,11 @@ export const DeployRequest: MessageFns<DeployRequest> = {
         : globalThis.Array.isArray(object?.adopt_volumes)
         ? object.adopt_volumes.map((e: any) => VolumeAdoption.fromJSON(e))
         : [],
+      checkoutOnly: isSet(object.checkoutOnly)
+        ? globalThis.Boolean(object.checkoutOnly)
+        : isSet(object.checkout_only)
+        ? globalThis.Boolean(object.checkout_only)
+        : false,
     };
   },
 
@@ -6446,6 +6476,9 @@ export const DeployRequest: MessageFns<DeployRequest> = {
     if (message.adoptVolumes?.length) {
       obj.adoptVolumes = message.adoptVolumes.map((e) => VolumeAdoption.toJSON(e));
     }
+    if (message.checkoutOnly !== false) {
+      obj.checkoutOnly = message.checkoutOnly;
+    }
     return obj;
   },
 
@@ -6503,6 +6536,7 @@ export const DeployRequest: MessageFns<DeployRequest> = {
       : undefined;
     message.startAfterReady = object.startAfterReady?.map((e) => e) || [];
     message.adoptVolumes = object.adoptVolumes?.map((e) => VolumeAdoption.fromPartial(e)) || [];
+    message.checkoutOnly = object.checkoutOnly ?? false;
     return message;
   },
 };
@@ -9391,13 +9425,16 @@ export const VolumeChunk_Header: MessageFns<VolumeChunk_Header> = {
 };
 
 function createBaseExportFilesRequest(): ExportFilesRequest {
-  return { slug: "" };
+  return { slug: "", source: false };
 }
 
 export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
   encode(message: ExportFilesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.slug !== "") {
       writer.uint32(10).string(message.slug);
+    }
+    if (message.source !== false) {
+      writer.uint32(16).bool(message.source);
     }
     return writer;
   },
@@ -9423,6 +9460,14 @@ export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
             message.slug = reader.string();
             continue;
           }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.source = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -9436,13 +9481,19 @@ export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
   },
 
   fromJSON(object: any): ExportFilesRequest {
-    return { slug: isSet(object.slug) ? globalThis.String(object.slug) : "" };
+    return {
+      slug: isSet(object.slug) ? globalThis.String(object.slug) : "",
+      source: isSet(object.source) ? globalThis.Boolean(object.source) : false,
+    };
   },
 
   toJSON(message: ExportFilesRequest): unknown {
     const obj: any = {};
     if (message.slug !== "") {
       obj.slug = message.slug;
+    }
+    if (message.source !== false) {
+      obj.source = message.source;
     }
     return obj;
   },
@@ -9453,6 +9504,7 @@ export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
   fromPartial<I extends Exact<DeepPartial<ExportFilesRequest>, I>>(object: I): ExportFilesRequest {
     const message = createBaseExportFilesRequest();
     message.slug = object.slug ?? "";
+    message.source = object.source ?? false;
     return message;
   },
 };
@@ -9545,7 +9597,7 @@ export const FilesChunk: MessageFns<FilesChunk> = {
 };
 
 function createBaseFilesChunk_Header(): FilesChunk_Header {
-  return { slug: "", wipeFirst: false };
+  return { slug: "", wipeFirst: false, source: false };
 }
 
 export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
@@ -9555,6 +9607,9 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
     }
     if (message.wipeFirst !== false) {
       writer.uint32(16).bool(message.wipeFirst);
+    }
+    if (message.source !== false) {
+      writer.uint32(24).bool(message.source);
     }
     return writer;
   },
@@ -9588,6 +9643,14 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
             message.wipeFirst = reader.bool();
             continue;
           }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.source = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -9608,6 +9671,7 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
         : isSet(object.wipe_first)
         ? globalThis.Boolean(object.wipe_first)
         : false,
+      source: isSet(object.source) ? globalThis.Boolean(object.source) : false,
     };
   },
 
@@ -9619,6 +9683,9 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
     if (message.wipeFirst !== false) {
       obj.wipeFirst = message.wipeFirst;
     }
+    if (message.source !== false) {
+      obj.source = message.source;
+    }
     return obj;
   },
 
@@ -9629,6 +9696,7 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
     const message = createBaseFilesChunk_Header();
     message.slug = object.slug ?? "";
     message.wipeFirst = object.wipeFirst ?? false;
+    message.source = object.source ?? false;
     return message;
   },
 };

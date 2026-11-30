@@ -95,7 +95,6 @@ export function assembleApp(row: AppRow, children: AppChildRows): App {
     restartLoopGuard: row.restartLoopGuard,
     restartLoopStoppedAt: row.restartLoopStoppedAt ?? null,
     screenshotsEnabled: row.screenshotsEnabled,
-    zeroDowntimeDeploys: row.zeroDowntimeDeploys,
     restartWhenUnresponsive: row.restartWhenUnresponsive,
     restartsPausedAt: row.restartsPausedAt ?? null,
     clusterId: row.clusterId ?? null,

@@ -84,6 +84,7 @@ const CONTROL_PLANE = [
   "cluster_zone_certs",
   "cluster_name_certs",
   "cluster_image_copies",
+  "cluster_checkout_copies",
   "image_architectures",
   "failover_bundle_pushes",
   "cluster_binary_updates",

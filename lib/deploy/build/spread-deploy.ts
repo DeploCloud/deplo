@@ -13,6 +13,7 @@ import {
 import { getServerById } from "../../data/servers/roster";
 import { teardownOrQueue } from "../../data/teardown-queue";
 import type { ReadyCheck } from "../../agent/gen/agent";
+import type { AgentBuildPlan } from "../agent-deploy-request";
 import type { App } from "../../types/app";
 import type { OverlapStacks } from "../overlap";
 import { tryAgent } from "./build-attempt";
@@ -60,6 +61,9 @@ export async function deployOtherMembers(opts: {
   }>;
   ready?: ReadyCheck;
   forceRecreate?: boolean;
+  // A compose stack's own plan; a single image is pulled, or copied when Deplo built it.
+  buildPlan?: AgentBuildPlan;
+  readyTimeoutMs?: number;
 }): Promise<boolean> {
   const { depId, project, plan, imageRef } = opts;
   replicaPlanLanded(depId);
@@ -96,7 +100,8 @@ export async function deployOtherMembers(opts: {
       composeYaml: rendered.composeYaml,
       network: rendered.network,
       env: rendered.env,
-      plan: { kind: "image", image: imageRef, pull: !built },
+      plan: opts.buildPlan ?? { kind: "image", image: imageRef, pull: !built },
+      readyTimeoutMs: opts.readyTimeoutMs,
       overlap: rendered.overlap,
       forceRecreate: opts.forceRecreate,
       ready: opts.ready,

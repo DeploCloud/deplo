@@ -14,14 +14,16 @@ import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { appConnectorService } from "../../deploy/app-connector";
 import { zoneCertCovers } from "../../deploy/dns-challenge";
-import { appKeepsDataOnDisk } from "../../deploy/replicas";
+import { servicesOf } from "../../deploy/compose-lint/document";
+import { writableSourceBinds } from "../../deploy/build/source-compose";
+import { appKeepsDataOnDisk, composeKeepsOneCopy } from "../../deploy/replicas";
 import { STOP_SERVICES_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { getMetricsHistory } from "../../monitoring/history";
 import { nowIso } from "../../ids";
 import type { App } from "../../types/app";
 import type { Cluster } from "../../types/cluster";
-import { messageOf, usesComposeStack } from "../../utils";
+import { messageOf, usesComposeStack, usesPastedCompose } from "../../utils";
 import { loadAppGraph } from "../app-graph-load";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { appHasTunnel } from "./app-tunnel";
@@ -57,6 +59,18 @@ export function lbOneServerNames(names: string[]): string {
   return `It runs on one server: ${list} ${have} certificate on that server only. Add the _acme-challenge record its domain offers, and from its next deploy it runs on every server.`;
 }
 
+/** Data on its server's disk or a host port ties an App to one server. */
+export function keepsToOneServer(app: App): boolean {
+  if (appDisk(app) !== null || appKeepsDataOnDisk(app)) return true;
+  if (!usesComposeStack(app)) return false;
+  if (composeKeepsOneCopy(app.compose)) return true;
+  // A folder of the checkout a service writes to keeps that data on its server.
+  return (
+    !usesPastedCompose(app) &&
+    writableSourceBinds(servicesOf(app.compose) ?? {}).length > 0
+  );
+}
+
 /**
  * Why load balancing passes this App by, or null when it spreads it. Its cluster must have it on. An App with a
  * domain that answers on every server spreads, with no Cloudflare, once every server holds each HTTPS name's
@@ -68,8 +82,7 @@ export function loadBalancingSkips(
   answersEverywhere = false,
   oneServer?: string[],
 ): string | null {
-  if (appDisk(app) !== null || appKeepsDataOnDisk(app) || usesComposeStack(app))
-    return LB_KEEPS_DATA;
+  if (keepsToOneServer(app)) return LB_KEEPS_DATA;
   if (answersEverywhere) {
     if (!oneServer) return LB_ANSWERS_EVERYWHERE;
     return oneServer.length > 0 ? lbOneServerNames(oneServer) : null;
@@ -161,8 +174,7 @@ export async function namesKeepingAppOnOneServer(
   if (!app.clusterId) return [];
   const c = cluster ?? (await getClusterById(app.clusterId));
   if (!c?.loadBalancingEnabled || !c.replicationEnabled) return [];
-  if (appDisk(app) !== null || appKeepsDataOnDisk(app) || usesComposeStack(app))
-    return [];
+  if (keepsToOneServer(app)) return [];
   const [answering] = await getDb()
     .select({ id: domainsTable.id })
     .from(domainsTable)

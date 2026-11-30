@@ -166,6 +166,7 @@ export async function buildDeployRequest(opts: {
     restartRule: undefined,
     startAfterReady: [],
     adoptVolumes: [],
+    checkoutOnly: false,
   };
 
   if (opts.plan.kind === "compose") {

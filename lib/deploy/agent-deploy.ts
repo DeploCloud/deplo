@@ -264,9 +264,11 @@ export async function runAgentDeploy(opts: {
       );
     } else opts.sink.log("info", choice.reason);
   }
-  const connectorToken = opts.buildOnly
-    ? null
-    : await appConnectorToken(opts.appId, opts.slug);
+  // No stack yet (a leg that only reads the source's compose file): nothing starts, so no connector.
+  const connectorToken =
+    opts.buildOnly || !req.composeYaml.trim()
+      ? null
+      : await appConnectorToken(opts.appId, opts.slug);
   if (connectorToken) {
     // A HARD gate: an older agent starts it at once, and the tunnel would send visitors to an App that is not up.
     if (!hello.capabilities.includes(START_AFTER_READY_CAPABILITY))
