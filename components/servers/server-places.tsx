@@ -55,7 +55,7 @@ const SEARCH_CITIES = /* GraphQL */ `
   }
 `;
 
-/** Where one server is: a city found by name, or coordinates behind Advanced, or back to its address. */
+/** Where one server is: a city found by name, or coordinates behind Advanced, or back to automatic. */
 function PlaceDialog({
   server,
   open,
@@ -212,7 +212,7 @@ function PlaceDialog({
                 disabled={pending}
                 onClick={() => save({})}
               >
-                Use its address
+                Place automatically
               </Button>
             )}
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -229,6 +229,9 @@ function PlaceDialog({
   );
 }
 
+const how = (p: ClusterServerPlace["place"]) =>
+  !p ? "Not placed" : p.source === "address" ? "Automatic" : "Set by hand";
+
 function PlaceRow({ server }: { server: ClusterServerPlace }) {
   const [open, setOpen] = React.useState(false);
   return (
@@ -237,9 +240,7 @@ function PlaceRow({ server }: { server: ClusterServerPlace }) {
         {server.serverName}
       </span>
       <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-        {server.place
-          ? `${server.place.label}${server.place.source === "address" ? " · from its address" : ""}`
-          : "Not placed"}
+        {how(server.place)}
       </span>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         Change
@@ -268,14 +269,24 @@ export function ServerPlaces({ dns }: { dns: ClusterDnsView }) {
       title="Server locations"
       info="Each visitor is answered with the healthy servers nearest it, always at least two when two are up."
       docs="clusters.dnsZoneNearest"
+      description="Deplo finds where each server is from its address."
     >
       <div className="space-y-3">
         {dns.places.map((p) => (
-          <PlaceRow key={p.serverId} server={p} />
+          <div key={p.serverId} className="flex items-center gap-2 text-sm">
+            <span className="w-32 shrink-0 truncate">{p.serverName}</span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">
+              {p.place?.label ?? "Not placed"}
+            </span>
+          </div>
         ))}
         {geo.state === "ready" && unplaced.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Place every server to answer each visitor with the nearest ones.
+            Deplo can&apos;t tell where{" "}
+            {unplaced.map((p) => p.serverName).join(", ")}{" "}
+            {unplaced.length === 1 ? "is" : "are"} from{" "}
+            {unplaced.length === 1 ? "its" : "their"} address: set it under
+            Advanced.
           </p>
         )}
         {geo.state === "ready" && behind.length > 0 && (
@@ -285,6 +296,13 @@ export function ServerPlaces({ dns }: { dns: ClusterDnsView }) {
             updates.
           </p>
         )}
+        <AdvancedSection>
+          <div className="space-y-3">
+            {dns.places.map((p) => (
+              <PlaceRow key={p.serverId} server={p} />
+            ))}
+          </div>
+        </AdvancedSection>
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
           {geo.state === "ready" && geo.release ? (
             <>
