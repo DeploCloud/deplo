@@ -18,7 +18,7 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { seedServerRow } from "./infra-test-helpers";
-import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { appBuild, apps as appsTable } from "../db/schema/control-plane/apps";
 import {
   clusterDnsZones,
   clusterMembers,
@@ -875,6 +875,68 @@ test("a compose stack with a folder of its server stays on that server", async (
 
   assert.deepEqual(leader.asked, []);
   assert.equal(hosts.srv_3.deploys.length + hosts.srv_4.deploys.length, 0);
+});
+
+/** The App deploys the compose file of its repository; each server's read of it answers with `content`. */
+async function asRepoStack(content: string) {
+  await db
+    .update(appsTable)
+    .set({
+      source: "github",
+      repoProvider: "github",
+      repoUrl: "https://github.com/acme/web",
+      repoRepo: "acme/web",
+      repoBranch: "main",
+      dockerImage: null,
+      replicas: 1,
+      compose: content,
+    })
+    .where(eq(appsTable.id, APP));
+  await db
+    .update(appBuild)
+    .set({ buildMethod: "compose", buildMethodAuto: false })
+    .where(eq(appBuild.appId, APP));
+  for (const id of MEMBERS) {
+    hosts[id].capabilities.push(
+      "deploy.compose.multi",
+      "deploy.compose.source",
+      "git.commit",
+    );
+    hosts[id].extra.deploy = async function* (req: DeployRequest) {
+      hosts[id].deploys.push(req);
+      // The read leg carries no stack yet; every other one starts it.
+      const stack = req.composeYaml.trim() !== "";
+      yield {
+        seq: 1,
+        result: {
+          ready: stack,
+          error: "",
+          commitSha: "c".repeat(40),
+          observedPort: 0,
+          builtWith: "",
+          listeningPorts: [],
+          imageVolumes: [],
+          ...(stack
+            ? {}
+            : { sourceCompose: { path: "docker-compose.yml", content } }),
+        },
+      };
+    };
+  }
+}
+
+const REPO_STACK = `services:\n  web:\n    build: .\n    expose: ["3000"]\n`;
+
+test("an explicit Compose app on a Cloudflare domain reads its file with no connector, then starts with one", async () => {
+  await asRepoStack(REPO_STACK);
+  await withCloudflareDomain();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  const [read, stack] = hosts.srv_2.deploys;
+  assert.equal(read!.composeYaml, "");
+  assert.ok(Object.keys(stackOf(stack!).services).includes(CONNECTOR));
 });
 
 test("load balancing leaves an App without a Cloudflare domain where its address points", async () => {
