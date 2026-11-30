@@ -24,6 +24,7 @@ import {
 } from "@/components/settings/deplo-updates-tab";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
+import { BetaChip } from "@/components/shared/beta-chip";
 import {
   DeploDiagnosticsCard,
   type DiagnosticHost,
@@ -92,6 +93,8 @@ export function DeploSettingsPanel({
   function selectTab(tab: string) {
     const next = new URLSearchParams(params.toString());
     next.delete("view");
+    // The migration wizard keeps its step in the address; the other tabs have none.
+    if (tab !== "migrations") next.delete("step");
     if (tab === "general") next.delete("tab");
     else next.set("tab", tab);
     const s = next.toString();
@@ -191,6 +194,7 @@ function TabBar() {
       <UnderlineTabsTrigger value="migrations">
         <Cable className="size-4" />
         Migrations
+        <BetaChip />
       </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="advanced">
         <SlidersHorizontal className="size-4" />
