@@ -836,6 +836,47 @@ test("load balancing runs an App of one replica on every server, each beside its
   }
 });
 
+/** The App becomes a pasted compose stack of one web service on its domain's port. */
+const asStack = (volumes = "") =>
+  db
+    .update(appsTable)
+    .set({
+      source: "compose",
+      dockerImage: null,
+      replicas: 1,
+      compose: `services:\n  web:\n    image: nginx:1.27\n    expose: ["3000"]\n${volumes}`,
+    })
+    .where(eq(appsTable.id, APP));
+
+test("load balancing runs a compose stack that keeps no data on every server, each beside its connector", async () => {
+  await asStack();
+  for (const id of MEMBERS) hosts[id].capabilities.push("deploy.compose.multi");
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  assert.deepEqual(await placement(), ["srv_2", "srv_3", "srv_4"]);
+  for (const id of MEMBERS) {
+    assert.equal(hosts[id].deploys.length, 1, id);
+    const services = Object.keys(stackOf(hosts[id].deploys[0]!).services);
+    assert.ok(services.includes(CONNECTOR), id);
+  }
+});
+
+test("a compose stack with a folder of its server stays on that server", async () => {
+  await asStack("    volumes:\n      - /srv/data:/data\n");
+  for (const id of MEMBERS) hosts[id].capabilities.push("deploy.compose.multi");
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.deepEqual(leader.asked, []);
+  assert.equal(hosts.srv_3.deploys.length + hosts.srv_4.deploys.length, 0);
+});
+
 test("load balancing leaves an App without a Cloudflare domain where its address points", async () => {
   await db.update(appsTable).set({ replicas: 1 }).where(eq(appsTable.id, APP));
   await balancing();

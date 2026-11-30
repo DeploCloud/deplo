@@ -51,7 +51,7 @@ test("a domain every server answers needs no Cloudflare once every server holds 
     lbOneServerNames(["shop.example.com"]),
   );
   assert.equal(loadBalancingSkips(app(), true, true), LB_ANSWERS_EVERYWHERE);
-  // Data and compose stacks stay on one server, whatever their names.
+  // Data stays on one server, whatever its names.
   assert.equal(
     loadBalancingSkips(
       app({ volumes: [{ type: "named", name: "data" } as never] }),
@@ -61,8 +61,34 @@ test("a domain every server answers needs no Cloudflare once every server holds 
     ),
     LB_KEEPS_DATA,
   );
+  // A pasted stack that keeps nothing spreads; one with a disk or a host port does not.
+  const stack = (svc: string) =>
+    app({
+      source: "compose",
+      repo: null,
+      compose: `services:\n  web:\n${svc}`,
+    });
   assert.equal(
-    loadBalancingSkips(app({ source: "compose" }), false, true, []),
+    loadBalancingSkips(stack("    image: nginx\n"), false, true, []),
+    null,
+  );
+  for (const svc of [
+    '    image: nginx\n    volumes: ["/srv:/data"]\n',
+    '    image: nginx\n    volumes: ["data:/data"]\n',
+    '    image: nginx\n    ports: ["8080:80"]\n',
+  ])
+    assert.equal(
+      loadBalancingSkips(stack(svc), false, true, []),
+      LB_KEEPS_DATA,
+    );
+  // A stack read from the source builds on one server.
+  assert.equal(
+    loadBalancingSkips(
+      app({ compose: "services:\n  web:\n    image: nginx\n" }),
+      false,
+      true,
+      [],
+    ),
     LB_KEEPS_DATA,
   );
   assert.equal(

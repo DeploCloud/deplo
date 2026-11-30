@@ -209,9 +209,16 @@ async function runDeployment(depId: string): Promise<void> {
         preview: previewCtx,
         started,
       };
+      const stackPlan = await planDeployReplicas(project, dep, preview);
+      if (stackPlan)
+        await ensureAppCertificates(
+          project.id,
+          stackPlan.members.map((m) => m.serverId),
+        );
       await deployComposeStackViaAgent({
         ...composeOpts,
-        serverId: runServerId,
+        serverId: stackPlan?.members[0]?.serverId ?? runServerId,
+        replicaPlan: stackPlan,
       });
       if (!preview) {
         autoDetectComposeLogo(
