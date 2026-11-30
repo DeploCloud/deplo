@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNotNull, lt, notExists, sql } from "drizzle-orm";
+import { and, eq, lt, notExists, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -8,7 +8,6 @@ import {
   gitConnections as gitConnectionsTable,
   githubApps as githubAppsTable,
 } from "../db/schema/control-plane/integrations";
-import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { oauthClient, oauthConsent, verification } from "../db/schema/auth";
 import { decryptSecret } from "../crypto";
 import { sweepRateLimits } from "../security";
@@ -33,19 +32,17 @@ import { rehostClusterAddresses } from "../data/clusters/failover-address";
 import { reconcileClusterRelay } from "../data/clusters/relay";
 import { reconcileClusterNetworks } from "../data/clusters/network";
 import { sweepCloudflareCertificates } from "../data/domains/cloudflare-mode";
-import { describeStackCertificates } from "../data/server-certificates";
+import { syncCertificatesEverywhere } from "../data/certificates/sync";
+import { loadCertificates } from "../data/certificates/uses";
+import { memberships } from "../db/schema/control-plane/access-control";
+import { users as usersTable } from "../db/schema/control-plane/identity";
 import { getUpdateInfo, type UpdateInfo } from "../data/updates";
 import { sweepUpdateLog } from "../data/update-log";
 import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
 import { sweepFinishedMigrationMarks } from "../data/migration-import/run-report";
 import { autoLinkAllEnv } from "../data/database-autolink";
 import { sendUsageReport } from "../usage-report/send";
-import { connectAgent } from "../infra/agent-client/connect";
-import {
-  dispatchAlert,
-  dispatchServerAlert,
-  dispatchToTeams,
-} from "./dispatch";
+import { dispatchAlert, dispatchToTeams } from "./dispatch";
 import { allTeamIds } from "./server-teams";
 import type { GitProviderId } from "../types/git";
 import { instanceFrozen } from "../data/deplo-move/freeze";
@@ -151,43 +148,36 @@ async function checkDeploUpdate(): Promise<void> {
 }
 
 async function checkCustomCertificates(): Promise<void> {
-  const rows = await getDb()
-    .select({ id: serversTable.id, name: serversTable.name })
-    .from(serversTable)
-    .where(
-      and(
-        isNotNull(serversTable.agentCertPem),
-        eq(serversTable.importOnly, false),
-      ),
-    );
-  for (const s of rows) {
-    let yaml: string;
-    try {
-      const conn = await connectAgent(s.id);
-      try {
-        yaml = (await conn.readStack("traefik")).yaml;
-      } finally {
-        conn.close();
-      }
-    } catch {
-      continue;
-    }
-    for (const cert of describeStackCertificates(yaml)) {
-      if (!cert.expired && cert.expiresInDays > CERT_WARN_DAYS) continue;
-      dispatchServerAlert(s.id, {
-        key: "certificate_expiring",
-        dedupe: {
-          id: `cert:${s.id}:${cert.id}`,
-          state: cert.expired ? "expired" : "expiring",
-        },
-        title: cert.expired
-          ? `The certificate for ${cert.subject} has expired`
-          : `The certificate for ${cert.subject} expires in ${cert.expiresInDays} days`,
-        body: `Uploaded to ${s.name}. Nothing renews a custom certificate automatically.`,
-        path: "/settings/servers",
-      });
-    }
+  await syncCertificatesEverywhere();
+  const due = (await loadCertificates()).filter(
+    (c) => c.info && (c.info.expired || c.info.expiresInDays <= CERT_WARN_DAYS),
+  );
+  if (due.length === 0) return;
+  const teams = await instanceAdminTeamIds();
+  for (const c of due) {
+    const { subject, expired, expiresInDays } = c.info!;
+    await dispatchToTeams(teams, {
+      key: "certificate_expiring",
+      dedupe: { id: `cert:${c.id}`, state: expired ? "expired" : "expiring" },
+      title: expired
+        ? `The certificate for ${subject} has expired`
+        : `The certificate for ${subject} expires in ${expiresInDays} days`,
+      body: "Nothing renews your own certificate automatically. Upload the renewed one and it replaces this one.",
+      path: "/settings/certificates",
+    });
   }
+}
+
+// Only an instance admin can renew one: the teams they own hear it, not every team the certificate serves.
+async function instanceAdminTeamIds(): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ teamId: memberships.teamId })
+    .from(memberships)
+    .innerJoin(usersTable, eq(usersTable.id, memberships.userId))
+    .where(
+      and(eq(usersTable.isInstanceAdmin, true), eq(memberships.role, "owner")),
+    );
+  return rows.map((r) => r.teamId);
 }
 
 async function checkGitConnections(): Promise<void> {

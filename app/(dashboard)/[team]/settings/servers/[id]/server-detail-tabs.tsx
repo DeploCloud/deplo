@@ -52,7 +52,6 @@ import { AgentVersionBadge } from "../agent-version-badge";
 import { ServerMaintenanceTab } from "./maintenance-tab";
 import { ServerCleanupTab } from "./cleanup-tab";
 import { ServerAdvancedTab } from "./advanced-tab/server-advanced-tab";
-import { ServerCertificatesTab } from "./certificates-tab";
 import { ServerWorkloads } from "@/components/servers/server-workloads";
 import { AgentUpdateStatus } from "@/components/servers/agent-update-status";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
@@ -89,7 +88,6 @@ export type ServerSummary = {
 const TABS = [
   "overview",
   "apps",
-  "certificates",
   "maintenance",
   "cleanup",
   "advanced",
@@ -138,9 +136,6 @@ export function ServerDetailTabs({
       <TabsContent value="apps" className="space-y-4 pt-4">
         <ServerWorkloads serverId={server.id} initial={workloads} />
       </TabsContent>
-      <TabsContent value="certificates" className="space-y-4 pt-4">
-        <ServerCertificatesTab server={server} />
-      </TabsContent>
       <TabsContent value="maintenance" className="space-y-4 pt-4">
         <ServerMaintenanceTab server={server} />
       </TabsContent>
@@ -170,10 +165,6 @@ function TabBar() {
       <UnderlineTabsTrigger value="apps">
         <AppWindow className="size-4" />
         Apps
-      </UnderlineTabsTrigger>
-      <UnderlineTabsTrigger value="certificates">
-        <ShieldCheck className="size-4" />
-        Certificates
       </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="maintenance">
         <Wrench className="size-4" />
@@ -228,9 +219,6 @@ export function ServerDetailTabsSkeleton() {
           accessTeamIds={[]}
           loading
         />
-      </TabsContent>
-      <TabsContent value="certificates" className="space-y-4 pt-4">
-        <ServerCertificatesTab server={PLACEHOLDER} loading />
       </TabsContent>
     </Tabs>
   );

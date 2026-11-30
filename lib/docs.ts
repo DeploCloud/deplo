@@ -75,7 +75,9 @@ export const DOCS = {
   "domains.dnsRecord": "getting-started/add-a-domain#create-an-a-record",
   "domains.noDomainYet": "getting-started/add-a-domain#no-domain-yet",
   "certificates.custom": "advanced/custom-certificates",
-  "certificates.customInstall": "advanced/custom-certificates#install-one",
+  "certificates.customInstall":
+    "advanced/custom-certificates#add-a-certificate",
+  "certificates.teams": "advanced/custom-certificates#share-it-with-teams",
 
   "previews.overview": "guides/networking/pull-request-previews",
   "previews.turnOn": "guides/networking/pull-request-previews#turn-it-on",

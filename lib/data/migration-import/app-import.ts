@@ -333,8 +333,7 @@ export async function importAppService(
   });
   const target = { kind: "app", id: created.id };
 
-  if (mayClaimHosts)
-    await landDomainCertificates(created.serverId, domains.value, notes);
+  if (mayClaimHosts) await landDomainCertificates(domains.value, notes);
   const rehosted = await rehostAppDomains(created, domains, primary, notes);
   const address = await addressRules(rehosted);
   await rehostAppVariables(

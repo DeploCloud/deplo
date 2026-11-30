@@ -18,6 +18,7 @@ export * from "./schema/control-plane/activity";
 export * from "./schema/control-plane/api-tokens";
 export * from "./schema/control-plane/apps";
 export * from "./schema/control-plane/backups";
+export * from "./schema/control-plane/certificates";
 export * from "./schema/control-plane/clusters";
 export * from "./schema/control-plane/crons";
 export * from "./schema/control-plane/databases";
@@ -57,6 +58,7 @@ import * as cpActivity from "./schema/control-plane/activity";
 import * as cpApiTokens from "./schema/control-plane/api-tokens";
 import * as cpApps from "./schema/control-plane/apps";
 import * as cpBackups from "./schema/control-plane/backups";
+import * as cpCertificates from "./schema/control-plane/certificates";
 import * as cpClusters from "./schema/control-plane/clusters";
 import * as cpCrons from "./schema/control-plane/crons";
 import * as cpDatabases from "./schema/control-plane/databases";
@@ -96,6 +98,7 @@ export const schema = {
   ...cpApiTokens,
   ...cpApps,
   ...cpBackups,
+  ...cpCertificates,
   ...cpClusters,
   ...cpCrons,
   ...cpDatabases,

@@ -178,12 +178,12 @@ const CertificateAccountRef = builder
       unavailable: t.exposeString("unavailable", { nullable: true }),
       customCertificates: t.exposeInt("customCertificates", {
         description:
-          "How many certificates the operator installed on this host themselves (see `serverCertificates`).",
+          "How many of the uploaded certificates (see `certificates`) this host's proxy holds.",
       }),
       expiresInDays: t.exposeInt("expiresInDays", {
         nullable: true,
         description:
-          "Whole days until the first of those expires, negative once one has, null when there are none. Nothing renews a certificate installed by hand, so this is the only warning there is.",
+          "Whole days until the first of those expires, negative once one has, null when there are none. Nothing renews an uploaded certificate.",
       }),
     }),
   });

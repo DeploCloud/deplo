@@ -16,7 +16,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { appBasicAuthUsers as basicAuthTable } from "../../db/schema/control-plane/domains";
 import { appPreviewEnvVars as previewVarsTable } from "../../db/schema/control-plane/env-vars";
-import { tryDecryptSecret } from "../../crypto";
+import { decryptSecretOrThrow, tryDecryptSecret } from "../../crypto";
 import { parseConnectionPassword } from "../../deploy/database-compose";
 import type {
   DeploExportApp,
@@ -38,8 +38,7 @@ import { assembleDatabase } from "../backup-rows";
 import { mountsByDatabase } from "../databases/rows";
 import { landedFor } from "../migration-data/landed-targets";
 import { appCapabilitiesForTeam } from "../node-access";
-import { certificateFor, serverCertificatePairs } from "../server-certificates";
-import type { CustomCertificate } from "../../deploy/traefik-stack";
+import { covers, loadCertificates } from "../certificates/uses";
 import { isInstanceAdmin } from "../../membership";
 
 function opened(enc: string): string | null {
@@ -159,24 +158,25 @@ async function schedulesFor(teamId: string) {
   };
 }
 
-// A key is a secret: it leaves only for whoever could install one, and each proxy is read once.
-async function customCertificates(): Promise<
-  (serverId: string, host: string) => Promise<DeploExportCertificate>
-> {
+// A key is a secret: it leaves only for whoever could upload one, and only one shared with the team.
+async function customCertificates(
+  teamId: string,
+): Promise<(host: string) => DeploExportCertificate> {
   const admin = await isInstanceAdmin();
-  const read = new Map<string, Promise<CustomCertificate[] | null>>();
-  return async (serverId, host) => {
+  const certs = admin ? await loadCertificates() : [];
+  return (host) => {
     if (!admin) return { withheld: "admin" };
-    if (!read.has(serverId))
-      read.set(
-        serverId,
-        serverCertificatePairs(serverId).catch(() => null),
-      );
-    const pairs = await read.get(serverId)!;
-    if (!pairs) return { withheld: "unreadable" };
-    const pair = certificateFor(pairs, host);
-    return pair
-      ? { certPem: pair.certPem, keyPem: pair.keyPem }
+    const found = certs
+      .filter((c) => covers(c, host, teamId))
+      .sort((a, b) => b.info!.notAfter.localeCompare(a.info!.notAfter))[0];
+    return found
+      ? {
+          certPem: found.certPem,
+          keyPem: decryptSecretOrThrow(
+            found.keyPemEnc,
+            "a TLS certificate's private key",
+          ),
+        }
       : { withheld: "missing" };
   };
 }
@@ -246,7 +246,7 @@ export async function exportApps(
   const varsBy = groupBy(vars, (v) => v.appId);
   const domainsBy = groupBy(domains, (d) => d.appId);
   const authBy = groupBy(basicAuth, (b) => b.appId);
-  const certificateOf = await customCertificates();
+  const certificateOf = await customCertificates(teamId);
 
   const out: DeploExportApp[] = [];
   for (const a of apps) {
@@ -330,7 +330,7 @@ export async function exportApps(
             securityHeaders: d.securityHeaders ?? true,
             proxied: d.proxied === true,
             ...(d.certProvider === "custom"
-              ? { certificate: await certificateOf(a.serverId, d.name) }
+              ? { certificate: certificateOf(d.name) }
               : {}),
           }),
         ),
