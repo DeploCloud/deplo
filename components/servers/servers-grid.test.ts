@@ -304,9 +304,9 @@ test("a server of a cluster names the servers its private network does not reach
   );
 });
 
-test("a server with no reading keeps the same three bars, empty, so every card has one height", () => {
+test("a server card shows no CPU, memory or disk", () => {
   const html = grid({ servers: [FREE], clusters: [] });
-  assert.match(html, /CPU - Memory - Disk -/);
+  assert.doesNotMatch(html, /CPU|Memory|Disk/);
 });
 
 test("a problem badge comes before the rest, so it is never the one folded into +N", () => {
