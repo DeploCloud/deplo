@@ -99,6 +99,15 @@ export function composeReplicasBesideOneCopy(
   return held ? held[0] : null;
 }
 
+/** A stack with a service that keeps data on disk or holds a host port: it runs on one server. */
+export function composeKeepsOneCopy(
+  composeYaml: string | null | undefined,
+): boolean {
+  return Object.values(servicesOf(composeYaml ?? "") ?? {}).some(
+    serviceKeepsOneCopy,
+  );
+}
+
 // A named volume, a host path or a published host port: what two copies of a service cannot share.
 export function serviceKeepsOneCopy(raw: unknown): boolean {
   const svc = raw as { volumes?: unknown; ports?: unknown } | null;

@@ -11,7 +11,12 @@ import {
   agentPreflight,
   serverSupports,
 } from "../../infra/agent-client/preflight";
-import { PROBE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import {
+  PROBE_CAPABILITY,
+  STACK_PREBUILT_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
+import { builtStackImages } from "../../data/apps/stack-release";
+import { copyReleaseToMembers } from "../../data/clusters/images";
 import type { ResourceLimits, VolumeMount } from "../../types/container";
 import type { DeploymentEnvironment } from "../../types/deployment";
 import { buildComposeStack } from "../compose-stack/render";
@@ -37,7 +42,9 @@ import {
   recordSourceCompose,
   routeDomainsToService,
 } from "../../data/apps/build-outcome";
+import type { ReplicaPlan } from "../../data/clusters/spread";
 import { tryAgent } from "./build-attempt";
+import { deployOtherMembers } from "./spread-deploy";
 import { readyCheckFor } from "./ready-check";
 import {
   anchorSourcePaths,
@@ -236,8 +243,66 @@ async function finishComposeStack(
   }
 }
 
-export async function deployComposeStackViaAgent(
+// The images the first server built go to the next one first, so it starts them rather than building them again.
+async function carryImagesTo(
   opts: ComposeStackOpts & { serverId: string },
+  to: string,
+): Promise<void> {
+  if (!(await serverSupports(to, STACK_PREBUILT_CAPABILITY))) return;
+  for (const ref of builtStackImages(opts.project.compose))
+    await copyReleaseToMembers(opts.project.id, ref, opts.serverId, [to]);
+}
+
+// Load balancing runs the stack on every server of its cluster: the others follow the first, one at a time.
+async function deployStackOnOthers(
+  opts: ComposeStackOpts & { serverId: string },
+  replicaPlan: ReplicaPlan | null | undefined,
+  run: {
+    buildPlan: AgentBuildPlan;
+    env: Record<string, string>;
+    network: string;
+    ready: ReturnType<typeof readyCheckFor>;
+  },
+): Promise<boolean> {
+  if (!replicaPlan) return true;
+  const { project } = opts;
+  return deployOtherMembers({
+    depId: opts.depId,
+    teamId: project.teamId,
+    project: {
+      id: project.id,
+      name: project.name,
+      deployKey: opts.deployKey,
+      composeUpArgs: project.composeUpArgs ?? null,
+    },
+    plan: replicaPlan,
+    imageRef: "",
+    buildPlan: run.buildPlan,
+    readyTimeoutMs: 90_000,
+    render: async (m) => {
+      if (run.buildPlan.kind === "source-compose")
+        await carryImagesTo(opts, m.serverId);
+      const member = await prepareComposeStack({
+        ...opts,
+        serverId: m.serverId,
+      });
+      return {
+        composeYaml: member.stackYaml,
+        overlap: member.overlap,
+        env: run.env,
+        network: run.network,
+      };
+    },
+    ready: run.ready,
+    forceRecreate: opts.forceRecreate,
+  });
+}
+
+export async function deployComposeStackViaAgent(
+  opts: ComposeStackOpts & {
+    serverId: string;
+    replicaPlan?: ReplicaPlan | null;
+  },
 ): Promise<void> {
   const { depId, project, deployKey, serverId } = opts;
 
@@ -276,33 +341,49 @@ export async function deployComposeStackViaAgent(
     preview: opts.preview,
   });
 
+  const agentProject = {
+    id: project.id,
+    deployKey,
+    composeUpArgs: project.composeUpArgs ?? null,
+  };
+  const network = deployNetwork(project, opts.preview ? deployKey : null);
+  const plan: AgentBuildPlan = {
+    kind: "compose",
+    mounts: opts.preview?.isFork ? [] : (project.mounts ?? []),
+  };
+  const ready = readyCheckFor({
+    routes: opts.domainRoutes,
+    stack: true,
+    compose: project.compose,
+  });
   const { outcome, error } = await tryAgent({
     overlap,
     depId,
     serverId,
-    project: {
-      id: project.id,
-      deployKey,
-      composeUpArgs: project.composeUpArgs ?? null,
-    },
+    project: agentProject,
     imageRef: "",
     composeYaml: stackYaml,
-    network: deployNetwork(project, opts.preview ? deployKey : null),
+    network,
     env,
-    plan: {
-      kind: "compose",
-      mounts: opts.preview?.isFork ? [] : (project.mounts ?? []),
-    },
+    plan,
     readyTimeoutMs: 90_000,
-    ready: readyCheckFor({
-      routes: opts.domainRoutes,
-      stack: true,
-      compose: project.compose,
-    }),
+    ready,
     forceRecreate: opts.forceRecreate,
   });
+  const everywhere =
+    outcome === "agent" &&
+    (await deployStackOnOthers(opts, opts.replicaPlan, {
+      buildPlan: plan,
+      env,
+      network,
+      ready,
+    }));
 
-  await finishComposeStack(opts, outcome === "agent", error ? null : undefined);
+  await finishComposeStack(
+    opts,
+    everywhere,
+    error || outcome === "agent" ? null : undefined,
+  );
 }
 
 // The second leg of a stack read from the source: the agent already read the file at this commit.
@@ -314,6 +395,8 @@ export async function deploySourceComposeStack(
     source: Extract<AgentBuildPlan, { kind: "source-compose" }>["source"];
     subdir: string;
     tag: string;
+    // Where the stack runs once its compose file is read: every server when load balancing reaches it.
+    replan?: (compose: string) => Promise<ReplicaPlan | null>;
   },
 ): Promise<{
   deployed: boolean;
@@ -384,6 +467,12 @@ export async function deploySourceComposeStack(
   const env = await appEnv(project.id, opts.environment, {
     preview: opts.preview,
   });
+  const network = deployNetwork(project, opts.preview ? deployKey : null);
+  const plan: AgentBuildPlan = {
+    kind: "source-compose",
+    source: opts.source,
+    composeFile: opts.composeFile,
+  };
   const attempt = await tryAgent({
     overlap,
     depId,
@@ -395,13 +484,9 @@ export async function deploySourceComposeStack(
     },
     imageRef: "",
     composeYaml: stackYaml,
-    network: deployNetwork(project, opts.preview ? deployKey : null),
+    network,
     env,
-    plan: {
-      kind: "source-compose",
-      source: opts.source,
-      composeFile: opts.composeFile,
-    },
+    plan,
     forkPreview: Boolean(opts.preview?.isFork),
     ready,
     agentDeployId: `${depId}-stack`,
@@ -414,10 +499,19 @@ export async function deploySourceComposeStack(
     if (primary)
       await routeDomainsToService(project.id, primary.service, primary.port);
   }
+  // Each other server checks out and builds the same commit: the stack reads its files from there.
+  const everywhere =
+    attempt.outcome === "agent" &&
+    (await deployStackOnOthers(stackOpts, await opts.replan?.(stored), {
+      buildPlan: plan,
+      env,
+      network,
+      ready,
+    }));
   await finishComposeStack(
     stackOpts,
-    attempt.outcome === "agent",
-    attempt.error ? null : undefined,
+    everywhere,
+    attempt.error || attempt.outcome === "agent" ? null : undefined,
   );
   return {
     deployed: attempt.outcome === "agent",

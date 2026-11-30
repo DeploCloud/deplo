@@ -15,7 +15,10 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
 import { appBuild, apps } from "../db/schema/control-plane/apps";
-import { deployments } from "../db/schema/control-plane/deployments";
+import {
+  deploymentLogs,
+  deployments,
+} from "../db/schema/control-plane/deployments";
 import { domains } from "../db/schema/control-plane/domains";
 import {
   BuildKind,
@@ -52,12 +55,16 @@ let caps = CAPS;
 let answer: (req: DeployRequest) => DeployEvent["result"];
 const realFetch = globalThis.fetch;
 
-const fakeAgent = () =>
+// What each server was asked, in order: `srv_1:stopStack`, `srv_2:deploy`.
+let calls: string[] = [];
+const fakeAgent = (serverId = "") =>
   new Proxy(
     {},
     {
       get(_t, prop: string) {
         if (prop === "then") return undefined;
+        if (prop !== "close" && prop !== "hello")
+          calls.push(`${serverId}:${prop}`);
         if (prop === "close") return () => {};
         if (prop === "hello")
           return async () => ({
@@ -81,7 +88,7 @@ before(async () => {
   __setTestDb(db);
   globalThis.fetch = (async () =>
     new Response("offline", { status: 503 })) as typeof fetch;
-  __setAgentConnectorForTest(async () => fakeAgent());
+  __setAgentConnectorForTest(async (serverId) => fakeAgent(serverId));
 });
 
 after(async () => {
@@ -93,6 +100,7 @@ after(async () => {
 
 beforeEach(async () => {
   sent = [];
+  calls = [];
   caps = CAPS;
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table users, teams restart identity cascade;`);
@@ -590,7 +598,8 @@ test("a repository's stack with replicas starts beside the live one from the ima
 
   assert.equal(sent.length, 2, "one read, one deploy");
   const [read, stack] = sent;
-  assert.equal(read.standInComposeYaml, "", "the read has no stack yet");
+  // Detect automatically may still build one image, so only that image's stand-in rides the read.
+  assert.doesNotMatch(read.standInComposeYaml, /web_next/, "no stack yet");
   assert.match(stack.composeYaml, /\n  web:\n/);
   assert.match(stack.composeYaml, /build:/);
   assert.match(stack.standInComposeYaml, /\n  web_next:\n/);
@@ -631,4 +640,110 @@ test("a built image that declares a volume keeps it as a Volume and starts again
   await seedDeployment(db, { id: "dpl_2", appId: "prj_1", status: "queued" });
   await runDeploymentGuarded("dpl_2");
   assert.equal(sent.length, 1);
+});
+
+const stackAnswer =
+  (sha: string, compose = COMPOSE) =>
+  (req: DeployRequest) =>
+    req.buildKind === BuildKind.BUILD_KIND_COMPOSE
+      ? {
+          ready: true,
+          error: "",
+          commitSha: sha,
+          observedPort: 0,
+          builtWith: "",
+          listeningPorts: [],
+          imageVolumes: [],
+        }
+      : {
+          ready: false,
+          error: "",
+          commitSha: sha,
+          observedPort: 0,
+          builtWith: "",
+          listeningPorts: [],
+          imageVolumes: [],
+          sourceCompose: { path: "docker-compose.yml", content: compose },
+        };
+
+/** Deploys the stack once, then moves the app to srv_2 and deploys it there at `sha`. */
+async function moveTo(sha: string, compose = COMPOSE) {
+  caps = [...CAPS, "deploy.compose.prebuilt", "files.source"];
+  answer = stackAnswer(SHA, compose);
+  await runDeploymentGuarded("dpl_1");
+  const [app] = await db.select().from(apps).where(eq(apps.id, "prj_1"));
+  const live = /deplo\/shop-web:(\w+)/.exec(app.compose ?? "")![1]!;
+  await seedServer(db, "srv_2");
+  await db
+    .update(apps)
+    .set({ serverId: "srv_2", migrateFromServerId: "srv_1" })
+    .where(eq(apps.id, "prj_1"));
+  await seedDeployment(db, { id: "dpl_2", appId: "prj_1", status: "queued" });
+  sent = [];
+  calls = [];
+  answer = stackAnswer(sha, compose);
+  await runDeploymentGuarded("dpl_2");
+  return { live, stack: sent.at(-1)! };
+}
+
+test("a move of a repository's stack carries the running release to the new server instead of building it", async () => {
+  const { live, stack } = await moveTo(SHA);
+  assert.match(stack.composeYaml, new RegExp(`deplo/shop-web:${live}`));
+  const logs = (
+    await db
+      .select()
+      .from(deploymentLogs)
+      .where(eq(deploymentLogs.deploymentId, "dpl_2"))
+  ).map((l) => l.text);
+  assert.ok(
+    logs.includes("Copied the running release to the new server."),
+    logs.join("\n"),
+  );
+});
+
+test("a move onto a new commit builds it there", async () => {
+  const { live, stack } = await moveTo("d".repeat(40));
+  assert.doesNotMatch(stack.composeYaml, new RegExp(`deplo/shop-web:${live}`));
+});
+
+const ranBefore = (a: string, b: string) => {
+  const i = calls.indexOf(a);
+  return i >= 0 && i < calls.indexOf(b);
+};
+
+test("a move of a stack that keeps data stops it on its old server before anything else", async () => {
+  await moveTo(SHA);
+  assert.ok(ranBefore("srv_1:stopStack", "srv_2:deploy"), calls.join("\n"));
+});
+
+test("a move that does not finish starts the app on its old server again", async () => {
+  const done = stackAnswer(SHA);
+  await moveTo(SHA).catch(() => {});
+  calls = [];
+  await seedDeployment(db, { id: "dpl_3", appId: "prj_1", status: "queued" });
+  answer = (req) =>
+    req.buildKind === BuildKind.BUILD_KIND_COMPOSE
+      ? { ...done(req)!, ready: false, error: "compose up failed" }
+      : done(req);
+  await seedServer(db, "srv_3");
+  await db
+    .update(apps)
+    .set({ serverId: "srv_3", migrateFromServerId: "srv_2" })
+    .where(eq(apps.id, "prj_1"));
+  await runDeploymentGuarded("dpl_3");
+  assert.ok(ranBefore("srv_2:stopStack", "srv_3:deploy"), calls.join("\n"));
+  assert.ok(
+    calls.lastIndexOf("srv_2:startStack") > calls.indexOf("srv_3:deploy"),
+    calls.join("\n"),
+  );
+});
+
+test("a move of a stack that keeps no data leaves it answering until the end", async () => {
+  await moveTo(SHA, COMPOSE.replace('    volumes: ["./data:/data"]\n', ""));
+  const firstDeploy = calls.indexOf("srv_2:deploy");
+  assert.ok(firstDeploy >= 0, calls.join("\n"));
+  assert.ok(
+    !calls.slice(0, firstDeploy).includes("srv_1:stopStack"),
+    calls.join("\n"),
+  );
 });

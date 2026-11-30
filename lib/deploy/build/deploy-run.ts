@@ -63,6 +63,8 @@ import {
 } from "./compose-stack-deploy";
 import { readyCheckFor } from "./ready-check";
 import { deployOtherMembers, planDeployReplicas } from "./spread-deploy";
+import { carryStackRelease } from "../../data/apps/stack-release";
+import { stopBeforeMove } from "./move-start";
 import { rerouteApp } from "./reroute";
 import type { PreviewEnvContext } from "./deploy-env";
 import { previewRouteTarget, routableForDeploy } from "./deploy-routes";
@@ -83,16 +85,18 @@ import {
   loadPreviewForDeploy,
   readUploadCompose,
 } from "./deploy-run-inputs";
-import { experimentOn } from "../../data/experiments";
 import { ensureAppCertificates } from "../../data/certificates/sync";
 
 export async function runDeploymentGuarded(depId: string): Promise<void> {
+  const resume = await stopBeforeMove(depId).catch(() => null);
   try {
     await runDeployment(depId);
   } catch (e) {
     log(depId, "error", e instanceof Error ? e.message : String(e));
     await setDep(depId, { status: "error" }, { onlyIfNotCanceled: true });
     await finalizeDeploymentLogs(depId);
+  } finally {
+    await resume?.();
   }
 }
 
@@ -209,9 +213,16 @@ async function runDeployment(depId: string): Promise<void> {
         preview: previewCtx,
         started,
       };
+      const stackPlan = await planDeployReplicas(project, dep, preview);
+      if (stackPlan)
+        await ensureAppCertificates(
+          project.id,
+          stackPlan.members.map((m) => m.serverId),
+        );
       await deployComposeStackViaAgent({
         ...composeOpts,
-        serverId: runServerId,
+        serverId: stackPlan?.members[0]?.serverId ?? runServerId,
+        replicaPlan: stackPlan,
       });
       if (!preview) {
         autoDetectComposeLogo(
@@ -317,12 +328,37 @@ async function runDeployment(depId: string): Promise<void> {
         serverId,
         rawCompose: found.content,
         composeFile: found.path,
+        replan: async (compose) => {
+          const plan = await planDeployReplicas(
+            { ...project, compose },
+            dep,
+            preview,
+          );
+          if (plan)
+            await ensureAppCertificates(
+              project.id,
+              plan.members.map((m) => m.serverId),
+            );
+          return plan;
+        },
         source,
         subdir: project.build.rootDirectory ?? "",
-        tag: depId
-          .replace(/[^a-zA-Z0-9]/g, "")
-          .slice(-12)
-          .toLowerCase(),
+        tag:
+          (source.kind === "git" && !preview
+            ? await carryStackRelease({
+                app: project,
+                to: serverId,
+                depId,
+                commitSha: source.commit,
+                fresh: forceRecreate || pullBase || noCache,
+                deployKey,
+                log: (m) => log(depId, "info", m),
+              })
+            : null) ??
+          depId
+            .replace(/[^a-zA-Z0-9]/g, "")
+            .slice(-12)
+            .toLowerCase(),
       });
       if (outcome.deployed && outcome.observedPort)
         await adoptPort(
@@ -368,12 +404,13 @@ async function runDeployment(depId: string): Promise<void> {
       );
     };
 
-    const renderStack = async (
+    // Every deploy starts the new version beside the old one; deployOverlap says when it cannot.
+    const renderStack = (
       image: string,
       member = spreadOn,
       on = member?.serverId ?? serverId,
-    ) => {
-      const rendered = await renderDeployStack({
+    ) =>
+      renderDeployStack({
         member,
         serverId: on,
         project,
@@ -386,19 +423,6 @@ async function runDeployment(depId: string): Promise<void> {
         routes: routeDomains,
         image,
       });
-      // Opt-in per app behind its experiment: off keeps the in-place swap. Replicas always overlap.
-      const zeroDowntime =
-        project.zeroDowntimeDeploys && (await experimentOn("zeroDowntime"));
-      return {
-        ...rendered,
-        overlap:
-          zeroDowntime ||
-          rendered.overlap.replicas > 1 ||
-          rendered.overlap.scaled
-            ? rendered.overlap
-            : undefined,
-      };
-    };
 
     // What a built image declares and no Volume holds yet becomes one, and the App starts again on it at once.
     const keepBuiltVolumes = async (

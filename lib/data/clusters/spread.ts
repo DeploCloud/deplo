@@ -61,8 +61,11 @@ const distinct = (members: (string | null)[]) => [
 
 /** Whether an App's replicas spread over its cluster's members, and why not when they stay together. */
 export async function replicaSpread(app: App): Promise<ReplicaSpread> {
-  if (!app.clusterId || usesComposeStack(app)) return { kind: "single" };
+  if (!app.clusterId) return { kind: "single" };
   const balanced = await appLoadBalanced(app);
+  // A stack has no replicas count of its own: it spreads only when load balancing runs one copy on every server.
+  const stack = usesComposeStack(app);
+  if (stack && !balanced) return { kind: "single" };
   const members = await clusterMemberFacts(app.clusterId);
   if (members.length < 2) return { kind: "single" };
   if (!balanced) {
@@ -86,9 +89,11 @@ export async function replicaSpread(app: App): Promise<ReplicaSpread> {
   const fit = members.filter(
     (m) => !m.emptying && (archs.length === 0 || archs.includes(m.arch)),
   ).length;
-  const replicas = balanced
-    ? balancedReplicas(app.replicas, fit)
-    : app.replicas;
+  const replicas = stack
+    ? fit
+    : balanced
+      ? balancedReplicas(app.replicas, fit)
+      : app.replicas;
   const on = distinct(await placed(app.id)).length;
   if (on > 1) return { kind: "spread", servers: on, replicas, balanced };
   return {
@@ -131,13 +136,17 @@ export async function planAppReplicas(
   app: App,
   depId?: string,
 ): Promise<ReplicaPlan | null> {
-  if (!app.clusterId || usesComposeStack(app)) return null;
+  if (!app.clusterId) return null;
   const cluster = await getClusterById(app.clusterId);
   if (!cluster) return null;
   const current = await placed(app.id);
   // Nothing of it runs anywhere: the leader is still looking for room, and the deploy goes where it always did.
   if (current.length > 0 && distinct(current).length === 0) return null;
   const state = await replicaSpread(app);
+  const stack = usesComposeStack(app);
+  // A stack on one server stays as it is; one that ran on several comes back to the first.
+  if (stack && state.kind !== "spread" && distinct(current).length <= 1)
+    return null;
   const facts = await clusterMemberFacts(cluster.id);
   let next: (string | null)[];
   if (state.kind === "spread") {
@@ -175,7 +184,7 @@ export async function planAppReplicas(
       }
   } else {
     const first = distinct(current)[0] ?? app.serverId;
-    next = Array.from({ length: app.replicas }, () => first);
+    next = Array.from({ length: stack ? 1 : app.replicas }, () => first);
   }
   if (next.join() !== current.join()) {
     await recordPlacement({

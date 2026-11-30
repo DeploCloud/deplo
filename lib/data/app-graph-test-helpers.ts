@@ -129,7 +129,6 @@ export async function seedApp(db: TestDb, opts: SeedAppOpts): Promise<string> {
     cronEnabled: false,
     restartLoopGuard: true,
     screenshotsEnabled: true,
-    zeroDowntimeDeploys: false,
     restartWhenUnresponsive: true,
     restartsPausedAt: null,
     replicas: 1,

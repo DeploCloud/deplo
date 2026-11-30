@@ -27,7 +27,6 @@ import { stackReplicas } from "@/lib/deploy/compose-stack/stand-in";
 import { REPLICAS_CAPABILITY, replicasRefusal } from "@/lib/deploy/replicas";
 import { appReplicasWaiting } from "@/lib/data/clusters/placement";
 import { replicaSpreadNote } from "@/lib/data/clusters/spread";
-import { ZeroDowntimeForm } from "@/components/apps/settings/zero-downtime-form";
 import { ScreenshotsForm } from "@/components/apps/settings/screenshots-form";
 import { PublishedPortsForm } from "@/components/apps/settings/published-ports-form";
 import { CronSettingsForm } from "@/components/crons/cron-settings-form";
@@ -141,15 +140,6 @@ export default async function AppAdvancedSettingsPage(
             enabled={project.restartLoopGuard}
           />
         </CapabilityFieldset>
-
-        {!isComposeStack && flags.zeroDowntime && (
-          <CapabilityFieldset cap="configure_apps">
-            <ZeroDowntimeForm
-              appId={project.id}
-              enabled={project.zeroDowntimeDeploys}
-            />
-          </CapabilityFieldset>
-        )}
 
         {!isComposeStack && (
           <CapabilityFieldset cap="configure_apps">

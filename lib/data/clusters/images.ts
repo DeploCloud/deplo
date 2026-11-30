@@ -112,7 +112,7 @@ async function forget(
     );
 }
 
-/** The source keeps its own releases by the usual cleanup; the record follows the same last-two rule. */
+/** The source keeps its own releases by the usual cleanup; the record follows the same last-two rule, per image. */
 async function trimReleases(appId: string, serverId: string): Promise<void> {
   const rows = await getDb()
     .select({ ref: clusterImageCopies.imageRef })
@@ -127,11 +127,17 @@ async function trimReleases(appId: string, serverId: string): Promise<void> {
       desc(clusterImageCopies.createdAt),
       desc(clusterImageCopies.imageRef),
     );
-  await forget(
-    appId,
-    serverId,
-    rows.slice(IMAGE_RELEASES_KEPT).map((r) => r.ref),
-  );
+  // A stack's release is one image per built service, each its own repository, as the server agent counts them.
+  const seen = new Map<string, number>();
+  const gone = rows
+    .map((r) => r.ref)
+    .filter((ref) => {
+      const repo = ref.slice(0, ref.lastIndexOf(":"));
+      const n = (seen.get(repo) ?? 0) + 1;
+      seen.set(repo, n);
+      return n > IMAGE_RELEASES_KEPT;
+    });
+  await forget(appId, serverId, gone);
 }
 
 function message(e: unknown): string {
@@ -242,6 +248,8 @@ export function copyImageAfterDeploy(depId: string, serverId: string): void {
           appId: deploymentsTable.appId,
           imageRef: deploymentsTable.imageRef,
           previewId: deploymentsTable.previewId,
+          deployKey: deploymentsTable.deployKey,
+          commitSha: deploymentsTable.commitSha,
         })
         .from(deploymentsTable)
         .where(eq(deploymentsTable.id, depId))
@@ -249,6 +257,20 @@ export function copyImageAfterDeploy(depId: string, serverId: string): void {
     )[0];
     // A preview never fails over, and its build is not one of the App's releases (#212).
     if (dep?.previewId) return;
+    if (dep && !dep.imageRef) {
+      const { copyStackReleaseToMembers } =
+        await import("../apps/stack-release");
+      const { loadAppGraph } = await import("../app-graph-load");
+      const app = await loadAppGraph(dep.appId);
+      if (app)
+        await copyStackReleaseToMembers({
+          app,
+          serverId,
+          deployKey: dep.deployKey,
+          commitSha: dep.commitSha,
+        });
+      return;
+    }
     if (!dep?.imageRef) return;
     if (isBuiltImage(dep.imageRef))
       return copyReleaseToMembers(dep.appId, dep.imageRef, serverId);

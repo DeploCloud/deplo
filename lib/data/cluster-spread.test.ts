@@ -18,7 +18,7 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { seedServerRow } from "./infra-test-helpers";
-import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { appBuild, apps as appsTable } from "../db/schema/control-plane/apps";
 import {
   clusterDnsZones,
   clusterMembers,
@@ -47,10 +47,14 @@ import {
   type FakeClusterHost,
 } from "../infra/agent-client/cluster-test-helpers";
 import {
+  FILES_SOURCE_CAPABILITY,
   PROBE_CAPABILITY,
   SPREAD_CAPABILITY,
+  STACK_CHECKOUT_CAPABILITY,
+  STACK_PREBUILT_CAPABILITY,
   STOP_SERVICES_CAPABILITY,
 } from "../infra/agent-client/hello-capabilities";
+import { copyStackReleaseToMembers } from "./apps/stack-release";
 import { agentProbeMount } from "../deploy/port-probe";
 import { runDeploymentGuarded } from "../deploy/build/deploy-run";
 import { deployOtherMembers } from "../deploy/build/spread-deploy";
@@ -834,6 +838,238 @@ test("load balancing runs an App of one replica on every server, each beside its
     assert.deepEqual(Object.keys(services).sort(), [CONNECTOR, "deplo-web"]);
     assert.equal(services["deplo-web"]!.deploy?.replicas, 1);
   }
+});
+
+/** The App becomes a pasted compose stack of one web service on its domain's port. */
+const asStack = (volumes = "") =>
+  db
+    .update(appsTable)
+    .set({
+      source: "compose",
+      dockerImage: null,
+      replicas: 1,
+      compose: `services:\n  web:\n    image: nginx:1.27\n    expose: ["3000"]\n${volumes}`,
+    })
+    .where(eq(appsTable.id, APP));
+
+test("load balancing runs a compose stack that keeps no data on every server, each beside its connector", async () => {
+  await asStack();
+  for (const id of MEMBERS) hosts[id].capabilities.push("deploy.compose.multi");
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  assert.deepEqual(await placement(), ["srv_2", "srv_3", "srv_4"]);
+  for (const id of MEMBERS) {
+    assert.equal(hosts[id].deploys.length, 1, id);
+    const services = Object.keys(stackOf(hosts[id].deploys[0]!).services);
+    assert.ok(services.includes(CONNECTOR), id);
+  }
+});
+
+test("a compose stack with a folder of its server stays on that server", async () => {
+  await asStack("    volumes:\n      - /srv/data:/data\n");
+  for (const id of MEMBERS) hosts[id].capabilities.push("deploy.compose.multi");
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.deepEqual(leader.asked, []);
+  assert.equal(hosts.srv_3.deploys.length + hosts.srv_4.deploys.length, 0);
+});
+
+/** The App deploys the compose file of its repository; each server's read of it answers with `content`. */
+async function asRepoStack(content: string) {
+  await db
+    .update(appsTable)
+    .set({
+      source: "github",
+      repoProvider: "github",
+      repoUrl: "https://github.com/acme/web",
+      repoRepo: "acme/web",
+      repoBranch: "main",
+      dockerImage: null,
+      replicas: 1,
+      compose: content,
+    })
+    .where(eq(appsTable.id, APP));
+  await db
+    .update(appBuild)
+    .set({ buildMethod: "compose", buildMethodAuto: false })
+    .where(eq(appBuild.appId, APP));
+  for (const id of MEMBERS) {
+    hosts[id].capabilities.push(
+      "deploy.compose.multi",
+      "deploy.compose.source",
+      "git.commit",
+      STACK_PREBUILT_CAPABILITY,
+      STACK_CHECKOUT_CAPABILITY,
+      FILES_SOURCE_CAPABILITY,
+    );
+    hosts[id].extra.exportFiles = async function* () {};
+    hosts[id].extra.importFiles = async (slug, _wipe, _chunks, source) => {
+      hosts[id].stack.push(`${source ? "checkout" : "files"}:${slug}`);
+      return { ok: true, error: "" };
+    };
+    hosts[id].extra.deploy = async function* (req: DeployRequest) {
+      hosts[id].deploys.push(req);
+      // The read leg carries no stack yet; every other one starts it, a checkout only fetches.
+      const stack = req.composeYaml.trim() !== "" || req.checkoutOnly;
+      yield {
+        seq: 1,
+        result: {
+          ready: stack,
+          error: "",
+          commitSha: "c".repeat(40),
+          observedPort: 0,
+          builtWith: "",
+          listeningPorts: [],
+          imageVolumes: [],
+          ...(stack
+            ? {}
+            : { sourceCompose: { path: "docker-compose.yml", content } }),
+        },
+      };
+    };
+  }
+}
+
+const REPO_STACK = `services:\n  web:\n    build: .\n    expose: ["3000"]\n`;
+
+test("an explicit Compose app on a Cloudflare domain reads its file with no connector, then starts with one", async () => {
+  await asRepoStack(REPO_STACK);
+  await withCloudflareDomain();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  const [read, stack] = hosts.srv_2.deploys;
+  assert.equal(read!.composeYaml, "");
+  assert.ok(Object.keys(stackOf(stack!).services).includes(CONNECTOR));
+});
+
+test("load balancing runs a repository's stack on every server from the images the first one built", async () => {
+  await asRepoStack(REPO_STACK);
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  assert.deepEqual(await placement(), ["srv_2", "srv_3", "srv_4"]);
+  for (const id of MEMBERS) {
+    const stacks = hosts[id].deploys.filter((r) => r.composeYaml.trim());
+    assert.equal(stacks.length, 1, id);
+    assert.equal(stacks[0]!.git?.commit, "c".repeat(40), id);
+    assert.ok(
+      Object.keys(stackOf(stacks[0]!).services).includes(CONNECTOR),
+      id,
+    );
+  }
+  // The others start the images srv_2 built: each was told to expect them before its deploy.
+  const built = hosts.srv_2.imageCopies.map((c) => c.imageRef);
+  assert.ok(
+    built.length >= 2 && built.every((r) => /^deplo\/web-web:/.test(r)),
+    String(built),
+  );
+  for (const id of ["srv_3", "srv_4"])
+    assert.deepEqual(
+      hosts[id].imageExpects.map((e) => e.imageRef),
+      [built[0]],
+      id,
+    );
+});
+
+test("after a deploy every other member holds a repository stack's images and checks its commit out itself", async () => {
+  await asRepoStack(REPO_STACK);
+
+  await runDeploymentGuarded("dpl_1");
+  assert.equal(await deployStatus(), "ready", await logs());
+
+  const checkouts = (id: string) =>
+    hosts[id].deploys.filter((r) => r.checkoutOnly);
+  const ready = () =>
+    ["srv_3", "srv_4"].every(
+      (id) => hosts[id].imageExpects.length > 0 && checkouts(id).length > 0,
+    );
+  for (let i = 0; i < 100 && !ready(); i++)
+    await new Promise((r) => setTimeout(r, 20));
+  for (const id of ["srv_3", "srv_4"]) {
+    assert.match(hosts[id].imageExpects[0]!.imageRef, /^deplo\/web-web:/, id);
+    // From GitHub, at the release's commit: no agent hands a repository's checkout on.
+    assert.equal(checkouts(id).length, 1, id);
+    assert.equal(checkouts(id)[0]!.git?.commit, "c".repeat(40), id);
+    assert.ok(!hosts[id].stack.includes("checkout:web"), id);
+    assert.equal(hosts[id].deploys.length, 1, `${id} only checks it out`);
+  }
+});
+
+test("an uploaded stack's checkout goes agent to agent, and only when it changes", async () => {
+  await asRepoStack(REPO_STACK);
+  await runDeploymentGuarded("dpl_1");
+  const stored = (await app()).compose;
+  await db
+    .update(appsTable)
+    .set({
+      source: "upload",
+      repoProvider: null,
+      repoUrl: null,
+      repoRepo: null,
+      repoBranch: null,
+      compose: stored,
+    })
+    .where(eq(appsTable.id, APP));
+  const sync = async (uploadId: string) => {
+    const a = await app();
+    a.upload = {
+      id: uploadId,
+      filename: "web.zip",
+      path: "/x",
+      size: 1,
+      uploadedAt: "2026-11-30T00:00:00.000Z",
+    };
+    await copyStackReleaseToMembers({
+      app: a,
+      serverId: "srv_2",
+      deployKey: "web",
+      commitSha: "",
+    });
+  };
+  for (const id of MEMBERS) hosts[id].stack = [];
+  await sync("upl_1");
+  await sync("upl_1");
+  for (const id of ["srv_3", "srv_4"])
+    assert.deepEqual(
+      hosts[id].stack.filter((s) => s.startsWith("checkout:")),
+      ["checkout:web"],
+      `${id}: copied once`,
+    );
+  await sync("upl_2");
+  for (const id of ["srv_3", "srv_4"])
+    assert.equal(
+      hosts[id].stack.filter((s) => s.startsWith("checkout:")).length,
+      2,
+      `${id}: a new upload is copied again`,
+    );
+});
+
+test("a repository's stack that writes to a folder of its checkout stays on one server", async () => {
+  await asRepoStack(`${REPO_STACK}    volumes: ["./data:/data"]\n`);
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  // The others only keep its checkout for a failover: none starts it.
+  for (const id of ["srv_3", "srv_4"])
+    assert.ok(
+      hosts[id].deploys.every((r) => r.checkoutOnly || !r.composeYaml.trim()),
+      id,
+    );
 });
 
 test("load balancing leaves an App without a Cloudflare domain where its address points", async () => {

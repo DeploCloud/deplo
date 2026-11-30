@@ -1,7 +1,6 @@
 // see https://deplo.build/docs/operations/experiments
 export const EXPERIMENTS = [
   "crons",
-  "zeroDowntime",
   "pullRequests",
   "clusters",
   "tunnels",
@@ -19,10 +18,6 @@ export const EXPERIMENT_META: Record<
   crons: {
     label: "Cron jobs",
     description: "Run a command on a schedule inside an app or a database.",
-  },
-  zeroDowntime: {
-    label: "Zero-downtime deploys",
-    description: "Keep the old version online until the new one is ready.",
   },
   pullRequests: {
     label: "Pull requests",
@@ -45,7 +40,6 @@ export const EXPERIMENT_META: Record<
 
 export const NO_EXPERIMENTS: ExperimentFlags = {
   crons: false,
-  zeroDowntime: false,
   pullRequests: false,
   clusters: false,
   tunnels: false,

@@ -45,7 +45,6 @@ import { cleanAppName } from "./create";
 import type { UploadArchive } from "../../types/app";
 import type { HealthCheck } from "../../types/container";
 import { stackReplicas } from "../../deploy/compose-stack/stand-in";
-import { requireExperiment } from "../experiments";
 
 export async function updateAppOwned(
   id: string,
@@ -130,28 +129,6 @@ export async function setAppRestartWhenUnresponsive(
   await recordActivity(
     "app",
     `${enabled ? "Turned on" : "Turned off"} restarting ${rows[0].name} when it stops answering`,
-    user.name,
-    id,
-  );
-}
-
-// Beta. Applies from the next deploy: the old version stays online until the new one is ready.
-export async function setAppZeroDowntimeDeploys(
-  id: string,
-  enabled: boolean,
-): Promise<void> {
-  const { membership } = await requireAppCapability(id, "configure_apps");
-  if (enabled) await requireExperiment("zeroDowntime");
-  const user = (await getCurrentUser())!;
-  const rows = await getDb()
-    .update(appsTable)
-    .set({ zeroDowntimeDeploys: enabled, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
-    .returning({ name: appsTable.name });
-  if (rows.length === 0) throw new Error("App not found");
-  await recordActivity(
-    "app",
-    `${enabled ? "Turned on" : "Turned off"} zero-downtime deploys for ${rows[0].name}`,
     user.name,
     id,
   );
