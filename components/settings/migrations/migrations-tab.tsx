@@ -74,11 +74,11 @@ function PastMigrations({ runs }: { runs: ImportRun[] }) {
         </Badge>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="md:max-w-5xl">
+        <DialogContent className="md:max-w-3xl">
           <DialogHeader>
             <DialogTitle>Past migrations</DialogTitle>
             <DialogDescription>
-              Every run into this Deplo, with its report and log.
+              Every run of the last 90 days. Open one for its report and log.
             </DialogDescription>
           </DialogHeader>
           <MigrationsHistory runs={runs} />

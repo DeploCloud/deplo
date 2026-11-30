@@ -38,6 +38,7 @@ import { getUpdateInfo, type UpdateInfo } from "../data/updates";
 import { sweepUpdateLog } from "../data/update-log";
 import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
 import { sweepFinishedMigrationMarks } from "../data/migration-import/run-report";
+import { sweepOldMigrationRuns } from "../data/migration-import/run-retention";
 import { autoLinkAllEnv } from "../data/database-autolink";
 import { sendUsageReport } from "../usage-report/send";
 import { dispatchAlert, dispatchToTeams } from "./dispatch";
@@ -68,6 +69,7 @@ export async function runMaintenanceSweep(): Promise<void> {
   await settle("github app access", checkGithubAppAccess);
   await settle("rate limits", sweepRateLimits);
   await settle("migration marks", sweepFinishedMigrationMarks);
+  await settle("migration history", () => sweepOldMigrationRuns());
   await settle("database links", autoLinkAllEnv);
   await settle("oauth clients", sweepAbandonedOauthClients);
   await settle("expired challenges", sweepExpiredVerifications);
