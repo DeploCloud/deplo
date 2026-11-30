@@ -68,6 +68,8 @@ export const servers = pgTable(
     generatedAddressFamily: text("generated_address_family"),
     // The address its generated domains carry, typed by an admin; null = automatic.
     preferredAddress: text("preferred_address"),
+    // When Deplo first read the certificates already on its proxy into its own list; null = not yet.
+    certificatesImportedAt: isoTimestamptz("certificates_imported_at"),
     importOnly: boolean("import_only").notNull().default(false),
     uninstallNextAt: isoTimestamptz("uninstall_next_at"),
     uninstallAttempts: integer("uninstall_attempts").notNull().default(0),

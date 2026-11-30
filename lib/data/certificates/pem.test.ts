@@ -1,0 +1,119 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  ACME_CERT,
+  ACME_KEY,
+  SHOP_WILDCARD_CERT,
+  SHOP_WILDCARD_KEY,
+} from "../certificate-test-fixtures";
+import {
+  certificateCovers,
+  describeCertificate,
+  parseCertificate,
+  supersedes,
+} from "./pem";
+
+const EXPIRED_CERT = `-----BEGIN CERTIFICATE-----
+MIIBUzCB+qADAgECAhRDIofID39QZMDaAdO2ofApxdjFsTAKBggqhkjOPQQDAjAa
+MRgwFgYDVQQDDA9vbGQuZXhhbXBsZS5jb20wHhcNMjAwMTAxMDAwMDAwWhcNMjEw
+MTAxMDAwMDAwWjAaMRgwFgYDVQQDDA9vbGQuZXhhbXBsZS5jb20wWTATBgcqhkjO
+PQIBBggqhkjOPQMBBwNCAAS+lty0UFeBFO9BldjTUuSfEwuZG6sll4GfChyW2QEm
+Ep74+Wi/LMUrzpNQDEMeggbOT15UeGm/axqydPrOmv0Dox4wHDAaBgNVHREEEzAR
+gg9vbGQuZXhhbXBsZS5jb20wCgYIKoZIzj0EAwIDSAAwRQIhANyJqVHG8BQZRf2g
+u+VB3KFI+fvsV7kZXbhULHEw+N17AiAtBJWNZdGvXnZJiSalG/D9+uWKGuVp1eHZ
+HhdWup/Vew==
+-----END CERTIFICATE-----
+`;
+
+const EXPIRED_KEY = `-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgXYHV3D/6ud6nhQRS
+ChTi+w3ddLP2XeMxxpMtCrVWK6WhRANCAAS+lty0UFeBFO9BldjTUuSfEwuZG6sl
+l4GfChyW2QEmEp74+Wi/LMUrzpNQDEMeggbOT15UeGm/axqydPrOmv0D
+-----END PRIVATE KEY-----
+`;
+
+const FUTURE_CERT = `-----BEGIN CERTIFICATE-----
+MIIBmTCCAT6gAwIBAgIUIRZbAioso09iPv7EXn20HiCadwowCgYIKoZIzj0EAwIw
+GDEWMBQGA1UEAwwNZGVwbG8tdGVzdC1jYTAeFw0yNzAxMDEwMDAwMDBaFw0yODAx
+MDEwMDAwMDBaMB0xGzAZBgNVBAMMEmZ1dHVyZS5leGFtcGxlLmNvbTBZMBMGByqG
+SM49AgEGCCqGSM49AwEHA0IABLzPwJRrbcXLhqlIR9v6o+IH4aAnSzNLZl0jz0KP
+r/OYdsotpopmhNxAOKXi6kZWqv7CaFupSrkpWW4y7GxEAnCjYTBfMB0GA1UdEQQW
+MBSCEmZ1dHVyZS5leGFtcGxlLmNvbTAdBgNVHQ4EFgQUTobxJt/M7SIHV7JRSC+A
+ZbbnNwswHwYDVR0jBBgwFoAU4EukX9taWXq3t2IT1ZmVxleVSiQwCgYIKoZIzj0E
+AwIDSQAwRgIhANbKBXLJKR+45vYzxaL0N6MQJ7Vj15zWEYoDGP1UtGMjAiEA9v9i
+JEcNxl+xD9BuOr5JRwNKhKcih1/Ng5OQNWrDfmo=
+-----END CERTIFICATE-----
+`;
+
+const FUTURE_KEY = `-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgXz6IQfzS+WcP9jDr
+a/v4Jg6ha70B5JvVYY8XOWpiPMWhRANCAAS8z8CUa23Fy4apSEfb+qPiB+GgJ0sz
+S2ZdI89Cj6/zmHbKLaaKZoTcQDil4upGVqr+wmhbqUq5KVluMuxsRAJw
+-----END PRIVATE KEY-----
+`;
+
+test("a valid pair is read back with its names and dates", () => {
+  const pair = parseCertificate({ certPem: ACME_CERT, keyPem: ACME_KEY });
+  const info = describeCertificate(pair.certPem);
+  assert.deepEqual(info.domains, ["acme.example.com", "www.acme.example.com"]);
+  assert.equal(info.subject, "acme.example.com");
+  assert.equal(info.expired, false);
+  assert.match(info.fingerprint, /^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/);
+});
+
+test("a certificate and key that do not belong together are refused", () => {
+  assert.throws(
+    () => parseCertificate({ certPem: ACME_CERT, keyPem: SHOP_WILDCARD_KEY }),
+    /does not belong/i,
+  );
+});
+
+test("garbage is named as garbage", () => {
+  assert.throws(
+    () => parseCertificate({ certPem: "hello", keyPem: ACME_KEY }),
+    /not a certificate/i,
+  );
+  assert.throws(
+    () => parseCertificate({ certPem: ACME_CERT, keyPem: "hello" }),
+    /could not read that private key/i,
+  );
+});
+
+test("an expired certificate is refused, and so is one dated in the future", () => {
+  assert.throws(
+    () => parseCertificate({ certPem: EXPIRED_CERT, keyPem: EXPIRED_KEY }),
+    /expired on 2021-01-01/i,
+  );
+  assert.throws(
+    () => parseCertificate({ certPem: FUTURE_CERT, keyPem: FUTURE_KEY }),
+    /not valid until 2027-01-01/i,
+  );
+});
+
+test("a chain pasted upside down says so, instead of blaming the key", () => {
+  assert.throws(
+    () =>
+      parseCertificate({
+        certPem: `${EXPIRED_CERT}${ACME_CERT}`,
+        keyPem: ACME_KEY,
+      }),
+    /upside down/i,
+  );
+});
+
+test("a wildcard covers one label below its zone, and the zone only when named", () => {
+  const names = describeCertificate(SHOP_WILDCARD_CERT).domains;
+  assert.equal(certificateCovers(names, "blog.shop.example.com"), true);
+  assert.equal(certificateCovers(names, "shop.example.com"), true);
+  assert.equal(certificateCovers(names, "a.b.shop.example.com"), false);
+  assert.equal(certificateCovers(names, "example.com"), false);
+});
+
+test("supersedes: a certificate replaces one whose every domain it covers", () => {
+  assert.equal(supersedes(new Set(["a.com"]), ["a.com"]), true);
+  assert.equal(supersedes(new Set(["a.com", "b.com"]), ["a.com"]), true);
+  assert.equal(supersedes(new Set(["a.com"]), ["a.com", "b.com"]), false);
+  assert.equal(supersedes(new Set(["a.com"]), ["z.com"]), false);
+  assert.equal(supersedes(new Set(["a.com"]), []), false);
+});

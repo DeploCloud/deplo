@@ -84,6 +84,7 @@ import {
   readUploadCompose,
 } from "./deploy-run-inputs";
 import { experimentOn } from "../../data/experiments";
+import { ensureAppCertificates } from "../../data/certificates/sync";
 
 export async function runDeploymentGuarded(depId: string): Promise<void> {
   try {
@@ -231,6 +232,13 @@ async function runDeployment(depId: string): Promise<void> {
     const replicaPlan = await planDeployReplicas(project, dep, preview);
     const spreadOn = replicaPlan?.spread ? replicaPlan.members[0] : undefined;
     const serverId = replicaPlan?.members[0]?.serverId ?? runServerId;
+    if (!preview)
+      await ensureAppCertificates(project.id, [
+        ...new Set([
+          serverId,
+          ...(replicaPlan?.members.map((m) => m.serverId) ?? []),
+        ]),
+      ]);
     const agentProject = {
       id: project.id,
       deployKey,

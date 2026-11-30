@@ -10,6 +10,11 @@ import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
 import type { ProxyRestartReport } from "../../infra/agent-client/connection";
 import { messageOf } from "../../utils";
 import { recordActivity } from "../activity";
+import {
+  covers,
+  loadCertificates,
+  loadServedDomains,
+} from "../certificates/uses";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { getServerById } from "../servers/roster";
 import { answeringApps } from "./answers";
@@ -78,7 +83,17 @@ async function zoneServedHosts(clusterId: string): Promise<Set<string>> {
         inArray(domainsTable.certChallenge, ["zone", "shared"]),
       ),
     );
-  return new Set(rows.map((r) => r.name));
+  // Every member holds a certificate from Deplo's own list already (`desiredCertificates`).
+  const [certs, served] = await Promise.all([
+    loadCertificates(),
+    loadServedDomains(),
+  ]);
+  const own = served.filter(
+    (d) =>
+      d.clusterId === clusterId &&
+      certs.some((c) => covers(c, d.name, d.teamId)),
+  );
+  return new Set([...rows.map((r) => r.name), ...own.map((d) => d.name)]);
 }
 
 /** The hostnames of the App's switched-on domains whose failover waits for their certificate. */

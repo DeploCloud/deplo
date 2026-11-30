@@ -48,9 +48,12 @@ async function readAccounts(): Promise<CertificateAccount[]> {
             unavailable:
               "Deplo did not install the proxy on this server, so it does not manage its certificates",
           };
-        const { describeStackCertificates } =
-          await import("../server-certificates");
-        const own = describeStackCertificates(info.traefikComposeYaml);
+        const { traefikCertificates } =
+          await import("../../deploy/traefik-stack");
+        const { tryDescribeCertificate } = await import("../certificates/pem");
+        const own = traefikCertificates(info.traefikComposeYaml).flatMap(
+          (c) => tryDescribeCertificate(c.certPem) ?? [],
+        );
         const installed = {
           customCertificates: own.length,
           expiresInDays: own.length

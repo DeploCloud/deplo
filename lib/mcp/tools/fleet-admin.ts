@@ -207,27 +207,51 @@ export const FLEET: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "add_server_certificate",
-    title: "Add a custom TLS certificate to a server",
+    name: "list_certificates",
+    title: "List uploaded TLS certificates",
     description:
-      "Install your own certificate and key on a server's proxy, for a domain Let's Encrypt cannot issue.",
+      "Every certificate an instance admin uploaded: names, expiry, teams and the domains it serves.",
+    group: "Servers",
+    requires: "instanceAdmin",
+    readOnly: true,
+    input: z.object({}),
+    variables: () => ({}),
+    query: /* GraphQL */ `
+      query McpCertificates {
+        certificates {
+          id
+          subject
+          domains
+          notAfter
+          expiresInDays
+          allTeams
+          teamIds
+          usedBy {
+            domain
+            appName
+            teamName
+          }
+        }
+      }
+    `,
+  }),
+  tool({
+    name: "add_certificate",
+    title: "Upload a custom TLS certificate",
+    description:
+      "Upload your own certificate and key, for a domain Let's Encrypt cannot issue. Deplo installs it on every server that serves a domain it covers; one for the same names is replaced.",
     group: "Servers",
     requires: "instanceAdmin",
     input: z.object({
-      serverId,
       certificate: z.string().describe("PEM chain."),
       privateKey: z.string().describe("PEM key."),
     }),
     variables: (a) => ({
-      id: a.serverId,
       input: { certificate: a.certificate, privateKey: a.privateKey },
     }),
     query: /* GraphQL */ `
-      mutation McpAddCertificate(
-        $id: String!
-        $input: ServerCertificateInput!
-      ) {
-        addServerCertificate(id: $id, input: $input) {
+      mutation McpAddCertificate($input: CertificateInput!) {
+        addCertificate(input: $input) {
           id
           subject
           domains
@@ -238,19 +262,50 @@ export const FLEET: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "remove_server_certificate",
-    title: "Remove a custom TLS certificate",
-    description: "Drop a certificate that was added by hand to a server.",
+    name: "remove_certificate",
+    title: "Delete a custom TLS certificate",
+    description:
+      "Delete an uploaded certificate. Refused while domains still use it.",
     group: "Servers",
     requires: "instanceAdmin",
     destructive: true,
-    input: z.object({ serverId, certificateId: z.string() }),
-    variables: (a) => ({ id: a.serverId, certificateId: a.certificateId }),
+    input: z.object({ certificateId: z.string() }),
+    variables: (a) => ({ id: a.certificateId }),
     query: /* GraphQL */ `
-      mutation McpRemoveCertificate($id: String!, $certificateId: String!) {
-        removeServerCertificate(id: $id, certificateId: $certificateId) {
+      mutation McpRemoveCertificate($id: String!) {
+        removeCertificate(id: $id) {
           id
           subject
+        }
+      }
+    `,
+  }),
+  tool({
+    name: "set_certificate_teams",
+    title: "Share a TLS certificate with teams",
+    description:
+      "Choose which teams may use an uploaded certificate: all of them, or the listed ones.",
+    group: "Servers",
+    requires: "instanceAdmin",
+    idempotent: true,
+    input: z.object({
+      certificateId: z.string(),
+      allTeams: z.boolean(),
+      teamIds: z.array(z.string()).default([]),
+    }),
+    variables: (a) => ({
+      id: a.certificateId,
+      access: { allTeams: a.allTeams, teamIds: a.teamIds },
+    }),
+    query: /* GraphQL */ `
+      mutation McpSetCertificateTeams(
+        $id: String!
+        $access: CertificateAccessInput!
+      ) {
+        setCertificateTeams(id: $id, access: $access) {
+          id
+          allTeams
+          teamIds
         }
       }
     `,

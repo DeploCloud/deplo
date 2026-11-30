@@ -14,6 +14,7 @@ import {
   wildcardEmbeddedIp,
 } from "../../deploy/domains";
 import { publicBaseUrl } from "../../public-url";
+import { assertCertificateGranted } from "../certificates/coverage";
 
 export const DOMAIN_RE = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)+[a-zA-Z]{2,}$/;
 
@@ -65,6 +66,7 @@ export async function assertHostnameNotAnotherTeams(
       throw new Error(
         `${name} is under another team's preview domain on this Deplo. A hostname belongs to one team.`,
       );
+  await assertCertificateGranted(name, teamId);
 }
 
 async function foreignPreviewBases(

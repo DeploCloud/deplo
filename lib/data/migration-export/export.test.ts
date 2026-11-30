@@ -57,12 +57,8 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { storeUpload } from "../../deploy/upload";
 import type { Domain } from "../../types/domain";
-import { withTraefikCertificates } from "../../deploy/traefik-stack";
-import {
-  ACME_CERT,
-  ACME_KEY,
-  TRAEFIK_STACK,
-} from "../certificate-test-fixtures";
+import { saveFoundCertificates } from "../certificates/store";
+import { ACME_CERT, ACME_KEY } from "../certificate-test-fixtures";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -611,20 +607,9 @@ test("a domain's routing rules leave in the export", async () => {
   assert.deepEqual(www?.middlewares, []);
 });
 
-function proxyHolding(certificates: { certPem: string; keyPem: string }[]) {
-  __setAgentConnectorForTest(
-    async () =>
-      ({
-        hello: async () => ({ capabilities: ["hostops"] }),
-        hostInfo: async () => ({
-          traefikComposeYaml: withTraefikCertificates(
-            TRAEFIK_STACK,
-            certificates,
-          ),
-        }),
-        close: () => {},
-      }) as unknown as AgentConnection,
-  );
+async function listed(certificates: { certPem: string; keyPem: string }[]) {
+  await pg.exec("truncate table tls_certificates cascade;");
+  await saveFoundCertificates(certificates);
 }
 
 const certificateOf = async (userId: string, host: string) =>
@@ -632,8 +617,7 @@ const certificateOf = async (userId: string, host: string) =>
     .find((a) => a.id === "prj_web")
     ?.domains.find((d) => d.host === host)?.certificate;
 
-test("a custom certificate leaves with its key only for an instance admin", async (t) => {
-  t.after(() => __setAgentConnectorForTest());
+test("a custom certificate leaves with its key only for an instance admin", async () => {
   await db
     .insert(membershipCapabilities)
     .values(
@@ -653,7 +637,7 @@ test("a custom certificate leaves with its key only for an instance admin", asyn
     name: "le.example.com",
     certProvider: "letsencrypt",
   });
-  proxyHolding([{ certPem: ACME_CERT, keyPem: ACME_KEY }]);
+  await listed([{ certPem: ACME_CERT, keyPem: ACME_KEY }]);
 
   assert.deepEqual(await certificateOf(USER_1, "acme.example.com"), {
     certPem: ACME_CERT,
@@ -665,22 +649,15 @@ test("a custom certificate leaves with its key only for an instance admin", asyn
   });
 });
 
-test("a custom certificate the proxy does not hold, or cannot be read, says why", async (t) => {
-  t.after(() => __setAgentConnectorForTest());
+test("a custom certificate this Deplo does not have says so", async () => {
   await seedDomain({
     id: "dom_other",
     name: "other.example.com",
     certProvider: "custom",
   });
-  proxyHolding([{ certPem: ACME_CERT, keyPem: ACME_KEY }]);
+  await listed([{ certPem: ACME_CERT, keyPem: ACME_KEY }]);
   assert.deepEqual(await certificateOf(USER_1, "other.example.com"), {
     withheld: "missing",
-  });
-  __setAgentConnectorForTest(async () => {
-    throw new Error("unreachable");
-  });
-  assert.deepEqual(await certificateOf(USER_1, "other.example.com"), {
-    withheld: "unreadable",
   });
 });
 

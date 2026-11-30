@@ -37,6 +37,13 @@ export async function register(): Promise<void> {
     console.error("[deplo] Traefik could not be kept on its pin:", e);
   }
   try {
+    const { startCertificateSync } =
+      await import("@/lib/data/certificates/sync");
+    startCertificateSync();
+  } catch (e) {
+    console.error("[deplo] certificates could not follow their servers:", e);
+  }
+  try {
     const { startPanelClaims } = await import("@/lib/data/servers/panel-claim");
     startPanelClaims();
   } catch (e) {
