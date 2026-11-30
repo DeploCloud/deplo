@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Lock, Route, ShieldCheck, Signpost, Waypoints } from "lucide-react";
+import {
+  Lock,
+  Route,
+  ShieldCheck,
+  Signpost,
+  TriangleAlert,
+  Waypoints,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CloudflareNote } from "@/components/domains/cloudflare-note";
 import { DocsLink } from "@/components/ui/docs-link";
@@ -21,6 +28,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { wwwCounterpart, type WwwRedirect } from "@/lib/www-redirect";
+import {
+  useHostnameCertificate,
+  type HostnameCertificate,
+} from "./use-hostname-certificate";
 import type {
   CertProvider,
   DomainEntrypoint,
@@ -38,7 +49,7 @@ export const CERT_PROVIDERS: { value: CertProvider; label: string }[] = [
   { value: "none", label: "None (no certificate)" },
   { value: "letsencrypt", label: "Let's Encrypt" },
   { value: "cloudflare", label: "Cloudflare" },
-  { value: "custom", label: "Installed on the server" },
+  { value: "custom", label: "Your own certificate" },
 ];
 
 export interface DomainConfigState {
@@ -193,6 +204,32 @@ export function advancedSummary(
   return parts.join(" · ");
 }
 
+function OwnCertificateNote({
+  certificate,
+}: {
+  certificate: HostnameCertificate | null;
+}) {
+  if (!certificate)
+    return (
+      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+        <TriangleAlert className="mt-0.5 size-3 shrink-0 text-warning" />
+        <span>
+          No certificate covers this domain yet. An instance admin can add one.{" "}
+          <DocsLink topic="certificates.custom" />
+        </span>
+      </p>
+    );
+  return (
+    <p className="text-xs text-muted-foreground">
+      Covered by <span className="font-mono">{certificate.subject}</span>,
+      expires {new Date(certificate.notAfter).toLocaleDateString()}
+      {certificate.expiresInDays <= 21
+        ? ` (${Math.max(certificate.expiresInDays, 0)} days left)`
+        : ""}
+    </p>
+  );
+}
+
 function FieldGroup({
   icon: Icon,
   title,
@@ -224,6 +261,7 @@ export function DomainConfigFields({
   tunnel = false,
   clusterAnswer = false,
   autoDns = false,
+  pickCertificate = false,
 }: {
   state: DomainConfigState;
   onChange: (next: DomainConfigState) => void;
@@ -238,11 +276,35 @@ export function DomainConfigFields({
   clusterAnswer?: boolean;
   // Deplo keeps its record in Cloudflare: the proxy switch sits beside the tunnel's, not here.
   autoDns?: boolean;
+  // A new domain: an uploaded certificate that covers the name is chosen until the user picks.
+  pickCertificate?: boolean;
 }) {
   const set = <K extends keyof DomainConfigState>(
     key: K,
     value: DomainConfigState[K],
   ) => onChange({ ...state, [key]: value });
+
+  const certificate = useHostnameCertificate(hostname ?? "");
+  const picked = React.useRef<{
+    by: "user" | "auto" | null;
+    was: CertProvider;
+  }>({ by: null, was: state.certProvider });
+  const latest = React.useRef({ state, onChange });
+  React.useEffect(() => {
+    latest.current = { state, onChange };
+  });
+  React.useEffect(() => {
+    if (!pickCertificate || certificate === undefined) return;
+    const { state: now, onChange: change } = latest.current;
+    if (picked.current.by === "user") return;
+    if (certificate && now.certProvider !== "custom") {
+      picked.current = { by: "auto", was: now.certProvider };
+      change({ ...now, certProvider: "custom" });
+    } else if (!certificate && picked.current.by === "auto") {
+      change({ ...now, certProvider: picked.current.was });
+      picked.current = { by: null, was: picked.current.was };
+    }
+  }, [certificate, pickCertificate]);
 
   const isCompose = services.length > 0;
   const noCert = state.certProvider === "none";
@@ -359,14 +421,15 @@ export function DomainConfigFields({
             </FieldLabel>
             <Select
               value={state.certProvider}
-              onValueChange={(v) =>
+              onValueChange={(v) => {
+                picked.current = { by: "user", was: state.certProvider };
                 onChange({
                   ...state,
                   certProvider: v as CertProvider,
                   manualEntrypoint:
                     v === "none" ? false : state.manualEntrypoint,
-                })
-              }
+                });
+              }}
             >
               <SelectTrigger id={`${idPrefix}-cert`}>
                 <SelectValue />
@@ -379,6 +442,9 @@ export function DomainConfigFields({
                 ))}
               </SelectContent>
             </Select>
+            {state.certProvider === "custom" && certificate !== undefined && (
+              <OwnCertificateNote certificate={certificate} />
+            )}
           </div>
 
           <div className="space-y-2">

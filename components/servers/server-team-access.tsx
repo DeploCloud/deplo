@@ -31,8 +31,10 @@ export function ServerTeamAccess({
   label = "Team access",
   info = "Which teams are allowed to deploy to this server.",
   docs = "servers.teams",
+  allDescription = "Every team can deploy here",
 }: {
   label?: React.ReactNode;
+  allDescription?: string;
   info?: string;
   docs?: React.ComponentProps<typeof FieldLabel>["docs"];
   value: ServerAccess;
@@ -53,7 +55,7 @@ export function ServerTeamAccess({
         <AccessOption
           icon={Globe}
           title="All teams"
-          description="Every team can deploy here"
+          description={allDescription}
           selected={value.allTeams}
           disabled={disabled}
           onSelect={() => onChange({ allTeams: true, teamIds: [] })}

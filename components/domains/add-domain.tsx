@@ -272,6 +272,7 @@ export function AddDomain({
                 services={services}
                 idPrefix="add-domain"
                 hostname={name}
+                pickCertificate
                 tunnel={tunnel}
                 clusterAnswer={byCluster}
                 autoDns={autoDns}
