@@ -2,18 +2,9 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import {
-  Copy,
-  Gauge,
-  MoreHorizontal,
-  Scale,
-  Settings2,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { MoreHorizontal, Scale, Settings2, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +13,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Card } from "@/components/ui/card";
+import { InfoTip } from "@/components/ui/info-tip";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -30,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { AdvancedSection } from "@/components/apps/wizard/advanced-section";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import type { DocsTopic } from "@/lib/docs";
 import { gqlAction } from "@/lib/graphql-client";
@@ -83,96 +77,9 @@ export type ClusterBarData = {
   replicationEnabled: boolean;
   loadBalancingEnabled: boolean;
   loadBalancingMode: LoadBalancingMode;
-  /** Set when a domain of the cluster answers on every server: the caps each server carries them with. */
-  answerLimits?: { maxConnections: number; maxWaiting: number };
   /** Set when a domain answers on every server or a zone is already delegated: the cluster's own DNS (ADR-0049). */
   dns?: ClusterDnsView;
 };
-
-const SET_ANSWER_LIMITS = /* GraphQL */ `
-  mutation SetClusterAnswerLimits(
-    $id: String!
-    $maxConnections: Int!
-    $maxWaiting: Int!
-  ) {
-    setClusterAnswerLimits(
-      id: $id
-      maxConnections: $maxConnections
-      maxWaiting: $maxWaiting
-    ) {
-      id
-      answerMaxConnections
-      answerMaxWaiting
-    }
-  }
-`;
-
-const ANSWER_LIMITS_HINT =
-  "Open keep-alive and WebSocket connections count. Past either limit a visitor is turned away, and Activity says so.";
-
-/** How many visitors each server carries for the domains that answer on every server. */
-function AnswerLimitsRow({
-  cluster,
-  limits,
-}: {
-  cluster: { id: string; name: string };
-  limits: { maxConnections: number; maxWaiting: number };
-}) {
-  const router = useRouter();
-  const [conns, setConns] = React.useState(String(limits.maxConnections));
-  const [waiting, setWaiting] = React.useState(String(limits.maxWaiting));
-  const [pending, startTransition] = React.useTransition();
-  const changed =
-    conns !== String(limits.maxConnections) ||
-    waiting !== String(limits.maxWaiting);
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    startTransition(async () => {
-      const res = await gqlAction(SET_ANSWER_LIMITS, {
-        id: cluster.id,
-        maxConnections: Number(conns),
-        maxWaiting: Number(waiting),
-      });
-      if (!res.ok) return void toast.error(res.error);
-      toast.success(`Saved the visitor limits of ${cluster.name}`);
-      router.refresh();
-    });
-  };
-  return (
-    <SettingItem
-      icon={Gauge}
-      title="Visitors per server"
-      info={ANSWER_LIMITS_HINT}
-      docs="clusters.answerLimits"
-      description="For domains that answer on every server: at once, and waiting for one app."
-    >
-      <form className="flex flex-wrap items-center gap-2" onSubmit={save}>
-        <Input
-          type="number"
-          min={64}
-          max={65536}
-          value={conns}
-          onChange={(e) => setConns(e.target.value)}
-          aria-label="Connections at once"
-          className="w-32"
-          disabled={pending}
-        />
-        <Input
-          type="number"
-          min={1}
-          value={waiting}
-          onChange={(e) => setWaiting(e.target.value)}
-          aria-label="Waiting for one app"
-          className="w-32"
-          disabled={pending}
-        />
-        <Button type="submit" disabled={pending || !changed}>
-          Save
-        </Button>
-      </form>
-    </SettingItem>
-  );
-}
 
 /** A value shown at once and put back if Deplo refuses; a refresh that brings a new one from the server wins. */
 function useShownValue<T>(server: T) {
@@ -252,8 +159,8 @@ export const MODE_LABELS: Record<LoadBalancingMode, string> = {
   most_available: "Most available server",
 };
 
-/** Load balancing on or off, and where it sends visitors. Off while replication is. */
-function LoadBalancingRow({ cluster }: { cluster: ClusterBarData }) {
+/** Load balancing on or off, and where it sends visitors: one save for the switch and the mode. */
+function useLoadBalancing(cluster: ClusterBarData) {
   const router = useRouter();
   const [on, setOn] = useShownValue(cluster.loadBalancingEnabled);
   const [mode, setMode] = useShownValue(cluster.loadBalancingMode);
@@ -281,114 +188,114 @@ function LoadBalancingRow({ cluster }: { cluster: ClusterBarData }) {
       router.refresh();
     });
   };
-  const switchId = `load-balancing-${cluster.id}`;
-  return (
-    <SettingItem
-      icon={Scale}
-      title="Load balancing"
-      htmlFor={switchId}
-      info={LOAD_BALANCING_HINT}
-      docs="clusters.loadBalancing"
-      description="Share an app's visitors between the servers that run it."
-      control={
-        <Switch
-          id={switchId}
-          checked={on}
-          disabled={pending || (!on && !cluster.replicationEnabled)}
-          onCheckedChange={(enabled) => save(enabled, mode)}
-        />
-      }
-    >
-      {on && (
-        <Select
-          value={mode}
-          disabled={pending}
-          onValueChange={(next) => save(true, next as LoadBalancingMode)}
-        >
-          <SelectTrigger className="w-full" aria-label="Send visitors to">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(MODE_LABELS) as LoadBalancingMode[]).map((m) => (
-              <SelectItem key={m} value={m}>
-                {MODE_LABELS[m]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    </SettingItem>
-  );
+  return { on, mode, pending, save };
 }
 
-function SwitchItem({
+/** One switch inside Advanced: a label with its hint, and the switch. */
+function AdvancedSwitch({
   id,
-  icon,
   label,
   hint,
-  description,
   docs,
   value,
 }: {
   id: string;
-  icon: React.ComponentType<{ className?: string }>;
   label: string;
   hint: string;
-  description: string;
   docs?: DocsTopic;
   value: { on: boolean; pending: boolean; set: (on: boolean) => void };
 }) {
   return (
-    <SettingItem
-      icon={icon}
-      title={label}
-      htmlFor={id}
-      info={hint}
-      docs={docs}
-      description={description}
-      control={
-        <Switch
-          id={id}
-          checked={value.on}
-          disabled={value.pending}
-          onCheckedChange={value.set}
-        />
-      }
-    />
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id} className="font-normal">
+          {label}
+        </Label>
+        <InfoTip content={hint} docs={docs} />
+      </div>
+      <Switch
+        id={id}
+        checked={value.on}
+        disabled={value.pending}
+        onCheckedChange={value.set}
+      />
+    </div>
   );
 }
 
-/** An open cluster's switches: failover, replication and load balancing. */
+/** An open cluster's settings: load balancing in view; failover, replication and the visitor mode behind Advanced. */
 export function ClusterSettings({ cluster }: { cluster: ClusterBarData }) {
   const failover = useFailoverSwitch(cluster);
   const replication = useReplicationSwitch(cluster);
+  const balancing = useLoadBalancing(cluster);
+  const balancingId = `load-balancing-${cluster.id}`;
+  const modeId = `load-balancing-mode-${cluster.id}`;
   return (
     <Card className="divide-y divide-border">
-      <SwitchItem
-        id={`failover-${cluster.id}`}
-        icon={ShieldCheck}
-        label="Failover"
-        hint={FAILOVER_HINT}
-        description="When a server stops, its apps move to another one."
-        docs="clusters.failoverSwitch"
-        value={failover}
+      <SettingItem
+        icon={Scale}
+        title="Load balancing"
+        htmlFor={balancingId}
+        info={LOAD_BALANCING_HINT}
+        docs="clusters.loadBalancing"
+        description="Share an app's visitors between the servers that run it."
+        control={
+          <Switch
+            id={balancingId}
+            checked={balancing.on}
+            disabled={balancing.pending || (!balancing.on && !replication.on)}
+            onCheckedChange={(on) => balancing.save(on, balancing.mode)}
+          />
+        }
       />
-      <SwitchItem
-        id={`replication-${cluster.id}`}
-        icon={Copy}
-        label="Replication"
-        hint={REPLICATION_HINT}
-        description="Keep a copy of every app's data on the other servers."
-        docs="clusters.replicationSwitch"
-        value={replication}
-      />
-      <LoadBalancingRow
-        cluster={{ ...cluster, replicationEnabled: replication.on }}
-      />
-      {cluster.answerLimits && (
-        <AnswerLimitsRow cluster={cluster} limits={cluster.answerLimits} />
-      )}
       {cluster.dns && <ClusterDnsRow cluster={cluster} dns={cluster.dns} />}
+      <div className="p-4 sm:px-5">
+        <AdvancedSection>
+          <div className="space-y-4">
+            <AdvancedSwitch
+              id={`failover-${cluster.id}`}
+              label="Failover"
+              hint={FAILOVER_HINT}
+              docs="clusters.failoverSwitch"
+              value={failover}
+            />
+            <AdvancedSwitch
+              id={`replication-${cluster.id}`}
+              label="Replication"
+              hint={REPLICATION_HINT}
+              docs="clusters.replicationSwitch"
+              value={replication}
+            />
+            {balancing.on && (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Label htmlFor={modeId} className="font-normal">
+                  Send visitors to
+                </Label>
+                <Select
+                  value={balancing.mode}
+                  disabled={balancing.pending}
+                  onValueChange={(m) =>
+                    balancing.save(true, m as LoadBalancingMode)
+                  }
+                >
+                  <SelectTrigger id={modeId} className="w-56">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(MODE_LABELS) as LoadBalancingMode[]).map(
+                      (m) => (
+                        <SelectItem key={m} value={m}>
+                          {MODE_LABELS[m]}
+                        </SelectItem>
+                      ),
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+        </AdvancedSection>
+      </div>
     </Card>
   );
 }

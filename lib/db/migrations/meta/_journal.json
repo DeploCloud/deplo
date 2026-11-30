@@ -1926,6 +1926,13 @@
       "when": 1796072320001,
       "tag": "0285_tls_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1796072380001,
+      "tag": "0286_cluster_defaults_on",
+      "breakpoints": true
     }
   ]
 }
