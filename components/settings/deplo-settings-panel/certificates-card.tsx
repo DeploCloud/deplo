@@ -3,12 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { toast } from "sonner";
-import {
-  Pencil,
-  Server as ServerIcon,
-  ShieldCheck,
-  TriangleAlert,
-} from "lucide-react";
+import { Server as ServerIcon, ShieldCheck, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -185,14 +180,6 @@ export function CertificatesCard({
                         {account.unavailable ??
                           (account.email || "No address set")}
                       </span>
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link
-                          href={`/settings/servers/${account.serverId}?tab=certificates`}
-                        >
-                          <Pencil className="size-4" />
-                          Edit
-                        </Link>
-                      </Button>
                     </span>
                   </div>
                 ))}
@@ -202,6 +189,16 @@ export function CertificatesCard({
                 No servers connected yet.
               </p>
             )}
+            <p className="text-xs text-muted-foreground">
+              Your own certificates live under{" "}
+              <Link
+                href="/settings/certificates"
+                className="text-foreground underline-offset-4 hover:underline"
+              >
+                Certificates
+              </Link>
+              .
+            </p>
           </form>
         </CardContent>
       </Card>

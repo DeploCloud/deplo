@@ -10,9 +10,10 @@ import {
   exportApp,
 } from "../../migration/deplo/deplo-test-helpers";
 import {
-  traefikCertificates,
-  withTraefikCertificates,
-} from "../../deploy/traefik-stack";
+  tlsCertificates,
+  tlsCertificateTeams,
+} from "../../db/schema/control-plane/certificates";
+import { saveFoundCertificates } from "../certificates/store";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { loadDomainsForApp } from "../app-graph-load";
@@ -253,15 +254,19 @@ const acme = (certificate?: DeploExportDomain["certificate"]) =>
 const linesNaming = (lines: string[], host: RegExp) =>
   lines.filter((l) => host.test(l));
 
-test("a custom certificate is installed on this server, and its domain keeps serving it", async () => {
-  const proxy = proxyHere();
+test("a custom certificate joins this Deplo's list for the importing team, and its domain keeps serving it", async () => {
+  proxyHere();
   const runId = await importFromDeplo(
     acme({ certPem: ACME_CERT, keyPem: ACME_KEY }),
     ["prc_shop"],
   );
-  assert.deepEqual(traefikCertificates(proxy.yaml), [
-    { certPem: ACME_CERT, keyPem: ACME_KEY },
-  ]);
+  const [row] = await db.select().from(tlsCertificates);
+  assert.equal(row?.certPem.trim(), ACME_CERT.trim());
+  assert.equal(row?.allTeams, false);
+  assert.deepEqual(
+    (await db.select().from(tlsCertificateTeams)).map((g) => g.certificateId),
+    [row!.id],
+  );
   const [landed] = await landedDomains();
   assert.equal(landed?.certProvider, "custom");
   assert.deepEqual(await blockingLines(runId), []);
@@ -270,7 +275,7 @@ test("a custom certificate is installed on this server, and its domain keeps ser
 test("a custom certificate that did not come across is a blocker naming its domain and why", async () => {
   for (const [certificate, why] of [
     [{ withheld: "admin" }, /instance admin/],
-    [{ withheld: "missing" }, /no longer holds/],
+    [{ withheld: "missing" }, /no longer has/],
     [undefined, /too old/],
   ] as const) {
     await resetMigrationHarness(db);
@@ -286,11 +291,8 @@ test("a custom certificate that did not come across is a blocker naming its doma
 });
 
 test("a certificate already installed here keeps its domain on it, said as information", async () => {
-  proxyHere(
-    withTraefikCertificates(TRAEFIK_STACK, [
-      { certPem: ACME_CERT, keyPem: ACME_KEY },
-    ]),
-  );
+  proxyHere();
+  await saveFoundCertificates([{ certPem: ACME_CERT, keyPem: ACME_KEY }]);
   const runId = await importFromDeplo(acme({ withheld: "admin" }), [
     "prc_shop",
   ]);

@@ -1919,6 +1919,13 @@
       "when": 1796072260001,
       "tag": "0284_drop_server_addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1796072320001,
+      "tag": "0285_tls_certificates",
+      "breakpoints": true
     }
   ]
 }
