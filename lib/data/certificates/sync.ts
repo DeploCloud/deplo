@@ -6,7 +6,10 @@ import { decryptSecretOrThrow } from "../../crypto";
 import { getDb } from "../../db/client";
 import { tlsCertificateKept } from "../../db/schema/control-plane/certificates";
 import { clusterMembers } from "../../db/schema/control-plane/clusters";
-import { servers as serversTable } from "../../db/schema/control-plane/servers";
+import {
+  servers as serversTable,
+  serverTeams,
+} from "../../db/schema/control-plane/servers";
 import {
   traefikCertificates,
   withTraefikCertificates,
@@ -73,24 +76,45 @@ export async function syncServerCertificates(
   alsoAppIds: string[] = [],
 ): Promise<SyncOutcome> {
   if (await instanceFrozen()) return "skipped";
-  const [server] = await getDb()
-    .select({
-      name: serversTable.name,
-      importOnly: serversTable.importOnly,
-      importedAt: serversTable.certificatesImportedAt,
-    })
-    .from(serversTable)
-    .where(eq(serversTable.id, serverId))
-    .limit(1);
-  if (!server || server.importOnly) return "skipped";
+  const readServer = async () =>
+    (
+      await getDb()
+        .select({
+          name: serversTable.name,
+          importOnly: serversTable.importOnly,
+          allTeams: serversTable.allTeams,
+          importedAt: serversTable.certificatesImportedAt,
+        })
+        .from(serversTable)
+        .where(eq(serversTable.id, serverId))
+        .limit(1)
+    )[0];
+  const before = await readServer();
+  if (!before || before.importOnly) return "skipped";
 
   return withTraefikStackLock(serverId, async () => {
+    // Read again under the lock: a first sync that just ran must not be taken for what was there before.
+    const server = await readServer();
+    if (!server) return "skipped";
     // Empty: Deplo did not install this server's proxy, so its certificates are not Deplo's to manage.
     const yaml = (await fetchHostInfo(serverId)).traefikComposeYaml;
     if (!yaml) return "skipped";
     const onHost = traefikCertificates(yaml);
     if (!server.importedAt) {
-      const found = await saveFoundCertificates(onHost);
+      // Shared like the server it was found on, unless another team already serves a name under it.
+      const teamIds = server.allTeams
+        ? []
+        : (
+            await getDb()
+              .select({ teamId: serverTeams.teamId })
+              .from(serverTeams)
+              .where(eq(serverTeams.serverId, serverId))
+          ).map((r) => r.teamId);
+      const found = await saveFoundCertificates(
+        onHost,
+        { allTeams: server.allTeams, teamIds },
+        "widen",
+      );
       if (found.length > 0)
         await getDb()
           .insert(tlsCertificateKept)
@@ -144,10 +168,28 @@ type SyncState = {
   again: boolean;
   reported: Set<string>;
   off: (() => void) | null;
+  checkedAt: number;
 };
 const g = globalThis as unknown as { [SYNC]?: SyncState };
 const state = (): SyncState =>
-  (g[SYNC] ??= { running: null, again: false, reported: new Set(), off: null });
+  (g[SYNC] ??= {
+    running: null,
+    again: false,
+    reported: new Set(),
+    off: null,
+    checkedAt: Date.now(),
+  });
+
+const EXPIRY_CHECK_MS = 15 * 60 * 1000;
+
+/** True when a certificate ran out since the last look: it comes off every proxy now, not at the next sweep. */
+export async function certificateExpiredSince(since: number): Promise<boolean> {
+  const now = Date.now();
+  return (await loadCertificates()).some((c) => {
+    const end = c.info ? Date.parse(c.info.notAfter) : NaN;
+    return end > since && end <= now;
+  });
+}
 
 /** Every server once, one after another; a server that does not answer is left to its next link. */
 export async function syncCertificatesEverywhere(): Promise<void> {
@@ -191,22 +233,29 @@ export function syncCertificatesSoon(): Promise<void> {
   return s.running;
 }
 
-/** Before an App's routes apply: its servers get the certificates its domains need. Never blocks the route. */
+/** Before an App's routes apply: its servers, and every member of its cluster, get what its domains need. */
 export async function ensureAppCertificates(
   appId: string,
   serverIds: string[],
 ): Promise<void> {
   try {
-    const [certs, domains] = await Promise.all([
-      loadCertificates(),
-      loadServedDomains(),
-    ]);
-    const own = domains.some(
-      (d) =>
-        d.appId === appId && certs.some((c) => covers(c, d.name, d.teamId)),
+    const certs = await loadCertificates();
+    if (certs.length === 0) return;
+    const domains = (await loadServedDomains(appId)).filter((d) =>
+      certs.some((c) => covers(c, d.name, d.teamId)),
     );
-    if (!own) return;
-    for (const serverId of serverIds)
+    if (domains.length === 0) return;
+    // Any member can take a cluster App over, with Deplo down: none of them may wait for the sweep.
+    const clusterId = domains.find((d) => d.clusterId)?.clusterId;
+    const members = clusterId
+      ? (
+          await getDb()
+            .select({ serverId: clusterMembers.serverId })
+            .from(clusterMembers)
+            .where(eq(clusterMembers.clusterId, clusterId))
+        ).map((m) => m.serverId)
+      : [];
+    for (const serverId of new Set([...serverIds, ...members]))
       await syncServerCertificates(serverId, [appId]).catch((e) =>
         console.warn(`[certificates] ${appId} on ${serverId}: ${messageOf(e)}`),
       );
@@ -219,7 +268,17 @@ export async function ensureAppCertificates(
 export function startCertificateSync(): void {
   const s = state();
   if (s.off) return;
-  s.off = onAgentLink((e) => {
+  const timer = setInterval(() => {
+    const since = s.checkedAt;
+    s.checkedAt = Date.now();
+    void certificateExpiredSince(since)
+      .then((expired) => {
+        if (expired) void syncCertificatesSoon();
+      })
+      .catch((err) => console.warn(`[certificates] ${messageOf(err)}`));
+  }, EXPIRY_CHECK_MS);
+  timer.unref?.();
+  const unlink = onAgentLink((e) => {
     if (e.type !== "up") return;
     void getServerById(e.serverId)
       .then((server) => server && syncReporting(server.id, server.name))
@@ -227,4 +286,8 @@ export function startCertificateSync(): void {
         console.warn(`[certificates] ${e.serverId}: ${messageOf(err)}`),
       );
   });
+  s.off = () => {
+    clearInterval(timer);
+    unlink();
+  };
 }

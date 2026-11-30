@@ -51,10 +51,11 @@ export type CertificateRow = {
   allTeams: boolean;
   teamIds: string[];
   usedBy: { domain: string; appName: string; teamName: string }[];
+  keptOn: string[];
 };
 
 const FIELDS =
-  "id subject domains issuer notAfter expired expiresInDays allTeams teamIds usedBy { domain appName teamName }";
+  "id subject domains issuer notAfter expired expiresInDays allTeams teamIds keptOn usedBy { domain appName teamName }";
 
 export function CertificatesPanel({
   certificates: initial,
@@ -139,7 +140,11 @@ export function CertificatesPanel({
             off every server.
           </>
         }
-        consequence="Its private key is gone for good: to use it again, upload it again."
+        consequence={
+          deleting?.keptOn.length
+            ? `It comes off ${deleting.keptOn.join(", ")} too, where it was found: whatever it served there loses it.`
+            : "Its private key is gone for good: to use it again, upload it again."
+        }
         confirmLabel="Delete"
         successMessage="Certificate deleted"
         onConfirm={async () => {
@@ -233,8 +238,14 @@ function CertificateCard({
                   )}
                 />
               </button>
-            ) : (
+            ) : certificate.keptOn.length > 0 ? null : (
               <span>Not used yet</span>
+            )}
+            {certificate.keptOn.length > 0 && (
+              <>
+                {used > 0 && <span aria-hidden>·</span>}
+                <span>Found on {certificate.keptOn.join(", ")}</span>
+              </>
             )}
           </p>
         </div>

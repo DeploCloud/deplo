@@ -98,7 +98,10 @@ export async function wipeForMove(
       if (set.length)
         await tx.execute(sql.raw(`update ${t} set ${set.join(", ")}`));
     } else if (table === "servers") {
-      await tx.update(serversTable).set({ allTeams: true });
+      // Its proxies keep what they hold: the list is read back from them on their next link.
+      await tx
+        .update(serversTable)
+        .set({ allTeams: true, certificatesImportedAt: null });
     } else {
       await tx.execute(sql.raw(`delete from ${t}`));
     }
