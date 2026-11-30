@@ -164,20 +164,8 @@ test("the top level shows each cluster as one card and only the servers outside 
     servers: [FREE, JOINING, SETTLED],
     clusters: [CLUSTER],
   });
-  assert.match(
-    html,
-    /eu Cluster · 1 provisioning 1\/2 2 servers - cores - memory 0 apps 1 of 2 servers online/,
-  );
-  const read = grid({
-    servers: [],
-    clusters: [
-      {
-        ...CLUSTER,
-        totals: { ...CLUSTER.totals, cores: 8, memTotal: 16 * 2 ** 30 },
-      },
-    ],
-  });
-  assert.match(read, /8 cores 16 GiB memory/);
+  assert.match(html, /eu Cluster · 1 provisioning 1\/2/);
+  assert.doesNotMatch(html, /servers online|cores|memory|apps/);
   assert.doesNotMatch(html, /Failover on/);
   assert.match(html, /server-a/);
   assert.doesNotMatch(html, /server-b|server-c/);
