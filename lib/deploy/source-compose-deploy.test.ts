@@ -598,7 +598,8 @@ test("a repository's stack with replicas starts beside the live one from the ima
 
   assert.equal(sent.length, 2, "one read, one deploy");
   const [read, stack] = sent;
-  assert.equal(read.standInComposeYaml, "", "the read has no stack yet");
+  // Detect automatically may still build one image, so only that image's stand-in rides the read.
+  assert.doesNotMatch(read.standInComposeYaml, /web_next/, "no stack yet");
   assert.match(stack.composeYaml, /\n  web:\n/);
   assert.match(stack.composeYaml, /build:/);
   assert.match(stack.standInComposeYaml, /\n  web_next:\n/);

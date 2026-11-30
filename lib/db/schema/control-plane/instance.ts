@@ -63,6 +63,7 @@ export const instanceSettings = pgTable("instance_settings", {
   kevFetchedAt: isoTimestamptz("kev_fetched_at"),
   // https://deplo.build/docs/operations/experiments
   experimentCrons: boolean("experiment_crons").notNull().default(false),
+  // Unread: every deploy overlaps. Kept while the rollback stable still reads it.
   experimentZeroDowntime: boolean("experiment_zero_downtime")
     .notNull()
     .default(false),

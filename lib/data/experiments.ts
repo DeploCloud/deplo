@@ -27,7 +27,6 @@ import { SETTINGS_ID } from "./instance-settings/settings-store";
 
 export const EXPERIMENT_COLUMN = {
   crons: "experimentCrons",
-  zeroDowntime: "experimentZeroDowntime",
   pullRequests: "experimentPullRequests",
   clusters: "experimentClusters",
   tunnels: "experimentTunnels",
@@ -41,7 +40,6 @@ async function readExperiments(): Promise<ExperimentFlags> {
   const [row] = await getDb()
     .select({
       crons: instanceSettings.experimentCrons,
-      zeroDowntime: instanceSettings.experimentZeroDowntime,
       pullRequests: instanceSettings.experimentPullRequests,
       clusters: instanceSettings.experimentClusters,
       tunnels: instanceSettings.experimentTunnels,
@@ -109,13 +107,6 @@ async function usageOf(
         ]),
         lockedOn: null,
       };
-    }
-    case "zeroDowntime": {
-      const [a] = await db
-        .select({ n: count })
-        .from(apps)
-        .where(and(eq(apps.zeroDowntimeDeploys, true), live));
-      return { usage: a.n > 0 ? plural(a.n, "app") : null, lockedOn: null };
     }
     case "pullRequests": {
       const [[a], [p]] = await Promise.all([

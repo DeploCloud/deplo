@@ -85,7 +85,6 @@ import {
   loadPreviewForDeploy,
   readUploadCompose,
 } from "./deploy-run-inputs";
-import { experimentOn } from "../../data/experiments";
 import { ensureAppCertificates } from "../../data/certificates/sync";
 
 export async function runDeploymentGuarded(depId: string): Promise<void> {
@@ -405,12 +404,13 @@ async function runDeployment(depId: string): Promise<void> {
       );
     };
 
-    const renderStack = async (
+    // Every deploy starts the new version beside the old one; deployOverlap says when it cannot.
+    const renderStack = (
       image: string,
       member = spreadOn,
       on = member?.serverId ?? serverId,
-    ) => {
-      const rendered = await renderDeployStack({
+    ) =>
+      renderDeployStack({
         member,
         serverId: on,
         project,
@@ -423,19 +423,6 @@ async function runDeployment(depId: string): Promise<void> {
         routes: routeDomains,
         image,
       });
-      // Opt-in per app behind its experiment: off keeps the in-place swap. Replicas always overlap.
-      const zeroDowntime =
-        project.zeroDowntimeDeploys && (await experimentOn("zeroDowntime"));
-      return {
-        ...rendered,
-        overlap:
-          zeroDowntime ||
-          rendered.overlap.replicas > 1 ||
-          rendered.overlap.scaled
-            ? rendered.overlap
-            : undefined,
-      };
-    };
 
     // What a built image declares and no Volume holds yet becomes one, and the App starts again on it at once.
     const keepBuiltVolumes = async (
