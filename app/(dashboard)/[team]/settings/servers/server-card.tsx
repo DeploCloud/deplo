@@ -32,7 +32,6 @@ import {
   type ServerHealthState,
 } from "./server-health-provider";
 import { DocsLink } from "@/components/ui/docs-link";
-import { UsageMeters } from "@/components/servers/server-usage";
 import type { ServerUsage } from "@/lib/types/server";
 import { ServerMenu } from "./server-menu";
 
@@ -377,16 +376,6 @@ export function ServerCard({
             items={badges}
             className="hidden flex-1 lg:flex [&>*]:pointer-events-auto"
           />
-          {server.usage && (
-            <span className="ml-auto hidden text-xs whitespace-nowrap text-muted-foreground tabular-nums xl:inline">
-              {Math.round(server.usage.cpu)}% CPU ·{" "}
-              {Math.round(
-                (server.usage.memUsed / Math.max(server.usage.memTotal, 1)) *
-                  100,
-              )}
-              % memory
-            </span>
-          )}
         </div>
         {actions}
       </Card>
@@ -405,7 +394,6 @@ export function ServerCard({
             <OneRow items={badges} className="[&>*]:pointer-events-auto" />
             <StatusLine server={server} notes={notes} />
           </div>
-          <UsageMeters usage={server.usage} />
         </div>
       </Card>
     );
@@ -471,13 +459,6 @@ export function ServerCardSkeleton() {
           <p className="text-xs">
             <Bone>Checked 1 min ago</Bone>
           </p>
-        </div>
-        <div className="space-y-3">
-          {["CPU", "Memory", "Disk"].map((label) => (
-            <Bone key={label} box className="w-full">
-              <div className="h-[30px]" />
-            </Bone>
-          ))}
         </div>
       </div>
     </Card>
