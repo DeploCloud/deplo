@@ -429,7 +429,6 @@ const SKIP = new Set([
   "mintRegistrationLink",
   "checkForUpdates",
   "checkAllServerHealth",
-  "updateDockerCleanupPolicy",
   "runDockerCleanupNow",
   "upsertInstanceEnv",
   "testDestinations",

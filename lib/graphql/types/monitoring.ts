@@ -296,8 +296,7 @@ const MonitoringSettingsRef = builder
   .objectRef<MonitoringSettings>("MonitoringSettings")
   .implement({
     description:
-      "Instance-wide monitoring settings (a fleet-scoped singleton, like the " +
-      "Docker cleanup policy).",
+      "Instance-wide monitoring settings (a fleet-scoped singleton).",
     fields: (t) => ({
       saveMetrics: t.exposeBoolean("saveMetrics"),
       updatedAt: t.exposeString("updatedAt", { nullable: true }),

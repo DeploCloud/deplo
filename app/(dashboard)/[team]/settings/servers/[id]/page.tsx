@@ -6,8 +6,6 @@ import { getServerById, serverRole } from "@/lib/data/servers/roster";
 import { getServerTeamIds } from "@/lib/data/servers/team-access";
 import { listServerWorkloads } from "@/lib/data/servers/workloads";
 import { listAllTeamsForAdmin } from "@/lib/data/teams";
-import { getCleanupPolicy } from "@/lib/data/docker-cleanup/policy";
-import { listCleanupRuns } from "@/lib/data/docker-cleanup/run-history";
 import { isInstanceAdmin } from "@/lib/membership";
 import { hydrateServerSpecs } from "@/lib/data/monitoring";
 import { isBuildFallbackServer, isDeploHostServer } from "@/lib/deploy/domains";
@@ -61,25 +59,15 @@ export default async function ServerDetailPage(
     : undefined;
   const leftByAnother = leftByAnotherDeplo(id);
   const expectedAgentVersion = AGENT_VERSION;
-  const [
-    teamIds,
-    teamsRaw,
-    policy,
-    runs,
-    workloads,
-    agentUpdate,
-    advice,
-    generatedAddress,
-  ] = await Promise.all([
-    getServerTeamIds(id),
-    listAllTeamsForAdmin(),
-    getCleanupPolicy(),
-    listCleanupRuns({ serverId: id }),
-    listServerWorkloads(id),
-    serverAgentUpdate(id),
-    offlineAdvice(server),
-    serverWildcardIp(server).catch(() => null),
-  ]);
+  const [teamIds, teamsRaw, workloads, agentUpdate, advice, generatedAddress] =
+    await Promise.all([
+      getServerTeamIds(id),
+      listAllTeamsForAdmin(),
+      listServerWorkloads(id),
+      serverAgentUpdate(id),
+      offlineAdvice(server),
+      serverWildcardIp(server).catch(() => null),
+    ]);
 
   const [hydrated] = await hydrateServerSpecs([server]);
   const diskWarning =
@@ -223,10 +211,6 @@ export default async function ServerDetailPage(
           }}
           teams={teams}
           accessTeamIds={teamIds}
-          cleanup={{
-            policy,
-            runs,
-          }}
           workloads={workloads}
         />
       </div>

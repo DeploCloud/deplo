@@ -6,12 +6,7 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
-import {
-  dockerCleanupPolicy as policyTable,
-  dockerCleanupPolicyScopes as policyScopesTable,
-  dockerCleanupRunItems as runItemsTable,
-  dockerCleanupRuns as runsTable,
-} from "../db/schema/control-plane/docker-cleanup";
+import { dockerCleanupRuns as runsTable } from "../db/schema/control-plane/docker-cleanup";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import {
@@ -22,11 +17,9 @@ import {
 } from "./app-graph-test-helpers";
 import { seedDatabase } from "./backup-test-helpers";
 import {
-  seedCleanupPolicy,
   seedCleanupRun,
   TRUNCATE_CLEANUP,
 } from "./docker-cleanup-test-helpers";
-import { CleanupScope } from "../agent/gen/agent";
 import {
   serversWithDeploySweepInFlight,
   sweepSupersededAppImages,
@@ -36,20 +29,9 @@ import {
   liveStackSlugs,
 } from "./docker-cleanup/live-inventory";
 import {
-  getCleanupPolicy,
-  setServerCleanupExcluded,
-  updateCleanupPolicy,
-} from "./docker-cleanup/policy";
-import {
-  listCleanupRuns,
   pruneCleanupRunHistory,
   reconcileInFlightCleanupRuns,
 } from "./docker-cleanup/run-history";
-import {
-  CLEANUP_SCOPES,
-  deploySweepScopes,
-  effectiveScopes,
-} from "./docker-cleanup/scopes";
 import { __settleCleanupSweeps, runCleanupNow } from "./docker-cleanup/sweep";
 import { afterDeployReady } from "../deploy/build/deployment-state";
 
@@ -102,262 +84,35 @@ const asViewer = <T>(fn: () => Promise<T>): Promise<T> =>
 const asInfraMember = <T>(fn: () => Promise<T>): Promise<T> =>
   runWithIdentity({ userId: USER_INFRA, teamId: TEAM_A }, fn);
 
-const VALID_INPUT = {
-  enabled: true,
-  schedule: "0 4 * * *",
-  minAgeHours: 168,
-  keepImagesPerApp: 1,
-  scopes: ["build_cache", "dangling_images"] as const,
-};
-
-const scopeRows = () =>
-  db.select().from(policyScopesTable).orderBy(policyScopesTable.scope);
-
 const allRuns = () => db.select().from(runsTable);
-
-test("updateCleanupPolicy rejects an unparseable cron and writes nothing", async () => {
-  await asOwner(async () => {
-    await assert.rejects(
-      () =>
-        updateCleanupPolicy({
-          ...VALID_INPUT,
-          scopes: [...VALID_INPUT.scopes],
-          schedule: "every night",
-        }),
-      /not a valid cron expression/,
-    );
-  });
-  assert.equal(
-    (await db.select().from(policyTable)).length,
-    0,
-    "no policy row was written",
-  );
-});
-
-test("updateCleanupPolicy clamps minAgeHours and keepImagesPerApp into range", async () => {
-  const tooLow = await asOwner(() =>
-    updateCleanupPolicy({
-      ...VALID_INPUT,
-      scopes: [...VALID_INPUT.scopes],
-      minAgeHours: -50,
-      keepImagesPerApp: 0,
-    }),
-  );
-  assert.equal(
-    tooLow.minAgeHours,
-    0,
-    "a negative age floors at 0 (no age filter)",
-  );
-  assert.equal(
-    tooLow.keepImagesPerApp,
-    1,
-    "keep-per-app floors at 1, never zero images kept",
-  );
-
-  const tooHigh = await asOwner(() =>
-    updateCleanupPolicy({
-      ...VALID_INPUT,
-      scopes: [...VALID_INPUT.scopes],
-      minAgeHours: 100_000,
-      keepImagesPerApp: 999,
-    }),
-  );
-  assert.equal(tooHigh.minAgeHours, 8760, "a year is the ceiling");
-  assert.equal(tooHigh.keepImagesPerApp, 20);
-
-  const [row] = await db.select().from(policyTable);
-  assert.equal(row!.minAgeHours, 8760);
-  assert.equal(row!.keepImagesPerApp, 20);
-});
-
-test("updateCleanupPolicy replaces the scopes junction whole-set", async () => {
-  await seedCleanupPolicy(db, {
-    scopes: ["build_cache", "dangling_images", "orphan_volumes"],
-  });
-
-  const saved = await asOwner(() =>
-    updateCleanupPolicy({ ...VALID_INPUT, scopes: ["unused_app_images"] }),
-  );
-
-  assert.deepEqual(saved.scopes, ["unused_app_images"]);
-  assert.deepEqual(
-    (await scopeRows()).map((r) => r.scope),
-    ["unused_app_images"],
-  );
-});
-
-// A retired scope has to read as absent: orphan_buildkit_cache outlived the rename to orphan_volumes by a month, and migration 0174 could only drop it safely because a read already ignored it.
-test("effectiveScopes ignores a stored scope the code has retired", () => {
-  assert.deepEqual(
-    effectiveScopes(
-      ["build_cache", "orphan_buildkit_cache"],
-      "2026-10-01T00:00:00.000Z",
-    ),
-    ["build_cache"],
-  );
-});
-
-test("updateCleanupPolicy refuses a scope outside the allow-list", async () => {
-  await asOwner(async () => {
-    await assert.rejects(
-      () =>
-        updateCleanupPolicy({
-          ...VALID_INPUT,
-          scopes: ["system_prune"] as never,
-        }),
-      /is not a Docker cleanup scope/,
-    );
-  });
-});
-
-test("getCleanupPolicy on a never-configured instance is ENABLED with every scope", async () => {
-  const policy = await asOwner(() => getCleanupPolicy());
-
-  assert.equal(policy.enabled, true, "cleanup is ON by default");
-  assert.equal(policy.schedule, "0 4 * * *");
-  assert.equal(policy.minAgeHours, 24);
-  assert.equal(policy.keepImagesPerApp, 1);
-  assert.equal(
-    policy.updatedAt,
-    null,
-    "a missing row is legible as 'never saved'",
-  );
-  assert.deepEqual(policy.excludedServerIds, []);
-  assert.deepEqual(policy.scopes, [
-    "build_cache",
-    "dangling_images",
-    "orphan_volumes",
-    "unused_app_images",
-    "unused_pulled_images",
-    "leftover_app_files",
-    "leftover_networks",
-  ]);
-});
-
-test("a scope added after the policy was saved is ON, not silently off", async () => {
-  await seedCleanupPolicy(db, {
-    scopes: [
-      "build_cache",
-      "dangling_images",
-      "orphan_buildkit_cache",
-      "unused_app_images",
-    ],
-    updatedAt: "2026-07-19T23:28:23.124Z",
-  });
-  const policy = await asOwner(() => getCleanupPolicy());
-  assert.ok(
-    policy.scopes.includes("leftover_app_files"),
-    "a scope that shipped after the save was never a box the operator unticked",
-  );
-  assert.ok(policy.scopes.includes("leftover_networks"));
-  assert.ok(policy.scopes.includes("orphan_volumes"));
-  assert.ok(policy.scopes.includes("unused_pulled_images"));
-  assert.ok(
-    !policy.scopes.some((s) => (s as string) === "orphan_buildkit_cache"),
-  );
-});
-
-test("a scope the operator unticked stays off", async () => {
-  await seedCleanupPolicy(db, {
-    scopes: ["dangling_images", "orphan_volumes", "unused_app_images"],
-    updatedAt: "2026-12-01T00:00:00.000Z",
-  });
-  const policy = await asOwner(() => getCleanupPolicy());
-  assert.ok(
-    !policy.scopes.includes("build_cache"),
-    "the unticked one is honoured",
-  );
-  assert.ok(!policy.scopes.includes("leftover_networks"));
-});
-
-test("a saved policy always wins over the defaults - an explicit disable survives", async () => {
-  await seedCleanupPolicy(db, { enabled: false });
-  const policy = await asOwner(() => getCleanupPolicy());
-  assert.equal(
-    policy.enabled,
-    false,
-    "the operator's disable is never overridden",
-  );
-});
 
 const denied = /Only an instance admin can do that/;
 
 async function assertEveryEntryPointRefused() {
-  await assert.rejects(() => getCleanupPolicy(), denied, "read of the policy");
-  await assert.rejects(() => listCleanupRuns(), denied, "read of the history");
-  await assert.rejects(
-    () =>
-      updateCleanupPolicy({ ...VALID_INPUT, scopes: [...VALID_INPUT.scopes] }),
-    denied,
-    "write of the policy",
-  );
   await assert.rejects(
     () => runCleanupNow(SERVER_1),
     denied,
     "the sweep itself",
   );
-  await assert.rejects(
-    () => setServerCleanupExcluded(SERVER_1, true),
-    denied,
-    "leaving a host out of the schedule",
-  );
 }
 
-test("a server's own page toggles only ITS membership, never the whole list", async () => {
-  await seedCleanupPolicy(db, { enabled: true });
-  await seedServer(db, "srv_second");
-
-  await asOwner(async () => {
-    await updateCleanupPolicy({
-      ...VALID_INPUT,
-      scopes: [...VALID_INPUT.scopes],
-      excludedServerIds: [SERVER_1, "srv_second"],
-    });
-
-    const after = await setServerCleanupExcluded(SERVER_1, false);
-    assert.deepEqual(after.excludedServerIds, ["srv_second"]);
-
-    await setServerCleanupExcluded(SERVER_1, true);
-    const twice = await setServerCleanupExcluded(SERVER_1, true);
-    assert.deepEqual(
-      twice.excludedServerIds.sort(),
-      [SERVER_1, "srv_second"].sort(),
-    );
-  });
-});
-
-test("a per-host toggle for a server that does not exist is refused", async () => {
-  await asOwner(async () => {
-    await assert.rejects(
-      () => setServerCleanupExcluded("srv_nope", true),
-      /Server not found/,
-    );
-  });
-});
-
 test("a plain member is refused by every entry point", async () => {
-  await seedCleanupPolicy(db, { enabled: true });
   await asViewer(assertEveryEntryPointRefused);
   assert.equal((await allRuns()).length, 0);
 });
 
 test("manage_infra alone does NOT reach Docker cleanup - the gate is instance-admin", async () => {
-  await seedCleanupPolicy(db, { enabled: true });
-
   await asInfraMember(assertEveryEntryPointRefused);
 
   assert.equal((await allRuns()).length, 0);
 });
 
 test("runCleanupNow answers `running` at once and records the failure in the background", async () => {
-  await seedCleanupPolicy(db, { enabled: true });
-
   const started = await asOwner(() => runCleanupNow(SERVER_1));
   assert.equal(started.status, "running");
   assert.equal(started.finishedAt, null);
   assert.equal(started.trigger, "manual");
   assert.equal(started.actor, USER_1);
-  assert.deepEqual(started.items, []);
 
   await __settleCleanupSweeps();
 
@@ -376,14 +131,9 @@ test("runCleanupNow answers `running` at once and records the failure in the bac
     /not provisioned yet/,
     "the failure text is the one the operator can act on",
   );
-
-  const listed = await asOwner(() => listCleanupRuns({ serverId: SERVER_1 }));
-  assert.equal(listed.length, 1);
-  assert.equal(listed[0]!.status, "failed");
 });
 
 test("a second sweep is refused while one is already running on that host", async () => {
-  await seedCleanupPolicy(db, { enabled: true });
   await seedCleanupRun(db, {
     id: "dcr_live",
     status: "running",
@@ -446,15 +196,6 @@ test("pruneCleanupRunHistory keeps the newest 3×servers and never a running row
     await seedCleanupRun(db, {
       id: `dcr_t${i}`,
       startedAt: `2026-01-0${i + 1}T00:00:00.000Z`,
-      items: [
-        {
-          scope: "build_cache",
-          reclaimedBytes: 1,
-          itemsRemoved: 1,
-          skipped: false,
-          error: null,
-        },
-      ],
     });
   }
 
@@ -467,15 +208,9 @@ test("pruneCleanupRunHistory keeps the newest 3×servers and never a running row
 
   const left = (await allRuns()).map((r) => r.id).sort();
   assert.deepEqual(left, ["dcr_stuck", "dcr_t3", "dcr_t4", "dcr_t5"]);
-
-  const itemRuns = (await db.select().from(runItemsTable))
-    .map((i) => i.runId)
-    .sort();
-  assert.deepEqual(itemRuns, ["dcr_t3", "dcr_t4", "dcr_t5"]);
 });
 
 test("the executor prunes after every sweep - even a failed one", async () => {
-  await seedCleanupPolicy(db, { enabled: true });
   for (let i = 1; i <= 6; i++) {
     await seedCleanupRun(db, {
       id: `dcr_h${i}`,
@@ -499,37 +234,7 @@ test("the executor prunes after every sweep - even a failed one", async () => {
   );
 });
 
-test("the deploy-time sweep runs the image and cache scopes the policy has, nothing else", () => {
-  assert.deepEqual(
-    deploySweepScopes(["dangling_images", "leftover_app_files"]),
-    [],
-  );
-  assert.deepEqual(deploySweepScopes(["unused_app_images"]), [
-    CleanupScope.CLEANUP_SCOPE_UNUSED_APP_IMAGES,
-  ]);
-  assert.deepEqual(
-    deploySweepScopes([...CLEANUP_SCOPES]),
-    [
-      CleanupScope.CLEANUP_SCOPE_BUILD_CACHE,
-      CleanupScope.CLEANUP_SCOPE_UNUSED_APP_IMAGES,
-    ],
-    "the cache ceiling rides the deploy too; the leftover scopes never do",
-  );
-});
-
-test("sweepSupersededAppImages honors the policy's controls and never throws", async () => {
-  await seedCleanupPolicy(db, { scopes: ["dangling_images"] });
-  assert.equal(await sweepSupersededAppImages(SERVER_1), 0);
-
-  await pg.exec(TRUNCATE_CLEANUP);
-  await seedCleanupPolicy(db, {
-    scopes: ["unused_app_images"],
-    excludedServerIds: [SERVER_1],
-  });
-  assert.equal(await sweepSupersededAppImages(SERVER_1), 0);
-
-  await pg.exec(TRUNCATE_CLEANUP);
-  await seedCleanupPolicy(db, { scopes: ["unused_app_images"] });
+test("sweepSupersededAppImages never throws and writes no history", async () => {
   assert.equal(await sweepSupersededAppImages(SERVER_1), 0);
   assert.equal(
     (await allRuns()).length,
@@ -544,7 +249,6 @@ test("sweepSupersededAppImages honors the policy's controls and never throws", a
 });
 
 test("the deploy-time sweep runs in the background, off the deploy queue", async () => {
-  await seedCleanupPolicy(db, { scopes: ["unused_app_images"] });
   assert.equal(afterDeployReady("dpl_x", SERVER_1), undefined);
   assert.deepEqual(serversWithDeploySweepInFlight(), [SERVER_1]);
   while (serversWithDeploySweepInFlight().length > 0)

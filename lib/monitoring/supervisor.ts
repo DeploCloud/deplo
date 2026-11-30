@@ -37,6 +37,7 @@ import type {
 } from "../agent/gen/agent";
 import { checkResourceThresholds } from "../notify/thresholds";
 import { noteDiskUse } from "../data/servers/disk-full";
+import { noteDiskPressure } from "../docker-cleanup/scheduler";
 import { pruneMetricsHistoryTo, recordMetricsSample } from "./history";
 import {
   clearMetricsStreamUnsupported,
@@ -153,6 +154,7 @@ async function ingestFrame(
   // Above the save-metrics gate on purpose: turning charts off must not turn alerting off.
   if (host) {
     checkResourceThresholds(serverId, facts.serverName || serverId, host);
+    noteDiskPressure(serverId, host.diskPct);
     void noteDiskUse(
       serverId,
       facts.serverName || serverId,

@@ -6,7 +6,6 @@ import {
   ServerDetailTabs,
   type ServerSummary,
 } from "@/app/(dashboard)/[team]/settings/servers/[id]/server-detail-tabs";
-import type { CleanupPolicy } from "@/lib/data/docker-cleanup/policy";
 import { renderServerView } from "./server-test-helpers";
 
 const server: ServerSummary = {
@@ -33,16 +32,6 @@ const server: ServerSummary = {
   agentUpdate: null,
 };
 
-const policy: CleanupPolicy = {
-  enabled: true,
-  schedule: "0 4 * * *",
-  minAgeHours: 24,
-  keepImagesPerApp: 2,
-  scopes: ["build_cache"],
-  excludedServerIds: [],
-  updatedAt: null,
-};
-
 function render(query = "", over: Partial<ServerSummary> = {}) {
   return renderServerView(
     createElement(ServerDetailTabs, {
@@ -52,7 +41,6 @@ function render(query = "", over: Partial<ServerSummary> = {}) {
         { id: "team_b", name: "Beta" },
       ],
       accessTeamIds: ["team_a"],
-      cleanup: { policy, runs: [] },
       workloads: [],
     }),
     query,
@@ -61,7 +49,7 @@ function render(query = "", over: Partial<ServerSummary> = {}) {
 
 test("Overview includes team access and removes the separate Access tab", () => {
   const html = render();
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 5);
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 4);
   assert.ok(html.includes("Save access"));
   assert.equal((html.match(/>Team access</g) ?? []).length, 1);
   assert.ok(html.includes("All teams"));

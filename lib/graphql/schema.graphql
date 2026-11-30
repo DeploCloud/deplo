@@ -3238,55 +3238,14 @@ type DnsProviderTeam {
 }
 
 """
-The instance-wide Docker cleanup schedule. One policy, not one per server: a host opts OUT via `excludedServerIds`, so a newly added server cannot silently go un-swept. Until it is saved once it reads as the defaults (ENABLED, daily at 04:00 UTC, every scope), so a fresh install sweeps its hosts without anyone finding this setting first; a saved row (including an explicit disable) always wins.
-"""
-type DockerCleanupPolicy {
-  enabled: Boolean
-
-  """
-  Servers the SCHEDULED sweep skips. A manual runDockerCleanupNow ignores this list - the operator standing in front of the button has already made that decision.
-  """
-  excludedServerIds: [String!]
-
-  """
-  unused_app_images only: how many of the newest images to keep for an app that CANNOT be rolled back - a compose stack, a prebuilt image, a pull request preview. An app Deplo builds is governed by its own `App.rollbackKeep` instead, which the sweep sends per app.
-  """
-  keepImagesPerApp: Int
-
-  """Only reclaim objects older than this. 0 = no age filter."""
-  minAgeHours: Int
-
-  """
-  5-field cron expression, evaluated in UTC. Rejected on save if it does not parse.
-  """
-  schedule: String
-
-  """
-  What the sweep reclaims. Empty = nothing, and the policy cannot be enabled.
-  """
-  scopes: [DockerCleanupScope!]
-
-  """Null until the policy has been saved once."""
-  updatedAt: String
-}
-
-"""
-One executed sweep on one server. A run that could not even start (an unprovisioned host, an agent offline or too old) is still recorded, as `failed`: the history never lies about an attempt.
+One sweep on one server. Its outcome lands in Activity: what was reclaimed, or why it failed.
 """
 type DockerCleanupRun {
-  """The user who ran it, or "Scheduler" for a scheduled sweep."""
   actor: String
   error: String
   finishedAt: String
   id: ID
-
-  """The per-scope breakdown, in the scope allow-list's order."""
-  items: [DockerCleanupRunItem!]
   reclaimedBytes: Float
-
-  """
-  Null once the server is removed - `serverName` is what keeps the row readable.
-  """
   serverId: ID
   serverName: String
   startedAt: String
@@ -3294,34 +3253,10 @@ type DockerCleanupRun {
   trigger: DockerCleanupTrigger
 }
 
-"""
-One scope's outcome in an executed run. Counts only - the history keeps how much was reclaimed, not which objects.
-"""
-type DockerCleanupRunItem {
-  error: String
-  itemsRemoved: Int
-  reclaimedBytes: Float
-  scope: DockerCleanupScope
-  skipped: Boolean
-}
-
 enum DockerCleanupRunStatus {
   failed
   running
   success
-}
-
-"""
-A class of Docker object a cleanup may reclaim. build_cache = the daemon's BuildKit cache, plus the build directories a crashed build left behind. dangling_images = untagged layers (never `-a`). orphan_volumes = ANONYMOUS volumes no container references (the data dirs of removed containers, abandoned buildkit stores); a named volume is never touched. unused_app_images = old app images no container references, bounded per app by that app's `rollbackKeep` (falling back to keepImagesPerApp where a rollback is impossible); an app that was DELETED keeps none. Deplo pushes to no registry, so a removed image comes back only by a rebuild. unused_pulled_images = tagged images Deplo did not build that no container uses, aged on when they were last pulled here; a deploy that needs one pulls it again, and build tooling is spared. leftover_app_files = the config files of Apps and databases that were DELETED, judged against the stacks this instance still knows about; skipped outright on an agent too old to have the list. leftover_networks = the Docker networks of Environments, previews and stacks that are gone, judged against the same kind of list; it reclaims address space rather than disk. All are on by default.
-"""
-enum DockerCleanupScope {
-  build_cache
-  dangling_images
-  leftover_app_files
-  leftover_networks
-  orphan_volumes
-  unused_app_images
-  unused_pulled_images
 }
 
 enum DockerCleanupTrigger {
@@ -4674,9 +4609,7 @@ input MintRegistrationLinkInput {
   teamAssignments: [RegistrationTeamAssignmentInput!]
 }
 
-"""
-Instance-wide monitoring settings (a fleet-scoped singleton, like the Docker cleanup policy).
-"""
+"""Instance-wide monitoring settings (a fleet-scoped singleton)."""
 type MonitoringSettings {
   saveMetrics: Boolean
   updatedAt: String
@@ -5707,7 +5640,7 @@ type Mutation {
   runDatabaseBackup(databaseId: String!, destinationId: String!): Boolean
 
   """
-  START a sweep of this server now, with the policy's scopes - whether or not the schedule is enabled, and ignoring the exclusion list (which only governs the scheduled sweep). Returns IMMEDIATELY with the `running` run: the host keeps working in the background, so the caller never waits on a `docker rmi` sweep and closing the page cannot cancel it. Follow it on the `dockerCleanupRuns` subscription (or re-read the query); whatever the host fails at (unreachable, unprovisioned, an agent too old) lands on that run as `failed` with the reason. Only pre-flight problems error here: unknown server, nothing selected to reclaim, or a sweep already running on this host. Allow-listed: it never removes a container, a named volume, or anything a container still uses, so a stopped app and its data survive.
+  START a full sweep of this server now, the same one Deplo runs every night and whenever its disk passes 85%. Returns IMMEDIATELY with the `running` run; the outcome lands in Activity. Errors only when the server is unknown or a sweep is already running there. It never removes a container, a named volume, or anything a container still uses.
   """
   runDockerCleanupNow(serverId: String!): DockerCleanupRun
 
@@ -6018,11 +5951,6 @@ type Mutation {
   setServerBuildFallback(buildFallback: Boolean, id: String!): Server
 
   """
-  Include ONE server in the scheduled sweep, or leave it out, without touching any other host's membership. This is what a server's own Cleanup tab writes: sending the whole exclusion list from a per-host page would rewrite every other host from a stale snapshot. Manual `runDockerCleanupNow` ignores the list either way.
-  """
-  setServerCleanupExcluded(excluded: Boolean!, serverId: String!): DockerCleanupPolicy
-
-  """
   Set how many deployments this server runs at once (the per-server slot count the deploy queue enforces). 1 = strict serialization. Whole number in [1, 50].
   """
   setServerDeployConcurrency(concurrency: Int!, id: String!): Server
@@ -6280,11 +6208,6 @@ type Mutation {
 
   """Change which teams may use a connected domain, and who in them."""
   updateDnsProvider(id: String!, shared: Boolean!, teamIds: [String!]!): DnsProvider
-
-  """
-  Save the instance-wide cleanup policy. The cron is rejected (not repaired) when it does not parse - an unparseable schedule is a cleanup that silently never runs while the UI says it is enabled. The numeric bounds are clamped instead: there is no dangerous value of 'keep N images', only an unhelpful one.
-  """
-  updateDockerCleanupPolicy(input: UpdateDockerCleanupPolicyInput!): DockerCleanupPolicy
 
   """
   Apply a full edit to a domain and return the updated domain (reloaded).
@@ -6901,24 +6824,6 @@ type Query {
 
   """The DNS provider accounts the caller connected."""
   dnsProviders: [DnsProvider!]
-
-  """
-  The instance-wide Docker cleanup policy. Never null: an instance that has never configured cleanup reads as the defaults - enabled, daily, every scope.
-  """
-  dockerCleanupPolicy: DockerCleanupPolicy
-
-  """
-  Cleanup history, newest first. Not team-scoped: servers are the one shared cross-team resource, so a run belongs to a host.
-  """
-  dockerCleanupRuns(
-    """
-    Clamped to [1, 100]. Defaults to the retention cap, 3 × the number of servers, which is also all the store keeps (older runs are pruned after every sweep).
-    """
-    limit: Int
-
-    """Only this server's runs. Omit for every server's."""
-    serverId: String
-  ): [DockerCleanupRun!]
 
   """
   Domains in the active team, primary first. Optionally filtered to one project.
@@ -8603,11 +8508,6 @@ type Subscription {
   databasesStatus(ids: [String!]!): Database
 
   """
-  Emits the whole cleanup history whenever it changes - a sweep started, finished, or was pruned. Fires once immediately with the current snapshot. Instance-wide: there is no per-server stream, because there is one policy and one shared fleet.
-  """
-  dockerCleanupRuns: [DockerCleanupRun!]
-
-  """
   Fires once with the in-flight deployment count, then whenever that count moves or something in the active team changes. One stream per open dashboard tab.
   """
   shellPulse: ShellPulse
@@ -8802,18 +8702,6 @@ input UpdateDatabaseInput {
   exposedPort: Int
   exposedPublicly: Boolean!
   serverId: ID
-}
-
-"""
-Save the instance-wide cleanup policy. The scopes are a whole-set replace, so a scope left out is a scope no longer reclaimed.
-"""
-input UpdateDockerCleanupPolicyInput {
-  enabled: Boolean!
-  excludedServerIds: [String!]
-  keepImagesPerApp: Int!
-  minAgeHours: Int!
-  schedule: String!
-  scopes: [DockerCleanupScope!]!
 }
 
 input UpdateGitConnectionInput {
