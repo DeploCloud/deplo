@@ -103,7 +103,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
         ))}
         {user.isInstanceAdmin && (
           <DropdownMenuItem asChild>
-            <Link href="/settings/deplo?tab=about" className="cursor-pointer">
+            <Link href="/settings/deplo?view=about" className="cursor-pointer">
               <Info className="size-4" />
               About Deplo
             </Link>

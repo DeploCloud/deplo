@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Fingerprint,
   Bot,
-  Cable,
   FileLock2,
 } from "lucide-react";
 
@@ -98,13 +97,6 @@ export const SETTINGS_NAV: NavSection[] = [
     title: "System",
     items: [
       {
-        label: "Migrations",
-        href: "/settings/migrations",
-        icon: Cable,
-        tooltip: "Bring another panel's teams over, each into a team here",
-        requiresAdmin: true,
-      },
-      {
         label: "Servers",
         href: "/settings/servers",
         icon: Server,
@@ -130,7 +122,7 @@ export const SETTINGS_NAV: NavSection[] = [
         label: "Deplo",
         href: "/settings/deplo",
         icon: DeploMark,
-        tooltip: "This instance: its address, certificates and version",
+        tooltip: "This instance: its address, updates and migrations",
         requiresAdmin: true,
       },
     ],

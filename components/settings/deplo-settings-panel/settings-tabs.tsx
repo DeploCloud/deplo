@@ -3,10 +3,9 @@
 import * as React from "react";
 import { useSearchParams } from "@/lib/nav";
 import {
+  Cable,
   CircleFadingArrowUp,
-  FlaskConical,
   Globe,
-  Info,
   LifeBuoy,
   ShieldCheck,
   SlidersHorizontal,
@@ -25,7 +24,6 @@ import {
 } from "@/components/settings/deplo-updates-tab";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
-import Link from "@/components/ui/link";
 import {
   DeploDiagnosticsCard,
   type DiagnosticHost,
@@ -49,19 +47,15 @@ import { PanelHttpCard } from "./panel-http-card";
 import { PanelTunnelCard } from "./panel-tunnel-card";
 import { CertificatesCard } from "./certificates-card";
 import { SettingGroup } from "./setting-item";
-import { DeploAboutTab } from "@/components/settings/deplo-about-tab";
-import { ExperimentsTab } from "@/components/settings/experiments-tab";
+import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
+import { ExperimentsGroup } from "@/components/settings/experiments-group";
+import {
+  MigrationsTab,
+  MigrationsTabSkeleton,
+  type MigrationsTabData,
+} from "@/components/settings/migrations/migrations-tab";
 import type { ExperimentState } from "@/lib/data/experiments";
-import type { Notice } from "@/components/settings/licenses-panel";
-
-const TABS = [
-  "general",
-  "updates",
-  "advanced",
-  "experiments",
-  "about",
-] as const;
-type TabId = (typeof TABS)[number];
+import { aboutOpen, tabOf } from "./tabs";
 
 export function DeploSettingsPanel({
   settings,
@@ -71,11 +65,11 @@ export function DeploSettingsPanel({
   fleet,
   hosts,
   security,
-  notices,
   experiments,
+  migrations,
 }: {
-  notices: Notice[];
   experiments: ExperimentState[];
+  migrations: MigrationsTabData;
   security: SecurityUpdatesStatus;
   settings: InstanceSettings;
   viewerIsOwner: boolean;
@@ -87,6 +81,13 @@ export function DeploSettingsPanel({
   const canary = experiments.some((e) => e.key === "canary" && e.enabled);
   const params = useSearchParams();
   const active = tabOf(params.get("tab"));
+  // "move" opened Move this Deplo when Migrations was a page of its own.
+  const [openOutbound] = React.useState(() => params.get("view") === "move");
+  // Mounted on first visit, then kept: unmounting the wizard abandons a migration being set up.
+  const [migrationsSeen, setMigrationsSeen] = React.useState(
+    active === "migrations",
+  );
+  if (active === "migrations" && !migrationsSeen) setMigrationsSeen(true);
 
   function selectTab(tab: string) {
     const next = new URLSearchParams(params.toString());
@@ -132,6 +133,15 @@ export function DeploSettingsPanel({
           fleet={fleet}
         />
       </TabsContent>
+      {migrationsSeen && (
+        <TabsContent
+          value="migrations"
+          forceMount
+          className="data-[state=inactive]:hidden"
+        >
+          <MigrationsTab data={migrations} openOutbound={openOutbound} />
+        </TabsContent>
+      )}
       <TabsContent value="advanced" className="space-y-8">
         <SettingGroup icon={SlidersHorizontal} title="Instance">
           <LogsRetentionCard logMaxDays={settings.logMaxDays} />
@@ -161,21 +171,10 @@ export function DeploSettingsPanel({
             hosts={hosts}
           />
         </SettingGroup>
-      </TabsContent>
-      <TabsContent value="experiments">
-        <ExperimentsTab states={experiments} />
-      </TabsContent>
-      <TabsContent value="about">
-        <DeploAboutTab notices={notices} />
+        <ExperimentsGroup states={experiments} />
       </TabsContent>
     </Tabs>
   );
-}
-
-function tabOf(requested: string | null): TabId {
-  return (TABS as readonly string[]).includes(requested ?? "")
-    ? (requested as TabId)
-    : "general";
 }
 
 function TabBar() {
@@ -189,47 +188,71 @@ function TabBar() {
         <CircleFadingArrowUp className="size-4" />
         Updates
       </UnderlineTabsTrigger>
+      <UnderlineTabsTrigger value="migrations">
+        <Cable className="size-4" />
+        Migrations
+      </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="advanced">
         <SlidersHorizontal className="size-4" />
         Advanced
-      </UnderlineTabsTrigger>
-      <UnderlineTabsTrigger value="experiments">
-        <FlaskConical className="size-4" />
-        Experiments
-      </UnderlineTabsTrigger>
-      <UnderlineTabsTrigger value="about">
-        <Info className="size-4" />
-        About
       </UnderlineTabsTrigger>
     </UnderlineTabsList>
   );
 }
 
 export function DeploSettingsHeader({ version }: { version: string }) {
+  const open = aboutOpen(useSearchParams());
+  const pushed = React.useRef(false);
+  // Kept in the address so Back closes it and old About links open it.
+  function setOpen(next: boolean) {
+    if (!next && pushed.current) {
+      pushed.current = false;
+      window.history.back();
+      return;
+    }
+    const q = new URLSearchParams(window.location.search);
+    if (next) q.set("view", "about");
+    else {
+      q.delete("view");
+      q.delete("license");
+      if (q.get("tab") === "about") q.delete("tab");
+    }
+    pushed.current = next;
+    const s = q.toString();
+    window.history[next ? "pushState" : "replaceState"](
+      null,
+      "",
+      s ? `?${s}` : window.location.pathname,
+    );
+  }
   return (
-    <PageHeader
-      title="Deplo"
-      description={
-        <>
-          <span className="font-mono">v{version}</span>
-          {version.startsWith("0.") ? (
-            <Badge variant="secondary" className="ml-2 align-middle">
-              Beta
-            </Badge>
-          ) : null}
-          <Link
-            href="/settings/deplo?tab=about"
-            className="ml-1.5 font-medium text-foreground underline underline-offset-2 hover:no-underline"
-          >
-            Learn more
-          </Link>
-        </>
-      }
-    />
+    <>
+      <PageHeader
+        title="Deplo"
+        description={
+          <>
+            <span className="font-mono">v{version}</span>
+            {version.startsWith("0.") ? (
+              <Badge variant="secondary" className="ml-2 align-middle">
+                Beta
+              </Badge>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="ml-1.5 cursor-pointer font-medium text-foreground underline underline-offset-2 hover:no-underline"
+            >
+              About
+            </button>
+          </>
+        }
+      />
+      <DeploAboutDialog open={open} onOpenChange={setOpen} />
+    </>
   );
 }
 
-// Advanced is the one tab left blank until it loads: it is only ever opened from inside this page.
+// Advanced stays blank until the page arrives.
 export function DeploSettingsPanelSkeleton() {
   const active = tabOf(useSearchParams().get("tab"));
   return (
@@ -253,8 +276,8 @@ export function DeploSettingsPanelSkeleton() {
       <TabsContent value="updates">
         <UpdatesSkeleton />
       </TabsContent>
-      <TabsContent value="about">
-        <DeploAboutTab notices={[]} loading />
+      <TabsContent value="migrations">
+        <MigrationsTabSkeleton />
       </TabsContent>
     </Tabs>
   );

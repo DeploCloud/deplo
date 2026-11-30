@@ -1,34 +1,39 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { notFound } from "next/navigation";
 
 import {
   DeploSettingsHeader,
   DeploSettingsPanel,
 } from "@/components/settings/deplo-settings-panel/settings-tabs";
-import type { Notice } from "@/components/settings/licenses-panel";
 import { getInstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { viewerIsInstanceOwner } from "@/lib/data/instance-owner";
 import { listAllUsers } from "@/lib/data/members/instance-users";
 import { listAllServers } from "@/lib/data/servers/roster";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { isInstanceAdmin } from "@/lib/membership";
+import { canExposePorts, isInstanceAdmin } from "@/lib/membership";
 import { reportedAgentVersion } from "@/lib/version";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { listExperimentStates } from "@/lib/data/experiments";
+import { getTeamIdentity } from "@/lib/data/teams";
+import {
+  listBuildServerChoices,
+  listServerChoices,
+} from "@/lib/data/servers/roster";
+import { listMigrationTargetTeams } from "@/lib/data/migration-import/gates";
+import {
+  listAllMigrationRuns,
+  resumableMigrationAnywhere,
+} from "@/lib/data/migration-import/run-queries";
+import { sameMachineHost } from "@/lib/deploy/domains";
+import { sourceMoveStatus } from "@/lib/data/deplo-move/source";
+import {
+  currentTargetMove,
+  moveStatus,
+  targetMoveReadiness,
+} from "@/lib/data/deplo-move/target";
+import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
 
 export const metadata = { title: "Settings · Deplo" };
-
-// Written next to the build by scripts/third-party-notices.mjs.
-async function readNotices(): Promise<Notice[]> {
-  try {
-    const file = path.join(process.cwd(), "public", "third-party-notices.json");
-    return JSON.parse(await readFile(file, "utf8"));
-  } catch {
-    return [];
-  }
-}
 
 export default async function DeploSettingsPage() {
   if (!(await isInstanceAdmin())) notFound();
@@ -40,8 +45,8 @@ export default async function DeploSettingsPage() {
     fleet,
     viewer,
     security,
-    notices,
     experiments,
+    migrations,
   ] = await Promise.all([
     getInstanceSettings(),
     viewerIsInstanceOwner(),
@@ -50,8 +55,8 @@ export default async function DeploSettingsPage() {
     fleetAgentStatus(),
     getCurrentUser(),
     securityUpdatesStatus(),
-    readNotices(),
     listExperimentStates(),
+    migrationsTab(),
   ]);
 
   const ownerCandidates = users
@@ -83,9 +88,52 @@ export default async function DeploSettingsPage() {
         fleet={fleet}
         hosts={hosts}
         security={security}
-        notices={notices}
         experiments={experiments}
+        migrations={migrations}
       />
     </div>
   );
+}
+
+async function migrationsTab(): Promise<MigrationsTabData> {
+  const [
+    team,
+    targetTeams,
+    servers,
+    buildServers,
+    runs,
+    resumable,
+    mayExpose,
+    source,
+    targetId,
+    readiness,
+  ] = await Promise.all([
+    getTeamIdentity(),
+    listMigrationTargetTeams(),
+    listServerChoices(),
+    listBuildServerChoices(),
+    listAllMigrationRuns(),
+    resumableMigrationAnywhere(),
+    canExposePorts(),
+    sourceMoveStatus(),
+    currentTargetMove(),
+    targetMoveReadiness(),
+  ]);
+  // A connected move has not started: connecting again picks it up, so it shows as the form.
+  const target = targetId ? await moveStatus(targetId) : null;
+  return {
+    teamId: team.id,
+    targetTeams,
+    servers,
+    buildServers,
+    runs,
+    resumable,
+    sameMachineHost: sameMachineHost(),
+    canExposePorts: mayExpose,
+    move: {
+      source,
+      activeTargetId: target && target.state !== "connected" ? target.id : null,
+      readiness,
+    },
+  };
 }

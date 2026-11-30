@@ -1,0 +1,182 @@
+"use client";
+
+import * as React from "react";
+import { Download, ExternalLink, Scale } from "lucide-react";
+
+import { SettingsSection } from "@/components/apps/settings/settings-shared";
+import { EmptyState } from "@/components/shared/empty-state";
+import {
+  LicensesPanel,
+  LicensesPanelSkeleton,
+  type Notice,
+} from "@/components/settings/licenses-panel";
+import { Badge } from "@/components/ui/badge";
+import { Bone } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { GITHUB_URL } from "@/lib/links";
+import { cn } from "@/lib/utils";
+import { DEPLO_COMMIT, DEPLO_VERSION } from "@/lib/version";
+
+// Written next to the build by scripts/third-party-notices.mjs; a build without it lists nothing.
+async function loadNotices(): Promise<Notice[]> {
+  const res = await fetch("/third-party-notices.json");
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+
+export function DeploAboutDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [notices, setNotices] = React.useState<Notice[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open || notices || failed) return;
+    let live = true;
+    loadNotices().then(
+      (n) => live && setNotices(n),
+      () => live && setFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [open, notices, failed]);
+
+  const ref = DEPLO_COMMIT || "main";
+  const loading = notices === null && !failed;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        selfManaged
+        className="h-[46rem] max-h-[85vh] max-w-3xl grid-rows-[minmax(0,1fr)] gap-0 p-0"
+      >
+        <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]">
+          <div className="space-y-4 border-b border-border p-4 pr-12 sm:p-6 sm:pr-12">
+            <div className="space-y-1">
+              <DialogTitle>About Deplo</DialogTitle>
+              <DialogDescription>
+                Deplo is <strong>open source</strong>, and so is the software it
+                is built on.
+              </DialogDescription>
+            </div>
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <Row label="Version">
+                <span className="font-mono">v{DEPLO_VERSION}</span>
+              </Row>
+              <Row label="Commit">
+                {DEPLO_COMMIT ? (
+                  <Out
+                    href={`${GITHUB_URL}/commit/${DEPLO_COMMIT}`}
+                    label={DEPLO_COMMIT.slice(0, 7)}
+                    mono
+                  />
+                ) : (
+                  <span className="text-muted-foreground">Unknown</span>
+                )}
+              </Row>
+              <Row label="License">
+                <Out
+                  href={`${GITHUB_URL}/blob/${ref}/LICENSE`}
+                  label="AGPL-3.0"
+                />
+              </Row>
+              <Row label="Source code">
+                <Out href={`${GITHUB_URL}/tree/${ref}`} label="GitHub" />
+              </Row>
+            </dl>
+          </div>
+
+          <div className="focus-safe-scroll min-h-0 space-y-3 overflow-y-auto p-4 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <SettingsSection icon={Scale} title="Open source licenses" />
+                {!failed && (
+                  <Bone box loading={loading}>
+                    <Badge variant="secondary" className="tabular-nums">
+                      {notices?.length ?? 999}
+                    </Badge>
+                  </Bone>
+                )}
+              </div>
+              {(loading || (notices?.length ?? 0) > 0) && (
+                <Button asChild size="sm" variant="outline">
+                  <a href="/third-party-notices.txt" download>
+                    <Download className="size-4" />
+                    Download
+                  </a>
+                </Button>
+              )}
+            </div>
+            {failed ? (
+              <EmptyState
+                icon={Scale}
+                title="The license list did not load"
+                description="Deplo could not read it just now."
+                action={
+                  <Button variant="outline" onClick={() => setFailed(false)}>
+                    Try again
+                  </Button>
+                }
+              />
+            ) : notices ? (
+              <LicensesPanel notices={notices} />
+            ) : (
+              <LicensesPanelSkeleton />
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-sm">{children}</dd>
+    </div>
+  );
+}
+
+function Out({
+  href,
+  label,
+  mono,
+}: {
+  href: string;
+  label: string;
+  mono?: boolean;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        "inline-flex items-center gap-1.5 hover:text-muted-foreground",
+        mono && "font-mono",
+      )}
+    >
+      {label}
+      <ExternalLink className="size-3.5 text-muted-foreground" />
+    </a>
+  );
+}

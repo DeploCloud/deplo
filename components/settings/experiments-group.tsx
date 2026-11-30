@@ -18,6 +18,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { DocsLink } from "@/components/ui/docs-link";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
 import { EXPERIMENT_META, type ExperimentKey } from "@/lib/experiments";
 import type { DocsTopic } from "@/lib/docs";
@@ -69,9 +70,10 @@ const TURN_ON: Partial<
   },
 };
 
-export function ExperimentsTab({ states }: { states: ExperimentState[] }) {
+export function ExperimentsGroup({ states }: { states: ExperimentState[] }) {
   return (
-    <div className="space-y-3">
+    <section id="experiments" className="scroll-mt-24 space-y-3">
+      <SettingsSection icon={FlaskConical} title="Experiments" />
       <p className="text-sm text-muted-foreground">
         Features that are still new. Turning one on offers it to every team.{" "}
         <DocsLink topic="instance.experiments" />
@@ -81,7 +83,7 @@ export function ExperimentsTab({ states }: { states: ExperimentState[] }) {
           <ExperimentRow key={s.key} initial={s} />
         ))}
       </Card>
-    </div>
+    </section>
   );
 }
 
