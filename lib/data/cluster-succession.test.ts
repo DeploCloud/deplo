@@ -28,6 +28,7 @@ import { __forgetMemberProbes } from "../infra/agent-client/cluster-host";
 import { AgentUnreachableError } from "../infra/agent-client/errors";
 import type { FakeClusterHost } from "../infra/agent-client/cluster-test-helpers";
 import {
+  CLUSTER_HOST_CAPABILITY,
   CLUSTER_NETWORK_CAPABILITY,
   CLUSTER_SUCCESSION_CAPABILITY,
 } from "../infra/agent-client/hello-capabilities";
@@ -524,6 +525,36 @@ test("a relayed server gets the warning on itself, and a cluster with no direct 
       (m) => m.relayWarning,
     ),
     ["", "", ""],
+  );
+});
+
+test("the members list names the line from what the agents last reported, dialing none of them", async () => {
+  const cluster = await three();
+  await placeClusterLeaders();
+  const heirs = await clusterHeirs((await getClusterById(cluster.id))!);
+  for (const id of ["srv_2", "srv_3", "srv_4"])
+    for (const capability of [
+      CLUSTER_HOST_CAPABILITY,
+      CLUSTER_SUCCESSION_CAPABILITY,
+    ])
+      await db
+        .insert(serverAgentCapabilities)
+        .values({
+          serverId: id,
+          capability,
+          agentVersion: "0.5.5",
+          reportedAt: nowIso(),
+        })
+        .onConflictDoNothing();
+  for (const h of Object.values(hosts)) h.opened.length = 0;
+  const members = await asAdmin(() => listClusterMembers(cluster.id));
+  assert.deepEqual(
+    heirs.map((id) => members.find((m) => m.serverId === id)!.nextInLine),
+    [1, 2],
+  );
+  assert.deepEqual(
+    Object.values(hosts).flatMap((h) => h.opened),
+    [],
   );
 });
 
