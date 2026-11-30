@@ -68,8 +68,8 @@ export function tryDescribeCertificate(
 }
 
 export function parseCertificate(input: CertificatePair): CertificatePair {
-  const certPem = input.certPem.trim();
-  const keyPem = input.keyPem.trim();
+  const certPem = input.certPem.replace(/\r\n?/g, "\n").trim();
+  const keyPem = input.keyPem.replace(/\r\n?/g, "\n").trim();
   if (!certPem.includes("BEGIN CERTIFICATE"))
     throw new Error(
       "That is not a certificate. Paste the PEM text, starting with -----BEGIN CERTIFICATE-----",

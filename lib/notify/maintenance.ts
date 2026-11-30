@@ -33,9 +33,7 @@ import { reconcileClusterRelay } from "../data/clusters/relay";
 import { reconcileClusterNetworks } from "../data/clusters/network";
 import { sweepCloudflareCertificates } from "../data/domains/cloudflare-mode";
 import { syncCertificatesEverywhere } from "../data/certificates/sync";
-import { loadCertificates } from "../data/certificates/uses";
-import { memberships } from "../db/schema/control-plane/access-control";
-import { users as usersTable } from "../db/schema/control-plane/identity";
+import { certificateExpiryAlerts } from "../data/certificates/expiry";
 import { getUpdateInfo, type UpdateInfo } from "../data/updates";
 import { sweepUpdateLog } from "../data/update-log";
 import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
@@ -47,8 +45,6 @@ import { allTeamIds } from "./server-teams";
 import type { GitProviderId } from "../types/git";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { experimentOn } from "../data/experiments";
-
-const CERT_WARN_DAYS = 21;
 
 export async function runMaintenanceSweep(): Promise<void> {
   if (await instanceFrozen()) return;
@@ -149,35 +145,8 @@ async function checkDeploUpdate(): Promise<void> {
 
 async function checkCustomCertificates(): Promise<void> {
   await syncCertificatesEverywhere();
-  const due = (await loadCertificates()).filter(
-    (c) => c.info && (c.info.expired || c.info.expiresInDays <= CERT_WARN_DAYS),
-  );
-  if (due.length === 0) return;
-  const teams = await instanceAdminTeamIds();
-  for (const c of due) {
-    const { subject, expired, expiresInDays } = c.info!;
-    await dispatchToTeams(teams, {
-      key: "certificate_expiring",
-      dedupe: { id: `cert:${c.id}`, state: expired ? "expired" : "expiring" },
-      title: expired
-        ? `The certificate for ${subject} has expired`
-        : `The certificate for ${subject} expires in ${expiresInDays} days`,
-      body: "Nothing renews your own certificate automatically. Upload the renewed one and it replaces this one.",
-      path: "/settings/certificates",
-    });
-  }
-}
-
-// Only an instance admin can renew one: the teams they own hear it, not every team the certificate serves.
-async function instanceAdminTeamIds(): Promise<string[]> {
-  const rows = await getDb()
-    .selectDistinct({ teamId: memberships.teamId })
-    .from(memberships)
-    .innerJoin(usersTable, eq(usersTable.id, memberships.userId))
-    .where(
-      and(eq(usersTable.isInstanceAdmin, true), eq(memberships.role, "owner")),
-    );
-  return rows.map((r) => r.teamId);
+  const { teamIds, alerts } = await certificateExpiryAlerts();
+  for (const alert of alerts) await dispatchToTeams(teamIds, alert);
 }
 
 async function checkGitConnections(): Promise<void> {
@@ -297,5 +266,3 @@ function raiseMissingAccess(
 }
 
 const TOKEN_WARN_DAYS = 7;
-
-export { CERT_WARN_DAYS };

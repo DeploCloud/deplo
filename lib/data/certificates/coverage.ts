@@ -37,6 +37,6 @@ export async function assertCertificateGranted(
   );
   if (naming.length === 0 || naming.some((c) => grantedTo(c, teamId))) return;
   throw new Error(
-    `A certificate for ${naming[0].info!.subject} belongs to other teams. Ask an instance admin to share it with this team.`,
+    `A certificate that covers ${host} belongs to other teams. Ask an instance admin to share it with this team.`,
   );
 }

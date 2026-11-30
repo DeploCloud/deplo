@@ -61,7 +61,7 @@ function render(query = "", over: Partial<ServerSummary> = {}) {
 
 test("Overview includes team access and removes the separate Access tab", () => {
   const html = render();
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 6);
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 5);
   assert.ok(html.includes("Save access"));
   assert.equal((html.match(/>Team access</g) ?? []).length, 1);
   assert.ok(html.includes("All teams"));
