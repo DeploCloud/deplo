@@ -1452,6 +1452,11 @@ export interface ExportFilesRequest {
    * missing dir yields an empty archive, not an error.
    */
   slug: string;
+  /**
+   * The app's working copy (<stack_dir>/<slug>.src) instead of its files dir:
+   * a stack built from its source reads it at every start. Hello `files.source`.
+   */
+  source: boolean;
 }
 
 /**
@@ -1469,6 +1474,8 @@ export interface FilesChunk_Header {
   slug: string;
   /** Empty the target files dir before untarring (default true for a move). */
   wipeFirst: boolean;
+  /** Untar into the app's working copy instead (see ExportFilesRequest.source). */
+  source: boolean;
 }
 
 export interface ExportImageRequest {
@@ -9384,13 +9391,16 @@ export const VolumeChunk_Header: MessageFns<VolumeChunk_Header> = {
 };
 
 function createBaseExportFilesRequest(): ExportFilesRequest {
-  return { slug: "" };
+  return { slug: "", source: false };
 }
 
 export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
   encode(message: ExportFilesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.slug !== "") {
       writer.uint32(10).string(message.slug);
+    }
+    if (message.source !== false) {
+      writer.uint32(16).bool(message.source);
     }
     return writer;
   },
@@ -9416,6 +9426,14 @@ export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
             message.slug = reader.string();
             continue;
           }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.source = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -9429,13 +9447,19 @@ export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
   },
 
   fromJSON(object: any): ExportFilesRequest {
-    return { slug: isSet(object.slug) ? globalThis.String(object.slug) : "" };
+    return {
+      slug: isSet(object.slug) ? globalThis.String(object.slug) : "",
+      source: isSet(object.source) ? globalThis.Boolean(object.source) : false,
+    };
   },
 
   toJSON(message: ExportFilesRequest): unknown {
     const obj: any = {};
     if (message.slug !== "") {
       obj.slug = message.slug;
+    }
+    if (message.source !== false) {
+      obj.source = message.source;
     }
     return obj;
   },
@@ -9446,6 +9470,7 @@ export const ExportFilesRequest: MessageFns<ExportFilesRequest> = {
   fromPartial<I extends Exact<DeepPartial<ExportFilesRequest>, I>>(object: I): ExportFilesRequest {
     const message = createBaseExportFilesRequest();
     message.slug = object.slug ?? "";
+    message.source = object.source ?? false;
     return message;
   },
 };
@@ -9538,7 +9563,7 @@ export const FilesChunk: MessageFns<FilesChunk> = {
 };
 
 function createBaseFilesChunk_Header(): FilesChunk_Header {
-  return { slug: "", wipeFirst: false };
+  return { slug: "", wipeFirst: false, source: false };
 }
 
 export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
@@ -9548,6 +9573,9 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
     }
     if (message.wipeFirst !== false) {
       writer.uint32(16).bool(message.wipeFirst);
+    }
+    if (message.source !== false) {
+      writer.uint32(24).bool(message.source);
     }
     return writer;
   },
@@ -9581,6 +9609,14 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
             message.wipeFirst = reader.bool();
             continue;
           }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.source = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -9601,6 +9637,7 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
         : isSet(object.wipe_first)
         ? globalThis.Boolean(object.wipe_first)
         : false,
+      source: isSet(object.source) ? globalThis.Boolean(object.source) : false,
     };
   },
 
@@ -9612,6 +9649,9 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
     if (message.wipeFirst !== false) {
       obj.wipeFirst = message.wipeFirst;
     }
+    if (message.source !== false) {
+      obj.source = message.source;
+    }
     return obj;
   },
 
@@ -9622,6 +9662,7 @@ export const FilesChunk_Header: MessageFns<FilesChunk_Header> = {
     const message = createBaseFilesChunk_Header();
     message.slug = object.slug ?? "";
     message.wipeFirst = object.wipeFirst ?? false;
+    message.source = object.source ?? false;
     return message;
   },
 };

@@ -15,7 +15,10 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
 import { appBuild, apps } from "../db/schema/control-plane/apps";
-import { deployments } from "../db/schema/control-plane/deployments";
+import {
+  deploymentLogs,
+  deployments,
+} from "../db/schema/control-plane/deployments";
 import { domains } from "../db/schema/control-plane/domains";
 import {
   BuildKind,
@@ -631,4 +634,67 @@ test("a built image that declares a volume keeps it as a Volume and starts again
   await seedDeployment(db, { id: "dpl_2", appId: "prj_1", status: "queued" });
   await runDeploymentGuarded("dpl_2");
   assert.equal(sent.length, 1);
+});
+
+const stackAnswer = (sha: string) => (req: DeployRequest) =>
+  req.buildKind === BuildKind.BUILD_KIND_COMPOSE
+    ? {
+        ready: true,
+        error: "",
+        commitSha: sha,
+        observedPort: 0,
+        builtWith: "",
+        listeningPorts: [],
+        imageVolumes: [],
+      }
+    : {
+        ready: false,
+        error: "",
+        commitSha: sha,
+        observedPort: 0,
+        builtWith: "",
+        listeningPorts: [],
+        imageVolumes: [],
+        sourceCompose: { path: "docker-compose.yml", content: COMPOSE },
+      };
+
+/** Deploys the stack once, then moves the app to srv_2 and deploys it there at `sha`. */
+async function moveTo(sha: string) {
+  caps = [...CAPS, "deploy.compose.prebuilt", "files.source"];
+  answer = stackAnswer(SHA);
+  await runDeploymentGuarded("dpl_1");
+  const [app] = await db.select().from(apps).where(eq(apps.id, "prj_1"));
+  const live = /deplo\/shop-web:(\w+)/.exec(app.compose ?? "")![1]!;
+  await seedServer(db, "srv_2");
+  await db
+    .update(apps)
+    .set({ serverId: "srv_2", migrateFromServerId: "srv_1" })
+    .where(eq(apps.id, "prj_1"));
+  await seedDeployment(db, { id: "dpl_2", appId: "prj_1", status: "queued" });
+  sent = [];
+  answer = stackAnswer(sha);
+  await runDeploymentGuarded("dpl_2");
+  return { live, stack: sent.at(-1)! };
+}
+
+test("a move of a repository's stack carries the running release to the new server instead of building it", async () => {
+  const { live, stack } = await moveTo(SHA);
+  assert.match(stack.composeYaml, new RegExp(`deplo/shop-web:${live}`));
+  const logs = (
+    await db
+      .select()
+      .from(deploymentLogs)
+      .where(eq(deploymentLogs.deploymentId, "dpl_2"))
+  ).map((l) => l.text);
+  assert.ok(
+    logs.includes(
+      "Copied the running release and its checkout to the new server.",
+    ),
+    logs.join("\n"),
+  );
+});
+
+test("a move onto a new commit builds it there", async () => {
+  const { live, stack } = await moveTo("d".repeat(40));
+  assert.doesNotMatch(stack.composeYaml, new RegExp(`deplo/shop-web:${live}`));
 });

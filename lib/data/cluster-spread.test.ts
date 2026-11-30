@@ -47,8 +47,10 @@ import {
   type FakeClusterHost,
 } from "../infra/agent-client/cluster-test-helpers";
 import {
+  FILES_SOURCE_CAPABILITY,
   PROBE_CAPABILITY,
   SPREAD_CAPABILITY,
+  STACK_PREBUILT_CAPABILITY,
   STOP_SERVICES_CAPABILITY,
 } from "../infra/agent-client/hello-capabilities";
 import { agentProbeMount } from "../deploy/port-probe";
@@ -901,7 +903,14 @@ async function asRepoStack(content: string) {
       "deploy.compose.multi",
       "deploy.compose.source",
       "git.commit",
+      STACK_PREBUILT_CAPABILITY,
+      FILES_SOURCE_CAPABILITY,
     );
+    hosts[id].extra.exportFiles = async function* () {};
+    hosts[id].extra.importFiles = async (slug, _wipe, _chunks, source) => {
+      hosts[id].stack.push(`${source ? "checkout" : "files"}:${slug}`);
+      return { ok: true, error: "" };
+    };
     hosts[id].extra.deploy = async function* (req: DeployRequest) {
       hosts[id].deploys.push(req);
       // The read leg carries no stack yet; every other one starts it.
@@ -939,7 +948,7 @@ test("an explicit Compose app on a Cloudflare domain reads its file with no conn
   assert.ok(Object.keys(stackOf(stack!).services).includes(CONNECTOR));
 });
 
-test("load balancing runs a repository's stack on every server, each building the same commit", async () => {
+test("load balancing runs a repository's stack on every server from the images the first one built", async () => {
   await asRepoStack(REPO_STACK);
   await withCloudflareDomain();
   await balancing();
@@ -956,6 +965,39 @@ test("load balancing runs a repository's stack on every server, each building th
       Object.keys(stackOf(stacks[0]!).services).includes(CONNECTOR),
       id,
     );
+  }
+  // The others start the images srv_2 built: each was told to expect them before its deploy.
+  const built = hosts.srv_2.imageCopies.map((c) => c.imageRef);
+  assert.ok(
+    built.length >= 2 && built.every((r) => /^deplo\/web-web:/.test(r)),
+    String(built),
+  );
+  for (const id of ["srv_3", "srv_4"])
+    assert.deepEqual(
+      hosts[id].imageExpects.map((e) => e.imageRef),
+      [built[0]],
+      id,
+    );
+});
+
+test("after a deploy every other member holds a repository stack's images and checkout, ready for a failover", async () => {
+  await asRepoStack(REPO_STACK);
+
+  await runDeploymentGuarded("dpl_1");
+  assert.equal(await deployStatus(), "ready", await logs());
+
+  const ready = () =>
+    ["srv_3", "srv_4"].every(
+      (id) =>
+        hosts[id].imageExpects.length > 0 &&
+        hosts[id].stack.includes("checkout:web"),
+    );
+  for (let i = 0; i < 100 && !ready(); i++)
+    await new Promise((r) => setTimeout(r, 20));
+  for (const id of ["srv_3", "srv_4"]) {
+    assert.match(hosts[id].imageExpects[0]!.imageRef, /^deplo\/web-web:/, id);
+    assert.ok(hosts[id].stack.includes("checkout:web"), id);
+    assert.equal(hosts[id].deploys.length, 0, `${id} only holds it`);
   }
 });
 

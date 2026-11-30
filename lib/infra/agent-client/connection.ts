@@ -389,11 +389,16 @@ export interface AgentConnection {
     sha256: string;
     dropped: DroppedEntries;
   }>;
-  exportFiles(slug: string): AsyncGenerator<Buffer, void, unknown>;
+  /** `source`: the app's checkout of a stack built from its source, not its files dir (`files.source`). */
+  exportFiles(
+    slug: string,
+    source?: boolean,
+  ): AsyncGenerator<Buffer, void, unknown>;
   importFiles(
     slug: string,
     wipeFirst: boolean,
     chunks: AsyncIterable<Buffer>,
+    source?: boolean,
   ): Promise<{ ok: boolean; error: string }>;
   exportImage(
     imageRef: string,
