@@ -8,6 +8,7 @@ const ANIMATES = /\b(AnimatedHeight|SlidingPanels)\b/;
 const OWN_HEIGHT: Record<string, string> = {
   "components/settings/notifications-panel.tsx": "fixed height",
   "components/settings/migrations/migration-console.tsx": "fixed height",
+  "components/settings/deplo-about-dialog.tsx": "fixed height",
   "components/command-palette/command-palette/palette-dialog.tsx":
     "its list animates its own height",
   "components/env/shared-var-wizard/dialog.tsx": "the wizard body animates",

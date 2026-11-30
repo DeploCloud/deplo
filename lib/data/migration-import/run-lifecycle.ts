@@ -49,7 +49,7 @@ export async function beginMigration(input: {
   );
   if (alive)
     throw new Error(
-      `${alive.actor} already has a migration running in this team. Wait for it to finish, or stop it from Settings → System → Migrations.`,
+      `${alive.actor} already has a migration running in this team. Wait for it to finish, or stop it from Settings → Deplo → Migrations.`,
     );
 
   const interrupted = await db

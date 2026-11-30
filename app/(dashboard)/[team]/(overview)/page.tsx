@@ -453,20 +453,32 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                       : noCreateAppsNote
                   }
                   action={
-                    canDeploy ? (
-                      <div className="flex gap-2">
-                        <Button asChild>
-                          <Link href={newAppHref(placement)}>
-                            <Plus className="size-4" />
-                            New app
+                    canDeploy || isAdmin ? (
+                      <div className="flex flex-col items-center gap-4">
+                        {canDeploy && (
+                          <div className="flex gap-2">
+                            <Button asChild>
+                              <Link href={newAppHref(placement)}>
+                                <Plus className="size-4" />
+                                New app
+                              </Link>
+                            </Button>
+                            <Button asChild variant="outline">
+                              <Link href={templatesHref(placement)}>
+                                Browse Templates
+                                <ArrowUpRight className="size-4" />
+                              </Link>
+                            </Button>
+                          </div>
+                        )}
+                        {isAdmin && (
+                          <Link
+                            href="/settings/deplo?tab=migrations"
+                            className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                          >
+                            Moving from another platform? Bring your apps here
                           </Link>
-                        </Button>
-                        <Button asChild variant="outline">
-                          <Link href={templatesHref(placement)}>
-                            Browse Templates
-                            <ArrowUpRight className="size-4" />
-                          </Link>
-                        </Button>
+                        )}
                       </div>
                     ) : undefined
                   }

@@ -48,7 +48,6 @@ export const NON_TEAM_SETTINGS_PREFIXES = [
   "/settings/servers",
   "/settings/certificates",
   "/settings/deplo",
-  "/settings/migrations",
 ];
 
 export function isNonTeamSettings(pathname: string): boolean {

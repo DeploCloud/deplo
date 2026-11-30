@@ -1,6 +1,9 @@
 import type { ComponentType } from "react";
 import {
+  Cable,
+  FlaskConical,
   Fingerprint,
+  Info,
   KeyRound,
   Plus,
   ShieldCheck,
@@ -88,8 +91,7 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "/settings/certificates": "tls ssl https wildcard pem custom certificate",
   "/settings/roles": "permission permissions capability access",
   "/settings/tokens": "apikey bearer cli automation",
-  "/settings/migrations": "import migrate move",
-  "/settings/deplo": "about version commit licenses open source third party",
+  "/settings/deplo": "version update upgrade",
   "/deployments": "rollback release build history",
 };
 
@@ -162,6 +164,36 @@ const SETTINGS_EXTRAS: Entry[] = [
     icon: SlidersHorizontal,
     group: "Settings",
     href: "/settings/account",
+  },
+  {
+    id: "setting:migrations",
+    keywords: "import migrate move another panel",
+    label: "Migrations",
+    hint: "Deplo",
+    icon: Cable,
+    group: "Settings",
+    href: "/settings/deplo?tab=migrations",
+    requiresAdmin: true,
+  },
+  {
+    id: "setting:experiments",
+    keywords: "beta preview canary feature flag",
+    label: "Experiments",
+    hint: "Deplo",
+    icon: FlaskConical,
+    group: "Settings",
+    href: "/settings/deplo?tab=advanced#experiments",
+    requiresAdmin: true,
+  },
+  {
+    id: "setting:about",
+    keywords: "version commit licenses open source third party",
+    label: "About Deplo",
+    hint: "Deplo",
+    icon: Info,
+    group: "Settings",
+    href: "/settings/deplo?view=about",
+    requiresAdmin: true,
   },
 ];
 
