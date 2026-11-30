@@ -56,6 +56,10 @@ const CertificateRef = builder.objectRef<Certificate>("Certificate").implement({
       description: "Shared with every team; otherwise only with `teamIds`.",
     }),
     teamIds: t.exposeStringList("teamIds"),
+    keptOn: t.exposeStringList("keptOn", {
+      description:
+        "Servers whose proxy held it before this list existed. It stays on them until it is deleted, serving whatever it served there.",
+    }),
     usedBy: t.field({
       type: [CertificateUseRef],
       description:

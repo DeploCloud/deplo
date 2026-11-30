@@ -364,6 +364,7 @@ async function becomeNewDeplo(
     `insert into server_teams (server_id, team_id) values ($1, 'team_new'), ('srv_new_spare', 'team_new')`,
     [hostId],
   );
+  await q(`update servers set certificates_imported_at = $1`, [T1]);
   await q(
     `insert into pending_teardowns (id, server_id, deploy_key, project_label, label, next_attempt_at, created_at)
      values ('ptd_new', $1, 'left', 'prj_left', 'left', $2, $2)`,
@@ -544,6 +545,8 @@ describe("Deplo move: dump and restore", () => {
         mine.get("servers")!.map((s) => ({
           ...s,
           all_teams: s.id !== "srv_new_host",
+          // Read back in from each proxy on its next link: the list it was read into is the old Deplo's now.
+          certificates_imported_at: null,
         })),
       ),
     );

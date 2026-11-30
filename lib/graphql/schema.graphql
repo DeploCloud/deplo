@@ -1166,6 +1166,11 @@ type Certificate {
   """Who signed it."""
   issuer: String
 
+  """
+  Servers whose proxy held it before this list existed. It stays on them until it is deleted, serving whatever it served there.
+  """
+  keptOn: [String!]
+
   """Expires at (ISO-8601)."""
   notAfter: String
 
