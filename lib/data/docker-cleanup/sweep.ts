@@ -3,12 +3,8 @@ import "server-only";
 import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import {
-  dockerCleanupRunItems,
-  dockerCleanupRuns,
-} from "../../db/schema/control-plane/docker-cleanup";
+import { dockerCleanupRuns } from "../../db/schema/control-plane/docker-cleanup";
 import { getCurrentUser } from "../../auth/current-user";
-import { publishCleanupRunsChanged } from "../../graphql/pubsub";
 import { newId, nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
@@ -22,21 +18,43 @@ import {
   liveStackSlugs,
   rollbackKeepBySlug,
 } from "./live-inventory";
-import { loadPolicy, type CleanupPolicy } from "./policy";
+import { CLEANUP_POLICY } from "./policy";
 import {
   listServersWithCleanupRunning,
   pruneCleanupRunHistory,
   type CleanupRunDTO,
 } from "./run-history";
 import {
-  orderItems,
   SCOPE_TO_WIRE,
   scopesWithInventory,
-  toRunItems,
-  type CleanupRunItem,
   type CleanupRunStatus,
   type CleanupTrigger,
 } from "./scopes";
+import type { DockerCleanupRequest } from "../../agent/gen/agent";
+
+/** Every scope the instance has inventory for, with the fixed age and per-app retention. */
+export async function fullCleanupRequest(
+  serverId: string,
+  dryRun: boolean,
+): Promise<DockerCleanupRequest> {
+  const [liveSlugs, liveNetworks] = await Promise.all([
+    liveStackSlugs(),
+    liveNetworkNames(),
+  ]);
+  return {
+    scopes: scopesWithInventory(
+      CLEANUP_POLICY.scopes,
+      liveSlugs,
+      liveNetworks,
+    ).map((s) => SCOPE_TO_WIRE[s]),
+    dryRun,
+    minAgeHours: CLEANUP_POLICY.minAgeHours,
+    keepImagesPerApp: CLEANUP_POLICY.keepImagesPerApp,
+    keepPerSlug: await rollbackKeepBySlug(serverId),
+    liveSlugs,
+    liveNetworks,
+  };
+}
 
 function notProvisionedMessage(serverName: string): string {
   return `${serverName} is not provisioned yet - its agent has never called home. Finish provisioning the server, then clean up Docker.`;
@@ -66,7 +84,6 @@ async function beginCleanupRun(args: {
       finishedAt: null,
     });
   });
-  publishCleanupRunsChanged();
 
   return {
     id: runId,
@@ -79,7 +96,6 @@ async function beginCleanupRun(args: {
     reclaimedBytes: 0,
     startedAt,
     finishedAt: null,
-    items: [],
   };
 }
 
@@ -88,36 +104,22 @@ async function finishCleanupRun(args: {
   serverId: string;
   serverName: string;
   actor: string;
-  policy: CleanupPolicy;
   teamId: string | null;
 }): Promise<CleanupRunDTO> {
-  const { runId, serverId, serverName, actor, policy, teamId } = args;
+  const { runId, serverId, serverName, actor, teamId } = args;
 
   let failure: string | null = null;
   let reclaimedBytes = 0;
-  let items: CleanupRunItem[] = [];
   try {
     const server = await getServerById(serverId);
     if (!server) throw new Error("Server not found");
     if (!server.agent?.certFingerprint)
       throw new Error(notProvisionedMessage(serverName));
 
-    const [liveSlugs, liveNetworks] = await Promise.all([
-      liveStackSlugs(),
-      liveNetworkNames(),
-    ]);
-    const resp = await runAgentCleanup(serverId, {
-      scopes: scopesWithInventory(policy.scopes, liveSlugs, liveNetworks).map(
-        (s) => SCOPE_TO_WIRE[s],
-      ),
-      dryRun: false,
-      minAgeHours: policy.minAgeHours,
-      keepImagesPerApp: policy.keepImagesPerApp,
-      keepPerSlug: await rollbackKeepBySlug(serverId),
-      liveSlugs,
-      liveNetworks,
-    });
-    items = toRunItems(resp.results ?? []);
+    const resp = await runAgentCleanup(
+      serverId,
+      await fullCleanupRequest(serverId, false),
+    );
     reclaimedBytes = Number(resp.reclaimedBytes ?? 0);
     if (!resp.ok) failure = resp.error || "the agent reported a failed cleanup";
   } catch (e) {
@@ -126,46 +128,28 @@ async function finishCleanupRun(args: {
   }
 
   const finishedAt = nowIso();
-  const finished = await getDb().transaction(
-    async (tx): Promise<CleanupRunDTO> => {
-      const updated = await tx
-        .update(dockerCleanupRuns)
-        .set({
-          status: failure ? "failed" : "success",
-          error: failure,
-          reclaimedBytes,
-          finishedAt,
-        })
-        .where(eq(dockerCleanupRuns.id, runId))
-        .returning();
-      if (items.length > 0) {
-        await tx.insert(dockerCleanupRunItems).values(
-          items.map((i) => ({
-            runId,
-            scope: i.scope,
-            reclaimedBytes: i.reclaimedBytes,
-            itemsRemoved: i.itemsRemoved,
-            skipped: i.skipped,
-            error: i.error,
-          })),
-        );
-      }
-      const row = updated[0]!;
-      return {
-        id: row.id,
-        serverId: row.serverId,
-        serverName: row.serverName,
-        trigger: row.trigger as CleanupTrigger,
-        actor: row.actor,
-        status: row.status as CleanupRunStatus,
-        error: row.error,
-        reclaimedBytes: row.reclaimedBytes,
-        startedAt: row.startedAt,
-        finishedAt: row.finishedAt,
-        items: orderItems(items),
-      };
-    },
-  );
+  const [row] = await getDb()
+    .update(dockerCleanupRuns)
+    .set({
+      status: failure ? "failed" : "success",
+      error: failure,
+      reclaimedBytes,
+      finishedAt,
+    })
+    .where(eq(dockerCleanupRuns.id, runId))
+    .returning();
+  const finished: CleanupRunDTO = {
+    id: row!.id,
+    serverId: row!.serverId,
+    serverName: row!.serverName,
+    trigger: row!.trigger as CleanupTrigger,
+    actor: row!.actor,
+    status: row!.status as CleanupRunStatus,
+    error: row!.error,
+    reclaimedBytes: row!.reclaimedBytes,
+    startedAt: row!.startedAt,
+    finishedAt: row!.finishedAt,
+  };
 
   try {
     await pruneCleanupRunHistory();
@@ -196,7 +180,6 @@ async function finishCleanupRun(args: {
     else dispatchServerAlert(serverId, alert);
   }
 
-  publishCleanupRunsChanged();
   return finished;
 }
 
@@ -240,12 +223,6 @@ export async function runCleanupNow(serverId: string): Promise<CleanupRunDTO> {
         `machine it is only importing from.`,
     );
 
-  const policy = await loadPolicy();
-  if (policy.scopes.length === 0) {
-    throw new Error(
-      "No cleanup scopes are selected - choose what to reclaim, then clean up",
-    );
-  }
   if ((await listServersWithCleanupRunning()).includes(serverId)) {
     throw new Error(`A cleanup is already running on ${server.name}`);
   }
@@ -263,7 +240,6 @@ export async function runCleanupNow(serverId: string): Promise<CleanupRunDTO> {
       serverId,
       serverName: server.name,
       actor: user.name,
-      policy,
       teamId,
     }),
   );
@@ -273,7 +249,6 @@ export async function runCleanupNow(serverId: string): Promise<CleanupRunDTO> {
 export async function runScheduledCleanup(
   serverId: string,
   serverName: string,
-  policy: CleanupPolicy,
 ): Promise<void> {
   try {
     const server = await getServerById(serverId);
@@ -289,7 +264,6 @@ export async function runScheduledCleanup(
       serverId,
       serverName,
       actor: "Scheduler",
-      policy,
       teamId: null,
     });
   } catch (e) {

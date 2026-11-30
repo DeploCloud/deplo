@@ -2,9 +2,9 @@ import "server-only";
 
 import { runAgentCleanup } from "../../infra/agent-client/docker-cleanup";
 import { rollbackKeepBySlug } from "./live-inventory";
-import { loadPolicy } from "./policy";
+import { CLEANUP_POLICY } from "./policy";
 import { listServersWithCleanupRunning } from "./run-history";
-import { deploySweepScopes } from "./scopes";
+import { DEPLOY_SWEEP_SCOPES } from "./scopes";
 
 const deploySweepInFlight = new Set<string>();
 
@@ -18,17 +18,13 @@ export async function sweepSupersededAppImages(
   if (deploySweepInFlight.has(serverId)) return 0;
   deploySweepInFlight.add(serverId);
   try {
-    const policy = await loadPolicy();
-    const scopes = deploySweepScopes(policy.scopes);
-    if (scopes.length === 0) return 0;
-    if (policy.excludedServerIds.includes(serverId)) return 0;
     if ((await listServersWithCleanupRunning()).includes(serverId)) return 0;
 
     const resp = await runAgentCleanup(serverId, {
-      scopes,
+      scopes: DEPLOY_SWEEP_SCOPES,
       dryRun: false,
-      minAgeHours: policy.minAgeHours,
-      keepImagesPerApp: policy.keepImagesPerApp,
+      minAgeHours: CLEANUP_POLICY.minAgeHours,
+      keepImagesPerApp: CLEANUP_POLICY.keepImagesPerApp,
       keepPerSlug: await rollbackKeepBySlug(serverId),
       liveSlugs: [],
       liveNetworks: [],

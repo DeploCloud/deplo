@@ -10,7 +10,6 @@ import { dockerCleanupRuns as runsTable } from "../db/schema/control-plane/docke
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import {
-  seedCleanupPolicy,
   seedCleanupRun,
   TRUNCATE_CLEANUP,
 } from "../data/docker-cleanup-test-helpers";
@@ -48,9 +47,7 @@ beforeEach(async () => {
 });
 
 const NOW = new Date("2026-06-23T12:00:00Z");
-
-const EVERY_MINUTE = "* * * * *";
-const NOT_NOW = "0 3 * * *";
+const NIGHTLY = new Date("2026-06-23T04:00:00Z");
 
 const tick = (now: Date) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
@@ -60,44 +57,20 @@ const tick = (now: Date) =>
 const runsFor = (serverId: string) =>
   db.select().from(runsTable).where(eq(runsTable.serverId, serverId));
 
-test("an enabled policy sweeps a non-excluded server", async () => {
-  await seedCleanupPolicy(db, { enabled: true, schedule: EVERY_MINUTE });
+test("the nightly run sweeps every server", async () => {
+  await tick(NIGHTLY);
 
-  await tick(NOW);
-
-  const runs = await runsFor(SERVER_1);
-  assert.equal(runs.length, 1, "one cleanup run recorded for the due server");
-  assert.equal(runs[0]!.status, "failed");
-  assert.equal(runs[0]!.trigger, "scheduled");
-  assert.equal(runs[0]!.actor, "Scheduler");
-});
-
-test("an excluded server is never swept by the schedule", async () => {
-  await seedCleanupPolicy(db, {
-    enabled: true,
-    schedule: EVERY_MINUTE,
-    excludedServerIds: [SERVER_1],
-  });
-
-  await tick(NOW);
-
-  assert.equal(
-    (await runsFor(SERVER_1)).length,
-    0,
-    "the opted-out host sat the sweep out",
-  );
-  assert.equal(
-    (await runsFor(SERVER_2)).length,
-    1,
-    "its neighbour still swept",
-  );
+  for (const id of [SERVER_1, SERVER_2]) {
+    const runs = await runsFor(id);
+    assert.equal(runs.length, 1, `one cleanup run recorded for ${id}`);
+    assert.equal(runs[0]!.trigger, "scheduled");
+    assert.equal(runs[0]!.actor, "Scheduler");
+  }
 });
 
 test("dedup: two ticks in the same minute sweep a server only once", async () => {
-  await seedCleanupPolicy(db, { enabled: true, schedule: EVERY_MINUTE });
-
-  await tick(NOW);
-  await tick(new Date(NOW.getTime() + 5_000));
+  await tick(NIGHTLY);
+  await tick(new Date(NIGHTLY.getTime() + 5_000));
 
   assert.equal(
     (await runsFor(SERVER_1)).length,
@@ -106,17 +79,7 @@ test("dedup: two ticks in the same minute sweep a server only once", async () =>
   );
 });
 
-test("a disabled policy never sweeps", async () => {
-  await seedCleanupPolicy(db, { enabled: false, schedule: EVERY_MINUTE });
-
-  await tick(NOW);
-
-  assert.equal((await runsFor(SERVER_1)).length, 0);
-  assert.equal((await runsFor(SERVER_2)).length, 0);
-});
-
 test("catch-up: a server overdue by 26h sweeps even when the cron does not match", async () => {
-  await seedCleanupPolicy(db, { enabled: true, schedule: NOT_NOW });
   await seedCleanupRun(db, {
     id: "dcr_old",
     serverId: SERVER_1,
@@ -151,15 +114,14 @@ test("catch-up: a server overdue by 26h sweeps even when the cron does not match
 });
 
 test("a server with a run already in flight does not stack a second one", async () => {
-  await seedCleanupPolicy(db, { enabled: true, schedule: EVERY_MINUTE });
   await seedCleanupRun(db, {
     id: "dcr_inflight",
     serverId: SERVER_1,
     status: "running",
-    startedAt: NOW.toISOString(),
+    startedAt: NIGHTLY.toISOString(),
   });
 
-  await tick(NOW);
+  await tick(NIGHTLY);
 
   const s1 = await runsFor(SERVER_1);
   assert.equal(s1.length, 1, "no second run stacked on the busy host");
@@ -173,18 +135,16 @@ test("a server with a run already in flight does not stack a second one", async 
 });
 
 test("the cleanup lease and the backup lease are independent", async () => {
-  await seedCleanupPolicy(db, { enabled: true, schedule: EVERY_MINUTE });
-
   assert.equal(
     await lease.acquireLease(
       lease.DOCKER_CLEANUP_LEASE,
       "another-instance",
-      NOW,
+      NIGHTLY,
     ),
     true,
   );
 
-  await tick(NOW);
+  await tick(NIGHTLY);
   assert.equal(
     (await runsFor(SERVER_1)).length,
     0,
@@ -196,15 +156,55 @@ test("the cleanup lease and the backup lease are independent", async () => {
     await lease.acquireLease(
       lease.BACKUP_SCHEDULER_LEASE,
       "another-instance",
-      NOW,
+      NIGHTLY,
     ),
     true,
   );
 
-  await tick(new Date(NOW.getTime() + 60_000));
+  await tick(new Date(NIGHTLY.getTime() + 60_000));
   assert.equal(
     (await runsFor(SERVER_1)).length,
     1,
     "a foreign BACKUP lease does not block the cleanup tick",
   );
+});
+
+test("a full disk is swept before the nightly run, at most once an hour", async () => {
+  for (const id of [SERVER_1, SERVER_2])
+    await seedCleanupRun(db, {
+      id: `dcr_${id}`,
+      serverId: id,
+      startedAt: new Date(NOW.getTime() - 2 * 60 * 60_000).toISOString(),
+    });
+  scheduler.noteDiskPressure(
+    SERVER_1,
+    scheduler.DISK_PRESSURE_PCT + 5,
+    NOW.getTime(),
+  );
+  scheduler.noteDiskPressure(SERVER_2, 50, NOW.getTime());
+
+  await tick(NOW);
+  assert.equal((await runsFor(SERVER_1)).length, 2, "the full disk swept now");
+  assert.equal((await runsFor(SERVER_2)).length, 1, "the roomy one waited");
+
+  const later = new Date(NOW.getTime() + 10 * 60_000);
+  scheduler.noteDiskPressure(SERVER_1, 95, later.getTime());
+  await tick(later);
+  assert.equal(
+    (await runsFor(SERVER_1)).length,
+    2,
+    "not again within the hour",
+  );
+});
+
+test("a stale disk reading triggers nothing", async () => {
+  await seedCleanupRun(db, {
+    id: "dcr_s1",
+    serverId: SERVER_1,
+    startedAt: new Date(NOW.getTime() - 2 * 60 * 60_000).toISOString(),
+  });
+  scheduler.noteDiskPressure(SERVER_1, 99, NOW.getTime() - 10 * 60_000);
+
+  await tick(NOW);
+  assert.equal((await runsFor(SERVER_1)).length, 1);
 });

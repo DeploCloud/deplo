@@ -158,7 +158,7 @@ export const SERVERS: McpToolDef[] = [
     name: "run_docker_cleanup",
     title: "Reclaim disk on a server",
     description:
-      "Run the Docker cleanup sweep on one host now. Never prunes volumes or system-wide.",
+      "Run the full Docker cleanup sweep on one host now; the result lands in Activity. Never removes named volumes or anything in use.",
     group: "Servers",
     requires: "instanceAdmin",
     input: z.object({ serverId }),
