@@ -28,6 +28,8 @@ import { type RestoreSource, latestRestorable } from "./database-bundles";
 import { appEnv } from "../../deploy/build/deploy-env";
 import { promotable, replicaRestore, replicaRows } from "./replica-state";
 import { getClusterById } from "./roster";
+import { clusterMembersReport } from "../servers/agent-capabilities";
+import { STACK_PREBUILT_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 
 // An App that keeps data on its member's disk: a Bind never fails over, a Volume moves only while its cluster
 // replicates it, restored from the copy on the server that takes it, and waits for its server otherwise.
@@ -69,7 +71,7 @@ export async function appRestoreSource(
 }
 
 const builtHere = (name: string) =>
-  `${name} does not fail over yet: its compose file builds images, and they exist only on the server that built them. A compose file that names published images does.`;
+  `${name} does not fail over yet: its compose file builds images, and a server agent of its cluster is too old to start them on another server. Deplo updates it on its own.`;
 
 const stackBuilds = (composeYaml: string) =>
   Object.values(servicesOf(composeYaml) ?? {}).some(
@@ -92,8 +94,11 @@ export async function pushAppBundle(input: {
     const vars = await appEnv(app.id, "production").catch(() => null);
     if (vars) input = { ...input, stack: { ...input.stack, vars } };
   }
-  // ponytail: a stack's built images are not copied to the other members (one image per release); say so until they are.
-  if (stackBuilds(input.stack.composeYaml))
+  // Its built images and checkout reach every member, but only a server agent that starts from them takes it over.
+  if (
+    stackBuilds(input.stack.composeYaml) &&
+    !(await clusterMembersReport(app.clusterId, STACK_PREBUILT_CAPABILITY))
+  )
     await recordOnce(app, builtHere(app.name));
   const disk = appDisk(app);
   if (disk === "bind") {
