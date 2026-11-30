@@ -37,7 +37,9 @@ import {
   recordSourceCompose,
   routeDomainsToService,
 } from "../../data/apps/build-outcome";
+import type { ReplicaPlan } from "../../data/clusters/spread";
 import { tryAgent } from "./build-attempt";
+import { deployOtherMembers } from "./spread-deploy";
 import { readyCheckFor } from "./ready-check";
 import {
   anchorSourcePaths,
@@ -237,7 +239,10 @@ async function finishComposeStack(
 }
 
 export async function deployComposeStackViaAgent(
-  opts: ComposeStackOpts & { serverId: string },
+  opts: ComposeStackOpts & {
+    serverId: string;
+    replicaPlan?: ReplicaPlan | null;
+  },
 ): Promise<void> {
   const { depId, project, deployKey, serverId } = opts;
 
@@ -276,33 +281,68 @@ export async function deployComposeStackViaAgent(
     preview: opts.preview,
   });
 
+  const agentProject = {
+    id: project.id,
+    deployKey,
+    composeUpArgs: project.composeUpArgs ?? null,
+  };
+  const network = deployNetwork(project, opts.preview ? deployKey : null);
+  const plan: AgentBuildPlan = {
+    kind: "compose",
+    mounts: opts.preview?.isFork ? [] : (project.mounts ?? []),
+  };
+  const ready = readyCheckFor({
+    routes: opts.domainRoutes,
+    stack: true,
+    compose: project.compose,
+  });
   const { outcome, error } = await tryAgent({
     overlap,
     depId,
     serverId,
-    project: {
-      id: project.id,
-      deployKey,
-      composeUpArgs: project.composeUpArgs ?? null,
-    },
+    project: agentProject,
     imageRef: "",
     composeYaml: stackYaml,
-    network: deployNetwork(project, opts.preview ? deployKey : null),
+    network,
     env,
-    plan: {
-      kind: "compose",
-      mounts: opts.preview?.isFork ? [] : (project.mounts ?? []),
-    },
+    plan,
     readyTimeoutMs: 90_000,
-    ready: readyCheckFor({
-      routes: opts.domainRoutes,
-      stack: true,
-      compose: project.compose,
-    }),
+    ready,
     forceRecreate: opts.forceRecreate,
   });
+  // Load balancing runs the stack on every server of its cluster: the others follow the first, one at a time.
+  const everywhere =
+    outcome !== "agent" || !opts.replicaPlan
+      ? outcome === "agent"
+      : await deployOtherMembers({
+          depId,
+          teamId: project.teamId,
+          project: { ...agentProject, name: project.name },
+          plan: opts.replicaPlan,
+          imageRef: "",
+          buildPlan: plan,
+          readyTimeoutMs: 90_000,
+          render: async (m) => {
+            const member = await prepareComposeStack({
+              ...opts,
+              serverId: m.serverId,
+            });
+            return {
+              composeYaml: member.stackYaml,
+              overlap: member.overlap,
+              env,
+              network,
+            };
+          },
+          ready,
+          forceRecreate: opts.forceRecreate,
+        });
 
-  await finishComposeStack(opts, outcome === "agent", error ? null : undefined);
+  await finishComposeStack(
+    opts,
+    everywhere,
+    error || outcome === "agent" ? null : undefined,
+  );
 }
 
 // The second leg of a stack read from the source: the agent already read the file at this commit.
