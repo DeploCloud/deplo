@@ -236,10 +236,10 @@ export function dataCopyRpc(
         );
       });
     },
-    exportFiles(slug: string) {
+    exportFiles(slug: string, source = false) {
       return (async function* () {
         yield* bytesFrom<FilesChunk>(
-          client.exportFiles({ slug }, copyDeadline()),
+          client.exportFiles({ slug, source }, copyDeadline()),
         );
       })();
     },
@@ -247,6 +247,7 @@ export function dataCopyRpc(
       slug: string,
       wipeFirst: boolean,
       chunks: AsyncIterable<Buffer>,
+      source = false,
     ) {
       return new Promise<{ ok: boolean; error: string }>((resolve, reject) => {
         const call: ClientWritableStream<FilesChunk> = client.importFiles(
@@ -259,7 +260,7 @@ export function dataCopyRpc(
         );
         pumpClientStream<FilesChunk>(
           call,
-          { header: { slug, wipeFirst } },
+          { header: { slug, wipeFirst, source } },
           chunks,
           (data) => ({ data }),
           (e) => reject(toAgentError(e)),

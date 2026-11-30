@@ -63,6 +63,7 @@ import {
 } from "./compose-stack-deploy";
 import { readyCheckFor } from "./ready-check";
 import { deployOtherMembers, planDeployReplicas } from "./spread-deploy";
+import { carryStackRelease } from "../../data/apps/stack-release";
 import { rerouteApp } from "./reroute";
 import type { PreviewEnvContext } from "./deploy-env";
 import { previewRouteTarget, routableForDeploy } from "./deploy-routes";
@@ -339,10 +340,22 @@ async function runDeployment(depId: string): Promise<void> {
         },
         source,
         subdir: project.build.rootDirectory ?? "",
-        tag: depId
-          .replace(/[^a-zA-Z0-9]/g, "")
-          .slice(-12)
-          .toLowerCase(),
+        tag:
+          (source.kind === "git" && !preview
+            ? await carryStackRelease({
+                app: project,
+                to: serverId,
+                depId,
+                commitSha: source.commit,
+                fresh: forceRecreate || pullBase || noCache,
+                deployKey,
+                log: (m) => log(depId, "info", m),
+              })
+            : null) ??
+          depId
+            .replace(/[^a-zA-Z0-9]/g, "")
+            .slice(-12)
+            .toLowerCase(),
       });
       if (outcome.deployed && outcome.observedPort)
         await adoptPort(

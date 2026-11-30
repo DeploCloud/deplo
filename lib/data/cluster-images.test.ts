@@ -444,6 +444,25 @@ test("each member keeps the last two releases: what the agent pruned is forgotte
   assert.ok(hostOf("srv_2").imageCopies.every((c) => c.keep === 2));
 });
 
+test("a stack's release is one image per service, and each service keeps its own last two", async () => {
+  await clusterWithApp();
+  const release = (tag: string) => [
+    `deplo/web-api:${tag}`,
+    `deplo/web-worker:${tag}`,
+    `deplo/web-site:${tag}`,
+  ];
+  for (const tag of ["aaaa", "bbbb"]) {
+    for (const ref of release(tag))
+      await copyReleaseToMembers("app_web", ref, "srv_2");
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  const held = (await rows())
+    .filter((r) => r.serverId === "srv_2")
+    .map((r) => r.imageRef)
+    .sort();
+  assert.deepEqual(held, [...release("aaaa"), ...release("bbbb")].sort());
+});
+
 test("an agent too old to copy images is named on the member's row, and nothing else is stopped", async () => {
   await clusterWithApp();
   hostOf("srv_2").capabilities = hostOf("srv_2").capabilities.filter(

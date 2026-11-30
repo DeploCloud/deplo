@@ -11,7 +11,12 @@ import {
   agentPreflight,
   serverSupports,
 } from "../../infra/agent-client/preflight";
-import { PROBE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import {
+  PROBE_CAPABILITY,
+  STACK_PREBUILT_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
+import { builtStackImages } from "../../data/apps/stack-release";
+import { copyReleaseToMembers } from "../../data/clusters/images";
 import type { ResourceLimits, VolumeMount } from "../../types/container";
 import type { DeploymentEnvironment } from "../../types/deployment";
 import { buildComposeStack } from "../compose-stack/render";
@@ -238,6 +243,16 @@ async function finishComposeStack(
   }
 }
 
+// The images the first server built go to the next one first, so it starts them rather than building them again.
+async function carryImagesTo(
+  opts: ComposeStackOpts & { serverId: string },
+  to: string,
+): Promise<void> {
+  if (!(await serverSupports(to, STACK_PREBUILT_CAPABILITY))) return;
+  for (const ref of builtStackImages(opts.project.compose))
+    await copyReleaseToMembers(opts.project.id, ref, opts.serverId, [to]);
+}
+
 // Load balancing runs the stack on every server of its cluster: the others follow the first, one at a time.
 async function deployStackOnOthers(
   opts: ComposeStackOpts & { serverId: string },
@@ -265,6 +280,8 @@ async function deployStackOnOthers(
     buildPlan: run.buildPlan,
     readyTimeoutMs: 90_000,
     render: async (m) => {
+      if (run.buildPlan.kind === "source-compose")
+        await carryImagesTo(opts, m.serverId);
       const member = await prepareComposeStack({
         ...opts,
         serverId: m.serverId,
