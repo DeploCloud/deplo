@@ -37,11 +37,11 @@ export const clusters = pgTable("clusters", {
   // Off: the leader holds no failover bundle, so it moves nothing (ADR-0045).
   failoverEnabled: boolean("failover_enabled").notNull().default(true),
   // On: the stored data of its Apps is copied to every other member, the only way such an App fails over.
-  replicationEnabled: boolean("replication_enabled").notNull().default(false),
+  replicationEnabled: boolean("replication_enabled").notNull().default(true),
   // On (only with replication): Apps that keep no data run on every member and visitors are spread over them.
   loadBalancingEnabled: boolean("load_balancing_enabled")
     .notNull()
-    .default(false),
+    .default(true),
   // "nearest" | "most_available"
   loadBalancingMode: text("load_balancing_mode").notNull().default("nearest"),
   // The next answer slot to hand out (ADR-0048): slots only grow, so a port never names two Apps in a row.

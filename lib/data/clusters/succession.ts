@@ -17,8 +17,14 @@ import { instanceFrozen } from "../deplo-move/freeze";
 import type { Cluster } from "../../types/cluster";
 import { messageOf } from "../../utils";
 import { getServerById } from "../servers/roster";
-import { clusterMembersReport } from "../servers/agent-capabilities";
-import { CLUSTER_SUCCESSION_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import {
+  clusterMembersReport,
+  serversReporting,
+} from "../servers/agent-capabilities";
+import {
+  CLUSTER_HOST_CAPABILITY,
+  CLUSTER_SUCCESSION_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
 import { agentBehind } from "./binary-rollout";
 import { clusterMemberFacts } from "./facts";
 import { leaderHostOf } from "./host";
@@ -49,19 +55,37 @@ async function pathReports(
  * other directly, not being emptied. In join order; none while two or more have not reported a direct pair yet. A
  * server that stopped is left out first: its paths read as gone exactly when the line is needed (eu, 23 Nov 2026).
  */
-export async function leaderCandidates(clusterId: string): Promise<string[]> {
+export async function leaderCandidates(
+  clusterId: string,
+  { dial = true }: Dialing = {},
+): Promise<string[]> {
   const ids = await clusterMemberServerIds(clusterId);
   const facts = new Map(
     (await clusterMemberFacts(clusterId)).map((f) => [f.id, f]),
   );
   // At once: a silent member waits out its link, and one per member in turn added up to a minute.
-  const ok = await Promise.all(
-    ids.map(async (id) => (await probeClusterHost(id)) === "ok"),
-  );
+  const ok = dial
+    ? await Promise.all(
+        ids.map(async (id) => (await probeClusterHost(id)) === "ok"),
+      )
+    : await hostsAsLastSeen(ids);
   const live = ids.filter((_, i) => ok[i]);
   const core = directCore(live, await pathReports(clusterId, live));
   if (live.length > 1 && core.length < 2) return [];
   return core.filter((id) => !facts.get(id)?.emptying);
+}
+
+/** Whether a page may ask the agents: false reads what each last reported, so a busy agent never holds a render. */
+interface Dialing {
+  dial?: boolean;
+}
+
+async function hostsAsLastSeen(ids: string[]): Promise<boolean[]> {
+  const [hosts, servers] = await Promise.all([
+    serversReporting(ids, CLUSTER_HOST_CAPABILITY),
+    Promise.all(ids.map(getServerById)),
+  ]);
+  return ids.map((id, i) => hosts.has(id) && servers[i]?.status === "online");
 }
 
 /**
@@ -87,6 +111,7 @@ export async function silentMembers(clusterId: string): Promise<string[]> {
 async function everyMemberPreVotes(
   clusterId: string,
   ids: string[],
+  dial = true,
 ): Promise<boolean> {
   if (ids.length === 0) return false;
   if (
@@ -95,6 +120,7 @@ async function everyMemberPreVotes(
     )
   )
     return true;
+  if (!dial) return false;
   for (const id of ids) if (!(await memberSucceeds(id))) return false;
   return true;
 }
@@ -116,11 +142,14 @@ export async function leaderHome(clusterId: string): Promise<string | null> {
  * The members that lead after the leader, heir first, in join order: candidates beside the leader's own server.
  * None unless every member's agent pre-votes, since an older one would take an heir's epoch unasked.
  */
-export async function clusterHeirs(cluster: Cluster): Promise<string[]> {
+export async function clusterHeirs(
+  cluster: Cluster,
+  { dial = true }: Dialing = {},
+): Promise<string[]> {
   const ids = await clusterMemberServerIds(cluster.id);
-  if (!(await everyMemberPreVotes(cluster.id, ids))) return [];
+  if (!(await everyMemberPreVotes(cluster.id, ids, dial))) return [];
   const leader = (await leaderHostOf(cluster.leaderServerId))?.id;
-  return (await leaderCandidates(cluster.id))
+  return (await leaderCandidates(cluster.id, { dial }))
     .filter((id) => id !== leader)
     .slice(0, LINE_LENGTH);
 }
