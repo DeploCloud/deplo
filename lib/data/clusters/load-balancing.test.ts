@@ -81,10 +81,22 @@ test("a domain every server answers needs no Cloudflare once every server holds 
       loadBalancingSkips(stack(svc), false, true, []),
       LB_KEEPS_DATA,
     );
-  // A stack read from the source builds on one server.
+  // A stack read from the repository spreads too, unless a service writes to a folder of its checkout.
+  const repo = (svc: string) =>
+    app({ compose: `services:\n  web:\n    build: .\n${svc}` });
+  assert.equal(loadBalancingSkips(repo(""), false, true, []), null);
   assert.equal(
     loadBalancingSkips(
-      app({ compose: "services:\n  web:\n    image: nginx\n" }),
+      repo('    volumes: ["./data:/data:ro"]\n'),
+      false,
+      true,
+      [],
+    ),
+    null,
+  );
+  assert.equal(
+    loadBalancingSkips(
+      repo('    volumes: ["./data:/data"]\n'),
       false,
       true,
       [],

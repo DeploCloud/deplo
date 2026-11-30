@@ -939,6 +939,37 @@ test("an explicit Compose app on a Cloudflare domain reads its file with no conn
   assert.ok(Object.keys(stackOf(stack!).services).includes(CONNECTOR));
 });
 
+test("load balancing runs a repository's stack on every server, each building the same commit", async () => {
+  await asRepoStack(REPO_STACK);
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  assert.deepEqual(await placement(), ["srv_2", "srv_3", "srv_4"]);
+  for (const id of MEMBERS) {
+    const stacks = hosts[id].deploys.filter((r) => r.composeYaml.trim());
+    assert.equal(stacks.length, 1, id);
+    assert.equal(stacks[0]!.git?.commit, "c".repeat(40), id);
+    assert.ok(
+      Object.keys(stackOf(stacks[0]!).services).includes(CONNECTOR),
+      id,
+    );
+  }
+});
+
+test("a repository's stack that writes to a folder of its checkout stays on one server", async () => {
+  await asRepoStack(`${REPO_STACK}    volumes: ["./data:/data"]\n`);
+  await withCloudflareDomain();
+  await balancing();
+
+  await runDeploymentGuarded("dpl_1");
+
+  assert.equal(await deployStatus(), "ready", await logs());
+  assert.equal(hosts.srv_3.deploys.length + hosts.srv_4.deploys.length, 0);
+});
+
 test("load balancing leaves an App without a Cloudflare domain where its address points", async () => {
   await db.update(appsTable).set({ replicas: 1 }).where(eq(appsTable.id, APP));
   await balancing();

@@ -14,6 +14,8 @@ import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { appConnectorService } from "../../deploy/app-connector";
 import { zoneCertCovers } from "../../deploy/dns-challenge";
+import { servicesOf } from "../../deploy/compose-lint/document";
+import { writableSourceBinds } from "../../deploy/build/source-compose";
 import { appKeepsDataOnDisk, composeKeepsOneCopy } from "../../deploy/replicas";
 import { STOP_SERVICES_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { connectAgent } from "../../infra/agent-client/connect";
@@ -57,12 +59,16 @@ export function lbOneServerNames(names: string[]): string {
   return `It runs on one server: ${list} ${have} certificate on that server only. Add the _acme-challenge record its domain offers, and from its next deploy it runs on every server.`;
 }
 
-/** Data on its server's disk or a host port ties an App to one server; so does a stack built from its source. */
+/** Data on its server's disk or a host port ties an App to one server. */
 export function keepsToOneServer(app: App): boolean {
   if (appDisk(app) !== null || appKeepsDataOnDisk(app)) return true;
   if (!usesComposeStack(app)) return false;
-  // ponytail: a stack built from the source builds on one server; copy its images to the others to balance it.
-  return !usesPastedCompose(app) || composeKeepsOneCopy(app.compose);
+  if (composeKeepsOneCopy(app.compose)) return true;
+  // A folder of the checkout a service writes to keeps that data on its server.
+  return (
+    !usesPastedCompose(app) &&
+    writableSourceBinds(servicesOf(app.compose) ?? {}).length > 0
+  );
 }
 
 /**

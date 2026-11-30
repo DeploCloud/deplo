@@ -324,6 +324,19 @@ async function runDeployment(depId: string): Promise<void> {
         serverId,
         rawCompose: found.content,
         composeFile: found.path,
+        replan: async (compose) => {
+          const plan = await planDeployReplicas(
+            { ...project, compose },
+            dep,
+            preview,
+          );
+          if (plan)
+            await ensureAppCertificates(
+              project.id,
+              plan.members.map((m) => m.serverId),
+            );
+          return plan;
+        },
         source,
         subdir: project.build.rootDirectory ?? "",
         tag: depId
