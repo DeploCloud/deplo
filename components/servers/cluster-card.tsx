@@ -36,7 +36,6 @@ import { serversHref, type ClusterJoinOption } from "./cluster-join";
 import type { ClusterWarning } from "@/lib/clusters/warnings";
 import type { TeamOption } from "./server-team-access";
 import type { ServerUsage } from "@/lib/types/server";
-import { formatBytes } from "@/lib/utils";
 
 export type ClusterCardData = {
   id: string;
@@ -59,7 +58,7 @@ export type ClusterCardData = {
   apps: number;
 };
 
-/** What a cluster card says under its name: the count is in its numbers. */
+/** What a cluster card says under its name: the count is in its health badge. */
 export function clusterSummary(c: { provisioning: number }): string {
   return c.provisioning > 0
     ? `Cluster · ${c.provisioning} provisioning`
@@ -256,15 +255,8 @@ export function ClusterCard({
           )}
         >
           {identity}
-          {view === "list" && <ClusterNumbers cluster={cluster} compact />}
           {actions}
         </div>
-        {view === "grid" && (
-          <div className="pointer-events-none relative z-[1] space-y-3.5 rounded-xl border border-border bg-surface p-3.5">
-            <ClusterNumbers cluster={cluster} />
-            <HealthStrip members={cluster.members} />
-          </div>
-        )}
       </Card>
       <ClusterActions
         cluster={cluster}
@@ -280,75 +272,6 @@ export function ClusterCard({
         trigger={false}
       />
     </>
-  );
-}
-
-function ClusterNumbers({
-  cluster,
-  compact = false,
-}: {
-  cluster: ClusterCardData;
-  compact?: boolean;
-}) {
-  // The unit rides in the label, so a quarter of a card still fits the number.
-  const [mem, unit] = cluster.totals.memTotal
-    ? formatBytes(cluster.totals.memTotal).split(" ")
-    : ["-", ""];
-  const numbers = [
-    [
-      String(cluster.members.length),
-      cluster.members.length === 1 ? "server" : "servers",
-    ],
-    // No server has reported yet (a fresh restart): a dash, never a zero it does not have.
-    [cluster.totals.cores ? String(cluster.totals.cores) : "-", "cores"],
-    [mem, unit ? `${unit} memory` : "memory"],
-    [String(cluster.apps), cluster.apps === 1 ? "app" : "apps"],
-  ];
-  if (compact)
-    return (
-      <span className="ml-auto hidden text-xs whitespace-nowrap text-muted-foreground tabular-nums lg:inline">
-        {numbers.map(([v, l]) => `${v} ${l}`).join(" · ")}
-      </span>
-    );
-  return (
-    <div className="grid grid-cols-4 gap-2">
-      {numbers.map(([value, label]) => (
-        <div key={label} className="min-w-0">
-          <div className="truncate text-lg font-semibold tabular-nums">
-            {value}
-          </div>
-          <div className="text-xs text-muted-foreground">{label}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** One segment per server, in the order they joined: green while it answers. */
-function HealthStrip({ members }: { members: ClusterCardData["members"] }) {
-  if (members.length === 0) return null;
-  const up = members.filter((m) => m.online).length;
-  return (
-    <div className="space-y-1.5">
-      <div className="flex gap-1" aria-hidden>
-        {members.map((m) => (
-          <SimpleTooltip
-            key={m.name}
-            content={`${m.name}: ${m.online ? "online" : "not answering"}`}
-          >
-            <span
-              className={cn(
-                "pointer-events-auto h-2 flex-1 rounded-sm",
-                m.online ? "bg-success" : "bg-muted",
-              )}
-            />
-          </SimpleTooltip>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {up} of {members.length} servers online
-      </p>
-    </div>
   );
 }
 
@@ -374,9 +297,6 @@ export function ClusterCardSkeleton() {
           <MoreHorizontal className="size-4" />
         </Button>
       </div>
-      <Bone box className="w-full">
-        <div className="h-[88px]" />
-      </Bone>
     </Card>
   );
 }
