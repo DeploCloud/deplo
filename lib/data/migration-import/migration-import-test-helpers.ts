@@ -328,7 +328,7 @@ export async function resetMigrationHarness(db: TestDb): Promise<void> {
   await settleProvisioning(db);
   await db.execute(TRUNCATE_PROJECT_GRAPH);
   await db.execute(TRUNCATE_IDENTITY);
-  await db.execute("truncate table migration_runs cascade;");
+  await db.execute("truncate table migration_runs, tls_certificates cascade;");
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner" },

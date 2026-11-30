@@ -11,6 +11,7 @@ import {
   Fingerprint,
   Bot,
   Cable,
+  FileLock2,
 } from "lucide-react";
 
 import { DeploMark } from "@/components/logo";
@@ -108,6 +109,14 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/servers",
         icon: Server,
         tooltip: "The servers your apps run on",
+        requiresAdmin: true,
+      },
+      {
+        label: "Certificates",
+        href: "/settings/certificates",
+        icon: FileLock2,
+        tooltip:
+          "Your own certificates, installed where their domains are served",
         requiresAdmin: true,
       },
       {

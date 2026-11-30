@@ -85,8 +85,8 @@ export const DomainRef = builder.objectRef<DomainRow>("Domain").implement({
         "automatically when a DNS check finds the host proxied through Cloudflare " +
         "and it still had no certificate; once proxied, Deplo matches it to " +
         "Cloudflare's SSL mode (`none` under Flexible). `custom` " +
-        "serves it over HTTPS from a certificate installed on the owning server " +
-        "(see `addServerCertificate`) and asks no ACME provider for one. Null on " +
+        "serves it over HTTPS with an uploaded certificate that covers it " +
+        "(see `addCertificate`) and asks no ACME provider for one. Null on " +
         "rows written before the field existed (they route as `letsencrypt`).",
       resolve: (d) => d.certProvider ?? null,
     }),

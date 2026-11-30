@@ -39,6 +39,7 @@ import {
 import { isPausedForMove } from "../../data/deplo-move/source-guard";
 import { getServerById } from "../../data/servers/roster";
 import { offerReroutedBundle } from "../failover-offer";
+import { ensureAppCertificates } from "../../data/certificates/sync";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
   "idle",
@@ -65,6 +66,7 @@ async function rerouteAppLocked(appId: string): Promise<Rerouted> {
   if (!project) return "deferred";
   const serverIds = await owningServerIdsForDeployKey(project.slug);
   if (serverIds.length === 0) return "deferred";
+  await ensureAppCertificates(appId, serverIds);
   const results: Rerouted[] = [];
   let failed: unknown = null;
   for (const serverId of serverIds)

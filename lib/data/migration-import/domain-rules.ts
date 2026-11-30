@@ -1,20 +1,16 @@
 import "server-only";
 
 import { errorMessage } from "../../utils";
-import { isInstanceAdmin } from "../../membership";
+import { isInstanceAdmin, requireActiveTeamId } from "../../membership";
 import type { MappedDomain } from "../../migration/map/domains";
 import type { SourceDomain } from "../../migration/model";
 import { blocker, type Note } from "../../migration/note";
 import { wwwCounterpart } from "../../www-redirect";
 import { loadDomainsForApp } from "../app-graph-load";
 import { updateDomain } from "../domains/crud";
-import {
-  addServerCertificate,
-  certificateCovers,
-  listServerCertificates,
-  type ServerCertificate,
-} from "../server-certificates";
-import { getServerById } from "../servers/roster";
+import { parseCertificate } from "../certificates/pem";
+import { saveFoundCertificates } from "../certificates/store";
+import { covers, loadCertificates } from "../certificates/uses";
 
 // A middleware lives on the proxy, not on the domain: one missing here leaves the domain answering nothing.
 export async function noteDomainMiddlewares(
@@ -55,51 +51,53 @@ export function noteLeftRules(
 const WITHHELD: Record<string, string> = {
   admin:
     "only an instance admin's token on {panel} hands a certificate's key over",
-  missing: "{panel}'s server no longer holds a certificate for it",
+  missing: "{panel} no longer has a certificate for it",
   unreadable: "{panel} could not read its server's certificates",
   old: "{panel} is too old to hand certificates over",
 };
 
-// Before the domains land: one whose certificate is here stays "custom", any other lands without one.
+// Before the domains land: one with a certificate shared with this team stays "custom", any other lands without one.
 export async function landDomainCertificates(
-  serverId: string,
   domains: MappedDomain[],
   notes: Note[],
 ): Promise<void> {
   const wanted = domains.filter((d) => !d.generated && d.rules?.certificate);
   if (wanted.length === 0) return;
-  const serverName = (await getServerById(serverId))?.name ?? "this server";
-  let installed: ServerCertificate[] | null = null;
-  try {
-    installed = (await isInstanceAdmin())
-      ? await listServerCertificates(serverId)
-      : null;
-  } catch {}
-  const upload = `Upload it under Servers → ${serverName} → Certificates, then set the domain to use it`;
+  const teamId = await requireActiveTeamId();
+  const admin = await isInstanceAdmin();
+  let certs = admin ? await loadCertificates() : [];
+  const upload =
+    "An instance admin can upload it under Settings → Certificates, then set the domain to use it";
   for (const d of wanted) {
     const cert = d.rules!.certificate!;
-    if (
-      installed?.some((c) => !c.expired && certificateCovers(c.domains, d.host))
-    ) {
+    if (certs.some((c) => covers(c, d.host, teamId))) {
       d.certProvider = "custom";
       d.entrypoint = "websecure";
       if ("withheld" in cert)
         notes.push(
-          `${d.host} keeps the certificate already installed on ${serverName}; the one on {panel} did not come across (${WITHHELD[cert.withheld]}).`,
+          `${d.host} keeps the certificate this Deplo already has for it; the one on {panel} did not come across (${WITHHELD[cert.withheld]}).`,
         );
       continue;
     }
     let why: string;
     if ("withheld" in cert) why = WITHHELD[cert.withheld] ?? "refused";
+    else if (!admin) why = "only an instance admin can add a certificate here";
     else
       try {
-        installed = await addServerCertificate(serverId, cert);
-        d.certProvider = "custom";
-        d.entrypoint = "websecure";
-        notes.push(
-          `${d.host}'s own certificate is installed on ${serverName} too. Nothing renews it automatically, so upload the next one there when it expires.`,
-        );
-        continue;
+        await saveFoundCertificates([parseCertificate(cert)], {
+          allTeams: false,
+          teamIds: [teamId],
+        });
+        certs = await loadCertificates();
+        if (certs.some((c) => covers(c, d.host, teamId))) {
+          d.certProvider = "custom";
+          d.entrypoint = "websecure";
+          notes.push(
+            `${d.host}'s own certificate is now in this Deplo's certificates, shared with this team. Nothing renews it automatically, so upload the next one there when it expires.`,
+          );
+          continue;
+        }
+        why = "the same certificate is here, but not shared with this team";
       } catch (e) {
         why = errorMessage(e, "refused");
       }

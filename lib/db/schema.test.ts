@@ -175,6 +175,9 @@ const CONTROL_PLANE = [
   "epss_scores",
   "security_findings",
   "security_ignores",
+  "tls_certificates",
+  "tls_certificate_teams",
+  "tls_certificate_kept",
 ] as const;
 
 async function publicTables(): Promise<Set<string>> {

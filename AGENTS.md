@@ -12,7 +12,7 @@ on the deeper docs it links (this file points; it does not restate them).
 - **`docs/agents/`**: `issue-tracker.md`, `triage-labels.md`, `domain.md`, `releasing.md`,
   `fleet-rollout.md`, `cluster-rollout.md`.
 
-**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 151 tables, 211 MCP
+**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 154 tables, 213 MCP
 tools, 48 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
@@ -440,7 +440,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     Adding a tool is adding a row; adding an authorization check there is a bug - it belongs in
     `lib/data/*`. Regenerate nothing, but keep `lib/mcp/tools.test.ts` green: it validates every
     document against `lib/graphql/schema.graphql`, which is what stops a renamed field from silently
-    breaking all 211 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
+    breaking all 213 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
 
 ## Data & mutations (the security boundary)
 
@@ -596,7 +596,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 ## Persistence, secrets, auth
 
 - **Postgres is the only control-plane store** (`lib/db/pg.ts`, one bounded pool). There is **no
-  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 151 tables (138
+  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 154 tables (141
   under `schema/control-plane/`, plus 12 Better Auth and 1 scheduler); **never add a JSONB
   column** (nested → child table, list → ordered/junction table). The `jsonb` columns in
   `schema/auth.ts` are Better Auth's own and are not a precedent. `*_at` columns use

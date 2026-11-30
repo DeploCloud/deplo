@@ -85,6 +85,7 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "/settings/notifications": "smtp alert",
   "/settings/registries": "registry ghcr dockerhub image pull",
   "/settings/servers": "cleanup prune disk fleet agent",
+  "/settings/certificates": "tls ssl https wildcard pem custom certificate",
   "/settings/roles": "permission permissions capability access",
   "/settings/tokens": "apikey bearer cli automation",
   "/settings/migrations": "import migrate move",
