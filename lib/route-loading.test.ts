@@ -71,7 +71,7 @@ describe("route loading states", () => {
         .slice(0, -1)
         .filter((d) => !d.startsWith("("));
       // These only redirect; nested editors keep the page they came from.
-      const redirects = ["import", "licenses", "mcp", "dns"];
+      const redirects = ["import", "licenses", "mcp", "dns", "migrations"];
       return named.length <= 1 && !redirects.includes(named[0]);
     });
     assert.ok(pages.length >= 14, "the settings pages are found");
