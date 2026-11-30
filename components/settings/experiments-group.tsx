@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
-  ArrowLeftRight,
   Cable,
   FlaskConical,
   GitPullRequest,
@@ -29,7 +28,6 @@ const ICON: Record<
   React.ComponentType<{ className?: string }>
 > = {
   crons: Timer,
-  zeroDowntime: ArrowLeftRight,
   pullRequests: GitPullRequest,
   clusters: Network,
   tunnels: Cable,
@@ -38,7 +36,6 @@ const ICON: Record<
 
 const DOCS: Record<ExperimentKey, DocsTopic> = {
   crons: "cron.overview",
-  zeroDowntime: "deploy.zeroDowntime",
   pullRequests: "previews.overview",
   clusters: "clusters.overview",
   tunnels: "panel.tunnel",
@@ -48,8 +45,6 @@ const DOCS: Record<ExperimentKey, DocsTopic> = {
 // What a pause stops. Clusters and tunnels never get here: they refuse while in use.
 const PAUSE: Partial<Record<ExperimentKey, string>> = {
   crons: "No cron job runs until it is turned back on.",
-  zeroDowntime:
-    "Deploys replace the running version in place, with a short gap.",
   pullRequests:
     "New pull requests get no preview, and pushes no longer update the live ones.",
 };

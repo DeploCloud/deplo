@@ -98,7 +98,7 @@ export const INSTANCE: McpToolDef[] = [
     name: "list_experiments",
     title: "List experiments",
     description:
-      "Which new features are turned on for this Deplo: cron jobs, zero-downtime deploys, pull requests, server clusters, tunnels, canary releases. One that is off refuses its tools.",
+      "Which new features are turned on for this Deplo: cron jobs, pull requests, server clusters, tunnels, canary releases. One that is off refuses its tools.",
     group: "Instance",
     requires: null,
     readOnly: true,

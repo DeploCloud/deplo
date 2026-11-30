@@ -75,8 +75,6 @@ export interface App {
   restartsPausedAt: string | null;
   // The cluster the App is placed on; `serverId` is the member it runs on now.
   clusterId?: string | null;
-  // Beta: start the new version beside the old one and swap only once it is ready.
-  zeroDowntimeDeploys: boolean;
   // Copies of a single-image app that run on its server (1 to 10).
   replicas: number;
   // With more than one copy, a cookie keeps each visitor on the same one.
