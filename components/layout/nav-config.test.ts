@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { DeploMark } from "@/components/logo";
 
-import { isNonTeamSettings, sidebarMenuFor } from "./nav-config/active-route";
+import { sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
 import { SETTINGS_NAV } from "./nav-config/settings-nav";
@@ -182,7 +182,6 @@ test("System closes on Deplo, wearing the mark", () => {
   assert.deepEqual(
     system.items.map((i) => i.href),
     [
-      "/settings/migrations",
       "/settings/servers",
       "/settings/certificates",
       "/settings/users",
@@ -192,16 +191,13 @@ test("System closes on Deplo, wearing the mark", () => {
   assert.equal(system.items.at(-1)?.icon, DeploMark);
 });
 
-test("Migrations is an instance page", () => {
-  const team = SETTINGS_NAV.find((s) => s.title === "Team");
-  assert.ok(!team?.items.some((i) => i.href === "/settings/migrations"));
-  const system = SETTINGS_NAV.find((s) => s.title === "System");
-  const migrations = system?.items.find(
-    (i) => i.href === "/settings/migrations",
+test("Migrations is a tab of the Deplo page, not a page of its own", () => {
+  const hrefs = SETTINGS_NAV.flatMap((s) => s.items.map((i) => i.href));
+  assert.ok(!hrefs.includes("/settings/migrations"));
+  const deplo = SETTINGS_NAV.flatMap((s) => s.items).find(
+    (i) => i.href === "/settings/deplo",
   );
-  assert.equal(migrations?.requiresAdmin, true);
-  assert.equal(migrations?.requires, undefined);
-  assert.equal(isNonTeamSettings("/settings/migrations"), true);
+  assert.equal(deplo?.requiresAdmin, true);
 });
 
 test("app settings leave Pull requests out while its experiment is off", () => {

@@ -26,7 +26,9 @@ export async function ExperimentOff({
       action={
         admin && (
           <Button asChild variant="outline">
-            <Link href="/settings/deplo?tab=experiments">Open Experiments</Link>
+            <Link href="/settings/deplo?tab=advanced#experiments">
+              Open Experiments
+            </Link>
           </Button>
         )
       }
