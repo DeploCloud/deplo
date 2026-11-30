@@ -12,7 +12,6 @@ type Channels = {
   appActivity: [topic: string, payload: string];
   migrationActivity: [topic: string, payload: string];
   databaseChanged: [id: string, payload: string];
-  cleanupRunsChanged: [id: string, payload: string];
   teamChanged: [teamId: string, payload: string];
 };
 type ServicePubSub = ReturnType<typeof createPubSub<Channels>>;
@@ -41,12 +40,6 @@ export function publishDatabaseChanged(databaseId: string): void {
   emit("databaseChanged", databaseId, databaseId);
 }
 
-export const CLEANUP_RUNS_TOPIC = "instance";
-
-export function publishCleanupRunsChanged(): void {
-  emit("cleanupRunsChanged", CLEANUP_RUNS_TOPIC, CLEANUP_RUNS_TOPIC);
-}
-
 /** What changed: someone's action or a finished deploy, a backup run, a cron run. */
 export type TeamChangeKind = "activity" | "backup" | "cron";
 
@@ -68,7 +61,6 @@ const CHANNELS: readonly (keyof Channels)[] = [
   "appActivity",
   "migrationActivity",
   "databaseChanged",
-  "cleanupRunsChanged",
   "teamChanged",
 ];
 

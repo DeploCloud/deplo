@@ -11,13 +11,7 @@ import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabili
 import { loadAppsByIds } from "../app-graph-load";
 import { appOwnVolumeNames } from "../project-backup-descriptor";
 import { dbVolumeHostName } from "../databases/stack";
-import {
-  liveNetworkNames,
-  liveStackSlugs,
-  rollbackKeepBySlug,
-} from "../docker-cleanup/live-inventory";
-import { loadPolicy } from "../docker-cleanup/policy";
-import { SCOPE_TO_WIRE, scopesWithInventory } from "../docker-cleanup/scopes";
+import { fullCleanupRequest } from "../docker-cleanup/sweep";
 import { listServerWorkloads, type ServerWorkload } from "./workloads";
 
 export type DiskWorkload = Pick<
@@ -73,22 +67,10 @@ async function volumeNamesOf(
 
 async function cleanableBytes(serverId: string): Promise<number | null> {
   try {
-    const policy = await loadPolicy();
-    const [liveSlugs, liveNetworks] = await Promise.all([
-      liveStackSlugs(),
-      liveNetworkNames(),
-    ]);
-    const resp = await runAgentCleanup(serverId, {
-      scopes: scopesWithInventory(policy.scopes, liveSlugs, liveNetworks).map(
-        (s) => SCOPE_TO_WIRE[s],
-      ),
-      dryRun: true,
-      minAgeHours: policy.minAgeHours,
-      keepImagesPerApp: policy.keepImagesPerApp,
-      keepPerSlug: await rollbackKeepBySlug(serverId),
-      liveSlugs,
-      liveNetworks,
-    });
+    const resp = await runAgentCleanup(
+      serverId,
+      await fullCleanupRequest(serverId, true),
+    );
     return resp.ok ? Number(resp.reclaimedBytes ?? 0) : null;
   } catch {
     return null;

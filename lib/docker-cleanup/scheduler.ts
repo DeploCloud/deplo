@@ -15,7 +15,7 @@ import {
 } from "../backups/lease";
 import { listAllServers } from "../data/servers/roster";
 import { serversWithDeploySweepInFlight } from "../data/docker-cleanup/deploy-sweep";
-import { loadCleanupPolicyForScheduler } from "../data/docker-cleanup/policy";
+import { CLEANUP_POLICY } from "../data/docker-cleanup/policy";
 import { listServersWithCleanupRunning } from "../data/docker-cleanup/run-history";
 import { runScheduledCleanup } from "../data/docker-cleanup/sweep";
 import { instanceFrozen } from "../data/deplo-move/freeze";
@@ -23,6 +23,11 @@ import { instanceFrozen } from "../data/deplo-move/freeze";
 const TICK_MS = 60_000;
 
 const CATCHUP_AFTER_MS = 25 * 60 * 60_000;
+
+// A disk this full is swept before the nightly run, at most once an hour.
+export const DISK_PRESSURE_PCT = 85;
+const DISK_PRESSURE_EVERY_MS = 60 * 60_000;
+const DISK_READING_FRESH_MS = 2 * 60_000;
 
 function makeOwner(): string {
   return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
@@ -34,6 +39,7 @@ interface SchedulerState {
   owner: string;
   lastFired: Map<string, string>;
   ticking: boolean;
+  disk: Map<string, { pct: number; at: number }>;
 }
 
 const STATE_KEY = Symbol.for("deplo.cleanup.scheduler");
@@ -44,7 +50,27 @@ const state: SchedulerState = (g[STATE_KEY] ??= {
   owner: makeOwner(),
   lastFired: new Map(),
   ticking: false,
+  disk: new Map(),
 });
+state.disk ??= new Map();
+
+/** The latest disk reading of a server, fed by the metrics stream. */
+export function noteDiskPressure(
+  serverId: string,
+  pct: number,
+  at = Date.now(),
+): void {
+  state.disk.set(serverId, { pct, at });
+}
+
+function underDiskPressure(serverId: string, now: Date): boolean {
+  const d = state.disk.get(serverId);
+  return (
+    !!d &&
+    now.getTime() - d.at < DISK_READING_FRESH_MS &&
+    d.pct >= DISK_PRESSURE_PCT
+  );
+}
 
 function minuteKey(at: Date): string {
   return at.toISOString().slice(0, 16);
@@ -70,33 +96,29 @@ export async function runCleanupSchedulerTick(
     const held = await acquireLease(DOCKER_CLEANUP_LEASE, state.owner, now);
     if (!held) return;
 
-    const policy = await loadCleanupPolicyForScheduler();
-    if (!policy.enabled) return;
-    if (policy.scopes.length === 0) return;
-
     const key = minuteKey(now);
-    const onTime = cronMatches(policy.schedule, now);
-    const [servers, running, sweptRecently] = await Promise.all([
+    const onTime = cronMatches(CLEANUP_POLICY.schedule, now);
+    const [servers, running, sweptRecently, sweptLastHour] = await Promise.all([
       listAllServers(),
       listServersWithCleanupRunning(),
       listServersSweptSince(new Date(now.getTime() - CATCHUP_AFTER_MS)),
+      listServersSweptSince(new Date(now.getTime() - DISK_PRESSURE_EVERY_MS)),
     ]);
-    const excluded = new Set(policy.excludedServerIds);
     const inFlight = new Set([...running, ...serversWithDeploySweepInFlight()]);
 
     const due = servers.filter((s) => {
       if (s.importOnly) return false;
-      if (excluded.has(s.id)) return false;
       if (inFlight.has(s.id)) return false;
       if (state.lastFired.get(s.id) === key) return false;
-      return onTime || !sweptRecently.has(s.id);
+      if (onTime || !sweptRecently.has(s.id)) return true;
+      return underDiskPressure(s.id, now) && !sweptLastHour.has(s.id);
     });
 
     for (const s of due) {
       if (!(await acquireLease(DOCKER_CLEANUP_LEASE, state.owner))) break;
       state.lastFired.set(s.id, key);
       try {
-        await runScheduledCleanup(s.id, s.name, policy);
+        await runScheduledCleanup(s.id, s.name);
       } catch (e) {
         console.warn(
           `[cleanup] scheduled cleanup on ${s.name} errored: ${e instanceof Error ? e.message : String(e)}`,
@@ -134,5 +156,6 @@ export async function __stopDockerCleanupScheduler(): Promise<void> {
   state.started = false;
   state.ticking = false;
   state.lastFired.clear();
+  state.disk.clear();
   await releaseLease(DOCKER_CLEANUP_LEASE, state.owner);
 }

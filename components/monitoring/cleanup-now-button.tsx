@@ -6,7 +6,6 @@ import { toast } from "sonner";
 
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
-import { useRouter } from "@/lib/nav";
 
 /** The server's Reclaim disk cleanup, started from wherever its disk is shown. */
 export function CleanupNowButton({
@@ -16,7 +15,6 @@ export function CleanupNowButton({
   serverId: string;
   serverName: string;
 }) {
-  const router = useRouter();
   const [pending, start] = React.useTransition();
 
   function run() {
@@ -35,18 +33,14 @@ export function CleanupNowButton({
         toast.error(res.error);
         return;
       }
-      toast.success(`Cleaning up ${serverName} in the background`, {
-        action: {
-          label: "Show",
-          onClick: () =>
-            router.push(`/settings/servers/${serverId}?tab=cleanup`),
-        },
-      });
+      toast.success(
+        `Cleaning up ${serverName} in the background. Activity shows what it freed.`,
+      );
     });
   }
 
   return (
-    <SimpleTooltip content="Deplo already does this on a schedule. Run it now to free space right away.">
+    <SimpleTooltip content="Deplo already does this every night, and as soon as the disk gets full. Run it now to free space right away.">
       <button
         type="button"
         onClick={run}
