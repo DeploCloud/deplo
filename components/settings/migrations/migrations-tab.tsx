@@ -3,7 +3,15 @@
 import * as React from "react";
 import { History } from "lucide-react";
 
-import { SettingsSection } from "@/components/apps/settings/settings-shared";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { SourceMoveStatus } from "@/lib/data/deplo-move/source";
 import {
   MigrationWizard,
@@ -38,19 +46,45 @@ export function MigrationsTab({
 }) {
   const { runs, move, ...wizard } = data;
   return (
-    <div className="space-y-8">
+    <div className="relative">
+      {runs.length > 0 && (
+        // The wizard's drawing is centred, so the corner is free from md up.
+        <div className="mb-2 flex justify-end md:absolute md:top-0 md:right-0 md:z-10 md:mb-0">
+          <PastMigrations runs={runs} />
+        </div>
+      )}
       <MigrationWizard
         {...wizard}
         isInstanceAdmin
         move={{ ...move, openOutbound }}
       />
-      {runs.length > 0 && (
-        <section className="space-y-3">
-          <SettingsSection icon={History} title="Past migrations" />
-          <MigrationsHistory runs={runs} />
-        </section>
-      )}
     </div>
+  );
+}
+
+function PastMigrations({ runs }: { runs: ImportRun[] }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <History className="size-4" />
+        Past migrations
+        <Badge variant="secondary" className="tabular-nums">
+          {runs.length}
+        </Badge>
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="md:max-w-5xl">
+          <DialogHeader>
+            <DialogTitle>Past migrations</DialogTitle>
+            <DialogDescription>
+              Every run into this Deplo, with its report and log.
+            </DialogDescription>
+          </DialogHeader>
+          <MigrationsHistory runs={runs} />
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
