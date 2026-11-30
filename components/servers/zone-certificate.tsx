@@ -1,24 +1,12 @@
 "use client";
 
-import * as React from "react";
-import { toast } from "sonner";
 import { Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
 
 import { DocsLink } from "@/components/ui/docs-link";
 import { InfoTip } from "@/components/ui/info-tip";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { gqlAction } from "@/lib/graphql-client";
-import { useRouter } from "@/lib/nav";
 import type { ZoneCertificateView } from "@/lib/types/cluster-dns";
 
 // A zone's own certificate (ADR-0049 phase 3): https://deplo.build/docs/operations/clusters/dns-zone
-
-const SET_WILDCARD = /* GraphQL */ `
-  mutation SetClusterDnsWildcard($clusterId: String!, $on: Boolean!) {
-    setClusterDnsWildcard(clusterId: $clusterId, on: $on)
-  }
-`;
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, {
@@ -86,58 +74,6 @@ export function ZoneCertificateLine({
           </span>
         </p>
       )}
-    </div>
-  );
-}
-
-/** Advanced: one certificate per zone (the default), or one of its own for every name. */
-export function ZoneWildcardSwitch({
-  clusterId,
-  on,
-}: {
-  clusterId: string;
-  on: boolean;
-}) {
-  const router = useRouter();
-  const [shown, setShown] = React.useState(on);
-  const [saved, setSaved] = React.useState(on);
-  const [pending, startTransition] = React.useTransition();
-  if (saved !== on) {
-    setSaved(on);
-    setShown(on);
-  }
-  const id = `dns-wildcard-${clusterId}`;
-  const set = (next: boolean) => {
-    setShown(next);
-    startTransition(async () => {
-      const res = await gqlAction(SET_WILDCARD, { clusterId, on: next });
-      if (!res.ok) {
-        setShown(!next);
-        return void toast.error(res.error);
-      }
-      toast.success(
-        next
-          ? "Each zone gets one certificate for all its names"
-          : "Each name gets a certificate of its own",
-      );
-      router.refresh();
-    });
-  };
-  return (
-    <div className="flex items-center gap-2">
-      <Switch
-        id={id}
-        checked={shown}
-        disabled={pending}
-        onCheckedChange={set}
-      />
-      <Label htmlFor={id} className="font-normal">
-        One certificate per zone
-      </Label>
-      <InfoTip
-        content="Off: each name in the zone gets a certificate of its own, still checked through the zone."
-        docs="clusters.dnsZoneCertificates"
-      />
     </div>
   );
 }

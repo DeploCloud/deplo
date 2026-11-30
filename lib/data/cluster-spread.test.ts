@@ -235,6 +235,10 @@ beforeEach(async () => {
   });
   const cluster = await asAdmin(() => createCluster("eu", everyone));
   clusterId = cluster.id;
+  await db
+    .update(clustersTable)
+    .set({ replicationEnabled: false, loadBalancingEnabled: false })
+    .where(eq(clustersTable.id, clusterId));
   for (const id of MEMBERS)
     await asAdmin(() => addClusterMember(cluster.id, id));
   await seedDeployment(db, { id: "dpl_1", appId: APP, status: "queued" });

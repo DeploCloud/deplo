@@ -88,8 +88,6 @@ const CLUSTER: ClusterCardData = {
   allTeams: true,
   teamIds: [],
   servers: 2,
-  failoverEnabled: true,
-  replicationEnabled: false,
   provisioning: 1,
   members: [
     { name: "server-b", online: false },

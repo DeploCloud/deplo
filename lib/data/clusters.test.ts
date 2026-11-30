@@ -110,6 +110,9 @@ test("creating a cluster starts the leader on Deplo's machine and says where it 
   assert.equal(cluster.name, "eu");
   assert.equal(cluster.allTeams, true);
   assert.equal(cluster.leaderServerId, null);
+  assert.equal(cluster.failoverEnabled, true);
+  assert.equal(cluster.replicationEnabled, true);
+  assert.equal(cluster.loadBalancingEnabled, true);
   assert.equal(host.installs.length, 1);
   const leader = await asAdmin(() => getClusterLeader(cluster.id));
   assert.equal(leader.state, "running");

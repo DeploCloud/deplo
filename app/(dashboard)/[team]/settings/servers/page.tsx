@@ -225,8 +225,6 @@ export default async function ServersPage(
     allTeams: cluster.allTeams,
     teamIds: clusterTeamIds.get(cluster.id) ?? [],
     servers: members.length,
-    failoverEnabled: cluster.failoverEnabled,
-    replicationEnabled: cluster.replicationEnabled,
     provisioning: members.filter((m) => m.provisioning).length,
     joinOptions,
     warnings: warningsOf.get(cluster.id)!,
@@ -276,14 +274,6 @@ export default async function ServersPage(
             loadBalancingEnabled: open.cluster.loadBalancingEnabled,
             loadBalancingMode: open.cluster.loadBalancingMode,
             ...(answering || dns.zones.length > 0 ? { dns } : {}),
-            ...(answering
-              ? {
-                  answerLimits: {
-                    maxConnections: open.cluster.answerMaxConnections,
-                    maxWaiting: open.cluster.answerMaxWaiting,
-                  },
-                }
-              : {}),
             members: card.members,
             totals: card.totals,
             apps: card.apps,

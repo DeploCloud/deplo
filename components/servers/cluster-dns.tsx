@@ -6,12 +6,10 @@ import {
   CircleCheck,
   Globe,
   Loader2,
-  Timer,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
 
-import { AdvancedSection } from "@/components/apps/wizard/advanced-section";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -25,7 +23,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DocsLink } from "@/components/ui/docs-link";
-import { FieldLabel } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import {
@@ -38,9 +35,8 @@ import {
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
 import type { ClusterDnsView, DelegationCheck } from "@/lib/types/cluster-dns";
-import { DNS_DROP_AFTER, DNS_TTL } from "@/lib/deploy/cluster-zone";
 import { ServerPlaces } from "./server-places";
-import { ZoneCertificateLine, ZoneWildcardSwitch } from "./zone-certificate";
+import { ZoneCertificateLine } from "./zone-certificate";
 import { ZoneServerStates, ZoneSteps } from "./zone-live-states";
 
 // A cluster's own DNS zone (ADR-0049): https://deplo.build/docs/operations/clusters/dns-zone
@@ -60,20 +56,6 @@ const RENAME_ZONE = /* GraphQL */ `
 const REMOVE_ZONE = /* GraphQL */ `
   mutation RemoveClusterDnsZone($id: String!) {
     removeClusterDnsZone(id: $id)
-  }
-`;
-
-const SET_TIMES = /* GraphQL */ `
-  mutation SetClusterDnsTimes(
-    $clusterId: String!
-    $answerTtl: Int!
-    $dropAfter: Int!
-  ) {
-    setClusterDnsTimes(
-      clusterId: $clusterId
-      answerTtl: $answerTtl
-      dropAfter: $dropAfter
-    )
   }
 `;
 
@@ -417,78 +399,7 @@ function ZoneRow({
   );
 }
 
-function TimesForm({
-  clusterId,
-  dns,
-}: {
-  clusterId: string;
-  dns: ClusterDnsView;
-}) {
-  const router = useRouter();
-  const [ttl, setTtl] = React.useState(String(dns.answerTtl));
-  const [drop, setDrop] = React.useState(String(dns.dropAfter));
-  const [pending, startTransition] = React.useTransition();
-  const changed =
-    ttl !== String(dns.answerTtl) || drop !== String(dns.dropAfter);
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    startTransition(async () => {
-      const res = await gqlAction(SET_TIMES, {
-        clusterId,
-        answerTtl: Number(ttl),
-        dropAfter: Number(drop),
-      });
-      if (!res.ok) return void toast.error(res.error);
-      toast.success("Saved the DNS times");
-      router.refresh();
-    });
-  };
-  return (
-    <form className="flex flex-wrap items-end gap-3" onSubmit={save}>
-      <div className="grid gap-1.5">
-        <FieldLabel
-          htmlFor={`dns-ttl-${clusterId}`}
-          info="How long resolvers keep an answer: longer means fewer queries, and a stopped server named for longer."
-        >
-          Answers last (s)
-        </FieldLabel>
-        <Input
-          id={`dns-ttl-${clusterId}`}
-          type="number"
-          min={DNS_TTL.min}
-          max={DNS_TTL.max}
-          value={ttl}
-          onChange={(e) => setTtl(e.target.value)}
-          className="w-32"
-          disabled={pending}
-        />
-      </div>
-      <div className="grid gap-1.5">
-        <FieldLabel
-          htmlFor={`dns-drop-${clusterId}`}
-          info="How long a server unheard on the private network stays in the answers."
-        >
-          Stopped server leaves after (s)
-        </FieldLabel>
-        <Input
-          id={`dns-drop-${clusterId}`}
-          type="number"
-          min={DNS_DROP_AFTER.min}
-          max={DNS_DROP_AFTER.max}
-          value={drop}
-          onChange={(e) => setDrop(e.target.value)}
-          className="w-32"
-          disabled={pending}
-        />
-      </div>
-      <Button type="submit" disabled={pending || !changed}>
-        Save
-      </Button>
-    </form>
-  );
-}
-
-/** The cluster's own DNS zones: add one, see what to add at the registrar, and the two times behind Advanced. */
+/** The cluster's own DNS zones: add one and see what to add at the registrar. */
 export function ClusterDnsRow({
   cluster,
   dns,
@@ -543,21 +454,6 @@ export function ClusterDnsRow({
               Add
             </Button>
           </form>
-          {dns.zones.length > 0 && (
-            <AdvancedSection
-              summary={
-                <span className="inline-flex items-center gap-1">
-                  <Timer className="size-3.5" />
-                  {dns.answerTtl} s · {dns.dropAfter} s
-                </span>
-              }
-            >
-              <div className="space-y-4">
-                <TimesForm clusterId={cluster.id} dns={dns} />
-                <ZoneWildcardSwitch clusterId={cluster.id} on={dns.wildcard} />
-              </div>
-            </AdvancedSection>
-          )}
         </div>
       </SettingItem>
       {dns.zones.length > 0 && <ServerPlaces dns={dns} />}
