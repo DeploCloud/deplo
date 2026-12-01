@@ -14,6 +14,7 @@ import {
   versionTag,
 } from "../version";
 import { canaryReleasesEnabled } from "./release-channel";
+import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "./deplo-github";
 
 export { canaryReleasesEnabled };
 import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
@@ -32,8 +33,10 @@ import {
   thisStopWaiting,
   type UpdateStopInfo,
 } from "./update-stops/decision";
+import type { DevUpdate } from "./developer-mode/builds";
+import { withDevMode, withDevReleases } from "./developer-mode/update";
 
-export type { UpdateStopInfo };
+export type { DevUpdate, UpdateStopInfo };
 
 export interface UpdateInfo {
   current: string;
@@ -53,6 +56,8 @@ export interface UpdateInfo {
   publishedAt: string | null;
   checkedAt: string;
   canary: boolean;
+  /** Developer mode's newest commit, when it is newer than `next`. Never installed by itself. */
+  dev: DevUpdate | null;
   error?: string;
 }
 
@@ -63,6 +68,8 @@ export interface DeploRelease {
   publishedAt: string | null;
   body: string;
   prerelease: boolean;
+  /** A commit developer mode offers, not a release. */
+  dev: boolean;
   current: boolean;
   available: boolean;
 }
@@ -74,12 +81,6 @@ const CACHED = {
   next: { revalidate: 3600, tags: [RELEASES_TAG] },
 } satisfies RequestInit;
 
-const GH_HEADERS = {
-  Accept: "application/vnd.github+json",
-  "User-Agent": "deplo-control-plane",
-};
-
-const TIMEOUT_MS = 5000;
 const MAX_RELEASES = 20;
 
 interface GitHubRelease {
@@ -90,20 +91,6 @@ interface GitHubRelease {
   body?: string;
   draft?: boolean;
   prerelease?: boolean;
-}
-
-function describeFailure(res: Response): string {
-  if (res.headers.get("x-ratelimit-remaining") === "0") {
-    const reset = Number(res.headers.get("x-ratelimit-reset"));
-    const minutes = Number.isFinite(reset)
-      ? Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60_000))
-      : null;
-    const wait = minutes
-      ? ` It resets in ${minutes} minute${minutes === 1 ? "" : "s"}.`
-      : "";
-    return `GitHub's hourly limit for this instance is used up.${wait}`;
-  }
-  return `GitHub API returned ${res.status}`;
 }
 
 function listUrl(): string {
@@ -121,7 +108,11 @@ async function fetchNewestRelease(
     canary
       ? listUrl()
       : `https://api.github.com/repos/${DEPLO_REPO}/releases/latest`,
-    { headers: GH_HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS), ...init },
+    {
+      headers: GH_HEADERS,
+      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
+      ...init,
+    },
   );
   if (res.status === 404) return null;
   if (!res.ok) return { error: describeFailure(res) };
@@ -145,7 +136,11 @@ async function releasePublished(
 ): Promise<{ publishedAt: string | null } | false | { error: string }> {
   const res = await fetch(
     `https://api.github.com/repos/${DEPLO_REPO}/releases/tags/${versionTag(version)}`,
-    { headers: GH_HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS), ...init },
+    {
+      headers: GH_HEADERS,
+      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
+      ...init,
+    },
   );
   if (res.status === 404) return false;
   if (!res.ok) return { error: describeFailure(res) };
@@ -171,19 +166,26 @@ async function fetchUpdateInfo(init: RequestInit): Promise<UpdateInfo> {
     publishedAt: null,
     checkedAt: new Date().toISOString(),
     canary,
+    dev: null,
   };
 
+  let info: UpdateInfo;
   try {
     const passed = await passThisStopIfMet();
-    const info = await checkReleases(base, passed, init).catch(
-      (e): UpdateInfo => ({ ...base, error: failure(e) }),
-    );
-    if (info.next || info.stop) return info;
+    info = await checkReleases(base, passed, init).catch((e): UpdateInfo => ({
+      ...base,
+      error: failure(e),
+    }));
     // Until this release's own stop passes, Updates names whom it waits on, newer release or not.
-    return { ...info, stop: await thisStopWaiting(passed) };
+    if (!info.next && !info.stop)
+      info = { ...info, stop: await thisStopWaiting(passed) };
   } catch (e) {
     return { ...base, error: failure(e) };
   }
+  return withDevMode(info, init).catch((e): UpdateInfo => ({
+    ...info,
+    error: info.error ?? failure(e),
+  }));
 }
 
 const failure = (e: unknown) =>
@@ -272,7 +274,7 @@ export async function listDeploReleases(): Promise<{
   try {
     const res = await fetch(listUrl(), {
       headers: GH_HEADERS,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
       ...CACHED,
     });
 
@@ -307,6 +309,7 @@ export async function listDeploReleases(): Promise<{
             typeof r.published_at === "string" ? r.published_at : null,
           body: typeof r.body === "string" ? r.body.trim() : "",
           prerelease: r.prerelease === true,
+          dev: false,
           current: bareVersion(tag) === DEPLO_VERSION,
           available:
             next !== null && isNewer(tag, current) && !isNewer(tag, next),
@@ -316,7 +319,7 @@ export async function listDeploReleases(): Promise<{
       // On stable a canary stays out of the list, unless it is the one running.
       .filter((r) => canary || !r.prerelease || r.current);
 
-    return { releases };
+    return { releases: await withDevReleases(releases, CACHED) };
   } catch (e) {
     return {
       releases: [],
@@ -330,19 +333,37 @@ export interface DeploUpdateStarted {
   logPath: string;
 }
 
-/** Ungated: the Update button and the automatic updates both start one here, and the log says which. */
-export async function startDeploUpdate(by: {
-  trigger: "button" | "automatic";
-  actor: string | null;
-}): Promise<DeploUpdateStarted> {
-  const info = await getUpdateInfo();
+export function updateTarget(
+  info: UpdateInfo,
+  commit: string | undefined,
+): { version: string; commit: string } {
+  if (commit) {
+    const dev = info.dev;
+    if (dev?.sha !== commit)
+      throw new Error(
+        `Commit ${commit.slice(0, 7)} is not the one developer mode offers now. Check for updates again.`,
+      );
+    if (dev.blocked || !dev.version)
+      throw new Error(dev.blocked ?? "Deplo could not read that commit.");
+    return { version: dev.version, commit };
+  }
   if (!info.next)
     throw new Error(
       info.error ||
         info.stop?.reason ||
         `Deplo is already on the newest release (v${info.current}).`,
     );
-  const version = bareVersion(info.next);
+  return { version: bareVersion(info.next), commit: "" };
+}
+
+/** Ungated: the Update button and the automatic updates both start one here, and the log says which. */
+export async function startDeploUpdate(by: {
+  trigger: "button" | "automatic";
+  actor: string | null;
+  // Only the button installs a commit, and only the one Updates offers.
+  commit?: string;
+}): Promise<DeploUpdateStarted> {
+  const { version, commit } = updateTarget(await getUpdateInfo(), by.commit);
 
   const server = await deploHostServer();
   if (!server)
@@ -350,7 +371,12 @@ export async function startDeploUpdate(by: {
       "The machine Deplo runs on is not one of its servers, so Deplo cannot update itself here.",
     );
 
-  const entry = await logUpdateStarted({ to: version, ...by });
+  const entry = await logUpdateStarted({
+    to: version,
+    commit,
+    trigger: by.trigger,
+    actor: by.actor,
+  });
   const fail = async (reason: string) => {
     await logUpdateFailed(entry, reason);
     return new Error(reason);
@@ -361,6 +387,7 @@ export async function startDeploUpdate(by: {
     server.id,
     hostname(),
     /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(version) ? version : "",
+    commit,
   ).catch(async (e: unknown) => {
     throw await fail(
       e instanceof Error ? e.message : "Deplo could not start the update",
@@ -377,17 +404,22 @@ export async function startDeploUpdate(by: {
   return { version, logPath: res.logPath };
 }
 
-export async function applyDeploUpdate(): Promise<DeploUpdateStarted> {
+export async function applyDeploUpdate(
+  commit?: string,
+): Promise<DeploUpdateStarted> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const started = await startDeploUpdate({
     trigger: "button",
     actor: user.name,
+    commit,
   });
   await recordActivity(
     "server",
-    `Started the update of Deplo to v${started.version}`,
+    commit
+      ? `Started the update of Deplo to commit ${commit.slice(0, 7)}`
+      : `Started the update of Deplo to v${started.version}`,
     user.name,
     null,
     teamId,

@@ -1,0 +1,105 @@
+import "server-only";
+
+import { eq } from "drizzle-orm";
+
+import { getCurrentUser } from "../../auth/current-user";
+import { getDb } from "../../db/client";
+import { instanceSettings } from "../../db/schema/control-plane/instance";
+import { nowIso } from "../../ids";
+import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
+import { DEPLO_REPO } from "../../version";
+import { recordActivity } from "../activity";
+import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "../deplo-github";
+import { SETTINGS_ID } from "../instance-settings/settings-store";
+
+export interface DeveloperMode {
+  enabled: boolean;
+  branch: string;
+}
+
+/** Ungated: the update check reads it with no one signed in. On only while canary is too. */
+export async function developerMode(): Promise<DeveloperMode> {
+  const [row] = await getDb()
+    .select({
+      enabled: instanceSettings.devMode,
+      canary: instanceSettings.canaryReleases,
+      branch: instanceSettings.devModeBranch,
+    })
+    .from(instanceSettings)
+    .where(eq(instanceSettings.id, SETTINGS_ID))
+    .limit(1);
+  return {
+    enabled: Boolean(row?.enabled && row.canary),
+    branch: row?.branch || "main",
+  };
+}
+
+export async function readDeveloperMode(): Promise<DeveloperMode> {
+  await requireInstanceAdmin();
+  return developerMode();
+}
+
+async function save(set: Partial<typeof instanceSettings.$inferInsert>) {
+  const values = { ...set, updatedAt: nowIso() };
+  await getDb()
+    .insert(instanceSettings)
+    .values({ id: SETTINGS_ID, ...values })
+    .onConflictDoUpdate({ target: instanceSettings.id, set: values });
+}
+
+async function record(message: string) {
+  const teamId = await requireActiveTeamId();
+  const user = (await getCurrentUser())!;
+  await recordActivity("instance", message, user.name, null, teamId);
+}
+
+export async function setDeveloperMode(
+  enabled: boolean,
+): Promise<DeveloperMode> {
+  await requireInstanceAdmin();
+  const [row] = await getDb()
+    .select({
+      enabled: instanceSettings.devMode,
+      canary: instanceSettings.canaryReleases,
+    })
+    .from(instanceSettings)
+    .where(eq(instanceSettings.id, SETTINGS_ID))
+    .limit(1);
+  if (enabled && !row?.canary)
+    throw new Error("Developer mode needs Canary releases turned on first.");
+  if (Boolean(row?.enabled) !== enabled) {
+    await save({ devMode: enabled });
+    await record(`Turned ${enabled ? "on" : "off"} developer mode`);
+  }
+  return developerMode();
+}
+
+// git check-ref-format, minus what no branch of the repository would use.
+const BRANCH =
+  /^(?!.*\.\.)(?!.*\/\/)(?!.*\.lock$)[A-Za-z0-9][\w./-]{0,199}(?<![./])$/;
+
+export async function setDeveloperModeBranch(
+  input: string,
+): Promise<DeveloperMode> {
+  await requireInstanceAdmin();
+  const branch = input.trim();
+  if (!BRANCH.test(branch))
+    throw new Error(`"${branch}" is not a branch name.`);
+  const now = await developerMode();
+  if (!now.enabled) throw new Error("Developer mode is off.");
+  if (branch === now.branch) return now;
+  const res = await fetch(
+    `https://api.github.com/repos/${DEPLO_REPO}/branches/${branch.split("/").map(encodeURIComponent).join("/")}`,
+    {
+      headers: GH_HEADERS,
+      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
+      cache: "no-store",
+    },
+  );
+  if (res.status === 404)
+    throw new Error(`${DEPLO_REPO} has no branch named ${branch}.`);
+  if (!res.ok) throw new Error(describeFailure(res));
+  await save({ devModeBranch: branch });
+  await record(`Set developer mode to follow the ${branch} branch`);
+  return { enabled: true, branch };
+}

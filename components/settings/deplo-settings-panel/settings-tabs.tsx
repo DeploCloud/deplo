@@ -50,6 +50,8 @@ import { CertificatesCard } from "./certificates-card";
 import { SettingGroup } from "./setting-item";
 import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
 import { ExperimentsGroup } from "@/components/settings/experiments-group";
+import { DeveloperModeGroup } from "@/components/settings/developer-mode-group";
+import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
   MigrationsTab,
   MigrationsTabSkeleton,
@@ -57,6 +59,7 @@ import {
 } from "@/components/settings/migrations/migrations-tab";
 import type { ExperimentState } from "@/lib/data/experiments";
 import { aboutOpen, tabOf } from "./tabs";
+import { shownVersion } from "@/components/settings/deplo-about-dialog";
 
 export function DeploSettingsPanel({
   settings,
@@ -67,9 +70,11 @@ export function DeploSettingsPanel({
   hosts,
   security,
   experiments,
+  developerMode,
   migrations,
 }: {
   experiments: ExperimentState[];
+  developerMode: DeveloperMode;
   migrations: MigrationsTabData;
   security: SecurityUpdatesStatus;
   settings: InstanceSettings;
@@ -132,6 +137,7 @@ export function DeploSettingsPanel({
         <DeploUpdatesTab
           active={active === "updates"}
           version={settings.version}
+          build={settings.build}
           canary={canary}
           fleet={fleet}
         />
@@ -175,6 +181,9 @@ export function DeploSettingsPanel({
           />
         </SettingGroup>
         <ExperimentsGroup states={experiments} />
+        {developerMode.enabled && (
+          <DeveloperModeGroup initial={developerMode} />
+        )}
       </TabsContent>
     </Tabs>
   );
@@ -204,7 +213,14 @@ function TabBar() {
   );
 }
 
-export function DeploSettingsHeader({ version }: { version: string }) {
+export function DeploSettingsHeader({
+  version,
+  developerMode,
+}: {
+  version: string;
+  // Absent while the page loads: the About version then counts no clicks.
+  developerMode?: { canary: boolean; enabled: boolean };
+}) {
   const open = aboutOpen(useSearchParams());
   const pushed = React.useRef(false);
   // Kept in the address so Back closes it and old About links open it.
@@ -235,7 +251,7 @@ export function DeploSettingsHeader({ version }: { version: string }) {
         title="Deplo"
         description={
           <>
-            <span className="font-mono">v{version}</span>
+            <span className="font-mono">{shownVersion(version)}</span>
             {version.startsWith("0.") ? (
               <Badge variant="secondary" className="ml-2 align-middle">
                 Beta
@@ -251,7 +267,11 @@ export function DeploSettingsHeader({ version }: { version: string }) {
           </>
         }
       />
-      <DeploAboutDialog open={open} onOpenChange={setOpen} />
+      <DeploAboutDialog
+        open={open}
+        onOpenChange={setOpen}
+        developerMode={developerMode}
+      />
     </>
   );
 }

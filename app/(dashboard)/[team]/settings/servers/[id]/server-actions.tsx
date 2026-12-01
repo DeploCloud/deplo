@@ -8,6 +8,7 @@ import {
   KeyRound,
   ListChecks,
   MoreHorizontal,
+  Pencil,
   RefreshCw,
   RotateCcw,
   Route,
@@ -37,6 +38,7 @@ import { TraefikRestartWords } from "@/components/servers/traefik-restart-words"
 import { ServerReadinessDialog } from "@/components/servers/server-readiness-dialog";
 import { useServerHealth } from "../server-health-provider";
 import { useInstallCommand } from "./install-command";
+import { useServerRename } from "./server-title";
 import { RemoveServerFlow } from "./remove-server";
 import type { ServerSummary } from "./server-detail-tabs";
 
@@ -86,6 +88,7 @@ export function ServerActions({ server }: { server: ServerSummary }) {
   };
   const [removing, setRemoving] = React.useState(false);
   const install = useInstallCommand(server);
+  const rename = useServerRename();
 
   function restart(kind: Restart) {
     startTransition(async () => {
@@ -136,6 +139,11 @@ export function ServerActions({ server }: { server: ServerSummary }) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuItem onSelect={rename.start}>
+            <Pencil className="size-4" />
+            Rename
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={() => checkOne(server.id)}
             disabled={isChecking(server.id)}

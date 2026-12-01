@@ -1940,6 +1940,13 @@
       "when": 1796072440001,
       "tag": "0287_cluster_checkout_copies",
       "breakpoints": true
+    },
+    {
+      "idx": 288,
+      "version": "7",
+      "when": 1796072500001,
+      "tag": "0288_developer_mode",
+      "breakpoints": true
     }
   ]
 }

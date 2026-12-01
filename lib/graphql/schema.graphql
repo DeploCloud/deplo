@@ -2956,6 +2956,9 @@ type DeploRelease {
   available: Boolean
   body: String
   current: Boolean
+
+  """A commit developer mode offers, not a release."""
+  dev: Boolean
   name: String
   prerelease: Boolean
   publishedAt: String
@@ -3154,6 +3157,31 @@ A completed connection test: the destination with its badge repainted, plus the 
 type DestinationTestResult {
   destination: BackupDestination
   report: S3TestReport
+}
+
+"""
+A commit developer mode offers: its lint run passed, and the server agent on Deplo's machine builds it.
+"""
+type DevUpdate {
+  """When the commit was made."""
+  at: String
+
+  """Why Update cannot install it yet. Null when it can."""
+  blocked: String
+  message: String
+  sha: String
+  title: String
+
+  """package.json's version at that commit, which it installs as."""
+  version: String
+}
+
+"""
+Developer mode: Updates also offers the newest commits of a branch that pass lint.
+"""
+type DeveloperMode {
+  branch: String
+  enabled: Boolean
 }
 
 enum DeviceKind {
@@ -3994,6 +4022,10 @@ type HostnameCertificate {
 Settings that belong to this Deplo instance rather than to a team or a host: the address the panel answers on, and what version it runs.
 """
 type InstanceSettings {
+  """
+  The running build as the update log names it: v1.2.3, or v1.2.3 (dev abc1234) when developer mode built it.
+  """
+  build: String
   deploHostId: String
 
   """The IPv4 an A record for the panel's domain should point at."""
@@ -5838,6 +5870,14 @@ type Mutation {
   """Make an environment the project's default (unsets the previous one)."""
   setDefaultEnvironment(id: ID!): Boolean
 
+  """Turn developer mode on or off. On needs Canary releases on."""
+  setDeveloperMode(enabled: Boolean!): DeveloperMode
+
+  """
+  The branch whose commits developer mode offers. It has to exist on GitHub.
+  """
+  setDeveloperModeBranch(branch: String!): DeveloperMode
+
   """
   Turn "Answer on every server" on or off for a domain of a cluster App (ADR-0048). Refused, with the reason, for a domain it cannot work for: off a cluster, a generated name, plain HTTP, a Cloudflare tunnel, a hostname shared by path, a proxy with HTTP/3, or past the 200 Apps a cluster's servers carry.
   """
@@ -6209,7 +6249,12 @@ type Mutation {
   """
   Update this instance to `updateInfo.next`: the newest release, or the update stop it has to pass first. The server agent on the machine Deplo runs on re-runs the installer.
   """
-  updateDeplo: DeploUpdateStarted
+  updateDeplo(
+    """
+    Install `updateInfo.dev` instead: its full SHA. The server agent builds it first.
+    """
+    commit: String
+  ): DeploUpdateStarted
 
   """Change which teams may use a connected domain, and who in them."""
   updateDnsProvider(id: String!, shared: Boolean!, teamIds: [String!]!): DnsProvider
@@ -6821,6 +6866,7 @@ type Query {
     """Its clone URL, when the caller has one (else derived)."""
     url: String
   ): RecognizedFramework
+  developerMode: DeveloperMode
 
   """
   The teams the caller may connect a DNS provider to: where they hold `manage_domains`.
@@ -8730,6 +8776,11 @@ type UpdateInfo {
   canary: Boolean
   checkedAt: String
   current: String
+
+  """
+  Developer mode's newest commit past this build, when it is newer than `next`. Only `updateDeplo(commit:)` installs it.
+  """
+  dev: DevUpdate
   error: String
 
   """

@@ -94,6 +94,10 @@ const InstanceSettingsRef = builder
           "The IPv4 an A record for the panel's domain should point at.",
       }),
       version: t.exposeString("version"),
+      build: t.exposeString("build", {
+        description:
+          "The running build as the update log names it: v1.2.3, or v1.2.3 (dev abc1234) when developer mode built it.",
+      }),
       deploHostId: t.exposeString("deploHostId", { nullable: true }),
       deploHostName: t.exposeString("deploHostName", { nullable: true }),
     }),

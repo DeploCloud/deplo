@@ -337,9 +337,10 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   journal), `db:migrate` (prod). Migrations **auto-apply at boot** via the `instrumentation.ts`
   hook (`lib/db/migrate.ts` → Drizzle migrator, idempotent, re-throws on failure); `db:migrate`
   stays available to apply them out-of-band.
-- **CI is `.github/workflows/ci.yml`** - lint, tests, `tsc --noEmit` and `bun audit
---audit-level=high` on every push/PR, plus a weekly audit run so a newly-published advisory
-  turns the repo red on its own. The tests job must keep `DEPLO_DATABASE_URL` **unset** (the
+- **CI is `.github/workflows/ci.yml`** - tests, `tsc --noEmit` and `bun audit
+--audit-level=high` on every push to any branch and every PR, plus a weekly audit run so a
+  newly-published advisory turns the repo red on its own. **Lint is `lint.yml`**, never skipped:
+  its green runs on a branch are the commits developer mode offers as updates. The tests job must keep `DEPLO_DATABASE_URL` **unset** (the
   suite is pglite in-process; a real URL makes the lease/scheduler tests bind to it and fail).
   The types job runs **`bunx next typegen` first**: `PageProps` / `LayoutProps` / `RouteContext`
   are GENERATED globals under `.next/types` (which `tsconfig.json` includes), so they exist on

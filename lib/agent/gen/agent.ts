@@ -3007,6 +3007,12 @@ export interface UpdateControlPlaneRequest {
    * becomes an environment variable for a script that runs as root.
    */
   version: string;
+  /**
+   * A full commit SHA of DeploCloud/deplo to build on this host and install as
+   * `version` instead of pulling a release image (developer mode). Hello
+   * capability "control-plane.update.commit".
+   */
+  commit: string;
 }
 
 export interface UpdateControlPlaneResponse {
@@ -21749,7 +21755,7 @@ export const RestartControlPlaneResponse: MessageFns<RestartControlPlaneResponse
 };
 
 function createBaseUpdateControlPlaneRequest(): UpdateControlPlaneRequest {
-  return { controlPlaneHint: "", version: "" };
+  return { controlPlaneHint: "", version: "", commit: "" };
 }
 
 export const UpdateControlPlaneRequest: MessageFns<UpdateControlPlaneRequest> = {
@@ -21759,6 +21765,9 @@ export const UpdateControlPlaneRequest: MessageFns<UpdateControlPlaneRequest> = 
     }
     if (message.version !== "") {
       writer.uint32(18).string(message.version);
+    }
+    if (message.commit !== "") {
+      writer.uint32(26).string(message.commit);
     }
     return writer;
   },
@@ -21792,6 +21801,14 @@ export const UpdateControlPlaneRequest: MessageFns<UpdateControlPlaneRequest> = 
             message.version = reader.string();
             continue;
           }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.commit = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -21812,6 +21829,7 @@ export const UpdateControlPlaneRequest: MessageFns<UpdateControlPlaneRequest> = 
         ? globalThis.String(object.control_plane_hint)
         : "",
       version: isSet(object.version) ? globalThis.String(object.version) : "",
+      commit: isSet(object.commit) ? globalThis.String(object.commit) : "",
     };
   },
 
@@ -21823,6 +21841,9 @@ export const UpdateControlPlaneRequest: MessageFns<UpdateControlPlaneRequest> = 
     if (message.version !== "") {
       obj.version = message.version;
     }
+    if (message.commit !== "") {
+      obj.commit = message.commit;
+    }
     return obj;
   },
 
@@ -21833,6 +21854,7 @@ export const UpdateControlPlaneRequest: MessageFns<UpdateControlPlaneRequest> = 
     const message = createBaseUpdateControlPlaneRequest();
     message.controlPlaneHint = object.controlPlaneHint ?? "";
     message.version = object.version ?? "";
+    message.commit = object.commit ?? "";
     return message;
   },
 };
