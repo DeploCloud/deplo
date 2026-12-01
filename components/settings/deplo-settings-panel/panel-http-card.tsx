@@ -1,12 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
 import { ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { PanelAddressDialog } from "@/components/settings/panel-address-dialog";
+import {
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 import { SettingItem } from "./setting-item";
 
@@ -43,27 +46,29 @@ export function usePanelHttps(): {
 }
 
 export function PanelHttpCard() {
-  const router = useRouter();
   const { cert, loading, setCert } = usePanelHttps();
-  const [confirming, setConfirming] = React.useState(false);
-
-  async function turnOff() {
-    const res = await gqlAction<{ setPanelHttps: PanelHttps }>(
-      `mutation SetPanelHttps($enabled: Boolean!) {
+  const confirm = useConfirmGate();
+  const draft = useSavedDraft(cert?.enabled ?? false, {
+    anchor: "panel-http-row",
+    save: async (next) => {
+      if (!(await confirm.ask())) return null;
+      const res = await gqlAction<{ setPanelHttps: PanelHttps }>(
+        `mutation SetPanelHttps($enabled: Boolean!) {
         setPanelHttps(enabled: $enabled) { ${PANEL_HTTPS_FIELDS} }
       }`,
-      { enabled: !cert?.enabled },
-    );
-    if (!res.ok) return res;
-    setCert(res.data?.setPanelHttps ?? null);
-    router.refresh();
-    return res;
-  }
+        { enabled: next },
+      );
+      if (res.ok) setCert(res.data?.setPanelHttps ?? null);
+      return res;
+    },
+  });
 
   const enabled = cert?.enabled ?? false;
   const untrusted = !!cert?.enabled && cert.certificateTrusted === false;
   return (
     <SettingItem
+      id="panel-http-row"
+      changed={draft.dirty}
       icon={ShieldCheck}
       title="HTTPS"
       htmlFor="panel-http"
@@ -83,17 +88,17 @@ export function PanelHttpCard() {
       control={
         <Switch
           id="panel-http"
-          checked={enabled}
+          checked={draft.value}
           disabled={loading || !cert || !!cert.unavailable}
-          onCheckedChange={() => setConfirming(true)}
+          onCheckedChange={draft.set}
           aria-label="HTTPS"
         />
       }
     >
       {cert?.domain && (
         <PanelAddressDialog
-          open={confirming}
-          onOpenChange={(o) => !o && setConfirming(false)}
+          open={confirm.open}
+          onOpenChange={(o) => !o && confirm.cancel()}
           url={`${enabled ? "http" : "https"}://${cert.domain}`}
           title={
             enabled
@@ -101,11 +106,6 @@ export function PanelHttpCard() {
               : `Serve the panel at https://${cert.domain}?`
           }
           confirmLabel={enabled ? "Turn HTTPS off" : "Turn HTTPS on"}
-          successMessage={
-            enabled
-              ? "The panel is now served over http"
-              : "The panel is now served over https"
-          }
           notes={[
             enabled
               ? {
@@ -121,7 +121,10 @@ export function PanelHttpCard() {
               text: "The proxy restarts: sites on this server are unreachable for a few seconds",
             },
           ]}
-          onConfirm={turnOff}
+          onConfirm={async () => {
+            confirm.confirm();
+            return { ok: true };
+          }}
         />
       )}
     </SettingItem>

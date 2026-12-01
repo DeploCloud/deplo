@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import {
   Cable,
   FlaskConical,
@@ -16,6 +14,10 @@ import { Switch } from "@/components/ui/switch";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { DocsLink } from "@/components/ui/docs-link";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import {
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
@@ -83,46 +85,36 @@ export function ExperimentsGroup({ states }: { states: ExperimentState[] }) {
 }
 
 function ExperimentRow({ initial }: { initial: ExperimentState }) {
-  const router = useRouter();
   const [state, setState] = React.useState(initial);
-  const [confirming, setConfirming] = React.useState(false);
-  const [confirmingOn, setConfirmingOn] = React.useState(false);
-  const [pending, startTransition] = React.useTransition();
+  const confirmOff = useConfirmGate();
+  const confirmOn = useConfirmGate();
   const { label, description } = EXPERIMENT_META[state.key];
   const turnOn = TURN_ON[state.key];
   const id = `experiment-${state.key}`;
   const locked = state.enabled && state.lockedOn != null;
 
-  async function save(enabled: boolean) {
-    const res = await gqlAction<{ setExperiment: ExperimentState }>(
-      /* GraphQL */ `
-        mutation SetExperiment($key: ExperimentKey!, $enabled: Boolean!) {
-          setExperiment(key: $key, enabled: $enabled) {
-            key
-            enabled
-            usage
-            lockedOn
+  const draft = useSavedDraft(initial.enabled, {
+    anchor: `${id}-row`,
+    save: async (enabled) => {
+      if (!enabled && state.usage && !(await confirmOff.ask())) return null;
+      if (enabled && turnOn && !(await confirmOn.ask())) return null;
+      const res = await gqlAction<{ setExperiment: ExperimentState }>(
+        /* GraphQL */ `
+          mutation SetExperiment($key: ExperimentKey!, $enabled: Boolean!) {
+            setExperiment(key: $key, enabled: $enabled) {
+              key
+              enabled
+              usage
+              lockedOn
+            }
           }
-        }
-      `,
-      { key: state.key, enabled },
-    );
-    if (res.ok && res.data) {
-      setState(res.data.setExperiment);
-      router.refresh();
-    }
-    return res;
-  }
-
-  function toggle(next: boolean) {
-    if (!next && state.usage) return setConfirming(true);
-    if (next && turnOn) return setConfirmingOn(true);
-    startTransition(async () => {
-      const res = await save(next);
-      if (res.ok) toast.success(`${label} turned ${next ? "on" : "off"}`);
-      else toast.error(res.error);
-    });
-  }
+        `,
+        { key: state.key, enabled },
+      );
+      if (res.ok && res.data) setState(res.data.setExperiment);
+      return res;
+    },
+  });
 
   const control = (
     <div className="flex items-center gap-3">
@@ -131,15 +123,17 @@ function ExperimentRow({ initial }: { initial: ExperimentState }) {
       </span>
       <Switch
         id={id}
-        checked={state.enabled}
-        disabled={pending || locked}
-        onCheckedChange={toggle}
+        checked={draft.value}
+        disabled={locked}
+        onCheckedChange={draft.set}
       />
     </div>
   );
 
   return (
     <SettingItem
+      id={`${id}-row`}
+      changed={draft.dirty}
       icon={ICON[state.key]}
       title={label}
       htmlFor={id}
@@ -156,8 +150,7 @@ function ExperimentRow({ initial }: { initial: ExperimentState }) {
       }
     >
       <ConfirmAction
-        open={confirming}
-        onOpenChange={setConfirming}
+        {...confirmOff.confirmProps}
         title={`Turn off ${label}?`}
         description={
           <>
@@ -167,19 +160,14 @@ function ExperimentRow({ initial }: { initial: ExperimentState }) {
         }
         consequence={PAUSE[state.key]}
         confirmLabel="Turn off"
-        successMessage={`${label} turned off`}
-        onConfirm={() => save(false)}
       />
       {turnOn && (
         <ConfirmAction
-          open={confirmingOn}
-          onOpenChange={setConfirmingOn}
+          {...confirmOn.confirmProps}
           title={`Turn on ${label}?`}
           description={turnOn.description}
           consequence={turnOn.consequence}
           confirmLabel={`Turn on ${label}`}
-          successMessage={`${label} turned on`}
-          onConfirm={() => save(true)}
         />
       )}
     </SettingItem>
