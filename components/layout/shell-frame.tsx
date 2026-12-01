@@ -2,6 +2,7 @@
 
 import { useFlatPathname, useSearchParams } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { SaveBar } from "@/components/shared/save-bar/save-bar";
 
 const FULL_BLEED = [
   /^\/logs\/?$/,
@@ -80,6 +81,7 @@ export function ShellFrame({
             {children}
           </div>
         </main>
+        <SaveBar />
       </div>
     </div>
   );

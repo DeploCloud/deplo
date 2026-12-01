@@ -6,6 +6,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { DocsLink } from "@/components/ui/docs-link";
 import { cn } from "@/lib/utils";
 import type { DocsTopic } from "@/lib/docs";
+import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 
 export interface SettingsServer {
   id: string;
@@ -97,12 +98,14 @@ export function FeatureRow({
   docs,
   description,
   control,
+  changed = false,
   children,
 }: {
   id?: string;
   icon?: React.ComponentType<{ className?: string }>;
   title: React.ReactNode;
   badge?: React.ReactNode;
+  changed?: boolean;
   info?: React.ReactNode;
   docs?: DocsTopic;
   description?: React.ReactNode;
@@ -118,6 +121,7 @@ export function FeatureRow({
             {title}
             {badge}
             {info != null && <InfoTip content={info} docs={docs} />}
+            <ChangedDot show={changed} />
           </p>
           {description != null && (
             <p className="mt-1 text-xs text-muted-foreground">{description}</p>

@@ -4,9 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSettingsLoading } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
 import { toast } from "sonner";
-import { useRouter } from "@/lib/nav";
-import { Save, Image as ImageIcon, Wand2 } from "lucide-react";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Image as ImageIcon, Loader2, Wand2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,8 +21,10 @@ import {
   ImageCropDialog,
   isCroppableLogo,
 } from "@/components/shared/image-crop-dialog";
-import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { formatBytes } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 
@@ -40,53 +41,31 @@ export function GeneralSettingsForm({
   logoTone?: "dark" | "light" | null;
   detectable?: boolean;
 }) {
-  const router = useRouter();
-  const [name, setName] = React.useState(initialName);
-  const [logo, setLogo] = React.useState<string | null>(initialLogo);
-  const [tone, setTone] = React.useState(initialTone ?? null);
   const [picked, setPicked] = React.useState<File | null>(null);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
-  const [pending, startTransition] = React.useTransition();
+  const [detecting, startDetect] = React.useTransition();
   const loading = useSettingsLoading();
 
-  const [savedName, setSavedName] = React.useState(initialName);
-  const nameDirty = name !== savedName;
-
-  function saveName() {
-    const previous = savedName;
-    const next = name;
-    setSavedName(next);
-    startTransition(async () => {
-      const res = await gqlAction(
+  const name = useSavedDraft(initialName, {
+    anchor: "app-name",
+    problem: (v) => (v.trim() ? null : "The app needs a name"),
+    save: (v) =>
+      gqlAction(
         `mutation($id: String!, $name: String!) { renameApp(id: $id, name: $name) { id } }`,
-        { id: appId, name: next },
-      );
-      if (res.ok) toast.success("App renamed");
-      else {
-        setSavedName(previous);
-        toast.error(res.error);
-      }
-      router.refresh();
-    });
-  }
-
-  function saveLogo(next: string | null) {
-    const previous = logo;
-    setLogo(next);
-    setTone(null);
-    startTransition(async () => {
-      const res = await gqlAction(
+        { id: appId, name: v.trim() },
+      ),
+  });
+  const logoDraft = useSavedDraft(initialLogo, {
+    anchor: "app-logo",
+    save: (v) =>
+      gqlAction(
         `mutation($id: String!, $logo: String) { updateAppLogo(id: $id, logo: $logo) { id } }`,
-        { id: appId, logo: next },
-      );
-      if (res.ok) toast.success(next ? "Logo updated" : "Logo cleared");
-      else {
-        setLogo(previous);
-        toast.error(res.error);
-      }
-      router.refresh();
-    });
-  }
+        { id: appId, logo: v },
+      ),
+  });
+  const logo = logoDraft.value;
+  const tone = logoDraft.dirty ? null : (initialTone ?? null);
+  const saveLogo = logoDraft.set;
 
   async function pickLogo(file: File) {
     if (
@@ -117,18 +96,14 @@ export function GeneralSettingsForm({
   }
 
   function detectFromSource() {
-    startTransition(async () => {
+    startDetect(async () => {
       const res = await gqlAction(
-        `mutation($id: String!) { detectAppLogo(id: $id) { id logo } }`,
+        `mutation($id: String!) { findAppLogo(id: $id) }`,
         { id: appId },
-        (d: { detectAppLogo: { logo: string | null } }) => d.detectAppLogo,
+        (d: { findAppLogo: string }) => d.findAppLogo,
       );
-      if (res.ok) {
-        setLogo(res.data?.logo ?? null);
-        setTone(null);
-        router.refresh();
-        toast.success("Logo detected");
-      } else toast.error(res.error);
+      if (res.ok) saveLogo(res.data ?? null);
+      else toast.error(res.error);
     });
   }
 
@@ -136,10 +111,13 @@ export function GeneralSettingsForm({
     <>
       <Card>
         <CardContent className="space-y-6 pt-6">
-          <div className="space-y-3">
-            <FieldLabel info="Shown for this app on the dashboard. Set automatically from this app's own favicon - replace it any time">
-              Logo
-            </FieldLabel>
+          <div id="app-logo" className="space-y-3">
+            <div className="flex items-center gap-2">
+              <FieldLabel info="Shown for this app on the dashboard. Set automatically from this app's own favicon - replace it any time">
+                Logo
+              </FieldLabel>
+              <ChangedDot show={logoDraft.dirty} />
+            </div>
             <div className="flex flex-wrap items-center gap-4">
               {loading ? (
                 <Skeleton className="size-12 shrink-0 rounded-md" />
@@ -151,7 +129,6 @@ export function GeneralSettingsForm({
                   variant="outline"
                   size="sm"
                   onClick={() => logoInputRef.current?.click()}
-                  disabled={pending}
                 >
                   <ImageIcon className="size-4" />
                   {logo ? "Replace image" : "Upload image"}
@@ -161,9 +138,13 @@ export function GeneralSettingsForm({
                     variant="outline"
                     size="sm"
                     onClick={detectFromSource}
-                    disabled={pending}
+                    disabled={detecting}
                   >
-                    <Wand2 className="size-4" />
+                    {detecting ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Wand2 className="size-4" />
+                    )}
                     Detect from source
                   </Button>
                 )}
@@ -173,7 +154,6 @@ export function GeneralSettingsForm({
                     size="sm"
                     className="text-muted-foreground"
                     onClick={() => saveLogo(null)}
-                    disabled={pending}
                   >
                     Remove
                   </Button>
@@ -211,21 +191,26 @@ export function GeneralSettingsForm({
             />
           </div>
 
-          <div className="max-w-md space-y-2 border-t border-border pt-6">
-            <Label>App name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} />
+          <div
+            id="app-name"
+            className="max-w-md space-y-2 border-t border-border pt-6"
+          >
+            <Label htmlFor="app-name-input" className="flex items-center gap-2">
+              App name
+              <ChangedDot show={name.dirty} />
+            </Label>
+            <Input
+              id="app-name-input"
+              value={name.value}
+              onChange={(e) => name.set(e.target.value)}
+              aria-invalid={name.problem != null}
+            />
+            {name.problem && (
+              <p className="text-sm text-destructive">{name.problem}</p>
+            )}
           </div>
         </CardContent>
-        <CardFooter className="justify-between border-t border-border pt-4">
-          <DirtyHint dirty={nameDirty} />
-          <Button size="sm" onClick={saveName} disabled={pending || !nameDirty}>
-            <Save className="size-4" />
-            Save name
-          </Button>
-        </CardFooter>
       </Card>
-
-      <UnsavedChangesGuard when={nameDirty} />
     </>
   );
 }

@@ -18,7 +18,6 @@ export default function Loading() {
         resources={null}
         host={{ name: "Server name", memoryMb: 8192, cpuCores: 4 }}
         usage={null}
-        canRedeploy={false}
         canProtectFromOom={false}
       />
     </SettingsLoading>

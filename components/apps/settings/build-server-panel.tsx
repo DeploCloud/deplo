@@ -2,8 +2,6 @@
 
 import { LoadingText } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { Server } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -18,6 +16,7 @@ import {
 import { BetaChip } from "@/components/shared/beta-chip";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 export interface BuildServerChoice {
   id: string;
@@ -48,16 +47,37 @@ export function BuildServerPanel({
   buildFallback: boolean;
   choices: BuildServerChoice[];
 }) {
-  const router = useRouter();
-  const [saving, startTransition] = React.useTransition();
-  const [value, setValue] = React.useState(
-    buildServerId === null
-      ? AUTOMATIC
-      : buildServerId === serverId
-        ? SELF
-        : buildServerId,
+  const draft = useSavedDraft(
+    {
+      value:
+        buildServerId === null
+          ? AUTOMATIC
+          : buildServerId === serverId
+            ? SELF
+            : buildServerId,
+      fallback: buildFallback,
+    },
+    {
+      anchor: "build-server",
+      save: (next) =>
+        gqlAction(
+          `mutation($id: String!, $buildServerId: String, $buildFallback: Boolean) {
+          setAppBuildServer(id: $id, buildServerId: $buildServerId, buildFallback: $buildFallback) { id }
+        }`,
+          {
+            id: appId,
+            buildServerId:
+              next.value === AUTOMATIC
+                ? null
+                : next.value === SELF
+                  ? serverId
+                  : next.value,
+            buildFallback: next.fallback,
+          },
+        ),
+    },
   );
-  const [fallback, setFallback] = React.useState(buildFallback);
+  const { value, fallback } = draft.value;
 
   const others = choices.filter((c) => c.id !== serverId);
   const compatible = (c: BuildServerChoice) =>
@@ -67,58 +87,13 @@ export function BuildServerPanel({
     .filter((c) => c.buildFallback && compatible(c) && c.id !== value)
     .sort((a, b) => Number(b.isDeploHost) - Number(a.isDeploHost))[0]?.name;
 
-  function save(next: { buildServerId: string | null; fallback: boolean }) {
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation($id: String!, $buildServerId: String, $buildFallback: Boolean) {
-          setAppBuildServer(id: $id, buildServerId: $buildServerId, buildFallback: $buildFallback) { id }
-        }`,
-        {
-          id: appId,
-          buildServerId: next.buildServerId,
-          buildFallback: next.fallback,
-        },
-      );
-      if (res.ok) {
-        toast.success("Build server saved");
-        router.refresh();
-      } else {
-        setValue(
-          buildServerId === null
-            ? AUTOMATIC
-            : buildServerId === serverId
-              ? SELF
-              : buildServerId,
-        );
-        setFallback(buildFallback);
-        toast.error(res.error);
-      }
-    });
-  }
-
-  function pick(next: string) {
-    setValue(next);
-    save({
-      buildServerId:
-        next === AUTOMATIC ? null : next === SELF ? serverId : next,
-      fallback,
-    });
-  }
-
-  function toggleFallback(next: boolean) {
-    setFallback(next);
-    save({
-      buildServerId:
-        value === AUTOMATIC ? null : value === SELF ? serverId : value,
-      fallback: next,
-    });
-  }
-
   const buildsElsewhere =
     value !== SELF && (value !== AUTOMATIC || autoWouldUse);
 
   return (
     <FeatureRow
+      id="build-server"
+      changed={draft.dirty}
       icon={Server}
       title="Build on"
       badge={<BetaChip />}
@@ -136,7 +111,10 @@ export function BuildServerPanel({
         </LoadingText>
       }
       control={
-        <Select value={value} onValueChange={pick} disabled={saving}>
+        <Select
+          value={value}
+          onValueChange={(v) => draft.set((d) => ({ ...d, value: v }))}
+        >
           <SelectTrigger className="w-full shrink-0 sm:w-56">
             <SelectValue />
           </SelectTrigger>
@@ -184,8 +162,7 @@ export function BuildServerPanel({
           </div>
           <Switch
             checked={fallback}
-            onCheckedChange={toggleFallback}
-            disabled={saving}
+            onCheckedChange={(v) => draft.set((d) => ({ ...d, fallback: v }))}
             aria-label="Build somewhere else if the build server is down"
           />
         </div>

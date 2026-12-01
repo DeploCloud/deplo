@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { Timer } from "lucide-react";
 
 import { BetaChip } from "@/components/shared/beta-chip";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { Switch } from "@/components/ui/switch";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET_ENABLED = /* GraphQL */ `
   mutation ($targetKind: String!, $targetId: ID!, $enabled: Boolean!) {
@@ -31,33 +30,19 @@ export function CronSettingsForm({
   enabled: boolean;
   jobCount: number;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [enabled, setEnabled] = React.useState(initial);
-
-  function apply(v: boolean) {
-    setEnabled(v);
-    startTransition(async () => {
-      const res = await gqlAction(SET_ENABLED, {
-        targetKind,
-        targetId,
-        enabled: v,
-      });
-      if (res.ok) {
-        toast.success(v ? "Cron jobs are on" : "Cron jobs are off");
-        router.refresh();
-      } else {
-        setEnabled(!v);
-        toast.error(res.error);
-      }
-    });
-  }
+  const draft = useSavedDraft(initial, {
+    anchor: "cron-jobs",
+    save: (value) =>
+      gqlAction(SET_ENABLED, { targetKind, targetId, enabled: value }),
+  });
+  const enabled = draft.value;
 
   const noun = targetKind === "app" ? "this app" : "this database";
 
   return (
     <FeatureRow
       id="cron-jobs"
+      changed={draft.dirty}
       icon={Timer}
       title="Cron jobs"
       badge={<BetaChip />}
@@ -70,8 +55,7 @@ export function CronSettingsForm({
       control={
         <Switch
           checked={enabled}
-          onCheckedChange={apply}
-          disabled={pending}
+          onCheckedChange={draft.set}
           aria-label="Cron jobs"
         />
       }

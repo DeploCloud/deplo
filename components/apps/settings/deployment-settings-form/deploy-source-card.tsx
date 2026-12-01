@@ -1,6 +1,6 @@
 "use client";
 
-import { Code, Save, FileText, Rocket } from "lucide-react";
+import { Code, FileText, Rocket } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -22,7 +22,7 @@ import { ImageInput } from "@/components/apps/image-input";
 import { GithubRepoPicker } from "@/components/apps/github-repo-picker";
 import { GitSourcePicker } from "@/components/apps/git-source-picker";
 import { UploadInput } from "@/components/apps/upload-input";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { CopyButton } from "@/components/shared/copy-button";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
 import type { DeploySource } from "@/lib/types/app";
@@ -65,13 +65,13 @@ export function DeploySourceCard({
     composeDiags,
     setComposeDiags,
     deploySourceCardDirty,
+    sourceProblem,
     pending,
-    saveSource,
     saveAndDeploy,
   } = settings;
 
   return (
-    <Card>
+    <Card id="deploy-source">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
           <Code className="size-4 text-muted-foreground" />
@@ -80,6 +80,7 @@ export function DeploySourceCard({
             content="Where Deplo gets the code or the image this app runs."
             docs="build.settings"
           />
+          <ChangedDot show={deploySourceCardDirty} />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -253,31 +254,20 @@ export function DeploySourceCard({
           )}
         </AnimatedHeight>
       </CardContent>
-      <CardFooter className="justify-between border-t border-border pt-4">
-        {source === "upload" ? (
-          <>
-            <DirtyHint dirty={deploySourceCardDirty} />
+      {(sourceProblem || source === "upload") && (
+        <CardFooter className="justify-between border-t border-border pt-4">
+          <p className="text-sm text-destructive">{sourceProblem}</p>
+          {source === "upload" && (
             <Button
               onClick={saveAndDeploy}
               disabled={pending || !initialUpload}
             >
               <Rocket className="size-4" />
-              Save &amp; Deploy
+              Deploy
             </Button>
-          </>
-        ) : (
-          <>
-            <DirtyHint dirty={deploySourceCardDirty} />
-            <Button
-              onClick={saveSource}
-              disabled={pending || !deploySourceCardDirty}
-            >
-              <Save className="size-4" />
-              Save source
-            </Button>
-          </>
-        )}
-      </CardFooter>
+          )}
+        </CardFooter>
+      )}
     </Card>
   );
 }

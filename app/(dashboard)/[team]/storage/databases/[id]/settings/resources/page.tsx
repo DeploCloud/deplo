@@ -17,13 +17,11 @@ export default async function DatabaseResourcesSettingsPage(
   const db = await getDatabase(id);
   if (!db) notFound();
 
-  const [servers, canViewMetrics, canRedeploy, canProtectFromOom] =
-    await Promise.all([
-      listServers(),
-      hasCapability("view_metrics"),
-      hasCapability("control_databases"),
-      canMountHostVolumes(),
-    ]);
+  const [servers, canViewMetrics, canProtectFromOom] = await Promise.all([
+    listServers(),
+    hasCapability("view_metrics"),
+    canMountHostVolumes(),
+  ]);
   const server = servers.find((s) => s.id === db.serverId);
   const usage = canViewMetrics ? await getDatabaseMetricsHistory(db.id) : null;
 
@@ -56,7 +54,6 @@ export default async function DatabaseResourcesSettingsPage(
             : null
         }
         usage={usage}
-        canRedeploy={canRedeploy}
         canProtectFromOom={canProtectFromOom}
       />
     </section>
