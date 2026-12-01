@@ -8,7 +8,6 @@ import { HOST_INFO_FIELDS, type HostInfo, type Reading } from "./host-info";
 import { HostDetails } from "./host-details";
 import { ServerClock } from "./server-clock";
 import { InstallCommand } from "./install-command";
-import { ReclaimDisk } from "./reclaim-disk";
 import { DangerZone } from "./danger-zone";
 import { ServerRolePanel } from "./server-role-panel";
 import { AddressFamilyPanel } from "./address-family-panel";
@@ -54,7 +53,6 @@ export function ServerAdvancedTab({ server }: { server: ServerSummary }) {
         error={error}
         onChanged={setReading}
       />
-      <ReclaimDisk server={server} />
       <InstallCommand server={server} />
       <DangerZone server={server} />
     </>
