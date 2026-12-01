@@ -26,6 +26,7 @@ import {
   PermissionPicker,
 } from "@/components/settings/permission-picker";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
 import { CAPABILITY_CATEGORIES, CAPABILITY_META } from "@/lib/capabilities";
 import { PROJECT_SCOPED_CAPABILITIES } from "@/lib/membership-shared";
@@ -79,6 +80,12 @@ export function RoleEditor({
     [role, basedOn, tree, loading, mode],
   );
 
+  const [baseline, setBaseline] = React.useState(initial);
+  const [seenInitial, setSeenInitial] = React.useState(initial);
+  if (seenInitial !== initial) {
+    setSeenInitial(initial);
+    setBaseline(initial);
+  }
   const [name, setName] = React.useState(initial.name);
   const [description, setDescription] = React.useState(initial.description);
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
@@ -106,42 +113,24 @@ export function RoleEditor({
   );
   const outOfScope = caps.filter((c) => mutedCaps.includes(c)).length;
   const dirty =
-    name !== initial.name ||
-    description !== initial.description ||
-    twoFactor !== initial.requireTwoFactor ||
-    !sameCapabilities(caps, initial.capabilities) ||
-    !sameScope(scope, initial.scope);
+    name !== baseline.name ||
+    description !== baseline.description ||
+    twoFactor !== baseline.requireTwoFactor ||
+    !sameCapabilities(caps, baseline.capabilities) ||
+    !sameScope(scope, baseline.scope);
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (readOnly || !name.trim()) return;
-    startTransition(async () => {
-      if (mode === "create") {
-        const res = await gqlAction<
-          { createRole: { id: string } },
-          { id: string }
-        >(
-          `mutation($input: CreateRoleInput!) { createRole(input: $input) { id } }`,
-          {
-            input: {
-              name,
-              description,
-              capabilities: caps,
-              requireTwoFactor: twoFactor,
-              scope: scoped ? scopeInput(scope) : null,
-            },
-          },
-          (d) => d.createRole,
-        );
-        if (res.ok && res.data) {
-          toast.success(`Created the ${name.trim()} role`);
-          router.push(`/settings/roles/${res.data.id}`);
-          router.refresh();
-        } else if (!res.ok) {
-          toast.error(res.error);
-        }
-        return;
-      }
+  useSaveBarSection({
+    dirty: mode === "edit" && !readOnly && dirty,
+    problem: name.trim() ? null : "The role needs a name",
+    anchor: "role-name",
+    discard: () => {
+      setName(baseline.name);
+      setDescription(baseline.description);
+      setCaps(baseline.capabilities);
+      setTwoFactor(baseline.requireTwoFactor);
+      setScope(baseline.scope);
+    },
+    save: async () => {
       const res = await gqlAction(
         `mutation($input: UpdateRoleInput!) { updateRole(input: $input) }`,
         {
@@ -156,14 +145,46 @@ export function RoleEditor({
           },
         },
       );
-      if (res.ok) {
-        toast.success(
-          role!.memberCount > 0
-            ? `Saved - ${role!.memberCount} member${role!.memberCount === 1 ? "" : "s"} updated`
-            : "Role saved",
-        );
+      if (!res.ok) {
+        toast.error(res.error);
+        return false;
+      }
+      setBaseline({
+        name,
+        description,
+        capabilities: caps,
+        requireTwoFactor: twoFactor,
+        scope,
+      });
+      return true;
+    },
+  });
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (mode !== "create" || readOnly || !name.trim()) return;
+    startTransition(async () => {
+      const res = await gqlAction<
+        { createRole: { id: string } },
+        { id: string }
+      >(
+        `mutation($input: CreateRoleInput!) { createRole(input: $input) { id } }`,
+        {
+          input: {
+            name,
+            description,
+            capabilities: caps,
+            requireTwoFactor: twoFactor,
+            scope: scoped ? scopeInput(scope) : null,
+          },
+        },
+        (d) => d.createRole,
+      );
+      if (res.ok && res.data) {
+        toast.success(`Created the ${name.trim()} role`);
+        router.push(`/settings/roles/${res.data.id}`);
         router.refresh();
-      } else {
+      } else if (!res.ok) {
         toast.error(res.error);
       }
     });
@@ -420,26 +441,20 @@ export function RoleEditor({
               </Badge>
             )}
 
-            {!readOnly && (
+            {!readOnly && mode === "create" && (
               <Bone box loading={loading} className="w-full">
                 <Button
                   type="submit"
                   size="lg"
                   className="w-full"
-                  disabled={
-                    pending || !name.trim() || (mode === "edit" && !dirty)
-                  }
+                  disabled={pending || !name.trim()}
                 >
                   {pending ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
                     <Check className="size-4" />
                   )}
-                  {mode === "create"
-                    ? "Create role"
-                    : dirty
-                      ? "Save changes"
-                      : "Saved"}
+                  Create role
                 </Button>
               </Bone>
             )}

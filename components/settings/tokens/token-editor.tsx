@@ -38,6 +38,7 @@ import {
   expiresAtFor,
 } from "@/components/settings/tokens/token-expiry";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
 import { CAPABILITY_CATEGORIES, CAPABILITY_META } from "@/lib/capabilities";
 import { sameCapabilities } from "@/lib/membership-shared";
@@ -101,6 +102,12 @@ export function TokenEditor({
     [token, preset, loading, mode],
   );
 
+  const [baseline, setBaseline] = React.useState(initial);
+  const [seenInitial, setSeenInitial] = React.useState(initial);
+  if (seenInitial !== initial) {
+    setSeenInitial(initial);
+    setBaseline(initial);
+  }
   const [name, setName] = React.useState(initial.name);
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
   const [scope, setScope] = React.useState<ScopeSelection>(initial.scope);
@@ -123,11 +130,11 @@ export function TokenEditor({
   const granted = caps.filter((c) => c !== "view").length;
   const sensitive = caps.filter((c) => CAPABILITY_META[c].sensitive).length;
   const dirty =
-    name !== initial.name ||
-    expiry !== initial.expiry ||
-    instanceAdmin !== initial.instanceAdmin ||
-    !sameScope(scope, initial.scope) ||
-    !sameCapabilities(caps, initial.capabilities);
+    name !== baseline.name ||
+    expiry !== baseline.expiry ||
+    instanceAdmin !== baseline.instanceAdmin ||
+    !sameScope(scope, baseline.scope) ||
+    !sameCapabilities(caps, baseline.capabilities);
 
   function changeScope(next: ScopeSelection) {
     if (
@@ -143,45 +150,65 @@ export function TokenEditor({
 
   const scopeLabel = describeScope(scope, tree);
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
-    const input = {
-      name,
-      capabilities: caps,
-      teamIds: scope.teamIds,
-      projectIds: scope.projectIds,
-      folderIds: scope.folderIds,
-      appIds: scope.appIds,
-      instanceAdmin,
-      expiresAt: expiresAtFor(expiry),
-    };
-    startTransition(async () => {
-      if (mode === "create") {
-        const res = await gqlAction<
-          { createToken: { raw: string } },
-          { raw: string }
-        >(
-          `mutation($input: CreateTokenInput!) { createToken(input: $input) { raw } }`,
-          { input },
-          (d) => d.createToken,
-        );
-        if (res.ok && res.data) {
-          setCreated(res.data.raw);
-          router.refresh();
-        } else if (!res.ok) {
-          toast.error(res.error);
-        }
-        return;
-      }
+  const input = {
+    name,
+    capabilities: caps,
+    teamIds: scope.teamIds,
+    projectIds: scope.projectIds,
+    folderIds: scope.folderIds,
+    appIds: scope.appIds,
+    instanceAdmin,
+    expiresAt: expiresAtFor(expiry),
+  };
+
+  useSaveBarSection({
+    dirty: mode === "edit" && dirty,
+    problem: name.trim() ? null : "The token needs a name",
+    anchor: "token-name",
+    discard: () => {
+      setName(baseline.name);
+      setCaps(baseline.capabilities);
+      setScope(baseline.scope);
+      setInstanceAdmin(baseline.instanceAdmin);
+      setExpiry(baseline.expiry);
+    },
+    save: async () => {
       const res = await gqlAction(
         `mutation($input: UpdateTokenInput!) { updateToken(input: $input) }`,
         { input: { ...input, id: token!.id } },
       );
-      if (res.ok) {
-        toast.success("Token saved");
+      if (!res.ok) {
+        toast.error(res.error);
+        return false;
+      }
+      setBaseline({
+        ...baseline,
+        name,
+        capabilities: caps,
+        scope,
+        instanceAdmin,
+        expiry,
+      });
+      return true;
+    },
+  });
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (mode !== "create" || !name.trim()) return;
+    startTransition(async () => {
+      const res = await gqlAction<
+        { createToken: { raw: string } },
+        { raw: string }
+      >(
+        `mutation($input: CreateTokenInput!) { createToken(input: $input) { raw } }`,
+        { input },
+        (d) => d.createToken,
+      );
+      if (res.ok && res.data) {
+        setCreated(res.data.raw);
         router.refresh();
-      } else {
+      } else if (!res.ok) {
         toast.error(res.error);
       }
     });
@@ -458,27 +485,21 @@ export function TokenEditor({
               </Badge>
             )}
 
-            {
+            {mode === "create" && (
               <Button
                 type="submit"
                 size="lg"
                 className="w-full"
-                disabled={
-                  pending || !name.trim() || (mode === "edit" && !dirty)
-                }
+                disabled={pending || !name.trim()}
               >
                 {pending ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (
                   <Check className="size-4" />
                 )}
-                {mode === "create"
-                  ? "Create token"
-                  : dirty
-                    ? "Save changes"
-                    : "Saved"}
+                Create token
               </Button>
-            }
+            )}
 
             {mode === "edit" && (
               <p className="text-xs text-muted-foreground">
