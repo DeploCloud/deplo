@@ -20,6 +20,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { TraefikRestartWords } from "@/components/servers/traefik-restart-words";
 import type { ServerSummary } from "./server-detail-tabs";
 import { DocsLink } from "@/components/ui/docs-link";
+import { ReclaimDisk } from "./reclaim-disk";
 
 type ActionId = "workloads" | "traefik" | "panel" | null;
 
@@ -167,6 +168,8 @@ export function ServerMaintenanceTab({ server }: { server: ServerSummary }) {
           ) : null}
         </CardContent>
       </Card>
+
+      <ReclaimDisk server={server} />
 
       <Dialog
         open={confirm === "workloads"}
