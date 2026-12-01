@@ -242,72 +242,69 @@ function StorageSettingsCard({
   async function saveVolumes(): Promise<boolean> {
     const committedVolumesKey = volumesKey(volumes, containerWorkdir);
     const targets = fileTargets;
-    {
-      // Files first, so no row is ever saved pointing at a file that isn't there.
-      const written: { id: string; path: string; text: string }[] = [];
-      if (canManageFiles) {
-        for (const t of targets) {
-          if (!t.path) continue;
-          const known = filesRef.current[t.id];
-          const file =
-            known && known.path === t.path && known.status !== "loading"
-              ? known
-              : await loadFile(t.id, t.path);
-          const content = pendingFileWrite(file, t.path);
-          if (content === null) continue;
-          const res = await gqlAction(WRITE_FILE, {
-            appId,
-            path: t.path,
-            content,
-          });
-          if (!res.ok) {
-            toast.error(`${t.path}: ${res.error}`);
-            return false;
-          }
-          written.push({ id: t.id, path: t.path, text: content });
-        }
-      }
-
-      const res = await gqlAction(SET_VOLUMES, {
-        id: appId,
-        volumes: volumes.map((v) => ({
-          id: v.id,
-          type:
-            kindOf(v) === "host"
-              ? "host"
-              : kindOf(v) === "app"
-                ? "service"
-                : "named",
-          name: kindOf(v) === "named" ? v.name.trim() : "",
-          projectPath:
-            kindOf(v) === "app" ? normalizeFilesPath(v.projectPath) : undefined,
-          hostPath:
-            kindOf(v) === "host" ? (v.hostPath ?? "").trim() : undefined,
-          service: (v.service ?? "").trim() || undefined,
-          mountPath: effectiveMountPath(v, containerWorkdir),
-          readOnly: v.readOnly,
-          propagation:
-            kindOf(v) === "host" ? (v.propagation ?? undefined) : undefined,
-        })),
-      });
-      if (!res.ok) {
-        toast.error(res.error);
-        return false;
-      }
-      setSavedVolumesKey(committedVolumesKey);
-      if (written.length > 0) {
-        setFiles((prev) => {
-          const next = { ...prev };
-          for (const w of written) {
-            const current = next[w.id];
-            if (current?.path !== w.path) continue;
-            next[w.id] = { ...current, saved: w.text, exists: true };
-          }
-          return next;
+    // Files first, so no row is ever saved pointing at a file that isn't there.
+    const written: { id: string; path: string; text: string }[] = [];
+    if (canManageFiles) {
+      for (const t of targets) {
+        if (!t.path) continue;
+        const known = filesRef.current[t.id];
+        const file =
+          known && known.path === t.path && known.status !== "loading"
+            ? known
+            : await loadFile(t.id, t.path);
+        const content = pendingFileWrite(file, t.path);
+        if (content === null) continue;
+        const res = await gqlAction(WRITE_FILE, {
+          appId,
+          path: t.path,
+          content,
         });
+        if (!res.ok) {
+          toast.error(`${t.path}: ${res.error}`);
+          return false;
+        }
+        written.push({ id: t.id, path: t.path, text: content });
       }
-      return true;
     }
+
+    const res = await gqlAction(SET_VOLUMES, {
+      id: appId,
+      volumes: volumes.map((v) => ({
+        id: v.id,
+        type:
+          kindOf(v) === "host"
+            ? "host"
+            : kindOf(v) === "app"
+              ? "service"
+              : "named",
+        name: kindOf(v) === "named" ? v.name.trim() : "",
+        projectPath:
+          kindOf(v) === "app" ? normalizeFilesPath(v.projectPath) : undefined,
+        hostPath: kindOf(v) === "host" ? (v.hostPath ?? "").trim() : undefined,
+        service: (v.service ?? "").trim() || undefined,
+        mountPath: effectiveMountPath(v, containerWorkdir),
+        readOnly: v.readOnly,
+        propagation:
+          kindOf(v) === "host" ? (v.propagation ?? undefined) : undefined,
+      })),
+    });
+    if (!res.ok) {
+      toast.error(res.error);
+      return false;
+    }
+    setSavedVolumesKey(committedVolumesKey);
+    if (written.length > 0) {
+      setFiles((prev) => {
+        const next = { ...prev };
+        for (const w of written) {
+          const current = next[w.id];
+          if (current?.path !== w.path) continue;
+          next[w.id] = { ...current, saved: w.text, exists: true };
+        }
+        return next;
+      });
+    }
+    return true;
   }
 
   return (
