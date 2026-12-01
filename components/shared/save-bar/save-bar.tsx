@@ -133,6 +133,10 @@ export function SaveBarProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** True while the bar is writing, for fields that should hold still. */
+export const useSaveBarSaving = () =>
+  React.useContext(StateContext)?.phase === "saving";
+
 export function useSaveBarSection({
   dirty,
   problem = null,
