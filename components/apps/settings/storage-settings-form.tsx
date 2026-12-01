@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { useRouter } from "@/lib/nav";
-import { Save } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -11,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
 import { VolumeFields } from "@/components/apps/volume-fields/volume-editor";
 import { StorageFileEditor } from "@/components/apps/storage-file-editor";
@@ -31,8 +28,10 @@ import {
   volumeProblem,
   volumeSetProblem,
 } from "@/lib/apps/volume-model";
-import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import {
+  ChangedDot,
+  useSaveBarSection,
+} from "@/components/shared/save-bar/save-bar";
 import type { VolumeMount } from "@/lib/types/container";
 import type { ComposeMount } from "@/lib/apps/compose-storage";
 import { gql, gqlAction } from "@/lib/graphql-client";
@@ -91,7 +90,22 @@ function errMessage(e: unknown): string {
   return e instanceof Error ? e.message : "Something went wrong";
 }
 
-export function StorageSettingsForm({
+type StorageSettingsProps = React.ComponentProps<typeof StorageSettingsCard>;
+
+export function StorageSettingsForm(
+  props: Omit<StorageSettingsProps, "onDiscard">,
+) {
+  const [generation, setGeneration] = React.useState(0);
+  return (
+    <StorageSettingsCard
+      key={generation}
+      {...props}
+      onDiscard={() => setGeneration((g) => g + 1)}
+    />
+  );
+}
+
+function StorageSettingsCard({
   appId,
   slug,
   volumes: initialVolumes,
@@ -101,7 +115,9 @@ export function StorageSettingsForm({
   canMountHostVolumes,
   canManageFiles,
   containerWorkdir,
+  onDiscard,
 }: {
+  onDiscard: () => void;
   appId: string;
   slug: string;
   volumes: VolumeMount[];
@@ -112,10 +128,7 @@ export function StorageSettingsForm({
   canManageFiles: boolean;
   containerWorkdir?: string | null;
 }) {
-  const router = useRouter();
   const [volumes, setVolumes] = React.useState<VolumeMount[]>(initialVolumes);
-  const [pending, startTransition] = React.useTransition();
-  const [revealProblems, setRevealProblems] = React.useState(false);
   const [files, setFiles] = React.useState<Record<string, StorageFileDraft>>(
     {},
   );
@@ -211,25 +224,25 @@ export function StorageSettingsForm({
   );
   const dirty = currentVolumesKey !== savedVolumesKey || contentDirty;
 
-  function saveVolumes() {
-    for (const v of volumes) {
-      const problem = volumeProblem(v, containerWorkdir);
-      if (problem) {
-        setRevealProblems(true);
-        toast.error(problem.message);
-        return;
-      }
-    }
-    const clash = volumeSetProblem(volumes, containerWorkdir);
-    if (clash) {
-      setRevealProblems(true);
-      toast.error(clash);
-      return;
-    }
-    setRevealProblems(false);
+  const problem =
+    volumes
+      .map((v) => volumeProblem(v, containerWorkdir)?.message)
+      .find(Boolean) ??
+    volumeSetProblem(volumes, containerWorkdir) ??
+    null;
+
+  useSaveBarSection({
+    dirty,
+    problem,
+    anchor: "mounted-storage",
+    save: saveVolumes,
+    discard: onDiscard,
+  });
+
+  async function saveVolumes(): Promise<boolean> {
     const committedVolumesKey = volumesKey(volumes, containerWorkdir);
     const targets = fileTargets;
-    startTransition(async () => {
+    {
       // Files first, so no row is ever saved pointing at a file that isn't there.
       const written: { id: string; path: string; text: string }[] = [];
       if (canManageFiles) {
@@ -249,7 +262,7 @@ export function StorageSettingsForm({
           });
           if (!res.ok) {
             toast.error(`${t.path}: ${res.error}`);
-            return;
+            return false;
           }
           written.push({ id: t.id, path: t.path, text: content });
         }
@@ -279,7 +292,7 @@ export function StorageSettingsForm({
       });
       if (!res.ok) {
         toast.error(res.error);
-        return;
+        return false;
       }
       setSavedVolumesKey(committedVolumesKey);
       if (written.length > 0) {
@@ -293,77 +306,59 @@ export function StorageSettingsForm({
           return next;
         });
       }
-      router.refresh();
-      toast.success(
-        written.length === 0
-          ? "Storage saved - applied on the next production deploy"
-          : `Storage saved, ${written.length === 1 ? "1 file" : `${written.length} files`} written - mounted on the next production deploy`,
-      );
-    });
+      return true;
+    }
   }
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex w-fit items-center gap-2 text-base">
-            Mounted storage
-            <InfoTip
-              content="A Volume is disk space Deplo creates, a File is a config file you write here, a Bind shares a folder already on the server."
-              docs="storage.overview"
-            />
-          </CardTitle>
-        </CardHeader>
-        <form
-          className="contents"
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveVolumes();
+    <Card id="mounted-storage">
+      <CardHeader>
+        <CardTitle className="flex w-fit items-center gap-2 text-base">
+          Mounted storage
+          <InfoTip
+            content="A Volume is disk space Deplo creates, a File is a config file you write here, a Bind shares a folder already on the server."
+            docs="storage.overview"
+          />
+          <ChangedDot show={dirty} />
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <VolumeFields
+          slug={slug}
+          volumes={volumes}
+          composeMounts={composeMounts}
+          composeServices={composeServices}
+          defaultComposeService={defaultComposeService}
+          canMountHostVolumes={canMountHostVolumes}
+          containerWorkdir={containerWorkdir}
+          revealProblems={dirty && problem != null}
+          fileContent={(mount) => {
+            const path = normalizeFilesPath(mount.projectPath);
+            return (
+              <StorageFileEditor
+                path={path}
+                state={files[mount.id]}
+                canManageFiles={canManageFiles}
+                onChange={(text) => setDraft(mount.id, text)}
+                onRetry={() => {
+                  inFlight.current.delete(mount.id);
+                  setFiles((prev) => ({
+                    ...prev,
+                    [mount.id]: loadingFileDraft(path),
+                  }));
+                  void loadFile(mount.id, path);
+                }}
+              />
+            );
           }}
-        >
-          <CardContent>
-            <VolumeFields
-              slug={slug}
-              volumes={volumes}
-              composeMounts={composeMounts}
-              composeServices={composeServices}
-              defaultComposeService={defaultComposeService}
-              canMountHostVolumes={canMountHostVolumes}
-              containerWorkdir={containerWorkdir}
-              revealProblems={revealProblems}
-              fileContent={(mount) => {
-                const path = normalizeFilesPath(mount.projectPath);
-                return (
-                  <StorageFileEditor
-                    path={path}
-                    state={files[mount.id]}
-                    canManageFiles={canManageFiles}
-                    onChange={(text) => setDraft(mount.id, text)}
-                    onRetry={() => {
-                      inFlight.current.delete(mount.id);
-                      setFiles((prev) => ({
-                        ...prev,
-                        [mount.id]: loadingFileDraft(path),
-                      }));
-                      void loadFile(mount.id, path);
-                    }}
-                  />
-                );
-              }}
-              onChange={setVolumes}
-            />
-          </CardContent>
-          <CardFooter className="justify-between border-t border-border pt-4">
-            <DirtyHint dirty={dirty} />
-            <Button size="sm" type="submit" disabled={pending || !dirty}>
-              <Save className="size-4" />
-              Save storage
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
-
-      <UnsavedChangesGuard when={dirty} />
-    </>
+          onChange={setVolumes}
+        />
+      </CardContent>
+      <CardFooter className="border-t border-border pt-4">
+        <p className="text-sm text-muted-foreground">
+          Applied on the next production deploy.
+        </p>
+      </CardFooter>
+    </Card>
   );
 }

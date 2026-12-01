@@ -1,21 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { toast } from "sonner";
-import { History, Save } from "lucide-react";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { History } from "lucide-react";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
 import { Switch } from "@/components/ui/switch";
 import { SettingsDrawer } from "@/components/shared/settings-drawer";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
-import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import {
   GitDeployOptions,
   watchPathsToArray,
 } from "@/components/apps/git-deploy-options";
-import { useRouter } from "@/lib/nav";
 import { gqlAction } from "@/lib/graphql-client";
 import { MAX_ROLLBACK_KEEP } from "@/lib/types/app";
 import type { DocsTopic } from "@/lib/docs";
@@ -33,6 +32,7 @@ export function ReleasesCard({
 }) {
   const {
     autoDeploy,
+    autoDeployChanged,
     toggleAuto,
     autoDeployPossible,
     autoDeployBranch,
@@ -40,49 +40,26 @@ export function ReleasesCard({
     gitOptions,
     setGitOptions,
     triggerDirty,
-    saveSource,
   } = settings;
-  const router = useRouter();
-  const [keepPending, startKeep] = React.useTransition();
-  const pending = settings.pending || keepPending;
 
-  const [keep, setKeep] = React.useState(String(rollbackKeep ?? 0));
-  const [savedKeep, setSavedKeep] = React.useState(String(rollbackKeep ?? 0));
-  const keepDirty = rollbackKeep != null && keep.trim() !== savedKeep;
-  const parsedKeep = Math.min(
-    MAX_ROLLBACK_KEEP,
-    Math.max(0, Math.trunc(Number(keep) || 0)),
-  );
-
-  const showTrigger = autoDeployPossible && repoConfigVisible;
-  const dirty = keepDirty || triggerDirty;
-  const onTag = gitOptions.triggerType === "tag";
-
-  function saveKeep() {
-    startKeep(async () => {
-      const res = await gqlAction(
+  const clamp = (text: string) =>
+    Math.min(MAX_ROLLBACK_KEEP, Math.max(0, Math.trunc(Number(text) || 0)));
+  const keepDraft = useSavedDraft(String(rollbackKeep ?? 0), {
+    anchor: "rollback-keep",
+    save: (text) =>
+      gqlAction(
         `mutation($id: String!, $count: Int!) {
            setAppRollbackKeep(id: $id, count: $count) { id }
          }`,
-        { id: appId, count: parsedKeep },
-      );
-      if (res.ok) {
-        setKeep(String(parsedKeep));
-        setSavedKeep(String(parsedKeep));
-        router.refresh();
-        toast.success(
-          parsedKeep === 0
-            ? "No builds kept on the server"
-            : `Keeping ${parsedKeep} ${parsedKeep === 1 ? "rollback" : "rollbacks"}`,
-        );
-      } else toast.error(res.error);
-    });
-  }
+        { id: appId, count: clamp(text) },
+      ),
+  });
+  const keep = keepDraft.value;
+  const parsedKeep = clamp(keep);
 
-  function save() {
-    if (keepDirty) saveKeep();
-    if (triggerDirty) saveSource();
-  }
+  const showTrigger = autoDeployPossible && repoConfigVisible;
+  const dirty = keepDraft.dirty || triggerDirty || autoDeployChanged;
+  const onTag = gitOptions.triggerType === "tag";
 
   return (
     <>
@@ -95,6 +72,7 @@ export function ReleasesCard({
               content="How new code goes live, and how fast you can go back."
               docs="releases.autoDeploy"
             />
+            <ChangedDot show={dirty} />
           </CardTitle>
         </CardHeader>
 
@@ -115,7 +93,6 @@ export function ReleasesCard({
                 id="deploy-on-push"
                 checked={autoDeploy}
                 onCheckedChange={toggleAuto}
-                disabled={pending}
               />
             </Row>
           )}
@@ -133,11 +110,7 @@ export function ReleasesCard({
                 </>
               }
             >
-              <GitDeployOptions
-                value={gitOptions}
-                onChange={setGitOptions}
-                disabled={pending}
-              />
+              <GitDeployOptions value={gitOptions} onChange={setGitOptions} />
             </SettingsDrawer>
           )}
 
@@ -157,8 +130,7 @@ export function ReleasesCard({
                   min={0}
                   max={MAX_ROLLBACK_KEEP}
                   value={keep}
-                  disabled={pending}
-                  onChange={(e) => setKeep(e.target.value)}
+                  onChange={(e) => keepDraft.set(e.target.value)}
                   className="[appearance:textfield] pr-20 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-medium text-muted-foreground">
@@ -168,19 +140,7 @@ export function ReleasesCard({
             </Row>
           )}
         </div>
-
-        {(rollbackKeep != null || showTrigger) && (
-          <CardFooter className="justify-between border-t border-border pt-4">
-            <DirtyHint dirty={dirty} />
-            <Button onClick={save} disabled={pending || !dirty}>
-              <Save className="size-4" />
-              Save
-            </Button>
-          </CardFooter>
-        )}
       </Card>
-
-      <UnsavedChangesGuard when={keepDirty} />
     </>
   );
 }

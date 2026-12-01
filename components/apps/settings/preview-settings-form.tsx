@@ -1,9 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
-import { Loader2, Save } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,13 +10,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -39,8 +30,11 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
-import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
+import {
+  ChangedDot,
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { SettingRow } from "@/components/shared/setting-row";
 import { gqlAction } from "@/lib/graphql-client";
@@ -71,13 +65,23 @@ export interface PreviewSettingsFormProps {
 }
 
 export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [enabled, setEnabled] = React.useState(props.enabled);
-  const [confirmOff, setConfirmOff] = React.useState(false);
+  const offGate = useConfirmGate();
+  const enabledDraft = useSavedDraft(props.enabled, {
+    anchor: "preview-enabled",
+    save: async (v) => {
+      if (!v && props.activeCount > 0 && !(await offGate.ask())) return null;
+      return gqlAction(
+        `mutation ($appId: ID!, $input: AppPreviewSettingsInput!) {
+          setAppPreviewSettings(appId: $appId, input: $input)
+        }`,
+        { appId: props.appId, input: { enabled: v } },
+      );
+    },
+  });
+  const enabled = enabledDraft.value;
 
-  const initial = React.useMemo(
-    () => ({
+  const draft = useSavedDraft(
+    {
       baseDomain: props.baseDomain ?? "",
       https: props.https,
       maxActive: String(props.maxActive),
@@ -89,78 +93,44 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
       buildDrafts: props.buildDrafts,
       comment: props.comment,
       requiredLabels: props.requiredLabels.join("\n"),
-    }),
-    [props],
-  );
-  const [form, setForm] = React.useState(initial);
-  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
-    setForm((f) => ({ ...f, [k]: v }));
-
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
-  const canHttps = form.baseDomain.trim() !== "";
-
-  function save() {
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation ($appId: ID!, $input: AppPreviewSettingsInput!) {
+    },
+    {
+      anchor: "preview-settings",
+      save: (form) =>
+        gqlAction(
+          `mutation ($appId: ID!, $input: AppPreviewSettingsInput!) {
           setAppPreviewSettings(appId: $appId, input: $input)
         }`,
-        {
-          appId: props.appId,
-          input: {
-            baseDomain: form.baseDomain.trim(),
-            https: canHttps && form.https,
-            maxActive: Number(form.maxActive) || null,
-            ttlDays: Number(form.ttlDays) || null,
-            forkPolicy: form.forkPolicy,
-            serverId: form.serverId,
-            autoDeploy: form.autoDeploy,
-            port: Number(form.port) || null,
-            buildDrafts: form.buildDrafts,
-            comment: form.comment,
-            requiredLabels: form.requiredLabels,
+          {
+            appId: props.appId,
+            input: {
+              baseDomain: form.baseDomain.trim(),
+              https: form.baseDomain.trim() !== "" && form.https,
+              maxActive: Number(form.maxActive) || null,
+              ttlDays: Number(form.ttlDays) || null,
+              forkPolicy: form.forkPolicy,
+              serverId: form.serverId,
+              autoDeploy: form.autoDeploy,
+              port: Number(form.port) || null,
+              buildDrafts: form.buildDrafts,
+              comment: form.comment,
+              requiredLabels: form.requiredLabels,
+            },
           },
-        },
-      );
-      if (res.ok) {
-        toast.success("Pull request settings saved");
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
-
-  function apply(v: boolean) {
-    setEnabled(v);
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation ($appId: ID!, $input: AppPreviewSettingsInput!) {
-          setAppPreviewSettings(appId: $appId, input: $input)
-        }`,
-        { appId: props.appId, input: { enabled: v } },
-      );
-      if (res.ok) {
-        toast.success(
-          v ? "Pull request previews are on" : "Pull request previews are off",
-        );
-        router.refresh();
-      } else {
-        setEnabled(!v);
-        toast.error(res.error);
-      }
-    });
-  }
-
-  function toggle(v: boolean) {
-    if (!v && props.activeCount > 0) return setConfirmOff(true);
-    apply(v);
-  }
+        ),
+    },
+  );
+  const form = draft.value;
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
+    draft.set((f) => ({ ...f, [k]: v }));
+  const canHttps = form.baseDomain.trim() !== "";
 
   const serverName =
     props.servers.find((s) => s.id === props.appServerId)?.name ?? "";
 
   return (
     <div className="space-y-4">
-      <Card>
+      <Card id="preview-enabled">
         <CardContent className="pt-6">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -169,6 +139,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                 <Badge variant="info" className="text-[10px] font-normal">
                   Beta
                 </Badge>
+                <ChangedDot show={enabledDraft.dirty} />
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Every pull request opened against{" "}
@@ -181,8 +152,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
             </div>
             <Switch
               checked={enabled}
-              onCheckedChange={toggle}
-              disabled={pending}
+              onCheckedChange={enabledDraft.set}
               aria-label="Deploy pull requests"
             />
           </div>
@@ -191,10 +161,11 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
 
       <fieldset disabled={!enabled} className="contents">
         <div className={enabled ? "space-y-4" : "space-y-4 opacity-50"}>
-          <Card>
+          <Card id="preview-settings">
             <CardHeader>
-              <CardTitle className="text-base">
+              <CardTitle className="flex w-fit items-center gap-2 text-base">
                 How previews are built
+                <ChangedDot show={draft.dirty} />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -430,25 +401,11 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-
-            <CardFooter className="justify-between border-t border-border pt-4">
-              <DirtyHint dirty={dirty} />
-              <Button size="sm" onClick={save} disabled={pending || !dirty}>
-                {pending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Save className="size-4" />
-                )}
-                Save
-              </Button>
-            </CardFooter>
           </Card>
         </div>
       </fieldset>
 
-      <UnsavedChangesGuard when={dirty} />
-
-      <Dialog open={confirmOff} onOpenChange={setConfirmOff}>
+      <Dialog open={offGate.open} onOpenChange={(o) => !o && offGate.cancel()}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Turn off pull request previews?</DialogTitle>
@@ -462,17 +419,10 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
               : `The ${props.activeCount} previews running now are destroyed, along with their data.`}
           </ConsequenceNote>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOff(false)}>
+            <Button variant="outline" onClick={offGate.cancel}>
               Cancel
             </Button>
-            <Button
-              variant="destructive"
-              disabled={pending}
-              onClick={() => {
-                setConfirmOff(false);
-                apply(false);
-              }}
-            >
+            <Button variant="destructive" onClick={offGate.confirm}>
               Turn off and destroy
             </Button>
           </DialogFooter>

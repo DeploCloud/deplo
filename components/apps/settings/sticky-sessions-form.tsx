@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { UserRoundCheck } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET = /* GraphQL */ `
   mutation ($id: String!, $value: Boolean!) {
@@ -24,31 +23,16 @@ export function StickySessionsForm({
   appId: string;
   enabled: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [enabled, setEnabled] = React.useState(initial);
-
-  function apply(v: boolean) {
-    setEnabled(v);
-    startTransition(async () => {
-      const res = await gqlAction(SET, { id: appId, value: v });
-      if (res.ok) {
-        toast.success(
-          v
-            ? "Each visitor stays on the same replica"
-            : "Visitors are shared between replicas",
-        );
-        router.refresh();
-      } else {
-        setEnabled(!v);
-        toast.error(res.error);
-      }
-    });
-  }
+  const draft = useSavedDraft(initial, {
+    anchor: "sticky-sessions",
+    save: (value) => gqlAction(SET, { id: appId, value }),
+  });
+  const enabled = draft.value;
 
   return (
     <FeatureRow
       id="sticky-sessions"
+      changed={draft.dirty}
       icon={UserRoundCheck}
       title="Keep each visitor on the same replica"
       info="For an app that remembers a visitor in its own memory. Uses a cookie."
@@ -57,8 +41,7 @@ export function StickySessionsForm({
       control={
         <Switch
           checked={enabled}
-          onCheckedChange={apply}
-          disabled={pending}
+          onCheckedChange={draft.set}
           aria-label="Keep each visitor on the same replica"
         />
       }

@@ -1,5 +1,6 @@
 "use client";
 
+import { FLOATING_BAR } from "@/components/shared/floating-bar";
 import * as React from "react";
 import { useFlatPathname, useRouter, useSearchParams } from "@/lib/nav";
 import { toast } from "sonner";
@@ -443,7 +444,7 @@ export function DeploymentsTable({
       )}
 
       {selectedCount > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-6">
+        <div className={FLOATING_BAR}>
           <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80">
             <span className="text-sm font-medium whitespace-nowrap">
               {selectedCount} selected
