@@ -31,26 +31,33 @@ export async function listDevBuilds(
   branch: string,
   init: RequestInit,
 ): Promise<DevBuild[] | { error: string }> {
-  const q = new URLSearchParams({
+  const get = (path: string) =>
+    fetch(`https://api.github.com/repos/${DEPLO_REPO}/${path}`, {
+      headers: GH_HEADERS,
+      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
+      ...init,
+    });
+  const runsQuery = new URLSearchParams({
     branch,
     event: "push",
     status: "success",
     per_page: "30",
   });
-  const res = await fetch(
-    `https://api.github.com/repos/${DEPLO_REPO}/actions/workflows/lint.yml/runs?${q}`,
-    {
-      headers: GH_HEADERS,
-      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
-      ...init,
-    },
+  // A run outlives a force-push, so only a commit still on the branch counts.
+  const [runs, commits] = await Promise.all([
+    get(`actions/workflows/lint.yml/runs?${runsQuery}`),
+    get(`commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`),
+  ]);
+  if (runs.status === 404 || commits.status === 404) return [];
+  for (const res of [runs, commits])
+    if (!res.ok) return { error: describeFailure(res) };
+  const onBranch = new Set(
+    ((await commits.json()) as { sha?: string }[] | null)?.map((c) => c.sha),
   );
-  if (res.status === 404) return [];
-  if (!res.ok) return { error: describeFailure(res) };
-  const runs =
-    ((await res.json()) as { workflow_runs?: LintRun[] } | null)
+  const lint =
+    ((await runs.json()) as { workflow_runs?: LintRun[] } | null)
       ?.workflow_runs ?? [];
-  return devBuildsOf(runs);
+  return devBuildsOf(lint).filter((b) => onBranch.has(b.sha));
 }
 
 export function devBuildsOf(runs: LintRun[]): DevBuild[] {
