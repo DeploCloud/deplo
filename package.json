@@ -1,6 +1,6 @@
 {
   "name": "deplo",
-  "version": "0.8.4-canary.15",
+  "version": "0.8.4-canary.16",
   "deplo": {
     "agent": "0.5.5-canary.5",
     "agentMin": "0.5.1-canary.10",
