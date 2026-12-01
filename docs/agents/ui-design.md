@@ -11,6 +11,14 @@
   Show it at the bottom of the viewport only while rows are selected, never as an inline toolbar.
   Keep only one ENV section selected at a time so App variables and preview overrides cannot overlap.
 
+- **A page saves through ONE bar.** Every setting on a page - field, switch, select, picture - is
+  a draft until the floating save bar (`components/shared/save-bar/save-bar.tsx`) saves it:
+  register the section with `useSavedDraft` (one value) or `useSaveBarSection` (anything else),
+  mark its title with `ChangedDot`, and never give a card its own Save. A confirm a setting needs
+  opens from its `save` (`useConfirmGate`). Only a dialog, a wizard and a create flow keep their
+  own button; `tests/save-bar.test.ts` holds the line. Any other bottom-centred bar takes
+  `FLOATING_BAR`, so it clears the phone's tab bar and stacks above the save bar.
+
 - **Default is RSC**; `"use client"` is leaf-ish (state/effects/forms). RSC pages `await`
   `lib/data`/`lib/auth`/`lib/membership` and pass plain props down.
 - **Mutations go through GraphQL, not server actions.** Use `lib/graphql-client.ts` (`gql`,
