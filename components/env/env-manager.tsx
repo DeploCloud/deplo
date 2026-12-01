@@ -140,38 +140,37 @@ export function EnvManager({
     );
   }
 
-  function saveDrafts(list: Draft[]) {
-    const before = drafts;
-    setDrafts([]);
-    void (async () => {
-      type AddResult = {
-        added: number;
-        skippedSecrets: number;
-        autoLinked: AutoLinked[];
-      };
-      const res = await gqlAction<{ addEnv: AddResult }, AddResult>(
-        `mutation($appId: String!, $entries: [EnvEntryInput!]!) {
+  async function saveDrafts(list: Draft[]): Promise<boolean> {
+    type AddResult = {
+      added: number;
+      skippedSecrets: number;
+      autoLinked: AutoLinked[];
+    };
+    const res = await gqlAction<{ addEnv: AddResult }, AddResult>(
+      `mutation($appId: String!, $entries: [EnvEntryInput!]!) {
           addEnv(appId: $appId, entries: $entries) {
             added skippedSecrets autoLinked { key database }
           }
         }`,
-        {
-          appId,
-          entries: list.map((d) => ({
-            key: d.key.trim(),
-            value: d.value,
-            note: d.note?.trim() || undefined,
-            secret: d.secret || undefined,
-          })),
-        },
-        (d) => d.addEnv,
-      );
-      if (!res.ok || res.data == null) {
-        setDrafts(before);
-        if (!res.ok) toast.error(res.error);
-        return;
-      }
-      const { added, skippedSecrets, autoLinked } = res.data;
+      {
+        appId,
+        entries: list.map((d) => ({
+          key: d.key.trim(),
+          value: d.value,
+          note: d.note?.trim() || undefined,
+          secret: d.secret || undefined,
+        })),
+      },
+      (d) => d.addEnv,
+    );
+    if (!res.ok || res.data == null) {
+      if (!res.ok) toast.error(res.error);
+      return false;
+    }
+    setDrafts([]);
+    const { added, skippedSecrets, autoLinked } = res.data;
+    // The bar says Saved; a toast only for what it can't say.
+    if (skippedSecrets > 0 || autoLinked.length > 0)
       savedToast(
         skippedSecrets > 0
           ? `Added ${added} variable(s), ${skippedSecrets} secret(s) skipped`
@@ -180,8 +179,8 @@ export function EnvManager({
             : `Added ${added} variables`,
         autoLinked,
       );
-      router.refresh();
-    })();
+    router.refresh();
+    return true;
   }
 
   function toggleOpen(key: string) {
