@@ -13,7 +13,12 @@ import {
   TEAM_A,
 } from "../identity-test-helpers";
 import { setExperiment } from "../experiments";
-import { applyDeploUpdate, updateTarget, type UpdateInfo } from "../updates";
+import {
+  applyDeploUpdate,
+  getUpdateInfo,
+  updateTarget,
+  type UpdateInfo,
+} from "../updates";
 import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
 import {
   developerMode,
@@ -233,6 +238,43 @@ describe("developer mode", () => {
       await assert.rejects(
         asUser(ADMIN, () => applyDeploUpdate(A)),
         /not the one developer mode offers/,
+      );
+    } finally {
+      capture.restore();
+    }
+  });
+
+  test("Updates names the branch it follows and its newest commit that passed lint", async () => {
+    await asUser(ADMIN, () => setExperiment("canary", true));
+    await asUser(ADMIN, () => setDeveloperMode(true));
+    const capture = captureFetch((url) =>
+      url.includes("/actions/workflows/lint.yml/runs")
+        ? json({
+            workflow_runs: [
+              {
+                head_sha: B,
+                head_commit: {
+                  message: "b",
+                  timestamp: "2026-12-01T12:00:00Z",
+                },
+              },
+              {
+                head_sha: A,
+                head_commit: {
+                  message: "a",
+                  timestamp: "2026-12-01T10:00:00Z",
+                },
+              },
+            ],
+          })
+        : json([]),
+    );
+    try {
+      const info = await getUpdateInfo();
+      assert.equal(info.devBranch, "main");
+      assert.equal(info.devNewest, B);
+      assert.ok(
+        capture.calls.some((c) => c.url.includes("lint.yml/runs?branch=main")),
       );
     } finally {
       capture.restore();
