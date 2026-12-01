@@ -36,7 +36,10 @@ import {
   type TeamOption,
 } from "@/components/servers/server-team-access";
 import { TimezonePicker } from "@/components/servers/timezone-picker";
-import type { ServerRole } from "@/components/servers/server-role-options";
+import {
+  SERVER_ROLES,
+  type ServerRole,
+} from "@/components/servers/server-role-options";
 import {
   concurrencyValue,
   rebaseDraft,
@@ -48,7 +51,6 @@ import {
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import { HOST_INFO_FIELDS, type HostInfo, type Reading } from "./host-info";
-import { ROLE_LABELS } from "./overview-tab";
 import { RemoveServerRow } from "./remove-server";
 import type { ServerSummary } from "./server-detail-tabs";
 
@@ -253,7 +255,7 @@ export function SettingsTab({
         </SettingItem>
         <SettingItem
           icon={Hammer}
-          title="Runs"
+          title="What this server is for"
           info="A server that only builds compiles for apps on your other servers, so those can stay small."
           docs="build.serversHowItWorks"
           control={
@@ -262,18 +264,21 @@ export function SettingsTab({
               onValueChange={(v) => set("role", v as ServerRole)}
               disabled={pending}
             >
-              <SelectTrigger className="w-56" aria-label="Runs">
+              <SelectTrigger
+                className="w-56"
+                aria-label="What this server is for"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(Object.keys(ROLE_LABELS) as ServerRole[]).map((role) => (
+                {SERVER_ROLES.map((role) => (
                   <SelectItem
-                    key={role}
-                    value={role}
-                    disabled={stuckOnStorage && role !== "storage"}
+                    key={role.id}
+                    value={role.id}
+                    disabled={stuckOnStorage && role.id !== "storage"}
                   >
-                    {ROLE_LABELS[role]}
-                    {role === "build" && <BetaChip />}
+                    {role.title}
+                    {role.beta && <BetaChip />}
                   </SelectItem>
                 ))}
               </SelectContent>

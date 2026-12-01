@@ -30,6 +30,10 @@ import { StatusDot } from "@/components/shared/status-badge";
 import { HostUnavailable } from "@/components/servers/host-unavailable";
 import { AgentUpdateStatus } from "@/components/servers/agent-update-status";
 import { DB_NAMES } from "@/components/storage/db-engines";
+import {
+  SERVER_ROLES,
+  type ServerRole,
+} from "@/components/servers/server-role-options";
 import { useRouter } from "@/lib/nav";
 import { cn, formatBytes } from "@/lib/utils";
 import type { ServerUsage } from "@/lib/types/server";
@@ -41,11 +45,8 @@ import { useInstallCommand } from "./install-command";
 import type { Reading } from "./host-info";
 import type { HostReading, ServerSummary } from "./server-detail-tabs";
 
-export const ROLE_LABELS = {
-  everything: "Apps and their builds",
-  build: "Builds only",
-  storage: "Backups only",
-} as const;
+export const roleTitle = (role: ServerRole) =>
+  SERVER_ROLES.find((r) => r.id === role)?.title ?? role;
 
 export function OverviewTab({
   server,
@@ -342,8 +343,8 @@ function Details({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
         <dl className="divide-y divide-border">
-          <Fact label="Runs">
-            <Bone loading={loading}>{ROLE_LABELS[server.role]}</Bone>
+          <Fact label="What it's for">
+            <Bone loading={loading}>{roleTitle(server.role)}</Bone>
           </Fact>
           <Fact label="Who can deploy">
             <Bone loading={loading}>{access}</Bone>
