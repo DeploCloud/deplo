@@ -3,9 +3,9 @@
 import * as React from "react";
 import {
   ArrowRight,
-  ChevronDown,
   Cpu,
   HardDrive,
+  Info,
   KeyRound,
   MemoryStick,
   RefreshCw,
@@ -14,6 +14,14 @@ import {
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Bone } from "@/components/ui/skeleton";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -30,6 +38,7 @@ import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import { AgentVersionBadge, agentBadge } from "../agent-version-badge";
 import { HostClock } from "./host-clock";
 import { useInstallCommand } from "./install-command";
+import type { Reading } from "./host-info";
 import type { HostReading, ServerSummary } from "./server-detail-tabs";
 
 export const ROLE_LABELS = {
@@ -363,42 +372,6 @@ function Details({
               </Fact>
             </>
           )}
-          {more && info && (
-            <>
-              <Fact label="Processor model">{info.cpuModel || "-"}</Fact>
-              <Fact label="Threads">
-                {info.cpuThreads > 0 ? String(info.cpuThreads) : "-"}
-              </Fact>
-              <Fact label="Memory">{formatBytes(info.memTotalBytes)}</Fact>
-              <Fact label="Disk">
-                {`${formatBytes(info.diskUsedBytes)} of ${formatBytes(info.diskTotalBytes)} used`}
-              </Fact>
-              <Fact label="Kernel">
-                <span className="font-mono">{info.kernel || "-"}</span>
-              </Fact>
-              <Fact label="Docker">
-                <span className="font-mono">{info.dockerVersion || "-"}</span>
-              </Fact>
-              <Fact
-                label={
-                  <span className="flex items-center gap-1">
-                    Docker data
-                    <InfoTip
-                      content="Where images and volumes are stored. On a server with a separate data disk this is not the main filesystem."
-                      docs="servers.advanced"
-                    />
-                  </span>
-                }
-              >
-                <span className="font-mono">{info.dockerRootDir || "-"}</span>
-              </Fact>
-              {host.reading && (
-                <Fact label="Clock">
-                  <HostClock reading={host.reading} />
-                </Fact>
-              )}
-            </>
-          )}
         </dl>
         {host.error && (
           <HostUnavailable what="Host details" reason={host.error} />
@@ -419,16 +392,10 @@ function Details({
               variant="ghost"
               size="sm"
               className="-ml-2 text-muted-foreground"
-              onClick={() => setMore((m) => !m)}
-              aria-expanded={more}
+              onClick={() => setMore(true)}
             >
-              <ChevronDown
-                className={cn(
-                  "size-4 transition-transform",
-                  more && "rotate-180",
-                )}
-              />
-              {more ? "Fewer details" : "More details"}
+              <Info className="size-4" />
+              More details
             </Button>
           )}
           {host.error && (
@@ -447,6 +414,91 @@ function Details({
           )}
         </div>
       </CardContent>
+      {host.reading && (
+        <MachineDialog
+          name={server.name}
+          host={host}
+          reading={host.reading}
+          open={more}
+          onOpenChange={setMore}
+        />
+      )}
     </Card>
+  );
+}
+
+/** Everything else the agent read about the machine. */
+function MachineDialog({
+  name,
+  host,
+  reading,
+  open,
+  onOpenChange,
+}: {
+  name: string;
+  host: HostReading;
+  reading: Reading;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { info } = reading;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>About {name}</DialogTitle>
+          <DialogDescription>
+            What this machine is running, read from the server just now.
+          </DialogDescription>
+        </DialogHeader>
+        <dl className="divide-y divide-border">
+          <Fact label="Processor">{info.cpuModel || "-"}</Fact>
+          <Fact label="Cores">
+            {info.cpuThreads > 0
+              ? `${info.cpuCores} cores, ${info.cpuThreads} threads`
+              : `${info.cpuCores} cores`}
+          </Fact>
+          <Fact label="Memory">{formatBytes(info.memTotalBytes)}</Fact>
+          <Fact label="Disk">
+            {`${formatBytes(info.diskUsedBytes)} of ${formatBytes(info.diskTotalBytes)} used`}
+          </Fact>
+          <Fact label="Kernel">
+            <span className="font-mono">{info.kernel || "-"}</span>
+          </Fact>
+          <Fact label="Docker">
+            <span className="font-mono">{info.dockerVersion || "-"}</span>
+          </Fact>
+          <Fact
+            label={
+              <span className="flex items-center gap-1">
+                Docker data
+                <InfoTip
+                  content="Where images and volumes are stored. On a server with a separate data disk this is not the main filesystem."
+                  docs="servers.advanced"
+                />
+              </span>
+            }
+          >
+            <span className="font-mono">{info.dockerRootDir || "-"}</span>
+          </Fact>
+          <Fact label="Clock">
+            <HostClock reading={reading} />
+          </Fact>
+        </dl>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={host.retry}
+            disabled={host.loading}
+          >
+            <RefreshCw
+              className={cn("size-4", host.loading && "animate-spin")}
+            />
+            Refresh
+          </Button>
+          <Button onClick={() => onOpenChange(false)}>Done</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
