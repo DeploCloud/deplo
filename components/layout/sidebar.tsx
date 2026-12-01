@@ -4,12 +4,7 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 
 import { useFlatPathname } from "@/lib/nav";
-import {
-  BookOpen,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
 import { DeploLogo, DeploMark } from "@/components/logo";
 import { sidebarMenuFor } from "@/components/layout/nav-config/active-route";
 import { NavLabel, SidebarNav, SubmenuChevron } from "./sidebar-nav";
@@ -25,7 +20,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { docsUrl } from "@/lib/docs";
 
 const FADE = "transition-opacity duration-200";
 
@@ -133,37 +127,20 @@ export function Sidebar({
         <hr className="mx-2 border-t border-sidebar-border" />
         <div className="space-y-0.5 p-2">
           {menu === "main" && (
-            <>
-              <Tooltip delayDuration={tipDelay}>
-                <TooltipTrigger asChild>
-                  <Link
-                    href="/settings"
-                    aria-label="Settings"
-                    className={FOOTER_LINK}
-                  >
-                    <Settings className="size-4 shrink-0 group-hover:text-foreground" />
-                    <NavLabel hidden={rail}>Settings</NavLabel>
-                    <SubmenuChevron hidden={rail} />
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent side="right">Settings</TooltipContent>
-              </Tooltip>
-              <Tooltip delayDuration={tipDelay}>
-                <TooltipTrigger asChild>
-                  <a
-                    href={docsUrl("docs.home")}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Documentation"
-                    className={FOOTER_LINK}
-                  >
-                    <BookOpen className="size-4 shrink-0 group-hover:text-foreground" />
-                    <NavLabel hidden={rail}>Documentation</NavLabel>
-                  </a>
-                </TooltipTrigger>
-                <TooltipContent side="right">Documentation</TooltipContent>
-              </Tooltip>
-            </>
+            <Tooltip delayDuration={tipDelay}>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/settings"
+                  aria-label="Settings"
+                  className={FOOTER_LINK}
+                >
+                  <Settings className="size-4 shrink-0 group-hover:text-foreground" />
+                  <NavLabel hidden={rail}>Settings</NavLabel>
+                  <SubmenuChevron hidden={rail} />
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right">Settings</TooltipContent>
+            </Tooltip>
           )}
           <Tooltip delayDuration={tipDelay}>
             <TooltipTrigger asChild>
