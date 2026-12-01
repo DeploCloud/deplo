@@ -2,21 +2,23 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { Plus, TriangleAlert, Trash2 } from "lucide-react";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import { ConfirmAction } from "@/components/shared/confirm-action";
+import {
+  ChangedDot,
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { languageForPath } from "@/components/apps/editor-language";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
@@ -81,56 +83,52 @@ export function DatabaseConfigFiles({
   // `DB_DATA_DIRS` sits next to the compose renderer, which is server-only, so the page passes it in.
   dataDir: string;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [rows, setRows] = React.useState<Row[]>(() => toRows(db.mounts));
-  const suggestion = SUGGESTION[db.type] ?? {
-    filePath: "engine.conf",
-    mountPath: "/etc/engine.conf",
-  };
-
-  const saved = React.useMemo(() => JSON.stringify(db.mounts), [db.mounts]);
-
-  const current = JSON.stringify(
-    rows.map((r) => ({
-      filePath: r.filePath.trim(),
-      content: r.content,
-      mountPath: r.mountPath.trim(),
-    })),
+  const mountsKey = JSON.stringify(db.mounts);
+  const serverRows = React.useMemo(
+    () => toRows(JSON.parse(mountsKey) as DatabaseDTO["mounts"]),
+    [mountsKey],
   );
-  const dirty = current !== saved;
-  const problems = rows.map((r) => problemFor(r, dataDir));
-  const blocked = problems.some(Boolean);
-
-  const update = (key: string, patch: Partial<Row>) =>
-    setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
-
-  function save() {
-    startTransition(async () => {
-      const res = await gqlAction(
+  const restart = useConfirmGate();
+  const draft = useSavedDraft(serverRows, {
+    anchor: "db-config-files",
+    problem: (rs) =>
+      rs.map((r) => problemFor(r, dataDir)).find(Boolean) ?? null,
+    save: async (rs) => {
+      if (!(await restart.ask())) return null;
+      return gqlAction(
         `mutation($id: String!, $mounts: [DatabaseMountInput!]!) {
           setDatabaseMounts(id: $id, mounts: $mounts) { id }
         }`,
         {
           id: db.id,
-          mounts: rows.map((r) => ({
+          mounts: rs.map((r) => ({
             filePath: r.filePath.trim(),
             content: r.content,
             mountPath: r.mountPath.trim(),
           })),
         },
       );
-      if (res.ok) {
-        toast.success("Config files saved and applied");
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
+    },
+  });
+  const rows = draft.value;
+  const setRows = draft.set;
+  const suggestion = SUGGESTION[db.type] ?? {
+    filePath: "engine.conf",
+    mountPath: "/etc/engine.conf",
+  };
+
+  const problems = rows.map((r) => problemFor(r, dataDir));
+
+  const update = (key: string, patch: Partial<Row>) =>
+    setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   return (
-    <Card>
+    <Card id="db-config-files">
       <CardHeader>
-        <CardTitle className="text-base">Config files</CardTitle>
+        <CardTitle className="flex w-fit items-center gap-2 text-base">
+          Config files
+          <ChangedDot show={draft.dirty} />
+        </CardTitle>
         <CardDescription>
           Files Deplo writes next to the database and mounts into its container.
           Saving applies them: the container is{" "}
@@ -245,12 +243,14 @@ export function DatabaseConfigFiles({
           Add file
         </Button>
       </CardContent>
-      <CardFooter className="justify-between">
-        <DirtyHint dirty={dirty} />
-        <Button onClick={save} disabled={pending || !dirty || blocked}>
-          Save and apply
-        </Button>
-      </CardFooter>
+      <ConfirmAction
+        {...restart.confirmProps}
+        title="Apply the config files?"
+        description="Deplo writes the files and recreates the database's container."
+        consequence="The database restarts, so connected apps lose their connection for a few seconds."
+        confirmLabel="Save and restart"
+        variant="default"
+      />
     </Card>
   );
 }

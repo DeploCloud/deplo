@@ -7,9 +7,8 @@ import {
 } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
 import { toast } from "sonner";
-import { useRouter } from "@/lib/nav";
-import { Save, Image as ImageIcon } from "lucide-react";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Image as ImageIcon } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,58 +25,37 @@ import {
   ImageCropDialog,
   isCroppableLogo,
 } from "@/components/shared/image-crop-dialog";
-import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { formatBytes } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 
 export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
-  const router = useRouter();
-  const [name, setName] = React.useState(db.name);
-  const [logo, setLogo] = React.useState<string | null>(db.logo);
   const [picked, setPicked] = React.useState<File | null>(null);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
-  const [pending, startTransition] = React.useTransition();
 
-  const [savedName, setSavedName] = React.useState(db.name);
-  const nameDirty = name.trim() !== savedName;
-
-  function saveName() {
-    const previous = savedName;
-    const next = name.trim();
-    setSavedName(next);
-    setName(next);
-    startTransition(async () => {
-      const res = await gqlAction(
+  const name = useSavedDraft(db.name, {
+    anchor: "db-name-row",
+    problem: (v) => (v.trim() ? null : "The database needs a name"),
+    save: (v) =>
+      gqlAction(
         `mutation($id: String!, $name: String!) { renameDatabase(id: $id, name: $name) { id name } }`,
-        { id: db.id, name: next },
-      );
-      if (res.ok) toast.success("Database renamed");
-      else {
-        setSavedName(previous);
-        toast.error(res.error);
-      }
-      router.refresh();
-    });
-  }
-
-  function saveLogo(next: string | null) {
-    const previous = logo;
-    setLogo(next);
-    startTransition(async () => {
-      const res = await gqlAction(
+        { id: db.id, name: v.trim() },
+      ),
+  });
+  const logoDraft = useSavedDraft(db.logo, {
+    anchor: "db-logo",
+    save: (v) =>
+      gqlAction(
         `mutation($id: String!, $logo: String) { updateDatabaseLogo(id: $id, logo: $logo) { id } }`,
-        { id: db.id, logo: next },
-      );
-      if (res.ok) toast.success(next ? "Logo updated" : "Logo cleared");
-      else {
-        setLogo(previous);
-        toast.error(res.error);
-      }
-      router.refresh();
-    });
-  }
+        { id: db.id, logo: v },
+      ),
+  });
+  const logo = logoDraft.value;
+  const saveLogo = logoDraft.set;
 
   async function pickLogo(file: File) {
     if (
@@ -114,12 +92,15 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
     <>
       <Card>
         <CardContent className="space-y-6 pt-6">
-          <div className="space-y-3">
-            <FieldLabel
-              info={`Shown for this database on the dashboard. Defaults to the ${engine} logo - upload an image to use your own`}
-            >
-              Logo
-            </FieldLabel>
+          <div id="db-logo" className="space-y-3">
+            <div className="flex items-center gap-2">
+              <FieldLabel
+                info={`Shown for this database on the dashboard. Defaults to the ${engine} logo - upload an image to use your own`}
+              >
+                Logo
+              </FieldLabel>
+              <ChangedDot show={logoDraft.dirty} />
+            </div>
             <div className="flex flex-wrap items-center gap-4">
               {loading ? (
                 <Skeleton className="size-12 shrink-0 rounded-md" />
@@ -131,7 +112,6 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
                   variant="outline"
                   size="sm"
                   onClick={() => logoInputRef.current?.click()}
-                  disabled={pending}
                 >
                   <ImageIcon className="size-4" />
                   {logo ? "Replace image" : "Upload image"}
@@ -142,7 +122,6 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
                     size="sm"
                     className="text-muted-foreground"
                     onClick={() => saveLogo(null)}
-                    disabled={pending}
                   >
                     Remove
                   </Button>
@@ -180,13 +159,23 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
             />
           </div>
 
-          <div className="max-w-md space-y-2 border-t border-border pt-6">
-            <Label htmlFor="db-name">Database name</Label>
+          <div
+            id="db-name-row"
+            className="max-w-md space-y-2 border-t border-border pt-6"
+          >
+            <Label htmlFor="db-name" className="flex items-center gap-2">
+              Database name
+              <ChangedDot show={name.dirty} />
+            </Label>
             <Input
               id="db-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={name.value}
+              onChange={(e) => name.set(e.target.value)}
+              aria-invalid={name.problem != null}
             />
+            {name.problem && (
+              <p className="text-sm text-destructive">{name.problem}</p>
+            )}
             <p className="text-xs text-muted-foreground">
               A label for the dashboard. The connection string keeps pointing at{" "}
               <code className="font-mono">
@@ -197,20 +186,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
             </p>
           </div>
         </CardContent>
-        <CardFooter className="justify-between border-t border-border pt-4">
-          <DirtyHint dirty={nameDirty} />
-          <Button
-            size="sm"
-            onClick={saveName}
-            disabled={pending || !nameDirty || !name.trim()}
-          >
-            <Save className="size-4" />
-            Save name
-          </Button>
-        </CardFooter>
       </Card>
-
-      <UnsavedChangesGuard when={nameDirty} />
     </>
   );
 }

@@ -1,81 +1,68 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { TriangleAlert } from "lucide-react";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { DbVersionInput } from "@/components/storage/db-version-input";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 
 export function DatabaseImageSettings({ db }: { db: DatabaseDTO }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [version, setVersion] = React.useState(db.version);
-  const [customImage, setCustomImage] = React.useState(db.customImage ?? "");
-  const [customCommand, setCustomCommand] = React.useState(
-    db.customCommand ?? "",
+  const draft = useSavedDraft(
+    {
+      version: db.version,
+      customImage: db.customImage ?? "",
+      customCommand: db.customCommand ?? "",
+    },
+    {
+      anchor: "db-image",
+      save: (d) =>
+        gqlAction(
+          `mutation($id: String!, $input: UpdateDatabaseImageInput!) {
+          updateDatabaseImage(id: $id, input: $input) { id }
+        }`,
+          {
+            id: db.id,
+            input: {
+              version: d.version.trim() || db.version,
+              customImage: d.customImage.trim() || null,
+              customCommand: d.customCommand.trim() || null,
+            },
+          },
+        ),
+    },
   );
-
-  const saved = React.useMemo(
-    () =>
-      JSON.stringify([
-        db.version,
-        db.customImage ?? "",
-        db.customCommand ?? "",
-      ]),
-    [db.version, db.customImage, db.customCommand],
-  );
-  const current = JSON.stringify([
-    version.trim(),
-    customImage.trim(),
-    customCommand.trim(),
-  ]);
-  const dirty = current !== saved;
+  const { version, customImage, customCommand } = draft.value;
+  const setVersion = (v: string) => draft.set((d) => ({ ...d, version: v }));
+  const setCustomImage = (v: string) =>
+    draft.set((d) => ({ ...d, customImage: v }));
+  const setCustomCommand = (v: string) =>
+    draft.set((d) => ({ ...d, customCommand: v }));
 
   const redisCommandRisk =
     db.type === "redis" &&
     customCommand.trim() !== "" &&
     !customCommand.includes("--requirepass");
 
-  function save() {
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation($id: String!, $input: UpdateDatabaseImageInput!) {
-          updateDatabaseImage(id: $id, input: $input) { id }
-        }`,
-        {
-          id: db.id,
-          input: {
-            version: version.trim() || db.version,
-            customImage: customImage.trim() || null,
-            customCommand: customCommand.trim() || null,
-          },
-        },
-      );
-      if (res.ok) {
-        toast.success("Image settings saved - Redeploy to apply");
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
-
   return (
-    <Card>
+    <Card id="db-image">
       <CardHeader>
-        <CardTitle className="text-base">Image & command</CardTitle>
+        <CardTitle className="flex w-fit items-center gap-2 text-base">
+          Image & command
+          <ChangedDot show={draft.dirty} />
+        </CardTitle>
         <CardDescription>
           Override the engine image or its start command. Changes apply on the
           next <strong className="font-medium text-foreground">Redeploy</strong>
@@ -151,12 +138,6 @@ export function DatabaseImageSettings({ db }: { db: DatabaseDTO }) {
           )}
         </div>
       </CardContent>
-      <CardFooter className="justify-between">
-        <DirtyHint dirty={dirty} />
-        <Button onClick={save} disabled={pending || !dirty}>
-          Save changes
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +12,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import {
   isValidExposePort,
   MIN_USER_PORT,
@@ -21,20 +21,39 @@ import {
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 
 export function useDatabaseExposure(db: DatabaseDTO) {
-  const router = useRouter();
   const [pending, startTransition] = React.useTransition();
-  const [exposed, setExposed] = React.useState(db.exposedPublicly);
-  const [port, setPort] = React.useState(
-    db.exposedPort ? String(db.exposedPort) : "",
-  );
   const [generating, setGenerating] = React.useState(false);
-
+  const draft = useSavedDraft(
+    {
+      exposed: db.exposedPublicly,
+      port: db.exposedPort ? String(db.exposedPort) : "",
+    },
+    {
+      anchor: "db-exposure",
+      problem: (d) =>
+        d.exposed && !isValidExposePort(Number.parseInt(d.port, 10))
+          ? `Pick a port between ${MIN_USER_PORT} and ${MAX_PORT}, or click Generate.`
+          : null,
+      save: (d) =>
+        gqlAction(
+          `mutation($id: String!, $input: UpdateDatabaseInput!) {
+          updateDatabase(id: $id, input: $input) { id }
+        }`,
+          {
+            id: db.id,
+            input: {
+              exposedPublicly: d.exposed,
+              exposedPort: d.exposed ? Number.parseInt(d.port, 10) : null,
+            },
+          },
+        ),
+    },
+  );
+  const { exposed, port } = draft.value;
+  const setExposed = (v: boolean) => draft.set((d) => ({ ...d, exposed: v }));
+  const setPort = (v: string) => draft.set((d) => ({ ...d, port: v }));
   const parsedPort = Number.parseInt(port, 10);
   const portValid = isValidExposePort(parsedPort);
-  const dirty =
-    exposed !== db.exposedPublicly ||
-    (exposed && parsedPort !== db.exposedPort);
-  const ready = !exposed || portValid;
 
   function generate(serverId?: string) {
     setGenerating(true);
@@ -50,27 +69,6 @@ export function useDatabaseExposure(db: DatabaseDTO) {
     });
   }
 
-  function save() {
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation($id: String!, $input: UpdateDatabaseInput!) {
-          updateDatabase(id: $id, input: $input) { id }
-        }`,
-        {
-          id: db.id,
-          input: {
-            exposedPublicly: exposed,
-            exposedPort: exposed ? parsedPort : null,
-          },
-        },
-      );
-      if (res.ok) {
-        toast.success("Database updated");
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
-
   return {
     exposed,
     setExposed,
@@ -78,12 +76,10 @@ export function useDatabaseExposure(db: DatabaseDTO) {
     setPort,
     parsedPort,
     portValid,
-    dirty,
-    ready,
+    dirty: draft.dirty,
     pending,
     generating,
     generate,
-    save,
   };
 }
 
