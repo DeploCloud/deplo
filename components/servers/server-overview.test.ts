@@ -93,6 +93,8 @@ test("Overview shows usage, what runs here and the details, no settings", () => 
   assert.ok(html.includes("Details"));
   assert.ok(html.includes("Server agent"));
   assert.ok(html.includes("Up to date"));
+  assert.ok(html.includes("What it&#x27;s for"));
+  assert.ok(html.includes("Everything"), "the role keeps its one name");
   assert.ok(html.includes("Alpha"), "who can deploy names the one team");
   assert.ok(!html.includes('id="server-name"'));
 });
@@ -108,6 +110,7 @@ test("Settings holds every setting, with no save bar until a change", () => {
     assert.match(html, /id="server-name"[^>]*value="Main"/);
     assert.match(html, /id="deploy-concurrency"[^>]*value="2"/);
     assert.ok(html.includes("Who can deploy"));
+    assert.ok(html.includes("What this server is for"));
     assert.ok(html.includes("Build for other servers"));
     assert.ok(html.includes("Free domains point at"));
     assert.ok(html.includes("Remove server"));
