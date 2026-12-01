@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { CopyPlus } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import type { DatabaseStandby } from "@/lib/data/databases/standby";
 
 const SET = /* GraphQL */ `
@@ -27,31 +26,16 @@ export function DatabaseStandbyForm({
   standby: DatabaseStandby;
   disabled?: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [enabled, setEnabled] = React.useState(standby.enabled);
-
-  function apply(v: boolean) {
-    setEnabled(v);
-    startTransition(async () => {
-      const res = await gqlAction(SET, { id: databaseId, enabled: v });
-      if (res.ok) {
-        toast.success(
-          v
-            ? "A standby copy is being made on another server"
-            : "The standby copy was removed",
-        );
-        router.refresh();
-      } else {
-        setEnabled(!v);
-        toast.error(res.error);
-      }
-    });
-  }
+  const draft = useSavedDraft(standby.enabled, {
+    anchor: "standby",
+    save: (v) => gqlAction(SET, { id: databaseId, enabled: v }),
+  });
+  const enabled = draft.value;
 
   return (
     <FeatureRow
       id="standby"
+      changed={draft.dirty}
       icon={CopyPlus}
       title="Keep a standby copy"
       info="A second server runs a copy that follows every change. When this one stops, the copy takes over and about a second of writes is lost."
@@ -70,9 +54,8 @@ export function DatabaseStandbyForm({
           checked={
             enabled || (standby.byCluster != null && !standby.unavailable)
           }
-          onCheckedChange={apply}
+          onCheckedChange={draft.set}
           disabled={
-            pending ||
             disabled ||
             standby.byCluster != null ||
             (!enabled && standby.unavailable != null)
