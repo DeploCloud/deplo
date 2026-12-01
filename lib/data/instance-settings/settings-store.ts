@@ -29,7 +29,7 @@ import {
   isWildcardIp,
 } from "../../deploy/domains";
 import { canonicalHost } from "../../host-address";
-import { DEPLO_VERSION } from "../../version";
+import { DEPLO_VERSION, RUNNING_BUILD } from "../../version";
 import { serverLabel } from "../../utils";
 import { recordActivity } from "../activity";
 import { instanceOwnerUserId } from "../instance-owner";
@@ -53,6 +53,7 @@ export type InstanceSettings = {
   usageReportsForcedOff: boolean;
   usageReportLastSentAt: string | null;
   version: string;
+  build: string;
   deploHostId: string | null;
   deploHostName: string | null;
   ownerName: string | null;
@@ -287,6 +288,7 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
     usageReportsForcedOff: usageReportsForcedOff(),
     usageReportLastSentAt: usage.lastSentAt,
     version: DEPLO_VERSION,
+    build: RUNNING_BUILD,
     deploHostId: host?.id ?? null,
     deploHostName: host ? serverLabel(host) : null,
     ownerName,

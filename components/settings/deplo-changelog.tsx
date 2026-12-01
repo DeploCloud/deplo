@@ -32,6 +32,7 @@ export type Release = {
   publishedAt: string | null;
   body: string;
   prerelease: boolean;
+  dev: boolean;
   current: boolean;
   available: boolean;
 };
@@ -39,6 +40,15 @@ export type Release = {
 function day(iso: string | null): string {
   if (!iso) return "";
   return new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
+}
+
+// Several commits land in a day, so a commit carries its time too.
+function when(r: Release): string {
+  if (!r.dev || !r.publishedAt) return day(r.publishedAt);
+  return new Date(r.publishedAt).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 export function Changelog({
@@ -67,7 +77,7 @@ export function Changelog({
     <Accordion
       type="multiple"
       defaultValue={releases
-        .filter((r, i) => r.available || r.current || i === 0)
+        .filter((r, i) => (r.available && !r.dev) || r.current || i === 0)
         .map((r) => r.tag)}
       className="rounded-xl border border-border px-4"
     >
@@ -77,13 +87,12 @@ export function Changelog({
             <span className="flex flex-wrap items-center gap-2 text-left">
               <span className="font-mono text-sm font-medium">{r.tag}</span>
               {r.publishedAt && (
-                <span className="text-xs text-muted-foreground">
-                  {day(r.publishedAt)}
-                </span>
+                <span className="text-xs text-muted-foreground">{when(r)}</span>
               )}
               {r.current && <Badge variant="success">Installed</Badge>}
               {r.available && <Badge variant="info">Update available</Badge>}
               {r.prerelease && <Badge variant="muted">Canary</Badge>}
+              {r.dev && <Badge variant="muted">Dev</Badge>}
             </span>
           </AccordionTrigger>
           <AccordionContent>
@@ -156,12 +165,21 @@ export function ChangelogSkeleton() {
 
 function ReleaseBody({ release }: { release: Release }) {
   const notes = React.useMemo(
-    () => parseReleaseNotes(release.body),
-    [release.body],
+    () => (release.dev ? null : parseReleaseNotes(release.body)),
+    [release.dev, release.body],
   );
   return (
     <>
-      {notes ? (
+      {release.dev ? (
+        <div className="space-y-2 text-sm">
+          <p>{release.name}</p>
+          {release.body && (
+            <p className="whitespace-pre-line text-muted-foreground">
+              {release.body}
+            </p>
+          )}
+        </div>
+      ) : notes ? (
         <Clamp>
           <ReleaseNotes notes={notes} />
         </Clamp>

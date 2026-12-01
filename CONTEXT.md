@@ -142,6 +142,13 @@ version pins its own agent ([ADR-0037](docs/adr/0037-a-panel-pins-its-agent.md))
 _Avoid_: beta (the whole product is in beta), nightly, pre-release (in anything a person reads),
 channel.
 
+**Developer mode**:
+An instance setting on top of **canary releases**, hidden until the version in About is clicked
+ten times. Updates then also offers the newest commits of one branch (`main` by default) whose lint
+passed; the server agent on Deplo's machine builds the commit there and installs it. Only Update
+installs one, never the **automatic updates**; turning canary off turns it off.
+_Avoid_: dev channel, nightly, dev mode (in anything a person reads).
+
 **Update stop**:
 A Deplo release that an instance must have installed, and whose conditions it must meet, before it
 can update past it. Clicking Update on an instance below a stop installs the stop, never the newer

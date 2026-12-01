@@ -20,9 +20,16 @@ import {
   refreshUpdateInfo,
   type DeploRelease,
   type DeploUpdateStarted,
+  type DevUpdate,
   type UpdateInfo,
   type UpdateStopInfo,
 } from "@/lib/data/updates";
+import {
+  readDeveloperMode,
+  setDeveloperMode,
+  setDeveloperModeBranch,
+  type DeveloperMode,
+} from "@/lib/data/developer-mode/settings";
 import { listUpdateLog, type UpdateLogEntry } from "@/lib/data/update-log";
 import {
   adoptAutoUpdateTimezone,
@@ -181,6 +188,37 @@ const AutoUpdateStatusRef = builder
     }),
   });
 
+const DevUpdateRef = builder.objectRef<DevUpdate>("DevUpdate").implement({
+  description:
+    "A commit developer mode offers: its lint run passed, and the server agent on Deplo's machine builds it.",
+  fields: (t) => ({
+    sha: t.exposeString("sha"),
+    title: t.exposeString("title"),
+    message: t.exposeString("message"),
+    at: t.exposeString("at", { description: "When the commit was made." }),
+    version: t.exposeString("version", {
+      nullable: true,
+      description:
+        "package.json's version at that commit, which it installs as.",
+    }),
+    blocked: t.exposeString("blocked", {
+      nullable: true,
+      description: "Why Update cannot install it yet. Null when it can.",
+    }),
+  }),
+});
+
+const DeveloperModeRef = builder
+  .objectRef<DeveloperMode>("DeveloperMode")
+  .implement({
+    description:
+      "Developer mode: Updates also offers the newest commits of a branch that pass lint.",
+    fields: (t) => ({
+      enabled: t.exposeBoolean("enabled"),
+      branch: t.exposeString("branch"),
+    }),
+  });
+
 const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
   description:
     "Result of checking the upstream GitHub repository for a newer Deplo release.",
@@ -228,6 +266,13 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
         "Whether canary (pre-release) versions count as updates. Off: only stable releases do.",
     }),
     error: t.exposeString("error", { nullable: true }),
+    dev: t.field({
+      type: DevUpdateRef,
+      nullable: true,
+      description:
+        "Developer mode's newest commit past this build, when it is newer than `next`. Only `updateDeplo(commit:)` installs it.",
+      resolve: (info) => info.dev,
+    }),
     strandedServers: t.field({
       type: [StrandedServerRef],
       authScopes: { instanceAdmin: true },
@@ -264,6 +309,9 @@ const DeploReleaseRef = builder
       publishedAt: t.exposeString("publishedAt", { nullable: true }),
       body: t.exposeString("body"),
       prerelease: t.exposeBoolean("prerelease"),
+      dev: t.exposeBoolean("dev", {
+        description: "A commit developer mode offers, not a release.",
+      }),
       current: t.exposeBoolean("current"),
       available: t.exposeBoolean("available", {
         description:
@@ -451,6 +499,11 @@ builder.queryFields((t) => ({
       "Deplo's published releases with their notes, newest first; canaries only while `updateInfo.canary` is on (or the one running). Cached for an hour and refreshed by checkForUpdates.",
     resolve: () => listDeploReleases(),
   }),
+  developerMode: t.field({
+    type: DeveloperModeRef,
+    authScopes: { instanceAdmin: true },
+    resolve: () => readDeveloperMode(),
+  }),
 }));
 
 const UpdateStartedRef = builder
@@ -470,7 +523,28 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Update this instance to `updateInfo.next`: the newest release, or the update stop it has to pass first. The server agent on the machine Deplo runs on re-runs the installer.",
-    resolve: () => applyDeploUpdate(),
+    args: {
+      commit: t.arg.string({
+        description:
+          "Install `updateInfo.dev` instead: its full SHA. The server agent builds it first.",
+      }),
+    },
+    resolve: (_r, { commit }) => applyDeploUpdate(commit ?? undefined),
+  }),
+  setDeveloperMode: t.field({
+    type: DeveloperModeRef,
+    authScopes: { instanceAdmin: true },
+    description: "Turn developer mode on or off. On needs Canary releases on.",
+    args: { enabled: t.arg.boolean({ required: true }) },
+    resolve: (_r, { enabled }) => setDeveloperMode(enabled),
+  }),
+  setDeveloperModeBranch: t.field({
+    type: DeveloperModeRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "The branch whose commits developer mode offers. It has to exist on GitHub.",
+    args: { branch: t.arg.string({ required: true }) },
+    resolve: (_r, { branch }) => setDeveloperModeBranch(branch),
   }),
   setAutoUpdates: t.field({
     type: UpdateInfoRef,

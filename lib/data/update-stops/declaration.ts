@@ -4,6 +4,8 @@ import { bareVersion, DEPLO_REPO, versionTag } from "../../version";
 
 /** What a release declares in the `deplo` block of its package.json, beside its agent pin. */
 export interface ReleaseDeclaration {
+  /** package.json's own version: what a commit installs as. */
+  version: string | null;
   agentMin: string | null;
   updateStop: boolean;
   requiresStop: string | null;
@@ -13,23 +15,35 @@ export interface ReleaseDeclaration {
   manualUpdate: string | null;
 }
 
+const CACHED = {
+  cache: "force-cache",
+  next: { revalidate: 3600 },
+} as RequestInit;
+
 /** Read off the release's tag without the API budget. Null when it could not be read. */
 export async function readReleaseDeclaration(
   version: string,
-  init: RequestInit = {
-    cache: "force-cache",
-    next: { revalidate: 3600 },
-  } as RequestInit,
+  init: RequestInit = CACHED,
+): Promise<ReleaseDeclaration | null> {
+  return readDeclarationAt(versionTag(version), init);
+}
+
+/** The same, off any ref: a commit developer mode builds. */
+export async function readDeclarationAt(
+  ref: string,
+  init: RequestInit = CACHED,
 ): Promise<ReleaseDeclaration | null> {
   try {
     const res = await fetch(
-      `https://raw.githubusercontent.com/${DEPLO_REPO}/${versionTag(version)}/package.json`,
+      `https://raw.githubusercontent.com/${DEPLO_REPO}/${ref}/package.json`,
       { signal: AbortSignal.timeout(5000), ...init },
     );
     if (!res.ok) return null;
-    const block =
-      ((await res.json()) as { deplo?: Record<string, unknown> } | null)
-        ?.deplo ?? {};
+    const json = (await res.json()) as {
+      version?: unknown;
+      deplo?: Record<string, unknown>;
+    } | null;
+    const block = json?.deplo ?? {};
     const stop =
       typeof block.requiresStop === "string"
         ? bareVersion(block.requiresStop)
@@ -43,6 +57,8 @@ export async function readReleaseDeclaration(
         ? block.manualUpdate.trim().slice(0, 300)
         : "";
     return {
+      version:
+        typeof json?.version === "string" ? bareVersion(json.version) : null,
       agentMin: typeof block.agentMin === "string" ? block.agentMin : null,
       updateStop: block.updateStop === true,
       requiresStop: stop || null,
