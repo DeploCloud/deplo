@@ -59,11 +59,9 @@ function noIconFoundMessage(
   return "No file named favicon (SVG, PNG or ICO) found in this app's files";
 }
 
-export async function redetectAppLogo(id: string): Promise<string> {
-  const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+async function detectLogo(id: string, teamId: string): Promise<string> {
   const project = await loadAppGraph(id);
-  if (!project || project.teamId !== membership.teamId) {
+  if (!project || project.teamId !== teamId) {
     throw new Error("App not found");
   }
   const domains = await loadDomainsForApp(id);
@@ -91,7 +89,19 @@ export async function redetectAppLogo(id: string): Promise<string> {
   if (!detected || !isValidLogoValue(detected)) {
     throw new Error(noIconFoundMessage(project));
   }
-  const logo = await shrinkLogo(detected);
+  return shrinkLogo(detected);
+}
+
+/** Detects the app's own favicon without saving it, for a draft the user saves later. */
+export async function findAppLogo(id: string): Promise<string> {
+  const { membership } = await requireAppCapability(id, "configure_apps");
+  return detectLogo(id, membership.teamId);
+}
+
+export async function redetectAppLogo(id: string): Promise<string> {
+  const { membership } = await requireAppCapability(id, "configure_apps");
+  const user = (await getCurrentUser())!;
+  const logo = await detectLogo(id, membership.teamId);
   await getDb()
     .update(appsTable)
     .set({ logo, logoTone: null, updatedAt: nowIso() })

@@ -442,11 +442,24 @@ html body[data-scroll-locked] {
     }
   }
 
-  /* Toasts rise above the floating tab bar. */
+  /* Floating bars and toasts sit above the phone's tab bar, and above the save bar while it shows. */
+  :root {
+    --floating-bar-bottom: 24px;
+    --save-bar-room: 0px;
+    --toast-bottom: calc(var(--floating-bar-bottom) + var(--save-bar-room));
+  }
+  :root[data-save-bar] {
+    --save-bar-room: 60px;
+  }
   @media (max-width: 767.98px) {
     :root {
-      --toast-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px);
+      --floating-bar-bottom: calc(
+        max(12px, env(safe-area-inset-bottom)) + 76px
+      );
       --sheet-top-gap: max(4rem, calc(env(safe-area-inset-top) + 1.5rem));
+    }
+    :root[data-save-bar] {
+      --save-bar-room: 70px;
     }
   }
 

@@ -26,7 +26,10 @@ import type { GitProviderChoice } from "@/lib/types/git";
 import { deploySourceEnumName } from "@/lib/types/app";
 import { methodChoice } from "@/lib/apps/build-method";
 import { usesPastedCompose } from "@/lib/utils";
-import { useOptimisticValue } from "@/components/shared/use-optimistic-value";
+import {
+  useSaveBarSection,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 import { computeSourceKey, normalizedGitOptions } from "./source-key";
 
@@ -59,26 +62,37 @@ export type DeploymentSettingsProps = {
 
 export type DeploymentSettings = ReturnType<typeof useDeploymentSettings>;
 
-export function useDeploymentSettings({
-  appId,
-  slug,
-  build: initialBuild,
-  autoDeploy: initialAutoDeploy,
-  source: initialSource,
-  repo: initialRepo,
-  dockerImage: initialDockerImage,
-  upload: initialUpload,
-  compose: initialCompose,
-  installations,
-  connections,
-  frameworkOverride: initialFrameworkOverride,
-}: DeploymentSettingsProps) {
+export function useDeploymentSettings(
+  {
+    appId,
+    slug,
+    build: initialBuild,
+    autoDeploy: initialAutoDeploy,
+    source: initialSource,
+    repo: initialRepo,
+    dockerImage: initialDockerImage,
+    upload: initialUpload,
+    compose: initialCompose,
+    installations,
+    connections,
+    frameworkOverride: initialFrameworkOverride,
+  }: DeploymentSettingsProps,
+  // Resets every field to what the server holds (the form remounts).
+  discard: () => void,
+) {
   const router = useRouter();
   const [build, setBuild] = React.useState<BuildConfig>(initialBuild);
   const [frameworkOverride, setFrameworkOverride] = React.useState(
     initialFrameworkOverride,
   );
-  const [autoDeploy, applyAutoDeploy] = useOptimisticValue(initialAutoDeploy);
+  const autoDeployDraft = useSavedDraft(initialAutoDeploy, {
+    anchor: "deploy-on-push",
+    save: (value) =>
+      gqlAction(
+        `mutation($id: String!, $value: Boolean!) { setAppAutoDeploy(id: $id, value: $value) { id } }`,
+        { id: appId, value },
+      ),
+  });
   const [pending, startTransition] = React.useTransition();
 
   const [compose, setCompose] = React.useState(initialCompose ?? "");
@@ -216,31 +230,37 @@ export function useDeploymentSettings({
 
   const deploySourceCardDirty = sourceDirty || (rootCardVisible && rootDirty);
 
-  const overallDirty =
-    sourceDirty ||
-    triggerDirty ||
-    (buildCardVisible && buildDirty) ||
-    (rootCardVisible && rootDirty);
+  const sourceProblem: string | null =
+    source === "upload"
+      ? initialUpload
+        ? null
+        : "Upload an archive above before saving"
+      : usesGithubApp && !ghSelection
+        ? "Select a repository to deploy"
+        : usesGitUrl && !gitValue.url.trim()
+          ? gitConnection?.hasApi
+            ? "Select a repository to deploy"
+            : "Enter a repository URL"
+          : source === "docker-image" && !dockerImage.trim()
+            ? "Enter a Docker image reference"
+            : source === "compose" && !compose.trim()
+              ? "Compose file cannot be empty"
+              : source === "compose" && hasBlockingErrors(composeDiags)
+                ? "Fix the compose errors before saving"
+                : null;
 
-  function saveSource() {
-    if (!sourceDirty && !triggerDirty) {
-      if (rootCardVisible && rootDirty) saveRootDir();
-      return;
-    }
+  async function writeSource(): Promise<boolean> {
+    const committedSourceKey = currentSourceKey;
+    const committedTriggerKey = currentTriggerKey;
+    const committedRootKey = currentRootKey;
     if (source === "upload") {
-      if (!initialUpload) {
-        toast.error("Upload an archive above before saving");
-        return;
-      }
-      toast.info("Your uploaded archive is already saved");
-      return;
+      // The archive saved itself when it was uploaded.
+      setSavedSourceKey(committedSourceKey);
+      setSavedTriggerKey(committedTriggerKey);
+      return rootCardVisible && rootDirty ? writeRootDir() : true;
     }
     let repo: GitRepo | null = null;
-    if (usesGithubApp) {
-      if (!ghSelection) {
-        toast.error("Select a repository to deploy");
-        return;
-      }
+    if (usesGithubApp && ghSelection) {
       repo = {
         provider: "github",
         url: `https://github.com/${ghSelection.fullName}`,
@@ -249,14 +269,6 @@ export function useDeploymentSettings({
         installationId: ghSelection.installationId,
       };
     } else if (usesGitUrl) {
-      if (!gitValue.url.trim()) {
-        toast.error(
-          gitConnection?.hasApi
-            ? "Select a repository to deploy"
-            : "Enter a repository URL",
-        );
-        return;
-      }
       repo = {
         provider: gitValue.provider as GitRepo["provider"],
         url: gitValue.url,
@@ -273,61 +285,67 @@ export function useDeploymentSettings({
         submodules: gitOptions.submodules,
       };
     }
-    let image: string | null = null;
-    if (source === "docker-image") {
-      if (!dockerImage.trim()) {
-        toast.error("Enter a Docker image reference");
-        return;
-      }
-      image = dockerImage.trim();
-    }
-    if (source === "compose") {
-      if (!compose.trim()) {
-        toast.error("Compose file cannot be empty");
-        return;
-      }
-      if (hasBlockingErrors(composeDiags)) {
-        toast.error("Fix the compose errors before saving");
-        return;
-      }
-    }
-    const committedSourceKey = currentSourceKey;
-    const committedTriggerKey = currentTriggerKey;
-    const committedRootKey = currentRootKey;
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation($id: String!, $input: UpdateSourceInput!) { updateAppSource(id: $id, input: $input) { id } }`,
-        {
-          id: appId,
-          input: {
-            source: deploySourceEnumName(source),
-            dockerImage: image,
-            repo,
-            compose: source === "compose" ? compose : undefined,
-          },
+    const res = await gqlAction(
+      `mutation($id: String!, $input: UpdateSourceInput!) { updateAppSource(id: $id, input: $input) { id } }`,
+      {
+        id: appId,
+        input: {
+          source: deploySourceEnumName(source),
+          dockerImage: source === "docker-image" ? dockerImage.trim() : null,
+          repo,
+          compose: source === "compose" ? compose : undefined,
         },
-      );
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      setSavedSourceKey(committedSourceKey);
-      setSavedTriggerKey(committedTriggerKey);
-      if (rootCardVisible && rootDirty) {
-        const rootRes = await gqlAction(
-          `mutation($id: String!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
-          { id: appId, build: { rootDir: build.rootDirectory } },
-        );
-        if (!rootRes.ok) {
-          toast.error(rootRes.error);
-          return;
-        }
-        setSavedRootKey(committedRootKey);
-      }
-      router.refresh();
-      toast.success("Deploy source saved");
-    });
+      },
+    );
+    if (!res.ok) {
+      toast.error(res.error);
+      return false;
+    }
+    setSavedSourceKey(committedSourceKey);
+    setSavedTriggerKey(committedTriggerKey);
+    if (rootCardVisible && rootDirty) {
+      if (!(await writeRootDir())) return false;
+      setSavedRootKey(committedRootKey);
+    }
+    return true;
   }
+
+  async function writeRootDir(): Promise<boolean> {
+    const committed = currentRootKey;
+    const res = await gqlAction(
+      `mutation($id: String!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
+      { id: appId, build: { rootDir: build.rootDirectory } },
+    );
+    if (!res.ok) {
+      toast.error(res.error);
+      return false;
+    }
+    setSavedRootKey(committed);
+    return true;
+  }
+
+  useSaveBarSection({
+    dirty: deploySourceCardDirty,
+    problem: sourceDirty ? sourceProblem : null,
+    anchor: "deploy-source",
+    save: () => (sourceDirty ? writeSource() : writeRootDir()),
+    discard,
+  });
+
+  // The trigger lives in the Releases card but is written with the source: it never writes an unsaved source edit.
+  useSaveBarSection({
+    dirty: triggerDirty,
+    anchor: "deploy-trigger",
+    save: async () => (sourceDirty ? true : writeSource()),
+    discard,
+  });
+
+  useSaveBarSection({
+    dirty: buildCardVisible && buildDirty,
+    anchor: "build-settings",
+    save: writeBuild,
+    discard,
+  });
 
   function saveAndDeploy() {
     if (!initialUpload) {
@@ -349,80 +367,41 @@ export function useDeploymentSettings({
     });
   }
 
-  function persistBuildPatch(
-    input: Record<string, unknown>,
-    onSaved: () => void,
-    successMessage: string,
-  ) {
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation($id: String!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
-        { id: appId, build: input },
-      );
-      if (res.ok) {
-        onSaved();
-        router.refresh();
-        toast.success(successMessage);
-      } else toast.error(res.error);
-    });
-  }
-
-  function saveBuild() {
+  async function writeBuild(): Promise<boolean> {
     const committed = currentBuildKey;
-    startTransition(async () => {
-      if (frameworkOverride !== savedFrameworkOverride) {
-        const res = await gqlAction(
-          `mutation($id: String!, $framework: String) { setAppFramework(id: $id, framework: $framework) { id } }`,
-          { id: appId, framework: frameworkOverride },
-        );
-        if (!res.ok) {
-          toast.error(res.error);
-          return;
-        }
-        setSavedFrameworkOverride(frameworkOverride);
-      }
+    if (frameworkOverride !== savedFrameworkOverride) {
       const res = await gqlAction(
-        `mutation($id: String!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
-        {
-          id: appId,
-          build: {
-            buildMethod: methodChoice(build),
-            settings: build.methodSettings,
-            installCommand: build.installCommand,
-            buildCommand: build.buildCommand,
-            outputDir: build.outputDirectory,
-            startCommand: build.startCommand,
-            runtimeVersion: build.runtimeVersion,
-            port: build.port,
-          },
-        },
+        `mutation($id: String!, $framework: String) { setAppFramework(id: $id, framework: $framework) { id } }`,
+        { id: appId, framework: frameworkOverride },
       );
       if (!res.ok) {
         toast.error(res.error);
-        return;
+        return false;
       }
-      setSavedBuildKey(committed);
-      router.refresh();
-      toast.success("Build settings saved");
-    });
-  }
-
-  function saveRootDir() {
-    const committed = currentRootKey;
-    persistBuildPatch(
-      { rootDir: build.rootDirectory },
-      () => setSavedRootKey(committed),
-      "Root directory saved",
+      setSavedFrameworkOverride(frameworkOverride);
+    }
+    const res = await gqlAction(
+      `mutation($id: String!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
+      {
+        id: appId,
+        build: {
+          buildMethod: methodChoice(build),
+          settings: build.methodSettings,
+          installCommand: build.installCommand,
+          buildCommand: build.buildCommand,
+          outputDir: build.outputDirectory,
+          startCommand: build.startCommand,
+          runtimeVersion: build.runtimeVersion,
+          port: build.port,
+        },
+      },
     );
-  }
-
-  function toggleAuto(v: boolean) {
-    applyAutoDeploy(v, () =>
-      gqlAction(
-        `mutation($id: String!, $value: Boolean!) { setAppAutoDeploy(id: $id, value: $value) { id } }`,
-        { id: appId, value: v },
-      ),
-    );
+    if (!res.ok) {
+      toast.error(res.error);
+      return false;
+    }
+    setSavedBuildKey(committed);
+    return true;
   }
 
   return {
@@ -430,8 +409,9 @@ export function useDeploymentSettings({
     setBuild,
     frameworkOverride,
     setFrameworkOverride,
-    autoDeploy,
-    toggleAuto,
+    autoDeploy: autoDeployDraft.value,
+    autoDeployChanged: autoDeployDraft.dirty,
+    toggleAuto: autoDeployDraft.set,
     pending,
     compose,
     setCompose,
@@ -455,12 +435,10 @@ export function useDeploymentSettings({
     autoDeployPossible,
     autoDeployBranch,
     sourceDirty,
+    sourceProblem: sourceDirty ? sourceProblem : null,
     triggerDirty,
     buildDirty,
     deploySourceCardDirty,
-    overallDirty,
-    saveSource,
     saveAndDeploy,
-    saveBuild,
   };
 }

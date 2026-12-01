@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { Cable, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +19,7 @@ import {
 } from "@/components/ui/tooltip";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import {
   MAX_PORT,
   MIN_USER_PORT,
@@ -72,20 +71,11 @@ export function PublishedPortsForm({
   ports: PublishedPort[];
   canExposePorts: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [rows, setRows] = React.useState<Row[]>(() => toRows(ports));
-
-  const problem = problemOf(rows);
-  const full = rows.length >= MAX_PUBLISHED_PORTS;
-
-  function save() {
-    if (problem) {
-      toast.error(problem);
-      return;
-    }
-    startTransition(async () => {
-      const res = await gqlAction(SAVE, {
+  const draft = useSavedDraft(toRows(ports), {
+    anchor: "published-ports",
+    problem: problemOf,
+    save: (rows) =>
+      gqlAction(SAVE, {
         id: appId,
         ports: rows.map((r) => ({
           id: r.id,
@@ -93,20 +83,18 @@ export function PublishedPortsForm({
           target: Number(r.target),
           protocol: r.protocol,
         })),
-      });
-      if (res.ok) {
-        toast.success(rows.length ? "Ports saved" : "No ports are published");
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
+      }),
+  });
+  const rows = draft.value;
+  const setRows = draft.set;
+  const full = rows.length >= MAX_PUBLISHED_PORTS;
 
   const addButton = (
     <Button
       type="button"
       variant="outline"
       size="sm"
-      disabled={pending || !canExposePorts || full}
+      disabled={!canExposePorts || full}
       onClick={() =>
         setRows((r) => [
           ...r,
@@ -126,6 +114,7 @@ export function PublishedPortsForm({
   return (
     <FeatureRow
       id="published-ports"
+      changed={draft.dirty}
       icon={Cable}
       title="Published ports"
       info="A port of the server bound straight to a port of the container. No certificate and no proxy: use a domain whenever the app speaks HTTP."
@@ -147,13 +136,7 @@ export function PublishedPortsForm({
       }
     >
       {rows.length > 0 && (
-        <form
-          className="mt-4 grid gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save();
-          }}
-        >
+        <div className="mt-4 grid gap-3">
           {rows.map((row, i) => (
             <div key={row.id} className="flex items-end gap-2">
               <div className="grid flex-1 gap-2">
@@ -170,7 +153,7 @@ export function PublishedPortsForm({
                   inputMode="numeric"
                   value={row.published}
                   placeholder="e.g. 16379"
-                  disabled={pending || !canExposePorts}
+                  disabled={!canExposePorts}
                   onChange={(e) =>
                     setRows((rs) =>
                       rs.map((r) =>
@@ -199,7 +182,7 @@ export function PublishedPortsForm({
                   inputMode="numeric"
                   value={row.target}
                   placeholder="e.g. 6379"
-                  disabled={pending || !canExposePorts}
+                  disabled={!canExposePorts}
                   onChange={(e) =>
                     setRows((rs) =>
                       rs.map((r) =>
@@ -220,7 +203,7 @@ export function PublishedPortsForm({
                 )}
                 <Select
                   value={row.protocol}
-                  disabled={pending || !canExposePorts}
+                  disabled={!canExposePorts}
                   onValueChange={(v) =>
                     setRows((rs) =>
                       rs.map((r) =>
@@ -243,7 +226,7 @@ export function PublishedPortsForm({
                 variant="ghost"
                 size="icon"
                 aria-label="Remove"
-                disabled={pending || !canExposePorts}
+                disabled={!canExposePorts}
                 onClick={() =>
                   setRows((rs) => rs.filter((r) => r.id !== row.id))
                 }
@@ -253,20 +236,14 @@ export function PublishedPortsForm({
             </div>
           ))}
 
-          {problem && <p className="text-sm text-destructive">{problem}</p>}
+          {draft.problem && (
+            <p className="text-sm text-destructive">{draft.problem}</p>
+          )}
 
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              Applied on the next deploy.
-            </p>
-            <Button
-              type="submit"
-              disabled={pending || problem != null || !canExposePorts}
-            >
-              Save
-            </Button>
-          </div>
-        </form>
+          <p className="text-sm text-muted-foreground">
+            Applied on the next deploy.
+          </p>
+        </div>
       )}
     </FeatureRow>
   );

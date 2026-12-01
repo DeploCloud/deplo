@@ -18,15 +18,25 @@ export function UnsavedChangesGuard({
   description = "You have unsaved changes on this page. If you leave now they'll be lost.",
   confirmLabel = "Discard & leave",
   cancelLabel = "Keep editing",
+  onBlocked,
 }: {
   when: boolean;
+  onBlocked?: (blocked: boolean) => void;
   title?: string;
   description?: string;
   confirmLabel?: string;
   cancelLabel?: string;
 }) {
   const router = useRouter();
-  const [pendingHref, setPendingHref] = React.useState<string | null>(null);
+  const [pendingHref, setHref] = React.useState<string | null>(null);
+  const blockedRef = React.useRef(onBlocked);
+  React.useLayoutEffect(() => {
+    blockedRef.current = onBlocked;
+  });
+  const setPendingHref = React.useCallback((href: string | null) => {
+    setHref(href);
+    blockedRef.current?.(href !== null);
+  }, []);
 
   React.useEffect(() => {
     if (!when) return;
@@ -71,7 +81,7 @@ export function UnsavedChangesGuard({
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [when]);
+  }, [when, setPendingHref]);
 
   return (
     <Dialog

@@ -3,6 +3,7 @@ import * as React from "react";
 import { Card } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
+import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import type { DocsTopic } from "@/lib/docs";
 
 export function SettingGroup({
@@ -31,8 +32,12 @@ export function SettingItem({
   docs,
   htmlFor,
   control,
+  id,
+  changed = false,
   children,
 }: {
+  id?: string;
+  changed?: boolean;
   icon: React.ComponentType<{ className?: string }>;
   title: React.ReactNode;
   badge?: React.ReactNode;
@@ -44,7 +49,7 @@ export function SettingItem({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="space-y-3 p-4 sm:px-5">
+    <div id={id} className="scroll-mt-20 space-y-3 p-4 sm:px-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -53,6 +58,7 @@ export function SettingItem({
               {title}
             </FieldLabel>
             {badge}
+            <ChangedDot show={changed} />
           </div>
           {description && (
             <div className="text-sm text-muted-foreground">{description}</div>

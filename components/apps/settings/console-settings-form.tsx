@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
 import Link from "@/components/ui/link";
-import { toast } from "sonner";
 import { SquareTerminal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +11,10 @@ import { CapabilityTip } from "@/components/apps/app-capabilities";
 import { gqlAction } from "@/lib/graphql-client";
 import { DocsLink } from "@/components/ui/docs-link";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
+import {
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 
 const SET_ENABLED = /* GraphQL */ `
   mutation ($appId: String!, $enabled: Boolean!) {
@@ -31,34 +33,24 @@ export function ConsoleSettingsForm({
   enabled: boolean;
   canConsole: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [enabled, setEnabled] = React.useState(initial);
-  const [confirmOn, setConfirmOn] = React.useState(false);
-
-  function apply(v: boolean) {
-    setEnabled(v);
-    startTransition(async () => {
-      const res = await gqlAction(SET_ENABLED, { appId, enabled: v });
-      if (res.ok) {
-        toast.success(v ? "Console is on" : "Console is off");
-        router.refresh();
-      } else {
-        setEnabled(!v);
-        toast.error(res.error);
-      }
-    });
-  }
-
+  const gate = useConfirmGate();
+  const draft = useSavedDraft(initial, {
+    anchor: "console",
+    save: async (value) => {
+      if (value && !(await gate.ask())) return null;
+      return gqlAction(SET_ENABLED, { appId, enabled: value });
+    },
+  });
   return (
     <FeatureRow
       id="console"
+      changed={draft.dirty}
       icon={SquareTerminal}
       title="Console"
       description="Open a terminal inside the running container, as its own user and with no sandbox. No SSH needed."
       control={
         <>
-          {enabled &&
+          {draft.saved &&
             (canConsole ? (
               <Button asChild size="sm" variant="outline">
                 <Link href={`/apps/${slug}/console`}>Open console</Link>
@@ -71,17 +63,15 @@ export function ConsoleSettingsForm({
               </CapabilityTip>
             ))}
           <Switch
-            checked={enabled}
-            onCheckedChange={(v) => (v ? setConfirmOn(true) : apply(false))}
-            disabled={pending}
+            checked={draft.value}
+            onCheckedChange={draft.set}
             aria-label="Console"
           />
         </>
       }
     >
       <ConfirmAction
-        open={confirmOn}
-        onOpenChange={setConfirmOn}
+        {...gate.confirmProps}
         title="Turn on the console?"
         description={
           <>
@@ -93,15 +83,6 @@ export function ConsoleSettingsForm({
         }
         confirmLabel="Turn it on"
         variant="default"
-        onConfirm={async () => {
-          const res = await gqlAction(SET_ENABLED, { appId, enabled: true });
-          if (res.ok) {
-            setEnabled(true);
-            router.refresh();
-          }
-          return res;
-        }}
-        successMessage="Console is on"
       />
     </FeatureRow>
   );

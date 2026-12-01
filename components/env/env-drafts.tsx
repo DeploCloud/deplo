@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import { NOTE_MAX } from "@/lib/env-file";
 import { ENV_LIST_COLS } from "@/components/env/env-list";
 import {
@@ -49,32 +50,6 @@ const TAG: Record<
   },
 };
 
-const DISCARD = "Discard the variables you have not saved?";
-
-// The browser asks before a reload or a closed tab; a click on a link inside Deplo asks too.
-export function useLeaveGuard(active: boolean) {
-  React.useEffect(() => {
-    if (!active) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
-    const onClick = (e: MouseEvent) => {
-      if (e.button !== 0 || e.defaultPrevented) return;
-      const a = (e.target as Element | null)?.closest?.("a[href]");
-      if (!(a instanceof HTMLAnchorElement) || a.target === "_blank") return;
-      if (new URL(a.href).origin !== window.location.origin) return;
-      if (!window.confirm(DISCARD)) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [active]);
-}
-
 export function EnvDraftRows({
   drafts,
   onChange,
@@ -84,13 +59,23 @@ export function EnvDraftRows({
   drafts: Draft[];
   onChange: (drafts: Draft[]) => void;
   known: KnownVar[];
-  onSave: (drafts: Draft[]) => void;
+  onSave: (drafts: Draft[]) => Promise<boolean>;
 }) {
   const single = drafts.length === 1;
   const savable = savableDrafts(drafts);
-  const blocked = drafts.some(invalidDraft) || savable.length === 0;
-  const loose = drafts.filter((d) => draftTag(d, known) === "loose").length;
-  useLeaveGuard(drafts.some(hasContent));
+  const invalid = drafts.some(invalidDraft);
+  const blocked = invalid || savable.length === 0;
+  useSaveBarSection({
+    dirty: drafts.some(hasContent),
+    problem: invalid
+      ? "A name can use letters, digits and _ and can't start with a digit"
+      : savable.length === 0
+        ? "Give the variable a name"
+        : null,
+    anchor: "env-drafts",
+    save: () => onSave(savable),
+    discard: () => onChange([]),
+  });
 
   const set = (id: string, patch: Partial<Draft>) =>
     onChange(drafts.map((d) => (d.id === id ? { ...d, ...patch } : d)));
@@ -98,10 +83,11 @@ export function EnvDraftRows({
 
   return (
     <form
+      id="env-drafts"
       className="divide-y divide-border"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!blocked) onSave(savable);
+        if (!blocked) void onSave(savable);
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && single) onChange([]);
@@ -114,44 +100,12 @@ export function EnvDraftRows({
           tag={draftTag(d, known)}
           first={i === 0}
           single={single}
-          blocked={blocked}
           onSet={(patch) => set(d.id, patch)}
           onDrop={() => (single ? onChange([]) : drop(d.id))}
           onPaste={(text) => pasteIntoDrafts(drafts, d.id, text)}
           onPasted={onChange}
         />
       ))}
-      {!single && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4">
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-4 shadow-lg">
-            <span className="text-sm font-medium whitespace-nowrap">
-              {savable.length} to save
-            </span>
-            {loose > 0 && (
-              <span className="ml-1 text-xs whitespace-nowrap text-warning">
-                {loose === 1 ? "1 note to check" : `${loose} notes to check`}
-              </span>
-            )}
-            <span className="mx-1.5 h-5 w-px bg-border" />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onChange([])}
-            >
-              Discard
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={blocked}
-              className="rounded-full"
-            >
-              Save {savable.length}
-            </Button>
-          </div>
-        </div>
-      )}
     </form>
   );
 }
@@ -161,7 +115,6 @@ function DraftRow({
   tag,
   first,
   single,
-  blocked,
   onSet,
   onDrop,
   onPaste,
@@ -171,7 +124,6 @@ function DraftRow({
   tag: DraftTag;
   first: boolean;
   single: boolean;
-  blocked: boolean;
   onSet: (patch: Partial<Draft>) => void;
   onDrop: () => void;
   onPaste: (text: string) => Draft[] | null;
@@ -306,19 +258,14 @@ function DraftRow({
                 <Info className="size-3.5 shrink-0" />
                 Paste a whole .env file into Key to add several at once.
               </p>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onDrop}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" disabled={blocked}>
-                  Save
-                </Button>
-              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onDrop}
+              >
+                Cancel
+              </Button>
             </div>
           )}
         </div>

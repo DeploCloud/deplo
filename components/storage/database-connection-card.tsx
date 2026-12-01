@@ -2,21 +2,15 @@
 
 import * as React from "react";
 import { Lock, Server as ServerIcon, Settings } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useGraphqlMutation } from "@/lib/use-graphql";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/shared/copy-button";
+import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
 import { InfoTip } from "@/components/ui/info-tip";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { DisconnectAppsDialog } from "@/components/storage/disconnect-apps-dialog";
@@ -67,8 +61,8 @@ export function DatabaseConnectionCard({
       : null;
 
   return (
-    <Card>
-      <ConnectionHeader>
+    <Card id="db-exposure">
+      <ConnectionHeader changed={exposure.dirty}>
         <SettingsShortcut
           href={`/storage/databases/${db.id}/settings/connection`}
           label="Connection settings"
@@ -175,25 +169,23 @@ export function DatabaseConnectionCard({
           <Field label="Created">{timeAgoShort(db.createdAt)}</Field>
         </dl>
       </CardContent>
-      {exposure.dirty && (
-        <CardFooter className="justify-between">
-          <DirtyHint dirty />
-          <Button
-            onClick={() => exposure.save()}
-            disabled={exposure.pending || !exposure.ready || !canConfigure}
-          >
-            {exposure.pending ? "Saving" : "Save"}
-          </Button>
-        </CardFooter>
-      )}
     </Card>
   );
 }
 
-function ConnectionHeader({ children }: { children: React.ReactNode }) {
+function ConnectionHeader({
+  changed = false,
+  children,
+}: {
+  changed?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <CardHeader className="flex-row items-start justify-between space-y-0">
-      <CardTitle className="text-base">Connection</CardTitle>
+      <CardTitle className="flex w-fit items-center gap-2 text-base">
+        Connection
+        <ChangedDot show={changed} />
+      </CardTitle>
       {children}
     </CardHeader>
   );

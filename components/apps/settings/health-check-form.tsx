@@ -1,11 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { HeartPulse } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -19,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import {
   healthCheckFromForm,
   healthCheckProblem,
@@ -42,38 +40,21 @@ export function HealthCheckForm({
   appId: string;
   healthCheck: HealthCheck | null;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [form, setForm] = React.useState<HealthCheckForm>(() =>
-    healthCheckToForm(healthCheck),
-  );
-
+  const draft = useSavedDraft(healthCheckToForm(healthCheck), {
+    anchor: "health-check",
+    problem: (f) => healthCheckProblem(healthCheckFromForm(f)),
+    save: (f) => gqlAction(SAVE, { id: appId, input: healthCheckFromForm(f) }),
+  });
+  const form = draft.value;
   const set = <K extends keyof HealthCheckForm>(
     key: K,
     value: HealthCheckForm[K],
-  ) => setForm((f) => ({ ...f, [key]: value }));
-
-  const problem = healthCheckProblem(healthCheckFromForm(form));
-
-  function save(next: HealthCheckForm) {
-    const input = healthCheckFromForm(next);
-    const bad = healthCheckProblem(input);
-    if (bad) {
-      toast.error(bad);
-      return;
-    }
-    startTransition(async () => {
-      const res = await gqlAction(SAVE, { id: appId, input });
-      if (res.ok) {
-        toast.success(input ? "Health check saved" : "Health check is off");
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
+  ) => draft.set((f) => ({ ...f, [key]: value }));
 
   return (
     <FeatureRow
       id="health-check"
+      changed={draft.dirty}
       icon={HeartPulse}
       title="Health check"
       description={
@@ -86,23 +67,12 @@ export function HealthCheckForm({
         <Switch
           id="health-check-enabled"
           checked={form.enabled}
-          disabled={pending}
-          onCheckedChange={(v) => {
-            const next = { ...form, enabled: v };
-            setForm(next);
-            if (!v) save(next);
-          }}
+          onCheckedChange={(v) => set("enabled", v)}
         />
       }
     >
       {form.enabled && (
-        <form
-          className="mt-4 grid gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save(form);
-          }}
-        >
+        <div className="mt-4 grid gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <FieldLabel
@@ -213,17 +183,14 @@ export function HealthCheckForm({
             ))}
           </div>
 
-          {problem && <p className="text-sm text-destructive">{problem}</p>}
+          {draft.problem && (
+            <p className="text-sm text-destructive">{draft.problem}</p>
+          )}
 
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              Applied on the next deploy.
-            </p>
-            <Button type="submit" disabled={pending || problem != null}>
-              Save
-            </Button>
-          </div>
-        </form>
+          <p className="text-sm text-muted-foreground">
+            Applied on the next deploy.
+          </p>
+        </div>
       )}
     </FeatureRow>
   );

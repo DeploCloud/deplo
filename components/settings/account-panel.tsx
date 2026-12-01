@@ -14,8 +14,14 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { avatarInitials, UserAvatar } from "@/components/shared/user-avatar";
-import { AvatarPicker } from "@/components/shared/avatar-picker";
-import { avatarChoiceFromUrl } from "@/lib/apps/avatar-shared";
+import {
+  AvatarPicker,
+  useAvatarDraft,
+} from "@/components/shared/avatar-picker";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { AccountGraphic } from "@/components/settings/account-graphic";
 import { Badge } from "@/components/ui/badge";
 import { Bone, InputBone, Skeleton } from "@/components/ui/skeleton";
@@ -73,59 +79,56 @@ export function AccountPanel({
 }
 
 function ProfileCard({ user }: { user: PublicUser }) {
-  const router = useRouter();
-  const choice = avatarChoiceFromUrl(user.avatarUrl);
-  const [pending, startTransition] = React.useTransition();
-  const [name, setName] = React.useState(user.name);
-  const [handle, setHandle] = React.useState(user.username);
-  const dirty = name.trim() !== user.name || handle !== user.username;
-  const canSave =
-    dirty &&
-    Boolean(name.trim()) &&
-    !validateUsername(normalizeUsername(handle));
-
-  function save(e: React.FormEvent) {
-    e.preventDefault();
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation ($name: String!, $username: String) { updateProfile(name: $name, username: $username) }`,
-        { name, username: handle },
-      );
-      if (res.ok) {
-        toast.success("Profile updated");
-        router.refresh();
-      } else {
-        toast.error(res.error);
-      }
-    });
-  }
+  const draft = useSavedDraft(
+    { name: user.name, handle: user.username },
+    {
+      anchor: "acct-profile",
+      problem: (d) =>
+        !d.name.trim()
+          ? "Your display name can't be empty"
+          : validateUsername(normalizeUsername(d.handle)),
+      save: (d) =>
+        gqlAction(
+          `mutation ($name: String!, $username: String) { updateProfile(name: $name, username: $username) }`,
+          { name: d.name.trim(), username: d.handle },
+        ),
+    },
+  );
+  const { name, handle } = draft.value;
+  const avatar = useAvatarDraft(
+    user.avatarUrl,
+    (image) =>
+      gqlAction(`mutation($image: String) { updateMyAvatar(image: $image) }`, {
+        image,
+      }),
+    "acct-avatar",
+  );
 
   return (
     <ProfileFrame>
       <AvatarPicker
         label="Change your picture"
-        hasImage={Boolean(user.avatarUrl?.startsWith("data:"))}
+        hasImage={Boolean(avatar.url?.startsWith("data:"))}
+        quiet
         sources={{
-          choice,
+          choice: avatar.choice,
           letters: avatarInitials(user.name, user.username),
         }}
-        onSave={(image) =>
-          gqlAction(
-            `mutation($image: String) { updateMyAvatar(image: $image) }`,
-            { image },
-          )
-        }
+        onSave={avatar.pick}
         preview={
           <UserAvatar
             name={user.name}
             username={user.username}
-            avatarUrl={user.avatarUrl}
+            avatarUrl={avatar.url}
             size="3xl"
           />
         }
       >
-        <div className="min-w-0">
-          <p className="truncate text-base font-medium">{user.name}</p>
+        <div id="acct-avatar" className="min-w-0">
+          <p className="flex items-center gap-2 truncate text-base font-medium">
+            {user.name}
+            <ChangedDot show={avatar.dirty} />
+          </p>
           <p className="mt-1 truncate text-sm text-muted-foreground">
             @{user.username}
           </p>
@@ -146,14 +149,19 @@ function ProfileCard({ user }: { user: PublicUser }) {
           </div>
         </div>
       </AvatarPicker>
-      <form className="mt-auto space-y-4" onSubmit={save}>
+      <div id="acct-profile" className="mt-auto space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="acct-name">Display name</Label>
+            <Label htmlFor="acct-name" className="flex items-center gap-2">
+              Display name
+              <ChangedDot show={draft.dirty} />
+            </Label>
             <Input
               id="acct-name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) =>
+                draft.set((d) => ({ ...d, name: e.target.value }))
+              }
             />
           </div>
           <div className="space-y-2">
@@ -170,20 +178,21 @@ function ProfileCard({ user }: { user: PublicUser }) {
                 spellCheck={false}
                 className="pl-7 font-mono text-sm"
                 onChange={(e) =>
-                  setHandle(
-                    e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "-"),
-                  )
+                  draft.set((d) => ({
+                    ...d,
+                    handle: e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9_-]/g, "-"),
+                  }))
                 }
               />
             </div>
           </div>
         </div>
-        <div className="flex justify-end">
-          <Button type="submit" size="sm" disabled={pending || !canSave}>
-            <PendingLabel pending={pending}>Save</PendingLabel>
-          </Button>
-        </div>
-      </form>
+        {draft.problem && (
+          <p className="text-sm text-destructive">{draft.problem}</p>
+        )}
+      </div>
     </ProfileFrame>
   );
 }
@@ -419,11 +428,6 @@ export function AccountPanelSkeleton() {
                   <InputBone value="handle" className="pl-7 font-mono" />
                 </div>
               </div>
-            </div>
-            <div className="flex justify-end">
-              <Button size="sm" disabled>
-                <PendingLabel pending={false}>Save</PendingLabel>
-              </Button>
             </div>
           </div>
         </ProfileFrame>

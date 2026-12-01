@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -11,6 +9,10 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { Bone } from "@/components/ui/skeleton";
 import { TwoFactorGraphic } from "@/components/settings/two-factor-graphic";
 import { gqlAction } from "@/lib/graphql-client";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 
 export function TeamSecurityCard({
   requireTwoFactor,
@@ -25,30 +27,15 @@ export function TeamSecurityCard({
   total: number;
   loading?: boolean;
 }) {
-  const router = useRouter();
-  const [on, setOn] = React.useState(requireTwoFactor);
-  const [pending, startTransition] = React.useTransition();
-
-  function toggle(next: boolean) {
-    setOn(next);
-    startTransition(async () => {
-      const res = await gqlAction(
+  const draft = useSavedDraft(requireTwoFactor, {
+    anchor: "team-two-factor",
+    save: (next) =>
+      gqlAction(
         `mutation ($input: UpdateTeamInput!) { updateTeam(input: $input) { id } }`,
         { input: { requireTwoFactor: next } },
-      );
-      if (res.ok) {
-        toast.success(
-          next
-            ? "Members now need two-factor authentication"
-            : "Two-factor authentication is no longer required",
-        );
-        router.refresh();
-      } else {
-        setOn(!next);
-        toast.error(res.error);
-      }
-    });
-  }
+      ),
+  });
+  const on = draft.value;
 
   return (
     <Card className="flex flex-col">
@@ -65,10 +52,14 @@ export function TeamSecurityCard({
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
           <TwoFactorGraphic className="max-h-20" />
         </div>
-        <div className="flex items-start justify-between gap-4 rounded-xl border border-border p-3">
+        <div
+          id="team-two-factor"
+          className="flex items-start justify-between gap-4 rounded-xl border border-border p-3"
+        >
           <div className="space-y-1">
-            <p className="text-sm font-medium">
+            <p className="flex items-center gap-2 text-sm font-medium">
               Require two-factor authentication
+              <ChangedDot show={draft.dirty} />
             </p>
             <p className="text-xs text-muted-foreground">
               Members without it can&apos;t use this team.
@@ -77,8 +68,8 @@ export function TeamSecurityCard({
           <Bone box loading={loading} className="rounded-full">
             <Switch
               checked={on}
-              onCheckedChange={toggle}
-              disabled={!canManage || pending}
+              onCheckedChange={draft.set}
+              disabled={!canManage}
               aria-label="Require two-factor authentication"
             />
           </Bone>

@@ -13,6 +13,7 @@ import { DeployActivityProvider } from "./deploy-activity";
 import { TeamPulseProvider } from "./team-pulse";
 import { MigrationActivityProvider } from "./migration-activity";
 import { LogsDisplayVars } from "@/components/shared/logs-display";
+import { SaveBarProvider } from "@/components/shared/save-bar/save-bar";
 import { CommandPalette } from "@/components/command-palette/command-palette/palette-dialog";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
 import type { PublicUser } from "@/lib/types/identity";
@@ -52,49 +53,51 @@ export function AppShell({
         <DeployActivityProvider key={team.id}>
           <MigrationActivityProvider key={team.id}>
             <UpdateProvider enabled={isAdmin}>
-              <ShellFrame
-                contentKey={team.id}
-                banner={banner}
-                sidebar={
-                  <>
-                    <NavigationHistoryTracker />
-                    <GitConnectToast />
-                    <Sidebar
+              <SaveBarProvider>
+                <ShellFrame
+                  contentKey={team.id}
+                  banner={banner}
+                  sidebar={
+                    <>
+                      <NavigationHistoryTracker />
+                      <GitConnectToast />
+                      <Sidebar
+                        capabilities={capabilities}
+                        isAdmin={isAdmin}
+                        hasSecondFactor={user.twoFactorEnabled || hasPasskey}
+                      />
+                    </>
+                  }
+                  header={
+                    <Topbar
+                      user={user}
+                      team={team}
+                      teams={teams}
+                      breadcrumb={breadcrumb}
                       capabilities={capabilities}
                       isAdmin={isAdmin}
-                      hasSecondFactor={user.twoFactorEnabled || hasPasskey}
                     />
-                  </>
-                }
-                header={
-                  <Topbar
-                    user={user}
-                    team={team}
-                    teams={teams}
-                    breadcrumb={breadcrumb}
-                    capabilities={capabilities}
-                    isAdmin={isAdmin}
-                  />
-                }
-              >
-                {children}
-              </ShellFrame>
-              <MobileNav
-                user={user}
-                team={team}
-                teams={teams}
-                capabilities={capabilities}
-                isAdmin={isAdmin}
-                hasSecondFactor={user.twoFactorEnabled || hasPasskey}
-              />
-              <CommandPalette
-                userId={user.id}
-                team={team}
-                teams={teams}
-                breadcrumb={breadcrumb}
-                capabilities={capabilities}
-                isAdmin={isAdmin}
-              />
+                  }
+                >
+                  {children}
+                </ShellFrame>
+                <MobileNav
+                  user={user}
+                  team={team}
+                  teams={teams}
+                  capabilities={capabilities}
+                  isAdmin={isAdmin}
+                  hasSecondFactor={user.twoFactorEnabled || hasPasskey}
+                />
+                <CommandPalette
+                  userId={user.id}
+                  team={team}
+                  teams={teams}
+                  breadcrumb={breadcrumb}
+                  capabilities={capabilities}
+                  isAdmin={isAdmin}
+                />
+              </SaveBarProvider>
             </UpdateProvider>
           </MigrationActivityProvider>
         </DeployActivityProvider>

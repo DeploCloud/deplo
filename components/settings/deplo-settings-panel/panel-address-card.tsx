@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
 import {
   CheckCircle2,
   Globe,
@@ -11,7 +10,6 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Bone } from "@/components/ui/skeleton";
@@ -22,6 +20,11 @@ import { CloudflareIcon } from "@/components/shared/brand-icons";
 import Link from "@/components/ui/link";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { PanelAddressDialog } from "@/components/settings/panel-address-dialog";
+import {
+  ChangedDot,
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { usePanelHttps } from "./panel-http-card";
 import { gqlAction } from "@/lib/graphql-client";
 import { dnsRecordsFor } from "@/lib/host-address";
@@ -39,7 +42,6 @@ export const SOURCE_LABEL: Record<InstanceSettings["panelUrlSource"], string> =
 export const hostPart = (url: string) => url.replace(/^https?:\/\//i, "");
 
 export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
-  const router = useRouter();
   // What Traefik routes today, not what Deplo would mint now: an older install is on its own zone.
   const { cert } = usePanelHttps();
   const routedFallbackUrl = cert?.fallbackDomain
@@ -50,19 +52,25 @@ export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
   const scheme = (routed ? routed.enabled : !current.startsWith("http://"))
     ? "https"
     : "http";
-  const [value, setValue] = React.useState(hostPart(current));
-  const [confirming, setConfirming] = React.useState(false);
-
-  const [seen, setSeen] = React.useState(settings);
-  if (seen !== settings) {
-    setSeen(settings);
-    setValue(hostPart(current));
-  }
-
-  const host = value.trim();
-  const target = host ? `${scheme}://${host}` : "";
-  const dirty = target !== current;
   const tunneled = settings.panelTunnelHostname !== null;
+  const confirm = useConfirmGate();
+  const toUrl = (value: string) =>
+    value.trim() ? `${scheme}://${value.trim()}` : "";
+  const draft = useSavedDraft(hostPart(current), {
+    anchor: "panel-url-row",
+    problem: (v) => (v.trim() ? null : "Enter the address Deplo answers on"),
+    save: async (v) => {
+      if (!(await confirm.ask())) return null;
+      const res = await gqlAction(
+        `mutation SetPanelUrl($url: String) { setPanelUrl(url: $url) { panelUrl } }`,
+        { url: toUrl(v) },
+      );
+      if (res.ok) void checkDns();
+      return res;
+    },
+  });
+  const target = toUrl(draft.value);
+  const dirty = draft.dirty && target !== current;
 
   const [dns, setDns] = React.useState<PanelDns | null>(null);
   const checkDns = React.useCallback(async () => {
@@ -79,29 +87,19 @@ export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
     if (!tunneled) void checkDns();
   }, [checkDns, tunneled]);
 
-  async function save() {
-    const res = await gqlAction(
-      `mutation SetPanelUrl($url: String) { setPanelUrl(url: $url) { panelUrl } }`,
-      { url: target },
-    );
-    if (res.ok) {
-      router.refresh();
-      void checkDns();
-    }
-    return res;
-  }
-
   return (
     <AddressFrame
       dialog={
         <PanelAddressDialog
-          open={confirming}
-          onOpenChange={setConfirming}
+          open={confirm.open}
+          onOpenChange={(o) => !o && confirm.cancel()}
           url={dirty ? target : ""}
           title={`Move the panel to ${target}?`}
           confirmLabel="Change address"
-          successMessage={`Deplo now calls itself ${target}`}
-          onConfirm={save}
+          onConfirm={async () => {
+            confirm.confirm();
+            return { ok: true };
+          }}
         />
       }
       badge={
@@ -110,13 +108,7 @@ export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
         )
       }
     >
-      <form
-        className="flex flex-wrap items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (dirty && target) setConfirming(true);
-        }}
-      >
+      <div id="panel-url-row" className="flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-sm">
           <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-muted-foreground select-none">
             {scheme}://
@@ -124,8 +116,8 @@ export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
           <Input
             id="panel-url"
             aria-label="Panel address"
-            value={value}
-            onChange={(e) => setValue(hostPart(e.target.value))}
+            value={draft.value}
+            onChange={(e) => draft.set(hostPart(e.target.value))}
             placeholder="deplo.example.com"
             autoComplete="off"
             spellCheck={false}
@@ -137,10 +129,8 @@ export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
             }`}
           />
         </div>
-        <Button type="submit" disabled={tunneled || !dirty || !target}>
-          Save
-        </Button>
-      </form>
+        <ChangedDot show={draft.dirty} />
+      </div>
 
       {tunneled ? (
         <TunnelNote />
@@ -202,7 +192,6 @@ export function PanelAddressCardSkeleton() {
             <Bone>deplo.example.com</Bone>
           </span>
         </div>
-        <Button disabled>Save</Button>
       </div>
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
