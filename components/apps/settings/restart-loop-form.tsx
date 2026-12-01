@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { RotateCw } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET_APP = /* GraphQL */ `
   mutation ($id: String!, $value: Boolean!) {
@@ -32,37 +31,20 @@ export function RestartLoopForm({
   targetId: string;
   enabled: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [enabled, setEnabled] = React.useState(initial);
-
-  function apply(v: boolean) {
-    setEnabled(v);
-    startTransition(async () => {
-      const res = await gqlAction(
-        targetKind === "app" ? SET_APP : SET_DATABASE,
-        {
-          id: targetId,
-          value: v,
-        },
-      );
-      if (res.ok) {
-        toast.success(
-          v
-            ? "Restart loop protection is on"
-            : "Restart loop protection is off",
-        );
-        router.refresh();
-      } else {
-        setEnabled(!v);
-        toast.error(res.error);
-      }
-    });
-  }
+  const draft = useSavedDraft(initial, {
+    anchor: "restart-loop",
+    save: (value) =>
+      gqlAction(targetKind === "app" ? SET_APP : SET_DATABASE, {
+        id: targetId,
+        value,
+      }),
+  });
+  const enabled = draft.value;
 
   return (
     <FeatureRow
       id="restart-loop"
+      changed={draft.dirty}
       icon={RotateCw}
       title="Restart loop protection"
       info="A container that crashes and restarts forever burns the server's CPU and fills its disk with logs."
@@ -71,8 +53,7 @@ export function RestartLoopForm({
       control={
         <Switch
           checked={enabled}
-          onCheckedChange={apply}
-          disabled={pending}
+          onCheckedChange={draft.set}
           aria-label="Restart loop protection"
         />
       }

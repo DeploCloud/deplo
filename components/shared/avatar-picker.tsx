@@ -20,6 +20,9 @@ import {
   AVATAR_IMAGE_TYPES,
   AVATAR_VARIANTS,
   type AvatarChoice,
+  avatarChoiceFromUrl,
+  avatarChoiceFromValue,
+  avatarPreviewUrl,
   DEFAULT_PACK,
   facePath,
   MAX_AVATAR_STRING_LEN,
@@ -29,12 +32,38 @@ import {
 } from "@/lib/apps/avatar-shared";
 import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
 import { TeamPlaceholder } from "@/components/shared/user-avatar";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
+import type { ActionResult } from "@/lib/result";
 
 export type AvatarSources = {
   choice: AvatarChoice;
   letters: string;
   team?: boolean;
 };
+
+/** A picture picked into the page's draft: nothing is written until the save bar saves it. */
+export function useAvatarDraft(
+  currentUrl: string | null,
+  save: (image: string | null) => Promise<ActionResult<unknown>>,
+  anchor: string,
+) {
+  const draft = useSavedDraft<string | null | undefined>(undefined, {
+    anchor,
+    save: (image) => save(image ?? null),
+  });
+  const touched = draft.value !== undefined;
+  return {
+    url: touched ? avatarPreviewUrl(draft.value) : currentUrl,
+    choice: touched
+      ? avatarChoiceFromValue(draft.value)
+      : avatarChoiceFromUrl(currentUrl),
+    dirty: draft.dirty,
+    pick: async (image: string | null) => {
+      draft.set(image);
+      return { ok: true };
+    },
+  };
+}
 
 export function AvatarPicker({
   preview,

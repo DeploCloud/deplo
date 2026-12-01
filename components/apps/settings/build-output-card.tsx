@@ -1,15 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Hammer, Save } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Hammer } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
 import { AnimatedHeight } from "@/components/shared/animated-height";
@@ -20,7 +13,7 @@ import {
   TextField,
 } from "@/components/apps/build-method-fields";
 import { NodeVersionInput } from "@/components/apps/node-version-input";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { frameworkById } from "@/lib/apps/framework-catalog";
 import {
   buildsWithRailpack,
@@ -41,8 +34,6 @@ export function BuildOutputCard({
   detectedFramework,
   onFrameworkChange,
   dirty,
-  pending,
-  onSave,
 }: {
   build: BuildConfig;
   onBuildChange: (next: BuildConfig) => void;
@@ -51,8 +42,6 @@ export function BuildOutputCard({
   detectedFramework: string | null;
   onFrameworkChange: (id: string | null) => void;
   dirty: boolean;
-  pending: boolean;
-  onSave: () => void;
 }) {
   function setBuild(updater: (b: BuildConfig) => BuildConfig) {
     onBuildChange(updater(build));
@@ -110,7 +99,7 @@ export function BuildOutputCard({
   ].filter(Boolean);
 
   return (
-    <Card>
+    <Card id="build-settings">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
           <Hammer className="size-4 text-muted-foreground" />
@@ -119,6 +108,7 @@ export function BuildOutputCard({
             content="How Deplo turns your code into a running app."
             docs="build.methods"
           />
+          <ChangedDot show={dirty} />
         </CardTitle>
       </CardHeader>
 
@@ -149,7 +139,6 @@ export function BuildOutputCard({
                   min={1}
                   className="w-full [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   value={portText}
-                  disabled={pending}
                   onChange={(e) => onPortChange(e.target.value)}
                   onBlur={() => setPortDraft(null)}
                 />
@@ -171,7 +160,6 @@ export function BuildOutputCard({
                   label="Install command"
                   placeholder="npm ci"
                   value={build.installCommand ?? ""}
-                  disabled={pending}
                   onChange={(v) => setCommand("installCommand", v)}
                   help="Overrides how dependencies are installed before the build."
                   docs="build.fields"
@@ -180,7 +168,6 @@ export function BuildOutputCard({
                   label="Build command"
                   placeholder="npm run build"
                   value={build.buildCommand ?? ""}
-                  disabled={pending}
                   onChange={(v) => setCommand("buildCommand", v)}
                   help="Overrides the command that builds your app."
                   docs="build.fields"
@@ -189,7 +176,6 @@ export function BuildOutputCard({
                   label="Start command"
                   placeholder="npm run start"
                   value={build.startCommand ?? ""}
-                  disabled={pending}
                   onChange={(v) => setCommand("startCommand", v)}
                   help="Overrides the command that starts your app."
                   docs="build.fields"
@@ -198,7 +184,6 @@ export function BuildOutputCard({
                   label="Output directory"
                   placeholder="dist"
                   value={build.outputDirectory ?? ""}
-                  disabled={pending}
                   onChange={(v) => setCommand("outputDirectory", v)}
                   help="Serves this folder as a static site. Leave it empty for an app that runs its own server."
                   docs="build.fields"
@@ -232,14 +217,6 @@ export function BuildOutputCard({
           )}
         </AnimatedHeight>
       </CardContent>
-
-      <CardFooter className="justify-between border-t border-border pt-4">
-        <DirtyHint dirty={dirty} />
-        <Button onClick={onSave} disabled={pending || !dirty}>
-          <Save className="size-4" />
-          Save build settings
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

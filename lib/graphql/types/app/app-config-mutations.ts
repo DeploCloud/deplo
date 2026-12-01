@@ -19,7 +19,11 @@ import {
 } from "@/lib/data/apps/build-settings";
 import { createApp } from "@/lib/data/apps/create";
 import { reorderApps } from "@/lib/data/apps/listing";
-import { updateAppLogo, redetectAppLogo } from "@/lib/data/apps/logo";
+import {
+  findAppLogo,
+  updateAppLogo,
+  redetectAppLogo,
+} from "@/lib/data/apps/logo";
 import { setAppPorts } from "@/lib/data/apps/ports";
 import {
   updateAppResources,
@@ -509,6 +513,13 @@ builder.mutationFields((t) => ({
       await updateAppLogo(id, logo ?? null);
       return reloadApp(id);
     },
+  }),
+  findAppLogo: t.string({
+    authScopes: { capability: "configure_apps" },
+    description:
+      "Detect a favicon from the app's own files like detectAppLogo, and return it without saving it. Errors if none is found.",
+    args: { id: t.arg.string({ required: true }) },
+    resolve: (_r, { id }) => findAppLogo(id),
   }),
   detectAppLogo: t.field({
     type: AppRef,

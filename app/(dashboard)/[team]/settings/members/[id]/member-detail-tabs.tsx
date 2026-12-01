@@ -4,15 +4,7 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "@/lib/nav";
 import Link from "@/components/ui/link";
 import { toast } from "sonner";
-import {
-  Check,
-  Crown,
-  Loader2,
-  Lock,
-  ShieldCheck,
-  UserCog,
-  UserMinus,
-} from "lucide-react";
+import { Crown, Lock, ShieldCheck, UserCog, UserMinus } from "lucide-react";
 
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +35,7 @@ import {
   type ScopeSelection,
 } from "@/components/settings/tokens/scope-picker/selection";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import {
   NODE_GRANTABLE_CAPABILITIES,
   PROJECT_SCOPED_CAPABILITIES,
@@ -88,7 +81,6 @@ export function MemberDetailTabs({
 }) {
   const router = useRouter();
   const params = useSearchParams();
-  const [pending, startTransition] = React.useTransition();
   const [confirmRemove, setConfirmRemove] = React.useState(false);
   const [confirmTransfer, setConfirmTransfer] = React.useState(false);
   const [transferPassword, setTransferPassword] = React.useState("");
@@ -96,7 +88,6 @@ export function MemberDetailTabs({
 
   const tab = params.get("tab") as TabId;
   const active: TabId = TABS.includes(tab) ? tab : "permissions";
-  const onTeamTab = active === "permissions";
 
   function selectTab(next: string) {
     const q = new URLSearchParams(params.toString());
@@ -123,6 +114,13 @@ export function MemberDetailTabs({
     [access, savedRole, tree],
   );
 
+  // What was last saved: the props once a refresh lands, our own edit right after Save.
+  const [baseline, setBaseline] = React.useState(initial);
+  const [seenInitial, setSeenInitial] = React.useState(initial);
+  if (seenInitial !== initial) {
+    setSeenInitial(initial);
+    setBaseline(initial);
+  }
   const [roleId, setRoleId] = React.useState<string | null>(initial.roleId);
   const [selection, setSelection] = React.useState<ScopeSelection>(
     initial.selection,
@@ -155,9 +153,9 @@ export function MemberDetailTabs({
   });
 
   const dirty =
-    roleId !== initial.roleId ||
-    !sameSelection(selection, initial.selection) ||
-    !sameCapabilities(caps, initial.capabilities);
+    roleId !== baseline.roleId ||
+    !sameSelection(selection, baseline.selection) ||
+    !sameCapabilities(caps, baseline.capabilities);
 
   const lockReason = access.isFounder
     ? "The team's primary owner. Their access can't be changed by anyone, and ownership moves by transferring the team."
@@ -187,9 +185,17 @@ export function MemberDetailTabs({
             ? "Their permissions only work on a whole team. Use Select all under Access, or tick one that works on a single app, like Deploy apps."
             : "Pick at least one permission, or give them the Viewer role.";
 
-  function save() {
-    if (blocked || !roleId) return;
-    startTransition(async () => {
+  useSaveBarSection({
+    dirty: dirty && !readOnly,
+    problem: blockedReason,
+    anchor: "member-permissions",
+    discard: () => {
+      setRoleId(baseline.roleId);
+      setSelection(baseline.selection);
+      setCaps(baseline.capabilities);
+    },
+    save: async () => {
+      if (blocked || !roleId) return false;
       const res = await gqlAction(
         `mutation ($input: SetMemberAccessInput!) {
           setMemberAccess(input: $input) { teamId }
@@ -203,20 +209,20 @@ export function MemberDetailTabs({
               granular ? selection : extra,
               groups,
               onNodes,
-              !sameCapabilities(caps, initial.capabilities),
+              !sameCapabilities(caps, baseline.capabilities),
             ),
             capabilities: caps,
           },
         },
       );
-      if (res.ok) {
-        toast.success(`Saved @${member.username}'s access`);
-        router.refresh();
-      } else {
+      if (!res.ok) {
         toast.error(res.error);
+        return false;
       }
-    });
-  }
+      setBaseline({ roleId, selection, capabilities: caps, groups });
+      return true;
+    },
+  });
 
   return (
     <div className="space-y-6">
@@ -289,13 +295,7 @@ export function MemberDetailTabs({
           <UnderlineTabsTrigger value="advanced">Advanced</UnderlineTabsTrigger>
         </UnderlineTabsList>
 
-        <form
-          className="space-y-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save();
-          }}
-        >
+        <div id="member-permissions" className="space-y-6">
           <TabsContent value="permissions" className="space-y-4 pt-2">
             {lockReason && (
               <div className="flex items-center gap-3 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/5 p-3">
@@ -368,22 +368,7 @@ export function MemberDetailTabs({
               </CardContent>
             </Card>
           </TabsContent>
-
-          {!readOnly && onTeamTab && (
-            <div className="flex justify-end">
-              <Bone box loading={loading}>
-                <Button type="submit" disabled={!dirty || pending || blocked}>
-                  {pending ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Check className="size-4" />
-                  )}
-                  {dirty ? "Save changes" : "Saved"}
-                </Button>
-              </Bone>
-            </div>
-          )}
-        </form>
+        </div>
 
         <TabsContent value="activity" className="pt-2">
           {activity}

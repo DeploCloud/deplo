@@ -19,6 +19,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { InfoTip } from "@/components/ui/info-tip";
 import { gqlAction } from "@/lib/graphql-client";
+import {
+  ChangedDot,
+  useConfirmGate,
+  useSaveBarSection,
+} from "@/components/shared/save-bar/save-bar";
 
 type CertificateAccount = {
   serverId: string;
@@ -43,8 +48,8 @@ export function CertificatesCard({
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [email, setEmail] = React.useState("");
-  const [confirming, setConfirming] = React.useState(false);
-  const [pending, startTransition] = React.useTransition();
+  const [loadedEmail, setLoadedEmail] = React.useState("");
+  const confirm = useConfirmGate();
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -67,6 +72,7 @@ export function CertificatesCard({
       ...new Set(next.map((a) => a.email).filter((e): e is string => !!e)),
     ];
     setEmail(found.length === 1 ? found[0] : "");
+    setLoadedEmail(found.length === 1 ? found[0] : "");
   }, []);
 
   React.useEffect(() => {
@@ -79,8 +85,12 @@ export function CertificatesCard({
     email.trim() !== "" &&
     manageable.some((a) => a.email !== email.trim().toLowerCase());
 
-  function apply() {
-    startTransition(async () => {
+  useSaveBarSection({
+    dirty,
+    anchor: "acme-email-row",
+    discard: () => setEmail(loadedEmail),
+    save: async () => {
+      if (!(await confirm.ask())) return false;
       const res = await gqlAction<{
         setCertificateEmail: CertificateAccount[];
       }>(
@@ -91,29 +101,28 @@ export function CertificatesCard({
       );
       if (!res.ok) {
         toast.error(res.error);
-        return;
+        return false;
       }
-      setConfirming(false);
       const next = res.data?.setCertificateEmail ?? [];
       setAccounts(next);
       const done = next.filter(
         (a) => !a.unavailable && a.email === email.trim().toLowerCase(),
       );
       const failed = next.filter((a) => a.unavailable);
-      if (done.length === 0) {
-        toast.error("No server accepted the change");
-      } else {
-        toast.success(
-          `Certificates on ${done.length} server${done.length === 1 ? "" : "s"} are now registered to ${email.trim()}`,
-        );
-      }
       if (failed.length > 0) {
         toast.warning(
           `Left alone: ${failed.map((a) => `${a.serverName} (${a.unavailable})`).join(", ")}`,
         );
       }
-    });
-  }
+      if (done.length === 0) {
+        toast.error("No server accepted the change");
+        return false;
+      }
+      setLoadedEmail(email.trim().toLowerCase());
+      setEmail(email.trim().toLowerCase());
+      return true;
+    },
+  });
 
   return (
     <>
@@ -126,17 +135,15 @@ export function CertificatesCard({
               content="Let's Encrypt sends expiry and revocation notices here, on every server, so use an address somebody reads."
               docs="panel.certEmail"
             />
+            <ChangedDot show={dirty} />
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form
-            className="space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (dirty) setConfirming(true);
-            }}
-          >
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="space-y-3">
+            <div
+              id="acme-email-row"
+              className="flex flex-wrap items-center gap-2"
+            >
               <Input
                 id="acme-email"
                 type="email"
@@ -145,12 +152,9 @@ export function CertificatesCard({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ops@example.com"
                 autoComplete="off"
-                disabled={pending || loading}
+                disabled={loading}
                 className="w-full max-w-xs"
               />
-              <Button type="submit" disabled={pending || loading || !dirty}>
-                {pending ? "Applying" : "Save"}
-              </Button>
             </div>
 
             {loading ? (
@@ -199,14 +203,11 @@ export function CertificatesCard({
               </Link>
               .
             </p>
-          </form>
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog
-        open={confirming}
-        onOpenChange={(o) => !o && setConfirming(false)}
-      >
+      <Dialog open={confirm.open} onOpenChange={(o) => !o && confirm.cancel()}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Register certificates to {email.trim()}?</DialogTitle>
@@ -217,16 +218,10 @@ export function CertificatesCard({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setConfirming(false)}
-              disabled={pending}
-            >
+            <Button variant="outline" onClick={confirm.cancel}>
               Cancel
             </Button>
-            <Button onClick={apply} disabled={pending}>
-              {pending ? "Applying" : "Save"}
-            </Button>
+            <Button onClick={confirm.confirm}>Restart and save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

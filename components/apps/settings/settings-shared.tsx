@@ -1,11 +1,10 @@
 import * as React from "react";
-import { AlertCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { DocsLink } from "@/components/ui/docs-link";
 import { cn } from "@/lib/utils";
 import type { DocsTopic } from "@/lib/docs";
+import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 
 export interface SettingsServer {
   id: string;
@@ -37,19 +36,6 @@ export function SettingsSection({
         docs && <DocsLink topic={docs} className="text-xs normal-case" />
       )}
     </div>
-  );
-}
-
-export function DirtyHint({ dirty }: { dirty: boolean }) {
-  return (
-    <span role="status" aria-live="polite" className="flex items-center">
-      {dirty && (
-        <Badge variant="warning" className="gap-1.5 border-warning/40">
-          <AlertCircle aria-hidden className="size-3.5" />
-          Unsaved changes
-        </Badge>
-      )}
-    </span>
   );
 }
 
@@ -97,12 +83,14 @@ export function FeatureRow({
   docs,
   description,
   control,
+  changed = false,
   children,
 }: {
   id?: string;
   icon?: React.ComponentType<{ className?: string }>;
   title: React.ReactNode;
   badge?: React.ReactNode;
+  changed?: boolean;
   info?: React.ReactNode;
   docs?: DocsTopic;
   description?: React.ReactNode;
@@ -118,6 +106,7 @@ export function FeatureRow({
             {title}
             {badge}
             {info != null && <InfoTip content={info} docs={docs} />}
+            <ChangedDot show={changed} />
           </p>
           {description != null && (
             <p className="mt-1 text-xs text-muted-foreground">{description}</p>

@@ -21,7 +21,7 @@ import {
   ExposureSwitch,
   ExposurePortRow,
 } from "@/components/storage/database-exposure";
-import { DirtyHint } from "@/components/apps/settings/settings-shared";
+import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 
@@ -56,12 +56,14 @@ function ExposureCard({
   canConfigure: boolean;
 }) {
   const exposure = useDatabaseExposure(db);
-  const saveReady = exposure.ready && exposure.dirty;
 
   return (
-    <Card>
+    <Card id="db-exposure">
       <CardHeader>
-        <CardTitle className="text-base">Network</CardTitle>
+        <CardTitle className="flex w-fit items-center gap-2 text-base">
+          Network
+          <ChangedDot show={exposure.dirty} />
+        </CardTitle>
         <CardDescription>
           Publish the database on a host port. Any save re-applies the
           database&apos;s current settings.
@@ -93,15 +95,6 @@ function ExposureCard({
           )}
         </div>
       </CardContent>
-      <CardFooter className="justify-between">
-        <DirtyHint dirty={exposure.dirty} />
-        <Button
-          onClick={() => exposure.save()}
-          disabled={exposure.pending || !saveReady || !canConfigure}
-        >
-          {exposure.pending ? "Saving" : "Save changes"}
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

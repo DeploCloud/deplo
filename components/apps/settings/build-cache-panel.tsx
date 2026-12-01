@@ -9,40 +9,29 @@ import { Switch } from "@/components/ui/switch";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 export function BuildCachePanel({
   appId,
   buildCache,
   clearPending,
-  onChange,
 }: {
   appId: string;
   buildCache: boolean;
   clearPending: boolean;
-  onChange?: (next: { buildCache: boolean; clearPending: boolean }) => void;
 }) {
   const router = useRouter();
-  const [enabled, setEnabled] = React.useState(buildCache);
-  const [pending, setPending] = React.useState(clearPending);
-  const [saving, startTransition] = React.useTransition();
-
-  function toggle(value: boolean) {
-    setEnabled(value);
-    startTransition(async () => {
-      const res = await gqlAction(
+  const draft = useSavedDraft(buildCache, {
+    anchor: "build-cache",
+    save: (value) =>
+      gqlAction(
         `mutation($id: String!, $value: Boolean!) { updateAppBuild(id: $id, build: { buildCache: $value }) { id } }`,
         { id: appId, value },
-      );
-      if (res.ok) {
-        onChange?.({ buildCache: value, clearPending: pending });
-        toast.success(value ? "Build cache enabled" : "Build cache disabled");
-        router.refresh();
-      } else {
-        setEnabled(!value);
-        toast.error(res.error);
-      }
-    });
-  }
+      ),
+  });
+  const enabled = draft.saved;
+  const [pending, setPending] = React.useState(clearPending);
+  const [saving, startTransition] = React.useTransition();
 
   function clear() {
     startTransition(async () => {
@@ -52,7 +41,6 @@ export function BuildCachePanel({
       );
       if (res.ok) {
         setPending(true);
-        onChange?.({ buildCache: enabled, clearPending: true });
         toast.success("Build cache cleared");
         router.refresh();
       } else toast.error(res.error);
@@ -61,6 +49,8 @@ export function BuildCachePanel({
 
   return (
     <FeatureRow
+      id="build-cache"
+      changed={draft.dirty}
       icon={Layers}
       title="Build cache"
       info="Reuses what the last build produced, so a deploy that changes nothing takes seconds. Off, every deploy pulls fresh dependencies and is slower."
@@ -94,9 +84,8 @@ export function BuildCachePanel({
             </span>
           </SimpleTooltip>
           <Switch
-            checked={enabled}
-            onCheckedChange={toggle}
-            disabled={saving}
+            checked={draft.value}
+            onCheckedChange={draft.set}
             aria-label="Build cache"
           />
         </>

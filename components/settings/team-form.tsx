@@ -1,20 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { InputBone, Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { TeamAvatar } from "@/components/shared/user-avatar";
-import { AvatarPicker } from "@/components/shared/avatar-picker";
 import {
-  avatarChoiceFromUrl,
-  avatarSeedFromName,
-} from "@/lib/apps/avatar-shared";
+  AvatarPicker,
+  useAvatarDraft,
+} from "@/components/shared/avatar-picker";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
+import { avatarSeedFromName } from "@/lib/apps/avatar-shared";
 import { gqlAction } from "@/lib/graphql-client";
 
 export function TeamForm({
@@ -28,27 +29,27 @@ export function TeamForm({
   canManage?: boolean;
   loading?: boolean;
 }) {
-  const router = useRouter();
-  const [, startTransition] = React.useTransition();
-  const [name, setName] = React.useState(initialName);
-
-  const dirty = name.trim() !== initialName;
-
-  function save() {
-    startTransition(async () => {
-      const res = await gqlAction(
+  const name = useSavedDraft(initialName, {
+    anchor: "team-name",
+    problem: (v) => (v.trim() ? null : "The team needs a name"),
+    save: (v) =>
+      gqlAction(
         `mutation($input: UpdateTeamInput!) { updateTeam(input: $input) { id } }`,
-        { input: { name } },
-      );
-      if (res.ok) {
-        toast.success("Team updated");
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
+        { input: { name: v.trim() } },
+      ),
+  });
+  const avatar = useAvatarDraft(
+    avatarUrl,
+    (image) =>
+      gqlAction(
+        `mutation($image: String) { updateTeamAvatar(image: $image) { id } }`,
+        { image },
+      ),
+    "team-avatar",
+  );
 
   const teamMark = (
-    <TeamAvatar name={initialName} avatarUrl={avatarUrl} size="4xl" />
+    <TeamAvatar name={initialName} avatarUrl={avatar.url} size="4xl" />
   );
 
   return (
@@ -57,23 +58,24 @@ export function TeamForm({
         {loading ? (
           <Skeleton className="size-20 rounded-full" />
         ) : canManage ? (
-          <div className="w-fit">
+          <div id="team-avatar" className="relative w-fit">
             <AvatarPicker
               label="Change the team picture"
-              hasImage={Boolean(avatarUrl)}
+              hasImage={Boolean(avatar.url)}
+              quiet
               sources={{
                 team: true,
-                choice: avatarChoiceFromUrl(avatarUrl),
+                choice: avatar.choice,
                 letters: avatarSeedFromName(initialName),
               }}
               preview={teamMark}
-              onSave={(image) =>
-                gqlAction(
-                  `mutation($image: String) { updateTeamAvatar(image: $image) { id } }`,
-                  { image },
-                )
-              }
+              onSave={avatar.pick}
             />
+            {avatar.dirty && (
+              <span className="absolute top-1 right-1">
+                <ChangedDot show />
+              </span>
+            )}
           </div>
         ) : (
           teamMark
@@ -84,8 +86,14 @@ export function TeamForm({
             : "Shown before the team's name everywhere it appears."}
         </p>
       </div>
-      <div className="space-y-2 rounded-xl border border-border p-3">
-        <Label htmlFor="team-name">Team name</Label>
+      <div
+        id="team-name"
+        className="space-y-2 rounded-xl border border-border p-3"
+      >
+        <Label htmlFor="team-name-input" className="flex items-center gap-2">
+          Team name
+          <ChangedDot show={name.dirty} />
+        </Label>
         <div className="flex gap-2">
           {loading ? (
             <div className="min-w-0 flex-1">
@@ -93,19 +101,18 @@ export function TeamForm({
             </div>
           ) : (
             <Input
-              id="team-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              id="team-name-input"
+              value={name.value}
+              onChange={(e) => name.set(e.target.value)}
               disabled={!canManage}
+              aria-invalid={name.problem != null}
               className="min-w-0 flex-1"
             />
           )}
-          {canManage && (
-            <Button onClick={save} disabled={!dirty || !name.trim()}>
-              Save changes
-            </Button>
-          )}
         </div>
+        {name.problem && (
+          <p className="text-sm text-destructive">{name.problem}</p>
+        )}
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { CommandLine } from "@/components/shared/code-block";
 import { ConfirmAction } from "@/components/shared/confirm-action";
-import { useOptimisticValue } from "@/components/shared/use-optimistic-value";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 
 export function DeployHookPanel({
@@ -25,7 +25,14 @@ export function DeployHookPanel({
   maskedUrl: string;
 }) {
   const loading = useSettingsLoading();
-  const [enabled, applyEnabled] = useOptimisticValue(initialEnabled);
+  const draft = useSavedDraft(initialEnabled, {
+    anchor: "deploy-hook",
+    save: (value) =>
+      gqlAction(
+        `mutation($id: String!, $value: Boolean!) { setAppDeployHookEnabled(id: $id, value: $value) { id } }`,
+        { id: appId, value },
+      ),
+  });
   const [url, setUrl] = React.useState<string | null>(null);
   const [revealed, setRevealed] = React.useState(false);
   const [pending, setPending] = React.useState(false);
@@ -47,18 +54,6 @@ export function DeployHookPanel({
     return res.data ?? null;
   }, [appId, url]);
 
-  function toggle(value: boolean) {
-    applyEnabled(
-      value,
-      () =>
-        gqlAction(
-          `mutation($id: String!, $value: Boolean!) { setAppDeployHookEnabled(id: $id, value: $value) { id } }`,
-          { id: appId, value },
-        ),
-      { success: value ? "Deploy hook enabled" : "Deploy hook disabled" },
-    );
-  }
-
   async function rotate() {
     const res = await gqlAction<{ rotateAppDeployHook: string }, string>(
       `mutation($id: String!) { rotateAppDeployHook(id: $id) }`,
@@ -74,6 +69,8 @@ export function DeployHookPanel({
 
   return (
     <FeatureRow
+      id="deploy-hook"
+      changed={draft.dirty}
       icon={Webhook}
       title="Deploy hook"
       info="Deploys this app when a git webhook, a CI job or a script calls it. The call also needs an API token, so the URL alone deploys nothing."
@@ -81,8 +78,8 @@ export function DeployHookPanel({
       description="POST to this URL to deploy the app. Turn it off and every call is refused."
       control={
         <Switch
-          checked={enabled}
-          onCheckedChange={toggle}
+          checked={draft.value}
+          onCheckedChange={draft.set}
           aria-label="Deploy hook"
         />
       }

@@ -19,13 +19,11 @@ export default async function AppResourcesSettingsPage(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
 
-  const [servers, canViewMetrics, canRedeploy, canProtectFromOom] =
-    await Promise.all([
-      listServers(),
-      hasAppCapability(project.id, "view_metrics"),
-      hasAppCapability(project.id, "deploy_apps"),
-      canMountHostVolumes(),
-    ]);
+  const [servers, canViewMetrics, canProtectFromOom] = await Promise.all([
+    listServers(),
+    hasAppCapability(project.id, "view_metrics"),
+    canMountHostVolumes(),
+  ]);
   const server = servers.find((s) => s.id === project.serverId);
   const usage = canViewMetrics ? await getAppMetricsHistory(project.id) : null;
 
@@ -41,7 +39,6 @@ export default async function AppResourcesSettingsPage(
         <ResourceLimitsForm
           kind="app"
           id={project.id}
-          slug={project.slug}
           resources={project.resources}
           isComposeStack={usesComposeStack(project)}
           host={
@@ -54,7 +51,6 @@ export default async function AppResourcesSettingsPage(
               : null
           }
           usage={usage}
-          canRedeploy={canRedeploy}
           canProtectFromOom={canProtectFromOom}
         />
       </CapabilityFieldset>

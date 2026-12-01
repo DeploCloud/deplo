@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { Layers } from "lucide-react";
 
 import {
@@ -14,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { MAX_REPLICAS, REPLICAS_AGENT_MESSAGE } from "@/lib/deploy/replicas";
 
 const SET = /* GraphQL */ `
@@ -50,31 +49,18 @@ export function ReplicasForm({
   spread?: string | null;
   waiting?: string | null;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [replicas, setReplicas] = React.useState(initial);
-
-  function apply(value: string) {
-    const next = Number(value);
-    const before = replicas;
-    setReplicas(next);
-    startTransition(async () => {
-      const res = await gqlAction(SET, { id: appId, value: next });
-      if (res.ok) {
-        toast.success(replicasSaved(next));
-        router.refresh();
-      } else {
-        setReplicas(before);
-        toast.error(res.error);
-      }
-    });
-  }
+  const draft = useSavedDraft(initial, {
+    anchor: "replicas",
+    save: (value) => gqlAction(SET, { id: appId, value }),
+  });
+  const replicas = draft.value;
 
   const blocked = refusal ?? (agentTooOld ? REPLICAS_AGENT_MESSAGE : null);
 
   return (
     <FeatureRow
       id="replicas"
+      changed={draft.dirty}
       icon={Layers}
       title="Replicas"
       info={
@@ -85,13 +71,14 @@ export function ReplicasForm({
       docs={spread ? "clusters.replicas" : "deploy.replicas"}
       description={
         blocked ??
+        (draft.dirty ? replicasSaved(replicas) : null) ??
         ([waiting, spread].filter(Boolean).join(". ") || REPLICAS_MEMORY_NOTE)
       }
       control={
         <Select
           value={String(replicas)}
-          onValueChange={apply}
-          disabled={pending || (blocked != null && replicas === 1)}
+          onValueChange={(v) => draft.set(Number(v))}
+          disabled={blocked != null && draft.saved === 1}
         >
           <SelectTrigger className="w-24" aria-label="Replicas">
             <SelectValue />

@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { HeartPulse } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET = /* GraphQL */ `
   mutation ($id: String!, $value: Boolean!) {
@@ -31,31 +30,16 @@ export function RestartWhenUnresponsiveForm({
   // The app has a health check of its own: that one decides, not the default.
   ownCheck?: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [enabled, setEnabled] = React.useState(initial);
-
-  function apply(v: boolean) {
-    setEnabled(v);
-    startTransition(async () => {
-      const res = await gqlAction(SET, { id: appId, value: v });
-      if (res.ok) {
-        toast.success(
-          v
-            ? "Deplo will restart this app when it stops answering"
-            : "Deplo will leave this app alone when it stops answering",
-        );
-        router.refresh();
-      } else {
-        setEnabled(!v);
-        toast.error(res.error);
-      }
-    });
-  }
+  const draft = useSavedDraft(initial, {
+    anchor: "restart-when-unresponsive",
+    save: (value) => gqlAction(SET, { id: appId, value }),
+  });
+  const enabled = draft.value;
 
   return (
     <FeatureRow
       id="restart-when-unresponsive"
+      changed={draft.dirty}
       icon={HeartPulse}
       title="Restart when it stops answering"
       info="Turn it off for an app that is meant to be slow to answer. Applies from the next deploy."
@@ -72,8 +56,7 @@ export function RestartWhenUnresponsiveForm({
       control={
         <Switch
           checked={enabled}
-          onCheckedChange={apply}
-          disabled={pending}
+          onCheckedChange={draft.set}
           aria-label="Restart when it stops answering"
         />
       }
