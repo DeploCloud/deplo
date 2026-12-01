@@ -1,14 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { LifeBuoy } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { SettingItem } from "./setting-item";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import {
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { DocsLink } from "@/components/ui/docs-link";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { gqlAction } from "@/lib/graphql-client";
@@ -21,10 +23,8 @@ export function PanelBackupAddressCard({
 }: {
   settings: InstanceSettings;
 }) {
-  const router = useRouter();
-  const [confirming, setConfirming] = React.useState(false);
-  const [pending, startTransition] = React.useTransition();
   const [revealed, setRevealed] = React.useState(false);
+  const confirmOff = useConfirmGate();
 
   // What Traefik routes today, not what Deplo would mint now: an older install is on its own zone.
   const { cert } = usePanelHttps();
@@ -34,28 +34,23 @@ export function PanelBackupAddressCard({
   const off = settings.panelFallbackDisabled;
   const isOwnAddress = !!url && url === settings.panelUrl;
 
-  async function apply(enabled: boolean) {
-    const res = await gqlAction(
-      `mutation SetPanelFallback($enabled: Boolean!) {
+  const draft = useSavedDraft(!off, {
+    anchor: "panel-fallback-row",
+    save: async (enabled) => {
+      if (!enabled && !(await confirmOff.ask())) return null;
+      return gqlAction(
+        `mutation SetPanelFallback($enabled: Boolean!) {
         setPanelFallback(enabled: $enabled) { panelFallbackDisabled }
       }`,
-      { enabled },
-    );
-    if (res.ok) router.refresh();
-    return res;
-  }
-
-  function toggle(turningOff: boolean) {
-    if (turningOff) return setConfirming(true);
-    startTransition(async () => {
-      const res = await apply(true);
-      if (!res.ok) toast.error(res.error);
-      else toast.success("The backup address answers again");
-    });
-  }
+        { enabled },
+      );
+    },
+  });
 
   return (
     <SettingItem
+      id="panel-fallback-row"
+      changed={draft.dirty}
       icon={LifeBuoy}
       title="Backup address"
       htmlFor="panel-fallback"
@@ -74,9 +69,9 @@ export function PanelBackupAddressCard({
       control={
         <Switch
           id="panel-fallback"
-          checked={!!url && !off}
-          disabled={pending || !url || isOwnAddress}
-          onCheckedChange={(on) => toggle(!on)}
+          checked={!!url && draft.value}
+          disabled={!url || isOwnAddress}
+          onCheckedChange={draft.set}
           aria-label="Backup address"
         />
       }
@@ -95,8 +90,7 @@ export function PanelBackupAddressCard({
         />
       )}
       <ConfirmAction
-        open={confirming}
-        onOpenChange={setConfirming}
+        {...confirmOff.confirmProps}
         title="Turn the backup address off?"
         description={
           <>
@@ -112,8 +106,6 @@ export function PanelBackupAddressCard({
           </>
         }
         confirmLabel="Turn it off"
-        successMessage="The backup address no longer reaches the panel"
-        onConfirm={() => apply(false)}
       />
     </SettingItem>
   );

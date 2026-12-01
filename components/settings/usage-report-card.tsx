@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { BarChart3 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +17,7 @@ import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-
 import { Switch } from "@/components/ui/switch";
 import { CopyButton } from "@/components/shared/copy-button";
 import { gqlAction } from "@/lib/graphql-client";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { formatDateTime } from "@/lib/utils";
 
 export function UsageReportCard({
@@ -30,19 +29,10 @@ export function UsageReportCard({
   forcedOff: boolean;
   lastSentAt: string | null;
 }) {
-  const router = useRouter();
-  const [on, setOn] = React.useState(enabled);
-  const [pending, startTransition] = React.useTransition();
-  const [open, setOpen] = React.useState(false);
-  const [preview, setPreview] = React.useState<PreviewState>({
-    kind: "loading",
-  });
-
-  function toggle(next: boolean) {
-    const previous = on;
-    setOn(next);
-    startTransition(async () => {
-      const res = await gqlAction(
+  const draft = useSavedDraft(enabled, {
+    anchor: "usage-reports-row",
+    save: (next) =>
+      gqlAction(
         /* GraphQL */ `
           mutation ($enabled: Boolean!) {
             setUsageReportsEnabled(enabled: $enabled) {
@@ -51,20 +41,13 @@ export function UsageReportCard({
           }
         `,
         { enabled: next },
-      );
-      if (res.ok) {
-        router.refresh();
-        toast.success(
-          next
-            ? "Anonymous usage statistics are on"
-            : "Anonymous usage statistics are off",
-        );
-      } else {
-        setOn(previous);
-        toast.error(res.error);
-      }
-    });
-  }
+      ),
+  });
+  const on = draft.value;
+  const [open, setOpen] = React.useState(false);
+  const [preview, setPreview] = React.useState<PreviewState>({
+    kind: "loading",
+  });
 
   function showReport() {
     setPreview({ kind: "loading" });
@@ -92,6 +75,8 @@ export function UsageReportCard({
 
   return (
     <SettingItem
+      id="usage-reports-row"
+      changed={draft.dirty}
       icon={BarChart3}
       title="Anonymous usage statistics"
       htmlFor="usage-reports-enabled"
@@ -118,8 +103,8 @@ export function UsageReportCard({
           <Switch
             id="usage-reports-enabled"
             checked={forcedOff ? false : on}
-            disabled={pending || forcedOff}
-            onCheckedChange={toggle}
+            disabled={forcedOff}
+            onCheckedChange={draft.set}
           />
           <UsageReportDialog
             open={open}

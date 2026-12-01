@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { ShieldAlert } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import {
+  useConfirmGate,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { gqlAction } from "@/lib/graphql-client";
 import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
@@ -27,37 +29,26 @@ export function SecurityUpdatesCard({
 }: {
   status: SecurityUpdatesStatus;
 }) {
-  const router = useRouter();
-  const [on, setOn] = React.useState(status.enabled);
-  const [confirming, setConfirming] = React.useState(false);
-  const [pending, startTransition] = React.useTransition();
-
-  async function save(next: boolean) {
-    const res = await gqlAction(
-      `mutation($enabled: Boolean!) {
+  const confirmOff = useConfirmGate();
+  // Off is the risky way: it asks first.
+  const draft = useSavedDraft(status.enabled, {
+    anchor: "security-updates-row",
+    save: async (next) => {
+      if (!next && !(await confirmOff.ask())) return null;
+      return gqlAction(
+        `mutation($enabled: Boolean!) {
          setSecurityUpdatesEnabled(enabled: $enabled) { enabled }
        }`,
-      { enabled: next },
-    );
-    if (res.ok) {
-      setOn(next);
-      router.refresh();
-    }
-    return res;
-  }
-
-  // Off is the risky way: it asks first.
-  function toggle(next: boolean) {
-    if (!next) return setConfirming(true);
-    startTransition(async () => {
-      const res = await save(true);
-      if (res.ok) toast.success("Security updates are on");
-      else toast.error(res.error);
-    });
-  }
+        { enabled: next },
+      );
+    },
+  });
+  const on = draft.value;
 
   return (
     <SettingItem
+      id="security-updates-row"
+      changed={draft.dirty}
       icon={ShieldAlert}
       title="Security updates"
       htmlFor="security-updates-enabled"
@@ -68,20 +59,16 @@ export function SecurityUpdatesCard({
         <Switch
           id="security-updates-enabled"
           checked={on}
-          disabled={pending}
-          onCheckedChange={toggle}
+          onCheckedChange={draft.set}
         />
       }
     >
       <ConfirmAction
-        open={confirming}
-        onOpenChange={setConfirming}
+        {...confirmOff.confirmProps}
         title="Turn off security updates?"
         description="Deplo stops checking your apps and databases for known vulnerabilities."
         consequence="A package with a known flaw keeps running, and nobody is told about it. Nothing is sent to OSV.dev."
         confirmLabel="Turn off"
-        successMessage="Security updates are off"
-        onConfirm={() => save(false)}
       />
     </SettingItem>
   );

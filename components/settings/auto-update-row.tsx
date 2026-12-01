@@ -31,6 +31,10 @@ import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
 import { TimezonePicker } from "@/components/servers/timezone-picker";
 import { gqlAction } from "@/lib/graphql-client";
+import {
+  ChangedDot,
+  useSavedDraft,
+} from "@/components/shared/save-bar/save-bar";
 import { describeAt, slotHours } from "@/lib/auto-updates/window";
 import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
 
@@ -143,16 +147,14 @@ export function AutoUpdateRow({
     });
   }, [status.timezoneSource, onChanged]);
 
-  function toggle(on: boolean) {
-    startTransition(async () => {
+  const draft = useSavedDraft(status.enabled, {
+    anchor: "auto-updates-row",
+    save: async (on) => {
       const res = await gqlAction(SET, { enabled: on });
-      if (!res.ok) return void toast.error(res.error);
-      toast.success(
-        on ? "Automatic updates turned on" : "Automatic updates turned off",
-      );
-      await onChanged();
-    });
-  }
+      if (res.ok) await onChanged();
+      return res;
+    },
+  });
 
   function postpone() {
     startTransition(async () => {
@@ -174,9 +176,12 @@ export function AutoUpdateRow({
   );
 
   return (
-    <div className={ROW}>
+    <div id="auto-updates-row" className={ROW}>
       <div className="min-w-0 flex-1">
-        <RowTitle />
+        <span className="flex items-center gap-2">
+          <RowTitle />
+          <ChangedDot show={draft.dirty} />
+        </span>
         <p className="mt-1 text-sm text-muted-foreground">
           {autoUpdateLine(status, next, new Date())}
         </p>
@@ -184,9 +189,9 @@ export function AutoUpdateRow({
       <div className="flex shrink-0 items-center gap-1">
         <Switch
           id="auto-updates"
-          checked={status.enabled && !blocked}
+          checked={draft.value && !blocked}
           disabled={blocked || pending}
-          onCheckedChange={toggle}
+          onCheckedChange={draft.set}
         />
         {!blocked && status.enabled && (
           <DropdownMenu>
