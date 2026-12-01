@@ -8781,6 +8781,12 @@ type UpdateInfo {
   Developer mode's newest commit past this build, when it is newer than `next`. Only `updateDeplo(commit:)` installs it.
   """
   dev: DevUpdate
+
+  """The branch developer mode follows. Null while it is off."""
+  devBranch: String
+
+  """The newest commit of `devBranch` whose lint passed, installed or not."""
+  devNewest: String
   error: String
 
   """

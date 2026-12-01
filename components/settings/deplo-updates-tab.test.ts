@@ -189,3 +189,25 @@ test("an update the installer rolled back is named with its reason", () => {
   assert.ok(text("v0.7.0").includes(reason));
   assert.match(text(null), /An update was rolled back/);
 });
+
+test("developer mode says what it found on its branch when there is nothing newer", () => {
+  const dev = (devNewest: string | null) =>
+    heroState({
+      ...base,
+      commit: "a".repeat(40),
+      info: info({ canary: true, devBranch: "canary", devNewest }),
+      fleet: fleet(),
+    }).line;
+  assert.equal(
+    dev("a".repeat(40)),
+    "You're on v0.4.0, the newest commit of canary that passed lint.",
+  );
+  assert.equal(
+    dev(null),
+    "You're on v0.4.0. No commit of canary has passed lint yet.",
+  );
+  assert.equal(
+    dev("b".repeat(40)),
+    "You're on v0.4.0, newer than every commit of canary that passed lint.",
+  );
+});

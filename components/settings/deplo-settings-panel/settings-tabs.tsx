@@ -139,6 +139,7 @@ export function DeploSettingsPanel({
           version={settings.version}
           build={settings.build}
           canary={canary}
+          devBranch={developerMode.enabled ? developerMode.branch : null}
           fleet={fleet}
         />
       </TabsContent>
