@@ -1,0 +1,241 @@
+import { test, before, after, beforeEach, describe } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { runWithIdentity } from "../../auth/request-context";
+import { captureFetch } from "../../notify/fetch-capture-test-helpers";
+import {
+  seedIdentity,
+  TRUNCATE_IDENTITY,
+  TEAM_A,
+} from "../identity-test-helpers";
+import { setExperiment } from "../experiments";
+import { applyDeploUpdate, updateTarget, type UpdateInfo } from "../updates";
+import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
+import {
+  developerMode,
+  setDeveloperMode,
+  setDeveloperModeBranch,
+} from "./settings";
+
+const ADMIN = "admin1";
+const MEMBER = "member2";
+const A = "a".repeat(40);
+const B = "b".repeat(40);
+const C = "c".repeat(40);
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+
+const asUser = <T>(userId: string, fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId, teamId: TEAM_A }, fn);
+
+describe("developer mode", () => {
+  let db: TestDb;
+  let pg: PGlite;
+
+  before(async () => {
+    ({ db, pg } = await makeTestDb());
+    __setTestDb(db);
+  });
+
+  after(async () => {
+    __resetTestDb();
+    await pg.close();
+  });
+
+  beforeEach(async () => {
+    await pg.exec(TRUNCATE_IDENTITY);
+    await pg.exec("delete from instance_settings");
+    await seedIdentity(db, {
+      users: [
+        { id: ADMIN, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
+        { id: MEMBER, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
+      ],
+    });
+  });
+
+  test("lint runs become builds: one per commit, newest first, the title off the first line", () => {
+    const builds = devBuildsOf([
+      {
+        head_sha: A,
+        head_commit: {
+          message: "fix: a\n\nwhy",
+          timestamp: "2026-12-01T10:00:00Z",
+        },
+      },
+      {
+        head_sha: B,
+        head_commit: { message: "feat: b", timestamp: "2026-12-01T12:00:00Z" },
+      },
+      {
+        head_sha: A,
+        head_commit: { message: "fix: a", timestamp: "2026-12-01T10:00:00Z" },
+      },
+      {
+        head_sha: "main",
+        head_commit: { message: "x", timestamp: "2026-12-01T13:00:00Z" },
+      },
+      { head_sha: C, head_commit: { message: "no date" } },
+    ]);
+    assert.deepEqual(
+      builds.map((b) => [b.sha, b.title]),
+      [
+        [B, "feat: b"],
+        [A, "fix: a"],
+      ],
+    );
+    assert.equal(builds[1].message, "fix: a\n\nwhy");
+  });
+
+  test("only commits made after the running one are newer, and none when its date is unknown", () => {
+    const builds = devBuildsOf([
+      {
+        head_sha: A,
+        head_commit: { message: "a", timestamp: "2026-12-01T10:00:00Z" },
+      },
+      {
+        head_sha: B,
+        head_commit: { message: "b", timestamp: "2026-12-01T12:00:00Z" },
+      },
+    ]);
+    assert.deepEqual(
+      newerBuilds(builds, { sha: A, at: "2026-12-01T10:00:00Z" }).map(
+        (b) => b.sha,
+      ),
+      [B],
+    );
+    assert.deepEqual(newerBuilds(builds, { sha: "", at: null }), []);
+  });
+
+  test("a commit names the version it installs as, and waits on an update stop it has not passed", async () => {
+    const build = {
+      sha: A,
+      title: "a",
+      message: "a",
+      at: "2026-12-01T10:00:00Z",
+    };
+    let pkg: unknown = {
+      version: "0.9.0-canary.2",
+      deplo: { requiresStop: "0.9.0" },
+    };
+    const capture = captureFetch(() => json(pkg));
+    try {
+      const waiting = await devUpdateFor(build, ["0.8.0"], {});
+      assert.equal(waiting.version, "0.9.0-canary.2");
+      assert.match(waiting.blocked ?? "", /has to come after v0\.9\.0/);
+      assert.ok(capture.calls[0].url.endsWith(`/${A}/package.json`));
+
+      assert.equal((await devUpdateFor(build, ["0.9.0"], {})).blocked, null);
+
+      pkg = { deplo: {} };
+      assert.match(
+        (await devUpdateFor(build, [], {})).blocked ?? "",
+        /Couldn't check/,
+      );
+    } finally {
+      capture.restore();
+    }
+  });
+
+  test("a member can neither read nor switch it", async () => {
+    await assert.rejects(asUser(MEMBER, () => setDeveloperMode(true)));
+    await assert.rejects(asUser(MEMBER, () => setDeveloperModeBranch("main")));
+  });
+
+  test("it turns on only over canary releases, and turning canary off turns it off", async () => {
+    await assert.rejects(
+      asUser(ADMIN, () => setDeveloperMode(true)),
+      /Canary releases/,
+    );
+    await asUser(ADMIN, () => setExperiment("canary", true));
+    assert.deepEqual(await asUser(ADMIN, () => setDeveloperMode(true)), {
+      enabled: true,
+      branch: "main",
+    });
+
+    await asUser(ADMIN, () => setExperiment("canary", false));
+    await asUser(ADMIN, () => setExperiment("canary", true));
+    assert.equal((await developerMode()).enabled, false);
+  });
+
+  test("the branch has to be a name GitHub knows", async () => {
+    await asUser(ADMIN, () => setExperiment("canary", true));
+    await assert.rejects(
+      asUser(ADMIN, () => setDeveloperModeBranch("canary")),
+      /Developer mode is off/,
+    );
+    await asUser(ADMIN, () => setDeveloperMode(true));
+    for (const bad of ["", "../main", "a..b", "feat/", "-x", "a b"])
+      await assert.rejects(
+        asUser(ADMIN, () => setDeveloperModeBranch(bad)),
+        /not a branch name/,
+      );
+
+    let status = 404;
+    const capture = captureFetch(() => json({}, status));
+    try {
+      await assert.rejects(
+        asUser(ADMIN, () => setDeveloperModeBranch("nope")),
+        /has no branch named nope/,
+      );
+      status = 200;
+      const saved = await asUser(ADMIN, () =>
+        setDeveloperModeBranch(" feat/dev-mode "),
+      );
+      assert.deepEqual(saved, { enabled: true, branch: "feat/dev-mode" });
+      assert.ok(capture.calls.at(-1)!.url.endsWith("/branches/feat/dev-mode"));
+    } finally {
+      capture.restore();
+    }
+    assert.equal((await developerMode()).branch, "feat/dev-mode");
+  });
+
+  test("Update installs only the commit Updates offers, and never one that waits on a stop", () => {
+    const base = { next: null, error: undefined, stop: null, current: "0.8.0" };
+    const dev = {
+      sha: A,
+      title: "a",
+      message: "a",
+      at: "",
+      version: "0.9.0",
+      blocked: null as string | null,
+    };
+    const info = (d: typeof dev | null) =>
+      ({ ...base, dev: d }) as unknown as UpdateInfo;
+    assert.deepEqual(updateTarget(info(dev), A), {
+      version: "0.9.0",
+      commit: A,
+    });
+    assert.throws(
+      () => updateTarget(info(dev), B),
+      /not the one developer mode offers/,
+    );
+    assert.throws(
+      () => updateTarget(info(null), A),
+      /not the one developer mode offers/,
+    );
+    assert.throws(
+      () => updateTarget(info({ ...dev, blocked: "waits" }), A),
+      /waits/,
+    );
+  });
+
+  test("with developer mode off, no commit can be installed", async () => {
+    const capture = captureFetch(() => json([]));
+    try {
+      await assert.rejects(
+        asUser(ADMIN, () => applyDeploUpdate(A)),
+        /not the one developer mode offers/,
+      );
+    } finally {
+      capture.restore();
+    }
+  });
+});

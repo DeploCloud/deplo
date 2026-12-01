@@ -4,6 +4,8 @@ export const DEPLO_VERSION: string = packageVersion;
 export const DEPLO_REPO = "DeploCloud/deplo";
 /** The commit this build came from, inlined by next.config; empty when unknown. */
 export const DEPLO_COMMIT: string = process.env.DEPLO_COMMIT ?? "";
+/** Built on its host from one commit by developer mode, not a release image. */
+export const DEPLO_DEV_BUILD: boolean = process.env.DEPLO_DEV_BUILD === "1";
 
 // The one agent this panel installs, and the oldest it still talks to (ADR-0037).
 export const AGENT_VERSION: string = agentPin.agent;
@@ -35,6 +37,18 @@ export function bareVersion(v: string): string {
 export function versionTag(v: string): string {
   return `v${bareVersion(v)}`;
 }
+
+/** How the update log names a build: a developer-mode one by its commit too. */
+export function buildLabel(version: string, commit = ""): string {
+  return commit
+    ? `${versionTag(version)} (dev ${commit.slice(0, 7)})`
+    : versionTag(version);
+}
+
+export const RUNNING_BUILD = buildLabel(
+  DEPLO_VERSION,
+  DEPLO_DEV_BUILD ? DEPLO_COMMIT : "",
+);
 
 type Semver = { core: [number, number, number]; pre: string[] };
 

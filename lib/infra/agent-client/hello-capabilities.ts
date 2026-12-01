@@ -75,6 +75,10 @@ export const CONTROL_PLANE_UPDATE_CAPABILITY = "control-plane.update";
 export const CONTROL_PLANE_UPDATE_CANARY_CAPABILITY =
   "control-plane.update.canary";
 
+// Developer mode: the agent builds Deplo from a commit, then installs it.
+export const CONTROL_PLANE_UPDATE_COMMIT_CAPABILITY =
+  "control-plane.update.commit";
+
 // Without it StopStack can only stop a WHOLE stack, so the restart-loop guard leaves a multi-service stack alone.
 export const STOP_SERVICES_CAPABILITY = "stack.stop-services";
 

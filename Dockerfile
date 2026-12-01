@@ -43,7 +43,13 @@ ENV DEPLO_DATABASE_URL=postgres://build:build@127.0.0.1:5432/build
 ENV DEPLO_SECRET=build-time-placeholder-not-a-real-secret
 # No .git in the context, so the workflow names the commit the About dialog shows.
 ARG DEPLO_COMMIT=""
-RUN node scripts/third-party-notices.mjs && node node_modules/next/dist/bin/next build
+# Developer mode builds on the host itself under a 5 GB cap: fewer threads, a smaller heap.
+ARG DEPLO_DEV_BUILD=""
+RUN node scripts/third-party-notices.mjs && \
+    if [ -n "$DEPLO_DEV_BUILD" ]; then \
+      export NODE_OPTIONS=--max-old-space-size=2048 TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2; \
+    fi && \
+    node node_modules/next/dist/bin/next build
 # The location table (ADR-0049): docker-image.yml builds it into the context; a local build has none.
 RUN mkdir -p /app/geo
 

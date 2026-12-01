@@ -20,6 +20,7 @@ import {
 import {
   CONTROL_PLANE_UPDATE_CANARY_CAPABILITY,
   CONTROL_PLANE_UPDATE_CAPABILITY,
+  CONTROL_PLANE_UPDATE_COMMIT_CAPABILITY,
   HOSTOPS_CAPABILITY,
 } from "./hello-capabilities";
 
@@ -115,6 +116,7 @@ export async function updateControlPlaneOn(
   serverId: string,
   controlPlaneHint: string,
   version: string,
+  commit = "",
 ): Promise<UpdateControlPlaneResponse> {
   // Ungated: an unusable Deplo host must still be able to update Deplo itself.
   const conn = await openAgent(serverId);
@@ -132,7 +134,18 @@ export async function updateControlPlaneOn(
       throw new Error(
         "The agent on the Deplo host is too old to install a canary release. Update that server's agent first.",
       );
-    return await conn.updateControlPlane({ controlPlaneHint, version });
+    if (
+      commit &&
+      !hello.capabilities.includes(CONTROL_PLANE_UPDATE_COMMIT_CAPABILITY)
+    )
+      throw new Error(
+        "The agent on the Deplo host is too old to build a commit. Update that server's agent first.",
+      );
+    return await conn.updateControlPlane({
+      controlPlaneHint,
+      version,
+      commit,
+    });
   } catch (e) {
     if (
       !(e instanceof AgentControlPlaneUpdateUnsupportedError) &&

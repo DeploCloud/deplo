@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Download, ExternalLink, Scale } from "lucide-react";
+import { toast } from "sonner";
 
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -19,9 +20,44 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { gqlAction } from "@/lib/graphql-client";
 import { GITHUB_URL } from "@/lib/links";
+import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
-import { DEPLO_COMMIT, DEPLO_VERSION } from "@/lib/version";
+import { DEPLO_COMMIT, DEPLO_DEV_BUILD, DEPLO_VERSION } from "@/lib/version";
+
+/** A developer-mode build is named by its commit alone. */
+export function shownVersion(version: string): string {
+  return DEPLO_DEV_BUILD ? `dev ${DEPLO_COMMIT.slice(0, 7)}` : `v${version}`;
+}
+
+const CLICKS_TO_ENABLE = 10;
+const CLICK_GAP_MS = 2000;
+
+// Ten clicks on the version turn developer mode on; it needs Canary releases on first.
+function useDeveloperModeClicks(state?: { canary: boolean; enabled: boolean }) {
+  const router = useRouter();
+  const clicks = React.useRef({ n: 0, at: 0 });
+  return async () => {
+    if (!state?.canary || state.enabled) return;
+    const c = clicks.current;
+    const now = Date.now();
+    c.n = now - c.at < CLICK_GAP_MS ? c.n + 1 : 1;
+    c.at = now;
+    if (c.n < CLICKS_TO_ENABLE) return;
+    c.n = 0;
+    const res = await gqlAction(/* GraphQL */ `
+      mutation EnableDeveloperMode {
+        setDeveloperMode(enabled: true) {
+          enabled
+        }
+      }
+    `);
+    if (!res.ok) return void toast.error(res.error);
+    toast.success("Developer mode has been enabled");
+    router.refresh();
+  };
+}
 
 // Written next to the build by scripts/third-party-notices.mjs; a build without it lists nothing.
 async function loadNotices(): Promise<Notice[]> {
@@ -34,10 +70,13 @@ async function loadNotices(): Promise<Notice[]> {
 export function DeploAboutDialog({
   open,
   onOpenChange,
+  developerMode,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  developerMode?: { canary: boolean; enabled: boolean };
 }) {
+  const countClick = useDeveloperModeClicks(developerMode);
   const [notices, setNotices] = React.useState<Notice[] | null>(null);
   const [failed, setFailed] = React.useState(false);
 
@@ -72,7 +111,13 @@ export function DeploAboutDialog({
             </div>
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Row label="Version">
-                <span className="font-mono">v{DEPLO_VERSION}</span>
+                <button
+                  type="button"
+                  onClick={countClick}
+                  className="cursor-pointer font-mono"
+                >
+                  {shownVersion(DEPLO_VERSION)}
+                </button>
               </Row>
               <Row label="Commit">
                 {DEPLO_COMMIT ? (

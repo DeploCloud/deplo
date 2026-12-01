@@ -28,6 +28,7 @@ import { Crown, Server as ServerIcon, TriangleAlert } from "lucide-react";
 import { ServerHealthChip } from "../server-health-chip";
 import { ServerDetailTabs, type ServerSummary } from "./server-detail-tabs";
 import { ServerActions } from "./server-actions";
+import { ServerRenameProvider, ServerTitle } from "./server-title";
 import { ServerDetailHeader } from "./server-detail-header";
 import { ServerClusterState } from "./server-cluster-state";
 import { LeftByAnotherDeploNote } from "./left-by-another-deplo";
@@ -130,87 +131,89 @@ export default async function ServerDetailPage(
   return (
     <ServerHealthProvider seed={seed}>
       <div className="mx-auto w-full max-w-5xl space-y-3">
-        <ServerDetailHeader
-          icon={
-            isDeploHost ? (
-              <DeploMark size={18} className="text-current" />
-            ) : (
-              <ServerIcon className="size-4.5" />
-            )
-          }
-          name={serverLabel(hydrated)}
-          title={serverLabel(hydrated)}
-          badges={
-            <>
-              <span className="shrink-0">
-                <ServerHealthChip
-                  serverId={server.id}
-                  fallback={seed[server.id]}
-                  offlineAdvice={advice}
-                />
-              </span>
-              {memberOf && (
-                <Badge variant="muted" className="shrink-0 whitespace-nowrap">
-                  Member of cluster {memberOf.name}
-                </Badge>
-              )}
-              {asMember && lineWords(asMember.nextInLine) && (
-                <SimpleTooltip content={lineWords(asMember.nextInLine)}>
-                  <Badge
-                    variant="muted"
-                    className="shrink-0 gap-1 whitespace-nowrap"
-                  >
-                    <Crown className="size-3" />
-                    {asMember.nextInLine === 1
-                      ? "Next in line"
-                      : "Second in line"}
+        <ServerRenameProvider serverId={server.id} name={serverLabel(hydrated)}>
+          <ServerDetailHeader
+            icon={
+              isDeploHost ? (
+                <DeploMark size={18} className="text-current" />
+              ) : (
+                <ServerIcon className="size-4.5" />
+              )
+            }
+            name={<ServerTitle />}
+            title={serverLabel(hydrated)}
+            badges={
+              <>
+                <span className="shrink-0">
+                  <ServerHealthChip
+                    serverId={server.id}
+                    fallback={seed[server.id]}
+                    offlineAdvice={advice}
+                  />
+                </span>
+                {memberOf && (
+                  <Badge variant="muted" className="shrink-0 whitespace-nowrap">
+                    Member of cluster {memberOf.name}
                   </Badge>
-                </SimpleTooltip>
-              )}
-              {asMember?.relayWarning && (
-                <SimpleTooltip content={asMember.relayWarning}>
-                  <Badge
-                    variant="warning"
-                    className="shrink-0 gap-1 whitespace-nowrap"
-                  >
-                    <TriangleAlert className="size-3" />
-                    Needs Deplo&apos;s relay
+                )}
+                {asMember && lineWords(asMember.nextInLine) && (
+                  <SimpleTooltip content={lineWords(asMember.nextInLine)}>
+                    <Badge
+                      variant="muted"
+                      className="shrink-0 gap-1 whitespace-nowrap"
+                    >
+                      <Crown className="size-3" />
+                      {asMember.nextInLine === 1
+                        ? "Next in line"
+                        : "Second in line"}
+                    </Badge>
+                  </SimpleTooltip>
+                )}
+                {asMember?.relayWarning && (
+                  <SimpleTooltip content={asMember.relayWarning}>
+                    <Badge
+                      variant="warning"
+                      className="shrink-0 gap-1 whitespace-nowrap"
+                    >
+                      <TriangleAlert className="size-3" />
+                      Needs Deplo&apos;s relay
+                    </Badge>
+                  </SimpleTooltip>
+                )}
+                {diskWarning && (
+                  <SimpleTooltip content={diskWarning}>
+                    <Badge
+                      variant="warning"
+                      className="shrink-0 gap-1 whitespace-nowrap"
+                    >
+                      <TriangleAlert className="size-3" />
+                      Disk almost full
+                    </Badge>
+                  </SimpleTooltip>
+                )}
+                {asMember?.copyWarning && (
+                  <SimpleTooltip content={asMember.copyWarning}>
+                    <Badge
+                      variant="warning"
+                      className="shrink-0 gap-1 whitespace-nowrap"
+                    >
+                      <TriangleAlert className="size-3" />A copy does not fit
+                    </Badge>
+                  </SimpleTooltip>
+                )}
+                {isDeploHost && (
+                  <Badge className="shrink-0 gap-1 whitespace-nowrap">
+                    <DeploMark size={12} className="text-current" />
+                    Deplo host
                   </Badge>
-                </SimpleTooltip>
-              )}
-              {diskWarning && (
-                <SimpleTooltip content={diskWarning}>
-                  <Badge
-                    variant="warning"
-                    className="shrink-0 gap-1 whitespace-nowrap"
-                  >
-                    <TriangleAlert className="size-3" />
-                    Disk almost full
-                  </Badge>
-                </SimpleTooltip>
-              )}
-              {asMember?.copyWarning && (
-                <SimpleTooltip content={asMember.copyWarning}>
-                  <Badge
-                    variant="warning"
-                    className="shrink-0 gap-1 whitespace-nowrap"
-                  >
-                    <TriangleAlert className="size-3" />A copy does not fit
-                  </Badge>
-                </SimpleTooltip>
-              )}
-              {isDeploHost && (
-                <Badge className="shrink-0 gap-1 whitespace-nowrap">
-                  <DeploMark size={12} className="text-current" />
-                  Deplo host
-                </Badge>
-              )}
-            </>
-          }
-          action={<ServerActions server={summary} />}
-          ip={hydrated.ip}
-          connectedFrom={isDeploHost ? null : (server.connectedFrom ?? null)}
-        />
+                )}
+              </>
+            }
+            action={<ServerActions server={summary} />}
+            ip={hydrated.ip}
+            connectedFrom={isDeploHost ? null : (server.connectedFrom ?? null)}
+          />
+        </ServerRenameProvider>
         {leftByAnother && <LeftByAnotherDeploNote state={leftByAnother} />}
         {memberOf && (
           <ServerClusterState

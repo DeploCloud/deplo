@@ -48,7 +48,10 @@ export function ServerDetailHeader({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className={`${titleClass.page} min-w-0 truncate`} title={title}>
+            <h1
+              className={`${titleClass.page} min-w-0 truncate has-[input]:overflow-visible`}
+              title={title}
+            >
               {name}
             </h1>
             {badges}

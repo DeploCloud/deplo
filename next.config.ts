@@ -41,10 +41,16 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   allowedDevOrigins: devOrigins(),
-  env: { DEPLO_COMMIT: buildCommit() },
+  env: {
+    DEPLO_COMMIT: buildCommit(),
+    DEPLO_DEV_BUILD: process.env.DEPLO_DEV_BUILD ?? "",
+  },
+  // A developer-mode build follows lint alone and has to fit the host's memory.
+  typescript: { ignoreBuildErrors: process.env.DEPLO_DEV_BUILD === "1" },
   experimental: {
     // A page seen in the last 2 minutes reopens with no request; every router.refresh() clears it.
     staleTimes: { dynamic: 120 },
+    ...(process.env.DEPLO_DEV_BUILD === "1" && { cpus: 1 }),
   },
   serverExternalPackages: [
     "pg",

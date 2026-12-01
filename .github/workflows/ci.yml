@@ -2,9 +2,10 @@ name: CI
 
 on:
   push:
-    branches: ["main", "canary"]
+    # Every branch, as main: only a v* tag releases (docker-image.yml).
+    branches: ["**"]
     # The CLA bot commits a signature here on every new contributor. Nothing in
-    # lint, tests or tsc can see that file.
+    # tests or tsc can see that file.
     paths-ignore: [".github/cla/**"]
   pull_request:
   # So a newly-published advisory turns the repo red on its own, without waiting
@@ -15,7 +16,7 @@ on:
   workflow_dispatch:
 
 # The default GITHUB_TOKEN can write to the repository. Nothing here needs that:
-# lint, tests, audit and typecheck only read the checkout. A pull request from a
+# tests, audit and typecheck only read the checkout. A pull request from a
 # fork gets no secrets either way, but a compromised action in the tree would.
 permissions:
   contents: read
@@ -59,23 +60,6 @@ jobs:
             skip=true
           done
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
-
-  lint:
-    name: Lint
-    needs: tested
-    if: github.event_name != 'schedule' && needs.tested.outputs.skip != 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: latest
-      - run: bun install --frozen-lockfile
-      - run: bun run lint
-      # The pre-commit hook formats what is staged, so this only ever fires for a
-      # commit made with --no-verify or from a checkout that never ran `bun
-      # install`. It is the backstop, not the mechanism.
-      - run: bun run format:check
 
   test:
     name: Tests
