@@ -1,21 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
   Clock,
   Gauge,
   Globe,
   Hammer,
-  Loader2,
   RefreshCw,
   Tag,
   Users,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -29,7 +26,10 @@ import {
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { BetaChip } from "@/components/shared/beta-chip";
-import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
+import {
+  useSaveBarSaving,
+  useSaveBarSection,
+} from "@/components/shared/save-bar/save-bar";
 import {
   TeamChecklist,
   accessIsComplete,
@@ -96,8 +96,7 @@ export function SettingsTab({
   reading: Reading | null;
   onReading: (reading: Reading) => void;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
+  const pending = useSaveBarSaving();
   const saved = React.useMemo(
     () => savedSettings(server, accessTeamIds, reading?.info.timezone ?? ""),
     [server, accessTeamIds, reading],
@@ -116,11 +115,6 @@ export function SettingsTab({
     value: ServerSettings[K],
   ) => setDraft((d) => ({ ...d, [key]: value }));
   const changes = settingsChanges(saved, draft);
-  const valid =
-    draft.name.trim() !== "" &&
-    concurrencyValue(draft.concurrency) !== null &&
-    accessIsComplete({ allTeams: draft.allTeams, teamIds: draft.teamIds }) &&
-    (draft.addressMode !== "manual" || draft.manualAddress.trim() !== "");
 
   const stuckOnStorage = server.role === "storage" && !server.dockerVersion;
 
@@ -180,27 +174,42 @@ export function SettingsTab({
     }
   }
 
-  function save(e: React.FormEvent) {
-    e.preventDefault();
-    if (!valid || changes.length === 0) return;
-    startTransition(async () => {
+  const problem =
+    draft.name.trim() === ""
+      ? "The server needs a name"
+      : concurrencyValue(draft.concurrency) === null
+        ? "Pick how many deploys run at once"
+        : !accessIsComplete({
+              allTeams: draft.allTeams,
+              teamIds: draft.teamIds,
+            })
+          ? "Pick at least one team that can deploy here"
+          : draft.addressMode === "manual" && draft.manualAddress.trim() === ""
+            ? "Enter the address free domains point at"
+            : null;
+
+  useSaveBarSection({
+    dirty: changes.length > 0,
+    problem,
+    anchor: "server-settings",
+    discard: () => setDraft(saved),
+    save: async () => {
       for (const change of changes) {
         const res = await write(change);
         if (!res.ok) {
           toast.error(res.error);
-          router.refresh();
-          return;
+          return false;
         }
       }
-      toast.success(`${draft.name.trim()} saved`);
-      router.refresh();
-    });
-  }
+      return true;
+    },
+  });
 
   return (
-    <form onSubmit={save} className="space-y-6 pb-24">
+    <div id="server-settings" className="space-y-6">
       <Section title="General">
         <SettingItem
+          changed={changes.includes("name")}
           icon={Tag}
           title="Name"
           htmlFor="server-name"
@@ -216,6 +225,7 @@ export function SettingsTab({
           }
         />
         <SettingItem
+          changed={changes.includes("access")}
           icon={Users}
           title="Who can deploy"
           docs="servers.teams"
@@ -254,6 +264,7 @@ export function SettingsTab({
           )}
         </SettingItem>
         <SettingItem
+          changed={changes.includes("role")}
           icon={Hammer}
           title="What this server is for"
           info="A server that only builds compiles for apps on your other servers, so those can stay small."
@@ -295,6 +306,7 @@ export function SettingsTab({
 
       <Section title="Deploys">
         <SettingItem
+          changed={changes.includes("concurrency")}
           icon={Gauge}
           title="Deploys at once"
           htmlFor="deploy-concurrency"
@@ -315,6 +327,7 @@ export function SettingsTab({
         />
         {server.role !== "storage" && (
           <SettingItem
+            changed={changes.includes("buildFallback")}
             icon={RefreshCw}
             title="Build for other servers"
             description="When their own build server is down"
@@ -337,6 +350,7 @@ export function SettingsTab({
       >
         {server.role === "everything" && (
           <SettingItem
+            changed={changes.includes("address")}
             icon={Globe}
             title="Free domains point at"
             info="Pick IPv6 when visitors reach this server over IPv6 only, or type the address when it sits behind a router."
@@ -390,6 +404,7 @@ export function SettingsTab({
           </SettingItem>
         )}
         <SettingItem
+          changed={changes.includes("timezone")}
           icon={Clock}
           title="Timezone"
           htmlFor="server-timezone"
@@ -416,15 +431,7 @@ export function SettingsTab({
       </Section>
 
       <RemoveServerRow server={server} />
-
-      <SaveBar
-        count={changes.length}
-        pending={pending}
-        valid={valid}
-        onDiscard={() => setDraft(saved)}
-      />
-      <UnsavedChangesGuard when={changes.length > 0 && !pending} />
-    </form>
+    </div>
   );
 }
 
@@ -460,56 +467,6 @@ function RoleWarnings({
         ? "This server has no proxy, so its apps run but stay unreachable on their domains. Re-run the install command on the host to add one."
         : null;
   return warning ? <Badge variant="warning">{warning}</Badge> : null;
-}
-
-/** Floating like the selection bar, and only while something is unsaved. */
-function SaveBar({
-  count,
-  pending,
-  valid,
-  onDiscard,
-}: {
-  count: number;
-  pending: boolean;
-  valid: boolean;
-  onDiscard: () => void;
-}) {
-  if (count === 0 && !pending) return null;
-  return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4 max-md:bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)]">
-      <div
-        role="toolbar"
-        aria-label="Unsaved changes"
-        className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-4 shadow-lg"
-      >
-        <span
-          className="text-sm font-medium whitespace-nowrap"
-          aria-live="polite"
-        >
-          {count} unsaved change{count === 1 ? "" : "s"}
-        </span>
-        <span className="mx-1.5 h-5 w-px bg-border" />
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onDiscard}
-          disabled={pending}
-        >
-          Discard
-        </Button>
-        <Button
-          type="submit"
-          size="sm"
-          className="rounded-full"
-          disabled={pending || !valid}
-        >
-          {pending && <Loader2 className="size-4 animate-spin" />}
-          {pending ? "Saving" : "Save"}
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 function useAddressChoices(serverId: string, enabled: boolean) {
