@@ -32,6 +32,26 @@ const server: ServerSummary = {
   agentUpdate: null,
 };
 
+const workload = {
+  id: "prj_web",
+  kind: "app",
+  name: "Storefront",
+  logo: null,
+  logoTone: null,
+  engine: null,
+  teamName: "Alpha",
+  teamSlug: "alpha",
+  teamAvatarUrl: null,
+  href: "/alpha/apps/storefront",
+  project: null,
+  environment: null,
+  status: "active",
+  cpu: 1.5,
+  memUsed: 120 * 1024 * 1024,
+  restarts: 0,
+  containers: [],
+};
+
 function render(query = "", over: Partial<ServerSummary> = {}) {
   return renderServerView(
     createElement(ServerDetailTabs, {
@@ -41,46 +61,64 @@ function render(query = "", over: Partial<ServerSummary> = {}) {
         { id: "team_b", name: "Beta" },
       ],
       accessTeamIds: ["team_a"],
-      workloads: [],
+      workloads: [workload] as never,
+      usage: {
+        cpu: 25,
+        cores: 8,
+        memUsed: 4 * 1024 ** 3,
+        memTotal: 16 * 1024 ** 3,
+        diskUsed: 50 * 1024 ** 3,
+        diskTotal: 200 * 1024 ** 3,
+      },
     }),
     query,
   );
 }
 
-test("Overview includes team access and removes the separate Access tab", () => {
+test("three tabs: Overview, Apps with its count, Settings", () => {
   const html = render();
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 4);
-  assert.ok(html.includes("Save access"));
-  assert.equal((html.match(/>Team access</g) ?? []).length, 1);
-  assert.ok(html.includes("All teams"));
-  assert.ok(html.includes("Specific teams"));
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 3);
+  assert.match(html, /Apps<span[^>]*>1<\/span>/);
+  assert.ok(!html.includes(">Maintenance<"));
+  assert.ok(!html.includes(">Advanced<"));
 });
 
-test("an old Access link opens Overview with its access controls", () => {
+test("Overview shows usage, what runs here and the details, no settings", () => {
+  const html = render();
+  assert.ok(html.includes("25%"));
+  assert.ok(html.includes("of 8 cores"));
+  assert.ok(html.includes("Runs here"));
+  assert.ok(html.includes("1 app and 0 databases from 1 team"));
+  assert.ok(html.includes("Storefront"));
+  assert.ok(html.includes("Details"));
+  assert.ok(html.includes("Server agent"));
+  assert.ok(html.includes("Up to date"));
+  assert.ok(html.includes("Alpha"), "who can deploy names the one team");
+  assert.ok(!html.includes('id="server-name"'));
+});
+
+test("an old Access link opens Overview", () => {
   const html = render("tab=access");
   assert.match(html, /data-state="active"[^>]*>[\s\S]*?Overview<\/button>/);
-  assert.ok(html.includes("Save access"));
 });
 
-test("specific team selection survives the move into Overview", () => {
-  const html = render("", { allTeams: false });
-  const checkboxes = [...html.matchAll(/<button[^>]*role="checkbox"[^>]*>/g)];
-  assert.equal(checkboxes.length, 2);
-  assert.equal(
-    checkboxes.filter(([tag]) => tag.includes('data-state="checked"')).length,
-    1,
-  );
-  assert.ok(html.includes("Alpha"));
-  assert.ok(html.includes("Beta"));
-  assert.match(html, /<button[^>]*disabled=""[^>]*>Save access<\/button>/);
-});
-
-test("Overview retains server settings and readiness controls", () => {
-  const html = render();
-  assert.match(html, /id="server-display-name"[^>]*value="Main"/);
-  assert.match(html, /id="deploy-concurrency"[^>]*value="2"/);
-  assert.ok(html.includes("Check readiness"));
-  assert.ok(html.includes("Server agent"));
+test("Settings holds every setting, with no save bar until a change", () => {
+  for (const query of ["tab=settings", "tab=advanced"]) {
+    const html = render(query, { allTeams: false });
+    assert.match(html, /id="server-name"[^>]*value="Main"/);
+    assert.match(html, /id="deploy-concurrency"[^>]*value="2"/);
+    assert.ok(html.includes("Who can deploy"));
+    assert.ok(html.includes("Build for other servers"));
+    assert.ok(html.includes("Free domains point at"));
+    assert.ok(html.includes("Remove server"));
+    assert.ok(!html.includes("unsaved change"));
+    const checkboxes = [...html.matchAll(/<button[^>]*role="checkbox"[^>]*>/g)];
+    assert.equal(checkboxes.length, 2);
+    assert.equal(
+      checkboxes.filter(([tag]) => tag.includes('data-state="checked"')).length,
+      1,
+    );
+  }
 });
 
 test("no update button while Deplo updates the agent on its own", () => {
@@ -90,6 +128,7 @@ test("no update button while Deplo updates the agent on its own", () => {
   });
   assert.ok(!html.includes("Update to"));
   assert.ok(!html.includes("Retry now"));
+  assert.ok(!html.includes("Up to date"));
 });
 
 test("Retry now appears only after a failed attempt, with the state line", () => {
