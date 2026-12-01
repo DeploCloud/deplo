@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
-import type { ServerSummary } from "../server-detail-tabs";
+import type { ServerSummary } from "./server-detail-tabs";
 
 export function ReclaimDisk({
   server,
