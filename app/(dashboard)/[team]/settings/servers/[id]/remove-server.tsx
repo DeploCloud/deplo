@@ -3,9 +3,9 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2, ShieldAlert, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -17,9 +17,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { CommandLine } from "@/components/shared/code-block";
-import { SimpleTooltip } from "@/components/ui/tooltip";
+import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { gqlAction } from "@/lib/graphql-client";
-import type { ServerSummary } from "../server-detail-tabs";
+import type { ServerSummary } from "./server-detail-tabs";
 import { DocsLink } from "@/components/ui/docs-link";
 import { ConsequenceNote } from "@/components/shared/confirm-action";
 import {
@@ -28,10 +28,18 @@ import {
   useRemovalBlockers,
 } from "./removal-blockers";
 
-export function DangerZone({ server }: { server: ServerSummary }) {
+/** The remove confirmation and, once removed, the uninstall command. */
+export function RemoveServerFlow({
+  server,
+  open,
+  onOpenChange,
+}: {
+  server: ServerSummary;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
-  const [confirm, setConfirm] = React.useState(false);
   const [uninstall, setUninstall] = React.useState<string | null>(null);
 
   function remove() {
@@ -49,7 +57,7 @@ export function DangerZone({ server }: { server: ServerSummary }) {
         return;
       }
       if (!res.data) return;
-      setConfirm(false);
+      onOpenChange(false);
       toast.success(`${server.name} removed - now clean up the host`);
       if (res.data.removeServer.warning)
         toast.warning(res.data.removeServer.warning);
@@ -59,52 +67,12 @@ export function DangerZone({ server }: { server: ServerSummary }) {
 
   return (
     <>
-      <Card className="border-destructive/40">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldAlert className="size-4 text-destructive" />
-            Danger zone
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-sm font-medium">Remove this server</div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {server.isDeploHost
-                  ? "This server runs Deplo itself, so it cannot be removed - doing so would cut this dashboard off from its own server."
-                  : "Deplo stops trusting this server and forgets it. Nothing on the host is uninstalled; you get the command for that."}
-              </p>
-            </div>
-            <SimpleTooltip
-              content={
-                server.isDeploHost
-                  ? "The host running Deplo cannot be removed"
-                  : "Revoke this agent's trust and forget the server"
-              }
-              side="left"
-            >
-              <span>
-                <Button
-                  variant="destructive"
-                  onClick={() => setConfirm(true)}
-                  disabled={pending || server.isDeploHost}
-                >
-                  <Trash2 className="size-4" />
-                  Remove server
-                </Button>
-              </span>
-            </SimpleTooltip>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Dialog open={confirm} onOpenChange={setConfirm}>
+      <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <RemoveServerBody
             server={server}
             pending={pending}
-            onCancel={() => setConfirm(false)}
+            onCancel={() => onOpenChange(false)}
             onRemove={remove}
           />
         </DialogContent>
@@ -152,6 +120,34 @@ export function DangerZone({ server }: { server: ServerSummary }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** The last row of Settings. */
+export function RemoveServerRow({ server }: { server: ServerSummary }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Card className="border-destructive-wash-strong">
+      <SettingItem
+        icon={Trash2}
+        title="Remove server"
+        description={
+          server.isDeploHost
+            ? "The server running Deplo cannot be removed."
+            : "Deplo forgets this server. You get the command to clean up the host."
+        }
+        control={
+          <Button
+            variant="destructive"
+            onClick={() => setOpen(true)}
+            disabled={server.isDeploHost}
+          >
+            Remove server
+          </Button>
+        }
+      />
+      <RemoveServerFlow server={server} open={open} onOpenChange={setOpen} />
+    </Card>
   );
 }
 
