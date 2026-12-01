@@ -22,6 +22,7 @@ import { UpdateGraphic } from "@/components/settings/update-graphic";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
 import { shownVersion } from "./deplo-about-dialog";
+import { DEPLO_COMMIT } from "@/lib/version";
 import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
 import {
@@ -48,6 +49,8 @@ type UpdateInfo = {
   strandedServers?: { id: string; name: string; version: string | null }[];
   lastRefusedUpdate?: RefusedUpdate | null;
   dev?: DevUpdate | null;
+  devBranch?: string | null;
+  devNewest?: string | null;
 };
 
 type DevUpdate = {
@@ -102,6 +105,8 @@ const UPDATES_QUERY = /* GraphQL */ `
         title
         blocked
       }
+      devBranch
+      devNewest
       automatic {
         enabled
         blockedBy
@@ -143,6 +148,7 @@ export function DeploUpdatesTab({
   version,
   build,
   canary,
+  devBranch,
   fleet: seed,
 }: {
   active: boolean;
@@ -150,6 +156,8 @@ export function DeploUpdatesTab({
   // The update log's name for the running build: a developer-mode one changes with its commit.
   build: string;
   canary: boolean;
+  // The branch developer mode follows, null while off: a change reads Updates again.
+  devBranch: string | null;
   fleet: FleetSummary;
 }) {
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
@@ -208,13 +216,13 @@ export function DeploUpdatesTab({
   // The Experiments tab flips canary; the next visit here reads the versions it now offers.
   React.useEffect(() => {
     loaded.current = false;
-  }, [canary]);
+  }, [canary, devBranch]);
 
   React.useEffect(() => {
     if (!active || loaded.current) return;
     loaded.current = true;
     void load();
-  }, [active, canary, load]);
+  }, [active, canary, devBranch, load]);
 
   async function check() {
     setChecking(true);
@@ -507,9 +515,11 @@ export function heroState({
   manual,
   fleet,
   error,
+  commit = DEPLO_COMMIT,
 }: {
   info: UpdateInfo | null;
   version: string;
+  commit?: string;
   updating: Updating | null;
   stalled: boolean;
   manual: string | null;
@@ -594,8 +604,24 @@ export function heroState({
   return {
     tone: "ok",
     title: "Deplo is up to date",
-    line: `You're on ${shownVersion(version)}.`,
+    line: info.devBranch
+      ? devLine(info.devBranch, info.devNewest ?? null, version, commit)
+      : `You're on ${shownVersion(version)}.`,
   };
+}
+
+// Says what developer mode found on its branch, so "up to date" is not a silent answer.
+function devLine(
+  branch: string,
+  newest: string | null,
+  version: string,
+  commit: string,
+) {
+  const you = `You're on ${shownVersion(version)}`;
+  if (!newest) return `${you}. No commit of ${branch} has passed lint yet.`;
+  if (newest === commit)
+    return `${you}, the newest commit of ${branch} that passed lint.`;
+  return `${you}, newer than every commit of ${branch} that passed lint.`;
 }
 
 export function UpdatesSkeleton() {

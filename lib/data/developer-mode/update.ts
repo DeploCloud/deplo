@@ -14,6 +14,7 @@ import { developerMode } from "./settings";
 
 interface DevView {
   enabled: boolean;
+  branch: string;
   builds: DevBuild[];
   at: string | null;
   error?: string;
@@ -31,6 +32,7 @@ async function devView(init: RequestInit): Promise<DevView | null> {
   const builds = Array.isArray(listed) ? listed : [];
   return {
     enabled: mode.enabled,
+    branch: mode.branch,
     builds,
     at: await installedAt(builds),
     error: Array.isArray(listed) ? undefined : listed.error,
@@ -61,6 +63,12 @@ export async function withDevMode(
       updateAvailable: false,
     };
   if (view.error) out = { ...out, error: out.error ?? view.error };
+  if (view.enabled)
+    out = {
+      ...out,
+      devBranch: view.branch,
+      devNewest: view.builds[0]?.sha ?? null,
+    };
   const newest = view.enabled
     ? newerBuilds(view.builds, { sha: DEPLO_COMMIT, at: view.at })[0]
     : undefined;

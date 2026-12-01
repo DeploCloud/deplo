@@ -273,6 +273,15 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
         "Developer mode's newest commit past this build, when it is newer than `next`. Only `updateDeplo(commit:)` installs it.",
       resolve: (info) => info.dev,
     }),
+    devBranch: t.exposeString("devBranch", {
+      nullable: true,
+      description: "The branch developer mode follows. Null while it is off.",
+    }),
+    devNewest: t.exposeString("devNewest", {
+      nullable: true,
+      description:
+        "The newest commit of `devBranch` whose lint passed, installed or not.",
+    }),
     strandedServers: t.field({
       type: [StrandedServerRef],
       authScopes: { instanceAdmin: true },
