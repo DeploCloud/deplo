@@ -184,7 +184,12 @@ export async function setExperiment(
   if ((await readExperiments())[key] !== enabled) {
     if (!enabled && usage.lockedOn) throw new Error(usage.lockedOn);
     const now = nowIso();
-    const set = { [EXPERIMENT_COLUMN[key]]: enabled, updatedAt: now };
+    const set = {
+      [EXPERIMENT_COLUMN[key]]: enabled,
+      // Developer mode lives on top of the canary channel.
+      ...(key === "canary" && !enabled && { devMode: false }),
+      updatedAt: now,
+    };
     await getDb()
       .insert(instanceSettings)
       .values({ id: SETTINGS_ID, ...set })

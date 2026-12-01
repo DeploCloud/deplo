@@ -14,6 +14,7 @@ import { reportedAgentVersion } from "@/lib/version";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { listExperimentStates } from "@/lib/data/experiments";
+import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -46,6 +47,7 @@ export default async function DeploSettingsPage() {
     viewer,
     security,
     experiments,
+    developerMode,
     migrations,
   ] = await Promise.all([
     getInstanceSettings(),
@@ -56,6 +58,7 @@ export default async function DeploSettingsPage() {
     getCurrentUser(),
     securityUpdatesStatus(),
     listExperimentStates(),
+    readDeveloperMode(),
     migrationsTab(),
   ]);
 
@@ -79,7 +82,13 @@ export default async function DeploSettingsPage() {
 
   return (
     <div className="space-y-3">
-      <DeploSettingsHeader version={settings.version} />
+      <DeploSettingsHeader
+        version={settings.version}
+        developerMode={{
+          canary: experiments.some((e) => e.key === "canary" && e.enabled),
+          enabled: developerMode.enabled,
+        }}
+      />
       <DeploSettingsPanel
         settings={settings}
         viewerIsOwner={viewerIsOwner}
@@ -89,6 +98,7 @@ export default async function DeploSettingsPage() {
         hosts={hosts}
         security={security}
         experiments={experiments}
+        developerMode={developerMode}
         migrations={migrations}
       />
     </div>

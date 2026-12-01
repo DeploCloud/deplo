@@ -21,6 +21,7 @@ import { installOneLiner } from "@/lib/install-script";
 import { UpdateGraphic } from "@/components/settings/update-graphic";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
+import { shownVersion } from "./deplo-about-dialog";
 import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
 import {
@@ -46,7 +47,16 @@ type UpdateInfo = {
   error?: string | null;
   strandedServers?: { id: string; name: string; version: string | null }[];
   lastRefusedUpdate?: RefusedUpdate | null;
+  dev?: DevUpdate | null;
 };
+
+type DevUpdate = {
+  sha: string;
+  title: string;
+  blocked: string | null;
+};
+
+type Updating = { version: string; logPath: string; commit?: string };
 
 type UpdateStop = {
   version: string;
@@ -87,6 +97,11 @@ const UPDATES_QUERY = /* GraphQL */ `
         reason
         at
       }
+      dev {
+        sha
+        title
+        blocked
+      }
       automatic {
         enabled
         blockedBy
@@ -110,6 +125,7 @@ const UPDATES_QUERY = /* GraphQL */ `
         publishedAt
         body
         prerelease
+        dev
         current
         available
       }
@@ -125,11 +141,14 @@ type UpdatesData = {
 export function DeploUpdatesTab({
   active,
   version,
+  build,
   canary,
   fleet: seed,
 }: {
   active: boolean;
   version: string;
+  // The update log's name for the running build: a developer-mode one changes with its commit.
+  build: string;
   canary: boolean;
   fleet: FleetSummary;
 }) {
@@ -138,10 +157,12 @@ export function DeploUpdatesTab({
   const [releases, setReleases] = React.useState<Release[] | null>(null);
   const [listError, setListError] = React.useState<string | null>(null);
   const [checking, setChecking] = React.useState(false);
-  const [updating, setUpdating] = React.useState<{
-    version: string;
-    logPath: string;
-  } | null>(null);
+  const [updating, setUpdating] = React.useState<Updating | null>(null);
+  // Developer mode's commit, when Update installs it instead of a release.
+  const devTarget = info?.dev && !info.dev.blocked ? info.dev : null;
+  const target = devTarget
+    ? `commit ${devTarget.sha.slice(0, 7)}`
+    : (info?.next ?? null);
   const [stalled, setStalled] = React.useState(false);
   const [manual, setManual] = React.useState<string | null>(null);
   const loaded = React.useRef(false);
@@ -223,15 +244,15 @@ export function DeploUpdatesTab({
     const poll = async () => {
       const res = await gqlAction<
         {
-          instanceSettings: { version: string };
+          instanceSettings: { build: string };
           updateInfo: { lastRefusedUpdate: { at: string | null } | null };
         },
-        { version: string; refusedAt: string | null }
+        { build: string; refusedAt: string | null }
       >(
         /* GraphQL */ `
           query RunningVersion {
             instanceSettings {
-              version
+              build
             }
             updateInfo {
               lastRefusedUpdate {
@@ -242,7 +263,7 @@ export function DeploUpdatesTab({
         `,
         undefined,
         (d) => ({
-          version: d.instanceSettings.version,
+          build: d.instanceSettings.build,
           refusedAt: d.updateInfo?.lastRefusedUpdate?.at ?? null,
         }),
       );
@@ -251,13 +272,14 @@ export function DeploUpdatesTab({
       if (
         res.ok &&
         res.data &&
-        (res.data.version !== version ||
-          res.data.refusedAt !== refusedAt.current)
+        (res.data.build !== build || res.data.refusedAt !== refusedAt.current)
       ) {
         window.location.reload();
         return;
       }
-      if (Date.now() - startedAt > UPDATE_TIMEOUT_MS) {
+      // A commit is built on the server first, which takes longer than a pull.
+      const limit = updating.commit ? BUILD_TIMEOUT_MS : UPDATE_TIMEOUT_MS;
+      if (Date.now() - startedAt > limit) {
         setStalled(true);
         return;
       }
@@ -268,29 +290,30 @@ export function DeploUpdatesTab({
       stop = true;
       clearTimeout(timer);
     };
-  }, [updating, version]);
+  }, [updating, build]);
 
   async function startUpdate() {
     setManual(null);
     setStalled(false);
     refusedAt.current = info?.lastRefusedUpdate?.at ?? null;
+    const commit = devTarget?.sha;
     const res = await gqlAction<
       { updateDeplo: { version: string; logPath: string } },
       { version: string; logPath: string }
     >(
       /* GraphQL */ `
-        mutation UpdateDeplo {
-          updateDeplo {
+        mutation UpdateDeplo($commit: String) {
+          updateDeplo(commit: $commit) {
             version
             logPath
           }
         }
       `,
-      undefined,
+      { commit: commit ?? null },
       (d) => d.updateDeplo,
     );
     if (!res.ok) setManual(res.error);
-    else if (res.data) setUpdating(res.data);
+    else if (res.data) setUpdating({ ...res.data, commit });
     return res;
   }
 
@@ -353,20 +376,28 @@ export function DeploUpdatesTab({
           </div>
           {(!updating || stalled) && (
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {info?.updateAvailable && info.next && (
+              {info?.updateAvailable && target && (
                 <ConfirmAction
                   variant="default"
                   title={
                     fleet.total > 0
-                      ? `Update Deplo to ${info.next}, then its ${fleet.total} server${fleet.total === 1 ? "" : "s"}?`
-                      : `Update Deplo to ${info.next}?`
+                      ? `Update Deplo to ${target}, then its ${fleet.total} server${fleet.total === 1 ? "" : "s"}?`
+                      : `Update Deplo to ${target}?`
                   }
                   description={
-                    <>
-                      The machine Deplo runs on pulls the new version and
-                      restarts the panel. It takes about a{" "}
-                      <strong>minute</strong>.
-                    </>
+                    devTarget ? (
+                      <>
+                        The machine Deplo runs on{" "}
+                        <strong>builds the commit</strong>, then restarts the
+                        panel. It takes several minutes.
+                      </>
+                    ) : (
+                      <>
+                        The machine Deplo runs on pulls the new version and
+                        restarts the panel. It takes about a{" "}
+                        <strong>minute</strong>.
+                      </>
+                    )
                   }
                   consequence="The dashboard is unreachable while it restarts. Deployed apps, sites and databases keep running."
                   extra={
@@ -448,6 +479,7 @@ function UpdatesLayout({ children }: { children: React.ReactNode }) {
 }
 
 const UPDATE_TIMEOUT_MS = 10 * 60_000;
+const BUILD_TIMEOUT_MS = 30 * 60_000;
 const WAITING_POLL_MS = 15_000;
 
 const STATUS_ROW =
@@ -478,7 +510,7 @@ export function heroState({
 }: {
   info: UpdateInfo | null;
   version: string;
-  updating: { version: string; logPath: string } | null;
+  updating: Updating | null;
   stalled: boolean;
   manual: string | null;
   fleet: FleetSummary;
@@ -488,12 +520,14 @@ export function heroState({
     return {
       tone: "warn",
       title: "The update did not take",
-      line: `Deplo is still on v${version}. The machine wrote the run to ${updating.logPath}.`,
+      line: `Deplo is still on ${shownVersion(version)}. The machine wrote the run to ${updating.logPath}.`,
     };
   if (updating)
     return {
       tone: "busy",
-      title: `Updating to v${updating.version}`,
+      title: updating.commit
+        ? `Building commit ${updating.commit.slice(0, 7)}`
+        : `Updating to v${updating.version}`,
       line: "This page reloads itself when Deplo is back.",
     };
   if (manual)
@@ -508,6 +542,12 @@ export function heroState({
       title: "Couldn't check for updates",
       line: info?.error ?? error ?? "The release history did not load.",
     };
+  if (info.dev && !info.dev.blocked)
+    return {
+      tone: "new",
+      title: `Commit ${info.dev.sha.slice(0, 7)} is available`,
+      line: info.dev.title,
+    };
   if (info.updateAvailable && info.next)
     return {
       tone: "new",
@@ -515,7 +555,13 @@ export function heroState({
       line:
         info.nextIsStop && info.stop
           ? info.stop.reason
-          : `You're on v${version}.`,
+          : `You're on ${shownVersion(version)}.`,
+    };
+  if (info.dev?.blocked)
+    return {
+      tone: "warn",
+      title: `Commit ${info.dev.sha.slice(0, 7)} can't be installed yet`,
+      line: info.dev.blocked,
     };
   if (info.stop)
     return info.stop.waiting
@@ -548,7 +594,7 @@ export function heroState({
   return {
     tone: "ok",
     title: "Deplo is up to date",
-    line: `You're on v${version}.`,
+    line: `You're on ${shownVersion(version)}.`,
   };
 }
 

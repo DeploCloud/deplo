@@ -6,7 +6,13 @@ import { getDb } from "../db/client";
 import { deploUpdateLog } from "../db/schema/control-plane/instance";
 import { newId, nowIso } from "../ids";
 import { requireInstanceAdmin } from "../membership";
-import { bareVersion, DEPLO_VERSION, versionTag } from "../version";
+import {
+  bareVersion,
+  buildLabel,
+  DEPLO_VERSION,
+  RUNNING_BUILD,
+  versionTag,
+} from "../version";
 import { readRefusedNote } from "./update-stops/refused";
 
 // button: an admin clicked Update. host: the installer ran on the machine, outside Deplo.
@@ -43,6 +49,7 @@ export const UNFINISHED_AFTER_MS = 30 * 60_000;
 /** Opens the row for an update about to start; returns its id. */
 export async function logUpdateStarted(entry: {
   to: string;
+  commit?: string;
   trigger: UpdateTrigger;
   actor: string | null;
 }): Promise<string> {
@@ -53,8 +60,8 @@ export async function logUpdateStarted(entry: {
       id,
       trigger: entry.trigger,
       outcome: "running",
-      fromVersion: versionTag(DEPLO_VERSION),
-      toVersion: versionTag(entry.to),
+      fromVersion: RUNNING_BUILD,
+      toVersion: buildLabel(entry.to, entry.commit),
       actor: entry.actor,
       at: nowIso(),
     });
@@ -91,7 +98,7 @@ export async function logUpdateEvent(entry: {
       id: newId("dupd"),
       trigger: entry.trigger,
       outcome: entry.outcome,
-      fromVersion: versionTag(DEPLO_VERSION),
+      fromVersion: RUNNING_BUILD,
       toVersion: versionTag(entry.to),
       actor: entry.actor,
       reason: entry.reason,
@@ -162,7 +169,7 @@ export async function settleUpdateLogAtBoot(
   previous: string | null,
 ): Promise<void> {
   const db = getDb();
-  const here = versionTag(DEPLO_VERSION);
+  const here = RUNNING_BUILD;
   const now = nowIso();
   const refused = await readRefusedNote();
   const open = await db
