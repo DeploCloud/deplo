@@ -429,11 +429,6 @@ export function AccountPanelSkeleton() {
                 </div>
               </div>
             </div>
-            <div className="flex justify-end">
-              <Button size="sm" disabled>
-                <PendingLabel pending={false}>Save</PendingLabel>
-              </Button>
-            </div>
           </div>
         </ProfileFrame>
         <EmailFrame>
