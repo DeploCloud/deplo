@@ -244,13 +244,20 @@ describe("developer mode", () => {
     }
   });
 
-  test("Updates names the branch it follows and its newest commit that passed lint", async () => {
+  test("Updates names its branch and the newest commit on it that passed lint", async () => {
     await asUser(ADMIN, () => setExperiment("canary", true));
     await asUser(ADMIN, () => setDeveloperMode(true));
     const capture = captureFetch((url) =>
       url.includes("/actions/workflows/lint.yml/runs")
         ? json({
             workflow_runs: [
+              {
+                head_sha: C,
+                head_commit: {
+                  message: "c",
+                  timestamp: "2026-12-01T13:00:00Z",
+                },
+              },
               {
                 head_sha: B,
                 head_commit: {
@@ -267,9 +274,12 @@ describe("developer mode", () => {
               },
             ],
           })
-        : json([]),
+        : url.includes("/commits?sha=main")
+          ? json([{ sha: B }, { sha: A }])
+          : json([]),
     );
     try {
+      // C passed lint, then a force-push took it off the branch.
       const info = await getUpdateInfo();
       assert.equal(info.devBranch, "main");
       assert.equal(info.devNewest, B);
