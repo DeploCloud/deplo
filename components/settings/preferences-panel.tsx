@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  Check,
   Clock,
   Globe,
   Home,
@@ -39,13 +40,15 @@ const PALETTE = {
     line: "#e4e4e7",
     soft: "#f4f4f5",
     ink: "#0a0a0a",
+    mute: "#d4d4d8",
   },
   dark: {
     bg: "#000000",
     side: "#0a0a0a",
-    line: "#2a2a2a",
+    line: "#262626",
     soft: "#161616",
     ink: "#ededed",
+    mute: "#3f3f46",
   },
 };
 
@@ -53,15 +56,14 @@ const noSubscribe = () => () => {};
 
 export function PreferencesPanel() {
   return (
-    <div className="max-w-3xl space-y-7">
-      <Group
-        title="Appearance"
-        foot="Auto follows your system. Saved in this browser only."
-      >
-        <div className="p-5">
-          <ThemePicker />
-        </div>
-      </Group>
+    <div className="space-y-7">
+      <section className="space-y-2">
+        <h2 className="px-1 text-sm font-semibold">Appearance</h2>
+        <ThemePicker />
+        <p className="px-1 text-xs text-muted-foreground">
+          Auto follows your system. Saved in this browser only.
+        </p>
+      </section>
       <Group title="Language and region">
         <Row icon={Globe} title="Language" control={<Soon value="English" />} />
         <Row
@@ -76,7 +78,12 @@ export function PreferencesPanel() {
           icon={Sparkles}
           title="Reduce motion"
           control={
-            <Switch disabled checked={false} aria-label="Reduce motion" />
+            <Switch
+              disabled
+              checked={false}
+              className="disabled:opacity-100"
+              aria-label="Reduce motion"
+            />
           }
         />
         <Row
@@ -91,7 +98,12 @@ export function PreferencesPanel() {
           title="Deploy sounds"
           sub="A short sound when a deploy finishes"
           control={
-            <Switch disabled checked={false} aria-label="Deploy sounds" />
+            <Switch
+              disabled
+              checked={false}
+              className="disabled:opacity-100"
+              aria-label="Deploy sounds"
+            />
           }
         />
       </Group>
@@ -111,7 +123,7 @@ function ThemePicker() {
     <div
       role="group"
       aria-label="Appearance"
-      className="grid grid-cols-3 gap-3 sm:flex sm:gap-5"
+      className="grid grid-cols-3 gap-3 sm:gap-4"
     >
       {THEMES.map(({ value, label }) => {
         const on = hydrated && theme === value;
@@ -121,25 +133,35 @@ function ThemePicker() {
             type="button"
             aria-pressed={on}
             onClick={() => setTheme(value)}
-            className="group flex cursor-pointer flex-col items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              "cursor-pointer overflow-hidden rounded-xl border bg-card text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              on
+                ? "border-foreground ring-1 ring-foreground"
+                : "border-border hover:border-muted-foreground",
+            )}
           >
-            <span
-              className={cn(
-                "w-full rounded-[11px] p-[3px] ring-2 transition-colors sm:w-auto",
-                on
-                  ? "ring-foreground"
-                  : "ring-transparent group-hover:ring-border",
-              )}
-            >
+            <span className="block border-b border-border">
               <ThemeThumb value={value} />
             </span>
-            <span
-              className={cn(
-                "text-sm font-medium",
-                on ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {label}
+            <span className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
+              <span
+                className={cn(
+                  "text-sm font-medium",
+                  on ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {label}
+              </span>
+              <span
+                className={cn(
+                  "grid size-5 place-items-center rounded-full border",
+                  on
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border",
+                )}
+              >
+                {on && <Check className="size-3" strokeWidth={3} />}
+              </span>
             </span>
           </button>
         );
@@ -149,61 +171,74 @@ function ThemePicker() {
 }
 
 function ThemeThumb({ value }: { value: Theme }) {
+  const clip = React.useId();
   return (
-    <span className="relative block aspect-[11/7] w-full overflow-hidden rounded-lg border border-border sm:w-[132px]">
+    <svg viewBox="0 0 220 140" aria-hidden className="block h-auto w-full">
       {value === "system" ? (
         <>
+          <defs>
+            <clipPath id={clip}>
+              <polygon points="121,0 220,0 220,140 99,140" />
+            </clipPath>
+          </defs>
           <MiniWindow mode="light" />
-          <span
-            className="absolute inset-0"
-            style={{ clipPath: "polygon(55% 0, 100% 0, 100% 100%, 45% 100%)" }}
-          >
+          <g clipPath={`url(#${clip})`}>
             <MiniWindow mode="dark" />
-          </span>
+          </g>
         </>
       ) : (
         <MiniWindow mode={value} />
       )}
-    </span>
+    </svg>
   );
 }
 
 function MiniWindow({ mode }: { mode: "light" | "dark" }) {
   const p = PALETTE[mode];
-  const bar = (className: string, background: string) => (
-    <span
-      className={cn("block rounded-full", className)}
-      style={{ background }}
-    />
-  );
   return (
-    <span
-      aria-hidden
-      className="absolute inset-0 flex"
-      style={{ background: p.bg }}
-    >
-      <span
-        className="flex w-[30%] flex-col gap-1.5 p-2"
-        style={{ background: p.side, borderRight: `1px solid ${p.line}` }}
-      >
-        {bar("h-1.5 w-4/5", p.ink)}
-        {bar("mt-1 h-1 w-full", p.line)}
-        {bar("h-1 w-3/5", p.line)}
-        {bar("h-1 w-4/5", p.line)}
-      </span>
-      <span className="flex flex-1 flex-col gap-1.5 p-2">
-        {bar("h-1.5 w-1/2", p.ink)}
-        <span className="grid flex-1 grid-cols-2 gap-1.5">
-          {[0, 1, 2, 3].map((i) => (
-            <span
-              key={i}
-              className="rounded-[4px]"
-              style={{ background: p.soft, border: `1px solid ${p.line}` }}
+    <g>
+      <rect width="220" height="140" fill={p.bg} />
+      <rect width="64" height="140" fill={p.side} />
+      <rect x="64" width="1" height="140" fill={p.line} />
+      <rect x="10" y="12" width="34" height="6" rx="3" fill={p.ink} />
+      {[44, 30, 40, 26].map((w, i) => (
+        <rect
+          key={i}
+          x="10"
+          y={30 + i * 10}
+          width={w}
+          height="4"
+          rx="2"
+          fill={p.mute}
+        />
+      ))}
+      <rect x="76" y="12" width="58" height="6" rx="3" fill={p.ink} />
+      {[0, 1, 2, 3].map((i) => {
+        const x = 76 + (i % 2) * 70;
+        const y = 28 + Math.floor(i / 2) * 55;
+        return (
+          <g key={i}>
+            <rect
+              x={x}
+              y={y}
+              width="62"
+              height="47"
+              rx="6"
+              fill={p.soft}
+              stroke={p.line}
             />
-          ))}
-        </span>
-      </span>
-    </span>
+            <rect
+              x={x + 8}
+              y={y + 9}
+              width="28"
+              height="4"
+              rx="2"
+              fill={p.mute}
+            />
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
@@ -237,7 +272,10 @@ function Row({
   control: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-14 items-center gap-3 px-4 py-3 sm:px-5">
+    <div
+      aria-disabled
+      className="flex min-h-14 items-center gap-3 px-4 py-3 opacity-50 sm:px-5"
+    >
       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-foreground">
         <Icon className="size-4" />
       </span>
@@ -258,7 +296,7 @@ function Row({
 function Soon({ value }: { value: string }) {
   return (
     <Select value={value} disabled>
-      <SelectTrigger className="w-36" aria-label={value}>
+      <SelectTrigger className="w-36 disabled:opacity-100" aria-label={value}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -278,7 +316,7 @@ function DensitySoon() {
           disabled
           aria-pressed={i === 0}
           className={cn(
-            "rounded-md px-2.5 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50",
+            "rounded-md px-2.5 py-1 text-xs font-medium disabled:cursor-not-allowed",
             i === 0 ? "text-foreground" : "text-muted-foreground",
           )}
         >
