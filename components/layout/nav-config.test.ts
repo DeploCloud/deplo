@@ -138,8 +138,9 @@ test("a database gets Cron jobs on the same rule", () => {
 test("AI agents is personal: it follows Account, and the team keeps only its switch", () => {
   const section = (title: string) =>
     SETTINGS_NAV.find((s) => s.title === title)?.items.map((i) => i.href) ?? [];
-  assert.deepEqual(section("Account").slice(0, 2), [
+  assert.deepEqual(section("Account").slice(0, 3), [
     "/settings/account",
+    "/settings/preferences",
     "/settings/agents",
   ]);
   const team = section("Team");
