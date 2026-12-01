@@ -16,7 +16,8 @@
   register the section with `useSavedDraft` (one value) or `useSaveBarSection` (anything else),
   mark its title with `ChangedDot`, and never give a card its own Save. A confirm a setting needs
   opens from its `save` (`useConfirmGate`). Only a dialog, a wizard and a create flow keep their
-  own button; `tests/save-bar.test.ts` holds the line. Any other bottom-centred bar takes
+  own button; `tests/save-bar.test.ts` holds the line. The one exception is **Appearance** in
+  Preferences: a choice kept in the browser, not a server setting, so it applies on click. Any other bottom-centred bar takes
   `FLOATING_BAR`, so it clears the phone's tab bar and stacks above the save bar.
 
 - **Default is RSC**; `"use client"` is leaf-ish (state/effects/forms). RSC pages `await`

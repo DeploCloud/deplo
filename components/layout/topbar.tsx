@@ -6,7 +6,6 @@ import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "@/components/ui/link";
 import { DeploMark } from "@/components/logo";
-import { ThemeToggle } from "./theme-toggle";
 import { MigrationChip } from "./migration-activity";
 import { UpdateChip } from "./update-chip";
 import { SecurityAlertPill } from "@/components/security-updates/security-alert-pill";
@@ -91,9 +90,6 @@ export function Topbar({
         <MigrationChip canOpen={isAdmin} />
         <UpdateChip />
         <SecurityAlertPill teamId={team.id} />
-        <span className="hidden md:contents">
-          <ThemeToggle />
-        </span>
         <UserMenu user={user} />
       </div>
     </header>

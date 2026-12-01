@@ -11,6 +11,7 @@ import {
   Fingerprint,
   Bot,
   FileLock2,
+  SlidersHorizontal,
 } from "lucide-react";
 
 import { DeploMark } from "@/components/logo";
@@ -71,6 +72,12 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/account",
         icon: User,
         tooltip: "Your personal account",
+      },
+      {
+        label: "Preferences",
+        href: "/settings/preferences",
+        icon: SlidersHorizontal,
+        tooltip: "How Deplo looks for you",
       },
       {
         label: "AI agents",

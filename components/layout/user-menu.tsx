@@ -9,6 +9,7 @@ import {
   BookOpen,
   ExternalLink,
   Info,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -28,6 +29,11 @@ const ACCOUNT_LINKS = [
   { href: "/settings/account", icon: UserIcon, label: "Account" },
   { href: "/settings/security", icon: Fingerprint, label: "Security" },
   { href: "/settings/tokens", icon: KeyRound, label: "API tokens" },
+  {
+    href: "/settings/preferences",
+    icon: SlidersHorizontal,
+    label: "Preferences",
+  },
 ];
 
 const EXTERNAL_LINKS = [
