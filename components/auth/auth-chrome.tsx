@@ -3,7 +3,6 @@
 import * as React from "react";
 import { BookOpen } from "lucide-react";
 
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DeploLogo } from "@/components/logo";
 import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
 import { docsUrl } from "@/lib/docs";
@@ -95,9 +94,6 @@ export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
   if (hidden) return null;
   return (
     <>
-      <div className="animate-blur-in fixed top-4 right-4 z-30">
-        <ThemeToggle />
-      </div>
       <div className="animate-blur-in absolute inset-x-0 bottom-4 z-30 flex items-center justify-center gap-3 text-xs text-muted-foreground">
         {LINKS.map(({ href, Icon, label }) => (
           <a

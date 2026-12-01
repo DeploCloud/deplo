@@ -83,6 +83,7 @@ function byDestination(entries: Entry[]): Entry[] {
 const EXTRA_KEYWORDS: Record<string, string> = {
   "/settings/security": "2fa totp otp mfa webauthn",
   "/settings/account": "avatar picture profile",
+  "/settings/preferences": "theme dark light mode appearance",
   "/settings/agents": "mcp server",
   "/settings": "automatic dns cloudflare zone",
   "/settings/notifications": "smtp alert",

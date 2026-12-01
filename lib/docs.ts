@@ -158,6 +158,7 @@ export const DOCS = {
   "team.sessions": "guides/team/account-security#devices",
   "team.requireTwoFactor":
     "guides/team/account-security#when-your-team-requires-two-factor",
+  "team.preferences": "guides/team/preferences",
 
   "roles.overview": "guides/roles-and-permissions",
   "roles.floorCeiling":

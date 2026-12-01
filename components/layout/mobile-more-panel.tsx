@@ -1,13 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Bot, Check, Fingerprint, KeyRound, Moon, Plus } from "lucide-react";
+import {
+  Bot,
+  Check,
+  Fingerprint,
+  KeyRound,
+  Plus,
+  SlidersHorizontal,
+} from "lucide-react";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
-import { useTheme } from "@/components/theme-provider";
 import { useFlatPathname, useRouter } from "@/lib/nav";
 import { teamSwitchDestination } from "@/lib/team-switch";
 import { withTeam } from "@/lib/team-path";
@@ -51,7 +56,6 @@ export function MobileMorePanel({
 }) {
   const pathname = useFlatPathname();
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
   const [createOpen, setCreateOpen] = React.useState(false);
   const caps = new Set(capabilities);
   const here = useNavSections(capabilities, isAdmin);
@@ -119,6 +123,10 @@ export function MobileMorePanel({
         <Row href="/settings/tokens" onClick={onClose}>
           <RowIcon icon={KeyRound} />
           <Text title="API tokens" />
+        </Row>
+        <Row href="/settings/preferences" onClick={onClose}>
+          <RowIcon icon={SlidersHorizontal} />
+          <Text title="Preferences" />
         </Row>
       </Card>
 
@@ -191,18 +199,6 @@ export function MobileMorePanel({
           canManageAlerts={caps.has("manage_notifications")}
           Row={PhoneRow}
         />
-      </Card>
-
-      <Label>Appearance</Label>
-      <Card>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-3.5 py-2.5">
-          <RowIcon icon={Moon} />
-          <Text title="Dark mode" />
-          <Switch
-            checked={resolvedTheme === "dark"}
-            onCheckedChange={(on) => setTheme(on ? "dark" : "light")}
-          />
-        </label>
       </Card>
 
       <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
