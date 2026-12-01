@@ -1,5 +1,10 @@
 import Link from "@/components/ui/link";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import {
+  ArrowLeft,
+  ListChecks,
+  MoreHorizontal,
+  Server as ServerIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
@@ -7,6 +12,7 @@ import { titleClass } from "@/components/shared/page-header";
 
 // Shared with the loading state, which passes bones for the parts that are data.
 export function ServerDetailHeader({
+  icon,
   name,
   title,
   badges,
@@ -14,6 +20,7 @@ export function ServerDetailHeader({
   ip,
   connectedFrom,
 }: {
+  icon: React.ReactNode;
   name: React.ReactNode;
   title?: string;
   badges: React.ReactNode;
@@ -35,22 +42,29 @@ export function ServerDetailHeader({
           Servers
         </Link>
       </Button>
-      <div className="flex items-center gap-2">
-        <h1 className={`${titleClass.page} min-w-0 truncate`} title={title}>
-          {name}
-        </h1>
-        {badges}
-        <div className="ml-auto shrink-0">{action}</div>
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h1 className={`${titleClass.page} min-w-0 truncate`} title={title}>
+              {name}
+            </h1>
+            {badges}
+          </div>
+          <p className="mt-1 truncate text-xs text-muted-foreground">
+            <span className="font-mono">{ip}</span>
+            {connectedFrom && connectedFrom !== ip && (
+              <>
+                {ip ? " · " : ""}Connected from{" "}
+                <span className="font-mono">{connectedFrom}</span>
+              </>
+            )}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">{action}</div>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        <span className="font-mono">{ip}</span>
-        {connectedFrom && connectedFrom !== ip && (
-          <>
-            {ip ? " · " : ""}Connected from{" "}
-            <span className="font-mono">{connectedFrom}</span>
-          </>
-        )}
-      </p>
     </div>
   );
 }
@@ -58,6 +72,7 @@ export function ServerDetailHeader({
 export function ServerDetailHeaderSkeleton() {
   return (
     <ServerDetailHeader
+      icon={<ServerIcon className="size-4.5" />}
       name={<Bone>server-name</Bone>}
       badges={
         <span className="shrink-0">
@@ -67,15 +82,15 @@ export function ServerDetailHeaderSkeleton() {
         </span>
       }
       action={
-        <Button
-          variant="outline"
-          size="icon"
-          className="size-8 shrink-0"
-          disabled
-          aria-hidden
-        >
-          <RefreshCw className="size-4" />
-        </Button>
+        <>
+          <Button variant="outline" disabled aria-hidden>
+            <ListChecks className="size-4" />
+            <span className="max-sm:sr-only">Check readiness</span>
+          </Button>
+          <Button variant="outline" size="icon" disabled aria-hidden>
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </>
       }
       ip={<Bone>203.0.113.10</Bone>}
     />

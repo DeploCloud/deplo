@@ -7,7 +7,7 @@ import { getServerTeamIds } from "@/lib/data/servers/team-access";
 import { listServerWorkloads } from "@/lib/data/servers/workloads";
 import { listAllTeamsForAdmin } from "@/lib/data/teams";
 import { isInstanceAdmin } from "@/lib/membership";
-import { hydrateServerSpecs } from "@/lib/data/monitoring";
+import { hydrateServerSpecs, serverUsages } from "@/lib/data/monitoring";
 import { isBuildFallbackServer, isDeploHostServer } from "@/lib/deploy/domains";
 import { serverLabel } from "@/lib/utils";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
@@ -24,10 +24,10 @@ import {
 } from "@/lib/data/clusters/members";
 import { lineWords } from "@/components/servers/cluster-join";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { Crown, TriangleAlert } from "lucide-react";
+import { Crown, Server as ServerIcon, TriangleAlert } from "lucide-react";
 import { ServerHealthChip } from "../server-health-chip";
-import { CheckStatusButton } from "../check-status-button";
-import { ServerDetailTabs } from "./server-detail-tabs";
+import { ServerDetailTabs, type ServerSummary } from "./server-detail-tabs";
+import { ServerActions } from "./server-actions";
 import { ServerDetailHeader } from "./server-detail-header";
 import { ServerClusterState } from "./server-cluster-state";
 import { LeftByAnotherDeploNote } from "./left-by-another-deplo";
@@ -59,15 +59,23 @@ export default async function ServerDetailPage(
     : undefined;
   const leftByAnother = leftByAnotherDeplo(id);
   const expectedAgentVersion = AGENT_VERSION;
-  const [teamIds, teamsRaw, workloads, agentUpdate, advice, generatedAddress] =
-    await Promise.all([
-      getServerTeamIds(id),
-      listAllTeamsForAdmin(),
-      listServerWorkloads(id),
-      serverAgentUpdate(id),
-      offlineAdvice(server),
-      serverWildcardIp(server).catch(() => null),
-    ]);
+  const [
+    teamIds,
+    teamsRaw,
+    workloads,
+    agentUpdate,
+    advice,
+    generatedAddress,
+    usages,
+  ] = await Promise.all([
+    getServerTeamIds(id),
+    listAllTeamsForAdmin(),
+    listServerWorkloads(id),
+    serverAgentUpdate(id),
+    offlineAdvice(server),
+    serverWildcardIp(server).catch(() => null),
+    serverUsages([id]),
+  ]);
 
   const [hydrated] = await hydrateServerSpecs([server]);
   const diskWarning =
@@ -90,10 +98,46 @@ export default async function ServerDetailPage(
     },
   };
 
+  const summary: ServerSummary = {
+    id: hydrated.id,
+    name: serverLabel(hydrated),
+    ip: hydrated.ip,
+    host: hydrated.host,
+    status: hydrated.status,
+    cpuCores: hydrated.cpuCores,
+    memoryMb: hydrated.memoryMb,
+    diskGb: hydrated.diskGb,
+    dockerVersion: hydrated.dockerVersion,
+    allTeams: hydrated.allTeams,
+    deployConcurrency: hydrated.deployConcurrency,
+    role: serverRole(hydrated) as "everything" | "build" | "storage",
+    buildFallback: isBuildFallbackServer(hydrated),
+    generatedAddressFamily: hydrated.generatedAddressFamily,
+    preferredAddress: hydrated.preferredAddress,
+    generatedAddress,
+    isDeploHost,
+    provisioning: hydrated.status === "provisioning",
+    agentVersion,
+    expectedAgentVersion,
+    // Nothing to refuse until its agent has enrolled.
+    agentReach: hydrated.agent?.certFingerprint
+      ? agentReach(hydrated)
+      : "usable",
+    agentUpdate,
+    clusterName: memberOf?.name ?? null,
+  };
+
   return (
     <ServerHealthProvider seed={seed}>
-      <div className="mx-auto w-full max-w-5xl space-y-6">
+      <div className="mx-auto w-full max-w-5xl space-y-3">
         <ServerDetailHeader
+          icon={
+            isDeploHost ? (
+              <DeploMark size={18} className="text-current" />
+            ) : (
+              <ServerIcon className="size-4.5" />
+            )
+          }
           name={serverLabel(hydrated)}
           title={serverLabel(hydrated)}
           badges={
@@ -163,12 +207,7 @@ export default async function ServerDetailPage(
               )}
             </>
           }
-          action={
-            <CheckStatusButton
-              serverId={server.id}
-              serverName={serverLabel(hydrated)}
-            />
-          }
+          action={<ServerActions server={summary} />}
           ip={hydrated.ip}
           connectedFrom={isDeploHost ? null : (server.connectedFrom ?? null)}
         />
@@ -181,34 +220,8 @@ export default async function ServerDetailPage(
         )}
 
         <ServerDetailTabs
-          server={{
-            id: hydrated.id,
-            name: serverLabel(hydrated),
-            ip: hydrated.ip,
-            host: hydrated.host,
-            status: hydrated.status,
-            cpuCores: hydrated.cpuCores,
-            memoryMb: hydrated.memoryMb,
-            diskGb: hydrated.diskGb,
-            dockerVersion: hydrated.dockerVersion,
-            allTeams: hydrated.allTeams,
-            deployConcurrency: hydrated.deployConcurrency,
-            role: serverRole(hydrated) as "everything" | "build" | "storage",
-            buildFallback: isBuildFallbackServer(hydrated),
-            generatedAddressFamily: hydrated.generatedAddressFamily,
-            preferredAddress: hydrated.preferredAddress,
-            generatedAddress,
-            isDeploHost,
-            provisioning: hydrated.status === "provisioning",
-            agentVersion,
-            expectedAgentVersion,
-            // Nothing to refuse until its agent has enrolled.
-            agentReach: hydrated.agent?.certFingerprint
-              ? agentReach(hydrated)
-              : "usable",
-            agentUpdate,
-            clusterName: memberOf?.name ?? null,
-          }}
+          server={summary}
+          usage={usages.get(id) ?? null}
           teams={teams}
           accessTeamIds={teamIds}
           workloads={workloads}
