@@ -40,15 +40,22 @@ import {
 import { nativeStatus, syncClusterAnswerDns } from "./answer-dns";
 import {
   clusterDnsView,
+  nameServerGone,
   reconcileClusterZones,
   syncClusterZone,
   sharedClusterAddresses,
 } from "./dns-zone";
+import type { AgentClient, HelloResponse } from "../../agent/gen/agent";
 import {
-  addClusterDnsZone,
-  removeClusterDnsZone,
-  setClusterDnsTimes,
-} from "./zone-settings";
+  admitLink,
+  doorClosed,
+  doorOpened,
+  linkEnded,
+  linkGeneration,
+  nextLinkId,
+} from "../../infra/agent-link/registry";
+import { setClusterDnsTimes } from "./zone-settings";
+import { dropClusterZone, seedClusterZone } from "./zone-test-helpers";
 import {
   __setApexCheckForTest,
   domainZoneTargets,
@@ -118,41 +125,34 @@ async function answeringDomain(clusterId: string, id: string, name: string) {
   });
 }
 
-test("an admin delegates a zone; a bad, taken or overlapping one is refused, and nobody else may", async () => {
+test("a cluster keeps one DNS zone: the oldest stays, the others' domains move into it", async () => {
   const eu = await clusterOf("eu", MEMBERS);
-  const us = await clusterOf("us", []);
-  await asAdmin(() => addClusterDnsZone(eu.id, "Go.Example.com."));
-  await assert.rejects(
-    asAdmin(() => addClusterDnsZone(eu.id, "not a domain")),
-    /is not a domain/,
-  );
-  await assert.rejects(
-    asAdmin(() => addClusterDnsZone(us.id, "go.example.com")),
-    /already answered by cluster eu/,
-  );
-  await assert.rejects(
-    asAdmin(() => addClusterDnsZone(us.id, "a.go.example.com")),
-    /overlaps go.example.com/,
-  );
-  await assert.rejects(
-    asAdmin(() => addClusterDnsZone(us.id, "example.com")),
-    /overlaps go.example.com/,
-  );
-  await assert.rejects(
-    asMember(() => addClusterDnsZone(eu.id, "other.example.net")),
-  );
+  const first = await seedClusterZone(eu.id, "go.example.com");
+  const second = await seedClusterZone(eu.id, "two.example.com");
+  await answeringDomain(eu.id, "dom_shop", "shop.example.com");
+  await db()
+    .update(domainsTable)
+    .set({ dnsZoneId: second })
+    .where(eq(domainsTable.id, "dom_shop"));
+  await reconcileClusterZones();
   const view = await asAdmin(() => clusterDnsView(eu.id));
   assert.deepEqual(
-    view.zones.map((z) => z.name),
-    ["go.example.com"],
+    view.zones.map((z) => [z.id, z.name]),
+    [[first, "go.example.com"]],
   );
+  const [shop] = await db()
+    .select({ zoneId: domainsTable.dnsZoneId })
+    .from(domainsTable)
+    .where(eq(domainsTable.id, "dom_shop"));
+  assert.equal(shop.zoneId, first);
+  assert.deepEqual(view.zones[0].names, ["shop-example-com.go.example.com"]);
 });
 
 test("every member is handed the zone under its own certificate; the name servers are those that answer", async () => {
   const eu = await clusterOf("eu", MEMBERS);
   await answeringDomain(eu.id, "dom_in", "shop.go.example.com");
   await answeringDomain(eu.id, "dom_out", "shop.example.com");
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   const [zone] = (await asAdmin(() => clusterDnsView(eu.id))).zones;
   await asAdmin(() => setDomainDnsZone("dom_out", zone.id));
   await syncClusterZone(eu.id);
@@ -177,27 +177,19 @@ test("every member is handed the zone under its own certificate; the name server
       t.servers.map((s) => [s.fingerprint, s.addresses]),
       MEMBERS.map((m, i) => [FP[m], [`10.0.0.${i + 2}`, PUBLIC[m]]]),
     );
-    assert.deepEqual(
-      t.nameServers,
-      MEMBERS.map((m) => FP[m]),
-    );
+    // Three servers: one name server, one for every two.
+    assert.deepEqual(t.nameServers, [FP[MEMBERS[0]]]);
     assert.equal(t.answerTtlSeconds, 30);
     assert.equal(t.dropAfterSeconds, 10);
   }
-  assert.deepEqual(await nameServers(eu.id), MEMBERS);
+  assert.deepEqual(await nameServers(eu.id), [MEMBERS[0]]);
   const view = await asAdmin(() => clusterDnsView(eu.id));
   assert.deepEqual(
     view.zones[0].records.map((r) => `${r.name} ${r.type} ${r.value}`),
     [
       "go.example.com NS ns1.go.example.com",
-      "go.example.com NS ns2.go.example.com",
-      "go.example.com NS ns3.go.example.com",
       "ns1.go.example.com A 10.0.0.2",
       "ns1.go.example.com A 203.0.113.2",
-      "ns2.go.example.com A 10.0.0.3",
-      "ns2.go.example.com A 203.0.113.3",
-      "ns3.go.example.com A 10.0.0.4",
-      "ns3.go.example.com A 203.0.113.4",
     ],
   );
   assert.deepEqual(
@@ -243,7 +235,7 @@ test("two members behind one public address: the cluster names it once, for the 
     .update(serversTable)
     .set({ ip: shared, host: shared })
     .where(inArray(serversTable.id, [MEMBERS[0], MEMBERS[1]]));
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   await syncClusterZone(eu.id);
   const t = lastTable(MEMBERS[0])!;
   const named = t.servers.flatMap((s) => s.addresses);
@@ -270,7 +262,7 @@ test("a server whose port 53 is taken, or whose agent is too old, is no name ser
   hosts.srv_4.capabilities = hosts.srv_4.capabilities.filter(
     (c) => c !== CLUSTER_ZONE_CAPABILITY,
   );
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   await syncClusterZone(eu.id);
   assert.deepEqual(await nameServers(eu.id), ["srv_3"]);
   assert.equal(hosts.srv_4.zoneTables.length, 0);
@@ -284,7 +276,7 @@ test("a server whose port 53 is taken, or whose agent is too old, is no name ser
     "port 53 on 203.0.113.2 is taken by another program",
   ]);
   assert.equal(state.srv_4[1], "unsupported");
-  // srv_2 is fixed: it joined first, but takes the free place rather than push srv_3 out of ns1.
+  // srv_2 is fixed: it joined first, but does not push srv_3 out of ns1.
   hosts.srv_2.zoneReport = () => ({
     listening: ["203.0.113.2:53"],
     problem: "",
@@ -293,17 +285,53 @@ test("a server whose port 53 is taken, or whose agent is too old, is no name ser
     heard: 3,
   });
   await syncClusterZone(eu.id);
-  assert.deepEqual(await nameServers(eu.id), ["srv_3", "srv_2"]);
-  assert.deepEqual(lastTable("srv_3")!.nameServers, [FP.srv_3, FP.srv_2]);
-  // An agent that does not answer for a while keeps its place: the registrar's records stay right.
+  assert.deepEqual(await nameServers(eu.id), ["srv_3"]);
+  assert.deepEqual(lastTable("srv_3")!.nameServers, [FP.srv_3]);
+  // An agent that missed one pass keeps its place: a restart moves no record.
   hosts.srv_3.unreachable = true;
   await syncClusterZone(eu.id);
-  assert.deepEqual(await nameServers(eu.id), ["srv_3", "srv_2"]);
+  assert.deepEqual(await nameServers(eu.id), ["srv_3"]);
+});
+
+test("a name server Deplo has not heard for 30 s is replaced at once; a shorter silence keeps it", async () => {
+  const eu = await clusterOf("eu", MEMBERS);
+  await seedClusterZone(eu.id, "go.example.com");
+  await syncClusterZone(eu.id);
+  assert.deepEqual(await nameServers(eu.id), ["srv_2"]);
+  const silent = (serverId: string, ms: number) => {
+    const link = {
+      id: nextLinkId(),
+      serverId,
+      pinnedFingerprint: FP[serverId],
+      client: {} as AgentClient,
+      hello: {} as HelloResponse,
+      openedAt: Date.now() - 60_000,
+      heardAt: () => Date.now() - ms,
+      close: () => {},
+    };
+    admitLink(link, linkGeneration(serverId));
+    linkEnded(link, "silent");
+  };
+  // Opened a moment ago: the servers with no link yet may still be on their way, so they count as heard.
+  doorOpened();
+  try {
+    silent("srv_2", 10_000);
+    assert.equal(await nameServerGone(), false);
+    await syncClusterZone(eu.id);
+    assert.deepEqual(await nameServers(eu.id), ["srv_2"]);
+    silent("srv_2", 40_000);
+    assert.equal(await nameServerGone(), true);
+    await syncClusterZone(eu.id);
+    assert.deepEqual(await nameServers(eu.id), ["srv_3"]);
+    assert.equal(await nameServerGone(), false);
+  } finally {
+    doorClosed();
+  }
 });
 
 test("a server that leaves the cluster is told to stop; removing the last zone stops every one", async () => {
   const eu = await clusterOf("eu", MEMBERS);
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   await syncClusterZone(eu.id);
   await db().delete(clusterMembers).where(eq(clusterMembers.serverId, "srv_4"));
   await syncClusterZone(eu.id);
@@ -323,7 +351,7 @@ test("a server that leaves the cluster is told to stop; removing the last zone s
     );
   assert.equal(gone.length, 0);
   const zone = (await asAdmin(() => clusterDnsView(eu.id))).zones[0];
-  await asAdmin(() => removeClusterDnsZone(zone.id));
+  await dropClusterZone(zone.id);
   await reconcileClusterZones();
   assert.deepEqual(lastTable("srv_2")!.zones, []);
   assert.deepEqual(lastTable("srv_3")!.zones, []);
@@ -332,7 +360,7 @@ test("a server that leaves the cluster is told to stop; removing the last zone s
 
 test("the two times keep their ranges and reach every member", async () => {
   const eu = await clusterOf("eu", MEMBERS);
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   await assert.rejects(
     asAdmin(() => setClusterDnsTimes(eu.id, 5, 10)),
     /10 to 300 seconds/,
@@ -351,8 +379,8 @@ test("the two times keep their ranges and reach every member", async () => {
 test("a domain points at the zone only when it can: on every server, of this cluster, not a bare domain; Deplo rewrites a record it keeps", async () => {
   const eu = await clusterOf("eu", MEMBERS);
   const us = await clusterOf("us", []);
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
-  await asAdmin(() => addClusterDnsZone(us.id, "us.example.net"));
+  await seedClusterZone(eu.id, "go.example.com");
+  await seedClusterZone(us.id, "us.example.net");
   const [zone] = (await asAdmin(() => clusterDnsView(eu.id))).zones;
   const [usZone] = (await asAdmin(() => clusterDnsView(us.id))).zones;
   await answeringDomain(eu.id, "dom_1", "shop.example.com");
@@ -449,7 +477,7 @@ test("a domain points at the zone only when it can: on every server, of this clu
 test("a CNAME that leads to Cloudflare's addresses asks for DNS only, on the domain and in Activity", async () => {
   const eu = await clusterOf("eu", MEMBERS);
   await answeringDomain(eu.id, "dom_out", "shop.example.com");
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   const [zone] = (await asAdmin(() => clusterDnsView(eu.id))).zones;
   await asAdmin(() => setDomainDnsZone("dom_out", zone.id));
   __setDnsResolve4ForTest(async () => ["104.16.132.229", "104.16.133.229"]);
@@ -510,7 +538,7 @@ test("a domain answered by the zone is valid when it resolves to the cluster's s
 test("a one-server App's name is answered with its server first, follows a placement change, and not once load-balanced", async () => {
   const eu = await clusterOf("eu", MEMBERS);
   await answeringDomain(eu.id, "dom_in", "shop.go.example.com");
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   await syncClusterZone(eu.id);
   const home = () =>
     lastTable(MEMBERS[1])!
@@ -547,7 +575,7 @@ test("a one-server App's name is answered with its server first, follows a place
 test("a name just added inside the zone is checked again once the zone answers it", async () => {
   const eu = await clusterOf("eu", MEMBERS);
   await answeringDomain(eu.id, "dom_in", "shop.go.example.com");
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   const [zone] = (await asAdmin(() => clusterDnsView(eu.id))).zones;
   await asAdmin(() => setDomainDnsZone("dom_in", zone.id));
   __setDnsResolve4ForTest(async () => []);

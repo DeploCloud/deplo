@@ -2,16 +2,9 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import {
-  CircleCheck,
-  Globe,
-  Loader2,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
+import { CircleCheck, Globe, Loader2, TriangleAlert } from "lucide-react";
 
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
-import { ConfirmAction } from "@/components/shared/confirm-action";
 import { CopyButton } from "@/components/shared/copy-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DocsLink } from "@/components/ui/docs-link";
-import { Input } from "@/components/ui/input";
+import Link from "@/components/ui/link";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import {
   Table,
@@ -32,32 +25,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { gql, gqlAction } from "@/lib/graphql-client";
-import { useRouter } from "@/lib/nav";
+import { gql } from "@/lib/graphql-client";
 import type { ClusterDnsView, DelegationCheck } from "@/lib/types/cluster-dns";
 import { ServerPlaces } from "./server-places";
 import { ZoneCertificateLine } from "./zone-certificate";
 import { ZoneServerStates, ZoneSteps } from "./zone-live-states";
 
 // A cluster's own DNS zone (ADR-0049): https://deplo.build/docs/operations/clusters/dns-zone
-
-const ADD_ZONE = /* GraphQL */ `
-  mutation AddClusterDnsZone($clusterId: String!, $name: String!) {
-    addClusterDnsZone(clusterId: $clusterId, name: $name)
-  }
-`;
-
-const RENAME_ZONE = /* GraphQL */ `
-  mutation RenameClusterDnsZone($id: String!, $name: String!) {
-    renameClusterDnsZone(id: $id, name: $name)
-  }
-`;
-
-const REMOVE_ZONE = /* GraphQL */ `
-  mutation RemoveClusterDnsZone($id: String!) {
-    removeClusterDnsZone(id: $id)
-  }
-`;
 
 const CHECK_ZONE = /* GraphQL */ `
   query CheckClusterDnsZone($id: String!) {
@@ -258,87 +232,15 @@ function DelegateDialog({
   );
 }
 
-/** A zone's new name: the domains pointed into it follow, and Deplo rewrites the records it keeps. */
-function RenameDialog({
-  zone,
-  open,
-  onOpenChange,
-}: {
-  zone: ClusterDnsView["zones"][number];
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const router = useRouter();
-  const [name, setName] = React.useState(zone.name);
-  const [pending, startTransition] = React.useTransition();
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    startTransition(async () => {
-      const res = await gqlAction(RENAME_ZONE, { id: zone.id, name });
-      if (!res.ok) return void toast.error(res.error);
-      toast.success(`Renamed ${zone.name}`);
-      onOpenChange(false);
-      router.refresh();
-    });
-  };
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <form className="grid gap-4" onSubmit={save}>
-          <DialogHeader>
-            <DialogTitle>Rename {zone.name}</DialogTitle>
-            <DialogDescription>
-              Its domains follow{" "}
-              {zone.keptIn ? (
-                <strong>with no record to change</strong>
-              ) : (
-                <strong>once their records point at the new name</strong>
-              )}
-              .
-            </DialogDescription>
-          </DialogHeader>
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-label="Zone"
-            disabled={pending}
-          />
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={
-                pending ||
-                name.trim() === "" ||
-                name.trim().toLowerCase() === zone.name
-              }
-            >
-              {pending && <Loader2 className="size-4 animate-spin" />}
-              Rename
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function ZoneRow({
   zone,
   dns,
-  justAdded,
 }: {
   zone: ClusterDnsView["zones"][number];
   dns: ClusterDnsView;
-  /** Added by hand a moment ago: its records open at once, as the next step. */
-  justAdded: boolean;
 }) {
-  const router = useRouter();
-  // A zone's row mounts once it exists, so its first state is the moment it was added.
-  const [open, setOpen] = React.useState(justAdded && !zone.keptIn);
-  const [renaming, setRenaming] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const ns = dns.nameServers.map((n) => n.serverName).join(", ");
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2">
@@ -348,47 +250,25 @@ function ZoneRow({
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
           Records
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => setRenaming(true)}>
-          Rename
-        </Button>
-        <ConfirmAction
-          trigger={
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Remove ${zone.name}`}
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          }
-          title={`Remove ${zone.name}?`}
-          description="The cluster stops answering for this zone."
-          consequence={
-            zone.names.length > 0
-              ? `${zone.names.length === 1 ? "A domain" : `${zone.names.length} domains`} answered by it stop resolving until their records point at the servers again.`
-              : undefined
-          }
-          confirmLabel="Remove"
-          successMessage={`Removed ${zone.name}`}
-          onConfirm={async () => {
-            const res = await gqlAction(REMOVE_ZONE, { id: zone.id });
-            if (res.ok) router.refresh();
-            return res;
-          }}
-        />
         <DelegateDialog
           zone={zone}
           dns={dns}
           open={open}
           onOpenChange={setOpen}
         />
-        <RenameDialog zone={zone} open={renaming} onOpenChange={setRenaming} />
       </div>
       <p className="text-xs text-muted-foreground">
         {zone.keptIn
           ? `Deplo keeps its records in Cloudflare, in ${zone.keptIn}.`
           : "Add its records where you bought the domain: open Records, then Check."}
       </p>
+      {ns && (
+        <p className="text-xs text-muted-foreground">
+          Name {dns.nameServers.length === 1 ? "server" : "servers"}: {ns}. One
+          for every two servers, up to four; one that goes offline is replaced
+          within a minute.
+        </p>
+      )}
       <ZoneSteps dns={dns} zone={zone} />
       <ZoneCertificateLine
         zone={zone.name}
@@ -399,34 +279,8 @@ function ZoneRow({
   );
 }
 
-/** The cluster's own DNS zones: add one and see what to add at the registrar. */
-export function ClusterDnsRow({
-  cluster,
-  dns,
-}: {
-  cluster: { id: string; name: string };
-  dns: ClusterDnsView;
-}) {
-  const router = useRouter();
-  const [name, setName] = React.useState("");
-  const [added, setAdded] = React.useState<string | null>(null);
-  const [pending, startTransition] = React.useTransition();
-  const add = (e: React.FormEvent) => {
-    e.preventDefault();
-    startTransition(async () => {
-      const res = await gqlAction<{ addClusterDnsZone: string }>(ADD_ZONE, {
-        clusterId: cluster.id,
-        name,
-      });
-      if (!res.ok) return void toast.error(res.error);
-      toast.success(
-        `${cluster.name} answers for ${name.trim().toLowerCase()} once it is delegated`,
-      );
-      setAdded(res.data?.addClusterDnsZone ?? null);
-      setName("");
-      router.refresh();
-    });
-  };
+/** The cluster's own DNS zone: made by Deplo under a domain connected in Cloudflare. */
+export function ClusterDnsRow({ dns }: { dns: ClusterDnsView }) {
   return (
     <>
       <SettingItem
@@ -434,26 +288,26 @@ export function ClusterDnsRow({
         title="DNS zone"
         info={ZONE_HINT}
         docs="clusters.dnsZone"
-        description="Let the servers answer for a domain you delegate to them."
+        description="The servers answer for the Apps' domains themselves."
       >
         <div className="space-y-3">
           {dns.zones.map((z) => (
-            <ZoneRow key={z.id} zone={z} dns={dns} justAdded={z.id === added} />
+            <ZoneRow key={z.id} zone={z} dns={dns} />
           ))}
-          {dns.zones.length > 0 && <ZoneServerStates dns={dns} />}
-          <form className="flex flex-wrap items-center gap-2" onSubmit={add}>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="go.example.com"
-              aria-label="Zone"
-              className="min-w-0 flex-1"
-              disabled={pending}
-            />
-            <Button type="submit" disabled={pending || name.trim() === ""}>
-              Add
-            </Button>
-          </form>
+          {dns.zones.length > 0 ? (
+            <ZoneServerStates dns={dns} />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Deplo makes it, named after the cluster, with the first App domain
+              under a domain connected in Cloudflare.{" "}
+              <Link
+                href="/settings/dns"
+                className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              >
+                Connect Cloudflare
+              </Link>
+            </p>
+          )}
         </div>
       </SettingItem>
       {dns.zones.length > 0 && <ServerPlaces dns={dns} />}

@@ -13,30 +13,22 @@ export const DNS_TTL = { default: 30, min: 10, max: 300 } as const;
 export const DNS_DROP_AFTER = { default: 10, min: 5, max: 60 } as const;
 export const MAX_NAME_SERVERS = 4;
 
-const LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
-
-/** A zone or domain name as typed, made canonical (lower case, no trailing dot), or why it is not one. */
-export function cleanZoneName(
-  raw: string,
-): { name: string; error?: undefined } | { name?: undefined; error: string } {
-  const name = raw
-    .trim()
+/** The zone's first label, from the cluster's name: "EU Main" is eu-main. */
+export function zoneLabel(clusterName: string): string {
+  const label = clusterName
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .replace(/^[a-z]+:\/\//, "")
-    .replace(/\/.*$/, "")
-    .replace(/\.$/, "");
-  const labels = name.split(".");
-  if (
-    name.length === 0 ||
-    name.length > 253 ||
-    labels.length < 2 ||
-    !labels.every((l) => LABEL.test(l)) ||
-    /^[0-9]+$/.test(labels[labels.length - 1])
-  )
-    return {
-      error: `${raw.trim() || "That"} is not a domain. Type one you own, such as go.example.com.`,
-    };
-  return { name };
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 50)
+    .replace(/-+$/, "");
+  return label || "cluster";
+}
+
+/** One name server for every two servers, at least one and at most four. */
+export function nameServerCount(servers: number): number {
+  return Math.min(MAX_NAME_SERVERS, Math.max(1, Math.floor(servers / 2)));
 }
 
 /** The name in the zone a domain answers as: itself when it is in the zone, else one its CNAME points at. */
@@ -63,18 +55,23 @@ export type NameServerCandidate = {
 };
 
 /**
- * ns1 to ns4. A chosen server keeps its place while it is a member and has not said it cannot answer, so the records
- * at the registrar stay right; an empty place takes the eligible server that joined longest ago.
+ * ns1 to ns`want`. A chosen server keeps its place while it can answer, so the records change only for one that
+ * cannot; an empty place takes the eligible server that joined longest ago.
  */
 export function chooseNameServers(
   current: NameServerChoice[],
   candidates: NameServerCandidate[],
+  want: number = MAX_NAME_SERVERS,
 ): NameServerChoice[] {
   const byId = new Map(candidates.map((c) => [c.serverId, c]));
-  const kept = current.filter((c) => {
-    const s = byId.get(c.serverId);
-    return s?.member === true && s.eligible;
-  });
+  // A cluster that shrank drops its last places first.
+  const kept = current
+    .filter((c) => {
+      const s = byId.get(c.serverId);
+      return s?.member === true && s.eligible;
+    })
+    .sort((a, b) => a.position - b.position)
+    .slice(0, want);
   const taken = new Set(kept.map((c) => c.serverId));
   const free = candidates
     .filter((c) => c.eligible && !taken.has(c.serverId))
@@ -84,7 +81,7 @@ export function chooseNameServers(
         a.serverId.localeCompare(b.serverId),
     );
   const out = [...kept];
-  for (let position = 1; position <= MAX_NAME_SERVERS; position++) {
+  for (let position = 1; out.length < want; position++) {
     if (out.some((c) => c.position === position)) continue;
     const next = free.shift();
     if (!next) break;

@@ -248,7 +248,7 @@ export function ClusterSettings({ cluster }: { cluster: ClusterBarData }) {
           />
         }
       />
-      {cluster.dns && <ClusterDnsRow cluster={cluster} dns={cluster.dns} />}
+      {cluster.dns && <ClusterDnsRow dns={cluster.dns} />}
       <div className="p-4 sm:px-5">
         <AdvancedSection>
           <div className="space-y-4">

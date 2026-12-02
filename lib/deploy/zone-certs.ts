@@ -281,7 +281,7 @@ export function zoneCertErrorWords(raw: string): string {
     e.includes(":dns ::") ||
     e.includes("no such host")
   )
-    return "The certificate authority could not look the zone up. Check that the records above are added where the domain was bought.";
+    return "The certificate authority could not look the zone up. Open Records on the zone and Check.";
   if (e.includes("unauthorized") || e.includes("incorrect txt"))
     return "The certificate authority read a different check than the one the cluster set. Deplo asks again shortly.";
   if (

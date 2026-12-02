@@ -61,7 +61,7 @@ export function ClusterAnswerField({
         {way === "tunnel"
           ? clusterPossible
             ? "Cloudflare reaches the App over a connection it opens: no port to open, HTTPS included."
-            : "Let the cluster answer: an instance admin has to add the cluster's DNS zone first."
+            : "Let the cluster answer: Deplo makes the cluster's DNS zone with an instance admin's first domain."
           : clusterZone
             ? `Every server of the cluster answers it, through ${clusterZone}.`
             : `Deplo first makes the cluster's DNS zone under ${zone}, then every server answers it.`}

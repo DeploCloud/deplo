@@ -45,7 +45,7 @@ export type ClusterAnswerPlan =
   | { way: "tunnel"; fallback: string | null };
 
 export const NO_ZONE_FOR_MEMBER =
-  "The cluster has no DNS zone yet, and only an instance admin can add one. Ask one to, or use the Cloudflare Tunnel.";
+  "The cluster has no DNS zone yet: Deplo makes it with an instance admin's first domain on the cluster. Ask one to add a domain, or use the Cloudflare Tunnel.";
 
 /**
  * How a cluster App's new domain is answered: the cluster's zone by default, made first when the cluster has none and
@@ -78,7 +78,7 @@ export async function planClusterAnswer(input: {
   let zone = inside ?? zones[0] ?? null;
   if (!zone && input.createZone === false)
     throw new Error(
-      "The cluster has no DNS zone yet: once one is added in its settings, move the domain from the tunnel.",
+      "The cluster has no DNS zone yet: once an instance admin's first domain on the cluster makes it, move the domain from the tunnel.",
     );
   if (!zone && !(await isInstanceAdmin())) {
     if (input.tunnel === false) throw new Error(NO_ZONE_FOR_MEMBER);

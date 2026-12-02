@@ -28,7 +28,7 @@ import {
   db,
   dissolveHarness,
 } from "./cluster-dissolve-test-helpers";
-import { addClusterDnsZone } from "./clusters/zone-settings";
+import { seedClusterZone } from "./clusters/zone-test-helpers";
 import { listClusterAnswers } from "./clusters/answers";
 import { removeDomain } from "./domains/crud";
 import { routableRoutes } from "./domains/routes";
@@ -174,7 +174,7 @@ test("a zone's domain that serves keeps its route through every negative verdict
       createdAt: new Date(Date.now() - 10 * 60_000).toISOString(),
     })
     .where(eq(domainsTable.id, "dom_1"));
-  await asAdmin(() => addClusterDnsZone(cluster.id, "go.example.com"));
+  await seedClusterZone(cluster.id, "go.example.com");
   const row = async () =>
     (
       await db()
@@ -284,7 +284,7 @@ test("a name just added and not answered yet says nothing until its setup time i
     .update(domainsTable)
     .set({ name: "app.go.example.com" })
     .where(eq(domainsTable.id, "dom_1"));
-  await asAdmin(() => addClusterDnsZone(cluster.id, "go.example.com"));
+  await seedClusterZone(cluster.id, "go.example.com");
   const warned = async () =>
     (await db().select().from(activities)).some((a) =>
       a.message.startsWith("app.go.example.com does not reach the cluster"),

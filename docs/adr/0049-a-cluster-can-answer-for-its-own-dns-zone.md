@@ -37,6 +37,15 @@ A name server counts the members of its cluster it hears, itself included, again
 - **The screen shows the exact records with copy buttons and checks them itself**: it asks the parent zone's name servers for the delegation and the glue, and each name server of the cluster for the zone, and says "delegated" or what is missing. It never says "NS" or "glue" before the person opens the details; the first line is "Add these records where you bought the domain."
 - **A zone belongs to the cluster, so an instance admin delegates it**, in the cluster's settings, as for everything else about a cluster. Any team with Apps on the cluster then points its domains at it from the domain screen with `manage_domains`, and the zone answers only the names of those domains.
 
+### Amendment: one zone, named by Deplo (CLS-5, 2 Dec 2026)
+
+Supersedes the hand-typed delegation above for every new zone. **A cluster has one zone**, made by Deplo under a
+domain connected in Cloudflare and named after the cluster (`eu` is `eu.<domain>`, `eu-2` on a clash); a cluster's
+rename renames it unless a domain sits inside it. **One name server for every two servers, at least one, at most
+four** (`nameServerCount`), and one Deplo has not heard for **30 s** is replaced at once (`NAME_SERVER_LOST_MS`).
+NS and glue last **60 s**, in Cloudflare and in the agent's answers, so resolvers follow. An upgrade keeps each
+cluster's oldest zone and folds the others into it (`keepOneClusterZone`); a zone typed by hand keeps working.
+
 ### Geography (phase 2)
 
 - **Each server has a location**: a city an instance admin picks from the release's city list, or a latitude and longitude typed under Advanced, in the cluster's settings (**Server locations**). Until an admin sets one, Deplo places the server where the location table places its first public address, and the screen says "from its address" (owner's decision 1; this replaces "looked up once": derived and live, so a newer table corrects it). A server no table places and no admin placed has no location, and then the zone answers every healthy server to everyone: ranking a server without a place would be a guess.
@@ -77,8 +86,8 @@ How a check is set:
 | A member's lease without a renewal    | 20 s    | fixed         | Past the second heir's takeover, so losing the leader fences no member. |
 | The heir asks to lead                 | 10 s    | fixed         | The removal time after its last renewal; each next in line 5 s later.   |
 | Negative answers (SOA minimum)        | 30 s    | fixed         | A name added a moment ago appears quickly.                              |
-| NS and glue                           | 1 day   | fixed         | The registrar's side; it changes only when a name server leaves.        |
-| NS and glue Deplo keeps in Cloudflare | 1 hour  | fixed         | Deplo rewrites them itself when a name server leaves.                   |
+| NS and glue                           | 60 s    | fixed         | A name server silent for 30 s is replaced; resolvers must follow.       |
+| NS and glue Deplo keeps in Cloudflare | 60 s    | fixed         | Deplo rewrites them itself when a name server leaves.                   |
 
 **The lease and the takeover** (owner's decision of 25 Nov 2026, c42): a member keeps its lease 20 s without a renewal (`lease.FenceFor` in deplo-cluster, carried in every renewal as `fenceSeconds`), and the heir asks to lead once its own lease went 10 s unrenewed (`lease.PreVoteFor`, the removal time), the next in line 5 s later. The first heir leads and renews every member about 11 s after the leader's last renewal, the second about 16 s: both before any lease runs out, so a healthy member never stops its Apps when the leader's server goes. A dead member's Apps with data still move once its own fence is over, 20 s plus the 13 s its agent takes to stop them, and are answered again in about 38 s (c43: start order at +31.6 s, the App running at +33.2 s, answered at +37.6 s); losing the leader's server adds the takeover, about 50 s in all. Agents from canary.11 keep to the fence a renewal gives, so `agentMin` stays.
 
