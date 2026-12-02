@@ -8,6 +8,7 @@ import { SELF_PANEL_REFUSAL } from "@/lib/migration/self";
 import { docsUrl } from "@/lib/docs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { BetaChip } from "@/components/shared/beta-chip";
 import {
   Dialog,
   DialogContent,
@@ -257,7 +258,7 @@ export function ConnectStep({
               <div className="flex items-center gap-2 text-sm font-medium">
                 <ServerIcon className="size-4 text-muted-foreground" />
                 Take over your VPS
-                <Badge variant="info">Beta</Badge>
+                <BetaChip />
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 Putting Deplo on the machine {copy.name} already runs on? The

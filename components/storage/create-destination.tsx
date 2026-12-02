@@ -18,6 +18,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { BetaChip } from "@/components/shared/beta-chip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -292,11 +293,7 @@ export function CreateDestination({
                 icon={<Server className="size-4" />}
                 title="Server"
                 caption="A folder on one of your servers"
-                badge={
-                  <Badge variant="info" className="text-[10px] font-normal">
-                    Beta
-                  </Badge>
-                }
+                badge={<BetaChip />}
               />
               <KindCard
                 selected={kind === "s3"}
@@ -479,12 +476,7 @@ export function CreateDestination({
                             docs="backups.destinations"
                           >
                             Additional flags
-                            <Badge
-                              variant="info"
-                              className="px-1.5 py-0 text-[10px] font-normal"
-                            >
-                              Beta
-                            </Badge>
+                            <BetaChip className="px-1.5 py-0" />
                           </FieldLabel>
                           <Input
                             value={s3Args}

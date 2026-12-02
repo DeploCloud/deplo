@@ -290,14 +290,6 @@ export function NotificationsPanel({
                   <div className="min-w-0 flex-1">
                     <DialogTitle className="flex items-center gap-1.5">
                       {draft.name || brand.label}
-                      {brand.beta && (
-                        <Badge
-                          variant="info"
-                          className="px-1.5 py-0 text-[10px]"
-                        >
-                          Beta
-                        </Badge>
-                      )}
                     </DialogTitle>
                     <DialogDescription className="mt-1">
                       {brand.description}
@@ -508,11 +500,6 @@ function KindTile({
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-sm font-medium">{brand.label}</span>
-          {brand.beta && (
-            <Badge variant="info" className="px-1.5 py-0 text-[10px]">
-              Beta
-            </Badge>
-          )}
         </span>
         <span className="mt-1 block text-xs text-muted-foreground">
           {brand.description}
@@ -560,11 +547,6 @@ function ChannelRow({
               {instance.name || brand.label}
             </span>
             {instance.name && <Badge variant="secondary">{brand.label}</Badge>}
-            {brand.beta && (
-              <Badge variant="info" className="px-1.5 py-0 text-[10px]">
-                Beta
-              </Badge>
-            )}
           </span>
           <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             {target && <span className="truncate font-mono">{target}</span>}

@@ -2,7 +2,6 @@
 
 import { Archive, Hammer, ServerCog } from "lucide-react";
 
-import { BetaChip } from "@/components/shared/beta-chip";
 import { AccessOption } from "@/components/servers/server-team-access";
 
 export type ServerRole = "everything" | "build" | "storage";
@@ -14,7 +13,6 @@ export const SERVER_ROLES: {
   description: string;
   hue: number;
   iconClassName: string;
-  beta?: boolean;
 }[] = [
   {
     id: "everything",
@@ -31,7 +29,6 @@ export const SERVER_ROLES: {
     description: "Builds for other servers",
     hue: 73,
     iconClassName: "text-warning",
-    beta: true,
   },
   {
     id: "storage",
@@ -64,7 +61,6 @@ export function ServerRoleOptions({
           selected={value === role.id}
           disabled={disabled?.(role.id)}
           onSelect={() => onChange(role.id)}
-          badge={role.beta ? <BetaChip /> : undefined}
         />
       ))}
     </div>

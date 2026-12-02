@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { BetaChip } from "@/components/shared/beta-chip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -163,9 +163,7 @@ export function GitSourcePicker({
           docs="git.unlocks"
         >
           Provider
-          <Badge variant="info" className="text-[10px] font-normal">
-            Beta
-          </Badge>
+          <BetaChip />
         </FieldLabel>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
