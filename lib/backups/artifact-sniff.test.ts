@@ -159,7 +159,7 @@ test("a Postgres base backup uploaded to a database is named for what it is", as
   base.write("backup_label", 0);
   await assert.rejects(
     sniffArtifact(zlib.gzipSync(base), { kind: "database", recoveryKey: "" }),
-    /base backup of a Postgres database on a cluster/,
+    /base backup of a Postgres database, not a dump/,
   );
   // Any other archive is still an app's.
   await assert.rejects(

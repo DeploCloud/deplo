@@ -362,12 +362,10 @@ export function restoreRequestFor(
   target: Omit<TransportTarget, "serverId">,
   objectKey: string,
   expectedSha256 = "",
-  // Only a failover replays the change log: a restore by hand goes back to the backup it names.
-  logPrefix = "",
 ): RestoreRequest {
   const dest = creds.destination;
   return {
-    logPrefix,
+    logPrefix: "",
     kind: wireKind(target.kind),
     database: target.database,
     project: target.project,
