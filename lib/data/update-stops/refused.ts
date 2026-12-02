@@ -5,9 +5,15 @@ import { join } from "node:path";
 
 import { dataDir } from "../../data-dir";
 import { requireInstanceAdmin } from "../../membership";
-import { bareVersion, DEPLO_VERSION, isNewer, versionTag } from "../../version";
+import {
+  bareVersion,
+  DEPLO_DEV_BUILD,
+  DEPLO_VERSION,
+  isNewer,
+  versionTag,
+} from "../../version";
 
-/** An update the installer rolled back, and why (ADR-0041). */
+/** An update the installer stopped or rolled back, and why (ADR-0041). */
 export interface RefusedUpdate {
   version: string | null;
   reason: string;
@@ -34,7 +40,10 @@ export async function readRefusedNote(): Promise<RefusedUpdate | null> {
   const reason = fields.get("reason")?.slice(0, 300);
   if (!reason) return null;
   const version = bareVersion(fields.get("version") ?? "") || null;
-  if (version && !isNewer(version, DEPLO_VERSION)) return null;
+  // A dev build of a version is not that release yet.
+  const installed = (v: string) =>
+    DEPLO_DEV_BUILD ? isNewer(DEPLO_VERSION, v) : !isNewer(v, DEPLO_VERSION);
+  if (version && installed(version)) return null;
   return {
     version: version && versionTag(version),
     reason,

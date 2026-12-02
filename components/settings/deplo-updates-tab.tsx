@@ -689,8 +689,8 @@ export function RefusedUpdateNotice({ refused }: { refused: RefusedUpdate }) {
       <div className="min-w-0">
         <p className="font-medium">
           {refused.version
-            ? `The update to Deplo ${refused.version} was rolled back`
-            : "An update was rolled back"}
+            ? `The update to Deplo ${refused.version} did not install`
+            : "An update did not install"}
         </p>
         <p className="mt-1 text-muted-foreground">{refused.reason}</p>
       </div>

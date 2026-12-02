@@ -43,6 +43,15 @@ ENV_FILE="$DEPLO_DIR/.env"
 STATE_FILE="$DEPLO_DIR/.install-state"
 # Read by the panel as data/refused-update. KEEP IN SYNC with lib/data/update-stops/refused.ts.
 REFUSED_NOTE="$DEPLO_DIR/data/refused-update"
+leave_refused_note() {
+  local version="${DEPLO_VERSION:-}"
+  case "$version" in [0-9]*) ;; *) version="" ;; esac
+  mkdir -p "$(dirname "$REFUSED_NOTE")"
+  printf 'version=%s\nreason=%s\nat=%s\n' "$version" "$(printf '%s' "$1" | head -n1 | cut -c1-300)" \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$REFUSED_NOTE"
+  chmod 644 "$REFUSED_NOTE"
+  REFUSED_LEFT=1
+}
 INSTALLER_URL="https://raw.githubusercontent.com/DeploCloud/deplo/main/install.sh"
 BACKUP_DIR="$DEPLO_DIR/backups"
 TRAEFIK_COMPOSE="$DEPLO_DIR/traefik/docker-compose.yml"
@@ -150,6 +159,7 @@ warn() { ui_line "$C_WARN" "$G_WARN" "$1" "${2:-}" force; }
 step() { ui_line "$C_ACC"  "$G_STEP" "$1" "${2:-}"; }
 skip() { ui_line "$C_DIM"  "$G_SKIP" "$1" "${2:-}"; }
 err()  {
+  [ -n "${FIRST_ERR:-}" ] || FIRST_ERR="$1"
   ui_log "  [!!] $1"
   if [ "$UI_UNICODE" = 1 ]; then printf '  %b%s%b %s\n' "$C_ERR" "$G_ERR" "$C_OFF" "$1" >&2
   else printf '  %b[!!]%b %s\n' "$C_ERR" "$C_OFF" "$1" >&2; fi
@@ -288,6 +298,10 @@ card_close() {
 ui_cleanup() {
   local code=$?
   spin_kill; [ "$UI_TTY" = 1 ] && printf '\033[?25h'
+  # An update that stopped before the new version ran: the Updates tab says why.
+  if [ "$code" != 0 ] && [ "${MODE:-}" = update ] && [ "${CHECK_ONLY:-}" != true ] && [ "${REFUSED_LEFT:-0}" != 1 ]; then
+    leave_refused_note "${FIRST_ERR:-The update stopped before the new version ran.}" || true
+  fi
   [ "$code" = 0 ] || [ "${UI_ERR_SEEN:-0}" = 1 ] || on_err "" "$code"
   return 0
 }
@@ -2611,17 +2625,12 @@ panel_started() {
 # did not start is read before `up -d` recreates its container, and left for the
 # Updates tab (ADR-0041); a release that refuses to start logs one line saying so.
 roll_back_update() {
-  local reason version="$DEPLO_VERSION"
+  local reason
   reason="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color deplo \
     </dev/null 2>&1 | tr -d '\r' | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
-  case "$version" in [0-9]*) ;; *) version="" ;; esac
   warn "Rolling back to $PREV_IMAGE"
   [ -z "$reason" ] || note "$reason"
-  mkdir -p "$(dirname "$REFUSED_NOTE")"
-  printf 'version=%s\nreason=%s\nat=%s\n' "$version" \
-    "${reason:-The new version did not start, so Deplo went back to the one that was running.}" \
-    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$REFUSED_NOTE"
-  chmod 644 "$REFUSED_NOTE"
+  leave_refused_note "${reason:-The new version did not start, so Deplo went back to the one that was running.}"
   sed -i "s|^    image: $DEPLO_IMAGE\$|    image: $PREV_IMAGE|" "$DEPLO_DIR/docker-compose.yml"
   docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d >&9 2>&9 || true
   wait_for_panel 30 || return 1
