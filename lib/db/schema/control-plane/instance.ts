@@ -75,7 +75,6 @@ export const instanceSettings = pgTable("instance_settings", {
   experimentPullRequests: boolean("experiment_pull_requests")
     .notNull()
     .default(false),
-  experimentClusters: boolean("experiment_clusters").notNull().default(false),
   experimentTunnels: boolean("experiment_tunnels").notNull().default(false),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });

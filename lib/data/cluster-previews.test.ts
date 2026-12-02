@@ -71,7 +71,6 @@ import {
   redeployPreview,
   setAppPreviewSettings,
 } from "./previews";
-import { turnOnExperiments } from "./experiments-test-helpers";
 
 let db: TestDb;
 let pg: PGlite;
@@ -136,7 +135,6 @@ beforeEach(async () => {
       { id: USER_B, teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
     ],
   });
-  await turnOnExperiments(db, "clusters");
   await seedServer(db, undefined, { deploHost: true });
   process.env.DEPLO_SERVER_IP = "10.0.0.1";
   for (const [i, id] of MEMBERS.entries()) {

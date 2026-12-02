@@ -33,7 +33,6 @@ import { createCluster } from "./clusters/manage";
 import { addClusterMember } from "./clusters/members";
 import { claimedIdentity } from "./servers/agent-identity";
 import { invalidateFrozen } from "./deplo-move/freeze";
-import { turnOnExperiments } from "./experiments-test-helpers";
 
 // A cluster's servers trust each other by certificate: one rotates its key only once every other holds the next.
 
@@ -96,7 +95,6 @@ beforeEach(async () => {
   await seedIdentity(db, {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
   });
-  await turnOnExperiments(db, "clusters");
   // srv_1 is Deplo's own machine: it runs the relay and leads the cluster.
   await seedServer(db, undefined, { deploHost: true });
   process.env.DEPLO_SERVER_IP = "10.0.0.1";

@@ -3602,7 +3602,6 @@ type Experiment {
 }
 
 enum ExperimentKey {
-  clusters
   tunnels
 }
 
@@ -3612,9 +3611,7 @@ type ExperimentState {
   key: ExperimentKey
   label: String
 
-  """
-  Why it cannot be turned off right now: a cluster or a tunnel still exists.
-  """
+  """Why it cannot be turned off right now: a tunnel still exists."""
   lockedOn: String
 
   """What uses it right now, e.g. "2 apps, 5 jobs"."""
@@ -5888,7 +5885,7 @@ type Mutation {
   setEnvironmentBranch(branch: String!, id: ID!): Boolean
 
   """
-  Turn an experiment on or off for every team. Off pauses it and keeps every app's own setting; a cluster or a tunnel that still exists refuses it.
+  Turn an experiment on or off for every team. Off pauses it and keeps every app's own setting; a tunnel that still exists refuses it.
   """
   setExperiment(enabled: Boolean!, key: ExperimentKey!): ExperimentState
 

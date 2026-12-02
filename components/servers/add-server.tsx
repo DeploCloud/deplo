@@ -43,7 +43,7 @@ export function AddServer({
 }: {
   autoOpen?: boolean;
   teams?: TeamOption[];
-  // The Server clusters experiment is on, so a cluster may be added here.
+  // A cluster may be added here.
   clusters?: boolean;
   /** Added from inside this cluster: the server joins it once installed. */
   joinCluster?: { id: string; name: string };

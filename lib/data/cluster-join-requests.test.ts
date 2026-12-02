@@ -22,10 +22,6 @@ import {
   joinWaitingServers,
   listClusterJoinRequests,
 } from "./clusters/join-requests";
-import {
-  turnOffExperiments,
-  turnOnExperiments,
-} from "./experiments-test-helpers";
 
 let db: TestDb;
 let pg: PGlite;
@@ -48,7 +44,6 @@ beforeEach(async () => {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
   });
   await db.insert(clusters).values({ id: "clu_eu", name: "eu", createdAt: T0 });
-  await turnOnExperiments(db, "clusters");
 });
 
 const asOwner = <T>(fn: () => Promise<T>) =>
@@ -65,18 +60,6 @@ test("a server added from inside a cluster waits to join it", async () => {
     clusterName: "eu",
     error: "",
   });
-});
-
-test("with the experiment off, nothing is added, not even half a server", async () => {
-  await turnOffExperiments(db, "clusters");
-  await assert.rejects(
-    () => addFor("clu_eu"),
-    /Server clusters are not turned on/,
-  );
-  assert.equal(
-    (await db.select().from(servers).where(eq(servers.name, "new-one"))).length,
-    0,
-  );
 });
 
 test("a server that is not installed yet is not tried", async () => {

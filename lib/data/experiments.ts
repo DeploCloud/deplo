@@ -3,7 +3,6 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
-import { clusters } from "../db/schema/control-plane/clusters";
 import { domains } from "../db/schema/control-plane/domains";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { getCurrentUser } from "../auth/current-user";
@@ -22,7 +21,6 @@ import { recordActivity } from "./activity";
 import { SETTINGS_ID } from "./instance-settings/settings-store";
 
 export const EXPERIMENT_COLUMN = {
-  clusters: "experimentClusters",
   tunnels: "experimentTunnels",
 } as const satisfies Record<
   ExperimentKey,
@@ -32,7 +30,6 @@ export const EXPERIMENT_COLUMN = {
 async function readExperiments(): Promise<ExperimentFlags> {
   const [row] = await getDb()
     .select({
-      clusters: instanceSettings.experimentClusters,
       tunnels: instanceSettings.experimentTunnels,
     })
     .from(instanceSettings)
@@ -72,17 +69,6 @@ async function usageOf(
 ): Promise<Pick<ExperimentState, "usage" | "lockedOn">> {
   const db = getDb();
   switch (key) {
-    case "clusters": {
-      const rows = await db.select({ name: clusters.name }).from(clusters);
-      if (rows.length === 0) return { usage: null, lockedOn: null };
-      return {
-        usage: plural(rows.length, "cluster"),
-        lockedOn:
-          rows.length === 1
-            ? `Cluster ${rows[0].name} is still there. Delete it to turn this off.`
-            : `${rows.length} clusters are still there. Delete them to turn this off.`,
-      };
-    }
     case "tunnels": {
       const [[s], [d]] = await Promise.all([
         db

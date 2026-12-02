@@ -6,7 +6,6 @@ import { getDb } from "../../db/client";
 import { clusters as clustersTable } from "../../db/schema/control-plane/clusters";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { requireInstanceAdmin } from "../../membership";
-import { requireExperiment } from "../experiments";
 import { mergeOrder } from "../folders";
 
 /** One order for every admin: the ids given lead, the rest keep theirs after them. */
@@ -39,7 +38,6 @@ export async function reorderServers(orderedIds: string[]): Promise<void> {
 
 export async function reorderClusters(orderedIds: string[]): Promise<void> {
   await requireInstanceAdmin();
-  await requireExperiment("clusters");
   await savePositions(clustersTable, orderedIds);
 }
 

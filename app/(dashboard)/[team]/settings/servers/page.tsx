@@ -52,7 +52,6 @@ import {
   type ServerHealthState,
 } from "./server-health-provider";
 import { RefreshFleetButton } from "./check-status-button";
-import { experimentOn } from "@/lib/data/experiments";
 import { serverUsages } from "@/lib/data/monitoring";
 import { diskWarnings } from "@/lib/data/servers/disk-full";
 import { appCounts } from "@/lib/data/servers/workloads";
@@ -306,11 +305,7 @@ export default async function ServersPage(
           actions={
             <>
               <RefreshFleetButton />
-              <AddServer
-                autoOpen={autoOpenServer}
-                teams={teams}
-                clusters={await experimentOn("clusters")}
-              />
+              <AddServer autoOpen={autoOpenServer} teams={teams} clusters />
             </>
           }
         />

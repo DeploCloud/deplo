@@ -14,7 +14,6 @@ import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { nowIso } from "../../ids";
 import { messageOf } from "../../utils";
 import { recordActivity } from "../activity";
-import { requireExperiment } from "../experiments";
 import { onAgentLink } from "../../infra/agent-link/registry";
 import { withKeyedLock } from "../keyed-mutex";
 import { addClusterMember } from "./members";
@@ -25,7 +24,6 @@ const RETRY_MS = 60_000;
 /** Checked before a server is added for a cluster, so a refusal leaves no half-added server behind. */
 export async function assertJoinableCluster(clusterId: string): Promise<void> {
   await requireInstanceAdmin();
-  await requireExperiment("clusters");
   const [cluster] = await getDb()
     .select({ id: clustersTable.id })
     .from(clustersTable)

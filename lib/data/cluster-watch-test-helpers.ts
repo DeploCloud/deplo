@@ -27,7 +27,6 @@ import { addClusterMember, listClusterMembers } from "./clusters/members";
 import { getClusterById } from "./clusters/roster";
 import { forgetLeaderRoster } from "./clusters/leader-sync";
 import { watchClusterOnce } from "./clusters/watch";
-import { turnOnExperiments } from "./experiments-test-helpers";
 
 export let db: TestDb;
 export let pg: PGlite;
@@ -64,7 +63,6 @@ export function watchFixture(): void {
         { id: "user_b", teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
       ],
     });
-    await turnOnExperiments(db, "clusters");
     await seedServer(db, undefined, { deploHost: true });
     process.env.DEPLO_SERVER_IP = "10.0.0.1";
     for (const [i, id] of ["srv_2", "srv_3"].entries()) {

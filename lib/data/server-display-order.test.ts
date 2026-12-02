@@ -15,10 +15,6 @@ import {
   reorderClusters,
   reorderServers,
 } from "./servers/display-order";
-import {
-  turnOffExperiments,
-  turnOnExperiments,
-} from "./experiments-test-helpers";
 
 let db: TestDb;
 let pg: PGlite;
@@ -44,7 +40,6 @@ beforeEach(async () => {
       { id: MEMBER, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
     ],
   });
-  await turnOnExperiments(db, "clusters");
 });
 
 const asOwner = <T>(fn: () => Promise<T>) =>
@@ -86,7 +81,7 @@ test("only an instance admin reorders servers and clusters", async () => {
   assert.equal((await serverOrder()).length, 0);
 });
 
-test("clusters keep their own order, and only with clusters turned on", async () => {
+test("clusters keep their own order", async () => {
   await db.insert(clusters).values([
     { id: "clu_eu", name: "eu", createdAt: T0 },
     { id: "clu_us", name: "us", createdAt: T0 },
@@ -96,10 +91,5 @@ test("clusters keep their own order, and only with clusters turned on", async ()
   assert.deepEqual(
     [...placed.entries()].sort((x, y) => x[1] - y[1]).map(([id]) => id),
     ["clu_us", "clu_eu"],
-  );
-  await turnOffExperiments(db, "clusters");
-  await assert.rejects(
-    () => asOwner(() => reorderClusters(["clu_eu"])),
-    /Server clusters are not turned on/,
   );
 });
