@@ -1968,6 +1968,13 @@
       "when": 1796072680001,
       "tag": "0291_restore_previous_stable_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 292,
+      "version": "7",
+      "when": 1796072740001,
+      "tag": "0292_drop_unused_tables",
+      "breakpoints": true
     }
   ]
 }

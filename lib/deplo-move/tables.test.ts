@@ -165,7 +165,7 @@ describe("Deplo move table policy", () => {
     const dropped = serverDroppedTables();
     assert.deepEqual(
       [...dropped].sort(),
-      ["docker_cleanup_excluded_servers", "migration_run_servers"],
+      ["migration_run_servers"],
       "a new table here is a decision: refuse it with needsServer, or drop it",
     );
     for (const table of dropped) {
@@ -238,7 +238,7 @@ describe("Deplo move table policy", () => {
     assert.deepEqual(clash, []);
     assert.ok(
       unique.rows.some(
-        (r) => r.pk && r.cols.join() === "server_id" && r.t.includes("docker"),
+        (r) => r.pk && r.cols.join() === "id" && r.t === "servers",
       ),
       "the query reads the keys at all",
     );

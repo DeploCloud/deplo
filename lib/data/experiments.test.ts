@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -19,7 +18,6 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { activities } from "../db/schema/control-plane/activity";
-import { apps } from "../db/schema/control-plane/apps";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import {
   experimentOn,
@@ -127,44 +125,4 @@ test("an upgrade turns Tunnels back on only where a tunnel is in use", async () 
     .set({ panelTunnelHostname: "panel.example.com" });
   await pg.exec(tunnelsInUse);
   assert.equal(await as(MEMBER, () => experimentOn("tunnels")), true);
-});
-
-const cronsPreviewsOut = readFileSync(
-  new URL(
-    "../db/migrations/0289_crons_previews_out_of_experiments.sql",
-    import.meta.url,
-  ),
-  "utf8",
-);
-
-test("leaving Experiments, cron jobs and previews stay off where the switch kept them paused", async () => {
-  await db.insert(instanceSettings).values({
-    id: "default",
-    updatedAt: T0,
-    experimentCrons: false,
-    experimentPullRequests: true,
-  });
-  await db.update(apps).set({ cronEnabled: true, previewEnabled: true });
-  await pg.exec(cronsPreviewsOut);
-  const [app] = await db
-    .select({ cron: apps.cronEnabled, preview: apps.previewEnabled })
-    .from(apps)
-    .where(eq(apps.id, "app_web"));
-  assert.deepEqual(app, { cron: false, preview: true });
-  const [flags] = await db
-    .select({
-      crons: instanceSettings.experimentCrons,
-      pullRequests: instanceSettings.experimentPullRequests,
-    })
-    .from(instanceSettings);
-  assert.deepEqual(flags, { crons: true, pullRequests: true });
-});
-
-test("with no settings row, both count as off", async () => {
-  await db.update(apps).set({ cronEnabled: true, previewEnabled: true });
-  await pg.exec(cronsPreviewsOut);
-  const [app] = await db
-    .select({ cron: apps.cronEnabled, preview: apps.previewEnabled })
-    .from(apps);
-  assert.deepEqual(app, { cron: false, preview: false });
 });

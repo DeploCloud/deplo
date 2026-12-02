@@ -68,14 +68,10 @@ const CONTROL_PLANE = [
   "server_agent_capabilities",
   "server_retired_certs",
   "server_agent_updates",
-  "docker_cleanup_policy",
-  "docker_cleanup_policy_scopes",
   "dns_provider_teams",
   "dns_provider_tunnels",
   "dns_providers",
-  "docker_cleanup_excluded_servers",
   "docker_cleanup_runs",
-  "docker_cleanup_run_items",
   "monitoring_settings",
   "instance_settings",
   "passed_update_stops",
@@ -129,7 +125,6 @@ const CONTROL_PLANE = [
   "notification_alerts",
   "push_subscriptions",
   "registries",
-  "installed_plugins",
   "shared_env_vars",
   "shared_env_var_targets",
   "shared_env_var_environments",
@@ -170,7 +165,9 @@ test("schema: every designed table exists and there are no extras", async () => 
   const expected = new Set<string>([
     ...PRE_EXISTING,
     ...CONTROL_PLANE,
-    ...Object.values(snapshot(PREVIOUS_STABLE_LAST)).map((t) => t.name),
+    ...Object.values(snapshot(PREVIOUS_STABLE_LAST))
+      .map((t) => t.name)
+      .filter((t) => !UNREAD_BY_PREVIOUS_STABLE.has(t)),
   ]);
   const got = await publicTables();
   got.delete("__drizzle_migrations");
@@ -282,8 +279,16 @@ const snapshot = (tag: string): Snapshot["tables"] =>
     ),
   ).tables;
 
-// Deplo 0.8.3's last migration: the installer rolls a failed update back onto this database.
-const PREVIOUS_STABLE_LAST = "0283";
+// Deplo 0.8.4's last migration: the installer rolls a failed update back onto this database.
+const PREVIOUS_STABLE_LAST = "0291";
+// Tables that release defines but only a Deplo move ever reads.
+const UNREAD_BY_PREVIOUS_STABLE = new Set([
+  "docker_cleanup_excluded_servers",
+  "docker_cleanup_policy",
+  "docker_cleanup_policy_scopes",
+  "docker_cleanup_run_items",
+  "installed_plugins",
+]);
 
 // Read from the migrated database, so a hand-written migration that keeps a column counts.
 test("schema: the previous stable release still reads and writes this database", async () => {
@@ -301,7 +306,9 @@ test("schema: the previous stable release still reads and writes this database",
   const was = new Set<string>();
   const tables = new Set<string>();
   for (const t of Object.values(snapshot(PREVIOUS_STABLE_LAST)))
-    for (const name of Object.keys(t.columns)) {
+    for (const name of UNREAD_BY_PREVIOUS_STABLE.has(t.name)
+      ? []
+      : Object.keys(t.columns)) {
       tables.add(t.name);
       was.add(`${t.name}.${name}`);
       if (!now.has(`${t.name}.${name}`))

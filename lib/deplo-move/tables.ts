@@ -94,10 +94,6 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   // A tunnel's connector runs in a server's proxy stack the old Deplo wrote; the new one makes its own.
   dns_provider_tunnels: { kind: "skip" },
   dns_providers: { kind: "copy", rekey: { api_token_enc: SECRET } },
-  docker_cleanup_excluded_servers: COPY,
-  docker_cleanup_policy: COPY,
-  docker_cleanup_policy_scopes: COPY,
-  docker_cleanup_run_items: COPY,
   docker_cleanup_runs: COPY,
   domain_cors_origins: COPY,
   domain_dns_records: { kind: "copy", nullOnCopy: ["tunnel_id"] },
@@ -131,7 +127,6 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   // Read again from the new Deplo's own servers (ADR-0038).
   image_inventories: { kind: "skip" },
   image_inventory_packages: { kind: "skip" },
-  installed_plugins: COPY,
   instance_settings: {
     kind: "copy",
     rekey: {

@@ -126,25 +126,3 @@ export const registries = pgTable(
     index("registries_team_created_idx").on(t.teamId, t.createdAt.desc()),
   ],
 );
-
-export const installedPlugins = pgTable(
-  "installed_plugins",
-  {
-    id: text("id").primaryKey(),
-    teamId: text("team_id")
-      .notNull()
-      .references(() => teams.id, { onDelete: "cascade" }),
-    catalogId: text("catalog_id").notNull(),
-    slug: text("slug").notNull(),
-    version: text("version").notNull(),
-    createdAt: isoTimestamptz("created_at").notNull(),
-  },
-  (t) => [
-    uniqueIndex("installed_plugins_team_catalog_uq").on(t.teamId, t.catalogId),
-    uniqueIndex("installed_plugins_slug_uq").on(t.slug),
-    index("installed_plugins_team_created_idx").on(
-      t.teamId,
-      t.createdAt.desc(),
-    ),
-  ],
-);
