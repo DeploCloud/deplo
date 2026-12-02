@@ -1,5 +1,5 @@
 // see https://deplo.build/docs/operations/experiments
-export const EXPERIMENTS = ["clusters", "tunnels", "canary"] as const;
+export const EXPERIMENTS = ["clusters", "tunnels"] as const;
 
 export type ExperimentKey = (typeof EXPERIMENTS)[number];
 
@@ -17,17 +17,11 @@ export const EXPERIMENT_META: Record<
     label: "Tunnels",
     description: "Reach the panel and domains through a Cloudflare Tunnel.",
   },
-  canary: {
-    label: "Canary releases",
-    description:
-      "Every new version of Deplo shows up as an update, before it is marked stable.",
-  },
 };
 
 export const NO_EXPERIMENTS: ExperimentFlags = {
   clusters: false,
   tunnels: false,
-  canary: false,
 };
 
 export function experimentOffMessage(key: ExperimentKey): string {

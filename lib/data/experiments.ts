@@ -24,7 +24,6 @@ import { SETTINGS_ID } from "./instance-settings/settings-store";
 export const EXPERIMENT_COLUMN = {
   clusters: "experimentClusters",
   tunnels: "experimentTunnels",
-  canary: "canaryReleases",
 } as const satisfies Record<
   ExperimentKey,
   keyof typeof instanceSettings.$inferSelect
@@ -35,7 +34,6 @@ async function readExperiments(): Promise<ExperimentFlags> {
     .select({
       clusters: instanceSettings.experimentClusters,
       tunnels: instanceSettings.experimentTunnels,
-      canary: instanceSettings.canaryReleases,
     })
     .from(instanceSettings)
     .where(eq(instanceSettings.id, SETTINGS_ID))
@@ -102,9 +100,6 @@ async function usageOf(
           : `${plural(d.n, "domain")} still ${d.n === 1 ? "uses" : "use"} a tunnel. Remove ${d.n === 1 ? "it" : "them"} first.`,
       };
     }
-    // Nothing uses a release channel: off only stops offering canary versions.
-    case "canary":
-      return { usage: null, lockedOn: null };
   }
 }
 
@@ -133,8 +128,6 @@ export async function setExperiment(
     const now = nowIso();
     const set = {
       [EXPERIMENT_COLUMN[key]]: enabled,
-      // Developer mode lives on top of the canary channel.
-      ...(key === "canary" && !enabled && { devMode: false }),
       updatedAt: now,
     };
     await getDb()

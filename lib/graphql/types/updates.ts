@@ -38,6 +38,7 @@ import {
   setAutoUpdates,
   type AutoUpdateStatus,
 } from "@/lib/data/auto-updates";
+import { setCanaryReleases } from "@/lib/data/release-channel";
 import { bareVersion } from "@/lib/version";
 
 const StrandedServerRef = builder
@@ -568,6 +569,17 @@ builder.mutationFields((t) => ({
       }),
     },
     resolve: (_r, args) => setAutoUpdates(args),
+  }),
+  setCanaryReleases: t.field({
+    type: UpdateInfoRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Offer canary (pre-release) versions of Deplo as updates. Installs nothing; off also turns off developer mode.",
+    args: { enabled: t.arg.boolean({ required: true }) },
+    resolve: async (_r, { enabled }) => {
+      await setCanaryReleases(enabled);
+      return readUpdateInfo();
+    },
   }),
   postponeAutoUpdate: t.field({
     type: UpdateInfoRef,

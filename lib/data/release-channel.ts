@@ -4,6 +4,10 @@ import { eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { instanceSettings } from "../db/schema/control-plane/instance";
+import { getCurrentUser } from "../auth/current-user";
+import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
+import { nowIso } from "../ids";
+import { recordActivity } from "./activity";
 import { SETTINGS_ID } from "./instance-settings/settings-store";
 
 /** Whether this instance is offered canary (pre-release) versions of Deplo. Agents follow the panel's pin, never the channel. */
@@ -14,4 +18,28 @@ export async function canaryReleasesEnabled(): Promise<boolean> {
     .where(eq(instanceSettings.id, SETTINGS_ID))
     .limit(1);
   return rows[0]?.canary ?? false;
+}
+
+export async function setCanaryReleases(enabled: boolean): Promise<void> {
+  await requireInstanceAdmin();
+  const teamId = await requireActiveTeamId();
+  if ((await canaryReleasesEnabled()) === enabled) return;
+  const set = {
+    canaryReleases: enabled,
+    // Developer mode lives on top of the canary channel.
+    ...(!enabled && { devMode: false }),
+    updatedAt: nowIso(),
+  };
+  await getDb()
+    .insert(instanceSettings)
+    .values({ id: SETTINGS_ID, ...set })
+    .onConflictDoUpdate({ target: instanceSettings.id, set });
+  const user = (await getCurrentUser())!;
+  await recordActivity(
+    "instance",
+    `Turned ${enabled ? "on" : "off"} canary releases`,
+    user.name,
+    null,
+    teamId,
+  );
 }

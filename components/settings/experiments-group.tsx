@@ -7,11 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { DocsLink } from "@/components/ui/docs-link";
-import { ConfirmAction } from "@/components/shared/confirm-action";
-import {
-  useConfirmGate,
-  useSavedDraft,
-} from "@/components/shared/save-bar/save-bar";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
@@ -25,29 +21,11 @@ const ICON: Record<
 > = {
   clusters: Network,
   tunnels: Cable,
-  canary: FlaskConical,
 };
 
 const DOCS: Record<ExperimentKey, DocsTopic> = {
   clusters: "clusters.overview",
   tunnels: "panel.tunnel",
-  canary: "upgrade.canary",
-};
-
-// Turning these on is the risky way, so they ask first.
-const TURN_ON: Partial<
-  Record<ExperimentKey, { description: React.ReactNode; consequence: string }>
-> = {
-  canary: {
-    description: (
-      <>
-        From now on, <strong>every new version of Deplo</strong> shows up as an
-        update, before it is marked stable.
-      </>
-    ),
-    consequence:
-      "Canary versions can be unstable and break the panel or a server's agent. Not recommended for production.",
-  },
 };
 
 export function ExperimentsGroup({ states }: { states: ExperimentState[] }) {
@@ -69,16 +47,13 @@ export function ExperimentsGroup({ states }: { states: ExperimentState[] }) {
 
 function ExperimentRow({ initial }: { initial: ExperimentState }) {
   const [state, setState] = React.useState(initial);
-  const confirmOn = useConfirmGate();
   const { label, description } = EXPERIMENT_META[state.key];
-  const turnOn = TURN_ON[state.key];
   const id = `experiment-${state.key}`;
   const locked = state.enabled && state.lockedOn != null;
 
   const draft = useSavedDraft(initial.enabled, {
     anchor: `${id}-row`,
     save: async (enabled) => {
-      if (enabled && turnOn && !(await confirmOn.ask())) return null;
       const res = await gqlAction<{ setExperiment: ExperimentState }>(
         /* GraphQL */ `
           mutation SetExperiment($key: ExperimentKey!, $enabled: Boolean!) {
@@ -100,7 +75,7 @@ function ExperimentRow({ initial }: { initial: ExperimentState }) {
   const control = (
     <div className="flex items-center gap-3">
       <span className="text-xs whitespace-nowrap text-muted-foreground">
-        {state.usage ?? (state.key === "canary" ? null : "Not in use")}
+        {state.usage ?? "Not in use"}
       </span>
       <Switch
         id={id}
@@ -129,16 +104,6 @@ function ExperimentRow({ initial }: { initial: ExperimentState }) {
           control
         )
       }
-    >
-      {turnOn && (
-        <ConfirmAction
-          {...confirmOn.confirmProps}
-          title={`Turn on ${label}?`}
-          description={turnOn.description}
-          consequence={turnOn.consequence}
-          confirmLabel={`Turn on ${label}`}
-        />
-      )}
-    </SettingItem>
+    />
   );
 }
