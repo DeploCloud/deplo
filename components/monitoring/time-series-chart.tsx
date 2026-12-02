@@ -24,7 +24,7 @@ export interface ChartPoint {
 
 export type ChartUnit = "percent" | "bytesPerSec" | "count";
 
-// A moment worth explaining (a move, a failover): a dashed line, with its sentence on hover.
+// A moment worth explaining (a move): a dashed line, with its sentence on hover.
 export interface ChartMarker {
   ts: number;
   label: string;

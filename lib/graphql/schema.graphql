@@ -3384,7 +3384,7 @@ type Member {
 }
 
 """
-A moment an app or a database changed servers (a move or a failover), read from Activity.
+A moment an app or a database changed servers (a move), read from Activity.
 """
 type MetricsMarker {
   """The Activity entry, as written."""
@@ -5692,7 +5692,7 @@ type Query {
   appMetricsHistory(appId: String!): [ContainerMetricsSample!]
 
   """
-  Each move or failover of one app inside the metrics history window (oldest first), so a jump in a chart has its explanation beside it.
+  Each move of one app inside the metrics history window (oldest first), so a jump in a chart has its explanation beside it.
   """
   appMetricsMarkers(appId: String!): [MetricsMarker!]
 
@@ -5814,7 +5814,7 @@ type Query {
   databaseMetricsHistory(databaseId: String!): [ContainerMetricsSample!]
 
   """
-  Each move or failover of one database inside the metrics history window (oldest first), so a jump in a chart has its explanation beside it.
+  Each move of one database inside the metrics history window (oldest first), so a jump in a chart has its explanation beside it.
   """
   databaseMetricsMarkers(databaseId: String!): [MetricsMarker!]
 

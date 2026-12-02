@@ -24,7 +24,7 @@ export const activities = pgTable(
     databaseId: text("database_id").references(() => databases.id, {
       onDelete: "set null",
     }),
-    // The workload changed servers with this entry: a move, a failover. The charts mark it.
+    // The workload changed servers with this entry: a move. The charts mark it.
     serverChange: boolean("server_change").notNull().default(false),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
