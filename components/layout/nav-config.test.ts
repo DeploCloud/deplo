@@ -200,11 +200,3 @@ test("Migrations is a tab of the Deplo page, not a page of its own", () => {
   );
   assert.equal(deplo?.requiresAdmin, true);
 });
-
-test("app settings leave Pull requests out while its experiment is off", () => {
-  const item = appSettingsNav("blog", true, false)
-    .flatMap((s) => s.items)
-    .find((i) => i.label === "Pull requests");
-  assert.equal(item, undefined);
-  assert.ok(settingsItem(true), "on, the entry is there as before");
-});

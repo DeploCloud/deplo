@@ -3604,8 +3604,6 @@ type Experiment {
 enum ExperimentKey {
   canary
   clusters
-  crons
-  pullRequests
   tunnels
 }
 

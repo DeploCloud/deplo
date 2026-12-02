@@ -16,7 +16,6 @@ import { validateEnv, writeEnv } from "./job-env";
 import { buildPatch, type CronJobInput } from "./job-validate";
 import { oneJob } from "./listing";
 import { assertServiceInTarget } from "./target-services";
-import { requireExperiment } from "../experiments";
 
 const MAX_JOBS_PER_TARGET = 20;
 
@@ -25,11 +24,9 @@ export async function setCronEnabled(
   targetId: string,
   enabled: boolean,
 ): Promise<void> {
-  if (enabled) await requireExperiment("crons");
   await writeCronEnabled(targetKind, targetId, enabled);
 }
 
-// A migration keeps its source's crons while the experiment is off: off is a pause, never a loss.
 export async function writeCronEnabled(
   targetKind: CronTargetKind,
   targetId: string,
@@ -78,7 +75,6 @@ export async function createCronJob(
   targetId: string,
   input: CronJobInput,
 ): Promise<CronJobDTO> {
-  await requireExperiment("crons");
   return insertCronJob(targetKind, targetId, input);
 }
 

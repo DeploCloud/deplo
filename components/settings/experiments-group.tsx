@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Cable,
-  FlaskConical,
-  GitPullRequest,
-  Network,
-  Timer,
-} from "lucide-react";
+import { Cable, FlaskConical, Network } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -29,26 +23,15 @@ const ICON: Record<
   ExperimentKey,
   React.ComponentType<{ className?: string }>
 > = {
-  crons: Timer,
-  pullRequests: GitPullRequest,
   clusters: Network,
   tunnels: Cable,
   canary: FlaskConical,
 };
 
 const DOCS: Record<ExperimentKey, DocsTopic> = {
-  crons: "cron.overview",
-  pullRequests: "previews.overview",
   clusters: "clusters.overview",
   tunnels: "panel.tunnel",
   canary: "upgrade.canary",
-};
-
-// What a pause stops. Clusters and tunnels never get here: they refuse while in use.
-const PAUSE: Partial<Record<ExperimentKey, string>> = {
-  crons: "No cron job runs until it is turned back on.",
-  pullRequests:
-    "New pull requests get no preview, and pushes no longer update the live ones.",
 };
 
 // Turning these on is the risky way, so they ask first.
@@ -86,7 +69,6 @@ export function ExperimentsGroup({ states }: { states: ExperimentState[] }) {
 
 function ExperimentRow({ initial }: { initial: ExperimentState }) {
   const [state, setState] = React.useState(initial);
-  const confirmOff = useConfirmGate();
   const confirmOn = useConfirmGate();
   const { label, description } = EXPERIMENT_META[state.key];
   const turnOn = TURN_ON[state.key];
@@ -96,7 +78,6 @@ function ExperimentRow({ initial }: { initial: ExperimentState }) {
   const draft = useSavedDraft(initial.enabled, {
     anchor: `${id}-row`,
     save: async (enabled) => {
-      if (!enabled && state.usage && !(await confirmOff.ask())) return null;
       if (enabled && turnOn && !(await confirmOn.ask())) return null;
       const res = await gqlAction<{ setExperiment: ExperimentState }>(
         /* GraphQL */ `
@@ -149,18 +130,6 @@ function ExperimentRow({ initial }: { initial: ExperimentState }) {
         )
       }
     >
-      <ConfirmAction
-        {...confirmOff.confirmProps}
-        title={`Turn off ${label}?`}
-        description={
-          <>
-            It is used by <strong>{state.usage}</strong>. Each keeps its own
-            setting, so turning it back on picks up where it left off.
-          </>
-        }
-        consequence={PAUSE[state.key]}
-        confirmLabel="Turn off"
-      />
       {turnOn && (
         <ConfirmAction
           {...confirmOn.confirmProps}
