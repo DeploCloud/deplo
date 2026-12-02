@@ -15,7 +15,7 @@ export interface MetricsMarker {
   label: string;
 }
 
-/** Where an App's charts jump for a reason: each move or failover inside the history window, in Activity's words. */
+/** Where an App's charts jump for a reason: each move inside the history window, in Activity's words. */
 export async function getAppMetricsMarkers(
   appId: string,
 ): Promise<MetricsMarker[]> {

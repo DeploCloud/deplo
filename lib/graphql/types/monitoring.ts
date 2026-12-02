@@ -163,7 +163,7 @@ const MetricsMarkerRef = builder
   .objectRef<MetricsMarker>("MetricsMarker")
   .implement({
     description:
-      "A moment an app or a database changed servers (a move or a failover), read from Activity.",
+      "A moment an app or a database changed servers (a move), read from Activity.",
     fields: (t) => ({
       ts: t.exposeFloat("ts", { description: "Epoch ms." }),
       label: t.exposeString("label", {
@@ -359,7 +359,7 @@ builder.queryFields((t) => ({
     type: [MetricsMarkerRef],
     authScopes: { capability: "view_metrics" },
     description:
-      "Each move or failover of one app inside the metrics history window " +
+      "Each move of one app inside the metrics history window " +
       "(oldest first), so a jump in a chart has its explanation beside it.",
     args: { appId: t.arg.string({ required: true }) },
     resolve: (_r, { appId }) => getAppMetricsMarkers(appId),
@@ -386,7 +386,7 @@ builder.queryFields((t) => ({
     type: [MetricsMarkerRef],
     authScopes: { capability: "view_metrics" },
     description:
-      "Each move or failover of one database inside the metrics history window " +
+      "Each move of one database inside the metrics history window " +
       "(oldest first), so a jump in a chart has its explanation beside it.",
     args: { databaseId: t.arg.string({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseMetricsMarkers(databaseId),
