@@ -27,7 +27,7 @@ async function rollBack(opts: {
     );
     await writeFile(join(dir, "logs"), opts.logs.join("\n") + "\n");
     const fns = await Promise.all(
-      ["roll_back_update", "panel_started"].map((n) =>
+      ["leave_refused_note", "roll_back_update", "panel_started"].map((n) =>
         shellFn("install.sh", n),
       ),
     );
@@ -98,4 +98,42 @@ test("the note stays until an update succeeds", async () => {
   });
   assert.match(out, /^state version=0\.6\.0$/m);
   assert.equal(noteOf(out), "(none)\n");
+});
+
+// An update that dies before the new version runs, as the preflight does on a port it misreads.
+async function stopped(setup: string) {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-stopped-"));
+  try {
+    const fns = await Promise.all(
+      ["leave_refused_note", "err", "ui_cleanup"].map((n) =>
+        shellFn("install.sh", n),
+      ),
+    );
+    return await bash(`REFUSED_NOTE=${dir}/data/refused-update
+ui_log() { :; }; spin_kill() { :; }; on_err() { exit "$2"; }
+UI_UNICODE=0; UI_TTY=0; C_ERR=; C_OFF=
+${fns.join("\n")}
+( trap ui_cleanup EXIT; DEPLO_VERSION=${B}; ${setup}
+  err "Port 3000 is already in use by somebody."; err "Preflight found 1 blocking problem."; exit 1 ) 2>/dev/null || true
+cat ${dir}/data/refused-update 2>/dev/null || echo "(none)"
+`);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+test("an update that stops before the new version runs leaves the panel its first error", async () => {
+  const note = await stopped("MODE=update");
+  assert.ok(
+    note.startsWith(
+      `version=${B}\nreason=Port 3000 is already in use by somebody.\nat=`,
+    ),
+    note,
+  );
+});
+
+test("a first install, a --check and a rollback already noted leave no second note", async () => {
+  assert.equal(await stopped("MODE=install"), "(none)\n");
+  assert.equal(await stopped("MODE=update; CHECK_ONLY=true"), "(none)\n");
+  assert.equal(await stopped("MODE=update; REFUSED_LEFT=1"), "(none)\n");
 });

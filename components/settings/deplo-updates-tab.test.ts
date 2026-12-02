@@ -185,9 +185,9 @@ test("an update the installer rolled back is named with its reason", () => {
         refused: { version, reason, at: "2026-10-27T14:00:05Z" },
       }),
     ).replace(/<[^>]+>/g, " ");
-  assert.match(text("v0.7.0"), /The update to Deplo v0\.7\.0 was rolled back/);
+  assert.match(text("v0.7.0"), /The update to Deplo v0\.7\.0 did not install/);
   assert.ok(text("v0.7.0").includes(reason));
-  assert.match(text(null), /An update was rolled back/);
+  assert.match(text(null), /An update did not install/);
 });
 
 test("developer mode says what it found on its branch when there is nothing newer", () => {
