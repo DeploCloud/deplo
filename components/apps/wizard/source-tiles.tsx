@@ -3,7 +3,7 @@
 import Link from "@/components/ui/link";
 import { ArrowRight, LayoutTemplate } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { BetaChip } from "@/components/shared/beta-chip";
 import { veilProps } from "@/components/templates/veil";
 import { SOURCE_TABS, type SourceTab } from "@/components/apps/source-tabs";
 import type { DeploySource } from "@/lib/types/app";
@@ -133,7 +133,7 @@ function SourceTile({
           )}
         >
           {tab.label}
-          {tab.id === "git" && <Badge variant="info">Beta</Badge>}
+          {tab.id === "git" && <BetaChip />}
         </span>
         <span className="mt-1 line-clamp-2 min-h-[2lh] text-xs leading-snug text-muted-foreground">
           {tab.blurb}

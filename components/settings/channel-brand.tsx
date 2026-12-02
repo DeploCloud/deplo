@@ -15,7 +15,6 @@ import type { NotificationChannel } from "@/lib/types/notification";
 export interface ChannelBrand {
   label: string;
   description: string;
-  beta?: boolean;
   bg: string;
   fg: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -33,7 +32,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   slack: {
     label: "Slack",
     description: "Posts into a channel through an incoming webhook.",
-    beta: true,
     bg: "#4A154B",
     fg: "#FFFFFF",
     icon: SlackIcon,
@@ -41,7 +39,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   telegram: {
     label: "Telegram",
     description: "Sends to a chat through a bot you made with BotFather.",
-    beta: true,
     bg: "#26A5E4",
     fg: "#FFFFFF",
     icon: TelegramIcon,
@@ -49,7 +46,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   mattermost: {
     label: "Mattermost",
     description: "Posts into a channel through an incoming webhook.",
-    beta: true,
     bg: "#0058CC",
     fg: "#FFFFFF",
     icon: MattermostIcon,
@@ -57,7 +53,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   msteams: {
     label: "Microsoft Teams",
     description: "Posts into a channel through a Power Automate workflow.",
-    beta: true,
     bg: "#6264A7",
     fg: "#FFFFFF",
     icon: MicrosoftTeamsIcon,
@@ -65,7 +60,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   lark: {
     label: "Lark",
     description: "Posts into a group through a custom bot.",
-    beta: true,
     bg: "#00D6B9",
     fg: "#04322C",
     initial: "L",
@@ -73,7 +67,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   ntfy: {
     label: "ntfy",
     description: "Publishes to a topic on ntfy.sh or your own server.",
-    beta: true,
     bg: "#338574",
     fg: "#FFFFFF",
     icon: NtfyIcon,
@@ -81,7 +74,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   gotify: {
     label: "Gotify",
     description: "Pushes to your own Gotify server.",
-    beta: true,
     bg: "#0D9488",
     fg: "#FFFFFF",
     initial: "G",
@@ -89,7 +81,6 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   pushover: {
     label: "Pushover",
     description: "Pushes to your phone through Pushover.",
-    beta: true,
     bg: "#249DF1",
     fg: "#FFFFFF",
     initial: "P",

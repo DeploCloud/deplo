@@ -13,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BetaChip } from "@/components/shared/beta-chip";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
@@ -96,7 +95,6 @@ export function BuildServerPanel({
       changed={draft.dirty}
       icon={Server}
       title="Build on"
-      badge={<BetaChip />}
       info="Building on another server keeps the one that runs the app free of the load. Only a server with the same CPU architecture can build for it."
       docs="build.serversHowItWorks"
       description={

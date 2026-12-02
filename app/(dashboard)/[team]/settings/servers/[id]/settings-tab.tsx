@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/select";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
-import { BetaChip } from "@/components/shared/beta-chip";
 import {
   useSaveBarSaving,
   useSaveBarSection,
@@ -289,7 +288,6 @@ export function SettingsTab({
                     disabled={stuckOnStorage && role.id !== "storage"}
                   >
                     {role.title}
-                    {role.beta && <BetaChip />}
                   </SelectItem>
                 ))}
               </SelectContent>

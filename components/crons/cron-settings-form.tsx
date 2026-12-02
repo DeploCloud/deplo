@@ -3,7 +3,6 @@
 import * as React from "react";
 import { Timer } from "lucide-react";
 
-import { BetaChip } from "@/components/shared/beta-chip";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { Switch } from "@/components/ui/switch";
 import { gqlAction } from "@/lib/graphql-client";
@@ -45,7 +44,6 @@ export function CronSettingsForm({
       changed={draft.dirty}
       icon={Timer}
       title="Cron jobs"
-      badge={<BetaChip />}
       description={
         <>
           Run a command inside {noun}&apos;s container on a schedule, as the

@@ -22,7 +22,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import {
   Select,
@@ -133,14 +132,7 @@ function RegistriesBody({
     <div className="space-y-6" aria-busy={loading || undefined}>
       <PageHeader
         docs="registries.overview"
-        title={
-          <span className="flex items-center gap-2">
-            Registries
-            <Badge variant="info" className="font-normal">
-              Beta
-            </Badge>
-          </span>
-        }
+        title="Registries"
         description="Container image registries used to pull and push images."
         actions={
           <Button size="sm" onClick={() => setAddOpen(true)}>

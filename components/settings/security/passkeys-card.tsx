@@ -13,7 +13,6 @@ import { RevealInput } from "@/components/ui/password-field";
 import { InfoTip, FieldLabel } from "@/components/ui/info-tip";
 import { Label } from "@/components/ui/label";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { BetaChip } from "@/components/shared/beta-chip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Bone } from "@/components/ui/skeleton";
@@ -91,7 +90,6 @@ export function PasskeysCard({
       <CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
         <CardTitle className="flex w-fit items-center gap-2 text-base">
           Passkeys
-          <BetaChip />
           <InfoTip
             content="Sign in with your fingerprint, face or device PIN instead of a password, and it counts as your second factor."
             docs="team.passkeys"

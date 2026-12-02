@@ -136,9 +136,6 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
             <div>
               <p className="flex items-center gap-2 text-sm font-medium">
                 Deploy pull requests
-                <Badge variant="info" className="text-[10px] font-normal">
-                  Beta
-                </Badge>
                 <ChangedDot show={enabledDraft.dirty} />
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
