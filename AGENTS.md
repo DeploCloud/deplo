@@ -738,12 +738,10 @@ runs on a machine you choose. See "Core mission" for why the words are the produ
   release request is the go-ahead, not the answers: settle "The questions before a release" (does
   the agent need a release, does `agentMin` move) first. Full procedure in `docs/agents/releasing.md`. `deplo-agent` versions on its own clock (also `0.x`
   since 24 Aug 2026) and the fleet only ever moves forward (`docs/agents/fleet-rollout.md`).
-- **Stop what you start, including :3000.** Any build or server you launch to work a task (dev
-  server, test server, watcher, Playwright harness) MUST be stopped once the task is 100% done,
-  never leave it running in the background. **This includes the control plane on :3000: if YOU
-  (re)started it, e.g. rebuilt + relaunched it to verify a change, you MUST stop that process
-  when done (`kill <the PID you spawned>`), never leave a detached `setsid`/`nohup` control plane
-  behind.** The owner runs :3000 themselves, attached to their own terminal, and a background
-  copy you spawned takes it out of their hands. Only a :3000 that was already running before you
-  touched it (and that you never restarted) is meant to stay up - don't kill that one. Kill the
-  specific PID you spawned; **never `pkill -f next-server`** (it kills deployed apps).
+- **Stop what you start, and never restart the panel by hand.** Any build or server you launch to
+  work a task (dev server, test server, watcher, Playwright harness, a throwaway control plane on
+  another port) MUST be stopped once the task is 100% done: `kill <the PID you spawned>`, **never
+  `pkill -f next-server`** (it kills deployed apps). **The panel on :3000 is an installed Deplo**,
+  so never build it, restart it or start another server on that port. A change reaches it only
+  from GitHub, through developer mode: push, wait for Lint, then trigger the update
+  (`updateDeplo(commit:)`).

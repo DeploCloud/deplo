@@ -167,7 +167,11 @@ async function publicTables(): Promise<Set<string>> {
 }
 
 test("schema: every designed table exists and there are no extras", async () => {
-  const expected = new Set<string>([...PRE_EXISTING, ...CONTROL_PLANE]);
+  const expected = new Set<string>([
+    ...PRE_EXISTING,
+    ...CONTROL_PLANE,
+    ...Object.values(snapshot(PREVIOUS_STABLE_LAST)).map((t) => t.name),
+  ]);
   const got = await publicTables();
   got.delete("__drizzle_migrations");
 
@@ -260,7 +264,10 @@ test("schema: migration journal timestamps strictly increase", () => {
 type Snapshot = {
   tables: Record<
     string,
-    { columns: Record<string, { notNull: boolean; default?: unknown }> }
+    {
+      name: string;
+      columns: Record<string, { notNull: boolean; default?: unknown }>;
+    }
   >;
 };
 const snapshot = (tag: string): Snapshot["tables"] =>
@@ -275,19 +282,33 @@ const snapshot = (tag: string): Snapshot["tables"] =>
     ),
   ).tables;
 
-// Deplo 0.8.1's last migration: the installer rolls a failed update back onto this database.
-const PREVIOUS_STABLE_LAST = "0209";
+// Deplo 0.8.3's last migration: the installer rolls a failed update back onto this database.
+const PREVIOUS_STABLE_LAST = "0283";
 
-test("schema: the previous stable release still reads and writes this database", () => {
-  const now = snapshot(journal.entries.at(-1)!.tag);
+// Read from the migrated database, so a hand-written migration that keeps a column counts.
+test("schema: the previous stable release still reads and writes this database", async () => {
+  const r = await pg.query<{
+    t: string;
+    c: string;
+    nullable: string;
+    def: string | null;
+  }>(
+    `select table_name t, column_name c, is_nullable nullable, column_default def
+     from information_schema.columns where table_schema = 'public'`,
+  );
+  const now = new Map(r.rows.map((x) => [`${x.t}.${x.c}`, x]));
   const broken: string[] = [];
-  for (const [table, was] of Object.entries(snapshot(PREVIOUS_STABLE_LAST))) {
-    const is = now[table]?.columns ?? {};
-    for (const name of Object.keys(was.columns))
-      if (!is[name]) broken.push(`${table}.${name} is gone`);
-    for (const [name, c] of Object.entries(is))
-      if (!was.columns[name] && c.notNull && c.default === undefined)
-        broken.push(`${table}.${name} has no default`);
-  }
+  const was = new Set<string>();
+  const tables = new Set<string>();
+  for (const t of Object.values(snapshot(PREVIOUS_STABLE_LAST)))
+    for (const name of Object.keys(t.columns)) {
+      tables.add(t.name);
+      was.add(`${t.name}.${name}`);
+      if (!now.has(`${t.name}.${name}`))
+        broken.push(`${t.name}.${name} is gone`);
+    }
+  for (const [key, x] of now)
+    if (tables.has(x.t) && !was.has(key) && x.nullable === "NO" && !x.def)
+      broken.push(`${key} has no default`);
   assert.deepEqual(broken, []);
 });
