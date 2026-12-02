@@ -131,10 +131,6 @@ export const apps = pgTable(
     restartLoopGuard: boolean("restart_loop_guard").notNull().default(true),
     restartLoopStoppedAt: isoTimestamptz("restart_loop_stopped_at"),
     screenshotsEnabled: boolean("screenshots_enabled").notNull().default(true),
-    // Unread: every deploy overlaps. Kept while the rollback stable still reads it.
-    zeroDowntimeDeploys: boolean("zero_downtime_deploys")
-      .notNull()
-      .default(false),
     restartWhenUnresponsive: boolean("restart_when_unresponsive")
       .notNull()
       .default(true),

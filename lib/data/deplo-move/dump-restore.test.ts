@@ -122,9 +122,6 @@ async function seedOldDeplo(): Promise<void> {
     `insert into server_teams (server_id, team_id) values ('srv_worker', 'team_a'), ('srv_old_host', 'team_b'), ('srv_builder', 'team_a')`,
   );
   await q(
-    `insert into docker_cleanup_excluded_servers (server_id) values ('srv_old_host'), ('srv_worker'), ('srv_builder')`,
-  );
-  await q(
     `insert into pending_teardowns (id, server_id, deploy_key, project_label, label, next_attempt_at, created_at)
      values ('ptd_old', 'srv_old_host', 'gone', 'prj_gone', 'gone', $1, $1)`,
     [T0],
@@ -309,11 +306,6 @@ async function seedOldDeplo(): Promise<void> {
   );
   await q(
     `insert into monitoring_settings (id, save_metrics, updated_at) values ('default', false, $1)`,
-    [T0],
-  );
-  await q(
-    `insert into docker_cleanup_policy (id, enabled, schedule, min_age_hours, keep_images_per_app, created_at, updated_at)
-     values ('default', true, '0 4 * * *', 24, 3, $1, $1)`,
     [T0],
   );
   await q(
@@ -554,11 +546,6 @@ describe("Deplo move: dump and restore", () => {
       { server_id: "srv_new_host", team_id: TEAM_A },
       { server_id: "srv_new_host", team_id: TEAM_B },
     ]);
-    assert.deepEqual(
-      now.get("docker_cleanup_excluded_servers"),
-      [{ server_id: "srv_new_host" }],
-      "the build server's row went with it, the two others merged",
-    );
     const web = now.get("apps")![0];
     assert.equal(web.server_id, "srv_new_host");
     assert.equal(web.build_server_id, null, "the build server stayed behind");

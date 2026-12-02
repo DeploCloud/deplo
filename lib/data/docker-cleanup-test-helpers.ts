@@ -5,10 +5,7 @@ import { SERVER_1 } from "./app-graph-test-helpers";
 
 const T0 = "2026-01-01T00:00:00.000Z";
 
-export const TRUNCATE_CLEANUP = `truncate table
-  docker_cleanup_run_items, docker_cleanup_runs,
-  docker_cleanup_policy_scopes, docker_cleanup_excluded_servers, docker_cleanup_policy
-  restart identity cascade;`;
+export const TRUNCATE_CLEANUP = `truncate table docker_cleanup_runs restart identity cascade;`;
 
 export interface SeedCleanupRunOpts {
   id: string;

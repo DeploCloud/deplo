@@ -89,16 +89,12 @@ const CONTROL_PLANE = [
   "failover_bundle_pushes",
   "cluster_binary_updates",
   "cluster_warnings",
-  "docker_cleanup_policy",
-  "docker_cleanup_policy_scopes",
   "app_tunnels",
   "app_tunnel_domains",
   "dns_provider_teams",
   "dns_provider_tunnels",
   "dns_providers",
-  "docker_cleanup_excluded_servers",
   "docker_cleanup_runs",
-  "docker_cleanup_run_items",
   "monitoring_settings",
   "instance_settings",
   "passed_update_stops",
@@ -152,7 +148,6 @@ const CONTROL_PLANE = [
   "notification_alerts",
   "push_subscriptions",
   "registries",
-  "installed_plugins",
   "shared_env_vars",
   "shared_env_var_targets",
   "shared_env_var_environments",
@@ -190,7 +185,13 @@ async function publicTables(): Promise<Set<string>> {
 }
 
 test("schema: every designed table exists and there are no extras", async () => {
-  const expected = new Set<string>([...PRE_EXISTING, ...CONTROL_PLANE]);
+  const expected = new Set<string>([
+    ...PRE_EXISTING,
+    ...CONTROL_PLANE,
+    ...Object.values(snapshot(PREVIOUS_STABLE_LAST))
+      .map((t) => t.name)
+      .filter((t) => !UNREAD_BY_PREVIOUS_STABLE.has(t)),
+  ]);
   const got = await publicTables();
   got.delete("__drizzle_migrations");
 
@@ -283,7 +284,10 @@ test("schema: migration journal timestamps strictly increase", () => {
 type Snapshot = {
   tables: Record<
     string,
-    { columns: Record<string, { notNull: boolean; default?: unknown }> }
+    {
+      name: string;
+      columns: Record<string, { notNull: boolean; default?: unknown }>;
+    }
   >;
 };
 const snapshot = (tag: string): Snapshot["tables"] =>
@@ -298,19 +302,43 @@ const snapshot = (tag: string): Snapshot["tables"] =>
     ),
   ).tables;
 
-// Deplo 0.8.1's last migration: the installer rolls a failed update back onto this database.
-const PREVIOUS_STABLE_LAST = "0209";
+// Deplo 0.8.4's last migration: the installer rolls a failed update back onto this database.
+const PREVIOUS_STABLE_LAST = "0291";
+// Tables that release defines but only a Deplo move ever reads.
+const UNREAD_BY_PREVIOUS_STABLE = new Set([
+  "docker_cleanup_excluded_servers",
+  "docker_cleanup_policy",
+  "docker_cleanup_policy_scopes",
+  "docker_cleanup_run_items",
+  "installed_plugins",
+]);
 
-test("schema: the previous stable release still reads and writes this database", () => {
-  const now = snapshot(journal.entries.at(-1)!.tag);
+// Read from the migrated database, so a hand-written migration that keeps a column counts.
+test("schema: the previous stable release still reads and writes this database", async () => {
+  const r = await pg.query<{
+    t: string;
+    c: string;
+    nullable: string;
+    def: string | null;
+  }>(
+    `select table_name t, column_name c, is_nullable nullable, column_default def
+     from information_schema.columns where table_schema = 'public'`,
+  );
+  const now = new Map(r.rows.map((x) => [`${x.t}.${x.c}`, x]));
   const broken: string[] = [];
-  for (const [table, was] of Object.entries(snapshot(PREVIOUS_STABLE_LAST))) {
-    const is = now[table]?.columns ?? {};
-    for (const name of Object.keys(was.columns))
-      if (!is[name]) broken.push(`${table}.${name} is gone`);
-    for (const [name, c] of Object.entries(is))
-      if (!was.columns[name] && c.notNull && c.default === undefined)
-        broken.push(`${table}.${name} has no default`);
-  }
+  const was = new Set<string>();
+  const tables = new Set<string>();
+  for (const t of Object.values(snapshot(PREVIOUS_STABLE_LAST)))
+    for (const name of UNREAD_BY_PREVIOUS_STABLE.has(t.name)
+      ? []
+      : Object.keys(t.columns)) {
+      tables.add(t.name);
+      was.add(`${t.name}.${name}`);
+      if (!now.has(`${t.name}.${name}`))
+        broken.push(`${t.name}.${name} is gone`);
+    }
+  for (const [key, x] of now)
+    if (tables.has(x.t) && !was.has(key) && x.nullable === "NO" && !x.def)
+      broken.push(`${key} has no default`);
   assert.deepEqual(broken, []);
 });
