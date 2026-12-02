@@ -84,7 +84,6 @@ export function DeploSettingsPanel({
   fleet: FleetSummary;
   hosts: DiagnosticHost[];
 }) {
-  const canary = experiments.some((e) => e.key === "canary" && e.enabled);
   const params = useSearchParams();
   const active = tabOf(params.get("tab"));
   // "move" opened Move this Deplo when Migrations was a page of its own.
@@ -138,7 +137,6 @@ export function DeploSettingsPanel({
           active={active === "updates"}
           version={settings.version}
           build={settings.build}
-          canary={canary}
           devBranch={developerMode.enabled ? developerMode.branch : null}
           fleet={fleet}
         />

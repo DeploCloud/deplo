@@ -14,10 +14,10 @@ import {
   TEAM_A,
 } from "./identity-test-helpers";
 import { applyDeploUpdate, getUpdateInfo, listDeploReleases } from "./updates";
-import { setExperiment } from "./experiments";
+import { setCanaryReleases as writeCanary } from "./release-channel";
 
 const setCanaryReleases = async (on: boolean) => {
-  await setExperiment("canary", on);
+  await writeCanary(on);
   return getUpdateInfo();
 };
 
