@@ -9,7 +9,6 @@ import { StatusDot } from "@/components/shared/status-badge";
 import { formatBytes, formatDateTime, timeAgo } from "@/lib/utils";
 import type { BackupRun } from "@/lib/types/backup";
 import { heldLabel } from "@/lib/backup-hold";
-import { leftBehindLabel } from "@/lib/backups/left-behind";
 import type { BackupTarget } from "./target";
 import { RunMenu } from "./run-menu";
 import {
@@ -104,27 +103,11 @@ export function RunRow({
             <StatusDot status={run.status} />
           )}
           <span className="text-sm font-medium">
-            {running
-              ? run.queued
-                ? "Queued"
-                : "Running"
-              : timeAgo(run.startedAt)}
+            {running ? "Running" : timeAgo(run.startedAt)}
           </span>
           {!running && !ok && (
             <span className="text-xs text-muted-foreground capitalize">
               {run.status}
-            </span>
-          )}
-          {run.leftAt && (
-            <span
-              className="text-xs text-muted-foreground"
-              suppressHydrationWarning
-            >
-              {leftBehindLabel(
-                run.leftOnServer,
-                run.leftAt,
-                Intl.DateTimeFormat().resolvedOptions().timeZone,
-              )}
             </span>
           )}
         </div>
@@ -136,26 +119,12 @@ export function RunRow({
           {ok && heldLabel(run.heldMs) && (
             <span> · {heldLabel(run.heldMs)}</span>
           )}
-          {ok && run.path && (
-            <span>
-              {" "}
-              ·{" "}
-              {run.path === "direct"
-                ? "sent server to server"
-                : "sent through Deplo"}
-            </span>
-          )}
           {ok && !run.sha256 && (
             <SimpleTooltip content="Taken before Deplo recorded checksums, so it cannot prove this file is unchanged">
               <span> · not checksummed</span>
             </SimpleTooltip>
           )}
         </p>
-        {running && run.queued && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            Waits its turn, {run.queued}
-          </p>
-        )}
         {run.error && (
           <SimpleTooltip content={run.error}>
             <p className="mt-1 line-clamp-2 min-w-64 text-xs whitespace-normal text-destructive">

@@ -205,7 +205,7 @@ const ContainerMetricsSampleRef = builder
         type: [MemberShareRef],
         description:
           "Each server's share of this sample, when the history spans several " +
-          "servers (replicas spread over a cluster, a move, a failover); else empty.",
+          "servers (after a move); else empty.",
         resolve: (s) => s.members ?? [],
       }),
     }),

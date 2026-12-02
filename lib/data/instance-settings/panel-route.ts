@@ -14,7 +14,7 @@ import {
   withPanelRoute,
   type PanelRoute,
 } from "../../deploy/traefik-stack";
-import { HOST_GATEWAY_ALIAS } from "../../deploy/cluster-relay";
+import { HOST_GATEWAY_ALIAS } from "../../deploy/host-gateway";
 import {
   isPanelFallbackHost,
   panelFallbackHost,

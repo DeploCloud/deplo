@@ -180,26 +180,6 @@ async function settingsRow() {
   return row;
 }
 
-test("a cluster relay route on the panel travels with the tunnel: its rule in Cloudflare and the gateway name on the connector", async () => {
-  host.yaml = withPanelRoute(STACK, { ...panelRoute(STACK)!, relay: true });
-  await turnOn();
-  const [, made] = [...cf.tunnels.entries()][0];
-  assert.deepEqual(
-    (made.ingress as { path?: string; service: string }[]).filter(
-      (r) => r.path === "^/api/cluster/relay$",
-    ),
-    [
-      {
-        hostname: "deplo.example.com",
-        path: "^/api/cluster/relay$",
-        service: "http://host.docker.internal:3002",
-      },
-    ],
-  );
-  assert.equal(panelTunnelReachesHost(host.yaml), true);
-  assert.equal(panelRoute(host.yaml)?.relay, true);
-});
-
 test("a panel run as a process on its host is found on its loopback and carried by the gateway name", async () => {
   const panel = createServer((req, res) => {
     res.setHeader("content-type", "application/json");
@@ -231,7 +211,7 @@ test("a panel run as a process on its host is found on its loopback and carried 
       `http://host.docker.internal:${port}`,
     );
     assert.equal(panelTunnelReachesHost(host.yaml), true);
-    assert.equal(host.applied, 1, "the relay sweep after it changes nothing");
+    assert.equal(host.applied, 1);
   } finally {
     __setRunsInContainerForTest();
     if (prevPort === undefined) delete process.env.DEPLO_PANEL_PORT;
@@ -576,20 +556,6 @@ test("a token Cloudflare refuses for the tunnel is not kept", async () => {
   await assert.rejects(
     asUser(ADMIN, () => replacePanelTunnelToken("cf-weak-token")),
     /Cloudflare Tunnel: Edit/,
-  );
-  assert.equal(await savedToken(), API_TOKEN);
-});
-
-test("a token that may read the tunnel but not change it is not kept", async () => {
-  await turnOn();
-  cf.failNext = {
-    match: /^PUT .*\/configurations/,
-    status: 403,
-    message: "Authentication error",
-  };
-  await assert.rejects(
-    asUser(ADMIN, () => replacePanelTunnelToken("cf-read-only")),
-    /kept the token it had/,
   );
   assert.equal(await savedToken(), API_TOKEN);
 });

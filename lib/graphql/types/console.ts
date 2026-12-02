@@ -59,12 +59,6 @@ const ConsoleInfoRef = builder.objectRef<ConsoleInfo>("ConsoleInfo").implement({
       type: [ConsoleInstanceRef],
       resolve: (c) => c.instances,
     }),
-    unavailable: t.stringList({
-      description:
-        "The servers running this app that could not be asked for their " +
-        "replicas, by name. Empty unless its replicas are spread over a cluster.",
-      resolve: (c) => c.unavailable ?? [],
-    }),
   }),
 });
 
@@ -130,13 +124,6 @@ const RuntimeContainerRef = builder
       }),
       running: t.exposeBoolean("running"),
       exposed: t.exposeBoolean("exposed"),
-      server: t.string({
-        nullable: true,
-        description:
-          "The server this container is on, by name, when the app runs on " +
-          "several; else null.",
-        resolve: (c) => c.server ?? null,
-      }),
     }),
   });
 
@@ -164,29 +151,6 @@ const AppRuntimeRef = builder.objectRef<AppRuntime>("AppRuntime").implement({
     unreachable: t.exposeBoolean("unreachable", {
       description:
         "The agent did not answer: the counts are unknown, not zero.",
-    }),
-    moveTo: t.string({
-      nullable: true,
-      description:
-        "The server a cluster is moving the app to, until it answers there with a valid certificate.",
-      resolve: (r) => r.move?.to ?? null,
-    }),
-    moveSince: t.string({
-      nullable: true,
-      description: "When the cluster decided that move.",
-      resolve: (r) => r.move?.since ?? null,
-    }),
-    offlineWhy: t.string({
-      nullable: true,
-      description:
-        'Why an offline cluster app cannot move: "Offline: no up-to-date copy" or "Offline: waiting for a majority of servers".',
-      resolve: (r) => r.offlineWhy ?? null,
-    }),
-    unreachableServers: t.stringList({
-      description:
-        "For an app on several servers: the ones that did not answer, by " +
-        "name. The counts cover the others.",
-      resolve: (r) => r.unreachableServers ?? [],
     }),
     containers: t.field({
       type: [RuntimeContainerRef],

@@ -25,8 +25,6 @@ import { StickySessionsForm } from "@/components/apps/settings/sticky-sessions-f
 import { serverLacks } from "@/lib/infra/agent-client/preflight";
 import { stackReplicas } from "@/lib/deploy/compose-stack/stand-in";
 import { REPLICAS_CAPABILITY, replicasRefusal } from "@/lib/deploy/replicas";
-import { appReplicasWaiting } from "@/lib/data/clusters/placement";
-import { replicaSpreadNote } from "@/lib/data/clusters/spread";
 import { ScreenshotsForm } from "@/components/apps/settings/screenshots-form";
 import { PublishedPortsForm } from "@/components/apps/settings/published-ports-form";
 import { CronSettingsForm } from "@/components/crons/cron-settings-form";
@@ -146,8 +144,6 @@ export default async function AppAdvancedSettingsPage(
                 project.serverId,
                 REPLICAS_CAPABILITY,
               )}
-              spread={await replicaSpreadNote(project)}
-              waiting={await appReplicasWaiting(project)}
             />
           </CapabilityFieldset>
         )}

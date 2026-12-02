@@ -9,16 +9,10 @@ import {
 } from "yaml";
 
 import { LINK_PATH, LINK_PORT } from "../infra/agent-link/protocol";
-import {
-  HOST_GATEWAY_ENTRY,
-  RELAY_PATH,
-  RELAY_TARGET,
-  throughHostGateway,
-} from "./cluster-relay";
+import { HOST_GATEWAY_ENTRY, throughHostGateway } from "./host-gateway";
 import {
   CERT_CONFIG,
   PANEL_CONFIG,
-  RELAY_CONFIG,
   TRAEFIK_CONTAINER,
   certResolver,
   dropFileProvider,
@@ -137,7 +131,6 @@ export type CustomCertificate = { certPem: string; keyPem: string };
 
 const CERT_FILE = "deplo-certificates.yml";
 const PANEL_FILE = "deplo-panel.yml";
-const RELAY_FILE = "deplo-cluster-relay.yml";
 export function traefikCertificates(currentYaml: string): CustomCertificate[] {
   let text: unknown;
   try {
@@ -228,8 +221,6 @@ export type PanelRoute = {
   https: boolean;
   certResolver: string | null;
   target: string;
-  /** Also routes the cluster relay's path to the relay on the host (ADR-0044). */
-  relay?: boolean;
 };
 
 const PANEL_PRIORITY = 2;
@@ -238,12 +229,6 @@ const PANEL_PRIORITY = 2;
 const LINK_SERVICE = "deplo-link";
 const LINK_PRIORITY = 3;
 const linkRouterOf = (router: string) => `${router}-link`;
-
-// The cluster relay rides the same names as the link, one path over (ADR-0044).
-const RELAY_SERVICE = "deplo-relay";
-// Above any rule's default priority (its length): a hand-written Host() route for the panel took this path.
-const RELAY_PRIORITY = 100_000;
-const relayRouterOf = (router: string) => `${router}-relay`;
 
 const REDIRECT_PRIORITY = 1;
 
@@ -292,9 +277,7 @@ export function panelRoute(currentYaml: string): PanelRoute | null {
   const domain = ruleHost(router.rule);
   if (!domain) return null;
   const resolver = router.tls?.certResolver;
-  const relay = http?.routers?.[relayRouterOf(PANEL_ROUTER)] !== undefined;
   return {
-    ...(relay ? { relay: true } : {}),
     domain,
     fallbackDomain: ruleHost(
       (http?.routers?.[PANEL_FALLBACK_ROUTER] as { rule?: unknown } | undefined)
@@ -356,78 +339,11 @@ export function withPanelRoute(
       route.https && !redirectsToHttps(listOf(service.get("command", true))),
     ),
   );
-  setHostGateway(
-    doc,
-    service,
-    route.relay === true || throughHostGateway(target),
-  );
+  setHostGateway(doc, service, throughHostGateway(target));
   return dump(doc);
 }
 
-/** The address a server's proxy answers the cluster relay on, or null when it carries no such route. */
-export function relayRouteHost(currentYaml: string): string | null {
-  let content: unknown;
-  try {
-    content = parseCompose(currentYaml).getIn([
-      "configs",
-      RELAY_CONFIG,
-      "content",
-    ]);
-  } catch {
-    return null;
-  }
-  if (typeof content !== "string") return null;
-  return content.match(/Host\(`([^`]+)`\)/)?.[1] ?? null;
-}
-
-/** The relay beside a leader on another server answers on that server's own address (ADR-0044); null takes it out. */
-export function withRelayRoute(
-  currentYaml: string,
-  host: string | null,
-): string {
-  const doc = parseCompose(currentYaml);
-  const service = traefikService(doc);
-  dropOurConfig(doc, service, RELAY_CONFIG);
-  if (!host) {
-    dropFileProvider(doc, service, RELAY_CONFIG);
-    setHostGateway(doc, service, false);
-    return dump(doc);
-  }
-  const address = assertRoutableHost(
-    host,
-    "This server has no address for the cluster relay to answer on",
-  );
-  const file = new Document({
-    http: {
-      routers: {
-        [RELAY_CONFIG]: {
-          rule: `Host(\`${address}\`) && Path(\`${RELAY_PATH}\`)`,
-          entryPoints: ["websecure"],
-          service: RELAY_CONFIG,
-          priority: RELAY_PRIORITY,
-          tls: {},
-        },
-      },
-      services: {
-        [RELAY_CONFIG]: {
-          loadBalancer: { servers: [{ url: RELAY_TARGET }] },
-        },
-      },
-    },
-  });
-  mountDeploConfig(
-    doc,
-    service,
-    RELAY_CONFIG,
-    RELAY_FILE,
-    "the cluster relay's route",
-    file.toString({ lineWidth: 0 }),
-  );
-  setHostGateway(doc, service, true);
-  return dump(doc);
-}
-
-// The proxy reaches a process on the host by this name, so it only gets the name while a relay route needs it.
+// The proxy reaches a process on the host by this name, so it only gets the name while the panel runs there.
 function setHostGateway(doc: Stack, service: YAMLMap, on: boolean): void {
   const hosts = service.get("extra_hosts", true);
   const rest = (isSeq(hosts) ? hosts.items.map(scalar) : []).filter(
@@ -481,40 +397,17 @@ function panelFile(
     service: LINK_SERVICE,
     priority: LINK_PRIORITY,
   });
-  const relayRouter = (host: string) => ({
-    ...router(host),
-    rule: `Host(\`${host}\`) && Path(\`${RELAY_PATH}\`)`,
-    service: RELAY_SERVICE,
-    priority: RELAY_PRIORITY,
-  });
   const write = (doc: Document) => {
     const routers = ["http", "routers"];
     doc.setIn([...routers, PANEL_ROUTER], doc.createNode(router(route.domain)));
     placeAfter(doc, routers, PANEL_ROUTER, {
       [linkRouterOf(PANEL_ROUTER)]: linkRouter(route.domain),
     });
-    for (const n of [PANEL_ROUTER, PANEL_FALLBACK_ROUTER])
-      doc.deleteIn([...routers, relayRouterOf(n)]);
-    if (doc.hasIn(["http", "services"]))
-      doc.deleteIn(["http", "services", RELAY_SERVICE]);
-    let last = linkRouterOf(PANEL_ROUTER);
-    if (route.relay) {
-      placeAfter(doc, routers, last, {
-        [relayRouterOf(PANEL_ROUTER)]: relayRouter(route.domain),
-      });
-      last = relayRouterOf(PANEL_ROUTER);
-    }
+    const last = linkRouterOf(PANEL_ROUTER);
     if (route.fallbackDomain && route.fallbackDomain !== route.domain) {
       placeAfter(doc, routers, last, {
         [PANEL_FALLBACK_ROUTER]: router(route.fallbackDomain),
         [linkRouterOf(PANEL_FALLBACK_ROUTER)]: linkRouter(route.fallbackDomain),
-        ...(route.relay
-          ? {
-              [relayRouterOf(PANEL_FALLBACK_ROUTER)]: relayRouter(
-                route.fallbackDomain,
-              ),
-            }
-          : {}),
       });
     } else {
       doc.deleteIn([...routers, PANEL_FALLBACK_ROUTER]);
@@ -575,13 +468,6 @@ function panelFile(
       [LINK_SERVICE]: {
         loadBalancer: { servers: [{ url: linkTarget(route.target) }] },
       },
-      ...(route.relay
-        ? {
-            [RELAY_SERVICE]: {
-              loadBalancer: { servers: [{ url: RELAY_TARGET }] },
-            },
-          }
-        : {}),
     });
     return doc.toString({ lineWidth: 0 });
   };

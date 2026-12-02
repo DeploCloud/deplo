@@ -64,8 +64,6 @@ export const DOCS = {
     "guides/networking/automatic-dns#cloudflare-tunnel",
   "domains.automaticDnsProxy":
     "guides/networking/automatic-dns#cloudflare-proxy",
-  "domains.automaticDnsCluster":
-    "guides/networking/automatic-dns#an-app-on-a-cluster",
   "domains.automaticDnsDeletes":
     "guides/networking/automatic-dns#what-deplo-deletes",
   "domains.security":
@@ -188,52 +186,6 @@ export const DOCS = {
   "servers.advanced": "operations/servers/maintenance-and-advanced#advanced",
   "servers.generatedAddresses":
     "operations/servers/maintenance-and-advanced#addresses",
-  "clusters.moveToServer":
-    "operations/clusters/manage-servers#move-to-one-server",
-  "clusters.removing": "operations/clusters/manage-servers#remove-a-server",
-  "clusters.deleting": "operations/clusters/manage-servers#delete-a-cluster",
-  "clusters.overview": "operations/clusters",
-  "clusters.teams": "operations/clusters#let-teams-use-it",
-  "clusters.failover": "operations/clusters/failover",
-  "clusters.leader":
-    "operations/clusters/leader#run-the-leader-on-another-server",
-  "clusters.databases": "operations/clusters/databases",
-  "clusters.appData": "operations/clusters/apps-with-stored-data",
-  "clusters.standby": "operations/clusters/standby-copy",
-  "clusters.addresses": "operations/clusters/addresses",
-  "clusters.answerEverywhere":
-    "operations/clusters/addresses#answer-on-every-server",
-  "clusters.dnsZone": "operations/clusters/dns-zone",
-  "clusters.dnsZoneDelegate": "operations/clusters/dns-zone#the-clusters-zone",
-  "clusters.dnsZoneDomains":
-    "operations/clusters/dns-zone#point-a-domain-at-it",
-  "clusters.dnsZoneApex": "operations/clusters/dns-zone#a-bare-domain",
-  "clusters.dnsZoneCloudflare":
-    "operations/clusters/dns-zone#a-domain-at-cloudflare-not-connected-to-deplo",
-  "clusters.dnsZoneConnected": "operations/clusters/dns-zone#the-clusters-zone",
-  "clusters.dnsZoneNearest":
-    "operations/clusters/dns-zone#nearest-servers-first",
-  "clusters.dnsZoneCertificates": "operations/clusters/dns-zone#certificates",
-  "clusters.dnsZoneCertCname":
-    "operations/clusters/dns-zone#a-name-outside-the-zone",
-  "clusters.dnsZoneTimes":
-    "operations/clusters/dns-zone#how-fast-a-stopped-server-leaves",
-  "clusters.privateNetwork": "operations/clusters/private-network",
-  "clusters.privateNetworkPaths":
-    "operations/clusters/private-network#direct-or-relayed",
-  "clusters.replicas":
-    "operations/clusters/replicas-and-architectures#replicas-across-servers",
-  "clusters.updates": "operations/clusters/leader#updates",
-  "clusters.cloudflareToken":
-    "operations/clusters/leader#when-cloudflare-refuses-deplos-token",
-  "clusters.failoverSwitch": "operations/clusters#turn-failover-off",
-  "clusters.replication": "operations/clusters/replication",
-  "clusters.replicationSwitch": "operations/clusters/replication#turn-it-on",
-  "clusters.loadBalancing": "operations/clusters/load-balancing",
-  "clusters.loadBalancingServerBack":
-    "operations/clusters/load-balancing#a-server-that-comes-back",
-  "clusters.architectures":
-    "operations/clusters/replicas-and-architectures#mix-arm-and-x86-servers",
   "registries.overview": "operations/servers/container-registries",
   "registries.add": "operations/servers/container-registries#add-one",
 

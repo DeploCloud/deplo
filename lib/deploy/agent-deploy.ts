@@ -17,31 +17,23 @@ import {
   DEPLOY_PULL_BASE_CAPABILITY,
   FILES_BIND_CHECK_CAPABILITY,
   RESTART_CAPABILITY,
-  START_AFTER_READY_CAPABILITY,
-  SPREAD_CAPABILITY,
 } from "../infra/agent-client/hello-capabilities";
 import {
   buildDeployRequest,
   type AgentBuildPlan,
 } from "./agent-deploy-request";
-import { stackFilesDir, stackName } from "./deploy-key";
+import { stackFilesDir } from "./deploy-key";
 import { fileBindsUnderFilesDir } from "./file-binds";
 import { loadRegistryAuthsForApp } from "../data/registries";
 import { restartRuleForApp } from "./restart-rule-app";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/client";
-import {
-  apps as appsTable,
-  appVolumes as appVolumesTable,
-} from "../db/schema/control-plane/apps";
-import { loadAppConnectorToken } from "../data/clusters/app-tunnel";
-import { appConnectorService, withAppConnector } from "./app-connector";
+import { appVolumes as appVolumesTable } from "../db/schema/control-plane/apps";
 import { tarDir, tarDirChunks } from "./context-tar";
 import { offerBuiltImage } from "./build/build-reuse";
 import { deployOverlap, type OverlapStacks } from "./overlap";
 import { REPLICAS_AGENT_MESSAGE, REPLICAS_CAPABILITY } from "./replicas";
 import { getServerById } from "../data/servers/roster";
-import { offerFailoverBundle } from "./failover-offer";
 import {
   ADOPT_VOLUMES_CAPABILITY,
   adoptionsFor,
@@ -243,11 +235,7 @@ export async function runAgentDeploy(opts: {
       (await restartRuleForApp(opts.appId, opts.ready)) ?? undefined;
   if (opts.overlap && !opts.buildOnly) {
     const replicas = opts.overlap.replicas;
-    const scaled = opts.overlap.scaled === true;
-    if (
-      (replicas > 1 && !hello.capabilities.includes(REPLICAS_CAPABILITY)) ||
-      (scaled && !hello.capabilities.includes(SPREAD_CAPABILITY))
-    )
+    if (replicas > 1 && !hello.capabilities.includes(REPLICAS_CAPABILITY))
       throw new Error(REPLICAS_AGENT_MESSAGE);
     const choice = deployOverlap({
       ports: opts.overlap.ports,
@@ -258,30 +246,11 @@ export async function runAgentDeploy(opts: {
     if (choice.overlap) {
       req.composeYaml = opts.overlap.live;
       req.standInComposeYaml = opts.overlap.standIn;
-    } else if (replicas > 1 || scaled) {
+    } else if (replicas > 1) {
       throw new Error(
-        `Running ${scaled ? "replicas on several servers" : `${replicas} replicas`} needs the new version to start beside the old one. ${choice.reason}`,
+        `Running ${replicas} replicas needs the new version to start beside the old one. ${choice.reason}`,
       );
     } else opts.sink.log("info", choice.reason);
-  }
-  // No stack yet (a leg that only reads the source's compose file): nothing starts, so no connector.
-  const connectorToken =
-    opts.buildOnly || !req.composeYaml.trim()
-      ? null
-      : await appConnectorToken(opts.appId, opts.slug);
-  if (connectorToken) {
-    // A HARD gate: an older agent starts it at once, and the tunnel would send visitors to an App that is not up.
-    if (!hello.capabilities.includes(START_AFTER_READY_CAPABILITY))
-      throw new AgentUnavailableError(
-        "the server agent on this server is too old to start the App's tunnel once it is ready - " +
-          "Deplo updates it on its own",
-      );
-    req.composeYaml = withAppConnector(
-      req.composeYaml,
-      opts.slug,
-      connectorToken,
-    );
-    req.startAfterReady = [appConnectorService(opts.slug)];
   }
   if (opts.reuseFor)
     req.reuseImage = await offerBuiltImage(
@@ -311,18 +280,6 @@ export async function runAgentDeploy(opts: {
         "Update the agent (reissue the install command from the server's actions menu).",
     );
   }
-
-  // A cluster App's leader gets what this deploy sent, sealed, once it is ready (ADR-0045).
-  const offerBundle = (r: AgentDeployResult): AgentDeployResult => {
-    if (r.ready && !opts.buildOnly && !opts.forkPreview)
-      offerFailoverBundle(
-        opts.appId,
-        opts.deployId,
-        req,
-        opts.overlap?.scaled ? stackName(opts.slug) : undefined,
-      );
-    return r;
-  };
 
   // A reattach replays everything AFTER this seq, so a reconnect never double-logs and misses nothing.
   const cursor = { seq: 0 };
@@ -356,7 +313,7 @@ export async function runAgentDeploy(opts: {
         started = true;
       },
     );
-    if (outcome.terminal) return offerBundle(outcome.terminal);
+    if (outcome.terminal) return outcome.terminal;
     if (!started) {
       throw new AgentUnavailableError("agent stream produced no events");
     }
@@ -396,7 +353,7 @@ export async function runAgentDeploy(opts: {
         cursor,
         () => {},
       );
-      if (outcome.terminal) return offerBundle(outcome.terminal);
+      if (outcome.terminal) return outcome.terminal;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (/not.?found/i.test(msg)) {
@@ -416,19 +373,6 @@ export async function runAgentDeploy(opts: {
     "Could not reconnect to the agent to follow the deploy.",
   );
   return { ready: false, commitSha: "" };
-}
-
-// Only the App's production stack carries its tunnel's connector; a preview is never served through it.
-async function appConnectorToken(
-  appId: string,
-  slug: string,
-): Promise<string | null> {
-  const [app] = await getDb()
-    .select({ slug: appsTable.slug })
-    .from(appsTable)
-    .where(eq(appsTable.id, appId))
-    .limit(1);
-  return app?.slug === slug ? loadAppConnectorToken(appId) : null;
 }
 
 // An upload's build folder goes up in chunks when the agent can take them, else whole.

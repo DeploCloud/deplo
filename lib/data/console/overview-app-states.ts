@@ -5,7 +5,6 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
-import { listWorkloadPlacements } from "../clusters/placement";
 import { serverAnswers } from "../../infra/agent-link/registry";
 import { requireActiveTeamId } from "../../membership";
 import { appCapabilitiesForTeam } from "../node-access";
@@ -212,27 +211,12 @@ const UNREACHABLE: OverviewRuntime = {
   unreachable: true,
 };
 
-/** The Apps none of whose servers answers: their last telemetry or probe is history, not their state. */
+/** The Apps whose server does not answer: their last telemetry or probe is history, not their state. */
 async function serversCutOff(
-  rows: { id: string; serverId: string; clusterId: string | null }[],
+  rows: { id: string; serverId: string }[],
 ): Promise<Set<string>> {
   if (rows.length === 0) return new Set();
-  const placed = await listWorkloadPlacements(
-    "app",
-    rows.filter((r) => r.clusterId).map((r) => r.id),
-  );
-  const membersOf = new Map(
-    rows.map((r) => [
-      r.id,
-      new Set([
-        r.serverId,
-        ...(placed.get(r.id) ?? []).flatMap((p) =>
-          p.serverId ? [p.serverId] : [],
-        ),
-      ]),
-    ]),
-  );
-  const ids = [...new Set([...membersOf.values()].flatMap((m) => [...m]))];
+  const ids = [...new Set(rows.map((r) => r.serverId))];
   const servers = await getDb()
     .select({ id: serversTable.id, status: serversTable.status })
     .from(serversTable)
@@ -243,11 +227,7 @@ async function serversCutOff(
       .filter((s) => (serverAnswers(s.id) ?? s.status !== "offline") === false)
       .map((s) => s.id),
   );
-  return new Set(
-    [...membersOf]
-      .filter(([, members]) => [...members].every((id) => offline.has(id)))
-      .map(([id]) => id),
-  );
+  return new Set(rows.filter((r) => offline.has(r.serverId)).map((r) => r.id));
 }
 
 export async function loadOverviewAppStates(
@@ -264,7 +244,6 @@ export async function loadOverviewAppStates(
     .select({
       id: appsTable.id,
       serverId: appsTable.serverId,
-      clusterId: appsTable.clusterId,
       folderId: appsTable.folderId,
       projectId: appsTable.projectId,
       environmentId: appsTable.environmentId,

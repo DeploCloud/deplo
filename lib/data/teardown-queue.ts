@@ -21,8 +21,6 @@ export interface TeardownEntry {
   label: string;
   teamId: string | null;
   reclaimVolumes?: string[];
-  /** A deleted App: its set-aside copies go with it, also from a server that answers only later. */
-  dropSetAside?: boolean;
 }
 
 const BACKOFF_MS = [
@@ -92,7 +90,6 @@ export async function enqueueTeardowns(
           label: e.label,
           teamId: e.teamId,
           reclaimVolumes: JSON.stringify(e.reclaimVolumes ?? []),
-          dropSetAside: !!e.dropSetAside,
           attempts: 0,
           lastError: "",
           nextAttemptAt: firstDrain,
@@ -105,7 +102,6 @@ export async function enqueueTeardowns(
         target: [pendingTeardowns.serverId, pendingTeardowns.deployKey],
         set: {
           reclaimVolumes: sql`case when excluded.reclaim_volumes = '[]' then ${pendingTeardowns.reclaimVolumes} else excluded.reclaim_volumes end`,
-          dropSetAside: sql`${pendingTeardowns.dropSetAside} or excluded.drop_set_aside`,
         },
       });
   } catch (e) {
@@ -142,11 +138,7 @@ async function attemptTeardown(
   }
   try {
     // A stack with no container left may still hold the volumes and copies a delete removes.
-    if (
-      opts.verifyFirst &&
-      !entry.dropSetAside &&
-      !entry.reclaimVolumes?.length
-    ) {
+    if (opts.verifyFirst && !entry.reclaimVolumes?.length) {
       const before = await stackContainers(conn, entry);
       if (before !== null && before.length === 0)
         return { gone: true, error: "" };
@@ -155,7 +147,6 @@ async function attemptTeardown(
       entry.deployKey,
       true,
       entry.reclaimVolumes,
-      entry.dropSetAside,
     );
     const left = await stackContainers(conn, entry);
     if (left === null)
@@ -300,7 +291,6 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
       label: pendingTeardowns.label,
       teamId: pendingTeardowns.teamId,
       reclaimVolumes: pendingTeardowns.reclaimVolumes,
-      dropSetAside: pendingTeardowns.dropSetAside,
       serverName: serversTable.name,
     })
     .from(pendingTeardowns)
@@ -322,23 +312,8 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
       label: row.label,
       teamId: row.teamId,
       reclaimVolumes: parseNames(row.reclaimVolumes),
-      dropSetAside: row.dropSetAside,
     };
     try {
-      // A cluster App's copy on a server it left is set aside where the App runs first, never deleted (ADR-0046).
-      const { setAsideBeforeTeardown } = await import("./app-migration");
-      let aside: string | null;
-      try {
-        aside = await setAsideBeforeTeardown(entry);
-      } catch (e) {
-        await recordFailure(
-          entry,
-          `its copy could not be set aside first: ${errMsg(e)}`,
-          row.serverName,
-          now,
-        );
-        return;
-      }
       const { gone, error } = await attemptTeardown(entry, {
         verifyFirst: true,
       });
@@ -349,8 +324,7 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
       await dropTeardown(entry.serverId, entry.deployKey);
       await announce(
         entry,
-        (aside ? `${aside} ` : "") +
-          `Finished the teardown of ${entry.label} on ${row.serverName}`,
+        `Finished the teardown of ${entry.label} on ${row.serverName}`,
         null,
       );
     } catch (e) {

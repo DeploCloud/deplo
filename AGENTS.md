@@ -10,10 +10,12 @@ on the deeper docs it links (this file points; it does not restate them).
 - **The USER manual is NOT in this repo.** It is [`DeploCloud/docs`](https://github.com/DeploCloud/docs),
   served at <https://deplo.build/docs>. Never add a user-facing page here.
 - **`docs/agents/`**: `issue-tracker.md`, `triage-labels.md`, `domain.md`, `releasing.md`,
-  `fleet-rollout.md`, `cluster-rollout.md`.
+  `fleet-rollout.md`.
+- **Server clusters live on the `cluster` branch**, with their ADRs (0043-0049) and rollout guide.
+  `canary` and `main` carry none of it: work on clusters there, and merge `canary` into it.
 
-**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 154 tables, 211 MCP
-tools, 48 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
+**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 132 tables, 201 MCP
+tools, 41 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
 ```sh
@@ -187,9 +189,7 @@ route `UI → GraphQL → lib/data/* → connectAgent(serverId) → agent`.
   someone handed Deplo, never which server is which.
   **A server agent belongs to one Deplo**: it stamps its CA's key and sets aside what another Deplo
   left (`ClaimServer`, `lib/data/servers/panel-claim.ts`), and every proxy orders from the authority
-  Deplo names (`lib/deploy/acme-authority.ts`), Pebble only in `DEPLO_TEST_ACME_DIRECTORY` test mode. **A cluster member's key rotates only once
-  every server, relay and leader of its clusters holds the next one** (`lib/data/clusters/rotations.ts`,
-  `SetClusterRotations`): a table naming the old certificate accepts the new, never the reverse.
+  Deplo names (`lib/deploy/acme-authority.ts`), Pebble only in `DEPLO_TEST_ACME_DIRECTORY` test mode.
 - **A backup destination is a bucket OR a server's disk** (ADR-0019). Which agent handles one
   is the single seam `destinationServerId` in `lib/data/destinations/credentials.ts`: the DESTINATION's
   server for `kind: "server"`, the workload's for `s3`. Getting it wrong is silent - retention
@@ -197,10 +197,6 @@ route `UI → GraphQL → lib/data/* → connectAgent(serverId) → agent`.
   relay THROUGH the control plane (agents are a star, they cannot dial each other), as
   **ciphertext**: the age wrap happens in the SOURCE agent's pipeline next to gzip, so nothing
   here ever holds plaintext. `lib/data/backup-transport.ts` owns all three shapes.
-  **Between two members of one cluster a backup skips the control plane**: it goes to the destination's
-  member over the cluster's private network (ADR-0047, `memberBackup`), Deplo relaying it only when no path
-  joins them, and the run records which (`backup_runs.path`). So does what a member had left after a failover,
-  saved while Deplo is down. Same ciphertext, and that server agent keeps only the file Deplo or its leader named for that sender.
 - Compose is rendered control-plane-side as **opaque YAML** and shipped to the agent:
   `renderCompose` (single-image) / `buildComposeStack` (multi) / `traefikRouterLabels` (the only
   Traefik label grammar) / `portFor` (ADR-0001, the only port reader). **Never port routing /
@@ -224,42 +220,6 @@ route `UI → GraphQL → lib/data/* → connectAgent(serverId) → agent`.
   A server that can never link (too old to, or left behind there on a version Deplo never read) is
   **unusable** until its server agent is reinstalled, and one that has not linked yet until it
   does: `agentReach` in `lib/version.ts` says which, and `connectAgent` refuses only the first.
-- **A third binary, `deplo-cluster`** (ADR-0043, separate repo `DeploCloud/deplo-cluster`): one Go
-  binary that runs as a cluster leader or, with `relay`, as a cluster relay. The control plane never
-  dials it - it reaches it through the server agent that supervises it (Hello `cluster.host`), so
-  the rule above holds. The panel pins it as `deplo.cluster` / `deplo.clusterMin` (empty until its
-  first release), read through `lib/version.ts` beside the agent pin; the tag workflow refuses a
-  pin with no `checksums.txt`. Shipping it: `docs/agents/cluster-rollout.md`.
-- **Deplo carries every leader and relay to that pin on its own**, as it carries the agent fleet
-  (`lib/data/clusters/binary-rollout.ts`): forward only, one server at a time, Deplo's own machine
-  last, a failure retried with backoff and shown on the cluster card. A leader below `clusterMin`
-  is refused, and Deplo's machine leads its cluster until the update lands.
-- **Which leader leads a cluster is ONE seam, and every change of hands is a new epoch.**
-  `leaderHost(cluster)` (`lib/data/clusters/host.ts`) is the leader that leads now: the member it
-  lives on, or Deplo's own machine while that one is away (`clusters.leader_takeover_at`). Only
-  `leadFrom` (`lib/data/clusters/leader-move.ts`) changes it, and it stores the next epoch BEFORE
-  telling the leader; the one exception is `adoptHeir` (`lib/data/clusters/succession.ts`), which
-  stores the epoch an heir took on its own. The leader, its line of heirs and Deplo's machine may all
-  lead, so a bundle goes to every one of their keys (`refreshLeaderKeys`) and all are parties of
-  every relay roster; a member gives each epoch to one leader only (`Order.From`, ADR-0043).
-- **A leader leads only with a quorum, and Deplo's beat breaks a tie**
-  (`docs/agents/cluster-rollout.md` §5). More than half of the cluster's servers answer it, or
-  exactly half while Deplo named its epoch in the last 20 s (`beatClusterLeaders`, every 5 s, to
-  `leaderHost`, or to the first heir that tries to lead while it is silent). A takeover waits `TAKEOVER_AFTER_MS`, longer than a leader trusts a beat
-  (`DeploFor` in `deplo-cluster`): change the two together, or two leaders each hold half a cluster.
-- **A cluster's servers share a private network** (ADR-0047, `lib/data/clusters/network.ts`): a
-  WireGuard tunnel between every two of them, run by each server agent in userspace, so nothing on
-  the host changes. Deplo hands each agent its peers (`SetClusterNetwork`, `cluster.network`), a
-  server's tunnel address comes from its id (`networkAddress`), and the agent keeps it all on disk,
-  so the network outlives Deplo and the leader. Every stream between servers goes through it, direct
-  where a UDP path answers and over the relay where none does; the relay stays as that fallback and
-  for agents without the capability. Nothing routes container addresses: names still cross by name
-  forwarders, and the leader reaches members through its host agent (`DEPLO_CLUSTER_MESH_SOCKET`).
-- **Replication streams member to member** (ADR-0046, `lib/data/clusters/replication.ts`): Deplo hands
-  every member's server agent the cluster's replicated Apps (`SetClusterReplicas`, `cluster.replicas`)
-  and reads back how each copy stands; the agent that runs an App sends every change over the private network and
-  the others keep a copy apart from live data, which a restore marked `fromReplica` puts in place. It is
-  the only way such an App fails over, it gives every database a standby copy, and load balancing needs it.
 - **The control plane runs no `docker` of its own**: every build goes out through `runAgentDeploy`
   (`lib/deploy/agent-deploy.ts`), and `lib/infra/docker.ts` only reads the stderr a server agent sends back.
 
@@ -421,7 +381,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     page Traefik's last-resort router serves when no app's own router is up: it answers
     503 for a hostname this Deplo holds and 404 for one it does not, and reflects
     nothing from the request) and
-    `agent/release/[file]`, which streams only the agent and leader binaries this Deplo pins from
+    `agent/release/[file]`, which streams only the agent binaries this Deplo pins from
     their GitHub release, so a server that reaches GitHub slowly still updates (the agent checks
     the release's own sha256), and
     `avatar/[style]/[preset]/[seed]`, which renders a deterministic picture from the path and
@@ -441,7 +401,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     Adding a tool is adding a row; adding an authorization check there is a bug - it belongs in
     `lib/data/*`. Regenerate nothing, but keep `lib/mcp/tools.test.ts` green: it validates every
     document against `lib/graphql/schema.graphql`, which is what stops a renamed field from silently
-    breaking all 211 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
+    breaking all 201 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
 
 ## Data & mutations (the security boundary)
 
@@ -597,7 +557,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 ## Persistence, secrets, auth
 
 - **Postgres is the only control-plane store** (`lib/db/pg.ts`, one bounded pool). There is **no
-  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 154 tables (141
+  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 132 tables (119
   under `schema/control-plane/`, plus 12 Better Auth and 1 scheduler); **never add a JSONB
   column** (nested → child table, list → ordered/junction table). The `jsonb` columns in
   `schema/auth.ts` are Better Auth's own and are not a precedent. `*_at` columns use
@@ -702,10 +662,9 @@ They cover shared controls, copy, spacing, dialogs, themes and illustrations.
   `/<team slug>/apps/web`. Paths are written FLAT in the code and take the prefix only at the
   navigation boundary - `withTeam()` inside `components/ui/link.tsx` and `lib/nav.ts`, which
   eslint makes the only way in. The `deplo_team` cookie is now just "the last team visited".
-  **Servers and clusters are the two shared cross-team resources** (a cluster is several servers
-  acting as one, `lib/data/clusters/`): both carry `all_teams` plus a `*_teams` grant list, team
-  reads filter them (`listServersForTeam` / `listClustersForTeam`), and only an instance admin
-  writes them. Never team-scope a server or cluster record.
+  **Servers are the shared cross-team resource**: they carry `all_teams` plus a `server_teams` grant
+  list, team reads filter them (`listServersForTeam`), and only an instance admin writes them. Never
+  team-scope a server record.
 - **A Project is an "advanced folder" with an environment dropdown - it has no page of its own.**
   It is browsed only on the Overview drill-in (`app/(dashboard)/[team]/projects/*` are redirect stubs);
   each Environment owns its own Apps and shared vars.

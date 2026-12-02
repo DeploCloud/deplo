@@ -1,14 +1,9 @@
 import { builder } from "../../builder";
 import { ResourceLimitsRef } from "../resource-limits";
 import { HealthCheckRef } from "../health-check";
-import { FailoverReachRef, reachOrNull } from "../failover-reach";
 import { DeploySourceEnum, AppStatusEnum } from "../enums";
 import { DeploymentRef } from "./deployment-object";
-import { type AppFailover, getAppFailover } from "@/lib/data/apps/failover";
 import { listApps } from "@/lib/data/apps/listing";
-import { appFailoverReach } from "@/lib/data/clusters/architectures";
-import { getCluster } from "@/lib/data/clusters/roster";
-import { appWaitingNote } from "@/lib/data/clusters/placement";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { effectiveFramework } from "@/lib/apps/framework-catalog";
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
@@ -83,82 +78,6 @@ const PublishedPortRef = builder
     }),
   });
 
-const AppFailoverRef = builder.objectRef<AppFailover>("AppFailover").implement({
-  description:
-    "How an app that keeps data on a cluster member fails over: a Volume moves with its newest copy while its cluster replicates it and waits for its server otherwise, a Bind never moves.",
-  fields: (t) => ({
-    cluster: t.exposeString("cluster"),
-    serverName: t.exposeString("serverName", {
-      description: "The member it runs on now.",
-    }),
-    disk: t.exposeString("disk", {
-      description: "`volume` or `bind`: what ties it to that server.",
-    }),
-    automatic: t.exposeBoolean("automatic", {
-      description:
-        "Whether it moves on its own: its cluster replicates its data (Cluster.replicationEnabled).",
-    }),
-    replicatedTo: t.exposeInt("replicatedTo", {
-      description:
-        "How many other servers of its cluster keep a copy that follows it now.",
-    }),
-    heldBy: t.exposeInt("heldBy", {
-      description:
-        "How many other servers hold a whole copy, following now or not: a failover can start it on any of them.",
-    }),
-    upToDateAt: t.string({
-      nullable: true,
-      description:
-        "When its newest change reached a copy that follows; null while none does.",
-      resolve: (f) => f.upToDateAt,
-    }),
-    sentence: t.exposeString("sentence", {
-      description: "What its page says about how it fails over.",
-    }),
-    waiting: t.exposeBoolean("waiting", {
-      description: "Its server stopped answering and it waits for it.",
-    }),
-    bringBack: t.string({
-      nullable: true,
-      description:
-        "The one click bringAppBack offers, naming the backup it restores; null when it is not waiting or no other server can read a backup.",
-      resolve: (f) => f.bringBack,
-    }),
-    why: t.string({
-      nullable: true,
-      description: "Why nothing can bring it back, while it waits.",
-      resolve: (f) => f.why,
-    }),
-    copies: t.string({
-      nullable: true,
-      description:
-        '"Copies: 2 of 2 up to date", "Copying to eu-2 and eu-3" or "Not copied yet: ..."; null without replication.',
-      resolve: (f) => f.copies,
-    }),
-    outOfReach: t.string({
-      nullable: true,
-      description:
-        "While no server of its cluster answers Deplo: the sentence that says so, since when; the rest is how it stood then.",
-      resolve: (f) => f.outOfReach,
-    }),
-    copyRows: t.stringList({
-      description:
-        "Each other server's copy as its page lists it under Advanced: server, state, last copy, seconds behind, bytes on disk, direct or relayed.",
-      resolve: (f) =>
-        f.copyRows.map((r) =>
-          [
-            r.server,
-            r.state,
-            r.lastCopyAt ?? "",
-            r.behindSeconds ?? "",
-            r.bytes,
-            r.relayed ? "relayed" : "direct",
-          ].join(" | "),
-        ),
-    }),
-  }),
-});
-
 export const AppRef = builder.objectRef<AppSummary>("App").implement({
   description: "A deployable application owned by a team.",
   fields: (t) => ({
@@ -173,37 +92,7 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
       description: "The Project container this app belongs to, if any.",
       resolve: (p) => p.projectId ?? null,
     }),
-    serverId: t.exposeID("serverId", {
-      description:
-        "The server the app runs on now. For an app on a cluster, the member the leader placed it on.",
-    }),
-    clusterId: t.id({
-      nullable: true,
-      description:
-        "The cluster the app is placed on; null for an app on one server.",
-      resolve: (p) => p.clusterId ?? null,
-    }),
-    placementNote: t.string({
-      nullable: true,
-      description:
-        'Set to "Waiting for room in eu" while the leader of its cluster has nowhere to run this app, or "2 of 3 replicas running · waiting for room" while only some replicas found a server; null otherwise.',
-      resolve: (p) => appWaitingNote(p),
-    }),
-    clusterName: t.string({
-      nullable: true,
-      description:
-        'The name of that cluster, for the line "Runs on eu, now on server-b".',
-      resolve: async (p) =>
-        p.clusterId ? ((await getCluster(p.clusterId))?.name ?? null) : null,
-    }),
-    failoverReach: t.field({
-      type: FailoverReachRef,
-      nullable: true,
-      description:
-        "On a cluster of ARM and x86 servers, which ones this app can fail over to; null when every server can take it or it runs on one server.",
-      resolve: async (p) =>
-        p.clusterId ? reachOrNull(await appFailoverReach(p)) : null,
-    }),
+    serverId: t.exposeID("serverId"),
     buildServerId: t.id({
       nullable: true,
       description:
@@ -311,13 +200,6 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
     stickySessions: t.exposeBoolean("stickySessions", {
       description:
         "Whether a cookie keeps each visitor on the same replica. Only applies with more than one.",
-    }),
-    failover: t.field({
-      type: AppFailoverRef,
-      nullable: true,
-      description:
-        "How this app fails over when it keeps data on a cluster member; null for an app that keeps none or runs on one server.",
-      resolve: (p) => (p.clusterId ? getAppFailover(p.id) : null),
     }),
     screenshotsEnabled: t.exposeBoolean("screenshotsEnabled", {
       description:

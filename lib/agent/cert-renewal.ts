@@ -16,8 +16,6 @@ import {
   stageNextCert,
 } from "../data/servers/agent-identity";
 import { instanceFrozen } from "../data/deplo-move/freeze";
-import { clustersOfServer, pushRostersForServer } from "../data/clusters/relay";
-import { announceNextKey } from "../data/clusters/rotations";
 
 export const CERT_RENEWAL_CAPABILITY = "cert-renewal";
 
@@ -47,7 +45,7 @@ export function rotationDue(certPem: string, now = Date.now()): boolean | null {
   return dateNear(d, now) || now - d.from.getTime() >= KEY_ROTATION_MS;
 }
 
-// Past this the cluster's members would refuse the certificate itself: it rotates whoever cannot hear of it.
+// Close to its date the certificate rotates whatever else is due.
 const dateNear = (d: { to: Date }, now: number) =>
   d.to.getTime() - now <= RENEWAL_WINDOW_MS;
 
@@ -74,18 +72,10 @@ const lockedOut = new Map<string, number>();
 export function rotateAfterCopy(serverId: string): void {
   if (Date.now() - (lockedOut.get(serverId) ?? 0) < 10 * 60_000) return;
   lockedOut.set(serverId, Date.now());
-  void renewAgentCertIfDue(serverId, { now: true })
-    .then(
-      (r) =>
-        console.log(`[cert-renewal] ${serverId} after a copy: ${r.reason}`),
-      (e) => console.warn(`[cert-renewal] ${serverId} after a copy: ${e}`),
-    )
-    // The copy also holds its network key: a new one, so the copy is heard by no server of its clusters.
-    .then(() => import("../data/clusters/network"))
-    .then((m) => m.retireNetworkKey(serverId))
-    .catch((e) =>
-      console.warn(`[cluster-network] ${serverId} after a copy: ${e}`),
-    );
+  void renewAgentCertIfDue(serverId, { now: true }).then(
+    (r) => console.log(`[cert-renewal] ${serverId} after a copy: ${r.reason}`),
+    (e) => console.warn(`[cert-renewal] ${serverId} after a copy: ${e}`),
+  );
 }
 
 async function renewNow(serverId: string, now: boolean): Promise<Renewal> {
@@ -119,20 +109,6 @@ async function renewNow(serverId: string, now: boolean): Promise<Renewal> {
     const signed = await signAgentCsr(csrPem, dialHosts);
     // Staged before the agent installs it: a rotation cut halfway leaves a key the door still takes.
     await stageNextCert(serverId, signed);
-    // A cluster's servers trust each other by certificate: each holds the next one first (ADR-0050). A caught copy
-    // rotates the original at once, as a key near its date does: a server away then trusts it once Deplo is back.
-    if ((await clustersOfServer(serverId)).length > 0) {
-      const missing = await announceNextKey(serverId);
-      const d = leafDates(row.certPem);
-      if (missing.length > 0 && !now && !(d && dateNear(d, Date.now()))) {
-        await dropNextCert(serverId, signed.fingerprint);
-        await pushRostersForServer(serverId);
-        return {
-          renewed: false,
-          reason: `waiting for ${missing.join(", ")} to hold its next key`,
-        };
-      }
-    }
     const res = await conn.installRenewedCert({
       certPem: signed.certPem,
       caPem: "",
@@ -146,14 +122,6 @@ async function renewNow(serverId: string, now: boolean): Promise<Renewal> {
     // The rotation ran over this machine's own link: it stays open, so no call on it is cut; the next link proves the new key.
     if (row.fingerprint)
       repinAgentLink(serverId, row.fingerprint, signed.fingerprint);
-    // The old certificate is cut off at every cluster relay at once, and every name server names the new one now:
-    // it hears the server under it at once, and would leave it out of the answers until the zone's next pass.
-    await pushRostersForServer(serverId);
-    const { syncClusterZone } = await import("../data/clusters/dns-zone");
-    for (const id of await clustersOfServer(serverId))
-      await syncClusterZone(id).catch((e) =>
-        console.warn(`[cert-renewal] ${serverId}: zone ${id}: ${e}`),
-      );
     return {
       renewed: true,
       reason: `renewed until ${notAfterOf(signed.certPem)}`,

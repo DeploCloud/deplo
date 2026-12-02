@@ -42,7 +42,7 @@ const ExperimentStateRef = builder
       lockedOn: t.exposeString("lockedOn", {
         nullable: true,
         description:
-          "Why it cannot be turned off right now: a cluster or a tunnel still exists.",
+          "Why it cannot be turned off right now: a tunnel still exists.",
       }),
     }),
   });
@@ -72,7 +72,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "Only an instance admin can turn an experiment on or off.",
     description:
-      "Turn an experiment on or off for every team. Off pauses it and keeps every app's own setting; a cluster or a tunnel that still exists refuses it.",
+      "Turn an experiment on or off for every team. Off pauses it and keeps every app's own setting; a tunnel that still exists refuses it.",
     args: {
       key: t.arg({ type: ExperimentKeyEnum, required: true }),
       enabled: t.arg.boolean({ required: true }),

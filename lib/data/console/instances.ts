@@ -53,6 +53,3 @@ export function orderInstances(
     return a.service.localeCompare(b.service) || byReplicaIndex(a, b);
   });
 }
-
-// A logs target of the picker that names one server's copy: `<container>@<server id>`.
-export const ON_SERVER = "@";

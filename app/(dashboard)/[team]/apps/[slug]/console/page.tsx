@@ -31,7 +31,6 @@ export default async function AppConsolePage(
             ? {
                 containerName: info.containerName,
                 instances: info.instances,
-                unavailable: info.unavailable,
               }
             : null
         }

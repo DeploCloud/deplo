@@ -3,7 +3,6 @@ import "server-only";
 import { and, eq, ne, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { domainDnsRecords } from "../../db/schema/control-plane/dns-providers";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
   domains as domainsTable,
@@ -39,7 +38,6 @@ import type {
   DomainEntrypoint,
 } from "../../types/domain";
 import { DOMAIN_RE, assertHostnameClaimable } from "./hostname-claim";
-import { assertNoAnsweredPath } from "./answer-switch";
 import { appServerAddresses, checkDomainDns } from "./dns-check";
 import {
   assertTeamLetsencryptQuota,
@@ -55,7 +53,6 @@ import { syncProductionUrl, successorPrimary } from "./primary-domain";
 import { applyWwwRedirect, repointRedirects } from "./www-pairing";
 import {
   managedDnsDomainIds,
-  providerForHostname,
   provisionDomainDns,
   deleteReleasedDns,
   takeDomainDns,
@@ -64,22 +61,12 @@ import {
   undoProvision,
   type ProvisionedDns,
 } from "../dns-providers/provision";
-import {
-  registerAppTunnelDomain,
-  settleAppTunnel,
-} from "../clusters/app-tunnel";
 import { requireExperiment } from "../experiments";
 import {
   recordSwitchNote,
   settleRecordSwitch,
   switchDomainRecord,
 } from "./record-switch";
-import {
-  markClusterAnswer,
-  planClusterAnswer,
-  writeClusterAnswer,
-  type ClusterAnswerPlan,
-} from "./cluster-answer";
 
 export async function listDomains(
   appId?: string,
@@ -192,7 +179,6 @@ async function addDomainUnlocked(
       pathPrefix ? "Domain + path already added" : "Domain already added",
     );
   await assertHostnameClaimable(clean, membership.teamId);
-  await assertNoAnsweredPath(clean, pathPrefix);
 
   // Another App's paths on this hostname: one DNS record serves them all, so this one is served the same way.
   const [shared] = await getDb()
@@ -200,72 +186,41 @@ async function addDomainUnlocked(
     .from(domainsTable)
     .where(and(eq(domainsTable.name, clean), ne(domainsTable.appId, appId)))
     .limit(1);
-  if (!shared && config.tunnel === true && project.clusterId == null)
-    await requireExperiment("tunnels");
+  if (!shared && config.tunnel === true) await requireExperiment("tunnels");
   const service = resolveApp(config.service, project, isCompose);
   if (isCompose && config.port == null)
     throw new Error("Application port is required");
   const middlewares = normalizeMiddlewares(config.middlewares);
   const corsOrigins = normalizeCorsOrigins(config.corsOrigins);
-  // A cluster App's domain in a connected Cloudflare zone, or in the cluster's own zone: the zone answers it by
-  // default, the App's own tunnel when asked or when the zone cannot yet (ADR-0049).
-  const provider =
-    project.clusterId != null && !shared
-      ? await providerForHostname(clean, membership.teamId, user.id)
-      : null;
-  const plan =
-    project.clusterId != null && !shared
-      ? await planClusterAnswer({
-          appId,
-          teamId: membership.teamId,
-          clusterId: project.clusterId,
-          name: clean,
-          pathPrefix,
-          tunnel: config.tunnel,
-          provider,
-        })
-      : null;
-  const cluster = plan?.way === "cluster" ? plan : null;
-  const tunnel = shared
-    ? shared.tunnel === true
-    : config.tunnel === true || plan?.way === "tunnel";
+  const tunnel = shared ? shared.tunnel === true : config.tunnel === true;
   await assertTeamLetsencryptQuota(
     membership.teamId,
-    tunnel
-      ? "cloudflare"
-      : cluster
-        ? "letsencrypt"
-        : (config.certProvider ?? "none"),
+    tunnel ? "cloudflare" : (config.certProvider ?? "none"),
   );
 
   const stripPrefix = Boolean(pathPrefix && config.stripPrefix);
   const existing = await loadDomainsForApp(appId);
   const isFirst = existing.length === 0;
   const sibling = existing.find((d) => d.name === clean && isRoutableDomain(d));
-  const proxied = !cluster && (config.proxied === true || tunnel);
-  const dns = cluster
-    ? await clusterDns(cluster, clean, provider?.id ?? null)
-    : await provisionDomainDns({
-        appId,
-        hostname: clean,
-        teamId: membership.teamId,
-        userId: user.id,
-        tunnel,
-        proxied: project.clusterId == null && proxied,
-      });
-  const status = cluster
-    ? "pending"
-    : (sibling?.status ??
-      (await checkDomainDns(clean, await appServerAddresses(appId))));
+  const proxied = config.proxied === true || tunnel;
+  const dns = await provisionDomainDns({
+    appId,
+    hostname: clean,
+    teamId: membership.teamId,
+    userId: user.id,
+    tunnel,
+    proxied,
+  });
+  const status =
+    sibling?.status ??
+    (await checkDomainDns(clean, await appServerAddresses(appId)));
   const certProvider = tunnel
     ? "cloudflare"
-    : cluster
-      ? "letsencrypt"
-      : await certProviderForDnsWithinQuota(
-          membership.teamId,
-          status,
-          config.certProvider ?? "none",
-        );
+    : await certProviderForDnsWithinQuota(
+        membership.teamId,
+        status,
+        config.certProvider ?? "none",
+      );
   const domain: Domain = {
     id: newId("dom"),
     appId,
@@ -274,15 +229,9 @@ async function addDomainUnlocked(
     primary: isFirst,
     redirectTo: null,
     // Deplo wrote its records itself: routed at once, so its certificate is ordered now.
-    ssl: cluster
-      ? true
-      : sibling
-        ? sibling.ssl
-        : isRoutableDomain({ status, proxied }),
+    ssl: sibling ? sibling.ssl : isRoutableDomain({ status, proxied }),
     port: config.port ?? portFor(project!),
-    ...(config.entrypoint && !tunnel && !cluster
-      ? { entrypoint: config.entrypoint }
-      : {}),
+    ...(config.entrypoint && !tunnel ? { entrypoint: config.entrypoint } : {}),
     certProvider,
     ...(middlewares.length ? { middlewares } : {}),
     securityHeaders: config.securityHeaders ?? true,
@@ -292,7 +241,6 @@ async function addDomainUnlocked(
     ...(service ? { service } : {}),
     ...(proxied ? { proxied: true } : {}),
     ...(tunnel ? { tunnel: true } : {}),
-    ...(cluster ? { answersEverywhere: true } : {}),
     createdAt: nowIso(),
   };
   try {
@@ -302,61 +250,21 @@ async function addDomainUnlocked(
     throw e;
   }
   if (dns) await rememberDomainDns(domain.id, dns);
-  if (cluster)
-    await markClusterAnswer(domain.id, cluster, dns?.acmeRecordId != null);
-  if (plan?.way === "tunnel" && plan.fallback)
-    await getDb()
-      .update(domainsTable)
-      .set({ clusterFallback: plan.fallback })
-      .where(eq(domainsTable.id, domain.id));
-  if (dns?.appId)
-    await registerAppTunnelDomain(appId, domain.id, dns.providerId);
   if (config.www && config.www !== "none" && !tunnel)
     await applyWwwRedirect(domain, config.www, membership.teamId);
   await syncProductionUrl(appId);
   await recordActivity(
     "domain",
-    `Added domain ${clean}${dnsNote(dns, tunnel, plan)}`,
+    `Added domain ${clean}${dnsNote(dns, tunnel)}`,
     user.name,
     appId,
   );
-  return {
-    ...domain,
-    ...(plan?.way === "tunnel" && plan.fallback
-      ? { clusterFallback: plan.fallback }
-      : {}),
-  };
+  return domain;
 }
 
-function dnsNote(
-  dns: ProvisionedDns | null,
-  tunnel: boolean,
-  plan: ClusterAnswerPlan | null,
-): string {
-  if (plan?.way === "cluster")
-    return `, answered by every server of the cluster through its DNS zone ${plan.zone.name}`;
-  if (tunnel && plan?.way === "tunnel" && plan.fallback)
-    return `, served through a Cloudflare Tunnel for now: ${plan.fallback}`;
+function dnsNote(dns: ProvisionedDns | null, tunnel: boolean): string {
   if (tunnel) return ", served through a Cloudflare Tunnel";
   return dns?.created ? " and created its DNS record in Cloudflare" : "";
-}
-
-async function clusterDns(
-  plan: Extract<ClusterAnswerPlan, { way: "cluster" }>,
-  name: string,
-  providerId: string | null,
-): Promise<ProvisionedDns | null> {
-  const cn = await writeClusterAnswer(plan, name, providerId);
-  return cn
-    ? {
-        providerId: cn.providerId,
-        zoneId: cn.zoneId,
-        recordId: cn.recordId,
-        tunnelRowId: null,
-        created: true,
-        acmeRecordId: cn.acmeRecordId,
-      }
-    : null;
 }
 
 export interface DomainPatch {
@@ -412,20 +320,6 @@ async function updateDomainUnlocked(
     if (!DOMAIN_RE.test(nextName)) throw new Error("Enter a valid domain name");
   }
   const renamed = nextName !== current.name;
-  if (renamed && current.answersEverywhere) {
-    const [kept] = await getDb()
-      .select({ zoneId: domainsTable.dnsZoneId })
-      .from(domainsTable)
-      .innerJoin(
-        domainDnsRecords,
-        eq(domainDnsRecords.domainId, domainsTable.id),
-      )
-      .where(eq(domainsTable.id, id));
-    if (kept?.zoneId)
-      throw new Error(
-        `Deplo keeps ${current.name}'s records in Cloudflare pointed at the cluster. Add ${nextName} as a domain of its own, then remove this one.`,
-      );
-  }
   const nextPath =
     patch.pathPrefix !== undefined
       ? normalizePath(patch.pathPrefix)
@@ -455,11 +349,6 @@ async function updateDomainUnlocked(
     );
   // A rename is the other way onto another team's hostname, so it gets the same refusal addDomain makes.
   await assertHostnameClaimable(nextName, membership.teamId, id);
-  await assertNoAnsweredPath(nextName, nextPath, id);
-  if (current.answersEverywhere && nextPath)
-    throw new Error(
-      `${current.name} answers on every server, which sends the whole hostname to one server. Turn that off before giving it a path.`,
-    );
 
   const next: Domain = { ...current, name: nextName };
   if (patch.port !== undefined) next.port = patch.port ?? undefined;
@@ -491,10 +380,6 @@ async function updateDomainUnlocked(
   }
   const wasTunnel = current.tunnel === true;
   const tunnel = patch.tunnel ?? wasTunnel;
-  if (tunnel !== wasTunnel && project.clusterId != null)
-    throw new Error(
-      `${current.name} belongs to an app on a cluster, which serves its domains its own way`,
-    );
   if (tunnel && !wasTunnel) await requireExperiment("tunnels");
   // A tunnel decides its own HTTPS and proxying; the edit form does not offer them.
   if (tunnel) {
@@ -522,17 +407,16 @@ async function updateDomainUnlocked(
         teamId: membership.teamId,
         userId: user.id,
         tunnel,
-        proxied: project.clusterId == null && next.proxied === true,
+        proxied: next.proxied === true,
       })
     : null;
   // Same name, another way to serve it: the record Deplo holds in Cloudflare follows.
-  const switched =
-    !renamed && project.clusterId == null
-      ? await switchDomainRecord(current, project.serverId, {
-          tunnel,
-          proxied: next.proxied === true,
-        })
-      : null;
+  const switched = !renamed
+    ? await switchDomainRecord(current, project.serverId, {
+        tunnel,
+        proxied: next.proxied === true,
+      })
+    : null;
   if (renamed || switched?.tunnelChanged) {
     next.status = await checkDomainDns(
       nextName,
@@ -580,8 +464,6 @@ async function updateDomainUnlocked(
     ? await swapDomainDns(id, current.name, dns)
     : null;
   if (switched) await settleRecordSwitch(switched);
-  if (renamed && dns?.appId)
-    await registerAppTunnelDomain(dom.appId, id, dns.providerId);
   if (renamed)
     await repointRedirects(
       dom.appId,
@@ -644,7 +526,6 @@ export async function removeDomain(id: string): Promise<string> {
   });
   await syncProductionUrl(dom.appId);
   const dnsWarning = await deleteReleasedDns(heldDns);
-  await settleAppTunnel(dom.appId).catch(() => {});
   await recordActivity(
     "domain",
     `Removed domain ${dom.name}` + (dnsWarning ? ` (${dnsWarning})` : ""),

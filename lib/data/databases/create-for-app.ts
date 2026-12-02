@@ -1,9 +1,5 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
-
-import { getDb } from "../../db/client";
-import { clusters as clustersTable } from "../../db/schema/control-plane/clusters";
 import { logoSrc } from "../../apps/logo-src";
 import {
   canExposePorts,
@@ -25,10 +21,9 @@ export interface AppNewDatabase {
   appName: string;
   appLogo: string | null;
   serverId: string;
-  // The app's server, or its cluster.
+  // The app's server.
   place: string;
   environment: string | null;
-  onCluster: boolean;
   canExposePorts: boolean;
 }
 
@@ -48,22 +43,14 @@ export async function appNewDatabase(
   if (!(await mayCreateFor(appId))) return null;
   const app = await appPlacement(appId, await requireActiveTeamId());
   if (!app) return null;
-  const place = app.clusterId
-    ? (
-        await getDb()
-          .select({ name: clustersTable.name })
-          .from(clustersTable)
-          .where(eq(clustersTable.id, app.clusterId))
-      )[0]?.name
-    : (await getServerById(app.serverId))?.name;
+  const place = (await getServerById(app.serverId))?.name;
   return {
     appName: app.name,
     appLogo: logoSrc("app", appId, app.logo),
     serverId: app.serverId,
     place: place ?? "its server",
     environment: app.place,
-    onCluster: Boolean(app.clusterId),
-    canExposePorts: !app.clusterId && (await canExposePorts()),
+    canExposePorts: await canExposePorts(),
   };
 }
 
@@ -91,9 +78,7 @@ export async function createDatabaseForApp(input: {
   if (!app) throw new Error("App not found");
   const db = await createDatabase({
     ...fields,
-    ...(app.clusterId
-      ? { clusterId: app.clusterId }
-      : { serverId: app.serverId }),
+    serverId: app.serverId,
     environmentId: app.environmentId,
   });
   try {

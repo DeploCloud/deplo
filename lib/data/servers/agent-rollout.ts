@@ -6,11 +6,6 @@ import { plural } from "../../utils";
 import { resolveAgentRelease } from "../../agent/release";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import {
-  clusterDnsZones,
-  clusterMembers,
-  clusters as clustersTable,
-} from "../../db/schema/control-plane/clusters";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { isDeploHostServer } from "../../deploy/domains";
@@ -49,9 +44,6 @@ import {
 } from "./agent-update-state";
 import { listAllServers } from "./roster";
 import { instanceFrozen } from "../deplo-move/freeze";
-import { readLeaderSnapshot } from "../clusters/leader-sync";
-import { handLeadersOff } from "../clusters/leader-move";
-import { getClusterById } from "../clusters/roster";
 
 const TICK_MS = 60_000;
 const FIRST_RUN_MS = 20_000;
@@ -61,28 +53,12 @@ export const rolloutTiming = {
   confirmDelayMs: 1500,
   // Answers of the old version still expected: it execs only right after a renewal (agent #142).
   oldTries: 6,
-  nameServerMarginMs: 5000,
   // A server is held this long on the new version, its renewals included, before the next one updates.
   holdMs: 60_000,
   holdEveryMs: 5000,
   holdWait: (ms: number) => sleep(ms),
   wait: (ms: number) => sleep(ms),
 };
-
-// A name server just updated stays silent until it hears its cluster (ADR-0049): the next waits it out.
-async function nameServerSettleMs(serverId: string): Promise<number> {
-  const rows = await getDb()
-    .select({ drop: clustersTable.dnsDropAfter })
-    .from(clusterMembers)
-    .innerJoin(clustersTable, eq(clustersTable.id, clusterMembers.clusterId))
-    .innerJoin(clusterDnsZones, eq(clusterDnsZones.clusterId, clustersTable.id))
-    .where(eq(clusterMembers.serverId, serverId));
-  if (rows.length === 0) return 0;
-  return (
-    Math.max(...rows.map((r) => r.drop)) * 1000 +
-    rolloutTiming.nameServerMarginMs
-  );
-}
 
 export interface FleetAgent {
   id: string;
@@ -207,13 +183,12 @@ export async function unusableServers(): Promise<
 }
 
 /**
- * Remotes first, fewest Apps first, a cluster's leader after the servers in its line, the Deplo host last: a bad
+ * Remotes first, fewest Apps first, the Deplo host last: a bad
  * release must break a leaf before it breaks the machine that would tell you. See docs/agents/fleet-rollout.md.
  */
 export function rolloutOrder(
   servers: Server[],
   appsPerServer: ReadonlyMap<string, number>,
-  leaders: ReadonlySet<string> = new Set(),
 ): Server[] {
   const eligible = servers.filter(
     (s) => Boolean(s.agent?.certFingerprint) && !s.importOnly,
@@ -221,22 +196,10 @@ export function rolloutOrder(
   const remotes = eligible
     .filter((s) => !isDeploHostServer(s))
     .sort(
-      (a, b) =>
-        Number(leaders.has(a.id)) - Number(leaders.has(b.id)) ||
-        (appsPerServer.get(a.id) ?? 0) - (appsPerServer.get(b.id) ?? 0),
+      (a, b) => (appsPerServer.get(a.id) ?? 0) - (appsPerServer.get(b.id) ?? 0),
     );
   return [...remotes, ...eligible.filter((s) => isDeploHostServer(s))];
 }
-
-async function clusterLeaders(): Promise<Set<string>> {
-  const rows = await getDb()
-    .select({ id: clustersTable.leaderServerId })
-    .from(clustersTable);
-  return new Set(rows.flatMap((r) => (r.id ? [r.id] : [])));
-}
-
-/** Seam: the leaders a server runs go to the next in line before its agent updates (ADR-0043). */
-export const leaderHandOff = { run: handLeadersOff };
 
 async function appsPerServer(): Promise<Map<string, number>> {
   const rows = await getDb()
@@ -309,16 +272,8 @@ function within<T>(p: Promise<T>, ms: number): Promise<T> {
   ]);
 }
 
-/**
- * Why the server did not hold on `version` for its first minute, or null: it answers on it, and every cluster it is
- * a member of keeps renewing it (ADR-0043). A leader that restarts or has not heard it yet is asked again.
- */
+/** Why the server did not hold on `version` for its first minute, or null: it answers on it. */
 async function heldOn(server: Server, version: string): Promise<string | null> {
-  const memberOf = await getDb()
-    .select({ id: clusterMembers.clusterId })
-    .from(clusterMembers)
-    .where(eq(clusterMembers.serverId, server.id));
-  const renewed = new Set<string>();
   let silent = 0;
   const end = Date.now() + rolloutTiming.holdMs;
   while (Date.now() < end) {
@@ -330,22 +285,6 @@ async function heldOn(server: Server, version: string): Promise<string | null> {
     } catch {
       if (++silent >= 2) return "it stopped answering";
     }
-    for (const { id } of memberOf) {
-      const cluster = await getClusterById(id);
-      if (!cluster) continue;
-      const view = await within(readLeaderSnapshot(cluster), 5000)
-        .then((s) => s?.clusters[id]?.members.find((m) => m.id === server.id))
-        .catch(() => undefined);
-      if (!view || view.heard === false) continue;
-      if (view.state !== "ok")
-        return `the leader of cluster ${cluster.name} stopped renewing it`;
-      renewed.add(id);
-    }
-  }
-  const unsure = memberOf.find(({ id }) => !renewed.has(id));
-  if (unsure) {
-    const name = (await getClusterById(unsure.id))?.name ?? unsure.id;
-    return `Deplo could not see the leader of cluster ${name} renew it`;
   }
   return null;
 }
@@ -422,7 +361,6 @@ export async function attemptAgentUpdate(
       await markServerSeen(server.id, before);
       return clearAgentUpdate(server.id);
     }
-    await leaderHandOff.run(server.id);
     try {
       await selfUpdateServerAgent(server.id);
     } catch (e) {
@@ -453,8 +391,6 @@ export async function attemptAgentUpdate(
       `Updated the server agent on ${server.name} to v${version}`,
       actor,
     );
-    const settle = (await nameServerSettleMs(server.id)) - rolloutTiming.holdMs;
-    if (settle > 0) await rolloutTiming.wait(settle);
   } catch (e) {
     await fail("error", errorText(e)).catch(() => {});
   }
@@ -497,11 +433,7 @@ async function rolloutPass(): Promise<void> {
     await attemptAgentUpdate(suspect, row, actor ?? "Deplo");
     if (await getAgentUpdate(suspect.id)) return;
   }
-  for (const server of rolloutOrder(
-    behind,
-    await appsPerServer(),
-    await clusterLeaders(),
-  )) {
+  for (const server of rolloutOrder(behind, await appsPerServer())) {
     const row = await claimAgentUpdate(server.id, false);
     if (!row) continue;
     await attemptAgentUpdate(server, row, actor ?? "Deplo");

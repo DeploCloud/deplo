@@ -5,22 +5,6 @@ import { Progress } from "@/components/ui/progress";
 import { cn, formatBytes } from "@/lib/utils";
 import type { ServerUsage } from "@/lib/types/server";
 
-/** Only the servers that answered count: one that is silent adds no capacity it cannot give. */
-export function usageTotals(usages: (ServerUsage | null)[]): ServerUsage {
-  const read = usages.filter((u): u is ServerUsage => u !== null);
-  const sum = (f: (u: ServerUsage) => number) =>
-    read.reduce((n, u) => n + f(u), 0);
-  const cores = sum((u) => u.cores);
-  return {
-    cores,
-    cpu: cores ? sum((u) => u.cpu * u.cores) / cores : 0,
-    memUsed: sum((u) => u.memUsed),
-    memTotal: sum((u) => u.memTotal),
-    diskUsed: sum((u) => u.diskUsed),
-    diskTotal: sum((u) => u.diskTotal),
-  };
-}
-
 const pct = (used: number, total: number) =>
   total > 0 ? Math.min(100, (used / total) * 100) : 0;
 const round = (n: number) =>
@@ -55,7 +39,7 @@ export function UsageMeter({
   );
 }
 
-/** CPU, memory and disk of one server, or of a cluster's totals; empty with "-" before any reading. */
+/** CPU, memory and disk of one server; empty with "-" before any reading. */
 export function UsageMeters({
   usage,
   className,

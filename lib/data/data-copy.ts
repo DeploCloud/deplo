@@ -14,7 +14,6 @@ import { loadAppGraph } from "./app-graph-load";
 import { requireAppCapability } from "./node-access";
 import { appOwnVolumeNames } from "./project-backup-descriptor";
 import { teardownOrQueue } from "./teardown-queue";
-import { setAsideHeldCopy } from "./app-migration";
 import { redeploy } from "./deployments/stack-actions";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { messageOf } from "../utils";
@@ -128,8 +127,7 @@ export async function acceptDataCopyLoss(
       )
       .returning({ name: appsTable.name });
     if (!row) throw new Error("App not found");
-    const asideHeld = !!(app && heldMove && app.clusterId);
-    if (app && heldMove && !asideHeld)
+    if (app && heldMove)
       await teardownOrQueue({
         serverId: heldMove,
         deployKey: app.slug,
@@ -143,38 +141,24 @@ export async function acceptDataCopyLoss(
       : "without the data a migration could not copy";
     await recordActivity(
       "app",
-      `Accepted that ${row.name} starts ${without}${asideHeld ? ": Deplo sets that copy aside, never deletes it" : ""}`,
+      `Accepted that ${row.name} starts ${without}`,
       user.name,
       target.id,
     );
     // The same click deploys it; Activity says "Deployed" only once that deploy is done.
-    const deploy = () =>
-      void deployAnyway(target.id)
-        .then((depId) =>
-          sayWhenDeployed(depId, row.name, without, user.name, target.id),
-        )
-        .catch((e) =>
-          recordActivity(
-            "app",
-            `Could not deploy ${row.name} ${without}: ${messageOf(e)}`,
-            user.name,
-            target.id,
-          ),
-        )
-        .catch(() => {});
-    // In a cluster the old copy is set aside, never deleted (ADR-0046): its old copy stops before the new one starts.
-    if (app && heldMove && asideHeld) {
-      let started = false;
-      const once = () => {
-        if (started) return;
-        started = true;
-        deploy();
-      };
-      void setAsideHeldCopy({ ...app, migrateFromServerId: heldMove }, once)
-        .then((note) => recordActivity("app", note, user.name, target.id))
-        .catch(() => {})
-        .finally(once);
-    } else deploy();
+    void deployAnyway(target.id)
+      .then((depId) =>
+        sayWhenDeployed(depId, row.name, without, user.name, target.id),
+      )
+      .catch((e) =>
+        recordActivity(
+          "app",
+          `Could not deploy ${row.name} ${without}: ${messageOf(e)}`,
+          user.name,
+          target.id,
+        ),
+      )
+      .catch(() => {});
     return;
   }
   const { teamId } = await requireCapability("control_databases");

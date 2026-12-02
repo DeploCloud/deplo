@@ -1,9 +1,5 @@
 import "server-only";
 
-import { retireAppTunnel } from "../clusters/app-tunnel";
-import { dropFailoverBundle } from "../clusters/bundles";
-import { clearPlacement, listAppMembers } from "../clusters/placement";
-import { clusterMemberServerIds } from "../clusters/roster";
 import { eq, inArray, isNotNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -25,7 +21,6 @@ import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { cancelBackupsOfDeleted } from "../backups/execute-backup";
 import { mapLimit } from "../../utils";
 import { errMsg } from "./lifecycle";
-import { removeSetAsideCopiesOfDeleted } from "./set-aside";
 import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 
@@ -54,8 +49,8 @@ async function beginAppDelete(
 }
 
 /**
- * Every server that may hold any of it: where it runs, where it moved from, and each server of its cluster, set-aside
- * copies included. A server that does not answer has it queued, and done once it answers (ADR-0043).
+ * Every server that may hold any of it: where it runs, and where it moved from. A server that does not answer has
+ * it queued, and done once it answers.
  */
 async function tearDownEverywhere(project: App): Promise<boolean> {
   const reclaimVolumes = appOwnVolumeNames(project);
@@ -67,16 +62,11 @@ async function tearDownEverywhere(project: App): Promise<boolean> {
       label: project.name,
       teamId: project.teamId,
       reclaimVolumes,
-      dropSetAside: true,
     });
   const ok = await on(project.serverId);
-  const others = new Set<string>([
-    ...(await listAppMembers(project).catch(() => [])),
-    ...(project.clusterId
-      ? await clusterMemberServerIds(project.clusterId).catch(() => [])
-      : []),
-    ...(project.migrateFromServerId ? [project.migrateFromServerId] : []),
-  ]);
+  const others = new Set<string>(
+    project.migrateFromServerId ? [project.migrateFromServerId] : [],
+  );
   others.delete(project.serverId);
   for (const serverId of others) await on(serverId).catch(() => {});
   return ok;
@@ -84,21 +74,16 @@ async function tearDownEverywhere(project: App): Promise<boolean> {
 
 async function destroyApp(project: App, actor: string): Promise<void> {
   const id = project.id;
-  let asides: string | null = null;
 
   const tornDown = await withKeyedLock(`app-lifecycle:${id}`, async () => {
     // Previews FIRST: the DELETE below cascades their rows away, and with them the only record those containers exist.
     await destroyPreviewsForApp(id).catch(() => {});
 
-    asides = await removeSetAsideCopiesOfDeleted(project).catch(() => null);
     const ok = await tearDownEverywhere(project);
     await removeUploads(id).catch(() => {});
 
-    await retireAppTunnel(id).catch(() => null);
     const heldDns = await takeAppDns([id]).catch(() => []);
     await getDb().delete(appsTable).where(eq(appsTable.id, id));
-    await clearPlacement("app", id).catch(() => {});
-    await dropFailoverBundle(id, project.clusterId ?? null).catch(() => {});
     await deleteReleasedDns(heldDns).catch(() => null);
     return ok;
   });
@@ -120,7 +105,6 @@ async function destroyApp(project: App, actor: string): Promise<void> {
     null,
     project.teamId,
   );
-  if (asides) await recordActivity("app", asides, actor, null, project.teamId);
 }
 
 export async function deleteApp(id: string): Promise<void> {
@@ -178,25 +162,15 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
     (await listAllServers()).map((s) => [s.id, s] as const),
   );
   const unreachable: string[] = [];
-  const asideLines: string[] = [];
   await mapLimit(apps, 4, async (project) => {
     const tornDown = await withKeyedLock(
       `app-lifecycle:${project.id}`,
       async () => {
         await destroyPreviewsForApp(project.id).catch(() => {});
-        const asides = await removeSetAsideCopiesOfDeleted(project).catch(
-          () => null,
-        );
-        if (asides) asideLines.push(asides);
         const ok = await tearDownEverywhere(project).catch(() => false);
         await removeUploads(project.id).catch(() => {});
-        await retireAppTunnel(project.id).catch(() => null);
         const heldDns = await takeAppDns([project.id]).catch(() => []);
         await getDb().delete(appsTable).where(eq(appsTable.id, project.id));
-        await clearPlacement("app", project.id).catch(() => {});
-        await dropFailoverBundle(project.id, project.clusterId ?? null).catch(
-          () => {},
-        );
         await deleteReleasedDns(heldDns).catch(() => null);
         return ok;
       },
@@ -214,8 +188,6 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
     null,
     apps[0]!.teamId,
   );
-  for (const line of asideLines)
-    await recordActivity("app", line, actor, null, apps[0]!.teamId);
   if (unreachable.length) {
     await recordActivity(
       "app",

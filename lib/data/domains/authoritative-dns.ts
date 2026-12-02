@@ -59,8 +59,8 @@ async function zoneServers(name: string): Promise<string[] | null> {
 }
 
 /**
- * A name's A and AAAA records as its zone's own name servers answer them, following CNAMEs into other zones (a
- * cluster domain's CNAME into its zone is answered by the cluster). Null when they could not be asked.
+ * A name's A and AAAA records as its zone's own name servers answer them, following CNAMEs into other zones.
+ * Null when they could not be asked.
  */
 export async function authoritativeAddresses(
   name: string,

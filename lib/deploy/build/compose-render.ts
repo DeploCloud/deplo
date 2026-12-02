@@ -3,7 +3,6 @@ import { appTraefikOverrides } from "../../data/apps/traefik-labels";
 import "server-only";
 
 import { basicAuthUsersValue } from "../../data/basic-auth";
-import { appStartsUnderLease } from "../../data/clusters/supervise";
 import type { RoutableDomain } from "../../data/domains/routes";
 import { mountOptions } from "../../apps/volume-model";
 import type { App } from "../../types/app";
@@ -35,7 +34,6 @@ import { PROBE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { serverSupports } from "../../infra/agent-client/preflight";
 import { defaultLogging, renderResourceLimitsYaml } from "../resources";
 import { traefikRouterLabels } from "../routing";
-import { RESTART_LABEL } from "../restart-under-lease";
 import { appEnv, type PreviewEnvContext } from "./deploy-env";
 
 export type RenderComposeOptions = Parameters<typeof renderCompose>[0];
@@ -86,11 +84,6 @@ export function renderCompose(opts: {
   replicas?: number;
   // Keep each visitor on one copy; only honoured with more than one.
   stickySessions?: boolean;
-  // One member's share of an App spread over a cluster: no fixed container name even for one copy,
-  // so the leader can start a lost replica beside it.
-  scaled?: boolean;
-  // Data on a cluster whose agents start it under its lease: Docker never starts it at boot (deplo#237).
-  underLease?: boolean;
   name: string;
   image: string;
   port: number;
@@ -149,7 +142,6 @@ export function renderCompose(opts: {
     `deplo.project=${trackingId}`,
     `deplo.slug=${deployKey}`,
     ...(trackingId === appId ? [] : [`deplo.app=${appId}`]),
-    ...(opts.underLease ? [`${RESTART_LABEL}=unless-stopped`] : []),
     ...(opts.extraLabels ?? []),
   ];
   if (
@@ -210,11 +202,10 @@ export function renderCompose(opts: {
 
   const service = opts.serviceName ?? name;
   const replicas = opts.replicas ?? 1;
-  const restart = opts.underLease ? `"no"` : "unless-stopped";
   const identityYaml =
-    replicas > 1 || opts.scaled
-      ? `    restart: ${restart}\n    deploy:\n      replicas: ${replicas}\n`
-      : `    container_name: ${service}\n    restart: ${restart}\n`;
+    replicas > 1
+      ? `    restart: unless-stopped\n    deploy:\n      replicas: ${replicas}\n`
+      : `    container_name: ${service}\n    restart: unless-stopped\n`;
   const networksYaml = opts.aliases?.length
     ? "    networks:\n      deplo:\n        aliases:\n" +
       opts.aliases.map((a) => `          - ${a}`).join("\n") +
@@ -253,8 +244,6 @@ export async function renderDeployStack(opts: {
   image: string;
   // The server this render runs on: its agent decides how the port probe runs.
   serverId: string;
-  // One member of a cluster the App is spread over, and how many of its replicas that member runs.
-  member?: { replicas: number };
 }): Promise<{
   composeYaml: string;
   env: Record<string, string>;
@@ -271,8 +260,7 @@ export async function renderDeployStack(opts: {
   const basicAuthUsers = await basicAuthUsersValue(project.id);
   const network = deployNetwork(project, preview ? deployKey : null);
   const ports = preview ? [] : (project.ports ?? []);
-  const replicas = preview ? 1 : (opts.member?.replicas ?? project.replicas);
-  const scaled = !preview && opts.member !== undefined;
+  const replicas = preview ? 1 : project.replicas;
   const refusal = replicasRefusal(project, preview ? 1 : project.replicas);
   if (refusal) throw new Error(refusal);
   const stackOpts: RenderComposeOptions = {
@@ -295,15 +283,13 @@ export async function renderDeployStack(opts: {
     healthCheck: project.healthCheck,
     agentProbe: await serverSupports(opts.serverId, PROBE_CAPABILITY),
     replicas,
-    scaled,
     stickySessions: project.stickySessions,
-    underLease: !preview && (await appStartsUnderLease(project)),
   };
   return {
     composeYaml: renderCompose(stackOpts),
     env,
     buildEnv,
     network,
-    overlap: { ...renderOverlapStacks(stackOpts), ports, replicas, scaled },
+    overlap: { ...renderOverlapStacks(stackOpts), ports, replicas },
   };
 }

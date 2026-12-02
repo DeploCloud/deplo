@@ -21,13 +21,6 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
 import { apps } from "../db/schema/control-plane/apps";
-import {
-  appTunnelDomains,
-  appTunnels,
-  dnsProviders,
-} from "../db/schema/control-plane/dns-providers";
-import { encryptSecret } from "../crypto";
-import { appConnectorService } from "./app-connector";
 import { deploymentLogs } from "../db/schema/control-plane/deployments";
 import { domains } from "../db/schema/control-plane/domains";
 import { servers } from "../db/schema/control-plane/servers";
@@ -339,44 +332,6 @@ describe("a server that cannot start a stack beside itself", () => {
 
 describe("what rides along with the live stack", () => {
   // The connector sends visitors to the proxy, which already shares them between both copies.
-  test("the App's tunnel connector is held back in the live stack and never runs in the stand-in", async () => {
-    caps = [...caps, "deploy.start-after-ready"];
-    const at = "2026-11-11T00:00:00.000Z";
-    await db.insert(dnsProviders).values({
-      id: "dnsp_1",
-      userId: USER_1,
-      provider: "cloudflare",
-      zoneName: "example.com",
-      zoneId: "z1",
-      accountId: "a1",
-      apiTokenEnc: encryptSecret("cf-token"),
-      createdAt: at,
-      updatedAt: at,
-    });
-    await db.insert(appTunnels).values({
-      appId: "prj_1",
-      providerId: "dnsp_1",
-      tunnelId: "tun_1",
-      tokenEnc: encryptSecret("runtoken"),
-      createdAt: at,
-    });
-    await db.insert(appTunnelDomains).values({
-      domainId: "dom_1",
-      appId: "prj_1",
-      providerId: "dnsp_1",
-      active: true,
-      createdAt: at,
-    });
-    const req = await deploy();
-    const connector = appConnectorService("shop");
-    assert.deepEqual(req.startAfterReady, [connector]);
-    assert.ok(connector in servicesOf(req.composeYaml));
-    assert.deepEqual(Object.keys(servicesOf(req.standInComposeYaml)).sort(), [
-      "web_next",
-      "worker_next",
-    ]);
-  });
-
   test("the restart rule and the ready check still name the live service", async () => {
     caps = [...caps, "health.restart"];
     const req = await deploy();

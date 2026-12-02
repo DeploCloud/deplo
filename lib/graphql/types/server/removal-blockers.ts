@@ -23,12 +23,12 @@ const RemovalItemRef = builder
   .objectRef<RemovalItem>("ServerRemovalItem")
   .implement({
     description:
-      "An App, database or cluster leader that keeps a server from being removed until it moves.",
+      "An App or database that keeps a server from being removed until it moves.",
     fields: (t) => ({
       id: t.exposeID("id"),
       name: t.exposeString("name"),
       teamName: t.exposeString("teamName", {
-        description: "The team it belongs to; empty for a cluster.",
+        description: "The team it belongs to.",
       }),
       teamAvatarUrl: t.exposeString("teamAvatarUrl", { nullable: true }),
       logo: t.exposeString("logo", { nullable: true }),
@@ -40,7 +40,7 @@ const RemovalItemRef = builder
       moveTo: t.field({
         type: [RemovalTargetRef],
         description:
-          "Where it can go: servers its team can use, or for a cluster the servers its leader can run on. Empty when nowhere.",
+          "Where it can go: servers its team can use. Empty when nowhere.",
         resolve: (i) => i.moveTo,
       }),
       note: t.exposeString("note", {
@@ -78,11 +78,6 @@ const ServerRemovalBlockersRef = builder
       databases: t.field({
         type: [RemovalItemRef],
         resolve: (b) => b.databases,
-      }),
-      clusters: t.field({
-        type: [RemovalItemRef],
-        description: "Clusters whose leader runs on this server.",
-        resolve: (b) => b.clusters,
       }),
       destinations: t.field({
         type: [RemovalDestinationRef],

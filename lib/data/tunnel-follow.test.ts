@@ -18,9 +18,13 @@ import {
   type FakeCloudflare,
 } from "../cloudflare/cloudflare-test-helpers";
 import {
-  fakeClusterHosts,
-  type FakeClusterHost,
-} from "../infra/agent-client/cluster-test-helpers";
+  ContractVersion,
+  HelloResponse,
+  HostInfoResponse,
+  TraefikConfigResponse,
+} from "../agent/gen/agent";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import type { AgentConnection } from "../infra/agent-client/connection";
 import {
   appTunnelService,
   hasTunnelConnector,
@@ -54,8 +58,48 @@ let db: TestDb;
 let pg: PGlite;
 let cf: FakeCloudflare;
 let restoreCf = () => {};
-let fleet: ReturnType<typeof fakeClusterHosts>;
-let hosts: Record<string, FakeClusterHost> = {};
+type FakeHost = { proxy: { yaml: string; applied: number; refuse: string } };
+
+// Each server's agent as far as its proxy goes: hostInfo reads the stack, traefikConfig replaces it.
+function fakeHosts() {
+  const all = new Map<string, FakeHost>();
+  __setAgentConnectorForTest(async (id) => {
+    const h = all.get(id);
+    if (!h) return null;
+    return {
+      hello: async () =>
+        HelloResponse.fromPartial({
+          agentVersion: "9.9.9",
+          contractVersion: ContractVersion.CONTRACT_VERSION_V1,
+          capabilities: ["hostops"],
+          dockerAvailable: true,
+        }),
+      hostInfo: async () =>
+        HostInfoResponse.fromPartial({ traefikComposeYaml: h.proxy.yaml }),
+      traefikConfig: async (req: { composeYaml?: string }) => {
+        if (h.proxy.refuse)
+          return TraefikConfigResponse.fromPartial({
+            ok: false,
+            error: h.proxy.refuse,
+          });
+        if (req.composeYaml) h.proxy.yaml = req.composeYaml;
+        h.proxy.applied++;
+        return TraefikConfigResponse.fromPartial({ ok: true });
+      },
+      close: () => {},
+    } as unknown as AgentConnection;
+  });
+  return {
+    host(id: string, over: FakeHost): FakeHost {
+      all.set(id, over);
+      return over;
+    },
+    restore: () => __setAgentConnectorForTest(),
+  };
+}
+
+let fleet: ReturnType<typeof fakeHosts>;
+let hosts: Record<string, FakeHost> = {};
 
 const OWNER = "owner1";
 const HOST = "deplo.example.com";
@@ -103,7 +147,7 @@ beforeEach(async () => {
   });
   await seedApp(db, { id: "prj_web" });
   await seedApp(db, { id: "prj_docs" });
-  fleet = fakeClusterHosts();
+  fleet = fakeHosts();
   hosts = {};
   for (const id of [SERVER_1, "srv_2"])
     hosts[id] = fleet.host(id, {

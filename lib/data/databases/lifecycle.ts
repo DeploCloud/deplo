@@ -8,25 +8,19 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { getCurrentUser } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { dropFailoverBundle } from "../clusters/bundles";
-import { clearPlacement } from "../clusters/placement";
-import { dropStandbyCopy } from "./standby";
 import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { withKeyedLock } from "../keyed-mutex";
-import { enqueueTeardowns, teardownOrQueue } from "../teardown-queue";
-import { clusterMemberServerIds } from "../clusters/roster";
+import { enqueueTeardowns } from "../teardown-queue";
 import { assertDataCopyIntact, clearDataCopyError } from "../data-copy";
-import { changeLogBroken } from "../clusters/change-log";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { assertNotProvisioning, databaseExists, requireDatabase } from "./rows";
 import {
   databasePassword,
-  databaseStackYaml,
+  renderDatabaseStackYaml,
   rerouteDatabase,
   rerouteRequest,
-  dbVolumeHostName,
   teardownDatabaseStack,
 } from "./stack";
 import { REROUTE_PULL_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
@@ -130,7 +124,7 @@ export async function redeployDatabase(
     await assertNotPausedForMove("database", id);
     // Redis auth rides a --requirepass flag re-applied on every boot, so an empty password disables it.
     const password = databasePassword(cur);
-    const yaml = await databaseStackYaml(cur, password);
+    const yaml = renderDatabaseStackYaml(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
       // A HARD gate: an older agent ignores pull_images and would report an update it never made.
@@ -180,7 +174,7 @@ export async function rebuildDatabase(id: string): Promise<void> {
     assertNotProvisioning(cur, "rebuilding it");
     await assertNotPausedForMove("database", id);
     const password = databasePassword(cur);
-    const yaml = await databaseStackYaml(cur, password);
+    const yaml = renderDatabaseStackYaml(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
       const down = await conn.destroyStack(cur.host, true);
@@ -205,7 +199,6 @@ export async function rebuildDatabase(id: string): Promise<void> {
       .set({ status: "running" })
       .where(eq(databasesTable.id, id));
     await clearDataCopyError({ kind: "database", id });
-    await changeLogBroken(id);
     publishDatabaseChanged(id);
   });
   await recordActivity(
@@ -237,18 +230,6 @@ export async function deleteDatabase(
   await withKeyedLock(id, async () => {
     if (!(await databaseExists(id))) return;
     let failure: { why: string; retry: string } | null = null;
-    // Delete means all of it: the standby copy on another server goes too, or is queued until that server answers.
-    const copyLeftOn = await dropStandbyCopy(db).catch(() => null);
-    if (copyLeftOn)
-      await enqueueTeardowns([
-        {
-          serverId: copyLeftOn,
-          deployKey: db.host,
-          projectLabel: db.id,
-          label: `${db.name} (standby copy)`,
-          teamId: db.teamId,
-        },
-      ]);
     try {
       const reason = await teardownDatabaseStack(db);
       if (reason)
@@ -282,26 +263,7 @@ export async function deleteDatabase(
         },
       ]);
     }
-    // A member that ran it before a failover, or held it through a hang, keeps nothing of it either (c44).
-    if (db.clusterId)
-      for (const serverId of await clusterMemberServerIds(db.clusterId).catch(
-        () => [],
-      ))
-        if (serverId !== db.serverId && serverId !== copyLeftOn)
-          await teardownOrQueue({
-            serverId,
-            deployKey: db.host,
-            projectLabel: db.id,
-            label: db.name,
-            teamId: db.teamId,
-            reclaimVolumes: [dbVolumeHostName(db.host)],
-            dropSetAside: true,
-          }).catch(() => false);
     await getDb().delete(databasesTable).where(eq(databasesTable.id, id));
-    if (db.clusterId) {
-      await clearPlacement("database", id).catch(() => {});
-      await dropFailoverBundle(id, db.clusterId, "database").catch(() => {});
-    }
     publishDatabaseChanged(id);
     await recordActivity(
       "database",

@@ -17,7 +17,6 @@ import {
   replicaTag,
   serviceOf,
 } from "../deploy/replica-names";
-import { listAppMembers } from "./clusters/placement";
 import { getServerById } from "./servers/roster";
 import { healthOf } from "../monitoring/answer-health";
 import { metricsStreamUnsupported } from "../monitoring/stream-modes";
@@ -236,8 +235,7 @@ export async function getAppMetrics(
   if (!app) return null;
   const live = fromBuffer(app.id, app.serverId ?? null, app.slug);
   if (!live.online) return live;
-  const expected = await listAppMembers(app);
-  return acrossServers(live, expected.length > 1 ? expected : [], app);
+  return acrossServers(live, [], app);
 }
 
 function fromBuffer(

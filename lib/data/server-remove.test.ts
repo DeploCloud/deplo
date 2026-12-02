@@ -118,7 +118,6 @@ test("blocks removal while a backup destination keeps its artifacts here", async
   assert.notEqual(await pinnedCert(), "");
 });
 
-// c49: once eu-4 left its cluster, its destination, emptied by the move of its backups, still refused removeServer.
 test("a backup destination that keeps nothing here is removed with the server", async () => {
   await seedDestination(db, {
     id: "dst_empty",

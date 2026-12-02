@@ -1,8 +1,6 @@
 import "server-only";
 
 import { domainTlsConfig, domainScheme } from "../../deploy/domains";
-import { ANSWER_ENTRYPOINT } from "../../deploy/answer";
-import { DNS_CHALLENGE_RESOLVER } from "../../deploy/dns-challenge";
 import { isServedDomain } from "../../deploy/cloudflare";
 import { loadDomainsForApp } from "../app-graph-load";
 import type {
@@ -59,19 +57,6 @@ export function toRoutableDomain(
   siblings: Domain[] = [],
 ): RoutableDomain {
   const tls = domainTlsConfig(d);
-  // Passed on by every server of the cluster, its own too, it reaches the App's proxy on the internal entrypoint only
-  // (ADR-0048): a router on websecure won over that passthrough, so its own server's visitors met a recreate or a
-  // hang straight, 502 or 404 (c41).
-  if (d.answersEverywhere && tls.tls) tls.entrypoint = ANSWER_ENTRYPOINT;
-  // The cluster's zone checks its certificate over DNS: the zone's or its own, renewed by one server and held by
-  // every other, or its own ordered by this App's server over DNS.
-  if (
-    d.answersEverywhere &&
-    d.certChallenge &&
-    tls.tls &&
-    (d.certProvider ?? "letsencrypt") === "letsencrypt"
-  )
-    tls.certResolver = d.certChallenge === "dns" ? DNS_CHALLENGE_RESOLVER : "";
   return {
     name: d.name,
     port: d.port ?? null,

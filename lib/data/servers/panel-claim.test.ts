@@ -6,7 +6,6 @@ import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
-import { clusters } from "../../db/schema/control-plane/clusters";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import type {
@@ -38,7 +37,6 @@ after(async () => {
 beforeEach(async () => {
   await pg.exec(TRUNCATE_INFRA);
   await pg.exec(TRUNCATE_IDENTITY);
-  await pg.exec("truncate table clusters cascade;");
   await seedIdentity(db, {
     users: [{ id: "u1", teamId: TEAM_A, role: "owner", isInstanceAdmin: true }],
   });
@@ -62,12 +60,6 @@ const LAB_PROXY = `services:
     volumes:
       - /var/lib/deplo-agent/traefik/acme:/acme
       - /root/certlab/pebble.minica.pem:/pebble-ca.pem:ro
-    configs:
-      - source: deplo-cluster-relay
-        target: /deplo-dynamic/deplo-cluster-relay.yml
-configs:
-  deplo-cluster-relay:
-    content: "http: {routers: {deplo-cluster-relay: {rule: 'Host(\`10.0.0.54\`)'}}}"
 `;
 
 function fakeAgent(answers: Partial<ClaimServerResponse>[], yaml = LAB_PROXY) {
@@ -101,13 +93,8 @@ function fakeAgent(answers: Partial<ClaimServerResponse>[], yaml = LAB_PROXY) {
 const trail = async () =>
   (await db.select({ m: activities.message }).from(activities)).map((r) => r.m);
 
-test("a server another Deplo ran is told this Deplo's clusters, sets the rest aside, and orders from Let's Encrypt", async () => {
+test("a server another Deplo ran sets the rest aside, and orders from Let's Encrypt", async () => {
   await seedServerRow(db, { id: "srv_eu1", name: "eu-1" });
-  await db.insert(clusters).values({
-    id: "clu_eu",
-    name: "eu",
-    createdAt: "2026-11-22T00:00:00.000Z",
-  });
   const left = [
     { kind: "container", name: "deplo-web-deplo-web-1", app: "web" },
     { kind: "volume", name: "deplo-volw_data", app: "volw" },
@@ -122,9 +109,7 @@ test("a server another Deplo ran is told this Deplo's clusters, sets the rest as
   ]);
 
   await claimServer("srv_eu1");
-  assert.deepEqual(host.claims, [
-    { clusterIds: ["clu_eu"], clusterHost: false },
-  ]);
+  assert.deepEqual(host.claims, [{ clusterIds: [], clusterHost: false }]);
   assert.equal(host.applied, 0, "the proxy waits for the agent to come back");
   assert.equal(leftByAnotherDeplo("srv_eu1"), null);
 
@@ -141,11 +126,6 @@ test("a server another Deplo ran is told this Deplo's clusters, sets the rest as
   );
   assert.match(host.yaml, /LEGO_CA_SYSTEM_CERT_POOL=true/);
   assert.match(host.yaml, /\/var\/lib\/deplo-agent\/traefik\/acme:\/acme/);
-  assert.doesNotMatch(
-    host.yaml,
-    /deplo-cluster-relay/,
-    "the other Deplo's relay door stays",
-  );
 
   // Settled: a relink changes nothing.
   await claimServer("srv_eu1");
@@ -154,25 +134,6 @@ test("a server another Deplo ran is told this Deplo's clusters, sets the rest as
     "Setting aside what another Deplo left on eu-1",
     "The proxy on eu-1 now gets its certificates from Let's Encrypt",
   ]);
-});
-
-test("Deplo's own machine runs the leaders, and an agent without the claim still gets the authority", async () => {
-  await seedServerRow(db, { id: "srv_host", name: "main", deploHost: true });
-  await db.insert(clusters).values({
-    id: "clu_eu",
-    name: "eu",
-    createdAt: "2026-11-22T00:00:00.000Z",
-  });
-  const host = fakeAgent([{}]);
-  await claimServer("srv_host");
-  assert.deepEqual(host.claims, [
-    { clusterIds: ["clu_eu"], clusterHost: true },
-  ]);
-
-  const old = fakeAgent([]);
-  await claimServer("srv_host", false);
-  assert.equal(old.claims.length, 0);
-  assert.equal(old.applied, 1);
 });
 
 test("the note stays a week, and as long as another Deplo's Apps are there", async () => {
@@ -191,24 +152,4 @@ test("the note stays a week, and as long as another Deplo's Apps are there", asy
   ]);
   await claimServer("srv_eu2");
   assert.ok(leftByAnotherDeplo("srv_eu2", at + 30 * 24 * 3600 * 1000));
-});
-
-test("a proxy already on Let's Encrypt only loses the relay another Deplo left, and says so", async () => {
-  await seedServerRow(db, { id: "srv_eu1", name: "eu-1" });
-  const relayOnly = LAB_PROXY.replace(
-    /.*(pebble|LEGO_CA_CERTIFICATES|caserver|certificatesduration).*\n/g,
-    "",
-  );
-  const host = fakeAgent(
-    [{ restarting: true }, { setAside: "/x", setAsideAtMs: Date.now() }],
-    relayOnly,
-  );
-  await claimServer("srv_eu1");
-  await claimServer("srv_eu1");
-  assert.equal(host.applied, 1);
-  assert.doesNotMatch(host.yaml, /deplo-cluster-relay/);
-  assert.deepEqual(await trail(), [
-    "Setting aside what another Deplo left on eu-1",
-    "Took the relay another Deplo left out of the proxy on eu-1",
-  ]);
 });

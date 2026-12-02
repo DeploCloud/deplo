@@ -12,12 +12,6 @@ import { getServerById } from "../servers/roster";
 import { requireActiveTeamId } from "../../membership";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { loadTeamApp } from "../app-graph-load";
-import { listAppLogMembers, listAppMembers } from "../clusters/placement";
-import {
-  replicaIndexOf,
-  replicaLabels,
-  replicaTag,
-} from "../../deploy/replica-names";
 import { isDockerLevelStderr } from "../../infra/docker";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -29,14 +23,12 @@ import type { App } from "../../types/app";
 import type { Server } from "../../types/server";
 import {
   ALL_REPLICAS_PREFIX,
-  allReplicasRow,
   replicaGroupOf,
   withReplicaGroups,
 } from "./replicas";
 import {
   containerName,
   listInstances,
-  ON_SERVER,
   type ConsoleInstance,
 } from "./instances";
 
@@ -122,41 +114,17 @@ interface InstanceTarget {
   serverId: string;
 }
 
-// An App's targets wherever they run: one server's as before, every server's when its replicas are spread.
-// `down` names the servers that could not be asked; with none answering it throws as one server does.
 async function listInstanceTargets(
   p: App,
-): Promise<{ targets: InstanceTarget[]; down: string[] }> {
-  const memberIds = await listAppMembers(p);
-  if (memberIds.length < 2)
-    return {
-      targets: (await listInstances(p)).map((instance) => ({
-        instance,
-        target: instance.name,
-        serverId: p.serverId,
-      })),
-      down: [],
-    };
-  const { up, down, error } = await listMemberInstances(p, memberIds);
-  if (up.length === 0)
-    throw error ?? new AgentUnreachableError("No server of this App answered");
+): Promise<{ targets: InstanceTarget[] }> {
   return {
-    targets: up.flatMap((m) =>
-      m.instances.map((i) => ({
-        instance: onServer(i, m.server),
-        target: `${i.name}${ON_SERVER}${m.server.id}`,
-        serverId: m.server.id,
-      })),
-    ),
-    down,
+    targets: (await listInstances(p)).map((instance) => ({
+      instance,
+      target: instance.name,
+      serverId: p.serverId,
+    })),
   };
 }
-
-// `web-1 · server-b`: how a picker names one server's replica.
-const onServer = (i: ConsoleInstance, server: Server): ConsoleInstance => ({
-  ...i,
-  replica: `${i.replica ?? i.name} · ${server.name}`,
-});
 
 function pickTarget(
   targets: InstanceTarget[],
@@ -172,37 +140,31 @@ function pickTarget(
 
 async function consoleInstancesForDisplay(p: App): Promise<{
   instances: ConsoleInstance[];
-  unavailable: string[];
 }> {
   try {
-    const { targets, down } = await listInstanceTargets(p);
+    const { targets } = await listInstanceTargets(p);
     return {
       instances: targets.length
         ? targets.map((c) => ({ ...c.instance, name: c.target }))
         : [displayFallback(p)],
-      unavailable: down,
     };
   } catch (e) {
     if (e instanceof AgentUnreachableError)
-      return { instances: [displayFallback(p)], unavailable: [] };
+      return { instances: [displayFallback(p)] };
     throw e;
   }
 }
 
-// On several members of a cluster the picker lists every server's copies, each named with its server.
 export async function getLogsInfo(appId: string): Promise<LogsInfo | null> {
   const teamId = await requireActiveTeamId();
   const p = await loadTeamApp(appId, teamId);
   if (!p) return null;
   if (!(await hasAppCapability(appId, "view_logs"))) return null;
-  const memberIds = await listAppLogMembers(p);
   const [found, supportsTimeline, maxDays] = await Promise.all([
-    memberIds.length > 1
-      ? memberInstancesForDisplay(p, memberIds)
-      : listInstancesForDisplay(p).then((f) => ({
-          ...f,
-          instances: withReplicaGroups(f.instances, p.slug),
-        })),
+    listInstancesForDisplay(p).then((f) => ({
+      ...f,
+      instances: withReplicaGroups(f.instances, p.slug),
+    })),
     serverSupports(p.serverId, LOGS_TIMERANGE_CAPABILITY),
     logMaxDays(),
   ]);
@@ -221,8 +183,6 @@ export interface ConsoleInfo {
   image: string;
   running: boolean;
   instances: ConsoleInstance[];
-  // The servers running this App that could not be asked for their copies, by name.
-  unavailable?: string[];
 }
 
 export async function getConsoleInfo(
@@ -232,14 +192,13 @@ export async function getConsoleInfo(
   const p = await loadTeamApp(appId, teamId);
   if (!p) return null;
   await requireAppCapability(appId, "view");
-  const { instances, unavailable } = await consoleInstancesForDisplay(p);
+  const { instances } = await consoleInstancesForDisplay(p);
   const def = instances[0];
   return {
     containerName: def.name,
     image: def.image,
     running: instances.some((i) => i.running),
     instances,
-    unavailable,
   };
 }
 
@@ -341,11 +300,6 @@ export async function resolveAttachTarget(
   };
 }
 
-export interface LogsMember {
-  server: Server;
-  group: ConsoleInstance[];
-}
-
 type LogsTarget =
   | {
       ok: true;
@@ -353,9 +307,6 @@ type LogsTarget =
       // Every copy to read when the target is a service with replicas; one entry otherwise.
       group: ConsoleInstance[];
       server: Server | undefined;
-      // Only for an App read on several servers of its cluster: each one's copies, and the servers that cannot be read.
-      members?: LogsMember[];
-      unavailable?: string[];
     }
   | {
       ok: false;
@@ -392,9 +343,6 @@ export async function resolveLogsTarget(
   if (!(await hasAppCapability(appId, "view_logs")))
     return { ok: false, reason: "forbidden" };
 
-  const memberIds = await listAppLogMembers(p);
-  if (memberIds.length > 1) return logsAcrossMembers(p, memberIds, target);
-
   let instances: ConsoleInstance[];
   try {
     instances = await listInstances(p);
@@ -406,122 +354,6 @@ export async function resolveLogsTarget(
   const group = logsGroup(instances, target);
   if (!group) return { ok: false, reason: "no-instance" };
   return { ok: true, instance: group[0]!, group, server: await serverOf(p) };
-}
-
-type MemberInstances = { server: Server; instances: ConsoleInstance[] };
-
-// A cluster App's copies on every server that holds some, each tagged as the replica it is; `down` are the servers
-// that could not be read. With none readable, `error` is why the server it runs on now was not.
-async function listMemberInstances(
-  p: App,
-  memberIds: string[],
-): Promise<{ up: MemberInstances[]; down: string[]; error?: unknown }> {
-  const listed = await Promise.all(
-    memberIds.map(async (id) => {
-      const server = await getServerById(id);
-      if (!server) return null;
-      try {
-        const instances = await listInstances({ ...p, serverId: id });
-        return { server, instances, error: null };
-      } catch (error) {
-        return { server, instances: null, error };
-      }
-    }),
-  );
-  const known = listed.filter((m) => m !== null);
-  const up = known.filter((m) => m.instances !== null);
-  // A replica is one of the App's copies wherever it runs: one on each of two servers is still two.
-  const labels = replicaLabels(
-    [...new Set(up.flatMap((m) => m.instances!.map((i) => i.name)))],
-    p.slug,
-  );
-  // With a server out of reach, or each server numbering its own, a copy can look alone; an App set to several replicas still names it.
-  const lone = (name: string) =>
-    p.replicas > 1 && replicaIndexOf(name) !== null
-      ? replicaTag(name, p.slug)
-      : null;
-  return {
-    up: up.map((m) => ({
-      server: m.server,
-      instances: m.instances!.map((i) => ({
-        ...i,
-        replica: labels.get(i.name)?.label ?? lone(i.name),
-      })),
-    })),
-    down: known.filter((m) => m.instances === null).map((m) => m.server.name),
-    error: known.find((m) => m.server.id === p.serverId)?.error,
-  };
-}
-
-// What the logs picker lists for an App on several servers: "all replicas" first, then each copy as `web-1 · server-b`.
-async function memberInstancesForDisplay(
-  p: App,
-  memberIds: string[],
-): Promise<{
-  instances: ConsoleInstance[];
-  real: boolean;
-  unreachable: boolean;
-}> {
-  const { up } = await listMemberInstances(p, memberIds);
-  const all = up.flatMap((m) => m.instances);
-  if (all.length === 0)
-    return {
-      instances: [displayFallback(p)],
-      real: false,
-      unreachable: up.length === 0,
-    };
-  const out: ConsoleInstance[] = [];
-  const grouped = new Set<string>();
-  for (const m of up)
-    for (const i of m.instances) {
-      const copies = all.filter((c) => c.service === i.service);
-      if (i.replica && copies.length > 1 && !grouped.has(i.service)) {
-        grouped.add(i.service);
-        out.push(allReplicasRow(i, i.replica.replace(/-\d+$/, ""), copies));
-      }
-      out.push({
-        ...onServer(i, m.server),
-        name: `${i.name}${ON_SERVER}${m.server.id}`,
-      });
-    }
-  return { instances: out, real: true, unreachable: false };
-}
-
-async function logsAcrossMembers(
-  p: App,
-  memberIds: string[],
-  target?: string,
-): Promise<LogsTarget> {
-  const { up, down, error } = await listMemberInstances(p, memberIds);
-  if (up.length === 0) {
-    if (!error || error instanceof AgentUnreachableError)
-      return { ok: false, reason: "unreachable" };
-    throw error;
-  }
-  const at = target?.lastIndexOf(ON_SERVER) ?? -1;
-  const only =
-    at > 0 && memberIds.includes(target!.slice(at + 1))
-      ? target!.slice(at + 1)
-      : null;
-  const wanted = only ? target!.slice(0, at) : target;
-  const members: LogsMember[] = [];
-  for (const m of up) {
-    if (only && m.server.id !== only) continue;
-    const group = logsGroup(m.instances, wanted);
-    if (group) members.push({ server: m.server, group });
-  }
-  const first = members[0];
-  if (!first) return { ok: false, reason: "no-instance" };
-  return {
-    ok: true,
-    instance: first.group[0]!,
-    group: first.group,
-    server: first.server,
-    // A copy picked on one server is read there alone, whatever the other servers are doing.
-    ...(!only && (members.length > 1 || down.length > 0)
-      ? { members, unavailable: down }
-      : {}),
-  };
 }
 
 export async function execInContainer(

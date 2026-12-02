@@ -1,12 +1,7 @@
 import { isMap, isScalar, isSeq, parseDocument, type Document } from "yaml";
 
 import { LINK_PATH } from "../infra/agent-link/protocol";
-import {
-  HOST_GATEWAY_ENTRY,
-  RELAY_PATH,
-  RELAY_TARGET,
-  throughHostGateway,
-} from "./cluster-relay";
+import { HOST_GATEWAY_ENTRY, throughHostGateway } from "./host-gateway";
 import { defaultLogging } from "./resources";
 import { linkTarget, panelRoute, TRAEFIK_CONTAINER } from "./traefik-stack";
 
@@ -29,14 +24,9 @@ export type TunnelIngressRule = {
 export function panelTunnelIngress(
   hostname: string,
   panelTarget: string,
-  relay = false,
 ): TunnelIngressRule[] {
   return [
     { hostname, path: `^${LINK_PATH}$`, service: linkTarget(panelTarget) },
-    // The cluster relay is carried the way the link is, on the same address (ADR-0042, ADR-0044).
-    ...(relay
-      ? [{ hostname, path: `^${RELAY_PATH}$`, service: RELAY_TARGET }]
-      : []),
     { hostname, service: panelTarget },
     { service: "http_status:404" },
   ];
@@ -46,11 +36,9 @@ export function panelTunnelIngress(
 export function withPanelTunnel(
   currentYaml: string,
   token: string | null,
-  opts: { relay?: boolean } = {},
 ): string {
-  // A panel run on the host is reached by the gateway name too, relay or not.
-  const reachesHost =
-    opts.relay === true || throughHostGateway(panelRoute(currentYaml)?.target);
+  // A panel run on the host is reached by the gateway name.
+  const reachesHost = throughHostGateway(panelRoute(currentYaml)?.target);
   return withTunnelConnector(currentYaml, TUNNEL_SERVICE, token, {
     reachesHost,
   });
@@ -127,7 +115,7 @@ export function withTunnelConnector(
       command: ["tunnel", "--no-autoupdate", "run"],
       environment: [`${TOKEN_ENV}=${value}`],
       networks: [PLATFORM_NETWORK],
-      // The relay, or a panel run on the host: the connector reaches it by Docker's host gateway.
+      // A panel run on the host: the connector reaches it by Docker's host gateway.
       ...(opts.reachesHost ? { extra_hosts: [HOST_GATEWAY_ENTRY] } : {}),
       // Kept in the stack file, so the agent holds it back on every later start too.
       ...(opts.startAfterReady

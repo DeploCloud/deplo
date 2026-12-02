@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { parse } from "yaml";
 
 import { acmeAuthority, withAcmeAuthority } from "./acme-authority";
-import { hasDnsChallenge, withDnsChallenge } from "./traefik-cluster";
 
 const LE = { directory: null, caPem: null };
 const TEST = {
@@ -79,18 +78,6 @@ test("the certificate test mode puts every resolver on its authority, under the 
   // Out of test mode, what it wrote goes as well.
   const back = withAcmeAuthority(next, LE)!;
   assert.doesNotMatch(back, /caserver|deplo-acme-ca|LEGO_CA_CERTIFICATES/);
-});
-
-test("the zone's resolver follows the test authority, and is still Deplo's own", () => {
-  const plain = withAcmeAuthority(LAB, LE)!;
-  const on = withDnsChallenge(plain, true, TEST);
-  assert.ok(
-    on.includes(
-      `--certificatesresolvers.deplo-dns.acme.caserver=${TEST.directory}`,
-    ),
-  );
-  assert.equal(hasDnsChallenge(on, TEST), true);
-  assert.equal(hasDnsChallenge(on, LE), false);
 });
 
 test("the test mode is named in the environment, over https only", () => {

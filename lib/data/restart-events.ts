@@ -16,8 +16,6 @@ import { nowIso } from "../ids";
 import { publishAppChanged } from "../graphql/pubsub";
 import { dispatchAlert } from "../notify/dispatch";
 import { recordActivity } from "./activity";
-import { listAppMembers } from "./clusters/placement";
-import { getServerById } from "./servers/roster";
 import { RestartEvent_Kind, type RestartEvent } from "../agent/gen/agent";
 
 // One "stopped answering" alert per window, however many restarts land in it.
@@ -51,27 +49,19 @@ type Reported = {
   name: string;
   slug: string;
   serverId: string;
-  clusterId: string | null;
   replicas: number;
   compose: string | null;
 };
 
-// `web-2` (`web-1 on server-b` when spread) for one of several replicas; null for a lone container.
-async function replicaOf(
-  app: Reported,
-  container: string,
-  serverId: string,
-  spread: boolean,
-): Promise<string | null> {
+// `web-2` for one of several replicas; null for a lone container.
+function replicaOf(app: Reported, container: string): string | null {
   const tag = replicaTag(container, app.slug);
   if (tag === container) return null;
   const service = tag.replace(/-\d+$/, "");
   const several = app.compose
     ? composeServiceReplicas(servicesOf(app.compose)?.[service]) > 1
     : app.replicas > 1;
-  if (!several && !spread) return null;
-  if (!spread) return tag;
-  return `${tag} on ${(await getServerById(serverId))?.name ?? "a server"}`;
+  return several ? tag : null;
 }
 
 // A preview is its own stack: its restarts are Activity, and never the App's own state or alerts.
@@ -117,7 +107,6 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
       name: appsTable.name,
       slug: appsTable.slug,
       serverId: appsTable.serverId,
-      clusterId: appsTable.clusterId,
       replicas: appsTable.replicas,
       compose: appsTable.compose,
     })
@@ -130,19 +119,12 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
     );
   if (!app) return;
   if (isSuffixedDeployKey(e.slug)) return applyPreview(serverId, app, e);
-  // A spread App reports from every server that runs its replicas, not only the first.
-  const members = await listAppMembers(app);
-  if (!members.includes(serverId)) return;
+  if (app.serverId !== serverId) return;
   const path = `/apps/${app.slug}`;
 
   switch (e.kind) {
     case RestartEvent_Kind.KIND_RESTARTED: {
-      const replica = await replicaOf(
-        app,
-        e.container,
-        serverId,
-        members.length > 1,
-      );
+      const replica = replicaOf(app, e.container);
       await recordActivity(
         "app",
         `Restarted ${app.name}${replica ? ` replica ${replica}` : ""}: it stopped answering for ${e.unansweredS} s`,

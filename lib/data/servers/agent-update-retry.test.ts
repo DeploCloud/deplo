@@ -7,11 +7,6 @@ import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
 import { serverAgentUpdates } from "../../db/schema/control-plane/servers";
-import {
-  clusterDnsZones,
-  clusterMembers,
-  clusters,
-} from "../../db/schema/control-plane/clusters";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -22,7 +17,6 @@ import { seedServerRow } from "../infra-test-helpers";
 import { retryServerAgentUpdate } from "./agent-maintenance";
 import {
   fleetAgentStatus,
-  leaderHandOff,
   rolloutTiming,
   runAgentRollout,
 } from "./agent-rollout";
@@ -51,8 +45,6 @@ interface FakeAgent {
 const agents = new Map<string, FakeAgent>();
 const order: string[] = [];
 const waits: number[] = [];
-// What the leader on a server says of each member's lease, by cluster: its snapshot.
-const leaderSays = new Map<string, Record<string, string>>();
 
 function fakeConnector(id: string): Promise<AgentConnection> {
   const a = agents.get(id)!;
@@ -66,7 +58,7 @@ function fakeConnector(id: string): Promise<AgentConnection> {
       return {
         agentVersion: a.version,
         contractVersion: 1,
-        capabilities: a.canSelfUpdate ? ["self-update", "cluster.host"] : [],
+        capabilities: a.canSelfUpdate ? ["self-update"] : [],
       };
     },
     selfUpdate: async (version: string) => {
@@ -80,31 +72,6 @@ function fakeConnector(id: string): Promise<AgentConnection> {
       if (a.comesBack) a.version = version;
       else a.reachable = false;
       return { version, restarting: true };
-    },
-    clusterStatus: async () => ({
-      installed: true,
-      running: true,
-      version: "9.9.9",
-      relay: false,
-      member: true,
-      relayLinks: 1,
-    }),
-    clusterCall: async () => {
-      const clusters = Object.fromEntries(
-        [...leaderSays].map(([c, states]) => [
-          c,
-          {
-            epoch: 1,
-            superseded: false,
-            members: Object.entries(states).map(([m, state]) => ({
-              id: m,
-              state,
-              heard: true,
-            })),
-          },
-        ]),
-      );
-      return new TextEncoder().encode(JSON.stringify({ head: 0, clusters }));
     },
     close: () => {},
   } as unknown as AgentConnection);
@@ -175,11 +142,10 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(
-    `truncate table servers, activities, users, teams, clusters restart identity cascade;`,
+    `truncate table servers, activities, users, teams restart identity cascade;`,
   );
   await seedIdentity(db, { users: [{ id: USER_1, teamId: TEAM_A }] });
   agents.clear();
-  leaderSays.clear();
   order.length = 0;
   waits.length = 0;
   __setAgentConnectorForTest(fakeConnector);
@@ -290,37 +256,6 @@ test("the button is refused for a server that hasn't connected to Deplo yet, and
   assert.equal(agents.get("srv_blocked")!.updates, 0);
 });
 
-test("a name server is given its silent time before the next server updates", async () => {
-  await server("srv_ns", BEHIND);
-  await server("srv_alone", BEHIND);
-  const at = new Date().toISOString();
-  await db.insert(clusters).values({
-    id: "clu_1",
-    name: "eu",
-    createdAt: at,
-    dnsDropAfter: 70,
-    leaderServerId: "srv_alone",
-  });
-  leaderSays.set("clu_1", { srv_ns: "ok" });
-  await db
-    .insert(clusterMembers)
-    .values({ serverId: "srv_ns", clusterId: "clu_1", joinedAt: at });
-  await db.insert(clusterDnsZones).values({
-    id: "czn_1",
-    clusterId: "clu_1",
-    name: "go.example.com",
-    createdAt: at,
-  });
-  await runAgentRollout();
-  assert.equal(agents.get("srv_ns")!.version, AGENT_VERSION);
-  assert.equal(agents.get("srv_alone")!.version, AGENT_VERSION);
-  assert.deepEqual(
-    waits,
-    [75_000 - 30],
-    "the removal time and a margin past the minute it is held, after the name server only",
-  );
-});
-
 const messagesNow = async () => (await messages()).join("\n");
 
 // ADR-0043: a new binary that does not answer goes back to the one before it, and the rollout stops there.
@@ -394,29 +329,6 @@ test("a server that stops answering within its first minute stops the rollout", 
   assert.doesNotMatch(await messagesNow(), /Updated the server agent on srv_a/);
 });
 
-test("a member whose leader stops renewing it within its first minute stops the rollout", async () => {
-  await server("srv_m", BEHIND);
-  await server("srv_lead", AGENT_VERSION);
-  await server("srv_z", BEHIND);
-  const at = new Date().toISOString();
-  await db.insert(clusters).values({
-    id: "clu_1",
-    name: "eu",
-    createdAt: at,
-    leaderServerId: "srv_lead",
-  });
-  await db
-    .insert(clusterMembers)
-    .values({ serverId: "srv_m", clusterId: "clu_1", joinedAt: at });
-  leaderSays.set("clu_1", { srv_m: "not_responding" });
-  await runAgentRollout();
-  assert.deepEqual(order, ["srv_m"]);
-  assert.match(
-    (await getAgentUpdate("srv_m"))!.lastError,
-    /the leader of cluster eu stopped renewing it/,
-  );
-});
-
 // eu, 24 Nov 2026: a Retry now on eu-4 was still in its minute when the pass updated eu-1.
 test("a pass updates nobody while another server's update is under way", async () => {
   // srv_a already answers on the pin: it is in its minute, no longer behind.
@@ -432,33 +344,4 @@ test("a pass updates nobody while another server's update is under way", async (
   });
   await runAgentRollout();
   assert.deepEqual(order, [], "srv_b waits for srv_a's minute");
-});
-
-// c39: the leader restarted with its server's agent, and every member's renewal waited 2.4 s for it.
-test("a cluster's leader goes to the next in line before its server's agent updates, and that server updates last", async () => {
-  await server("srv_lead", BEHIND);
-  await server("srv_heir", BEHIND);
-  const at = new Date().toISOString();
-  await db.insert(clusters).values({
-    id: "clu_1",
-    name: "eu",
-    createdAt: at,
-    leaderServerId: "srv_lead",
-  });
-  const run = leaderHandOff.run;
-  leaderHandOff.run = async (id) => {
-    order.push(`hand-off:${id}`);
-    return [];
-  };
-  try {
-    await runAgentRollout();
-  } finally {
-    leaderHandOff.run = run;
-  }
-  assert.deepEqual(order, [
-    "hand-off:srv_heir",
-    "srv_heir",
-    "hand-off:srv_lead",
-    "srv_lead",
-  ]);
 });

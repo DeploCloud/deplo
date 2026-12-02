@@ -150,7 +150,7 @@
   grids where cards drag and marquee-select (`/`, `/apps`, `/storage`, `/settings/servers` -
   the homes of `use-card-selection`), and nowhere else (`isDottedRoute`,
   `components/layout/shell-frame.tsx`). A resource's own pages, lists, streams, forms and
-  settings are reading surfaces and stay flat, a cluster's page included.
+  settings are reading surfaces and stay flat.
 - **Every FILL is opaque - never `bg-<token>/<alpha>`.** A translucent surface lets that
   ground through it, and a veil over a plain page is a colour nobody chose. Neutral surfaces are
   `bg-surface` / `bg-surface-strong`, a tint is `bg-<colour>-wash` / `-wash-strong`

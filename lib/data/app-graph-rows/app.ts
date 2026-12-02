@@ -97,7 +97,6 @@ export function assembleApp(row: AppRow, children: AppChildRows): App {
     screenshotsEnabled: row.screenshotsEnabled,
     restartWhenUnresponsive: row.restartWhenUnresponsive,
     restartsPausedAt: row.restartsPausedAt ?? null,
-    clusterId: row.clusterId ?? null,
     replicas: row.replicas,
     stickySessions: row.stickySessions,
     // The hook's on/off state travels with the app; deploy_hook_token_enc never does, only deploy-hook.ts reads it.

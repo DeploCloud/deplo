@@ -2,7 +2,6 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import { getServerById } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
@@ -14,10 +13,7 @@ import { recordActivity } from "../activity";
 import { dispatchAlert } from "../../notify/dispatch";
 import { encryptSecret, randomToken } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
-import {
-  buildConnectionString,
-  effectiveDatabaseImage,
-} from "../../deploy/database-compose";
+import { buildConnectionString } from "../../deploy/database-compose";
 import { assertNoNameClash, withNetworkLock } from "../name-clash";
 import { databaseHostClash, hostNameClaims } from "../host-name-claims";
 import { environmentInTeam } from "../environments";
@@ -40,12 +36,7 @@ import {
   sanitizeDbIdentifier,
 } from "./validate";
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
-import { databaseStackYaml, rerouteRequest } from "./stack";
-import { imageArchs } from "../clusters/architectures";
-import { assertServerNotInCluster } from "../clusters/members";
-import { askLeaderToPlace, recordPlacement } from "../clusters/placement";
-import { resolveTeamCluster } from "../clusters/roster";
-import { ensureFailoverBackup } from "./failover";
+import { renderDatabaseStackYaml, rerouteRequest } from "./stack";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
 import type { Database, DatabaseType } from "../../types/database";
 
@@ -54,8 +45,6 @@ export async function createDatabase(input: {
   type: DatabaseType;
   version: string;
   serverId?: string;
-  /** Place it on a cluster instead: the leader picks the member. */
-  clusterId?: string;
   environmentId?: string | null;
   username?: string;
   dbName?: string;
@@ -86,11 +75,7 @@ export async function createDatabase(input: {
   if (exposed && !(await canExposePorts()))
     throw new Error("You don't have permission to publish ports");
 
-  if (input.clusterId && input.serverId)
-    throw new Error("Pick a cluster or a server, not both.");
-  const cluster = input.clusterId
-    ? await resolveTeamCluster(teamId, input.clusterId)
-    : null;
+  const server = await resolveTeamServer(teamId, input.serverId);
 
   const nameTaken = await getDb()
     .select({ id: databasesTable.id })
@@ -109,30 +94,7 @@ export async function createDatabase(input: {
       })())
     : null;
 
-  // The leader answers before anything is written, so a refusal leaves no database behind.
   const id = newId("db");
-  // A member follows its cluster's sharing, whatever the server itself is shared with.
-  const server = cluster
-    ? await getServerById(
-        await askLeaderToPlace(cluster, {
-          kind: "database",
-          id,
-          name,
-          environmentId,
-          limitMb: 0,
-          dataUnknown: true,
-          archs: await imageArchs(
-            effectiveDatabaseImage({
-              type: input.type,
-              version: input.version,
-              customImage,
-            }),
-          ),
-        }),
-      )
-    : await resolveTeamServer(teamId, input.serverId);
-  if (!server) throw new Error("Server not found");
-  if (!cluster) await assertServerNotInCluster(server.id);
 
   // db-<slug> is a stack on its server, and app slugs and volume names share that namespace.
   const clash = databaseHostClash(`db-${slug}`, server, await hostNameClaims());
@@ -194,7 +156,6 @@ export async function createDatabase(input: {
     dbName,
     status: "provisioning",
     serverId: server.id,
-    clusterId: cluster?.id ?? null,
     host: service,
     port,
     connectionStringEnc: encryptSecret(conn),
@@ -223,21 +184,9 @@ export async function createDatabase(input: {
       await tx.insert(databasesTable).values(databaseToRow(db));
     });
   });
-  if (cluster) {
-    await recordPlacement({
-      clusterId: cluster.id,
-      kind: "database",
-      workloadId: db.id,
-      members: [server.id],
-      epoch: cluster.leaderEpoch,
-    });
-    await ensureFailoverBackup(db);
-  }
   await recordActivity(
     "database",
-    cluster
-      ? `Created database ${name} (${input.type}) on cluster ${cluster.name}`
-      : `Created database ${name} (${input.type})`,
+    `Created database ${name} (${input.type})`,
     user.name,
     null,
     teamId,
@@ -271,7 +220,7 @@ async function provisionDatabase(
   db: Database,
   password: string,
 ): Promise<void> {
-  const yaml = await databaseStackYaml(db, password);
+  const yaml = renderDatabaseStackYaml(db, password);
   await withKeyedLock(db.id, async () => {
     if (!(await databaseExists(db.id))) return;
     const conn = await connectAgent(db.serverId);

@@ -37,7 +37,7 @@ type Switchable = {
 };
 
 /**
- * Points the record Deplo holds for a domain of an App off a cluster the way asked: the server's tunnel, or its
+ * Points the record Deplo holds for a domain the way asked: the server's tunnel, or its
  * address with Cloudflare's proxy on or off. Null when nothing changes, or Deplo holds no record to change.
  */
 export async function switchDomainRecord(

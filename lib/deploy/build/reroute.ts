@@ -2,9 +2,6 @@ import { appTraefikOverrides } from "../../data/apps/traefik-labels";
 import "server-only";
 
 import { loadAppGraph } from "../../data/app-graph-load";
-import { loadAppConnectorToken } from "../../data/clusters/app-tunnel";
-import { appStartsUnderLease } from "../../data/clusters/supervise";
-import { withAppConnector } from "../app-connector";
 import { basicAuthUsersValue } from "../../data/basic-auth";
 import { primaryDomainName } from "../../data/domains/primary-domain";
 import { withKeyedLock } from "../../data/keyed-mutex";
@@ -24,12 +21,11 @@ import { composeFilesDir, takenNamesForApp } from "./compose-stack-deploy";
 import { anchorSourcePaths, sourceComposeDir } from "./source-compose";
 import { appEnv, appEnvKeys } from "./deploy-env";
 import { routableForDeploy } from "./deploy-routes";
-import { owningServerIdsForDeployKey } from "./stack-lifecycle";
+import { owningServerIdForDeployKey } from "./stack-lifecycle";
 import {
   parseStackHealthCheck,
   parseStackPorts,
   parseStackReplicas,
-  parseStackScaled,
   stackRunsAgentProbe,
   parseStackResources,
   readStackEnvFromYaml,
@@ -38,7 +34,6 @@ import {
 } from "./stack-yaml";
 import { isPausedForMove } from "../../data/deplo-move/source-guard";
 import { getServerById } from "../../data/servers/roster";
-import { offerReroutedBundle } from "../failover-offer";
 import { ensureAppCertificates } from "../../data/certificates/sync";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
@@ -58,33 +53,18 @@ export async function rerouteApp(
 
 type Rerouted = "rerouted" | "unchanged" | "deferred";
 
-// Each server that runs replicas has its own render of the stack; all are tried before a failure is reported.
 async function rerouteAppLocked(appId: string): Promise<Rerouted> {
   // Re-applying would start a stack a copy of this Deplo is reading (ADR-0035); the next deploy applies it.
   if (await isPausedForMove("app", appId)) return "deferred";
   const project = await loadAppGraph(appId);
   if (!project) return "deferred";
-  const serverIds = await owningServerIdsForDeployKey(project.slug);
-  if (serverIds.length === 0) return "deferred";
-  await ensureAppCertificates(appId, serverIds);
-  const results: Rerouted[] = [];
-  let failed: unknown = null;
-  for (const serverId of serverIds)
-    try {
-      results.push(await rerouteOn(project, serverId, serverIds.length > 1));
-    } catch (e) {
-      failed ??= e;
-    }
-  if (failed) throw failed;
-  if (results.includes("rerouted")) return "rerouted";
-  return results.every((r) => r === "unchanged") ? "unchanged" : "deferred";
+  const serverId = await owningServerIdForDeployKey(project.slug);
+  if (!serverId) return "deferred";
+  await ensureAppCertificates(appId, [serverId]);
+  return rerouteOn(project, serverId);
 }
 
-async function rerouteOn(
-  project: App,
-  serverId: string,
-  spread: boolean,
-): Promise<Rerouted> {
+async function rerouteOn(project: App, serverId: string): Promise<Rerouted> {
   const appId = project.id;
   const deployKey = project.slug;
   const name = stackName(deployKey);
@@ -134,7 +114,6 @@ async function rerouteOn(
         volumes: project.volumes,
         stickySessions: project.stickySessions,
         resources: project.resources,
-        underLease: await appStartsUnderLease(project),
       });
       mounts = (project.mounts ?? []).map((m) => ({
         path: m.filePath,
@@ -166,14 +145,8 @@ async function rerouteOn(
         replicas: parseStackReplicas(current.yaml, name),
         // Routing is what a reroute renders again, and the cookie is routing.
         stickySessions: project.stickySessions,
-        scaled: spread || parseStackScaled(current.yaml, name),
-        underLease: await appStartsUnderLease(project),
       });
     }
-
-    // The App's tunnel connector is part of its stack, so a re-render keeps it.
-    const connector = await loadAppConnectorToken(appId);
-    if (connector) rendered = withAppConnector(rendered, deployKey, connector);
 
     if (current.yaml === rendered) return "unchanged";
 
@@ -216,13 +189,6 @@ async function rerouteOn(
         explainNetworkError(
           composeFailureLine(r.error || "agent failed to reroute the stack"),
         ),
-      );
-    if (project.clusterId)
-      offerReroutedBundle(
-        appId,
-        rendered,
-        name,
-        useCompose && hasCompose ? null : project.build.port,
       );
     return "rerouted";
   } finally {

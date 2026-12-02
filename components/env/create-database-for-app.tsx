@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Boxes, Layers, Lock, Plus, Server as ServerIcon } from "lucide-react";
+import { Layers, Lock, Plus, Server as ServerIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -30,14 +30,13 @@ import { KEY_RE } from "@/lib/env-file";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
 
-/** Where a database made for this app goes: its own server (or cluster) and Environment. */
+/** Where a database made for this app goes: its own server and Environment. */
 export interface AppNewDatabase {
   appName: string;
   appLogo: string | null;
   serverId: string;
   place: string;
   environment: string | null;
-  onCluster: boolean;
   canExposePorts: boolean;
 }
 
@@ -69,12 +68,12 @@ export function CreateDatabaseForApp({
   const key = (typedKey ?? DEFAULT_LINK_KEY[f.type]).trim();
   const keyValid = KEY_RE.test(key);
   const replaces = keyValid && takenKeys.includes(key);
-  const exposeReady = target.onCluster || !f.exposed || f.portValid;
+  const exposeReady = !f.exposed || f.portValid;
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     startTransition(async () => {
-      const input = f.values(!target.onCluster);
+      const input = f.values(true);
       const res = await gqlAction(
         /* GraphQL */ `
           mutation (
@@ -151,12 +150,8 @@ export function CreateDatabaseForApp({
             <DatabaseNameAndEngine f={f} />
             <DatabaseCredentials f={f} />
             <div className="grid grid-cols-2 gap-3">
-              <Fixed label={target.onCluster ? "Cluster" : "Server"}>
-                {target.onCluster ? (
-                  <Boxes className="size-4 shrink-0" />
-                ) : (
-                  <ServerIcon className="size-4 shrink-0" />
-                )}
+              <Fixed label="Server">
+                <ServerIcon className="size-4 shrink-0" />
                 <span className="truncate text-foreground">{target.place}</span>
               </Fixed>
               <Fixed label="Environment">
@@ -166,13 +161,11 @@ export function CreateDatabaseForApp({
                 </span>
               </Fixed>
             </div>
-            {!target.onCluster && (
-              <DatabaseExpose
-                f={f}
-                serverId={target.serverId}
-                canExposePorts={target.canExposePorts}
-              />
-            )}
+            <DatabaseExpose
+              f={f}
+              serverId={target.serverId}
+              canExposePorts={target.canExposePorts}
+            />
           </AnimatedHeight>
           <DialogFooter>
             <Button

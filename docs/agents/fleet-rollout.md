@@ -82,15 +82,14 @@ apps.server_id)` - see §5) is a `busy` failure; **no Hello** is `unreachable`; 
   SelfUpdate, including `AgentUpdateUnsupportedError`, is `error`. Each is that server's own
   failure: the pass moves on.
 - **A host that took the binary and did not stay on it** is `no_return`: it never came back, came
-  back on the version it had (its agent put the earlier binary back, §8), or stopped answering, or
-  its cluster's leader stopped renewing it, within the minute it is held on the new version. The
+  back on the version it had (its agent put the earlier binary back, §8), or stopped answering,
+  within the minute it is held on the new version. The
   pass stops there, and nothing tries that server again on its own: an admin's **Retry now**, a Hello
   on the pin or a new pin does. A release that breaks one agent must not break four. A later
   failure of that server (unreachable, busy) keeps it `no_return` (eu, canary.47: a retry that found
   the server unreachable wore the pause away, and the rollout went on).
 - **Every updated server is held a minute** (`rolloutTiming.holdMs`) before the next: it answers on
-  the new version every 5 s, and every cluster it is a member of keeps it `ok` in its leader's
-  snapshot (ADR-0043).
+  the new version every 5 s.
 - **A server that can never link** (its agent too old to link, or left behind at the first update
   stop on a version Deplo never read) is skipped: nothing reaches it, and only reinstalling its
   server agent brings it back. So is **one that has not linked yet**, which comes back once it
@@ -161,13 +160,6 @@ serves the Servers page, that every other server agent links to, and that hosts 
 forward. Break a leaf server and you have a healthy control plane and two good agents to compare
 against; break agent 0 first and you are debugging blind, on the box, over SSH - the exact failure
 mode the platform exists to avoid. It is also the biggest blast radius here (10 Apps).
-
-**A cluster's leader goes after the servers of its line, and steps aside first.** The rollout updates a
-server that leads a cluster after the other remotes, and right before that server's agent updates it
-hands each cluster it leads to the first in line, one already on the pin first (`handLeadersOff`,
-`lib/data/clusters/leader-move.ts`): the leader runs beside its agent and restarts with it, which held
-every member's renewal 2.4 s (c39). The hand-over itself cost none on eu: every member's renewal across
-the new epoch came 0.94 to 0.96 s after the one before (c40).
 
 **A new proxy image is not in this order.** A panel that moves Traefik recreates each server's proxy when that server
 links, so a panel restart updates them all within minutes, Deplo's machine first (canary.99, Traefik v3.7.20: four

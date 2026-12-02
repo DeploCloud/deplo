@@ -11,7 +11,6 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
-import { clusters } from "./clusters";
 import { deployments } from "./deployments";
 import { teams, users } from "./identity";
 import { environments, folders, projects } from "./projects";
@@ -39,12 +38,6 @@ export const apps = pgTable(
     serverId: text("server_id")
       .notNull()
       .references(() => servers.id, { onDelete: "restrict" }),
-    // Set once the App's server joined a cluster; `server_id` still names where it runs now.
-    clusterId: text("cluster_id").references(() => clusters.id, {
-      onDelete: "set null",
-    }),
-    // The App's pair of ports on each server's answer forwarder, once a domain of it answers everywhere (ADR-0048).
-    answerSlot: integer("answer_slot"),
     migrateFromServerId: text("migrate_from_server_id").references(
       () => servers.id,
       { onDelete: "set null" },
@@ -144,10 +137,6 @@ export const apps = pgTable(
     recoveryAlertOwed: boolean("recovery_alert_owed").notNull().default(false),
     replicas: integer("replicas").notNull().default(1),
     stickySessions: boolean("sticky_sessions").notNull().default(false),
-    // Unused: dropped one release later, so an installer rollback to 0.8.2-canary.22 still reads it.
-    failoverFromBackup: boolean("failover_from_backup")
-      .notNull()
-      .default(false),
     latestDeploymentId: text("latest_deployment_id").references(
       (): AnyPgColumn => deployments.id,
       { onDelete: "set null" },
