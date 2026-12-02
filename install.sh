@@ -1390,8 +1390,10 @@ fi
 # collides with anything else holding that port. Somebody else's nginx on :80 is
 # the single most common way an install ends up half-working.
 ours_holds_port() {
+  # Docker prints consecutive ports as one range: 127.0.0.1:3000-3001->3000-3001/tcp.
   docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null \
-    | grep -E '^(deplo-traefik|deplo-deplo-1) ' | grep -q ":$1->"
+    | grep -E '^(deplo-traefik|deplo-deplo-1) ' | grep -oE ':[0-9]+(-[0-9]+)?->' \
+    | awk -F'[:>-]' -v p="$1" '{ lo = $2 + 0; hi = ($3 == "" ? lo : $3 + 0) } lo <= p && p <= hi { f = 1 } END { exit !f }'
 }
 
 # A takeover already in flight keeps the ports it chose; a fresh one asks first.
