@@ -62,7 +62,6 @@ import {
   deploySourceComposeStack,
 } from "./compose-stack-deploy";
 import { readyCheckFor } from "./ready-check";
-import { deployOtherMembers, planDeployReplicas } from "./spread-deploy";
 import { carryStackRelease } from "../../data/apps/stack-release";
 import { stopBeforeMove } from "./move-start";
 import { rerouteApp } from "./reroute";
@@ -213,16 +212,9 @@ async function runDeployment(depId: string): Promise<void> {
         preview: previewCtx,
         started,
       };
-      const stackPlan = await planDeployReplicas(project, dep, preview);
-      if (stackPlan)
-        await ensureAppCertificates(
-          project.id,
-          stackPlan.members.map((m) => m.serverId),
-        );
       await deployComposeStackViaAgent({
         ...composeOpts,
-        serverId: stackPlan?.members[0]?.serverId ?? runServerId,
-        replicaPlan: stackPlan,
+        serverId: runServerId,
       });
       if (!preview) {
         autoDetectComposeLogo(
@@ -240,16 +232,8 @@ async function runDeployment(depId: string): Promise<void> {
     let commitSha = "";
     // "stack": the source's compose file was deployed, and that path committed the outcome itself.
     let agentOutcome: "agent" | "failed" | "stack" | null = null;
-    const replicaPlan = await planDeployReplicas(project, dep, preview);
-    const spreadOn = replicaPlan?.spread ? replicaPlan.members[0] : undefined;
-    const serverId = replicaPlan?.members[0]?.serverId ?? runServerId;
-    if (!preview)
-      await ensureAppCertificates(project.id, [
-        ...new Set([
-          serverId,
-          ...(replicaPlan?.members.map((m) => m.serverId) ?? []),
-        ]),
-      ]);
+    const serverId = runServerId;
+    if (!preview) await ensureAppCertificates(project.id, [serverId]);
     const agentProject = {
       id: project.id,
       deployKey,
@@ -328,19 +312,6 @@ async function runDeployment(depId: string): Promise<void> {
         serverId,
         rawCompose: found.content,
         composeFile: found.path,
-        replan: async (compose) => {
-          const plan = await planDeployReplicas(
-            { ...project, compose },
-            dep,
-            preview,
-          );
-          if (plan)
-            await ensureAppCertificates(
-              project.id,
-              plan.members.map((m) => m.serverId),
-            );
-          return plan;
-        },
         source,
         subdir: project.build.rootDirectory ?? "",
         tag:
@@ -405,14 +376,9 @@ async function runDeployment(depId: string): Promise<void> {
     };
 
     // Every deploy starts the new version beside the old one; deployOverlap says when it cannot.
-    const renderStack = (
-      image: string,
-      member = spreadOn,
-      on = member?.serverId ?? serverId,
-    ) =>
+    const renderStack = (image: string) =>
       renderDeployStack({
-        member,
-        serverId: on,
+        serverId,
         project,
         name,
         deployKey,
@@ -834,19 +800,6 @@ async function runDeployment(depId: string): Promise<void> {
     }
 
     if (agentOutcome === "stack") return;
-    if (agentOutcome === "agent" && replicaPlan) {
-      const rest = await deployOtherMembers({
-        depId,
-        teamId: project.teamId,
-        project: { ...agentProject, name: project.name },
-        plan: replicaPlan,
-        imageRef,
-        render: (m) => renderStack(imageRef, spreadOn && m, m.serverId),
-        ready,
-        forceRecreate,
-      });
-      if (!rest) agentOutcome = "failed";
-    }
     const buildDurationMs = Date.now() - started;
     if (agentOutcome === "agent") {
       const applied = await commitOutcome(

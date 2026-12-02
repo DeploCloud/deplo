@@ -41,12 +41,7 @@ import {
   setAppRestartWhenUnresponsive,
   setAppScreenshots,
 } from "@/lib/data/apps/settings";
-import { bringAppBack } from "@/lib/data/apps/failover";
-import {
-  moveAppToCluster,
-  moveAppToServer,
-  updateAppSource,
-} from "@/lib/data/apps/source";
+import { moveAppToServer, updateAppSource } from "@/lib/data/apps/source";
 import { setAppVolumes } from "@/lib/data/apps/volumes";
 import {
   revealDeployHook,
@@ -88,7 +83,6 @@ builder.mutationFields((t) => ({
         logoFromTemplate: input.logoFromTemplate ?? false,
         compose: input.compose ?? null,
         serverId: input.serverId ?? undefined,
-        clusterId: input.clusterId ?? undefined,
         buildServerId: input.buildServerId ?? null,
         composeUpArgs: input.composeUpArgs ?? null,
         sharedVarIds: input.sharedVarIds ?? null,
@@ -273,28 +267,13 @@ builder.mutationFields((t) => ({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     description:
-      "Move an app to another server and redeploy it there, copying its data. Its source is unchanged. An app on a cluster leaves it this way and also needs move_apps.",
+      "Move an app to another server and redeploy it there, copying its data. Its source is unchanged.",
     args: {
       id: t.arg.string({ required: true }),
       serverId: t.arg.string({ required: true }),
     },
     resolve: async (_r, { id, serverId }) => {
       await moveAppToServer(id, serverId);
-      return reloadApp(id);
-    },
-  }),
-  moveAppToCluster: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Place an app on a cluster and redeploy it on serverId of it when one is named, else on the member its leader picks, copying its data. On its cluster already, serverId moves it between members. A server or cluster that cannot take it answers with the sentence that says why, and nothing stops. To take it off a cluster again use moveAppToServer, which also needs move_apps.",
-    args: {
-      id: t.arg.string({ required: true }),
-      clusterId: t.arg.string({ required: true }),
-      serverId: t.arg.string(),
-    },
-    resolve: async (_r, { id, clusterId, serverId }) => {
-      await moveAppToCluster(id, clusterId, serverId);
       return reloadApp(id);
     },
   }),
@@ -379,19 +358,6 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_r, { id, value }) => {
       await setAppRestartWhenUnresponsive(id, value);
-      return reloadApp(id);
-    },
-  }),
-  bringAppBack: t.field({
-    type: AppRef,
-    authScopes: { capability: "restore_backups" },
-    description:
-      "Bring a cluster app that waits for its stopped server back on another server, from its " +
-      "latest backup. Anything written after that backup is lost. Refused while its own server " +
-      "may still be running it.",
-    args: { id: t.arg.string({ required: true }) },
-    resolve: async (_r, { id }) => {
-      await bringAppBack(id);
       return reloadApp(id);
     },
   }),

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Boxes, Plus, Server as ServerIcon } from "lucide-react";
+import { Plus, Server as ServerIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -32,14 +31,6 @@ import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { useRouter } from "@/lib/nav";
 import { usePendingCreate } from "@/components/shared/pending-create";
 import { gqlAction } from "@/lib/graphql-client";
-import {
-  FAILOVER_BACKUP_MINUTES,
-  FAILOVER_PROMISES,
-  lossSentence,
-  recoverySentence,
-} from "@/lib/databases/failover-copy";
-import { environmentReachNote } from "@/lib/databases/relay-notice";
-import { FailoverNote } from "./database-failover";
 import { DB_NAMES } from "./db-engines";
 import {
   DatabaseCredentials,
@@ -65,8 +56,6 @@ export function CreateDatabase({
     id: string;
     name: string;
     isDeploHost: boolean;
-    /** A cluster: its leader picks the server. */
-    kind?: "cluster";
   }[];
   environments?: EnvironmentOption[];
   canCreate: boolean;
@@ -98,9 +87,7 @@ export function CreateDatabase({
   // A soft router.refresh() reconciles `servers` in place, so the mount-only initializer can be stale.
   const effectiveServerId =
     servers.find((s) => s.id === serverId)?.id ?? servers[0]?.id ?? "";
-  const onCluster =
-    servers.find((s) => s.id === effectiveServerId)?.kind === "cluster";
-  const exposeReady = onCluster || !f.exposed || f.portValid;
+  const exposeReady = !f.exposed || f.portValid;
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -109,9 +96,8 @@ export function CreateDatabase({
 
   function submit() {
     const typed = {
-      ...f.values(!onCluster),
-      serverId: onCluster ? null : effectiveServerId || null,
-      clusterId: onCluster ? effectiveServerId : null,
+      ...f.values(true),
+      serverId: effectiveServerId || null,
       environmentId: environmentId === NO_ENVIRONMENT ? null : environmentId,
     };
     const restore = f.snapshot();
@@ -177,23 +163,15 @@ export function CreateDatabase({
                 <Label>Server</Label>
                 <Select value={effectiveServerId} onValueChange={setServerId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a server or cluster" />
+                    <SelectValue placeholder="Select a server" />
                   </SelectTrigger>
                   <SelectContent>
                     {servers.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
                         <span className="flex items-center gap-2">
-                          {s.kind === "cluster" ? (
-                            <Boxes className="size-4 text-muted-foreground" />
-                          ) : (
-                            <ServerIcon className="size-4 text-muted-foreground" />
-                          )}
+                          <ServerIcon className="size-4 text-muted-foreground" />
                           {s.name}
-                          {s.kind === "cluster" ? (
-                            <Badge variant="outline">Cluster</Badge>
-                          ) : (
-                            <ServerRoleHint isDeploHost={s.isDeploHost} />
-                          )}
+                          <ServerRoleHint isDeploHost={s.isDeploHost} />
                         </span>
                       </SelectItem>
                     ))}
@@ -201,20 +179,10 @@ export function CreateDatabase({
                 </Select>
               </div>
             )}
-            {onCluster && (
-              <FailoverNote
-                promises={FAILOVER_PROMISES}
-                loss={lossSentence(
-                  FAILOVER_BACKUP_MINUTES,
-                  f.type === "postgres",
-                )}
-                recovery={recoverySentence(null, null)}
-              />
-            )}
             {environments.length > 0 && (
               <div className="space-y-2">
                 <FieldLabel
-                  info={environmentReachNote(onCluster)}
+                  info="Apps reach this database by name only from the same environment and the same server: a network does not span machines."
                   docs="network.isolation"
                 >
                   Environment
@@ -226,13 +194,11 @@ export function CreateDatabase({
                 />
               </div>
             )}
-            {!onCluster && (
-              <DatabaseExpose
-                f={f}
-                serverId={effectiveServerId}
-                canExposePorts={canExposePorts}
-              />
-            )}
+            <DatabaseExpose
+              f={f}
+              serverId={effectiveServerId}
+              canExposePorts={canExposePorts}
+            />
           </AnimatedHeight>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>

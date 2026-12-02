@@ -8,12 +8,10 @@ import { requireActiveTeamId } from "../../membership";
 import { sweepStale } from "../../stale-sweep";
 import type { App } from "../../types/app";
 import { loadTeamApp } from "../app-graph-load";
-import { listAppMembers } from "../clusters/placement";
 import { primaryDomainApp } from "../domains/primary-domain";
 import { requireAppCapability } from "../node-access";
-import { getServerById } from "../servers/roster";
 import { healthOf } from "../../monitoring/answer-health";
-import { containerName, ON_SERVER, orderInstances } from "./instances";
+import { containerName, orderInstances } from "./instances";
 import {
   loadOverviewAppStates,
   type OverviewAppState,
@@ -28,8 +26,6 @@ export interface RuntimeContainer {
   startedAtUnix: number;
   running: boolean;
   exposed: boolean;
-  // Only for an App on several servers: the one this container is on, by name.
-  server?: string;
 }
 
 export interface AppRuntime {
@@ -40,11 +36,6 @@ export interface AppRuntime {
   missing: string[];
   containers: RuntimeContainer[];
   unreachable: boolean;
-  // Only for an App on several servers: the ones that did not answer, by name. The counts leave them out.
-  unreachableServers?: string[];
-  // A cluster moving it, by the new server's name, or why it cannot move while it is offline.
-  move?: { to: string; since: string } | null;
-  offlineWhy?: string | null;
 }
 
 const RUNTIME_TTL_MS = 3_000;
@@ -59,53 +50,13 @@ export async function getAppRuntime(appId: string): Promise<AppRuntime | null> {
   const hit = runtimeCache.get(p.id);
   if (hit && Date.now() - hit.at < RUNTIME_TTL_MS) return hit.value;
 
-  const probed = await probeRuntime(p);
-  const { appMoveState } = await import("../clusters/moves");
-  const value = { ...probed, ...(await appMoveState(p, probed.unreachable)) };
+  const value = await probeRuntime(p);
   runtimeCache.set(p.id, { at: Date.now(), value });
   sweepStale(runtimeCache, (e) => e.at, RUNTIME_TTL_MS);
   return value;
 }
 
-// Every server that runs the App's replicas is asked; one that does not answer is named, not the whole view.
 async function probeRuntime(p: App): Promise<AppRuntime> {
-  const memberIds = await listAppMembers(p);
-  if (memberIds.length < 2) return probeRuntimeOn(p);
-  const parts = await Promise.all(
-    memberIds.map(async (id) => ({
-      server: await getServerById(id),
-      runtime: await probeRuntimeOn({ ...p, serverId: id }),
-    })),
-  );
-  const up = parts.filter((m) => m.server && !m.runtime.unreachable);
-  if (up.length === 0) return unknownRuntime();
-  const containers = up.flatMap((m) =>
-    m.runtime.containers.map((c) => ({
-      ...c,
-      name: `${c.name}${ON_SERVER}${m.server!.id}`,
-      server: m.server!.name,
-    })),
-  );
-  const sum = (f: (r: AppRuntime) => number) =>
-    up.reduce((a, m) => a + f(m.runtime), 0);
-  return {
-    total: containers.length,
-    running: sum((r) => r.running),
-    restarting: sum((r) => r.restarting),
-    unhealthy: sum((r) => r.unhealthy),
-    // A service is missing only when no server has it.
-    missing: up[0]!.runtime.missing.filter((s) =>
-      up.every((m) => m.runtime.missing.includes(s)),
-    ),
-    containers,
-    unreachable: false,
-    unreachableServers: parts
-      .filter((m) => m.server && m.runtime.unreachable)
-      .map((m) => m.server!.name),
-  };
-}
-
-async function probeRuntimeOn(p: App): Promise<AppRuntime> {
   const exposeService = await primaryDomainApp(p.id);
   let conn: AgentConnection;
   try {

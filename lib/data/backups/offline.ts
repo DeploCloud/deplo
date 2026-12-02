@@ -9,7 +9,7 @@ export async function backupServerOffline(
   e: unknown,
   sourceServerId: string,
 ): Promise<string | null> {
-  if (!(e instanceof AgentOfflineError) || e.outOfReach) return null;
+  if (!(e instanceof AgentOfflineError)) return null;
   const name = (await getServerById(e.serverId))?.name ?? "A server";
   const role = e.serverId === sourceServerId ? "source" : "destination";
   return `${name}, this backup's ${role}, is offline. ${LINK_OFFLINE_MESSAGE}`;

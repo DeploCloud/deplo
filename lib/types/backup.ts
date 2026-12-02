@@ -60,8 +60,6 @@ export interface Backup {
   lastRunAt: string | null;
   lastStatus: "success" | "failed" | "running" | "canceled" | "never";
   enabled: boolean;
-  /** Its runs are Postgres base backups, which a failover replays the change log onto. */
-  baseBackup?: boolean;
   createdAt: string;
 }
 
@@ -78,17 +76,8 @@ export interface BackupRun {
   sizeBytes: number;
   decryptedSizeBytes: number | null;
   heldMs: number | null;
-  /** How it reached another server's disk: "direct" (server to server) or "relay" (through Deplo); null otherwise. */
-  path?: "direct" | "relay" | null;
   sha256: string | null;
   orphanedAt: string | null;
-  /** Data a returning cluster member had left: when the failover happened, and the server it was on. */
-  leftAt?: string | null;
-  leftOnServerId?: ID | null;
-  /** That server's name; only the listing fills it in. */
-  leftOnServer?: string | null;
-  /** While a running backup waits its turn: "eu-2 is busy with a copy of Fise". Only the listing fills it in. */
-  queued?: string | null;
   status: BackupRunStatus;
   error: string | null;
   startedAt: string;

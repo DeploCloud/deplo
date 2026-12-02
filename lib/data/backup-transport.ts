@@ -3,12 +3,7 @@ import "server-only";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { mapBackupUnsupported } from "../infra/agent-client/errors";
 import { connectBackupAgent } from "../infra/agent-client/preflight";
-import {
-  BACKUP_STORE_FETCH_CAPABILITY,
-  BACKUP_STORE_MEMBER_CAPABILITY,
-  BACKUP_STORE_SEALED_CAPABILITY,
-} from "../infra/agent-client/hello-capabilities";
-import { memberPair } from "./clusters/member-path";
+import { BACKUP_STORE_SEALED_CAPABILITY } from "../infra/agent-client/hello-capabilities";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import {
   AgentOfflineError,
@@ -31,15 +26,12 @@ import {
 import type { DatabaseDescriptor, ProjectDescriptor } from "../agent/gen/agent";
 import type { BackupDestination, BackupTargetKind } from "../types/backup";
 import { parseS3Args } from "../backups/s3-args";
-import { changeLogPrefix, isBaseBackupKey } from "./backup-objectkey";
 
 export interface TransportTarget {
   serverId: string;
   kind: BackupTargetKind;
   database?: DatabaseDescriptor;
   project?: ProjectDescriptor;
-  /** Postgres on a cluster: a base backup, or the change log archived since the last shipment. */
-  archive?: PostgresArchive;
 }
 
 export interface BackupOutcome {
@@ -53,12 +45,7 @@ export interface BackupOutcome {
   // Why that pause lasted the whole copy, not only a copy on the App's own disk; empty when it did not.
   heldWhy?: string;
   sha256: string;
-  // How it reached another server's disk: "direct" (server to server) or "relay" (through Deplo).
-  path?: "direct" | "relay";
 }
-
-// A Postgres base backup or change log goes member to member too; an older agent sends only dumps that way.
-export const BACKUP_MEMBER_ARCHIVE_CAPABILITY = "backup-store.member-archive";
 
 class RelayAborted extends Error {
   constructor() {
@@ -94,7 +81,7 @@ export function backupRequestFor(
     store: dest.kind === "server" ? storeTargetFor(dest, objectKey) : undefined,
     ageRecipient: dest.ageRecipient ?? "",
     streamOut: false,
-    archive: target.archive ?? PostgresArchive.POSTGRES_ARCHIVE_NONE,
+    archive: PostgresArchive.POSTGRES_ARCHIVE_NONE,
     memberFingerprint: "",
   };
 }
@@ -111,7 +98,6 @@ export async function backupToDestination(
 
   if (dest.kind === "s3" || destServer === target.serverId) {
     const conn = await connectBackupAgent(target.serverId, {
-      postgresArchive: !!target.archive,
       store: dest.kind === "server",
       // An agent ignoring the recipient would write the app's decrypted env to the bucket in the clear.
       encryptedS3: dest.kind === "s3" && !!dest.ageRecipient,
@@ -126,75 +112,7 @@ export async function backupToDestination(
     }
   }
 
-  const direct = await memberBackup(
-    creds,
-    target,
-    objectKey,
-    destServer,
-    req,
-    signal,
-  );
-  if (direct) return direct;
-  return {
-    ...(await relayBackup(creds, target, objectKey, destServer, req, signal)),
-    path: "relay",
-  };
-}
-
-/**
- * A backup from one cluster member to another's disk goes between them over the cluster's network (ADR-0047);
- * null when it cannot, before anything was read, and Deplo relays it instead.
- */
-async function memberBackup(
-  creds: DestinationWithSecrets,
-  target: TransportTarget,
-  objectKey: string,
-  destServer: string,
-  req: BackupRequest,
-  signal?: AbortSignal,
-): Promise<BackupOutcome | null> {
-  const pair = await memberPair(target.serverId, destServer);
-  if (!pair) return null;
-  const { from, to } = pair;
-  const store = storeTargetFor(creds.destination, objectKey);
-  const sink = await connectBackupAgent(destServer, { store: true });
-  try {
-    if (
-      !(await sink.hello()).capabilities?.includes(
-        BACKUP_STORE_MEMBER_CAPABILITY,
-      )
-    )
-      return null;
-    await sink.expectClusterBackup(store, from);
-  } finally {
-    sink.close();
-  }
-  const src = await connectBackupAgent(target.serverId, {
-    store: true,
-    postgresArchive: !!target.archive,
-  });
-  const release = abortWith(signal, src);
-  try {
-    const caps = (await src.hello()).capabilities ?? [];
-    if (
-      !caps.includes(BACKUP_STORE_MEMBER_CAPABILITY) ||
-      (target.archive && !caps.includes(BACKUP_MEMBER_ARCHIVE_CAPABILITY))
-    )
-      return null;
-    const out = await consumeBackup(
-      src,
-      { ...req, store, s3: undefined, memberFingerprint: to },
-      objectKey,
-      signal,
-    );
-    if (out.path === undefined) return null;
-    return out;
-  } catch (e) {
-    throw lostServer(e, target.serverId);
-  } finally {
-    release();
-    src.close();
-  }
+  return relayBackup(creds, target, objectKey, destServer, req, signal);
 }
 
 function abortWith(
@@ -231,9 +149,6 @@ async function consumeBackup(
         heldMs: Number(ev.result.heldMs ?? 0),
         heldWhy: ev.result.heldWhy ?? "",
         sha256: ev.result.sha256 ?? "",
-        ...(ev.result.path === "direct" || ev.result.path === "relay"
-          ? { path: ev.result.path }
-          : {}),
       };
     }
   }
@@ -288,7 +203,6 @@ async function relayBackup(
   // store: true though the SOURCE writes nothing: stream_out rides the same backup-store capability.
   const src = await connectBackupAgent(target.serverId, {
     store: true,
-    postgresArchive: !!target.archive,
   });
   let sink: AgentConnection | null = null;
   let release = abortWith(signal, src);
@@ -469,8 +383,6 @@ export function restoreRequestFor(
 export interface RestoreOutcome {
   ok: boolean;
   error: string;
-  /** How a backup kept on another server's disk reached it: "direct" (server to server) or "relay" (through Deplo). */
-  path?: "direct" | "relay";
 }
 
 export async function restoreFromDestination(
@@ -489,7 +401,6 @@ export async function restoreFromDestination(
       encryptedS3: dest.kind === "s3" && !!dest.ageRecipient,
       s3Args: hasS3Args(dest),
       redisAof: isRedis(target),
-      postgresArchive: isBaseBackupKey(objectKey),
     });
     try {
       return await consumeRestore(conn.restore(req));
@@ -498,78 +409,7 @@ export async function restoreFromDestination(
     }
   }
 
-  const direct = await memberRestore(
-    creds,
-    target,
-    objectKey,
-    expectedSha256,
-    destServer,
-  );
-  if (direct) return direct;
-  return {
-    ...(await relayRestore(
-      creds,
-      target,
-      objectKey,
-      expectedSha256,
-      destServer,
-    )),
-    path: "relay",
-  };
-}
-
-/**
- * A restore on one cluster member from a backup another member keeps reads it from that member over the cluster's
- * network (ADR-0043); null when it cannot, before anything was read, and Deplo relays it instead.
- */
-async function memberRestore(
-  creds: DestinationWithSecrets,
-  target: TransportTarget,
-  objectKey: string,
-  expectedSha256: string,
-  destServer: string,
-): Promise<RestoreOutcome | null> {
-  const pair = await memberPair(target.serverId, destServer);
-  if (!pair) return null;
-  const store = storeTargetFor(creds.destination, objectKey);
-  const holder = await connectBackupAgent(destServer, { store: true });
-  try {
-    if (
-      !(await holder.hello()).capabilities?.includes(
-        BACKUP_STORE_FETCH_CAPABILITY,
-      )
-    )
-      return null;
-    await holder.expectClusterFetch(store, pair.from);
-  } finally {
-    holder.close();
-  }
-  const workload = await connectBackupAgent(target.serverId, {
-    store: true,
-    redisAof: isRedis(target),
-    postgresArchive: isBaseBackupKey(objectKey),
-  });
-  try {
-    if (
-      !(await workload.hello()).capabilities?.includes(
-        BACKUP_STORE_FETCH_CAPABILITY,
-      )
-    )
-      return null;
-    const req = restoreRequestFor(creds, target, objectKey, expectedSha256);
-    const out = await consumeRestore(
-      workload.restore({
-        ...req,
-        store,
-        s3: undefined,
-        memberFingerprint: pair.to,
-      }),
-    );
-    if (out.path === undefined) return null;
-    return out;
-  } finally {
-    workload.close();
-  }
+  return relayRestore(creds, target, objectKey, expectedSha256, destServer);
 }
 
 async function relayRestore(
@@ -586,7 +426,6 @@ async function relayRestore(
     workload = await connectBackupAgent(target.serverId, {
       store: true,
       redisAof: isRedis(target),
-      postgresArchive: isBaseBackupKey(objectKey),
     });
     const bytes = src.readStoreFile({ store: storeTargetFor(dest, objectKey) });
     return await consumeRestore(
@@ -639,21 +478,14 @@ export async function openUploadRestore(
 
 async function consumeRestore(
   events: AsyncGenerator<
-    { result?: { ok: boolean; error: string; path?: string } },
+    { result?: { ok: boolean; error: string } },
     void,
     unknown
   >,
 ): Promise<RestoreOutcome> {
   let result: RestoreOutcome | null = null;
   for await (const ev of events) {
-    if (ev.result)
-      result = {
-        ok: ev.result.ok,
-        error: ev.result.error,
-        ...(ev.result.path === "direct" || ev.result.path === "relay"
-          ? { path: ev.result.path }
-          : {}),
-      };
+    if (ev.result) result = { ok: ev.result.ok, error: ev.result.error };
   }
   return (
     result ?? {
@@ -681,12 +513,6 @@ export async function deleteManyFromDestination(
   targets: { key: string; prefix?: boolean }[],
 ): Promise<{ ok: boolean; error: string; deleted: number }[]> {
   if (targets.length === 0) return [];
-  // A base backup goes with the change log archived after it, wherever a run is deleted.
-  targets = targets.flatMap((t) =>
-    !t.prefix && isBaseBackupKey(t.key)
-      ? [t, { key: changeLogPrefix(t.key), prefix: true, withBase: true }]
-      : [t],
-  );
   const dest = creds.destination;
   const serverId = destinationServerId(dest, targetServerId);
   const conn = await connectBackupAgent(serverId, {
@@ -711,8 +537,7 @@ export async function deleteManyFromDestination(
         out.push({ ok: false, error: mapped.message, deleted: 0 });
       }
     }
-    // One answer per target asked for: the change log's folder is best effort, the next prune tries again.
-    return out.filter((_, i) => !("withBase" in targets[i]!));
+    return out;
   } finally {
     conn.close();
   }

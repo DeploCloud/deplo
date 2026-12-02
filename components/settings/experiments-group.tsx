@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Cable, FlaskConical, Network } from "lucide-react";
+import { Cable, FlaskConical } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -19,12 +19,10 @@ const ICON: Record<
   ExperimentKey,
   React.ComponentType<{ className?: string }>
 > = {
-  clusters: Network,
   tunnels: Cable,
 };
 
 const DOCS: Record<ExperimentKey, DocsTopic> = {
-  clusters: "clusters.overview",
   tunnels: "panel.tunnel",
 };
 

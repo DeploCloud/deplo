@@ -8,17 +8,8 @@ export const BACKUP_CAPABILITY = "backup";
 
 export const BACKUP_STORE_CAPABILITY = "backup-store";
 
-// A relayed backup is kept only when a trailer naming its size and digest matches what landed (ADR-0043).
+// A relayed backup is kept only when a trailer naming its size and digest matches what landed.
 export const BACKUP_STORE_SEALED_CAPABILITY = "backup-store.sealed";
-
-// A backup goes member to member over the cluster's private network, not through Deplo (ADR-0047).
-export const BACKUP_STORE_MEMBER_CAPABILITY = "backup-store.member";
-
-// A restore reads a backup kept on another member straight from it, not through Deplo (ADR-0043).
-export const BACKUP_STORE_FETCH_CAPABILITY = "backup-store.fetch";
-
-// A move copies a volume member to member over the cluster's private network (ADR-0047).
-export const VOLUME_COPY_MEMBER_CAPABILITY = "volume-copy.member";
 
 export const BACKUP_ENCRYPT_S3_CAPABILITY = "backup-encrypt-s3";
 
@@ -31,9 +22,6 @@ export const BACKUP_UNTRUSTED_CONFIG_CAPABILITY = "backup-untrusted-config";
 
 // A Redis that runs append-only reloads the append-only file after a restore, so an older agent restores into a dataset that comes back empty.
 export const BACKUP_REDIS_AOF_CAPABILITY = "backup.redis-aof";
-
-// A Postgres base backup, its change log, and the restore that replays both (#203).
-export const POSTGRES_ARCHIVE_CAPABILITY = "backup.postgres-archive";
 
 // The agent starts a whole compose stack beside the live one and swaps only once every service is ready.
 export const STACK_OVERLAP_CAPABILITY = "deploy.overlap.stack";
@@ -117,83 +105,8 @@ export const SCREENSHOT_CAPABILITY = "screenshot";
 // The agent links to the panel (ADR-0040), and with it Hello's link_addresses and SetLinkAddresses.
 export const AGENT_LINK_CAPABILITY = "agent-link";
 
-// The agent installs, runs and removes the deplo-cluster binary and forwards calls to it (ADR-0043).
-export const CLUSTER_HOST_CAPABILITY = "cluster.host";
-
-// The agent is a cluster party: it dials every relay it knows and holds one connection to each (ADR-0044).
-export const CLUSTER_CAPABILITY = "cluster";
-
-// The agent copies a built image to another member of its cluster over the relay (ADR-0044).
-export const CLUSTER_IMAGES_CAPABILITY = "cluster.images";
-
-// A member copies a registry image from another and starts a failover from what it holds: no registry needed.
-export const CLUSTER_REGISTRY_IMAGES_CAPABILITY = "cluster.images.registry";
-/** HoldFailoverImages: a member pulls its cluster's registry images ahead of a failover, and keeps them. */
-export const CLUSTER_FAILOVER_IMAGES_CAPABILITY = "cluster.failover.images";
-
-// The agent starts a workload its cluster's leader moves to it; without it the leader's order is renewed and ignored.
-export const CLUSTER_FAILOVER_CAPABILITY = "cluster.failover";
-
-// A line of succession (ADR-0043): the agent pre-votes, gives each epoch to one leader, and asks the leader beside it
-// to lead when it is next in line and its leader is silent.
-export const CLUSTER_SUCCESSION_CAPABILITY = "cluster.succession";
-
-// The agent restores the bundle's backup into a moved workload before it counts as started (#202).
-export const CLUSTER_FAILOVER_RESTORE_CAPABILITY = "cluster.failover.restore";
-
-// The agent holds a database's standby copy and promotes it when its leader says so (#218).
-export const CLUSTER_STANDBY_CAPABILITY = "cluster.standby";
-
-// The agent holds workloads' names on its Environments' networks and relays them to the member that runs them (#200).
-export const CLUSTER_FORWARDERS_CAPABILITY = "cluster.forwarders";
-// A compose stack's services by their own names, and every port of a name (ADR-0047).
-export const CLUSTER_FORWARDERS_SERVICES_CAPABILITY =
-  "cluster.forwarders.services";
-// A domain that answers on every server (ADR-0048): the answer forwarder and the hand-over to the proxy.
-export const CLUSTER_ANSWERS_CAPABILITY = "cluster.forwarders.answers";
-// The certificate of such a domain travels with its App: read from the proxy, installed by a failover (ADR-0048).
-export const CLUSTER_ANSWER_CERTIFICATES_CAPABILITY =
-  "cluster.answers.certificates";
-// The cluster's private network (ADR-0047): a WireGuard tunnel between its servers, run inside each agent.
-export const CLUSTER_NETWORK_CAPABILITY = "cluster.network";
-// SetClusterRotations: a peer that rotated its key is still reached, and still known, by its old one (ADR-0050).
-export const CLUSTER_ROTATION_CAPABILITY = "cluster.rotation";
-// The cluster's DNS zone (ADR-0049): an unprivileged name server on port 53, answered from what the agent hears.
-export const CLUSTER_ZONE_CAPABILITY = "dns.zone";
-// SetGeoTable and a server's place in SetClusterZone: the name server answers a visitor with the nearest servers.
-export const CLUSTER_ZONE_GEO_CAPABILITY = "dns.geo";
-// Certificate checks over DNS set by the proxy through its agent, and a zone's own certificate (ADR-0049 phase 3).
-export const DNS_CHALLENGE_CAPABILITY = "dns.challenge";
-// A name's own certificate over DNS renewed by one server and held by every other as a file (ADR-0048 step 5).
-export const DNS_CERTIFICATES_CAPABILITY = "dns.certificates";
-// A network key replaced in place: a next key its peers learn first, then the switch (c46).
-export const NETWORK_ROTATE_CAPABILITY = "network.rotate";
-// Replication of App data, member to member (ADR-0046): a table to follow, a status to read, a copy a failover puts in place.
-export const CLUSTER_REPLICAS_CAPABILITY = "cluster.replicas";
-// A move puts the copy on its new member in place after only the last changes (c44), both members on this agent.
-export const CLUSTER_REPLICAS_MOVE_CAPABILITY = "cluster.replicas.move";
-// A copy says, on its sender's clock, up to when it holds every change (c51), and its agent what its clock reads.
-export const CLUSTER_REPLICAS_CAUGHT_UP_CAPABILITY =
-  "cluster.replicas.caught-up";
-// The agent starts a cluster's databases and Apps with stored data itself, under their lease (deplo#237): their
-// restart policy may be "no", so a server back from a power cut never starts a copy that runs elsewhere by now.
-// Not bare "cluster.supervise": agent 0.5.3-canary.10 says that and leaves a writer it cannot read down.
-export const CLUSTER_SUPERVISE_CAPABILITY = "cluster.supervise.failsafe";
-
-// The agent holds a marked service back until the App is ready: a tunnel's connector must not send visitors to an App that is not up.
-export const START_AFTER_READY_CAPABILITY = "deploy.start-after-ready";
-
-// The agent runs a stack that declares one replica as a project, so a member can hold one replica of an App spread over several (#208).
-export const SPREAD_CAPABILITY = "deploy.spread";
-
 // The agent keeps its own binary in the stack directory's .deplo-probe: a port probe that needs no shell in the image (deplo#281).
 export const PROBE_CAPABILITY = "deploy.probe";
-
-// ReadStack says when a stack last ran, and SetAside copies volumes aside on ask: a newer copy is never written over.
-export const NEWEST_WINS_CAPABILITY = "volumes.newest-wins";
-
-// SetAside and a returning member set the stack's Files folder aside with its volumes (`filesAsideOf`).
-export const SET_ASIDE_FILES_CAPABILITY = "volumes.set-aside-files";
 
 // A stack built from its source starts from built images already on the server, skipping compose build.
 export const STACK_PREBUILT_CAPABILITY = "deploy.compose.prebuilt";

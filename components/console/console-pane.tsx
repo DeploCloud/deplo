@@ -78,7 +78,6 @@ export function ConsolePane({
   title,
   instances,
   initialName,
-  unavailable = [],
   attachBase,
   exec,
   probeShell,
@@ -87,8 +86,6 @@ export function ConsolePane({
   title: PaneTitle;
   instances: ConsoleInstance[];
   initialName: string;
-  // Servers running this App whose copies could not be listed.
-  unavailable?: string[];
   attachBase?: string;
   exec?: (
     command: string,
@@ -209,11 +206,6 @@ export function ConsolePane({
             </span>
           )}
         </SimpleTooltip>
-        {unavailable.length > 0 && (
-          <span className="text-xs text-[var(--warning)]">
-            Can&apos;t reach {unavailable.join(", ")} right now
-          </span>
-        )}
 
         <ConsoleStatus
           label={

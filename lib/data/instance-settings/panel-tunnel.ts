@@ -198,14 +198,14 @@ export async function setPanelTunnel(input: {
             token,
             zone.accountId,
             tunnelId,
-            panelTunnelIngress(reuse.hostname, current.target, current.relay),
+            panelTunnelIngress(reuse.hostname, current.target),
           ),
         );
       await cloudflare.setTunnelIngress(
         token,
         zone.accountId,
         tunnelId,
-        panelTunnelIngress(hostname, current.target, current.relay),
+        panelTunnelIngress(hostname, current.target),
       );
 
       const record = await cloudflare.pointAtTunnel(
@@ -252,9 +252,7 @@ export async function setPanelTunnel(input: {
       await whilePanelAddressesChange({ url }, async () => {
         await applyStack(
           host.id,
-          withPanelTunnel(withPanelRoute(yaml, next), connector, {
-            relay: next.relay,
-          }),
+          withPanelTunnel(withPanelRoute(yaml, next), connector),
         );
         rememberRoutedFallback(next.fallbackDomain);
         undo.push(async () => {
@@ -290,15 +288,12 @@ export async function setPanelTunnel(input: {
     null,
     teamId,
   );
-  // A token that works again puts the cluster relay's route back now, and clears its warning, not at the next sweep.
-  const { restoreClusterRelayRoute } = await import("../clusters/relay");
-  await restoreClusterRelayRoute();
   return readPanelTunnel(warning);
 }
 
 /**
- * Gives the panel's tunnel a new Cloudflare token, kept only once Cloudflare takes it for this tunnel and zone and
- * the cluster relay's route goes in with it. The old token is the admin's to delete in Cloudflare.
+ * Gives the panel's tunnel a new Cloudflare token, kept only once Cloudflare takes it for this tunnel and zone.
+ * The old token is the admin's to delete in Cloudflare.
  */
 export async function replacePanelTunnelToken(
   apiToken: string,
@@ -318,17 +313,6 @@ export async function replacePanelTunnelToken(
   await cloudflare.assertDnsAccess(token, stored.zoneId);
 
   await savePanelTunnel({ ...stored, apiTokenEnc: encryptSecret(token) });
-  const { syncClusterRelayRoute } = await import("../clusters/relay");
-  try {
-    await syncClusterRelayRoute();
-  } catch (e) {
-    // Reading is not writing: a token Cloudflare will not let change the tunnel is not kept.
-    if (e instanceof Error && e.name === "CloudflareRelayError") {
-      await savePanelTunnel(stored);
-      throw new Error(`${e.message}. Deplo kept the token it had.`);
-    }
-    console.warn(`[panel-tunnel] relay route: ${String(e)}`);
-  }
   await recordActivity(
     "instance",
     "Gave the panel's Cloudflare Tunnel a new API token",
@@ -336,8 +320,6 @@ export async function replacePanelTunnelToken(
     null,
     teamId,
   );
-  const { refreshAllClusterWarnings } = await import("../clusters/warnings");
-  await refreshAllClusterWarnings();
   return readPanelTunnel(null);
 }
 

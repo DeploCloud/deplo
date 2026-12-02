@@ -53,7 +53,6 @@ import {
 } from "./dns-providers/provision";
 import { restoreTunnelConnectors } from "./dns-providers/tunnels";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { clusters } from "../db/schema/control-plane/clusters";
 import {
   turnOffExperiments,
   turnOnExperiments,
@@ -529,24 +528,6 @@ test("a record Deplo did not make is never moved to a tunnel", async () => {
     /does not manage the DNS record/,
   );
   assert.equal(cf.records.get("pre")?.content, "10.0.0.1");
-});
-
-test("a cluster App's domain is never switched by an edit", async () => {
-  await connect();
-  const dom = await as(OWNER, () => addDomain("prj_1", "app.example.com", {}));
-  await db
-    .insert(clusters)
-    .values({ id: "clu_1", name: "eu", createdAt: "2026-01-01T00:00:00Z" });
-  await db
-    .update(appsTable)
-    .set({ clusterId: "clu_1" })
-    .where(eq(appsTable.id, "prj_1"));
-  await assert.rejects(
-    () => as(OWNER, () => updateDomain(dom.id, { tunnel: true })),
-    /serves its domains its own way/,
-  );
-  await as(OWNER, () => updateDomain(dom.id, { proxied: true }));
-  assert.equal(recordOf("app.example.com").proxied, false);
 });
 
 test("with the experiment off, a domain cannot ask for a tunnel", async () => {

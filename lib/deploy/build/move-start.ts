@@ -1,11 +1,43 @@
 import "server-only";
 
 import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
-import { keepsToOneServer } from "../../data/clusters/load-balancing";
+import { servicesOf } from "../compose-lint/document";
+import {
+  composeHasHostBindMount,
+  composeOwnVolumeKeys,
+} from "../compose-lint/volumes";
+import { appKeepsDataOnDisk, composeKeepsOneCopy } from "../replicas";
+import { writableSourceBinds } from "./source-compose";
+import type { App } from "../../types/app";
 import { getServerById } from "../../data/servers/roster";
 import { startStackOn, stopStackOn } from "../../data/volume-migration";
-import { messageOf } from "../../utils";
+import { messageOf, usesComposeStack, usesPastedCompose } from "../../utils";
 import { log } from "./deployment-state";
+
+const rel = (p: string | null | undefined) =>
+  (p ?? "").replace(/^(\.\/|\/)+/, "").replace(/\/+$/, "");
+
+/** Data on its server's disk: a Volume, a Bind, a published port, or a File nothing but that disk holds. */
+function keepsData(app: App): boolean {
+  const written = new Set((app.mounts ?? []).map((m) => rel(m.filePath)));
+  const compose = app.compose ?? "";
+  if (
+    appKeepsDataOnDisk(app) ||
+    (app.volumes ?? []).some(
+      (v) => v.type === "app" && !written.has(rel(v.projectPath)),
+    ) ||
+    composeOwnVolumeKeys(compose).length > 0 ||
+    composeHasHostBindMount(compose)
+  )
+    return true;
+  if (!usesComposeStack(app)) return false;
+  if (composeKeepsOneCopy(app.compose)) return true;
+  // A folder of the checkout a service writes to keeps that data on its server.
+  return (
+    !usesPastedCompose(app) &&
+    writableSourceBinds(servicesOf(app.compose) ?? {}).length > 0
+  );
+}
 
 /**
  * A move of an App that keeps data on its server stops it there before anything else, so nothing it writes after
@@ -20,7 +52,7 @@ export async function stopBeforeMove(
   const app = await loadAppGraph(dep.appId);
   const from = app?.migrateFromServerId;
   if (!app || !from || from === (dep.serverId || app.serverId)) return null;
-  if (!keepsToOneServer(app)) return null;
+  if (!keepsData(app)) return null;
   const slug = dep.deployKey || app.slug;
   const where = (await getServerById(from))?.name ?? "its server";
   try {

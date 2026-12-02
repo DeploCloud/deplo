@@ -192,13 +192,6 @@ export async function register(): Promise<void> {
     console.error("[deplo] preview reaper startup failed:", e);
   }
   try {
-    const { startClusterWatch } =
-      await import("@/lib/data/clusters/watch-scheduler");
-    startClusterWatch();
-  } catch (e) {
-    console.error("[deplo] cluster watch startup failed:", e);
-  }
-  try {
     const { startPubSubBridge } = await import("@/lib/graphql/pubsub");
     startPubSubBridge();
   } catch (e) {
@@ -258,10 +251,6 @@ export async function register(): Promise<void> {
         const n = await restoreTunnelConnectors();
         if (n > 0)
           console.log(`[deplo] restored ${n} Cloudflare Tunnel connector(s)`);
-        // A cluster App's own tunnel: taken in, and switched once its connector is connected.
-        const { reconcileAppTunnels } =
-          await import("@/lib/data/clusters/app-tunnel");
-        await reconcileAppTunnels();
         // A hostname follows its App to the server it runs on, and every tunnel routes as Deplo derives it.
         const { reconcileTunnelDomains } =
           await import("@/lib/data/dns-providers/follow");
@@ -317,9 +306,6 @@ export async function register(): Promise<void> {
         ),
         import("@/lib/previews/reaper").then(({ releasePreviewReaperLease }) =>
           releasePreviewReaperLease(),
-        ),
-        import("@/lib/data/clusters/watch-scheduler").then(
-          ({ releaseClusterWatchLease }) => releaseClusterWatchLease(),
         ),
         import("@/lib/crons/scheduler").then(({ releaseCronSchedulerLease }) =>
           releaseCronSchedulerLease(),

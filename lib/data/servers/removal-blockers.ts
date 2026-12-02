@@ -5,7 +5,6 @@ import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { backupDestination as destinationTable } from "../../db/schema/control-plane/backups";
-import { clusters as clustersTable } from "../../db/schema/control-plane/clusters";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { getCurrentUser } from "../../auth/current-user";
@@ -13,8 +12,6 @@ import { requireInstanceAdmin } from "../../membership";
 import { relocateAppOffServer } from "../apps/source";
 import { relocateDatabaseOffServer } from "../databases/server-move";
 import { dropDestination, removalImpactIn } from "../destinations/removal";
-import { listClusterLeaderChoices } from "../clusters/leader-move";
-import { clusterMemberServerIdSet } from "../clusters/members";
 import { canHostWorkloads, getServerById, listServersForTeam } from "./roster";
 import { asLogoTone } from "./workloads";
 import { teamAvatarUrl } from "../../avatar";
@@ -26,7 +23,7 @@ export type RemovalTarget = { id: string; name: string };
 export type RemovalItem = {
   id: string;
   name: string;
-  /** The team it belongs to; empty for a cluster. */
+  /** The team it belongs to. */
   teamName: string;
   teamAvatarUrl: string | null;
   logo: string | null;
@@ -51,7 +48,6 @@ export type RemovalDestination = {
 export type ServerRemovalBlockers = {
   apps: RemovalItem[];
   databases: RemovalItem[];
-  clusters: RemovalItem[];
   destinations: RemovalDestination[];
   /** Apps still copying their data off this server: removing it now leaves that data behind. */
   copying: string[];
@@ -62,7 +58,7 @@ export type ServerRemovalBlockers = {
 /** What keeps a server from being removed. Ungated: the refusal and the dialog read the same rows. */
 export async function blockingRows(id: string) {
   const db = getDb();
-  const [apps, databases, clusters, destinations] = await Promise.all([
+  const [apps, databases, destinations] = await Promise.all([
     db
       .select({
         id: appsTable.id,
@@ -93,10 +89,6 @@ export async function blockingRows(id: string) {
       .leftJoin(teamsTable, eq(teamsTable.id, databasesTable.teamId))
       .where(eq(databasesTable.serverId, id)),
     db
-      .select({ id: clustersTable.id, name: clustersTable.name })
-      .from(clustersTable)
-      .where(eq(clustersTable.leaderServerId, id)),
-    db
       .select({
         id: destinationTable.id,
         name: destinationTable.name,
@@ -108,12 +100,11 @@ export async function blockingRows(id: string) {
       .leftJoin(teamsTable, eq(teamsTable.id, destinationTable.teamId))
       .where(eq(destinationTable.serverId, id)),
   ]);
-  return { apps, databases, clusters, destinations };
+  return { apps, databases, destinations };
 }
 
-// The servers a team's workload can move to: granted to the team, online, hosting workloads, outside any cluster.
+// The servers a team's workload can move to: granted to the team, online, hosting workloads.
 async function targetsFor(serverId: string) {
-  const inCluster = await clusterMemberServerIdSet();
   const byTeam = new Map<string, Promise<RemovalTarget[]>>();
   return (teamId: string) => {
     if (!byTeam.has(teamId))
@@ -126,8 +117,7 @@ async function targetsFor(serverId: string) {
                 s.id !== serverId &&
                 canHostWorkloads(s) &&
                 Boolean(s.agent?.certFingerprint) &&
-                s.status !== "offline" &&
-                !inCluster.has(s.id),
+                s.status !== "offline",
             )
             .map((s) => ({ id: s.id, name: s.name })),
         ),
@@ -178,21 +168,6 @@ export async function serverRemovalBlockers(
         engine: d.engine,
         moveTo: d.status === "provisioning" ? [] : await targets(d.teamId),
         note: d.status === "provisioning" ? "Still being created" : "",
-      })),
-    ),
-    clusters: await Promise.all(
-      rows.clusters.map(async (c) => ({
-        id: c.id,
-        name: c.name,
-        teamName: "",
-        teamAvatarUrl: null,
-        logo: null,
-        logoTone: null,
-        engine: null,
-        moveTo: (await listClusterLeaderChoices(c.id))
-          .filter((o) => !o.blocked && !o.current && o.serverId !== serverId)
-          .map((o) => ({ id: o.serverId, name: o.serverName })),
-        note: "",
       })),
     ),
     // One that keeps nothing goes with the server (removeServer).

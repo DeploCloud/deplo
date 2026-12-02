@@ -259,7 +259,6 @@ export function DomainConfigFields({
   hostname,
   serverIp,
   tunnel = false,
-  clusterAnswer = false,
   autoDns = false,
   pickCertificate = false,
 }: {
@@ -272,8 +271,6 @@ export function DomainConfigFields({
   hostname?: string;
   // Served through a Cloudflare Tunnel: Cloudflare owns HTTPS, so none of it is offered.
   tunnel?: boolean;
-  // Answered by the cluster's own DNS zone: HTTPS on every server, with a certificate Deplo gets.
-  clusterAnswer?: boolean;
   // Deplo keeps its record in Cloudflare: the proxy switch sits beside the tunnel's, not here.
   autoDns?: boolean;
   // A new domain: an uploaded certificate that covers the name is chosen until the user picks.
@@ -329,7 +326,7 @@ export function DomainConfigFields({
 
   const host = (hostname ?? "").trim();
   const counterpart = wwwCounterpart(host);
-  const managed = tunnel || clusterAnswer;
+  const managed = tunnel;
   const showWww =
     !managed && counterpart != null && (!hasPath || state.www !== "none");
   const redirectingHost =
@@ -395,13 +392,6 @@ export function DomainConfigFields({
           Cloudflare serves this domain through a tunnel, HTTPS included: it
           needs no certificate of its own.{" "}
           <DocsLink topic="domains.automaticDnsTunnel" />
-        </p>
-      )}
-
-      {clusterAnswer && (
-        <p className="text-xs text-muted-foreground">
-          Every server of the cluster serves it over HTTPS, with a certificate
-          Deplo gets for it. <DocsLink topic="clusters.dnsZoneCertificates" />
         </p>
       )}
 

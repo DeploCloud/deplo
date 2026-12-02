@@ -108,12 +108,6 @@ export const APPS_CONFIG: McpToolDef[] = [
         .optional()
         .describe("The new App name. Omit to use the template name."),
       serverId: z.string().optional(),
-      clusterId: z
-        .string()
-        .optional()
-        .describe(
-          "Place the app on a cluster (an id from list_clusters) instead of a server: its leader picks the member. Not together with serverId.",
-        ),
       projectId: z.string().optional(),
       environmentId: z.string().optional(),
       folderId: z.string().optional(),
@@ -136,7 +130,6 @@ export const APPS_CONFIG: McpToolDef[] = [
         variantSlug: a.variantSlug,
         name: a.name,
         serverId: a.serverId,
-        clusterId: a.clusterId,
         projectId: a.projectId,
         environmentId: a.environmentId,
         folderId: a.folderId,
@@ -164,12 +157,6 @@ export const APPS_CONFIG: McpToolDef[] = [
       dockerImage: z.string().optional().describe("For DOCKER_IMAGE."),
       compose: z.string().optional().describe("Compose YAML, for COMPOSE."),
       serverId: z.string().optional(),
-      clusterId: z
-        .string()
-        .optional()
-        .describe(
-          "Place the app on a cluster (an id from list_clusters) instead of a server: its leader picks the member. Not together with serverId.",
-        ),
       projectId: z.string().optional(),
       environmentId: z.string().optional(),
       folderId: z.string().optional(),
@@ -189,7 +176,6 @@ export const APPS_CONFIG: McpToolDef[] = [
           dockerImage: a.dockerImage,
           compose: a.compose,
           serverId: a.serverId,
-          clusterId: a.clusterId,
           projectId: a.projectId,
           environmentId: a.environmentId,
           folderId: a.folderId,
@@ -294,38 +280,6 @@ export const APPS_CONFIG: McpToolDef[] = [
       }
     `,
     variables: (a) => ({ id: a.appId, serverId: a.serverId }),
-  }),
-  tool({
-    name: "move_app_to_cluster",
-    title: "Place an app on a cluster",
-    description:
-      "Redeploy the app on serverId of the cluster, or where its leader picks, copying its data; on the cluster already, serverId moves it there. A refusal says why. Leaving a cluster is move_app_to_server.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    destructive: true,
-    input: z.object({
-      appId,
-      clusterId: z
-        .string()
-        .describe("The cluster's id, as returned by list_clusters."),
-      serverId: z
-        .string()
-        .optional()
-        .describe(
-          "One server of the cluster, as get_cluster lists it. Omit to let the leader pick.",
-        ),
-    }),
-    query: /* GraphQL */ `
-      mutation McpMoveAppToCluster($id: String!, $clusterId: String!, $serverId: String) {
-        moveAppToCluster(id: $id, clusterId: $clusterId, serverId: $serverId) { ${APP_FIELDS} }
-      }
-    `,
-    variables: (a) => ({
-      id: a.appId,
-      clusterId: a.clusterId,
-      serverId: a.serverId ?? null,
-    }),
   }),
   tool({
     name: "update_app_compose",

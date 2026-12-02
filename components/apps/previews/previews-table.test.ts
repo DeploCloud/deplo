@@ -6,10 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { AppPreviewDTO } from "@/lib/data/previews";
 import { PreviewStatus, RedeployPreviewLabel } from "./previews-table";
 
-const preview = (
-  status: AppPreviewDTO["status"],
-  offlineReason: AppPreviewDTO["offlineReason"] = null,
-): AppPreviewDTO => ({
+const preview = (status: AppPreviewDTO["status"]): AppPreviewDTO => ({
   id: "prv_1",
   appId: "prj_1",
   prNumber: 7,
@@ -23,7 +20,6 @@ const preview = (
   approved: true,
   approvedSha: null,
   status,
-  offlineReason,
   url: "http://web-pr-7.example.test",
   host: "web-pr-7.example.test",
   closed: false,
@@ -32,30 +28,17 @@ const preview = (
   updatedAt: "2026-11-08T00:00:00.000Z",
 });
 
-const text = (
-  status: AppPreviewDTO["status"],
-  offlineReason: AppPreviewDTO["offlineReason"] = null,
-) =>
+const text = (status: AppPreviewDTO["status"]) =>
   renderToStaticMarkup(
     createElement(PreviewStatus, {
-      preview: preview(status, offlineReason),
+      preview: preview(status),
       maxActive: 3,
     }),
   ).replace(/<[^>]+>/g, "");
 
 test("a preview whose server stopped reads Offline: its server stopped, never Running", () => {
-  assert.equal(
-    text("offline", "server_stopped"),
-    "Offline: its server stopped",
-  );
+  assert.equal(text("offline"), "Offline: its server stopped");
   assert.equal(text("active"), "Running");
-});
-
-test("a preview taken down when its server left the cluster says so", () => {
-  assert.equal(
-    text("offline", "server_emptied"),
-    "Offline: its server was removed from the cluster",
-  );
 });
 
 test("the menu item that brings a preview back reads Redeploy preview", () => {

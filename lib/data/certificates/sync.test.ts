@@ -7,11 +7,6 @@ import { eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import {
-  clusterMembers,
-  clusters,
-} from "../../db/schema/control-plane/clusters";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import {
   servers as serversTable,
@@ -106,7 +101,7 @@ beforeEach(async () => {
   await pg.exec(TRUNCATE_PROJECT_GRAPH);
   await pg.exec(TRUNCATE_IDENTITY);
   await pg.exec(
-    "truncate table tls_certificates, tls_certificate_kept, activities, cluster_members, clusters cascade;",
+    "truncate table tls_certificates, tls_certificate_kept, activities cascade;",
   );
   await seedIdentity(db, {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
@@ -203,29 +198,6 @@ test("a Let's Encrypt domain it covers keeps it on its server, as the proxy woul
   assert.equal(onHost("srv_1").length, 1);
   const [listed] = await asAdmin(() => listCertificates());
   assert.deepEqual(listed.usedBy, []);
-});
-
-test("a cluster App's certificate is on every member, since any may take it over", async () => {
-  await db.insert(clusters).values({ id: "clu_eu", name: "eu", createdAt: T0 });
-  for (const id of ["srv_2", "srv_3"])
-    await db
-      .insert(clusterMembers)
-      .values({ serverId: id, clusterId: "clu_eu", joinedAt: T0 });
-  await asAdmin(() =>
-    addCertificate({ certPem: SHOP_WILDCARD_CERT, keyPem: SHOP_WILDCARD_KEY }),
-  );
-  await customDomain("app_shop", "blog.shop.example.com", "srv_2");
-  await db
-    .update(appsTable)
-    .set({ clusterId: "clu_eu" })
-    .where(eq(appsTable.id, "app_shop"));
-
-  await syncServerCertificates("srv_2");
-  await syncServerCertificates("srv_3");
-  await syncServerCertificates("srv_1");
-  assert.equal(onHost("srv_2").length, 1);
-  assert.equal(onHost("srv_3").length, 1);
-  assert.equal(onHost("srv_1").length, 0);
 });
 
 test("the first sync reads in what the proxy already holds, and keeps it there", async () => {
@@ -400,23 +372,6 @@ test("two first syncs at once keep only what was really there before", async () 
   ]);
   assert.equal(onHost("srv_1").length, 1);
   assert.equal((await db.select().from(tlsCertificateKept)).length, 0);
-});
-
-test("a cluster App's new domain reaches every member at once, not at the next sweep", async () => {
-  await db.insert(clusters).values({ id: "clu_eu", name: "eu", createdAt: T0 });
-  for (const id of ["srv_2", "srv_3"])
-    await db
-      .insert(clusterMembers)
-      .values({ serverId: id, clusterId: "clu_eu", joinedAt: T0 });
-  await asAdmin(() => addCertificate(SHOP));
-  await customDomain("app_shop", "blog.shop.example.com", "srv_2");
-  await db
-    .update(appsTable)
-    .set({ clusterId: "clu_eu" })
-    .where(eq(appsTable.id, "app_shop"));
-  await ensureAppCertificates("app_shop", ["srv_2"]);
-  assert.equal(onHost("srv_2").length, 1);
-  assert.equal(onHost("srv_3").length, 1);
 });
 
 test("with no certificate at all, a reroute asks no server anything", async () => {

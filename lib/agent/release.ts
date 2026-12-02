@@ -1,11 +1,10 @@
 import "server-only";
 
-import { AGENT_VERSION, CLUSTER_VERSION, clusterPinned } from "../version";
+import { AGENT_VERSION } from "../version";
 
 import { publicBaseUrl } from "../public-url";
 
 export const AGENT_REPO = "DeploCloud/deplo-agent";
-export const CLUSTER_REPO = "DeploCloud/deplo-cluster";
 
 type Arch = "amd64" | "arm64";
 
@@ -79,40 +78,11 @@ export async function resolveAgentRelease(): Promise<AgentRelease | null> {
   return release;
 }
 
-/** The deplo-cluster release this panel pins (`deplo.cluster`); null while none is released or it cannot be read. */
-export async function resolveClusterRelease(
-  version: string = CLUSTER_VERSION,
-): Promise<AgentRelease | null> {
-  if (!clusterPinned(version)) return null;
-  const c = clusterCell();
-  const hit = c.value[version];
-  if (hit?.release) return hit.release;
-  if (hit && Date.now() - hit.at < FAILURE_TTL_MS) return null;
-  const release = await fetchPinnedRelease(
-    version,
-    CLUSTER_REPO,
-    "deplo-cluster",
-  );
-  c.value[version] = { at: Date.now(), release };
-  return release;
-}
-
-const CLUSTER_CELL = Symbol.for("deplo.cluster.release.cache");
-
-function clusterCell(): {
-  value: Record<string, NonNullable<ReleaseCacheCell>>;
-} {
-  return ((globalThis as Record<symbol, unknown>)[CLUSTER_CELL] ??= {
-    value: {},
-  }) as { value: Record<string, NonNullable<ReleaseCacheCell>> };
-}
-
 export function __resetReleaseCacheForTests(): void {
   cell().value = null;
-  clusterCell().value = {};
 }
 
-const SERVED = /^(deplo-agent|deplo-cluster)-linux-(amd64|arm64)$/;
+const SERVED = /^deplo-agent-linux-(amd64|arm64)$/;
 
 /** Where one binary of a release this Deplo pins lives on GitHub, for the route that serves it; null for any other file. */
 export async function pinnedBinaryUpstream(
@@ -120,11 +90,8 @@ export async function pinnedBinaryUpstream(
 ): Promise<string | null> {
   const m = SERVED.exec(file);
   if (!m) return null;
-  const release =
-    m[1] === "deplo-agent"
-      ? await resolveAgentRelease()
-      : await resolveClusterRelease();
-  return release?.binaries[m[2] as Arch]?.url ?? null;
+  const release = await resolveAgentRelease();
+  return release?.binaries[m[1] as Arch]?.url ?? null;
 }
 
 /**
@@ -134,7 +101,7 @@ export async function pinnedBinaryUpstream(
  */
 export function servedByDeplo(
   binaries: Record<string, { url: string; sha256: string }>,
-  binary: "deplo-agent" | "deplo-cluster",
+  binary: "deplo-agent",
   base: string | null = publicBaseUrl(),
 ): Record<string, { url: string; sha256: string }> {
   if (!base?.startsWith("https://")) return binaries;

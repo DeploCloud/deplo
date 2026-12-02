@@ -124,11 +124,16 @@ export function stackRpc(
       slug: string,
       removeVolumes = false,
       reclaimVolumes: string[] = [],
-      dropSetAside = false,
     ) {
       return new Promise<{ ok: boolean; error: string }>((resolve, reject) => {
         client.destroyStack(
-          { slug, removeVolumes, reclaimVolumes, services: [], dropSetAside },
+          {
+            slug,
+            removeVolumes,
+            reclaimVolumes,
+            services: [],
+            dropSetAside: false,
+          },
           new Metadata(),
           { deadline: new Date(Date.now() + STACK_DEADLINE_MS) },
           (err, resp) =>
@@ -184,31 +189,23 @@ export function stackRpc(
       );
     },
     readStack(slug: string) {
-      return new Promise<{
-        exists: boolean;
-        yaml: string;
-        lastRanMs: number;
-        running: boolean;
-      }>((resolve, reject) => {
-        client.readStack(
-          {
-            slug,
-            removeVolumes: false,
-            reclaimVolumes: [],
-            services: [],
-            dropSetAside: false,
-          },
-          (err, resp) =>
-            err
-              ? reject(toAgentError(err))
-              : resolve({
-                  exists: resp.exists,
-                  yaml: resp.yaml,
-                  lastRanMs: Number(resp.lastRanMs ?? 0),
-                  running: resp.running ?? false,
-                }),
-        );
-      });
+      return new Promise<{ exists: boolean; yaml: string }>(
+        (resolve, reject) => {
+          client.readStack(
+            {
+              slug,
+              removeVolumes: false,
+              reclaimVolumes: [],
+              services: [],
+              dropSetAside: false,
+            },
+            (err, resp) =>
+              err
+                ? reject(toAgentError(err))
+                : resolve({ exists: resp.exists, yaml: resp.yaml }),
+          );
+        },
+      );
     },
   };
 }

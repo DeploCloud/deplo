@@ -2,7 +2,6 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -14,18 +13,14 @@ import {
 } from "./identity-test-helpers";
 import {
   SERVER_1,
-  seedApp,
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { apps } from "../db/schema/control-plane/apps";
-import { clusters } from "../db/schema/control-plane/clusters";
 import {
   clearMetricsHistory,
   recordMetricsSample,
 } from "../monitoring/history";
 import { serverUsages, type ServerMetrics } from "./monitoring";
-import { appCounts } from "./servers/workloads";
 
 let db: TestDb;
 let pg: PGlite;
@@ -46,7 +41,6 @@ after(async () => {
 beforeEach(async () => {
   clearMetricsHistory();
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table clusters restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db, {
     users: [
@@ -104,21 +98,4 @@ test("a reading older than the history window is not shown as current", async ()
   recordMetricsSample(sample(SERVER_1, Date.now() - 60 * 60_000));
   const got = await as(ADMIN, () => serverUsages([SERVER_1]));
   assert.equal(got.size, 0);
-});
-
-test("apps are counted per server and per cluster, leaving out ones being deleted", async () => {
-  await db
-    .insert(clusters)
-    .values({ id: "clu_1", name: "eu", createdAt: "2026-01-01T00:00:00.000Z" });
-  await seedApp(db, { id: "app_a", slug: "a" });
-  await seedApp(db, { id: "app_b", slug: "b" });
-  await seedApp(db, { id: "app_c", slug: "c" });
-  await db.update(apps).set({ clusterId: "clu_1" }).where(eq(apps.id, "app_b"));
-  await db
-    .update(apps)
-    .set({ deletingAt: "2026-01-01T00:00:00.000Z" })
-    .where(eq(apps.id, "app_c"));
-  const { byServer, byCluster } = await as(ADMIN, () => appCounts());
-  assert.equal(byServer.get(SERVER_1), 2);
-  assert.equal(byCluster.get("clu_1"), 1);
 });

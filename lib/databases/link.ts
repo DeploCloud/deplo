@@ -8,8 +8,6 @@ interface Placement {
   teamId: string;
   environmentId: string | null;
   serverId: string;
-  /** A loader that leaves it out gets "another server": the refusal, never the reach. */
-  clusterId?: string | null;
 }
 
 // Conventional names: DATABASE_URL (12-factor), MONGODB_URI (MongoDB's own), REDIS_URL.
@@ -28,10 +26,7 @@ export function databaseReach(
 ): DatabaseReach {
   if (app.teamId !== db.teamId) return "other-team";
   const sameNetwork = appNetwork(app) === appNetwork(db);
-  // On one cluster the name forwarders carry the name across members (ADR-0028 amendment).
-  const sameCluster = app.clusterId != null && app.clusterId === db.clusterId;
-  if (sameNetwork && (app.serverId === db.serverId || sameCluster))
-    return "internal";
+  if (sameNetwork && app.serverId === db.serverId) return "internal";
   if (db.exposedPublicly && db.exposedPort != null) return "public";
   return sameNetwork ? "other-server" : "other-environment";
 }
@@ -69,9 +64,7 @@ export function reachHint(app: Side, db: Side & Exposure): string | null {
   const target = app.place
     ? `in ${app.place}, the same environment as ${app.name}`
     : `outside any environment, like ${app.name}`;
-  const apart =
-    app.serverId !== db.serverId &&
-    !(app.clusterId != null && app.clusterId === db.clusterId);
+  const apart = app.serverId !== db.serverId;
   return `${db.name} is ${at(db.place)} and ${app.name} is ${at(app.place)}. To reach it, ${db.name} has to be ${target}${apart ? ", on the same server" : ""}, or have public access on.`;
 }
 

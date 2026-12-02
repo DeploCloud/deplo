@@ -98,7 +98,7 @@ export const INSTANCE: McpToolDef[] = [
     name: "list_experiments",
     title: "List experiments",
     description:
-      "Which new features are turned on for this Deplo: server clusters and tunnels. One that is off refuses its tools.",
+      "Which new features are turned on for this Deplo, such as tunnels. One that is off refuses its tools.",
     group: "Instance",
     requires: null,
     readOnly: true,
@@ -118,7 +118,7 @@ export const INSTANCE: McpToolDef[] = [
     name: "set_experiment",
     title: "Turn an experiment on or off",
     description:
-      "Turn a new feature on or off for every team. Refused while a cluster or tunnel still exists.",
+      "Turn a new feature on or off for every team. Refused while something still uses it, like a tunnel.",
     group: "Instance",
     requires: "instanceAdmin",
     idempotent: true,

@@ -17,14 +17,8 @@ import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import { heldLabel } from "../../backup-hold";
 import { dispatchAlert } from "../../notify/dispatch";
-import { PostgresArchive } from "../../agent/gen/agent";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
-import { POSTGRES_ARCHIVE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
-import { serverSupports } from "../../infra/agent-client/preflight";
-import {
-  AgentOfflineError,
-  mapBackupUnsupported,
-} from "../../infra/agent-client/errors";
+import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { backupServerOffline } from "./offline";
 import { unreachableMessage } from "../../infra/server-health";
 import {
@@ -43,11 +37,7 @@ import { resolveTarget, targetLabel } from "./target-descriptor";
 import { MAX_RUNS_PER_TARGET, pruneRetention } from "./retention";
 import { formatBytes } from "./format-bytes";
 import { roomForBackup } from "./room";
-import { scheduleDatabaseBundle } from "../clusters/database-bundles";
-import { outOfReachFailure } from "../clusters/reach";
-import { takeTurn } from "../clusters/copy-turns";
 import { liveCopy, nothingYetMessage, saySkippedOnce } from "./live-copy";
-import { expireSetAsideCopies } from "../apps/set-aside";
 import {
   archiveHoldsData,
   emptyArchiveMessage,
@@ -112,8 +102,6 @@ export async function executeBackup(
     appId: string | null;
     destinationId: string;
     retentionCount: number;
-    /** The schedule's runs are base backups, for as long as the database archives its change log. */
-    baseBackup?: boolean;
     /** A missed pause is no failure yet: no alert, and PauseMissedError for the scheduler to try again. */
     retryMissedPause?: boolean;
     /** The second try of a run that missed its pause. */
@@ -149,7 +137,6 @@ export async function executeBackup(
     sizeBytes: 0,
     decryptedSizeBytes: null,
     heldMs: null,
-    path: null,
     sha256: null,
     orphanedAt: null,
     status: "running",
@@ -205,11 +192,6 @@ export async function executeBackup(
     activityAppId = target.appId;
     activityDatabaseId = target.databaseId;
     targetServerId = target.serverId;
-    // A server that cannot write one keeps the dump: a failover then restores that, without the change log.
-    const base =
-      !!opts.baseBackup &&
-      !!target.archivesChangeLog &&
-      (await serverSupports(target.serverId, POSTGRES_ARCHIVE_CAPABILITY));
     objectKey = buildObjectKey({
       teamId,
       kind: opts.kind,
@@ -219,7 +201,6 @@ export async function executeBackup(
         opts.kind,
         target.dbType,
         Boolean(creds.destination.ageRecipient),
-        base,
       ),
       at: new Date(startedAt),
     });
@@ -233,35 +214,19 @@ export async function executeBackup(
       kind: opts.kind,
       database: target.database,
       project: target.project,
-      ...(base ? { archive: PostgresArchive.POSTGRES_ARCHIVE_BASE } : {}),
     };
-    // One copy at a time on each end (ADR-0043): the run waits its turn, and its row says for what.
-    const release = await takeTurn(
-      [
-        target.serverId,
-        destinationServerId(creds.destination, target.serverId),
-      ],
-      `a backup of ${label}`,
-      { signal: abort.signal, note: runId },
-    );
-    try {
-      failure = abort.signal.aborted
-        ? "canceled"
-        : await roomForBackup(creds, transport, target.targetId);
-      if (!failure) {
-        result = await backupToDestination(
-          creds,
-          transport,
-          objectKey,
-          abort.signal,
-        );
-        heldMs = result.heldMs || null;
-        if (!result.ok)
-          failure = result.error || "the agent reported a failed backup";
-        nothingYet = !!live?.runs && result.error === AGENT_NO_VOLUME_FILE;
-      }
-    } finally {
-      release();
+    failure = await roomForBackup(creds, transport, target.targetId);
+    if (!failure) {
+      result = await backupToDestination(
+        creds,
+        transport,
+        objectKey,
+        abort.signal,
+      );
+      heldMs = result.heldMs || null;
+      if (!result.ok)
+        failure = result.error || "the agent reported a failed backup";
+      nothingYet = !!live?.runs && result.error === AGENT_NO_VOLUME_FILE;
     }
 
     if (
@@ -299,12 +264,7 @@ export async function executeBackup(
   } catch (e) {
     // A server that dropped away mid-run is offline: say which, never the transport's words.
     const offline = unreachableMessage(e);
-    const down = e instanceof AgentOfflineError ? e.serverId : targetServerId;
     failure =
-      (offline &&
-        (await outOfReachFailure(down, "take this backup").catch(
-          () => null,
-        ))) ??
       (await backupServerOffline(e, targetServerId).catch(() => null)) ??
       offline ??
       (mapBackupUnsupported(e) as Error).message;
@@ -356,7 +316,6 @@ export async function executeBackup(
           sizeBytes: result!.sizeBytes,
           decryptedSizeBytes: result!.decryptedSizeBytes || null,
           heldMs,
-          path: result!.path ?? null,
           sha256: result!.sha256 || null,
           finishedAt,
         };
@@ -402,10 +361,6 @@ export async function executeBackup(
   }
   if (gone) throw new Error(`Backup of ${label} stopped: ${failure}`);
 
-  // A database on a cluster fails over from its latest backup: its leader learns of this one now (#202).
-  if (!failure && opts.kind === "database" && opts.databaseId)
-    scheduleDatabaseBundle(opts.databaseId);
-
   const retry = !!opts.retryMissedPause && missedPause(failure);
   await recordActivity(
     "backup",
@@ -434,8 +389,6 @@ export async function executeBackup(
     appId: activityAppId,
   });
 
-  // Each backup of a cluster App also clears what its servers set aside of it long ago.
-  if (activityAppId) await expireSetAsideCopies(activityAppId).catch(() => {});
   if (failure) throw new Error(failure);
   return finished;
 }

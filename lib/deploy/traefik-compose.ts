@@ -19,17 +19,7 @@ export const PANEL_CONFIG = "deplo-panel";
 
 export const DEFAULT_CERT_CONFIG = "deplo-default-cert";
 
-export const RELAY_CONFIG = "deplo-cluster-relay";
-
-export const ANSWER_CONFIG = "deplo-answer";
-
-export const OUR_CONFIGS = [
-  CERT_CONFIG,
-  PANEL_CONFIG,
-  DEFAULT_CERT_CONFIG,
-  RELAY_CONFIG,
-  ANSWER_CONFIG,
-];
+export const OUR_CONFIGS = [CERT_CONFIG, PANEL_CONFIG, DEFAULT_CERT_CONFIG];
 
 export const DEPLO_DYNAMIC_DIR = "/deplo-dynamic";
 

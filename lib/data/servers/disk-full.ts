@@ -1,20 +1,19 @@
 import "server-only";
 
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { connectAgent } from "../../infra/agent-client/connect";
+import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { clusterAppReplicas } from "../../db/schema/control-plane/clusters";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { getMetricsHistory } from "../../monitoring/history";
 import { formatBytes } from "../backups/format-bytes";
-import { appDisk } from "../../apps/failover-copy";
 import { loadAppGraph } from "../app-graph-load";
 import { appOwnVolumeNames } from "../project-backup-descriptor";
 import { recordActivity } from "../activity";
-import { volumeBytes } from "../clusters/data-size";
 import { nowIso } from "../../ids";
 
-// A disk past 90% used, whatever filled it, is said on its server's row and page and once in Activity (ADR-0043).
+// A disk past 90% used, whatever filled it, is said on its server's row and page and once in Activity.
 export const DISK_FULL_PCT = 90;
 /** Back under this, it is said again the next time it passes DISK_FULL_PCT. */
 const DISK_CLEAR_PCT = 88;
@@ -25,7 +24,19 @@ interface Holder {
   teamId: string;
 }
 
-/** What takes a server's disk, biggest first: its Apps' volumes and the copies it keeps of other servers' Apps. */
+/** What the volumes hold together on that server; 0 when it cannot say. */
+async function volumeBytes(serverId: string, names: string[]): Promise<number> {
+  const conn = await connectAgent(serverId);
+  try {
+    const hello = await conn.hello();
+    if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return 0;
+    return (await conn.volumeSizes(names)).bytes;
+  } finally {
+    conn.close();
+  }
+}
+
+/** What takes a server's disk, biggest first: its Apps' volumes. */
 async function biggestOn(serverId: string): Promise<Holder[]> {
   const out: Holder[] = [];
   const db = getDb();
@@ -35,33 +46,12 @@ async function biggestOn(serverId: string): Promise<Holder[]> {
     .where(eq(appsTable.serverId, serverId));
   for (const { id } of running) {
     const app = await loadAppGraph(id);
-    if (!app || appDisk(app) !== "volume") continue;
+    if (!app) continue;
     const names = appOwnVolumeNames(app);
     if (names.length === 0) continue;
     const bytes = await volumeBytes(serverId, names).catch(() => 0);
     if (bytes > 0) out.push({ name: app.name, bytes, teamId: app.teamId });
   }
-  const copies = await db
-    .select({
-      name: appsTable.name,
-      teamId: appsTable.teamId,
-      bytes: clusterAppReplicas.bytes,
-    })
-    .from(clusterAppReplicas)
-    .innerJoin(appsTable, eq(appsTable.id, clusterAppReplicas.appId))
-    .where(
-      and(
-        eq(clusterAppReplicas.serverId, serverId),
-        eq(clusterAppReplicas.role, "receiving"),
-      ),
-    );
-  for (const c of copies)
-    if (c.bytes > 0)
-      out.push({
-        name: `a copy of ${c.name}`,
-        bytes: c.bytes,
-        teamId: c.teamId,
-      });
   return out.sort((a, b) => b.bytes - a.bytes);
 }
 

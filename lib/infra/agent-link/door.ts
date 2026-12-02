@@ -173,11 +173,7 @@ async function holdLink(
       return void ws.close(LINK_CLOSE.copied, "identity in use");
     }
     if (ws.readyState !== ws.OPEN) return;
-    if (still.kind === "next" && (await promoteNextCert(serverId, fingerprint)))
-      // A rotation cut halfway: the retired key is cut off at every cluster relay now, as a whole one does.
-      void import("../../data/clusters/relay").then((m) =>
-        m.pushRostersForServer(serverId),
-      );
+    if (still.kind === "next") await promoteNextCert(serverId, fingerprint);
     // As the door admits it, before anyone hears it come up (ADR-0041).
     await recordFirstLink(serverId);
     await recordLinkOrigin(

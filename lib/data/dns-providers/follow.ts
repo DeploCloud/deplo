@@ -5,7 +5,6 @@ import { and, eq } from "drizzle-orm";
 import * as cloudflare from "../../cloudflare/tunnel-api";
 import { getDb } from "../../db/client";
 import {
-  appTunnelDomains,
   dnsProviderTunnels,
   domainDnsRecords,
 } from "../../db/schema/control-plane/dns-providers";
@@ -14,7 +13,6 @@ import { servers } from "../../db/schema/control-plane/servers";
 import { messageOf } from "../../utils";
 import { recordActivity } from "../activity";
 import { loadAppGraph } from "../app-graph-load";
-import { healAppTunnelIngress } from "../clusters/app-tunnel";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { withKeyedLock } from "../keyed-mutex";
 import {
@@ -67,16 +65,12 @@ export async function followAppServer(
       recordId: domainDnsRecords.recordId,
       tunnelId: domainDnsRecords.tunnelId,
       created: domainDnsRecords.created,
-      ownTunnel: appTunnelDomains.domainId,
     })
     .from(domains)
     .innerJoin(domainDnsRecords, eq(domainDnsRecords.domainId, domains.id))
-    .leftJoin(appTunnelDomains, eq(appTunnelDomains.domainId, domains.id))
     .where(and(eq(domains.appId, appId), eq(domains.tunnel, true)));
   const reroute = new Set<string>();
   for (const d of rows) {
-    // The App's own tunnel runs wherever it does.
-    if (d.ownTunnel) continue;
     // A path of another App's hostname is served from wherever that App runs.
     if ((await hostnameOwner(d.name))?.id !== d.id) continue;
     try {
@@ -188,8 +182,7 @@ export async function reconcileTunnelDomains(): Promise<void> {
     }));
     for (const p of problems) console.warn(`[tunnel] ${appId}: ${p}`);
   }
-  const healed =
-    (await healServerTunnelIngress()) + (await healAppTunnelIngress());
+  const healed = await healServerTunnelIngress();
   if (healed > 0)
     console.log(
       `[deplo] put back the routes of ${healed} Cloudflare Tunnel(s)`,

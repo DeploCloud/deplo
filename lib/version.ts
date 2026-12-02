@@ -11,15 +11,6 @@ export const DEPLO_DEV_BUILD: boolean = process.env.DEPLO_DEV_BUILD === "1";
 export const AGENT_VERSION: string = agentPin.agent;
 export const AGENT_MIN_VERSION: string = agentPin.agentMin;
 
-// The deplo-cluster binary the agent installs, and its floor (ADR-0043). Empty until the first release exists.
-export const CLUSTER_VERSION: string = agentPin.cluster;
-export const CLUSTER_MIN_VERSION: string = agentPin.clusterMin;
-
-/** Whether `v` (default: this panel's pin) names a release; an empty or unparseable pin is "unpinned". */
-export function clusterPinned(v: string = CLUSTER_VERSION): boolean {
-  return parseSemver(v) !== null;
-}
-
 // ADR-0041: whether this release is an update stop, and the stop an instance must pass to install it.
 export const UPDATE_STOP: boolean = agentPin.updateStop;
 export const REQUIRED_STOP: string | null =
@@ -143,12 +134,6 @@ export function versionAtLeast(version: string, min: string): boolean {
 
 // The first agent release that links (ADR-0040): a fixed fact, never moved with `agentMin`.
 export const AGENT_LINK_VERSION = "0.5.1-canary.10";
-
-// The first agent release that keeps to the fence its cluster leader gives it: a fixed fact too.
-export const AGENT_SHORT_FENCE_VERSION = "0.5.3-canary.5";
-
-// The first agent release that kills a fenced stack's containers all at once, done 11 s after its lease ran out.
-export const AGENT_QUICK_STOP_VERSION = "0.5.3-canary.43";
 
 /** What a Deplo with floor `min` can do with a server's agent: use it, update it, wait for it to connect, or for a reinstall. */
 export type AgentReach = "usable" | "updatable" | "unlinked" | "reinstall";

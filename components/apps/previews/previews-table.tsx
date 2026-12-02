@@ -59,7 +59,7 @@ import type { AppPreviewDTO } from "@/lib/data/previews";
 import { gitProfileUrl, timeAgo } from "@/lib/utils";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 
-/** What a preview's row says it is doing; `offline` is one whose server, a member of the App's cluster, stopped. */
+/** What a preview's row says it is doing; `offline` is one whose server stopped. */
 // What brings an offline preview back besides the next push.
 export function RedeployPreviewLabel() {
   return (
@@ -97,12 +97,7 @@ export function PreviewStatus({
   return (
     <StatusBadge
       status={p.status}
-      labels={{
-        offline:
-          p.offlineReason === "server_emptied"
-            ? "Offline: its server was removed from the cluster"
-            : "Offline: its server stopped",
-      }}
+      labels={{ offline: "Offline: its server stopped" }}
     />
   );
 }

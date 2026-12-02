@@ -18,7 +18,6 @@ import {
   destroyStackOn,
 } from "../volume-migration";
 import { withKeyedLock } from "../keyed-mutex";
-import { getServerById } from "../servers/roster";
 import { databaseHostClash, hostNameClaims } from "../host-name-claims";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import {
@@ -34,24 +33,10 @@ import { assertNotProvisioning, mountsFor, requireDatabase } from "./rows";
 import {
   databasePassword,
   dbVolumeHostName,
-  databaseStackYaml,
+  renderDatabaseStackYaml,
   rerouteRequest,
 } from "./stack";
-import { redeployArchs } from "../clusters/architectures";
-import { dropFailoverBundle } from "../clusters/bundles";
-import { assertServerNotInCluster } from "../clusters/members";
-import {
-  askLeaderToPlace,
-  clearPlacement,
-  recordPlacement,
-} from "../clusters/placement";
-import { assertMemberTakes } from "../clusters/member-choice";
-import { placeAtLeaderFirst } from "../clusters/leader-sync";
-import { resolveTeamCluster } from "../clusters/roster";
-import { ensureFailoverBackup } from "./failover";
-import { dropStandbyCopy, endStandby, syncStandbySoon } from "./standby";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
-import type { Cluster } from "../../types/cluster";
 
 interface UpdateDatabaseInput {
   exposedPublicly: boolean;
@@ -64,62 +49,6 @@ export function updateDatabase(
   input: UpdateDatabaseInput,
 ): Promise<void> {
   return writeDatabasePlacement(id, input);
-}
-
-/** Places a database on a cluster: the leader picks the member, the database moves there like a server move. */
-export async function moveDatabaseToCluster(
-  id: string,
-  clusterId: string,
-  serverId?: string | null,
-): Promise<void> {
-  const { membership } = await requireCapability("configure_databases");
-  const cluster = await resolveTeamCluster(membership.teamId, clusterId);
-  const db = await requireDatabase(id, membership.teamId);
-  const on = db.clusterId === cluster.id;
-  if (on && (!serverId || db.serverId === serverId)) return;
-  assertNotProvisioning(db, "moving it");
-  const limitMb = db.resources?.memoryMb ?? 0;
-  const archs = await redeployArchs("database", id);
-  // A refusal throws here, before anything stops.
-  if (serverId)
-    await assertMemberTakes(cluster, serverId, {
-      id,
-      name: db.name,
-      limitMb,
-      archs,
-      on: on ? db.serverId : null,
-    });
-  const member =
-    serverId ??
-    (await askLeaderToPlace(cluster, {
-      kind: "database",
-      id,
-      name: db.name,
-      environmentId: db.environmentId,
-      limitMb,
-      archs,
-    }));
-  await writeDatabasePlacement(
-    id,
-    {
-      exposedPublicly: db.exposedPublicly,
-      exposedPort: db.exposedPort ?? undefined,
-      serverId: member,
-    },
-    cluster,
-  );
-  await recordPlacement({
-    clusterId: cluster.id,
-    kind: "database",
-    workloadId: id,
-    members: [member],
-    epoch: cluster.leaderEpoch,
-  });
-  await ensureFailoverBackup({
-    ...db,
-    serverId: member,
-    clusterId: cluster.id,
-  });
 }
 
 /** Who writes, with every gate already answered: built by the gated door, or by Deplo for its own moves. */
@@ -136,7 +65,6 @@ interface PlacementWriter {
 async function writeDatabasePlacement(
   id: string,
   input: UpdateDatabaseInput,
-  cluster?: Cluster,
 ): Promise<void> {
   const { teamId } = (await requireCapability("configure_databases"))
     .membership;
@@ -145,19 +73,13 @@ async function writeDatabasePlacement(
   const load = () => requireDatabase(id, teamId);
   const db = await load();
   const targetId = input.serverId ?? db.serverId;
-  // A member follows its cluster's sharing: the one the leader named, or the one the database is on.
-  const viaCluster =
-    cluster != null || (db.clusterId != null && targetId === db.serverId);
-  const targetServer = viaCluster
-    ? await getServerById(targetId)
-    : await resolveTeamServer(teamId, targetId);
-  if (!targetServer) throw new Error("Server not found");
-  await applyDatabasePlacement(
-    id,
-    input,
-    { teamId, actor: (await getCurrentUser())!.name, load, targetServer },
-    cluster,
-  );
+  const targetServer = await resolveTeamServer(teamId, targetId);
+  await applyDatabasePlacement(id, input, {
+    teamId,
+    actor: (await getCurrentUser())!.name,
+    load,
+    targetServer,
+  });
 }
 
 // Ungated: the caller holds the gate, or is Deplo itself. No resolver reaches this but through writeDatabasePlacement.
@@ -165,13 +87,11 @@ async function applyDatabasePlacement(
   id: string,
   input: UpdateDatabaseInput,
   who: PlacementWriter,
-  cluster?: Cluster,
 ): Promise<void> {
   const { teamId, actor, load, targetServer } = who;
   const db = await load();
   const exposed = input.exposedPublicly;
   const movingFrom = targetServer.id !== db.serverId ? db.serverId : null;
-  if (movingFrom && !cluster) await assertServerNotInCluster(targetServer.id);
   if (movingFrom) {
     const clash = databaseHostClash(
       db.host,
@@ -208,8 +128,6 @@ async function applyDatabasePlacement(
   )
     return;
 
-  // The copy goes before its database moves: it may sit on the very server the database is headed for.
-  if (movingFrom && db.standby) await dropStandbyCopy(db);
   let moveWarning: string | null = null;
   await withKeyedLock(id, async () => {
     const cur = await load();
@@ -225,12 +143,9 @@ async function applyDatabasePlacement(
         dbName: cur.dbName,
       }),
     );
-    // Rendered for where it will be: arriving on a cluster starts archiving a Postgres change log, leaving stops it.
-    const clusterId = movingFrom ? (cluster?.id ?? null) : cur.clusterId;
-    const yaml = await databaseStackYaml(
+    const yaml = renderDatabaseStackYaml(
       {
         ...cur,
-        clusterId,
         exposedPublicly: exposed,
         exposedPort: newExposedPort,
       },
@@ -266,9 +181,6 @@ async function applyDatabasePlacement(
             `The move was rolled back - the database is still on its original server.`,
         );
       }
-      // Inside a cluster the leader goes first: the new server's lease names the database before it starts there.
-      if (cluster && cur.clusterId === cluster.id)
-        await placeAtLeaderFirst(cluster, "database", id, targetServer.id);
       try {
         await startStackOn(targetServer.id, cur.host);
       } catch (e) {
@@ -304,8 +216,6 @@ async function applyDatabasePlacement(
       .update(databasesTable)
       .set({
         serverId: targetServer.id,
-        ...(movingFrom ? { clusterId } : {}),
-        ...(clusterId ? {} : { walArchivedAt: null }),
         exposedPublicly: exposed,
         exposedPort: newExposedPort,
         connectionStringEnc: connEnc,
@@ -314,25 +224,12 @@ async function applyDatabasePlacement(
     publishDatabaseChanged(id);
   });
   if (moveWarning) console.warn(`[databases] ${moveWarning}`);
-  if (movingFrom && db.standby) {
-    if (cluster) syncStandbySoon(id);
-    else await endStandby(id);
-  }
-  if (movingFrom && db.clusterId && !cluster) {
-    await clearPlacement("database", id);
-    await dropFailoverBundle(id, db.clusterId, "database").catch(() => {});
-  }
-  // A move inside the cluster names the server only; arriving on it names both.
-  const where =
-    cluster && db.clusterId !== cluster.id
-      ? `cluster ${cluster.name}, now on ${targetServer.name}`
-      : targetServer.name;
   await recordActivity(
     "database",
     movingFrom
       ? moveWarning
-        ? `Moved database ${db.name} to ${where} (warning: ${moveWarning})`
-        : `Moved database ${db.name} to ${where}` +
+        ? `Moved database ${db.name} to ${targetServer.name} (warning: ${moveWarning})`
+        : `Moved database ${db.name} to ${targetServer.name}` +
           (who.why ? `: ${who.why}` : "")
       : exposed
         ? `Exposed database ${db.name} on port ${newExposedPort}`
@@ -345,48 +242,6 @@ async function applyDatabasePlacement(
     { serverChange: Boolean(movingFrom) },
   );
   await markLinkedAppsPending(db.id);
-}
-
-/**
- * Deplo itself moving a cluster database to another member of its cluster, as emptying a server does.
- * No Capability is read: the caller holds the gate. The database stays on the cluster.
- */
-export async function relocateClusterDatabase(
-  id: string,
-  cluster: Cluster,
-  serverId: string,
-  why: string,
-): Promise<void> {
-  const [row] = await getDb()
-    .select({
-      teamId: databasesTable.teamId,
-      clusterId: databasesTable.clusterId,
-      exposedPublicly: databasesTable.exposedPublicly,
-      exposedPort: databasesTable.exposedPort,
-    })
-    .from(databasesTable)
-    .where(eq(databasesTable.id, id))
-    .limit(1);
-  if (!row || row.clusterId !== cluster.id)
-    throw new Error("Database not found");
-  const targetServer = await getServerById(serverId);
-  if (!targetServer) throw new Error("Server not found");
-  await applyDatabasePlacement(
-    id,
-    {
-      exposedPublicly: row.exposedPublicly,
-      exposedPort: row.exposedPort ?? undefined,
-      serverId,
-    },
-    {
-      teamId: row.teamId,
-      actor: "Deplo",
-      load: () => loadForDeplo(id),
-      targetServer,
-      why,
-    },
-    cluster,
-  );
 }
 
 /** An instance admin moving a database off a server being removed: it stays its team's, on a server the team can use. */

@@ -105,14 +105,10 @@ export async function verifyDomain(
     "manage_domains",
   );
 
-  const clusterId = dom.answersEverywhere
-    ? (await loadAppGraph(dom.appId))?.clusterId
-    : null;
-  const status = clusterId
-    ? await (
-        await import("../clusters/answer-dns")
-      ).answerDomainStatus(dom.name, clusterId)
-    : await checkDomainDns(dom.name, await appServerAddresses(dom.appId));
+  const status = await checkDomainDns(
+    dom.name,
+    await appServerAddresses(dom.appId),
+  );
   // A check only ever adds a route: a domain served already keeps it, whatever the DNS says now.
   const ssl = dom.ssl || isRoutableDomain({ status, proxied: dom.proxied });
   // Already routed behind Cloudflare: what it does to the live route decides, not the DNS alone.
@@ -160,7 +156,6 @@ export async function sweepDomainDns(): Promise<void> {
       slug: appsTable.slug,
       appName: appsTable.name,
       proxied: domainsTable.proxied,
-      answersEverywhere: domainsTable.answersEverywhere,
     })
     .from(domainsTable)
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
@@ -169,8 +164,6 @@ export async function sweepDomainDns(): Promise<void> {
   const targets = new Map<string, Promise<DnsTargets>>();
   for (const row of rows) {
     if (row.proxied) continue;
-    // It names every server of its cluster, not the App's one: the cluster's own check keeps it (ADR-0048).
-    if (row.answersEverywhere) continue;
     try {
       if (!targets.has(row.appId))
         targets.set(row.appId, appServerAddresses(row.appId));
