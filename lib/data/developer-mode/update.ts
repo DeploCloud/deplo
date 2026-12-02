@@ -12,6 +12,17 @@ import {
 } from "./builds";
 import { developerMode } from "./settings";
 
+let devBuild = DEPLO_DEV_BUILD;
+
+export function __setDevBuildForTest(on: boolean = DEPLO_DEV_BUILD): void {
+  devBuild = on;
+}
+
+/** A developer-mode build with the mode now off: the newest release is the way back, whatever its version. */
+export async function leavingDevBuild(): Promise<boolean> {
+  return devBuild && !(await developerMode()).enabled;
+}
+
 interface DevView {
   enabled: boolean;
   branch: string;
@@ -23,7 +34,7 @@ interface DevView {
 // Read while developer mode is on, or while Deplo runs a build of it: releases then compare by date.
 async function devView(init: RequestInit): Promise<DevView | null> {
   const mode = await developerMode();
-  if (!mode.enabled && !DEPLO_DEV_BUILD) return null;
+  if (!mode.enabled && !devBuild) return null;
   const listed = mode.enabled
     ? await listDevBuilds(mode.branch, init).catch((e: unknown) => ({
         error: e instanceof Error ? e.message : "Could not read the commits",
@@ -39,9 +50,10 @@ async function devView(init: RequestInit): Promise<DevView | null> {
   };
 }
 
-// On a dev build, a release published before its commit is older code, whatever its version says.
+// While developer mode is on, a release published before the running commit is older code.
 const olderRelease = (view: DevView, publishedAt: string | null) =>
-  DEPLO_DEV_BUILD &&
+  devBuild &&
+  view.enabled &&
   view.at !== null &&
   Date.parse(publishedAt ?? "") <= Date.parse(view.at);
 
@@ -94,7 +106,7 @@ export async function withDevReleases(
   const view = await devView(init);
   if (!view) return releases;
   const listed = releases.map((r) =>
-    DEPLO_DEV_BUILD
+    devBuild
       ? {
           ...r,
           current: false,
@@ -104,7 +116,7 @@ export async function withDevReleases(
   );
   if (!view.enabled) return listed;
   const newer = newerBuilds(view.builds, { sha: DEPLO_COMMIT, at: view.at });
-  const running = DEPLO_DEV_BUILD
+  const running = devBuild
     ? view.builds.filter((b) => b.sha === DEPLO_COMMIT)
     : [];
   const commits = [...newer, ...running].map((b): DeploRelease => ({
@@ -115,7 +127,7 @@ export async function withDevReleases(
     body: b.message.split("\n").slice(1).join("\n").trim(),
     prerelease: false,
     dev: true,
-    current: b.sha === DEPLO_COMMIT && DEPLO_DEV_BUILD,
+    current: b.sha === DEPLO_COMMIT && devBuild,
     available: b.sha !== DEPLO_COMMIT,
   }));
   return [...listed, ...commits].sort(

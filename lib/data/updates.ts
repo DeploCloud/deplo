@@ -34,7 +34,11 @@ import {
   type UpdateStopInfo,
 } from "./update-stops/decision";
 import type { DevUpdate } from "./developer-mode/builds";
-import { withDevMode, withDevReleases } from "./developer-mode/update";
+import {
+  leavingDevBuild,
+  withDevMode,
+  withDevReleases,
+} from "./developer-mode/update";
 
 export type { DevUpdate, UpdateStopInfo };
 
@@ -219,7 +223,7 @@ async function checkReleases(
     publishedAt:
       typeof json.published_at === "string" ? json.published_at : null,
   };
-  if (!isNewer(tag, found.current)) return newest;
+  if (!isNewer(tag, found.current) && !(await leavingDevBuild())) return newest;
   // Read from the newest release, which names the floor whether or not Update can install it yet.
   const floor = (await readReleaseDeclaration(tag, init))?.securityFloor;
   if (floor && isNewer(floor, found.current))
@@ -317,7 +321,9 @@ export async function listDeploReleases(): Promise<{
           dev: false,
           current: bareVersion(tag) === DEPLO_VERSION,
           available:
-            next !== null && isNewer(tag, current) && !isNewer(tag, next),
+            next !== null &&
+            (versionTag(tag) === next ||
+              (isNewer(tag, current) && !isNewer(tag, next))),
         };
       })
       .filter((r): r is DeploRelease => r !== null)

@@ -13,13 +13,16 @@ import {
   TEAM_A,
 } from "../identity-test-helpers";
 import { setExperiment } from "../experiments";
+import { DEPLO_VERSION } from "../../version";
 import {
   applyDeploUpdate,
   getUpdateInfo,
+  listDeploReleases,
   updateTarget,
   type UpdateInfo,
 } from "../updates";
 import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
+import { __setDevBuildForTest } from "./update";
 import {
   developerMode,
   setDeveloperMode,
@@ -287,6 +290,38 @@ describe("developer mode", () => {
         capture.calls.some((c) => c.url.includes("lint.yml/runs?branch=main")),
       );
     } finally {
+      capture.restore();
+    }
+  });
+
+  test("a dev build with developer mode off is offered the newest release, whatever its version", async () => {
+    await asUser(ADMIN, () => setExperiment("canary", true));
+    let tag = `v${DEPLO_VERSION}`;
+    const capture = captureFetch((url) =>
+      url.includes("/releases?")
+        ? json([{ tag_name: tag, published_at: "2020-01-01T00:00:00Z" }])
+        : url.includes("raw.githubusercontent.com")
+          ? json({ version: DEPLO_VERSION, deplo: {} })
+          : json([]),
+    );
+    __setDevBuildForTest(true);
+    try {
+      assert.equal((await getUpdateInfo()).next, tag);
+      const { releases } = await asUser(ADMIN, listDeploReleases);
+      assert.deepEqual(
+        releases.map((r) => [r.tag, r.available, r.current]),
+        [[tag, true, false]],
+      );
+      tag = "v0.0.1";
+      assert.equal((await getUpdateInfo()).next, tag);
+
+      await asUser(ADMIN, () => setDeveloperMode(true));
+      assert.equal((await getUpdateInfo()).next, null);
+      await asUser(ADMIN, () => setDeveloperMode(false));
+      __setDevBuildForTest(false);
+      assert.equal((await getUpdateInfo()).next, null);
+    } finally {
+      __setDevBuildForTest();
       capture.restore();
     }
   });
