@@ -16,7 +16,6 @@ import { seedApp, SERVER_1 } from "../app-graph-test-helpers";
 import {
   MEMBERS,
   FP,
-  asAdmin,
   clusterOf,
   db,
   dissolveHarness,
@@ -32,7 +31,7 @@ import {
   __setProxyProbesForTest,
   proxyRollTiming,
 } from "./proxy-roll";
-import { addClusterDnsZone } from "./zone-settings";
+import { seedClusterZone } from "./zone-test-helpers";
 
 // ADR-0049: a cluster member's proxy restarts alone, out of its zone's answers until it serves again.
 dissolveHarness();
@@ -94,7 +93,7 @@ async function zoned() {
     answersEverywhere: true,
     createdAt: nowIso(),
   });
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   await syncClusterZone(eu.id);
   return eu;
 }

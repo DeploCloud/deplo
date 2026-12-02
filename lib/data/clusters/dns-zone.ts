@@ -15,6 +15,7 @@ import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import {
   chooseNameServers,
   delegationRecords,
+  nameServerCount,
   renderClusterZone,
   zoneTarget,
   type NameServerChoice,
@@ -24,6 +25,7 @@ import { zoneCovers } from "../../dns-zone";
 import { GEO_STALE_MONTHS, geoAgeMonths, shippedGeo } from "../../geo/shipped";
 import { nowIso } from "../../ids";
 import { setClusterZone } from "../../infra/agent-client/cluster-host";
+import { lastHeardAt, serverAnswers } from "../../infra/agent-link/registry";
 import { AgentClusterZoneUnsupportedError } from "../../infra/agent-client/errors";
 import { requireInstanceAdmin } from "../../membership";
 import { messageOf } from "../../utils";
@@ -211,6 +213,23 @@ export function nativeZoneOf<Z extends { id: string; name: string }>(
   return inside ?? zones.find((z) => z.id === d.zoneId) ?? null;
 }
 
+// A name server Deplo has not heard this long is replaced, its records in Cloudflare with it.
+export const NAME_SERVER_LOST_MS = 30_000;
+
+function nameServerLost(serverId: string): boolean {
+  if (serverAnswers(serverId) !== false) return false;
+  const heard = lastHeardAt(serverId);
+  return heard === null || Date.now() - heard > NAME_SERVER_LOST_MS;
+}
+
+/** Some cluster's name server went silent: the zone pass runs now rather than at its next minute. */
+export async function nameServerGone(): Promise<boolean> {
+  const rows = await getDb()
+    .select({ serverId: clusterNameServers.serverId })
+    .from(clusterNameServers);
+  return rows.some((r) => nameServerLost(r.serverId));
+}
+
 export async function currentChoice(
   clusterId: string,
 ): Promise<NameServerChoice[]> {
@@ -370,11 +389,13 @@ export async function syncClusterZone(clusterId: string): Promise<void> {
             eligible:
               m.fingerprint != null &&
               !m.emptying &&
+              !nameServerLost(m.serverId) &&
               m.v4.length + m.v6.length > 0 &&
               st?.serving === true &&
               st.state !== "unsupported",
           };
         }),
+        nameServerCount(members.length),
       );
     };
     const send = async (choice: NameServerChoice[]) => {
@@ -542,10 +563,11 @@ export async function reconcileClusterZones(): Promise<void> {
     .selectDistinct({ id: clusterZoneStates.clusterId })
     .from(clusterZoneStates))
     ids.add(r.id);
+  const { keepOneClusterZone } = await import("./zone-settings");
   for (const id of ids)
-    await syncClusterZone(id).catch((e) =>
-      console.warn(`[cluster-zone] ${id}: ${messageOf(e)}`),
-    );
+    await withKeyedLock(`cluster-zone:${id}`, () => keepOneClusterZone(id))
+      .then(() => syncClusterZone(id))
+      .catch((e) => console.warn(`[cluster-zone] ${id}: ${messageOf(e)}`));
 }
 
 /** The cluster's zones, the records to add for each, its name servers and how every server answers. */

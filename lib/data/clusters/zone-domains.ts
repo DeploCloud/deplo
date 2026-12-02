@@ -112,7 +112,7 @@ export async function setDomainDnsZone(
       );
     if (!zoneCovers(zone.name, d.name) && (await apexCheck(d.name)))
       throw new Error(
-        `${d.name} is a bare domain, and DNS gives no way to point one at another name. Add ${d.name} itself as a zone of the cluster, or use an ALIAS record at a DNS provider that offers one.`,
+        `${d.name} is a bare domain, and DNS gives no way to point one at another name. Use an ALIAS record at a DNS provider that offers one, or a CNAME at Cloudflare, which flattens it.`,
       );
     zoneName = zone.name;
     // Its record is Deplo's in Cloudflare: pointed at the zone there, DNS only, with its certificate's CNAME.

@@ -1,11 +1,8 @@
 import { builder } from "../builder";
 import { clusterDnsView } from "@/lib/data/clusters/dns-zone";
 import {
-  addClusterDnsZone,
   checkClusterDnsZone,
   placeClusterServer,
-  removeClusterDnsZone,
-  renameClusterDnsZone,
   setClusterDnsTimes,
 } from "@/lib/data/clusters/zone-settings";
 import {
@@ -336,33 +333,6 @@ builder.queryFields((t) => ({
 }));
 
 builder.mutationFields((t) => ({
-  addClusterDnsZone: t.string({
-    authScopes: { instanceAdmin: true },
-    description:
-      "Lets a cluster's servers answer for a DNS zone (go.example.com), once it is delegated to them where the domain was bought. Returns the zone's id.",
-    args: {
-      clusterId: t.arg.string({ required: true }),
-      name: t.arg.string({ required: true }),
-    },
-    resolve: (_r, { clusterId, name }) => addClusterDnsZone(clusterId, name),
-  }),
-  renameClusterDnsZone: t.string({
-    authScopes: { instanceAdmin: true },
-    description:
-      "Gives a cluster's DNS zone another name. The domains pointed into it follow: Deplo rewrites the records it keeps in Cloudflare, and says which ones a person must change. Refused while a name inside the old zone is in use. Returns the cluster's id.",
-    args: {
-      id: t.arg.string({ required: true }),
-      name: t.arg.string({ required: true }),
-    },
-    resolve: (_r, { id, name }) => renameClusterDnsZone(id, name),
-  }),
-  removeClusterDnsZone: t.string({
-    authScopes: { instanceAdmin: true },
-    description:
-      "Stops a cluster answering for a DNS zone. Returns the cluster's id.",
-    args: { id: t.arg.string({ required: true }) },
-    resolve: (_r, { id }) => removeClusterDnsZone(id),
-  }),
   setClusterDnsTimes: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
