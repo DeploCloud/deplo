@@ -18,20 +18,25 @@ import {
 
 export const ZONE_RECORD_COMMENT = "Deplo cluster zone";
 const APP_RECORD_COMMENT = "Deplo app";
-const DELEGATION_TTL = 3600;
+// Short, so a name server replaced after its server goes silent reaches resolvers within a minute.
+export const DELEGATION_TTL = 60;
 const ROUTING = ["A", "AAAA", "CNAME"];
 
-/** The first of cluster, cluster-2, ... under the connected zone that no record and no cluster's zone uses. */
+/** The first of label, label-2, ... under the connected zone that no record and no cluster's zone uses. */
 export async function freeZoneName(
   provider: ProviderSecret,
   parent: string,
+  label: string,
+  /** The cluster's own zone, which may keep its name. */
+  own?: string,
 ): Promise<string> {
   const records = await cloudflare.zoneDnsRecords(
     provider.token,
     provider.zoneId,
   );
   for (let i = 1; i <= 20; i++) {
-    const name = `${i === 1 ? "cluster" : `cluster-${i}`}.${parent}`;
+    const name = `${i === 1 ? label : `${label}-${i}`}.${parent}`;
+    if (name === own) return name;
     if (records.some((r) => r.name === name || r.name.endsWith(`.${name}`)))
       continue;
     const [clash] = await getDb()
@@ -48,7 +53,7 @@ export async function freeZoneName(
     if (!clash) return name;
   }
   throw new Error(
-    `Every name from cluster to cluster-20 under ${parent} is already used. Add the cluster's DNS zone in its settings with a name of your own.`,
+    `Every name from ${label} to ${label}-20 under ${parent} is already used. Give the cluster another name.`,
   );
 }
 
@@ -83,16 +88,29 @@ export async function syncZoneDelegation(
       if (foreign)
         return `${name} has a ${foreign.type} record in Cloudflare that Deplo did not write (${foreign.content}). Delete it there.`;
       const here = want.filter((w) => w.name === name);
-      for (const w of here)
-        if (!ours.some((r) => r.type === w.type && r.content === w.value))
-          await cloudflare.createDnsRecord(provider.token, provider.zoneId, {
-            type: w.type,
-            name,
-            content: w.value,
-            ...(w.type === "NS" ? {} : { proxied: false }),
-            ttl: DELEGATION_TTL,
-            comment: ZONE_RECORD_COMMENT,
-          });
+      for (const w of here) {
+        const same = ours.find(
+          (r) => r.type === w.type && r.content === w.value,
+        );
+        if (same?.ttl === DELEGATION_TTL) continue;
+        // Cloudflare refuses an identical record, so one with an old TTL goes first.
+        if (same) {
+          await cloudflare.deleteDnsRecord(
+            provider.token,
+            provider.zoneId,
+            same.id,
+          );
+          ours.splice(ours.indexOf(same), 1);
+        }
+        await cloudflare.createDnsRecord(provider.token, provider.zoneId, {
+          type: w.type,
+          name,
+          content: w.value,
+          ...(w.type === "NS" ? {} : { proxied: false }),
+          ttl: DELEGATION_TTL,
+          comment: ZONE_RECORD_COMMENT,
+        });
+      }
       for (const r of ours)
         if (!here.some((w) => w.type === r.type && w.value === r.content))
           await cloudflare.deleteDnsRecord(

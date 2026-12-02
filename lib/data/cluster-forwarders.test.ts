@@ -53,6 +53,7 @@ import {
   __forgetAnswerProxies,
   answerAppsRefusal,
   listClusterAnswers,
+  syncAnswerProxies,
 } from "./clusters/answers";
 import {
   clusterMembers as clusterMembersTable,
@@ -686,6 +687,26 @@ test("a member whose agent cannot carry it is handed no answer, and its proxy is
   assert.deepEqual(last("srv_4").serveAnswers, []);
   assert.equal(hosts.srv_4!.proxy.applied, 0);
   assert.equal(last("srv_2").answers?.length, 1);
+});
+
+// c51: eu-4, busy with a move, missed one hello; its proxy lost port 8443 and answered 404 until the next pass.
+test("a member whose agent does not answer keeps its proxy as it is until the next pass", async () => {
+  const c = await cluster();
+  proxies("srv_2", "srv_3", "srv_4");
+  await place(c.id, "shop", "environ_a1", "srv_3");
+  await domainOf("shop", "shop.example.com");
+  await syncNameForwarders(c.id);
+  assert.ok(hasAnswerSupport(hosts.srv_4!.proxy.yaml));
+
+  __forgetAnswerProxies();
+  hosts.srv_4!.helloFails = 1;
+  await syncAnswerProxies(c.id, true);
+
+  assert.ok(
+    hasAnswerSupport(hosts.srv_4!.proxy.yaml),
+    "it still passes them on",
+  );
+  assert.equal(hosts.srv_4!.proxy.applied, 1, "its proxy was not recreated");
 });
 
 test("only an HTTPS domain off the App's tunnel is passed on", async () => {

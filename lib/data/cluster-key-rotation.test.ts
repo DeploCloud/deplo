@@ -28,7 +28,7 @@ import {
 } from "../infra/agent-client/hello-capabilities";
 import { clusters as clustersTable } from "../db/schema/control-plane/clusters";
 import { syncClusterZone } from "./clusters/dns-zone";
-import { addClusterDnsZone } from "./clusters/zone-settings";
+import { seedClusterZone } from "./clusters/zone-test-helpers";
 import { createCluster } from "./clusters/manage";
 import { addClusterMember } from "./clusters/members";
 import { claimedIdentity } from "./servers/agent-identity";
@@ -288,9 +288,7 @@ test("right after a rotation every name server is handed the member's new certif
   for (const h of Object.values(hosts))
     h.capabilities.push(CLUSTER_ZONE_CAPABILITY);
   const [eu] = await db.select({ id: clustersTable.id }).from(clustersTable);
-  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
-    addClusterDnsZone(eu.id, "go.example.com"),
-  );
+  await seedClusterZone(eu.id, "go.example.com");
   await syncClusterZone(eu.id);
   const r = await renewAgentCertIfDue("srv_2");
   assert.equal(r.renewed, true, r.reason);

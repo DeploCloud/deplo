@@ -18,6 +18,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { BetaChip } from "@/components/shared/beta-chip";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -292,12 +293,7 @@ function ConnectMenu({
             <DropdownMenuItem key={p.id} onSelect={() => onPick(p.id)}>
               <GitProviderMark provider={p.id} className="size-5" />
               {p.label}
-              <Badge
-                variant="info"
-                className="ml-auto text-[10px] font-normal uppercase"
-              >
-                Beta
-              </Badge>
+              <BetaChip className="ml-auto" />
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

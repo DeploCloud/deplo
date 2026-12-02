@@ -6,11 +6,12 @@ import { join } from "node:path";
 import { SetClusterZoneRequest } from "../agent/gen/agent";
 import {
   chooseNameServers,
-  cleanZoneName,
   delegationRecords,
   dnsTimesRefusal,
+  nameServerCount,
   placeRefusal,
   renderClusterZone,
+  zoneLabel,
   zoneTarget,
 } from "./cluster-zone";
 import {
@@ -22,23 +23,19 @@ import {
 
 // ADR-0049: what Deplo renders for a cluster's DNS zone, and the name servers it picks.
 
-test("a zone name is made canonical, and what is not one is refused in the person's words", () => {
-  assert.deepEqual(cleanZoneName(" Go.Example.COM. "), {
-    name: "go.example.com",
-  });
-  assert.deepEqual(cleanZoneName("https://go.example.com/x"), {
-    name: "go.example.com",
-  });
-  for (const bad of [
-    "",
-    "localhost",
-    "go example.com",
-    "-go.example.com",
-    "go.example.123",
-    "a..b.com",
-    `${"a".repeat(64)}.com`,
-  ])
-    assert.match(cleanZoneName(bad).error ?? "", /is not a domain/, bad);
+test("the zone's label comes from the cluster's name", () => {
+  assert.equal(zoneLabel("eu"), "eu");
+  assert.equal(zoneLabel("  EU Main! "), "eu-main");
+  assert.equal(zoneLabel("Zürich 2"), "zurich-2");
+  assert.equal(zoneLabel("***"), "cluster");
+  assert.ok(zoneLabel("x".repeat(60)).length <= 50);
+});
+
+test("one name server for every two servers, at least one, at most four", () => {
+  assert.deepEqual(
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 20].map(nameServerCount),
+    [1, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+  );
 });
 
 test("a domain in the zone answers as itself; one outside gets a name of its own in the zone", () => {
@@ -129,6 +126,24 @@ test("name servers stay where they are, and only a leaving one is replaced", () 
       cand("s1", "2026-01-01", false),
       cand("s2", "2026-01-02"),
     ]),
+    [{ position: 1, serverId: "s2" }],
+  );
+});
+
+test("name servers follow the wanted count: a shrinking cluster drops its last places", () => {
+  const all = ["s1", "s2", "s3", "s4"].map((id, i) =>
+    cand(id, `2026-01-0${i + 1}`),
+  );
+  const four = chooseNameServers([], all, 4);
+  assert.equal(four.length, 4);
+  assert.deepEqual(chooseNameServers(four, all, 2), four.slice(0, 2));
+  // The only name server stops answering: another takes ns1 at once.
+  assert.deepEqual(
+    chooseNameServers(
+      [{ position: 1, serverId: "s1" }],
+      [cand("s1", "2026-01-01", false), cand("s2", "2026-01-02")],
+      1,
+    ),
     [{ position: 1, serverId: "s2" }],
   );
 });

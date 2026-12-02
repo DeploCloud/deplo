@@ -31,8 +31,8 @@ const state = ((globalThis as Record<symbol, unknown>)[KEY] ??= {
 
 /** What the replication pass keeps of each copy ("<server>|<app>") from one pass to the next. */
 export interface CopyMemory {
-  /** The bytes it had received at the last pass, and when. */
-  bytes: Map<string, { bytes: number; at: number }>;
+  /** The bytes it had received at the last pass, and when; `movedAt` is the last pass they changed. */
+  bytes: Map<string, { bytes: number; at: number; movedAt: number }>;
   /** The copies that held their servers' turn at the last pass: they keep it while they copy. */
   turns: Set<string>;
   /** Since when a copy the queue holds has waited. */
@@ -155,8 +155,27 @@ export function setReplicaTurns(busy: Map<string, string>): void {
   state.replicas = busy;
 }
 
-/** Vars so tests hurry them. A stuck copy holds another one at most `maxMs`: then it goes anyway. */
-export const turnWait = { pollMs: 5_000, maxMs: 30 * 60_000 };
+/**
+ * Vars so tests hurry them. A stuck copy holds another one at most `maxMs`: then it goes anyway. A copy whose stream
+ * is made again, or that has not caught up, keeps its turn while it moved data within `retryKeepMs` (c51).
+ */
+export const turnWait = {
+  pollMs: 5_000,
+  maxMs: 30 * 60_000,
+  retryKeepMs: 60_000,
+};
+
+/** A copy further behind than this on its sender's clock has not caught up: a sender beats every 2 s. */
+export const CAUGHT_UP_MS = 5_000;
+
+/** Whether a copy is behind what its sender saw, both read on the sender's clock; false when either does not say. */
+export function behindSender(
+  r: { caughtUpAt?: string },
+  senderClock: string | undefined,
+): boolean {
+  if (!r.caughtUpAt || !senderClock) return false;
+  return Date.parse(senderClock) - Date.parse(r.caughtUpAt) > CAUGHT_UP_MS;
+}
 
 const sleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve) => {

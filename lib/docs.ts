@@ -204,14 +204,13 @@ export const DOCS = {
   "clusters.answerEverywhere":
     "operations/clusters/addresses#answer-on-every-server",
   "clusters.dnsZone": "operations/clusters/dns-zone",
-  "clusters.dnsZoneDelegate": "operations/clusters/dns-zone#delegate-the-zone",
+  "clusters.dnsZoneDelegate": "operations/clusters/dns-zone#the-clusters-zone",
   "clusters.dnsZoneDomains":
     "operations/clusters/dns-zone#point-a-domain-at-it",
   "clusters.dnsZoneApex": "operations/clusters/dns-zone#a-bare-domain",
   "clusters.dnsZoneCloudflare":
-    "operations/clusters/dns-zone#dns-at-cloudflare",
-  "clusters.dnsZoneConnected":
-    "operations/clusters/dns-zone#a-domain-connected-to-deplo",
+    "operations/clusters/dns-zone#a-domain-at-cloudflare-not-connected-to-deplo",
+  "clusters.dnsZoneConnected": "operations/clusters/dns-zone#the-clusters-zone",
   "clusters.dnsZoneNearest":
     "operations/clusters/dns-zone#nearest-servers-first",
   "clusters.dnsZoneCertificates": "operations/clusters/dns-zone#certificates",

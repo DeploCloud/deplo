@@ -10,8 +10,10 @@ import {
   DNS_CERTIFICATES_CAPABILITY,
   DNS_CHALLENGE_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
-import { connectAgent } from "../../infra/agent-client/connect";
-import { serverSupports } from "../../infra/agent-client/preflight";
+import {
+  serverCapabilities,
+  serverSupports,
+} from "../../infra/agent-client/preflight";
 import { messageOf } from "../../utils";
 import { instanceFrozen } from "../deplo-move/freeze";
 
@@ -92,7 +94,7 @@ export async function zoneCertMembers(
   for (const m of members) {
     if (!m.fingerprint) continue;
     const caps = reachable(m.serverId)
-      ? await capabilitiesOf(m.serverId)
+      ? await serverCapabilities(m.serverId)
       : null;
     const up = caps !== null;
     let capable = false;
@@ -120,20 +122,6 @@ export async function zoneCertMembers(
     });
   }
   return out;
-}
-
-/** What a server's agent says it can do, or null when it does not answer. */
-async function capabilitiesOf(serverId: string): Promise<string[] | null> {
-  try {
-    const conn = await connectAgent(serverId);
-    try {
-      return (await conn.hello()).capabilities ?? [];
-    } finally {
-      conn.close();
-    }
-  } catch {
-    return null;
-  }
 }
 
 /** A server leaving its cluster's zone loses the resolver; it throws when its proxy could not be changed. */

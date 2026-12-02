@@ -143,7 +143,7 @@ export function DomainClusterLines({
               content={
                 cluster.canMove
                   ? "Every server of the cluster answers it, nearest first. Visitors may see errors for a few minutes while DNS moves over."
-                  : "An instance admin has to add the cluster's DNS zone first."
+                  : "Deplo makes the cluster's DNS zone with an instance admin's first domain."
               }
             >
               <span>

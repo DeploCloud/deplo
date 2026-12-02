@@ -38,6 +38,7 @@ import {
 } from "./replica-state";
 import { clusterOutOfReach } from "./reach";
 import {
+  behindSender,
   copyMemory,
   heldBy,
   joinLine,
@@ -300,6 +301,9 @@ export async function queuedCopies(
     moved: number;
   };
   const wants: Want[] = [];
+  const clock = new Map(
+    [...held].map(([id, reports]) => [id, reports.find((r) => r.clock)?.clock]),
+  );
   for (const [serverId, reports] of held)
     for (const r of reports) {
       const a = app.get(r.appId);
@@ -307,7 +311,8 @@ export async function queuedCopies(
         continue;
       const key = `${serverId}|${r.appId}`;
       const last = mem.bytes.get(key);
-      mem.bytes.set(key, { bytes: r.bytes, at: now });
+      const movedAt = !last || last.bytes !== r.bytes ? now : last.movedAt;
+      mem.bytes.set(key, { bytes: r.bytes, at: now, movedAt });
       const moved = last ? Math.abs(r.bytes - last.bytes) : 0;
       // A copy with its turn keeps it while it still moves data, however close two passes come (c44).
       const rate = last ? moved / Math.max((now - last.at) / 1000, 1) : 0;
@@ -316,8 +321,13 @@ export async function queuedCopies(
         (mem.turns.has(key) && rate >= STILL_COPYING_RATE);
       const behind =
         !r.appliedAt || now - Date.parse(r.appliedAt) >= BEHIND_AFTER_MS;
+      // c51: a copy cut mid-catch-up lost its turn and was made again behind the sender's other copies.
+      const retried =
+        mem.turns.has(key) &&
+        (!r.connected || behindSender(r, clock.get(a.serverId))) &&
+        now - movedAt < turnWait.retryKeepMs;
       const copying =
-        r.role === "receiving" ? !r.synced || behind || grew : false;
+        r.role === "receiving" ? !r.synced || behind || grew || retried : false;
       const holding = r.role === "idle" && r.error.startsWith(QUEUED);
       if (copying || holding)
         wants.push({

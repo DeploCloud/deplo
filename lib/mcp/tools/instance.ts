@@ -98,7 +98,7 @@ export const INSTANCE: McpToolDef[] = [
     name: "list_experiments",
     title: "List experiments",
     description:
-      "Which new features are turned on for this Deplo: cron jobs, pull requests, server clusters, tunnels, canary releases. One that is off refuses its tools.",
+      "Which new features are turned on for this Deplo: server clusters and tunnels. One that is off refuses its tools.",
     group: "Instance",
     requires: null,
     readOnly: true,
@@ -118,7 +118,7 @@ export const INSTANCE: McpToolDef[] = [
     name: "set_experiment",
     title: "Turn an experiment on or off",
     description:
-      "Turn a new feature on or off for every team. Off pauses it and keeps each app's own setting; refused while a cluster or tunnel exists. canary offers pre-releases as updates, installs nothing.",
+      "Turn a new feature on or off for every team. Refused while a cluster or tunnel still exists.",
     group: "Instance",
     requires: "instanceAdmin",
     idempotent: true,
@@ -170,6 +170,25 @@ export const INSTANCE: McpToolDef[] = [
             installsAt
             nextCheckAt
           }
+        }
+      }
+    `,
+  }),
+  tool({
+    name: "set_canary_releases",
+    title: "Offer canary versions of Deplo",
+    description:
+      "On: every new version of Deplo, pre-releases included, counts as an update. Installs nothing by itself, and canary versions never install automatically. Off also turns off developer mode.",
+    group: "Instance",
+    requires: "instanceAdmin",
+    idempotent: true,
+    input: z.object({ enabled: z.boolean() }),
+    query: /* GraphQL */ `
+      mutation McpSetCanaryReleases($enabled: Boolean!) {
+        setCanaryReleases(enabled: $enabled) {
+          canary
+          next
+          updateAvailable
         }
       }
     `,

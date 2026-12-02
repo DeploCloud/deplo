@@ -18,7 +18,6 @@ import { PendingChangesNotice } from "@/components/apps/pending-changes-notice";
 import { visiblePendingChanges } from "@/lib/apps/pending-changes";
 import { PreviewOverrides } from "@/components/env/preview-overrides";
 import { EmptyState } from "@/components/shared/empty-state";
-import { experimentOn } from "@/lib/data/experiments";
 
 export const metadata = { title: "Environment Variables" };
 
@@ -28,8 +27,7 @@ export default async function AppEnvPage(
   const { slug } = await props.params;
   const project = await getAppBySlug(slug);
   if (!project) notFound();
-  const previews =
-    project.previewEnabled && (await experimentOn("pullRequests"));
+  const previews = project.previewEnabled;
   const teamWideEnv =
     (await hasCapability("manage_env")) && (await reachesWholeTeam());
 

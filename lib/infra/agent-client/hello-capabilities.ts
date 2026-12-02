@@ -172,6 +172,9 @@ export const NETWORK_ROTATE_CAPABILITY = "network.rotate";
 export const CLUSTER_REPLICAS_CAPABILITY = "cluster.replicas";
 // A move puts the copy on its new member in place after only the last changes (c44), both members on this agent.
 export const CLUSTER_REPLICAS_MOVE_CAPABILITY = "cluster.replicas.move";
+// A copy says, on its sender's clock, up to when it holds every change (c51), and its agent what its clock reads.
+export const CLUSTER_REPLICAS_CAUGHT_UP_CAPABILITY =
+  "cluster.replicas.caught-up";
 // The agent starts a cluster's databases and Apps with stored data itself, under their lease (deplo#237): their
 // restart policy may be "no", so a server back from a power cut never starts a copy that runs elsewhere by now.
 // Not bare "cluster.supervise": agent 0.5.3-canary.10 says that and leaves a writer it cannot read down.

@@ -3602,10 +3602,7 @@ type Experiment {
 }
 
 enum ExperimentKey {
-  canary
   clusters
-  crons
-  pullRequests
   tunnels
 }
 
@@ -4693,11 +4690,6 @@ type Mutation {
   addCertificate(access: CertificateAccessInput, input: CertificateInput!): [Certificate!]
 
   """
-  Lets a cluster's servers answer for a DNS zone (go.example.com), once it is delegated to them where the domain was bought. Returns the zone's id.
-  """
-  addClusterDnsZone(clusterId: String!, name: String!): String
-
-  """
   Add an existing server to a cluster. Its Apps and databases come along where they run: nothing restarts and no address changes. Refused with every blocking reason listed.
   """
   addClusterMember(clusterId: String!, serverId: String!): ClusterJoin
@@ -5385,9 +5377,6 @@ type Mutation {
   """
   removeCertificate(id: String!): [Certificate!]
 
-  """Stops a cluster answering for a DNS zone. Returns the cluster's id."""
-  removeClusterDnsZone(id: String!): String
-
   """
   Remove a server from a cluster; it stays a server of this Deplo. Its Apps and databases first move to the other servers, one at a time in the background (read `members.emptying` for progress), and it leaves once nothing is left; refused before anything moves when the others lack the room. Call it again to continue a removal that stopped. With keepWorkloads it leaves at once and its Apps and databases stay on it as ordinary ones that no cluster moves; the last server must pass it. The backups it keeps for the cluster's other Apps and databases move to the other servers before it leaves; with leaveBackups, one with nothing left to move leaves at once and they stay on it.
   """
@@ -5433,11 +5422,6 @@ type Mutation {
   removeUserFromTeam(input: UserTeamInput!): [UserTeamAccess!]
   renameApp(id: String!, name: String!): App
   renameCluster(id: String!, name: String!): Cluster
-
-  """
-  Gives a cluster's DNS zone another name. The domains pointed into it follow: Deplo rewrites the records it keeps in Cloudflare, and says which ones a person must change. Refused while a name inside the old zone is in use. Returns the cluster's id.
-  """
-  renameClusterDnsZone(id: String!, name: String!): String
 
   """
   Rename a database - its DISPLAY name only. The container's identity (compose project, data volume, DNS name and therefore the connection string) is fixed at creation and is untouched, so nothing restarts. The name must be unique within the team.
@@ -5791,6 +5775,11 @@ type Mutation {
     """An IANA zone, like "Europe/Rome"."""
     timezone: String
   ): UpdateInfo
+
+  """
+  Offer canary (pre-release) versions of Deplo as updates. Installs nothing; off also turns off developer mode.
+  """
+  setCanaryReleases(enabled: Boolean!): UpdateInfo
 
   """
   Point every manageable server's certificates at this account email, where Let's Encrypt sends expiry and revocation notices. Each host's proxy is recreated to pick it up, one host at a time, so routing there is interrupted for a few seconds; certificates already issued keep working. Servers Deplo cannot manage are skipped and reported as skipped, never counted as done.

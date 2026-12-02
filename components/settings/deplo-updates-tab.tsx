@@ -26,6 +26,10 @@ import { DEPLO_COMMIT } from "@/lib/version";
 import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
 import {
+  CanaryReleasesRow,
+  CanaryReleasesRowSkeleton,
+} from "@/components/settings/canary-releases-row";
+import {
   AutoUpdateRow,
   AutoUpdateRowSkeleton,
   type AutoUpdateStatus,
@@ -147,7 +151,6 @@ export function DeploUpdatesTab({
   active,
   version,
   build,
-  canary,
   devBranch,
   fleet: seed,
 }: {
@@ -155,7 +158,6 @@ export function DeploUpdatesTab({
   version: string;
   // The update log's name for the running build: a developer-mode one changes with its commit.
   build: string;
-  canary: boolean;
   // The branch developer mode follows, null while off: a change reads Updates again.
   devBranch: string | null;
   fleet: FleetSummary;
@@ -213,16 +215,16 @@ export function DeploUpdatesTab({
     return () => clearInterval(timer);
   }, [active, waiting, updating, load]);
 
-  // The Experiments tab flips canary; the next visit here reads the versions it now offers.
+  // Developer mode's branch is set on another tab; the next visit here reads what it now offers.
   React.useEffect(() => {
     loaded.current = false;
-  }, [canary, devBranch]);
+  }, [devBranch]);
 
   React.useEffect(() => {
     if (!active || loaded.current) return;
     loaded.current = true;
     void load();
-  }, [active, canary, devBranch, load]);
+  }, [active, devBranch, load]);
 
   async function check() {
     setChecking(true);
@@ -431,6 +433,9 @@ export function DeploUpdatesTab({
             next={info.updateAvailable ? info.next : null}
             onChanged={load}
           />
+        )}
+        {info && !updating && (
+          <CanaryReleasesRow enabled={info.canary} onChanged={load} />
         )}
         {extras && (
           <div className="space-y-3 border-t border-border p-5">
@@ -648,6 +653,7 @@ export function UpdatesSkeleton() {
           </div>
         </CardContent>
         <AutoUpdateRowSkeleton />
+        <CanaryReleasesRowSkeleton />
       </Card>
 
       <section className="space-y-3">
@@ -689,8 +695,8 @@ export function RefusedUpdateNotice({ refused }: { refused: RefusedUpdate }) {
       <div className="min-w-0">
         <p className="font-medium">
           {refused.version
-            ? `The update to Deplo ${refused.version} was rolled back`
-            : "An update was rolled back"}
+            ? `The update to Deplo ${refused.version} did not install`
+            : "An update did not install"}
         </p>
         <p className="mt-1 text-muted-foreground">{refused.reason}</p>
       </div>

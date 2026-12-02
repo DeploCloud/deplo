@@ -7,7 +7,6 @@ import {
   Play,
   Upload,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -88,9 +87,6 @@ export function BackUpMenu({
           <DropdownMenuItem disabled={!canRestore} onSelect={onRestoreFromFile}>
             <Upload className="size-4" />
             Restore from file
-            <Badge variant="info" className="ml-auto text-[10px] font-normal">
-              Beta
-            </Badge>
           </DropdownMenuItem>
         </MenuAction>
       </DropdownMenuContent>

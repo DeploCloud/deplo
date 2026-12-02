@@ -14,7 +14,7 @@ import {
   CLUSTER_ANSWERS_CAPABILITY,
   DNS_CHALLENGE_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
-import { serverSupports } from "../../infra/agent-client/preflight";
+import { serverCapabilities } from "../../infra/agent-client/preflight";
 import { answeringApps } from "./answers";
 
 /**
@@ -25,17 +25,20 @@ export async function prepareJoiningProxy(
   cluster: { id: string; name: string },
   server: { id: string; name: string },
 ): Promise<void> {
-  const answers =
-    (await answeringApps(cluster.id)).size > 0 &&
-    (await serverSupports(server.id, CLUSTER_ANSWERS_CAPABILITY));
+  const answering = (await answeringApps(cluster.id)).size > 0;
   const [zone] = await getDb()
     .select({ id: clusterDnsZones.id })
     .from(clusterDnsZones)
     .where(eq(clusterDnsZones.clusterId, cluster.id))
     .limit(1);
-  const dns =
-    zone !== undefined &&
-    (await serverSupports(server.id, DNS_CHALLENGE_CAPABILITY));
+  if (!answering && !zone) return;
+  const caps = await serverCapabilities(server.id);
+  if (caps === null)
+    throw new Error(
+      `The agent on ${server.name} did not answer, so its proxy could not take what cluster ${cluster.name} needs and it did not join. Try again in a moment.`,
+    );
+  const answers = answering && caps.includes(CLUSTER_ANSWERS_CAPABILITY);
+  const dns = zone !== undefined && caps.includes(DNS_CHALLENGE_CAPABILITY);
   if (!answers && !dns) return;
   const { fetchHostInfo, withTraefikStackLock, applyTraefikConfig } =
     await import("../../infra/agent-client/host-ops");

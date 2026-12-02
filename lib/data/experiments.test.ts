@@ -64,28 +64,28 @@ const as = <T>(userId: string, fn: () => Promise<T>): Promise<T> =>
   runWithIdentity({ userId, teamId: TEAM_A }, fn);
 
 test("a fresh install has every experiment off, and a gate says how to turn it on", async () => {
-  assert.equal(await as(MEMBER, () => experimentOn("crons")), false);
+  assert.equal(await as(MEMBER, () => experimentOn("tunnels")), false);
   await assert.rejects(
-    () => as(MEMBER, () => requireExperiment("crons")),
-    /Cron jobs are not turned on for this Deplo\. An instance admin/,
+    () => as(MEMBER, () => requireExperiment("tunnels")),
+    /Tunnels are not turned on for this Deplo\. An instance admin/,
   );
 });
 
 test("an admin turns one on for everyone, and Activity says who", async () => {
-  const state = await as(ADMIN, () => setExperiment("crons", true));
+  const state = await as(ADMIN, () => setExperiment("tunnels", true));
   assert.deepEqual(state, {
-    key: "crons",
+    key: "tunnels",
     enabled: true,
     usage: null,
     lockedOn: null,
   });
-  assert.equal(await as(MEMBER, () => experimentOn("crons")), true);
+  assert.equal(await as(MEMBER, () => experimentOn("tunnels")), true);
   const trail = await db.select({ m: activities.message }).from(activities);
   assert.deepEqual(
     trail.map((r) => r.m),
-    ["Turned on the Cron jobs experiment"],
+    ["Turned on the Tunnels experiment"],
   );
-  await as(ADMIN, () => setExperiment("crons", true));
+  await as(ADMIN, () => setExperiment("tunnels", true));
   assert.equal(
     (await db.select().from(activities)).length,
     1,
@@ -94,27 +94,17 @@ test("an admin turns one on for everyone, and Activity says who", async () => {
 });
 
 test("a member cannot flip an experiment or read their usage", async () => {
-  await assert.rejects(() => as(MEMBER, () => setExperiment("crons", true)));
+  await assert.rejects(() => as(MEMBER, () => setExperiment("tunnels", true)));
   await assert.rejects(() => as(MEMBER, () => listExperimentStates()));
 });
 
-test("a cluster keeps Server clusters on, while an app setting only pauses", async () => {
+test("a cluster keeps Server clusters on", async () => {
   await db.insert(clusters).values({ id: "clu_1", name: "eu", createdAt: T0 });
-  await db.update(apps).set({ cronEnabled: true });
   await as(ADMIN, () => setExperiment("clusters", true));
-  await as(ADMIN, () => setExperiment("crons", true));
   await assert.rejects(
     () => as(ADMIN, () => setExperiment("clusters", false)),
     /Cluster eu is still there/,
   );
-  const crons = await as(ADMIN, () => setExperiment("crons", false));
-  assert.equal(crons.enabled, false);
-  assert.equal(crons.usage, "1 app, 0 jobs");
-  const [row] = await db
-    .select({ cron: apps.cronEnabled })
-    .from(apps)
-    .where(eq(apps.id, "app_web"));
-  assert.equal(row.cron, true, "the app keeps its own setting");
 });
 
 const upgradeDefaults = readFileSync(
@@ -181,4 +171,44 @@ test("an upgrade turns Tunnels back on only where a tunnel is in use", async () 
     .set({ panelTunnelHostname: "panel.example.com" });
   await pg.exec(tunnelsInUse);
   assert.equal(await as(MEMBER, () => experimentOn("tunnels")), true);
+});
+
+const cronsPreviewsOut = readFileSync(
+  new URL(
+    "../db/migrations/0289_crons_previews_out_of_experiments.sql",
+    import.meta.url,
+  ),
+  "utf8",
+);
+
+test("leaving Experiments, cron jobs and previews stay off where the switch kept them paused", async () => {
+  await db.insert(instanceSettings).values({
+    id: "default",
+    updatedAt: T0,
+    experimentCrons: false,
+    experimentPullRequests: true,
+  });
+  await db.update(apps).set({ cronEnabled: true, previewEnabled: true });
+  await pg.exec(cronsPreviewsOut);
+  const [app] = await db
+    .select({ cron: apps.cronEnabled, preview: apps.previewEnabled })
+    .from(apps)
+    .where(eq(apps.id, "app_web"));
+  assert.deepEqual(app, { cron: false, preview: true });
+  const [flags] = await db
+    .select({
+      crons: instanceSettings.experimentCrons,
+      pullRequests: instanceSettings.experimentPullRequests,
+    })
+    .from(instanceSettings);
+  assert.deepEqual(flags, { crons: true, pullRequests: true });
+});
+
+test("with no settings row, both count as off", async () => {
+  await db.update(apps).set({ cronEnabled: true, previewEnabled: true });
+  await pg.exec(cronsPreviewsOut);
+  const [app] = await db
+    .select({ cron: apps.cronEnabled, preview: apps.previewEnabled })
+    .from(apps);
+  assert.deepEqual(app, { cron: false, preview: false });
 });

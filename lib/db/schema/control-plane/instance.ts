@@ -65,11 +65,13 @@ export const instanceSettings = pgTable("instance_settings", {
   securityFailingSince: isoTimestamptz("security_failing_since"),
   kevFetchedAt: isoTimestamptz("kev_fetched_at"),
   // https://deplo.build/docs/operations/experiments
+  // Unread: cron jobs left Experiments. Kept while the rollback stable still reads it.
   experimentCrons: boolean("experiment_crons").notNull().default(false),
   // Unread: every deploy overlaps. Kept while the rollback stable still reads it.
   experimentZeroDowntime: boolean("experiment_zero_downtime")
     .notNull()
     .default(false),
+  // Unread: previews left Experiments. Kept while the rollback stable still reads it.
   experimentPullRequests: boolean("experiment_pull_requests")
     .notNull()
     .default(false),

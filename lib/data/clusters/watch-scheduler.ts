@@ -12,7 +12,7 @@ import { shipChangeLogs } from "./change-log";
 import { runClusterRollout } from "./binary-rollout";
 import { syncAnsweringClusters } from "./forwarders";
 import { reconcileClusterNetworks } from "./network";
-import { reconcileClusterZones } from "./dns-zone";
+import { nameServerGone, reconcileClusterZones } from "./dns-zone";
 import { runEmptyingPass } from "./empty";
 import { reconcileClusterImages } from "./images";
 import { runLoadBalancingPass } from "./load-balancing";
@@ -202,7 +202,11 @@ export async function runClusterWatchTick(): Promise<void> {
         .catch((e) => console.error("[cluster-network] pass failed:", e))
         .finally(() => (state.networking = false));
     }
-    if (!state.zoning && Date.now() - (state.zoneAt ?? 0) >= ZONE_EVERY_MS) {
+    if (
+      !state.zoning &&
+      (Date.now() - (state.zoneAt ?? 0) >= ZONE_EVERY_MS ||
+        (await nameServerGone().catch(() => false)))
+    ) {
       state.zoneAt = Date.now();
       state.zoning = true;
       void reconcileClusterZones()

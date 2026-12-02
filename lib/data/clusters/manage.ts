@@ -22,6 +22,7 @@ import {
   answerLimitsRefusal,
 } from "../../deploy/answer";
 import { recordActivity } from "../activity";
+import { messageOf } from "../../utils";
 import { inBackground, reconcileClusterBundles } from "./bundles";
 import { reconcileClusterDatabaseBundles } from "./database-bundles";
 import { ensureClusterLeader } from "./leader";
@@ -126,6 +127,16 @@ export async function renameCluster(
     user.name,
     null,
     teamId,
+  );
+  const { zoneFollowsCluster } = await import("./zone-settings");
+  await zoneFollowsCluster(id).catch((e) =>
+    recordActivity(
+      "server",
+      `Cluster ${clean}'s DNS zone kept its name: ${messageOf(e)}`,
+      user.name,
+      null,
+      teamId,
+    ),
   );
   return (await getClusterById(id))!;
 }

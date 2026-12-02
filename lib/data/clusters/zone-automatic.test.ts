@@ -51,11 +51,10 @@ import { __setDelegationDepsForTest } from "./dns-delegation";
 import { clusterDnsView, reconcileClusterZones } from "./dns-zone";
 import {
   __setZoneReadyWaitForTest,
-  addClusterDnsZone,
   checkClusterDnsZone,
-  removeClusterDnsZone,
-  renameClusterDnsZone,
 } from "./zone-settings";
+import { renameCluster } from "./manage";
+import { seedClusterZone } from "./zone-test-helpers";
 import { domainZoneTargets, setDomainDnsZone } from "./zone-domains";
 import { __setCnameLookupForTest } from "./zone-cnames";
 import { setDomainAnswersEverywhere } from "../domains/answer-switch";
@@ -204,22 +203,19 @@ test("an admin's first domain makes the cluster's zone, writes NS, glue and both
   const eu = await connected();
   const d = await asAdmin(() => addDomain("prj_web", "app.example.com"));
   const [zone] = await zones();
-  assert.equal(zone.name, "cluster.example.com");
+  assert.equal(zone.name, "eu.example.com");
   assert.equal(zone.providerId, "dnsp_1");
-  assert.deepEqual(records("cluster.example.com"), [
-    "NS ns1.cluster.example.com",
-    "NS ns2.cluster.example.com",
-    "NS ns3.cluster.example.com",
-  ]);
-  assert.deepEqual(records("ns1.cluster.example.com"), [
+  // Three servers: one name server, one for every two.
+  assert.deepEqual(records("eu.example.com"), ["NS ns1.eu.example.com"]);
+  assert.deepEqual(records("ns1.eu.example.com"), [
     "A 10.0.0.2",
     "A 203.0.113.2",
   ]);
   assert.deepEqual(records("app.example.com"), [
-    "CNAME app-example-com.cluster.example.com",
+    "CNAME app-example-com.eu.example.com",
   ]);
   assert.deepEqual(records("_acme-challenge.app.example.com"), [
-    "CNAME _acme-challenge.app-example-com.cluster.example.com",
+    "CNAME _acme-challenge.app-example-com.eu.example.com",
   ]);
   const row = await domainRow("app.example.com");
   assert.equal(d.answersEverywhere, true);
@@ -233,7 +229,7 @@ test("an admin's first domain makes the cluster's zone, writes NS, glue and both
   await reconcileClusterZones();
   for (const id of MEMBERS)
     assert.deepEqual(hosts[id].zoneTables.at(-1)!.zones[0].names, [
-      "app-example-com.cluster.example.com",
+      "app-example-com.eu.example.com",
     ]);
   __setDnsResolve4ForTest(async () => Object.values(PUBLIC));
   await syncClusterAnswerDns(eu.id, async () => {});
@@ -255,7 +251,7 @@ test("an admin's first domain makes the cluster's zone, writes NS, glue and both
   await asAdmin(() => addDomain("prj_web", "shop.example.com"));
   assert.equal((await zones()).length, 1);
   assert.deepEqual(records("shop.example.com"), [
-    "CNAME shop-example-com.cluster.example.com",
+    "CNAME shop-example-com.eu.example.com",
   ]);
   // Removing a domain takes both its records out of Cloudflare.
   await asAdmin(() => removeDomain(d.id));
@@ -269,11 +265,11 @@ test("the default zone takes a name nothing in Cloudflare uses", async () => {
     id: "r1",
     zoneId: "zone1",
     type: "A",
-    name: "www.cluster.example.com",
+    name: "www.eu.example.com",
     content: "198.51.100.1",
   });
   await asAdmin(() => addDomain("prj_web", "app.example.com"));
-  assert.equal((await zones())[0].name, "cluster-2.example.com");
+  assert.equal((await zones())[0].name, "eu-2.example.com");
 });
 
 test("a member who is not an instance admin gets the tunnel by default, and asking for the cluster says why not", async () => {
@@ -288,11 +284,11 @@ test("a member who is not an instance admin gets the tunnel by default, and aski
   ]);
   await assert.rejects(
     asMember(() => addDomain("prj_web", "shop.example.com", { tunnel: false })),
-    /only an instance admin can add one/,
+    /an instance admin's first domain on the cluster/,
   );
   // Once an admin has made the zone, a member's domains use it.
   const { id: clusterId } = await appCluster();
-  await asAdmin(() => addClusterDnsZone(clusterId, "go.example.com"));
+  await seedClusterZone(clusterId, "go.example.com", "dnsp_1");
   await asMember(() => addDomain("prj_web", "blog.example.com"));
   assert.equal((await domainRow("blog.example.com")).answersEverywhere, true);
 });
@@ -307,19 +303,19 @@ async function appCluster() {
 
 test("a failed delegation check puts the domain on the tunnel with its reason, and it moves once fixed", async () => {
   await connected();
-  closed.add("10.0.0.3").add(PUBLIC.srv_3);
+  closed.add("10.0.0.2").add(PUBLIC.srv_2);
   const d = await asAdmin(() => addDomain("prj_web", "app.example.com"));
   const row = await domainRow("app.example.com");
   assert.equal(row.tunnel, true);
   assert.match(
     row.clusterFallback ?? "",
-    /srv_3 \(10\.0\.0\.3\) does not answer for cluster\.example\.com: open port 53, UDP and TCP, on that server/,
+    /srv_2 \(10\.0\.0\.2\) does not answer for eu\.example\.com: open port 53, UDP and TCP, on that server/,
   );
   assert.equal(d.clusterFallback, row.clusterFallback);
   // Still closed: the move says so, and the domain stays on its tunnel.
   await assert.rejects(
     asAdmin(() => moveDomainToCluster(d.id)),
-    /does not answer for cluster\.example\.com/,
+    /does not answer for eu\.example\.com/,
   );
   assert.equal((await domainRow("app.example.com")).tunnel, true);
   closed.clear();
@@ -329,7 +325,7 @@ test("a failed delegation check puts the domain on the tunnel with its reason, a
   assert.equal(moved.answersEverywhere, true);
   assert.equal(moved.clusterFallback, null);
   assert.deepEqual(records("app.example.com"), [
-    "CNAME app-example-com.cluster.example.com",
+    "CNAME app-example-com.eu.example.com",
   ]);
   assert.deepEqual(
     await db()
@@ -347,7 +343,7 @@ test("the tunnel can still be chosen; a name inside the cluster's zone never is;
   );
   assert.equal((await domainRow("app.example.com")).tunnel, true);
   assert.deepEqual(await zones(), []);
-  await asAdmin(() => addClusterDnsZone(eu.id, "go.example.com"));
+  await seedClusterZone(eu.id, "go.example.com");
   await assert.rejects(
     asAdmin(() =>
       addDomain("prj_web", "shop.go.example.com", { tunnel: true }),
@@ -371,34 +367,33 @@ test("the tunnel can still be chosen; a name inside the cluster's zone never is;
   assert.equal(chosen.tunnel, true);
 });
 
-test("renaming the zone moves its records in Cloudflare and the domains' CNAMEs; removing it waits for its domains", async () => {
+test("the zone follows the cluster's name, its records and the domains' CNAMEs with it, unless a name is inside it", async () => {
   const eu = await connected();
-  const d = await asAdmin(() => addDomain("prj_web", "app.example.com"));
-  const [zone] = await zones();
-  await assert.rejects(
-    asAdmin(() => removeClusterDnsZone(zone.id)),
-    /app\.example\.com is answered through cluster\.example\.com/,
-  );
-  await asAdmin(() => renameClusterDnsZone(zone.id, "apps.example.com"));
+  await asAdmin(() => addDomain("prj_web", "app.example.com"));
+  await asAdmin(() => renameCluster(eu.id, "EU Main"));
   await reconcileClusterZones();
   assert.deepEqual(
     (await zones()).map((z) => z.name),
-    ["apps.example.com"],
+    ["eu-main.example.com"],
   );
-  assert.deepEqual(records("cluster.example.com"), []);
-  assert.deepEqual(records("ns1.cluster.example.com"), []);
-  assert.equal(records("apps.example.com").length, 3);
+  assert.deepEqual(records("eu.example.com"), []);
+  assert.deepEqual(records("ns1.eu.example.com"), []);
+  assert.deepEqual(records("eu-main.example.com"), [
+    "NS ns1.eu-main.example.com",
+  ]);
   assert.deepEqual(records("app.example.com"), [
-    "CNAME app-example-com.apps.example.com",
+    "CNAME app-example-com.eu-main.example.com",
   ]);
   assert.deepEqual(records("_acme-challenge.app.example.com"), [
-    "CNAME _acme-challenge.app-example-com.apps.example.com",
+    "CNAME _acme-challenge.app-example-com.eu-main.example.com",
   ]);
-  await asAdmin(() => removeDomain(d.id));
-  const [renamed] = await zones();
-  await asAdmin(() => removeClusterDnsZone(renamed.id));
-  assert.deepEqual(records("apps.example.com"), []);
-  assert.equal((await asAdmin(() => clusterDnsView(eu.id))).zones.length, 0);
+  // A name inside the zone cannot follow it: the cluster is renamed, the zone keeps its name.
+  await asAdmin(() => addDomain("prj_web", "shop.eu-main.example.com"));
+  await asAdmin(() => renameCluster(eu.id, "eu"));
+  assert.deepEqual(
+    (await zones()).map((z) => z.name),
+    ["eu-main.example.com"],
+  );
 });
 
 test("by hand: the screens list every record to type, and the checks pass once they exist and say what is missing", async () => {
@@ -408,9 +403,7 @@ test("by hand: the screens list every record to type, and the checks pass once t
     .update(appsTable)
     .set({ clusterId: eu.id })
     .where(eq(appsTable.id, "prj_web"));
-  const zoneId = await asAdmin(() =>
-    addClusterDnsZone(eu.id, "go.example.net"),
-  );
+  const zoneId = await seedClusterZone(eu.id, "go.example.net");
   await reconcileClusterZones();
   const [zone] = (await asAdmin(() => clusterDnsView(eu.id))).zones;
   assert.equal(zone.keptIn, null);
@@ -418,14 +411,8 @@ test("by hand: the screens list every record to type, and the checks pass once t
     zone.records.map((r) => `${r.name} ${r.type} ${r.value}`),
     [
       "go.example.net NS ns1.go.example.net",
-      "go.example.net NS ns2.go.example.net",
-      "go.example.net NS ns3.go.example.net",
       "ns1.go.example.net A 10.0.0.2",
       "ns1.go.example.net A 203.0.113.2",
-      "ns2.go.example.net A 10.0.0.3",
-      "ns2.go.example.net A 203.0.113.3",
-      "ns3.go.example.net A 10.0.0.4",
-      "ns3.go.example.net A 203.0.113.4",
     ],
   );
   // Nothing typed yet: the check says what to add.
@@ -439,9 +426,9 @@ test("by hand: the screens list every record to type, and the checks pass once t
     registrar.push(rec(r.name, r.type === "NS" ? QTYPE.NS : QTYPE.A, r.value));
   const short = await asAdmin(() => checkClusterDnsZone(zoneId));
   assert.deepEqual(short.problems, [
-    "Add the A record ns3.go.example.net → 203.0.113.4.",
+    "Add the A record ns1.go.example.net → 203.0.113.2.",
   ]);
-  registrar.push(rec("ns3.go.example.net", QTYPE.A, "203.0.113.4"));
+  registrar.push(rec("ns1.go.example.net", QTYPE.A, "203.0.113.2"));
   assert.equal(
     (await asAdmin(() => checkClusterDnsZone(zoneId))).delegated,
     true,
@@ -482,8 +469,8 @@ test("deleting the cluster points its domains back at their server and takes the
   const eu = await connected();
   await asAdmin(() => addDomain("prj_web", "app.example.com"));
   await asAdmin(() => deleteCluster(eu.id));
-  assert.deepEqual(records("cluster.example.com"), []);
-  assert.deepEqual(records("ns1.cluster.example.com"), []);
+  assert.deepEqual(records("eu.example.com"), []);
+  assert.deepEqual(records("ns1.eu.example.com"), []);
   assert.deepEqual(records("_acme-challenge.app.example.com"), []);
   assert.equal(records("app.example.com").length, 1);
   assert.match(records("app.example.com")[0], /^A /);
@@ -512,7 +499,7 @@ test("an App moved onto a cluster whose zone answers gets the cluster for its Cl
   assert.equal(row.clusterFallback, null);
   assert.ok(row.recordSwitchedAt, "the row counts the caches down");
   assert.deepEqual(records("api.example.com"), [
-    "CNAME api-example-com.cluster.example.com",
+    "CNAME api-example-com.eu.example.com",
   ]);
 });
 

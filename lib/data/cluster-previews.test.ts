@@ -225,7 +225,6 @@ beforeEach(async () => {
       previewEnabled: true,
     })
     .where(eq(appsTable.id, APP));
-  await turnOnExperiments(db, "pullRequests");
   const cluster = await asAdmin(() =>
     createCluster("eu", { allTeams: false, teamIds: [TEAM_A] }),
   );

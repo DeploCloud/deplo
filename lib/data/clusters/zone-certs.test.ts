@@ -33,10 +33,10 @@ import {
 import { routableRoutes } from "../domains/routes";
 import { proxyRestartMessage } from "./answer-certs";
 import { clusterDnsView, settleCertModes, syncClusterZone } from "./dns-zone";
-import { addClusterDnsZone, removeClusterDnsZone } from "./zone-settings";
 import { domainZoneTargets, setDomainDnsZone } from "./zone-domains";
 import { __setCnameLookupForTest } from "./zone-cnames";
 import { __forgetZoneCerts, setClusterDnsWildcard } from "./zone-certs";
+import { dropClusterZone, seedClusterZone } from "./zone-test-helpers";
 import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
@@ -108,9 +108,7 @@ async function domain(clusterId: string, id: string, name: string) {
 async function zoneCluster(...names: [string, string][]) {
   const eu = await clusterOf("eu", MEMBERS);
   for (const [id, name] of names) await domain(eu.id, id, name);
-  const zoneId = await asAdmin(() =>
-    addClusterDnsZone(eu.id, "go.example.com"),
-  );
+  const zoneId = await seedClusterZone(eu.id, "go.example.com");
   return { eu, zoneId };
 }
 
@@ -200,7 +198,7 @@ test("each server's proxy gets the resolver that checks over DNS once, and loses
   }
   await syncClusterZone(eu.id);
   for (const id of MEMBERS) assert.equal(hosts[id].proxy.applied, 1, id);
-  await asAdmin(() => removeClusterDnsZone(zoneId));
+  await dropClusterZone(zoneId);
   await syncClusterZone(eu.id);
   for (const id of MEMBERS) {
     assert.equal(hasDnsChallenge(hosts[id].proxy.yaml), false, id);

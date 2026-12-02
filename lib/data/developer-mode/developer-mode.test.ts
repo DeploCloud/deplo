@@ -12,14 +12,18 @@ import {
   TRUNCATE_IDENTITY,
   TEAM_A,
 } from "../identity-test-helpers";
-import { setExperiment } from "../experiments";
+import { setCanaryReleases } from "../release-channel";
+import { activities } from "../../db/schema/control-plane/activity";
+import { DEPLO_VERSION } from "../../version";
 import {
   applyDeploUpdate,
   getUpdateInfo,
+  listDeploReleases,
   updateTarget,
   type UpdateInfo,
 } from "../updates";
 import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
+import { __setDevBuildForTest } from "./update";
 import {
   developerMode,
   setDeveloperMode,
@@ -154,24 +158,36 @@ describe("developer mode", () => {
     await assert.rejects(asUser(MEMBER, () => setDeveloperModeBranch("main")));
   });
 
+  test("only an admin switches canary releases, and Activity says it once", async () => {
+    await db.delete(activities);
+    await assert.rejects(asUser(MEMBER, () => setCanaryReleases(true)));
+    await asUser(ADMIN, () => setCanaryReleases(true));
+    await asUser(ADMIN, () => setCanaryReleases(true));
+    const trail = await db.select({ m: activities.message }).from(activities);
+    assert.deepEqual(
+      trail.map((r) => r.m),
+      ["Turned on canary releases"],
+    );
+  });
+
   test("it turns on only over canary releases, and turning canary off turns it off", async () => {
     await assert.rejects(
       asUser(ADMIN, () => setDeveloperMode(true)),
       /Canary releases/,
     );
-    await asUser(ADMIN, () => setExperiment("canary", true));
+    await asUser(ADMIN, () => setCanaryReleases(true));
     assert.deepEqual(await asUser(ADMIN, () => setDeveloperMode(true)), {
       enabled: true,
       branch: "main",
     });
 
-    await asUser(ADMIN, () => setExperiment("canary", false));
-    await asUser(ADMIN, () => setExperiment("canary", true));
+    await asUser(ADMIN, () => setCanaryReleases(false));
+    await asUser(ADMIN, () => setCanaryReleases(true));
     assert.equal((await developerMode()).enabled, false);
   });
 
   test("the branch has to be a name GitHub knows", async () => {
-    await asUser(ADMIN, () => setExperiment("canary", true));
+    await asUser(ADMIN, () => setCanaryReleases(true));
     await assert.rejects(
       asUser(ADMIN, () => setDeveloperModeBranch("canary")),
       /Developer mode is off/,
@@ -245,7 +261,7 @@ describe("developer mode", () => {
   });
 
   test("Updates names its branch and the newest commit on it that passed lint", async () => {
-    await asUser(ADMIN, () => setExperiment("canary", true));
+    await asUser(ADMIN, () => setCanaryReleases(true));
     await asUser(ADMIN, () => setDeveloperMode(true));
     const capture = captureFetch((url) =>
       url.includes("/actions/workflows/lint.yml/runs")
@@ -287,6 +303,38 @@ describe("developer mode", () => {
         capture.calls.some((c) => c.url.includes("lint.yml/runs?branch=main")),
       );
     } finally {
+      capture.restore();
+    }
+  });
+
+  test("a dev build with developer mode off is offered the newest release, whatever its version", async () => {
+    await asUser(ADMIN, () => setCanaryReleases(true));
+    let tag = `v${DEPLO_VERSION}`;
+    const capture = captureFetch((url) =>
+      url.includes("/releases?")
+        ? json([{ tag_name: tag, published_at: "2020-01-01T00:00:00Z" }])
+        : url.includes("raw.githubusercontent.com")
+          ? json({ version: DEPLO_VERSION, deplo: {} })
+          : json([]),
+    );
+    __setDevBuildForTest(true);
+    try {
+      assert.equal((await getUpdateInfo()).next, tag);
+      const { releases } = await asUser(ADMIN, listDeploReleases);
+      assert.deepEqual(
+        releases.map((r) => [r.tag, r.available, r.current]),
+        [[tag, true, false]],
+      );
+      tag = "v0.0.1";
+      assert.equal((await getUpdateInfo()).next, tag);
+
+      await asUser(ADMIN, () => setDeveloperMode(true));
+      assert.equal((await getUpdateInfo()).next, null);
+      await asUser(ADMIN, () => setDeveloperMode(false));
+      __setDevBuildForTest(false);
+      assert.equal((await getUpdateInfo()).next, null);
+    } finally {
+      __setDevBuildForTest();
       capture.restore();
     }
   });

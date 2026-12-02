@@ -7,7 +7,6 @@ import { type AddressRules, rehostPairs } from "./app-address-vars";
 import type { SourceCredential } from "../../migration/source";
 import type { CronTargetKind } from "../../types/cron";
 import { insertCronJob, writeCronEnabled } from "../crons/job-crud";
-import { experimentOn } from "../experiments";
 
 function renamedService(
   name: string | null | undefined,
@@ -72,10 +71,6 @@ export async function importCrons(
       );
     }
   }
-  if (landed > 0 && !(await experimentOn("crons")))
-    notes.push(
-      "Cron jobs are not turned on for this Deplo, so they came across paused. An instance admin can turn them on in Settings > Deplo > Experiments.",
-    );
   if (opts.cronEnabled !== true) return landed;
   try {
     await writeCronEnabled(target.kind, target.id, true);

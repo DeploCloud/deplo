@@ -5,6 +5,7 @@ import { useRouter } from "@/lib/nav";
 import { Cloud, Lock, Logs, RotateCw, Server, ShieldOff } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { BetaChip } from "@/components/shared/beta-chip";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -58,14 +59,7 @@ export function DestinationCard({
                       ? (dest.serverName ?? "A removed server")
                       : (PROVIDER_LABEL[dest.provider ?? ""] ?? dest.provider)}
                   </span>
-                  {isServer && (
-                    <Badge
-                      variant="info"
-                      className="px-1.5 py-0 text-[10px] font-normal"
-                    >
-                      Beta
-                    </Badge>
-                  )}
+                  {isServer && <BetaChip className="px-1.5 py-0" />}
                   {encrypted && (
                     <SimpleTooltip content="Backups here are encrypted before they leave the server. Only this destination's recovery key can open them.">
                       <Badge

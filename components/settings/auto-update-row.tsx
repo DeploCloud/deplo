@@ -79,7 +79,7 @@ export function autoUpdateLine(
   return "On.";
 }
 
-const ROW =
+export const UPDATE_ROW =
   "flex flex-col gap-3 border-t border-border p-5 sm:flex-row sm:items-center sm:justify-between";
 
 function RowTitle() {
@@ -97,7 +97,7 @@ function RowTitle() {
 
 export function AutoUpdateRowSkeleton() {
   return (
-    <div className={ROW}>
+    <div className={UPDATE_ROW}>
       <div className="min-w-0 flex-1">
         <RowTitle />
         <p className="mt-1 text-sm text-muted-foreground">
@@ -176,7 +176,7 @@ export function AutoUpdateRow({
   );
 
   return (
-    <div id="auto-updates-row" className={ROW}>
+    <div id="auto-updates-row" className={UPDATE_ROW}>
       <div className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <RowTitle />

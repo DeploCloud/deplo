@@ -14,6 +14,7 @@ import { reportedAgentVersion } from "@/lib/version";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { listExperimentStates } from "@/lib/data/experiments";
+import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
@@ -49,6 +50,7 @@ export default async function DeploSettingsPage() {
     experiments,
     developerMode,
     migrations,
+    canary,
   ] = await Promise.all([
     getInstanceSettings(),
     viewerIsInstanceOwner(),
@@ -60,6 +62,7 @@ export default async function DeploSettingsPage() {
     listExperimentStates(),
     readDeveloperMode(),
     migrationsTab(),
+    canaryReleasesEnabled(),
   ]);
 
   const ownerCandidates = users
@@ -85,7 +88,7 @@ export default async function DeploSettingsPage() {
       <DeploSettingsHeader
         version={settings.version}
         developerMode={{
-          canary: experiments.some((e) => e.key === "canary" && e.enabled),
+          canary,
           enabled: developerMode.enabled,
         }}
       />

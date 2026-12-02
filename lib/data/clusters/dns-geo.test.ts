@@ -29,7 +29,8 @@ import {
   hosts,
 } from "../cluster-dissolve-test-helpers";
 import { clusterDnsView, syncClusterZone } from "./dns-zone";
-import { addClusterDnsZone, placeClusterServer } from "./zone-settings";
+import { placeClusterServer } from "./zone-settings";
+import { seedClusterZone } from "./zone-test-helpers";
 import { findCities } from "./server-place";
 import {
   __resetAgentAddressesForTest,
@@ -88,7 +89,7 @@ async function zoneWithADomain(name: string) {
       answersEverywhere: true,
       createdAt: nowIso(),
     });
-  await asAdmin(() => addClusterDnsZone(eu.id, `${name}.example.com`));
+  await seedClusterZone(eu.id, `${name}.example.com`);
   return eu;
 }
 
