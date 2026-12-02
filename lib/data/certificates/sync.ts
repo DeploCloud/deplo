@@ -5,7 +5,6 @@ import { eq } from "drizzle-orm";
 import { decryptSecretOrThrow } from "../../crypto";
 import { getDb } from "../../db/client";
 import { tlsCertificateKept } from "../../db/schema/control-plane/certificates";
-import { clusterMembers } from "../../db/schema/control-plane/clusters";
 import {
   servers as serversTable,
   serverTeams,
@@ -36,31 +35,22 @@ import {
 
 // https://deplo.build/docs/advanced/custom-certificates
 
-/** What a server's proxy needs: certificates covering a domain it serves (a cluster App's on every member). */
+/** What a server's proxy needs: certificates covering a domain it serves. */
 export async function desiredCertificates(
   serverId: string,
   alsoAppIds: string[] = [],
 ): Promise<StoredCertificate[]> {
-  const [certs, domains, member, kept] = await Promise.all([
+  const [certs, domains, kept] = await Promise.all([
     loadCertificates(),
     loadServedDomains(),
-    getDb()
-      .select({ clusterId: clusterMembers.clusterId })
-      .from(clusterMembers)
-      .where(eq(clusterMembers.serverId, serverId))
-      .limit(1),
     getDb()
       .select({ id: tlsCertificateKept.certificateId })
       .from(tlsCertificateKept)
       .where(eq(tlsCertificateKept.serverId, serverId)),
   ]);
   const keep = new Set(kept.map((k) => k.id));
-  const clusterId = member[0]?.clusterId ?? null;
   const served = domains.filter(
-    (d) =>
-      d.serverId === serverId ||
-      (clusterId !== null && d.clusterId === clusterId) ||
-      alsoAppIds.includes(d.appId),
+    (d) => d.serverId === serverId || alsoAppIds.includes(d.appId),
   );
   // What was there before the list existed may serve names Deplo does not route, like its own address.
   return certs.filter(
@@ -233,7 +223,7 @@ export function syncCertificatesSoon(): Promise<void> {
   return s.running;
 }
 
-/** Before an App's routes apply: its servers, and every member of its cluster, get what its domains need. */
+/** Before an App's routes apply: its servers get what its domains need. */
 export async function ensureAppCertificates(
   appId: string,
   serverIds: string[],
@@ -245,17 +235,7 @@ export async function ensureAppCertificates(
       certs.some((c) => covers(c, d.name, d.teamId)),
     );
     if (domains.length === 0) return;
-    // Any member can take a cluster App over, with Deplo down: none of them may wait for the sweep.
-    const clusterId = domains.find((d) => d.clusterId)?.clusterId;
-    const members = clusterId
-      ? (
-          await getDb()
-            .select({ serverId: clusterMembers.serverId })
-            .from(clusterMembers)
-            .where(eq(clusterMembers.clusterId, clusterId))
-        ).map((m) => m.serverId)
-      : [];
-    for (const serverId of new Set([...serverIds, ...members]))
+    for (const serverId of new Set(serverIds))
       await syncServerCertificates(serverId, [appId]).catch((e) =>
         console.warn(`[certificates] ${appId} on ${serverId}: ${messageOf(e)}`),
       );

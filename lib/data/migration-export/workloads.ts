@@ -133,8 +133,7 @@ async function schedulesFor(teamId: string) {
   const restorePoints = (id: string): DeploExportBackupRun[] =>
     (runsBy.get(id) ?? []).flatMap((r) => {
       const destination = destName.get(r.destinationId);
-      // What a returning cluster member left restores as a volume, which another Deplo would not know.
-      if (!destination || !r.objectKey || r.leftAt) return [];
+      if (!destination || !r.objectKey) return [];
       return [
         {
           destination,

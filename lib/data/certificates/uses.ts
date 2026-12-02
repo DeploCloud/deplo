@@ -34,7 +34,6 @@ export type ServedDomain = {
   teamId: string;
   teamName: string;
   serverId: string;
-  clusterId: string | null;
   // Set to its own certificate; any other HTTPS domain is served with one that covers it too.
   custom: boolean;
 };
@@ -83,7 +82,6 @@ export async function loadServedDomains(
       teamId: appsTable.teamId,
       teamName: teamsTable.name,
       serverId: appsTable.serverId,
-      clusterId: appsTable.clusterId,
       certProvider: domainsTable.certProvider,
       tunnel: domainsTable.tunnel,
     })
@@ -112,7 +110,6 @@ export async function loadServedDomains(
       teamId: r.teamId,
       teamName: r.teamName,
       serverId: r.serverId,
-      clusterId: r.clusterId,
       custom: r.certProvider === "custom",
     }));
 }

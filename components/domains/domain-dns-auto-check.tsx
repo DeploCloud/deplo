@@ -14,19 +14,10 @@ const CHECK_INTERVAL_MS = 30_000;
 // Resolvers forget a record within its TTL: Cloudflare's proxied ones live 5 minutes.
 const CACHES_FORGET_MS = 5 * 60_000;
 
-/** The record a domain the cluster's zone answers needs: a CNAME into the zone, never an address of one server. */
-export interface ZoneRecord {
-  target: string;
-  check: { name: string; target: string } | null;
-  /** Deplo writes it in Cloudflare itself. */
-  kept: boolean;
-}
-
 export interface UnsettledDomain {
   id: string;
   name: string;
   status: string;
-  zone?: ZoneRecord | null;
   recordSwitchedAt?: string | null;
 }
 
@@ -47,9 +38,7 @@ export function DomainDnsAutoCheck({
   serverIpv6?: string | null;
   action?: React.ReactNode;
 }) {
-  // A domain of a cluster's zone needs its CNAME, so the server's addresses are shown only for the others.
-  const plain = domains.filter((d) => !d.zone);
-  const records = plain.length > 0 ? dnsRecordsFor(serverIp, serverIpv6) : [];
+  const records = dnsRecordsFor(serverIp, serverIpv6);
   const now = useNow(domains.some((d) => d.recordSwitchedAt));
   const switched = domains.filter(
     (d) =>
@@ -145,46 +134,21 @@ export function DomainDnsAutoCheck({
             ? "Waiting for DNS"
             : "Waiting for DNS - checked automatically"}
         </p>
-        {domains
-          .filter((d) => d.zone)
-          .map((d) => (
-            <p key={d.id} className="text-muted-foreground">
-              {d.zone!.kept ? (
-                <>
-                  Deplo wrote <Code>{d.name}</Code> →{" "}
-                  <Code>{d.zone!.target}</Code> in Cloudflare.
-                </>
-              ) : (
-                <>
-                  CNAME <Code>{d.name}</Code> → <Code>{d.zone!.target}</Code>
-                  {d.zone!.check ? (
-                    <>
-                      {" "}
-                      (optional: CNAME <Code>{d.zone!.check.name}</Code> →{" "}
-                      <Code>{d.zone!.check.target}</Code>)
-                    </>
-                  ) : null}
-                </>
-              )}
-            </p>
-          ))}
-        {plain.length > 0 && (
-          <p className="text-muted-foreground">
-            Point it at this server
-            {records.length > 0 ? (
-              <>
-                {": "}
-                {records.map((r, i) => (
-                  <React.Fragment key={r.type}>
-                    {i > 0 ? ", " : null}
-                    {r.type} → <Code>{r.value}</Code>
-                  </React.Fragment>
-                ))}
-              </>
-            ) : null}
-            .
-          </p>
-        )}
+        <p className="text-muted-foreground">
+          Point it at this server
+          {records.length > 0 ? (
+            <>
+              {": "}
+              {records.map((r, i) => (
+                <React.Fragment key={r.type}>
+                  {i > 0 ? ", " : null}
+                  {r.type} → <Code>{r.value}</Code>
+                </React.Fragment>
+              ))}
+            </>
+          ) : null}
+          .
+        </p>
         {switched.map((d) => (
           <div key={d.id} className="mt-2">
             <Countdown

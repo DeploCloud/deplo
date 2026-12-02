@@ -21,7 +21,6 @@ import { nowIso } from "../../ids";
 import { requireActiveTeamId } from "../../membership";
 import { loadAppGraph } from "../app-graph-load";
 import { appServerAddresses } from "../domains/dns-check";
-import { ensureAppTunnel, settleAppTunnel } from "../clusters/app-tunnel";
 import { recordOfAnotherApp } from "./shared-hostname";
 import {
   ensureServerTunnel,
@@ -120,10 +119,6 @@ export interface ProvisionedDns {
   tunnelRowId: string | null;
   // Deplo made the record and may delete it; a record that already pointed here is left alone.
   created: boolean;
-  // The record points at a cluster App's own tunnel, which the domain must be registered under.
-  appId?: string;
-  // The `_acme-challenge` CNAME into the cluster's zone written beside it (ADR-0049).
-  acmeRecordId?: string | null;
 }
 
 const RECORD_COMMENT = "Deplo app";
@@ -187,26 +182,7 @@ export async function provisionDomainDns(input: {
   const app = await loadAppGraph(input.appId);
   if (!app?.serverId)
     throw new Error("This app has no server yet, so it cannot use a tunnel");
-  if (!app.clusterId)
-    return pointAtServerTunnel(provider, app.serverId, input.hostname);
-  // A cluster App's connector runs wherever the App does, so its tunnel is the App's own.
-  const own = await ensureAppTunnel({ id: app.id, slug: app.slug }, provider);
-  const pointed = await cloudflare.pointAtTunnel(
-    provider.token,
-    provider.zoneId,
-    input.hostname,
-    own.tunnelId,
-    () => false,
-    RECORD_COMMENT,
-  );
-  return {
-    providerId: provider.id,
-    zoneId: provider.zoneId,
-    recordId: pointed.id,
-    tunnelRowId: null,
-    created: pointed.created,
-    appId: app.id,
-  };
+  return pointAtServerTunnel(provider, app.serverId, input.hostname);
 }
 
 /** A CNAME to the provider's tunnel on this server, whose connector runs beside the server's proxy. */
@@ -252,7 +228,6 @@ export async function rememberDomainDns(
       recordId: dns.recordId,
       tunnelId: dns.tunnelRowId,
       created: dns.created,
-      acmeRecordId: dns.acmeRecordId ?? null,
       createdAt: nowIso(),
     })
     .onConflictDoNothing();
@@ -262,13 +237,11 @@ export async function rememberDomainDns(
 export async function undoProvision(dns: ProvisionedDns): Promise<void> {
   const provider = await loadProviderSecret(dns.providerId).catch(() => null);
   if (!provider) return;
-  for (const id of [dns.created ? dns.recordId : null, dns.acmeRecordId])
-    if (id)
-      await cloudflare
-        .deleteDnsRecord(provider.token, dns.zoneId, id)
-        .catch(() => {});
+  if (dns.created && dns.recordId)
+    await cloudflare
+      .deleteDnsRecord(provider.token, dns.zoneId, dns.recordId)
+      .catch(() => {});
   if (dns.tunnelRowId) await resyncTunnel(provider, dns.tunnelRowId);
-  if (dns.appId) await settleAppTunnel(dns.appId).catch(() => {});
 }
 
 type HeldRecord = {
@@ -278,7 +251,6 @@ type HeldRecord = {
   recordId: string;
   tunnelId: string | null;
   created: boolean;
-  acmeRecordId: string | null;
   name: string;
 };
 
@@ -299,7 +271,6 @@ export async function takeDomainDns(
       recordId: domainDnsRecords.recordId,
       tunnelId: domainDnsRecords.tunnelId,
       created: domainDnsRecords.created,
-      acmeRecordId: domainDnsRecords.acmeRecordId,
       name: domains.name,
     })
     .from(domainDnsRecords)
@@ -367,18 +338,11 @@ export async function deleteReleasedDns(
             set: {
               created: true,
               recordId: r.recordId,
-              acmeRecordId: r.acmeRecordId,
             },
           });
         continue;
       }
       await cloudflare.deleteDnsRecord(provider.token, r.zoneId, r.recordId);
-      if (r.acmeRecordId)
-        await cloudflare.deleteDnsRecord(
-          provider.token,
-          r.zoneId,
-          r.acmeRecordId,
-        );
     } catch (e) {
       problems.push(
         `Cloudflare still has the DNS record for ${r.name}: ${

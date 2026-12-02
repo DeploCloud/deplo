@@ -6,12 +6,6 @@ import { isDottedRoute } from "./shell-frame";
 test("the grids that drag and select are dotted, nothing else", () => {
   for (const p of ["/", "/apps", "/storage", "/settings/servers"])
     assert.equal(isDottedRoute(p), true, p);
-  assert.equal(isDottedRoute("/settings/servers", "view=list"), true);
-  assert.equal(
-    isDottedRoute("/settings/servers", "cluster=clu_1"),
-    false,
-    "inside a cluster the servers are a table",
-  );
 
   for (const p of [
     "/apps/web",

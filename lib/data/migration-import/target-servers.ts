@@ -2,16 +2,12 @@ import "server-only";
 
 import { requireActiveTeamId } from "../../membership";
 import { isValidExposePort } from "../../databases/ports";
-import { clusterMemberServerIdSet } from "../clusters/members";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import type { Report } from "./run-report";
 
-/** Where an import may land: the team's servers that run Apps on their own. A cluster member is placed by its leader, never picked. */
+/** Where an import may land: the team's servers that run Apps. */
 async function importTargets(teamId: string) {
-  const members = await clusterMemberServerIdSet();
-  return (await listServersForTeam(teamId)).filter(
-    (s) => canHostWorkloads(s) && !members.has(s.id),
-  );
+  return (await listServersForTeam(teamId)).filter(canHostWorkloads);
 }
 
 export interface ServerChoice {

@@ -37,17 +37,12 @@ export function ReplicasForm({
   replicas: initial,
   refusal,
   agentTooOld,
-  spread = null,
-  waiting = null,
 }: {
   appId: string;
   replicas: number;
   // Why more than one replica is refused for this app right now, or null.
   refusal: string | null;
   agentTooOld: boolean;
-  // On a cluster: how its replicas are laid out over the servers, and the count while some wait for room.
-  spread?: string | null;
-  waiting?: string | null;
 }) {
   const draft = useSavedDraft(initial, {
     anchor: "replicas",
@@ -63,16 +58,12 @@ export function ReplicasForm({
       changed={draft.dirty}
       icon={Layers}
       title="Replicas"
-      info={
-        spread
-          ? "Copies of the app, with visitors shared between them."
-          : "Copies of the app on this server, with visitors shared between them."
-      }
-      docs={spread ? "clusters.replicas" : "deploy.replicas"}
+      info="Copies of the app on this server, with visitors shared between them."
+      docs="deploy.replicas"
       description={
         blocked ??
         (draft.dirty ? replicasSaved(replicas) : null) ??
-        ([waiting, spread].filter(Boolean).join(". ") || REPLICAS_MEMORY_NOTE)
+        REPLICAS_MEMORY_NOTE
       }
       control={
         <Select

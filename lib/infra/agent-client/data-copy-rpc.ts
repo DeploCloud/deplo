@@ -13,11 +13,7 @@ import type {
   StoreResult,
   VolumeChunk,
 } from "../../agent/gen/agent";
-import type {
-  AgentConnection,
-  DroppedEntries,
-  SetAsideCopy,
-} from "./connection";
+import type { AgentConnection, DroppedEntries } from "./connection";
 import { VOLUME_COPY_DEADLINE_MS, VOLUME_USAGE_TIMEOUT_MS } from "./deadlines";
 import { toAgentError } from "./errors";
 import { bytesFrom, type AgentChannel } from "./mtls-channel";
@@ -38,9 +34,6 @@ export function dataCopyRpc(
   | "exportVolume"
   | "volumeUsage"
   | "volumeSizes"
-  | "setAsideCopies"
-  | "removeSetAside"
-  | "setAside"
   | "importVolume"
   | "exportHostPath"
   | "importHostPath"
@@ -102,66 +95,10 @@ export function dataCopyRpc(
         },
       );
     },
-    setAsideCopies(of: string[]) {
-      return new Promise<SetAsideCopy[]>((resolve, reject) => {
-        client.volumeUsage(
-          { volumeNames: of, setAsideOf: of },
-          new Metadata(),
-          { deadline: new Date(Date.now() + VOLUME_USAGE_TIMEOUT_MS) },
-          (err, resp) =>
-            err
-              ? reject(toAgentError(err))
-              : resolve(
-                  resp.volumes
-                    .filter((v) => v.setAsideOf)
-                    .map((v) => ({
-                      volumeName: v.volumeName,
-                      of: v.setAsideOf,
-                      atMs: Number(v.setAsideAtMs),
-                      bytes: Number(v.bytes),
-                    })),
-                ),
-        );
-      });
-    },
-    setAside(slug: string, volumeNames: string[]) {
-      return new Promise<SetAsideCopy[]>((resolve, reject) => {
-        client.setAside(
-          { slug, volumeNames },
-          new Metadata(),
-          copyDeadline(),
-          (err, resp) =>
-            err
-              ? reject(toAgentError(err))
-              : resolve(
-                  resp.copies.map((v) => ({
-                    volumeName: v.volumeName,
-                    of: v.setAsideOf,
-                    atMs: Number(v.setAsideAtMs),
-                    bytes: Number(v.bytes),
-                  })),
-                ),
-        );
-      });
-    },
-    removeSetAside(volumeName: string) {
-      return new Promise<{ ok: boolean; error: string }>((resolve, reject) => {
-        client.removeSetAside(
-          { volumeName },
-          new Metadata(),
-          { deadline: new Date(Date.now() + VOLUME_USAGE_TIMEOUT_MS) },
-          (err, resp) =>
-            err
-              ? reject(toAgentError(err))
-              : resolve({ ok: resp.ok, error: resp.error }),
-        );
-      });
-    },
     importVolume(
       volumeName: string,
       wipeFirst: boolean,
       chunks: AsyncIterable<Buffer>,
-      asideOf?: string,
     ) {
       return new Promise<{
         ok: boolean;
@@ -186,7 +123,7 @@ export function dataCopyRpc(
         );
         pumpClientStream<VolumeChunk>(
           call,
-          { header: { volumeName, wipeFirst, asideOf: asideOf ?? "" } },
+          { header: { volumeName, wipeFirst, asideOf: "" } },
           chunks,
           (data) => ({ data }),
           (e) => reject(toAgentError(e)),

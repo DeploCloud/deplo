@@ -1,13 +1,10 @@
 import "server-only";
 
-import { and, desc, eq, isNotNull, ne } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { DeployRequest, BuildKind, SourceKind } from "../../agent/gen/agent";
 import { getDb } from "../../db/client";
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { clusterCheckoutCopies } from "../../db/schema/control-plane/clusters";
 import { deployments } from "../../db/schema/control-plane/deployments";
 import { resolveCloneUrl } from "../../git/clone-url";
-import { nowIso } from "../../ids";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {
   FILES_SOURCE_CAPABILITY,
@@ -17,20 +14,21 @@ import {
 import { serverSupports } from "../../infra/agent-client/preflight";
 import type { App } from "../../types/app";
 import { messageOf, usesComposeStack, usesPastedCompose } from "../../utils";
-import { loadAppGraph } from "../app-graph-load";
-import {
-  copyReleaseToMembers,
-  isBuiltImage,
-  stackImages,
-} from "../clusters/images";
-import { clusterMemberFacts } from "../clusters/facts";
-import { listWorkloadPlacements } from "../clusters/placement";
-import { getClusterById } from "../clusters/roster";
-import { instanceFrozen } from "../deplo-move/freeze";
 import { copyImageBetween } from "../volume-migration";
 
 // A stack built from its source runs Deplo's images and reads its checkout at every start. A server takes the
 // checkout from GitHub itself with Deplo's token; only an uploaded archive, or no token, is copied agent to agent.
+
+/** A release Deplo built itself; a pulled image comes from its registry and needs no copy. */
+function isBuiltImage(ref: string): boolean {
+  return ref.startsWith("deplo/");
+}
+
+function stackImages(composeYaml: string): string[] {
+  return [
+    ...composeYaml.matchAll(/^\s+image:\s*["']?([^\s"'#]+)["']?\s*$/gm),
+  ].map((m) => m[1]!);
+}
 
 /** Deplo's images a stack built from its source runs, one per built service. */
 export function builtStackImages(compose: string | null | undefined): string[] {
@@ -58,51 +56,6 @@ export function checkoutVersion(
 ): string | null {
   if (app.repo) return commitSha ? `git:${commitSha}` : null;
   return app.upload?.id ? `upload:${app.upload.id}` : null;
-}
-
-async function heldVersion(appId: string, serverId: string) {
-  const [row] = await getDb()
-    .select({ version: clusterCheckoutCopies.version })
-    .from(clusterCheckoutCopies)
-    .where(
-      and(
-        eq(clusterCheckoutCopies.appId, appId),
-        eq(clusterCheckoutCopies.serverId, serverId),
-      ),
-    )
-    .limit(1);
-  return row?.version ?? null;
-}
-
-async function recordCheckout(
-  appId: string,
-  serverId: string,
-  set: { version?: string; error: string },
-): Promise<void> {
-  await getDb()
-    .insert(clusterCheckoutCopies)
-    .values({
-      appId,
-      serverId,
-      version: set.version ?? "",
-      error: set.error,
-      updatedAt: nowIso(),
-    })
-    .onConflictDoUpdate({
-      target: [clusterCheckoutCopies.appId, clusterCheckoutCopies.serverId],
-      set: { ...set, updatedAt: nowIso() },
-    });
-}
-
-/** Marks the servers that ran this release as holding its checkout. */
-export async function heldCheckout(
-  appId: string,
-  serverIds: string[],
-  version: string | null,
-): Promise<void> {
-  if (!version) return;
-  for (const id of new Set(serverIds))
-    await recordCheckout(appId, id, { version, error: "" });
 }
 
 /** Copies the app's checkout from one server's agent to another's, through Deplo; false when either cannot. */
@@ -175,10 +128,10 @@ async function checkoutFromGit(
 }
 
 /**
- * Puts the release's checkout on `to` unless it holds that version already: from GitHub, else from `from`'s
- * agent. An uploaded archive has no GitHub, so it always comes from `from`.
+ * Puts the release's checkout on `to`: from GitHub, else from `from`'s agent. An uploaded archive has no
+ * GitHub, so it always comes from `from`.
  */
-export async function syncCheckout(opts: {
+async function syncCheckout(opts: {
   app: App;
   slug: string;
   version: string;
@@ -186,17 +139,12 @@ export async function syncCheckout(opts: {
   to: string;
 }): Promise<boolean> {
   const { app, version, to } = opts;
-  if ((await heldVersion(app.id, to)) === version) return true;
   try {
     const fetched =
       version.startsWith("git:") &&
       (await checkoutFromGit(app, opts.slug, version.slice(4), to));
-    if (!fetched && !(await copyCheckout(opts.slug, opts.from, to)))
-      throw new Error("its server agent cannot take a checkout yet");
-    await recordCheckout(app.id, to, { version, error: "" });
-    return true;
-  } catch (e) {
-    await recordCheckout(app.id, to, { error: messageOf(e) });
+    return fetched || (await copyCheckout(opts.slug, opts.from, to));
+  } catch {
     return false;
   }
 }
@@ -295,84 +243,4 @@ export async function carryStackRelease(opts: {
   }
   opts.log("Copied the running release to the new server.");
   return tag;
-}
-
-/**
- * A cluster with failover keeps every member's checkout at the release's, whether it runs the App or not, so a
- * failover starts it anywhere without Deplo. A member that holds that version already is left alone.
- */
-async function syncClusterCheckouts(
-  app: App,
-  from: string,
-  slug: string,
-  version: string,
-): Promise<void> {
-  if (!app.clusterId) return;
-  const cluster = await getClusterById(app.clusterId);
-  if (!cluster?.failoverEnabled) return;
-  for (const m of await clusterMemberFacts(app.clusterId)) {
-    if (m.id === from || m.emptying) continue;
-    if (await instanceFrozen()) return;
-    await syncCheckout({ app, slug, version, from, to: m.id });
-  }
-}
-
-/** After a deploy of a cluster App whose stack is built from its source: its images and checkout reach every member. */
-export async function copyStackReleaseToMembers(opts: {
-  app: App;
-  serverId: string;
-  deployKey: string;
-  commitSha: string;
-}): Promise<void> {
-  const { app } = opts;
-  if (!app.clusterId || !isSourceStack(app)) return;
-  for (const ref of builtStackImages(app.compose))
-    await copyReleaseToMembers(app.id, ref, opts.serverId);
-  const version = checkoutVersion(app, opts.commitSha);
-  if (!version) return;
-  // Every server that runs this release checked it out for its own deploy.
-  const running = (
-    (await listWorkloadPlacements("app", [app.id])).get(app.id) ?? []
-  )
-    .map((r) => r.serverId)
-    .filter((id): id is string => Boolean(id));
-  await heldCheckout(app.id, [opts.serverId, ...running], version);
-  await syncClusterCheckouts(app, opts.serverId, opts.deployKey, version);
-}
-
-/** The cluster watch's pass: a member that was away, or joined since, gets the checkout it misses. */
-export async function reconcileClusterCheckouts(): Promise<void> {
-  const rows = await getDb()
-    .select({ id: appsTable.id })
-    .from(appsTable)
-    .where(isNotNull(appsTable.clusterId));
-  for (const r of rows) {
-    if (await instanceFrozen()) return;
-    const app = await loadAppGraph(r.id);
-    if (!app || !isSourceStack(app)) continue;
-    const [live] = await getDb()
-      .select({
-        commitSha: deployments.commitSha,
-        serverId: deployments.serverId,
-        deployKey: deployments.deployKey,
-      })
-      .from(deployments)
-      .where(
-        and(
-          eq(deployments.appId, app.id),
-          eq(deployments.environment, "production"),
-          eq(deployments.status, "ready"),
-        ),
-      )
-      .orderBy(desc(deployments.createdAt))
-      .limit(1);
-    const version = checkoutVersion(app, live?.commitSha);
-    if (!live || !version) continue;
-    const from = live.serverId ?? app.serverId;
-    // Only a server that holds this version can hand it on.
-    if ((await heldVersion(app.id, from)) !== version) continue;
-    await syncClusterCheckouts(app, from, live.deployKey, version).catch((e) =>
-      console.warn(`[stack-release] ${app.slug}: ${messageOf(e)}`),
-    );
-  }
 }

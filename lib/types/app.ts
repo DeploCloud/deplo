@@ -73,8 +73,6 @@ export interface App {
   restartWhenUnresponsive: boolean;
   // Set while the agent has paused those restarts because the app keeps failing.
   restartsPausedAt: string | null;
-  // The cluster the App is placed on; `serverId` is the member it runs on now.
-  clusterId?: string | null;
   // Copies of a single-image app that run on its server (1 to 10).
   replicas: number;
   // With more than one copy, a cookie keeps each visitor on the same one.

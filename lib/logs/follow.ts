@@ -4,8 +4,7 @@ import type {
   FollowLogsOptions,
 } from "../infra/agent-client/connection";
 import { readAgent } from "../infra/agent-client/connect";
-import { AgentUnreachableError } from "../infra/agent-client/errors";
-import { mergeReplicaLogs, type ReplicaSource } from "./merge-replicas";
+import { mergeReplicaLogs } from "./merge-replicas";
 
 // What the logs stream is named in the viewer: the replica group, or the one container.
 export function logsStreamName(
@@ -43,68 +42,22 @@ export function followGroup(
 
 type LogContainer = { name: string; replica?: string | null };
 
-// What `resolveLogsTarget` found: one server's copies, or each member's when a cluster App is read on several.
+// What `resolveLogsTarget` found: the server and the containers to read there.
 export interface LogsPlace {
   server: { id: string };
   group: LogContainer[];
-  members?: { server: { id: string; name: string }; group: LogContainer[] }[];
-  unavailable?: string[];
 }
 
-export function logsUnavailableLine(server: string): string {
-  return `Earlier logs on ${server} are unavailable: Deplo cannot reach that server right now.`;
-}
-
-// The stream of an App's logs and what to close with it. On several members the lines are tagged
-// `web-2 · server-b`, and a member that cannot be read gets one line instead of ending the stream.
+// The stream of an App's logs and what to close with it.
 export async function openLogs(
   appId: string,
   place: LogsPlace,
   tail: number,
   opts?: FollowLogsOptions,
 ): Promise<{ handle: AttachHandle; close: () => void }> {
-  if (!place.members) {
-    const conn = await readAgent(place.server.id);
-    return {
-      handle: followGroup(conn, appId, place.group, tail, opts),
-      close: () => conn.close(),
-    };
-  }
-  const conns: AgentConnection[] = [];
-  const close = () => conns.forEach((c) => c.close());
-  const sources: ReplicaSource[] = [];
-  const gone = [...(place.unavailable ?? [])];
-  try {
-    for (const m of place.members) {
-      let conn: AgentConnection;
-      try {
-        conn = await readAgent(m.server.id);
-      } catch {
-        gone.push(m.server.name);
-        continue;
-      }
-      conns.push(conn);
-      for (const c of m.group)
-        sources.push({
-          tag: [c.replica, m.server.name].filter(Boolean).join(" · "),
-          handle: conn.followLogs(appId, c.name, tail, {
-            ...opts,
-            timestamps: true,
-          }),
-        });
-    }
-    if (sources.length === 0)
-      throw new AgentUnreachableError("No server of this app can be reached.");
-  } catch (e) {
-    for (const s of sources) s.handle.close();
-    close();
-    throw e;
-  }
+  const conn = await readAgent(place.server.id);
   return {
-    handle: mergeReplicaLogs(sources, {
-      timestamps: opts?.timestamps ?? false,
-      notices: gone.map(logsUnavailableLine),
-    }),
-    close,
+    handle: followGroup(conn, appId, place.group, tail, opts),
+    close: () => conn.close(),
   };
 }

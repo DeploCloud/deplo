@@ -54,12 +54,10 @@ export const APPS_SETTINGS: McpToolDef[] = [
           restarting
           unhealthy
           unreachable
-          unreachableServers
           missing
           containers {
             name
             service
-            server
             state
             health
             running
@@ -208,31 +206,6 @@ export const APPS_SETTINGS: McpToolDef[] = [
           slug
           restartWhenUnresponsive
           restartsPausedAt
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "bring_app_back",
-    title: "Bring a waiting app back from its latest backup",
-    description:
-      "A cluster app with a Volume whose server stopped: start it on another server from its latest backup. Later writes are LOST. Refused while its own server may still be running it.",
-    group: "Apps",
-    requires: "restore_backups",
-    destructive: true,
-    input: z.object({ appId }),
-    variables: (a) => ({ id: a.appId }),
-    query: /* GraphQL */ `
-      mutation McpBringAppBack($id: String!) {
-        bringAppBack(id: $id) {
-          id
-          slug
-          failover {
-            waiting
-            sentence
-            bringBack
-            why
-          }
         }
       }
     `,

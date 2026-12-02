@@ -18,19 +18,13 @@ import {
   ServerHealthProvider,
   type ServerHealthState,
 } from "../server-health-provider";
-import {
-  clusterOfServer,
-  listClusterMembers,
-} from "@/lib/data/clusters/members";
-import { lineWords } from "@/components/servers/cluster-join";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { Crown, Server as ServerIcon, TriangleAlert } from "lucide-react";
+import { Server as ServerIcon, TriangleAlert } from "lucide-react";
 import { ServerHealthChip } from "../server-health-chip";
 import { ServerDetailTabs, type ServerSummary } from "./server-detail-tabs";
 import { ServerActions } from "./server-actions";
 import { ServerRenameProvider, ServerTitle } from "./server-title";
 import { ServerDetailHeader } from "./server-detail-header";
-import { ServerClusterState } from "./server-cluster-state";
 import { LeftByAnotherDeploNote } from "./left-by-another-deplo";
 import { leftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 import { diskWarnings } from "@/lib/data/servers/disk-full";
@@ -54,10 +48,6 @@ export default async function ServerDetailPage(
   if (!server) notFound();
   if (server.importOnly) notFound();
 
-  const memberOf = await clusterOfServer(id);
-  const asMember = memberOf
-    ? (await listClusterMembers(memberOf.id)).find((m) => m.serverId === id)
-    : undefined;
   const leftByAnother = leftByAnotherDeplo(id);
   const expectedAgentVersion = AGENT_VERSION;
   const [
@@ -125,7 +115,6 @@ export default async function ServerDetailPage(
       ? agentReach(hydrated)
       : "usable",
     agentUpdate,
-    clusterName: memberOf?.name ?? null,
   };
 
   return (
@@ -151,35 +140,6 @@ export default async function ServerDetailPage(
                     offlineAdvice={advice}
                   />
                 </span>
-                {memberOf && (
-                  <Badge variant="muted" className="shrink-0 whitespace-nowrap">
-                    Member of cluster {memberOf.name}
-                  </Badge>
-                )}
-                {asMember && lineWords(asMember.nextInLine) && (
-                  <SimpleTooltip content={lineWords(asMember.nextInLine)}>
-                    <Badge
-                      variant="muted"
-                      className="shrink-0 gap-1 whitespace-nowrap"
-                    >
-                      <Crown className="size-3" />
-                      {asMember.nextInLine === 1
-                        ? "Next in line"
-                        : "Second in line"}
-                    </Badge>
-                  </SimpleTooltip>
-                )}
-                {asMember?.relayWarning && (
-                  <SimpleTooltip content={asMember.relayWarning}>
-                    <Badge
-                      variant="warning"
-                      className="shrink-0 gap-1 whitespace-nowrap"
-                    >
-                      <TriangleAlert className="size-3" />
-                      Needs Deplo&apos;s relay
-                    </Badge>
-                  </SimpleTooltip>
-                )}
                 {diskWarning && (
                   <SimpleTooltip content={diskWarning}>
                     <Badge
@@ -188,16 +148,6 @@ export default async function ServerDetailPage(
                     >
                       <TriangleAlert className="size-3" />
                       Disk almost full
-                    </Badge>
-                  </SimpleTooltip>
-                )}
-                {asMember?.copyWarning && (
-                  <SimpleTooltip content={asMember.copyWarning}>
-                    <Badge
-                      variant="warning"
-                      className="shrink-0 gap-1 whitespace-nowrap"
-                    >
-                      <TriangleAlert className="size-3" />A copy does not fit
                     </Badge>
                   </SimpleTooltip>
                 )}
@@ -215,12 +165,6 @@ export default async function ServerDetailPage(
           />
         </ServerRenameProvider>
         {leftByAnother && <LeftByAnotherDeploNote state={leftByAnother} />}
-        {memberOf && (
-          <ServerClusterState
-            serverId={server.id}
-            dropAfterMs={memberOf.dnsDropAfter * 1000}
-          />
-        )}
 
         <ServerDetailTabs
           server={summary}

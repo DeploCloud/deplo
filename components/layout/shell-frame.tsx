@@ -1,6 +1,6 @@
 "use client";
 
-import { useFlatPathname, useSearchParams } from "@/lib/nav";
+import { useFlatPathname } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { SaveBar } from "@/components/shared/save-bar/save-bar";
 
@@ -19,10 +19,7 @@ const DOTTED = [
   /^\/settings\/servers\/?$/,
 ];
 
-// Inside a cluster the servers are a table, not cards to drag.
-export function isDottedRoute(pathname: string, search = ""): boolean {
-  if (/^\/settings\/servers\/?$/.test(pathname))
-    return !new URLSearchParams(search).has("cluster");
+export function isDottedRoute(pathname: string): boolean {
   return DOTTED.some((re) => re.test(pathname));
 }
 
@@ -45,9 +42,8 @@ export function ShellFrame({
   children: React.ReactNode;
 }) {
   const pathname = useFlatPathname();
-  const search = useSearchParams();
   const full = useFullBleedRoute();
-  const dotted = !full && isDottedRoute(pathname, search.toString());
+  const dotted = !full && isDottedRoute(pathname);
 
   return (
     <div

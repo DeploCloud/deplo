@@ -49,12 +49,10 @@ import {
 import { gqlAction } from "@/lib/graphql-client";
 import { useAppCan } from "@/components/apps/app-capabilities";
 import { deriveWwwRedirect } from "@/lib/www-redirect";
-import type { AddressAway, Domain } from "@/lib/types/domain";
+import type { Domain } from "@/lib/types/domain";
 import type { StrayRecord } from "@/lib/deploy/cloudflare";
 import { DocsLink } from "@/components/ui/docs-link";
-import { type DomainZone } from "./domain-zone-line";
 import { DomainBadges } from "./domain-badges";
-import { DomainClusterLines } from "./domain-cluster-lines";
 import { AutoDnsField } from "./auto-dns-field";
 import { coveringZone } from "@/lib/dns-zone";
 
@@ -78,23 +76,12 @@ const ROW =
 export function DomainRows({
   domains,
   strays = {},
-  staysOn = {},
-  away = {},
-  native = {},
   siblings = domains,
   ...rest
 }: {
   domains: Row[];
   strays?: Record<string, StrayRecord>;
-  staysOn?: Record<string, string>;
-  /** A load-balanced App's generated addresses whose server is away, by id. */
-  away?: Record<string, AddressAway>;
-  /** Domains answered by the cluster's own DNS zone, by id (ADR-0049). */
-  native?: Record<string, DomainZone>;
-} & Omit<
-  React.ComponentProps<typeof DomainRow>,
-  "domain" | "stray" | "staysOn" | "away" | "native"
->) {
+} & Omit<React.ComponentProps<typeof DomainRow>, "domain" | "stray">) {
   return (
     <OptimisticList>
       {domains.map((d) => (
@@ -103,9 +90,6 @@ export function DomainRows({
           domain={d}
           siblings={siblings}
           stray={strays[d.id] ?? null}
-          staysOn={staysOn[d.id] ?? null}
-          away={away[d.id] ?? null}
-          native={native[d.id] ?? null}
           {...rest}
         />
       ))}
@@ -133,14 +117,7 @@ export function DomainRow({
   serverIpv6,
   suggestedDomain,
   stray,
-  staysOn,
-  away = null,
-  noHealthCheck = false,
   siblings = [],
-  native = null,
-  dnsZones = [],
-  cluster = null,
-  everyServer = null,
   autoDnsZones = [],
   tunnels = false,
 }: {
@@ -149,19 +126,6 @@ export function DomainRow({
   tunnels?: boolean;
   /** Domains connected for automatic DNS that the viewer may use in this team. */
   autoDnsZones?: string[];
-  /** The records a domain answering on every server needs when a person keeps them: one per healthy server. */
-  everyServer?: { a: string[]; aaaa: string[] } | null;
-  /** The App runs on a cluster, and whether the viewer can put a tunnel domain on it. */
-  cluster?: { canMove: boolean } | null;
-  /** Answered by the cluster's own DNS zone (ADR-0049), and the CNAME it needs when outside it. */
-  native?: DomainZone | null;
-  /** The zones of the App's cluster it could be answered through. */
-  dnsZones?: { id: string; name: string }[];
-  /** The App has no health check, so a failover counts it ready 3 s after it starts. */
-  noHealthCheck?: boolean;
-  /** The server a cluster App's domain stays pointed at through a failover; null when it follows the App. */
-  staysOn?: string | null;
-  away?: AddressAway | null;
   siblings?: { name: string; redirectTo?: string | null }[];
   compose?: string | null;
   isCompose: boolean;
@@ -171,13 +135,7 @@ export function DomainRow({
   suggestedDomain?: string;
   stray?: StrayRecord | null;
 }) {
-  const byHand = domain.answersEverywhere === true && everyServer != null;
-  const records = byHand
-    ? [
-        ...everyServer.a.map((value) => ({ type: "A", value })),
-        ...everyServer.aaaa.map((value) => ({ type: "AAAA", value })),
-      ]
-    : dnsRecordsFor(serverIp, serverIpv6);
+  const records = dnsRecordsFor(serverIp, serverIpv6);
   const strayTarget =
     records.find((r) => r.type === stray?.type)?.value ?? null;
   const router = useRouter();
@@ -205,7 +163,7 @@ export function DomainRow({
   // A record someone turned orange in Cloudflare by hand still opens as proxied.
   const edited = () =>
     initialDomainConfig(
-      cluster == null && domain.autoDns && domain.status === "cloudflare"
+      domain.autoDns && domain.status === "cloudflare"
         ? { ...domain, proxied: true }
         : domain,
       undefined,
@@ -213,13 +171,11 @@ export function DomainRow({
     );
   const [config, setConfig] = React.useState<DomainConfigState>(edited);
   const [wantsTunnel, setWantsTunnel] = React.useState(domain.tunnel === true);
-  // Off a cluster, the record Deplo keeps (or makes for a new name) follows the tunnel and proxy switches.
+  // The record Deplo keeps (or makes for a new name) follows the tunnel and proxy switches.
   const renamed = name.trim().toLowerCase() !== domain.name;
   const zone = coveringZone(autoDnsZones, name);
-  const autoDns =
-    cluster == null && (renamed ? zone !== null : domain.autoDns === true);
-  const tunnel =
-    cluster == null ? autoDns && wantsTunnel : domain.tunnel === true;
+  const autoDns = renamed ? zone !== null : domain.autoDns === true;
+  const tunnel = autoDns && wantsTunnel;
 
   const effectiveProvider = domain.certProvider ?? "letsencrypt";
   const scheme =
@@ -306,7 +262,7 @@ export function DomainRow({
             stripPrefix: resolved.stripPrefix,
             service: resolved.service,
             proxied: resolved.proxied,
-            ...(cluster == null ? { tunnel } : {}),
+            tunnel,
             www: resolved.www,
           },
         },
@@ -402,11 +358,9 @@ export function DomainRow({
             domain={domain}
             effectiveProvider={effectiveProvider}
             cloudflare={cloudflare}
-            onCluster={cluster != null}
           />
         </div>
         {!proxied &&
-          !native &&
           (domain.status === "misconfigured" ||
             domain.status === "pending") && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
@@ -439,28 +393,6 @@ export function DomainRow({
                       <span>or remove it.</span>
                     </>
                   )}
-                </>
-              ) : byHand && records.length > 0 ? (
-                <>
-                  <span>
-                    Add one record for{" "}
-                    <span className="font-mono text-foreground">
-                      {domain.name}
-                    </span>{" "}
-                    per server of the cluster:
-                  </span>
-                  {records.map((r) => (
-                    <span
-                      key={`${r.type} ${r.value}`}
-                      className="inline-flex items-center gap-1"
-                    >
-                      <span className="font-medium text-foreground">
-                        {r.type}
-                      </span>
-                      <AddressChip value={r.value} />
-                    </span>
-                  ))}
-                  <span>It&rsquo;s re-checked automatically.</span>
                 </>
               ) : records.length > 0 ? (
                 <>
@@ -518,15 +450,6 @@ export function DomainRow({
               )}
             </div>
           )}
-        <DomainClusterLines
-          domain={domain}
-          staysOn={staysOn}
-          away={away}
-          native={native}
-          dnsZones={dnsZones}
-          noHealthCheck={noHealthCheck}
-          cluster={cluster}
-        />
       </TableCell>
       {showContainer && (
         <TableCell className="w-56 max-md:basis-full">

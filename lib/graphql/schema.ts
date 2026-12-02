@@ -12,8 +12,6 @@ import "./types/basic-auth";
 import "./types/certificates";
 import "./types/cleanup";
 import "./types/clone";
-import "./types/cluster";
-import "./types/cluster-dns";
 import "./types/console";
 import "./types/cron";
 import "./types/database";

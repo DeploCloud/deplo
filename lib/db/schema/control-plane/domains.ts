@@ -11,7 +11,6 @@ import { sql } from "drizzle-orm";
 
 import { isoTimestamptz } from "../columns";
 import { apps } from "./apps";
-import { clusterDnsZones } from "./clusters";
 import { users } from "./identity";
 
 export const domains = pgTable(
@@ -36,18 +35,6 @@ export const domains = pgTable(
     proxied: boolean("proxied"),
     // Served through a Cloudflare Tunnel: plain HTTP from the connector, Cloudflare holds the certificate.
     tunnel: boolean("tunnel"),
-    // Every server of the App's cluster answers it and passes it on to the App's server (ADR-0048).
-    answersEverywhere: boolean("answers_everywhere").notNull().default(false),
-    // The cluster's zone that answers for it (ADR-0049), directly or through a CNAME into it.
-    dnsZoneId: text("dns_zone_id").references(() => clusterDnsZones.id, {
-      onDelete: "set null",
-    }),
-    // Its "_acme-challenge" CNAME into that zone was last seen right then; null when not (ADR-0049 phase 3).
-    acmeCnameSeenAt: isoTimestamptz("acme_cname_seen_at"),
-    // How its certificate is checked as Deplo last routed it: "zone", "dns", or null for HTTP-01.
-    certChallenge: text("cert_challenge"),
-    // Why it went on the App's tunnel instead of the cluster's own zone, in the person's words.
-    clusterFallback: text("cluster_fallback"),
     // When Deplo last rewrote its DNS record (a switch from the tunnel): resolvers forget the old one within 5 minutes.
     recordSwitchedAt: isoTimestamptz("record_switched_at"),
     securityHeaders: boolean("security_headers").notNull().default(true),

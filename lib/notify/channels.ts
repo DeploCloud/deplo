@@ -232,13 +232,8 @@ const DANGER = new Set<AlertKey>([
   "git_connection_failing",
   "failed_logins",
 ]);
-const GOOD = new Set<AlertKey>([
-  "server_online",
-  "database_ready",
-  "cluster_member_returned",
-]);
+const GOOD = new Set<AlertKey>(["server_online", "database_ready"]);
 const WARN = new Set<AlertKey>([
-  "cluster_failover_waiting",
   "cron_run_lost",
   "app_unresponsive",
   "app_out_of_memory",

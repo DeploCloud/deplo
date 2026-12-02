@@ -19,7 +19,6 @@ import {
   requireTeamWide,
 } from "../../membership";
 import { narrowedScope } from "../../auth/request-context";
-import { clusterMemberServerIdSet } from "../clusters/members";
 import type { Server } from "../../types/server";
 import { serverAnswers } from "../../infra/agent-link/registry";
 import { HEALTH_MESSAGES } from "../../infra/server-health";
@@ -111,9 +110,8 @@ export async function listServerChoices(): Promise<
   { id: string; name: string; type: Server["type"]; isDeploHost: boolean }[]
 > {
   const teamId = await requireActiveTeamId();
-  const members = await clusterMemberServerIdSet();
   return (await listServersForTeam(teamId))
-    .filter((s) => canHostWorkloads(s) && !members.has(s.id))
+    .filter(canHostWorkloads)
     .map((s) => ({
       id: s.id,
       name: s.name,

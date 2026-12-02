@@ -60,7 +60,6 @@ export function DatabaseTab({
             serverId
             place
             environment
-            onCluster
             canExposePorts
           }
           appDatabaseOptions(appId: $appId) {

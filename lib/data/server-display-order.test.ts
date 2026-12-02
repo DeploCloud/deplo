@@ -8,21 +8,11 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { TRUNCATE_PROJECT_GRAPH } from "./app-graph-test-helpers";
-import { clusters } from "../db/schema/control-plane/clusters";
 import { addServer } from "./servers/enrollment";
-import {
-  displayPositions,
-  reorderClusters,
-  reorderServers,
-} from "./servers/display-order";
-import {
-  turnOffExperiments,
-  turnOnExperiments,
-} from "./experiments-test-helpers";
+import { displayPositions, reorderServers } from "./servers/display-order";
 
 let db: TestDb;
 let pg: PGlite;
-const T0 = "2026-01-01T00:00:00.000Z";
 const MEMBER = "user_member";
 
 before(async () => {
@@ -37,14 +27,13 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table clusters, activities, registration_links, membership_capabilities, memberships, users, teams restart identity cascade;`);
+    truncate table activities, registration_links, membership_capabilities, memberships, users, teams restart identity cascade;`);
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner" },
       { id: MEMBER, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
     ],
   });
-  await turnOnExperiments(db, "clusters");
 });
 
 const asOwner = <T>(fn: () => Promise<T>) =>
@@ -79,27 +68,8 @@ test("an id that is not a server, or one given twice, changes nothing else", asy
   assert.deepEqual(await serverOrder(), [b, a, c]);
 });
 
-test("only an instance admin reorders servers and clusters", async () => {
+test("only an instance admin reorders servers", async () => {
   const [a] = await threeServers();
   await assert.rejects(() => asMember(() => reorderServers([a])));
-  await assert.rejects(() => asMember(() => reorderClusters([])));
   assert.equal((await serverOrder()).length, 0);
-});
-
-test("clusters keep their own order, and only with clusters turned on", async () => {
-  await db.insert(clusters).values([
-    { id: "clu_eu", name: "eu", createdAt: T0 },
-    { id: "clu_us", name: "us", createdAt: T0 },
-  ]);
-  await asOwner(() => reorderClusters(["clu_us"]));
-  const placed = (await asOwner(() => displayPositions())).clusters;
-  assert.deepEqual(
-    [...placed.entries()].sort((x, y) => x[1] - y[1]).map(([id]) => id),
-    ["clu_us", "clu_eu"],
-  );
-  await turnOffExperiments(db, "clusters");
-  await assert.rejects(
-    () => asOwner(() => reorderClusters(["clu_eu"])),
-    /Server clusters are not turned on/,
-  );
 });

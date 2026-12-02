@@ -17,7 +17,6 @@ import {
 import { attemptAgentUpdate } from "./agent-rollout";
 import { serverWildcardIp } from "./addresses";
 import { rehostServerDomains } from "./address-family";
-import { followServerAddress } from "../clusters/relay";
 import {
   type AgentUpdateDTO,
   claimAgentUpdate,
@@ -63,8 +62,6 @@ export async function updateServerAddress(
   const toIp = await serverWildcardIp({ ...server, ...moved });
   if (fromIp && toIp && fromIp !== toIp)
     await rehostServerDomains(server.id, fromIp, toIp);
-  // A relay beside a leader here is dialed at this address; its clusters hear the new one now.
-  if (address !== server.ip) await followServerAddress(server.id);
   await recordActivity(
     "server",
     `Changed server ${server.name} address to ${address}`,

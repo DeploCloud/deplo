@@ -20,7 +20,6 @@ export const PREVIEWS: McpToolDef[] = [
           maxActive
           unavailable
           serverId
-          clusterName
           previews {
             id
             prNumber
@@ -28,7 +27,6 @@ export const PREVIEWS: McpToolDef[] = [
             author
             headBranch
             status
-            offlineReason
             url
             closed
             approved
@@ -119,12 +117,7 @@ export const PREVIEWS_ADMIN: McpToolDef[] = [
       maxActive: z.number().int().optional(),
       ttlDays: z.number().int().optional(),
       port: z.number().int().optional(),
-      serverId: z
-        .string()
-        .optional()
-        .describe(
-          "Empty: where the app runs, its cluster included. Never a server in a cluster.",
-        ),
+      serverId: z.string().optional().describe("Empty: where the app runs."),
     }),
     variables: ({ appId: id, ...input }) => ({ appId: id, input }),
     query: /* GraphQL */ `

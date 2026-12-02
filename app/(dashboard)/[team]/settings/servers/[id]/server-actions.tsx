@@ -34,7 +34,6 @@ import {
 import { DeploMark } from "@/components/logo";
 import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
-import { TraefikRestartWords } from "@/components/servers/traefik-restart-words";
 import { ServerReadinessDialog } from "@/components/servers/server-readiness-dialog";
 import { useServerHealth } from "../server-health-provider";
 import { useInstallCommand } from "./install-command";
@@ -208,7 +207,11 @@ export function ServerActions({ server }: { server: ServerSummary }) {
                   <DocsLink topic="servers.maintenance" />
                 </>
               ) : confirm === "traefik" ? (
-                <TraefikRestartWords cluster={server.clusterName ?? null} />
+                <>
+                  <strong>Every site on this server is unreachable</strong> for
+                  the few seconds Traefik takes to come back. The containers
+                  keep running.
+                </>
               ) : (
                 <>
                   This dashboard goes away for a few seconds and comes back on

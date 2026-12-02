@@ -67,7 +67,7 @@ export const METRICS: McpToolDef[] = [
     name: "metrics",
     title: "Live metrics",
     description:
-      "Live CPU, memory and I/O for an app, a database or a whole server. A server also reports disk, which is how you explain a build that failed on a full host. `unavailable` names a cluster's silent servers.",
+      "Live CPU, memory and I/O for an app, a database or a whole server. A server also reports disk, which is how you explain a build that failed on a full host.",
     group: "Monitoring",
     requires: "view_metrics",
     readOnly: true,
@@ -126,7 +126,7 @@ export const METRICS_HISTORY: McpToolDef[] = [
     name: "metrics_history",
     title: "Read metrics history",
     description:
-      "The recent CPU, memory, network and disk samples of an app, a database or a server, as the Monitoring page charts them. On a cluster a sample has each server's share, and markers say when it moved.",
+      "The recent CPU, memory, network and disk samples of an app, a database or a server, as the Monitoring page charts them. Markers say when it moved to another server.",
     group: "Monitoring",
     requires: "view_metrics",
     readOnly: true,

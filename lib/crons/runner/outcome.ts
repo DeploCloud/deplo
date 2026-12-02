@@ -7,7 +7,6 @@ import {
   cronJobs as cronJobsTable,
   cronRuns as cronRunsTable,
 } from "../../db/schema/control-plane/crons";
-import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { shouldFire } from "../../notify/cooldown";
 import { dispatchAlert } from "../../notify/dispatch";
 import type { CronRunStatus } from "../../types/cron";
@@ -126,27 +125,6 @@ function raiseAlert(
     appId: r.job.appId,
     dedupe: { id: dedupeId, state: status },
   });
-}
-
-/** The run's server stopped under it: lost for good, alerted once, never retried (spec #176). */
-export async function settleServerLost(
-  r: InFlightRun,
-  serverId: string,
-  at: Date = new Date(),
-): Promise<void> {
-  const [server] = await getDb()
-    .select({ name: serversTable.name })
-    .from(serversTable)
-    .where(eq(serversTable.id, serverId))
-    .limit(1);
-  await settle(
-    r,
-    "server_lost",
-    {
-      error: `${server?.name ?? "Its server"} stopped while this run was in flight.`,
-    },
-    at,
-  );
 }
 
 export async function settleOrRetry(

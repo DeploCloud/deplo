@@ -4,7 +4,6 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
-import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { assembleBackupRun } from "../backup-rows";
 import { getCurrentUser } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
@@ -14,11 +13,7 @@ import { dispatchAlert } from "../../notify/dispatch";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
-import { isBaseBackupKey } from "../backup-objectkey";
 import { restoreFromDestination } from "../backup-transport";
-import { changeLogBroken } from "../clusters/change-log";
-import { requireDatabase } from "../databases/rows";
-import { databaseVolumeProject } from "./left-behind";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -52,7 +47,6 @@ export async function restoreBackup(runId: string): Promise<void> {
     run.destinationId,
   );
   let failure: string | null = null;
-  let path: "direct" | "relay" | undefined;
   const withLifecycleLock = async <T>(fn: () => Promise<T>): Promise<T> =>
     run.targetKind === "app" && run.appId
       ? withKeyedLock(`app-lifecycle:${run.appId}`, fn)
@@ -68,56 +62,19 @@ export async function restoreBackup(runId: string): Promise<void> {
     try {
       if (run.targetKind === "app" && target.appId)
         await setAppStatus(target.appId, "restoring");
-      const started = Date.now();
-      // What a returning cluster member left of a database is its volume, not a dump: it goes back as a volume.
-      const leftVolume =
-        run.leftAt && target.databaseId
-          ? await requireDatabase(target.databaseId, teamId)
-          : null;
       const result = await restoreFromDestination(
         creds,
-        leftVolume
-          ? {
-              serverId: target.serverId,
-              kind: "app",
-              project: databaseVolumeProject(leftVolume, true),
-            }
-          : {
-              serverId: target.serverId,
-              kind: run.targetKind,
-              database: target.database,
-              project: target.project,
-            },
+        {
+          serverId: target.serverId,
+          kind: run.targetKind,
+          database: target.database,
+          project: target.project,
+        },
         run.objectKey,
         run.sha256 ?? "",
       );
-      if (
-        result.ok &&
-        target.databaseId &&
-        (isBaseBackupKey(run.objectKey) || leftVolume)
-      )
-        await changeLogBroken(target.databaseId);
-      path = result.path;
       if (!result.ok)
         failure = result.error || "the agent reported a failed restore";
-      else if (target.databaseId)
-        // The recovery estimate of a database on a cluster reads this.
-        await getDb()
-          .update(databasesTable)
-          .set({
-            restoreBytesPerSec: Math.max(
-              1,
-              Math.round(
-                (run.sizeBytes * 1000) / Math.max(1, Date.now() - started),
-              ),
-            ),
-          })
-          .where(
-            and(
-              eq(databasesTable.id, target.databaseId),
-              eq(databasesTable.teamId, teamId),
-            ),
-          );
     } catch (e) {
       failure = (mapBackupUnsupported(e) as Error).message;
     } finally {
@@ -141,7 +98,7 @@ export async function restoreBackup(runId: string): Promise<void> {
     "backup",
     failure
       ? `Restore of ${target.label} failed: ${failure}`
-      : `Restored ${target.label} from a backup${restoredHow(path)}`,
+      : `Restored ${target.label} from a backup`,
     user.name,
     target.appId,
     teamId,
@@ -159,11 +116,4 @@ export async function restoreBackup(runId: string): Promise<void> {
     appId: target.appId,
   });
   if (failure) throw new Error(failure);
-}
-
-/** How a backup kept on another server reached its App, as the Activity line ends; empty for one read where it is. */
-export function restoredHow(path: "direct" | "relay" | undefined): string {
-  if (path === "direct") return ", server to server";
-  if (path === "relay") return ", through Deplo";
-  return "";
 }

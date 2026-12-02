@@ -6,7 +6,6 @@ import {
   ArrowRightLeft,
   ChevronDown,
   Loader2,
-  Network,
   Server,
   Trash2,
 } from "lucide-react";
@@ -50,7 +49,6 @@ type Destination = {
 export type RemovalBlockers = {
   apps: Item[];
   databases: Item[];
-  clusters: Item[];
   destinations: Destination[];
   copying: string[];
   online: boolean;
@@ -63,9 +61,6 @@ const BLOCKERS = /* GraphQL */ `
         ...RemovalItem
       }
       databases {
-        ...RemovalItem
-      }
-      clusters {
         ...RemovalItem
       }
       destinations {
@@ -112,14 +107,6 @@ const MOVE_OFF = /* GraphQL */ `
   }
 `;
 
-const MOVE_LEADER = /* GraphQL */ `
-  mutation MoveClusterLeader($id: String!, $serverId: String!) {
-    moveClusterLeader(id: $id, serverId: $serverId) {
-      id
-    }
-  }
-`;
-
 const REMOVE_DESTINATION = /* GraphQL */ `
   mutation RemoveDestinationOffServer(
     $serverId: String!
@@ -137,11 +124,7 @@ const REMOVE_DESTINATION = /* GraphQL */ `
 const POLL_MS = 5000;
 
 export const isClear = (b: RemovalBlockers) =>
-  b.apps.length +
-    b.databases.length +
-    b.clusters.length +
-    b.destinations.length ===
-  0;
+  b.apps.length + b.databases.length + b.destinations.length === 0;
 
 /** What keeps the server from going, read while the dialog is open: a move finishes on its own. */
 export function useRemovalBlockers(serverId: string) {
@@ -225,26 +208,6 @@ export function RemovalBlockerList({
             busy={busy}
             onMove={workload("database")}
             none="No other server its team can use"
-          />
-        )}
-      </Section>
-      <Section
-        title="Cluster leaders"
-        items={blockers.clusters}
-        icon={() => <GlyphIcon icon={Network} />}
-      >
-        {(item) => (
-          <MoveMenu
-            item={item}
-            busy={busy}
-            none="No other server is online"
-            onMove={(c, to) =>
-              run(
-                c.id,
-                () => gqlAction(MOVE_LEADER, { id: c.id, serverId: to.id }),
-                `The leader of ${c.name} now runs on ${to.name}`,
-              )
-            }
           />
         )}
       </Section>

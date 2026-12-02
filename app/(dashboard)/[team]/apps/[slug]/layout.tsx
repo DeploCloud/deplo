@@ -27,8 +27,6 @@ import {
 } from "@/components/apps/app-live-status";
 import { AppHeader } from "@/components/apps/app-header";
 import { AppRenameProvider, AppTitle } from "@/components/apps/app-title";
-import { WaitingForRoom } from "@/components/shared/waiting-for-room";
-import { appWaitingNote } from "@/lib/data/clusters/placement";
 import { getAppRuntime } from "@/lib/data/console";
 
 const PROJECT_TITLE_MAX = 24;
@@ -65,15 +63,13 @@ export default async function AppLayout(
   if (!project || project.deletingAt) notFound();
   const buildsOwnImage = appBuildsItsOwnImage(project);
   const logo = logoSrc("app", project.id, project.logo);
-  const [capabilities, rollback, latestScreenshotAt, waiting] =
-    await Promise.all([
-      appCapabilities(project.id),
-      buildsOwnImage ? rollbackTarget(project.id) : null,
-      project.latestDeployment
-        ? screenshotCapturedAt(project.latestDeployment.id)
-        : null,
-      appWaitingNote(project),
-    ]);
+  const [capabilities, rollback, latestScreenshotAt] = await Promise.all([
+    appCapabilities(project.id),
+    buildsOwnImage ? rollbackTarget(project.id) : null,
+    project.latestDeployment
+      ? screenshotCapturedAt(project.latestDeployment.id)
+      : null,
+  ]);
 
   const runtime = project.status === "active" ? runtimeSeed(project.id) : null;
   const initialLive: LiveApp = {
@@ -126,9 +122,7 @@ export default async function AppLayout(
                 name={<AppTitle />}
                 status={<AppStatusBadge status={project.status} />}
                 subtitle={
-                  waiting ? (
-                    <WaitingForRoom note={waiting} />
-                  ) : project.productionUrl ? (
+                  project.productionUrl ? (
                     <a
                       href={project.productionUrl}
                       target="_blank"

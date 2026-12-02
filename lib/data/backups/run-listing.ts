@@ -9,11 +9,8 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { assembleBackup, assembleBackupRun } from "../backup-rows";
 import { requireActiveTeamId } from "../../membership";
-import { notLeftBehind, withLeftServerNames } from "./left-behind";
 import { backupTargetInScope } from "./target-access";
 import type { Backup, BackupRun, BackupRunStatus } from "../../types/backup";
-import { placeWords, queuedNote } from "../clusters/copy-turns";
-import { getServerById } from "../servers/roster";
 
 export async function listBackupRuns(filter: {
   appId?: string;
@@ -38,19 +35,7 @@ export async function listBackupRuns(filter: {
     .from(backupRunsTable)
     .where(and(eq(backupRunsTable.teamId, teamId), targetWhere))
     .orderBy(desc(backupRunsTable.startedAt), desc(backupRunsTable.seq));
-  return withQueued(await withLeftServerNames(rows.map(assembleBackupRun)));
-}
-
-/** A running backup that waits its turn says its place in line, and what holds it up (ADR-0043). */
-async function withQueued(runs: BackupRun[]): Promise<BackupRun[]> {
-  return Promise.all(
-    runs.map(async (r) => {
-      const w = r.status === "running" ? queuedNote(r.id) : null;
-      if (!w) return r;
-      const name = (await getServerById(w.serverId))?.name ?? "Another server";
-      return { ...r, queued: placeWords(w, name) };
-    }),
-  );
+  return rows.map(assembleBackupRun);
 }
 
 export interface DatabaseBackupSummary {
@@ -89,8 +74,6 @@ export async function getDatabaseBackupSummary(
         and(
           eq(backupRunsTable.teamId, teamId),
           eq(backupRunsTable.databaseId, databaseId),
-          // What a returning server left is not a backup of the database as it is now.
-          notLeftBehind,
         ),
       )
       .orderBy(desc(backupRunsTable.startedAt), desc(backupRunsTable.seq))

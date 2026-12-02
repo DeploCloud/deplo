@@ -20,7 +20,6 @@ import {
 } from "./app-graph-test-helpers";
 import { activities } from "../db/schema/control-plane/activity";
 import { apps } from "../db/schema/control-plane/apps";
-import { clusters } from "../db/schema/control-plane/clusters";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import {
   experimentOn,
@@ -48,7 +47,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table clusters, activities restart identity cascade;
+    truncate table activities restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db, {
     users: [
@@ -96,49 +95,6 @@ test("an admin turns one on for everyone, and Activity says who", async () => {
 test("a member cannot flip an experiment or read their usage", async () => {
   await assert.rejects(() => as(MEMBER, () => setExperiment("tunnels", true)));
   await assert.rejects(() => as(MEMBER, () => listExperimentStates()));
-});
-
-test("a cluster keeps Server clusters on", async () => {
-  await db.insert(clusters).values({ id: "clu_1", name: "eu", createdAt: T0 });
-  await as(ADMIN, () => setExperiment("clusters", true));
-  await assert.rejects(
-    () => as(ADMIN, () => setExperiment("clusters", false)),
-    /Cluster eu is still there/,
-  );
-});
-
-const upgradeDefaults = readFileSync(
-  new URL("../db/migrations/0262_experiments.sql", import.meta.url),
-  "utf8",
-)
-  .split("--> statement-breakpoint")
-  .find((s) => s.includes('INSERT INTO "instance_settings"'))!;
-
-test("an upgrade turns on exactly the experiments already in use", async () => {
-  await db.update(apps).set({ cronEnabled: true });
-  await db.insert(clusters).values({ id: "clu_1", name: "eu", createdAt: T0 });
-  await pg.exec(upgradeDefaults);
-  const [row] = await db
-    .select({
-      crons: instanceSettings.experimentCrons,
-      zeroDowntime: instanceSettings.experimentZeroDowntime,
-      pullRequests: instanceSettings.experimentPullRequests,
-      clusters: instanceSettings.experimentClusters,
-      tunnels: instanceSettings.experimentTunnels,
-    })
-    .from(instanceSettings);
-  assert.deepEqual(row, {
-    crons: true,
-    zeroDowntime: false,
-    pullRequests: false,
-    clusters: true,
-    tunnels: false,
-  });
-});
-
-test("an install that uses none of them gets no settings row from the upgrade", async () => {
-  await pg.exec(upgradeDefaults);
-  assert.equal((await db.select().from(instanceSettings)).length, 0);
 });
 
 test("a panel tunnel keeps Tunnels on", async () => {

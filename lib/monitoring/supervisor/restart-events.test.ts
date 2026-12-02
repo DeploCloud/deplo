@@ -11,10 +11,6 @@ import {
   seedDeployment,
   seedPreview,
 } from "../../data/app-graph-test-helpers";
-import {
-  clusters,
-  workloadPlacements,
-} from "../../db/schema/control-plane/clusters";
 import { setAppRestartWhenUnresponsive } from "../../data/apps/settings";
 import { saveNotificationChannel } from "../../data/notifications";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
@@ -136,41 +132,6 @@ test("with several replicas the entry names the one that was restarted", async (
   assert.deepEqual(await messages(), [
     "Restarted web replica web-2: it stopped answering for 90 s",
   ]);
-});
-
-test("a spread App's restart on another server of its cluster reaches Activity, with the server", async () => {
-  const feed = await setup();
-  const at = "2026-01-01T00:00:00.000Z";
-  await seedEnrolledServer(h.db, SRV_B, at);
-  await h.db
-    .insert(clusters)
-    .values({ id: "clu_eu", name: "eu", createdAt: at });
-  // It "runs on" srv_b; the server reporting here holds its second replica.
-  await h.db
-    .update(appsTable)
-    .set({ clusterId: "clu_eu", serverId: SRV_B, replicas: 2 })
-    .where(eq(appsTable.id, "prj_web"));
-  await h.db.insert(workloadPlacements).values(
-    [SRV_B, SRV_A].map((memberServerId, replica) => ({
-      kind: "app",
-      workloadId: "prj_web",
-      replica,
-      memberServerId,
-      updatedAt: at,
-    })),
-  );
-  await send(
-    feed,
-    ev(RestartEvent_Kind.KIND_RESTARTED, {
-      container: "deplo-web-deplo-web-1",
-      unansweredS: 90,
-    }),
-  );
-  await waitFor(async () => (await messages()).length === 1, "activity");
-  assert.deepEqual(await messages(), [
-    `Restarted web replica web-1 on ${SRV_A}: it stopped answering for 90 s`,
-  ]);
-  assert.deepEqual(titles(), ["web stopped answering"]);
 });
 
 test("a preview's restart is an Activity entry and never the App's own state", async () => {

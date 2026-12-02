@@ -5,7 +5,6 @@ import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { TUNNEL_TARGET_SUFFIX } from "../../cloudflare/tunnel-api";
 import { getDb } from "../../db/client";
 import {
-  appTunnels,
   dnsProviderTunnels,
   domainDnsRecords,
 } from "../../db/schema/control-plane/dns-providers";
@@ -58,19 +57,16 @@ export async function recordOfAnotherApp(
 
 /** What a record Deplo may replace points at: a server of this Deplo, or one of its tunnels. */
 export async function deploRecordTargets(): Promise<Set<string>> {
-  const [hosts, serverTunnels, ownTunnels] = await Promise.all([
+  const [hosts, serverTunnels] = await Promise.all([
     getDb().select({ ip: servers.ip, host: servers.host }).from(servers),
     getDb()
       .select({ tunnelId: dnsProviderTunnels.tunnelId })
       .from(dnsProviderTunnels),
-    getDb().select({ tunnelId: appTunnels.tunnelId }).from(appTunnels),
   ]);
   return new Set(
     [
       ...hosts.flatMap((h) => [h.ip, h.host]),
-      ...[...serverTunnels, ...ownTunnels].map(
-        (t) => `${t.tunnelId}${TUNNEL_TARGET_SUFFIX}`,
-      ),
+      ...serverTunnels.map((t) => `${t.tunnelId}${TUNNEL_TARGET_SUFFIX}`),
     ]
       .filter(Boolean)
       .map((v) => v!.toLowerCase()),

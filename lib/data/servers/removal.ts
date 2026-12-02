@@ -3,10 +3,6 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import {
-  clusterMembers,
-  clusters,
-} from "../../db/schema/control-plane/clusters";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { isDeploHostServer } from "../../deploy/domains";
 import { getCurrentUser } from "../../auth/current-user";
@@ -16,10 +12,6 @@ import { recordActivity } from "../activity";
 import { pendingTeardownsForServer } from "../teardown-queue";
 import { controlPlaneCert, uninstallCommand } from "../../agent/bootstrap";
 import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
-import { keptBackups } from "../clusters/member-backups";
-import { clustersOfServer, pushClusterRosters } from "../clusters/relay";
-import { syncClusterNetworkSoon } from "../clusters/network";
-import { markPreviewsOffline } from "../../deploy/preview-lifecycle/cluster-member";
 import { getServerById, serverRole } from "./roster";
 import { blockingRows } from "./removal-blockers";
 import { dropDestination, removalImpactIn } from "../destinations/removal";
@@ -65,8 +57,6 @@ function refusal(
       nameList(b.databases.map((d) => d.name))
     );
   if (workloadsOnly) return null;
-  if (b.clusters.length > 0)
-    return `Move the leader of cluster ${nameList(b.clusters.map((c) => c.name))} to another server first.`;
   if (b.destinations.length > 0)
     return (
       `Remove the backup destinations kept on this server first, still pointing ` +
@@ -84,7 +74,7 @@ export async function assertNoWorkloads(id: string): Promise<void> {
 /** Refuses while something still holds the server; a backup destination left empty is removed with it. */
 async function clearForRemoval(id: string, actorName: string): Promise<void> {
   const b = await blockingRows(id);
-  // c49: after a member left its cluster, its destination, emptied by the move of its backups, still refused it.
+  // A destination left empty is removed with the server; one still holding backups refuses.
   const empty: typeof b.destinations = [];
   for (const d of b.destinations) {
     const i = await removalImpactIn(d.teamId, d.id);
@@ -96,21 +86,6 @@ async function clearForRemoval(id: string, actorName: string): Promise<void> {
   });
   if (why) throw new Error(why);
   for (const d of empty) await dropDestination(d.teamId, d.id, actorName);
-}
-
-// Removing its destination would delete them, as c48 lost 4 restore points of fise and memos with eu-4.
-async function assertNoClusterBackups(id: string, name: string): Promise<void> {
-  const [m] = await getDb()
-    .select({ clusterId: clusterMembers.clusterId, cluster: clusters.name })
-    .from(clusterMembers)
-    .innerJoin(clusters, eq(clusters.id, clusterMembers.clusterId))
-    .where(eq(clusterMembers.serverId, id));
-  const n = m ? (await keptBackups(m.clusterId, id)).length : 0;
-  if (m && n > 0)
-    throw new Error(
-      `${name} keeps ${n} backup${n === 1 ? "" : "s"} of the Apps and databases of cluster ${m.cluster}. ` +
-        `Remove it from the cluster first: Deplo moves them to its other servers.`,
-    );
 }
 
 export async function removeServer(id: string): Promise<ServerRemoval> {
@@ -136,7 +111,6 @@ async function removeServerRow(
     );
 
   await assertNoWorkloads(id);
-  await assertNoClusterBackups(id, server.name);
   await clearForRemoval(id, actorName);
 
   const stranded = await getDb()
@@ -146,10 +120,6 @@ async function removeServerRow(
 
   const abandoned = await pendingTeardownsForServer(id);
 
-  const clusterIds = await clustersOfServer(id);
-  // A preview that ran here is gone with it; the next push or a redeploy places it again (#212).
-  // ponytail: marked before the delete, which clears the column; a refused delete leaves them offline until redeployed.
-  await markPreviewsOffline(id);
   const pinned = server.agent?.certFingerprint ?? "";
   await getDb()
     .update(serversTable)
@@ -169,9 +139,6 @@ async function removeServerRow(
     );
   }
   dropAgentChannel(id);
-  // A removed server's certificate leaves every cluster relay's roster at once, and every peer's network soon.
-  await pushClusterRosters(clusterIds);
-  for (const c of clusterIds) syncClusterNetworkSoon(c);
   await recordActivity(
     "server",
     `Removed server ${server.name}`,

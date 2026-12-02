@@ -113,19 +113,18 @@ const AppNewDatabaseRef = builder
   .implement({
     description:
       "Where a database created from an app's variables goes: always the app's " +
-      "own server (or cluster) and Environment, so the app reaches it.",
+      "own server and Environment, so the app reaches it.",
     fields: (t) => ({
       appName: t.exposeString("appName"),
       appLogo: t.exposeString("appLogo", { nullable: true }),
       serverId: t.exposeID("serverId"),
       place: t.exposeString("place", {
-        description: "The app's server, or its cluster, by name.",
+        description: "The app's server, by name.",
       }),
       environment: t.exposeString("environment", {
         nullable: true,
         description: '"Project / Environment", null outside any.',
       }),
-      onCluster: t.exposeBoolean("onCluster"),
       canExposePorts: t.exposeBoolean("canExposePorts"),
     }),
   });
@@ -182,7 +181,7 @@ builder.mutationFields((t) => ({
     type: DatabaseRef,
     authScopes: { capability: "create_databases" },
     description:
-      "Create a database on the app's own server (or cluster) and Environment, " +
+      "Create a database on the app's own server and Environment, " +
       "and connect it as `key`. Needs create_databases, and manage_env and " +
       "reveal_secrets on the app; refused before anything is created.",
     args: {

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
@@ -13,17 +13,7 @@ import {
   type DestinationWithSecrets,
 } from "../destinations/credentials";
 import { getServerById } from "../servers/roster";
-import { latestDisk } from "../clusters/facts";
 import { formatBytes } from "./format-bytes";
-
-/** A disk past this share used hands Deplo's own backups to a member with more room, and keeps fewer set-aside copies. */
-export const FULL_SHARE = 0.8;
-
-/** Its disk is past FULL_SHARE used, as its last metrics said; unknown is not full. */
-export function diskFull(serverId: string | null | undefined): boolean {
-  const d = latestDisk(serverId ?? "");
-  return d.total > 0 && d.free < d.total * (1 - FULL_SHARE);
-}
 
 /** What a backup will write: an App's volumes as they are now, or a database's last dump. */
 async function expectedBytes(
@@ -43,8 +33,7 @@ async function expectedBytes(
       conn.close();
     }
   }
-  // ponytail: a Postgres base backup or change log has no estimate; the destination's own write says if it is full.
-  if (target.kind !== "database" || target.archive) return 0;
+  if (target.kind !== "database") return 0;
   const [last] = await getDb()
     .select({ size: backupRunsTable.sizeBytes })
     .from(backupRunsTable)
@@ -52,7 +41,6 @@ async function expectedBytes(
       and(
         eq(backupRunsTable.targetId, targetId),
         eq(backupRunsTable.status, "success"),
-        isNull(backupRunsTable.leftOnServerId),
       ),
     )
     .orderBy(desc(backupRunsTable.startedAt))
@@ -61,7 +49,7 @@ async function expectedBytes(
 }
 
 /**
- * A backup never fills a disk (ADR-0043): it starts only when what it will write leaves a tenth of its destination
+ * A backup never fills a disk: it starts only when what it will write leaves a tenth of its destination
  * server's disk free. Returns why it does not start, or null.
  */
 export async function roomForBackup(

@@ -3,7 +3,6 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { clusterMembers } from "../../db/schema/control-plane/clusters";
 import {
   serverAgentCapabilities,
   servers as serversTable,
@@ -104,28 +103,6 @@ async function recordDowngrade(
     `${name}'s server agent ${moved}${what}`,
     "Deplo",
   );
-}
-
-/** Whether every member of a cluster last reported the capability: one query, no dial. */
-export async function clusterMembersReport(
-  clusterId: string,
-  capability: string,
-): Promise<boolean> {
-  const rows = await getDb()
-    .select({
-      serverId: clusterMembers.serverId,
-      capability: serverAgentCapabilities.capability,
-    })
-    .from(clusterMembers)
-    .leftJoin(
-      serverAgentCapabilities,
-      and(
-        eq(serverAgentCapabilities.serverId, clusterMembers.serverId),
-        eq(serverAgentCapabilities.capability, capability),
-      ),
-    )
-    .where(eq(clusterMembers.clusterId, clusterId));
-  return rows.length > 0 && rows.every((r) => r.capability !== null);
 }
 
 /** The servers among `ids` whose agent last reported the capability. */
