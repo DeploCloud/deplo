@@ -25,7 +25,6 @@ import { listProjects } from "./projects/read";
 import { listRoles } from "./roles/role-list";
 import { listAllServers, listServers } from "./servers/roster";
 import { listMyTeams } from "./teams";
-import { experimentOn } from "./experiments";
 
 export interface SearchTeam {
   id: ID;
@@ -288,9 +287,7 @@ export async function search(
         on("domain", () => listDomains()),
         on("member", listMembers),
         on("role", listRoles),
-        on("cron", async () =>
-          (await experimentOn("crons")) ? listTeamCronJobs() : [],
-        ),
+        on("cron", listTeamCronJobs),
       ]);
 
       const mine = <R extends { teamId: string }>(rows: R[]) =>

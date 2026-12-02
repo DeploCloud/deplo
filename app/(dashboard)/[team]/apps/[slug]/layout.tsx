@@ -30,7 +30,6 @@ import { AppRenameProvider, AppTitle } from "@/components/apps/app-title";
 import { WaitingForRoom } from "@/components/shared/waiting-for-room";
 import { appWaitingNote } from "@/lib/data/clusters/placement";
 import { getAppRuntime } from "@/lib/data/console";
-import { experiments } from "@/lib/data/experiments";
 
 const PROJECT_TITLE_MAX = 24;
 
@@ -66,7 +65,7 @@ export default async function AppLayout(
   if (!project || project.deletingAt) notFound();
   const buildsOwnImage = appBuildsItsOwnImage(project);
   const logo = logoSrc("app", project.id, project.logo);
-  const [capabilities, rollback, latestScreenshotAt, waiting, flags] =
+  const [capabilities, rollback, latestScreenshotAt, waiting] =
     await Promise.all([
       appCapabilities(project.id),
       buildsOwnImage ? rollbackTarget(project.id) : null,
@@ -74,7 +73,6 @@ export default async function AppLayout(
         ? screenshotCapturedAt(project.latestDeployment.id)
         : null,
       appWaitingNote(project),
-      experiments(),
     ]);
 
   const runtime = project.status === "active" ? runtimeSeed(project.id) : null;
@@ -109,9 +107,8 @@ export default async function AppLayout(
               running: project.status === "active",
               capabilities,
               isGithubApp: project.source === "github",
-              previewsEnabled: project.previewEnabled && flags.pullRequests,
-              pullRequestsOffered: flags.pullRequests,
-              cronsEnabled: project.cronEnabled && flags.crons,
+              previewsEnabled: project.previewEnabled,
+              cronsEnabled: project.cronEnabled,
               consoleEnabled: project.consoleEnabled,
             },
           }}
@@ -185,9 +182,8 @@ export default async function AppLayout(
               running={project.status === "active"}
               capabilities={capabilities}
               isGithubApp={project.source === "github"}
-              previewsEnabled={project.previewEnabled && flags.pullRequests}
-              pullRequestsOffered={flags.pullRequests}
-              cronsEnabled={project.cronEnabled && flags.crons}
+              previewsEnabled={project.previewEnabled}
+              cronsEnabled={project.cronEnabled}
               consoleEnabled={project.consoleEnabled}
             />
           }

@@ -22,7 +22,6 @@ import { landNativeOps } from "./app-ops";
 import { type AddressRules, rehostPairs } from "./app-address-vars";
 import { importCrons } from "./cron-import";
 import type { SourceService } from "./source-tree";
-import { experimentOn } from "../experiments";
 
 export const LOCK_USERNAME = "migration-lock";
 
@@ -70,13 +69,6 @@ export async function importBasicAuth(
   );
 }
 
-async function notePausedPreviews(notes: Note[]): Promise<void> {
-  if (!(await experimentOn("pullRequests")))
-    notes.push(
-      "Pull requests are not turned on for this Deplo, so its previews came across paused. An instance admin can turn them on in Settings > Deplo > Experiments.",
-    );
-}
-
 // The base domain goes on its own, so a refused one does not take the other settings with it.
 async function landNativePreview(
   appId: string,
@@ -92,7 +84,6 @@ async function landNativePreview(
     notes.push(
       "Its previews ran on a server of their own on {panel}, which has no counterpart here, so they run on the app's server. Pick another under Previews.",
     );
-  if (enabled) await notePausedPreviews(notes);
   try {
     await writeAppPreviewSettings(appId, {
       ...rest,
@@ -175,7 +166,6 @@ export async function landAppExtras(
     );
   if (!isCompose || app.nativePreview) {
     if (!app.nativePreview && app.isPreviewDeploymentsActive) {
-      await notePausedPreviews(notes);
       try {
         const { writeAppPreviewSettings } = await import("../previews");
         const base = app.previewWildcard?.trim().replace(/^\*\./, "") || null;

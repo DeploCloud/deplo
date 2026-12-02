@@ -10,7 +10,6 @@ import { listFolders } from "./folders";
 import { appScopeWhere } from "./app-graph-load";
 import { appCapabilitiesForTeam } from "./node-access";
 import { listProjects } from "./projects/read";
-import { experiments } from "./experiments";
 import type { BreadcrumbGraph } from "../breadcrumb-model";
 import { logoSrc } from "../apps/logo-src";
 
@@ -59,7 +58,6 @@ export async function getBreadcrumbGraph(): Promise<BreadcrumbGraph> {
         .from(databasesTable)
         .where(eq(databasesTable.teamId, teamId))
     : [];
-  const flags = await experiments();
   return {
     folders: folders.map((f) => ({
       id: f.id,
@@ -77,9 +75,8 @@ export async function getBreadcrumbGraph(): Promise<BreadcrumbGraph> {
         environmentId: s.environmentId ?? null,
         logo: logoSrc("app", s.id, s.logo),
         features: {
-          pullRequests:
-            s.source === "github" && s.previewEnabled && flags.pullRequests,
-          cronJobs: s.cronEnabled && flags.crons,
+          pullRequests: s.source === "github" && s.previewEnabled,
+          cronJobs: s.cronEnabled,
           console: s.consoleEnabled,
         },
       })),

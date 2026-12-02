@@ -1,13 +1,9 @@
 import "server-only";
 
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
-import { apps } from "../db/schema/control-plane/apps";
 import { clusters } from "../db/schema/control-plane/clusters";
-import { cronJobs } from "../db/schema/control-plane/crons";
-import { databases } from "../db/schema/control-plane/databases";
-import { appPreviews } from "../db/schema/control-plane/deployments";
 import { domains } from "../db/schema/control-plane/domains";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { getCurrentUser } from "../auth/current-user";
@@ -26,8 +22,6 @@ import { recordActivity } from "./activity";
 import { SETTINGS_ID } from "./instance-settings/settings-store";
 
 export const EXPERIMENT_COLUMN = {
-  crons: "experimentCrons",
-  pullRequests: "experimentPullRequests",
   clusters: "experimentClusters",
   tunnels: "experimentTunnels",
   canary: "canaryReleases",
@@ -39,8 +33,6 @@ export const EXPERIMENT_COLUMN = {
 async function readExperiments(): Promise<ExperimentFlags> {
   const [row] = await getDb()
     .select({
-      crons: instanceSettings.experimentCrons,
-      pullRequests: instanceSettings.experimentPullRequests,
       clusters: instanceSettings.experimentClusters,
       tunnels: instanceSettings.experimentTunnels,
       canary: instanceSettings.canaryReleases,
@@ -81,52 +73,7 @@ async function usageOf(
   key: ExperimentKey,
 ): Promise<Pick<ExperimentState, "usage" | "lockedOn">> {
   const db = getDb();
-  const live = isNull(apps.deletingAt);
   switch (key) {
-    case "crons": {
-      const [[a], [d], [j]] = await Promise.all([
-        db
-          .select({ n: count })
-          .from(apps)
-          .where(and(eq(apps.cronEnabled, true), live)),
-        db
-          .select({ n: count })
-          .from(databases)
-          .where(eq(databases.cronEnabled, true)),
-        db
-          .select({ n: count })
-          .from(cronJobs)
-          .where(eq(cronJobs.enabled, true)),
-      ]);
-      if (a.n + d.n === 0) return { usage: null, lockedOn: null };
-      return {
-        usage: list([
-          a.n > 0 && plural(a.n, "app"),
-          d.n > 0 && plural(d.n, "database"),
-          plural(j.n, "job"),
-        ]),
-        lockedOn: null,
-      };
-    }
-    case "pullRequests": {
-      const [[a], [p]] = await Promise.all([
-        db
-          .select({ n: count })
-          .from(apps)
-          .where(and(eq(apps.previewEnabled, true), live)),
-        db
-          .select({ n: count })
-          .from(appPreviews)
-          .where(isNull(appPreviews.tornDownAt)),
-      ]);
-      return {
-        usage: list([
-          a.n > 0 && plural(a.n, "app"),
-          p.n > 0 && plural(p.n, "live preview"),
-        ]),
-        lockedOn: null,
-      };
-    }
     case "clusters": {
       const rows = await db.select({ name: clusters.name }).from(clusters);
       if (rows.length === 0) return { usage: null, lockedOn: null };
