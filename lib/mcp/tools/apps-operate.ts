@@ -51,37 +51,50 @@ export const APPS_OPS: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "retake_deployment_screenshot",
-    title: "Retake a deployment's screenshot",
+    name: "cancel_deployments",
+    title: "Cancel deployments in flight",
     description:
-      "Take the live deployment's light and dark picture again and wait for it; fails with the reason when the site does not load.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({
-      deploymentId: z
-        .string()
-        .describe("The deployment its address serves today."),
-    }),
-    query: /* GraphQL */ `
-      mutation McpRetakeScreenshot($deploymentId: String!) {
-        retakeDeploymentScreenshot(deploymentId: $deploymentId) {
-          id
-          screenshotAt
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "cancel_deployment",
-    title: "Cancel a deployment",
-    description: "Stop an in-flight build or deploy.",
-    group: "Apps",
+      "Stop builds or deploys in flight: one by its id, every one of an app or a server, or all: true for the whole team.",
+    group: "Deployments",
     requires: "deploy_apps",
-    input: z.object({ id: z.string().describe("The deployment's id.") }),
+    input: z.object({
+      id: z.string().optional().describe("One deployment's id."),
+      appId: z.string().optional().describe("Every one of this app."),
+      serverId: z.string().optional().describe("Every one on this server."),
+      all: z
+        .boolean()
+        .optional()
+        .describe("true: every one in the team. Needed to cancel them all."),
+    }),
+    variables: (a) => {
+      const filtered = Boolean(a.appId || a.serverId || a.all);
+      if (a.id && filtered)
+        throw new Error(
+          "Pass a deployment id, or appId / serverId / all, not both.",
+        );
+      if (!a.id && !filtered)
+        throw new Error(
+          "Pass a deployment id, an appId or a serverId, or all: true for every one in the team.",
+        );
+      return {
+        id: a.id ?? "",
+        appId: a.appId,
+        serverId: a.serverId,
+        one: Boolean(a.id),
+        many: filtered,
+      };
+    },
     query: /* GraphQL */ `
-      mutation McpCancelDeployment($id: String!) {
-        cancelDeployment(id: $id)
+      mutation McpCancelDeployments(
+        $id: String!
+        $appId: ID
+        $serverId: ID
+        $one: Boolean!
+        $many: Boolean!
+      ) {
+        cancelDeployment(id: $id) @include(if: $one)
+        cancelAllDeployments(appId: $appId, serverId: $serverId)
+          @include(if: $many)
       }
     `,
   }),

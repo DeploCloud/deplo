@@ -135,6 +135,33 @@ test("the tool list is filtered to what the token can call", async () => {
   );
 });
 
+test("a merged settings tool takes its nested settings through the protocol", async () => {
+  const empty = await rpc("tools/call", principal(ALL), {
+    name: "update_app_settings",
+    arguments: { appId: "prj_1" },
+  });
+  assert.equal(empty.json.result?.isError, true);
+  assert.match(
+    empty.json.result.content[0].text,
+    /Pass at least one setting to change/,
+  );
+
+  // No identity in this fixture, so the first step is refused - after the SDK parsed the nested input.
+  const nested = await rpc("tools/call", principal(ALL), {
+    name: "update_app_settings",
+    arguments: { appId: "prj_1", healthCheck: { type: "http", path: "/" } },
+  });
+  assert.equal(nested.json.result?.isError, true);
+  assert.match(nested.json.result.content[0].text, /^healthCheck was refused/);
+});
+
+test("the tool that erases a database's data is named for it", async () => {
+  const { json } = await rpc("tools/list", principal(ALL, true));
+  const names = (json.result.tools as { name: string }[]).map((t) => t.name);
+  assert.ok(names.includes("wipe_database"));
+  assert.ok(!names.includes("rebuild_database"));
+});
+
 test("instance-admin tools appear only for an instance-admin token", async () => {
   const withoutAdmin = await rpc("tools/list", principal(ALL, false));
   const withAdmin = await rpc("tools/list", principal(ALL, true));

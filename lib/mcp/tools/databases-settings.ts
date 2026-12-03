@@ -1,5 +1,7 @@
 import * as z from "zod";
 import { databaseId, serverId, tool, type McpToolDef } from "./tool-def";
+import { runSteps, stepsFor, type Step } from "./steps";
+import type { GraphQLContext } from "../../graphql/context";
 
 const DATABASE_FIELDS_SETTINGS = /* GraphQL */ `
   id
@@ -19,21 +21,134 @@ const DATABASE_FIELDS_SETTINGS = /* GraphQL */ `
   }
 `;
 
-export const DATABASES_SETTINGS: McpToolDef[] = [
-  tool({
-    name: "update_database",
-    title: "Expose a database or move it to another server",
-    description:
-      "Publish the database on a host port (exposedPublicly + exposedPort) or move it to another server, which copies its data.",
-    group: "Databases",
-    requires: "configure_databases",
-    idempotent: true,
-    input: z.object({
-      databaseId,
-      exposedPublicly: z.boolean(),
-      exposedPort: z.number().int().optional(),
-      serverId: z.string().optional().describe("Move it to this server."),
+const DATABASE_SETTINGS_INPUT = z.object({
+  databaseId,
+  name: z.string().optional().describe("Display name. Its host name stays."),
+  version: z
+    .string()
+    .optional()
+    .describe(
+      "Another engine version, applied on the next redeploy; a major-version jump may need a restore.",
+    ),
+  customImage: z.string().optional().describe("Run a custom image instead."),
+  customCommand: z.string().optional(),
+  resources: z
+    .object({
+      memoryMb: z.number().int().optional(),
+      cpuMilli: z.number().int().optional(),
+      storageGb: z.number().int().optional(),
+      pidsLimit: z.number().int().optional(),
+    })
+    .optional()
+    .describe(
+      "Caps applied on the next redeploy. A field left out stays unlimited.",
+    ),
+  environmentId: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "Place it in a project's environment (null: team top level), which decides the apps it shares a network with. Refused while an app is connected.",
+    ),
+  exposedPublicly: z
+    .boolean()
+    .optional()
+    .describe("Publish it on a host port (with exposedPort), or stop."),
+  exposedPort: z.number().int().optional(),
+  serverId: z
+    .string()
+    .optional()
+    .describe("Move it to this server, which copies its data there."),
+});
+
+type DatabaseSettingsArgs = z.infer<typeof DATABASE_SETTINGS_INPUT>;
+
+const given = (v: unknown) => v !== undefined;
+
+const DATABASE_EXPOSURE = /* GraphQL */ `
+  query McpDatabaseExposure($id: String!) {
+    database(id: $id) {
+      exposedPublicly
+      exposedPort
+    }
+  }
+`;
+
+export const DATABASE_SETTING_STEPS: Step<DatabaseSettingsArgs>[] = [
+  {
+    key: "name",
+    when: (a) => given(a.name),
+    variables: (a) => ({ id: a.databaseId, name: a.name }),
+    query: /* GraphQL */ `
+      mutation McpRenameDatabase($id: String!, $name: String!) {
+        renameDatabase(id: $id, name: $name) {
+          id
+          name
+        }
+      }
+    `,
+  },
+  {
+    key: "image",
+    when: (a) =>
+      given(a.version) || given(a.customImage) || given(a.customCommand),
+    variables: (a) => ({
+      id: a.databaseId,
+      input: {
+        version: a.version,
+        customImage: a.customImage,
+        customCommand: a.customCommand,
+      },
     }),
+    query: /* GraphQL */ `
+      mutation McpSetDatabaseImage(
+        $id: String!
+        $input: UpdateDatabaseImageInput!
+      ) {
+        updateDatabaseImage(id: $id, input: $input) {
+          id
+          version
+          customImage
+          customCommand
+        }
+      }
+    `,
+  },
+  {
+    key: "resources",
+    when: (a) => given(a.resources),
+    variables: (a) => ({ id: a.databaseId, limits: a.resources }),
+    query: /* GraphQL */ `
+      mutation McpSetDatabaseResources(
+        $id: String!
+        $limits: ResourceLimitsInput!
+      ) {
+        updateDatabaseResources(id: $id, limits: $limits) {
+          id
+          resources {
+            memoryMb
+            cpuMilli
+            storageGb
+            pidsLimit
+          }
+        }
+      }
+    `,
+  },
+  {
+    key: "environment",
+    when: (a) => given(a.environmentId),
+    variables: (a) => ({ id: a.databaseId, environmentId: a.environmentId }),
+    query: /* GraphQL */ `
+      mutation McpMoveDatabase($id: String!, $environmentId: ID) {
+        moveDatabaseToEnvironment(id: $id, environmentId: $environmentId)
+      }
+    `,
+  },
+  {
+    key: "placement",
+    when: (a) =>
+      given(a.exposedPublicly) || given(a.exposedPort) || given(a.serverId),
     variables: (a) => ({
       id: a.databaseId,
       input: {
@@ -44,57 +159,66 @@ export const DATABASES_SETTINGS: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       mutation McpUpdateDatabase($id: String!, $input: UpdateDatabaseInput!) {
-        updateDatabase(id: $id, input: $input) { ${DATABASE_FIELDS_SETTINGS} }
+        updateDatabase(id: $id, input: $input) {
+          id
+          serverId
+          exposedPublicly
+          exposedPort
+        }
       }
     `,
-  }),
+  },
+];
+
+// A move or a port alone keeps the database as public or private as it is now.
+async function withExposure(
+  a: DatabaseSettingsArgs,
+  ctx: GraphQLContext,
+): Promise<DatabaseSettingsArgs> {
+  stepsFor(DATABASE_SETTING_STEPS, a);
+  if (given(a.exposedPublicly) || !(given(a.serverId) || given(a.exposedPort)))
+    return a;
+  const { runGraphql } = await import("../execute");
+  const { data, error } = await runGraphql(
+    DATABASE_EXPOSURE,
+    { id: a.databaseId },
+    ctx,
+  );
+  if (error) throw new Error(error);
+  const now = (
+    data as {
+      database: { exposedPublicly: boolean; exposedPort: number | null } | null;
+    } | null
+  )?.database;
+  if (!now) throw new Error("No such database in this team.");
+  if (given(a.exposedPort) && !now.exposedPublicly)
+    throw new Error(
+      "This database is private: pass exposedPublicly: true with exposedPort to publish it.",
+    );
+  return {
+    ...a,
+    exposedPublicly: now.exposedPublicly,
+    exposedPort: a.exposedPort ?? now.exposedPort ?? undefined,
+  };
+}
+
+export const DATABASES_SETTINGS: McpToolDef[] = [
   tool({
-    name: "rename_database",
-    title: "Rename a database",
-    description: "Change a database's display name. Its host name stays.",
-    group: "Databases",
-    requires: "configure_databases",
-    idempotent: true,
-    input: z.object({ databaseId, name: z.string() }),
-    variables: (a) => ({ id: a.databaseId, name: a.name }),
-    query: /* GraphQL */ `
-      mutation McpRenameDatabase($id: String!, $name: String!) {
-        renameDatabase(id: $id, name: $name) { ${DATABASE_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_database_resources",
-    title: "Cap a database's CPU, memory or disk",
+    name: "update_database",
+    title: "Change a database's settings",
     description:
-      "Resource limits applied on the next redeploy. Omit a field to leave it unlimited.",
+      "Change any of a database's settings in one call: name, engine version or image, resources, environment, public port, or server (a move copies its data). Only what you pass changes.",
     group: "Databases",
     requires: "configure_databases",
     idempotent: true,
-    input: z.object({
-      databaseId,
-      memoryMb: z.number().int().optional(),
-      cpuMilli: z.number().int().optional(),
-      storageGb: z.number().int().optional(),
-      pidsLimit: z.number().int().optional(),
-    }),
-    variables: (a) => ({
-      id: a.databaseId,
-      limits: {
-        memoryMb: a.memoryMb,
-        cpuMilli: a.cpuMilli,
-        storageGb: a.storageGb,
-        pidsLimit: a.pidsLimit,
-      },
-    }),
-    query: /* GraphQL */ `
-      mutation McpSetDatabaseResources(
-        $id: String!
-        $limits: ResourceLimitsInput!
-      ) {
-        updateDatabaseResources(id: $id, limits: $limits) { ${DATABASE_FIELDS_SETTINGS} }
-      }
-    `,
+    input: DATABASE_SETTINGS_INPUT,
+    query: "",
+    documents: [
+      DATABASE_EXPOSURE,
+      ...DATABASE_SETTING_STEPS.map((s) => s.query),
+    ],
+    run: async (a, ctx) =>
+      runSteps(DATABASE_SETTING_STEPS, await withExposure(a, ctx), ctx),
   }),
   tool({
     name: "set_database_config_files",
@@ -122,56 +246,6 @@ export const DATABASES_SETTINGS: McpToolDef[] = [
         $mounts: [DatabaseMountInput!]!
       ) {
         setDatabaseMounts(id: $id, mounts: $mounts) { ${DATABASE_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_database_image",
-    title: "Change a database's engine version or image",
-    description:
-      "Pin another engine version, or run a custom image/command. Applied on the next redeploy; a major-version jump may need a restore.",
-    group: "Databases",
-    requires: "configure_databases",
-    idempotent: true,
-    input: z.object({
-      databaseId,
-      version: z.string().optional(),
-      customImage: z.string().optional(),
-      customCommand: z.string().optional(),
-    }),
-    variables: (a) => ({
-      id: a.databaseId,
-      input: {
-        version: a.version,
-        customImage: a.customImage,
-        customCommand: a.customCommand,
-      },
-    }),
-    query: /* GraphQL */ `
-      mutation McpSetDatabaseImage(
-        $id: String!
-        $input: UpdateDatabaseImageInput!
-      ) {
-        updateDatabaseImage(id: $id, input: $input) { ${DATABASE_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "move_database",
-    title: "Move a database into an environment",
-    description:
-      "Place a database in a project's environment (or null for the team top level), which decides the network it shares with apps. Refused while any app is connected to it: disconnect them first.",
-    group: "Databases",
-    requires: "configure_databases",
-    idempotent: true,
-    input: z.object({
-      databaseId,
-      environmentId: z.string().nullable(),
-    }),
-    variables: (a) => ({ id: a.databaseId, environmentId: a.environmentId }),
-    query: /* GraphQL */ `
-      mutation McpMoveDatabase($id: String!, $environmentId: ID) {
-        moveDatabaseToEnvironment(id: $id, environmentId: $environmentId)
       }
     `,
   }),

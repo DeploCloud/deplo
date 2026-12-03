@@ -9,6 +9,7 @@ import {
   UPDATE_SOURCE,
   updateSourceVariables,
 } from "./apps-configure";
+import { APPS_SETTINGS } from "./apps-settings";
 import type { GitRepo } from "../../types/build";
 
 const repo: GitRepo = {
@@ -136,10 +137,12 @@ test("the merged variables coerce against the schema", async () => {
   );
 });
 
-test("update_app_build offers the live build methods and no retired one", () => {
-  const input = APPS_CONFIG.find((t) => t.name === "update_app_build")!.input;
+test("update_app_settings offers the live build methods and no retired one", () => {
+  const input = APPS_SETTINGS.find(
+    (t) => t.name === "update_app_settings",
+  )!.input;
   const takes = (buildMethod: string) =>
-    input.safeParse({ appId: "prj_1", buildMethod }).success;
+    input.safeParse({ appId: "prj_1", build: { buildMethod } }).success;
   for (const m of ["auto", "railpack", "dockerfile", "compose"])
     assert.equal(takes(m), true, m);
   for (const m of ["nixpacks", "static", "heroku"])

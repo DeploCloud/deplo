@@ -20,6 +20,8 @@ export interface McpToolDef<
   variables?: (args: z.infer<S>) => Record<string, unknown>;
   paginate?: boolean;
   run?: (args: z.infer<S>, ctx: GraphQLContext) => Promise<unknown>;
+  // Every document a run tool executes, so the table's checks read them too.
+  documents?: string[];
 }
 
 export const tool = <S extends z.ZodObject<z.ZodRawShape>>(

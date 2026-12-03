@@ -87,7 +87,7 @@ export const DATABASES: McpToolDef[] = [
     name: "control_database",
     title: "Start, stop or restart a database",
     description:
-      "Bring a database's container up, down, or round again. Data is untouched either way; rebuild_database is the one that erases it.",
+      "Bring a database's container up, down, or round again. Data is untouched either way; wipe_database is the one that erases it.",
     group: "Databases",
     requires: "control_databases",
     idempotent: true,
@@ -117,7 +117,7 @@ export const DATABASES: McpToolDef[] = [
     name: "redeploy_database",
     title: "Redeploy a database",
     description:
-      "Re-render and restart the database from its current settings, keeping the data. This is the verb for applying a change; rebuild_database is not.",
+      "Re-render and restart the database from its current settings, keeping the data. This is the verb for applying a change; wipe_database is not.",
     group: "Databases",
     requires: "control_databases",
     idempotent: true,
@@ -129,8 +129,8 @@ export const DATABASES: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "rebuild_database",
-    title: "Rebuild a database (factory reset)",
+    name: "wipe_database",
+    title: "Wipe a database's data (factory reset)",
     description:
       "WIPES the data volume and provisions the database again from scratch. Use redeploy or restart to preserve data.",
     group: "Databases",

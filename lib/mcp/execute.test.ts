@@ -17,7 +17,14 @@ import { TeamUnavailableError } from "../team-path";
 import { createToken } from "../data/tokens/mint";
 import { getCurrentUser } from "../auth/current-user";
 import { getActiveTeamId, reachableCapabilities } from "../membership";
-import { getNamedType, isObjectType } from "graphql";
+import {
+  getNamedType,
+  isObjectType,
+  parse,
+  TypeInfo,
+  visit,
+  visitWithTypeInfo,
+} from "graphql";
 import { admitPassthrough, deniedRootFields, runGraphql } from "./execute";
 import { schema } from "../graphql/schema";
 import { MCP_TOOLS } from "./tools/catalog";
@@ -239,6 +246,28 @@ test("every field that could carry a credential is marked, or reviewed as not on
     unmarked,
     [],
     "Mark a field that can hold a credential with `extensions: { credential: true }`, so MCP refuses every root returning it; otherwise add it to NOT_A_CREDENTIAL.",
+  );
+});
+
+test("no curated tool selects a field that carries a credential", () => {
+  const leaks: string[] = [];
+  for (const t of MCP_TOOLS)
+    for (const doc of [t.query, ...(t.documents ?? [])].filter(Boolean)) {
+      const typeInfo = new TypeInfo(schema);
+      visit(
+        parse(doc),
+        visitWithTypeInfo(typeInfo, {
+          Field(node) {
+            if (typeInfo.getFieldDef()?.extensions.credential === true)
+              leaks.push(`${t.name}: ${node.name.value}`);
+          },
+        }),
+      );
+    }
+  assert.deepEqual(
+    leaks,
+    [],
+    "A credential in a tool's answer lands in a model's context for good. Leave the field out, and point to where the dashboard shows it.",
   );
 });
 

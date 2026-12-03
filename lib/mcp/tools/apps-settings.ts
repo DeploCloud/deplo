@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { appId, CRON_KIND, tool, type McpToolDef } from "./tool-def";
+import { runSteps, type Step } from "./steps";
 
 const APP_FIELDS_SETTINGS = /* GraphQL */ `
   id
@@ -30,6 +31,360 @@ const APP_FIELDS_SETTINGS = /* GraphQL */ `
     startPeriodS
   }
 `;
+
+const APP_SETTINGS_INPUT = z.object({
+  appId,
+  name: z
+    .string()
+    .optional()
+    .describe("Display name. The slug and URLs do not move."),
+  build: z
+    .object({
+      buildMethod: z
+        .enum(["auto", "railpack", "dockerfile", "compose"])
+        .optional()
+        .describe(
+          "auto: Deplo picks on every deploy - the Dockerfile, else the Compose file, else Railpack.",
+        ),
+      buildCommand: z.string().optional(),
+      installCommand: z.string().optional(),
+      startCommand: z.string().optional(),
+      rootDir: z.string().optional(),
+      outputDir: z.string().optional(),
+      runtimeVersion: z.string().optional(),
+      port: z.number().int().optional(),
+      buildCache: z.boolean().optional(),
+    })
+    .optional()
+    .describe(
+      "Build method, commands, root directory, runtime version or exposed port.",
+    ),
+  resources: z
+    .object({
+      memoryMb: z.number().int().optional(),
+      cpuMilli: z.number().int().optional(),
+      pidsLimit: z.number().int().optional(),
+      storageGb: z.number().int().optional(),
+    })
+    .optional()
+    .describe("Caps on memory, CPU, PIDs or disk."),
+  autoDeploy: z
+    .boolean()
+    .optional()
+    .describe("Whether a push to the tracked branch deploys on its own."),
+  framework: z
+    .string()
+    .nullable()
+    .optional()
+    .describe("Pin a framework preset; null goes back to auto-detection."),
+  healthCheck: z
+    .object({
+      type: z.enum(["http", "command"]),
+      path: z.string().optional(),
+      port: z.number().int().optional(),
+      command: z.string().optional(),
+      intervalS: z.number().int().default(30),
+      timeoutS: z.number().int().default(10),
+      retries: z.number().int().default(3),
+      startPeriodS: z.number().int().default(30),
+    })
+    .nullable()
+    .optional()
+    .describe(
+      "How Deplo decides a container is healthy: an HTTP path or a command. Null removes it.",
+    ),
+  restartWhenUnresponsive: z
+    .boolean()
+    .optional()
+    .describe(
+      "Restart the app after 3 failed checks in a row (its health check, or GET / when it has a domain).",
+    ),
+  replicas: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .optional()
+    .describe(
+      "1 to 10, single-image apps only. Refused with a volume or a published port; a deploy briefly uses twice the memory.",
+    ),
+  stickySessions: z
+    .boolean()
+    .optional()
+    .describe("With replicas: a cookie keeps each visitor on one replica."),
+  rollbackKeep: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      "How many past images stay so rollback_deployment needs no rebuild.",
+    ),
+  buildServerId: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "Build on this server (from list_build_servers); null is Automatic.",
+    ),
+  buildFallback: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only with buildServerId: fall back to other servers when it cannot build.",
+    ),
+  composeUpArgs: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "Flags appended to docker compose up, e.g. --force-recreate. Null clears them.",
+    ),
+  deployHookEnabled: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether the deploy-hook URL accepts calls. The URL is never shown over MCP.",
+    ),
+  consoleEnabled: z
+    .boolean()
+    .optional()
+    .describe(
+      "Whether members holding open_app_console may open a shell in its containers.",
+    ),
+});
+
+type AppSettingsArgs = z.infer<typeof APP_SETTINGS_INPUT>;
+
+const given = (v: unknown) => v !== undefined;
+
+export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
+  {
+    key: "name",
+    when: (a) => given(a.name),
+    variables: (a) => ({ id: a.appId, name: a.name }),
+    query: /* GraphQL */ `
+      mutation McpRenameApp($id: String!, $name: String!) {
+        renameApp(id: $id, name: $name) {
+          id
+          slug
+          name
+        }
+      }
+    `,
+  },
+  {
+    key: "build",
+    when: (a) => given(a.build),
+    variables: (a) => ({ id: a.appId, build: a.build }),
+    query: /* GraphQL */ `
+      mutation McpUpdateAppBuild($id: String!, $build: BuildConfigInput!) {
+        updateAppBuild(id: $id, build: $build) {
+          id
+          slug
+        }
+      }
+    `,
+  },
+  {
+    key: "resources",
+    when: (a) => given(a.resources),
+    variables: (a) => ({ id: a.appId, limits: a.resources }),
+    query: /* GraphQL */ `
+      mutation McpSetAppResources($id: String!, $limits: ResourceLimitsInput!) {
+        updateAppResources(id: $id, limits: $limits) {
+          id
+          slug
+          resources {
+            memoryMb
+            cpuMilli
+            pidsLimit
+            storageGb
+          }
+        }
+      }
+    `,
+  },
+  {
+    key: "autoDeploy",
+    when: (a) => given(a.autoDeploy),
+    variables: (a) => ({ id: a.appId, value: a.autoDeploy }),
+    query: /* GraphQL */ `
+      mutation McpSetAutoDeploy($id: String!, $value: Boolean!) {
+        setAppAutoDeploy(id: $id, value: $value) {
+          id
+          slug
+          autoDeploy
+        }
+      }
+    `,
+  },
+  {
+    key: "framework",
+    when: (a) => given(a.framework),
+    variables: (a) => ({ id: a.appId, framework: a.framework }),
+    query: /* GraphQL */ `
+      mutation McpSetAppFramework($id: String!, $framework: String) {
+        setAppFramework(id: $id, framework: $framework) {
+          id
+          slug
+          framework
+          frameworkDetected
+        }
+      }
+    `,
+  },
+  {
+    key: "healthCheck",
+    when: (a) => given(a.healthCheck),
+    variables: (a) => ({ id: a.appId, input: a.healthCheck }),
+    query: /* GraphQL */ `
+      mutation McpSetHealthCheck($id: String!, $input: HealthCheckInput) {
+        updateAppHealthCheck(id: $id, input: $input) {
+          id
+          slug
+          healthCheck {
+            type
+            path
+            port
+            command
+            intervalS
+            timeoutS
+            retries
+            startPeriodS
+          }
+        }
+      }
+    `,
+  },
+  {
+    key: "restartWhenUnresponsive",
+    when: (a) => given(a.restartWhenUnresponsive),
+    variables: (a) => ({ id: a.appId, value: a.restartWhenUnresponsive }),
+    query: /* GraphQL */ `
+      mutation McpSetRestartWhenUnresponsive($id: String!, $value: Boolean!) {
+        setAppRestartWhenUnresponsive(id: $id, value: $value) {
+          id
+          slug
+          restartWhenUnresponsive
+          restartsPausedAt
+        }
+      }
+    `,
+  },
+  {
+    key: "replicas",
+    when: (a) => given(a.replicas),
+    variables: (a) => ({ id: a.appId, value: a.replicas }),
+    query: /* GraphQL */ `
+      mutation McpSetAppReplicas($id: String!, $value: Int!) {
+        setAppReplicas(id: $id, value: $value) {
+          id
+          slug
+          replicas
+        }
+      }
+    `,
+  },
+  {
+    key: "stickySessions",
+    when: (a) => given(a.stickySessions),
+    variables: (a) => ({ id: a.appId, value: a.stickySessions }),
+    query: /* GraphQL */ `
+      mutation McpSetAppStickySessions($id: String!, $value: Boolean!) {
+        setAppStickySessions(id: $id, value: $value) {
+          id
+          slug
+          stickySessions
+        }
+      }
+    `,
+  },
+  {
+    key: "rollbackKeep",
+    when: (a) => given(a.rollbackKeep),
+    variables: (a) => ({ id: a.appId, count: a.rollbackKeep }),
+    query: /* GraphQL */ `
+      mutation McpSetRollbackKeep($id: String!, $count: Int!) {
+        setAppRollbackKeep(id: $id, count: $count) {
+          id
+          slug
+          rollbackKeep
+        }
+      }
+    `,
+  },
+  {
+    key: "buildServer",
+    when: (a) => given(a.buildServerId) || given(a.buildFallback),
+    // The mutation reads an absent buildServerId as Automatic, so a lone buildFallback would reset it.
+    refuse: (a) =>
+      given(a.buildServerId)
+        ? null
+        : "buildFallback goes with buildServerId: pass the server too (null is Automatic).",
+    variables: (a) => ({
+      id: a.appId,
+      buildServerId: a.buildServerId,
+      buildFallback: a.buildFallback,
+    }),
+    query: /* GraphQL */ `
+      mutation McpSetBuildServer(
+        $id: String!
+        $buildServerId: String
+        $buildFallback: Boolean
+      ) {
+        setAppBuildServer(
+          id: $id
+          buildServerId: $buildServerId
+          buildFallback: $buildFallback
+        ) {
+          id
+          slug
+          buildServerId
+          buildFallback
+        }
+      }
+    `,
+  },
+  {
+    key: "composeUpArgs",
+    when: (a) => given(a.composeUpArgs),
+    variables: (a) => ({ id: a.appId, value: a.composeUpArgs }),
+    query: /* GraphQL */ `
+      mutation McpSetComposeArgs($id: String!, $value: String) {
+        setAppComposeUpArgs(id: $id, value: $value) {
+          id
+          slug
+          composeUpArgs
+        }
+      }
+    `,
+  },
+  {
+    key: "deployHookEnabled",
+    when: (a) => given(a.deployHookEnabled),
+    variables: (a) => ({ id: a.appId, value: a.deployHookEnabled }),
+    query: /* GraphQL */ `
+      mutation McpSetDeployHook($id: String!, $value: Boolean!) {
+        setAppDeployHookEnabled(id: $id, value: $value) {
+          id
+          slug
+          deployHookEnabled
+        }
+      }
+    `,
+  },
+  {
+    key: "consoleEnabled",
+    when: (a) => given(a.consoleEnabled),
+    variables: (a) => ({ appId: a.appId, enabled: a.consoleEnabled }),
+    query: /* GraphQL */ `
+      mutation McpSetConsoleEnabled($appId: String!, $enabled: Boolean!) {
+        setConsoleEnabled(appId: $appId, enabled: $enabled)
+      }
+    `,
+  },
+];
 
 export const APPS_SETTINGS: McpToolDef[] = [
   tool({
@@ -82,6 +437,19 @@ export const APPS_SETTINGS: McpToolDef[] = [
         }
       }
     `,
+  }),
+  tool({
+    name: "update_app_settings",
+    title: "Change an app's settings",
+    description:
+      "Change any of an app's settings in one call: name, build, resources, health check, replicas, auto-deploy and the rest below. Only what you pass changes; most apply on the next deploy.",
+    group: "Apps",
+    requires: "configure_apps",
+    idempotent: true,
+    input: APP_SETTINGS_INPUT,
+    query: "",
+    documents: APP_SETTING_STEPS.map((s) => s.query),
+    run: (a, ctx) => runSteps(APP_SETTING_STEPS, a, ctx),
   }),
   tool({
     name: "set_env",
@@ -141,162 +509,6 @@ export const APPS_SETTINGS: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "set_app_framework",
-    title: "Override the detected framework",
-    description:
-      "Pin the framework preset a build uses, or pass null to go back to auto-detection.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({
-      appId,
-      framework: z.string().nullable(),
-    }),
-    variables: (a) => ({ id: a.appId, framework: a.framework }),
-    query: /* GraphQL */ `
-      mutation McpSetAppFramework($id: String!, $framework: String) {
-        setAppFramework(id: $id, framework: $framework) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_health_check",
-    title: "Set an app's health check",
-    description:
-      "Define how Deplo decides a container is healthy: an HTTP path or a command, with timings. Pass null to remove it.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({
-      appId,
-      healthCheck: z
-        .object({
-          type: z.enum(["http", "command"]),
-          path: z.string().optional(),
-          port: z.number().int().optional(),
-          command: z.string().optional(),
-          intervalS: z.number().int().default(30),
-          timeoutS: z.number().int().default(10),
-          retries: z.number().int().default(3),
-          startPeriodS: z.number().int().default(30),
-        })
-        .nullable(),
-    }),
-    variables: (a) => ({ id: a.appId, input: a.healthCheck }),
-    query: /* GraphQL */ `
-      mutation McpSetHealthCheck($id: String!, $input: HealthCheckInput) {
-        updateAppHealthCheck(id: $id, input: $input) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_restart_when_unresponsive",
-    title: "Restart an app when it stops answering",
-    description:
-      "Whether the server agent restarts the app after 3 failed checks in a row (its health check, or GET / on its port when it has a domain). Applies from the next deploy.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, enabled: z.boolean() }),
-    variables: (a) => ({ id: a.appId, value: a.enabled }),
-    query: /* GraphQL */ `
-      mutation McpSetRestartWhenUnresponsive($id: String!, $value: Boolean!) {
-        setAppRestartWhenUnresponsive(id: $id, value: $value) {
-          id
-          slug
-          restartWhenUnresponsive
-          restartsPausedAt
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_replicas",
-    title: "Run an app as several replicas",
-    description:
-      "How many replicas (1 to 10) of a single-image app run on its server. " +
-      "Refused with a Volume, a Bind or a published port. A deploy briefly uses twice the memory.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, replicas: z.number().int().min(1).max(10) }),
-    variables: (a) => ({ id: a.appId, value: a.replicas }),
-    query: /* GraphQL */ `
-      mutation McpSetAppReplicas($id: String!, $value: Int!) {
-        setAppReplicas(id: $id, value: $value) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_sticky_sessions",
-    title: "Keep each visitor on the same replica",
-    description:
-      "For an app with more than one replica: a cookie keeps each visitor on the same replica, " +
-      "for apps that hold a session in memory. Applies from the next deploy.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, enabled: z.boolean() }),
-    variables: (a) => ({ id: a.appId, value: a.enabled }),
-    query: /* GraphQL */ `
-      mutation McpSetAppStickySessions($id: String!, $value: Boolean!) {
-        setAppStickySessions(id: $id, value: $value) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_rollback_keep",
-    title: "Set how many builds are kept for rollback",
-    description:
-      "How many past images stay on the server so rollback_deployment can re-run them without a rebuild.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, count: z.number().int().min(0) }),
-    variables: (a) => ({ id: a.appId, count: a.count }),
-    query: /* GraphQL */ `
-      mutation McpSetRollbackKeep($id: String!, $count: Int!) {
-        setAppRollbackKeep(id: $id, count: $count) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_build_server",
-    title: "Choose where an app is built",
-    description:
-      "Build on another server (from list_build_servers) instead of the one that runs the app, optionally falling back when it is down.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({
-      appId,
-      buildServerId: z
-        .string()
-        .nullable()
-        .optional()
-        .describe("A server id, or null to build where the app runs."),
-      buildFallback: z.boolean().optional(),
-    }),
-    variables: (a) => ({
-      id: a.appId,
-      buildServerId: a.buildServerId ?? null,
-      buildFallback: a.buildFallback,
-    }),
-    query: /* GraphQL */ `
-      mutation McpSetBuildServer(
-        $id: String!
-        $buildServerId: String
-        $buildFallback: Boolean
-      ) {
-        setAppBuildServer(
-          id: $id
-          buildServerId: $buildServerId
-          buildFallback: $buildFallback
-        ) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
     name: "list_build_servers",
     title: "List servers that can build",
     description: "The servers an app may be built on, with their architecture.",
@@ -319,53 +531,6 @@ export const APPS_SETTINGS: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "set_app_compose_args",
-    title: "Set extra docker compose up arguments",
-    description:
-      "Flags appended to docker compose up for a compose app, e.g. --force-recreate. Null clears them.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, value: z.string().nullable() }),
-    variables: (a) => ({ id: a.appId, value: a.value }),
-    query: /* GraphQL */ `
-      mutation McpSetComposeArgs($id: String!, $value: String) {
-        setAppComposeUpArgs(id: $id, value: $value) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_deploy_hook_enabled",
-    title: "Turn an app's deploy hook on or off",
-    description:
-      "Whether the app's deploy-hook URL accepts calls. The URL itself is never shown over MCP.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, enabled: z.boolean() }),
-    variables: (a) => ({ id: a.appId, value: a.enabled }),
-    query: /* GraphQL */ `
-      mutation McpSetDeployHook($id: String!, $value: Boolean!) {
-        setAppDeployHookEnabled(id: $id, value: $value) { ${APP_FIELDS_SETTINGS} }
-      }
-    `,
-  }),
-  tool({
-    name: "set_app_console_enabled",
-    title: "Allow or forbid the web console for an app",
-    description:
-      "Whether members holding open_app_console may open a shell in this app's containers from the dashboard.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, enabled: z.boolean() }),
-    query: /* GraphQL */ `
-      mutation McpSetConsoleEnabled($appId: String!, $enabled: Boolean!) {
-        setConsoleEnabled(appId: $appId, enabled: $enabled)
-      }
-    `,
-  }),
-  tool({
     name: "clear_app_build_cache",
     title: "Clear an app's build cache",
     description:
@@ -380,25 +545,6 @@ export const APPS_SETTINGS: McpToolDef[] = [
         clearAppBuildCache(id: $id) {
           id
           slug
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "detect_app_logo",
-    title: "Detect an app's logo",
-    description:
-      "Ask the running app for its favicon and use it as the app's logo.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId }),
-    variables: (a) => ({ id: a.appId }),
-    query: /* GraphQL */ `
-      mutation McpDetectLogo($id: String!) {
-        detectAppLogo(id: $id) {
-          id
-          logo
         }
       }
     `,
@@ -487,23 +633,6 @@ export const APPS_SETTINGS: McpToolDef[] = [
       ) {
         deleteDeployments(ids: $ids) @include(if: $byIds)
         deleteAllDeployments(appId: $appId, status: $status) @include(if: $bulk)
-      }
-    `,
-  }),
-  tool({
-    name: "cancel_all_deployments",
-    title: "Cancel every running deployment",
-    description:
-      "Stop every build or deploy in flight, for one app or for the whole team.",
-    group: "Deployments",
-    requires: "deploy_apps",
-    input: z.object({
-      appId: z.string().optional(),
-      serverId: z.string().optional(),
-    }),
-    query: /* GraphQL */ `
-      mutation McpCancelAllDeployments($appId: ID, $serverId: ID) {
-        cancelAllDeployments(appId: $appId, serverId: $serverId)
       }
     `,
   }),

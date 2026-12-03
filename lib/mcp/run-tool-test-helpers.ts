@@ -22,5 +22,17 @@ export async function runTool(
       identity,
     }),
   );
+  // A run tool gets its input parsed and its throw turned into an error, as the MCP server does.
+  if (tool.run) {
+    try {
+      const parsed = tool.input.parse(args);
+      const data = await runWithIdentity(identity, () =>
+        tool.run!(parsed, ctx),
+      );
+      return { data, error: undefined };
+    } catch (e) {
+      return { data: null, error: (e as Error).message };
+    }
+  }
   return runGraphql(tool.query, tool.variables?.(args as never) ?? args, ctx);
 }

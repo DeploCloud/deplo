@@ -10,7 +10,12 @@ import {
 } from "graphql";
 
 import { MCP_TOOLS } from "./tools/catalog";
+import type { McpToolDef } from "./tools/tool-def";
+import { stepsFor, type Step } from "./tools/steps";
+import { APP_SETTING_STEPS } from "./tools/apps-settings";
+import { DATABASE_SETTING_STEPS } from "./tools/databases-settings";
 import { CAPABILITY_META } from "../capabilities";
+import { TOKEN_PRESETS } from "../token-presets";
 import { ALL_CAPABILITIES } from "../types/identity";
 
 let cached: GraphQLSchema | undefined;
@@ -19,17 +24,20 @@ function sdl(): GraphQLSchema {
   return cached;
 }
 
+const documentsOf = (t: McpToolDef) =>
+  [t.query, ...(t.documents ?? [])].filter(Boolean);
+
 test("every tool's GraphQL document is valid against the schema", () => {
   const failures: string[] = [];
-  for (const t of MCP_TOOLS) {
-    if (!t.query) continue;
-    try {
-      const errors = validate(sdl(), parse(t.query));
-      for (const e of errors) failures.push(`${t.name}: ${e.message}`);
-    } catch (e) {
-      failures.push(`${t.name}: ${(e as Error).message}`);
+  for (const t of MCP_TOOLS)
+    for (const doc of documentsOf(t)) {
+      try {
+        const errors = validate(sdl(), parse(doc));
+        for (const e of errors) failures.push(`${t.name}: ${e.message}`);
+      } catch (e) {
+        failures.push(`${t.name}: ${(e as Error).message}`);
+      }
     }
-  }
   assert.deepEqual(failures, [], `\n  ${failures.join("\n  ")}\n`);
 });
 
@@ -61,21 +69,189 @@ test("no tool can reveal a secret", () => {
       /reveal|secret_value|plaintext/i,
       `${t.name} looks like a secret-reveal tool`,
     );
-    assert.doesNotMatch(
-      t.query,
-      /\breveal[A-Z]/,
-      `${t.name} calls a reveal* mutation`,
-    );
+    for (const doc of documentsOf(t))
+      assert.doesNotMatch(
+        doc,
+        /\breveal[A-Z]/,
+        `${t.name} calls a reveal* mutation`,
+      );
   }
 });
 
 test("no tool runs an arbitrary command in a container", () => {
   for (const t of MCP_TOOLS)
-    assert.doesNotMatch(
-      t.query,
-      /\bexec(Console|DatabaseConsole)\b/,
-      `${t.name} exposes container exec`,
+    for (const doc of documentsOf(t))
+      assert.doesNotMatch(
+        doc,
+        /\bexec(Console|DatabaseConsole)\b/,
+        `${t.name} exposes container exec`,
+      );
+});
+
+test("a tool that erases data says so in its name, and asks first", () => {
+  for (const t of MCP_TOOLS) {
+    if (!/\bWIPES\b|[Ff]actory reset/.test(`${t.title} ${t.description}`))
+      continue;
+    assert.match(
+      t.name,
+      /^(wipe|delete|destroy|remove)_/,
+      `${t.name} erases data but its name does not say so`,
     );
+    assert.equal(t.destructive, true, `${t.name} erases data unflagged`);
+  }
+});
+
+// A ratchet: when tools go, lower the number. Raising it is a decision to state in the commit,
+// since a rare setting is graphql_mutate's job rather than a new row.
+const CEILING = { all: 163, mcpPreset: 45 };
+
+test("the tool list does not grow by habit", () => {
+  assert.equal(
+    MCP_TOOLS.length,
+    CEILING.all,
+    "The MCP tool count moved: lower CEILING.all when tools go, raise it only as a decision.",
+  );
+  const preset = TOKEN_PRESETS.find((p) => p.id === "mcp")!;
+  const seen = MCP_TOOLS.filter(
+    (t) =>
+      t.requires === null ||
+      (t.requires !== "instanceAdmin" &&
+        preset.capabilities.includes(t.requires)),
+  ).length;
+  assert.equal(
+    seen,
+    CEILING.mcpPreset,
+    "What a default AI connection sees moved: keep it near 40, the range a model still picks well in.",
+  );
+});
+
+const SETTINGS_TOOLS: [string, Step<never>[], Record<string, unknown>][] = [
+  [
+    "update_app_settings",
+    APP_SETTING_STEPS as Step<never>[],
+    {
+      appId: "prj_1",
+      name: "web",
+      build: { buildMethod: "auto", port: 3000 },
+      resources: { memoryMb: 512 },
+      autoDeploy: true,
+      framework: null,
+      healthCheck: {
+        type: "http",
+        path: "/",
+        intervalS: 30,
+        timeoutS: 10,
+        retries: 3,
+        startPeriodS: 30,
+      },
+      restartWhenUnresponsive: true,
+      replicas: 2,
+      stickySessions: true,
+      rollbackKeep: 3,
+      buildServerId: null,
+      buildFallback: false,
+      composeUpArgs: null,
+      deployHookEnabled: false,
+      consoleEnabled: true,
+    },
+  ],
+  [
+    "update_database",
+    DATABASE_SETTING_STEPS as Step<never>[],
+    {
+      databaseId: "db_1",
+      name: "main",
+      version: "17",
+      resources: { memoryMb: 512 },
+      environmentId: null,
+      exposedPublicly: true,
+      exposedPort: 15432,
+      serverId: "srv_2",
+    },
+  ],
+];
+
+test("a settings tool reaches every one of its steps, and each one coerces", async () => {
+  for (const [name, steps, every] of SETTINGS_TOOLS) {
+    const tool = MCP_TOOLS.find((t) => t.name === name);
+    assert.ok(tool, `${name} is gone - stale case`);
+    const args = tool.input.parse(every) as never;
+    assert.deepEqual(
+      stepsFor(steps, args).map((s) => s.key),
+      steps.map((s) => s.key),
+      `${name}: a step the sample does not light is a step nothing tests`,
+    );
+    for (const step of steps) {
+      assert.ok(
+        tool.documents?.includes(step.query),
+        `${name}: ${step.key} runs a document the table's checks never read`,
+      );
+      const result = await execute({
+        schema: sdl(),
+        document: parse(step.query),
+        variableValues: step.variables(args),
+        contextValue: {},
+      });
+      const coercion = (result.errors ?? []).filter((e) =>
+        /got invalid value|was not provided|cannot represent/i.test(e.message),
+      );
+      assert.deepEqual(
+        coercion.map((e) => e.message),
+        [],
+        `${name}.${step.key}`,
+      );
+    }
+  }
+});
+
+test("a settings tool refuses a call that changes nothing, naming what it takes", () => {
+  assert.throws(
+    () => stepsFor(APP_SETTING_STEPS, { appId: "prj_1" }),
+    /Pass at least one setting to change: name, build/,
+  );
+  assert.throws(
+    () => stepsFor(DATABASE_SETTING_STEPS, { databaseId: "db_1" }),
+    /Pass at least one setting to change: name, image/,
+  );
+});
+
+test("a lone buildFallback is refused before anything changes", () => {
+  assert.throws(
+    () =>
+      stepsFor(APP_SETTING_STEPS, {
+        appId: "prj_1",
+        name: "web",
+        buildFallback: true,
+      }),
+    /buildFallback goes with buildServerId/,
+  );
+  assert.deepEqual(
+    stepsFor(APP_SETTING_STEPS, {
+      appId: "prj_1",
+      buildServerId: null,
+      buildFallback: true,
+    }).map((s) => s.key),
+    ["buildServer"],
+  );
+});
+
+test("null is a value a settings tool passes on, not a missing one", () => {
+  assert.deepEqual(
+    stepsFor(APP_SETTING_STEPS, {
+      appId: "prj_1",
+      framework: null,
+      healthCheck: null,
+      composeUpArgs: null,
+    }).map((s) => s.key),
+    ["framework", "healthCheck", "composeUpArgs"],
+  );
+  assert.deepEqual(
+    stepsFor(DATABASE_SETTING_STEPS, {
+      databaseId: "db_1",
+      environmentId: null,
+    }).map((s) => s.key),
+    ["environment"],
+  );
 });
 
 test("every `requires` is a real capability, or instanceAdmin", () => {
@@ -142,6 +318,9 @@ test("an argument combination that lights no branch is refused", () => {
     ["list_repos", { installationId: "i", connectionId: "c" }, /exactly one/],
     ["set_backup_schedule", { name: "nightly" }, /needs name, destinationId/],
     ["set_basic_auth_user", { password: "x" }, /needs appId and username/],
+    ["cancel_deployments", {}, /all: true for every one in the team/],
+    ["cancel_deployments", { all: false }, /all: true for every one/],
+    ["cancel_deployments", { id: "dep_1", appId: "prj_1" }, /not both/],
   ];
   for (const [name, args, expected] of cases) {
     const tool = MCP_TOOLS.find((t) => t.name === name);
@@ -261,6 +440,10 @@ test("every branch of a merged tool coerces its variables", async () => {
     ["list_security_updates", {}],
     ["list_security_updates", { appId: "prj_1" }],
     ["list_security_updates", { databaseId: "db_1" }],
+    ["cancel_deployments", { id: "dep_1" }],
+    ["cancel_deployments", { appId: "prj_1" }],
+    ["cancel_deployments", { serverId: "srv_1" }],
+    ["cancel_deployments", { all: true }],
   ];
 
   for (const [name, args] of cases) {

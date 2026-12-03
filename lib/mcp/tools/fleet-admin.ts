@@ -23,7 +23,7 @@ export const FLEET: McpToolDef[] = [
     name: "add_server",
     title: "Register a new server",
     description:
-      "Add a machine to the fleet. Returns the one-line install command to run on it once; it carries an enrolment token. No address is taken: Deplo finds the server's addresses itself.",
+      "Add a machine to the fleet. Its install command carries a one-time token, so it is never returned here: the person copies it from Show install command on the server's page.",
     group: "Servers",
     requires: "instanceAdmin",
     input: z.object({
@@ -38,7 +38,6 @@ export const FLEET: McpToolDef[] = [
       mutation McpAddServer($input: AddServerInput!) {
         addServer(input: $input) {
           server { ${SERVER_ROW} }
-          installCommand
         }
       }
     `,
@@ -182,150 +181,6 @@ export const FLEET: McpToolDef[] = [
           dockerVersion
           timezone
           uptimeSec
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "uninstall_server_agent",
-    title: "Uninstall a server's agent",
-    description:
-      "Remove the Deplo agent from a machine that has already been taken out of service.",
-    group: "Servers",
-    requires: "instanceAdmin",
-    destructive: true,
-    input: z.object({ serverId }),
-    variables: (a) => ({ id: a.serverId }),
-    query: /* GraphQL */ `
-      mutation McpUninstallAgent($id: String!) {
-        uninstallServerAgent(id: $id) {
-          removed
-          warning
-          error
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "list_certificates",
-    title: "List uploaded TLS certificates",
-    description:
-      "Every certificate an instance admin uploaded: names, expiry, teams and the domains it serves.",
-    group: "Servers",
-    requires: "instanceAdmin",
-    readOnly: true,
-    input: z.object({}),
-    variables: () => ({}),
-    query: /* GraphQL */ `
-      query McpCertificates {
-        certificates {
-          id
-          subject
-          domains
-          notAfter
-          expiresInDays
-          allTeams
-          teamIds
-          keptOn
-          usedBy {
-            domain
-            appName
-            teamName
-          }
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "add_certificate",
-    title: "Upload a custom TLS certificate",
-    description:
-      "Upload your own certificate and key, for a domain Let's Encrypt cannot issue. Deplo installs it on every server that serves a domain it covers; one for the same names is replaced.",
-    group: "Servers",
-    requires: "instanceAdmin",
-    input: z.object({
-      certificate: z.string().describe("PEM chain."),
-      privateKey: z.string().describe("PEM key."),
-    }),
-    variables: (a) => ({
-      input: { certificate: a.certificate, privateKey: a.privateKey },
-    }),
-    query: /* GraphQL */ `
-      mutation McpAddCertificate($input: CertificateInput!) {
-        addCertificate(input: $input) {
-          id
-          subject
-          domains
-          notAfter
-          expiresInDays
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "remove_certificate",
-    title: "Delete a custom TLS certificate",
-    description:
-      "Delete an uploaded certificate. Refused while domains still use it.",
-    group: "Servers",
-    requires: "instanceAdmin",
-    destructive: true,
-    input: z.object({ certificateId: z.string() }),
-    variables: (a) => ({ id: a.certificateId }),
-    query: /* GraphQL */ `
-      mutation McpRemoveCertificate($id: String!) {
-        removeCertificate(id: $id) {
-          id
-          subject
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "set_certificate_teams",
-    title: "Share a TLS certificate with teams",
-    description:
-      "Choose which teams may use an uploaded certificate: all of them, or the listed ones.",
-    group: "Servers",
-    requires: "instanceAdmin",
-    idempotent: true,
-    input: z.object({
-      certificateId: z.string(),
-      allTeams: z.boolean(),
-      teamIds: z.array(z.string()).default([]),
-    }),
-    variables: (a) => ({
-      id: a.certificateId,
-      access: { allTeams: a.allTeams, teamIds: a.teamIds },
-    }),
-    query: /* GraphQL */ `
-      mutation McpSetCertificateTeams(
-        $id: String!
-        $access: CertificateAccessInput!
-      ) {
-        setCertificateTeams(id: $id, access: $access) {
-          id
-          allTeams
-          teamIds
-        }
-      }
-    `,
-  }),
-  tool({
-    name: "set_certificate_email",
-    title: "Set the Let's Encrypt account email",
-    description:
-      "The email every server's certificate account is registered with.",
-    group: "Servers",
-    requires: "instanceAdmin",
-    idempotent: true,
-    input: z.object({ email: z.string() }),
-    query: /* GraphQL */ `
-      mutation McpSetCertificateEmail($email: String!) {
-        setCertificateEmail(email: $email) {
-          serverName
-          email
-          unavailable
         }
       }
     `,

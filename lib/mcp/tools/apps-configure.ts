@@ -196,53 +196,6 @@ export const APPS_CONFIG: McpToolDef[] = [
     },
   }),
   tool({
-    name: "rename_app",
-    title: "Rename an app",
-    description: "Change an app's display name. The slug and URLs do not move.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, name: z.string() }),
-    query: /* GraphQL */ `
-      mutation McpRenameApp($id: String!, $name: String!) {
-        renameApp(id: $id, name: $name) { ${APP_FIELDS} }
-      }
-    `,
-    variables: (a) => ({ id: a.appId, name: a.name }),
-  }),
-  tool({
-    name: "update_app_build",
-    title: "Change build settings",
-    description:
-      "Set the build method, commands, root directory, runtime version or exposed port. Takes effect on the next deploy.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({
-      appId,
-      buildMethod: z
-        .enum(["auto", "railpack", "dockerfile", "compose"])
-        .optional()
-        .describe(
-          "auto: Deplo picks on every deploy - the Dockerfile, else the Compose file, else Railpack.",
-        ),
-      buildCommand: z.string().optional(),
-      installCommand: z.string().optional(),
-      startCommand: z.string().optional(),
-      rootDir: z.string().optional(),
-      outputDir: z.string().optional(),
-      runtimeVersion: z.string().optional(),
-      port: z.number().int().optional(),
-      buildCache: z.boolean().optional(),
-    }),
-    query: /* GraphQL */ `
-      mutation McpUpdateAppBuild($id: String!, $build: BuildConfigInput!) {
-        updateAppBuild(id: $id, build: $build) { ${APP_FIELDS} }
-      }
-    `,
-    variables: ({ appId: id, ...build }) => ({ id, build }),
-  }),
-  tool({
     name: "update_app_source",
     title: "Change where an app deploys from",
     description:
@@ -252,6 +205,7 @@ export const APPS_CONFIG: McpToolDef[] = [
     idempotent: true,
     input: UPDATE_SOURCE_INPUT,
     query: "",
+    documents: [UPDATE_SOURCE],
     run: async (a, ctx) => {
       const { getAppById } = await import("../../data/apps/listing");
       const { runGraphql } = await import("../execute");
@@ -304,28 +258,6 @@ export const APPS_CONFIG: McpToolDef[] = [
     }),
   }),
   tool({
-    name: "set_app_resources",
-    title: "Set an app's resource limits",
-    description:
-      "Cap the app's memory, CPU, PIDs or disk. Applied on the next deploy.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({
-      appId,
-      memoryMb: z.number().int().optional(),
-      cpuMilli: z.number().int().optional(),
-      pidsLimit: z.number().int().optional(),
-      storageGb: z.number().int().optional(),
-    }),
-    query: /* GraphQL */ `
-      mutation McpSetAppResources($id: String!, $limits: ResourceLimitsInput!) {
-        updateAppResources(id: $id, limits: $limits) { ${APP_FIELDS} }
-      }
-    `,
-    variables: ({ appId: id, ...limits }) => ({ id, limits }),
-  }),
-  tool({
     name: "set_app_volumes",
     title: "Set an app's volumes",
     description:
@@ -365,21 +297,6 @@ export const APPS_CONFIG: McpToolDef[] = [
         setAppVolumes(id: $id, volumes: $volumes) { ${APP_FIELDS} }
       }
     `,
-  }),
-  tool({
-    name: "set_app_auto_deploy",
-    title: "Turn auto-deploy on or off",
-    description: "Whether a push to the tracked branch deploys automatically.",
-    group: "Apps",
-    requires: "configure_apps",
-    idempotent: true,
-    input: z.object({ appId, enabled: z.boolean() }),
-    query: /* GraphQL */ `
-      mutation McpSetAutoDeploy($id: String!, $value: Boolean!) {
-        setAppAutoDeploy(id: $id, value: $value) { ${APP_FIELDS} }
-      }
-    `,
-    variables: (a) => ({ id: a.appId, value: a.enabled }),
   }),
   tool({
     name: "delete_app",

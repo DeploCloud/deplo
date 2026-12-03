@@ -14,8 +14,8 @@ on the deeper docs it links (this file points; it does not restate them).
 - **Server clusters live on the `cluster` branch**, with their ADRs (0043-0049) and rollout guide.
   `canary` and `main` carry none of it: work on clusters there, and merge `canary` into it.
 
-**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 132 tables, 201 MCP
-tools, 41 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
+**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 132 tables, 163 MCP
+tools, 43 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
 ```sh
@@ -401,7 +401,10 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     Adding a tool is adding a row; adding an authorization check there is a bug - it belongs in
     `lib/data/*`. Regenerate nothing, but keep `lib/mcp/tools.test.ts` green: it validates every
     document against `lib/graphql/schema.graphql`, which is what stops a renamed field from silently
-    breaking all 201 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
+    breaking all 163 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
+    **The list has a ceiling** (ADR-0052): a new setting joins its `update_*` tool's fields,
+    a rare one is `graphql_mutate`'s, and raising the pinned count in that test is a decision
+    to state in the commit.
 
 ## Data & mutations (the security boundary)
 

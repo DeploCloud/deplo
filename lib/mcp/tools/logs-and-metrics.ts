@@ -230,21 +230,4 @@ export const METRICS_HISTORY: McpToolDef[] = [
       }
     `,
   }),
-  tool({
-    name: "set_metrics_retention",
-    title: "Turn metrics history on or off",
-    description:
-      "Whether the team keeps metrics history for its Monitoring charts.",
-    group: "Monitoring",
-    requires: "manage_monitoring",
-    idempotent: true,
-    input: z.object({ enabled: z.boolean() }),
-    query: /* GraphQL */ `
-      mutation McpSetSaveMetrics($enabled: Boolean!) {
-        setSaveMetrics(enabled: $enabled) {
-          saveMetrics
-        }
-      }
-    `,
-  }),
 ];
