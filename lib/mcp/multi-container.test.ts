@@ -585,6 +585,40 @@ test("a cron job can name the container it runs in", async () => {
   );
 });
 
+test("a cron job takes every option the dashboard has, variables included", async () => {
+  const { raw } = await mintToken(["view", "manage_domains", "manage_crons"]);
+  const res = await callTool(raw, "create_cron_job", {
+    id: "prj_analytics",
+    name: "rollup",
+    command: "npm run rollup",
+    schedule: "0 3 * * *",
+    overlap: "allow",
+    timeoutSeconds: 60,
+    maxAttempts: 2,
+    env: [
+      { key: "A", value: "1" },
+      { key: "B", value: "2" },
+    ],
+  });
+  assert.equal(res.error, false, res.text);
+  const job = json(res.text).createCronJob as Record<string, unknown>;
+  assert.equal(job.overlap, "allow");
+  assert.equal(job.timeoutSeconds, 60);
+  assert.equal(job.maxAttempts, 2);
+  assert.deepEqual(job.envKeys, ["A", "B"]);
+
+  const edit = await callTool(raw, "update_cron_job", {
+    id: job.id,
+    env: [{ key: "A" }],
+  });
+  assert.equal(edit.error, false, edit.text);
+  const listed = await callTool(raw, "list_cron_jobs", { id: "prj_analytics" });
+  const jobs = (
+    json(listed.text).appCronJobs as { jobs: { envKeys: string[] }[] }
+  ).jobs;
+  assert.deepEqual(jobs[0].envKeys, ["A"]);
+});
+
 test("a cron job cannot name a container the stack does not have", async () => {
   const { raw } = await mintToken(["view", "manage_domains", "manage_crons"]);
   const res = await callTool(raw, "create_cron_job", {

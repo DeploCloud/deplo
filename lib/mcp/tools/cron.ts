@@ -10,10 +10,35 @@ const CRON_FIELDS = /* GraphQL */ `
   timezone
   enabled
   service
+  overlap
+  timeoutSeconds
+  maxAttempts
+  envKeys
   lastRunAt
   lastStatus
   nextRunAt
 `;
+
+// The same knobs as the dashboard's dialog, for create and edit alike.
+const JOB_OPTIONS = {
+  enabled: z.boolean().optional(),
+  timeoutSeconds: z.number().int().optional().describe("Per attempt."),
+  maxAttempts: z.number().int().optional().describe("1 = no retry."),
+  keepRuns: z.number().int().optional().describe("Run history kept, 10-500."),
+  overlap: z
+    .enum(["skip", "allow"])
+    .optional()
+    .describe("skip: no new run while one is still going. allow: run anyway."),
+  shell: z.enum(["sh", "bash"]).optional(),
+  user: z.string().optional(),
+  workdir: z.string().optional(),
+  env: z
+    .array(z.object({ key: z.string(), value: z.string().optional() }))
+    .optional()
+    .describe(
+      "The job's own variables, replacing the whole set. On edit, a key without a value keeps the one stored.",
+    ),
+};
 
 export const CRON: McpToolDef[] = [
   tool({
@@ -58,24 +83,17 @@ export const CRON: McpToolDef[] = [
         .describe(
           "Multi-container app: the compose service to run the command in. Omitted, the job runs in the app's own container - the service its domain routes to.",
         ),
+      ...JOB_OPTIONS,
     }),
     query: /* GraphQL */ `
       mutation McpCreateCronJob($targetId: ID!, $targetKind: String!, $input: CronJobInput!) {
         createCronJob(targetId: $targetId, targetKind: $targetKind, input: $input) { ${CRON_FIELDS} }
       }
     `,
-    variables: (a) => ({
-      targetId: a.id,
-      targetKind: a.kind ?? "app",
-      input: {
-        name: a.name,
-        command: a.command,
-        schedule: a.schedule,
-        timezone: a.timezone,
-        description: a.description,
-        service: a.service,
-        enabled: true,
-      },
+    variables: ({ id, kind, ...input }) => ({
+      targetId: id,
+      targetKind: kind ?? "app",
+      input: { enabled: true, ...input },
     }),
   }),
   tool({
@@ -118,7 +136,7 @@ export const CRON_ADMIN: McpToolDef[] = [
     name: "update_cron_job",
     title: "Edit a cron job",
     description:
-      "Change any field of a scheduled command: schedule, command, container, timezone, retries, timeout.",
+      "Change any field of a scheduled command: schedule, command, container, timezone, retries, timeout, variables.",
     group: "Cron",
     requires: "manage_crons",
     idempotent: true,
@@ -130,14 +148,7 @@ export const CRON_ADMIN: McpToolDef[] = [
       command: z.string().optional(),
       service: z.string().optional().describe("Container it runs in."),
       timezone: z.string().optional(),
-      enabled: z.boolean().optional(),
-      timeoutSeconds: z.number().int().optional(),
-      maxAttempts: z.number().int().optional(),
-      keepRuns: z.number().int().optional(),
-      overlap: z.string().optional().describe("skip | queue | allow."),
-      shell: z.string().optional(),
-      user: z.string().optional(),
-      workdir: z.string().optional(),
+      ...JOB_OPTIONS,
     }),
     variables: ({ id, ...input }) => ({ id, input }),
     query: /* GraphQL */ `
