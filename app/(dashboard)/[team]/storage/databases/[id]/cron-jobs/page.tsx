@@ -4,7 +4,6 @@ import { Lock } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { hasCapability } from "@/lib/membership";
 import { listDatabaseCronJobs } from "@/lib/data/crons/listing";
-import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { CronJobsList } from "@/components/crons/cron-jobs-list";
 
@@ -34,23 +33,15 @@ export default async function DatabaseCronJobsPage(
 
   const view = await listDatabaseCronJobs(db.id);
   return (
-    <div className="space-y-5">
-      <PageHeader
-        level="section"
-        docs="cron.overview"
-        title="Cron jobs"
-        description="Commands run inside this database's container on a schedule."
-      />
-      <CronJobsList
-        targetKind="database"
-        targetId={db.id}
-        enabled={view.enabled}
-        jobs={view.jobs}
-        services={view.services}
-        primaryService={view.primaryService}
-        canManage
-        settingsHref={`/storage/databases/${db.id}/settings/advanced#cron-jobs`}
-      />
-    </div>
+    <CronJobsList
+      targetKind="database"
+      targetId={db.id}
+      enabled={view.enabled}
+      jobs={view.jobs}
+      services={view.services}
+      primaryService={view.primaryService}
+      canManage
+      settingsHref={`/storage/databases/${db.id}/settings/advanced#cron-jobs`}
+    />
   );
 }

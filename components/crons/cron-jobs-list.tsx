@@ -31,6 +31,7 @@ import {
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { LivePulse } from "@/components/layout/team-pulse";
 import { EmptyState } from "@/components/shared/empty-state";
+import { DocsLink } from "@/components/ui/docs-link";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { CronGraphic } from "@/components/crons/cron-graphic";
@@ -421,7 +422,7 @@ function ListHeader({ children }: { children: React.ReactNode }) {
         <h3 className="text-sm font-medium">Cron jobs</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           Every job runs a command inside this container, on its own schedule
-          and in its own timezone.
+          and in its own timezone. <DocsLink topic="cron.overview" />
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
