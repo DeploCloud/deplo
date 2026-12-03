@@ -1,4 +1,7 @@
-import type { DatabaseType } from "@/lib/types/database";
+import {
+  RETIRED_DATABASE_TYPES,
+  type DatabaseType,
+} from "@/lib/types/database";
 
 export const DB_TYPES: {
   id: DatabaseType;
@@ -13,6 +16,10 @@ export const DB_TYPES: {
   // ClickHouse publishes no bare-major tag ("25" and "26" are 404), so the default is minor-qualified.
   { id: "clickhouse", name: "ClickHouse", versions: ["25.8", "25.3", "24"] },
 ];
+
+export const CREATABLE_DB_TYPES = DB_TYPES.filter(
+  (t) => !RETIRED_DATABASE_TYPES.has(t.id),
+);
 
 export const DB_NAMES = Object.fromEntries(
   DB_TYPES.map((t) => [t.id, t.name]),

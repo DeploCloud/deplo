@@ -65,19 +65,12 @@ export const DATABASES: McpToolDef[] = [
     name: "create_database",
     title: "Create a database",
     description:
-      "Provision a managed Postgres, MySQL, MariaDB, MongoDB, Redis or ClickHouse.",
+      "Provision a managed Postgres, MySQL, MariaDB, MongoDB or Redis. ClickHouse is a template: create_app_from_template.",
     group: "Databases",
     requires: "create_databases",
     input: z.object({
       name: z.string(),
-      type: z.enum([
-        "postgres",
-        "mysql",
-        "mariadb",
-        "mongodb",
-        "redis",
-        "clickhouse",
-      ]),
+      type: z.enum(["postgres", "mysql", "mariadb", "mongodb", "redis"]),
       version: z.string().describe('Engine version, e.g. "17".'),
       serverId: z.string().optional(),
       dbName: z.string().optional(),

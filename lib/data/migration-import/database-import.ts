@@ -168,7 +168,7 @@ export async function importDatabaseService(
   let firstError = "";
   const attempt = async (payload: Parameters<typeof createDatabase>[0]) => {
     try {
-      return await createDatabase(payload);
+      return await createDatabase(payload, { imported: true });
     } catch (e) {
       if (!firstError) firstError = e instanceof Error ? e.message : "refused";
       return null;

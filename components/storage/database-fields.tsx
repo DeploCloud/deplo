@@ -17,7 +17,7 @@ import { Combobox } from "@/components/shared/combobox";
 import { gqlAction } from "@/lib/graphql-client";
 import { generatePassword } from "@/lib/password-policy";
 import type { DatabaseType } from "@/lib/types/database";
-import { DB_TYPES as TYPES, ENGINE_CREDS } from "./db-engines";
+import { CREATABLE_DB_TYPES as TYPES, ENGINE_CREDS } from "./db-engines";
 import { DatabaseLogo } from "./database-logo";
 import { DbVersionInput } from "./db-version-input";
 

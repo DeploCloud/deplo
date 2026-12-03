@@ -117,6 +117,15 @@ test("a database name whose stack is still being torn down on that host is taken
   );
 });
 
+test("a new ClickHouse is refused, the template replaces it", async () => {
+  await asUser1(() =>
+    assert.rejects(
+      () => createDatabase({ type: "clickhouse", version: "25.8", name: "ch" }),
+      /ClickHouse template/,
+    ),
+  );
+});
+
 test("the default database name is a plain identifier, not the hyphenated host", async () => {
   await seedServerRow(db, {
     id: "srv_ch",
@@ -134,12 +143,15 @@ test("the default database name is a plain identifier, not the hyphenated host",
   });
   try {
     const created = await asUser1(() =>
-      createDatabase({
-        type: "clickhouse",
-        version: "25.8",
-        name: "shop-ch",
-        serverId: "srv_ch",
-      }),
+      createDatabase(
+        {
+          type: "clickhouse",
+          version: "25.8",
+          name: "shop-ch",
+          serverId: "srv_ch",
+        },
+        { imported: true },
+      ),
     );
     await settleProvisioning(db);
     assert.equal(created.host, "db-shop-ch");

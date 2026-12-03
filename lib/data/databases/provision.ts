@@ -38,23 +38,34 @@ import {
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
 import { renderDatabaseStackYaml, rerouteRequest } from "./stack";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
-import type { Database, DatabaseType } from "../../types/database";
+import {
+  RETIRED_DATABASE_TYPES,
+  type Database,
+  type DatabaseType,
+} from "../../types/database";
 
-export async function createDatabase(input: {
-  name: string;
-  type: DatabaseType;
-  version: string;
-  serverId?: string;
-  environmentId?: string | null;
-  username?: string;
-  dbName?: string;
-  password?: string;
-  passwordIsGenerated?: boolean;
-  exposedPublicly?: boolean;
-  exposedPort?: number;
-  customImage?: string | null;
-}): Promise<DatabaseDTO> {
+export async function createDatabase(
+  input: {
+    name: string;
+    type: DatabaseType;
+    version: string;
+    serverId?: string;
+    environmentId?: string | null;
+    username?: string;
+    dbName?: string;
+    password?: string;
+    passwordIsGenerated?: boolean;
+    exposedPublicly?: boolean;
+    exposedPort?: number;
+    customImage?: string | null;
+  },
+  opts: { imported?: boolean } = {},
+): Promise<DatabaseDTO> {
   const { membership } = await requireCapability("create_databases");
+  if (!opts.imported && RETIRED_DATABASE_TYPES.has(input.type))
+    throw new Error(
+      "New ClickHouse databases come from the ClickHouse template in Templates.",
+    );
   const teamId = membership.teamId;
   const user = (await getCurrentUser())!;
   const name = cleanDatabaseName(input.name);

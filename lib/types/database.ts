@@ -4,6 +4,11 @@ import type { ResourceLimits } from "./container";
 export type DatabaseType =
   "postgres" | "mysql" | "mariadb" | "mongodb" | "redis" | "clickhouse";
 
+// No new ones: a fresh ClickHouse is the template. Existing and imported databases keep running.
+export const RETIRED_DATABASE_TYPES: ReadonlySet<DatabaseType> = new Set([
+  "clickhouse",
+]);
+
 export type DatabaseStatus = "running" | "stopped" | "provisioning" | "error";
 
 export interface Database {
