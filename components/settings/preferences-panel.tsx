@@ -1,28 +1,8 @@
 "use client";
 
 import * as React from "react";
-import {
-  Check,
-  Clock,
-  Globe,
-  Home,
-  Rows3,
-  Sparkles,
-  Volume2,
-  type LucideIcon,
-} from "lucide-react";
+import { Check } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
-import { Switch } from "@/components/ui/switch";
 import { useTheme, type Theme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
@@ -64,49 +44,6 @@ export function PreferencesPanel() {
           Auto follows your system. Saved in this browser only.
         </p>
       </section>
-      <Group title="Language and region">
-        <Row icon={Globe} title="Language" control={<Soon value="English" />} />
-        <Row
-          icon={Clock}
-          title="Time format"
-          control={<Soon value="24-hour" />}
-        />
-      </Group>
-      <Group title="Interface">
-        <Row icon={Rows3} title="Density" control={<DensitySoon />} />
-        <Row
-          icon={Sparkles}
-          title="Reduce motion"
-          control={
-            <Switch
-              disabled
-              checked={false}
-              className="disabled:opacity-100"
-              aria-label="Reduce motion"
-            />
-          }
-        />
-        <Row
-          icon={Home}
-          title="Start page"
-          control={<Soon value="Overview" />}
-        />
-      </Group>
-      <Group title="Sounds">
-        <Row
-          icon={Volume2}
-          title="Deploy sounds"
-          sub="A short sound when a deploy finishes"
-          control={
-            <Switch
-              disabled
-              checked={false}
-              className="disabled:opacity-100"
-              aria-label="Deploy sounds"
-            />
-          }
-        />
-      </Group>
     </div>
   );
 }
@@ -239,90 +176,5 @@ function MiniWindow({ mode }: { mode: "light" | "dark" }) {
         );
       })}
     </g>
-  );
-}
-
-function Group({
-  title,
-  foot,
-  children,
-}: {
-  title: string;
-  foot?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="space-y-2">
-      <h2 className="px-1 text-sm font-semibold">{title}</h2>
-      <Card className="divide-y divide-border">{children}</Card>
-      {foot && <p className="px-1 text-xs text-muted-foreground">{foot}</p>}
-    </section>
-  );
-}
-
-function Row({
-  icon: Icon,
-  title,
-  sub,
-  control,
-}: {
-  icon: LucideIcon;
-  title: string;
-  sub?: string;
-  control: React.ReactNode;
-}) {
-  return (
-    <div
-      aria-disabled
-      className="flex min-h-14 items-center gap-3 px-4 py-3 opacity-50 sm:px-5"
-    >
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-foreground">
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium">{title}</span>
-          <Badge variant="muted" className="whitespace-nowrap">
-            Coming soon
-          </Badge>
-        </div>
-        {sub && <div className="text-sm text-muted-foreground">{sub}</div>}
-      </div>
-      <div className="flex shrink-0 items-center">{control}</div>
-    </div>
-  );
-}
-
-function Soon({ value }: { value: string }) {
-  return (
-    <Select value={value} disabled>
-      <SelectTrigger className="w-36 disabled:opacity-100" aria-label={value}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={value}>{value}</SelectItem>
-      </SelectContent>
-    </Select>
-  );
-}
-
-function DensitySoon() {
-  return (
-    <SlidingButtonGroup aria-label="Density">
-      {["Comfortable", "Compact"].map((label, i) => (
-        <button
-          key={label}
-          type="button"
-          disabled
-          aria-pressed={i === 0}
-          className={cn(
-            "rounded-md px-2.5 py-1 text-xs font-medium disabled:cursor-not-allowed",
-            i === 0 ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </SlidingButtonGroup>
   );
 }
