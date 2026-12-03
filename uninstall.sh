@@ -545,6 +545,11 @@ if [ -f /etc/systemd/system/deplo-dns-iface.service ] \
   run rm -rf /var/lib/deplo-agent/dns-cache
   applied "DNS cache removed"
 fi
+if [ -f /etc/logrotate.d/deplo ]; then
+  step "Removing the rotation of Deplo's logs"
+  run rm -f /etc/logrotate.d/deplo
+  applied "Log rotation removed"
+fi
 NAT64_LEFT=false
 for f in /etc/systemd/resolved.conf.d/deplo-nat64.conf /etc/resolvconf/resolv.conf.d/head.deplo-bak \
   /etc/resolvconf.conf.deplo-bak /etc/resolv.conf.deplo-bak; do

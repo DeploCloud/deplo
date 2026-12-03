@@ -83,3 +83,13 @@ test("the setup link is never printed inside the summary card", async () => {
     "nothing prints it whole",
   );
 });
+
+test("install.sh rotates the logs every install and update appends to, and uninstall.sh takes that away", async () => {
+  const script = await readFile(join(process.cwd(), "install.sh"), "utf8");
+  assert.match(
+    script,
+    /cat > \/etc\/logrotate\.d\/deplo <<'EOF'\n\/var\/log\/deplo-install\.log \/var\/log\/deplo-update\.log \{[^}]*copytruncate/,
+  );
+  const uninstall = await readFile(join(process.cwd(), "uninstall.sh"), "utf8");
+  assert.match(uninstall, /run rm -f \/etc\/logrotate\.d\/deplo/);
+});

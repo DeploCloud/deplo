@@ -2579,6 +2579,20 @@ chmod 755 /usr/local/bin/deplo
 }
 write_deplo_cli
 
+# Every install and update appends its whole trace to these two logs: keep the last few.
+if [ -d /etc/logrotate.d ]; then
+cat > /etc/logrotate.d/deplo <<'EOF'
+/var/log/deplo-install.log /var/log/deplo-update.log {
+  size 5M
+  rotate 3
+  compress
+  missingok
+  notifempty
+  copytruncate
+}
+EOF
+fi
+
 # Pull the control-plane image first so a bad version tag (or, on an update, the
 # newest image) fails clearly instead of a cryptic compose error. The image is
 # public, so let Docker's own message through rather than guessing the cause.
