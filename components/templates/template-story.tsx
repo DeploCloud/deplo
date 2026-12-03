@@ -51,7 +51,7 @@ export function TemplateStory({
       />
       <div className="flex flex-col justify-between gap-6 p-6">
         <div>
-          <h3 className="line-clamp-2 text-4xl leading-[1.1] font-semibold tracking-tight">
+          <h3 className="line-clamp-3 max-w-[13ch] text-[2.375rem] leading-[1.25] font-semibold tracking-tight text-balance">
             <Link
               href={templateHref(template.slug, placement)}
               className="outline-none after:absolute after:inset-0"
