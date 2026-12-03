@@ -1975,6 +1975,13 @@
       "when": 1796072740001,
       "tag": "0292_drop_unused_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1796306168485,
+      "tag": "0293_retire_notification_channels",
+      "breakpoints": true
     }
   ]
 }

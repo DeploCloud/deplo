@@ -116,7 +116,7 @@ export function NotificationsPanel({
       kind,
       name: "",
       enabled: kind !== "push",
-      url: kind === "ntfy" ? "https://ntfy.sh" : "",
+      url: "",
       target: "",
       emailFrom: "",
       emailProvider: "resend",

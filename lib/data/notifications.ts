@@ -94,9 +94,7 @@ const URL_IS_CREDENTIAL = new Set<string>([
   "discord",
   "slack",
   "webhook",
-  "lark",
   "msteams",
-  "mattermost",
 ]);
 
 function maskUrl(url: string): string {
@@ -174,7 +172,7 @@ export function parseChannelInput(raw: unknown): NotificationChannelInput {
     kind,
     name: str(i.name),
     enabled: bool(i.enabled),
-    url: str(i.url) || (kind === "ntfy" ? "https://ntfy.sh" : ""),
+    url: str(i.url),
     target: str(i.target),
     emailFrom: str(i.emailFrom),
     emailProvider: i.emailProvider === "smtp" ? "smtp" : "resend",
@@ -190,11 +188,7 @@ const URL_LABEL: Partial<Record<NotificationChannel, string>> = {
   discord: "Discord webhook URL",
   slack: "Slack webhook URL",
   webhook: "Webhook URL",
-  lark: "Lark webhook URL",
   msteams: "Microsoft Teams webhook URL",
-  mattermost: "Mattermost webhook URL",
-  gotify: "Gotify server URL",
-  ntfy: "ntfy server URL",
 };
 
 export async function saveNotificationChannel(
@@ -307,18 +301,10 @@ function channelFor(row: ChannelRow, userId?: string): AlertChannel | string {
       return row.url
         ? { kind: "webhook", url: row.url }
         : "Add a webhook URL first";
-    case "lark":
-      return row.url
-        ? { kind: "lark", webhookUrl: row.url }
-        : "Add a Lark webhook URL first";
     case "msteams":
       return row.url
         ? { kind: "msteams", webhookUrl: row.url }
         : "Add a Microsoft Teams webhook URL first";
-    case "mattermost":
-      return row.url
-        ? { kind: "mattermost", webhookUrl: row.url }
-        : "Add a Mattermost webhook URL first";
     case "telegram":
       return row.target && row.secretEnc
         ? {
@@ -327,27 +313,6 @@ function channelFor(row: ChannelRow, userId?: string): AlertChannel | string {
             chatId: row.target,
           }
         : "Add a Telegram bot token and chat id first";
-    case "gotify":
-      return row.url && row.secretEnc
-        ? { kind: "gotify", url: row.url, token: decryptSecret(row.secretEnc) }
-        : "Add a Gotify server URL and app token first";
-    case "ntfy":
-      return row.url && row.target
-        ? {
-            kind: "ntfy",
-            baseUrl: row.url,
-            topic: row.target,
-            token: row.secretEnc ? decryptSecret(row.secretEnc) : "",
-          }
-        : "Add an ntfy server URL and topic first";
-    case "pushover":
-      return row.secretEnc && row.secret2Enc
-        ? {
-            kind: "pushover",
-            token: decryptSecret(row.secretEnc),
-            userKey: decryptSecret(row.secret2Enc),
-          }
-        : "Add a Pushover application token and user key first";
     case "email":
       return emailChannelFor(row);
     case "push":

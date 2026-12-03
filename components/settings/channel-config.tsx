@@ -45,48 +45,25 @@ export function isChannelReady(i: Draft, s: Secrets): boolean {
     case "discord":
     case "slack":
     case "webhook":
-    case "lark":
     case "msteams":
-    case "mattermost":
       return !!i.url;
     case "telegram":
       return !!i.target && has(i.secretSet, s.secret);
-    case "gotify":
-      return !!i.url && has(i.secretSet, s.secret);
-    case "ntfy":
-      return !!i.url && !!i.target;
-    case "pushover":
-      return has(i.secretSet, s.secret) && has(i.secret2Set, s.secret2);
   }
 }
 
 export function channelTarget(i: Draft): string {
   switch (i.kind) {
     case "push":
-    case "pushover":
       return "";
     case "email":
     case "telegram":
       return i.target;
-    case "gotify":
-      return host(i.url);
-    case "ntfy":
-      return i.target ? `${host(i.url)}/${i.target}` : host(i.url);
     case "discord":
     case "slack":
-    case "lark":
-    case "mattermost":
     case "msteams":
     case "webhook":
       return trimSecret(i.url);
-  }
-}
-
-function host(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return "";
   }
 }
 
@@ -252,18 +229,11 @@ export function ChannelConfig(props: ChannelConfigProps) {
       return webhook("Webhook URL", "https://hooks.slack.com/services/");
     case "webhook":
       return webhook("URL", "https://example.com/hooks/deplo");
-    case "lark":
-      return webhook(
-        "Webhook URL",
-        "https://open.larksuite.com/open-apis/bot/v2/hook/",
-      );
     case "msteams":
       return webhook(
         "Workflow URL",
         "https://prod-00.westeurope.logic.azure.com/workflows/",
       );
-    case "mattermost":
-      return webhook("Webhook URL", "https://mattermost.example.com/hooks/");
 
     case "telegram":
       return (
@@ -274,66 +244,6 @@ export function ChannelConfig(props: ChannelConfigProps) {
             i.target,
             (v) => onPatch({ target: v }),
             "-1001234567890",
-          )}
-        </div>
-      );
-
-    case "gotify":
-      return (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {text(
-            "Server URL",
-            i.url,
-            (v) => onPatch({ url: v }),
-            "https://gotify.example.com",
-          )}
-          {secret(
-            "Application token",
-            "secret",
-            i.secretSet,
-            "Your Gotify application token",
-          )}
-        </div>
-      );
-
-    case "ntfy":
-      return (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {text(
-            "Server URL",
-            i.url,
-            (v) => onPatch({ url: v }),
-            "https://ntfy.sh",
-          )}
-          {text(
-            "Topic",
-            i.target,
-            (v) => onPatch({ target: v }),
-            "deplo-alerts",
-          )}
-          {secret(
-            "Access token",
-            "secret",
-            i.secretSet,
-            "Only for a protected topic",
-          )}
-        </div>
-      );
-
-    case "pushover":
-      return (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {secret(
-            "Application token",
-            "secret",
-            i.secretSet,
-            "Your Pushover application token",
-          )}
-          {secret(
-            "User or group key",
-            "secret2",
-            i.secret2Set,
-            "Your user or group key",
           )}
         </div>
       );

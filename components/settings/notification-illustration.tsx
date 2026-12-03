@@ -25,13 +25,13 @@ const INBOX: {
     delay: "0s",
   },
   {
-    channel: "ntfy",
+    channel: "telegram",
     title: "eu-main-1 disk at 92%",
     body: "Deploys fail when it fills.",
     delay: "-5.2s",
   },
   {
-    channel: "pushover",
+    channel: "slack",
     title: "Backed up quotedb",
     body: "412 MB uploaded.",
     delay: "-2.6s",

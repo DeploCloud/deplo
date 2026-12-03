@@ -7,12 +7,7 @@ export const ALL_CHANNELS = [
   "webhook",
   "slack",
   "telegram",
-  "lark",
   "msteams",
-  "gotify",
-  "ntfy",
-  "mattermost",
-  "pushover",
 ] as const;
 
 export type NotificationChannel = (typeof ALL_CHANNELS)[number];

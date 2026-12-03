@@ -13,12 +13,7 @@ export type AlertChannel =
   | { kind: "webhook"; url: string }
   | { kind: "email"; to: string; config: EmailConfig }
   | { kind: "push"; teamId: string; userId?: string }
-  | { kind: "lark"; webhookUrl: string }
-  | { kind: "msteams"; webhookUrl: string }
-  | { kind: "mattermost"; webhookUrl: string }
-  | { kind: "gotify"; url: string; token: string }
-  | { kind: "ntfy"; baseUrl: string; topic: string; token: string }
-  | { kind: "pushover"; token: string; userKey: string };
+  | { kind: "msteams"; webhookUrl: string };
 
 export const CHANNEL_TIMEOUT_MS = 5_000;
 
@@ -105,18 +100,6 @@ export async function sendToChannel(
       await sendWebPushTo(channel.teamId, channel.userId ?? null, msg);
       return;
 
-    case "lark":
-      await postJson(
-        channel.webhookUrl,
-        "Lark webhook URL",
-        {
-          msg_type: "text",
-          content: { text: `${msg.title}\n${msg.body}${linkLine(msg)}` },
-        },
-        signal,
-      );
-      return;
-
     case "msteams":
       await postJson(
         channel.webhookUrl,
@@ -125,66 +108,6 @@ export async function sendToChannel(
         signal,
       );
       return;
-
-    case "mattermost":
-      await postJson(
-        channel.webhookUrl,
-        "Mattermost webhook URL",
-        { text: `**${msg.title}**\n${msg.body}${linkLine(msg)}` },
-        signal,
-      );
-      return;
-
-    case "gotify":
-      await postJson(
-        `${channel.url.replace(/\/+$/, "")}/message`,
-        "Gotify server URL",
-        {
-          title: msg.title,
-          message: `${msg.body}${linkLine(msg)}`,
-          priority: 5,
-        },
-        signal,
-        // In a header, never ?token=: a query string lands in every access log on the way.
-        { "X-Gotify-Key": channel.token },
-      );
-      return;
-
-    case "ntfy":
-      await postJson(
-        channel.baseUrl,
-        "ntfy server URL",
-        {
-          topic: channel.topic,
-          title: msg.title,
-          message: msg.body,
-          priority: 4,
-          ...(msg.url ? { click: msg.url } : {}),
-        },
-        signal,
-        channel.token
-          ? { Authorization: `Bearer ${channel.token}` }
-          : undefined,
-      );
-      return;
-
-    case "pushover": {
-      const res = await fetch("https://api.pushover.net/1/messages.json", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token: channel.token,
-          user: channel.userKey,
-          title: msg.title,
-          message: msg.body,
-          ...(msg.url ? { url: msg.url } : {}),
-        }),
-        redirect: "manual",
-        signal,
-      });
-      if (!res.ok) throw new Error(`Pushover returned ${res.status}`);
-      return;
-    }
 
     default: {
       const unreachable: never = channel;
@@ -262,12 +185,11 @@ async function postJson(
   label: string,
   body: unknown,
   signal?: AbortSignal,
-  headers?: Record<string, string>,
 ): Promise<void> {
   await assertSafeOutboundUrl(url, label);
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...headers },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     redirect: "manual",
     signal,

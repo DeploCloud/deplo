@@ -3,9 +3,7 @@ import { Bell, Mail, Webhook } from "lucide-react";
 
 import {
   DiscordIcon,
-  MattermostIcon,
   MicrosoftTeamsIcon,
-  NtfyIcon,
   SlackIcon,
   TelegramIcon,
 } from "@/components/shared/brand-icons";
@@ -43,47 +41,12 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
     fg: "#FFFFFF",
     icon: TelegramIcon,
   },
-  mattermost: {
-    label: "Mattermost",
-    description: "Posts into a channel through an incoming webhook.",
-    bg: "#0058CC",
-    fg: "#FFFFFF",
-    icon: MattermostIcon,
-  },
   msteams: {
     label: "Microsoft Teams",
     description: "Posts into a channel through a Power Automate workflow.",
     bg: "#6264A7",
     fg: "#FFFFFF",
     icon: MicrosoftTeamsIcon,
-  },
-  lark: {
-    label: "Lark",
-    description: "Posts into a group through a custom bot.",
-    bg: "#00D6B9",
-    fg: "#04322C",
-    initial: "L",
-  },
-  ntfy: {
-    label: "ntfy",
-    description: "Publishes to a topic on ntfy.sh or your own server.",
-    bg: "#338574",
-    fg: "#FFFFFF",
-    icon: NtfyIcon,
-  },
-  gotify: {
-    label: "Gotify",
-    description: "Pushes to your own Gotify server.",
-    bg: "#0D9488",
-    fg: "#FFFFFF",
-    initial: "G",
-  },
-  pushover: {
-    label: "Pushover",
-    description: "Pushes to your phone through Pushover.",
-    bg: "#249DF1",
-    fg: "#FFFFFF",
-    initial: "P",
   },
   email: {
     label: "Email",

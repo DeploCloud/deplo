@@ -64,19 +64,7 @@ async function seedChannels(alerts: AlertKey[]): Promise<void> {
     ["discord", { url: "https://discord/hook" }],
     ["slack", { url: "https://slack/hook" }],
     ["webhook", { url: "https://ops/hook" }],
-    ["lark", { url: "https://lark/hook" }],
     ["msteams", { url: "https://msteams/hook" }],
-    ["mattermost", { url: "https://mattermost/hook" }],
-    ["gotify", { url: "https://gotify", secrets: { secret: "gotify-token" } }],
-    [
-      "ntfy",
-      {
-        url: "https://ntfy",
-        target: "deplo",
-        secrets: { secret: "ntfy-token" },
-      },
-    ],
-    ["pushover", { secrets: { secret: "po-token", secret2: "po-user" } }],
   ];
   await asUser1(async () => {
     for (const [kind, config] of kinds)
@@ -112,7 +100,7 @@ test("one alert reaches every enabled channel, in each one's own shape", async (
     path: "/apps/api",
   });
 
-  assert.equal(capture.calls.length, 9);
+  assert.equal(capture.calls.length, 4);
   const by = (host: string) =>
     capture!.calls.find((c) => c.url.includes(host))!;
   const link = "https://deplo.acme.com/alpha/apps/api";
@@ -133,44 +121,14 @@ test("one alert reaches every enabled channel, in each one's own shape", async (
   assert.deepEqual(by("slack").body, {
     text: `*api failed to deploy*\n${body}\n${link}`,
   });
-  assert.deepEqual(by("lark").body, {
-    msg_type: "text",
-    content: { text: `api failed to deploy\n${body}\n${link}` },
-  });
   assert.deepEqual(by("msteams").body, {
     text: `**api failed to deploy**\n\n${body}\n${link}`,
-  });
-  assert.deepEqual(by("mattermost").body, {
-    text: `**api failed to deploy**\n${body}\n${link}`,
-  });
-  assert.deepEqual(by("gotify").body, {
-    title: "api failed to deploy",
-    message: `${body}\n${link}`,
-    priority: 5,
-  });
-  assert.deepEqual(by("ntfy").body, {
-    topic: "deplo",
-    title: "api failed to deploy",
-    message: body,
-    priority: 4,
-    click: link,
-  });
-  assert.deepEqual(by("pushover").body, {
-    token: "po-token",
-    user: "po-user",
-    title: "api failed to deploy",
-    message: body,
-    url: link,
   });
   const generic = by("ops").body as Record<string, unknown>;
   assert.equal(generic.event, "deployment_failed");
   assert.equal(generic.title, "api failed to deploy");
   assert.equal(generic.url, link);
   assert.equal(typeof generic.ts, "string");
-
-  assert.equal(by("gotify").headers["X-Gotify-Key"], "gotify-token");
-  assert.equal(by("ntfy").headers.Authorization, "Bearer ntfy-token");
-  assert.equal(by("gotify").url, "https://gotify/message");
 
   for (const call of capture.calls) assert.equal(call.method, "POST");
 });
@@ -229,7 +187,7 @@ test("a channel that is switched off is never dialed", async () => {
     title: "x",
     body: "y",
   });
-  assert.equal(capture.calls.length, 7);
+  assert.equal(capture.calls.length, 2);
   assert.equal(
     capture.calls.some((c) => c.url.includes("slack")),
     false,
@@ -273,7 +231,7 @@ test("one dead channel does not silence the others, and nothing throws", async (
     title: "x",
     body: "y",
   });
-  assert.equal(capture.calls.length, 9);
+  assert.equal(capture.calls.length, 4);
 });
 
 test("with no panel address, a path never leaks as a bare string", async () => {
@@ -326,14 +284,14 @@ test("a repeated condition is deduped, and the state change gets through", async
   };
   await dispatchAlertNow(offline);
   await dispatchAlertNow(offline);
-  assert.equal(capture.calls.length, 9, "the second observation is suppressed");
+  assert.equal(capture.calls.length, 4, "the second observation is suppressed");
 
   await dispatchAlertNow({
     ...offline,
     title: "eu-main-1 is back online",
     dedupe: { id: "server:srv_1", state: "online" },
   });
-  assert.equal(capture.calls.length, 18, "the recovery edge is not suppressed");
+  assert.equal(capture.calls.length, 8, "the recovery edge is not suppressed");
 });
 
 test("the link names the team the alert is about", async () => {
@@ -420,7 +378,7 @@ test("a Deplo frozen while a copy lands in it sends no server alert, and one tha
   await dispatchServerAlertNow("srv_moving", offline);
   assert.equal(
     capture.calls.length,
-    9,
+    4,
     "the silence did not use up the dedupe",
   );
 });

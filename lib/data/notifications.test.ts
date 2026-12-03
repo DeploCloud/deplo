@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
@@ -190,8 +191,9 @@ test("an empty secret keeps the stored ciphertext; a new one replaces it", async
       await saveNotificationChannel(
         null,
         draft({
-          kind: "gotify",
-          url: "https://gotify",
+          kind: "telegram",
+          url: "",
+          target: "-100123",
           secrets: { secret: "tok" },
         }),
       )
@@ -203,8 +205,9 @@ test("an empty secret keeps the stored ciphertext; a new one replaces it", async
     saveNotificationChannel(
       id,
       draft({
-        kind: "gotify",
-        url: "https://gotify",
+        kind: "telegram",
+        url: "",
+        target: "-100123",
         name: "Ops room",
         secrets: {},
       }),
@@ -219,8 +222,9 @@ test("an empty secret keeps the stored ciphertext; a new one replaces it", async
     saveNotificationChannel(
       id,
       draft({
-        kind: "gotify",
-        url: "https://gotify",
+        kind: "telegram",
+        url: "",
+        target: "-100123",
         secrets: { secret: "other" },
       }),
     ),
@@ -236,8 +240,11 @@ test("a stored token is never forwarded to an address that just changed", async 
       await saveNotificationChannel(
         null,
         draft({
-          kind: "gotify",
-          url: "https://gotify",
+          kind: "email",
+          url: "",
+          target: "ops@example.com",
+          emailProvider: "smtp",
+          smtpHost: "203.0.113.10",
           secrets: { secret: "tok" },
         }),
       )
@@ -250,27 +257,37 @@ test("a stored token is never forwarded to an address that just changed", async 
       asUser1(() =>
         saveNotificationChannel(
           id,
-          draft({ kind: "gotify", url: "https://gotify2", secrets: {} }),
+          draft({
+            kind: "email",
+            url: "",
+            target: "ops@example.com",
+            emailProvider: "smtp",
+            smtpHost: "203.0.113.11",
+            secrets: {},
+          }),
         ),
       ),
     /enter this channel's token or password again/,
   );
   const untouched = (await db.select().from(notificationChannels))[0]!;
-  assert.equal(untouched.url, "https://gotify");
+  assert.equal(untouched.smtpHost, "203.0.113.10");
   assert.equal(untouched.secretEnc, before.secretEnc);
 
   await asUser1(() =>
     saveNotificationChannel(
       id,
       draft({
-        kind: "gotify",
-        url: "https://gotify2",
+        kind: "email",
+        url: "",
+        target: "ops@example.com",
+        emailProvider: "smtp",
+        smtpHost: "203.0.113.11",
         secrets: { secret: "tok2" },
       }),
     ),
   );
   const moved = (await db.select().from(notificationChannels))[0]!;
-  assert.equal(moved.url, "https://gotify2");
+  assert.equal(moved.smtpHost, "203.0.113.11");
   assert.notEqual(moved.secretEnc, before.secretEnc);
 });
 
@@ -279,14 +296,15 @@ test("the DTO carries no credential in any shape", async () => {
     await saveNotificationChannel(
       null,
       draft({
-        kind: "pushover",
+        kind: "email",
         url: "",
-        secrets: { secret: "po-token", secret2: "po-user" },
+        target: "ops@example.com",
+        secrets: { secret: "smtp-pass", secret2: "resend-key" },
       }),
     );
     const json = JSON.stringify(await listNotificationChannels());
-    assert.equal(json.includes("po-token"), false);
-    assert.equal(json.includes("po-user"), false);
+    assert.equal(json.includes("smtp-pass"), false);
+    assert.equal(json.includes("resend-key"), false);
     assert.equal(/Enc"|"secret"|"secret2"|password/.test(json), false);
   });
 });
@@ -335,7 +353,7 @@ test("a URL aimed inside the network is refused before it is stored", async () =
       () =>
         saveNotificationChannel(
           null,
-          draft({ kind: "gotify", url: "https://127.0.0.1:8080" }),
+          draft({ kind: "webhook", url: "https://127.0.0.1:8080" }),
         ),
       /private or internal/,
     );
@@ -357,18 +375,51 @@ test("another team's channel is out of reach, and its row survives", async () =>
 
 test("parseChannelInput survives junk, and refuses an unknown kind", () => {
   const parsed = parseChannelInput({
-    kind: "ntfy",
+    kind: "webhook",
     alerts: 7,
     smtpPort: "nope",
   });
   assert.deepEqual(parsed.alerts, [], "unknown or absent keys drop out");
-  assert.equal(parsed.url, "https://ntfy.sh", "ntfy's one meaningful default");
+  assert.equal(parsed.url, "");
   assert.equal(parsed.smtpPort, 587);
   assert.equal(parsed.enabled, false);
   assert.throws(
     () => parseChannelInput({ kind: "myspace" }),
     /Unknown channel/,
   );
+  assert.throws(() => parseChannelInput({ kind: "ntfy" }), /Unknown channel/);
+});
+
+test("the upgrade deletes channels of a retired kind, alerts included", async () => {
+  await asUser1(async () => {
+    await saveNotificationChannel(null, draft());
+    await saveNotificationChannel(
+      null,
+      draft({ kind: "slack", url: "https://hooks.slack.test/x" }),
+    );
+  });
+  await pg.exec(
+    `UPDATE notification_channels SET kind = 'lark' WHERE kind = 'discord'`,
+  );
+  await pg.exec(
+    readFileSync(
+      new URL(
+        "../db/migrations/0293_retire_notification_channels.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const kinds = (await db.select().from(notificationChannels)).map(
+    (c) => c.kind,
+  );
+  assert.deepEqual(kinds, ["slack"]);
+  const orphans = await pg.query(
+    `SELECT 1 FROM notification_alerts a
+       LEFT JOIN notification_channels c ON c.id = a.channel_id
+      WHERE c.id IS NULL`,
+  );
+  assert.equal(orphans.rows.length, 0);
 });
 
 test("channelsForAlert resolves without any request identity", async () => {
