@@ -51,7 +51,10 @@ import {
   deleteReleasedDns,
   takeAppDns,
 } from "./dns-providers/provision";
-import { restoreTunnelConnectors } from "./dns-providers/tunnels";
+import {
+  loadProviderSecret,
+  restoreTunnelConnectors,
+} from "./dns-providers/tunnels";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import {
   turnOffExperiments,
@@ -324,10 +327,82 @@ test("a tunnel domain gets a connector, an ingress rule and a CNAME", async () =
 
   const warning = await as(OWNER, () => removeDnsProvider(saved.id));
   assert.equal(warning, null);
-  assert.equal(cf.tunnels.size, 0);
-  assert.equal(cf.records.size, 0);
   assert.ok(!hasTunnelConnector(host.yaml, appTunnelService(saved.id)));
+});
+
+test("disconnecting keeps the tunnel, and connecting again serves its domains at once", async () => {
+  const saved = await connect();
+  await as(OWNER, () =>
+    addDomain("prj_1", "app.example.com", { tunnel: true }),
+  );
+  const service = appTunnelService(saved.id);
+
+  assert.equal(await as(OWNER, () => removeDnsProvider(saved.id)), null);
+  assert.ok(!hasTunnelConnector(host.yaml, service), "the connector stops");
+  assert.equal(cf.tunnels.size, 1, "the tunnel stays in Cloudflare");
+  assert.equal(cf.records.size, 1, "so does its record");
+  assert.deepEqual(await as(OWNER, () => listMyDnsProviders()), []);
+  assert.deepEqual(await as(OWNER, () => autoDnsZones()), []);
+  assert.equal(await loadProviderSecret(saved.id), null, "no token is kept");
+  assert.equal(
+    await restoreTunnelConnectors(),
+    0,
+    "a disconnected tunnel stays off",
+  );
+
+  const again = await connect();
+  assert.equal(again.id, saved.id);
+  assert.ok(hasTunnelConnector(host.yaml, service), "the connector is back");
+  assert.equal(cf.tunnels.size, 1, "no second tunnel");
+  assert.equal((await db.select().from(domainDnsRecords)).length, 1);
+});
+
+test("connecting again from another Cloudflare account forgets the old tunnel", async () => {
+  const saved = await connect();
+  await as(OWNER, () =>
+    addDomain("prj_1", "app.example.com", { tunnel: true }),
+  );
+  await as(OWNER, () => removeDnsProvider(saved.id));
+  cf.zones = [{ id: "zone2", name: "example.com", accountId: "acct2" }];
+
+  await connect();
   assert.equal((await db.select().from(domainDnsRecords)).length, 0);
+  assert.ok(!hasTunnelConnector(host.yaml, appTunnelService(saved.id)));
+});
+
+test("editing a connected domain can replace its API token", async () => {
+  const saved = await connect();
+  await as(OWNER, () =>
+    updateDnsProvider({
+      id: saved.id,
+      teamIds: [TEAM_A],
+      shared: false,
+      apiToken: " cf-token-new-9876543210 ",
+    }),
+  );
+  assert.equal(
+    (await loadProviderSecret(saved.id))?.token,
+    "cf-token-new-9876543210",
+  );
+
+  cf.zones = [{ id: "zone2", name: "example.com", accountId: "acct2" }];
+  await assert.rejects(
+    () =>
+      as(OWNER, () =>
+        updateDnsProvider({
+          id: saved.id,
+          teamIds: [TEAM_A],
+          shared: false,
+          apiToken: TOKEN,
+        }),
+      ),
+    /another Cloudflare account/,
+  );
+  assert.equal(
+    (await loadProviderSecret(saved.id))?.token,
+    "cf-token-new-9876543210",
+    "a refused token is not saved",
+  );
 });
 
 test("a tunnel needs a connected domain that covers the name", async () => {

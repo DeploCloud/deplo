@@ -4541,7 +4541,7 @@ type Mutation {
   removeDestinationOffServer(deleteArtifacts: Boolean, id: String!, serverId: String!): Boolean
 
   """
-  Disconnect a domain from automatic DNS. Its Cloudflare Tunnels are torn down; returns what Deplo could not clean up, or null.
+  Disconnect a domain from automatic DNS: its token is forgotten and its Cloudflare Tunnel connectors stop. Its tunnels and records stay, so connecting the same domain again serves them at once. Returns what Deplo could not stop, or null.
   """
   removeDnsProvider(id: String!): String
 
@@ -5329,8 +5329,10 @@ type Mutation {
     commit: String
   ): DeploUpdateStarted
 
-  """Change which teams may use a connected domain, and who in them."""
-  updateDnsProvider(id: String!, shared: Boolean!, teamIds: [String!]!): DnsProvider
+  """
+  Change which teams may use a connected domain, who in them, and, when `apiToken` is given, the API token it uses.
+  """
+  updateDnsProvider(apiToken: String, id: String!, shared: Boolean!, teamIds: [String!]!): DnsProvider
 
   """
   Apply a full edit to a domain and return the updated domain (reloaded).

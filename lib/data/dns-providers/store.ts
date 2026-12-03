@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 
 import { assertUser } from "../../auth/current-user";
 import { requirePersonalSession } from "../../auth/request-context";
@@ -11,12 +11,14 @@ import { getDb } from "../../db/client";
 import {
   dnsProviders,
   dnsProviderTeams,
+  dnsProviderTunnels,
+  domainDnsRecords,
 } from "../../db/schema/control-plane/dns-providers";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { teamsWhereUserHolds } from "../../membership";
 import { recordActivity } from "../activity";
-import { retireProviderTunnels } from "./tunnels";
+import { restoreTunnelConnectors, stopProviderConnectors } from "./tunnels";
 
 export type DnsProviderKind = "cloudflare";
 export const DNS_PROVIDERS: readonly DnsProviderKind[] = ["cloudflare"];
@@ -70,7 +72,12 @@ export async function listMyDnsProviders(): Promise<DnsProviderView[]> {
       createdAt: dnsProviders.createdAt,
     })
     .from(dnsProviders)
-    .where(eq(dnsProviders.userId, user.id));
+    .where(
+      and(
+        eq(dnsProviders.userId, user.id),
+        isNotNull(dnsProviders.apiTokenEnc),
+      ),
+    );
   if (rows.length === 0) return [];
   const links = await getDb()
     .select({
@@ -176,6 +183,34 @@ async function assertTeamsAllowed(
   return unique;
 }
 
+function sameZone(
+  stored: { zoneId: string; accountId: string },
+  zone: { id: string; accountId: string },
+): boolean {
+  return stored.zoneId === zone.id && stored.accountId === zone.accountId;
+}
+
+// A new token for a connected domain must reach the same zone, and its tunnels when it has any.
+async function assertTokenFits(
+  stored: { id: string; zoneId: string; accountId: string },
+  zone: cloudflare.CloudflareZone & { tunnels: boolean },
+): Promise<void> {
+  if (!sameZone(stored, zone))
+    throw new Error(
+      `This token reaches ${zone.name} in another Cloudflare account. Disconnect it, then connect it with this token.`,
+    );
+  if (zone.tunnels) return;
+  const [tunnel] = await getDb()
+    .select({ id: dnsProviderTunnels.id })
+    .from(dnsProviderTunnels)
+    .where(eq(dnsProviderTunnels.providerId, stored.id))
+    .limit(1);
+  if (tunnel)
+    throw new Error(
+      `This token cannot manage Cloudflare Tunnels, and domains under ${zone.name} use them.`,
+    );
+}
+
 export async function saveDnsProvider(input: {
   provider: DnsProviderKind;
   zone: string;
@@ -188,7 +223,12 @@ export async function saveDnsProvider(input: {
   const zone = await resolveZone(input.provider, input.zone, input.apiToken);
 
   const [existing] = await getDb()
-    .select({ id: dnsProviders.id })
+    .select({
+      id: dnsProviders.id,
+      zoneId: dnsProviders.zoneId,
+      accountId: dnsProviders.accountId,
+      apiTokenEnc: dnsProviders.apiTokenEnc,
+    })
     .from(dnsProviders)
     .where(
       and(
@@ -196,9 +236,21 @@ export async function saveDnsProvider(input: {
         eq(dnsProviders.zoneName, zone.name),
       ),
     );
+  const reconnecting = !!existing && !existing.apiTokenEnc;
+  // Tunnels and records left by a disconnect in another account cannot come back: forget them.
+  const forget = reconnecting && !sameZone(existing, zone);
+  if (existing && !forget) await assertTokenFits(existing, zone);
   const id = existing?.id ?? newId("dnsp");
   const now = nowIso();
   await getDb().transaction(async (tx) => {
+    if (forget) {
+      await tx
+        .delete(domainDnsRecords)
+        .where(eq(domainDnsRecords.providerId, id));
+      await tx
+        .delete(dnsProviderTunnels)
+        .where(eq(dnsProviderTunnels.providerId, id));
+    }
     if (existing)
       await tx
         .update(dnsProviders)
@@ -230,6 +282,7 @@ export async function saveDnsProvider(input: {
       .insert(dnsProviderTeams)
       .values(teamIds.map((teamId) => ({ providerId: id, teamId })));
   });
+  if (reconnecting) await restoreTunnelConnectors(id);
 
   for (const teamId of teamIds)
     await recordActivity(
@@ -247,6 +300,7 @@ export async function updateDnsProvider(input: {
   id: string;
   teamIds: string[];
   shared: boolean;
+  apiToken?: string | null;
 }): Promise<DnsProviderView> {
   const user = await assertSignedIn();
   const before = (await listMyDnsProviders()).find((p) => p.id === input.id);
@@ -257,11 +311,28 @@ export async function updateDnsProvider(input: {
   if (added.length > 0) await assertTeamsAllowed(user.id, added);
   const teamIds = [...new Set(input.teamIds)];
   if (teamIds.length === 0) throw new Error("Pick at least one team");
+  const token = input.apiToken?.trim() || null;
+  if (token) {
+    const zone = await resolveZone(before.provider, before.zoneName, token);
+    const [stored] = await getDb()
+      .select({
+        id: dnsProviders.id,
+        zoneId: dnsProviders.zoneId,
+        accountId: dnsProviders.accountId,
+      })
+      .from(dnsProviders)
+      .where(eq(dnsProviders.id, input.id));
+    await assertTokenFits(stored!, zone);
+  }
 
   await getDb().transaction(async (tx) => {
     await tx
       .update(dnsProviders)
-      .set({ shared: input.shared, updatedAt: nowIso() })
+      .set({
+        shared: input.shared,
+        updatedAt: nowIso(),
+        ...(token && { apiTokenEnc: encryptSecret(token) }),
+      })
       .where(
         and(eq(dnsProviders.id, input.id), eq(dnsProviders.userId, user.id)),
       );
@@ -288,19 +359,36 @@ export async function updateDnsProvider(input: {
           : null;
     if (message)
       await recordActivity("integration", message, user.name, null, teamId);
+    if (token && now)
+      await recordActivity(
+        "integration",
+        `Changed the Cloudflare API token of ${before.zoneName}`,
+        user.name,
+        null,
+        teamId,
+      );
   }
   return (await listMyDnsProviders()).find((p) => p.id === input.id)!;
 }
 
-/** Disconnects the provider; its tunnels go with it, so domains served through them stop. */
+/**
+ * Forgets the token and stops the provider's tunnel connectors. Tunnels and records stay in Cloudflare and
+ * in Deplo, so connecting the same domain again serves every tunnel domain at once.
+ */
 export async function removeDnsProvider(id: string): Promise<string | null> {
   const user = await assertSignedIn();
   const before = (await listMyDnsProviders()).find((p) => p.id === id);
   if (!before) throw new Error("DNS provider not found");
-  const warning = await retireProviderTunnels(id);
-  await getDb()
-    .delete(dnsProviders)
-    .where(and(eq(dnsProviders.id, id), eq(dnsProviders.userId, user.id)));
+  const warning = await stopProviderConnectors(id);
+  await getDb().transaction(async (tx) => {
+    await tx
+      .update(dnsProviders)
+      .set({ apiTokenEnc: null, updatedAt: nowIso() })
+      .where(and(eq(dnsProviders.id, id), eq(dnsProviders.userId, user.id)));
+    await tx
+      .delete(dnsProviderTeams)
+      .where(eq(dnsProviderTeams.providerId, id));
+  });
   for (const t of before.teams)
     await recordActivity(
       "integration",

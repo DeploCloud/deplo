@@ -1,0 +1,1 @@
+ALTER TABLE "dns_providers" ALTER COLUMN "api_token_enc" DROP NOT NULL;

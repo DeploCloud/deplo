@@ -130,11 +130,13 @@ builder.mutationFields((t) => ({
     type: DnsProviderRef,
     authScopes: { loggedIn: true },
     description:
-      "Change which teams may use a connected domain, and who in them.",
+      "Change which teams may use a connected domain, who in them, and, when " +
+      "`apiToken` is given, the API token it uses.",
     args: {
       id: t.arg.string({ required: true }),
       teamIds: t.arg.stringList({ required: true }),
       shared: t.arg.boolean({ required: true }),
+      apiToken: t.arg.string({ required: false }),
     },
     resolve: (_r, args) => updateDnsProvider(args),
   }),
@@ -143,8 +145,10 @@ builder.mutationFields((t) => ({
     nullable: true,
     authScopes: { loggedIn: true },
     description:
-      "Disconnect a domain from automatic DNS. Its Cloudflare Tunnels are torn " +
-      "down; returns what Deplo could not clean up, or null.",
+      "Disconnect a domain from automatic DNS: its token is forgotten and its " +
+      "Cloudflare Tunnel connectors stop. Its tunnels and records stay, so " +
+      "connecting the same domain again serves them at once. Returns what Deplo " +
+      "could not stop, or null.",
     args: { id: t.arg.string({ required: true }) },
     resolve: (_r, { id }) => removeDnsProvider(id),
   }),

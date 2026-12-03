@@ -45,7 +45,7 @@ export async function loadProviderSecret(
     })
     .from(dnsProviders)
     .where(eq(dnsProviders.id, providerId));
-  if (!row) return null;
+  if (!row?.apiTokenEnc) return null;
   return {
     id: row.id,
     zoneId: row.zoneId,
@@ -238,82 +238,52 @@ export async function ensureServerTunnel(
   });
 }
 
-/** Tears down every tunnel of a provider that is being disconnected; best effort, says what it left. */
-export async function retireProviderTunnels(
+/** Stops the connectors of a provider being disconnected. Its tunnels and records stay in Cloudflare for a reconnect. */
+export async function stopProviderConnectors(
   providerId: string,
 ): Promise<string | null> {
   const tunnels = await getDb()
-    .select({
-      id: dnsProviderTunnels.id,
-      serverId: dnsProviderTunnels.serverId,
-      tunnelId: dnsProviderTunnels.tunnelId,
-    })
+    .select({ serverId: dnsProviderTunnels.serverId })
     .from(dnsProviderTunnels)
     .where(eq(dnsProviderTunnels.providerId, providerId));
-  if (tunnels.length === 0) return null;
-  const provider = await loadProviderSecret(providerId).catch(() => null);
   const problems: string[] = [];
   const { fetchHostInfo, withTraefikStackLock, applyTraefikConfig } =
     await import("../../infra/agent-client/host-ops");
-
+  const service = appTunnelService(providerId);
   for (const t of tunnels) {
     try {
       await withTraefikStackLock(t.serverId, async () => {
         const yaml = (await fetchHostInfo(t.serverId)).traefikComposeYaml;
-        const service = appTunnelService(providerId);
-        if (yaml && hasTunnelConnector(yaml, service)) {
-          const res = await applyTraefikConfig(t.serverId, {
-            composeYaml: withTunnelConnector(yaml, service, null),
-          });
-          if (!res.ok) throw new Error(res.error || "the proxy refused it");
-        }
+        if (!yaml || !hasTunnelConnector(yaml, service)) return;
+        const res = await applyTraefikConfig(t.serverId, {
+          composeYaml: withTunnelConnector(yaml, service, null),
+        });
+        if (!res.ok) throw new Error(res.error || "the proxy refused it");
       });
     } catch (e) {
       problems.push(`a server still runs its connector: ${messageOf(e)}`);
     }
-    if (!provider) continue;
-    try {
-      const records = await getDb()
-        .select({
-          zoneId: domainDnsRecords.zoneId,
-          recordId: domainDnsRecords.recordId,
-        })
-        .from(domainDnsRecords)
-        .where(
-          and(
-            eq(domainDnsRecords.tunnelId, t.id),
-            eq(domainDnsRecords.created, true),
-          ),
-        );
-      for (const r of records)
-        await cloudflare.deleteDnsRecord(provider.token, r.zoneId, r.recordId);
-      await cloudflare.deleteTunnel(
-        provider.token,
-        provider.accountId,
-        t.tunnelId,
-      );
-    } catch (e) {
-      problems.push(`Cloudflare still has a tunnel: ${messageOf(e)}`);
-    }
   }
-  if (!provider) problems.push("Deplo could not open the saved API token");
-  return problems.length > 0
-    ? `${problems.join("; ")}. Delete it there.`
-    : null;
+  return problems.length > 0 ? problems.join("; ") : null;
 }
 
 /**
- * Puts back every tunnel connector a server's proxy stack lost, e.g. to a Deplo update that
- * rewrote it. Returns how many it restored; a server that does not answer is tried next time.
+ * Puts back every tunnel connector a server's proxy stack lost, e.g. to a Deplo update that rewrote it
+ * or a reconnect. Returns how many it restored; a server that does not answer is tried next time.
  */
-export async function restoreTunnelConnectors(): Promise<number> {
+export async function restoreTunnelConnectors(
+  providerId?: string,
+): Promise<number> {
   const rows = await getDb()
     .select({
       providerId: dnsProviderTunnels.providerId,
       serverId: dnsProviderTunnels.serverId,
       tunnelId: dnsProviderTunnels.tunnelId,
     })
-    .from(dnsProviderTunnels);
+    .from(dnsProviderTunnels)
+    .where(
+      providerId ? eq(dnsProviderTunnels.providerId, providerId) : undefined,
+    );
   if (rows.length === 0) return 0;
   const { fetchHostInfo, withTraefikStackLock, applyTraefikConfig } =
     await import("../../infra/agent-client/host-ops");

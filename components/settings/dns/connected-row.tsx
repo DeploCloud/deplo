@@ -17,6 +17,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DocsLink } from "@/components/ui/docs-link";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { Input } from "@/components/ui/input";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { RowActions } from "@/components/shared/row-actions";
 import { DNS_PROVIDER_META, ProviderMark } from "./provider-mark";
@@ -94,11 +96,12 @@ export function ConnectedRow({
         title={`Disconnect ${provider.zoneName}?`}
         description={
           <>
-            New domains under it no longer get their DNS created.{" "}
+            New domains under it no longer get their DNS created. Connect it
+            again and its domains work again right away.{" "}
             <DocsLink topic="domains.automaticDnsDeletes" />
           </>
         }
-        consequence="Domains served through its Cloudflare Tunnels stop working, and their DNS records are deleted."
+        consequence="Domains served through its Cloudflare Tunnels stop answering until you connect it again. Their DNS records and tunnels stay in Cloudflare."
         confirmLabel="Disconnect"
         successMessage={`${provider.zoneName} disconnected`}
         onConfirm={async () => {
@@ -140,6 +143,7 @@ function EditAccessDialog({
     provider.teams.map((t) => t.id),
   );
   const [shared, setShared] = React.useState(provider.shared);
+  const [token, setToken] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const [wasOpen, setWasOpen] = React.useState(open);
   if (open !== wasOpen) {
@@ -147,6 +151,7 @@ function EditAccessDialog({
     if (open) {
       setSelected(provider.teams.map((t) => t.id));
       setShared(provider.shared);
+      setToken("");
     }
   }
 
@@ -158,13 +163,19 @@ function EditAccessDialog({
           $id: String!
           $teamIds: [String!]!
           $shared: Boolean!
+          $apiToken: String
         ) {
-          updateDnsProvider(id: $id, teamIds: $teamIds, shared: $shared) {
+          updateDnsProvider(
+            id: $id
+            teamIds: $teamIds
+            shared: $shared
+            apiToken: $apiToken
+          ) {
             id
           }
         }
       `,
-      { id: provider.id, teamIds: selected, shared },
+      { id: provider.id, teamIds: selected, shared, apiToken: token || null },
     );
     setPending(false);
     if (!res.ok) {
@@ -180,20 +191,40 @@ function EditAccessDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Who can use {provider.zoneName}?</DialogTitle>
+          <DialogTitle>Edit {provider.zoneName}</DialogTitle>
           <DialogDescription>
             Domains added in these teams get their DNS created for them.{" "}
             <DocsLink topic="domains.automaticDnsAccess" />
           </DialogDescription>
         </DialogHeader>
-        <TeamAccess
-          idPrefix={`dns-edit-${provider.id}`}
-          teams={teams}
-          selected={selected}
-          shared={shared}
-          onSelected={setSelected}
-          onShared={setShared}
-        />
+        <div className="space-y-2">
+          <FieldLabel
+            htmlFor={`dns-edit-token-${provider.id}`}
+            info="A new token replaces the saved one. Leave it empty to keep the one Deplo has."
+            docs="domains.automaticDnsConnect"
+          >
+            API token
+          </FieldLabel>
+          <Input
+            id={`dns-edit-token-${provider.id}`}
+            type="password"
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            placeholder="Keep the current token"
+            autoComplete="off"
+          />
+        </div>
+        <div className="space-y-3">
+          <p className="text-sm font-medium">Who can use it</p>
+          <TeamAccess
+            idPrefix={`dns-edit-${provider.id}`}
+            teams={teams}
+            selected={selected}
+            shared={shared}
+            onSelected={setSelected}
+            onShared={setShared}
+          />
+        </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel

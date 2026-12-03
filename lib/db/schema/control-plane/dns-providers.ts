@@ -24,7 +24,8 @@ export const dnsProviders = pgTable(
     zoneName: text("zone_name").notNull(),
     zoneId: text("zone_id").notNull(),
     accountId: text("account_id").notNull(),
-    apiTokenEnc: text("api_token_enc").notNull(),
+    // Null once disconnected: its tunnels and records stay remembered, so connecting it again brings them back.
+    apiTokenEnc: text("api_token_enc"),
     // Every member of its teams may use it, not only the person who connected it.
     shared: boolean("shared").notNull().default(false),
     createdAt: isoTimestamptz("created_at").notNull(),

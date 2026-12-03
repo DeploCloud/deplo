@@ -1989,6 +1989,13 @@
       "when": 1796308036729,
       "tag": "0294_shared_vars_one_team",
       "breakpoints": true
+    },
+    {
+      "idx": 295,
+      "version": "7",
+      "when": 1796308096729,
+      "tag": "0295_dns_provider_disconnect",
+      "breakpoints": true
     }
   ]
 }
