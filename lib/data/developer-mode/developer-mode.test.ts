@@ -103,24 +103,32 @@ describe("developer mode", () => {
     assert.equal(builds[1].message, "fix: a\n\nwhy");
   });
 
-  test("only commits made after the running one are newer, and none when its date is unknown", () => {
-    const builds = devBuildsOf([
-      {
-        head_sha: A,
-        head_commit: { message: "a", timestamp: "2026-12-01T10:00:00Z" },
-      },
-      {
-        head_sha: B,
-        head_commit: { message: "b", timestamp: "2026-12-01T12:00:00Z" },
-      },
-    ]);
+  test("newer goes by the branch's order, and every commit is newer than one off the branch", () => {
+    const build = (sha: string, at: string) => ({
+      sha,
+      title: sha[0],
+      message: sha[0],
+      at,
+    });
+    // B was committed before A but pushed after it: the branch order says B is newer.
+    const branch = {
+      builds: [
+        build(B, "2026-12-01T09:00:00Z"),
+        build(A, "2026-12-01T10:00:00Z"),
+      ],
+      order: [B, C, A],
+    };
     assert.deepEqual(
-      newerBuilds(builds, { sha: A, at: "2026-12-01T10:00:00Z" }).map(
-        (b) => b.sha,
-      ),
+      newerBuilds(branch, A).map((b) => b.sha),
       [B],
     );
-    assert.deepEqual(newerBuilds(builds, { sha: "", at: null }), []);
+    assert.deepEqual(newerBuilds(branch, B), []);
+    // A rewritten branch, or another one: the running commit is not on it.
+    assert.deepEqual(
+      newerBuilds(branch, "d".repeat(40)).map((b) => b.sha),
+      [B, A],
+    );
+    assert.deepEqual(newerBuilds(branch, ""), []);
   });
 
   test("a commit names the version it installs as, and waits on an update stop it has not passed", async () => {
@@ -291,14 +299,14 @@ describe("developer mode", () => {
             ],
           })
         : url.includes("/commits?sha=main")
-          ? json([{ sha: B }, { sha: A }])
+          ? json([{ sha: A }, { sha: B }])
           : json([]),
     );
     try {
-      // C passed lint, then a force-push took it off the branch.
+      // C passed lint, then a force-push took it off the branch; A is its head despite B's later date.
       const info = await getUpdateInfo();
       assert.equal(info.devBranch, "main");
-      assert.equal(info.devNewest, B);
+      assert.equal(info.devNewest, A);
       assert.ok(
         capture.calls.some((c) => c.url.includes("lint.yml/runs?branch=main")),
       );
@@ -310,12 +318,15 @@ describe("developer mode", () => {
   test("a dev build with developer mode off is offered the newest release, whatever its version", async () => {
     await asUser(ADMIN, () => setCanaryReleases(true));
     let tag = `v${DEPLO_VERSION}`;
+    let journal: unknown = { entries: [{ when: Number.MAX_SAFE_INTEGER }] };
     const capture = captureFetch((url) =>
       url.includes("/releases?")
         ? json([{ tag_name: tag, published_at: "2020-01-01T00:00:00Z" }])
-        : url.includes("raw.githubusercontent.com")
-          ? json({ version: DEPLO_VERSION, deplo: {} })
-          : json([]),
+        : url.endsWith("/_journal.json")
+          ? json(journal)
+          : url.includes("raw.githubusercontent.com")
+            ? json({ version: DEPLO_VERSION, deplo: {} })
+            : json([]),
     );
     __setDevBuildForTest(true);
     try {
@@ -327,6 +338,29 @@ describe("developer mode", () => {
       );
       tag = "v0.0.1";
       assert.equal((await getUpdateInfo()).next, tag);
+
+      // A release that predates a migration this database already ran would not boot on it.
+      journal = { entries: [{ when: 1 }] };
+      const behind = await getUpdateInfo();
+      assert.equal(behind.next, null);
+      assert.equal(behind.updateAvailable, false);
+      assert.equal(behind.stop?.version, tag);
+      assert.match(behind.stop?.reason ?? "", /changed by a commit newer than/);
+      assert.ok(
+        capture.calls.some((c) =>
+          c.url.endsWith(`/${tag}/lib/db/migrations/meta/_journal.json`),
+        ),
+      );
+      journal = null;
+      assert.match(
+        (await getUpdateInfo()).stop?.reason ?? "",
+        /Couldn't check/,
+      );
+      await assert.rejects(
+        asUser(ADMIN, () => applyDeploUpdate()),
+        /Couldn't check/,
+      );
+      journal = { entries: [{ when: Number.MAX_SAFE_INTEGER }] };
 
       await asUser(ADMIN, () => setDeveloperMode(true));
       assert.equal((await getUpdateInfo()).next, null);

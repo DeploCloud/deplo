@@ -8,8 +8,9 @@ import {
   installedAt,
   listDevBuilds,
   newerBuilds,
-  type DevBuild,
+  type DevBranch,
 } from "./builds";
+import { releaseBehindDatabase } from "./release-fit";
 import { developerMode } from "./settings";
 
 let devBuild = DEPLO_DEV_BUILD;
@@ -26,7 +27,7 @@ export async function leavingDevBuild(): Promise<boolean> {
 interface DevView {
   enabled: boolean;
   branch: string;
-  builds: DevBuild[];
+  listed: DevBranch;
   at: string | null;
   error?: string;
 }
@@ -39,14 +40,14 @@ async function devView(init: RequestInit): Promise<DevView | null> {
     ? await listDevBuilds(mode.branch, init).catch((e: unknown) => ({
         error: e instanceof Error ? e.message : "Could not read the commits",
       }))
-    : [];
-  const builds = Array.isArray(listed) ? listed : [];
+    : { builds: [], order: [] };
+  const ok = "error" in listed ? { builds: [], order: [] } : listed;
   return {
     enabled: mode.enabled,
     branch: mode.branch,
-    builds,
-    at: await installedAt(builds),
-    error: Array.isArray(listed) ? undefined : listed.error,
+    listed: ok,
+    at: await installedAt(ok.builds),
+    error: "error" in listed ? listed.error : undefined,
   };
 }
 
@@ -79,10 +80,24 @@ export async function withDevMode(
     out = {
       ...out,
       devBranch: view.branch,
-      devNewest: view.builds[0]?.sha ?? null,
+      devNewest: view.listed.builds[0]?.sha ?? null,
     };
+  // Going back from a dev build, the release has to know every migration the commit ran.
+  if (devBuild && out.next) {
+    const behind = await releaseBehindDatabase(out.next);
+    if (behind)
+      out = {
+        ...out,
+        next: null,
+        nextIsStop: false,
+        nextPublishedAt: null,
+        manualUpdate: null,
+        updateAvailable: false,
+        stop: { version: out.next, reason: behind, waiting: false },
+      };
+  }
   const newest = view.enabled
-    ? newerBuilds(view.builds, { sha: DEPLO_COMMIT, at: view.at })[0]
+    ? newerBuilds(view.listed, DEPLO_COMMIT)[0]
     : undefined;
   if (!newest) return out;
   if (
@@ -115,9 +130,9 @@ export async function withDevReleases(
       : r,
   );
   if (!view.enabled) return listed;
-  const newer = newerBuilds(view.builds, { sha: DEPLO_COMMIT, at: view.at });
+  const newer = newerBuilds(view.listed, DEPLO_COMMIT);
   const running = devBuild
-    ? view.builds.filter((b) => b.sha === DEPLO_COMMIT)
+    ? view.listed.builds.filter((b) => b.sha === DEPLO_COMMIT)
     : [];
   const commits = [...newer, ...running].map((b): DeploRelease => ({
     tag: b.sha.slice(0, 7),

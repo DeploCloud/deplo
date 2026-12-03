@@ -271,7 +271,8 @@ export async function readUpdateInfo(): Promise<UpdateInfo> {
 export async function refreshUpdateInfo(): Promise<UpdateInfo> {
   await requireInstanceAdmin();
   revalidateTag(RELEASES_TAG, { expire: 0 });
-  return fetchUpdateInfo({ cache: "no-store" });
+  // Cached again, so the reads right after a check reuse it instead of spending GitHub's hourly limit.
+  return fetchUpdateInfo(CACHED);
 }
 
 export async function listDeploReleases(): Promise<{

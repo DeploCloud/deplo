@@ -27,10 +27,16 @@ interface LintRun {
 
 const SHA = /^[0-9a-f]{40}$/;
 
+/** The branch's commits that passed lint, newest first, and the order of every commit on it. */
+export interface DevBranch {
+  builds: DevBuild[];
+  order: string[];
+}
+
 export async function listDevBuilds(
   branch: string,
   init: RequestInit,
-): Promise<DevBuild[] | { error: string }> {
+): Promise<DevBranch | { error: string }> {
   const get = (path: string) =>
     fetch(`https://api.github.com/repos/${DEPLO_REPO}/${path}`, {
       headers: GH_HEADERS,
@@ -48,16 +54,21 @@ export async function listDevBuilds(
     get(`actions/workflows/lint.yml/runs?${runsQuery}`),
     get(`commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`),
   ]);
-  if (runs.status === 404 || commits.status === 404) return [];
+  if (runs.status === 404 || commits.status === 404)
+    return { builds: [], order: [] };
   for (const res of [runs, commits])
     if (!res.ok) return { error: describeFailure(res) };
-  const onBranch = new Set(
-    ((await commits.json()) as { sha?: string }[] | null)?.map((c) => c.sha),
-  );
+  const order = (
+    ((await commits.json()) as { sha?: string }[] | null) ?? []
+  ).flatMap((c) => (typeof c.sha === "string" ? [c.sha] : []));
   const lint =
     ((await runs.json()) as { workflow_runs?: LintRun[] } | null)
       ?.workflow_runs ?? [];
-  return devBuildsOf(lint).filter((b) => onBranch.has(b.sha));
+  // Branch order, not dates: a commit can carry a date older than the one before it.
+  const builds = devBuildsOf(lint)
+    .filter((b) => order.includes(b.sha))
+    .sort((a, b) => order.indexOf(a.sha) - order.indexOf(b.sha));
+  return { builds, order };
 }
 
 export function devBuildsOf(runs: LintRun[]): DevBuild[] {
@@ -99,15 +110,15 @@ export async function installedAt(builds: DevBuild[]): Promise<string | null> {
   }
 }
 
-/** The commits newer than this build, newest first; none when this build's date is unknown. */
+/** The commits past this build on the branch; all of them when it is not on it (another branch, a rewrite). */
 export function newerBuilds(
-  builds: DevBuild[],
-  installed: { sha: string; at: string | null },
+  { builds, order }: DevBranch,
+  sha: string,
 ): DevBuild[] {
-  if (!installed.at) return [];
-  const since = Date.parse(installed.at);
+  if (!SHA.test(sha)) return [];
+  const at = order.indexOf(sha);
   return builds.filter(
-    (b) => b.sha !== installed.sha && Date.parse(b.at) > since,
+    (b) => b.sha !== sha && (at < 0 || order.indexOf(b.sha) < at),
   );
 }
 
