@@ -119,11 +119,8 @@ export function DomainRow({
   stray,
   siblings = [],
   autoDnsZones = [],
-  tunnels = false,
 }: {
   domain: Row;
-  /** The Tunnels experiment is on, so a domain may be served through Cloudflare Tunnel. */
-  tunnels?: boolean;
   /** Domains connected for automatic DNS that the viewer may use in this team. */
   autoDnsZones?: string[];
   siblings?: { name: string; redirectTo?: string | null }[];
@@ -615,7 +612,7 @@ export function DomainRow({
                     id={`edit-${domain.id}-cf`}
                     zone={zone ?? "Cloudflare"}
                     tunnel={tunnel}
-                    onTunnel={tunnels ? setWantsTunnel : undefined}
+                    onTunnel={setWantsTunnel}
                     proxied={config.proxied}
                     onProxied={(on) => setConfig({ ...config, proxied: on })}
                   />

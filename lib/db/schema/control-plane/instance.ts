@@ -64,8 +64,8 @@ export const instanceSettings = pgTable("instance_settings", {
   securityCheckedAt: isoTimestamptz("security_checked_at"),
   securityFailingSince: isoTimestamptz("security_failing_since"),
   kevFetchedAt: isoTimestamptz("kev_fetched_at"),
-  // https://deplo.build/docs/operations/experiments
-  experimentTunnels: boolean("experiment_tunnels").notNull().default(false),
+  // Unread: tunnels left Experiments. Kept while the rollback stable still reads it.
+  experimentTunnels: boolean("experiment_tunnels").notNull().default(true),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

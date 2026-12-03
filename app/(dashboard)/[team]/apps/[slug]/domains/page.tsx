@@ -19,7 +19,6 @@ import {
   PendingList,
   PendingRows,
 } from "@/components/shared/pending-create";
-import { experimentOn } from "@/lib/data/experiments";
 
 export const metadata = { title: "App Domains" };
 
@@ -35,7 +34,6 @@ export default async function AppDomainsPage(
     autoDnsZones(),
   ]);
   const autoDns = zones.map((z) => z.zoneName);
-  const tunnels = await experimentOn("tunnels");
   const hints = await domainDnsHints(project.id, domains);
   const suggestedDomain = serverIp
     ? productionDomain(project.slug, serverIp)
@@ -72,7 +70,6 @@ export default async function AppDomainsPage(
               }}
               suggestedDomain={suggestedDomain}
               autoDnsZones={autoDns}
-              tunnels={tunnels}
             />
           }
         />
@@ -98,7 +95,6 @@ export default async function AppDomainsPage(
           <DomainTable
             domains={domains}
             autoDnsZones={autoDns}
-            tunnels={tunnels}
             compose={composeForBrowser}
             isCompose={isComposeStack}
             showContainer={showContainer}

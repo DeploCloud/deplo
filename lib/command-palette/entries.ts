@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import {
   Cable,
-  FlaskConical,
   Fingerprint,
   Info,
   KeyRound,
@@ -174,16 +173,6 @@ const SETTINGS_EXTRAS: Entry[] = [
     icon: Cable,
     group: "Settings",
     href: "/settings/deplo?tab=migrations",
-    requiresAdmin: true,
-  },
-  {
-    id: "setting:experiments",
-    keywords: "beta preview canary feature flag",
-    label: "Experiments",
-    hint: "Deplo",
-    icon: FlaskConical,
-    group: "Settings",
-    href: "/settings/deplo?tab=advanced#experiments",
     requiresAdmin: true,
   },
   {

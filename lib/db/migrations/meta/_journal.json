@@ -1996,6 +1996,13 @@
       "when": 1796308096729,
       "tag": "0295_dns_provider_disconnect",
       "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1796308156729,
+      "tag": "0296_tunnels_out_of_experiments",
+      "breakpoints": true
     }
   ]
 }

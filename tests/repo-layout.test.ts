@@ -136,7 +136,6 @@ const LOOSE_LIB = [
   "env-secret-name.ts",
   "exec-line-editor.test.ts",
   "exec-line-editor.ts",
-  "experiments.ts",
   "folder-colors.ts",
   "frameworks.test.ts",
   "frameworks.ts",

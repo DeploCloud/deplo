@@ -56,10 +56,6 @@ import {
   restoreTunnelConnectors,
 } from "./dns-providers/tunnels";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import {
-  turnOffExperiments,
-  turnOnExperiments,
-} from "./experiments-test-helpers";
 
 let db: TestDb;
 let pg: PGlite;
@@ -104,7 +100,6 @@ beforeEach(async () => {
       { id: MATE, teamId: TEAM_A, role: "member" },
     ],
   });
-  await turnOnExperiments(db, "tunnels");
   await seedServer(db);
   await seedApp(db, { id: "prj_1" });
   host = { yaml: STACK, applied: 0 };
@@ -603,24 +598,4 @@ test("a record Deplo did not make is never moved to a tunnel", async () => {
     /does not manage the DNS record/,
   );
   assert.equal(cf.records.get("pre")?.content, "10.0.0.1");
-});
-
-test("with the experiment off, a domain cannot ask for a tunnel", async () => {
-  await connect();
-  await turnOffExperiments(db, "tunnels");
-  await assert.rejects(
-    () =>
-      as(OWNER, () => addDomain("prj_1", "app.example.com", { tunnel: true })),
-    /Tunnels are not turned on for this Deplo/,
-  );
-});
-
-test("with the experiment off, an edit cannot move a domain onto a tunnel", async () => {
-  await connect();
-  const dom = await as(OWNER, () => addDomain("prj_1", "app.example.com", {}));
-  await turnOffExperiments(db, "tunnels");
-  await assert.rejects(
-    () => as(OWNER, () => updateDomain(dom.id, { tunnel: true })),
-    /Tunnels are not turned on for this Deplo/,
-  );
 });

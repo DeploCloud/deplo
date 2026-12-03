@@ -41,15 +41,12 @@ export interface AddDomainProps {
   suggestedDomain?: string;
   // Domains connected for automatic DNS that the viewer may use in this team.
   autoDnsZones?: string[];
-  // The Tunnels experiment is on, so a domain may be served through Cloudflare Tunnel.
-  tunnels?: boolean;
 }
 
 export function AddDomain({
   project,
   suggestedDomain,
   autoDnsZones = [],
-  tunnels = false,
 }: AddDomainProps) {
   const canManage = useAppCan("manage_domains");
   const [open, setOpen] = React.useState(false);
@@ -62,7 +59,7 @@ export function AddDomain({
   const zone = coveringZone(autoDnsZones, name);
   // In a connected zone Deplo makes the record, straight at the server by default.
   const autoDns = zone !== null;
-  const tunnel = tunnels && autoDns && wantsTunnel;
+  const tunnel = autoDns && wantsTunnel;
 
   const services = React.useMemo(
     () => Object.keys(servicesOf(project.compose ?? null) ?? {}),
@@ -206,7 +203,7 @@ export function AddDomain({
                   id="add-domain-cf"
                   zone={zone}
                   tunnel={tunnel}
-                  onTunnel={tunnels ? setWantsTunnel : undefined}
+                  onTunnel={setWantsTunnel}
                   proxied={config.proxied}
                   onProxied={(on) => setConfig({ ...config, proxied: on })}
                 />

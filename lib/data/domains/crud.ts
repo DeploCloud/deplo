@@ -61,7 +61,6 @@ import {
   undoProvision,
   type ProvisionedDns,
 } from "../dns-providers/provision";
-import { requireExperiment } from "../experiments";
 import {
   recordSwitchNote,
   settleRecordSwitch,
@@ -186,7 +185,6 @@ async function addDomainUnlocked(
     .from(domainsTable)
     .where(and(eq(domainsTable.name, clean), ne(domainsTable.appId, appId)))
     .limit(1);
-  if (!shared && config.tunnel === true) await requireExperiment("tunnels");
   const service = resolveApp(config.service, project, isCompose);
   if (isCompose && config.port == null)
     throw new Error("Application port is required");
@@ -380,7 +378,6 @@ async function updateDomainUnlocked(
   }
   const wasTunnel = current.tunnel === true;
   const tunnel = patch.tunnel ?? wasTunnel;
-  if (tunnel && !wasTunnel) await requireExperiment("tunnels");
   // A tunnel decides its own HTTPS and proxying; the edit form does not offer them.
   if (tunnel) {
     next.tunnel = true;

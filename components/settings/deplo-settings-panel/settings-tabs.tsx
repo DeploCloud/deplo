@@ -49,7 +49,6 @@ import { PanelTunnelCard } from "./panel-tunnel-card";
 import { CertificatesCard } from "./certificates-card";
 import { SettingGroup } from "./setting-item";
 import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
-import { ExperimentsGroup } from "@/components/settings/experiments-group";
 import { DeveloperModeGroup } from "@/components/settings/developer-mode-group";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
@@ -57,7 +56,6 @@ import {
   MigrationsTabSkeleton,
   type MigrationsTabData,
 } from "@/components/settings/migrations/migrations-tab";
-import type { ExperimentState } from "@/lib/data/experiments";
 import { aboutOpen, tabOf } from "./tabs";
 import { shownVersion } from "@/components/settings/deplo-about-dialog";
 
@@ -69,11 +67,9 @@ export function DeploSettingsPanel({
   fleet,
   hosts,
   security,
-  experiments,
   developerMode,
   migrations,
 }: {
-  experiments: ExperimentState[];
   developerMode: DeveloperMode;
   migrations: MigrationsTabData;
   security: SecurityUpdatesStatus;
@@ -157,9 +153,7 @@ export function DeploSettingsPanel({
         <SettingGroup icon={Globe} title="Panel access">
           <PanelBackupAddressCard settings={settings} />
           <PanelHttpCard />
-          {experiments.find((e) => e.key === "tunnels")?.enabled && (
-            <PanelTunnelCard settings={settings} />
-          )}
+          <PanelTunnelCard settings={settings} />
         </SettingGroup>
         <SettingGroup icon={ShieldCheck} title="Privacy">
           <SecurityUpdatesCard status={security} />
@@ -179,7 +173,6 @@ export function DeploSettingsPanel({
             hosts={hosts}
           />
         </SettingGroup>
-        <ExperimentsGroup states={experiments} />
         {developerMode.enabled && (
           <DeveloperModeGroup initial={developerMode} />
         )}

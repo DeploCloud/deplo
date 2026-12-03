@@ -13,7 +13,6 @@ import { canExposePorts, isInstanceAdmin } from "@/lib/membership";
 import { reportedAgentVersion } from "@/lib/version";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
-import { listExperimentStates } from "@/lib/data/experiments";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
@@ -47,7 +46,6 @@ export default async function DeploSettingsPage() {
     fleet,
     viewer,
     security,
-    experiments,
     developerMode,
     migrations,
     canary,
@@ -59,7 +57,6 @@ export default async function DeploSettingsPage() {
     fleetAgentStatus(),
     getCurrentUser(),
     securityUpdatesStatus(),
-    listExperimentStates(),
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
@@ -100,7 +97,6 @@ export default async function DeploSettingsPage() {
         fleet={fleet}
         hosts={hosts}
         security={security}
-        experiments={experiments}
         developerMode={developerMode}
         migrations={migrations}
       />
