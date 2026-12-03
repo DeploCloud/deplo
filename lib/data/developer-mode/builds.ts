@@ -36,9 +36,10 @@ export interface DevBranch {
 export async function listDevBuilds(
   branch: string,
   init: RequestInit,
+  repo: string = DEPLO_REPO,
 ): Promise<DevBranch | { error: string }> {
   const get = (path: string) =>
-    fetch(`https://api.github.com/repos/${DEPLO_REPO}/${path}`, {
+    fetch(`https://api.github.com/repos/${repo}/${path}`, {
       headers: GH_HEADERS,
       signal: AbortSignal.timeout(GH_TIMEOUT_MS),
       ...init,

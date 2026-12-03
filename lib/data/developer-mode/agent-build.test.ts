@@ -1,0 +1,142 @@
+import { test, before, after, beforeEach, describe } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import type { PGlite } from "@electric-sql/pglite";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { runWithIdentity } from "../../auth/request-context";
+import { captureFetch } from "../../notify/fetch-capture-test-helpers";
+import { __resetReleaseCacheForTests } from "../../agent/release";
+import { setStoredPublicBaseUrl } from "../../public-url";
+import { AGENT_VERSION } from "../../version";
+import {
+  seedIdentity,
+  TRUNCATE_IDENTITY,
+  TEAM_A,
+} from "../identity-test-helpers";
+import { setCanaryReleases } from "../release-channel";
+import {
+  __resetDevAgentForTest,
+  devAgentFile,
+  fleetAgentRelease,
+} from "./agent-build";
+import { setDeveloperMode } from "./settings";
+
+const ADMIN = "admin1";
+const A = "a".repeat(40);
+const SUM = "f".repeat(64);
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status });
+
+// The agent's repository: `branch` has one commit with a green lint run, any other is missing.
+const github = (branch: string | null) => (url: string) => {
+  if (url.includes("/releases/download/"))
+    return new Response(`${SUM}  deplo-agent-linux-amd64\n`);
+  if (!branch || !url.includes(`=${branch}`)) return json({}, 404);
+  if (url.includes("/lint.yml/runs"))
+    return json({
+      workflow_runs: [
+        {
+          head_sha: A,
+          head_commit: { message: "fix: x", timestamp: "2026-12-03T10:00:00Z" },
+        },
+      ],
+    });
+  return json([{ sha: A }]);
+};
+
+async function settled() {
+  for (let i = 0; i < 100; i++) {
+    const r = await fleetAgentRelease();
+    if (r) return r;
+    await new Promise((res) => setTimeout(res, 5));
+  }
+  throw new Error("the agent never settled");
+}
+
+describe("developer mode builds the server agent", () => {
+  let db: TestDb;
+  let pg: PGlite;
+
+  before(async () => {
+    ({ db, pg } = await makeTestDb());
+    __setTestDb(db);
+  });
+
+  after(async () => {
+    __resetTestDb();
+    __resetDevAgentForTest();
+    setStoredPublicBaseUrl(null);
+    await pg.close();
+  });
+
+  beforeEach(async () => {
+    await pg.exec(TRUNCATE_IDENTITY);
+    await pg.exec("delete from instance_settings");
+    await seedIdentity(db, {
+      users: [
+        { id: ADMIN, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
+      ],
+    });
+    process.env.DEPLO_DATA_DIR = await mkdtemp(
+      path.join(tmpdir(), "agent-dev-"),
+    );
+    setStoredPublicBaseUrl("https://deplo.example.com");
+    __resetReleaseCacheForTests();
+    __resetDevAgentForTest(true);
+    await runWithIdentity({ userId: ADMIN, teamId: TEAM_A }, async () => {
+      await setCanaryReleases(true);
+      await setDeveloperMode(true);
+    });
+  });
+
+  test("a release build follows the pin", async () => {
+    __resetDevAgentForTest(false);
+    const capture = captureFetch(github("main"));
+    try {
+      assert.equal((await settled()).version, AGENT_VERSION);
+    } finally {
+      capture.restore();
+    }
+  });
+
+  test("a branch the agent's repository does not have leaves the agent on the pin", async () => {
+    const capture = captureFetch(github(null));
+    try {
+      assert.equal((await settled()).version, AGENT_VERSION);
+      assert.equal(devAgentFile("deplo-agent-linux-amd64"), null);
+    } finally {
+      capture.restore();
+    }
+  });
+
+  test("the branch's newest linted commit is what every server gets, from Deplo's own address", async () => {
+    const out = path.join(process.env.DEPLO_DATA_DIR!, "agent-dev", A);
+    await mkdir(out, { recursive: true });
+    await writeFile(
+      path.join(out, "checksums.json"),
+      JSON.stringify({ amd64: SUM, arm64: SUM }),
+    );
+    const capture = captureFetch(github("main"));
+    try {
+      const release = await settled();
+      assert.equal(release.version, `${AGENT_VERSION}-0-g${A.slice(0, 7)}`);
+      assert.deepEqual(release.binaries.arm64, {
+        url: "https://deplo.example.com/api/agent/release/deplo-agent-linux-arm64",
+        sha256: SUM,
+      });
+      assert.equal(
+        devAgentFile("deplo-agent-linux-arm64"),
+        path.join(out, "deplo-agent-linux-arm64"),
+      );
+      assert.equal(devAgentFile("../../etc/passwd"), null);
+    } finally {
+      capture.restore();
+    }
+  });
+});

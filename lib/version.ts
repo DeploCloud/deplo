@@ -121,6 +121,21 @@ export function agentUpdateAvailable(
   return isNewer(expected, reported);
 }
 
+const COMMIT_BUILD = /-\d+-g[0-9a-f]{4,}(-dirty)?$/;
+
+/** Whether the rollout moves a server to `expected`: a build of a commit counts only as that exact build. */
+export function agentBehind(
+  reported: string | null,
+  expected: string,
+): boolean {
+  if (
+    !reported ||
+    !(COMMIT_BUILD.test(reported) || COMMIT_BUILD.test(expected))
+  )
+    return agentUpdateAvailable(reported, expected);
+  return reported !== expected && !isNewer(reported, expected);
+}
+
 export function reportedAgentVersion(server: {
   agent?: { version: string };
 }): string | null {

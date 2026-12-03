@@ -8,6 +8,7 @@
 # binary to ship here; the dashboard's agent badge surfaces version drift.
 
 # Base images are pinned by digest (supply chain); dependabot bumps them weekly.
+ARG DEPLO_DEV_BUILD=""
 FROM oven/bun:1.4@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
@@ -56,6 +57,12 @@ RUN node scripts/third-party-notices.mjs && \
 # every Docker install with no way back in at all.
 RUN node scripts/build-recover.mjs
 
+# Developer mode builds the server agent of the same branch on the panel's host; a release ships no Go.
+FROM golang:1.26-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS go-dev1
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS go-dev
+RUN mkdir -p /usr/local/go
+FROM go-dev${DEPLO_DEV_BUILD} AS go
+
 # --- Runtime: minimal standalone server ---
 FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
 WORKDIR /app
@@ -85,6 +92,7 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/dist/recover.js ./recover.js
+COPY --from=go /usr/local/go /usr/local/go
 # What `deplo recover` on the host runs, and the name its own usage text prints.
 ENV DEPLO_RECOVER_CMD="deplo recover"
 

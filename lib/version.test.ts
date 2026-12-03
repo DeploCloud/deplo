@@ -6,6 +6,7 @@ import { deplo } from "../package.json";
 import {
   AGENT_MIN_VERSION,
   AGENT_VERSION,
+  agentBehind,
   agentReach,
   agentUpdateAvailable,
   agentUsable,
@@ -177,4 +178,17 @@ test("the security floor names a release no later than this one", () => {
     !isNewer(floor, DEPLO_VERSION),
     `v${floor} comes after this release`,
   );
+});
+
+test("agentBehind: a build of a commit is only ever its own build", () => {
+  const dev = "0.5.5-0-gabc1234";
+  assert.equal(agentBehind("0.5.5", dev), true);
+  assert.equal(agentBehind("0.5.5-0-g0000000", dev), true);
+  assert.equal(agentBehind(dev, dev), false);
+  // Out of developer mode it goes back to the pin, never below what it runs.
+  assert.equal(agentBehind(dev, "0.5.5"), true);
+  assert.equal(agentBehind("0.5.6-0-gabc1234", "0.5.5"), false);
+  assert.equal(agentBehind("0.5.6", dev), false);
+  assert.equal(agentBehind("0.5.4", "0.5.5"), true);
+  assert.equal(agentBehind("0.5.5", "0.5.5"), false);
 });

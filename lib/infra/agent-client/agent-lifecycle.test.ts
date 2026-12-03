@@ -6,7 +6,10 @@ import { __setAgentConnectorForTest } from "./connect";
 import { SELF_UPDATE_CAPABILITY } from "./hello-capabilities";
 import { selfUpdateServerAgent } from "./agent-lifecycle";
 import { SELF_UPDATE_TIMEOUT_MS } from "./deadlines";
-import { __resetReleaseCacheForTests } from "../../agent/release";
+import {
+  __resetReleaseCacheForTests,
+  resolveAgentRelease,
+} from "../../agent/release";
 import { setStoredPublicBaseUrl } from "../../public-url";
 
 afterEach(() => {
@@ -53,7 +56,10 @@ test("an old agent downloads the update from Deplo, with the release's checksum,
   const seen: string[] = [];
   __setAgentConnectorForTest(async () => oldAgent(seen));
   try {
-    const res = await selfUpdateServerAgent("srv_1");
+    const res = await selfUpdateServerAgent(
+      "srv_1",
+      (await resolveAgentRelease())!,
+    );
     assert.equal(res.restarting, true);
     assert.equal(
       seen[0],

@@ -1,10 +1,10 @@
 import "server-only";
 
 import { status as GrpcStatus, type ServiceError } from "@grpc/grpc-js";
+import type { AgentRelease } from "../../agent/release";
 import { isNewer } from "../../version";
 import { connectAgent, openAgent } from "./connect";
 import {
-  AgentReleaseUnavailableError,
   AgentUninstallUnsupportedError,
   AgentUpdateUnsupportedError,
 } from "./errors";
@@ -15,11 +15,9 @@ import {
 
 export async function selfUpdateServerAgent(
   serverId: string,
+  release: AgentRelease,
 ): Promise<{ version: string; restarting: boolean }> {
-  const { resolveAgentRelease, servedByDeplo } =
-    await import("../../agent/release");
-  const release = await resolveAgentRelease();
-  if (!release) throw new AgentReleaseUnavailableError();
+  const { servedByDeplo } = await import("../../agent/release");
   const fromGitHub: Record<string, { url: string; sha256: string }> = {};
   for (const [arch, bin] of Object.entries(release.binaries)) {
     if (bin) fromGitHub[arch] = { url: bin.url, sha256: bin.sha256 };

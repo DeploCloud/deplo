@@ -3,7 +3,6 @@ import "server-only";
 import { count, eq, inArray, sql } from "drizzle-orm";
 
 import { plural } from "../../utils";
-import { resolveAgentRelease } from "../../agent/release";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
@@ -18,14 +17,18 @@ import {
   AGENT_MIN_VERSION,
   AGENT_VERSION,
   DEPLO_VERSION,
+  agentBehind,
   agentReach,
-  agentUpdateAvailable,
   reportedAgentVersion,
   updateReaches,
   type AgentReach,
 } from "../../version";
 import type { Server } from "../../types/server";
 import { recordActivity } from "../activity";
+import {
+  fleetAgentRelease,
+  fleetAgentVersion,
+} from "../developer-mode/agent-build";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { settleUpdateLogAtBoot } from "../update-log";
 import { markServerSeen } from "./agent-handshake";
@@ -114,11 +117,9 @@ export async function markAgentRolloutPending(actor: string): Promise<void> {
   await writeRolloutState({ agentRolloutBy: actor });
 }
 
-function behindServers(servers: Server[]): Server[] {
+function behindServers(servers: Server[], expected: string): Server[] {
   return servers.filter(
-    (s) =>
-      !s.importOnly &&
-      agentUpdateAvailable(reportedAgentVersion(s), AGENT_VERSION),
+    (s) => !s.importOnly && agentBehind(reportedAgentVersion(s), expected),
   );
 }
 
@@ -141,12 +142,13 @@ function pausedBy(
 /** The fleet as the Updates tab reads it: who is behind, and where each update stands. */
 export async function fleetAgentStatus(): Promise<FleetAgentStatus> {
   await requireInstanceAdmin();
-  const [servers, updates] = await Promise.all([
+  const [servers, updates, expected] = await Promise.all([
     listAllServers(),
     listAgentUpdates(),
+    fleetAgentVersion(),
   ]);
   const fleet = servers.filter((s) => !s.importOnly);
-  const behind = behindServers(fleet);
+  const behind = behindServers(fleet, expected);
   const rows = behind.map((s) => {
     const row = updates.get(s.id);
     const reach = agentReach(s);
@@ -160,7 +162,7 @@ export async function fleetAgentStatus(): Promise<FleetAgentStatus> {
     };
   });
   return {
-    expected: AGENT_VERSION,
+    expected,
     minimum: AGENT_MIN_VERSION,
     total: fleet.length,
     behind: rows,
@@ -357,12 +359,16 @@ export async function attemptAgentUpdate(
     } catch (e) {
       return fail("unreachable", errorText(e));
     }
-    if (!agentUpdateAvailable(before, AGENT_VERSION)) {
+    const release = await fleetAgentRelease();
+    if (!release)
+      return fail("error", "The server agent to install is not ready yet.");
+    const target = release.version;
+    if (!agentBehind(before, target)) {
       await markServerSeen(server.id, before);
       return clearAgentUpdate(server.id);
     }
     try {
-      await selfUpdateServerAgent(server.id);
+      await selfUpdateServerAgent(server.id, release);
     } catch (e) {
       return fail("error", errorText(e));
     }
@@ -371,14 +377,11 @@ export async function attemptAgentUpdate(
       return fail(
         "no_return",
         back
-          ? `It still ran v${before} ${seconds} after taking v${AGENT_VERSION}, so the new server agent did not start or went back. Deplo stopped updating the other servers.`
+          ? `It still ran v${before} ${seconds} after taking v${target}, so the new server agent did not start or went back. Deplo stopped updating the other servers.`
           : `It took the new server agent but did not answer on it within ${seconds}. Deplo stopped updating the other servers.`,
       );
-    if (agentUpdateAvailable(version, AGENT_VERSION))
-      return fail(
-        "error",
-        `It came back on v${version}, not v${AGENT_VERSION}.`,
-      );
+    if (agentBehind(version, target))
+      return fail("error", `It came back on v${version}, not v${target}.`);
     const why = await heldOn(server, version);
     if (why)
       return fail(
@@ -408,14 +411,17 @@ export function runAgentRollout(): Promise<void> {
 
 async function rolloutPass(): Promise<void> {
   if (await instanceFrozen()) return;
-  const behind = behindServers(await listAllServers()).filter(updatable);
+  // GitHub down, or the agent still building: nothing is claimed, so no server's 24 hours run on it.
+  const release = await fleetAgentRelease();
+  if (!release) return;
+  const behind = behindServers(await listAllServers(), release.version).filter(
+    updatable,
+  );
   const actor = await rolloutActor();
   if (behind.length === 0) {
     if (actor) await writeRolloutState({ agentRolloutBy: null });
     return;
   }
-  // GitHub down: nothing is claimed, so no server's 24 hours run on an outage.
-  if (!(await resolveAgentRelease())) return;
 
   const updates = await listAgentUpdates();
   // An update under way elsewhere (Retry now) is still in its minute: the next server waits for it (ADR-0043).

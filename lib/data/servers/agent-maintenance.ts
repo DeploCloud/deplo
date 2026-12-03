@@ -5,15 +5,10 @@ import { getDb } from "../../db/client";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { recordActivity } from "../activity";
 import { requireInstanceAdmin } from "../../membership";
-import { resolveAgentRelease } from "../../agent/release";
+import { fleetAgentRelease } from "../developer-mode/agent-build";
 import { AgentReleaseUnavailableError } from "../../infra/agent-client/errors";
 import { AGENT_REINSTALL_MESSAGE } from "../../agent-reachability";
-import {
-  AGENT_VERSION,
-  agentReach,
-  agentUpdateAvailable,
-  reportedAgentVersion,
-} from "../../version";
+import { agentBehind, agentReach, reportedAgentVersion } from "../../version";
 import { attemptAgentUpdate } from "./agent-rollout";
 import { serverWildcardIp } from "./addresses";
 import { rehostServerDomains } from "./address-family";
@@ -93,7 +88,9 @@ export async function retryServerAgentUpdate(
   const reach = agentReach(server);
   if (reach === "reinstall") throw new Error(AGENT_REINSTALL_MESSAGE);
   if (reach === "unlinked") throw new Error(await unlinkedServerMessage());
-  if (!agentUpdateAvailable(reportedAgentVersion(server), AGENT_VERSION))
+  const release = await fleetAgentRelease();
+  if (!release) throw new AgentReleaseUnavailableError();
+  if (!agentBehind(reportedAgentVersion(server), release.version))
     throw new Error(
       `This server already runs agent v${reportedAgentVersion(server)}. Nothing to update.`,
     );
@@ -102,7 +99,6 @@ export async function retryServerAgentUpdate(
     throw new Error(
       "Deplo is updating this server on its own. Retry appears only if that fails.",
     );
-  if (!(await resolveAgentRelease())) throw new AgentReleaseUnavailableError();
   const row = await claimAgentUpdate(id, true);
   if (!row) throw new Error("An update is already running on this server.");
   void attemptAgentUpdate(server, row, user.name);
