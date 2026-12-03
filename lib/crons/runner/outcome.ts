@@ -16,9 +16,13 @@ import { publishTeamChanged } from "../../graphql/pubsub";
 
 export const CRON_OUTPUT_TAIL_BYTES = 16 * 1024;
 
+const TRIMMED = "[deplo] earlier output trimmed";
+
 export function tailOutput(s: string): string {
-  if (s.length <= CRON_OUTPUT_TAIL_BYTES) return s;
-  return `[deplo] earlier output trimmed\n${s.slice(-CRON_OUTPUT_TAIL_BYTES)}`;
+  // The agent trims first and says so: its marker line is outside the budget.
+  const body = s.startsWith(TRIMMED) ? s.slice(s.indexOf("\n") + 1) : s;
+  if (body.length <= CRON_OUTPUT_TAIL_BYTES) return s;
+  return `${TRIMMED}\n${body.slice(-CRON_OUTPUT_TAIL_BYTES)}`;
 }
 
 export interface SettleFields {
@@ -26,6 +30,8 @@ export interface SettleFields {
   stdout?: string;
   stderr?: string;
   error?: string | null;
+  // A person stopped it: no failure alert, and the next real failure still alerts.
+  quiet?: boolean;
 }
 
 export async function settle(
@@ -67,7 +73,7 @@ export async function settle(
     .where(eq(cronJobsTable.id, r.job.id));
 
   await pruneRuns(r.job.id, r.job.keepRuns);
-  raiseAlert(r, status, fields);
+  if (!fields.quiet) raiseAlert(r, status, fields);
   publishTeamChanged(r.run.teamId, "cron");
   return true;
 }

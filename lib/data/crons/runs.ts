@@ -1,6 +1,6 @@
 import "server-only";
 
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { getCurrentUser } from "../../auth/current-user";
 import { getDb } from "../../db/client";
@@ -64,7 +64,14 @@ export async function runCronJobNow(jobId: string): Promise<CronRunDTO> {
 export async function cancelCronRun(runId: string): Promise<void> {
   const teamId = await requireActiveTeamId();
   const r = await loadInFlightRun(runId);
-  if (!r || r.run.teamId !== teamId) throw new Error("Run not found");
+  if (!r || r.run.teamId !== teamId) {
+    const [done] = await getDb()
+      .select({ id: cronRunsTable.id })
+      .from(cronRunsTable)
+      .where(and(eq(cronRunsTable.id, runId), eq(cronRunsTable.teamId, teamId)))
+      .limit(1);
+    throw new Error(done ? "This run has already finished" : "Run not found");
+  }
   await gateJob(r.job.id);
   const user = await getCurrentUser();
   const actor = user?.name ?? "Deplo";
@@ -78,4 +85,18 @@ export async function cancelCronRun(runId: string): Promise<void> {
     null,
     r.job.databaseId,
   );
+}
+
+// Deleting a job stops what it is running, or the command would outlive every way to see or stop it.
+export async function stopRunsOf(jobId: string, actor: string): Promise<void> {
+  const running = await getDb()
+    .select({ id: cronRunsTable.id })
+    .from(cronRunsTable)
+    .where(
+      and(eq(cronRunsTable.jobId, jobId), eq(cronRunsTable.status, "running")),
+    );
+  for (const { id } of running) {
+    const r = await loadInFlightRun(id);
+    if (r) await cancelRun(r, actor);
+  }
 }

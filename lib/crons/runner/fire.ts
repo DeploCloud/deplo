@@ -178,5 +178,5 @@ export async function cancelRun(r: InFlightRun, actor: string): Promise<void> {
       }
     } catch {}
   }
-  await settle(r, "failed", { error: `Stopped by ${actor}.` });
+  await settle(r, "failed", { error: `Stopped by ${actor}.`, quiet: true });
 }

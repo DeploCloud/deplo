@@ -19,6 +19,7 @@ import { seedApp, seedServer } from "./app-graph-test-helpers";
 import { seedDatabase, TRUNCATE_BACKUPS } from "./backup-test-helpers";
 import {
   enableCrons,
+  FakeAgent,
   seedCronJob,
   seedCronRun,
   TRUNCATE_CRONS,
@@ -26,6 +27,10 @@ import {
 import * as cronsCrud from "./crons/job-crud";
 import * as cronsListing from "./crons/listing";
 import * as cronsRuns from "./crons/runs";
+import {
+  __resetCronConnector,
+  __setCronConnector,
+} from "../crons/runner/agent";
 
 const crons = { ...cronsCrud, ...cronsListing, ...cronsRuns };
 
@@ -623,4 +628,71 @@ test("an app holds at most 20 cron jobs", async () => {
       /At most 20 cron jobs/,
     );
   });
+});
+
+test("renaming a job onto another job's name says so", async () => {
+  const job = await asOwner(() =>
+    crons.createCronJob("app", "prj_1", validJob),
+  );
+  await asOwner(() =>
+    crons.createCronJob("app", "prj_1", { ...validJob, name: "other" }),
+  );
+  await assert.rejects(
+    () => asOwner(() => crons.updateCronJob(job.id, { name: "other" })),
+    /A cron job called "other" already exists here/,
+  );
+});
+
+test("an edit with a bad variable writes nothing", async () => {
+  const job = await asOwner(() =>
+    crons.createCronJob("app", "prj_1", validJob),
+  );
+  await assert.rejects(() =>
+    asOwner(() =>
+      crons.updateCronJob(job.id, {
+        description: "half written",
+        env: [{ key: "1BAD", value: "x" }],
+      }),
+    ),
+  );
+  const [row] = await db.select().from(cronJobsTable);
+  assert.equal(row.description, "");
+});
+
+test("deleting a job stops the run it has in flight", async () => {
+  const agent = new FakeAgent();
+  __setCronConnector(agent.connector);
+  try {
+    const job = await asOwner(() =>
+      crons.createCronJob("app", "prj_1", validJob),
+    );
+    await seedCronRun(db, {
+      id: "cronrun_1",
+      jobId: job.id,
+      agentJobId: "agentjob_1",
+    });
+    await asOwner(() => crons.deleteCronJob(job.id));
+    assert.deepEqual(agent.killed, ["agentjob_1"]);
+  } finally {
+    __resetCronConnector();
+  }
+});
+
+test("stopping a run that already ended says it ended", async () => {
+  const job = await asOwner(() =>
+    crons.createCronJob("app", "prj_1", validJob),
+  );
+  await seedCronRun(db, {
+    id: "cronrun_1",
+    jobId: job.id,
+    status: "succeeded",
+  });
+  await assert.rejects(
+    () => asOwner(() => crons.cancelCronRun("cronrun_1")),
+    /already finished/,
+  );
+  await assert.rejects(
+    () => asOtherTeam(() => crons.cancelCronRun("cronrun_1")),
+    /Run not found/,
+  );
 });

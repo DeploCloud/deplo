@@ -289,8 +289,7 @@ function CronJobRow({
           <DialogHeader>
             <DialogTitle>Delete cron job?</DialogTitle>
             <DialogDescription className="mt-1">
-              {job.name} goes with its run history. A run in flight is left to
-              finish.
+              {job.name} goes with its run history. A run in flight is stopped.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

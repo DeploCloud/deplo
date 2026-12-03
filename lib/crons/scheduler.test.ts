@@ -23,6 +23,8 @@ import { __resetCronConnector, __setCronConnector } from "./runner/agent";
 import { __setQuickFinishPolls, reapInFlightRuns } from "./runner/attempt";
 import { RETRY_BACKOFF_MS, STALE_CLAIM_MS } from "./runner/deadlines";
 import { fireDueJobs } from "./runner/fire";
+import { CRON_OUTPUT_TAIL_BYTES, tailOutput } from "./runner/outcome";
+import { shouldFire } from "../notify/cooldown";
 import { AgentUnreachableError } from "../infra/agent-client/errors";
 
 let db: TestDb;
@@ -515,6 +517,7 @@ test("cancelling settles the row even when the agent cannot be reached", async (
   const inflight = await loadInFlightRun(run.id);
   assert.ok(inflight);
   agent.connectError = new AgentUnreachableError("host down");
+  shouldFire("cron_job_failed", "cron:cron_1", "ok");
   await cancelRun(inflight, "Ada");
 
   const after = (
@@ -522,6 +525,21 @@ test("cancelling settles the row even when the agent cannot be reached", async (
   )[0];
   assert.equal(after.status, "failed");
   assert.match(after.error ?? "", /Stopped by Ada/);
+  assert.ok(
+    shouldFire("cron_job_failed", "cron:cron_1", "failed"),
+    "a stop by hand raises no failure alert, so the next real one still fires",
+  );
+});
+
+test("output the agent already trimmed is not trimmed again", () => {
+  const body = "x".repeat(CRON_OUTPUT_TAIL_BYTES - 1) + "\n";
+  const fromAgent = `[deplo] earlier output trimmed - showing the last 16 KiB\n${body}`;
+  assert.equal(tailOutput(fromAgent), fromAgent);
+  const raw = "y".repeat(CRON_OUTPUT_TAIL_BYTES + 10);
+  assert.equal(
+    tailOutput(raw),
+    `[deplo] earlier output trimmed\n${"y".repeat(CRON_OUTPUT_TAIL_BYTES)}`,
+  );
 });
 
 test("a retry gets the job's whole timeout, not what the first attempt left", async () => {

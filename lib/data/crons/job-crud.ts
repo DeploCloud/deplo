@@ -15,6 +15,7 @@ import { assertRunAsAllowed, gateApp, gateDatabase, gateJob } from "./gates";
 import { validateEnv, writeEnv } from "./job-env";
 import { buildPatch, type CronJobInput } from "./job-validate";
 import { oneJob } from "./listing";
+import { stopRunsOf } from "./runs";
 import { assertServiceInTarget } from "./target-services";
 
 const MAX_JOBS_PER_TARGET = 20;
@@ -143,10 +144,7 @@ export async function insertCronJob(
         updatedAt: now,
       });
   } catch (e) {
-    if (/cron_jobs_(app|database)_name_uq/.test(errorChainText(e))) {
-      throw new Error(`A cron job called "${patch.name}" already exists here`);
-    }
-    throw e;
+    throw nameClash(e, patch.name);
   }
   await writeEnv(id, env);
   await recordActivity(
@@ -159,6 +157,12 @@ export async function insertCronJob(
     targetKind === "database" ? targetId : null,
   );
   return (await oneJob(id))!;
+}
+
+function nameClash(e: unknown, name: string | undefined): unknown {
+  return /cron_jobs_(app|database)_name_uq/.test(errorChainText(e))
+    ? new Error(`A cron job called "${name}" already exists here`)
+    : e;
 }
 
 function errorChainText(e: unknown): string {
@@ -180,16 +184,20 @@ export async function updateCronJob(
   assertServiceInTarget(input.service?.trim(), app);
   const patch = buildPatch(input, job);
   await assertRunAsAllowed(app, patch.user ?? job.user);
-  if (Object.keys(patch).length > 0 || input.env !== undefined) {
+  const env = input.env !== undefined ? validateEnv(input.env) : undefined;
+  if (Object.keys(patch).length > 0 || env !== undefined) {
     patch.updatedAt = nowIso();
     const rows = await getDb()
       .update(cronJobsTable)
       .set(patch)
       .where(and(eq(cronJobsTable.id, jobId), eq(cronJobsTable.teamId, teamId)))
-      .returning({ id: cronJobsTable.id });
+      .returning({ id: cronJobsTable.id })
+      .catch((e) => {
+        throw nameClash(e, patch.name);
+      });
     if (rows.length === 0) throw new Error("Cron job not found");
   }
-  if (input.env !== undefined) await writeEnv(jobId, validateEnv(input.env));
+  if (env !== undefined) await writeEnv(jobId, env);
   await recordActivity(
     "cron",
     `Updated cron job ${patch.name ?? job.name}`,
@@ -205,6 +213,7 @@ export async function updateCronJob(
 export async function deleteCronJob(jobId: string): Promise<void> {
   const { job, teamId } = await gateJob(jobId);
   const user = await getCurrentUser();
+  await stopRunsOf(jobId, user?.name ?? "Deplo");
   const rows = await getDb()
     .delete(cronJobsTable)
     .where(and(eq(cronJobsTable.id, jobId), eq(cronJobsTable.teamId, teamId)))
