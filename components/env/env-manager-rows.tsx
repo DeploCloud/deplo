@@ -302,7 +302,6 @@ export function SharedRow({
   open,
   onToggle,
   appId,
-  editable,
   manageable,
   composeSetsIt,
   onRemoved,
@@ -312,7 +311,6 @@ export function SharedRow({
   open: boolean;
   onToggle: () => void;
   appId: string;
-  editable: boolean;
   manageable: boolean;
   composeSetsIt: boolean;
   onRemoved: () => void;
@@ -333,9 +331,7 @@ export function SharedRow({
               className="gap-1 text-[10px] font-normal whitespace-nowrap"
             >
               <Share2 className="size-3" />
-              {row.linked && editable
-                ? "Shared"
-                : (row.ownerTeamName ?? "Every team")}
+              Shared
             </Badge>
             {composeSetsIt && (
               <SimpleTooltip content="This app's compose file sets this variable itself, so the compose value is what the container gets.">
@@ -349,7 +345,6 @@ export function SharedRow({
             )}
             {row.type === "plain" &&
               row.linked &&
-              editable &&
               envNameLooksSensitive(row.key) && <LooksLikeSecretBadge />}
           </div>
           <EnvValueUnderKey value={row.value} masked={row.masked} />
@@ -359,21 +354,13 @@ export function SharedRow({
       modified={<TimeAgo at={row.updatedAt} />}
       author={<EnvAuthorCell author={row.updatedBy ?? null} />}
       actions={
-        row.linked ? (
-          <SharedRowActions
-            row={row}
-            appId={appId}
-            manageable={manageable}
-            onRemoved={onRemoved}
-            onRestored={onRestored}
-          />
-        ) : (
-          <SimpleTooltip
-            content={`Shared by ${row.ownerTeamName ?? "an instance admin"}. Only they can change it.`}
-          >
-            <span className="text-xs text-muted-foreground">Read-only</span>
-          </SimpleTooltip>
-        )
+        <SharedRowActions
+          row={row}
+          appId={appId}
+          manageable={manageable}
+          onRemoved={onRemoved}
+          onRestored={onRestored}
+        />
       }
       panel={<EnvNotePanel note={row.note} />}
     />
@@ -394,10 +381,9 @@ function SharedRowActions({
   onRestored: () => void;
 }) {
   const router = useRouter();
-  const keepsArriving = row.autoInject;
 
   function removeFromApp() {
-    if (!keepsArriving) onRemoved();
+    onRemoved();
     void (async () => {
       const res = await gqlAction(
         `mutation($varId: String!, $appId: String!, $linked: Boolean!) {
@@ -406,14 +392,10 @@ function SharedRowActions({
         { varId: row.id, appId, linked: false },
       );
       if (res.ok) {
-        toast.success(
-          keepsArriving
-            ? `${row.key} now arrives from ${row.ownerTeamName ?? "an instance admin"}`
-            : `Removed ${row.key} from this app`,
-        );
+        toast.success(`Removed ${row.key} from this app`);
         router.refresh();
       } else {
-        if (!keepsArriving) onRestored();
+        onRestored();
         toast.error(res.error);
       }
     })();
@@ -446,13 +428,7 @@ function SharedRowActions({
             </Button>
           </SimpleTooltip>
         )}
-        <SimpleTooltip
-          content={
-            keepsArriving
-              ? "Remove this app's opt-in. It still arrives from the team that shares it."
-              : "Remove from this app. Every other app keeps it."
-          }
-        >
+        <SimpleTooltip content="Remove from this app. Every other app keeps it.">
           <Button
             variant="ghost"
             size="icon-sm"

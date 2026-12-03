@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import {
@@ -10,10 +10,6 @@ import {
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
-import {
-  sharedEnvVars,
-  sharedEnvVarTeams,
-} from "../db/schema/control-plane/env-vars";
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { currentIdentity } from "../auth/request-context";
 import {
@@ -76,42 +72,12 @@ async function deleteTeamContext(): Promise<DeleteTeamContext> {
 export async function canDeleteTeam(): Promise<{
   allowed: boolean;
   onlyTeam: boolean;
-  sharedVars: number;
-  sharedVarsOtherTeamsUse: number;
 }> {
   try {
-    const { allowed, onlyTeam, teamId } = await deleteTeamContext();
-    const owned = await getDb()
-      .select({ id: sharedEnvVars.id })
-      .from(sharedEnvVars)
-      .where(eq(sharedEnvVars.teamId, teamId));
-    const foreign = owned.length
-      ? await getDb()
-          .selectDistinct({ varId: sharedEnvVarTeams.varId })
-          .from(sharedEnvVarTeams)
-          .where(
-            and(
-              inArray(
-                sharedEnvVarTeams.varId,
-                owned.map((v) => v.id),
-              ),
-              ne(sharedEnvVarTeams.teamId, teamId),
-            ),
-          )
-      : [];
-    return {
-      allowed,
-      onlyTeam,
-      sharedVars: owned.length,
-      sharedVarsOtherTeamsUse: foreign.length,
-    };
+    const { allowed, onlyTeam } = await deleteTeamContext();
+    return { allowed, onlyTeam };
   } catch {
-    return {
-      allowed: false,
-      onlyTeam: false,
-      sharedVars: 0,
-      sharedVarsOtherTeamsUse: 0,
-    };
+    return { allowed: false, onlyTeam: false };
   }
 }
 

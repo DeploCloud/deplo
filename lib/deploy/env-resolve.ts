@@ -11,13 +11,6 @@ export interface TargetedEnvEntry {
   type: EnvEntryType;
 }
 
-export interface AutoInjectedEntry {
-  key: string;
-  valueEnc: string;
-  targets: EnvTarget[];
-  type: EnvEntryType;
-}
-
 export interface SharedVarEntry {
   key: string;
   valueEnc: string;
@@ -36,14 +29,9 @@ export function resolveEnvEntries(
   appId: string,
   envVars: TargetedEnvEntry[],
   sharedVars: SharedVarEntry[],
-  autoInjected: AutoInjectedEntry[] = [],
   previewOverrides: PreviewOverrideEntry[] = [],
 ): { key: string; valueEnc: string }[] {
   const out: { key: string; valueEnc: string }[] = [];
-  for (const e of autoInjected) {
-    if (e.targets.includes(target))
-      out.push({ key: e.key, valueEnc: e.valueEnc });
-  }
   for (const e of envVars) {
     if (e.appId === appId && e.targets.includes(target)) {
       out.push({ key: e.key, valueEnc: e.valueEnc });

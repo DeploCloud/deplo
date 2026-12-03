@@ -1,25 +1,17 @@
 import "server-only";
 
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import {
   projects as projectsTable,
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
-import { teamAvatarUrl } from "../../avatar";
 import { decryptSecret } from "../../crypto";
 import type { SharedVar } from "../../types/env";
 
 export const MASK = "••••••••••••";
-
-export interface SharedVarTeamRef {
-  id: string;
-  name: string;
-  avatarUrl: string | null;
-}
 
 export function shownValue(v: {
   type: "plain" | "secret";
@@ -77,30 +69,4 @@ export async function teamLookups(teamId: string): Promise<{
     projects: new Map(projRows.map((p) => [p.id, p] as const)),
     apps: new Map(appRows.map((a) => [a.id, a] as const)),
   };
-}
-
-export async function teamNames(
-  vars: SharedVar[],
-): Promise<Map<string, SharedVarTeamRef>> {
-  const ids = [
-    ...new Set(vars.flatMap((v) => [...v.teamIds, v.teamId ?? ""])),
-  ].filter(Boolean);
-  if (ids.length === 0) return new Map();
-  const rows = await getDb()
-    .select({
-      id: teamsTable.id,
-      name: teamsTable.name,
-      image: teamsTable.image,
-    })
-    .from(teamsTable)
-    .where(inArray(teamsTable.id, ids));
-  return new Map(
-    rows.map(
-      (t) =>
-        [
-          t.id,
-          { id: t.id, name: t.name, avatarUrl: teamAvatarUrl(t.image) },
-        ] as const,
-    ),
-  );
 }

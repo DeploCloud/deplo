@@ -50,12 +50,7 @@ export default async function SettingsGeneralPage() {
       ])
     : [
         null,
-        {
-          allowed: false,
-          onlyTeam: false,
-          sharedVars: 0,
-          sharedVarsOtherTeamsUse: 0,
-        },
+        { allowed: false, onlyTeam: false },
         { without: 0, total: 0 },
         null,
       ];
@@ -115,8 +110,6 @@ export default async function SettingsGeneralPage() {
                 teamName={team.name}
                 onlyTeam={deletion.onlyTeam}
                 canDelete={deletion.allowed}
-                sharedVars={deletion.sharedVars}
-                sharedVarsOtherTeamsUse={deletion.sharedVarsOtherTeamsUse}
                 canTransfer={canTransfer}
                 candidates={candidates}
                 viewerTwoFactorEnabled={viewer?.twoFactorEnabled ?? false}

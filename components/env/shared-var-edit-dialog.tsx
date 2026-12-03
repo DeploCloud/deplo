@@ -72,7 +72,7 @@ export function SharedVarEditDialog({
                 key: trimmedKey,
                 value,
                 type: secret ? "secret" : "plain",
-                teamIds: editing.teamIds,
+                teamWide: editing.teamWide,
                 environmentIds: editing.environmentIds,
                 projectIds: editing.projectIds,
                 // `appIds` is deliberately absent: an edit must never widen who the variable reaches.

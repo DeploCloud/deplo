@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
@@ -130,7 +131,7 @@ async function mkVar(input: {
     value: input.value ?? "v",
     type: input.type ?? "plain",
     targets: input.targets ?? [...ALL],
-    teamIds: input.teamWide ? [TEAM_A] : [],
+    teamWide: input.teamWide ?? false,
     environmentIds: input.environmentIds ?? [],
     projectIds: input.projectIds ?? [],
     appIds: input.appIds,
@@ -172,7 +173,7 @@ test("saveSharedVar rejects a var with no sharing mode", async () => {
         value: "x",
         type: "plain",
         targets: [...ALL],
-        teamIds: [],
+        teamWide: false,
         environmentIds: [],
         projectIds: [],
       }),
@@ -191,7 +192,7 @@ test("a link-only var (the migrated shared-group shape) can still be saved", asy
       value: "rotated",
       type: "plain",
       targets: [...ALL],
-      teamIds: [],
+      teamWide: false,
       environmentIds: [],
       projectIds: [],
     }),
@@ -216,7 +217,7 @@ test("a var with neither a mode nor a link is rejected", async () => {
         value: "x",
         type: "plain",
         targets: [...ALL],
-        teamIds: [],
+        teamWide: false,
         environmentIds: [],
         projectIds: [],
       }),
@@ -231,7 +232,7 @@ test("an omitted target set means every runtime", async () => {
       key: "NOTARGET",
       value: "x",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),
@@ -257,7 +258,7 @@ test("an edit that names no targets PRESERVES the stored ones", async () => {
       key: "STRIPE_LIVE_KEY",
       value: "rotated",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),
@@ -275,7 +276,7 @@ test("an edit that names no targets PRESERVES the stored ones", async () => {
       value: "rotated",
       type: "plain",
       targets: [...ALL],
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),
@@ -308,7 +309,7 @@ test("the appIds whole-set replace is folder-gated on every link it adds or remo
         key: "ESCALATE",
         value: "x",
         type: "plain",
-        teamIds: [],
+        teamWide: false,
         environmentIds: [],
         projectIds: [],
         appIds: ["app_p"],
@@ -326,7 +327,7 @@ test("the appIds whole-set replace is folder-gated on every link it adds or remo
     key: "GATED",
     value: "v",
     type: "plain" as const,
-    teamIds: [TEAM_A],
+    teamWide: true,
     environmentIds: [],
     projectIds: [],
     appIds,
@@ -357,7 +358,7 @@ test("authorship: create stamps both columns, an edit only touches updatedBy", a
       key: "AUTHORED",
       value: "rotated",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),
@@ -403,7 +404,7 @@ test("appIds shares with specific apps and whole-set replaces the link junction"
       key: "APPSCOPED",
       value: "v",
       type: "plain",
-      teamIds: [],
+      teamWide: false,
       environmentIds: [],
       projectIds: [],
       appIds: ["app_top"],
@@ -433,7 +434,7 @@ test("an empty appIds set with no mode reaches nothing and is rejected", async (
         key: "EMPTIED",
         value: "v",
         type: "plain",
-        teamIds: [],
+        teamWide: false,
         environmentIds: [],
         projectIds: [],
         appIds: [],
@@ -491,7 +492,7 @@ test("a scope-only edit of a secret keeps the stored value", async () => {
       value: "••••••••••••",
       type: "secret",
       targets: ["production"],
-      teamIds: [],
+      teamWide: false,
       environmentIds: [],
       projectIds: [PRJ],
     }),
@@ -583,7 +584,7 @@ async function editValueLikeDialog(
     key: dto.key,
     value: patch.value ?? dto.value,
     type: patch.type ?? "plain",
-    teamIds: dto.teamWide ? [TEAM_A] : [],
+    teamWide: dto.teamWide,
     environmentIds: dto.environmentIds,
     projectIds: dto.projectIds,
   });
@@ -668,7 +669,7 @@ test("an orphaned variable stays editable (its only scope was deleted)", async (
       key: "ORPHAN",
       value: "repaired",
       type: "plain",
-      teamIds: [],
+      teamWide: false,
       environmentIds: [],
       projectIds: [],
     }),
@@ -682,7 +683,7 @@ test("an orphaned variable stays editable (its only scope was deleted)", async (
           key: "NOWHERE",
           value: "x",
           type: "plain",
-          teamIds: [],
+          teamWide: false,
           environmentIds: [],
           projectIds: [],
         }),
@@ -713,7 +714,7 @@ test("the activity trail says CREATED once, then UPDATED", async () => {
       key: "TRAIL",
       value: "v2",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),
@@ -762,4 +763,48 @@ test("a shared secret takes a note without its value, author or apps moving", as
 test("another team cannot write a note on a variable it does not own", async () => {
   const id = await asUser1(() => mkVar({ key: "MINE", teamWide: true }));
   await assert.rejects(() => asUser2(() => setSharedVarNote(id, "x")));
+});
+
+test("the upgrade deletes variables that reached past their team, and flags their apps", async () => {
+  await seedApp(db, { id: "app_b", slug: "app-b", teamId: TEAM_B });
+  const enc = "x";
+  await pg.exec(`
+    insert into shared_env_vars (id, team_id, key, value_enc, type, auto_inject, created_at, updated_at) values
+      ('sv_own', '${TEAM_A}', 'OWN', '${enc}', 'plain', false, '${T0}', '${T0}'),
+      ('sv_out', '${TEAM_A}', 'OUT', '${enc}', 'plain', false, '${T0}', '${T0}'),
+      ('sv_two', '${TEAM_A}', 'TWO', '${enc}', 'plain', true, '${T0}', '${T0}'),
+      ('sv_all', null, 'ALL', '${enc}', 'plain', true, '${T0}', '${T0}');
+    insert into shared_env_var_teams (var_id, team_id) values
+      ('sv_own', '${TEAM_A}'), ('sv_out', '${TEAM_B}'),
+      ('sv_two', '${TEAM_A}'), ('sv_two', '${TEAM_B}'), ('sv_all', '${TEAM_B}');
+    insert into shared_env_var_apps (var_id, app_id) values ('sv_own', 'app_p'), ('sv_out', 'app_b');
+  `);
+  await pg.exec(
+    readFileSync(
+      new URL(
+        "../db/migrations/0294_shared_vars_one_team.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ).replaceAll("--> statement-breakpoint", ""),
+  );
+  const left = await db
+    .select({ id: sharedVarsTable.id })
+    .from(sharedVarsTable);
+  assert.deepEqual(
+    left.map((r) => r.id),
+    ["sv_own"],
+  );
+  const flagged = await db
+    .select({ id: appsTable.id, at: appsTable.pendingChangesAt })
+    .from(appsTable);
+  const isFlagged = (id: string) =>
+    flagged.find((a) => a.id === id)?.at != null;
+  assert.equal(isFlagged("app_b"), true, "it linked one that went");
+  assert.equal(
+    isFlagged("app_top"),
+    true,
+    "its team received one automatically",
+  );
+  assert.equal(isFlagged("app_p"), true, "same team as app_top");
 });

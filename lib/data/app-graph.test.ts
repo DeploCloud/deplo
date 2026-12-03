@@ -108,7 +108,7 @@ test("deleteApp cascades every child + shared-var link (no orphans)", async () =
       value: "1",
       type: "plain",
       targets: ["production"],
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     });
@@ -365,7 +365,7 @@ test("shared-var link attach/detach toggles the junction", async () => {
       value: "1",
       type: "plain",
       targets: ["production"],
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     });

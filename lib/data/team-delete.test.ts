@@ -232,12 +232,7 @@ test("canDeleteTeam reports the gate and the only-team guard", async () => {
     await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
       canDeleteTeam(),
     ),
-    {
-      allowed: true,
-      onlyTeam: true,
-      sharedVars: 0,
-      sharedVarsOtherTeamsUse: 0,
-    },
+    { allowed: true, onlyTeam: true },
   );
 
   await addMembership(USER_1, TEAM_B);
@@ -245,24 +240,14 @@ test("canDeleteTeam reports the gate and the only-team guard", async () => {
     await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
       canDeleteTeam(),
     ),
-    {
-      allowed: true,
-      onlyTeam: false,
-      sharedVars: 0,
-      sharedVarsOtherTeamsUse: 0,
-    },
+    { allowed: true, onlyTeam: false },
   );
 
   assert.deepEqual(
     await runWithIdentity({ userId: USER_2, teamId: TEAM_A }, () =>
       canDeleteTeam(),
     ),
-    {
-      allowed: false,
-      onlyTeam: true,
-      sharedVars: 0,
-      sharedVarsOtherTeamsUse: 0,
-    },
+    { allowed: false, onlyTeam: true },
   );
 });
 

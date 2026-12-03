@@ -17,12 +17,6 @@ export interface ProjectRef extends WizardRef {
   environmentCount: number;
 }
 
-export interface TeamRef {
-  id: string;
-  name: string;
-  avatarUrl: string | null;
-}
-
 export type StepId = "variable" | "scope" | "details" | "review";
 
 export type ScopeId = "team" | "projects" | "apps";

@@ -121,7 +121,7 @@ test("a shared var stamps the apps it is linked to, and no others", async () => 
       key: "SHARED",
       value: "v1",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
       appIds: ["prj_1"],

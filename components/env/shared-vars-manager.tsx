@@ -10,7 +10,6 @@ import {
   AppWindow,
   Boxes,
   Layers,
-  Users,
   Pencil,
 } from "lucide-react";
 import {
@@ -21,7 +20,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -44,7 +42,6 @@ import {
 } from "@/components/env/env-value-cell";
 import { TimeAgo } from "@/components/shared/time-ago";
 import { EnvAuthorCell } from "@/components/env/env-author-cell";
-import { TeamAvatar } from "@/components/shared/user-avatar";
 import { SharedVarEditDialog } from "@/components/env/shared-var-edit-dialog";
 import { EnvEditButton } from "@/components/env/env-edit-button";
 import { SharedWithChips } from "@/components/env/shared-with-chips";
@@ -60,7 +57,6 @@ import { SharedVarDialog } from "@/components/env/shared-var-wizard/dialog";
 import type {
   AppRef,
   ProjectRef,
-  TeamRef,
 } from "@/components/env/shared-var-wizard/types";
 import { gqlAction } from "@/lib/graphql-client";
 import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
@@ -68,8 +64,7 @@ import { cn } from "@/lib/utils";
 import type { TeamEnvironment } from "@/lib/data/environments";
 
 function matchSharing(v: SharedVarDTO, value: string): boolean {
-  if (value === "team") return v.teamIds.length > 0;
-  if (value === "automatic") return v.autoInject;
+  if (value === "team") return v.teamWide;
   if (value === "project") return v.projectIds.length > 0;
   if (value === "environment") return v.environmentIds.length > 0;
   return v.appIds.length > 0;
@@ -82,7 +77,7 @@ const SHARED_SORT = {
     v.masked || v.type === "secret" ? null : v.value,
   sharedWith: (v: SharedVarDTO) =>
     [
-      ...v.teams.map((t) => t.name),
+      ...(v.teamWide ? ["This team"] : []),
       ...v.projects.map((p) => p.name),
       ...v.environments.map((e) => `${e.projectName} · ${e.name}`),
       ...v.apps.map((a) => a.name),
@@ -99,21 +94,19 @@ export function SharedVarsManager({
   apps,
   projects,
   environments,
-  teams,
   openEditId,
 }: {
   vars: SharedVarDTO[];
   apps: AppRef[];
   projects: ProjectRef[];
   environments: TeamEnvironment[];
-  teams: TeamRef[];
   openEditId?: string;
 }) {
   const [wizard, setWizard] = React.useState<{
     editing: SharedVarDTO | null;
   } | null>(null);
   const [editing, setEditing] = React.useState<SharedVarDTO | null>(
-    () => vars.find((v) => v.id === openEditId && v.editable) ?? null,
+    () => vars.find((v) => v.id === openEditId) ?? null,
   );
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
   const router = useRouter();
@@ -148,8 +141,7 @@ export function SharedVarsManager({
       icon: Share2,
       info: "How the variable is shared. A variable can use several modes at once - it then shows under each.",
       options: [
-        { value: "team", label: "Teams" },
-        { value: "automatic", label: "Added automatically" },
+        { value: "team", label: "This team" },
         { value: "project", label: "Projects" },
         { value: "environment", label: "Environments" },
         { value: "app", label: "Specific apps" },
@@ -341,68 +333,56 @@ export function SharedVarsManager({
                       />
                     </TableCell>
                     <TableCell className={`text-right ${ROW_ACTIONS_CELL}`}>
-                      {v.editable ? (
-                        <RowActions
-                          title={v.key}
-                          actions={[
-                            {
-                              label:
-                                v.type === "secret"
-                                  ? "Edit note"
-                                  : "Edit value",
-                              icon: Pencil,
-                              onSelect: () => setEditing(v),
-                            },
-                            {
-                              label: "Change sharing",
-                              icon: Share2,
-                              onSelect: () => setWizard({ editing: v }),
-                            },
-                            {
-                              label: "Delete",
-                              icon: Trash2,
-                              destructive: true,
-                              onSelect: () => setDeleteId(v.id),
-                            },
-                          ]}
-                        >
-                          <div className="flex justify-end gap-1">
-                            <EnvEditButton
-                              secret={v.type === "secret"}
-                              label="Edit value"
-                              tooltip="Edit value"
-                              onClick={() => setEditing(v)}
-                            />
-                            <SimpleTooltip content="Change sharing">
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                onClick={() => setWizard({ editing: v })}
-                                aria-label="Change sharing"
-                              >
-                                <Share2 className="size-4" />
-                              </Button>
-                            </SimpleTooltip>
+                      <RowActions
+                        title={v.key}
+                        actions={[
+                          {
+                            label:
+                              v.type === "secret" ? "Edit note" : "Edit value",
+                            icon: Pencil,
+                            onSelect: () => setEditing(v),
+                          },
+                          {
+                            label: "Change sharing",
+                            icon: Share2,
+                            onSelect: () => setWizard({ editing: v }),
+                          },
+                          {
+                            label: "Delete",
+                            icon: Trash2,
+                            destructive: true,
+                            onSelect: () => setDeleteId(v.id),
+                          },
+                        ]}
+                      >
+                        <div className="flex justify-end gap-1">
+                          <EnvEditButton
+                            secret={v.type === "secret"}
+                            label="Edit value"
+                            tooltip="Edit value"
+                            onClick={() => setEditing(v)}
+                          />
+                          <SimpleTooltip content="Change sharing">
                             <Button
                               variant="ghost"
                               size="icon-sm"
-                              className="text-muted-foreground hover:text-destructive"
-                              onClick={() => setDeleteId(v.id)}
-                              aria-label="Delete"
+                              onClick={() => setWizard({ editing: v })}
+                              aria-label="Change sharing"
                             >
-                              <Trash2 className="size-4" />
+                              <Share2 className="size-4" />
                             </Button>
-                          </div>
-                        </RowActions>
-                      ) : (
-                        <SimpleTooltip
-                          content={`Owned by ${v.ownerTeam?.name ?? "an instance admin"}. Only they can change it.`}
-                        >
-                          <span className="text-xs text-muted-foreground">
-                            Read-only
-                          </span>
-                        </SimpleTooltip>
-                      )}
+                          </SimpleTooltip>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-muted-foreground hover:text-destructive"
+                            onClick={() => setDeleteId(v.id)}
+                            aria-label="Delete"
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      </RowActions>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -426,7 +406,6 @@ export function SharedVarsManager({
       )}
       {wizard && (
         <SharedVarDialog
-          teams={teams}
           key={wizard.editing?.id ?? "new"}
           open
           onOpenChange={(v) => !v && setWizard(null)}
@@ -464,20 +443,6 @@ export function SharedVarsManager({
 function SharedWith({ v, className }: { v: SharedVarDTO; className?: string }) {
   return (
     <div className={cn("flex flex-wrap items-center gap-1", className)}>
-      {!v.editable && (
-        <Badge variant="outline" className="gap-1 text-[10px] font-normal">
-          {v.ownerTeam ? (
-            <TeamAvatar
-              name={v.ownerTeam.name}
-              avatarUrl={v.ownerTeam.avatarUrl}
-              size="xs"
-            />
-          ) : (
-            <Users className="size-3" />
-          )}
-          {v.ownerTeam?.name ?? "Every team"}
-        </Badge>
-      )}
       <SharedWithChips v={v} />
     </div>
   );

@@ -27,15 +27,7 @@ async function linkableFromApp(
 ): Promise<boolean> {
   const { projectId, environmentId } = await appPlacement(appId);
   const v = (await loadVisibleToTeam(teamId)).find((x) => x.id === varId);
-  return (
-    v != null &&
-    reachableFromApp(v, {
-      appId,
-      teamId,
-      projectId,
-      environmentId,
-    })
-  );
+  return v != null && reachableFromApp(v, { appId, projectId, environmentId });
 }
 
 export async function setSharedVarAppLink(

@@ -15,10 +15,7 @@ import { apps as appsTable } from "./schema/control-plane/apps";
 import { envVarTargets as envVarTargetsTable } from "./schema/control-plane/env-vars";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { loadEnvVarsForApp } from "../data/app-graph-load";
-import {
-  loadAutoInjectedVarsForApp,
-  loadSharedVarsForApp,
-} from "../data/shared-vars/deploy-entries";
+import { loadSharedVarsForApp } from "../data/shared-vars/deploy-entries";
 import { resolveEnvEntries } from "../deploy/env-resolve";
 import type { EnvTarget } from "../types/env";
 
@@ -153,19 +150,12 @@ async function resolved(
   appId: string,
   target: EnvTarget,
 ): Promise<Record<string, string>> {
-  const [vars, sharedVars, autoInjected] = await Promise.all([
+  const [vars, sharedVars] = await Promise.all([
     loadEnvVarsForApp(appId),
     loadSharedVarsForApp(appId),
-    loadAutoInjectedVarsForApp(appId),
   ]);
   const out: Record<string, string> = {};
-  for (const e of resolveEnvEntries(
-    target,
-    appId,
-    vars,
-    sharedVars,
-    autoInjected,
-  )) {
+  for (const e of resolveEnvEntries(target, appId, vars, sharedVars)) {
     out[e.key] = e.valueEnc;
   }
   return out;

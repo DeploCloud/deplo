@@ -134,7 +134,6 @@ export function EnvironmentSkeleton() {
         apps={[]}
         projects={[]}
         environments={[]}
-        teams={[]}
       />
     </div>
   );

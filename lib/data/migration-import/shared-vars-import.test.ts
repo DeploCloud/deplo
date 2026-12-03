@@ -30,7 +30,6 @@ import { getMigrationRun } from "./run-queries";
 import { fakeDeplo, importDeploProject } from "./deplo-import-test-helpers";
 import { deploExport } from "../../migration/deplo/deplo-test-helpers";
 import { saveSharedVar } from "../shared-vars/authoring";
-import { TEAM_A } from "../identity-test-helpers";
 
 let db: TestDb;
 let pg: PGlite;
@@ -259,7 +258,7 @@ test("from Deplo, a secret shared variable that clashes stays the app's own secr
       key: "API_KEY",
       value: "already-here",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),

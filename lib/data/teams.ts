@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../db/client";
 import {
   currentIdentity,
@@ -12,10 +12,6 @@ import {
 } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
-import {
-  sharedEnvVars,
-  sharedEnvVarTeams,
-} from "../db/schema/control-plane/env-vars";
 import {
   teams as teamsTable,
   users as usersTable,
@@ -400,14 +396,6 @@ export async function createTeam(input: {
         capability: c,
       })),
     );
-    const instanceVars = await tx
-      .select({ id: sharedEnvVars.id })
-      .from(sharedEnvVars)
-      .where(isNull(sharedEnvVars.teamId));
-    if (instanceVars.length > 0)
-      await tx
-        .insert(sharedEnvVarTeams)
-        .values(instanceVars.map((v) => ({ varId: v.id, teamId: t.id })));
     return t;
   });
   await setActiveTeam(team.id);

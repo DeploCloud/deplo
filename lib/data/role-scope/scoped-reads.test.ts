@@ -131,7 +131,7 @@ test("the trail and the shared library are cut to what they reach", async () => 
       key: "TEAM_WIDE",
       value: "PLAINTEXT-VALUE",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),

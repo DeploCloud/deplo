@@ -35,8 +35,6 @@ export function TeamDangerZone({
   teamName,
   onlyTeam,
   canDelete,
-  sharedVars,
-  sharedVarsOtherTeamsUse,
   canTransfer,
   candidates,
   viewerTwoFactorEnabled,
@@ -45,17 +43,10 @@ export function TeamDangerZone({
   teamName: string;
   onlyTeam: boolean;
   canDelete: boolean;
-  sharedVars: number;
-  sharedVarsOtherTeamsUse: number;
   canTransfer: boolean;
   candidates: TransferCandidate[];
   viewerTwoFactorEnabled: boolean;
 }) {
-  const sharedVarsCaveat =
-    sharedVarsOtherTeamsUse > 0
-      ? ` Its ${sharedVars} shared variable${sharedVars === 1 ? "" : "s"} go too, ${sharedVarsOtherTeamsUse} of which ${sharedVarsOtherTeamsUse === 1 ? "is" : "are"} in another team's apps right now.`
-      : "";
-
   return (
     <DangerFrame twoColumns={canDelete && canTransfer}>
       {canTransfer && (
@@ -93,7 +84,7 @@ export function TeamDangerZone({
                 continues in the background.
               </>
             }
-            consequence={`Its apps and databases go with their data volumes, along with every folder, project, domain, variable, member and backup. This cannot be undone.${sharedVarsCaveat}`}
+            consequence={`Its apps and databases go with their data volumes, along with every folder, project, domain, variable, member and backup. This cannot be undone.`}
             confirmLabel="Delete team"
             successMessage="Team deleted"
             confirmText={teamName}

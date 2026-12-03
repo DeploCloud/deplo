@@ -46,15 +46,13 @@ export function sharedBulkItem(row: SharedVarDTO, id = row.id): BulkEnvItem {
   return {
     ...row,
     id,
-    remove: row.editable
-      ? () =>
-          gqlAction(`mutation($id: String!) { deleteSharedVar(id: $id) }`, {
-            id: row.id,
-          })
-      : undefined,
+    remove: () =>
+      gqlAction(`mutation($id: String!) { deleteSharedVar(id: $id) }`, {
+        id: row.id,
+      }),
     secretId: row.id,
     makeSecret:
-      row.editable && row.type === "plain" && !row.masked
+      row.type === "plain" && !row.masked
         ? () =>
             gqlAction(
               `mutation($id: String!) { makeSharedVarSecret(id: $id) }`,

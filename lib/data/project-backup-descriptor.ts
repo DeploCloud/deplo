@@ -10,10 +10,7 @@ import { composeOwnVolumeKeys } from "../deploy/compose-lint/volumes";
 import { resolveEnvEntries } from "../deploy/env-resolve";
 import { loadEnvVarsForApp } from "./app-graph-load";
 import { withLinkedValues } from "./database-links";
-import {
-  loadAutoInjectedVarsForApp,
-  loadSharedVarsForApp,
-} from "./shared-vars/deploy-entries";
+import { loadSharedVarsForApp } from "./shared-vars/deploy-entries";
 import { connectAgent } from "../infra/agent-client/connect";
 import type { App } from "../types/app";
 import type { VolumeMount } from "../types/container";
@@ -31,21 +28,14 @@ export async function appEnvSnapshot(
   appId: string,
 ): Promise<Record<string, string>> {
   // Lenient: an unreachable connection keeps its last value rather than failing the backup.
-  const [{ vars }, sharedVars, autoInjected] = await Promise.all([
+  const [{ vars }, sharedVars] = await Promise.all([
     loadEnvVarsForApp(appId).then((v) =>
       withLinkedValues(appId, v, "production"),
     ),
     loadSharedVarsForApp(appId),
-    loadAutoInjectedVarsForApp(appId),
   ]);
   const out: Record<string, string> = {};
-  for (const e of resolveEnvEntries(
-    "production",
-    appId,
-    vars,
-    sharedVars,
-    autoInjected,
-  )) {
+  for (const e of resolveEnvEntries("production", appId, vars, sharedVars)) {
     out[e.key] = decryptSecretOrThrow(e.valueEnc, `The variable ${e.key}`);
   }
   return out;

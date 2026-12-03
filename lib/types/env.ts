@@ -66,8 +66,7 @@ export interface SharedVar {
   valueEnc: string;
   type: "plain" | "secret";
   note: string | null;
-  teamIds: ID[];
-  autoInject: boolean;
+  teamWide: boolean;
   environmentIds: ID[];
   projectIds: ID[];
   appIds: ID[];

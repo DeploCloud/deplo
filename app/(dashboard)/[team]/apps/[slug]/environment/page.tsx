@@ -6,7 +6,6 @@ import { listEnv, listEnvManageableApps } from "@/lib/data/env";
 import { listEnvExampleKeys } from "@/lib/data/env-example";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { listSharedVarsForApp } from "@/lib/data/shared-vars/app-view";
-import { listSharedVarTeams } from "@/lib/data/shared-vars/authoring";
 import { listSharedVars } from "@/lib/data/shared-vars/team-view";
 import { listProjects } from "@/lib/data/projects/read";
 import { composeDeclaredEnvKeys } from "@/lib/deploy/compose-stack/compose-read";
@@ -49,7 +48,6 @@ export default async function AppEnvPage(
     previewOverrides,
     projectSummaries,
     environments,
-    shareableTeams,
     teamApps,
     pending,
   ] = await Promise.all([
@@ -61,7 +59,6 @@ export default async function AppEnvPage(
     previews ? listPreviewEnvVars(project.id) : [],
     teamWideEnv ? listProjects() : Promise.resolve([]),
     teamWideEnv ? listAllEnvironmentsForTeam() : Promise.resolve([]),
-    teamWideEnv ? listSharedVarTeams() : Promise.resolve([]),
     (teamWideEnv ? listEnvManageableApps() : Promise.resolve([])).then((rows) =>
       withLogoSrc("app", rows),
     ),
@@ -99,7 +96,6 @@ export default async function AppEnvPage(
         apps={teamApps}
         projects={projects}
         environments={environments}
-        teams={shareableTeams}
       />
       {previews && (
         <PreviewOverrides appId={project.id} overrides={previewOverrides} />

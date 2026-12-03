@@ -2,7 +2,6 @@ import { Lock } from "lucide-react";
 import { logoSrc, withLogoSrc } from "@/lib/apps/logo-src";
 import { listAllAppEnv } from "@/lib/data/env";
 import { listAppliedSharedVarsByApp } from "@/lib/data/shared-vars/app-view";
-import { listSharedVarTeams } from "@/lib/data/shared-vars/authoring";
 import { listSharedVars } from "@/lib/data/shared-vars/team-view";
 import type { AppliedSharedVarDTO } from "@/lib/data/shared-vars/app-view";
 import { listProjects } from "@/lib/data/projects/read";
@@ -39,7 +38,6 @@ export default async function VariablesPage(
     appliedShared,
     projectSummaries,
     teamEnvironments,
-    shareableTeams,
   ] = await Promise.all([
     listAllAppEnv().then((groups) =>
       groups.map((g) => ({
@@ -53,7 +51,6 @@ export default async function VariablesPage(
     wholeTeam ? listAppliedSharedVarsByApp() : Promise.resolve([]),
     listProjects(),
     listAllEnvironmentsForTeam(),
-    wholeTeam ? listSharedVarTeams() : Promise.resolve([]),
   ]);
 
   const sharedByApp: Record<string, AppliedSharedVarDTO[]> = {};
@@ -78,7 +75,6 @@ export default async function VariablesPage(
           apps={apps}
           projects={projects}
           environments={teamEnvironments}
-          teams={shareableTeams}
         />
       }
       shared={
@@ -88,7 +84,6 @@ export default async function VariablesPage(
           apps={apps}
           projects={projects}
           environments={teamEnvironments}
-          teams={shareableTeams}
         />
       }
     />

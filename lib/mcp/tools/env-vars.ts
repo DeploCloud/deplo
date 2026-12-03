@@ -159,7 +159,6 @@ export const SHARED_ENV: McpToolDef[] = [
           masked
           note
           teamWide
-          autoInject
           appIds
           updatedAt
         }
@@ -190,9 +189,7 @@ export const APP_SHARED_ENV: McpToolDef[] = [
           scope
           linked
           inScope
-          autoInject
           targets
-          ownerTeamName
         }
       }
     `,
@@ -201,7 +198,7 @@ export const APP_SHARED_ENV: McpToolDef[] = [
     name: "save_shared_var",
     title: "Create or edit a shared variable",
     description:
-      "Create a shared variable, or change one by passing its id. Say where it applies: whole teams, projects, environments or single apps. Linking it to an app is a separate step (link_shared_var).",
+      "Create a shared variable, or change one by passing its id. Say where it applies: the whole team, projects, environments or single apps. Linking it to an app is a separate step (link_shared_var).",
     group: "Environment",
     requires: "manage_env",
     input: z.object({
@@ -216,7 +213,10 @@ export const APP_SHARED_ENV: McpToolDef[] = [
         .describe(
           "What the variable is for. Readable by anyone who can see it, so never a secret.",
         ),
-      teamIds: z.array(z.string()).optional(),
+      teamWide: z
+        .boolean()
+        .optional()
+        .describe("Offer it to every app of the team."),
       projectIds: z.array(z.string()).optional(),
       environmentIds: z.array(z.string()).optional(),
       appIds: z.array(z.string()).optional(),
@@ -231,7 +231,7 @@ export const APP_SHARED_ENV: McpToolDef[] = [
         key: a.key,
         value: a.value,
         type: a.secret ? "secret" : "plain",
-        teamIds: a.teamIds ?? [],
+        teamWide: a.teamWide ?? false,
         projectIds: a.projectIds ?? [],
         environmentIds: a.environmentIds ?? [],
         appIds: a.appIds,

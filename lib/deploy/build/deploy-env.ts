@@ -4,10 +4,7 @@ import { eq } from "drizzle-orm";
 import { decryptSecretOrThrow } from "../../crypto";
 import { loadEnvVarsForApp } from "../../data/app-graph-load";
 import { withLinkedValues } from "../../data/database-links";
-import {
-  loadAutoInjectedVarsForApp,
-  loadSharedVarsForApp,
-} from "../../data/shared-vars/deploy-entries";
+import { loadSharedVarsForApp } from "../../data/shared-vars/deploy-entries";
 import { getDb } from "../../db/client";
 import { appPreviewEnvVars as appPreviewEnvVarsTable } from "../../db/schema/control-plane/env-vars";
 import type { EnvTarget } from "../../types/env";
@@ -42,17 +39,13 @@ async function resolvedEntries(
   preview: PreviewEnvContext | null,
   forBuild = false,
 ) {
-  const [linked, sharedVars, autoInjected, previewOverrides] =
-    await Promise.all([
-      loadEnvVarsForApp(appId).then((v) =>
-        withLinkedValues(appId, v, target, forBuild),
-      ),
-      loadSharedVarsForApp(appId),
-      loadAutoInjectedVarsForApp(appId),
-      target === "preview"
-        ? loadPreviewEnvOverrides(appId)
-        : Promise.resolve([]),
-    ]);
+  const [linked, sharedVars, previewOverrides] = await Promise.all([
+    loadEnvVarsForApp(appId).then((v) =>
+      withLinkedValues(appId, v, target, forBuild),
+    ),
+    loadSharedVarsForApp(appId),
+    target === "preview" ? loadPreviewEnvOverrides(appId) : Promise.resolve([]),
+  ]);
   const vars = linked.vars;
   // A fork gets the preview-only overrides and nothing inherited: a plain value is often a credential.
   const dropSecrets = Boolean(preview?.isFork);
@@ -70,7 +63,6 @@ async function resolvedEntries(
     appId,
     keep(vars),
     keep(sharedVars),
-    keep(autoInjected),
     keep(previewOverrides, false),
   );
   return { entries, unreachable: linked.unreachable };

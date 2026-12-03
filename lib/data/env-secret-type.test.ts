@@ -8,10 +8,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { encryptSecret } from "../crypto";
 import { seedApp, seedServer } from "./app-graph-test-helpers";
 import { loadEnvVarsForApp } from "./app-graph-load";
-import {
-  loadAutoInjectedVarsForApp,
-  loadSharedVarsForApp,
-} from "./shared-vars/deploy-entries";
+import { loadSharedVarsForApp } from "./shared-vars/deploy-entries";
 
 let db: TestDb;
 let pg: PGlite;
@@ -45,13 +42,6 @@ before(async () => {
     insert into shared_env_var_targets (var_id, target) values ('sv_1','preview'), ('sv_2','preview');
     insert into shared_env_var_teams (var_id, team_id) values ('sv_1','team_a'), ('sv_2','team_a');
     insert into shared_env_var_apps (var_id, app_id) values ('sv_1','prj_1'), ('sv_2','prj_1');
-
-    -- The instance-owned layer: team_id NULL, auto_inject, reaching this team.
-    insert into shared_env_vars (id, team_id, key, value_enc, type, auto_inject, created_at, updated_at)
-      values ('gv_1',null,'GLOBAL_SECRET','${enc("global")}','secret',true,'${T0}','${T0}'),
-             ('gv_2',null,'GLOBAL_PLAIN','${enc("global")}','plain',true,'${T0}','${T0}');
-    insert into shared_env_var_targets (var_id, target) values ('gv_1','preview'), ('gv_2','preview');
-    insert into shared_env_var_teams (var_id, team_id) values ('gv_1','team_a'), ('gv_2','team_a');
   `);
 });
 
@@ -72,11 +62,5 @@ test("a fork preview drops the app's own secrets", async () => {
 test("a fork preview drops the team's SHARED secrets", async () => {
   assert.deepEqual(keys(keep(await loadSharedVarsForApp("prj_1"))), [
     "SHARED_PLAIN",
-  ]);
-});
-
-test("a fork preview drops AUTO-INJECTED secrets, which cross every team", async () => {
-  assert.deepEqual(keys(keep(await loadAutoInjectedVarsForApp("prj_1"))), [
-    "GLOBAL_PLAIN",
   ]);
 });

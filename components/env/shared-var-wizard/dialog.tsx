@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
 import type { TeamEnvironment } from "@/lib/data/environments";
-import type { AppRef, ProjectRef, TeamRef } from "./types";
+import type { AppRef, ProjectRef } from "./types";
 import { SharedVarWizardBody } from "./wizard-body";
 
 export function SharedVarDialog({
@@ -19,7 +19,6 @@ export function SharedVarDialog({
   apps,
   projects,
   environments,
-  teams,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -27,7 +26,6 @@ export function SharedVarDialog({
   apps: AppRef[];
   projects: ProjectRef[];
   environments: TeamEnvironment[];
-  teams: TeamRef[];
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -50,7 +48,6 @@ export function SharedVarDialog({
           apps={apps}
           projects={projects}
           environments={environments}
-          teams={teams}
           onOpenChange={onOpenChange}
         />
       </DialogContent>

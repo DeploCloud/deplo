@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SimpleTooltip } from "@/components/ui/tooltip";
 import { RowActions } from "@/components/shared/row-actions";
 import { ROW_ACTIONS_CELL } from "@/components/shared/row-actions-cell";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
@@ -93,7 +92,6 @@ export function AppVarsCard({
   onEdit,
   onDelete,
   onEditShared,
-  editableSharedIds,
   loading = false,
 }: {
   card: AppBucket<EnvRow>;
@@ -104,7 +102,6 @@ export function AppVarsCard({
   onEdit: (row: EnvVarDTO) => void;
   onDelete: (id: string) => void;
   onEditShared: (id: string) => void;
-  editableSharedIds: Set<string>;
   loading?: boolean;
 }) {
   const { app } = card;
@@ -332,19 +329,11 @@ export function AppVarsCard({
                       </TableCell>
                       <TableCell className={`text-right ${ROW_ACTIONS_CELL}`}>
                         <div className="flex justify-end gap-1">
-                          {loading || editableSharedIds.has(row.id) ? (
-                            <EnvEditButton
-                              secret={row.type === "secret"}
-                              label="Edit shared variable"
-                              onClick={() => onEditShared(row.id)}
-                            />
-                          ) : (
-                            <SimpleTooltip content="Another team owns this variable. Only they can change it.">
-                              <span className="text-xs text-muted-foreground">
-                                Read-only
-                              </span>
-                            </SimpleTooltip>
-                          )}
+                          <EnvEditButton
+                            secret={row.type === "secret"}
+                            label="Edit shared variable"
+                            onClick={() => onEditShared(row.id)}
+                          />
                         </div>
                       </TableCell>
                     </TableRow>

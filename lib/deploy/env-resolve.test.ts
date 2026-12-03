@@ -2,11 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { resolveEnvEntries } from "./env-resolve";
-import type {
-  AutoInjectedEntry,
-  SharedVarEntry,
-  TargetedEnvEntry,
-} from "./env-resolve";
+import type { SharedVarEntry, TargetedEnvEntry } from "./env-resolve";
 
 const APP = "prj-1";
 const ALL = ["production", "preview"] as const;
@@ -24,14 +20,6 @@ function shared(
   targets: SharedVarEntry["targets"] = [...ALL],
   tag = key,
 ): SharedVarEntry {
-  return { key, valueEnc: `enc(${tag})`, targets, type: "plain" };
-}
-
-function autoInjected(
-  key: string,
-  targets: AutoInjectedEntry["targets"],
-  tag = key,
-): AutoInjectedEntry {
   return { key, valueEnc: `enc(${tag})`, targets, type: "plain" };
 }
 
@@ -67,18 +55,17 @@ test("a linked shared var reaches a runtime only when it targets it", () => {
   assert.deepEqual(resolveEnvEntries("preview", APP, [], s), []);
 });
 
-test("full precedence order: instance < app-own < linked shared", () => {
+test("full precedence order: app-own < linked shared", () => {
   const key = "DATABASE_URL";
   const out = resolveEnvEntries(
     "production",
     APP,
     [envVar(key, [...ALL])],
     [shared(key, [...ALL], "link")],
-    [autoInjected(key, [...ALL], "instance")],
   );
   assert.deepEqual(
     out.map((e) => e.valueEnc),
-    ["enc(instance)", `enc(${key})`, "enc(link)"],
+    [`enc(${key})`, "enc(link)"],
   );
   assert.equal(fold(out)[key], "enc(link)");
 });
@@ -94,22 +81,6 @@ test("parity: a per-app link (old shared group) overrides the app's own var", ()
   assert.equal(fold(out)[key], "enc(link)");
 });
 
-test("instance globals apply to every app and sit lowest", () => {
-  const key = "X";
-  const out = resolveEnvEntries(
-    "production",
-    APP,
-    [envVar(key, ["production"])],
-    [],
-    [autoInjected(key, ["production"], "instance")],
-  );
-  assert.deepEqual(
-    out.map((e) => e.valueEnc),
-    ["enc(instance)", `enc(${key})`],
-  );
-  assert.equal(fold(out)[key], `enc(${key})`);
-});
-
 test("within the shared layer, the later entry wins on a key collision", () => {
   const out = resolveEnvEntries(
     "production",
@@ -123,24 +94,18 @@ test("within the shared layer, the later entry wins on a key collision", () => {
   assert.equal(fold(out)["K"], "enc(newer)");
 });
 
-test("omitting the auto-injected layer defaults to app-own + shared", () => {
-  const vars = [envVar("X", ["production"])];
-  assert.deepEqual(keys(resolveEnvEntries("production", APP, vars, [])), ["X"]);
-});
-
 test("a preview override beats the app's own var AND a linked shared var", () => {
   const out = resolveEnvEntries(
     "preview",
     APP,
     [envVar("DATABASE_URL", ["production", "preview"])],
     [shared("DATABASE_URL", ["production", "preview"], "team-default")],
-    [autoInjected("DATABASE_URL", ["production", "preview"], "instance")],
     [{ key: "DATABASE_URL", valueEnc: "enc(scratch)", type: "plain" as const }],
   );
   assert.equal(fold(out)["DATABASE_URL"], "enc(scratch)");
   assert.deepEqual(
     out.map((e) => e.valueEnc),
-    ["enc(instance)", "enc(DATABASE_URL)", "enc(team-default)", "enc(scratch)"],
+    ["enc(DATABASE_URL)", "enc(team-default)", "enc(scratch)"],
   );
 });
 
@@ -148,7 +113,6 @@ test("an override can introduce a key that exists nowhere else", () => {
   const out = resolveEnvEntries(
     "preview",
     APP,
-    [],
     [],
     [],
     [{ key: "PREVIEW_ONLY", valueEnc: "enc(v)", type: "plain" as const }],
@@ -162,7 +126,6 @@ test("overrides NEVER reach production, even when supplied", () => {
     APP,
     [envVar("DATABASE_URL", ["production", "preview"])],
     [],
-    [],
     [{ key: "DATABASE_URL", valueEnc: "enc(scratch)", type: "plain" as const }],
   );
   assert.equal(fold(out)["DATABASE_URL"], "enc(DATABASE_URL)");
@@ -172,7 +135,7 @@ test("omitting overrides leaves every existing caller byte-identical", () => {
   const vars = [envVar("X", ["production", "preview"])];
   const sharedVars = [shared("Y", ["production", "preview"], "s")];
   assert.deepEqual(
+    resolveEnvEntries("preview", APP, vars, sharedVars),
     resolveEnvEntries("preview", APP, vars, sharedVars, []),
-    resolveEnvEntries("preview", APP, vars, sharedVars, [], []),
   );
 });

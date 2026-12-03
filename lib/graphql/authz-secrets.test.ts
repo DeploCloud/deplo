@@ -75,7 +75,7 @@ beforeEach(async () => {
       key: "SHARED_KEY",
       value: SHARED_SECRET,
       type: "secret",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     });

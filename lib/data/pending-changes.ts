@@ -4,11 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import {
-  sharedEnvVars as varsTable,
-  sharedEnvVarApps as appJunction,
-  sharedEnvVarTeams as teamJunction,
-} from "../db/schema/control-plane/env-vars";
+import { sharedEnvVarApps as appJunction } from "../db/schema/control-plane/env-vars";
 import { nowIso } from "../ids";
 import { requireAppCapability } from "./node-access";
 
@@ -34,24 +30,6 @@ export async function markPendingChangesForSharedVar(
           .select({ id: appJunction.appId })
           .from(appJunction)
           .where(eq(appJunction.varId, varId)),
-      ),
-    );
-  const auto = await db
-    .select({ autoInject: varsTable.autoInject })
-    .from(varsTable)
-    .where(eq(varsTable.id, varId))
-    .limit(1);
-  if (!auto[0]?.autoInject) return;
-  await db
-    .update(appsTable)
-    .set({ pendingChangesAt: nowIso() })
-    .where(
-      inArray(
-        appsTable.teamId,
-        db
-          .select({ id: teamJunction.teamId })
-          .from(teamJunction)
-          .where(eq(teamJunction.varId, varId)),
       ),
     );
 }

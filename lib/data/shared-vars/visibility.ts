@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, exists, inArray, or } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -14,22 +14,9 @@ import {
 } from "../../db/schema/control-plane/env-vars";
 import type { EnvTarget, SharedVar } from "../../types/env";
 
-// Every READ uses this; a write keeps its own eq(teamId), because seeing is not editing (ADR-0027).
+// A shared variable belongs to one team and is seen by that team only (ADR-0051).
 export function visibleTo(teamId: string) {
-  return or(
-    eq(varsTable.teamId, teamId),
-    exists(
-      getDb()
-        .select({ one: teamJunction.varId })
-        .from(teamJunction)
-        .where(
-          and(
-            eq(teamJunction.varId, varsTable.id),
-            eq(teamJunction.teamId, teamId),
-          ),
-        ),
-    ),
-  );
+  return eq(varsTable.teamId, teamId);
 }
 
 export async function loadVisibleToTeam(teamId: string): Promise<SharedVar[]> {
@@ -97,11 +84,7 @@ async function stitch(
     (a) => a.varId,
     (a) => a.appId,
   );
-  const teamsBy = group(
-    teams,
-    (t) => t.varId,
-    (t) => t.teamId,
-  );
+  const teamWide = new Set(teams.map((t) => t.varId));
   return rows.map((r) => ({
     id: r.id,
     teamId: r.teamId,
@@ -109,8 +92,7 @@ async function stitch(
     valueEnc: r.valueEnc,
     type: r.type as "plain" | "secret",
     note: r.note,
-    teamIds: teamsBy.get(r.id) ?? [],
-    autoInject: r.autoInject,
+    teamWide: teamWide.has(r.id),
     environmentIds: envsBy.get(r.id) ?? [],
     projectIds: projsBy.get(r.id) ?? [],
     appIds: appsBy.get(r.id) ?? [],
@@ -147,12 +129,9 @@ export function reachableFromApp(
     appIds: string[];
     projectIds: string[];
     environmentIds: string[];
-    autoInject: boolean;
-    teamIds: string[];
   },
   app: {
     appId: string;
-    teamId: string;
     projectId: string | null;
     environmentId: string | null;
   },
@@ -160,8 +139,6 @@ export function reachableFromApp(
   return (
     v.appIds.includes(app.appId) ||
     (app.projectId != null && v.projectIds.includes(app.projectId)) ||
-    (app.environmentId != null &&
-      v.environmentIds.includes(app.environmentId)) ||
-    (v.autoInject && v.teamIds.includes(app.teamId))
+    (app.environmentId != null && v.environmentIds.includes(app.environmentId))
   );
 }

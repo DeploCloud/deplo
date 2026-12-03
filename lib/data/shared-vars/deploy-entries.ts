@@ -8,7 +8,6 @@ import {
   sharedEnvVars as varsTable,
   sharedEnvVarTargets as targetsTable,
   sharedEnvVarApps as appJunction,
-  sharedEnvVarTeams as teamJunction,
 } from "../../db/schema/control-plane/env-vars";
 import { ALL_ENV_TARGETS } from "../../types/env";
 import type { EnvTarget } from "../../types/env";
@@ -85,21 +84,5 @@ export async function loadSharedVarsForApp(
       .from(varsTable)
       .innerJoin(appJunction, eq(appJunction.varId, varsTable.id))
       .where(and(visibleTo(teamId), eq(appJunction.appId, appId))),
-  );
-}
-
-export async function loadAutoInjectedVarsForApp(
-  appId: string,
-): Promise<SharedVarEntry[]> {
-  const teamId = await teamOfApp(appId);
-  if (!teamId) return [];
-  return toEntries(
-    await getDb()
-      .select(DEPLOY_COLUMNS)
-      .from(varsTable)
-      .innerJoin(teamJunction, eq(teamJunction.varId, varsTable.id))
-      .where(
-        and(eq(varsTable.autoInject, true), eq(teamJunction.teamId, teamId)),
-      ),
   );
 }

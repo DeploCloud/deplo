@@ -13,9 +13,9 @@ const SCOPES: {
 }[] = [
   {
     id: "team",
-    title: "Teams",
+    title: "This team",
     blurb:
-      "Offered to every app in the teams you pick. Pick one and each app still adds it explicitly; pick two or more and it is added to all of them.",
+      "Suggested to every app in this team - each app still adds it explicitly.",
     icon: Users,
   },
   {

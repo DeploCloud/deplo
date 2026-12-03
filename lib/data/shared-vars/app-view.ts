@@ -20,7 +20,7 @@ import {
   loadVisibleToTeam,
   reachableFromApp,
 } from "./visibility";
-import { authorIds, shownValue, teamNames } from "./display";
+import { authorIds, shownValue } from "./display";
 
 export type SharedVarScope = "teamWide" | "environment" | "project";
 
@@ -45,8 +45,6 @@ export interface AppSharedVarDTO {
   targets: EnvTarget[];
   linked: boolean;
   inScope: boolean;
-  autoInject: boolean;
-  ownerTeamName: string | null;
   scope: SharedVarScope | null;
   updatedBy: VarAuthor | null;
   updatedAt: string;
@@ -62,19 +60,16 @@ export async function listSharedVarsForApp(
   const vars = (await reachesWholeTeam())
     ? all
     : all.filter((v) =>
-        reachableFromApp(v, { appId, teamId, projectId, environmentId }),
+        reachableFromApp(v, { appId, projectId, environmentId }),
       );
-  const [authors, teams] = await Promise.all([
-    loadUserIdentities(authorIds(vars)),
-    teamNames(vars),
-  ]);
+  const authors = await loadUserIdentities(authorIds(vars));
   return vars
     .map((v) => {
       const byProject = projectId != null && v.projectIds.includes(projectId);
       const byOwnEnv =
         environmentId != null && v.environmentIds.includes(environmentId);
       const linked = v.appIds.includes(appId);
-      const teamWide = v.teamIds.includes(teamId);
+      const teamWide = v.teamWide;
       const inScope = teamWide || byProject || byOwnEnv;
       return {
         id: v.id,
@@ -86,8 +81,6 @@ export async function listSharedVarsForApp(
         targets: sanitizeTargets(v.targets),
         linked,
         inScope,
-        autoInject: v.autoInject && teamWide,
-        ownerTeamName: v.teamId ? (teams.get(v.teamId)?.name ?? null) : null,
         scope: scopeFor({ byOwnEnv, byProject, teamWide }),
         updatedBy: authorOf(v.updatedByUserId ?? v.createdByUserId, authors),
         updatedAt: v.updatedAt,

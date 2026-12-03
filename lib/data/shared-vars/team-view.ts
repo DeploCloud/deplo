@@ -1,22 +1,12 @@
 import "server-only";
 
-import {
-  isInstanceAdmin,
-  requireCapability,
-  requireTeamWide,
-} from "../../membership";
+import { requireCapability, requireTeamWide } from "../../membership";
 import { authorOf, loadUserIdentities } from "../user-identity";
 import { sanitizeTargets } from "../../types/env";
 import type { EnvTarget } from "../../types/env";
 import type { VarAuthor } from "../../types/identity";
 import { loadVisibleToTeam } from "./visibility";
-import {
-  authorIds,
-  shownValue,
-  teamLookups,
-  teamNames,
-  type SharedVarTeamRef,
-} from "./display";
+import { authorIds, shownValue, teamLookups } from "./display";
 
 export interface SharedVarDTO {
   id: string;
@@ -27,11 +17,6 @@ export interface SharedVarDTO {
   note: string | null;
   targets: EnvTarget[];
   teamWide: boolean;
-  teamIds: string[];
-  teams: SharedVarTeamRef[];
-  autoInject: boolean;
-  ownerTeam: SharedVarTeamRef | null;
-  editable: boolean;
   environmentIds: string[];
   projectIds: string[];
   appIds: string[];
@@ -51,25 +36,15 @@ function present<T>(x: T | undefined): x is T {
 export async function listSharedVars(): Promise<SharedVarDTO[]> {
   await requireTeamWide("shared variables");
   const { teamId } = await requireCapability("manage_env");
-  const [vars, lookups, admin] = await Promise.all([
+  const [vars, lookups] = await Promise.all([
     loadVisibleToTeam(teamId),
     teamLookups(teamId),
-    isInstanceAdmin(),
   ]);
-  const [authors, teams] = await Promise.all([
-    loadUserIdentities(authorIds(vars)),
-    teamNames(vars),
-  ]);
+  const authors = await loadUserIdentities(authorIds(vars));
   return vars
     .sort((a, b) => a.key.localeCompare(b.key))
     .map((v) => {
-      const editable = v.teamId === teamId || (v.teamId === null && admin);
-      const environmentIds = editable ? v.environmentIds : [];
-      const projectIds = editable ? v.projectIds : [];
-      const appIds = editable ? v.appIds : [];
-      const teamIds = editable
-        ? v.teamIds
-        : v.teamIds.filter((id) => id === teamId);
+      const { environmentIds, projectIds, appIds } = v;
       return {
         id: v.id,
         key: v.key,
@@ -78,12 +53,7 @@ export async function listSharedVars(): Promise<SharedVarDTO[]> {
         type: v.type,
         note: v.note,
         targets: sanitizeTargets(v.targets),
-        teamWide: v.teamIds.includes(teamId),
-        teamIds,
-        teams: teamIds.map((id) => teams.get(id)).filter(present),
-        autoInject: v.autoInject,
-        ownerTeam: v.teamId ? (teams.get(v.teamId) ?? null) : null,
-        editable,
+        teamWide: v.teamWide,
         environmentIds,
         projectIds,
         appIds,

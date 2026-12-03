@@ -59,7 +59,6 @@ import type { TeamEnvironment } from "@/lib/data/environments";
 import type {
   AppRef,
   ProjectRef,
-  TeamRef,
 } from "@/components/env/shared-var-wizard/types";
 
 export function EnvManager({
@@ -72,7 +71,6 @@ export function EnvManager({
   apps,
   projects,
   environments,
-  teams,
   composeKeys = [],
   loading = false,
 }: {
@@ -85,7 +83,6 @@ export function EnvManager({
   apps: AppRef[];
   projects: ProjectRef[];
   environments: TeamEnvironment[];
-  teams: TeamRef[];
   composeKeys?: string[];
   loading?: boolean;
 }) {
@@ -191,9 +188,9 @@ export function EnvManager({
     });
   }
 
-  // The vars this app opted into (ADR-0012) plus the ones injected with no opt-in (ADR-0027).
+  // The vars this app opted into (ADR-0012).
   const appliedShared = React.useMemo(
-    () => sharedVars.filter((v) => v.linked || v.autoInject),
+    () => sharedVars.filter((v) => v.linked),
     [sharedVars],
   );
 
@@ -324,11 +321,10 @@ export function EnvManager({
             });
           for (const id of ids) {
             const row = shownRows.find((row) => rowKey(row) === id);
-            if (row?.kind === "standalone" || (row && !row.autoInject))
-              remove(id);
+            if (row) remove(id);
           }
         }}
-        removeConsequence="App variables are deleted. Shared variables are only unlinked here; automatically shared values still arrive. .env.example names leave the list."
+        removeConsequence="App variables are deleted. Shared variables are only unlinked here. .env.example names leave the list."
       >
         {!hasVars ? (
           <EmptyState
@@ -388,11 +384,7 @@ export function EnvManager({
                   open={opened.has(rowKey(row))}
                   onToggle={() => toggleOpen(rowKey(row))}
                   appId={appId}
-                  editable={detailsById.get(row.id)?.editable !== false}
-                  manageable={
-                    canCreateShared &&
-                    detailsById.get(row.id)?.editable !== false
-                  }
+                  manageable={canCreateShared}
                   composeSetsIt={composeKeys.includes(row.key)}
                   onRemoved={() => remove(rowKey(row))}
                   onRestored={() => restore(rowKey(row))}
@@ -417,7 +409,6 @@ export function EnvManager({
         apps={apps}
         projects={projects}
         environments={environments}
-        teams={teams}
       />
       <ConfirmAction
         open={deleteId !== null}

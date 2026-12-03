@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -8,23 +8,14 @@ import {
   sharedEnvVars as varsTable,
   sharedEnvVarEnvironments as envJunction,
   sharedEnvVarProjects as projJunction,
-  sharedEnvVarApps as appJunction,
-  sharedEnvVarTeams as teamJunction,
 } from "../../db/schema/control-plane/env-vars";
-import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import {
   projects as projectsTable,
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
-import { assertUser, getCurrentUser } from "../../auth/current-user";
+import { getCurrentUser } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
-import {
-  holdsTeamWideCapability,
-  isInstanceAdmin,
-  requireCapability,
-  requireTeamWide,
-  teamsForUser,
-} from "../../membership";
+import { requireCapability, requireTeamWide } from "../../membership";
 import { recordActivity } from "../activity";
 import { markPendingChangesForSharedVar } from "../pending-changes";
 import { requireAppCapability } from "../node-access";
@@ -47,11 +38,7 @@ import {
   replaceTeams,
 } from "./junctions";
 
-function ownedBy(teamId: string, admin: boolean) {
-  return admin
-    ? or(eq(varsTable.teamId, teamId), isNull(varsTable.teamId))
-    : eq(varsTable.teamId, teamId);
-}
+const ownedBy = (teamId: string) => eq(varsTable.teamId, teamId);
 
 export async function saveSharedVar(input: {
   id?: string;
@@ -59,7 +46,7 @@ export async function saveSharedVar(input: {
   value: string;
   type: "plain" | "secret";
   targets?: EnvTarget[];
-  teamIds: string[];
+  teamWide: boolean;
   environmentIds: string[];
   projectIds: string[];
   appIds?: string[];
@@ -69,15 +56,8 @@ export async function saveSharedVar(input: {
   await requireTeamWide("shared variables");
   const { teamId, userId } = await requireCapability("manage_env");
   const user = (await getCurrentUser())!;
-  const teamIds = [...new Set(input.teamIds)];
+  const teamIds = input.teamWide ? [teamId] : [];
   const reach = await currentReach(input.id);
-  for (const t of teamIds) {
-    // Skipped for a team it already reaches: re-asking made an instance-wide variable unsavable by most admins.
-    if (t === teamId || reach.teams.includes(t)) continue;
-    if (!(await holdsTeamWideCapability(t, "manage_env")))
-      throw new Error("Team not found");
-  }
-  const adminHere = await isInstanceAdmin();
   const key = input.key.trim();
   if (!KEY_RE.test(key)) throw new Error("Invalid variable name");
   const note = input.note === undefined ? undefined : noteInput(input.note);
@@ -91,10 +71,6 @@ export async function saveSharedVar(input: {
   const appIds = input.appIds
     ? await filterTeamApps(teamId, input.appIds)
     : undefined;
-  const autoInject = teamIds.length > 1;
-  const lostTeams = reach.teams.filter(
-    (t) => t !== teamId && !teamIds.includes(t),
-  );
   const storedLinks = await currentAppLinks(teamId, input.id);
 
   if (appIds) {
@@ -120,7 +96,7 @@ export async function saveSharedVar(input: {
     reach.projects.length === 0 &&
     storedLinks.length === 0;
   if (reachesNothing && !stranded)
-    throw new Error("Share with at least one app, project, or team");
+    throw new Error("Share with at least one app, project, or the team");
 
   if (!input.id) {
     const same = (a: string[], b: string[]) =>
@@ -128,39 +104,28 @@ export async function saveSharedVar(input: {
     const twin = (await loadVisibleToTeam(teamId)).find(
       (v) =>
         v.key === key &&
-        v.teamId === teamId &&
-        same(v.teamIds, teamIds) &&
+        v.teamWide === input.teamWide &&
         same(v.environmentIds, environmentIds) &&
         same(v.projectIds, projectIds) &&
         same(v.appIds, appIds ?? []),
     );
     if (twin)
       throw new Error(
-        `${key} is already shared with the same apps, projects and teams`,
+        `${key} is already shared with the same apps and projects`,
       );
   }
 
   const keepValue = input.value === MASK;
   let savedId = input.id ?? "";
-  const authorTeamName =
-    (
-      await getDb()
-        .select({ name: teamsTable.name })
-        .from(teamsTable)
-        .where(eq(teamsTable.id, teamId))
-        .limit(1)
-    )[0]?.name ?? "another team";
 
   await getDb().transaction(async (tx) => {
     if (input.id) {
-      const owned = ownedBy(teamId, adminHere);
+      const owned = ownedBy(teamId);
       const existing = await tx
         .select({
           id: varsTable.id,
           key: varsTable.key,
           type: varsTable.type,
-          teamId: varsTable.teamId,
-          autoInject: varsTable.autoInject,
         })
         .from(varsTable)
         .where(and(eq(varsTable.id, input.id), owned))
@@ -178,10 +143,6 @@ export async function saveSharedVar(input: {
           ...(keepValue ? {} : { valueEnc: encryptSecret(input.value) }),
           type: input.type,
           ...(note !== undefined && { note }),
-          // ADR-0027 §4: the stored column, never the count - a reach row lost to a cascade must not disarm it on the next save.
-          autoInject:
-            teamIds.length > 1 ||
-            (existing[0].autoInject && lostTeams.length === 0),
           updatedByUserId: userId,
           updatedAt: nowIso(),
         })
@@ -191,22 +152,6 @@ export async function saveSharedVar(input: {
       await tx.delete(projJunction).where(eq(projJunction.varId, input.id));
       await insertScopeChildren(tx, input.id, environmentIds, projectIds);
       await replaceTeams(tx, input.id, teamIds);
-      if (lostTeams.length > 0) {
-        const theirs = await tx
-          .select({ id: appsTable.id })
-          .from(appsTable)
-          .where(inArray(appsTable.teamId, lostTeams));
-        if (theirs.length > 0)
-          await tx.delete(appJunction).where(
-            and(
-              eq(appJunction.varId, input.id),
-              inArray(
-                appJunction.appId,
-                theirs.map((r) => r.id),
-              ),
-            ),
-          );
-      }
       await replaceAppLinks(tx, input.id, appIds, storedLinks);
       savedId = input.id;
     } else {
@@ -219,7 +164,6 @@ export async function saveSharedVar(input: {
         valueEnc: encryptSecret(input.value),
         type: input.type,
         note: note ?? null,
-        autoInject,
         createdByUserId: userId,
         updatedByUserId: userId,
         createdAt: now,
@@ -232,17 +176,13 @@ export async function saveSharedVar(input: {
       savedId = id;
     }
   });
-  const verb = input.id ? "Updated" : "Created";
-  for (const t of new Set([teamId, ...teamIds]))
-    await recordActivity(
-      "env",
-      t === teamId
-        ? `${verb} shared variable ${key}`
-        : `${verb} shared variable ${key}, shared from ${authorTeamName}`,
-      user.name,
-      null,
-      t,
-    );
+  await recordActivity(
+    "env",
+    `${input.id ? "Updated" : "Created"} shared variable ${key}`,
+    user.name,
+    null,
+    teamId,
+  );
   await markPendingChangesForSharedVar(savedId);
   return savedId;
 }
@@ -255,7 +195,7 @@ export async function setSharedVarNote(
   await requireTeamWide("shared variables");
   const { teamId } = await requireCapability("manage_env");
   const note = noteInput(raw);
-  const owned = ownedBy(teamId, await isInstanceAdmin());
+  const owned = ownedBy(teamId);
   const [existing] = await getDb()
     .select({ key: varsTable.key, note: varsTable.note })
     .from(varsTable)
@@ -282,7 +222,7 @@ export async function setSharedVarNote(
 export async function makeSharedVarSecret(id: string): Promise<void> {
   await requireTeamWide("shared variables");
   const { teamId, userId } = await requireCapability("manage_env");
-  const owned = ownedBy(teamId, await isInstanceAdmin());
+  const owned = ownedBy(teamId);
   const [existing] = await getDb()
     .select({ id: varsTable.id })
     .from(varsTable)
@@ -296,20 +236,14 @@ export async function makeSharedVarSecret(id: string): Promise<void> {
     .returning({ key: varsTable.key });
   if (!changed.length) return;
   await markPendingChangesForSharedVar(id);
-  const reached = await getDb()
-    .select({ teamId: teamJunction.teamId })
-    .from(teamJunction)
-    .where(eq(teamJunction.varId, id));
   const user = (await getCurrentUser())!;
-  for (const target of new Set([teamId, ...reached.map((row) => row.teamId)])) {
-    await recordActivity(
-      "env",
-      `Made shared variable ${changed[0].key} secret`,
-      user.name,
-      null,
-      target,
-    );
-  }
+  await recordActivity(
+    "env",
+    `Made shared variable ${changed[0].key} secret`,
+    user.name,
+    null,
+    teamId,
+  );
 }
 
 // A migration moving a variable it created onto the address its app landed on; its reach stays as it is.
@@ -344,29 +278,24 @@ export async function deleteSharedVar(id: string): Promise<void> {
   await requireTeamWide("shared variables");
   const { teamId } = await requireCapability("manage_env");
   const user = (await getCurrentUser())!;
-  const owned = ownedBy(teamId, await isInstanceAdmin());
+  const owned = ownedBy(teamId);
   const rows = await getDb()
     .select({ key: varsTable.key })
     .from(varsTable)
     .where(and(eq(varsTable.id, id), owned))
     .limit(1);
   if (!rows[0]) throw new Error("Not found");
-  const reached = await getDb()
-    .select({ teamId: teamJunction.teamId })
-    .from(teamJunction)
-    .where(eq(teamJunction.varId, id));
   await markPendingChangesForSharedVar(id);
   await getDb()
     .delete(varsTable)
     .where(and(eq(varsTable.id, id), owned));
-  for (const t of new Set([teamId, ...reached.map((r) => r.teamId)]))
-    await recordActivity(
-      "env",
-      `Deleted shared variable ${rows[0].key}`,
-      user.name,
-      null,
-      t,
-    );
+  await recordActivity(
+    "env",
+    `Deleted shared variable ${rows[0].key}`,
+    user.name,
+    null,
+    teamId,
+  );
 }
 
 async function filterTeamEnvironments(
@@ -414,17 +343,4 @@ async function filterTeamApps(
     .from(appsTable)
     .where(and(inArray(appsTable.id, unique), eq(appsTable.teamId, teamId)));
   return rows.map((r) => r.id);
-}
-
-export async function listSharedVarTeams(): Promise<
-  { id: string; name: string; avatarUrl: string | null }[]
-> {
-  const user = await assertUser();
-  const teams = await teamsForUser(user.id);
-  const allowed = await Promise.all(
-    teams.map((t) => holdsTeamWideCapability(t.id, "manage_env")),
-  );
-  return teams
-    .filter((_, i) => allowed[i])
-    .map((t) => ({ id: t.id, name: t.name, avatarUrl: t.avatarUrl }));
 }

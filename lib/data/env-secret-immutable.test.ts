@@ -167,7 +167,7 @@ const sharedSecret = () =>
       key: "STRIPE_KEY",
       value: "sk_live",
       type: "secret",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
     }),
@@ -180,7 +180,7 @@ test("saveSharedVar refuses a value, key or type change on a secret", async () =
     key: "STRIPE_KEY",
     value: MASK,
     type: "secret" as const,
-    teamIds: [TEAM_A],
+    teamWide: true,
     environmentIds: [],
     projectIds: [],
   };
@@ -213,7 +213,7 @@ test("but a secret can still be RE-SHARED - that never exposes it", async () => 
       key: "STRIPE_KEY",
       value: MASK,
       type: "secret",
-      teamIds: [],
+      teamWide: false,
       environmentIds: [],
       projectIds: [],
       appIds: [APP],
@@ -224,32 +224,6 @@ test("but a secret can still be RE-SHARED - that never exposes it", async () => 
   assert.deepEqual(v!.appIds, [APP]);
   assert.equal(v!.type, "secret");
   assert.equal(v!.masked, true);
-});
-
-test("an INSTANCE-owned secret refuses the same edit", async () => {
-  const now = new Date().toISOString();
-  await pg.exec(`
-    insert into shared_env_vars
-      (id, team_id, key, value_enc, type, auto_inject, created_at, updated_at)
-      values ('svar_ig', null, 'GLOBAL', 'x', 'secret', true, '${now}', '${now}');
-    insert into shared_env_var_teams (var_id, team_id)
-      values ('svar_ig', '${TEAM_A}');
-  `);
-  await assert.rejects(
-    () =>
-      as1(() =>
-        saveSharedVar({
-          id: "svar_ig",
-          key: "GLOBAL",
-          value: MASK,
-          type: "plain",
-          teamIds: [TEAM_A],
-          environmentIds: [],
-          projectIds: [],
-        }),
-      ),
-    /cannot be edited/i,
-  );
 });
 
 test("setPreviewEnvVar refuses to overwrite a secret override", async () => {
@@ -304,7 +278,7 @@ test("makeSharedVarSecret preserves value, targets and all reach without re-shar
       key: "SHARED",
       value: "latest",
       type: "plain",
-      teamIds: [TEAM_A],
+      teamWide: true,
       environmentIds: [],
       projectIds: [],
       appIds: [APP],
@@ -328,12 +302,11 @@ test("makeSharedVarSecret preserves value, targets and all reach without re-shar
   assert.equal(after.masked, true);
   for (const field of [
     "key",
-    "teamIds",
+    "teamWide",
     "environmentIds",
     "projectIds",
     "appIds",
     "targets",
-    "autoInject",
   ] as const) {
     assert.deepEqual(after[field], before[field], field);
   }

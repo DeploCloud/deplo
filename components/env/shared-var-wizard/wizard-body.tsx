@@ -27,12 +27,10 @@ import type {
   ProjectScope,
   ScopeId,
   StepId,
-  TeamRef,
 } from "./types";
 import { emptyRow, initialProjectScopes, initialScopes } from "./initial-state";
 import { VariableStep } from "./variable-step";
 import { ScopeStep } from "./scope-step";
-import { TeamsSection } from "./team-picker";
 import { ProjectsSection } from "./project-picker";
 import { AppsSection } from "./app-picker";
 import { Review } from "./review-step";
@@ -42,7 +40,6 @@ export function SharedVarWizardBody({
   apps,
   projects,
   environments,
-  teams,
   defaultAppIds,
   nested = false,
   onOpenChange,
@@ -51,7 +48,6 @@ export function SharedVarWizardBody({
   apps: AppRef[];
   projects: ProjectRef[];
   environments: TeamEnvironment[];
-  teams: TeamRef[];
   defaultAppIds?: string[];
   nested?: boolean;
   onOpenChange: (v: boolean) => void;
@@ -70,9 +66,6 @@ export function SharedVarWizardBody({
   const [projectScopes, setProjectScopes] = React.useState<
     Record<string, ProjectScope>
   >(() => initialProjectScopes(editing, environments));
-  const [teamIds, setTeamIds] = React.useState<string[]>(() =>
-    editing ? editing.teamIds : teams.map((t) => t.id),
-  );
   const [appIds, setAppIds] = React.useState<string[]>(
     editing?.appIds ?? defaultAppIds ?? [],
   );
@@ -96,13 +89,7 @@ export function SharedVarWizardBody({
     apps: scopes.includes("apps"),
   };
 
-  const lockedTeams = (editing?.teams ?? []).filter(
-    (t) => !teams.some((o) => o.id === t.id),
-  );
-  const teamPickerRows = teams.length + lockedTeams.length;
-
-  const needsDetails =
-    (picked.team && teamPickerRows > 1) || picked.projects || picked.apps;
+  const needsDetails = picked.projects || picked.apps;
   const steps: StepId[] = [
     "variable",
     "scope",
@@ -122,7 +109,6 @@ export function SharedVarWizardBody({
     variable: filled.length > 0 && badRows.length === 0,
     scope: scopes.length > 0,
     details:
-      (!picked.team || teamIds.length > 0) &&
       (!picked.projects || projectsReady) &&
       (!picked.apps || appIds.length > 0),
     review: true,
@@ -134,7 +120,7 @@ export function SharedVarWizardBody({
   const canSave = steps.every((s) => valid[s]);
 
   const scoped = {
-    teamIds: picked.team ? teamIds : [],
+    teamWide: picked.team,
     projectIds: picked.projects
       ? checkedProjects.filter(([, s]) => s.mode === "all").map(([id]) => id)
       : [],
@@ -270,17 +256,6 @@ export function SharedVarWizardBody({
 
             {s === "details" && (
               <div className="space-y-6">
-                {picked.team && teamPickerRows > 1 && (
-                  <TeamsSection
-                    teams={teams}
-                    locked={lockedTeams}
-                    selected={teamIds}
-                    onChange={setTeamIds}
-                  />
-                )}
-                {picked.team && teamPickerRows > 1 && picked.projects && (
-                  <hr className="border-border" />
-                )}
                 {picked.projects && (
                   <ProjectsSection
                     projects={projects}
@@ -306,8 +281,7 @@ export function SharedVarWizardBody({
               <Review
                 varKeys={filled.map((r) => r.key.trim())}
                 secret={secret}
-                teams={teams}
-                teamIds={scoped.teamIds}
+                teamWide={scoped.teamWide}
                 projects={projects}
                 environments={environments}
                 projectScopes={picked.projects ? projectScopes : {}}

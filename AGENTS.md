@@ -579,10 +579,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   `environment:` and so was readable at the `view` floor for as long as only the env pass existed.
 - **Every env layer carries its `plain`/`secret` type, and the type is REQUIRED**
   (`EnvEntryType` in `lib/deploy/env-resolve.ts`). A preview of a FORK drops every secret-typed
-  value, because the pull request's code is a stranger's; the filter reads `type`, and the two
-  loaders that did not project the column (`loadSharedVarsForApp` and the instance-global
-  one, now `loadAutoInjectedVarsForApp`) silently passed a whole team's shared secrets and
-  every cross-team secret through it. Requiredness is the guard: a new loader that forgets
+  value, because the pull request's code is a stranger's; the filter reads `type`, and a
+  loader that did not project the column (`loadSharedVarsForApp` was one) silently passed a
+  whole team's shared secrets through it. Requiredness is the guard: a new loader that forgets
   does not compile.
 - **Passwords are `scrypt$<N>$<r>$<p>$<salt>$<hash>`, async, with the cost as a stored parameter.**
   Raising `SCRYPT_PARAMS` in `lib/crypto.ts` is a one-line change: `verifyPassword` reads each

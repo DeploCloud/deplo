@@ -18,7 +18,6 @@ import { SharedVarDialog } from "@/components/env/shared-var-wizard/dialog";
 import type {
   AppRef,
   ProjectRef,
-  TeamRef,
 } from "@/components/env/shared-var-wizard/types";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -113,7 +112,6 @@ export function AllAppsEnvManager({
   apps,
   projects,
   environments,
-  teams,
   loading = false,
 }: {
   groups: AppEnvGroup[];
@@ -122,7 +120,6 @@ export function AllAppsEnvManager({
   apps: AppRef[];
   projects: ProjectRef[];
   environments: TeamEnvironment[];
-  teams: TeamRef[];
   loading?: boolean;
 }) {
   const [dialog, setDialog] = React.useState<{
@@ -140,10 +137,6 @@ export function AllAppsEnvManager({
 
   const sharedById = React.useMemo(
     () => new Map(sharedVars.map((v) => [v.id, v] as const)),
-    [sharedVars],
-  );
-  const editableSharedIds = React.useMemo(
-    () => new Set(sharedVars.filter((v) => v.editable).map((v) => v.id)),
     [sharedVars],
   );
   const projectName = React.useMemo(
@@ -406,7 +399,6 @@ export function AllAppsEnvManager({
                         const full = sharedById.get(id);
                         if (full) setSharedEditing(full);
                       }}
-                      editableSharedIds={editableSharedIds}
                       loading={loading}
                     />
                   ))}
@@ -433,7 +425,6 @@ export function AllAppsEnvManager({
           apps={apps}
           projects={projects}
           environments={environments}
-          teams={teams}
         />
       )}
       {sharedEditing && (
@@ -450,7 +441,6 @@ export function AllAppsEnvManager({
       )}
       {sharedScoping && (
         <SharedVarDialog
-          teams={teams}
           key={sharedScoping.id}
           open
           onOpenChange={(v) => !v && setSharedScoping(null)}
@@ -672,7 +662,6 @@ export function AllAppsEnvSkeleton() {
       apps={PLACEHOLDER_GROUPS.map((g) => g.app)}
       projects={PLACEHOLDER_PROJECTS}
       environments={PLACEHOLDER_ENVIRONMENTS}
-      teams={[]}
     />
   );
 }

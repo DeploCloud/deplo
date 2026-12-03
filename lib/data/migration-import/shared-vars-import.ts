@@ -103,7 +103,7 @@ export async function importSharedVars(
         key,
         value,
         type: opts.secretKeys?.includes(key) ? "secret" : "plain",
-        teamIds: opts.teamWide ? [opts.teamId] : [],
+        teamWide: opts.teamWide ?? false,
         environmentIds: opts.environmentIds,
         projectIds: opts.projectIds,
         appIds: undefined,

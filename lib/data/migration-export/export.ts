@@ -92,18 +92,18 @@ async function sharedVars(teamId: string): Promise<DeploExportSharedVar[]> {
   return (await loadVisibleToTeam(teamId)).flatMap((v) => {
     const value = tryDecryptSecret(v.valueEnc);
     if (!value.ok) return [];
-    const own = v.teamId === teamId;
     return [
       {
         key: v.key,
         value: value.value,
         secret: v.type === "secret",
         targets: v.targets,
-        teamWide: v.teamIds.includes(teamId),
-        autoInject: v.autoInject && v.teamIds.includes(teamId),
-        projectIds: own ? v.projectIds : [],
-        environmentIds: own ? v.environmentIds : [],
-        appIds: own ? v.appIds : [],
+        teamWide: v.teamWide,
+        // Older Deplos send true for a variable that reached every app; the import links it to them.
+        autoInject: false,
+        projectIds: v.projectIds,
+        environmentIds: v.environmentIds,
+        appIds: v.appIds,
       },
     ];
   });

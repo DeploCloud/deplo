@@ -9,7 +9,7 @@ export function initialScopes(
 ): ScopeId[] {
   if (!editing) return defaultAppIds?.length ? ["apps"] : [];
   const out: ScopeId[] = [];
-  if (editing.teamIds.length > 0) out.push("team");
+  if (editing.teamWide) out.push("team");
   if (editing.projectIds.length > 0 || editing.environmentIds.length > 0)
     out.push("projects");
   if (editing.appIds.length > 0) out.push("apps");

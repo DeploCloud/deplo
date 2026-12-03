@@ -107,7 +107,7 @@ export const sharedEnvVars = pgTable(
     valueEnc: text("value_enc").notNull(),
     type: text("type").notNull(),
     note: text("note"),
-    // A column, not count(teams) > 1: deleting a team cascades a junction row away and must not disarm the variable.
+    // Unread since ADR-0051: no variable reaches past its team. Kept while the rollback stable still reads it.
     autoInject: boolean("auto_inject").notNull().default(false),
     createdByUserId: text("created_by_user_id").references(() => users.id, {
       onDelete: "set null",
