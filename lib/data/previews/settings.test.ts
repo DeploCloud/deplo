@@ -86,3 +86,15 @@ test("moving the app itself stops its previews, unless they are pinned elsewhere
   );
   assert.equal((await rowOf(h.db, up.previewId!)).status, "evicted");
 });
+
+test("turning previews off closes every row, so none is listed as live", async () => {
+  await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
+  const up = await openOrSyncPreview("prj_1", PR, { actor: "o" });
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    setAppPreviewSettings("prj_1", { enabled: false }),
+  );
+  const row = await rowOf(h.db, up.previewId!);
+  assert.equal(row.state, "closed");
+  assert.equal(row.status, "idle");
+  assert.ok(row.closedAt);
+});

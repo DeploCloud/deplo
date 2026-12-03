@@ -21,6 +21,7 @@ export type PreviewCommentState =
   | { kind: "destroyed" }
   | { kind: "awaiting-approval" }
   | { kind: "evicted"; max: number }
+  | { kind: "moved" }
   | { kind: "refused"; reason: string };
 
 export function previewCommentBody(input: {
@@ -61,6 +62,11 @@ export function previewCommentBody(input: {
     case "evicted":
       table = row("Stopped", "Not deployed");
       note = `Stopped to stay within the app's limit of ${input.state.max} live previews. Redeploy it from Deplo to bring the same address back.`;
+      break;
+    case "moved":
+      table = row("Stopped", "Not deployed");
+      note =
+        "Stopped because this app's previews moved to another server. Redeploy it from Deplo to build it there.";
       break;
     case "refused":
       table = row("Not built", "Not deployed");

@@ -15,7 +15,6 @@ import { syncPreviewComment } from "../preview-comment";
 import { rehostWildcard } from "../domains";
 import { serverWildcardIp } from "../../data/servers/addresses";
 import { mapLimit } from "../../utils";
-import { PREVIEW_MAX_ACTIVE_DEFAULT, previewSettings } from "./settings";
 import { hasStack } from "./slots";
 import {
   cancelQueuedPreviewDeploys,
@@ -83,13 +82,9 @@ export async function stopPreviewsForServerChange(
       ),
     );
   const victims = rows.filter(hasStack);
-  const settings = await previewSettings(appId);
   for (const v of victims) {
     await stopPreview(v, "evicted");
-    void syncPreviewComment(v.id, {
-      kind: "evicted",
-      max: settings?.maxActive ?? PREVIEW_MAX_ACTIVE_DEFAULT,
-    });
+    void syncPreviewComment(v.id, { kind: "moved" });
   }
   const newIp = await serverWildcardIp(await getServerById(newServerId));
   for (const r of rows) {
@@ -128,14 +123,36 @@ export async function destroyPreviewsForApp(appId: string): Promise<void> {
         isNull(appPreviewsTable.tornDownAt),
       ),
     );
+  // Close every row too, or a disabled app keeps listing live previews whose stack is gone.
+  const now = nowIso();
+  await getDb()
+    .update(appPreviewsTable)
+    .set({
+      state: "closed",
+      status: "idle",
+      closedAt: sql`coalesce(${appPreviewsTable.closedAt}, ${now})`,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(appPreviewsTable.appId, appId),
+        eq(appPreviewsTable.state, "open"),
+      ),
+    );
   await mapLimit(rows, 4, async (r) => {
+    await cancelQueuedPreviewDeploys(r.id);
     await syncPreviewComment(r.id, { kind: "destroyed" });
-    await teardownOrQueue({
+    const gone = await teardownOrQueue({
       serverId: r.serverId,
       deployKey: r.deployKey,
       projectLabel: r.id,
       label: `the preview for pull request #${r.prNumber} of ${r.appName}`,
       teamId: r.teamId,
     }).catch(() => false);
+    if (gone)
+      await getDb()
+        .update(appPreviewsTable)
+        .set({ tornDownAt: nowIso() })
+        .where(eq(appPreviewsTable.id, r.id));
   });
 }

@@ -19,6 +19,7 @@ test("ready is the only state that links the preview", () => {
     { kind: "destroyed" as const },
     { kind: "awaiting-approval" as const },
     { kind: "evicted" as const, max: 3 },
+    { kind: "moved" as const },
     { kind: "refused" as const, reason: "no" },
   ]) {
     const body = previewCommentBody({ state, ...at });
@@ -35,6 +36,12 @@ test("an evicted preview says which limit stopped it and how to get it back", ()
   assert.ok(body.includes("| Stopped |"));
   assert.ok(body.includes("limit of 3"));
   assert.ok(body.includes("Redeploy"));
+});
+
+test("a preview stopped by a server move says so, not the limit", () => {
+  const body = previewCommentBody({ state: { kind: "moved" }, ...at });
+  assert.ok(body.includes("moved to another server"));
+  assert.ok(!body.includes("limit"));
 });
 
 test("the build log link is optional and never a placeholder host", () => {

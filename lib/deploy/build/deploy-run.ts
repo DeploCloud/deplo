@@ -616,7 +616,9 @@ async function runDeployment(depId: string): Promise<void> {
           const refusal = await repoCloneRefusal(repo);
           if (refusal) throw new Error(refusal);
         }
-        const cloneUrl = forkUrl ?? (await resolveCloneUrl(repo));
+        // The approved commit is also on the base repository, which reaches a private fork too.
+        const fromFork = forkUrl && !repo.installationId ? forkUrl : null;
+        const cloneUrl = fromFork ?? (await resolveCloneUrl(repo));
         // A fork builds the commit that was approved, never whatever its branch holds when the agent clones.
         const forkSha = forkUrl ? preview?.approvedSha : null;
         if (forkUrl && !forkSha)
@@ -645,8 +647,8 @@ async function runDeployment(depId: string): Promise<void> {
           depId,
           "command",
           pin
-            ? `git fetch ${forkUrl ?? repo.url} (${pin.slice(0, 7)}) [on agent]`
-            : `git clone ${forkUrl ?? repo.url} (${dep.branch}) [on agent]`,
+            ? `git fetch ${fromFork ?? repo.url} (${pin.slice(0, 7)}) [on agent]`
+            : `git clone ${fromFork ?? repo.url} (${dep.branch}) [on agent]`,
         );
         const githubToken =
           usesRailpack && !forkUrl
