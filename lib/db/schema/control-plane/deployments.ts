@@ -106,7 +106,7 @@ export const deploymentLogs = pgTable(
   (t) => [index("deployment_logs_deployment_idx").on(t.deploymentId, t.id)],
 );
 
-// A deployment's own picture, light and dark (https://deplo.build/docs/guides/deploy/deployments).
+// A deployment's own picture, light and dark (https://deplo.build/docs/guides/configure/build-settings#deployment-screenshots).
 export const deploymentScreenshots = pgTable("deployment_screenshots", {
   deploymentId: text("deployment_id")
     .primaryKey()

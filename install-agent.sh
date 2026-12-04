@@ -425,7 +425,7 @@ esac
 # An IPv6-only host needs three things set up, or nothing works: Docker's
 # networks get no way out, ghcr.io and github.com have no IPv6 address (a public
 # NAT64 carries them), and an app that dials IPv4 first needs an IPv4 to dial.
-# https://deplo.build/docs/reference/installers/install#ipv6
+# https://deplo.build/docs/reference/installers#install-deplo
 
 # The address the kernel answers the internet from, per kind. Only a routable
 # IPv6 (2000::/3) counts: a private or link-local one reaches nobody, and
@@ -689,7 +689,7 @@ clat_script() {
   sed -e "s/@ULA@/$1/" -e "s|@FALLBACK@|${2:-}|" <<'CLAT'
 #!/bin/sh
 # Written by the Deplo installer: IPv4 for an IPv6-only server, through NAT64.
-# https://deplo.build/docs/reference/installers/install#ipv6
+# https://deplo.build/docs/reference/installers#install-deplo
 set -eu
 DEV=deplo-clat
 ULA=@ULA@
@@ -1421,7 +1421,7 @@ fi
 # ------------------------------------------------------------------------------
 # A local DNS cache (CoreDNS) so container lookups are answered from cache instead
 # of hammering the upstream resolvers on every name. see
-# https://deplo.build/docs/guides/networking/dns-cache
+# https://deplo.build/docs/reference/server-requirements#dns-cache
 # Only where we can own /etc/resolv.conf as a plain file: on a systemd-resolved or
 # resolvconf host the file Docker reads is a loopback stub it discards for
 # containers (they fall back to 8.8.8.8 and bypass the cache), so there we skip.

@@ -3,7 +3,7 @@ import { deriveVolumeName, VOLUME_NAME_MAX } from "./volume-model";
 import type { VolumeMount } from "../types/container";
 
 // Every volume is data: a place the image declares, or a compose volume with no name, becomes a Volume.
-// https://deplo.build/docs/guides/data/persistent-storage#volumes-the-image-declares
+// https://deplo.build/docs/guides/configure/storage#rows-you-did-not-add
 
 /** A place Docker would give an unnamed volume. `service` null: a single-image App's one container. */
 export interface UnnamedPlace {

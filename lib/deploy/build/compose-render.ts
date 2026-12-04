@@ -38,7 +38,6 @@ import { appEnv, type PreviewEnvContext } from "./deploy-env";
 
 export type RenderComposeOptions = Parameters<typeof renderCompose>[0];
 
-// https://deplo.build/docs/concepts/what-happens-on-a-deploy
 export function renderOverlapStacks(opts: RenderComposeOptions): {
   live: string;
   standIn: string;

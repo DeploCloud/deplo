@@ -706,7 +706,7 @@ test("the settings never wait on the panel's own server, and show its proxy's na
   });
 });
 
-// https://deplo.build/docs/operations/break-glass-recovery: a panel whose address broke still reaches its own server.
+// https://deplo.build/docs/operations/recovery: a panel whose address broke still reaches its own server.
 test("`deplo recover panel-address` reaches no server: it leaves the move for the running panel", async (t) => {
   await withSelfServer(t, async () => {
     let reached = 0;

@@ -10,7 +10,7 @@ export const DEFAULT_RESTART_PROBE = {
   startPeriodS: 60,
 } as const;
 
-// https://deplo.build/docs/guides/observability/health-checks
+// https://deplo.build/docs/guides/configure/health-checks#automatic-restarts
 export function restartRuleFor(opts: {
   enabled: boolean;
   healthCheck: HealthCheck | null | undefined;

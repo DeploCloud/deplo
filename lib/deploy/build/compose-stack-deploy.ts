@@ -157,7 +157,7 @@ async function prepareComposeStack(
   };
 }
 
-// https://deplo.build/docs/advanced/replicas#compose-stacks
+// https://deplo.build/docs/guides/configure/resources-and-replicas#run-several-replicas
 function stackOverlap(
   depId: string,
   project: ComposeStackApp,

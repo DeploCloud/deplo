@@ -11,7 +11,7 @@ import { teams, users } from "./identity";
 import { servers } from "./servers";
 
 // An admin's own certificate; Deplo installs it on the servers whose domains it covers.
-// https://deplo.build/docs/advanced/custom-certificates
+// https://deplo.build/docs/operations/panel-address-and-certificates#add-a-certificate
 export const tlsCertificates = pgTable(
   "tls_certificates",
   {

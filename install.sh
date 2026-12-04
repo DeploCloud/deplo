@@ -579,7 +579,7 @@ port_holder() {
 # An IPv6-only host needs three things set up, or nothing works: Docker's
 # networks get no way out, ghcr.io and github.com have no IPv6 address (a public
 # NAT64 carries them), and an app that dials IPv4 first needs an IPv4 to dial.
-# https://deplo.build/docs/reference/installers/install#ipv6
+# https://deplo.build/docs/reference/installers#install-deplo
 
 # The address the kernel answers the internet from, per kind. Only a routable
 # IPv6 (2000::/3) counts: a private or link-local one reaches nobody, and
@@ -843,7 +843,7 @@ clat_script() {
   sed -e "s/@ULA@/$1/" -e "s|@FALLBACK@|${2:-}|" <<'CLAT'
 #!/bin/sh
 # Written by the Deplo installer: IPv4 for an IPv6-only server, through NAT64.
-# https://deplo.build/docs/reference/installers/install#ipv6
+# https://deplo.build/docs/reference/installers#install-deplo
 set -eu
 DEV=deplo-clat
 ULA=@ULA@
@@ -2529,7 +2529,7 @@ write_panel_compose
 # The host CLI. Deplo's break-glass tool lives INSIDE the panel image (there is
 # no source tree on the host to `bun run`), and nobody should have to know the
 # container's name to reach it.
-# https://deplo.build/docs/operations/break-glass-recovery
+# https://deplo.build/docs/operations/recovery
 write_deplo_cli() {
 cat > /usr/local/bin/deplo <<EOF
 #!/usr/bin/env bash

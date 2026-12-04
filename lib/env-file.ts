@@ -52,7 +52,7 @@ function noteOf(
 }
 
 // The one .env reader: the paste box, importEnv, .env.example and the migration importers.
-// see https://deplo.build/docs/guides/config/environment-variables#add-a-note
+// see https://deplo.build/docs/guides/configure/environment-variables#add-variables
 export function parseEnvFile(
   text: string | null | undefined,
   { loose = false }: { loose?: boolean } = {},

@@ -23,7 +23,7 @@ const RETAKE = /* GraphQL */ `
   }
 `;
 
-// https://deplo.build/docs/concepts/what-happens-on-a-deploy#a-picture-is-taken
+// https://deplo.build/docs/guides/configure/build-settings#deployment-screenshots
 export function DeploymentCover({
   deploymentId,
   href,

@@ -24,7 +24,7 @@ export async function securityUpdatesStatus(): Promise<SecurityUpdatesStatus> {
   };
 }
 
-// https://deplo.build/docs/guides/observability/security-updates#what-deplo-sends
+// https://deplo.build/docs/operations/anonymous-usage-statistics#security-updates
 export async function setSecurityUpdatesEnabled(
   enabled: boolean,
 ): Promise<SecurityUpdatesStatus> {

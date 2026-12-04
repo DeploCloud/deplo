@@ -33,7 +33,7 @@ import {
   type StoredCertificate,
 } from "./uses";
 
-// https://deplo.build/docs/advanced/custom-certificates
+// https://deplo.build/docs/operations/panel-address-and-certificates#add-a-certificate
 
 /** What a server's proxy needs: certificates covering a domain it serves. */
 export async function desiredCertificates(
