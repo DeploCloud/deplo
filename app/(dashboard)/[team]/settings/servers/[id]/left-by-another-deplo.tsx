@@ -1,4 +1,3 @@
-import { DocsLink } from "@/components/ui/docs-link";
 import type { LeftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 
 const counted = (n: number, word: string) =>
@@ -23,8 +22,7 @@ export function LeftByAnotherDeploNote({
   return (
     <div className="max-w-2xl space-y-1 text-sm">
       <p className="text-muted-foreground">
-        Set aside what another Deplo left on this machine.{" "}
-        <DocsLink topic="servers.anotherDeplo" />
+        Set aside what another Deplo left on this machine.
       </p>
       {apps.length > 0 && (
         <p className="text-muted-foreground">

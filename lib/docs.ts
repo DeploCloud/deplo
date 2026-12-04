@@ -8,8 +8,7 @@ export const DOCS = {
   "projects.overview": "concepts/apps-projects-and-environments",
   "deploy.sources": "guides/deploy",
   "deploy.trace": "guides/deploy#read-the-build-log",
-  "deploy.queue":
-    "troubleshooting/deploys-and-builds#a-deploy-waits-in-the-queue",
+  "deploy.queue": "operations/servers/settings#change-a-setting",
   "deploy.screenshot": "guides/configure/build-settings#deployment-screenshots",
   "deploy.replicas":
     "guides/configure/resources-and-replicas#run-several-replicas",
@@ -66,7 +65,6 @@ export const DOCS = {
     "guides/networking/automatic-dns#what-deplo-deletes",
   "domains.security":
     "guides/networking/domains-and-https#security-headers-and-cors",
-  "domains.dnsRecord": "getting-started/add-a-domain#create-an-a-record",
   "domains.noDomainYet": "getting-started/add-a-domain#no-domain-yet",
   "certificates.custom": "operations/panel-address-and-certificates",
   "certificates.customInstall":
@@ -89,8 +87,6 @@ export const DOCS = {
   "env.previewOverrides":
     "guides/configure/environment-variables#which-value-wins",
   "env.shared": "guides/configure/environment-variables",
-  "env.sharedTeams":
-    "guides/configure/environment-variables#pick-who-it-is-offered-to",
 
   "databases.overview": "guides/data/databases",
   "databases.engine": "guides/data/databases#pick-the-engine",
@@ -111,21 +107,17 @@ export const DOCS = {
   "backups.restore": "guides/data/backups-and-restore#restore",
 
   "ports.published": "guides/networking/published-ports",
-  "ports.publishedRules": "guides/networking/published-ports#good-to-know",
 
   "storage.overview": "guides/configure/storage",
   "storage.move": "guides/configure/move#move-an-app-to-another-server",
   "storage.source": "guides/configure/storage#fill-in-the-source",
   "storage.mountPath": "guides/configure/storage#set-the-path-inside-the-app",
   "storage.container": "guides/configure/storage#set-the-path-inside-the-app",
-  "storage.bindOptions": "guides/configure/storage",
 
   "logs.overview": "guides/observability/logs",
   "logs.where": "guides/observability/logs#where-to-look",
   "logs.retention": "operations/instance-administration#instance-settings",
   "health.overview": "guides/configure/health-checks",
-  "health.timings": "guides/configure/health-checks#set-the-timings-then-save",
-  "health.verdict": "guides/configure/health-checks#reading-the-result",
   "monitoring.overview": "guides/observability/monitoring",
   "monitoring.saveMetrics":
     "operations/instance-administration#instance-settings",
@@ -145,7 +137,7 @@ export const DOCS = {
   "team.registrationLink": "guides/team/members#get-the-link",
   "team.limitedAccess": "guides/team/members#roles",
   "team.activity": "guides/team/activity",
-  "team.transfers": "guides/configure/move",
+  "team.transfers": "guides/configure/move#move-to-another-team",
   "team.security": "guides/team/account-security",
   "team.password": "guides/team/account-security#change-your-password",
   "team.twoFactor": "guides/team/account-security#two-factor-authentication",
@@ -166,17 +158,11 @@ export const DOCS = {
 
   "servers.overview": "operations/servers/settings",
   "servers.add": "operations/servers/add-a-server",
-  "servers.address": "operations/servers/add-a-server#name-it",
-  "servers.connectedFrom":
-    "operations/servers/add-a-server#open-ports-80-and-443",
   "servers.role": "operations/servers/add-a-server#choose-what-its-for",
   "servers.readiness": "operations/servers/add-a-server#check-readiness",
   "servers.teams": "operations/servers/add-a-server#let-teams-use-it",
-  "servers.anotherDeplo":
-    "troubleshooting/servers-and-agents#a-server-is-stuck-provisioning",
-  "servers.cleanup": "operations/servers/cleanup",
   "servers.remove": "operations/remove-a-server-or-uninstall",
-  "servers.maintenance": "operations/servers/settings",
+  "servers.maintenance": "operations/servers/settings#server-actions",
   "servers.advanced": "operations/servers/settings#server-actions",
   "servers.generatedAddresses":
     "operations/servers/settings#free-domains-point-at",
@@ -184,7 +170,8 @@ export const DOCS = {
   "registries.add": "guides/deploy/docker-image#private-images",
 
   "compose.overview": "guides/deploy/compose",
-  "network.isolation": "concepts/apps-projects-and-environments",
+  "network.isolation":
+    "concepts/apps-projects-and-environments#which-apps-can-reach-each-other",
   "network.isolationClash":
     "guides/deploy/compose#what-deplo-changes-or-refuses",
   "network.isolationSweep":
@@ -212,8 +199,6 @@ export const DOCS = {
     "guides/integrations/mcp-server#connect-claude-or-chatgpt-on-the-web",
   "mcp.overview": "guides/integrations/mcp-server",
   "mcp.connect": "guides/integrations/mcp-server#connect-an-agent",
-  "mcp.clients":
-    "guides/integrations/mcp-server#see-and-remove-connected-agents",
 
   "instance.admin": "operations/instance-administration",
   "instance.users": "operations/instance-administration#add-a-user",

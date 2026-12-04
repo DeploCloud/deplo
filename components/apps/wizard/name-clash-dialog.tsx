@@ -59,7 +59,7 @@ export function NameClashDialog({
         <p className="text-xs text-muted-foreground">
           Everything in the stack that used a renamed service follows it. Prefer
           your own names? Cancel and edit the stack under Advanced.{" "}
-          <DocsLink topic="network.isolation" />
+          <DocsLink topic="network.isolationClash" />
         </p>
         <DialogFooter>
           <Button
