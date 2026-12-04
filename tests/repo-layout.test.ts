@@ -32,7 +32,6 @@ const ROOT: Record<string, string> = {
   ".prettierrc.json": "prettier",
   "AGENTS.md": "agents read it at the root",
   "CLAUDE.md": "agents read it at the root",
-  "CONTEXT.md": "the glossary skills look for at the root",
   Dockerfile: "docker build and docker-image.yml",
   LICENSE: "GitHub detects the license only here",
   "README.md": "GitHub",
@@ -42,7 +41,6 @@ const ROOT: Record<string, string> = {
   "components.json": "shadcn",
   "docker-compose.yml":
     "builds from the Dockerfile beside it; the install docs cite it",
-  docs: "ADRs and agent docs",
   "drizzle.config.ts": "drizzle-kit",
   "eslint.config.mjs": "eslint",
   "install-agent.sh": "kept beside install.sh",
@@ -264,8 +262,7 @@ test("every script in scripts/ is run by something", () => {
       f === "package.json" ||
       f === "Dockerfile" ||
       f === "AGENTS.md" ||
-      /^\.github\/.+\.(ya?ml|md)$/.test(f) ||
-      /^docs\/.+\.md$/.test(f),
+      /^\.github\/.+\.(ya?ml|md)$/.test(f),
   )
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");
