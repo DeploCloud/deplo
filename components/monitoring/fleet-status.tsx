@@ -4,11 +4,13 @@ import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
+import { WhatCanIDo } from "@/components/ui/what-can-i-do";
 import {
   StatusMark,
   type StatusTone,
 } from "@/components/monitoring/status-mark";
 import type { FleetRow } from "@/components/monitoring/fleet-list";
+import type { DocsTopic } from "@/lib/docs";
 import type { ServerStatus } from "@/lib/types/server";
 import { serverLabel } from "@/lib/utils";
 
@@ -16,10 +18,48 @@ import { serverLabel } from "@/lib/utils";
 const ATTENTION_PCT = 90;
 const SHOWN = 3;
 
+type ProblemKind = "offline" | "disk" | "memory" | "cpu";
+
 export interface FleetProblem {
   id: string;
+  kind: ProblemKind;
   text: string;
 }
+
+const HELP: Record<ProblemKind, { docs: DocsTopic; tip: React.ReactNode }> = {
+  offline: {
+    docs: "troubleshooting.serverOffline",
+    tip: "The machine is off or lost its internet. Start or reconnect it: it comes back on its own.",
+  },
+  disk: {
+    docs: "troubleshooting.serverDisk",
+    tip: (
+      <>
+        An admin opens the server, picks <strong>Disk</strong> and clicks{" "}
+        <strong>Clean up</strong>. Still full? Remove data you no longer need,
+        or grow the disk.
+      </>
+    ),
+  },
+  memory: {
+    docs: "troubleshooting.serverMemory",
+    tip: (
+      <>
+        Open the server and pick <strong>Memory</strong> to find the app. Give
+        it a memory limit, move it to another server, or add memory.
+      </>
+    ),
+  },
+  cpu: {
+    docs: "troubleshooting.serverBusy",
+    tip: (
+      <>
+        A build keeps it busy for a minute. If it lasts, open the server and
+        pick <strong>CPU</strong> to find the app, then limit or move it.
+      </>
+    ),
+  },
+};
 
 type StatusServer = { id: string; name: string; status: ServerStatus };
 
@@ -32,24 +72,36 @@ export function fleetProblems(
   for (const s of servers) {
     const name = serverLabel(s);
     if (s.status === "offline" || s.status === "error") {
-      found.push({ id: s.id, text: `${name} is offline`, rank: Infinity });
+      found.push({
+        id: s.id,
+        kind: "offline",
+        text: `${name} is offline`,
+        rank: Infinity,
+      });
       continue;
     }
     const row = rows[s.id];
     if (!row || row.ts <= 0) continue;
-    const worst = [
-      { v: row.diskPct, text: "is almost out of disk" },
-      { v: row.memPct, text: "is low on memory" },
-      { v: row.cpu, text: "is very busy" },
-    ]
+    const worst = (
+      [
+        { v: row.diskPct, kind: "disk", text: "is almost out of disk" },
+        { v: row.memPct, kind: "memory", text: "is low on memory" },
+        { v: row.cpu, kind: "cpu", text: "is very busy" },
+      ] as const
+    )
       .filter((x) => x.v >= ATTENTION_PCT)
       .sort((a, b) => b.v - a.v)[0];
     if (worst)
-      found.push({ id: s.id, text: `${name} ${worst.text}`, rank: worst.v });
+      found.push({
+        id: s.id,
+        kind: worst.kind,
+        text: `${name} ${worst.text}`,
+        rank: worst.v,
+      });
   }
   return found
     .sort((a, b) => b.rank - a.rank)
-    .map(({ id, text }) => ({ id, text }));
+    .map(({ id, kind, text }) => ({ id, kind, text }));
 }
 
 const isOffline = (s: StatusServer) =>
@@ -69,6 +121,7 @@ export function FleetStatus({
   const problems = fleetProblems(servers, rows);
   const many = servers.length > 1;
   const more = problems.length - SHOWN;
+  const shown = problems.slice(0, SHOWN);
   return (
     <FleetStatusFrame
       tone={
@@ -97,10 +150,17 @@ export function FleetStatus({
         ? many
           ? `${servers.length} servers, nothing needs you right now.`
           : "Nothing needs you right now."
-        : problems.slice(0, SHOWN).map((p, i) => (
+        : shown.map((p, i) => (
             <React.Fragment key={p.id}>
               {i > 0 && <span className="mx-2">·</span>}
               <ProblemLink onClick={() => onOpen(p.id)}>{p.text}</ProblemLink>
+              {shown.findIndex((q) => q.kind === p.kind) === i && (
+                <span className="ml-2">
+                  <WhatCanIDo docs={HELP[p.kind].docs}>
+                    {HELP[p.kind].tip}
+                  </WhatCanIDo>
+                </span>
+              )}
             </React.Fragment>
           ))}
       {more > 0 && onSeeAll && (

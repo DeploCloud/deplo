@@ -32,9 +32,9 @@ test("offline comes first, then the fullest; a busy moment below 90% is not a pr
     d: row(97, 20, 30),
   };
   assert.deepEqual(fleetProblems(servers, rows), [
-    { id: "c", text: "eu-3 is offline" },
-    { id: "d", text: "eu-4 is very busy" },
-    { id: "b", text: "eu-2 is almost out of disk" },
+    { id: "c", kind: "offline", text: "eu-3 is offline" },
+    { id: "d", kind: "cpu", text: "eu-4 is very busy" },
+    { id: "b", kind: "disk", text: "eu-2 is almost out of disk" },
   ]);
 });
 

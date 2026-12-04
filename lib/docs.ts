@@ -156,6 +156,15 @@ export const DOCS = {
     "guides/team/members#pick-the-person-and-what-they-can-do",
   "capabilities.reference": "reference/capabilities",
 
+  "troubleshooting.serverOffline":
+    "troubleshooting/servers-and-agents#a-server-is-offline",
+  "troubleshooting.serverDisk":
+    "troubleshooting/servers-and-agents#the-disk-is-almost-full",
+  "troubleshooting.serverMemory":
+    "troubleshooting/servers-and-agents#a-server-is-low-on-memory",
+  "troubleshooting.serverBusy":
+    "troubleshooting/servers-and-agents#a-server-is-very-busy",
+
   "servers.overview": "operations/servers/settings",
   "servers.add": "operations/servers/add-a-server",
   "servers.role": "operations/servers/add-a-server#choose-what-its-for",
