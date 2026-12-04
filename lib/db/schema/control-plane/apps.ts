@@ -71,6 +71,8 @@ export const apps = pgTable(
     compose: text("compose"),
     productionUrl: text("production_url"),
     status: text("status").notNull(),
+    // What a stopped build puts back: the release still running, or not.
+    statusBeforeDeploy: text("status_before_deploy"),
     autoDeploy: boolean("auto_deploy").notNull(),
     deployHookTokenEnc: text("deploy_hook_token_enc"),
     deployHookEnabled: boolean("deploy_hook_enabled").notNull().default(true),

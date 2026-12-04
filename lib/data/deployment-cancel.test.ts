@@ -26,6 +26,10 @@ import {
   cancelDeployment,
 } from "./deployments/cancel-and-delete";
 import { listDeployments } from "./deployments/deployment-queries";
+import {
+  settleIfCanceled,
+  statusBeforeDeploy,
+} from "../deploy/build/deployment-state";
 
 let db: TestDb;
 let pg: PGlite;
@@ -210,6 +214,48 @@ test("canceling a service's build settles the service off 'building'", async () 
     "idle",
     "the service drops to idle (Stopped) at once, not stuck building",
   );
+});
+
+const queueDeploy = (appId: string) =>
+  db
+    .update(appsTable)
+    .set({
+      statusBeforeDeploy: statusBeforeDeploy(appsTable),
+      status: "queued",
+    })
+    .where(eq(appsTable.id, appId));
+
+test("stopping a build puts a running app back to active, not Stopped", async () => {
+  await db
+    .update(appsTable)
+    .set({ status: "active" })
+    .where(eq(appsTable.id, SVC));
+  await queueDeploy(SVC);
+  // A second deploy queued behind the first must not record "queued" as the status to go back to.
+  await queueDeploy(SVC);
+  await as(OWNER, TEAM_A, () => cancelAllDeployments(SVC));
+  assert.equal(await appStatusOf(SVC), "active");
+});
+
+test("stopping a build keeps a stopped app stopped", async () => {
+  await db
+    .update(appsTable)
+    .set({ status: "idle" })
+    .where(eq(appsTable.id, SVC));
+  await queueDeploy(SVC);
+  await as(OWNER, TEAM_A, () => cancelAllDeployments(SVC));
+  assert.equal(await appStatusOf(SVC), "idle");
+});
+
+test("the build worker seeing the stop restores the status too", async () => {
+  await queueDeploy(SVC);
+  await db
+    .update(appsTable)
+    .set({ status: "building", latestDeploymentId: "dep_canceled" })
+    .where(eq(appsTable.id, SVC));
+  const target = { appId: SVC, teamId: TEAM_A, name: "svc", slug: "svc" };
+  assert.ok(await settleIfCanceled("dep_canceled", { ...target, kind: "app" }));
+  assert.equal(await appStatusOf(SVC), "active");
 });
 
 test("canceling one queued build leaves the service building while another is in progress", async () => {

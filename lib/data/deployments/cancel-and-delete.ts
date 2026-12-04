@@ -9,6 +9,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireCapability, requireMembership } from "../../membership";
 import { publishAppChanged } from "../../graphql/pubsub";
+import { statusAfterStoppedBuild } from "../../deploy/build/deployment-state";
 import { recordActivity } from "../activity";
 import { loadDeployment } from "../app-graph-load";
 import { hasAppCapability, requireAppCapability } from "../node-access";
@@ -206,7 +207,7 @@ async function settleAppAfterCancel(appId: string): Promise<void> {
   if (remaining.length > 0) return;
   await getDb()
     .update(appsTable)
-    .set({ status: "idle", updatedAt: nowIso() })
+    .set({ status: statusAfterStoppedBuild(appsTable), updatedAt: nowIso() })
     .where(
       and(
         eq(appsTable.id, appId),

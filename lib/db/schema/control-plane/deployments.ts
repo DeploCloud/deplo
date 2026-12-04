@@ -143,6 +143,7 @@ export const appPreviews = pgTable(
     certProvider: text("cert_provider").notNull().default("none"),
     port: integer("port"),
     status: text("status").notNull().default("queued"),
+    statusBeforeDeploy: text("status_before_deploy"),
     latestDeploymentId: text("latest_deployment_id").references(
       (): AnyPgColumn => deployments.id,
       { onDelete: "set null" },

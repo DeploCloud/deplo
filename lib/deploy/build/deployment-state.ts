@@ -198,6 +198,16 @@ export async function clearPendingChangesCoveredBy(
     );
 }
 
+type DeployStatusTable = typeof appsTable | typeof appPreviewsTable;
+
+// A deploy queued behind another keeps the status from before the first one.
+export const statusBeforeDeploy = (t: DeployStatusTable) =>
+  sql<string>`case when ${t.status} in ('queued', 'building') then ${t.statusBeforeDeploy} else ${t.status} end`;
+
+// A stopped build changed nothing on the server, so the status goes back to what it was.
+export const statusAfterStoppedBuild = (t: DeployStatusTable) =>
+  sql<string>`coalesce(${t.statusBeforeDeploy}, 'idle')`;
+
 async function markStopped(depId: string, target: DeployTarget): Promise<void> {
   log(
     depId,
@@ -208,21 +218,29 @@ async function markStopped(depId: string, target: DeployTarget): Promise<void> {
     target.kind === "preview"
       ? await getDb()
           .update(appPreviewsTable)
-          .set({ status: "idle", updatedAt: nowIso() })
+          .set({
+            status: statusAfterStoppedBuild(appPreviewsTable),
+            updatedAt: nowIso(),
+          })
           .where(
             and(
               eq(appPreviewsTable.id, target.previewId),
               eq(appPreviewsTable.latestDeploymentId, depId),
+              inArray(appPreviewsTable.status, ["queued", "building"]),
             ),
           )
           .returning({ id: appPreviewsTable.id })
       : await getDb()
           .update(appsTable)
-          .set({ status: "idle", updatedAt: nowIso() })
+          .set({
+            status: statusAfterStoppedBuild(appsTable),
+            updatedAt: nowIso(),
+          })
           .where(
             and(
               eq(appsTable.id, target.appId),
               eq(appsTable.latestDeploymentId, depId),
+              inArray(appsTable.status, ["queued", "building"]),
             ),
           )
           .returning({ id: appsTable.id });

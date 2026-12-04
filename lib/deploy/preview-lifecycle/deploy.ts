@@ -50,7 +50,12 @@ export async function deployPreviewRow(
         await evictToFit(p.appId, max, max);
       await getDb()
         .update(appPreviewsTable)
-        .set({ status: "queued", updatedAt: nowIso() })
+        // No stack behind it, so a stopped build leaves the preview idle.
+        .set({
+          status: "queued",
+          statusBeforeDeploy: null,
+          updatedAt: nowIso(),
+        })
         .where(eq(appPreviewsTable.id, previewId));
     }
     return startPreviewDeployment(p, opts);

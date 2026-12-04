@@ -30,6 +30,7 @@ import type { CertProvider } from "../../types/domain";
 import { enqueueDeployment } from "../deploy-queue";
 import { domainScheme } from "../domains";
 import { resolveBuildServerFor } from "./build-attempt";
+import { statusBeforeDeploy } from "./deployment-state";
 
 export async function startDeployment(
   appId: string,
@@ -153,6 +154,7 @@ export async function startDeployment(
       .update(appPreviewsTable)
       .set({
         latestDeploymentId: depId,
+        statusBeforeDeploy: statusBeforeDeploy(appPreviewsTable),
         status: "queued",
         url,
         ...(opts.preview?.headSha ? { headSha: opts.preview.headSha } : {}),
@@ -165,6 +167,7 @@ export async function startDeployment(
       .update(appsTable)
       .set({
         latestDeploymentId: depId,
+        statusBeforeDeploy: statusBeforeDeploy(appsTable),
         status: "queued",
         updatedAt: nowIso(),
         productionUrl: domain ? url : null,
