@@ -164,16 +164,35 @@ test("a server behind is progress; a failed one needs attention", () => {
   assert.equal(stuck.title, "A server needs attention");
 });
 
+const run = (over = {}) => ({
+  version: "0.5.0",
+  commit: null,
+  logPath: "/var/log/deplo-update.log",
+  actor: "Alice",
+  mine: true,
+  stalled: false,
+  ...over,
+});
+
 test("a stalled self-update names the log, whatever else is true", () => {
   const hero = heroState({
     ...base,
     stalled: true,
-    updating: { version: "0.5.0", logPath: "/var/log/deplo-update.log" },
+    updating: run({ stalled: true }),
     info: info({ latest: "v0.5.0", updateAvailable: true }),
     fleet: fleet(),
   });
   assert.equal(hero.tone, "warn");
   assert.match(hero.line, /deplo-update\.log/);
+});
+
+test("another admin's update says who started it; your own does not", () => {
+  const line = (over: object) =>
+    heroState({ ...base, updating: run(over), info: info(), fleet: fleet() })
+      .line;
+  assert.equal(line({}), "This page reloads itself when Deplo is back.");
+  assert.match(line({ mine: false }), /^Alice started it\. /);
+  assert.match(line({ mine: false, actor: null }), /^An automatic update\. /);
 });
 
 test("an update the installer rolled back is named with its reason", () => {

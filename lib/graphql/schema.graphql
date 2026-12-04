@@ -6061,6 +6061,11 @@ type Query {
   registries: [Registry!]
 
   """
+  The update of Deplo under way, or null. A second update is refused until it ends or stalls.
+  """
+  runningDeploUpdate: RunningDeploUpdate
+
+  """
   Find anything by name, slug or id across EVERY team the caller can reach - the one read in Deplo that is not scoped to the active team. Each hit says which team it is in. Separators and case are ignored, so "better auth" finds `better-auth-docs`. Hits from the active team come first, then the closest match. Teams the caller cannot enter right now (an unmet two-factor policy, a narrowed token) contribute nothing rather than failing the search.
   """
   search(
@@ -6383,6 +6388,25 @@ input RoleScopeInput {
   environmentIds: [String!]
   folderIds: [String!]
   projectIds: [String!]
+}
+
+"""
+The update of Deplo under way. It ends when the new version boots, or when the old one comes back.
+"""
+type RunningDeploUpdate {
+  """Who clicked Update; null for the automatic updates."""
+  actor: String
+
+  """Developer mode's commit being built, abbreviated."""
+  commit: String
+  logPath: String
+
+  """Started by the signed-in user."""
+  mine: Boolean
+
+  """Running well past the time it takes, so Update is offered again."""
+  stalled: Boolean
+  version: String
 }
 
 """One container of an app, as the host actually has it now."""

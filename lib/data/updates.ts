@@ -26,6 +26,7 @@ import {
   logUpdateFailed,
   logUpdateLogPath,
   logUpdateStarted,
+  openUpdate,
 } from "./update-log";
 import {
   decideUpdate,
@@ -372,9 +373,15 @@ export function updateTarget(
 export async function startDeploUpdate(by: {
   trigger: "button" | "automatic";
   actor: string | null;
+  actorId?: string;
   // Only the button installs a commit, and only the one Updates offers.
   commit?: string;
 }): Promise<DeploUpdateStarted> {
+  const open = await openUpdate();
+  if (open && !open.stalled)
+    throw new Error(
+      `Deplo is already updating to ${open.commit ? `commit ${open.commit}` : `v${open.version}`}${open.actor ? `, started by ${open.actor}` : ""}. Wait for it to finish.`,
+    );
   const { version, commit } = updateTarget(await getUpdateInfo(), by.commit);
 
   const server = await deploHostServer();
@@ -388,6 +395,7 @@ export async function startDeploUpdate(by: {
     commit,
     trigger: by.trigger,
     actor: by.actor,
+    actorId: by.actorId,
   });
   const fail = async (reason: string) => {
     await logUpdateFailed(entry, reason);
@@ -425,6 +433,7 @@ export async function applyDeploUpdate(
   const started = await startDeploUpdate({
     trigger: "button",
     actor: user.name,
+    actorId: user.id,
     commit,
   });
   await recordActivity(

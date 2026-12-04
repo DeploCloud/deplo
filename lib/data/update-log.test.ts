@@ -28,6 +28,8 @@ import { applyDeploUpdate, getUpdateInfo } from "./updates";
 import {
   effectiveEntry,
   listUpdateLog,
+  openUpdate,
+  runningDeploUpdate,
   settleUpdateLogAtBoot,
   sweepUpdateLog,
   UNFINISHED_AFTER_MS,
@@ -79,6 +81,8 @@ const asAdmin = <T>(fn: () => Promise<T>): Promise<T> =>
   runWithIdentity({ userId: ADMIN, teamId: TEAM_A }, fn);
 
 const rows = () => db.select().from(deploUpdateLog);
+let seq = 0;
+const newRowId = () => `dupd_t${++seq}`;
 
 function github(declares: Record<string, unknown> = {}) {
   return captureFetch((url) => {
@@ -145,6 +149,71 @@ test("the Update button opens a row naming who clicked it and where the run is w
     restore();
     capture.restore();
   }
+});
+
+test("an update under way is read back from its row, and a second Update waits for it", async () => {
+  const capture = github();
+  const restore = await onDeploHost(async () => ({
+    ok: true,
+    logPath: "/var/log/deplo-update.log",
+    error: "",
+  }));
+  try {
+    await asAdmin(applyDeploUpdate);
+    const run = await asAdmin(runningDeploUpdate);
+    assert.equal(run?.version, "99.0.0");
+    assert.equal(run?.logPath, "/var/log/deplo-update.log");
+    assert.equal(run?.mine, true);
+    assert.equal(run?.stalled, false);
+    await assert.rejects(asAdmin(applyDeploUpdate), /already updating/);
+    assert.equal((await rows()).length, 1);
+  } finally {
+    restore();
+    capture.restore();
+  }
+});
+
+test("someone else's update is not yours, and a member cannot read it", async () => {
+  await db.insert(deploUpdateLog).values({
+    id: "dupd_other",
+    trigger: "button",
+    outcome: "running",
+    fromVersion: HERE,
+    toVersion: "v99.0.0",
+    actor: "Bob",
+    actorId: "someone-else",
+    at: new Date().toISOString(),
+  });
+  const run = await asAdmin(runningDeploUpdate);
+  assert.equal(run?.mine, false);
+  assert.equal(run?.actor, "Bob");
+  await assert.rejects(
+    runWithIdentity({ userId: MEMBER, teamId: TEAM_A }, runningDeploUpdate),
+  );
+});
+
+test("a release stalls after ten minutes, a commit build gets the half hour", async () => {
+  const now = Date.now();
+  const open = async (toVersion: string, minutesAgo: number) => {
+    await pg.exec("truncate table deplo_update_log;");
+    await db.insert(deploUpdateLog).values({
+      id: newRowId(),
+      trigger: "button",
+      outcome: "running",
+      fromVersion: HERE,
+      toVersion,
+      at: new Date(now - minutesAgo * 60_000).toISOString(),
+    });
+    return openUpdate(now);
+  };
+  assert.equal((await open("v99.0.0", 9))?.stalled, false);
+  assert.equal((await open("v99.0.0", 11))?.stalled, true);
+  const dev = await open("v99.0.0 (dev abc1234)", 11);
+  assert.deepEqual(
+    [dev?.version, dev?.commit, dev?.stalled],
+    ["99.0.0", "abc1234", false],
+  );
+  assert.equal(await open("v99.0.0", 31), null);
 });
 
 test("an update the host refuses to start is logged as failed, with the host's reason", async () => {
@@ -231,6 +300,7 @@ test("a row still open long after it started reads as failed, naming the run's l
     fromVersion: "v0.8.0",
     toVersion: "v0.9.0",
     actor: null,
+    actorId: null,
     reason: null,
     logPath: "/var/log/deplo-update.log",
     at,

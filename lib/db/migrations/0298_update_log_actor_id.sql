@@ -1,0 +1,1 @@
+ALTER TABLE "deplo_update_log" ADD COLUMN "actor_id" text;

@@ -11,8 +11,50 @@ export interface UpstreamUpdate {
   securityFix: string | null;
 }
 
+// The update under way, from the server: it survives leaving the page and shows to every admin.
+export interface RunningUpdate {
+  version: string;
+  commit: string | null;
+  logPath: string | null;
+  actor: string | null;
+  mine: boolean;
+  stalled: boolean;
+}
+
+type Running = {
+  running: RunningUpdate | null;
+  refresh: () => Promise<void>;
+};
+
 const UpdateContext = React.createContext<UpstreamUpdate | null>(null);
 const AutoUpdatesContext = React.createContext(false);
+const RunningContext = React.createContext<Running>({
+  running: null,
+  refresh: async () => {},
+});
+
+const RUNNING_QUERY = /* GraphQL */ `
+  query RunningDeploUpdate {
+    runningDeploUpdate {
+      version
+      commit
+      logPath
+      actor
+      mine
+      stalled
+    }
+  }
+`;
+const RUNNING_POLL_MS = 5000;
+
+// Undefined when the read failed: Deplo is unreachable while it restarts, so the last answer stands.
+async function readRunning(): Promise<RunningUpdate | null | undefined> {
+  const res = await gqlAction<
+    { runningDeploUpdate: RunningUpdate | null },
+    RunningUpdate | null
+  >(RUNNING_QUERY, undefined, (d) => d.runningDeploUpdate);
+  return res.ok ? (res.data ?? null) : undefined;
+}
 
 const UPDATE_QUERY = /* GraphQL */ `
   query UpstreamUpdate {
@@ -46,6 +88,28 @@ export function UpdateProvider({
 }) {
   const [update, setUpdate] = React.useState<UpstreamUpdate | null>(null);
   const [autoUpdates, setAutoUpdates] = React.useState(false);
+  const [running, setRunning] = React.useState<RunningUpdate | null>(null);
+
+  const keep = (r: RunningUpdate | null | undefined) => {
+    if (r !== undefined) setRunning(r);
+  };
+  const refresh = React.useCallback(() => readRunning().then(keep), []);
+
+  React.useEffect(() => {
+    if (enabled) void readRunning().then(keep);
+  }, [enabled]);
+
+  const busy = running !== null && !running.stalled;
+  React.useEffect(() => {
+    if (!busy) return;
+    const timer = setInterval(() => void refresh(), RUNNING_POLL_MS);
+    return () => clearInterval(timer);
+  }, [busy, refresh]);
+
+  const runningValue = React.useMemo(
+    () => ({ running, refresh }),
+    [running, refresh],
+  );
 
   React.useEffect(() => {
     if (!enabled) return;
@@ -72,7 +136,9 @@ export function UpdateProvider({
   return (
     <UpdateContext.Provider value={update}>
       <AutoUpdatesContext.Provider value={autoUpdates}>
-        {children}
+        <RunningContext.Provider value={runningValue}>
+          {children}
+        </RunningContext.Provider>
       </AutoUpdatesContext.Provider>
     </UpdateContext.Provider>
   );
@@ -80,6 +146,10 @@ export function UpdateProvider({
 
 export function useUpstreamUpdate(): UpstreamUpdate | null {
   return React.useContext(UpdateContext);
+}
+
+export function useRunningUpdate(): Running {
+  return React.useContext(RunningContext);
 }
 
 /** Deplo installs new versions by itself here: on, and nothing pausing it. */

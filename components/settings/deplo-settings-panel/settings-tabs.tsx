@@ -132,7 +132,6 @@ export function DeploSettingsPanel({
         <DeploUpdatesTab
           active={active === "updates"}
           version={settings.version}
-          build={settings.build}
           devBranch={developerMode.enabled ? developerMode.branch : null}
           fleet={fleet}
         />

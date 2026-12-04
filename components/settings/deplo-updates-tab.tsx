@@ -35,6 +35,10 @@ import {
   type AutoUpdateStatus,
 } from "./auto-update-row";
 import { UpdateLogDialog } from "./update-log-dialog";
+import {
+  useRunningUpdate,
+  type RunningUpdate,
+} from "@/components/layout/update-state";
 
 export type { FleetSummary };
 
@@ -62,8 +66,6 @@ type DevUpdate = {
   title: string;
   blocked: string | null;
 };
-
-type Updating = { version: string; logPath: string; commit?: string };
 
 type UpdateStop = {
   version: string;
@@ -150,14 +152,11 @@ type UpdatesData = {
 export function DeploUpdatesTab({
   active,
   version,
-  build,
   devBranch,
   fleet: seed,
 }: {
   active: boolean;
   version: string;
-  // The update log's name for the running build: a developer-mode one changes with its commit.
-  build: string;
   // The branch developer mode follows, null while off: a change reads Updates again.
   devBranch: string | null;
   fleet: FleetSummary;
@@ -167,16 +166,17 @@ export function DeploUpdatesTab({
   const [releases, setReleases] = React.useState<Release[] | null>(null);
   const [listError, setListError] = React.useState<string | null>(null);
   const [checking, setChecking] = React.useState(false);
-  const [updating, setUpdating] = React.useState<Updating | null>(null);
+  const { running: updating, refresh: refreshRunning } = useRunningUpdate();
   // Developer mode's commit, when Update installs it instead of a release.
   const devTarget = info?.dev && !info.dev.blocked ? info.dev : null;
   const target = devTarget
     ? `commit ${devTarget.sha.slice(0, 7)}`
     : (info?.next ?? null);
-  const [stalled, setStalled] = React.useState(false);
+  const stalled = updating?.stalled ?? false;
+  // Someone else's update: this page only waits for it.
+  const waitOnly = updating !== null && !stalled && !updating.mine;
   const [manual, setManual] = React.useState<string | null>(null);
   const loaded = React.useRef(false);
-  const refusedAt = React.useRef<string | null>(null);
   const params = useSearchParams();
   const showLog = params.get("view") === "log";
   const pushedLog = React.useRef(false);
@@ -246,66 +246,15 @@ export function DeploUpdatesTab({
     }
   }
 
+  // The run closes when Deplo boots again, on the new version or back on the old one.
+  const waited = React.useRef(false);
   React.useEffect(() => {
-    if (!updating) return;
-    const startedAt = Date.now();
-    let timer: ReturnType<typeof setTimeout>;
-    let stop = false;
-    const poll = async () => {
-      const res = await gqlAction<
-        {
-          instanceSettings: { build: string };
-          updateInfo: { lastRefusedUpdate: { at: string | null } | null };
-        },
-        { build: string; refusedAt: string | null }
-      >(
-        /* GraphQL */ `
-          query RunningVersion {
-            instanceSettings {
-              build
-            }
-            updateInfo {
-              lastRefusedUpdate {
-                at
-              }
-            }
-          }
-        `,
-        undefined,
-        (d) => ({
-          build: d.instanceSettings.build,
-          refusedAt: d.updateInfo?.lastRefusedUpdate?.at ?? null,
-        }),
-      );
-      if (stop) return;
-      // Back on a new version, or back on the old one with a new rollback to explain.
-      if (
-        res.ok &&
-        res.data &&
-        (res.data.build !== build || res.data.refusedAt !== refusedAt.current)
-      ) {
-        window.location.reload();
-        return;
-      }
-      // A commit is built on the server first, which takes longer than a pull.
-      const limit = updating.commit ? BUILD_TIMEOUT_MS : UPDATE_TIMEOUT_MS;
-      if (Date.now() - startedAt > limit) {
-        setStalled(true);
-        return;
-      }
-      timer = setTimeout(poll, 5000);
-    };
-    timer = setTimeout(poll, 10_000);
-    return () => {
-      stop = true;
-      clearTimeout(timer);
-    };
-  }, [updating, build]);
+    if (updating && !stalled) waited.current = true;
+    else if (!updating && waited.current) window.location.reload();
+  }, [updating, stalled]);
 
   async function startUpdate() {
     setManual(null);
-    setStalled(false);
-    refusedAt.current = info?.lastRefusedUpdate?.at ?? null;
     const commit = devTarget?.sha;
     const res = await gqlAction<
       { updateDeplo: { version: string; logPath: string } },
@@ -323,7 +272,8 @@ export function DeploUpdatesTab({
       (d) => d.updateDeplo,
     );
     if (!res.ok) setManual(res.error);
-    else if (res.data) setUpdating({ ...res.data, commit });
+    // Also when refused: another admin's update may be the reason.
+    await refreshRunning();
     return res;
   }
 
@@ -437,7 +387,7 @@ export function DeploUpdatesTab({
         {info && !updating && (
           <CanaryReleasesRow enabled={info.canary} onChanged={load} />
         )}
-        {extras && (
+        {extras && !waitOnly && (
           <div className="space-y-3 border-t border-border p-5">
             {readFirst && <ReadFirstNotice {...readFirst} />}
             {refused && <RefusedUpdateNotice refused={refused} />}
@@ -447,15 +397,19 @@ export function DeploUpdatesTab({
         )}
       </Card>
 
-      <section className="space-y-3">
-        <ChangelogHeading onLog={() => openLog(true)} />
-        <Changelog releases={releases} error={listError} />
-      </section>
-      <UpdateLogDialog
-        open={showLog}
-        onOpenChange={openLog}
-        timezone={info?.automatic?.timezone ?? null}
-      />
+      {!waitOnly && (
+        <>
+          <section className="space-y-3">
+            <ChangelogHeading onLog={() => openLog(true)} />
+            <Changelog releases={releases} error={listError} />
+          </section>
+          <UpdateLogDialog
+            open={showLog}
+            onOpenChange={openLog}
+            timezone={info?.automatic?.timezone ?? null}
+          />
+        </>
+      )}
     </UpdatesLayout>
   );
 }
@@ -491,8 +445,6 @@ function UpdatesLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-const UPDATE_TIMEOUT_MS = 10 * 60_000;
-const BUILD_TIMEOUT_MS = 30 * 60_000;
 const WAITING_POLL_MS = 15_000;
 
 const STATUS_ROW =
@@ -525,7 +477,7 @@ export function heroState({
   info: UpdateInfo | null;
   version: string;
   commit?: string;
-  updating: Updating | null;
+  updating: RunningUpdate | null;
   stalled: boolean;
   manual: string | null;
   fleet: FleetSummary;
@@ -535,7 +487,9 @@ export function heroState({
     return {
       tone: "warn",
       title: "The update did not take",
-      line: `Deplo is still on ${shownVersion(version)}. The machine wrote the run to ${updating.logPath}.`,
+      line: updating.logPath
+        ? `Deplo is still on ${shownVersion(version)}. The machine wrote the run to ${updating.logPath}.`
+        : `Deplo is still on ${shownVersion(version)}.`,
     };
   if (updating)
     return {
@@ -543,7 +497,7 @@ export function heroState({
       title: updating.commit
         ? `Building commit ${updating.commit.slice(0, 7)}`
         : `Updating to v${updating.version}`,
-      line: "This page reloads itself when Deplo is back.",
+      line: `${updating.mine ? "" : updating.actor ? `${updating.actor} started it. ` : "An automatic update. "}This page reloads itself when Deplo is back.`,
     };
   if (manual)
     return {

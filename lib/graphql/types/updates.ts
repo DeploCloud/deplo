@@ -30,7 +30,12 @@ import {
   setDeveloperModeBranch,
   type DeveloperMode,
 } from "@/lib/data/developer-mode/settings";
-import { listUpdateLog, type UpdateLogEntry } from "@/lib/data/update-log";
+import {
+  listUpdateLog,
+  runningDeploUpdate,
+  type RunningDeploUpdate,
+  type UpdateLogEntry,
+} from "@/lib/data/update-log";
 import {
   adoptAutoUpdateTimezone,
   postponeAutoUpdate,
@@ -480,7 +485,41 @@ const UpdateLogEntryRef = builder
     }),
   });
 
+const RunningUpdateRef = builder
+  .objectRef<RunningDeploUpdate>("RunningDeploUpdate")
+  .implement({
+    description:
+      "The update of Deplo under way. It ends when the new version boots, or when the old one comes back.",
+    fields: (t) => ({
+      version: t.exposeString("version"),
+      commit: t.exposeString("commit", {
+        nullable: true,
+        description: "Developer mode's commit being built, abbreviated.",
+      }),
+      logPath: t.exposeString("logPath", { nullable: true }),
+      actor: t.exposeString("actor", {
+        nullable: true,
+        description: "Who clicked Update; null for the automatic updates.",
+      }),
+      mine: t.exposeBoolean("mine", {
+        description: "Started by the signed-in user.",
+      }),
+      stalled: t.exposeBoolean("stalled", {
+        description:
+          "Running well past the time it takes, so Update is offered again.",
+      }),
+    }),
+  });
+
 builder.queryFields((t) => ({
+  runningDeploUpdate: t.field({
+    type: RunningUpdateRef,
+    nullable: true,
+    authScopes: { instanceAdmin: true },
+    description:
+      "The update of Deplo under way, or null. A second update is refused until it ends or stalls.",
+    resolve: () => runningDeploUpdate(),
+  }),
   deploUpdateLog: t.field({
     type: [UpdateLogEntryRef],
     authScopes: { instanceAdmin: true },

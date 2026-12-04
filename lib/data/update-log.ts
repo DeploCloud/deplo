@@ -1,7 +1,8 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 
+import { getCurrentUser } from "../auth/current-user";
 import { getDb } from "../db/client";
 import { deploUpdateLog } from "../db/schema/control-plane/instance";
 import { newId, nowIso } from "../ids";
@@ -46,12 +47,69 @@ const MAX_ENTRIES = 200;
 // Long past the installer's own 2-minute wait, so only an update that never got going reads as failed.
 export const UNFINISHED_AFTER_MS = 30 * 60_000;
 
+// A release lands in about a minute; a commit is built on the host first.
+const RELEASE_STALLS_AFTER_MS = 10 * 60_000;
+const DEV_LABEL = /^v(\S+) \(dev ([0-9a-f]+)\)$/;
+
+export interface OpenUpdate {
+  version: string;
+  commit: string | null;
+  logPath: string | null;
+  actor: string | null;
+  actorId: string | null;
+  // Past the time it takes, so Update is offered again.
+  stalled: boolean;
+}
+
+/** The update under way, read from its open row: it survives a reload and shows to every admin. */
+export async function openUpdate(now = Date.now()): Promise<OpenUpdate | null> {
+  const [row] = await getDb()
+    .select()
+    .from(deploUpdateLog)
+    .where(
+      and(
+        eq(deploUpdateLog.outcome, "running"),
+        gte(
+          deploUpdateLog.at,
+          new Date(now - UNFINISHED_AFTER_MS).toISOString(),
+        ),
+      ),
+    )
+    .orderBy(desc(deploUpdateLog.at))
+    .limit(1);
+  if (!row) return null;
+  const dev = DEV_LABEL.exec(row.toVersion);
+  const stallsAfter = dev ? UNFINISHED_AFTER_MS : RELEASE_STALLS_AFTER_MS;
+  return {
+    version: dev ? dev[1] : bareVersion(row.toVersion),
+    commit: dev ? dev[2] : null,
+    logPath: row.logPath,
+    actor: row.actor,
+    actorId: row.actorId,
+    stalled: now - Date.parse(row.at) >= stallsAfter,
+  };
+}
+
+export type RunningDeploUpdate = Omit<OpenUpdate, "actorId"> & {
+  mine: boolean;
+};
+
+export async function runningDeploUpdate(): Promise<RunningDeploUpdate | null> {
+  await requireInstanceAdmin();
+  const open = await openUpdate();
+  if (!open) return null;
+  const { actorId, ...rest } = open;
+  const user = await getCurrentUser();
+  return { ...rest, mine: actorId !== null && actorId === user?.id };
+}
+
 /** Opens the row for an update about to start; returns its id. */
 export async function logUpdateStarted(entry: {
   to: string;
   commit?: string;
   trigger: UpdateTrigger;
   actor: string | null;
+  actorId?: string | null;
 }): Promise<string> {
   const id = newId("dupd");
   await getDb()
@@ -63,6 +121,7 @@ export async function logUpdateStarted(entry: {
       fromVersion: RUNNING_BUILD,
       toVersion: buildLabel(entry.to, entry.commit),
       actor: entry.actor,
+      actorId: entry.actorId ?? null,
       at: nowIso(),
     });
   return id;

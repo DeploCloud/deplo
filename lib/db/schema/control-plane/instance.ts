@@ -85,6 +85,8 @@ export const deploUpdateLog = pgTable(
     fromVersion: text("from_version").notNull(),
     toVersion: text("to_version").notNull(),
     actor: text("actor"),
+    // The user who clicked Update, so their own top bar can say it is running.
+    actorId: text("actor_id"),
     reason: text("reason"),
     logPath: text("log_path"),
     at: isoTimestamptz("at").notNull(),
