@@ -7,47 +7,45 @@ export const DOCS = {
 
   "projects.overview": "concepts/apps-projects-and-environments",
   "deploy.sources": "guides/deploy",
-  "deploy.trace": "concepts/what-happens-on-a-deploy",
-  "deploy.queue": "concepts/what-happens-on-a-deploy#it-waits-for-a-slot",
-  "deploy.screenshot": "concepts/what-happens-on-a-deploy#a-picture-is-taken",
-  "deploy.replicas": "advanced/replicas",
+  "deploy.trace": "guides/deploy#read-the-build-log",
+  "deploy.queue":
+    "troubleshooting/deploys-and-builds#a-deploy-waits-in-the-queue",
+  "deploy.screenshot": "guides/configure/build-settings#deployment-screenshots",
+  "deploy.replicas":
+    "guides/configure/resources-and-replicas#run-several-replicas",
   "deploy.fromGit": "guides/deploy/from-git",
-  "deploy.newRepos": "guides/deploy/from-git#new-repositories-on-the-overview",
+  "deploy.newRepos": "guides/deploy/from-git#deploy-a-repository",
   "deploy.dockerImage": "guides/deploy/docker-image",
   "deploy.fromTemplate": "guides/deploy/from-template",
   "deploy.button": "guides/deploy/deploy-button",
 
   "security.updates": "guides/observability/security-updates",
   "security.updatesPrivacy":
-    "guides/observability/security-updates#what-deplo-sends",
+    "operations/anonymous-usage-statistics#security-updates",
 
-  "build.settings": "guides/releases/build-settings",
-  "build.methods": "guides/releases/build-settings#build-methods",
-  "build.fields": "guides/releases/build-settings#the-fields",
-  "build.port":
-    "guides/releases/build-settings#the-port-is-the-one-people-get-wrong",
-  "build.cache": "guides/releases/build-settings#build-cache",
-  "build.advanced": "guides/releases/build-settings#build-cache",
-  "build.serversHowItWorks": "advanced/build-servers",
+  "build.settings": "guides/configure/build-settings",
+  "build.methods": "guides/configure/build-settings#build-methods",
+  "build.fields": "guides/configure/build-settings#change-a-build-setting",
+  "build.port": "guides/configure/build-settings#the-port",
+  "build.cache": "guides/configure/build-settings#build-cache",
+  "build.advanced": "guides/configure/build-settings#build-cache",
+  "build.serversHowItWorks": "operations/servers/build-servers",
 
-  "releases.autoDeploy": "guides/releases/automatic-deployments",
-  "releases.trigger": "guides/releases/automatic-deployments#set-the-trigger",
+  "releases.autoDeploy": "guides/configure/automatic-deployments",
+  "releases.trigger": "guides/configure/automatic-deployments#pick-the-trigger",
   "releases.submodules":
-    "guides/releases/automatic-deployments#optional-submodules-and-watch-paths",
-  "releases.watchPaths":
-    "guides/releases/automatic-deployments#optional-submodules-and-watch-paths",
+    "guides/configure/automatic-deployments#deploy-on-push",
+  "releases.watchPaths": "guides/configure/automatic-deployments#watch-paths",
   "releases.deployHook":
-    "guides/releases/automatic-deployments#the-deploy-hook",
-  "releases.rollbacks": "guides/releases/rollbacks",
-  "releases.rollbackRetention": "guides/releases/rollbacks#retention",
+    "guides/configure/automatic-deployments#deploy-from-ci-with-a-deploy-hook",
+  "releases.rollbacks": "guides/configure/rollbacks",
+  "releases.rollbackRetention": "guides/configure/rollbacks#rollbacks-kept",
 
-  "git.providers": "guides/git-providers",
-  "git.unlocks": "guides/git-providers#what-each-connection-unlocks",
-  "git.github": "guides/git-providers/github",
-  "git.githubRepos":
-    "guides/git-providers/github#approve-and-pick-repositories",
-  "git.connectionType":
-    "guides/git-providers/git-connections#pick-the-type-and-fill-in-the-details",
+  "git.providers": "guides/deploy/from-git",
+  "git.unlocks": "guides/deploy/from-git#connect-your-git-host",
+  "git.github": "guides/deploy/from-git",
+  "git.githubRepos": "guides/deploy/from-git#connect-your-git-host",
+  "git.connectionType": "guides/deploy/from-git#connect-your-git-host",
 
   "domains.overview": "guides/networking/domains-and-https",
   "domains.dnsStates": "guides/networking/domains-and-https#dns-states",
@@ -70,28 +68,29 @@ export const DOCS = {
     "guides/networking/domains-and-https#security-headers-and-cors",
   "domains.dnsRecord": "getting-started/add-a-domain#create-an-a-record",
   "domains.noDomainYet": "getting-started/add-a-domain#no-domain-yet",
-  "certificates.custom": "advanced/custom-certificates",
+  "certificates.custom": "operations/panel-address-and-certificates",
   "certificates.customInstall":
-    "advanced/custom-certificates#add-a-certificate",
-  "certificates.teams": "advanced/custom-certificates#share-it-with-teams",
+    "operations/panel-address-and-certificates#add-a-certificate",
+  "certificates.teams":
+    "operations/panel-address-and-certificates#share-it-with-teams",
 
   "previews.overview": "guides/networking/pull-request-previews",
   "previews.turnOn": "guides/networking/pull-request-previews#turn-it-on",
   "previews.settings": "guides/networking/pull-request-previews#settings",
   "previews.forksAndSecrets":
-    "guides/networking/pull-request-previews#the-two-rules-about-forks",
-  "previews.limit": "guides/networking/pull-request-previews#over-the-limit",
+    "guides/networking/pull-request-previews#fork-pull-requests",
+  "previews.limit": "guides/networking/pull-request-previews#settings",
 
-  "env.overview": "guides/config/environment-variables",
-  "env.types": "guides/config/environment-variables#name-it-and-set-the-type",
-  "env.notes": "guides/config/environment-variables#add-a-note",
-  "env.example":
-    "guides/config/environment-variables#variables-from-envexample",
-  "env.allApps": "guides/config/environment-variables#see-everything-at-once",
+  "env.overview": "guides/configure/environment-variables",
+  "env.types": "guides/configure/environment-variables#plain-and-secret",
+  "env.notes": "guides/configure/environment-variables#add-variables",
+  "env.example": "guides/configure/environment-variables#good-to-know",
+  "env.allApps": "guides/configure/environment-variables",
   "env.previewOverrides":
-    "guides/config/environment-variables#preview-overrides",
-  "env.shared": "guides/config/shared-variables",
-  "env.sharedTeams": "guides/config/shared-variables#set-availability",
+    "guides/configure/environment-variables#which-value-wins",
+  "env.shared": "guides/configure/environment-variables",
+  "env.sharedTeams":
+    "guides/configure/environment-variables#pick-who-it-is-offered-to",
 
   "databases.overview": "guides/data/databases",
   "databases.engine": "guides/data/databases#pick-the-engine",
@@ -101,54 +100,52 @@ export const DOCS = {
   "databases.lifecycle":
     "guides/data/databases#actions-and-which-ones-delete-data",
   "databases.settings": "guides/data/databases#settings",
-  "databases.move": "guides/data/databases#move-a-database-to-another-server",
+  "databases.move": "guides/configure/move#move-a-database-to-another-server",
 
   "backups.overview": "guides/data/backups-and-restore",
   "backups.destinations": "guides/data/backups-and-restore#add-a-destination",
   "backups.recoveryKey":
     "guides/data/backups-and-restore#save-the-recovery-key",
   "backups.schedule": "guides/data/backups-and-restore#schedule-a-backup",
-  "backups.retention": "guides/data/backups-and-restore#set-retention",
+  "backups.retention": "guides/data/backups-and-restore#set-keep",
   "backups.restore": "guides/data/backups-and-restore#restore",
 
-  "ports.published": "advanced/published-ports",
-  "ports.publishedRules": "advanced/published-ports#the-rules",
+  "ports.published": "guides/networking/published-ports",
+  "ports.publishedRules": "guides/networking/published-ports#good-to-know",
 
-  "storage.overview": "guides/data/persistent-storage",
-  "storage.move":
-    "guides/data/persistent-storage#move-an-app-to-another-server",
-  "storage.source": "guides/data/persistent-storage#fill-the-source",
-  "storage.mountPath": "guides/data/persistent-storage#set-the-mount-path",
-  "storage.container":
-    "guides/data/persistent-storage#optional-pick-a-container",
-  "storage.bindOptions": "guides/data/persistent-storage#bind-options",
+  "storage.overview": "guides/configure/storage",
+  "storage.move": "guides/configure/move#move-an-app-to-another-server",
+  "storage.source": "guides/configure/storage#fill-in-the-source",
+  "storage.mountPath": "guides/configure/storage#set-the-path-inside-the-app",
+  "storage.container": "guides/configure/storage#set-the-path-inside-the-app",
+  "storage.bindOptions": "guides/configure/storage",
 
   "logs.overview": "guides/observability/logs",
   "logs.where": "guides/observability/logs#where-to-look",
-  "logs.retention": "guides/observability/logs#retention",
-  "health.overview": "guides/observability/health-checks",
-  "health.timings": "guides/observability/health-checks#turn-one-on",
-  "health.verdict": "guides/observability/health-checks#reading-the-result",
+  "logs.retention": "operations/instance-administration#instance-settings",
+  "health.overview": "guides/configure/health-checks",
+  "health.timings": "guides/configure/health-checks#set-the-timings-then-save",
+  "health.verdict": "guides/configure/health-checks#reading-the-result",
   "monitoring.overview": "guides/observability/monitoring",
   "monitoring.saveMetrics":
-    "guides/observability/monitoring#save-metrics-on-server",
+    "operations/instance-administration#instance-settings",
   "notifications.overview": "guides/observability/notifications-and-alerts",
   "notifications.channels":
-    "guides/observability/notifications-and-alerts#channels",
+    "guides/observability/notifications-and-alerts#add-a-channel",
   "notifications.events":
     "guides/observability/notifications-and-alerts#pick-what-each-channel-is-told-about",
-  "cron.overview": "guides/observability/cron-jobs",
-  "cron.turnOn": "guides/observability/cron-jobs#turn-it-on",
-  "cron.create": "guides/observability/cron-jobs#create-a-job",
-  "cron.history": "guides/observability/cron-jobs#reading-the-run-history",
+  "cron.overview": "guides/configure/cron-jobs",
+  "cron.turnOn": "guides/configure/cron-jobs#turn-it-on",
+  "cron.create": "guides/configure/cron-jobs#create-a-job",
+  "cron.history": "guides/configure/cron-jobs#see-if-it-worked",
   "console.overview": "guides/observability/console",
 
-  "team.overview": "guides/team",
+  "team.overview": "guides/team/members",
   "team.members": "guides/team/members",
   "team.registrationLink": "guides/team/members#get-the-link",
-  "team.limitedAccess": "guides/team/members#roles-and-limited-access",
+  "team.limitedAccess": "guides/team/members#roles",
   "team.activity": "guides/team/activity",
-  "team.transfers": "guides/team/transfers",
+  "team.transfers": "guides/configure/move",
   "team.security": "guides/team/account-security",
   "team.password": "guides/team/account-security#change-your-password",
   "team.twoFactor": "guides/team/account-security#two-factor-authentication",
@@ -156,105 +153,104 @@ export const DOCS = {
   "team.sessions": "guides/team/account-security#devices",
   "team.requireTwoFactor":
     "guides/team/account-security#when-your-team-requires-two-factor",
-  "team.preferences": "guides/team/preferences",
+  "team.preferences": "guides/team/account-security",
 
-  "roles.overview": "guides/roles-and-permissions",
-  "roles.floorCeiling":
-    "guides/roles-and-permissions#the-floor-and-the-ceiling",
-  "roles.build": "guides/roles-and-permissions/roles",
-  "roles.capabilities": "guides/roles-and-permissions/roles#tick-capabilities",
-  "roles.sensitive":
-    "guides/roles-and-permissions/roles#mind-the-sensitive-ones",
+  "roles.overview": "guides/team/members",
+  "roles.floorCeiling": "guides/team/members#roles",
+  "roles.build": "guides/team/members",
+  "roles.capabilities": "guides/team/members#tick-the-permissions",
+  "roles.sensitive": "guides/team/members#tick-the-permissions",
   "roles.folderGrant":
-    "guides/roles-and-permissions/folder-shares#choose-the-grant",
+    "guides/team/members#pick-the-person-and-what-they-can-do",
   "capabilities.reference": "reference/capabilities",
 
-  "servers.overview": "operations/servers",
+  "servers.overview": "operations/servers/settings",
   "servers.add": "operations/servers/add-a-server",
   "servers.address": "operations/servers/add-a-server#name-it",
   "servers.connectedFrom":
-    "operations/servers/add-a-server#where-it-connects-from",
+    "operations/servers/add-a-server#open-ports-80-and-443",
   "servers.role": "operations/servers/add-a-server#choose-what-its-for",
-  "servers.readiness":
-    "operations/servers/add-a-server#check-it-before-you-trust-it",
+  "servers.readiness": "operations/servers/add-a-server#check-readiness",
   "servers.teams": "operations/servers/add-a-server#let-teams-use-it",
   "servers.anotherDeplo":
-    "operations/servers/add-a-server#a-machine-that-ran-another-deplo",
+    "troubleshooting/servers-and-agents#a-server-is-stuck-provisioning",
   "servers.cleanup": "operations/servers/cleanup",
   "servers.remove": "operations/remove-a-server-or-uninstall",
-  "servers.maintenance": "operations/servers/maintenance-and-advanced",
-  "servers.advanced": "operations/servers/maintenance-and-advanced#advanced",
+  "servers.maintenance": "operations/servers/settings",
+  "servers.advanced": "operations/servers/settings#server-actions",
   "servers.generatedAddresses":
-    "operations/servers/maintenance-and-advanced#addresses",
-  "registries.overview": "operations/servers/container-registries",
-  "registries.add": "operations/servers/container-registries#add-one",
+    "operations/servers/settings#free-domains-point-at",
+  "registries.overview": "guides/deploy/docker-image",
+  "registries.add": "guides/deploy/docker-image#private-images",
 
-  "compose.overview": "advanced/compose-apps",
-  "network.isolation": "advanced/network-isolation",
-  "network.isolationClash": "advanced/network-isolation#two-stacks-one-name",
+  "compose.overview": "guides/deploy/compose",
+  "network.isolation": "concepts/apps-projects-and-environments",
+  "network.isolationClash":
+    "guides/deploy/compose#what-deplo-changes-or-refuses",
   "network.isolationSweep":
-    "advanced/network-isolation#migrate-existing-instances",
-  "compose.differences": "advanced/compose-apps#how-compose-apps-differ",
-  "compose.flags": "advanced/compose-apps#extra-flags",
-  "resources.overview": "advanced/resource-limits",
-  "resources.core": "advanced/resource-limits#the-two-that-matter",
-  "resources.advanced": "advanced/resource-limits#advanced-limits",
-  "hostAccess.gated": "advanced/host-access-and-privileges#what-is-gated",
-  "hostAccess.ports":
-    "advanced/host-access-and-privileges#publishing-a-port-is-a-separate-grant",
-  "hostAccess.grant": "advanced/host-access-and-privileges#how-to-grant-it",
+    "concepts/apps-projects-and-environments#which-apps-can-reach-each-other",
+  "compose.differences": "guides/deploy/compose#how-a-compose-app-differs",
+  "compose.flags": "guides/deploy/compose#good-to-know",
+  "resources.overview": "guides/configure/resources-and-replicas",
+  "resources.core":
+    "guides/configure/resources-and-replicas#set-a-memory-and-cpu-limit",
+  "resources.advanced":
+    "guides/configure/resources-and-replicas#advanced-limits",
+  "hostAccess.gated":
+    "reference/capabilities#instance-admin-and-advanced-grants",
+  "hostAccess.ports": "reference/capabilities#publish-ports",
+  "hostAccess.grant":
+    "reference/capabilities#instance-admin-and-advanced-grants",
 
-  "tokens.overview": "advanced/api-tokens-and-oauth",
-  "tokens.capabilities": "advanced/api-tokens-and-oauth#tick-capabilities",
-  "tokens.scope":
-    "advanced/api-tokens-and-oauth#scope-and-the-rule-that-surprises-people",
-  "tokens.expiry": "advanced/api-tokens-and-oauth#expiry",
-  "tokens.reroll": "advanced/api-tokens-and-oauth#reroll-a-token",
-  "tokens.oauth": "advanced/api-tokens-and-oauth#connected-clients-and-oauth",
-  "mcp.overview": "guides/mcp-server",
-  "mcp.connect": "guides/mcp-server#connect-an-agent",
-  "mcp.clients": "guides/mcp-server#see-and-revoke-what-is-connected",
+  "tokens.overview": "guides/integrations/api-tokens",
+  "tokens.capabilities": "guides/integrations/api-tokens#check-the-permissions",
+  "tokens.scope": "guides/integrations/api-tokens#set-the-expiry-and-the-scope",
+  "tokens.expiry":
+    "guides/integrations/api-tokens#set-the-expiry-and-the-scope",
+  "tokens.reroll": "guides/integrations/api-tokens#reroll-a-token",
+  "tokens.oauth":
+    "guides/integrations/mcp-server#connect-claude-or-chatgpt-on-the-web",
+  "mcp.overview": "guides/integrations/mcp-server",
+  "mcp.connect": "guides/integrations/mcp-server#connect-an-agent",
+  "mcp.clients":
+    "guides/integrations/mcp-server#see-and-remove-connected-agents",
 
   "instance.admin": "operations/instance-administration",
-  "instance.users": "operations/instance-administration#users",
+  "instance.users": "operations/instance-administration#add-a-user",
   "instance.owner": "operations/instance-administration#instance-owner",
   "instance.usageReports": "operations/anonymous-usage-statistics",
   "panel.address": "operations/panel-address-and-certificates",
   "panel.backupAddress":
-    "operations/panel-address-and-certificates#turn-the-backup-address-off",
+    "operations/panel-address-and-certificates#panel-access-settings",
   "panel.https":
-    "operations/panel-address-and-certificates#https-is-not-optional",
+    "operations/panel-address-and-certificates#panel-access-settings",
   "panel.certEmail":
-    "operations/panel-address-and-certificates#the-certificate-account-email",
+    "operations/panel-address-and-certificates#panel-access-settings",
   "panel.tunnel": "operations/cloudflare-tunnel",
   "upgrade.overview": "operations/update",
-  "upgrade.releases": "operations/update#release-history",
+  "upgrade.releases": "operations/update#update-now",
   "upgrade.canary": "operations/update#stable-or-canary-releases",
-  "upgrade.log": "operations/update#update-log",
+  "upgrade.log": "operations/update#if-an-update-did-not-take",
   "upgrade.automatic": "operations/update#automatic-updates",
-  "deplo.move": "operations/move-deplo",
+  "deplo.move": "migrations/move-from-another-deplo",
 
   "migration.takeover": "migrations",
   "migration.dokploy": "migrations/move-from-dokploy",
   "migration.coolify": "migrations/move-from-coolify",
-  "migration.run": "migrations/move-from-dokploy#run-the-migration",
-  "migration.source": "migrations/move-from-dokploy#on-every-source-machine",
-  "migration.people": "migrations/move-from-dokploy#run-the-migration",
-  "migration.changes": "migrations/move-from-dokploy#what-changes-on-the-way",
-  "migration.coolify.run": "migrations/move-from-coolify#run-the-migration",
-  "migration.coolify.source":
-    "migrations/move-from-coolify#on-every-source-machine",
-  "migration.coolify.people": "migrations/move-from-coolify#run-the-migration",
-  "migration.coolify.changes":
-    "migrations/move-from-coolify#what-changes-on-the-way",
+  "migration.run": "migrations#run-the-wizard",
+  "migration.source": "migrations#before-you-start",
+  "migration.people": "migrations#people",
+  "migration.changes": "migrations/move-from-dokploy#what-needs-a-look",
+  "migration.coolify.run": "migrations#run-the-wizard",
+  "migration.coolify.source": "migrations#before-you-start",
+  "migration.coolify.people": "migrations#people",
+  "migration.coolify.changes": "migrations/move-from-coolify#what-needs-a-look",
   "migration.deplo": "migrations/move-from-another-deplo",
-  "migration.deplo.run": "migrations/move-from-another-deplo#run-the-migration",
-  "migration.deplo.source":
-    "migrations/move-from-another-deplo#before-you-start",
-  "migration.deplo.people":
-    "migrations/move-from-another-deplo#run-the-migration",
+  "migration.deplo.run": "migrations/move-from-another-deplo",
+  "migration.deplo.source": "migrations/move-from-another-deplo",
+  "migration.deplo.people": "migrations/move-from-another-deplo",
   "migration.deplo.changes":
-    "migrations/move-from-another-deplo#what-changes-on-the-way",
+    "migrations/move-from-another-deplo#what-lands-as-what",
 } as const;
 
 export type DocsTopic = keyof typeof DOCS;
