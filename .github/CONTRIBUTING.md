@@ -71,11 +71,8 @@ Deplo has strong opinions and they are written down. Before changing anything st
 
 - **[AGENTS.md](../AGENTS.md)** - the architecture, the two planes, and the rules that hold
   them apart.
-- **[CONTEXT.md](../CONTEXT.md)** - the vocabulary. An App is not a service, a Project is not
-  a folder, a Capability is not a permission. Use the words in there.
-- **[docs/adr/](../docs/adr/)** - the numbered decisions, indexed in
-  [docs/adr/README.md](../docs/adr/README.md). If your change contradicts one, say so in the
-  pull request instead of quietly overriding it.
+- **The vocabulary** - an App is not a service, a Project is not a folder, a Capability is not
+  a permission. Use the words the UI and AGENTS.md use.
 - **[deplo.build/docs](https://deplo.build/docs)** - the user manual, and it is **not in this
   repository**: it lives in [DeploCloud/docs](https://github.com/DeploCloud/docs). A change that
   alters what a user sees opens a pull request there too.

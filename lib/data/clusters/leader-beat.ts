@@ -11,7 +11,7 @@ import { leaderHost } from "./host";
 import { getClusterById } from "./roster";
 
 // Deplo says every few seconds at which epoch each cluster is led. A leader that hears exactly half of its
-// servers leads only on that word, so two leaders never hold one half each (docs/agents/cluster-rollout.md §5).
+// servers leads only on that word, so two leaders never hold one half each (DeploCloud/adr docs/agents/cluster-rollout.md §5).
 
 export const BEAT_EVERY_MS = 2_000;
 

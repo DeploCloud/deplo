@@ -53,7 +53,7 @@ next-env.d.ts
 
 # this is a bun project (bun.lock is the tracked lockfile); never an npm lockfile
 /package-lock.json
-# Local control-plane run log (see docs/agents/fleet-rollout.md)
+# Local control-plane run log (see docs/agents/fleet-rollout.md in DeploCloud/adr)
 control-plane.log
 
 # Audit report work file (not versioned)

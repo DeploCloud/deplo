@@ -156,7 +156,7 @@ async function assertLeaderUsable(
     throw new ClusterLeaderTooOldError(here.version, min);
 }
 
-/** Every method the leader answers: a contract across three repos (docs/agents/cluster-rollout.md, section 7). */
+/** Every method the leader answers: a contract across three repos (DeploCloud/adr docs/agents/cluster-rollout.md, section 7). */
 export type LeaderMethod =
   | "failover.move"
   | "leader.beat"

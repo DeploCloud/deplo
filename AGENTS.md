@@ -4,13 +4,14 @@ Agent-facing guide for **Deplo** - a deploy platform that turns repos and templa
 stacks fronted by Traefik, on machines its users choose. Read this before writing code, then lean
 on the deeper docs it links (this file points; it does not restate them).
 
-- **`CONTEXT.md`** (repo root): authoritative glossary / ubiquitous language. Single-context repo.
-- **`docs/adr/`**: numbered decisions, indexed in its `README.md`. Contradicting one? Surface it, don't silently override.
+- **Internal docs are private: [`DeploCloud/adr`](https://github.com/DeploCloud/adr)**, cloned at
+  `/root/projects/deplo-adr` (`git pull` first). `CONTEXT.md` there is the authoritative glossary;
+  `docs/adr/` the numbered decisions (contradicting one? surface it, don't silently override).
 - **`lib/graphql/schema.graphql`**: generated SDL, the API contract.
 - **The USER manual is NOT in this repo.** It is [`DeploCloud/docs`](https://github.com/DeploCloud/docs),
   served at <https://deplo.build/docs>. Never add a user-facing page here.
-- **`docs/agents/`**: `issue-tracker.md`, `triage-labels.md`, `domain.md`, `releasing.md`,
-  `fleet-rollout.md`, `cluster-rollout.md`.
+- **`docs/agents/`** in `DeploCloud/adr` (its `cluster` branch here): `issue-tracker.md`,
+  `triage-labels.md`, `domain.md`, `releasing.md`, `fleet-rollout.md`, `cluster-rollout.md`, `ui-design.md`.
 
 **Every count in this file is a snapshot of a moving tree** (46 Capabilities, 154 tables, 211 MCP
 tools, 48 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
@@ -19,7 +20,7 @@ before you rely on it, and fix the line here when it has moved:
 ```sh
 node --import tsx -e 'const m=await import("./lib/capabilities.ts");console.log(Object.keys(m.CAPABILITY_META).length)'
 node --import tsx -e 'const m=await import("./lib/mcp/tools/catalog.ts");console.log(m.MCP_TOOLS.length)'
-grep -rho "pgTable(" lib/db/schema | wc -l   # tables ; ls docs/adr/[0-9]*.md | wc -l   # ADRs
+grep -rho "pgTable(" lib/db/schema | wc -l   # tables ; ls /root/projects/deplo-adr/docs/adr/[0-9]*.md | wc -l   # ADRs
 node -e 'console.log(require("./package.json").overrides)'
 ```
 
@@ -303,8 +304,8 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   names each one. A one-off probe, a benchmark or a rollout helper goes in the ignored `.scratch/`
   and is never committed; neither are test results, harness output or notes about one machine.
 - **Contributor files live in `.github/`**: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
-  `CLA.md`, and the CLA bot's `cla/signatures.json`. Agent docs live in `docs/agents/`, decisions
-  in `docs/adr/`, the user manual in `DeploCloud/docs`.
+  `CLA.md`, and the CLA bot's `cla/signatures.json`. Agent docs, decisions and the glossary
+  live in the private `DeploCloud/adr`, the user manual in `DeploCloud/docs`; neither comes back here.
 
 ## Commands (Bun) & environment
 
@@ -693,7 +694,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 
 **Font weight never changes with interaction state: bold stays bold, normal stays normal.**
 
-**Read and follow [the UI design rules](docs/agents/ui-design.md) before every UI change.**
+**Read and follow the UI design rules (`docs/agents/ui-design.md` in `DeploCloud/adr`) before every UI change.**
 They cover shared controls, copy, spacing, dialogs, themes and illustrations.
 
 ## UX philosophy to preserve
@@ -726,7 +727,7 @@ no exceptions. Lowercase `deplo` survives only where it is a MACHINE token that 
   changing the case would change what a program does, it stays lowercase; if a person reads it as a
   sentence, it is `Deplo`.
 
-Use **CONTEXT.md's exact terms**; avoid its banned synonyms. **App** (the deployable unit, never
+Use **the glossary's exact terms** (`CONTEXT.md` in `DeploCloud/adr`); avoid its banned synonyms. **App** (the deployable unit, never
 "service"/"project"; a bare compose "service" is a different thing) · **Project** (the
 container-folder, never container/group/folder) · **Capability** (never permission/scope/grant) ·
 **server agent** / "the owning server" (never bare agent/node/worker/daemon) ·
@@ -740,9 +741,9 @@ runs on a machine you choose. See "Core mission" for why the words are the produ
 
 ## Working rules
 
-- **Issues & PRDs = GitHub Issues in `DeploCloud/deplo` via the `gh` CLI** (`docs/agents/issue-tracker.md`);
-  triage with the five canonical labels (`docs/agents/triage-labels.md`).
-- Check `docs/adr/` before working an area; flag contradictions explicitly rather than overriding.
+- **Issues & PRDs = GitHub Issues in `DeploCloud/deplo` via the `gh` CLI** (`docs/agents/issue-tracker.md`
+  in `DeploCloud/adr`); triage with the five canonical labels (`docs/agents/triage-labels.md`).
+- Check the ADRs in `DeploCloud/adr` before working an area; flag contradictions explicitly rather than overriding.
 - **New behaviour ships with its tests, in the same commit.** A feature or a fix that changes
   behaviour and adds no test is unfinished; if it genuinely cannot be tested, say so in the
   commit body.
@@ -777,7 +778,8 @@ runs on a machine you choose. See "Core mission" for why the words are the produ
   is the owner's call. One command does the whole thing and makes tag/file drift impossible:
   `bun pm version minor --message "chore(release): Deplo %s"` then `git push --follow-tags`. A
   release request is the go-ahead, not the answers: settle "The questions before a release" (does
-  the agent need a release, does `agentMin` move) first. Full procedure in `docs/agents/releasing.md`. `deplo-agent` versions on its own clock (also `0.x`
+  the agent need a release, does `agentMin` move) first. Full procedure in `docs/agents/releasing.md` (`DeploCloud/adr`); the notes come from
+  `node --import tsx scripts/release-notes.mts <last stable tag>`. `deplo-agent` versions on its own clock (also `0.x`
   since 24 Aug 2026) and the fleet only ever moves forward (`docs/agents/fleet-rollout.md`).
 - **Stop what you start, and never restart the panel by hand.** Any build or server you launch to
   work a task (dev server, test server, watcher, Playwright harness, a throwaway control plane on

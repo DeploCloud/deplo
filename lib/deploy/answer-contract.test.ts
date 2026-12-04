@@ -14,7 +14,7 @@ import {
 import { ANSWER_ROUTES_FILE } from "./traefik-cluster";
 
 // The routes this renders and the forms the server agent accepts are one contract across two repos
-// (docs/agents/cluster-rollout.md): the agent keeps the same file and parses it as its own test.
+// (DeploCloud/adr docs/agents/cluster-rollout.md): the agent keeps the same file and parses it as its own test.
 const golden = JSON.parse(
   readFileSync(join(__dirname, "answer-routes.golden.json"), "utf8"),
 );

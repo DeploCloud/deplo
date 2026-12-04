@@ -237,7 +237,7 @@ export const workloadPlacements = pgTable(
   ],
 );
 
-// One row per server whose cluster binary update is failing; none means idle. See docs/agents/cluster-rollout.md.
+// One row per server whose cluster binary update is failing; none means idle. See DeploCloud/adr docs/agents/cluster-rollout.md.
 export const clusterBinaryUpdates = pgTable("cluster_binary_updates", {
   serverId: text("server_id")
     .primaryKey()

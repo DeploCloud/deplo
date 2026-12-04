@@ -28,7 +28,7 @@ import { status as GrpcStatus } from "@grpc/grpc-js";
 import { messageOf } from "../../utils";
 
 // Deplo keeps every leader and relay on the cluster release it pins, forward only, one server at a time.
-// See docs/agents/cluster-rollout.md.
+// See DeploCloud/adr docs/agents/cluster-rollout.md.
 
 export type ClusterUpdateFailure = "busy" | "error" | "no_return";
 type UpdateRow = typeof clusterBinaryUpdates.$inferSelect;

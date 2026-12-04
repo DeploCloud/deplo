@@ -130,7 +130,7 @@ jobs:
       # schema.graphql is generated, and the MCP tool test and the API docs both read it.
       - run: bun run gen:schema && git diff --exit-code lib/graphql/schema.graphql
 
-  # The answers' routes are a contract with the server agent (docs/agents/cluster-rollout.md §7). The agent changes
+  # The answers' routes are a contract with the server agent (DeploCloud/adr docs/agents/cluster-rollout.md §7). The agent changes
   # first, so this repo's reference must be the agent's, and what it renders must pass the agent release this panel
   # pins, which is what its servers run.
   answer-contract:
