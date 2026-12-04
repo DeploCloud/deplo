@@ -9,8 +9,9 @@ import { overlayAutoFocus } from "@/components/ui/overlay-autofocus";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { DiscardPrompt, SheetHandle } from "@/components/ui/sheet-chrome";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
+import { OverlayRoot, useOverlayExit } from "@/components/ui/overlay-exit";
 
-const Dialog = DialogPrimitive.Root;
+const Dialog = OverlayRoot;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogPortal = DialogPrimitive.Portal;
 const DialogClose = DialogPrimitive.Close;
@@ -57,6 +58,8 @@ const DialogContent = React.forwardRef<
   ) => {
     const nestedLayerJustDismissed = useNestedLayerDismissGuard();
     const contentRef = React.useRef<HTMLDivElement | null>(null);
+    const overlayRef = React.useRef<HTMLDivElement | null>(null);
+    const shown = useOverlayExit(children, contentRef, overlayRef);
     const sheet = useSheetDrag();
     const sheetRef = sheet.ref;
     // A flush dialog pads its own sections: the sheet adds only the pill's room and the safe area.
@@ -72,7 +75,7 @@ const DialogContent = React.forwardRef<
     );
     return (
       <DialogPortal>
-        <DialogOverlay className={overlayClassName} />
+        <DialogOverlay ref={overlayRef} className={overlayClassName} />
         <DialogPrimitive.Content
           data-slot="sheet"
           ref={setRefs}
@@ -103,7 +106,7 @@ const DialogContent = React.forwardRef<
         >
           <SheetHandle />
           {selfManaged ? (
-            children
+            shown
           ) : (
             // A modal never jumps: content that appears or loads grows it smoothly.
             <div className="focus-safe-scroll grid min-h-0 grid-cols-[minmax(0,1fr)] overflow-y-auto">
@@ -111,7 +114,7 @@ const DialogContent = React.forwardRef<
                 scroll={false}
                 className="grid grid-cols-[minmax(0,1fr)] gap-4"
               >
-                {children}
+                {shown}
               </AnimatedHeight>
             </div>
           )}

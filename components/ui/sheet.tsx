@@ -9,8 +9,9 @@ import { useNestedLayerDismissGuard } from "@/components/ui/use-nested-layer-dis
 import { overlayAutoFocus } from "@/components/ui/overlay-autofocus";
 import { DiscardPrompt, SheetHandle } from "@/components/ui/sheet-chrome";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
+import { OverlayRoot, useOverlayExit } from "@/components/ui/overlay-exit";
 
-const Sheet = SheetPrimitive.Root;
+const Sheet = OverlayRoot;
 const SheetTrigger = SheetPrimitive.Trigger;
 const SheetClose = SheetPrimitive.Close;
 const SheetPortal = SheetPrimitive.Portal;
@@ -76,6 +77,8 @@ const SheetContent = React.forwardRef<
   ) => {
     const nestedLayerJustDismissed = useNestedLayerDismissGuard();
     const contentRef = React.useRef<HTMLDivElement | null>(null);
+    const overlayRef = React.useRef<HTMLDivElement | null>(null);
+    const shown = useOverlayExit(children, contentRef, overlayRef);
     const sheet = useSheetDrag();
     const sheetRef = sheet.ref;
     const setRefs = React.useCallback(
@@ -89,7 +92,7 @@ const SheetContent = React.forwardRef<
     );
     return (
       <SheetPortal>
-        <SheetOverlay />
+        <SheetOverlay ref={overlayRef} />
         <SheetPrimitive.Content
           data-slot="sheet"
           ref={setRefs}
@@ -114,7 +117,7 @@ const SheetContent = React.forwardRef<
             <X className="size-5" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
-          {children}
+          {shown}
           {sheet.confirmDiscard && (
             <DiscardPrompt
               onKeep={sheet.keepEditing}
