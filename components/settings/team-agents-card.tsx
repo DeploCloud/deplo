@@ -5,12 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
+import { AgentsGraphic } from "@/components/settings/agents-graphic";
 import {
   ChangedDot,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
-import { AgentsArt } from "@/components/art/flows";
 
 export function TeamAgentsCard({
   enabled,
@@ -53,7 +53,7 @@ export function TeamAgentsCard({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
-          <AgentsArt className="max-h-20" />
+          <AgentsGraphic className="max-h-20" />
         </div>
         <div
           id="team-agents"

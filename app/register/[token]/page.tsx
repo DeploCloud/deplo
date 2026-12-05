@@ -1,9 +1,9 @@
 import Link from "@/components/ui/link";
 import { getRegistrationLinkInfo } from "@/lib/data/members/registration-redeem";
 import { AuthChrome } from "@/components/auth/auth-chrome";
+import { InvalidLinkGraphic } from "@/components/auth/invalid-link-graphic";
 import { Button } from "@/components/ui/button";
 import { RegisterWizard } from "./register-wizard";
-import { InvalidInviteArt } from "@/components/art/flows";
 
 export const metadata = { title: "Register" };
 
@@ -29,7 +29,7 @@ export default async function RegisterPage(
           <>
             <AuthChrome />
             <div className="deplo-stagger w-full max-w-sm text-center">
-              <InvalidInviteArt className="mx-auto mb-4" />
+              <InvalidLinkGraphic className="mx-auto mb-4" />
               <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                 Link not valid
               </h1>

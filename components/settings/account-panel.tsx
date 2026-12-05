@@ -22,6 +22,7 @@ import {
   ChangedDot,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
+import { AccountGraphic } from "@/components/settings/account-graphic";
 import { Badge } from "@/components/ui/badge";
 import { Bone, InputBone, Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,6 @@ import { gqlAction } from "@/lib/graphql-client";
 import { normalizeUsername, validateUsername } from "@/lib/username";
 import { cn } from "@/lib/utils";
 import type { PublicUser } from "@/lib/types/identity";
-import { AccountArt } from "@/components/art/flows";
 
 function PendingLabel({
   pending,
@@ -313,7 +313,7 @@ function SecurityShortcuts({
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
-        <AccountArt className="shrink-0" />
+        <AccountGraphic className="shrink-0" />
         <div className="grid w-full flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {shortcuts.map((s) => (
             <Link

@@ -44,7 +44,7 @@ import {
   useRunningUpdate,
   type RunningUpdate,
 } from "@/components/layout/update-state";
-import { UpdatesArt } from "@/components/art/flows";
+import { UpdateGraphic } from "@/components/settings/update-graphic";
 
 export type { FleetSummary };
 
@@ -483,7 +483,7 @@ function UpdatesLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
       <div className="relative order-first flex justify-center xl:sticky xl:top-24 xl:order-last xl:self-start">
-        <UpdatesArt className="w-48 xl:w-[72%]" />
+        <UpdateGraphic grid className="w-48 xl:w-[72%]" />
       </div>
       <div className="min-w-0 space-y-6">{children}</div>
     </div>

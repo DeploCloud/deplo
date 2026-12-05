@@ -30,7 +30,7 @@ import { FieldLabel } from "@/components/ui/info-tip";
 import { cn, timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
-import { RepoSearchArt } from "@/components/art/flows";
+import { RepoSearchArt } from "@/components/art/apps";
 
 export interface RepoSummary {
   fullName: string;

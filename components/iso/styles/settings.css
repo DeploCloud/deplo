@@ -1,0 +1,246 @@
+/* The settings, account and migration illustrations. Shared moves live in motion.css. */
+
+/* The MCP connect scene: agents wait around Deplo; the one being connected
+   lifts into its colours, its cable draws on, and data runs once it answers. */
+.iso-mcp-lift {
+  transition: translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes iso-mcp-cable {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.iso-mcp-cable {
+  stroke-dashoffset: 0;
+  animation: iso-mcp-cable 0.9s ease-out backwards;
+}
+
+@keyframes iso-mcp-packet {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    translate: var(--iso-mcp-run);
+    opacity: 0;
+  }
+}
+
+.iso-mcp-packet {
+  opacity: 0;
+  animation: iso-mcp-packet 1.8s linear infinite;
+}
+
+/* The notification settings' phone: three alerts drop onto the screen on one
+   shared loop, a third of it apart and top first, so the stream never stops. */
+@keyframes iso-notif-card {
+  0% {
+    translate: 0 -27.7px;
+    opacity: 0;
+  }
+  6%,
+  88% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    translate: 0 13.85px;
+    opacity: 0;
+  }
+}
+
+.iso-notif-card {
+  animation: iso-notif-card 7.8s ease-in-out infinite backwards;
+}
+
+/* The panel-address confirm: a packet leaves the old address, follows the wire
+   to the new one, and the new address answers with a ring on the arrival. */
+@keyframes iso-panel-packet {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    translate: 28.8px 16.6px;
+  }
+  55% {
+    translate: 129.6px -41.6px;
+    opacity: 1;
+  }
+  63%,
+  100% {
+    translate: 129.6px -41.6px;
+    opacity: 0;
+  }
+}
+
+@keyframes iso-panel-ring {
+  0%,
+  54% {
+    scale: 0.8;
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    scale: 1.3;
+    opacity: 0;
+  }
+}
+
+.iso-panel-packet {
+  opacity: 0;
+  animation: iso-panel-packet 3.2s ease-in-out infinite;
+}
+
+.iso-panel-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: iso-panel-ring 3.2s ease-out infinite;
+}
+
+/* The takeover leftovers, once: the old platform's share of the disk fills
+   bottom slot first, then the stopped platform lands on it. */
+@keyframes iso-disk-drop {
+  from {
+    translate: 0 -40px;
+    opacity: 0;
+  }
+}
+
+.iso-disk-share {
+  animation: iso-disk-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.iso-disk-panel {
+  animation: iso-disk-drop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.75s backwards;
+}
+
+/* The migration: the cable's length is a fact about the step, so it is
+   transitioned, not looped - moving on reads as the cable pushed further in. */
+.iso-migration-cable {
+  transition: stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Out of the source, two nodes along x, round the corner, two nodes to Deplo. */
+@keyframes iso-migration-packet {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    translate: 96px 55.4px;
+  }
+  80% {
+    translate: 192px 0;
+    opacity: 1;
+  }
+  90%,
+  100% {
+    translate: 192px 0;
+    opacity: 0;
+  }
+}
+
+.iso-migration-packet {
+  opacity: 0;
+  animation: iso-migration-packet 1.8s linear infinite;
+}
+
+/* The source's mark arriving once, when the scan works out which panel it is. */
+@keyframes iso-migration-mark {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+.iso-migration-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-migration-mark 420ms ease-out;
+}
+
+/* Before the scan, the face shows what it COULD be: the two marks trade places,
+   the second half a period behind. At rest the face stays empty. */
+@keyframes iso-migration-swap {
+  0%,
+  40% {
+    opacity: 1;
+    scale: 1;
+  }
+  48%,
+  92% {
+    opacity: 0;
+    scale: 0.55;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.iso-migration-swap {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: iso-migration-swap 5.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-migration-cable {
+    transition: none;
+  }
+}
+
+/* The dead registration link: the chain comes apart ONCE and stays apart, so
+   every animation here is finite and lands on the drawn position. */
+@keyframes iso-unlink-a {
+  from {
+    translate: 14.4px 8.3px;
+  }
+}
+
+@keyframes iso-unlink-b {
+  from {
+    translate: -14.4px -8.3px;
+  }
+}
+
+@keyframes iso-unlink-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.iso-unlink-a {
+  animation: iso-unlink-a 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.iso-unlink-b {
+  animation: iso-unlink-b 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.iso-unlink-spark {
+  animation: iso-unlink-fade 0.4s ease-out 0.6s both;
+}
+
+.iso-unlink-track {
+  animation: iso-unlink-fade 0.5s ease-out 0.85s both;
+}

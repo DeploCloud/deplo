@@ -4,7 +4,11 @@ import { readFileSync } from "node:fs";
 
 const KEEPS_ITS_FILL = new Set(["deplo-phase-in"]);
 
-const css = ["app/globals", "app/motion"]
+const css = [
+  "app/globals",
+  "app/motion",
+  ...["motion", "apps", "settings"].map((f) => `components/iso/styles/${f}`),
+]
   .map((f) => readFileSync(new URL(`../${f}.css`, import.meta.url), "utf8"))
   .join("\n");
 

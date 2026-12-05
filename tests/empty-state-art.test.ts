@@ -7,8 +7,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const ART = join(ROOT, "components/art");
-// Wizard and hero drawings that change with a step: one component, several places.
-const STEPPED = new Set(["ConnectArt", "MigrationArt", "SecurityArt"]);
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -26,9 +24,10 @@ describe("empty state art", async () => {
     for (const [name, c] of Object.entries(await import(join(ART, f))))
       if (name.endsWith("Art") && typeof c === "function")
         arts.set(name, c as FC);
-  const drawn = [...arts]
-    .filter(([n]) => !STEPPED.has(n))
-    .map(([n, C]) => [n, renderToStaticMarkup(createElement(C))]);
+  const drawn = [...arts].map(([n, C]) => [
+    n,
+    renderToStaticMarkup(createElement(C)),
+  ]);
 
   test("no two drawings are the same picture", () => {
     const seen = new Map<string, string>();
@@ -61,8 +60,7 @@ describe("empty state art", async () => {
       .join("\n");
     for (const name of arts.keys()) {
       const uses = src.match(new RegExp(`<${name}\\b`, "g"))?.length ?? 0;
-      if (STEPPED.has(name)) assert.ok(uses > 0, `${name} is never shown`);
-      else assert.equal(uses, 1, `${name} is shown in ${uses} places`);
+      assert.equal(uses, 1, `${name} is shown in ${uses} places`);
     }
   });
 });

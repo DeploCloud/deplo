@@ -10,6 +10,7 @@ import {
   Plus,
   PowerOff,
   Rocket,
+  Search,
   SearchX,
   ShieldCheck,
   Unplug,
@@ -25,7 +26,6 @@ import {
   chart,
   code,
   crate,
-  db,
   disc,
   floor,
   front,
@@ -255,13 +255,7 @@ export const LogSourcesEmptyArt = art(
   ],
 );
 
-export const LogSourcesArt = art(
-  "An app and a database both writing into one log window",
-  [
-    app(X(0)),
-    link([X(1.3), X(2.2)], { arrow: true }),
-    panel(X(2.3), win(rows(4)), { w: 1.7, h: 1.25 }),
-    link([X(5.1), X(4.15)], { arrow: true }),
-    db(X(5.9)),
-  ],
+export const RepoSearchArt = art(
+  "A repository and a magnifier looking for it",
+  [crate(X(0), { icon: GitBranch }), badge(X(1.2, 0.8, 0.5), Search)],
 );

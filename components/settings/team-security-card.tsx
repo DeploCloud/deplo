@@ -7,12 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Bone } from "@/components/ui/skeleton";
+import { TwoFactorGraphic } from "@/components/settings/two-factor-graphic";
 import { gqlAction } from "@/lib/graphql-client";
 import {
   ChangedDot,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import { TwoFactorArt } from "@/components/art/flows";
 
 export function TeamSecurityCard({
   requireTwoFactor,
@@ -50,7 +50,7 @@ export function TeamSecurityCard({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
-          <TwoFactorArt className="max-h-20" />
+          <TwoFactorGraphic className="max-h-20" />
         </div>
         <div
           id="team-two-factor"

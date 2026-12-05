@@ -33,12 +33,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { OtpInput } from "@/components/ui/otp-input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { WizardStepper } from "@/components/shared/wizard-stepper";
+import { AuthenticatorAppGraphic } from "./authenticator-app-graphic";
 import { SetupKey } from "./setup-key";
 import { deploMarkDataUri } from "@/components/logo";
 import { copyText } from "@/lib/clipboard";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
-import { AuthenticatorArt } from "@/components/art/flows";
 
 const START_ENROLMENT = /* GraphQL */ `
   mutation StartTwoFactorEnrolment($password: String!) {
@@ -290,7 +290,7 @@ export function TwoFactorWizard({
                   />
                 </Field>
                 <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
-                  <AuthenticatorArt className="size-12 shrink-0" />
+                  <AuthenticatorAppGraphic className="size-12 shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium">
                       You need an authenticator app on your phone

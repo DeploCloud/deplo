@@ -45,7 +45,7 @@ import type {
   NotificationChannel,
   NotificationChannelInstance,
 } from "@/lib/types/notification";
-import { NotificationsArt } from "@/components/art/flows";
+import { NotificationIllustration } from "@/components/settings/notification-illustration";
 import { NoChannelsArt } from "@/components/art/settings";
 
 const FEATURED: NotificationChannel[] = ["discord", "email", "webhook"];
@@ -266,7 +266,7 @@ export function NotificationsPanel({
 
         {channels.length > 0 && (
           <aside className="hidden xl:sticky xl:top-20 xl:block">
-            <NotificationsArt className="mx-auto" />
+            <NotificationIllustration />
           </aside>
         )}
       </div>

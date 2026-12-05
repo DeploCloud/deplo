@@ -27,7 +27,8 @@ import {
 } from "@/components/logs/log-target";
 import { titleClass } from "@/components/shared/page-header";
 import { cn } from "@/lib/utils";
-import { LogSourcesArt, LogSourcesEmptyArt } from "@/components/art/apps";
+import { LogsGraphic } from "@/components/apps/logs-graphic";
+import { LogSourcesEmptyArt } from "@/components/art/apps";
 
 function TargetMark({ target, size }: { target: LogTarget; size: number }) {
   return target.kind === "database" ? (
@@ -158,7 +159,7 @@ export function LogChooser({
       {hasTargets ? (
         <div className="w-full max-w-md">
           <div className="flex flex-col items-center text-center">
-            <LogSourcesArt className="size-auto w-72" />
+            <LogsGraphic grid className="size-auto w-72" />
             <h1 className={cn("mt-8", titleClass.page)}>
               Which logs do you want to see?
             </h1>
