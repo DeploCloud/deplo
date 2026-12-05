@@ -186,7 +186,7 @@ export async function unusableServers(): Promise<
 
 /**
  * Remotes first, fewest Apps first, the Deplo host last: a bad
- * release must break a leaf before it breaks the machine that would tell you. See DeploCloud/adr docs/agents/fleet-rollout.md.
+ * release must break a leaf before it breaks the machine that would tell you. See DeploCloud/internal agents/fleet-rollout.md.
  */
 export function rolloutOrder(
   servers: Server[],

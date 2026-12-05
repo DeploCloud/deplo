@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { DOCS, docsUrl, type DocsTopic } from "../lib/docs";
 
-const clone = process.argv[2] ?? "/root/projects/deplo-docs";
+const clone = process.argv[2] ?? "../deplo-docs";
 const root = join(clone, "content/docs");
 
 if (!existsSync(root)) {

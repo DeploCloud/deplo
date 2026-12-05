@@ -4,7 +4,7 @@ const REPO = "DeploCloud/deplo";
 const OWNER_LOGIN = "IdraDev";
 
 // What the reader of a release page gets. Everything else (chore, docs, test, ci,
-// build, refactor, revert, style) stays out. See DeploCloud/adr docs/agents/releasing.md.
+// build, refactor, revert, style) stays out. See DeploCloud/internal agents/releasing.md.
 const SECTIONS = [
   ["feat", "🚀 Features"],
   ["ui", "💅 Interface"],

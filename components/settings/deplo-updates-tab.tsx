@@ -702,7 +702,7 @@ export function RefusedUpdateNotice({ refused }: { refused: RefusedUpdate }) {
   );
 }
 
-// A release that declares `manualUpdate` (DeploCloud/adr docs/agents/releasing.md).
+// A release that declares `manualUpdate` (DeploCloud/internal agents/releasing.md).
 function ReadFirstNotice({
   version,
   reason,

@@ -4,17 +4,13 @@ Agent-facing guide for **Deplo** - a deploy platform that turns repos and templa
 stacks fronted by Traefik, on machines its users choose. Read this before writing code, then lean
 on the deeper docs it links (this file points; it does not restate them).
 
-- **Internal docs are private: [`DeploCloud/adr`](https://github.com/DeploCloud/adr)**, cloned at
-  `/root/projects/deplo-adr` (`git pull` first). `CONTEXT.md` there is the authoritative glossary;
-  `docs/adr/` the numbered decisions (contradicting one? surface it, don't silently override).
 - **`lib/graphql/schema.graphql`**: generated SDL, the API contract.
 - **The USER manual is NOT in this repo.** It is [`DeploCloud/docs`](https://github.com/DeploCloud/docs),
   served at <https://deplo.build/docs>. Never add a user-facing page here.
-- **`docs/agents/`** in `DeploCloud/adr`: `issue-tracker.md`, `triage-labels.md`, `domain.md`,
-  `releasing.md`, `fleet-rollout.md`, `ui-design.md`.
-- **Server clusters live on the `cluster` branch**, with their ADRs (0043-0049) and rollout guide
-  on the `cluster` branch of `DeploCloud/adr`.
-  `canary` and `main` carry none of it: work on clusters there, and merge `canary` into it.
+- **Maintainers keep the other half of this brief private** (decisions, glossary, runbooks). When
+  `../deplo-internal/agents/brief.md` exists beside this checkout, read it before writing code.
+- **Server clusters live on the `cluster` branch.** `canary` and `main` carry none of it: work
+  on clusters there, and merge `canary` into it.
 
 **Every count in this file is a snapshot of a moving tree** (46 Capabilities, 130 tables, 163 MCP
 tools, 43 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
@@ -23,37 +19,17 @@ before you rely on it, and fix the line here when it has moved:
 ```sh
 node --import tsx -e 'const m=await import("./lib/capabilities.ts");console.log(Object.keys(m.CAPABILITY_META).length)'
 node --import tsx -e 'const m=await import("./lib/mcp/tools/catalog.ts");console.log(m.MCP_TOOLS.length)'
-grep -rho "pgTable(" lib/db/schema | wc -l   # tables ; ls /root/projects/deplo-adr/docs/adr/[0-9]*.md | wc -l   # ADRs
+grep -rho "pgTable(" lib/db/schema | wc -l   # tables
 node -e 'console.log(require("./package.json").overrides)'
 ```
 
-## Core mission - the north star every feature answers to
+## Product principles
 
 **Deplo gives a developer the cloud experience on a machine of their own choosing.** Connect a
 repo, push, and it is live, with the platform doing the operations: builds, addresses,
-certificates, databases, backups, rollbacks. Which machine it runs on - a rented server, a box in
-an office, a one-click install at a host - is Deplo's problem to solve, never a subject the user
-has to study.
-
-**The user must never be required to know Docker, SSH, TCP/IP, DNS or YAML.** Not to start, not to
-get full value, not to dig themselves out of a bad day. Deplo is not a control panel for people who
-already run servers, and that is the whole difference: every other platform in this space is built
-for an operator who lives in a shell, and reads like it.
-
-**The audience is everyone who deploys on a cloud platform today.** Push-to-deploy, preview URLs, a
-managed database, no server in sight. They leave over the bill, over a limit, or because the data
-has to sit somewhere specific, and they arrive with a cloud's mental model and none of an
-operator's vocabulary. Deplo meets that model as it is. Operators tired of the shell are a welcome
-second group; designing for them would aim the product far too low.
-
-**The distribution model is mass-market software.** The shape to picture is the software an
-ordinary person installs to put their own site online: it ships to everyone, installs in one step,
-gets offered by hosts as a one-click product, and ends up with far more people than could ever have
-built it. That is the ceiling Deplo is built for, not the few thousand who enjoy a terminal.
-Install, first run, update and recovery are product surfaces held to the same bar as deploying an
-App, and "run this command on the box" is never an answer a user is handed.
-
-Consequences that bind every design and review decision:
+certificates, databases, backups, rollbacks. **The user must never be required to know Docker,
+SSH, TCP/IP, DNS or YAML**, not to start, not to get full value, not to dig themselves out of a bad
+day. Consequences that bind every design and review decision:
 
 - **No feature may make infrastructure knowledge a prerequisite.** A shell, an SSH key, a Docker
   concept, a DNS record hand-typed, a port chosen by the user, a compose file edited by hand: if a
@@ -88,70 +64,6 @@ Consequences that bind every design and review decision:
 When weighing a design, ask: _would a competent developer who has never administered a server
 succeed on the happy path, with the platform doing the operational heavy lifting?_ If not,
 reconsider.
-
-### First run should sell the price tag, not a settings audit
-
-Someone arriving from a cloud platform must, on first launch, be struck by **the pricing
-difference**, not by having to inspect and configure a mountain of options, with advanced settings
-staring at them by default. Ship opinionated defaults, keep the default surface as small as it can
-be while still useful, and put everything else behind advanced mode. Every knob visible at first
-run is a tax on the one thing that makes the switch worth it.
-
-### Teams and companies are first-class, not an afterthought
-
-The other platforms in this space are shaped around one operator on one box, with sharing bolted on
-afterwards; the clouds Deplo measures itself against are not. Deplo aims at the collaboration case
-from the start: a team, up to a whole company, working in the same instance under least privilege.
-Concretely:
-
-- **Multi-person is the default assumption, never a later plan.** Everything is scoped to the
-  active team, every mutating action is Capability-gated server-side, and per-folder grants let a
-  member hold exactly one corner of the fleet. Never ship a feature whose happy path needs
-  instance ownership.
-- **The collaboration surfaces are product, not plumbing.** Roles, members, folders and grants,
-  Activity, API tokens, the 2FA policy: same UX bar as deploying an App, obvious to a non-expert,
-  no shell, no hand-edited config.
-- **A company's questions must be answerable in the UI:** who did what and when, who can do what,
-  how to take access away, how ownership moves when someone leaves. If the honest answer is "look
-  in the database" or "ask whoever runs the box", the feature is unfinished.
-
-The solo developer stays first-class: the team case must never make the single-user path heavier,
-so anything only a company needs obeys the first-run rule above and stays out of the way by default.
-
-### Everything must be easy to turn into a managed service
-
-Beyond the installable product, where Deplo aims at enterprise-grade, more scalable features than
-the competition - the intent is to eventually run **Deplo's own proprietary cloud**. The idea is
-still rough, but the constraint it puts on today's code is concrete: **whatever we build should one
-day be easy to offer as a managed service.** In practice that means multi-tenant-safe by
-construction, no assumption that the operator and the end user are the same person, and no
-dependence on the user having shell/root on the box (which the core mission already forbids). This
-never displaces the priorities: **the installable, open-source product stays first-class**, and the
-cloud is an additional distribution of the same system, never a fork, never a reason to starve the
-install.
-
-### Flag a mission conflict once, then build it
-
-If a request - the user's or a feature you are proposing yourself - conflicts with the mission
-above, say so **before** writing code, in **at most three lines**, then build the thing as asked.
-The default is always to deliver: the flag is information, not a veto, and never a reason to stop
-and wait for an answer.
-
-A conflict is one of these, named explicitly:
-
-- The happy path needs Docker, SSH, a shell, DNS surgery, or hand-edited YAML.
-- It only makes sense to someone who already runs servers - the label, the copy or the concept is
-  infrastructure the audience does not have words for.
-- You cannot say which of the two audiences it serves (non-expert default-on / expert advanced mode).
-- It adds surface to the first-run path that a new user must read past.
-- It only works when the actor owns the instance, or it breaks under active-team scoping.
-- The honest answer to "who did this, and how do I take the access away" is "look in the database".
-
-If none of those applies, do **not** flag it. "Feels like scope creep" is not a mission conflict,
-and a warning fired on every request is the same as no warning at all.
-
-Say: what it collides with, the cheaper thing that covers the same need, then proceed. If the user
-reaffirms, that is the decision: build the full version and never raise it again in that thread.
 
 ## This is NOT the Next.js you know
 
@@ -265,8 +177,8 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   names each one. A one-off probe, a benchmark or a rollout helper goes in the ignored `.scratch/`
   and is never committed; neither are test results, harness output or notes about one machine.
 - **Contributor files live in `.github/`**: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
-  `CLA.md`, and the CLA bot's `cla/signatures.json`. Agent docs, decisions and the glossary
-  live in the private `DeploCloud/adr`, the user manual in `DeploCloud/docs`; neither comes back here.
+  `CLA.md`, and the CLA bot's `cla/signatures.json`. Agent runbooks, decisions and the glossary
+  live in a private repo, the user manual in `DeploCloud/docs`; neither comes back here.
 
 ## Commands (Bun) & environment
 
@@ -445,9 +357,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 - **`canMountHostVolumes` gates EVERY way out of the container, not only a path.** A compose
   stack is user-written YAML shipped to the agent almost verbatim, so `privileged`, `cap_add`,
   `devices`, `pid|ipc|uts: host`, `userns_mode`, an unconfining `security_opt`, `cgroup_parent`
-  and `device_cgroup_rules` reach the host exactly like a bind mount of `/` does, and for a while
-  only the bind mount was gated, which made a plain **Member** one YAML key away from root on the
-  server. `composeNeedsHostPrivileges` (lib/deploy/compose-lint/host-privileges.ts) is the detector, and both
+  and `device_cgroup_rules` reach the host exactly like a bind mount of `/` does.
+  `composeNeedsHostPrivileges` (lib/deploy/compose-lint/host-privileges.ts) is the detector, and both
   compose write paths (`createApp`, `updateAppSource`) put it behind the same grant as
   `composeHasHostBindMount`. Adding a compose key that escapes the sandbox means adding it to
   that list, and HARDENING is never gated (`no-new-privileges`, `cap_drop`, `read_only`), because
@@ -465,12 +376,10 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   `deplo-preview-*`, by key or by `name:`/`external.name` (`sharedNetworkKeys`) - COLLAPSES
   onto the single `deplo` key. Rewriting beats refusing: the same YAML arrives from an import.
   **A service that declares no `networks:` joins `default`**, so a `default` aimed at another
-  Environment's network is a join like any other - it read as no join at all, and that put a
-  whole stack on a stranger's network past every gate. Every rule here reads that shape.
+  Environment's network is a join like any other. Every rule here reads that shape.
   **`network_mode:` is an ALLOWLIST (`none`, `default`), because every other value is a
   network NAME** - `network_mode: deplo-env-<id>` joins with DNS while `networks:` stays
-  empty, and a denylist of the three keywords let every network on the host through. It is
-  refused AT THE RENDER when it names a network Deplo manages (the platform's own with a
+  empty. It is refused AT THE RENDER when it names a network Deplo manages (the platform's own with a
   compose project prefix included, so `traefik_deplo-socket` counts) or when it interpolates
   `$VAR` (braces optional - `$$` is compose's own escape and interpolates nothing): the
   value can come from the env-file, so no reading of the authored text sees it. A network
@@ -510,24 +419,18 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   `deploy.network` capability, so an old agent is named rather than failing at `compose up`.
 - **`canMountHostVolumes` gates the top-level `volumes:` block too**
   (`composeMountsForeignStorage`). `composeHasHostBindMount` reads SERVICE mounts and calls a source
-  a host bind when it starts with `/` or climbs with `..`; a NAMED volume is neither, so
-  `external: true` (or a pinned `name:`) attached an EXISTING volume by host name - the volume names
-  are deterministic (`deplo-<slug>-<vol>`, and the control plane's own `…_deplo-postgres`), which
-  reached another team's data and the control-plane DATABASE at rest - and
-  `driver_opts: {type: none, device: /, o: bind}` was a bind mount of the host declared one level up
-  from where the check was looking. Read on the AUTHORED compose, so Deplo's own render-time entries
-  never trip it.
+  a host bind when it starts with `/` or climbs with `..`; a NAMED volume is neither, so this one
+  covers `external: true` or a pinned `name:` (an EXISTING volume, and the volume names are
+  deterministic) and `driver_opts` that bind a host path. Read on the AUTHORED compose, so Deplo's
+  own render-time entries never trip it.
 - **A preview base domain belongs to one team too.** A preview host never enters `domains`
   (`previewHost` builds `<slug>-pr-<n>.<base>` straight into a router, `letsencrypt` by default), so
   `assertHostnameNotAnotherTeams` cannot see it. `assertPreviewBaseNotAnotherTeams` is its twin, and
   it compares the whole ZONE in both directions: equal, ancestor or descendant is one team's claim.
 - **A HOSTNAME belongs to one team.** `domains` is unique on `(name, coalesce(path_prefix,''))`,
   not on `name`, so one team can serve `app.com` on `/` and `app.com` on `/api` from two apps -
-  that is a feature and it stays. Across teams it was a takeover: `servers.all_teams` defaults to
-  true (so the attacker picks the victim's host), the victim's DNS already points there (so the row
-  is born `valid`), and `traefikRouterLabels` pins a path router ABOVE the whole-host one on
-  purpose - same-origin content under someone else's name. `assertHostnameNotAnotherTeams`
-  (lib/data/domains/hostname-claim.ts) is the refusal, on `addDomain` AND on the rename in `updateDomain`. Any new
+  that is a feature and it stays. Across teams it is not: `assertHostnameNotAnotherTeams`
+  (lib/data/domains/hostname-claim.ts) refuses it on `addDomain` AND on the rename in `updateDomain`. Any new
   writer of `domains.name` needs it too.
 - **`deplo/` is Deplo's image namespace.** Every build is tagged `deplo/<key>:<deployment>` on a shared
   server, so an image a user writes there (stack service, image app, database) runs another app's build.
@@ -581,13 +484,12 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   at the deploy edge. **Never add a "show secret" affordance.** Anything RESOLVED into a rendered
   stack is masked on the way out by `redactComposeForDisplay` (`lib/deploy/compose-redact.ts`) -
   env values AND the basic-auth htpasswd label, which rides a Traefik label rather than
-  `environment:` and so was readable at the `view` floor for as long as only the env pass existed.
+  `environment:`.
 - **Every env layer carries its `plain`/`secret` type, and the type is REQUIRED**
   (`EnvEntryType` in `lib/deploy/env-resolve.ts`). A preview of a FORK drops every secret-typed
-  value, because the pull request's code is a stranger's; the filter reads `type`, and a
-  loader that did not project the column (`loadSharedVarsForApp` was one) silently passed a
-  whole team's shared secrets through it. Requiredness is the guard: a new loader that forgets
-  does not compile.
+  value, because the pull request's code is a stranger's; the filter reads `type`, so a
+  loader that did not project the column would pass secrets through it. Requiredness is the
+  guard: a new loader that forgets does not compile.
 - **Passwords are `scrypt$<N>$<r>$<p>$<salt>$<hash>`, async, with the cost as a stored parameter.**
   Raising `SCRYPT_PARAMS` in `lib/crypto.ts` is a one-line change: `verifyPassword` reads each
   hash's own parameters, the pre-parameter 3-field form still verifies, and `login()` re-hashes a
@@ -597,8 +499,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   the strength meter) and `await assertPasswordNotPwned` (`lib/pwned-password.ts`, the Have I Been
   Pwned range API, k-anonymous and **failing open** so no-egress instances still work). Both run on
   account creation, change-password, the admin reset, basic auth and a database's engine
-  password - the last two only since the audit that found the doc claiming it and the code
-  doing only half. The one carve-out is a GENERATED credential: a database password
+  password. The one carve-out is a GENERATED credential: a database password
   Deplo mints itself is `randomToken(24)`, which is base64url and would fail "at least 1 special
   character" about a third of the time, so the policy bounds only a password a person typed.
   Better Auth's own `/api/auth/*` endpoints are covered by the
@@ -606,9 +507,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   (registry, SMTP, S3, git tokens) are deliberately NOT checked: Deplo cannot rotate them, so a hit
   would only break a working integration.
 - **htpasswd credentials are bcrypt** (`htpasswdLine`, async like `hashPassword` and for the same
-  reason). Traefik's `go-htpasswd` also reads the Apache MD5 (`$apr1$`) this used to emit; the hash
-  lands in the proxy's compose file ON THE HOST, so 1000 rounds of MD5 was the wrong thing to leave
-  there. Nothing on this side verifies these hashes, so there is no legacy format to keep reading.
+  reason). The hash lands in the proxy's compose file ON THE HOST, so it is a slow one. Nothing on
+  this side verifies these hashes, so there is no legacy format to keep reading.
 - **Every user-supplied outbound address goes through `lib/outbound-url.ts` first**
   (`assertSafeOutboundUrl` / `assertSafeOutboundHost` for a bare SMTP host). S3 endpoints,
   notification webhooks, push endpoints, git base URLs and a deploy button's compose URL
@@ -657,9 +557,6 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 
 **Font weight never changes with interaction state: bold stays bold, normal stays normal.**
 
-**Read and follow the UI design rules (`docs/agents/ui-design.md` in `DeploCloud/adr`) before every UI change.**
-They cover shared controls, copy, spacing, dialogs, themes and illustrations.
-
 ## UX philosophy to preserve
 
 - **Everything is scoped to the active team, and the URL is what names it** (ADR-0031):
@@ -689,7 +586,7 @@ no exceptions. Lowercase `deplo` survives only where it is a MACHINE token that 
   changing the case would change what a program does, it stays lowercase; if a person reads it as a
   sentence, it is `Deplo`.
 
-Use **the glossary's exact terms** (`CONTEXT.md` in `DeploCloud/adr`); avoid its banned synonyms. **App** (the deployable unit, never
+Use **the glossary's exact terms**; avoid their banned synonyms. **App** (the deployable unit, never
 "service"/"project"; a bare compose "service" is a different thing) · **Project** (the
 container-folder, never container/group/folder) · **Capability** (never permission/scope/grant) ·
 **server agent** / "the owning server" (never bare agent/node/worker/daemon) ·
@@ -699,13 +596,10 @@ language - reconsider, or note the gap.
 
 **Never define the product in jargon.** Deplo is not described to anyone - user, agent, reader - as
 "self-hosted", "self-hosting", "a Docker manager" or "a control panel". It is a deploy platform that
-runs on a machine you choose. See "Core mission" for why the words are the product.
+runs on a machine you choose. See "Product principles" for why the words are the product.
 
 ## Working rules
 
-- **Issues & PRDs = GitHub Issues in `DeploCloud/deplo` via the `gh` CLI** (`docs/agents/issue-tracker.md`
-  in `DeploCloud/adr`); triage with the five canonical labels (`docs/agents/triage-labels.md`).
-- Check the ADRs in `DeploCloud/adr` before working an area; flag contradictions explicitly rather than overriding.
 - **New behaviour ships with its tests, in the same commit.** A feature or a fix that changes
   behaviour and adds no test is unfinished; if it genuinely cannot be tested, say so in the
   commit body.
@@ -714,9 +608,8 @@ runs on a machine you choose. See "Core mission" for why the words are the produ
   Never add a user-facing page here. Every feature, changed behaviour or renamed control ends
   with **one question to the operator: "does this need a docs page?"** - inside the plan when
   the task has one, otherwise before the task is called done. Never write docs without that
-  answer, and never skip the question because the change "looks internal". Clone at
-  `/root/projects/deplo-docs`, `git pull` before touching it (that repo moves under you), and
-  follow its own `AGENTS.md` for how a page is written.
+  answer, and never skip the question because the change "looks internal". `git pull` before
+  touching it (that repo moves under you), and follow its own `AGENTS.md` for how a page is written.
   **A docs page is wired into the UI in the same task, without asking.** Every relevant tooltip
   (`docs=` on `InfoTip` / `FieldLabel`) and description (an inline `<DocsLink>`) gets a "Learn
   more" to its section: a topic in `lib/docs.ts`, then `scripts/check-docs-links.mts` green.
@@ -734,19 +627,9 @@ runs on a machine you choose. See "Core mission" for why the words are the produ
   (`nixpacks`, `railpack`), an image ref, and the source system of the migration importer, which
   the user has to recognise to use it.
 - **Never bump the version on your own initiative.** A finished task is a commit, not a release:
-  no `chore(release):` commit and no tag unless the owner explicitly asks for one. Deplo is in
-  beta, so a release is `0.x.y` - **minor** when the user notices (feature, changed behaviour, DB
-  migration, needs a newer agent), **patch** for everything else, and `1.0.0` is the launch, which
-  is the owner's call. One command does the whole thing and makes tag/file drift impossible:
-  `bun pm version minor --message "chore(release): Deplo %s"` then `git push --follow-tags`. A
-  release request is the go-ahead, not the answers: settle "The questions before a release" (does
-  the agent need a release, does `agentMin` move) first. Full procedure in `docs/agents/releasing.md` (`DeploCloud/adr`); the notes come from
-  `node --import tsx scripts/release-notes.mts <last stable tag>`. `deplo-agent` versions on its own clock (also `0.x`
-  since 24 Aug 2026) and the fleet only ever moves forward (`docs/agents/fleet-rollout.md`).
-- **Stop what you start, and never restart the panel by hand.** Any build or server you launch to
-  work a task (dev server, test server, watcher, Playwright harness, a throwaway control plane on
-  another port) MUST be stopped once the task is 100% done: `kill <the PID you spawned>`, **never
-  `pkill -f next-server`** (it kills deployed apps). **The panel on :3000 is an installed Deplo**,
-  so never build it, restart it or start another server on that port. A change reaches it only
-  from GitHub, through developer mode: push, wait for Lint, then trigger the update
-  (`updateDeplo(commit:)`).
+  no `chore(release):` commit and no tag unless the owner explicitly asks for one. A release's
+  notes come from `node --import tsx scripts/release-notes.mts <last stable tag>`.
+- **Stop what you start.** Any build or server you launch to work a task (dev server, test server,
+  watcher, Playwright harness, a throwaway control plane on another port) MUST be stopped once the
+  task is 100% done: `kill <the PID you spawned>`, **never `pkill -f next-server`** (it kills
+  deployed apps).

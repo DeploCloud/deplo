@@ -38,6 +38,6 @@ test("a page never renders a Save button of its own", () => {
   assert.deepEqual(
     offenders,
     [],
-    "Register the section with useSaveBarSection / useSavedDraft instead (DeploCloud/adr docs/agents/ui-design.md).",
+    "Register the section with useSaveBarSection / useSavedDraft instead (DeploCloud/internal agents/ui-design.md).",
   );
 });
