@@ -1,5 +1,6 @@
 import "server-only";
 
+import { asc } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 
 import { hostname } from "node:os";
@@ -18,6 +19,8 @@ import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "./deplo-github";
 
 export { canaryReleasesEnabled };
 import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
+import { getDb } from "../db/client";
+import { deploReleaseCache } from "../db/schema/control-plane/instance";
 import { getCurrentUser } from "../auth/current-user";
 import { deploHostServer } from "./instance-settings/settings-store";
 import { recordActivity } from "./activity";
@@ -89,7 +92,7 @@ const CACHED = {
   next: { revalidate: 3600, tags: [RELEASES_TAG] },
 } satisfies RequestInit;
 
-const MAX_RELEASES = 20;
+const MAX_RELEASES = 30;
 
 interface GitHubRelease {
   tag_name?: string;
@@ -137,7 +140,7 @@ async function fetchNewestRelease(
   return { release, current: rankedCurrent(DEPLO_VERSION, tags) };
 }
 
-// A stop can be older than the 20 releases the list carries, so it is looked up by its tag.
+// A stop can be older than the 30 releases the list carries, so it is looked up by its tag.
 async function releasePublished(
   version: string,
   init: RequestInit,
@@ -276,69 +279,108 @@ export async function refreshUpdateInfo(): Promise<UpdateInfo> {
   return fetchUpdateInfo(CACHED);
 }
 
-export async function listDeploReleases(): Promise<{
-  releases: DeploRelease[];
+type SavedRelease = Omit<DeploRelease, "dev" | "current" | "available">;
+
+function savedRelease(r: GitHubRelease): SavedRelease[] {
+  const tag = typeof r?.tag_name === "string" ? r.tag_name.trim() : "";
+  if (!tag || r.draft) return [];
+  return [
+    {
+      tag,
+      name: typeof r.name === "string" && r.name ? r.name : tag,
+      url:
+        typeof r.html_url === "string"
+          ? r.html_url
+          : `https://github.com/${DEPLO_REPO}/releases/tag/${tag}`,
+      publishedAt: typeof r.published_at === "string" ? r.published_at : null,
+      body: typeof r.body === "string" ? r.body.trim() : "",
+      prerelease: r.prerelease === true,
+    },
+  ];
+}
+
+async function saveReleases(list: SavedRelease[]): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await tx.delete(deploReleaseCache);
+    if (list.length > 0)
+      await tx
+        .insert(deploReleaseCache)
+        .values(list.map((r, position) => ({ ...r, position })));
+  });
+}
+
+async function savedReleases(): Promise<SavedRelease[]> {
+  const t = deploReleaseCache;
+  return getDb()
+    .select({
+      tag: t.tag,
+      name: t.name,
+      url: t.url,
+      publishedAt: t.publishedAt,
+      body: t.body,
+      prerelease: t.prerelease,
+    })
+    .from(t)
+    .orderBy(asc(t.position));
+}
+
+// GitHub's list, or the copy saved from its last answer while GitHub refuses.
+async function releaseList(): Promise<{
+  list: SavedRelease[];
   error?: string;
 }> {
-  await requireInstanceAdmin();
-  const canary = await canaryReleasesEnabled();
+  let error: string;
   try {
     const res = await fetch(listUrl(), {
       headers: GH_HEADERS,
       signal: AbortSignal.timeout(GH_TIMEOUT_MS),
       ...CACHED,
     });
-
-    if (res.status === 404) return { releases: [] };
-    if (!res.ok) return { releases: [], error: describeFailure(res) };
-
-    const json = (await res.json()) as GitHubRelease[];
-    if (!Array.isArray(json)) return { releases: [] };
-
-    const listed = json.filter((r): r is GitHubRelease => !!r && !r.draft);
-    const current = rankedCurrent(
-      DEPLO_VERSION,
-      listed.flatMap((r) =>
-        typeof r.tag_name === "string" ? [r.tag_name] : [],
-      ),
-    );
-    // Only what Update brings in: up to `next`, which is an update stop when one comes first.
-    const { next } = await getUpdateInfo();
-    const releases = listed
-      .map((r) => {
-        const tag = typeof r.tag_name === "string" ? r.tag_name.trim() : "";
-        if (!tag) return null;
-        const url =
-          typeof r.html_url === "string"
-            ? r.html_url
-            : `https://github.com/${DEPLO_REPO}/releases/tag/${tag}`;
-        return {
-          tag,
-          name: typeof r.name === "string" && r.name ? r.name : tag,
-          url,
-          publishedAt:
-            typeof r.published_at === "string" ? r.published_at : null,
-          body: typeof r.body === "string" ? r.body.trim() : "",
-          prerelease: r.prerelease === true,
-          dev: false,
-          current: bareVersion(tag) === DEPLO_VERSION,
-          available:
-            next !== null &&
-            (versionTag(tag) === next ||
-              (isNewer(tag, current) && !isNewer(tag, next))),
-        };
-      })
-      .filter((r): r is DeploRelease => r !== null)
-      // On stable a canary stays out of the list, unless it is the one running.
-      .filter((r) => canary || !r.prerelease || r.current);
-
-    return { releases: await withDevReleases(releases, CACHED) };
+    if (res.status === 404) return { list: [] };
+    if (res.ok) {
+      const json = (await res.json()) as unknown;
+      if (!Array.isArray(json)) return { list: [] };
+      const list = (json as GitHubRelease[]).flatMap(savedRelease);
+      // Two admins saving the same list at once: whichever lands is the copy.
+      await saveReleases(list).catch(() => {});
+      return { list };
+    }
+    error = describeFailure(res);
   } catch (e) {
-    return {
-      releases: [],
-      error: e instanceof Error ? e.message : "Could not read the changelog",
-    };
+    error = e instanceof Error ? e.message : "Could not read the changelog";
   }
+  return { list: await savedReleases(), error };
+}
+
+export async function listDeploReleases(): Promise<{
+  releases: DeploRelease[];
+  error?: string;
+}> {
+  await requireInstanceAdmin();
+  const canary = await canaryReleasesEnabled();
+  const { list, error } = await releaseList();
+  if (list.length === 0) return { releases: [], error };
+
+  const current = rankedCurrent(
+    DEPLO_VERSION,
+    list.map((r) => r.tag),
+  );
+  // Only what Update brings in: up to `next`, which is an update stop when one comes first.
+  const { next } = await getUpdateInfo();
+  const releases = list
+    .map((r): DeploRelease => ({
+      ...r,
+      dev: false,
+      current: bareVersion(r.tag) === DEPLO_VERSION,
+      available:
+        next !== null &&
+        (versionTag(r.tag) === next ||
+          (isNewer(r.tag, current) && !isNewer(r.tag, next))),
+    }))
+    // On stable a canary stays out of the list, unless it is the one running.
+    .filter((r) => canary || !r.prerelease || r.current);
+
+  return { releases: await withDevReleases(releases, CACHED), error };
 }
 
 export interface DeploUpdateStarted {

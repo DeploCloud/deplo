@@ -76,6 +76,7 @@ const CONTROL_PLANE = [
   "instance_settings",
   "passed_update_stops",
   "deplo_update_log",
+  "deplo_release_cache",
   "migration_runs",
   "migration_run_db_hosts",
   "migration_run_items",

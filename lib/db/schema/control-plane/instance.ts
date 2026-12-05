@@ -96,6 +96,17 @@ export const deploUpdateLog = pgTable(
   (t) => [index("deplo_update_log_at_idx").on(t.at)],
 );
 
+// GitHub's last release list, in its order: What changed shows it while GitHub refuses.
+export const deploReleaseCache = pgTable("deplo_release_cache", {
+  tag: text("tag").primaryKey(),
+  position: integer("position").notNull(),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  publishedAt: isoTimestamptz("published_at"),
+  body: text("body").notNull(),
+  prerelease: boolean("prerelease").notNull(),
+});
+
 export const rateLimits = pgTable(
   "rate_limits",
   {

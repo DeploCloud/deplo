@@ -74,33 +74,42 @@ export function Changelog({
     );
 
   return (
-    <Accordion
-      type="multiple"
-      defaultValue={releases
-        .filter((r, i) => (r.available && !r.dev) || r.current || i === 0)
-        .map((r) => r.tag)}
-      className="rounded-xl border border-border px-4"
-    >
-      {releases.map((r) => (
-        <AccordionItem key={r.tag} value={r.tag} className="last:border-b-0">
-          <AccordionTrigger>
-            <span className="flex flex-wrap items-center gap-2 text-left">
-              <span className="font-mono text-sm font-medium">{r.tag}</span>
-              {r.publishedAt && (
-                <span className="text-xs text-muted-foreground">{when(r)}</span>
-              )}
-              {r.current && <Badge variant="success">Installed</Badge>}
-              {r.available && <Badge variant="info">Update available</Badge>}
-              {r.prerelease && <Badge variant="muted">Canary</Badge>}
-              {r.dev && <Badge variant="muted">Dev</Badge>}
-            </span>
-          </AccordionTrigger>
-          <AccordionContent>
-            <ReleaseBody release={r} />
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <>
+      {error && (
+        <p className="text-sm text-muted-foreground">
+          {error} Showing the release notes Deplo saved last time.
+        </p>
+      )}
+      <Accordion
+        type="multiple"
+        defaultValue={releases
+          .filter((r, i) => (r.available && !r.dev) || r.current || i === 0)
+          .map((r) => r.tag)}
+        className="rounded-xl border border-border px-4"
+      >
+        {releases.map((r) => (
+          <AccordionItem key={r.tag} value={r.tag} className="last:border-b-0">
+            <AccordionTrigger>
+              <span className="flex flex-wrap items-center gap-2 text-left">
+                <span className="font-mono text-sm font-medium">{r.tag}</span>
+                {r.publishedAt && (
+                  <span className="text-xs text-muted-foreground">
+                    {when(r)}
+                  </span>
+                )}
+                {r.current && <Badge variant="success">Installed</Badge>}
+                {r.available && <Badge variant="info">Update available</Badge>}
+                {r.prerelease && <Badge variant="muted">Canary</Badge>}
+                {r.dev && <Badge variant="muted">Dev</Badge>}
+              </span>
+            </AccordionTrigger>
+            <AccordionContent>
+              <ReleaseBody release={r} />
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </>
   );
 }
 

@@ -39,6 +39,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(TRUNCATE_IDENTITY);
+  await pg.exec("TRUNCATE deplo_release_cache");
   await seedIdentity(db, {
     users: [
       { id: ADMIN, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
@@ -93,6 +94,33 @@ test("a refusal from GitHub is reported, not served as an empty changelog", asyn
     const { releases, error } = await asUser(ADMIN, listDeploReleases);
     assert.deepEqual(releases, []);
     assert.match(error ?? "", /403/);
+  } finally {
+    capture.restore();
+  }
+});
+
+test("while GitHub refuses, What changed shows the list it last answered", async () => {
+  let refuse = false;
+  const capture = captureFetch(() =>
+    refuse
+      ? new Response("rate limited", { status: 403 })
+      : json([
+          { tag_name: "v99.0.0", html_url: "u1", body: "new" },
+          { tag_name: `v${DEPLO_VERSION}`, html_url: "u2", body: "now" },
+        ]),
+  );
+  try {
+    await asUser(ADMIN, listDeploReleases);
+    refuse = true;
+    const { releases, error } = await asUser(ADMIN, listDeploReleases);
+    assert.match(error ?? "", /403/);
+    assert.deepEqual(
+      releases.map((r) => [r.tag, r.body, r.current]),
+      [
+        ["v99.0.0", "new", false],
+        [`v${DEPLO_VERSION}`, "now", true],
+      ],
+    );
   } finally {
     capture.restore();
   }
