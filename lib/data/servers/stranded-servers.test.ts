@@ -59,9 +59,10 @@ const seed = (
     firstLinkedAt: linked ? "2026-10-29T00:00:00.000Z" : undefined,
   });
 
-test("the floor is read off the tag's package.json, not the API", async () => {
+test("the floor is read off deplo.build's list or the tag's package.json, not the API", async () => {
   assert.equal(await targetAgentMin("0.6.0"), "0.6.0");
   assert.deepEqual(seen, [
+    "https://deplo.build/releases.json",
     "https://raw.githubusercontent.com/DeploCloud/deplo/v0.6.0/package.json",
   ]);
 });
