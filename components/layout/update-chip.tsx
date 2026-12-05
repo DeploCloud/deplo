@@ -51,7 +51,7 @@ export function UpdateChip() {
   );
 }
 
-// Only for the admin who clicked Update: it goes away when the new version is up.
+// Only for the admin who clicked Update; it goes away once the update ends.
 function RunningChip({ running }: { running: RunningUpdate }) {
   const label = running.commit
     ? `Building commit ${running.commit}`
