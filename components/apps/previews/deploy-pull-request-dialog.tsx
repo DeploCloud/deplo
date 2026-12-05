@@ -18,7 +18,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { gql, gqlAction } from "@/lib/graphql-client";
+import { gql, gqlAction, retryAtOf } from "@/lib/graphql-client";
+import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { gitProfileUrl } from "@/lib/utils";
 
 interface OpenPullRequest {
@@ -44,6 +45,7 @@ export function DeployPullRequestDialog({
   const [rows, setRows] = React.useState<OpenPullRequest[] | null>(null);
   const [query, setQuery] = React.useState("");
   const [busy, setBusy] = React.useState<number | null>(null);
+  const [wait, noteWait] = useRetryAt();
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -58,10 +60,15 @@ export function DeployPullRequestDialog({
       }`,
       { appId },
     )
-      .then((data) => setRows(data.openPullRequests ?? []))
+      .then((data) => {
+        setRows(data.openPullRequests ?? []);
+        noteWait(null);
+      })
       .catch((e: unknown) => {
         setRows([]);
-        toast.error(e instanceof Error ? e.message : String(e));
+        const retryAt = retryAtOf(e);
+        noteWait({ retryAt });
+        if (!retryAt) toast.error(e instanceof Error ? e.message : String(e));
       })
       .finally(() => setLoading(false));
   }
@@ -131,9 +138,11 @@ export function DeployPullRequestDialog({
               </div>
             ) : filtered.length === 0 ? (
               <p className="px-3 py-10 text-center text-sm text-muted-foreground">
-                {rows && rows.length === 0
-                  ? "No open pull requests on this repository"
-                  : "Nothing matches that search"}
+                {wait
+                  ? githubWaitLine(wait)
+                  : rows && rows.length === 0
+                    ? "No open pull requests on this repository"
+                    : "Nothing matches that search"}
               </p>
             ) : (
               <ul className="divide-y divide-border">

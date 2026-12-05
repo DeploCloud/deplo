@@ -29,6 +29,7 @@ import {
 import { FieldLabel } from "@/components/ui/info-tip";
 import { cn, timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
+import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { RepoSearchArt } from "@/components/art/flows";
 
 export interface RepoSummary {
@@ -104,6 +105,7 @@ export function RepoBrowser({
   const seededRef = React.useRef(false);
   const [unreachable, setUnreachable] = React.useState<string | null>(null);
   const [loadedOnce, setLoadedOnce] = React.useState(false);
+  const [wait, noteWait] = useRetryAt();
   const pageLoading = useSettingsLoading();
   const initialRef = React.useRef(initial);
   React.useEffect(() => {
@@ -181,6 +183,7 @@ export function RepoBrowser({
             );
       setLoadingRepos(false);
       setLoadedOnce(true);
+      noteWait(res.ok ? null : res);
       if (res.ok && res.data) {
         setRepos(res.data);
         const seed = initialRef.current;
@@ -197,10 +200,10 @@ export function RepoBrowser({
         }
       } else {
         setRepos([]);
-        if (!res.ok) toast.error(res.error);
+        if (!res.ok && !res.retryAt) toast.error(res.error);
       }
     },
-    [hydrateBranches],
+    [hydrateBranches, noteWait],
   );
 
   React.useEffect(() => {
@@ -377,6 +380,7 @@ export function RepoBrowser({
             size="icon-sm"
             className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
             onClick={() => loadRepos(sourceId)}
+            disabled={wait !== null}
             aria-label="Refresh repositories"
           >
             <RefreshCw
@@ -443,11 +447,13 @@ export function RepoBrowser({
           <div className="flex flex-col items-center gap-1.5 p-4 text-center">
             {repos.length > 0 && <RepoSearchArt className="size-20" />}
             <p className="text-sm text-muted-foreground">
-              {repos.length === 0
-                ? (emptyMessage ?? "No repositories to show.")
-                : visibility === "all"
-                  ? "No repositories match your search."
-                  : "No repositories match your filters."}
+              {wait
+                ? githubWaitLine(wait)
+                : repos.length === 0
+                  ? (emptyMessage ?? "No repositories to show.")
+                  : visibility === "all"
+                    ? "No repositories match your search."
+                    : "No repositories match your filters."}
             </p>
             {repos.length === 0 && emptyAction}
           </div>

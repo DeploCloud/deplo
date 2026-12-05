@@ -60,6 +60,15 @@ async function readJsonBody<T>(res: Response): Promise<T> {
   }
 }
 
+/** When GitHub lets this through again, if its limit is why the request failed. */
+export function retryAtOf(e: unknown): string | undefined {
+  const at =
+    e instanceof GraphQLRequestError
+      ? e.errors[0]?.extensions?.retryAt
+      : undefined;
+  return typeof at === "string" ? at : undefined;
+}
+
 export async function gqlAction<TData = unknown, TPick = TData>(
   query: string,
   variables?: Record<string, unknown>,
@@ -76,7 +85,7 @@ export async function gqlAction<TData = unknown, TPick = TData>(
         : e instanceof Error
           ? e.message
           : "Something went wrong";
-    return { ok: false, error };
+    return { ok: false, error, retryAt: retryAtOf(e) };
   }
 }
 

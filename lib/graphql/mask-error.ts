@@ -2,6 +2,7 @@ import "server-only";
 
 import { GraphQLError } from "graphql";
 
+import { GithubLimitedError } from "../github/limit";
 import { unreachableMessage } from "../infra/server-health";
 import { TeamUnavailableError } from "../team-path";
 
@@ -40,6 +41,11 @@ export function maskError(error: unknown): GraphQLError {
   if (cause instanceof TeamUnavailableError)
     return new GraphQLError(cause.message, {
       extensions: { code: "FORBIDDEN", http: { status: 403 } },
+    });
+  // Says when to try again, so a button can wait for it instead of asking GitHub again.
+  if (cause instanceof GithubLimitedError)
+    return new GraphQLError(cause.message, {
+      extensions: { code: "GITHUB_LIMITED", retryAt: cause.until },
     });
   return new GraphQLError(safeMessage(error));
 }

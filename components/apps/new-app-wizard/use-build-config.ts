@@ -55,6 +55,7 @@ export function useBuildConfig({
     framework,
     commands,
     detecting: detectingFramework,
+    pausedUntil: detectionPausedUntil,
   } = useRepoFramework({
     repo: buildsImage ? (detectRepo?.repo ?? null) : null,
     url: detectRepo?.url,
@@ -113,6 +114,7 @@ export function useBuildConfig({
     onBuildChange,
     framework,
     detectingFramework,
+    detectionPausedUntil,
     prefilledBuild,
     prefilledStart,
     setImagePort,

@@ -15,7 +15,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
-import { useCooldown, useNow } from "@/components/shared/live-state";
+import {
+  tryAgainIn,
+  useCooldown,
+  useNow,
+} from "@/components/shared/live-state";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
@@ -439,7 +443,7 @@ function CheckNowButton({
       disabled={checking || wait !== null}
     >
       <RefreshCw className={checking ? "size-4 animate-spin" : "size-4"} />
-      {checking ? "Checking" : wait ? `Try again in ${wait}` : "Check now"}
+      {checking ? "Checking" : wait ? tryAgainIn(wait) : "Check now"}
     </Button>
   );
 }

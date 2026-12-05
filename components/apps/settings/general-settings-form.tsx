@@ -26,6 +26,7 @@ import {
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
 import { formatBytes } from "@/lib/utils";
+import { tryAgainIn, useRetryAt } from "@/components/shared/live-state";
 import { gqlAction } from "@/lib/graphql-client";
 
 export function GeneralSettingsForm({
@@ -44,6 +45,7 @@ export function GeneralSettingsForm({
   const [picked, setPicked] = React.useState<File | null>(null);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
   const [detecting, startDetect] = React.useTransition();
+  const [wait, noteWait] = useRetryAt();
   const loading = useSettingsLoading();
 
   const name = useSavedDraft(initialName, {
@@ -102,6 +104,7 @@ export function GeneralSettingsForm({
         { id: appId },
         (d: { findAppLogo: string }) => d.findAppLogo,
       );
+      noteWait(res.ok ? null : res);
       if (res.ok) saveLogo(res.data ?? null);
       else toast.error(res.error);
     });
@@ -138,14 +141,15 @@ export function GeneralSettingsForm({
                     variant="outline"
                     size="sm"
                     onClick={detectFromSource}
-                    disabled={detecting}
+                    disabled={detecting || wait !== null}
+                    className="tabular-nums"
                   >
                     {detecting ? (
                       <Loader2 className="size-4 animate-spin" />
                     ) : (
                       <Wand2 className="size-4" />
                     )}
-                    Detect from source
+                    {wait ? tryAgainIn(wait) : "Detect from source"}
                   </Button>
                 )}
                 {logo && (

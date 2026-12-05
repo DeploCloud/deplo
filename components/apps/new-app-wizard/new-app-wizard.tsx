@@ -238,6 +238,7 @@ export function NewAppWizard({
     onBuildChange,
     framework,
     detectingFramework,
+    detectionPausedUntil,
     prefilledBuild,
     prefilledStart,
     setImagePort,
@@ -606,6 +607,7 @@ export function NewAppWizard({
             pending={pending}
             nameField={nameField}
             detectingFramework={detectingFramework}
+            detectionPausedUntil={detectionPausedUntil}
             framework={framework}
             build={build}
             onBuildChange={onBuildChange}

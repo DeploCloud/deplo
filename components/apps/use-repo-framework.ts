@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { gql } from "@/lib/graphql-client";
+import { gql, retryAtOf } from "@/lib/graphql-client";
 import { supportsFrameworkDetection } from "@/lib/apps/framework-catalog";
 import type { BuildMethodChoice } from "@/lib/apps/build-method";
 
@@ -43,6 +43,8 @@ export function useRepoFramework(input: RepoFrameworkInput): {
   framework: RecognizedFramework | null;
   commands: RepoCommands;
   detecting: boolean;
+  // GitHub's limit is used up: detection reads the repository again by itself then.
+  pausedUntil: string | null;
 } {
   const { repo, url, branch, installationId, buildMethod, rootDirectory } =
     input;
@@ -62,7 +64,9 @@ export function useRepoFramework(input: RepoFrameworkInput): {
   const [answer, setAnswer] = React.useState<{
     query: string;
     read: RepoRead | null;
+    pausedUntil?: string;
   } | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
 
   React.useEffect(() => {
     if (!query) return;
@@ -87,8 +91,9 @@ export function useRepoFramework(input: RepoFrameworkInput): {
             setAnswer({ query, read: data.detectRepoFramework ?? null });
           }
         })
-        .catch(() => {
-          if (!controller.signal.aborted) setAnswer({ query, read: null });
+        .catch((e: unknown) => {
+          if (!controller.signal.aborted)
+            setAnswer({ query, read: null, pausedUntil: retryAtOf(e) });
         });
     }, SETTLE_MS);
 
@@ -96,7 +101,27 @@ export function useRepoFramework(input: RepoFrameworkInput): {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, repo, url, branch, installationId, buildMethod, rootDirectory]);
+  }, [
+    query,
+    repo,
+    url,
+    branch,
+    installationId,
+    buildMethod,
+    rootDirectory,
+    attempt,
+  ]);
+
+  const pausedUntil =
+    answer?.query === query ? (answer.pausedUntil ?? null) : null;
+  React.useEffect(() => {
+    if (!pausedUntil) return;
+    const timer = setTimeout(
+      () => setAttempt((n) => n + 1),
+      Math.max(0, Date.parse(pausedUntil) - Date.now()) + 1_000,
+    );
+    return () => clearTimeout(timer);
+  }, [pausedUntil]);
 
   const current = answer?.query === query ? answer : null;
   const read = current?.read ?? null;
@@ -114,5 +139,6 @@ export function useRepoFramework(input: RepoFrameworkInput): {
       ? { buildCommand: read.buildCommand, startCommand: read.startCommand }
       : NO_COMMANDS,
     detecting: Boolean(query) && current === null,
+    pausedUntil,
   };
 }

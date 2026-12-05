@@ -25,6 +25,7 @@ export function ConfigureStep({
   pending,
   nameField,
   detectingFramework,
+  detectionPausedUntil,
   framework,
   build,
   onBuildChange,
@@ -46,6 +47,7 @@ export function ConfigureStep({
   pending: boolean;
   nameField: React.ReactNode;
   detectingFramework: boolean;
+  detectionPausedUntil: string | null;
   framework: RecognizedFramework | null;
   build: BuildConfig;
   onBuildChange: (next: BuildConfig) => void;
@@ -76,12 +78,21 @@ export function ConfigureStep({
 
       {detectingFramework ? (
         <FrameworkRowSkeleton />
+      ) : framework ? (
+        <FrameworkRow
+          id={framework.id}
+          caption={`Detected in your repository · container port ${build.port}`}
+        />
       ) : (
-        framework && (
-          <FrameworkRow
-            id={framework.id}
-            caption={`Detected in your repository · container port ${build.port}`}
-          />
+        detectionPausedUntil && (
+          <p className="text-xs text-muted-foreground">
+            Detection resumes at{" "}
+            {new Date(detectionPausedUntil).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+            , GitHub&apos;s limit is used up.
+          </p>
         )
       )}
 

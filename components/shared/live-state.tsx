@@ -119,6 +119,25 @@ export function useCooldown(until: string | null | undefined): string | null {
   return end > now ? clock(end - now) : null;
 }
 
+/** After a refusal that says when to try again: the m:ss left, and the setter for the next answer. */
+export function useRetryAt(): [
+  string | null,
+  (r: { retryAt?: string | null } | null) => void,
+] {
+  const [until, setUntil] = React.useState<string | null>(null);
+  const left = useCooldown(until);
+  const note = React.useCallback(
+    (r: { retryAt?: string | null } | null) => setUntil(r?.retryAt ?? null),
+    [],
+  );
+  return [left, note];
+}
+
+export const tryAgainIn = (left: string) => `Try again in ${left}`;
+
+export const githubWaitLine = (left: string) =>
+  `GitHub's hourly limit is used up. ${tryAgainIn(left)}.`;
+
 /** A wait of known length: a bar that fills, and the time left as m:ss. */
 export function Countdown({
   until,
