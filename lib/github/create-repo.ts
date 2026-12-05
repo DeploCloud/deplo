@@ -8,6 +8,7 @@ import {
 } from "../git/providers/create-repo";
 
 // Only creation and a first commit: Deplo never deletes or rewrites a repository it did not just make.
+import { githubRequest } from "./limit";
 const API = "https://api.github.com";
 const UA = "Deplo";
 const TIMEOUT_MS = 120_000;
@@ -22,12 +23,19 @@ export class GithubApiError extends Error {
   }
 }
 
+/** A token, and whose budget it spends: a person's or an installation's. */
+export interface GithubAuth {
+  token: string;
+  bucket: string;
+}
+
 async function gh<T>(
-  token: string,
+  { token, bucket }: GithubAuth,
   path: string,
   init: { method: string; body?: unknown },
 ): Promise<T> {
-  const res = await fetch(`${API}${path}`, {
+  const res = await githubRequest(`${API}${path}`, {
+    bucket,
     method: init.method,
     headers: {
       Accept: "application/vnd.github+json",
@@ -65,7 +73,7 @@ export function isInlineText(bytes: Buffer): boolean {
 }
 
 export async function createGithubRepository(opts: {
-  token: string;
+  auth: GithubAuth;
   owner: string;
   personal: boolean;
   spec: NewRepoSpec;
@@ -76,7 +84,7 @@ export async function createGithubRepository(opts: {
     html_url: string;
     default_branch?: string;
   }>(
-    opts.token,
+    opts.auth,
     opts.personal
       ? "/user/repos"
       : `/orgs/${encodeURIComponent(opts.owner)}/repos`,
@@ -122,13 +130,13 @@ async function firstWrite<T>(run: () => Promise<T>): Promise<T> {
 }
 
 export async function pushGithubFiles(opts: {
-  token: string;
+  auth: GithubAuth;
   fullName: string;
   branch: string;
   message: string;
   files: SourceFile[];
 }): Promise<CreatedRepo> {
-  const { token, fullName } = opts;
+  const { auth, fullName } = opts;
   let tree: string | undefined;
   for (const batch of batches(opts.files)) {
     const entries: {
@@ -150,7 +158,7 @@ export async function pushGithubFiles(opts: {
         continue;
       }
       const blob = await firstWrite(() =>
-        gh<{ sha: string }>(token, `/repos/${fullName}/git/blobs`, {
+        gh<{ sha: string }>(auth, `/repos/${fullName}/git/blobs`, {
           method: "POST",
           body: { content: f.bytes.toString("base64"), encoding: "base64" },
         }),
@@ -159,7 +167,7 @@ export async function pushGithubFiles(opts: {
     }
     const base: string | undefined = tree;
     const made: { sha: string } = await firstWrite(() =>
-      gh<{ sha: string }>(token, `/repos/${fullName}/git/trees`, {
+      gh<{ sha: string }>(auth, `/repos/${fullName}/git/trees`, {
         method: "POST",
         body: { tree: entries, ...(base ? { base_tree: base } : {}) },
       }),
@@ -167,11 +175,11 @@ export async function pushGithubFiles(opts: {
     tree = made.sha;
   }
   const commit = await gh<{ sha: string }>(
-    token,
+    auth,
     `/repos/${fullName}/git/commits`,
     { method: "POST", body: { message: opts.message, tree, parents: [] } },
   );
-  await gh(token, `/repos/${fullName}/git/refs/heads/${opts.branch}`, {
+  await gh(auth, `/repos/${fullName}/git/refs/heads/${opts.branch}`, {
     method: "PATCH",
     body: { sha: commit.sha, force: true },
   });
@@ -184,12 +192,12 @@ export async function pushGithubFiles(opts: {
 
 // A repository made with a person's token joins an installation limited to chosen repositories only when asked.
 export async function addRepoToInstallation(
-  userToken: string,
+  userAuth: GithubAuth,
   installationId: number,
   repositoryId: number,
 ): Promise<void> {
   await gh(
-    userToken,
+    userAuth,
     `/user/installations/${installationId}/repositories/${repositoryId}`,
     { method: "PUT" },
   ).catch(() => {});

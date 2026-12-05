@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { GithubLimitedError, installBucket } from "../github/limit";
 import { isRefusal } from "./repo-access";
 
 test("only an explicit refusal blocks a deploy - everything else fails open", () => {
@@ -27,4 +28,10 @@ test("only an explicit refusal blocks a deploy - everything else fails open", ()
   assert.equal(isRefusal(new DOMException("timed out", "TimeoutError")), false);
   assert.equal(isRefusal(undefined), false);
   assert.equal(isRefusal(null), false);
+  // A used-up budget skips the check: the clone is not metered by it.
+  const limited = new GithubLimitedError(
+    new Date(Date.now() + 60_000).toISOString(),
+    installBucket("i"),
+  );
+  assert.equal(isRefusal(limited), false);
 });

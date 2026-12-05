@@ -1,7 +1,11 @@
 import "server-only";
 
 import { DEPLO_COMMIT, DEPLO_REPO, versionTag } from "../../version";
-import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "../deplo-github";
+import {
+  readDeploGithub,
+  type DeploAnswer,
+  type DeploRead,
+} from "../deplo-github";
 import { readDeclarationAt } from "../update-stops/declaration";
 import { stopPassed } from "../update-stops/passed";
 
@@ -34,17 +38,30 @@ export interface DevBranch {
   order: string[];
 }
 
+// Saved as only what a build is made of: a run is a sha, its result and its commit's message.
+function trimRuns(json: unknown): LintRun[] {
+  const runs = (json as { workflow_runs?: LintRun[] } | null)?.workflow_runs;
+  return (runs ?? []).map((r) => ({
+    head_sha: r.head_sha,
+    conclusion: r.conclusion,
+    head_commit: {
+      message: r.head_commit?.message,
+      timestamp: r.head_commit?.timestamp,
+    },
+  }));
+}
+
+const trimShas = (json: unknown): string[] =>
+  ((json as { sha?: unknown }[] | null) ?? []).flatMap((c) =>
+    typeof c?.sha === "string" ? [c.sha] : [],
+  );
+
 export async function listDevBuilds(
   branch: string,
-  init: RequestInit,
+  read: DeploRead,
   repo: string = DEPLO_REPO,
 ): Promise<DevBranch | { error: string }> {
-  const get = (path: string) =>
-    fetch(`https://api.github.com/repos/${repo}/${path}`, {
-      headers: GH_HEADERS,
-      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
-      ...init,
-    });
+  const api = `https://api.github.com/repos/${repo}`;
   // GitHub's status filter lags minutes behind a finished run, so the conclusion is read here.
   const runsQuery = new URLSearchParams({
     branch,
@@ -52,20 +69,30 @@ export async function listDevBuilds(
     per_page: "30",
   });
   // A run outlives a force-push, so only a commit still on the branch counts.
-  const [runs, commits] = await Promise.all([
-    get(`actions/workflows/lint.yml/runs?${runsQuery}`),
-    get(`commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`),
-  ]);
+  let runs: DeploAnswer<LintRun[]>;
+  let commits: DeploAnswer<string[]>;
+  try {
+    [runs, commits] = await Promise.all([
+      readDeploGithub(
+        `${api}/actions/workflows/lint.yml/runs?${runsQuery}`,
+        read,
+        { shrink: trimRuns },
+      ),
+      readDeploGithub(
+        `${api}/commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`,
+        read,
+        { shrink: trimShas },
+      ),
+    ]);
+  } catch (e) {
+    return {
+      error: e instanceof Error ? e.message : "Could not read the commits",
+    };
+  }
   if (runs.status === 404 || commits.status === 404)
     return { builds: [], order: [] };
-  for (const res of [runs, commits])
-    if (!res.ok) return { error: describeFailure(res) };
-  const order = (
-    ((await commits.json()) as { sha?: string }[] | null) ?? []
-  ).flatMap((c) => (typeof c.sha === "string" ? [c.sha] : []));
-  const lint =
-    ((await runs.json()) as { workflow_runs?: LintRun[] } | null)
-      ?.workflow_runs ?? [];
+  const order = commits.json ?? [];
+  const lint = runs.json ?? [];
   // Branch order, not dates: a commit can carry a date older than the one before it.
   const builds = devBuildsOf(lint)
     .filter((b) => order.includes(b.sha))
@@ -90,24 +117,25 @@ export function devBuildsOf(runs: LintRun[]): DevBuild[] {
 }
 
 /** When this build's commit was made: found in the list, or asked of GitHub once (it never changes). */
-export async function installedAt(builds: DevBuild[]): Promise<string | null> {
+export async function installedAt(
+  builds: DevBuild[],
+  read: DeploRead,
+): Promise<string | null> {
   if (!SHA.test(DEPLO_COMMIT)) return null;
   const listed = builds.find((b) => b.sha === DEPLO_COMMIT);
   if (listed) return listed.at;
   try {
-    const res = await fetch(
+    const answer = await readDeploGithub(
       `https://api.github.com/repos/${DEPLO_REPO}/commits/${DEPLO_COMMIT}`,
+      read,
       {
-        headers: GH_HEADERS,
-        signal: AbortSignal.timeout(GH_TIMEOUT_MS),
-        cache: "force-cache",
+        immutable: true,
+        shrink: (j) =>
+          (j as { commit?: { committer?: { date?: string } } } | null)?.commit
+            ?.committer?.date ?? null,
       },
     );
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
-      commit?: { committer?: { date?: string } };
-    } | null;
-    return json?.commit?.committer?.date ?? null;
+    return answer.status === 200 ? answer.json : null;
   } catch {
     return null;
   }
@@ -129,9 +157,9 @@ export function newerBuilds(
 export async function devUpdateFor(
   build: DevBuild,
   passed: readonly string[],
-  init: RequestInit,
+  read: DeploRead,
 ): Promise<DevUpdate> {
-  const declared = await readDeclarationAt(build.sha, init);
+  const declared = await readDeclarationAt(build.sha, read);
   const short = build.sha.slice(0, 7);
   if (!declared?.version)
     return {

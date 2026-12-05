@@ -22,6 +22,7 @@ import {
   updateTarget,
   type UpdateInfo,
 } from "../updates";
+import { PAGE_READ } from "../deplo-github";
 import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
 import { __setDevBuildForTest } from "./update";
 import {
@@ -62,6 +63,7 @@ describe("developer mode", () => {
   beforeEach(async () => {
     await pg.exec(TRUNCATE_IDENTITY);
     await pg.exec("delete from instance_settings");
+    await pg.exec("TRUNCATE github_cache, github_limits");
     await seedIdentity(db, {
       users: [
         { id: ADMIN, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
@@ -157,16 +159,20 @@ describe("developer mode", () => {
     };
     const capture = captureFetch(() => json(pkg));
     try {
-      const waiting = await devUpdateFor(build, ["0.8.0"], {});
+      const waiting = await devUpdateFor(build, ["0.8.0"], PAGE_READ);
       assert.equal(waiting.version, "0.9.0-canary.2");
       assert.match(waiting.blocked ?? "", /has to come after v0\.9\.0/);
       assert.ok(capture.calls[0].url.endsWith(`/${A}/package.json`));
 
-      assert.equal((await devUpdateFor(build, ["0.9.0"], {})).blocked, null);
+      assert.equal(
+        (await devUpdateFor(build, ["0.9.0"], PAGE_READ)).blocked,
+        null,
+      );
 
       pkg = { deplo: {} };
+      await pg.exec("TRUNCATE github_cache");
       assert.match(
-        (await devUpdateFor(build, [], {})).blocked ?? "",
+        (await devUpdateFor(build, [], PAGE_READ)).blocked ?? "",
         /Couldn't check/,
       );
     } finally {
@@ -356,10 +362,12 @@ describe("developer mode", () => {
         [[tag, true, false]],
       );
       tag = "v0.0.1";
+      await pg.exec("TRUNCATE github_cache");
       assert.equal((await getUpdateInfo()).next, tag);
 
       // A release that predates a migration this database already ran would not boot on it.
       journal = { entries: [{ when: 1 }] };
+      await pg.exec("TRUNCATE github_cache");
       const behind = await getUpdateInfo();
       assert.equal(behind.next, null);
       assert.equal(behind.updateAvailable, false);
@@ -371,6 +379,7 @@ describe("developer mode", () => {
         ),
       );
       journal = null;
+      await pg.exec("TRUNCATE github_cache");
       assert.match(
         (await getUpdateInfo()).stop?.reason ?? "",
         /Couldn't check/,
@@ -380,7 +389,7 @@ describe("developer mode", () => {
         /Couldn't check/,
       );
       journal = { entries: [{ when: Number.MAX_SAFE_INTEGER }] };
-
+      await pg.exec("TRUNCATE github_cache");
       await asUser(ADMIN, () => setDeveloperMode(true));
       assert.equal((await getUpdateInfo()).next, null);
       await asUser(ADMIN, () => setDeveloperMode(false));

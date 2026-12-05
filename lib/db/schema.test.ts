@@ -77,6 +77,8 @@ const CONTROL_PLANE = [
   "passed_update_stops",
   "deplo_update_log",
   "deplo_release_cache",
+  "github_cache",
+  "github_limits",
   "migration_runs",
   "migration_run_db_hosts",
   "migration_run_items",

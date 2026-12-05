@@ -10,6 +10,7 @@ import {
 } from "../../version";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { thisStopsCondition, type StopCondition } from "./condition";
+import type { DeploRead } from "../deplo-github";
 import { readReleaseDeclaration } from "./declaration";
 import { passedStops, recordPassedStop, stopPassed } from "./passed";
 
@@ -93,7 +94,7 @@ export async function decideUpdate(
   newest: string,
   passed: readonly string[],
   published: (version: string) => Promise<boolean | { error: string }>,
-  init?: RequestInit,
+  read?: DeploRead,
 ): Promise<UpdateRoute> {
   const goal = versionTag(newest);
   // A release named as a stop that does not declare itself one could never record a pass.
@@ -103,7 +104,7 @@ export async function decideUpdate(
     );
   let target = bareVersion(newest);
   for (let hop = 0; hop < MAX_HOPS; hop++) {
-    const declared = await readReleaseDeclaration(target, init);
+    const declared = await readReleaseDeclaration(target, read);
     if (!declared)
       return failed(
         `Couldn't check what Deplo ${versionTag(target)} needs before it installs.`,

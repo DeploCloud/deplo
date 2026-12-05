@@ -15,9 +15,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
+import { useCooldown, useNow } from "@/components/shared/live-state";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
+import { timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
 import { shownVersion } from "./deplo-about-dialog";
@@ -52,6 +54,8 @@ type UpdateInfo = {
   manualUpdate?: string | null;
   automatic?: AutoUpdateStatus | null;
   publishedAt: string | null;
+  checkedAt?: string | null;
+  retryAt?: string | null;
   canary: boolean;
   error?: string | null;
   strandedServers?: { id: string; name: string; version: string | null }[];
@@ -94,6 +98,8 @@ const UPDATES_QUERY = /* GraphQL */ `
       }
       manualUpdate
       publishedAt
+      checkedAt
+      retryAt
       canary
       error
       strandedServers {
@@ -278,16 +284,11 @@ export function DeploUpdatesTab({
   }
 
   const checkNow = (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
+    <CheckNowButton
+      checking={checking}
+      retryAt={info?.retryAt ?? null}
       onClick={check}
-      disabled={checking}
-    >
-      <RefreshCw className={checking ? "size-4 animate-spin" : "size-4"} />
-      {checking ? "Checking" : "Check now"}
-    </Button>
+    />
   );
 
   if (releases === null) return <UpdatesSkeleton />;
@@ -333,6 +334,9 @@ export function DeploUpdatesTab({
               </span>
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{hero.line}</p>
+            {info?.checkedAt && !updating && (
+              <LastChecked at={info.checkedAt} />
+            )}
           </div>
           {(!updating || stalled) && (
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -411,6 +415,43 @@ export function DeploUpdatesTab({
         </>
       )}
     </UpdatesLayout>
+  );
+}
+
+// GitHub answers Deplo a limited number of times an hour: a check is a minute apart, or waits for its reset.
+function CheckNowButton({
+  checking,
+  retryAt,
+  onClick,
+}: {
+  checking: boolean;
+  retryAt: string | null;
+  onClick: () => void;
+}) {
+  const wait = useCooldown(retryAt);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="tabular-nums"
+      onClick={onClick}
+      disabled={checking || wait !== null}
+    >
+      <RefreshCw className={checking ? "size-4 animate-spin" : "size-4"} />
+      {checking ? "Checking" : wait ? `Try again in ${wait}` : "Check now"}
+    </Button>
+  );
+}
+
+function LastChecked({ at }: { at: string }) {
+  const now = useNow();
+  return (
+    <p className="mt-0.5 text-xs text-muted-foreground">
+      {now - Date.parse(at) < 60_000
+        ? "Checked just now"
+        : `Checked ${timeAgo(at)}`}
+    </p>
   );
 }
 
@@ -597,6 +638,9 @@ export function UpdatesSkeleton() {
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               <Bone>You&apos;re on v0.0.0.</Bone>
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              <Bone>Checked just now</Bone>
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">

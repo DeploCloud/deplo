@@ -22,7 +22,13 @@ import { sweepDomainDns } from "../data/domains/dns-check";
 import { sweepCloudflareCertificates } from "../data/domains/cloudflare-mode";
 import { syncCertificatesEverywhere } from "../data/certificates/sync";
 import { certificateExpiryAlerts } from "../data/certificates/expiry";
-import { getUpdateInfo, type UpdateInfo } from "../data/updates";
+import { sweepGithubLimits } from "../github/limit";
+import { sweepDeploGithub } from "../data/deplo-github";
+import {
+  BACKGROUND_READ,
+  getUpdateInfo,
+  type UpdateInfo,
+} from "../data/updates";
 import { sweepUpdateLog } from "../data/update-log";
 import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
 import { sweepFinishedMigrationMarks } from "../data/migration-import/run-report";
@@ -43,6 +49,8 @@ export async function runMaintenanceSweep(): Promise<void> {
   await settle("git tokens", checkGitConnections);
   await settle("github app access", checkGithubAppAccess);
   await settle("rate limits", sweepRateLimits);
+  await settle("github limits", sweepGithubLimits);
+  await settle("github reads", sweepDeploGithub);
   await settle("migration marks", sweepFinishedMigrationMarks);
   await settle("migration history", () => sweepOldMigrationRuns());
   await settle("database links", autoLinkAllEnv);
@@ -111,7 +119,7 @@ export function deploUpdateAlert(info: UpdateInfo, installsItself = false) {
 }
 
 async function checkDeploUpdate(): Promise<void> {
-  const info = await getUpdateInfo();
+  const info = await getUpdateInfo(BACKGROUND_READ);
   const auto = statusFromPlan(await autoUpdatePlan(info));
   const alert = deploUpdateAlert(info, auto.installsAt !== null);
   if (!alert) return;
@@ -200,7 +208,7 @@ async function checkGithubAppAccess(): Promise<void> {
     ).map((r) => r.teamId),
   );
   for (const app of apps) {
-    const access = await readAppAccess(app.id);
+    const access = await readAppAccess(app.id, "background");
     if (!access) continue;
     raiseMissingAccess(
       app.teamId,

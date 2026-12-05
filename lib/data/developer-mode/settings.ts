@@ -10,6 +10,7 @@ import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { DEPLO_REPO } from "../../version";
 import { recordActivity } from "../activity";
 import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "../deplo-github";
+import { ANON, githubRequest } from "../../github/limit";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 
 export interface DeveloperMode {
@@ -88,9 +89,10 @@ export async function setDeveloperModeBranch(
   const now = await developerMode();
   if (!now.enabled) throw new Error("Developer mode is off.");
   if (branch === now.branch) return now;
-  const res = await fetch(
+  const res = await githubRequest(
     `https://api.github.com/repos/${DEPLO_REPO}/branches/${branch.split("/").map(encodeURIComponent).join("/")}`,
     {
+      bucket: ANON,
       headers: GH_HEADERS,
       signal: AbortSignal.timeout(GH_TIMEOUT_MS),
       cache: "no-store",

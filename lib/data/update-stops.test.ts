@@ -62,7 +62,7 @@ beforeEach(async () => {
   // The running release is not a stop unless a test says so: its own condition is judged elsewhere.
   __setThisReleaseForTest({ updateStop: false });
   await pg.exec(
-    `${TRUNCATE_IDENTITY} truncate table passed_update_stops, servers restart identity cascade;`,
+    `${TRUNCATE_IDENTITY} truncate table passed_update_stops, servers, github_cache, github_limits restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [
@@ -89,12 +89,14 @@ type Declared =
 const STOP: Declared = { updateStop: true };
 
 // A mocked GitHub: the newest stable, the published releases, and what each tag's package.json declares.
-function github(feed: {
+async function github(feed: {
   latest: string;
   published?: string[];
   listed?: string[];
   declares?: Record<string, Declared>;
-}): FetchCapture {
+}): Promise<FetchCapture> {
+  // A new GitHub, so nothing the last one answered is still saved.
+  await pg.exec("TRUNCATE github_cache");
   const published = new Set([feed.latest, ...(feed.published ?? [])]);
   const listed = feed.listed ?? [...published];
   return captureFetch((url) => {
@@ -122,7 +124,7 @@ function github(feed: {
 }
 
 test("below a stop the newest release requires, Update installs the stop and says why", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     published: ["99.0.0"],
     declares: {
@@ -170,7 +172,7 @@ test("Update installs the stop on the machine Deplo runs on, not the newest rele
         ReturnType<typeof import("../infra/agent-client/connect").openAgent>
       >,
   );
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     published: ["99.0.0"],
     declares: { "99.1.0": { requiresStop: "99.0.0" }, "99.0.0": STOP },
@@ -188,7 +190,7 @@ test("Update installs the stop on the machine Deplo runs on, not the newest rele
 });
 
 test("a chain of stops is walked back to the oldest one not passed", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.2.0",
     published: ["99.1.0", "99.0.0"],
     declares: {
@@ -211,7 +213,7 @@ test("a chain of stops is walked back to the oldest one not passed", async () =>
 });
 
 test("a stop older than the release list is still found by its own tag", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.0.0",
     published: ["99.1.0-canary.40"],
     listed: Array.from({ length: 20 }, (_, i) => `99.1.0-canary.${40 - i}`),
@@ -230,7 +232,7 @@ test("a stop older than the release list is still found by its own tag", async (
 });
 
 test("canary releases follow the same rules: a canary can require a canary stop", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.0.0",
     published: ["99.1.0-canary.2", "99.1.0-canary.1"],
     declares: {
@@ -249,7 +251,7 @@ test("canary releases follow the same rules: a canary can require a canary stop"
 });
 
 test("a stop that is not published offers nothing rather than the newest", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     declares: { "99.1.0": { requiresStop: "99.0.0" }, "99.0.0": STOP },
   });
@@ -271,7 +273,7 @@ test("a required release that is not an update stop offers nothing, since no ins
       declares: { "99.1.0": { requiresStop: stop }, "99.0.0": {} },
     });
   for (const stop of ["99.0.0", DEPLO_VERSION]) {
-    const capture = notAStop(stop);
+    const capture = await notAStop(stop);
     try {
       const info = await asAdmin(getUpdateInfo);
       assert.equal(info.next, null, stop);
@@ -288,7 +290,10 @@ test("a required release that is not an update stop offers nothing, since no ins
 });
 
 test("when what the newest release needs cannot be read, Update offers nothing", async () => {
-  const capture = github({ latest: "99.1.0", declares: { "99.1.0": 503 } });
+  const capture = await github({
+    latest: "99.1.0",
+    declares: { "99.1.0": 503 },
+  });
   try {
     const info = await asAdmin(getUpdateInfo);
     assert.equal(info.latest, "v99.1.0");
@@ -301,7 +306,7 @@ test("when what the newest release needs cannot be read, Update offers nothing",
 });
 
 test("a release that declares nothing is installed directly, as the releases before stops are", async () => {
-  const capture = github({ latest: "99.1.0" });
+  const capture = await github({ latest: "99.1.0" });
   try {
     const info = await asAdmin(getUpdateInfo);
     assert.equal(info.next, "v99.1.0");
@@ -318,7 +323,7 @@ test("on the stop, the newer release waits for its conditions, then is offered w
     updateStop: true,
     condition: async () => ({ met }),
   });
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     declares: { "99.1.0": { requiresStop: DEPLO_VERSION } },
   });
@@ -348,7 +353,7 @@ test("on the stop, the newer release waits for its conditions, then is offered w
 
 test("passing the stop is recorded even before any release requires it", async () => {
   __setThisReleaseForTest({ updateStop: true });
-  const quiet = github({ latest: DEPLO_VERSION });
+  const quiet = await github({ latest: DEPLO_VERSION });
   try {
     await getUpdateInfo();
   } finally {
@@ -358,7 +363,7 @@ test("passing the stop is recorded even before any release requires it", async (
     updateStop: true,
     condition: async () => ({ met: false }),
   });
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     declares: { "99.1.0": { requiresStop: DEPLO_VERSION } },
   });
@@ -370,7 +375,7 @@ test("passing the stop is recorded even before any release requires it", async (
 });
 
 test("an instance past a stop it never passed is told so, and offered nothing", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     declares: { "99.1.0": { requiresStop: "0.0.1" } },
   });
@@ -386,7 +391,7 @@ test("an instance past a stop it never passed is told so, and offered nothing", 
 });
 
 test("a member cannot read the update decision, and GitHub is not asked", async () => {
-  const capture = github({ latest: "99.1.0" });
+  const capture = await github({ latest: "99.1.0" });
   try {
     await assert.rejects(() => asMember(readUpdateInfo));
     assert.equal(capture.calls.length, 0);
@@ -397,7 +402,7 @@ test("a member cannot read the update decision, and GitHub is not asked", async 
 });
 
 test("the update notification names the stop Update installs, and says nothing while it waits", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     published: ["99.0.0"],
     declares: { "99.1.0": { requiresStop: "99.0.0" }, "99.0.0": STOP },
@@ -417,7 +422,7 @@ test("the update notification names the stop Update installs, and says nothing w
     updateStop: true,
     condition: async () => ({ met: false }),
   });
-  const waiting = github({
+  const waiting = await github({
     latest: "99.1.0",
     declares: { "99.1.0": { requiresStop: DEPLO_VERSION } },
   });
@@ -429,7 +434,7 @@ test("the update notification names the stop Update installs, and says nothing w
 });
 
 test("below the newest release's security floor, Deplo names the fix and the alert repeats it", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     declares: { "99.1.0": { securityFloor: "v99.1.0" } },
   });
@@ -446,7 +451,7 @@ test("below the newest release's security floor, Deplo names the fix and the ale
 });
 
 test("a security floor this instance is already past asks for nothing more than an update", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     declares: { "99.1.0": { securityFloor: DEPLO_VERSION } },
   });
@@ -464,7 +469,7 @@ test("the security alert still goes out while a stop keeps Update waiting", asyn
     updateStop: true,
     condition: async () => ({ met: false }),
   });
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     declares: {
       "99.1.0": { requiresStop: DEPLO_VERSION, securityFloor: "99.1.0" },
@@ -480,7 +485,7 @@ test("the security alert still goes out while a stop keeps Update waiting", asyn
 });
 
 test("What changed marks only the releases Update brings in, up to the stop", async () => {
-  const capture = github({
+  const capture = await github({
     latest: "99.1.0",
     published: ["99.0.1", "99.0.0", DEPLO_VERSION],
     declares: { "99.1.0": { requiresStop: "99.0.0" }, "99.0.0": STOP },

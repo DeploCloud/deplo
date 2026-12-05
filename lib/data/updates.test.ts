@@ -39,7 +39,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(TRUNCATE_IDENTITY);
-  await pg.exec("TRUNCATE deplo_release_cache");
+  await pg.exec("TRUNCATE github_cache, github_limits");
   await seedIdentity(db, {
     users: [
       { id: ADMIN, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
@@ -111,6 +111,9 @@ test("while GitHub refuses, What changed shows the list it last answered", async
   );
   try {
     await asUser(ADMIN, listDeploReleases);
+    await pg.exec(
+      "UPDATE github_cache SET fetched_at = now() - interval '2 hours'",
+    );
     refuse = true;
     const { releases, error } = await asUser(ADMIN, listDeploReleases);
     assert.match(error ?? "", /403/);

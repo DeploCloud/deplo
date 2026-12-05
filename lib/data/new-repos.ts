@@ -144,8 +144,8 @@ export async function listNewRepos(): Promise<NewRepo[]> {
   const sources: Source[] = [
     ...installations.map((i): Source => ({
       id: `gh:${i.id}`,
-      list: () => listInstallationRepos(i.id),
-      branches: (fullName) => listRepoBranches(i.id, fullName),
+      list: () => listInstallationRepos(i.id, "background"),
+      branches: (fullName) => listRepoBranches(i.id, fullName, "background"),
       toRepo: (r) => ({
         ...summaryFields(r),
         provider: "github",

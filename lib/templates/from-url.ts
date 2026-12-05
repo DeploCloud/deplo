@@ -7,6 +7,7 @@ import {
   MAX_COMPOSE_BYTES,
   servicesOf,
 } from "../deploy/compose-lint/document";
+import { GithubLimitedError, githubRequest, RAW } from "../github/limit";
 import { readBytesCapped } from "../http/body-cap";
 import { assertSafeOutboundUrl } from "../outbound-url";
 
@@ -75,14 +76,15 @@ async function fetchFile(
           ? `${host} took too long to answer.`
           : `Deplo couldn't reach ${host}.`,
       );
+    const init = { signal, cache: "no-store", redirect: "manual" } as const;
     let res: Response;
     try {
-      res = await fetch(target, {
-        signal,
-        cache: "no-store",
-        redirect: "manual",
-      });
-    } catch {
+      res =
+        new URL(target).hostname === "raw.githubusercontent.com"
+          ? await githubRequest(target, { ...init, bucket: RAW })
+          : await fetch(target, init);
+    } catch (e) {
+      if (e instanceof GithubLimitedError) throw e;
       throw failed();
     }
     const to =

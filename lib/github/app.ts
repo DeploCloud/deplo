@@ -20,9 +20,18 @@ import {
 } from "../git/provider-access";
 import { requireActiveTeamId, requireTeamWide } from "../membership";
 import type { GithubApp, GithubInstallation } from "../types/git";
+import {
+  ANON,
+  appBucket,
+  GithubLimitedError,
+  githubRequest,
+  installBucket,
+  type GithubPriority,
+} from "./limit";
 
 const API = "https://api.github.com";
 const UA = "Deplo";
+const REQUEST_TIMEOUT_MS = 15_000;
 
 function b64url(input: Buffer | string): string {
   return Buffer.from(input)
@@ -81,6 +90,27 @@ export interface InstallationAccount {
   avatarUrl: string;
 }
 
+const headersFor = (token: string | null) => ({
+  Accept: "application/vnd.github+json",
+  "X-GitHub-Api-Version": "2022-11-28",
+  "User-Agent": UA,
+  ...(token ? { Authorization: `Bearer ${token}` } : {}),
+});
+
+// Signed as the App itself: its own budget, apart from every installation's.
+function asApp(
+  app: GithubApp,
+  path: string,
+  init: RequestInit & { githubPriority?: GithubPriority } = {},
+): Promise<Response> {
+  return githubRequest(`${API}${path}`, {
+    ...init,
+    bucket: appBucket(app.id),
+    headers: { ...headersFor(appJwt(app)), ...(init.headers ?? {}) },
+    signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+}
+
 export async function resolveInstallationAccount(
   numericInstallationId: number,
 ): Promise<{ app: GithubApp; account: InstallationAccount } | null> {
@@ -88,17 +118,9 @@ export async function resolveInstallationAccount(
   const apps = appRows.map(assembleGithubApp);
   for (const app of apps) {
     try {
-      const jwt = appJwt(app);
-      const res = await fetch(
-        `${API}/app/installations/${numericInstallationId}`,
-        {
-          headers: {
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": UA,
-            Authorization: `Bearer ${jwt}`,
-          },
-        },
+      const res = await asApp(
+        app,
+        `/app/installations/${numericInstallationId}`,
       );
       if (!res.ok) continue;
       const json = (await res.json()) as {
@@ -129,81 +151,39 @@ export async function findAppByAppId(appId: number): Promise<GithubApp | null> {
   return rows[0] ? assembleGithubApp(rows[0]) : null;
 }
 
+// An installation's token spends the installation's own budget.
 async function githubFetch(
   path: string,
-  init: RequestInit & { token: string },
+  init: RequestInit & {
+    token: string;
+    installationId: string;
+    githubPriority?: GithubPriority;
+  },
 ): Promise<Response> {
-  const { token, ...rest } = init;
-  return fetch(`${API}${path}`, {
+  const { token, installationId, ...rest } = init;
+  return githubRequest(`${API}${path}`, {
     ...rest,
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": UA,
-      Authorization: `Bearer ${token}`,
-      ...(rest.headers ?? {}),
-    },
+    bucket: installBucket(installationId),
+    headers: { ...headersFor(token), ...(rest.headers ?? {}) },
+    signal: rest.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 }
 
-export async function getInstallationToken(
+// One cached token per installation and request shape; `body` narrows what it can do.
+async function mintToken(
   installationId: string,
+  key: string,
+  marginMs: number,
+  body?: Record<string, unknown>,
 ): Promise<string> {
-  const cached = tokenCache.get(installationId);
-  if (cached && cached.expiresAt - 60_000 > Date.now()) return cached.token;
-
-  const found = await findInstallation(installationId);
-  if (!found) throw new Error("GitHub installation not found");
-  const jwt = appJwt(found.app);
-  const res = await fetch(
-    `${API}/app/installations/${found.install.installationId}/access_tokens`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": UA,
-        Authorization: `Bearer ${jwt}`,
-      },
-    },
-  );
-  if (!res.ok) {
-    throw new Error(`Could not mint GitHub installation token (${res.status})`);
-  }
-  const json = (await res.json()) as { token: string; expires_at: string };
-  tokenCache.set(installationId, {
-    token: json.token,
-    expiresAt: new Date(json.expires_at).getTime(),
-  });
-  return json.token;
-}
-
-// A token narrowed to what one job needs: GitHub refuses it outright if the app was never granted that much.
-export async function scopedInstallationToken(
-  installationId: string,
-  permissions: Record<string, string>,
-  repositories?: string[],
-): Promise<string> {
-  const key = `scoped:${installationId}:${JSON.stringify(permissions)}:${(repositories ?? []).join(",")}`;
   const cached = tokenCache.get(key);
-  if (cached && cached.expiresAt - 5 * 60_000 > Date.now()) return cached.token;
+  if (cached && cached.expiresAt - marginMs > Date.now()) return cached.token;
   const found = await findInstallation(installationId);
   if (!found) throw new Error("GitHub installation not found");
-  const res = await fetch(
-    `${API}/app/installations/${found.install.installationId}/access_tokens`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": UA,
-        Authorization: `Bearer ${appJwt(found.app)}`,
-      },
-      body: JSON.stringify({
-        permissions,
-        ...(repositories ? { repositories } : {}),
-      }),
-    },
+  const res = await asApp(
+    found.app,
+    `/app/installations/${found.install.installationId}/access_tokens`,
+    { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) },
   );
   if (res.status === 422)
     throw new GithubPermissionError(
@@ -219,6 +199,24 @@ export async function scopedInstallationToken(
   return json.token;
 }
 
+export function getInstallationToken(installationId: string): Promise<string> {
+  return mintToken(installationId, installationId, 60_000);
+}
+
+// A token narrowed to what one job needs: GitHub refuses it outright if the app was never granted that much.
+export function scopedInstallationToken(
+  installationId: string,
+  permissions: Record<string, string>,
+  repositories?: string[],
+): Promise<string> {
+  return mintToken(
+    installationId,
+    `scoped:${installationId}:${JSON.stringify(permissions)}:${(repositories ?? []).join(",")}`,
+    5 * 60_000,
+    { permissions, ...(repositories ? { repositories } : {}) },
+  );
+}
+
 export class GithubPermissionError extends Error {}
 
 export async function installationWithApp(
@@ -232,35 +230,21 @@ export async function buildMetadataToken(
   teamId: string,
   installationId?: string | null,
 ): Promise<string | null> {
+  return (await metadataAuth(teamId, installationId))?.token ?? null;
+}
+
+/** The same token, with the installation whose budget it spends. */
+export async function metadataAuth(
+  teamId: string,
+  installationId?: string | null,
+): Promise<{ token: string; installationId: string } | null> {
   try {
     const id = installationId || (await firstTeamInstallationId(teamId));
     if (!id) return null;
-    const key = `metadata:${id}`;
-    const cached = tokenCache.get(key);
-    if (cached && cached.expiresAt - 5 * 60_000 > Date.now())
-      return cached.token;
-    const found = await findInstallation(id);
-    if (!found) return null;
-    const res = await fetch(
-      `${API}/app/installations/${found.install.installationId}/access_tokens`,
-      {
-        method: "POST",
-        headers: {
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-          "User-Agent": UA,
-          Authorization: `Bearer ${appJwt(found.app)}`,
-        },
-        body: JSON.stringify({ permissions: { metadata: "read" } }),
-      },
-    );
-    if (!res.ok) return null;
-    const json = (await res.json()) as { token: string; expires_at: string };
-    tokenCache.set(key, {
-      token: json.token,
-      expiresAt: new Date(json.expires_at).getTime(),
+    const token = await mintToken(id, `metadata:${id}`, 5 * 60_000, {
+      permissions: { metadata: "read" },
     });
-    return json.token;
+    return { token, installationId: id };
   } catch {
     return null;
   }
@@ -315,6 +299,7 @@ async function assertInstallationInActiveTeam(
 
 export async function listInstallationRepos(
   installationId: string,
+  priority: GithubPriority = "person",
 ): Promise<GithubRepoSummary[]> {
   await assertInstallationInActiveTeam(installationId);
   const token = await getInstallationToken(installationId);
@@ -322,7 +307,7 @@ export async function listInstallationRepos(
   for (let page = 1; page <= 10; page++) {
     const res = await githubFetch(
       `/installation/repositories?per_page=100&page=${page}`,
-      { token },
+      { token, installationId, githubPriority: priority },
     );
     if (!res.ok) throw new Error(`GitHub repo list failed (${res.status})`);
     const json = (await res.json()) as {
@@ -357,31 +342,35 @@ export const OWNER_REPO_RE = /^[\w.-]+\/[\w.-]+$/;
 export async function listRepoBranches(
   installationId: string,
   fullName: string,
+  priority: GithubPriority = "person",
 ): Promise<string[]> {
   if (!OWNER_REPO_RE.test(fullName)) throw new Error("Invalid repository");
   await assertInstallationInActiveTeam(installationId);
   const token = await getInstallationToken(installationId);
   const res = await githubFetch(`/repos/${fullName}/branches?per_page=100`, {
     token,
+    installationId,
+    githubPriority: priority,
   });
   if (!res.ok) throw new Error(`GitHub branch list failed (${res.status})`);
   const json = (await res.json()) as { name: string }[];
   return json.map((b) => b.name);
 }
 
+/** A read as the installation when there is one, otherwise from this instance's own address. */
 export async function githubGet(
   path: string,
-  token: string | null,
-  signal?: AbortSignal,
+  installationId: string | null,
+  opts: { signal?: AbortSignal; priority?: GithubPriority } = {},
 ): Promise<Response> {
-  return fetch(`${API}${path}`, {
-    signal,
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": UA,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+  const token = installationId
+    ? await getInstallationToken(installationId)
+    : null;
+  return githubRequest(`${API}${path}`, {
+    bucket: installationId ? installBucket(installationId) : ANON,
+    githubPriority: opts.priority,
+    signal: opts.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    headers: headersFor(token),
   });
 }
 
@@ -391,10 +380,11 @@ export async function checkRepoVisible(
   signal?: AbortSignal,
 ): Promise<void> {
   if (!OWNER_REPO_RE.test(fullName)) throw new Error("Invalid repository");
-  const token = installationId
-    ? await getInstallationToken(installationId)
-    : null;
-  const res = await githubGet(`/repos/${fullName}`, token, signal);
+  // Optional: a used-up budget skips the check, and the clone answers for itself.
+  const res = await githubGet(`/repos/${fullName}`, installationId, {
+    signal,
+    priority: "background",
+  });
   if (!res.ok) throw new Error(`GitHub repo check failed (${res.status})`);
 }
 
@@ -404,19 +394,47 @@ export interface RepoTreeBlob {
   sha: string;
 }
 
-export async function listRepoTree(
+// Detection is automatic work: it stops at the reserve, and a used-up budget is the one failure it reports.
+const quietly = <T>(fallback: T) =>
+  ((e: unknown) => {
+    if (e instanceof GithubLimitedError) throw e;
+    return fallback;
+  }) as (e: unknown) => T;
+
+// A deploy reads one tree up to three times (logo, framework, .env.example): one minute covers it.
+const TREE_MEMO_MS = 60_000;
+const TREE_MEMO_MAX = 50;
+const treeMemo = new Map<
+  string,
+  { at: number; tree: Promise<RepoTreeBlob[]> }
+>();
+
+export function listRepoTree(
   fullName: string,
   ref: string,
   installationId: string | null,
 ): Promise<RepoTreeBlob[]> {
-  if (!OWNER_REPO_RE.test(fullName)) return [];
-  const token = installationId
-    ? await getInstallationToken(installationId).catch(() => null)
-    : null;
+  if (!OWNER_REPO_RE.test(fullName)) return Promise.resolve([]);
+  const key = `${installationId ?? ""}:${fullName}:${ref}`;
+  const hit = treeMemo.get(key);
+  if (hit && Date.now() - hit.at < TREE_MEMO_MS) return hit.tree;
+  const tree = readRepoTree(fullName, ref, installationId);
+  if (treeMemo.size >= TREE_MEMO_MAX) treeMemo.clear();
+  treeMemo.set(key, { at: Date.now(), tree });
+  tree.catch(() => treeMemo.delete(key));
+  return tree;
+}
+
+async function readRepoTree(
+  fullName: string,
+  ref: string,
+  installationId: string | null,
+): Promise<RepoTreeBlob[]> {
   const res = await githubGet(
     `/repos/${fullName}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
-    token,
-  ).catch(() => null);
+    installationId,
+    { priority: "background" },
+  ).catch(quietly(null));
   if (!res || !res.ok) return [];
   const json = (await res.json().catch(() => null)) as {
     tree?: { path: string; type: string; size?: number; sha: string }[];
@@ -433,13 +451,11 @@ export async function fetchRepoBlob(
 ): Promise<Buffer | null> {
   if (!OWNER_REPO_RE.test(fullName) || !/^[0-9a-f]{40}$/i.test(sha))
     return null;
-  const token = installationId
-    ? await getInstallationToken(installationId).catch(() => null)
-    : null;
   const res = await githubGet(
     `/repos/${fullName}/git/blobs/${sha}`,
-    token,
-  ).catch(() => null);
+    installationId,
+    { priority: "background" },
+  ).catch(quietly(null));
   if (!res || !res.ok) return null;
   const json = (await res.json().catch(() => null)) as {
     content?: string;
@@ -490,6 +506,7 @@ const ACCESS_TTL_MS = 60_000;
 
 export async function readAppAccess(
   appDbId: string,
+  priority: GithubPriority = "person",
 ): Promise<GithubAppAccess | null> {
   const cached = accessCache.get(appDbId);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
@@ -501,14 +518,7 @@ export async function readAppAccess(
       .limit(1);
     if (!rows[0]) return null;
     const app = assembleGithubApp(rows[0]);
-    const res = await fetch(`${API}/app`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": UA,
-        Authorization: `Bearer ${appJwt(app)}`,
-      },
-    });
+    const res = await asApp(app, "/app", { githubPriority: priority });
     if (!res.ok) return null;
     const json = (await res.json()) as {
       slug?: string;
@@ -612,7 +622,7 @@ export async function listOpenPullRequests(
   const token = await getInstallationToken(installationId);
   const res = await githubFetch(
     `/repos/${fullName}/pulls?state=open&per_page=100&sort=updated&direction=desc`,
-    { token },
+    { token, installationId },
   );
   if (!res.ok)
     throw new Error(`GitHub pull request list failed (${res.status})`);
@@ -630,6 +640,8 @@ export async function getPullRequestState(
     const token = await getInstallationToken(installationId);
     const res = await githubFetch(`/repos/${fullName}/pulls/${number}`, {
       token,
+      installationId,
+      githubPriority: "background",
     });
     if (res.status === 404) return "closed";
     if (!res.ok) return null;
@@ -658,6 +670,7 @@ export async function upsertPullRequestComment(opts: {
         `/repos/${fullName}/issues/comments/${opts.commentId}`,
         {
           token,
+          installationId,
           method: "PATCH",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ body }),
@@ -672,6 +685,7 @@ export async function upsertPullRequestComment(opts: {
       `/repos/${fullName}/issues/${prNumber}/comments`,
       {
         token,
+        installationId,
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ body }),
@@ -703,15 +717,8 @@ export async function uninstallFromAccount(
   numericInstallationId: number,
 ): Promise<void> {
   try {
-    await fetch(`${API}/app/installations/${numericInstallationId}`, {
+    await asApp(app, `/app/installations/${numericInstallationId}`, {
       method: "DELETE",
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": UA,
-        Authorization: `Bearer ${appJwt(app)}`,
-      },
-      signal: AbortSignal.timeout(15_000),
     });
   } catch {
     // Best effort: the older App only loses an account Deplo no longer uses.

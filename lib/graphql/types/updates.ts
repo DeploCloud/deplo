@@ -267,6 +267,11 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
     name: t.exposeString("name", { nullable: true }),
     publishedAt: t.exposeString("publishedAt", { nullable: true }),
     checkedAt: t.exposeString("checkedAt"),
+    retryAt: t.exposeString("retryAt", {
+      nullable: true,
+      description:
+        "When Check now may ask GitHub again: a minute after the last answer, or when GitHub's limit resets.",
+    }),
     canary: t.exposeBoolean("canary", {
       description:
         "Whether canary (pre-release) versions count as updates. Off: only stable releases do.",

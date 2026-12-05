@@ -1,8 +1,5 @@
 import "server-only";
 
-import { asc } from "drizzle-orm";
-import { revalidateTag } from "next/cache";
-
 import { hostname } from "node:os";
 
 import {
@@ -15,12 +12,18 @@ import {
   versionTag,
 } from "../version";
 import { canaryReleasesEnabled } from "./release-channel";
-import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "./deplo-github";
+import {
+  BACKGROUND_READ,
+  CHECK_COOLDOWN_MS,
+  CHECK_NOW_READ,
+  PAGE_READ,
+  readDeploGithub,
+  type DeploRead,
+} from "./deplo-github";
+import { GithubLimitedError } from "../github/limit";
 
 export { canaryReleasesEnabled };
 import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
-import { getDb } from "../db/client";
-import { deploReleaseCache } from "../db/schema/control-plane/instance";
 import { getCurrentUser } from "../auth/current-user";
 import { deploHostServer } from "./instance-settings/settings-store";
 import { recordActivity } from "./activity";
@@ -45,6 +48,7 @@ import {
 } from "./developer-mode/update";
 
 export type { DevUpdate, UpdateStopInfo };
+export { BACKGROUND_READ };
 
 export interface UpdateInfo {
   current: string;
@@ -63,6 +67,8 @@ export interface UpdateInfo {
   name: string | null;
   publishedAt: string | null;
   checkedAt: string;
+  /** When Check now can reach GitHub again: a minute after a check, or when GitHub's limit resets. */
+  retryAt: string | null;
   canary: boolean;
   /** Developer mode's newest commit, when it is newer than `next`. Never installed by itself. */
   dev: DevUpdate | null;
@@ -85,13 +91,6 @@ export interface DeploRelease {
   available: boolean;
 }
 
-const RELEASES_TAG = "deplo-releases";
-
-const CACHED = {
-  cache: "force-cache",
-  next: { revalidate: 3600, tags: [RELEASES_TAG] },
-} satisfies RequestInit;
-
 const MAX_RELEASES = 30;
 
 interface GitHubRelease {
@@ -108,59 +107,87 @@ function listUrl(): string {
   return `https://api.github.com/repos/${DEPLO_REPO}/releases?per_page=${MAX_RELEASES}`;
 }
 
+const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+
+// Only what is read back: the saved copy stays small.
+function trimRelease(r: unknown, withBody: boolean): GitHubRelease {
+  const o = (r ?? {}) as Record<string, unknown>;
+  return {
+    tag_name: str(o.tag_name),
+    name: str(o.name),
+    html_url: str(o.html_url),
+    published_at: str(o.published_at),
+    body: withBody ? str(o.body) : undefined,
+    draft: o.draft === true,
+    prerelease: o.prerelease === true,
+  };
+}
+
+const trimList = (json: unknown) =>
+  Array.isArray(json) ? json.map((r) => trimRelease(r, true)) : [];
+
+// Past a day, a saved check is too old to install from.
+const STALE_CHECK_MS = 24 * 3_600_000;
+
+interface Newest {
+  found: { release: GitHubRelease; current: string } | null;
+  fetchedAt: string;
+  stale: string | null;
+  limitedUntil: string | null;
+}
+
 // Stable asks GitHub for its "latest", which never names a pre-release; canary takes the newest of all.
 async function fetchNewestRelease(
-  init: RequestInit,
+  read: DeploRead,
   canary: boolean,
-): Promise<
-  { release: GitHubRelease; current: string } | null | { error: string }
-> {
-  const res = await fetch(
-    canary
-      ? listUrl()
-      : `https://api.github.com/repos/${DEPLO_REPO}/releases/latest`,
-    {
-      headers: GH_HEADERS,
-      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
-      ...init,
-    },
-  );
-  if (res.status === 404) return null;
-  if (!res.ok) return { error: describeFailure(res) };
-  const json = (await res.json()) as unknown;
+): Promise<Newest> {
+  const answer = canary
+    ? await readDeploGithub(listUrl(), read, { shrink: trimList })
+    : await readDeploGithub(
+        `https://api.github.com/repos/${DEPLO_REPO}/releases/latest`,
+        read,
+        { shrink: (j) => trimRelease(j, false) },
+      );
+  const { fetchedAt, stale, limitedUntil } = answer;
+  const none = { found: null, fetchedAt, stale, limitedUntil };
+  if (answer.status === 404 || !answer.json) return none;
   if (!canary)
-    return { release: json as GitHubRelease, current: DEPLO_VERSION };
-  if (!Array.isArray(json)) return null;
-  const listed = (json as GitHubRelease[]).filter(
+    return {
+      ...none,
+      found: { release: answer.json as GitHubRelease, current: DEPLO_VERSION },
+    };
+  const listed = (answer.json as GitHubRelease[]).filter(
     (r) => r && !r.draft && typeof r.tag_name === "string",
   );
   const release = newestVersion(listed, (r) => r.tag_name!);
-  if (!release) return null;
+  if (!release) return none;
   const tags = listed.map((r) => r.tag_name!);
-  return { release, current: rankedCurrent(DEPLO_VERSION, tags) };
+  return {
+    ...none,
+    found: { release, current: rankedCurrent(DEPLO_VERSION, tags) },
+  };
 }
 
 // A stop can be older than the 30 releases the list carries, so it is looked up by its tag.
 async function releasePublished(
   version: string,
-  init: RequestInit,
+  read: DeploRead,
 ): Promise<{ publishedAt: string | null } | false | { error: string }> {
-  const res = await fetch(
-    `https://api.github.com/repos/${DEPLO_REPO}/releases/tags/${versionTag(version)}`,
-    {
-      headers: GH_HEADERS,
-      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
-      ...init,
-    },
-  );
-  if (res.status === 404) return false;
-  if (!res.ok) return { error: describeFailure(res) };
-  const at = ((await res.json().catch(() => null)) as GitHubRelease | null)
-    ?.published_at;
-  return { publishedAt: typeof at === "string" ? at : null };
+  try {
+    const answer = await readDeploGithub(
+      `https://api.github.com/repos/${DEPLO_REPO}/releases/tags/${versionTag(version)}`,
+      read,
+      { immutable: true, shrink: (j) => trimRelease(j, false) },
+    );
+    if (answer.status === 404) return false;
+    const at = (answer.json as GitHubRelease | null)?.published_at;
+    return { publishedAt: typeof at === "string" ? at : null };
+  } catch (e) {
+    return { error: failure(e) };
+  }
 }
 
-async function fetchUpdateInfo(init: RequestInit): Promise<UpdateInfo> {
+async function fetchUpdateInfo(read: DeploRead): Promise<UpdateInfo> {
   const canary = await canaryReleasesEnabled();
   const base: UpdateInfo = {
     current: DEPLO_VERSION,
@@ -176,6 +203,7 @@ async function fetchUpdateInfo(init: RequestInit): Promise<UpdateInfo> {
     name: null,
     publishedAt: null,
     checkedAt: new Date().toISOString(),
+    retryAt: null,
     canary,
     dev: null,
     devBranch: null,
@@ -185,9 +213,10 @@ async function fetchUpdateInfo(init: RequestInit): Promise<UpdateInfo> {
   let info: UpdateInfo;
   try {
     const passed = await passThisStopIfMet();
-    info = await checkReleases(base, passed, init).catch((e): UpdateInfo => ({
+    info = await checkReleases(base, passed, read).catch((e): UpdateInfo => ({
       ...base,
       error: failure(e),
+      retryAt: e instanceof GithubLimitedError ? e.until : null,
     }));
     // Until this release's own stop passes, Updates names whom it waits on, newer release or not.
     if (!info.next && !info.stop)
@@ -195,7 +224,7 @@ async function fetchUpdateInfo(init: RequestInit): Promise<UpdateInfo> {
   } catch (e) {
     return { ...base, error: failure(e) };
   }
-  return withDevMode(info, init).catch((e): UpdateInfo => ({
+  return withDevMode(info, read).catch((e): UpdateInfo => ({
     ...info,
     error: info.error ?? failure(e),
   }));
@@ -207,17 +236,29 @@ const failure = (e: unknown) =>
 async function checkReleases(
   base: UpdateInfo,
   passed: string[],
-  init: RequestInit,
+  read: DeploRead,
 ): Promise<UpdateInfo> {
-  const found = await fetchNewestRelease(init, base.canary);
-  if (!found) return base;
-  if ("error" in found) return { ...base, error: found.error };
+  const newestRead = await fetchNewestRelease(read, base.canary);
+  const { found, fetchedAt, stale, limitedUntil } = newestRead;
+  const checked: UpdateInfo = {
+    ...base,
+    checkedAt: fetchedAt,
+    retryAt:
+      limitedUntil ??
+      (stale
+        ? null
+        : new Date(Date.parse(fetchedAt) + CHECK_COOLDOWN_MS).toISOString()),
+    ...(stale ? { error: stale } : {}),
+  };
+  if (stale && Date.now() - Date.parse(fetchedAt) > STALE_CHECK_MS)
+    return checked;
+  if (!found) return checked;
   const json = found.release;
   const tag = typeof json.tag_name === "string" ? json.tag_name : null;
-  if (!tag) return base;
+  if (!tag) return checked;
 
   const newest: UpdateInfo = {
-    ...base,
+    ...checked,
     latest: tag,
     url:
       typeof json.html_url === "string"
@@ -229,7 +270,7 @@ async function checkReleases(
   };
   if (!isNewer(tag, found.current) && !(await leavingDevBuild())) return newest;
   // Read from the newest release, which names the floor whether or not Update can install it yet.
-  const floor = (await readReleaseDeclaration(tag, init))?.securityFloor;
+  const floor = (await readReleaseDeclaration(tag, read))?.securityFloor;
   if (floor && isNewer(floor, found.current))
     newest.securityFix = versionTag(floor);
   const stopsPublished = new Map<string, string | null>();
@@ -237,16 +278,16 @@ async function checkReleases(
     tag,
     passed,
     async (v) => {
-      const found = await releasePublished(v, init);
+      const found = await releasePublished(v, read);
       if (found === false || "error" in found) return found;
       stopsPublished.set(versionTag(v), found.publishedAt);
       return true;
     },
-    init,
+    read,
   );
   if (route.error) return { ...newest, error: route.error };
   const manual = route.next
-    ? (await readReleaseDeclaration(route.next, init))?.manualUpdate
+    ? (await readReleaseDeclaration(route.next, read))?.manualUpdate
     : null;
   return {
     ...newest,
@@ -263,8 +304,10 @@ async function checkReleases(
 }
 
 // Ungated: the maintenance sweep asks with no one signed in. GraphQL reads `readUpdateInfo`.
-export async function getUpdateInfo(): Promise<UpdateInfo> {
-  return fetchUpdateInfo(CACHED);
+export async function getUpdateInfo(
+  read: DeploRead = PAGE_READ,
+): Promise<UpdateInfo> {
+  return fetchUpdateInfo(read);
 }
 
 export async function readUpdateInfo(): Promise<UpdateInfo> {
@@ -274,82 +317,25 @@ export async function readUpdateInfo(): Promise<UpdateInfo> {
 
 export async function refreshUpdateInfo(): Promise<UpdateInfo> {
   await requireInstanceAdmin();
-  revalidateTag(RELEASES_TAG, { expire: 0 });
-  // Cached again, so the reads right after a check reuse it instead of spending GitHub's hourly limit.
-  return fetchUpdateInfo(CACHED);
+  // At most once a minute: a second click inside it reads the check just made.
+  return fetchUpdateInfo(CHECK_NOW_READ);
 }
 
-type SavedRelease = Omit<DeploRelease, "dev" | "current" | "available">;
-
-function savedRelease(r: GitHubRelease): SavedRelease[] {
-  const tag = typeof r?.tag_name === "string" ? r.tag_name.trim() : "";
+function asRelease(
+  r: GitHubRelease,
+): Omit<DeploRelease, "dev" | "current" | "available">[] {
+  const tag = r.tag_name?.trim() ?? "";
   if (!tag || r.draft) return [];
   return [
     {
       tag,
-      name: typeof r.name === "string" && r.name ? r.name : tag,
-      url:
-        typeof r.html_url === "string"
-          ? r.html_url
-          : `https://github.com/${DEPLO_REPO}/releases/tag/${tag}`,
-      publishedAt: typeof r.published_at === "string" ? r.published_at : null,
-      body: typeof r.body === "string" ? r.body.trim() : "",
+      name: r.name || tag,
+      url: r.html_url ?? `https://github.com/${DEPLO_REPO}/releases/tag/${tag}`,
+      publishedAt: r.published_at ?? null,
+      body: r.body?.trim() ?? "",
       prerelease: r.prerelease === true,
     },
   ];
-}
-
-async function saveReleases(list: SavedRelease[]): Promise<void> {
-  await getDb().transaction(async (tx) => {
-    await tx.delete(deploReleaseCache);
-    if (list.length > 0)
-      await tx
-        .insert(deploReleaseCache)
-        .values(list.map((r, position) => ({ ...r, position })));
-  });
-}
-
-async function savedReleases(): Promise<SavedRelease[]> {
-  const t = deploReleaseCache;
-  return getDb()
-    .select({
-      tag: t.tag,
-      name: t.name,
-      url: t.url,
-      publishedAt: t.publishedAt,
-      body: t.body,
-      prerelease: t.prerelease,
-    })
-    .from(t)
-    .orderBy(asc(t.position));
-}
-
-// GitHub's list, or the copy saved from its last answer while GitHub refuses.
-async function releaseList(): Promise<{
-  list: SavedRelease[];
-  error?: string;
-}> {
-  let error: string;
-  try {
-    const res = await fetch(listUrl(), {
-      headers: GH_HEADERS,
-      signal: AbortSignal.timeout(GH_TIMEOUT_MS),
-      ...CACHED,
-    });
-    if (res.status === 404) return { list: [] };
-    if (res.ok) {
-      const json = (await res.json()) as unknown;
-      if (!Array.isArray(json)) return { list: [] };
-      const list = (json as GitHubRelease[]).flatMap(savedRelease);
-      // Two admins saving the same list at once: whichever lands is the copy.
-      await saveReleases(list).catch(() => {});
-      return { list };
-    }
-    error = describeFailure(res);
-  } catch (e) {
-    error = e instanceof Error ? e.message : "Could not read the changelog";
-  }
-  return { list: await savedReleases(), error };
 }
 
 export async function listDeploReleases(): Promise<{
@@ -358,7 +344,18 @@ export async function listDeploReleases(): Promise<{
 }> {
   await requireInstanceAdmin();
   const canary = await canaryReleasesEnabled();
-  const { list, error } = await releaseList();
+  let list: ReturnType<typeof asRelease> = [];
+  let error: string | undefined;
+  try {
+    // While GitHub refuses, this is the copy saved from its last answer.
+    const answer = await readDeploGithub(listUrl(), PAGE_READ, {
+      shrink: trimList,
+    });
+    list = ((answer.json as GitHubRelease[] | null) ?? []).flatMap(asRelease);
+    error = answer.stale ?? undefined;
+  } catch (e) {
+    error = e instanceof Error ? e.message : "Could not read the changelog";
+  }
   if (list.length === 0) return { releases: [], error };
 
   const current = rankedCurrent(
@@ -380,7 +377,7 @@ export async function listDeploReleases(): Promise<{
     // On stable a canary stays out of the list, unless it is the one running.
     .filter((r) => canary || !r.prerelease || r.current);
 
-  return { releases: await withDevReleases(releases, CACHED), error };
+  return { releases: await withDevReleases(releases, PAGE_READ), error };
 }
 
 export interface DeploUpdateStarted {

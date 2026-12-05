@@ -4,11 +4,7 @@ import { sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { DEPLO_REPO } from "../../version";
-
-const IMMUTABLE = {
-  cache: "force-cache",
-  next: { revalidate: 86400 },
-} as RequestInit;
+import { readDeploGithub, type DeploRead } from "../deplo-github";
 
 async function databaseLastMigration(): Promise<number> {
   const res = await getDb().execute<{ n: string | null }>(
@@ -20,21 +16,28 @@ async function databaseLastMigration(): Promise<number> {
   return Number((rows[0] as { n: string | null } | undefined)?.n ?? 0);
 }
 
-// The release's own journal, off its tag: what its boot would migrate to.
-async function releaseLastMigration(tag: string): Promise<number | null> {
+// The release's own journal, off its tag: what its boot would migrate to. Saved as that one number.
+async function releaseLastMigration(
+  tag: string,
+  read: DeploRead,
+): Promise<number | null> {
   try {
-    const res = await fetch(
+    const answer = await readDeploGithub(
       `https://raw.githubusercontent.com/${DEPLO_REPO}/${tag}/lib/db/migrations/meta/_journal.json`,
-      { signal: AbortSignal.timeout(5000), ...IMMUTABLE },
+      read,
+      {
+        immutable: true,
+        shrink: (j) => {
+          const whens = (
+            (j as { entries?: { when?: unknown }[] } | null)?.entries ?? []
+          )
+            .map((e) => Number(e.when))
+            .filter(Number.isFinite);
+          return whens.length ? Math.max(...whens) : null;
+        },
+      },
     );
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
-      entries?: { when?: unknown }[];
-    } | null;
-    const whens = (json?.entries ?? [])
-      .map((e) => Number(e.when))
-      .filter(Number.isFinite);
-    return whens.length ? Math.max(...whens) : null;
+    return answer.status === 200 ? answer.json : null;
   } catch {
     return null;
   }
@@ -43,10 +46,11 @@ async function releaseLastMigration(tag: string): Promise<number | null> {
 /** Why a dev build cannot go back to `tag`: the database has a migration that release does not know. */
 export async function releaseBehindDatabase(
   tag: string,
+  read: DeploRead,
 ): Promise<string | null> {
   const [db, release] = await Promise.all([
     databaseLastMigration(),
-    releaseLastMigration(tag),
+    releaseLastMigration(tag, read),
   ]);
   if (release === null)
     return `Couldn't check that Deplo ${tag} works with this database.`;

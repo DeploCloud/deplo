@@ -120,7 +120,10 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
       private_key_enc: SECRET,
     },
   },
+  // A cache, and GitHub's budget for this address: the new Deplo has its own.
+  github_cache: { kind: "local" },
   github_installation: COPY,
+  github_limits: { kind: "local" },
   github_user_tokens: {
     kind: "copy",
     rekey: { token_enc: SECRET, refresh_token_enc: SECRET },

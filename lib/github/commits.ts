@@ -2,7 +2,7 @@ import "server-only";
 
 import type { GitRepo } from "../types/build";
 import type { CommitSignature } from "../types/deployment";
-import { getInstallationToken, githubGet, OWNER_REPO_RE } from "./app";
+import { githubGet, OWNER_REPO_RE } from "./app";
 import { githubFullName } from "./repo-id";
 
 export interface BranchHead {
@@ -37,14 +37,9 @@ async function readCommit<T>(
 ): Promise<BranchHead | null> {
   if (!OWNER_REPO_RE.test(fullName)) return null;
   try {
-    const token = installationId
-      ? await getInstallationToken(installationId)
-      : null;
-    const res = await githubGet(
-      `/repos/${fullName}${path}`,
-      token,
-      AbortSignal.timeout(8_000),
-    );
+    const res = await githubGet(`/repos/${fullName}${path}`, installationId, {
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!res.ok) return null;
     const c = pick((await res.json()) as T);
     if (!c?.sha) return null;

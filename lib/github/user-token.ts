@@ -13,6 +13,7 @@ import {
 } from "../crypto";
 import { newId, nowIso } from "../ids";
 import { safeReturnPath } from "../utils";
+import { githubRequest, userBucket } from "./limit";
 import type { GithubApp } from "../types/git";
 
 const UA = "Deplo";
@@ -108,8 +109,9 @@ function expiry(seconds: number | undefined): string | null {
   return seconds ? new Date(Date.now() + seconds * 1000).toISOString() : null;
 }
 
-async function githubLogin(token: string): Promise<string> {
-  const res = await fetch("https://api.github.com/user", {
+async function githubLogin(token: string, userId: string): Promise<string> {
+  const res = await githubRequest("https://api.github.com/user", {
+    bucket: userBucket(userId),
     headers: {
       Accept: "application/vnd.github+json",
       "User-Agent": UA,
@@ -159,7 +161,7 @@ export async function completeUserAuthorize(
     code,
     redirect_uri: githubCallbackUrl(publicBase),
   });
-  const login = await githubLogin(t.access_token!);
+  const login = await githubLogin(t.access_token!, userId);
   await store(app, userId, t, login);
   return login;
 }

@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { signState, verifyState } from "@/lib/crypto";
 import { githubManifestAccess } from "@/lib/git/provider-access";
+import { ANON, githubRequest } from "./limit";
 import { safeReturnPath } from "@/lib/utils";
 
 export interface AppManifest {
@@ -59,11 +60,13 @@ export interface ManifestConversion {
 export async function exchangeManifestCode(
   code: string,
 ): Promise<ManifestConversion> {
-  const res = await fetch(
+  const res = await githubRequest(
     `https://api.github.com/app-manifests/${encodeURIComponent(
       code,
     )}/conversions`,
     {
+      bucket: ANON,
+      signal: AbortSignal.timeout(15_000),
       method: "POST",
       headers: {
         Accept: "application/vnd.github+json",

@@ -67,7 +67,7 @@ beforeEach(async () => {
   __setThisReleaseForTest({ updateStop: false });
   await rm(join(dataDir, "refused-update"), { force: true });
   await pg.exec(
-    `${TRUNCATE_IDENTITY} truncate table deplo_update_log, passed_update_stops, servers restart identity cascade;`,
+    `${TRUNCATE_IDENTITY} truncate table deplo_update_log, passed_update_stops, servers, github_cache, github_limits restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [

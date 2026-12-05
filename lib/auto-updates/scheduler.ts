@@ -27,7 +27,11 @@ import {
   unannouncedAutomatic,
   type UpdateLogEntry,
 } from "../data/update-log";
-import { startDeploUpdate } from "../data/updates";
+import {
+  BACKGROUND_READ,
+  getUpdateInfo,
+  startDeploUpdate,
+} from "../data/updates";
 import { dispatchToTeams } from "../notify/dispatch";
 import { allTeamIds } from "../notify/server-teams";
 import { decideAutoUpdate, type AutoUpdateStep } from "./decide";
@@ -176,7 +180,7 @@ export async function runAutoUpdateTick(
     await settleUnfinishedUpdates(now.getTime());
     await announceAutomaticUpdates();
 
-    const plan = await autoUpdatePlan();
+    const plan = await autoUpdatePlan(await getUpdateInfo(BACKGROUND_READ));
     const { settings, info } = plan;
     const inSlot = currentSlot(now, settings.hour, plan.timezone) !== null;
     const step = decideAutoUpdate({

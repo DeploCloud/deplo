@@ -80,6 +80,7 @@ describe("developer mode builds the server agent", () => {
   beforeEach(async () => {
     await pg.exec(TRUNCATE_IDENTITY);
     await pg.exec("delete from instance_settings");
+    await pg.exec("TRUNCATE github_cache, github_limits");
     await seedIdentity(db, {
       users: [
         { id: ADMIN, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },

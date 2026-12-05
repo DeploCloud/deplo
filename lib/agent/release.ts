@@ -2,6 +2,7 @@ import "server-only";
 
 import { AGENT_VERSION } from "../version";
 
+import { githubRequest, RAW } from "../github/limit";
 import { publicBaseUrl } from "../public-url";
 
 export const AGENT_REPO = "DeploCloud/deplo-agent";
@@ -49,9 +50,11 @@ export async function fetchPinnedRelease(
   const base = downloadBase(repo, `v${version}`);
   let sums: Map<string, string>;
   try {
-    const res = await fetch(`${base}/checksums.txt`, {
+    const res = await githubRequest(`${base}/checksums.txt`, {
+      bucket: RAW,
       headers: { "User-Agent": USER_AGENT },
       cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) return null;
     sums = parseChecksums(await res.text());

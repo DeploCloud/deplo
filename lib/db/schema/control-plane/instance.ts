@@ -96,7 +96,7 @@ export const deploUpdateLog = pgTable(
   (t) => [index("deplo_update_log_at_idx").on(t.at)],
 );
 
-// GitHub's last release list, in its order: What changed shows it while GitHub refuses.
+// Unread since github_cache holds the list. Kept while the rollback release still reads it.
 export const deploReleaseCache = pgTable("deplo_release_cache", {
   tag: text("tag").primaryKey(),
   position: integer("position").notNull(),
@@ -106,6 +106,30 @@ export const deploReleaseCache = pgTable("deplo_release_cache", {
   body: text("body").notNull(),
   prerelease: boolean("prerelease").notNull(),
 });
+
+// What GitHub last said about each budget Deplo spends: lib/github/limit.ts.
+export const githubLimits = pgTable("github_limits", {
+  bucket: text("bucket").primaryKey(),
+  quota: integer("quota"),
+  remaining: integer("remaining"),
+  resetAt: isoTimestamptz("reset_at"),
+  blockedUntil: isoTimestamptz("blocked_until"),
+  updatedAt: isoTimestamptz("updated_at").notNull(),
+});
+
+// Deplo's reads of its own public repository, trimmed to what is used and capped in size.
+export const githubCache = pgTable(
+  "github_cache",
+  {
+    url: text("url").primaryKey(),
+    status: integer("status").notNull(),
+    body: text("body").notNull(),
+    etag: text("etag"),
+    fetchedAt: isoTimestamptz("fetched_at").notNull(),
+    readAt: isoTimestamptz("read_at").notNull(),
+  },
+  (t) => [index("github_cache_read_at_idx").on(t.readAt)],
+);
 
 export const rateLimits = pgTable(
   "rate_limits",

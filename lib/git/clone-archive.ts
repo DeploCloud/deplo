@@ -6,6 +6,7 @@ import { createGunzip } from "node:zlib";
 import { tarEntries } from "../infra/tar-stream";
 import { assertSafeOutboundUrl } from "../outbound-url";
 import { cloneHostLabel, type CloneSource } from "./clone-source";
+import { ANON, GithubLimitedError, githubRequest, RAW } from "../github/limit";
 
 export const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
 export const MAX_SOURCE_BYTES = 150 * 1024 * 1024;
@@ -28,19 +29,40 @@ function encoded(fullName: string): string {
   return encodeURIComponent(fullName);
 }
 
+// A GitHub address spends that budget; anything else is a plain request.
+function request(
+  url: string,
+  init: RequestInit,
+  bucket: string | null,
+): Promise<Response> {
+  return (
+    bucket ? githubRequest(url, { ...init, bucket }) : fetch(url, init)
+  ).catch((e: unknown) => {
+    if (e instanceof GithubLimitedError) throw e;
+    throw new Error(`Deplo couldn't reach ${new URL(url).host}.`);
+  });
+}
+
 async function getJson<T>(
   url: string,
   headers: Record<string, string>,
+  bucket: string | null = null,
 ): Promise<{ status: number; body: T | null }> {
   await assertSafeOutboundUrl(url, "The repository address");
-  const res = await fetch(url, {
-    headers: { "User-Agent": "deplo", Accept: "application/json", ...headers },
-    redirect: "manual",
-    cache: "no-store",
-    signal: AbortSignal.timeout(META_TIMEOUT_MS),
-  }).catch(() => {
-    throw new Error(`Deplo couldn't reach ${new URL(url).host}.`);
-  });
+  const res = await request(
+    url,
+    {
+      headers: {
+        "User-Agent": "deplo",
+        Accept: "application/json",
+        ...headers,
+      },
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(META_TIMEOUT_MS),
+    },
+    bucket,
+  );
   if (!res.ok) {
     await res.body?.cancel().catch(() => {});
     return { status: res.status, body: null };
@@ -51,7 +73,7 @@ async function getJson<T>(
 // The branch to copy, and a refusal for a repository that is not public.
 export async function resolveSource(
   source: CloneSource,
-  opts: { githubToken?: string | null } = {},
+  opts: { githubToken?: string | null; githubBucket?: string } = {},
 ): Promise<SourceInfo> {
   const label = cloneHostLabel(source.host);
   const missing = new Error(
@@ -62,12 +84,16 @@ export async function resolveSource(
       private?: boolean;
       default_branch?: string;
       description?: string | null;
-    }>(`https://api.github.com/repos/${source.fullName}`, {
-      Accept: "application/vnd.github+json",
-      ...(opts.githubToken
-        ? { Authorization: `Bearer ${opts.githubToken}` }
-        : {}),
-    });
+    }>(
+      `https://api.github.com/repos/${source.fullName}`,
+      {
+        Accept: "application/vnd.github+json",
+        ...(opts.githubToken
+          ? { Authorization: `Bearer ${opts.githubToken}` }
+          : {}),
+      },
+      opts.githubToken ? (opts.githubBucket ?? ANON) : ANON,
+    );
     if (status === 403 || status === 429)
       throw new Error(
         "GitHub is limiting how often Deplo can ask right now. Try again in a few minutes.",
@@ -171,12 +197,17 @@ export async function readSourceFiles(
   const url = archiveUrl(source, ref);
   await assertSafeOutboundUrl(url, "The repository address");
   const host = new URL(url).host;
-  const res = await fetch(url, {
-    headers: { "User-Agent": "deplo" },
-    redirect: "manual",
-    cache: "no-store",
-    signal: AbortSignal.timeout(ARCHIVE_TIMEOUT_MS),
-  }).catch(() => {
+  const res = await request(
+    url,
+    {
+      headers: { "User-Agent": "deplo" },
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(ARCHIVE_TIMEOUT_MS),
+    },
+    source.host === "github" ? RAW : null,
+  ).catch((e: unknown) => {
+    if (e instanceof GithubLimitedError) throw e;
     throw new Error(`Deplo couldn't download the code from ${host}.`);
   });
   if (!res.ok || !res.body) {

@@ -67,7 +67,7 @@ beforeEach(async () => {
   process.env.DEPLO_SERVER_IP = HOST_IP;
   delete process.env.DEPLO_AUTO_UPDATE;
   await pg.exec(
-    `${TRUNCATE_IDENTITY} truncate table deplo_update_log, docker_cleanup_runs, instance_settings, passed_update_stops, servers restart identity cascade;`,
+    `${TRUNCATE_IDENTITY} truncate table deplo_update_log, docker_cleanup_runs, instance_settings, passed_update_stops, servers, github_cache, github_limits restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [
@@ -97,10 +97,12 @@ beforeEach(async () => {
       >,
   );
   capture?.restore();
-  capture = github({ publishedAt: "2026-11-03T10:00:00Z" });
+  capture = await github({ publishedAt: "2026-11-03T10:00:00Z" });
 });
 
-function github(release: { publishedAt: string; declares?: object }) {
+// A new GitHub, so nothing the last one answered is still saved.
+async function github(release: { publishedAt: string; declares?: object }) {
+  await pg.exec("TRUNCATE github_cache");
   return captureFetch((url) => {
     if (url.includes("raw.githubusercontent.com"))
       return Response.json({
@@ -188,10 +190,10 @@ test("switched off, on a canary, or locked by the install, nothing is installed"
 
 test("a release under a day old waits; the same release fixing a flaw does not", async () => {
   capture.restore();
-  capture = github({ publishedAt: "2026-11-05T00:00:00Z" });
+  capture = await github({ publishedAt: "2026-11-05T00:00:00Z" });
   assert.deepEqual(await runAutoUpdateTick(NIGHT), { kind: "wait" });
   capture.restore();
-  capture = github({
+  capture = await github({
     publishedAt: "2026-11-05T00:00:00Z",
     declares: { securityFloor: "99.0.0" },
   });
@@ -200,7 +202,7 @@ test("a release under a day old waits; the same release fixing a flaw does not",
 
 test("a release with a manual step is held, logged once and announced once", async () => {
   capture.restore();
-  capture = github({
+  capture = await github({
     publishedAt: "2026-11-03T10:00:00Z",
     declares: { manualUpdate: "Move your backups first." },
   });

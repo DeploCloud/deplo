@@ -1,6 +1,7 @@
 import "server-only";
 
 import { bareVersion, DEPLO_REPO, versionTag } from "../../version";
+import { PAGE_READ, readDeploGithub, type DeploRead } from "../deplo-github";
 
 /** What a release declares in the `deplo` block of its package.json, beside its agent pin. */
 export interface ReleaseDeclaration {
@@ -15,31 +16,33 @@ export interface ReleaseDeclaration {
   manualUpdate: string | null;
 }
 
-const CACHED = {
-  cache: "force-cache",
-  next: { revalidate: 3600 },
-} as RequestInit;
-
 /** Read off the release's tag without the API budget. Null when it could not be read. */
 export async function readReleaseDeclaration(
   version: string,
-  init: RequestInit = CACHED,
+  read: DeploRead = PAGE_READ,
 ): Promise<ReleaseDeclaration | null> {
-  return readDeclarationAt(versionTag(version), init);
+  return readDeclarationAt(versionTag(version), read);
 }
 
-/** The same, off any ref: a commit developer mode builds. */
+/** The same, off a tag or a commit, neither of which changes. */
 export async function readDeclarationAt(
   ref: string,
-  init: RequestInit = CACHED,
+  read: DeploRead = PAGE_READ,
 ): Promise<ReleaseDeclaration | null> {
   try {
-    const res = await fetch(
+    const answer = await readDeploGithub(
       `https://raw.githubusercontent.com/${DEPLO_REPO}/${ref}/package.json`,
-      { signal: AbortSignal.timeout(5000), ...init },
+      read,
+      {
+        immutable: true,
+        shrink: (j) => {
+          const o = j as { version?: unknown; deplo?: unknown } | null;
+          return { version: o?.version, deplo: o?.deplo };
+        },
+      },
     );
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
+    if (answer.status !== 200) return null;
+    const json = answer.json as {
       version?: unknown;
       deplo?: Record<string, unknown>;
     } | null;

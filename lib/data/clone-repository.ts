@@ -34,16 +34,18 @@ import {
 } from "../git/providers/create-repo";
 import { providerFor } from "../git/providers/registry";
 import {
-  buildMetadataToken,
   GithubPermissionError,
+  metadataAuth,
   readAppAccess,
   scopedInstallationToken,
 } from "../github/app";
+import { assertGithubOpen, installBucket, userBucket } from "../github/limit";
 import {
   addRepoToInstallation,
   createGithubRepository,
   GithubApiError,
   pushGithubFiles,
+  type GithubAuth,
 } from "../github/create-repo";
 import {
   hasUserToken,
@@ -230,9 +232,11 @@ function startHints(
 }
 
 async function readSource(source: CloneSource, teamId: string) {
-  const githubToken =
-    source.host === "github" ? await buildMetadataToken(teamId) : null;
-  const info = await resolveSource(source, { githubToken });
+  const auth = source.host === "github" ? await metadataAuth(teamId) : null;
+  const info = await resolveSource(source, {
+    githubToken: auth?.token,
+    githubBucket: auth ? installBucket(auth.installationId) : undefined,
+  });
   const files = await readSourceFiles(source, info.ref);
   if (source.composeFile && !files.some((f) => f.path === source.composeFile))
     throw new Error(
@@ -255,7 +259,7 @@ async function cloneToGithub(
   const { app, install } = await installationInTeam(installationId, teamId);
   const personal = install.accountType === "User";
   let signedIn: Awaited<ReturnType<typeof userToken>> = null;
-  let createToken: string;
+  let createAuth: GithubAuth;
   if (personal) {
     signedIn = await userToken(app, userId);
     if (!signedIn)
@@ -266,19 +270,24 @@ async function cloneToGithub(
       throw new Error(
         `You're signed in to GitHub as ${signedIn.login}, not ${install.accountLogin}. Sign in as ${install.accountLogin} to create a repository there.`,
       );
-    createToken = signedIn.token;
+    createAuth = { token: signedIn.token, bucket: userBucket(userId) };
   } else {
-    createToken = await scopedInstallationToken(installationId, {
-      administration: "write",
-    }).catch((e) => {
-      throw e instanceof GithubPermissionError
-        ? new Error(permissionsMessage(install))
-        : e;
-    });
+    createAuth = {
+      token: await scopedInstallationToken(installationId, {
+        administration: "write",
+      }).catch((e) => {
+        throw e instanceof GithubPermissionError
+          ? new Error(permissionsMessage(install))
+          : e;
+      }),
+      bucket: installBucket(installationId),
+    };
   }
+  // Refused before the repository exists: a limit mid-copy would leave an empty one behind.
+  await assertGithubOpen(createAuth.bucket);
 
   const repo = await createGithubRepository({
-    token: createToken,
+    auth: createAuth,
     owner: install.accountLogin,
     personal,
     spec,
@@ -289,23 +298,22 @@ async function cloneToGithub(
   });
 
   try {
-    let pushToken: string;
+    let pushAuth: GithubAuth;
     if (signedIn) {
-      await addRepoToInstallation(
-        signedIn.token,
-        install.installationId,
-        repo.id,
-      );
-      pushToken = signedIn.token;
+      await addRepoToInstallation(createAuth, install.installationId, repo.id);
+      pushAuth = createAuth;
     } else {
-      pushToken = await scopedInstallationToken(
-        installationId,
-        { contents: "write" },
-        [spec.name],
-      );
+      pushAuth = {
+        token: await scopedInstallationToken(
+          installationId,
+          { contents: "write" },
+          [spec.name],
+        ),
+        bucket: installBucket(installationId),
+      };
     }
     return await pushGithubFiles({
-      token: pushToken,
+      auth: pushAuth,
       fullName: repo.fullName,
       branch: repo.branch,
       message: spec.message,

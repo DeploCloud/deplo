@@ -112,6 +112,13 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
+/** The m:ss left until `until`, ticking; null once it has passed. */
+export function useCooldown(until: string | null | undefined): string | null {
+  const end = until ? Date.parse(until) : NaN;
+  const now = useNow(Number.isFinite(end));
+  return end > now ? clock(end - now) : null;
+}
+
 /** A wait of known length: a bar that fills, and the time left as m:ss. */
 export function Countdown({
   until,

@@ -23,6 +23,7 @@ import { publicBaseUrl } from "../../public-url";
 import { AGENT_VERSION, DEPLO_DEV_BUILD } from "../../version";
 import { recordActivity } from "../activity";
 import { listDevBuilds } from "./builds";
+import { githubRequest, RAW } from "../../github/limit";
 import { developerMode } from "./settings";
 
 const run = promisify(execFile);
@@ -83,7 +84,11 @@ export function devAgentFile(file: string): string | null {
 }
 
 async function buildNewest(branch: string): Promise<void> {
-  const listed = await listDevBuilds(branch, { cache: "no-store" }, AGENT_REPO);
+  const listed = await listDevBuilds(
+    branch,
+    { maxAgeMs: 5 * 60_000, priority: "background" },
+    AGENT_REPO,
+  );
   if ("error" in listed) throw new Error(listed.error);
   const newest = listed.builds[0];
   // Not in the agent's repository: only the panel follows the branch.
@@ -128,9 +133,14 @@ async function build(sha: string, out: string): Promise<Record<Arch, string>> {
     if (old !== "cache") await rm(path.join(dir, old), { recursive: true });
   const src = path.join(out, "src");
   await mkdir(src, { recursive: true });
-  const res = await fetch(
+  const res = await githubRequest(
     `https://codeload.github.com/${AGENT_REPO}/tar.gz/${sha}`,
-    { signal: AbortSignal.timeout(120_000), cache: "no-store" },
+    {
+      bucket: RAW,
+      githubPriority: "background",
+      signal: AbortSignal.timeout(120_000),
+      cache: "no-store",
+    },
   );
   if (!res.ok)
     throw new Error(

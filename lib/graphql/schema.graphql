@@ -7778,6 +7778,11 @@ type UpdateInfo {
   publishedAt: String
 
   """
+  When Check now may ask GitHub again: a minute after the last answer, or when GitHub's limit resets.
+  """
+  retryAt: String
+
+  """
   The release that fixes a known security flaw this instance has, as the newest release declares it. Null when this instance has none.
   """
   securityFix: String

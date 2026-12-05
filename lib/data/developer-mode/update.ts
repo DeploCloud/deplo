@@ -12,6 +12,7 @@ import {
 } from "./builds";
 import { releaseBehindDatabase } from "./release-fit";
 import { developerMode } from "./settings";
+import type { DeploRead } from "../deplo-github";
 
 let devBuild = DEPLO_DEV_BUILD;
 
@@ -33,11 +34,11 @@ interface DevView {
 }
 
 // Read while developer mode is on, or while Deplo runs a build of it: releases then compare by date.
-async function devView(init: RequestInit): Promise<DevView | null> {
+async function devView(read: DeploRead): Promise<DevView | null> {
   const mode = await developerMode();
   if (!mode.enabled && !devBuild) return null;
   const listed = mode.enabled
-    ? await listDevBuilds(mode.branch, init).catch((e: unknown) => ({
+    ? await listDevBuilds(mode.branch, read).catch((e: unknown) => ({
         error: e instanceof Error ? e.message : "Could not read the commits",
       }))
     : { builds: [], order: [] };
@@ -46,7 +47,7 @@ async function devView(init: RequestInit): Promise<DevView | null> {
     enabled: mode.enabled,
     branch: mode.branch,
     listed: ok,
-    at: await installedAt(ok.builds),
+    at: await installedAt(ok.builds, read),
     error: "error" in listed ? listed.error : undefined,
   };
 }
@@ -61,9 +62,9 @@ const olderRelease = (view: DevView, publishedAt: string | null) =>
 /** The newest commit past this build, when it is newer than the release Update would install. */
 export async function withDevMode(
   info: UpdateInfo,
-  init: RequestInit,
+  read: DeploRead,
 ): Promise<UpdateInfo> {
-  const view = await devView(init);
+  const view = await devView(read);
   if (!view) return info;
   let out = info;
   if (out.next && olderRelease(view, out.nextPublishedAt))
@@ -84,7 +85,7 @@ export async function withDevMode(
     };
   // Going back from a dev build, the release has to know every migration the commit ran.
   if (devBuild && out.next) {
-    const behind = await releaseBehindDatabase(out.next);
+    const behind = await releaseBehindDatabase(out.next, read);
     if (behind)
       out = {
         ...out,
@@ -105,7 +106,7 @@ export async function withDevMode(
     Date.parse(out.nextPublishedAt ?? "") >= Date.parse(newest.at)
   )
     return out;
-  const dev = await devUpdateFor(newest, await passedStops(), init);
+  const dev = await devUpdateFor(newest, await passedStops(), read);
   return {
     ...out,
     dev,
@@ -116,9 +117,9 @@ export async function withDevMode(
 /** The changelog with the commits developer mode offers, newest first beside the releases. */
 export async function withDevReleases(
   releases: DeploRelease[],
-  init: RequestInit,
+  read: DeploRead,
 ): Promise<DeploRelease[]> {
-  const view = await devView(init);
+  const view = await devView(read);
   if (!view) return releases;
   const listed = releases.map((r) =>
     devBuild

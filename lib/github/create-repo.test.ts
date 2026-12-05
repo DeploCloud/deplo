@@ -42,13 +42,13 @@ describe("github create-repo", () => {
       message: "m",
     };
     await createGithubRepository({
-      token: "t",
+      auth: { token: "t", bucket: "install:i" },
       owner: "acme",
       personal: false,
       spec,
     });
     await createGithubRepository({
-      token: "t",
+      auth: { token: "t", bucket: "install:i" },
       owner: "me",
       personal: true,
       spec,
@@ -66,7 +66,7 @@ describe("github create-repo", () => {
     ]).fn;
     await assert.rejects(
       createGithubRepository({
-        token: "t",
+        auth: { token: "t", bucket: "install:i" },
         owner: "acme",
         personal: false,
         spec: { name: "app", private: false, description: "", message: "m" },
@@ -90,7 +90,7 @@ describe("github create-repo", () => {
     ]);
     globalThis.fetch = fn;
     const out = await pushGithubFiles({
-      token: "t",
+      auth: { token: "t", bucket: "install:i" },
       fullName: "acme/app",
       branch: "main",
       message: "Initial commit",
