@@ -69,6 +69,11 @@ export const deployments = pgTable(
     }),
     creatorProvider: text("creator_provider"),
     createdAt: isoTimestamptz("created_at").notNull(),
+    // Queued until GitHub lets it through: the queue starts it then, and a cancel drops the wait with the row.
+    waitUntil: isoTimestamptz("wait_until"),
+    waitReason: text("wait_reason"),
+    waitBucket: text("wait_bucket"),
+    waitCount: integer("wait_count").notNull().default(0),
   },
   (t) => [
     index("deployments_app_created_idx").on(
@@ -150,6 +155,9 @@ export const appPreviews = pgTable(
     ),
     url: text("url").notNull().default(""),
     commentId: bigint("comment_id", { mode: "number" }),
+    // The comment GitHub's limit held back, by state kind and its detail: the reaper posts it once GitHub lets it.
+    commentPending: text("comment_pending"),
+    commentPendingDetail: text("comment_pending_detail"),
     state: text("state").notNull().default("open"),
     closedAt: isoTimestamptz("closed_at"),
     tornDownAt: isoTimestamptz("torn_down_at"),

@@ -40,6 +40,9 @@ export interface Deployment {
   creatorUserId: ID | null;
   creatorUser: VarAuthor | null;
   creatorProvider: string | null;
+  // Queued until GitHub lets it through.
+  waitUntil?: string | null;
+  waitReason?: string | null;
 }
 
 export type LogLevel =

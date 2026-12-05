@@ -72,6 +72,15 @@ export const DeploymentRef = builder
           "origin `buildDurationMs` is measured from, and what a live build " +
           "timer counts up from. Null while still queued.",
       }),
+      waitUntil: t.exposeString("waitUntil", {
+        nullable: true,
+        description:
+          "While `queued` because GitHub held it up: when the queue starts it again by itself. A cancel drops the wait.",
+      }),
+      waitReason: t.exposeString("waitReason", {
+        nullable: true,
+        description: "What GitHub said when it held this deployment up.",
+      }),
       readyAt: t.exposeString("readyAt", { nullable: true }),
       buildDurationMs: t.exposeInt("buildDurationMs", { nullable: true }),
       creator: t.exposeString("creator"),

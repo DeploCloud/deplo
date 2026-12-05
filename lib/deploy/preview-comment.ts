@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, isNull, and } from "drizzle-orm";
+import { eq, isNotNull, isNull, and } from "drizzle-orm";
 
 import { loadAppGraph } from "../data/app-graph-load";
 import { teamSlugById } from "../data/teams";
@@ -8,6 +8,7 @@ import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
 import { TransientGithubError, upsertPullRequestComment } from "../github/app";
+import { GithubLimitedError } from "../github/limit";
 import { githubFullName } from "../github/repo-id";
 import { PUBLIC_URL_PLACEHOLDER, resolveManifestBaseUrl } from "../public-url";
 import { withTeam } from "../team-path";
@@ -99,10 +100,63 @@ export async function retryTransient<T>(
   }
 }
 
+// Held back while GitHub refuses, and posted later: only the newest state is ever kept.
+function pendingOf(state: PreviewCommentState) {
+  return {
+    commentPending: state.kind,
+    commentPendingDetail:
+      state.kind === "evicted"
+        ? String(state.max)
+        : state.kind === "refused"
+          ? state.reason
+          : null,
+  };
+}
+
+function stateOf(kind: string, detail: string | null): PreviewCommentState {
+  if (kind === "evicted") return { kind, max: Number(detail) };
+  if (kind === "refused") return { kind, reason: detail ?? "" };
+  return { kind } as PreviewCommentState;
+}
+
+async function setPending(
+  previewId: string,
+  pending: {
+    commentPending: string | null;
+    commentPendingDetail: string | null;
+  },
+): Promise<void> {
+  await getDb()
+    .update(appPreviewsTable)
+    .set(pending)
+    .where(eq(appPreviewsTable.id, previewId));
+}
+
+/** Posts the comments GitHub held back, once it answers again. */
+export async function flushPendingPreviewComments(): Promise<void> {
+  const rows = await getDb()
+    .select({
+      id: appPreviewsTable.id,
+      kind: appPreviewsTable.commentPending,
+      detail: appPreviewsTable.commentPendingDetail,
+    })
+    .from(appPreviewsTable)
+    .where(isNotNull(appPreviewsTable.commentPending))
+    .limit(20);
+  // Cleared first: a sync that has nothing to post any more must not stay in line, and a refusal sets it again.
+  for (const r of rows) {
+    await setPending(r.id, {
+      commentPending: null,
+      commentPendingDetail: null,
+    });
+    await syncPreviewComment(r.id, stateOf(r.kind!, r.detail));
+  }
+}
+
 let disabledForTest = false;
 
-export function __disablePreviewCommentsForTest(): void {
-  disabledForTest = true;
+export function __disablePreviewCommentsForTest(disabled = true): void {
+  disabledForTest = disabled;
 }
 
 export async function syncPreviewComment(
@@ -156,6 +210,11 @@ export async function syncPreviewComment(
         }),
       COMMENT_RETRY_DELAYS_MS,
     );
+    if (p.commentPending)
+      await setPending(previewId, {
+        commentPending: null,
+        commentPendingDetail: null,
+      });
     if (commentId && commentId !== p.commentId) {
       await getDb()
         .update(appPreviewsTable)
@@ -168,6 +227,8 @@ export async function syncPreviewComment(
         );
     }
   } catch (e) {
+    if (e instanceof GithubLimitedError || e instanceof TransientGithubError)
+      await setPending(previewId, pendingOf(state)).catch(() => {});
     console.warn(
       `[deplo-pr-comment] ${previewId}: ${e instanceof Error ? e.message : String(e)}`,
     );

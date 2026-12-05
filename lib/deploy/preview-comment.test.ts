@@ -1,7 +1,38 @@
-import { test } from "node:test";
+import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 
-import { previewCommentBody, retryTransient } from "./preview-comment";
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __resetTestDb, __setTestDb } from "../db/client";
+import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
+import { encryptSecret } from "../crypto";
+import {
+  seedIdentity,
+  TEAM_A,
+  TRUNCATE_IDENTITY,
+  USER_1,
+} from "../data/identity-test-helpers";
+import {
+  seedApp,
+  seedPreview,
+  seedServer,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../data/app-graph-test-helpers";
+import {
+  seedGithubApp,
+  seedGithubInstallation,
+} from "../data/infra-test-helpers";
+
+import {
+  __disablePreviewCommentsForTest,
+  flushPendingPreviewComments,
+  previewCommentBody,
+  retryTransient,
+  syncPreviewComment,
+} from "./preview-comment";
 import { TransientGithubError } from "../github/app";
 
 const at = {
@@ -99,4 +130,98 @@ test("a transient GitHub failure is asked again, a definitive one is not", async
     /still down/,
   );
   assert.equal(exhausted, 2, "one retry per delay, then give up");
+});
+
+describe("a comment GitHub held back", () => {
+  let db: TestDb;
+  let pg: PGlite;
+  const realFetch = globalThis.fetch;
+
+  before(async () => {
+    ({ db, pg } = await makeTestDb());
+    __setTestDb(db);
+    __disablePreviewCommentsForTest(false);
+  });
+
+  after(async () => {
+    globalThis.fetch = realFetch;
+    __resetTestDb();
+    await pg.close();
+  });
+
+  test("is kept as the newest state and posted once GitHub answers again", async () => {
+    await pg.exec(`${TRUNCATE_IDENTITY} ${TRUNCATE_PROJECT_GRAPH}
+      truncate table github_installation, github_apps, github_limits cascade;`);
+    await seedIdentity(db, {
+      users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
+    });
+    await seedServer(db);
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    await seedGithubApp(db, {
+      id: "gha_c",
+      teamId: TEAM_A,
+      privateKeyEnc: encryptSecret(
+        privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+      ),
+    });
+    await seedGithubInstallation(db, { id: "ghi_c", appId: "gha_c" });
+    await seedApp(db, {
+      id: "app_c",
+      repo: {
+        provider: "github",
+        url: "https://github.com/o/r",
+        repo: "o/r",
+        branch: "main",
+        installationId: "ghi_c",
+      },
+    });
+    await seedPreview(db, { id: "pv_c", appId: "app_c", prNumber: 7 });
+
+    let limited = true;
+    const posted: string[] = [];
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      const url = String(input);
+      if (url.endsWith("/access_tokens"))
+        return Response.json({ token: "ghs_c", expires_at: "2999-01-01" });
+      if (limited)
+        return new Response("", {
+          status: 403,
+          headers: {
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": String(Math.floor(Date.now() / 1000) + 600),
+          },
+        });
+      posted.push(JSON.parse(String(init?.body)).body);
+      return Response.json({ id: 77 }, { status: 201 });
+    }) as typeof fetch;
+
+    const pending = async () =>
+      (
+        await db
+          .select({
+            kind: appPreviewsTable.commentPending,
+            commentId: appPreviewsTable.commentId,
+          })
+          .from(appPreviewsTable)
+          .where(eq(appPreviewsTable.id, "pv_c"))
+      )[0];
+
+    await syncPreviewComment("pv_c", { kind: "building" });
+    await syncPreviewComment("pv_c", { kind: "ready" });
+    assert.equal((await pending()).kind, "ready");
+
+    await flushPendingPreviewComments();
+    assert.deepEqual(posted, [], "nothing is asked again before the reset");
+    assert.equal((await pending()).kind, "ready");
+
+    limited = false;
+    await pg.exec("truncate table github_limits");
+    await flushPendingPreviewComments();
+    assert.equal(posted.length, 1);
+    assert.match(posted[0], /\| Ready \|/);
+    assert.deepEqual(await pending(), { kind: null, commentId: 77 });
+  });
 });

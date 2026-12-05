@@ -630,3 +630,28 @@ async function queueOn(
     createdAt: `2026-01-01T00:00:0${second}.000Z`,
   });
 }
+
+test("a deploy waiting for GitHub is skipped, and starts by itself when the wait ends", async () => {
+  const { runner, started, finish } = makeFakeRunner();
+  __setRunnerForTest(runner);
+  await seedServer(db, SRV_A);
+  await seedApp(db, { id: "svc_w", serverId: SRV_A, status: "queued" });
+  await seedDeployment(db, {
+    id: "d_w",
+    appId: "svc_w",
+    serverId: SRV_A,
+    status: "queued",
+  });
+  await db
+    .update(deploymentsTable)
+    .set({ waitUntil: new Date(Date.now() + 300).toISOString() })
+    .where(eq(deploymentsTable.id, "d_w"));
+
+  enqueueDeployment({ depId: "d_w", serverId: SRV_A, appId: "svc_w" });
+  await settle();
+  assert.deepEqual(started, [], "nothing starts while it waits");
+
+  await waitFor(() => started.length === 1, "started after the wait", 3000);
+  await finish("d_w");
+  await settle();
+});

@@ -2390,6 +2390,14 @@ type Deployment {
   startedAt: String
   status: DeploymentStatus
   url: String
+
+  """What GitHub said when it held this deployment up."""
+  waitReason: String
+
+  """
+  While `queued` because GitHub held it up: when the queue starts it again by itself. A cancel drops the wait.
+  """
+  waitUntil: String
 }
 
 enum DeploymentEnvironment {

@@ -38,6 +38,8 @@ export function assembleDeployment(row: DeploymentRow): Deployment {
     creatorUserId: row.creatorUserId ?? null,
     creatorUser: null,
     creatorProvider: row.creatorProvider ?? null,
+    waitUntil: row.waitUntil,
+    waitReason: row.waitReason,
   };
 }
 

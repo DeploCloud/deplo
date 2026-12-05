@@ -671,6 +671,7 @@ export async function upsertPullRequestComment(opts: {
         {
           token,
           installationId,
+          githubPriority: "background",
           method: "PATCH",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ body }),
@@ -686,6 +687,7 @@ export async function upsertPullRequestComment(opts: {
       {
         token,
         installationId,
+        githubPriority: "background",
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ body }),
@@ -702,7 +704,8 @@ export async function upsertPullRequestComment(opts: {
     const json = (await created.json()) as { id?: number };
     return json.id ?? null;
   } catch (e) {
-    if (e instanceof TransientGithubError) throw e;
+    if (e instanceof TransientGithubError || e instanceof GithubLimitedError)
+      throw e;
     if (e instanceof TypeError) throw new TransientGithubError(e.message);
     console.warn(
       `[deplo-pr-comment] ${fullName}#${prNumber}: ${e instanceof Error ? e.message : String(e)}`,

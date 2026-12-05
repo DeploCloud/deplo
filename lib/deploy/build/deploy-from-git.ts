@@ -23,6 +23,7 @@ import {
   type DeployContext,
   type DeployLegResult,
 } from "./deploy-context";
+import { GithubCloneLimitedError } from "../github-wait";
 import { forkFullName } from "./deploy-run-inputs";
 import { log, setDep } from "./deployment-state";
 import { autoComposeSkip } from "./source-compose";
@@ -129,6 +130,8 @@ export async function deployFromGit(
     });
   let commitSha = "";
   let attempt = await gitLeg(project.build, pin);
+  if (attempt.cloneLimited && !attempt.commitSha)
+    throw new GithubCloneLimitedError();
   if (attempt.commitSha) {
     commitSha = attempt.commitSha;
     await setDep(depId, {

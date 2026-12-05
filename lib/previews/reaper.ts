@@ -18,6 +18,7 @@ import {
 import { drainTeardowns } from "../data/teardown-queue";
 import { drainMigrationSourceUninstalls } from "../data/migration-import/source-agents";
 import { getPullRequestState } from "../github/app";
+import { flushPendingPreviewComments } from "../deploy/preview-comment";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 
 const TICK_MS = 60_000;
@@ -61,6 +62,7 @@ export async function runPreviewReaperTick(
     // ponytail: one lease for two loops. If they ever contend, the drain takes a
     await drainTeardowns(now);
     await drainMigrationSourceUninstalls(now);
+    await flushPendingPreviewComments().catch(() => {});
     if (now.getTime() - state.lastSweepAt < SWEEP_INTERVAL_MS) return;
     state.lastSweepAt = now.getTime();
 

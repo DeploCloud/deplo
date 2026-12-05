@@ -21,7 +21,12 @@ import {
   BUILD_LEVELS,
 } from "@/components/logs/log-filters";
 import { BuildPhaseBar } from "@/components/apps/build-phase-bar";
-import { isDeploymentLive } from "@/lib/deployment-status";
+import { useCooldown } from "@/components/shared/live-state";
+import {
+  isDeploymentLive,
+  waitOf,
+  type DeployWait,
+} from "@/lib/deployment-status";
 import { stripAnsi } from "@/lib/ansi";
 import { levelLabelPadded } from "@/lib/log-levels";
 import { formatClockTime } from "@/lib/utils";
@@ -39,6 +44,8 @@ const DEPLOYMENT_LOGS_QUERY = /* GraphQL */ `
     deployment(id: $id) {
       status
       queuePosition
+      waitUntil
+      waitReason
       startedAt
       buildDurationMs
       logs(after: $after) {
@@ -54,6 +61,8 @@ type LogsResponse = {
   deployment: {
     status: DeploymentStatus;
     queuePosition: number | null;
+    waitUntil: string | null;
+    waitReason: string | null;
     startedAt: string | null;
     buildDurationMs: number | null;
     logs: LogLine[];
@@ -65,6 +74,7 @@ export function BuildLogStream({
   initialLogs,
   initialStatus,
   initialQueuePosition = null,
+  initialWait = null,
   initialStartedAt = null,
   initialBuildDurationMs = null,
   levelFilter,
@@ -73,6 +83,7 @@ export function BuildLogStream({
   initialLogs: LogLine[];
   initialStatus: DeploymentStatus;
   initialQueuePosition?: number | null;
+  initialWait?: DeployWait | null;
   initialStartedAt?: string | null;
   initialBuildDurationMs?: number | null;
   // A new object sets the Level filter from outside, e.g. a warnings badge.
@@ -83,6 +94,7 @@ export function BuildLogStream({
   const [queuePosition, setQueuePosition] = React.useState<number | null>(
     initialQueuePosition,
   );
+  const [wait, setWait] = React.useState(initialWait);
   const [startedAt, setStartedAt] = React.useState(initialStartedAt);
   const [buildDurationMs, setBuildDurationMs] = React.useState(
     initialBuildDurationMs,
@@ -146,6 +158,7 @@ export function BuildLogStream({
         }
         setStatus(data.deployment.status);
         setQueuePosition(data.deployment.queuePosition ?? null);
+        setWait(waitOf(data.deployment));
         setStartedAt(data.deployment.startedAt ?? null);
         setBuildDurationMs(data.deployment.buildDurationMs ?? null);
         if (data.deployment.status !== lastSyncedStatus.current) {
@@ -209,8 +222,11 @@ export function BuildLogStream({
 
   return (
     <div className="space-y-2">
-      {status === "queued" && logs.length === 0 && (
-        <QueuedBanner position={queuePosition} />
+      {status === "queued" && wait ? (
+        <WaitingBanner wait={wait} />
+      ) : (
+        status === "queued" &&
+        logs.length === 0 && <QueuedBanner position={queuePosition} />
       )}
       <BuildPhaseBar
         logs={logs}
@@ -289,30 +305,64 @@ export function BuildLogStream({
   );
 }
 
-function QueuedBanner({ position }: { position: number | null }) {
-  const ahead = position == null ? 0 : position - 1;
+function QueueBanner({
+  title,
+  line,
+  chip,
+}: {
+  title: string;
+  line: string;
+  chip: React.ReactNode;
+}) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-warning/40 bg-warning-wash-strong px-4 py-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-warning-wash text-[var(--warning)]">
         <Clock className="size-4" />
       </span>
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-medium text-foreground">This deployment is queued</p>
-        <p className="mt-1 text-muted-foreground">
-          {position == null
-            ? "Waiting for a free build slot on its server."
-            : ahead === 0
-              ? "Next in line. The build starts as soon as a slot frees up."
-              : ahead === 1
-                ? "It starts once the build ahead of it finishes."
-                : `It starts once the ${ahead} builds ahead of it finish.`}
-        </p>
+        <p className="font-medium text-foreground">{title}</p>
+        <p className="mt-1 text-muted-foreground">{line}</p>
       </div>
-      {position != null && (
+      {chip != null && (
         <span className="shrink-0 rounded-xl border border-warning/40 bg-warning-wash px-2.5 py-1 text-xs font-medium text-[var(--warning)] tabular-nums">
-          #{position} in queue
+          {chip}
         </span>
       )}
     </div>
+  );
+}
+
+function QueuedBanner({ position }: { position: number | null }) {
+  const ahead = position == null ? 0 : position - 1;
+  return (
+    <QueueBanner
+      title="This deployment is queued"
+      line={
+        position == null
+          ? "Waiting for a free build slot on its server."
+          : ahead === 0
+            ? "Next in line. The build starts as soon as a slot frees up."
+            : ahead === 1
+              ? "It starts once the build ahead of it finishes."
+              : `It starts once the ${ahead} builds ahead of it finish.`
+      }
+      chip={position == null ? null : `#${position} in queue`}
+    />
+  );
+}
+
+// GitHub held it up: the queue starts it again by itself, and Stop build drops it.
+function WaitingBanner({ wait }: { wait: DeployWait }) {
+  const left = useCooldown(wait.until);
+  return (
+    <QueueBanner
+      title="Waiting for GitHub"
+      line={`${wait.reason ?? "GitHub is holding this deployment up."} This deployment starts by itself.`}
+      chip={
+        <span suppressHydrationWarning>
+          {left ? `Starts in ${left}` : "Starting"}
+        </span>
+      }
+    />
   );
 }

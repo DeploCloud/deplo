@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, isNull, sql, count } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, min, sql, count } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -8,6 +8,7 @@ import { deployments as deploymentsTable } from "../db/schema/control-plane/depl
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { runDeploymentGuarded } from "./build/deploy-run";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { waitOver } from "./github-wait";
 
 interface ServerLane {
   running: Set<string>;
@@ -15,6 +16,8 @@ interface ServerLane {
   moving: Set<string>;
   pumping: boolean;
   dirty: boolean;
+  // Starts the lane again when its first deploy waiting for GitHub may go.
+  wake: ReturnType<typeof setTimeout> | null;
 }
 
 const REGISTRY_KEY = Symbol.for("deplo.deploy.queue.lanes");
@@ -37,6 +40,7 @@ function laneFor(serverId: string): ServerLane {
       moving: new Set(),
       pumping: false,
       dirty: false,
+      wake: null,
     };
     lanes.set(serverId, lane);
   }
@@ -86,7 +90,13 @@ async function pickNext(
     })
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(appsTable.id, deploymentsTable.appId))
-    .where(and(eq(laneKey, serverId), eq(deploymentsTable.status, "queued")))
+    .where(
+      and(
+        eq(laneKey, serverId),
+        eq(deploymentsTable.status, "queued"),
+        waitOver,
+      ),
+    )
     .orderBy(
       asc(
         sql`case when ${deploymentsTable.environment} = 'production' then 0 else 1 end`,
@@ -175,6 +185,7 @@ async function pump(serverId: string, lane: ServerLane): Promise<void> {
         startOne(serverId, next.id, next.key);
       }
     }
+    await armWake(serverId, lane);
   } catch (e) {
     console.error("[deplo] deploy queue pump failed:", e);
     setTimeout(() => scheduleServer(serverId), 5_000).unref?.();
@@ -185,6 +196,25 @@ async function pump(serverId: string, lane: ServerLane): Promise<void> {
       void pump(serverId, lane);
     }
   }
+}
+
+async function armWake(serverId: string, lane: ServerLane): Promise<void> {
+  const [row] = await getDb()
+    .select({ at: min(deploymentsTable.waitUntil) })
+    .from(deploymentsTable)
+    .where(
+      and(
+        eq(laneKey, serverId),
+        eq(deploymentsTable.status, "queued"),
+        gt(deploymentsTable.waitUntil, sql`now()`),
+      ),
+    );
+  if (lane.wake) clearTimeout(lane.wake);
+  lane.wake = null;
+  if (!row?.at) return;
+  const ms = Math.max(0, Date.parse(row.at) - Date.now()) + 1_000;
+  lane.wake = setTimeout(() => scheduleServer(serverId), ms);
+  lane.wake.unref?.();
 }
 
 export function enqueueDeployment(input: {
@@ -235,6 +265,7 @@ export function __setRunnerForTest(fn: (depId: string) => Promise<void>): void {
 
 export function __resetQueueForTest(): void {
   overrideRunner = null;
+  for (const lane of lanes.values()) if (lane.wake) clearTimeout(lane.wake);
   lanes.clear();
   busyKeys.clear();
 }

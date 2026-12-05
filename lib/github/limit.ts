@@ -30,7 +30,7 @@ export class GithubLimitedError extends Error {
   }
 }
 
-function whose(bucket: string): string {
+export function limitReason(bucket: string): string {
   if (bucket === ANON)
     return "GitHub's hourly limit for this instance is used up.";
   if (bucket === RAW) return "GitHub is limiting downloads from this instance.";
@@ -44,7 +44,7 @@ export function limitMessage(bucket: string, until: string): string {
     1,
     Math.ceil((Date.parse(until) - Date.now()) / 60_000),
   );
-  return `${whose(bucket)} It resets in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+  return `${limitReason(bucket)} It resets in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
 }
 
 function reserveOf(bucket: string, quota: number | null): number {

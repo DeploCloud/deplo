@@ -39,6 +39,7 @@ import {
   supportsFrameworkDetection,
 } from "@/lib/apps/framework-catalog";
 import { BUILD_METHOD_NAMES } from "@/lib/apps/build-method";
+import { waitOf } from "@/lib/deployment-status";
 import { DeploymentLogsLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Deployment" };
@@ -182,6 +183,7 @@ export default async function DeploymentDetailPage(
         startedAt={deployment.startedAt}
         buildDurationMs={deployment.buildDurationMs}
         queuePosition={queuePosition}
+        wait={deployment.status === "queued" ? waitOf(deployment) : null}
         logs={logs}
         logsLocked={
           canReadLogs ? null : (

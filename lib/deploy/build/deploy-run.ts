@@ -51,6 +51,7 @@ import {
 import { deployFromGit } from "./deploy-from-git";
 import { deployDockerImage, deployRollbackImage } from "./deploy-from-image";
 import { deployFromUpload } from "./deploy-from-upload";
+import { waitForGithub } from "../github-wait";
 
 export async function runDeploymentGuarded(depId: string): Promise<void> {
   const resume = await stopBeforeMove(depId).catch(() => null);
@@ -105,7 +106,12 @@ async function runDeployment(depId: string): Promise<void> {
   // Claim only while still queued - the terminal CAS covers a cancel during the build, not before it.
   const claimed = await getDb()
     .update(deploymentsTable)
-    .set({ status: "building", startedAt: new Date(started).toISOString() })
+    .set({
+      status: "building",
+      startedAt: new Date(started).toISOString(),
+      waitUntil: null,
+      waitReason: null,
+    })
     .where(
       and(
         eq(deploymentsTable.id, depId),
@@ -346,6 +352,7 @@ async function runDeployment(depId: string): Promise<void> {
       );
     }
   } catch (e) {
+    if (await waitForGithub(depId, target, e)) return;
     log(depId, "error", e instanceof Error ? e.message : String(e));
     await commitOutcome(
       depId,

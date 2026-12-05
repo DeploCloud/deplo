@@ -9,6 +9,7 @@ import { requireActiveTeamId } from "../../membership";
 import { loadDeployment, appInTeam } from "../app-graph-load";
 import { loadDeploymentLogs } from "../deployment-logs";
 import { hasAppCapability } from "../node-access";
+import { waitOver } from "../../deploy/github-wait";
 import type { LogLine } from "../../types/deployment";
 
 export async function getLogs(
@@ -51,6 +52,7 @@ export async function getQueuePosition(
     .where(
       and(
         eq(deploymentsTable.status, "queued"),
+        waitOver,
         sql`coalesce(${deploymentsTable.serverId}, ${appsTable.serverId}) = ${target.serverId}`,
       ),
     )

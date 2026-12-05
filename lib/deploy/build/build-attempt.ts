@@ -28,6 +28,7 @@ import {
 import { resolveBuildPlan, buildPlanLines } from "../build-server";
 import { parseComposeUpArgs } from "../compose-args";
 import type { OverlapStacks } from "../overlap";
+import { cloneWasLimited } from "../github-wait";
 import { warnCrossNetwork } from "./cross-network-warning";
 import {
   commitOutcome,
@@ -73,6 +74,8 @@ interface AgentAttempt {
   sourceCompose?: SourceCompose;
   // What the built image declares as volumes, read on the server that built it.
   imageVolumes?: string[];
+  // GitHub turned the clone away for coming too often: nothing was built.
+  cloneLimited?: boolean;
 }
 
 function planBuilds(plan: AgentBuildPlan): boolean {
@@ -314,6 +317,11 @@ export async function tryAgent(opts: {
       opts.env,
       opts.composeYaml,
     );
+    let cloneLimited = false;
+    const sink = (level: LogLine["level"], text: string) => {
+      cloneLimited ||= cloneWasLimited(text);
+      log(opts.depId, level, text);
+    };
     let plan = opts.plan;
     let builtCommitSha = "";
     let builtWith: string | undefined;
@@ -336,11 +344,10 @@ export async function tryAgent(opts: {
           env: opts.buildEnv ?? opts.env,
           builders,
           localAllowed: opts.localAllowed !== false,
-          sink: (level: LogLine["level"], text: string) =>
-            log(opts.depId, level, text),
+          sink,
         });
         if (leg.outcome === "failed")
-          return { outcome: "failed", commitSha: leg.commitSha };
+          return { outcome: "failed", commitSha: leg.commitSha, cloneLimited };
         if (leg.outcome === "compose")
           return {
             outcome: "failed",
@@ -378,7 +385,7 @@ export async function tryAgent(opts: {
         overlap: opts.overlap,
         // A build server already built it; only a build here can be skipped.
         reuseFor: plan.kind === "git" ? opts.reuseFor : undefined,
-        sink: { log: (level, text) => log(opts.depId, level, text) },
+        sink: { log: sink },
       });
       return {
         outcome: result.ready ? "agent" : "failed",
@@ -390,6 +397,7 @@ export async function tryAgent(opts: {
         imageVolumes: result.imageVolumes?.length
           ? result.imageVolumes
           : builtVolumes,
+        cloneLimited: !result.ready && cloneLimited,
       };
     } catch (e) {
       if (agentIsDown(e)) {

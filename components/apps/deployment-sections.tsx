@@ -14,7 +14,7 @@ import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { DetailRow, DetailRows } from "@/components/apps/detail-rows";
 import { BuildLogStream } from "@/components/apps/build-log-stream";
 import { BuildDuration } from "@/components/apps/build-duration";
-import { isDeploymentLive } from "@/lib/deployment-status";
+import { isDeploymentLive, type DeployWait } from "@/lib/deployment-status";
 import { cn } from "@/lib/utils";
 import type {
   DeploymentStatus,
@@ -48,6 +48,7 @@ export function DeploymentSections({
   startedAt,
   buildDurationMs,
   queuePosition,
+  wait,
   logs,
   logsLocked,
   summary,
@@ -60,6 +61,7 @@ export function DeploymentSections({
   startedAt: string | null;
   buildDurationMs: number | null;
   queuePosition: number | null;
+  wait: DeployWait | null;
   logs: LogLine[];
   // Shown in place of the stream when the viewer cannot read logs.
   logsLocked: React.ReactNode;
@@ -125,6 +127,7 @@ export function DeploymentSections({
               initialLogs={logs}
               initialStatus={status}
               initialQueuePosition={queuePosition}
+              initialWait={wait}
               initialStartedAt={startedAt}
               initialBuildDurationMs={buildDurationMs}
               levelFilter={levelFilter}
