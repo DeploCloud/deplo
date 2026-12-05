@@ -26,6 +26,7 @@ import {
   passkeysSupported,
 } from "@/lib/passkey-client";
 import type { PasskeyDTO, PasskeyKind } from "@/lib/data/passkeys";
+import { NoPasskeysArt } from "@/components/art/settings";
 
 const START = /* GraphQL */ `
   mutation StartPasskeyRegistration($password: String!) {
@@ -116,7 +117,7 @@ export function PasskeysCard({
           <Bone box loading={loading} className="w-full flex-1 rounded-xl">
             <EmptyState
               className={loading ? "w-full flex-1 py-10" : "flex-1 py-10"}
-              icon={Fingerprint}
+              graphic={<NoPasskeysArt />}
               title="No passkeys yet"
               docs="team.passkeys"
               description="Add one and this device signs you in without a password."

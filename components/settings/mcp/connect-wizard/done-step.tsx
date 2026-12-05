@@ -4,8 +4,8 @@ import Link from "@/components/ui/link";
 import { Check, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
-import { ConnectGraphic } from "../connect-graphic";
 import type { AgentDef } from "../agents";
+import { ConnectArt } from "@/components/art/flows";
 
 export function DoneStep({
   agent,
@@ -20,9 +20,8 @@ export function DoneStep({
     <div className="mx-auto flex max-w-xl flex-col items-center gap-6 text-center">
       {connected && <ConfettiBurst rain className="z-50" count={60} />}
 
-      <ConnectGraphic
+      <ConnectArt
         state={connected ? "connected" : "reaching"}
-        agent={agent}
         className="h-64 w-auto sm:h-80"
       />
 

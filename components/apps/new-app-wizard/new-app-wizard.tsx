@@ -5,7 +5,6 @@ import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { useUrlStep } from "@/lib/wizard-step";
 import { toast } from "sonner";
-import { Server as ServerIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -87,6 +86,7 @@ import type {
   WizardServer,
   WizardTemplate,
 } from "./types";
+import { NewAppNoServerArt } from "@/components/art/apps";
 
 export function NewAppWizard({
   servers,
@@ -500,7 +500,7 @@ export function NewAppWizard({
 
   const noServer = servers.length === 0 && (
     <EmptyState
-      icon={ServerIcon}
+      graphic={<NewAppNoServerArt />}
       title="No server connected"
       docs="servers.add"
       description="Deplo runs your apps on a server, and none is connected yet."

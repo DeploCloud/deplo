@@ -1,6 +1,5 @@
-import { ServerOff } from "lucide-react";
-
 import { EmptyState } from "@/components/shared/empty-state";
+import { HostUnavailableArt } from "@/components/art/team";
 
 export function HostUnavailable({
   what,
@@ -11,7 +10,7 @@ export function HostUnavailable({
 }) {
   return (
     <EmptyState
-      icon={ServerOff}
+      graphic={<HostUnavailableArt />}
       title={`${what} unavailable`}
       description={reason}
       className="py-10"

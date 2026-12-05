@@ -4,7 +4,6 @@ import * as React from "react";
 import { toast } from "sonner";
 import {
   ChevronDown,
-  FileLock2,
   FileUp,
   Plus,
   Trash2,
@@ -39,6 +38,7 @@ import {
 } from "@/components/servers/server-team-access";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
+import { NoCertificatesArt } from "@/components/art/settings";
 
 export type CertificateRow = {
   id: string;
@@ -90,7 +90,7 @@ export function CertificatesPanel({
         <Bone box loading={loading} className="w-full rounded-xl">
           <EmptyState
             className={loading ? "w-full" : undefined}
-            icon={FileLock2}
+            graphic={<NoCertificatesArt />}
             title="No certificates of your own"
             docs="certificates.custom"
             description="Domains get a free certificate automatically. Add one only for a wildcard or a certificate you already have."

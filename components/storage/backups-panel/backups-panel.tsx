@@ -18,8 +18,6 @@ import {
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { BackupGraphic } from "@/components/apps/backup-graphic";
-import { BackupScheduleGraphic } from "@/components/storage/backup-schedule-graphic";
 import { LivePulse } from "@/components/layout/team-pulse";
 import { RecoveryKeyNudge } from "@/components/storage/recovery-key";
 import { RestoreFromFile } from "@/components/storage/restore-from-file";
@@ -32,6 +30,7 @@ import { BackUpNow } from "./back-up-now";
 import { ScheduleBackup } from "./schedule-wizard";
 import { ScheduleRow, ScheduleRowSkeleton } from "./schedule-row";
 import { PendingRunRow, RunRow, RunRowSkeleton } from "./run-row";
+import { NoBackupsArt, NoSchedulesArt } from "@/components/art/data";
 
 const SCHEDULE_SORT = {
   name: (b: BackupDTO) => b.name,
@@ -165,7 +164,7 @@ export function BackupsPanel({
           <h2 className="text-sm font-medium">Schedules</h2>
           {schedules.length === 0 ? (
             <EmptyState
-              graphic={<BackupScheduleGraphic />}
+              graphic={<NoSchedulesArt />}
               title="No schedules yet"
               docs="backups.schedule"
               description={`Deplo can back this ${noun(target)} up on its own, on a schedule you pick.`}
@@ -199,7 +198,7 @@ export function BackupsPanel({
         <h2 className="text-sm font-medium">Restore points</h2>
         {runs.length === 0 && pending.length === 0 ? (
           <EmptyState
-            graphic={<BackupGraphic />}
+            graphic={<NoBackupsArt />}
             title="No backups yet"
             docs="backups.schedule"
             description="Run a backup or set up a schedule - completed runs and their restore points appear here."

@@ -17,7 +17,6 @@ import {
   type Draft,
   type Secrets,
 } from "@/components/settings/channel-config";
-import { NotificationIllustration } from "@/components/settings/notification-illustration";
 import { PageHeader } from "@/components/shared/page-header";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
@@ -46,6 +45,8 @@ import type {
   NotificationChannel,
   NotificationChannelInstance,
 } from "@/lib/types/notification";
+import { NotificationsArt } from "@/components/art/flows";
+import { NoChannelsArt } from "@/components/art/settings";
 
 const FEATURED: NotificationChannel[] = ["discord", "email", "webhook"];
 
@@ -224,7 +225,7 @@ export function NotificationsPanel({
           {channels.length === 0 ? (
             <Bone box loading={loading} className="w-full rounded-xl">
               <EmptyState
-                graphic={<NotificationIllustration caption={false} />}
+                graphic={<NoChannelsArt />}
                 className={loading ? "w-full py-12" : "py-12"}
                 title="No channels yet"
                 docs="notifications.channels"
@@ -265,7 +266,7 @@ export function NotificationsPanel({
 
         {channels.length > 0 && (
           <aside className="hidden xl:sticky xl:top-20 xl:block">
-            <NotificationIllustration />
+            <NotificationsArt className="mx-auto" />
           </aside>
         )}
       </div>

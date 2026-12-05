@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { Lock } from "lucide-react";
 
 import { getDatabase } from "@/lib/data/databases/rows";
 import { hasCapability } from "@/lib/membership";
 import { listDatabaseCronJobs } from "@/lib/data/crons/listing";
 import { EmptyState } from "@/components/shared/empty-state";
 import { CronJobsList } from "@/components/crons/cron-jobs-list";
+import { DbCronLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Cron jobs" };
 
@@ -23,7 +23,7 @@ export default async function DatabaseCronJobsPage(
   if (!canCron || !canConsole) {
     return (
       <EmptyState
-        icon={Lock}
+        graphic={<DbCronLockedArt />}
         title="You cannot manage cron jobs here"
         docs="roles.floorCeiling"
         description={`A cron job runs commands inside the database container, so it needs both "Manage cron jobs" and "Open a database's console". Ask a team admin.`}

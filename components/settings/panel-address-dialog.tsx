@@ -23,7 +23,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
 import { cn } from "@/lib/utils";
 import { AnimatedHeight } from "@/components/shared/animated-height";
-import { PanelMoveGraphic } from "@/components/settings/panel-move-graphic";
+import { PanelMoveArt } from "@/components/art/flows";
 
 type Impact = {
   url: string;
@@ -192,7 +192,7 @@ export function PanelAddressDialog({
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl">
         <form className="grid grid-cols-[minmax(0,1fr)]" onSubmit={onSubmit}>
           <div className="flex justify-center border-b border-border bg-surface px-6 pt-7 pb-5">
-            <PanelMoveGraphic />
+            <PanelMoveArt />
           </div>
 
           <AnimatedHeight

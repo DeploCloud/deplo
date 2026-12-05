@@ -7,16 +7,10 @@ import { cn } from "@/lib/utils";
 
 import { TEAM_HEADER } from "@/lib/team-path";
 import { AnimatedHeight } from "@/components/shared/animated-height";
-import { LeftoverDiskGraphic } from "@/components/takeover/leftover-disk-graphic";
 import { WizardStepper } from "@/components/shared/wizard-stepper";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
 import { InstallStep } from "../install-step/install-step";
-import {
-  graphicSource,
-  MigrationGraphic,
-  type MigrationState,
-} from "../migration-graphic";
-import { type SourceKind } from "../sources";
+import { graphicSource, type SourceKind } from "../sources";
 import { ReviewStep } from "../review-step";
 import { PeopleStep } from "../people-step";
 import { hasMigrationPeople } from "../people";
@@ -56,6 +50,11 @@ import { ConnectStep } from "./connect-step";
 import { MovingPanel } from "./moving-panel";
 import { ReportCard } from "./report-card";
 import { DoneStep } from "./done-step";
+import {
+  LeftoverDiskArt,
+  MigrationArt,
+  type MigrationState,
+} from "@/components/art/flows";
 
 function stepForHandover(
   state: Exclude<TakeoverState, "cancelled"> | undefined,
@@ -402,10 +401,14 @@ export function MigrationWizard({
         <div className="mx-auto flex w-full flex-col items-center gap-8 pt-8">
           {step === "takeover" &&
           (takeover?.state === "pending" || takeover?.state === "failed") ? (
-            <LeftoverDiskGraphic grid className="w-full max-w-xl" />
+            <LeftoverDiskArt className="w-full max-w-xl" />
           ) : (
-            <MigrationGraphic
+            <MigrationArt
               state={pose}
+              className={cn(
+                "h-auto w-full",
+                isTakeover ? "max-w-xl" : "max-w-md",
+              )}
               kind={graphicSource({
                 step,
                 view: sourceView,
@@ -413,11 +416,6 @@ export function MigrationWizard({
                 kind,
                 resumed: takenOver,
               })}
-              grid
-              className={cn(
-                "h-auto w-full",
-                isTakeover ? "max-w-xl" : "max-w-md",
-              )}
             />
           )}
 
@@ -661,11 +659,10 @@ const IDLE_MOVE = {
 export function MigrationWizardSkeleton() {
   return (
     <div className="mx-auto flex w-full flex-col items-center gap-8 pt-8">
-      <MigrationGraphic
+      <MigrationArt
         state="connect"
-        kind={null}
-        grid
         className="h-auto w-full max-w-md"
+        kind={null}
       />
       <div inert className="w-full max-w-xl min-w-0">
         <AnimatedHeight scroll={false} className="space-y-6">

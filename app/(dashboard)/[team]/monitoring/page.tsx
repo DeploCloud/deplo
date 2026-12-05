@@ -4,11 +4,11 @@ import {
   getFleetMetrics,
   getServerMetricsHistory,
 } from "@/lib/data/monitoring";
-import { Lock } from "lucide-react";
 import { isInstanceAdmin, reachesWholeTeam } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";
 import { agentReach } from "@/lib/version";
 import { MonitoringDashboard } from "./monitoring-dashboard";
+import { TeamMonitoringLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Monitoring" };
 
@@ -16,7 +16,7 @@ export default async function MonitoringPage() {
   if (!(await reachesWholeTeam()))
     return (
       <EmptyState
-        icon={Lock}
+        graphic={<TeamMonitoringLockedArt />}
         title="Outside your access"
         docs="roles.floorCeiling"
         description="Your role reaches part of this team. The hosts belong to the whole of it."

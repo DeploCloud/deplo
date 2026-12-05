@@ -14,7 +14,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Entry } from "@/lib/command-palette/entries";
 import { DOCS_BASE } from "@/lib/docs";
-import { PaletteEmptyGraphic } from "../palette-empty-graphic";
 import { PaletteKbd } from "../palette-kbd";
 import { closePalette } from "../palette-open";
 import { useRecents } from "../use-recents";
@@ -23,6 +22,7 @@ import { EntryRow, HitRow, groupBy } from "./palette-rows";
 import type { Hit } from "./search-hits";
 import { useEntryMatches } from "./use-entry-matches";
 import { useSearchResults } from "./use-search-results";
+import { PaletteEmptyArt } from "@/components/art/team";
 
 const DOCS_ROW = "docs:search";
 
@@ -170,7 +170,7 @@ export function PaletteBody({
       >
         {nothing && !loading && (
           <div className="flex flex-col items-center py-8 text-center">
-            <PaletteEmptyGraphic className="mb-3" />
+            <PaletteEmptyArt className="mb-3" />
             <p className="text-sm">No results</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Try an app name, a page, or a command.

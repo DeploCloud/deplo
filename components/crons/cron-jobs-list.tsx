@@ -11,7 +11,6 @@ import {
   Play,
   Plus,
   Settings,
-  Timer,
   Trash2,
 } from "lucide-react";
 
@@ -34,7 +33,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { DocsLink } from "@/components/ui/docs-link";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
-import { CronGraphic } from "@/components/crons/cron-graphic";
 import {
   OptimisticList,
   useOptimisticRow,
@@ -46,6 +44,7 @@ import { CRON_RUN_STATUS } from "@/lib/crons/run-status";
 import { gqlAction } from "@/lib/graphql-client";
 import { timeAgo } from "@/lib/utils";
 import type { CronJobDTO } from "@/lib/data/crons/dto";
+import { CronsOffArt, NoCronJobsArt } from "@/components/art/data";
 
 const RUN_NOW = /* GraphQL */ `
   mutation ($id: ID!) {
@@ -344,7 +343,7 @@ export function CronJobsList({
   if (!enabled) {
     return (
       <EmptyState
-        icon={Timer}
+        graphic={<CronsOffArt />}
         title="Cron jobs are off"
         docs="cron.turnOn"
         description="Turn them on under Settings → Advanced to schedule a command inside this container."
@@ -373,7 +372,7 @@ export function CronJobsList({
 
       {jobs.length === 0 ? (
         <EmptyState
-          graphic={<CronGraphic />}
+          graphic={<NoCronJobsArt />}
           title="No cron jobs yet"
           docs="cron.create"
           description="Schedule a command to run inside this container - a nightly cleanup, a queue worker, a report."

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
@@ -9,10 +8,13 @@ import {
   ConsolePane,
   ConsolePaneSkeleton,
 } from "@/components/console/console-pane";
-import { NotRunningGraphic } from "@/components/apps/not-running-graphic";
 import { useLiveRunning } from "@/components/apps/app-live-status";
 import type { PaneTitle } from "@/components/shared/pane-title";
 import type { ConsoleInstance } from "@/lib/data/console";
+import {
+  ConsoleConnectingArt,
+  ConsoleNotRunningArt,
+} from "@/components/art/apps";
 
 type ConsoleInfo = {
   containerName: string;
@@ -111,8 +113,7 @@ export function LiveConsole({
     <ConsoleEmpty title={title}>
       {loading ? (
         <EmptyState
-          icon={Loader2}
-          iconClassName="animate-spin"
+          graphic={<ConsoleConnectingArt />}
           title="Connecting to the console"
           description="The app just started, attaching now."
         />
@@ -126,7 +127,7 @@ export function LiveConsole({
 function NotRunning() {
   return (
     <EmptyState
-      graphic={<NotRunningGraphic />}
+      graphic={<ConsoleNotRunningArt />}
       title="App is not running"
       docs="console.overview"
       description="Deploy this app, then come back to open a console in it."

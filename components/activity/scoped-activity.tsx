@@ -1,5 +1,3 @@
-import { History as ActivityIcon } from "lucide-react";
-
 import {
   activityCountsByActor,
   activityCountsByType,
@@ -35,6 +33,10 @@ import {
   type ActivityScope,
 } from "@/lib/activity-filter";
 import type { FacetOption } from "@/components/env/env-filters/types";
+import {
+  ScopedActivityNoMatchArt,
+  ScopedActivityNoneArt,
+} from "@/components/art/team";
 
 type Actor = Awaited<ReturnType<typeof listActivityActors>>[number];
 type ActorCount = Awaited<ReturnType<typeof activityCountsByActor>>[number];
@@ -121,7 +123,9 @@ export async function ScopedActivity({
       <>
         {narrowed && filters("bar")}
         <EmptyState
-          icon={ActivityIcon}
+          graphic={
+            narrowed ? <ScopedActivityNoMatchArt /> : <ScopedActivityNoneArt />
+          }
           docs="team.activity"
           title={narrowed ? "No matching activity" : "No activity yet"}
           description={

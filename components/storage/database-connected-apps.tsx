@@ -28,6 +28,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_LINK_KEY, reachable } from "@/lib/databases/link";
 import type { AppLinkOption, DatabaseAppLink } from "@/lib/data/database-links";
 import type { DatabaseType } from "@/lib/types/database";
+import { DbNoAppsArt } from "@/components/art/data";
 
 export function DatabaseConnectedApps({
   databaseId,
@@ -168,6 +169,7 @@ export function DatabaseConnectedApps({
               }))}
               empty={
                 <EmptyState
+                  graphic={<DbNoAppsArt />}
                   title="No apps"
                   description="You can't edit the variables of any app in this team."
                   className="py-10"

@@ -1,11 +1,11 @@
-import { ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { PickRoleArt } from "@/components/art/settings";
 
 export function RolesIndexEmpty({ canManage }: { canManage: boolean }) {
   return (
     <EmptyState
-      icon={ShieldCheck}
+      graphic={<PickRoleArt />}
       title="Pick a role to see what it grants"
       docs="roles.overview"
       description={

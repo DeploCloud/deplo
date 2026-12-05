@@ -1,15 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpCircle } from "lucide-react";
 import Link from "@/components/ui/link";
 import {
   TimeSeriesChart,
   type ChartMarker,
   type ChartSeriesDef,
 } from "@/components/monitoring/time-series-chart";
-import { MonitoringGraphic } from "@/components/monitoring/monitoring-graphic";
-import { NotRunningGraphic } from "@/components/apps/not-running-graphic";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
   WindowSelector,
@@ -42,6 +39,12 @@ import {
 } from "@/components/monitoring/service-list";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ResourceLimits } from "@/lib/types/container";
+import { MetricsNotRunningArt } from "@/components/art/apps";
+import {
+  CollectingArt,
+  NoMetricsYetArt,
+  UpdateAgentArt,
+} from "@/components/art/team";
 
 interface ContainerLive extends ContainerSample {
   unsupported: boolean;
@@ -278,7 +281,7 @@ export function ContainerMonitoringDashboard({
   if (last?.unsupported) {
     body = (
       <EmptyState
-        icon={ArrowUpCircle}
+        graphic={<UpdateAgentArt />}
         title="Update the agent"
         description={`The agent on this ${noun}'s server is too old to report its usage. Update the agent on that server (Servers → the server → update) to enable this tab.`}
       />
@@ -287,7 +290,7 @@ export function ContainerMonitoringDashboard({
     if (last && !last.online) {
       body = (
         <EmptyState
-          graphic={<MonitoringGraphic />}
+          graphic={<NoMetricsYetArt />}
           title="No metrics yet"
           docs="monitoring.overview"
           description={`Nothing has arrived for this ${noun}. Metrics appear as soon as its server starts reporting - check that server on the Servers page if this persists.`}
@@ -298,7 +301,7 @@ export function ContainerMonitoringDashboard({
     } else {
       body = (
         <EmptyState
-          graphic={<MonitoringGraphic />}
+          graphic={<CollectingArt />}
           title="Collecting"
           description="Waiting for the first measurement to arrive from this server."
         />
@@ -391,7 +394,7 @@ export function ContainerMonitoringDashboard({
 function NotRunning({ noun }: { noun: string }) {
   return (
     <EmptyState
-      graphic={<NotRunningGraphic />}
+      graphic={<MetricsNotRunningArt />}
       title="Not running"
       description={`This ${noun} isn't running, so there's nothing to measure. Start it to see live resource usage here.`}
     />

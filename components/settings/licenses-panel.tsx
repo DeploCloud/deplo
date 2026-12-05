@@ -29,6 +29,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  NoMatchingPackagesArt,
+  NoPackagesArt,
+} from "@/components/art/settings";
 
 /** One package, as scripts/third-party-notices.mjs writes it. */
 export interface Notice {
@@ -202,7 +206,7 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
   if (notices.length === 0) {
     return (
       <EmptyState
-        icon={Scale}
+        graphic={<NoPackagesArt />}
         title="No packages listed"
         description="This build of Deplo carries no license list."
       />
@@ -222,7 +226,7 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
 
       {shown.length === 0 ? (
         <EmptyState
-          icon={Scale}
+          graphic={<NoMatchingPackagesArt />}
           title="No matching packages"
           description="No package matches the current search and filter."
         />

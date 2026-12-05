@@ -1,5 +1,4 @@
 import Link from "@/components/ui/link";
-import { Lock, CloudOff } from "lucide-react";
 
 import {
   hasCapabilityAnywhere,
@@ -43,6 +42,12 @@ import { listCloneDestinations } from "@/lib/data/clone-repository";
 import type { WizardClone } from "@/components/apps/new-app-wizard/types";
 import { docsUrl } from "@/lib/docs";
 import type { DeploySource } from "@/lib/types/app";
+import { CantCreateAppsArt } from "@/components/art/access";
+import {
+  NewComposeGoneArt,
+  NewRepoGoneArt,
+  NewTemplateGoneArt,
+} from "@/components/art/apps";
 
 export const metadata = { title: "New App" };
 
@@ -68,7 +73,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     return (
       <FocusFrame exitHref={placementHref(placement)}>
         <EmptyState
-          icon={Lock}
+          graphic={<CantCreateAppsArt />}
           title="You can't create apps"
           docs="roles.floorCeiling"
           description="Ask a team admin for permission to create apps, or pick an app you already have from the overview."
@@ -121,7 +126,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     return (
       <FocusFrame exitHref={exitHref}>
         <EmptyState
-          icon={CloudOff}
+          graphic={<NewTemplateGoneArt />}
           title="That template isn't available"
           description="Deplo could not load this template from the catalog. Pick another one, or create the app from Git or a Docker image."
           action={
@@ -142,7 +147,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     return (
       <FocusFrame exitHref={exitHref}>
         <EmptyState
-          icon={CloudOff}
+          graphic={<NewRepoGoneArt />}
           title="That repository isn't available"
           description="This Deploy button has to link to a public GitHub or GitLab repository."
           docs="deploy.button"
@@ -163,7 +168,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     return (
       <FocusFrame exitHref={exitHref}>
         <EmptyState
-          icon={CloudOff}
+          graphic={<NewComposeGoneArt />}
           title="That compose file isn't available"
           description={imported.error}
           docs="deploy.button"

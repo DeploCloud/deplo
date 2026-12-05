@@ -27,6 +27,7 @@ import type { DestinationCardView } from "@/components/storage/destination-actio
 import { probeDestinations } from "@/lib/destination-probe";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DestinationStatus } from "@/lib/types/backup";
+import { NoMatchingDestinationsArt } from "@/components/art/data";
 
 type Live = Pick<
   DestinationCardView,
@@ -174,7 +175,7 @@ export function DestinationsView({
       <SelectionCanvas canvasRef={canvasRef} marqueeRef={marqueeRef}>
         {filtered.length === 0 && pending.length === 0 ? (
           <EmptyState
-            icon={HardDrive}
+            graphic={<NoMatchingDestinationsArt />}
             title="No matching destinations"
             description="No destination matches the current search and filters."
           />

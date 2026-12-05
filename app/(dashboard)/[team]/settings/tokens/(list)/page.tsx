@@ -9,7 +9,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { NewTokenMenu } from "@/components/settings/tokens/new-token-menu";
 import { TokensList } from "@/components/settings/tokens/tokens-list";
-import { TokenGraphic } from "@/components/settings/tokens/token-graphic";
+import { TokensLockedArt } from "@/components/art/access";
+import { NoTokensArt } from "@/components/art/team";
 
 export const metadata = { title: "Settings · API tokens" };
 
@@ -17,6 +18,7 @@ export default async function TokensPage() {
   if (!(await reachesWholeTeam()))
     return (
       <OutsideYourAccess
+        graphic={<TokensLockedArt />}
         title="API tokens"
         description="Your personal tokens that let scripts, CI jobs and AI agents call the API. Each one carries its own permissions."
         what="API tokens"
@@ -47,7 +49,7 @@ export default async function TokensPage() {
 
       {tokens.length === 0 ? (
         <EmptyState
-          graphic={<TokenGraphic />}
+          graphic={<NoTokensArt />}
           title="No API tokens yet"
           docs="tokens.overview"
           description="A token lets a script, a CI job or an AI agent act as you, in the teams that allow it. Start from a template and give it only the permissions it needs."

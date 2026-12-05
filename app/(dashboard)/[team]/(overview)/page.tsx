@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { cn } from "@/lib/utils";
 import Link from "@/components/ui/link";
-import { Plus, Rocket, Folder, Boxes, ArrowUpRight } from "lucide-react";
+import { Plus, ArrowUpRight } from "lucide-react";
 import { listApps } from "@/lib/data/apps/listing";
 import { listFolders } from "@/lib/data/folders";
 import { listProjects } from "@/lib/data/projects/read";
@@ -34,7 +34,6 @@ import { databaseSecurityCounts } from "@/lib/data/security-updates/read";
 import { securitySubjects } from "@/lib/security-updates/subjects";
 import { FolderTrail } from "@/components/apps/apps-grid/folder-trail";
 import { ArchiveDropZone } from "@/components/apps/archive-drop-zone";
-import { AppsGraphic } from "@/components/apps/apps-graphic";
 import { AppSearch } from "@/components/apps/app-search";
 import { EnvironmentSwitcher } from "@/components/apps/environment-switcher";
 import {
@@ -53,6 +52,14 @@ import {
   ActivityTimeline,
   toActivityItem,
 } from "@/components/activity/activity-timeline";
+import {
+  EnvNoAppsArt,
+  FirstAppArt,
+  FolderEmptyArt,
+  NoAppsMatchArt,
+  NoSecurityUpdatesArt,
+  ProjectEmptyArt,
+} from "@/components/art/apps";
 
 export default async function OverviewPage(props: PageProps<"/[team]">) {
   const {
@@ -360,7 +367,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
           {nothingToShow ? (
             query || needsSecurity ? (
               <EmptyState
-                icon={Rocket}
+                graphic={query ? <NoAppsMatchArt /> : <NoSecurityUpdatesArt />}
                 title={
                   query
                     ? "No apps match your search"
@@ -378,7 +385,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                   <FolderTrail path={trailPath} view={view} />
                 </div>
                 <EmptyState
-                  icon={Folder}
+                  graphic={<FolderEmptyArt />}
                   title="This folder is empty"
                   description={
                     canDeploy
@@ -410,7 +417,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                   <FolderTrail path={trailPath} view={view} />
                 </div>
                 <EmptyState
-                  icon={Boxes}
+                  graphic={selectedEnv ? <EnvNoAppsArt /> : <ProjectEmptyArt />}
                   title={
                     selectedEnv
                       ? "No apps in this environment"
@@ -444,7 +451,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
               <div className="space-y-6">
                 {newRepos(cn(gridClass(view), "empty:hidden"))}
                 <EmptyState
-                  graphic={<AppsGraphic />}
+                  graphic={<FirstAppArt />}
                   title="No apps yet"
                   docs="deploy.sources"
                   description={

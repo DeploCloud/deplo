@@ -3,20 +3,20 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as React from "react";
 
-import { graphicSource, MigrationGraphic } from "./migration-graphic";
+import { MigrationArt } from "@/components/art/flows";
 import { MARK_PATH } from "@/components/logo";
 import {
   copyFor,
+  graphicSource,
   PICKABLE_KINDS,
   SOURCE_ART,
   SOURCE_COPY,
   SOURCE_KINDS,
-  SWAP_HALF_MS,
   stepDocs,
 } from "./sources";
 
-const html = (props: Parameters<typeof MigrationGraphic>[0]) =>
-  renderToStaticMarkup(React.createElement(MigrationGraphic, props));
+const html = (props: Parameters<typeof MigrationArt>[0]) =>
+  renderToStaticMarkup(React.createElement(MigrationArt, props));
 
 test("every mark is real path data, not a bad paste", () => {
   for (const [kind, art] of Object.entries(SOURCE_ART)) {
@@ -42,17 +42,13 @@ test("before a source is picked, the illustration names no product", () => {
   assert.ok(blank.includes(SOURCE_ART.panel.paths[0].d));
   assert.equal(blank.includes(SOURCE_ART.dokploy.paths[0].d), false);
   assert.equal(blank.includes(SOURCE_ART.coolify.paths[0].d), false);
-  assert.doesNotMatch(blank, /iso-migration-swap|Dokploy|Coolify/);
+  assert.doesNotMatch(blank, /Dokploy|Coolify/);
 });
 
 test("inside Other panels, the illustration offers both marks until the scan names one", () => {
   const guessing = html({ state: "connect", kind: "unknown" });
   assert.ok(guessing.includes(SOURCE_ART.dokploy.paths[0].d));
   assert.ok(guessing.includes(SOURCE_ART.coolify.paths[0].d));
-
-  const swaps = guessing.match(/iso-migration-swap/g) ?? [];
-  assert.equal(swaps.length, 2);
-  assert.match(guessing, new RegExp(`animation-delay:\\s*-${SWAP_HALF_MS}ms`));
 
   assert.match(guessing, /A Dokploy or a Coolify server/);
 });
@@ -92,20 +88,15 @@ test("the mark that lands is the one the scan found", () => {
   assert.ok(dokploy.includes(SOURCE_ART.dokploy.paths[0].d));
 });
 
-test("a layered mark is drawn in tokens, never a brand colour", () => {
-  const coolify = html({ state: "install", kind: "coolify" });
-  for (const tone of ["fill-border", "fill-ring", "fill-muted-foreground"])
-    assert.match(coolify, new RegExp(tone));
-  assert.doesNotMatch(coolify, /#8c52ff/);
-  assert.doesNotMatch(coolify, /fill-opacity|fillOpacity/);
-});
-
-test("a switched-off mark drops its brand colour and its layering", () => {
-  const done = html({ state: "done", kind: "coolify" });
-  assert.doesNotMatch(done, /#8c52ff/);
-  assert.doesNotMatch(done, /fill-opacity/);
-  assert.match(done, /text-border/);
-  assert.ok(done.includes(SOURCE_ART.coolify.paths[0].d));
+test("a mark is an outline, never a fill or a brand colour", () => {
+  for (const state of ["install", "done"] as const) {
+    const coolify = html({ state, kind: "coolify" });
+    assert.ok(coolify.includes(SOURCE_ART.coolify.paths[0].d));
+    assert.doesNotMatch(
+      coolify,
+      /#8c52ff|fill-opacity|fill="(?!none|white|black)/,
+    );
+  }
 });
 
 test("the token help says a token reads one team", () => {
@@ -124,11 +115,8 @@ test("the token help says a token reads one team", () => {
 test("a Deplo is only shown once the address turns out to be one", () => {
   const blank = html({ state: "connect", kind: "unknown" });
   assert.equal(blank.includes(MARK_PATH), true, "Deplo's own machine, right");
-  assert.equal(
-    (blank.match(/iso-migration-swap/g) ?? []).length,
-    PICKABLE_KINDS.length,
-    "the guessing swap stays Dokploy and Coolify",
-  );
+  for (const kind of PICKABLE_KINDS)
+    assert.ok(blank.includes(SOURCE_ART[kind].paths[0].d), kind);
 
   const deplo = html({ state: "install", kind: "deplo" });
   assert.equal(deplo.split(MARK_PATH).length - 1, 2, "both machines are Deplo");

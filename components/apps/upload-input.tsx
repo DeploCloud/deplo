@@ -4,10 +4,10 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { FileArchive, Loader2, CheckCircle2 } from "lucide-react";
-import { UploadGraphic } from "@/components/apps/upload-graphic";
 import { cn, formatBytes, timeAgo } from "@/lib/utils";
 import { MAX_UPLOAD_BYTES, ACCEPT_ATTR } from "@/lib/deploy/upload-shared";
 import { validateArchive, uploadArchive } from "@/lib/deploy/upload-client";
+import { UploadArt } from "@/components/art/flows";
 
 export interface CurrentUpload {
   filename: string;
@@ -138,7 +138,7 @@ export function UploadInput({
           </>
         ) : (
           <>
-            <UploadGraphic className="mb-3" />
+            <UploadArt className="mb-3" />
             <p className="text-sm font-medium">
               {shown
                 ? "Replace with a new archive"

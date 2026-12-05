@@ -25,6 +25,7 @@ import { GITHUB_URL } from "@/lib/links";
 import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { DEPLO_COMMIT, DEPLO_DEV_BUILD, DEPLO_VERSION } from "@/lib/version";
+import { LicensesFailedArt } from "@/components/art/settings";
 
 /** A developer-mode build is named by its commit alone. */
 export function shownVersion(version: string): string {
@@ -165,7 +166,7 @@ export function DeploAboutDialog({
             </div>
             {failed ? (
               <EmptyState
-                icon={Scale}
+                graphic={<LicensesFailedArt />}
                 title="The license list did not load"
                 description="Deplo could not read it just now."
                 action={

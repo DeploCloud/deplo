@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 import { checkSetupKey, isSetupNeeded } from "@/lib/auth/setup";
 import { noteBrowserReached } from "@/lib/data/takeover";
 import { AuthChrome } from "@/components/auth/auth-chrome";
-import { InvalidLinkGraphic } from "@/components/auth/invalid-link-graphic";
 import { OnboardingWizard } from "@/components/auth/onboarding-wizard";
 import { Button } from "@/components/ui/button";
 import { docsUrl } from "@/lib/docs";
+import { InvalidSetupArt } from "@/components/art/flows";
 
 export const metadata = { title: "Set up Deplo" };
 
@@ -28,7 +28,7 @@ export default async function SetupPage(props: PageProps<"/setup">) {
           <>
             <AuthChrome />
             <div className="deplo-stagger w-full max-w-sm text-center">
-              <InvalidLinkGraphic className="mx-auto mb-4" />
+              <InvalidSetupArt className="mx-auto mb-4" />
               <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                 {state === "missing"
                   ? "This instance isn't set up yet"

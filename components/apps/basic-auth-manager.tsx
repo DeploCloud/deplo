@@ -11,8 +11,6 @@ import {
   EyeOff,
   Pencil,
   Plus,
-  SearchX,
-  ShieldOff,
   Trash2,
   TriangleAlert,
   UserRound,
@@ -53,6 +51,10 @@ import { gqlAction } from "@/lib/graphql-client";
 import { timeAgo } from "@/lib/utils";
 import { generatePassword } from "@/lib/password-policy";
 import type { BasicAuthUserDTO } from "@/lib/data/basic-auth";
+import {
+  NoBasicAuthArt,
+  NoMatchingCredentialsArt,
+} from "@/components/art/apps";
 
 type CredentialRow = BasicAuthUserDTO & { key: string };
 
@@ -148,14 +150,14 @@ export function BasicAuthManager({
       {!hasUsers && pending.length === 0 ? (
         <Bone box loading={loading} className="w-full rounded-xl">
           <EmptyState
-            icon={ShieldOff}
+            graphic={<NoBasicAuthArt />}
             title="No login required"
             description="Add a credential to put a username and password in front of every domain of this app."
           />
         </Bone>
       ) : !hasMatches && pending.length === 0 ? (
         <EmptyState
-          icon={SearchX}
+          graphic={<NoMatchingCredentialsArt />}
           title="No matching credentials"
           description="No credential matches the current search and filters."
         />

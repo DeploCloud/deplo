@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Database } from "lucide-react";
 import { useRouter } from "@/lib/nav";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PANEL_BODY_MAX } from "@/components/shared/sliding-panels";
@@ -18,6 +17,10 @@ import {
 } from "@/components/env/create-database-for-app";
 import { DEFAULT_LINK_KEY, type DatabaseReach } from "@/lib/databases/link";
 import type { DatabaseType } from "@/lib/types/database";
+import {
+  EnvNoDatabasesArt,
+  FilteredNoDatabasesArt,
+} from "@/components/art/data";
 
 interface Option {
   id: string;
@@ -117,14 +120,14 @@ export function DatabaseTab({
       empty={
         create ? (
           <EmptyState
-            icon={Database}
+            graphic={<EnvNoDatabasesArt />}
             title="No databases yet"
             description={`Create one for ${create.appName} and it is connected at once.`}
             className="py-10"
           />
         ) : (
           <EmptyState
-            icon={Database}
+            graphic={<FilteredNoDatabasesArt />}
             title="No databases"
             description="Create a database in Storage, then connect it here."
             className="py-10"

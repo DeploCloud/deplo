@@ -22,11 +22,11 @@ import { PasswordCard } from "./password-card";
 import { TwoFactorCard } from "./two-factor-card";
 import { PasskeysCard, passkeyBlockedReason } from "./passkeys-card";
 import { DevicesPanel } from "./devices-panel";
-import { SecurityGraphic, type SecurityLevel } from "./security-graphic";
 import { cn } from "@/lib/utils";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import type { PasskeyDTO } from "@/lib/data/passkeys";
 import type { UserSessionDTO } from "@/lib/data/sessions";
+import { SecurityArt, type SecurityLevel } from "@/components/art/flows";
 
 const TABS = ["signin", "devices"] as const;
 type TabId = (typeof TABS)[number];
@@ -243,7 +243,7 @@ function SecurityHero({
       <CardContent className="flex flex-1 flex-col gap-4">
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
           <Bone box loading={loading}>
-            <SecurityGraphic level={level} className="max-h-20" />
+            <SecurityArt level={level} className="max-h-20" />
           </Bone>
         </div>
         <div>

@@ -1,6 +1,6 @@
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -39,6 +39,7 @@ import {
   supportsFrameworkDetection,
 } from "@/lib/apps/framework-catalog";
 import { BUILD_METHOD_NAMES } from "@/lib/apps/build-method";
+import { DeploymentLogsLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Deployment" };
 
@@ -185,7 +186,7 @@ export default async function DeploymentDetailPage(
         logsLocked={
           canReadLogs ? null : (
             <EmptyState
-              icon={Lock}
+              graphic={<DeploymentLogsLockedArt />}
               title="No access to logs"
               docs="roles.floorCeiling"
               description="You don't have permission to read this app's logs. Ask a team admin for the “View logs” permission."

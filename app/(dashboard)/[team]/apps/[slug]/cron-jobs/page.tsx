@@ -5,7 +5,7 @@ import { hasAppCapability } from "@/lib/data/node-access";
 import { listAppCronJobs } from "@/lib/data/crons/listing";
 import { CronJobsList } from "@/components/crons/cron-jobs-list";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Lock } from "lucide-react";
+import { AppCronLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Cron jobs" };
 
@@ -20,7 +20,7 @@ export default async function AppCronJobsPage(
   if (!canManage) {
     return (
       <EmptyState
-        icon={Lock}
+        graphic={<AppCronLockedArt />}
         title="You cannot manage cron jobs"
         docs="roles.floorCeiling"
         description={`Ask an admin for the "Manage cron jobs" permission on this app.`}

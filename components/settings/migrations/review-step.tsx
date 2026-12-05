@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowRight,
-  Layers,
-  Loader2,
-  Server as ServerIcon,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowRight, Loader2, TriangleAlert } from "lucide-react";
 
 import { gqlAction } from "@/lib/graphql-client";
 import { Button } from "@/components/ui/button";
@@ -32,6 +26,10 @@ import {
   type ServerChoice,
   type TargetTeam,
 } from "./types";
+import {
+  NoServerToDeployArt,
+  NothingToBringArt,
+} from "@/components/art/settings";
 
 const PORTS_IN_USE = /* GraphQL */ `
   query HostPortsInUse($serverId: ID!, $ports: [Int!]!) {
@@ -350,13 +348,13 @@ export function ReviewStep({
 
       {servers.length === 0 ? (
         <EmptyState
-          icon={ServerIcon}
+          graphic={<NoServerToDeployArt />}
           title="No server to deploy to"
           description="Add a server under Settings, Servers before migrating."
         />
       ) : all.projects.length === 0 ? (
         <EmptyState
-          icon={Layers}
+          graphic={<NothingToBringArt />}
           title="Nothing to bring over"
           description={`There are no projects on ${panel}, or the token cannot see them.`}
         />

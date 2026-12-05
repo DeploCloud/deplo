@@ -27,9 +27,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { RepoSearchGraphic } from "@/components/apps/repo-search-graphic";
 import { cn, timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
+import { RepoSearchArt } from "@/components/art/flows";
 
 export interface RepoSummary {
   fullName: string;
@@ -441,7 +441,7 @@ export function RepoBrowser({
           ))
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-1.5 p-4 text-center">
-            {repos.length > 0 && <RepoSearchGraphic className="size-20" />}
+            {repos.length > 0 && <RepoSearchArt className="size-20" />}
             <p className="text-sm text-muted-foreground">
               {repos.length === 0
                 ? (emptyMessage ?? "No repositories to show.")

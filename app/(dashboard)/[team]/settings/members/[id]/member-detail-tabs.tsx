@@ -50,6 +50,7 @@ import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import type { UserTeamAccessDTO } from "@/lib/data/user-access";
 import { titleClass } from "@/components/shared/page-header";
+import { MemberNothingToDoArt } from "@/components/art/access";
 
 const TABS = ["permissions", "activity", "advanced"] as const;
 type TabId = (typeof TABS)[number];
@@ -426,7 +427,7 @@ export function MemberDetailTabs({
 
           {!canTransfer && !canRemove && (
             <EmptyState
-              icon={Lock}
+              graphic={<MemberNothingToDoArt />}
               title="Nothing to do here"
               description={
                 member.isPrimaryOwner

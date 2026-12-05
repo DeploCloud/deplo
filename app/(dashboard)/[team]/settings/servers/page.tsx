@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Server as ServerIcon } from "lucide-react";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { AddServer } from "@/components/servers/add-server";
@@ -32,6 +31,7 @@ import { diskWarnings } from "@/lib/data/servers/disk-full";
 import { appCounts } from "@/lib/data/servers/workloads";
 import { displayPositions } from "@/lib/data/servers/display-order";
 import { inDisplayOrder } from "@/components/servers/display-order";
+import { NoServersArt } from "@/components/art/team";
 
 export const metadata = { title: "Servers" };
 
@@ -145,7 +145,7 @@ export default async function ServersPage(
 
         {servers.length === 0 ? (
           <EmptyState
-            icon={ServerIcon}
+            graphic={<NoServersArt />}
             title="No servers connected"
             docs="servers.add"
             description="Use Add above to register your first Linux host, then run the one-time install command it gives you on the box."

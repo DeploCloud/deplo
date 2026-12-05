@@ -3,6 +3,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { DocsTopic } from "@/lib/docs";
 import { MARK_PATH, MARK_VIEWBOX } from "@/components/logo";
+import type { SourceView } from "./source-step";
+import type { MigrationPath, StepId } from "./steps";
 
 export const SOURCE_KINDS = ["dokploy", "coolify", "deplo"] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
@@ -208,4 +210,25 @@ export function stepDocs(
   if (kind === "coolify") return `migration.coolify.${step}` as const;
   if (kind === "deplo") return `migration.deplo.${step}` as const;
   return `migration.${step}` as const;
+}
+
+// null: any panel. "unknown": Other panels was picked, the scan has not named it yet.
+export type GraphicSource = SourceKind | "unknown" | null;
+
+export function graphicSource({
+  step,
+  view,
+  path,
+  kind,
+  resumed,
+}: {
+  step: StepId;
+  view: SourceView;
+  path: MigrationPath;
+  kind: SourceKind | null;
+  resumed: boolean;
+}): GraphicSource {
+  if (!resumed && step === "source") return view === "sources" ? null : "deplo";
+  if (path === "move") return "deplo";
+  return kind ?? (!resumed && step === "connect" ? "unknown" : null);
 }

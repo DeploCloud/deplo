@@ -20,7 +20,7 @@ import { TeamAgentsCard } from "@/components/settings/team-agents-card";
 import { TeamDnsCard } from "@/components/settings/dns/team-dns-card";
 import { TeamDangerZone } from "@/components/settings/team-danger-zone";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Lock } from "lucide-react";
+import { GeneralSettingsLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Settings · General" };
 
@@ -119,7 +119,7 @@ export default async function SettingsGeneralPage() {
         </div>
       ) : (
         <EmptyState
-          icon={Lock}
+          graphic={<GeneralSettingsLockedArt />}
           title="Outside your access"
           docs="roles.floorCeiling"
           description="Your role reaches part of this team, so its settings aren't yours to see."

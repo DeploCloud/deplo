@@ -1,4 +1,3 @@
-import { Lock } from "lucide-react";
 import { logoSrc, withLogoSrc } from "@/lib/apps/logo-src";
 import { listAllAppEnv } from "@/lib/data/env";
 import { listAppliedSharedVarsByApp } from "@/lib/data/shared-vars/app-view";
@@ -11,6 +10,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { VariablesTabs } from "@/components/env/variables-tabs";
 import { AllAppsEnvManager } from "@/components/env/all-apps-env-manager";
 import { SharedVarsManager } from "@/components/env/shared-vars-manager";
+import { VariablesLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Environment Variables" };
 
@@ -24,7 +24,7 @@ export default async function VariablesPage(
   if (!(await hasCapability("manage_env"))) {
     return (
       <EmptyState
-        icon={Lock}
+        graphic={<VariablesLockedArt />}
         title="No access to variables"
         docs="roles.floorCeiling"
         description="You don't have permission to view environment variables. Ask a team admin for the “Manage env vars” permission."

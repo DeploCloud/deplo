@@ -1,6 +1,6 @@
 "use client";
 
-import { GitBranch, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useShownRepos } from "@/components/apps/new-repo-card";
 import { newAppHref } from "@/lib/overview-links";
 import { timeAgo } from "@/lib/utils";
 import type { NewRepo } from "@/lib/data/new-repos";
+import { NoNewReposArt } from "@/components/art/apps";
 
 export function NewRepoList({
   repos,
@@ -23,7 +24,7 @@ export function NewRepoList({
   if (shown.length === 0)
     return (
       <EmptyState
-        icon={GitBranch}
+        graphic={<NoNewReposArt />}
         title="No new repositories"
         description="Repositories created in the last week show up here."
         docs="deploy.newRepos"

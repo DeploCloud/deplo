@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   CheckCircle2,
   Hand,
-  History,
   Loader2,
   PauseCircle,
   RotateCcw,
@@ -33,6 +32,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { gqlAction } from "@/lib/graphql-client";
 import { zoneParts } from "@/lib/crons/cron-tz";
 import type { UpdateLogEntry } from "@/lib/data/update-log";
+import { NoUpdatesArt } from "@/components/art/settings";
 
 const QUERY = /* GraphQL */ `
   query DeploUpdateLog {
@@ -165,7 +165,7 @@ export function UpdateLogDialog({
           </div>
         ) : entries.length === 0 ? (
           <EmptyState
-            icon={History}
+            graphic={<NoUpdatesArt />}
             title="No updates yet"
             description="Each update of Deplo shows up here, with who started it and how it went."
           />

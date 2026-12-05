@@ -4,7 +4,6 @@ import Link from "@/components/ui/link";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listAppPreviews } from "@/lib/data/previews";
 import { hasCapability } from "@/lib/membership";
-import { GitHubIcon } from "@/components/shared/brand-icons";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
@@ -14,12 +13,12 @@ import {
   PreviewsTable,
   PullRequestsIntro,
 } from "@/components/apps/previews/previews-table";
-import { PullRequestGraphic } from "@/components/apps/previews/pull-request-graphic";
 import {
   PreviewsNeedGithub,
   PreviewsOff,
 } from "@/components/apps/previews/previews-unavailable";
 import { previewSecurityCounts } from "@/lib/data/security-updates/read";
+import { NoPreviewsArt, PrNoGithubAppArt } from "@/components/art/apps";
 
 export const metadata = { title: "Pull requests" };
 
@@ -64,7 +63,7 @@ export default async function AppPullRequestsPage(
 
       {view.unavailable === "no-installation" && (
         <EmptyState
-          icon={GitHubIcon}
+          graphic={<PrNoGithubAppArt />}
           title="This app is not connected to a GitHub App"
           docs="git.github"
           description="Deplo needs a connected GitHub App to receive pull request events for this repository."
@@ -94,7 +93,7 @@ export default async function AppPullRequestsPage(
       {(view.unavailable === null || view.unavailable === "app-needs-update") &&
         (view.previews.length === 0 ? (
           <EmptyState
-            graphic={<PullRequestGraphic />}
+            graphic={<NoPreviewsArt />}
             title="No pull request previews yet"
             docs="previews.overview"
             description="Open a pull request against this app's deploy branch and Deplo builds it a preview with its own URL, then posts the link on the pull request."

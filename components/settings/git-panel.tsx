@@ -47,7 +47,6 @@ import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { GitProviderMark } from "@/components/shared/brand-icons";
 import { useGithubOwnerConnect } from "@/components/apps/github-connect-button";
 import { ConnectGitProviderDialog } from "@/components/settings/git-connect-dialog";
-import { GitGraphic } from "@/components/settings/git-graphic";
 import { NewReposSwitch } from "@/components/settings/new-repos-switch";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
 import { gqlAction } from "@/lib/graphql-client";
@@ -55,6 +54,7 @@ import { timeAgo } from "@/lib/utils";
 import type { GitConnectionDTO } from "@/lib/data/git-connections";
 import type { GithubAppAccessDTO, GithubAppDTO } from "@/lib/data/github";
 import type { GitProviderChoice } from "@/lib/types/git";
+import { NoGitHostArt } from "@/components/art/settings";
 
 type AppAccess = Record<string, GithubAppAccessDTO>;
 
@@ -155,7 +155,7 @@ export function GitPanel({
         </div>
       ) : empty ? (
         <EmptyState
-          graphic={<GitGraphic />}
+          graphic={<NoGitHostArt />}
           title="No git host connected"
           docs="git.providers"
           description="Connect a host and its repositories are yours to import and deploy on every push."

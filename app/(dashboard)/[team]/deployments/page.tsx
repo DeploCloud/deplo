@@ -1,9 +1,9 @@
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { hasCapability, isInstanceAdmin } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";
-import { DeploymentGraphic } from "@/components/apps/deployment-graphic";
 import { DeploymentsTable } from "@/components/apps/deployments-table/deployments-table";
 import { DeploymentsHeader } from "./header";
+import { TeamNoDeploymentsArt } from "@/components/art/apps";
 
 export const metadata = { title: "Deployments" };
 
@@ -32,7 +32,7 @@ export default async function DeploymentsPage(
         <>
           {header}
           <EmptyState
-            graphic={<DeploymentGraphic />}
+            graphic={<TeamNoDeploymentsArt />}
             title="No deployments yet"
             docs="deploy.trace"
             description="Once you deploy an app, every build will show up here."

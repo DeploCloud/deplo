@@ -33,6 +33,7 @@ import {
 import { EmptyState } from "@/components/shared/empty-state";
 import { countBy, inAny } from "@/components/shared/facet-filtering";
 import type { MemberDTO } from "@/lib/data/members/roster";
+import { NoMatchingMembersArt } from "@/components/art/team";
 
 const MEMBER_SORT = {
   member: (m: MemberDTO) => m.username,
@@ -152,7 +153,7 @@ export function MembersManager({
 
       {shown.length === 0 ? (
         <EmptyState
-          icon={UserCog}
+          graphic={<NoMatchingMembersArt />}
           title="No matching members"
           description="Nobody in this team matches the current search and filter."
         />

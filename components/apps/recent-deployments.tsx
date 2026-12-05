@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { StatusDot } from "@/components/shared/status-badge";
 import { EmptyState } from "@/components/shared/empty-state";
-import { DeploymentGraphic } from "@/components/apps/deployment-graphic";
 import { CommitLink } from "@/components/apps/commit-link";
 import { titleClass } from "@/components/shared/page-header";
 import { formatBuildDuration, timeAgoShort } from "@/lib/utils";
 import type { listDeployments } from "@/lib/data/deployments/deployment-queries";
+import { RecentNoDeploymentsArt } from "@/components/art/apps";
 
 type DeploymentRow = Awaited<ReturnType<typeof listDeployments>>[number];
 
@@ -62,7 +62,7 @@ export function RecentDeployments({
     >
       {deployments.length === 0 ? (
         <EmptyState
-          graphic={<DeploymentGraphic />}
+          graphic={<RecentNoDeploymentsArt />}
           title="No deployments yet"
           docs="deploy.trace"
           description="Deploy this app and every build lands here, with its logs."

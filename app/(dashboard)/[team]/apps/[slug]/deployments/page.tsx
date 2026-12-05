@@ -7,9 +7,9 @@ import { MissingValuesNotice } from "@/components/apps/missing-values-notice";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
-import { DeploymentGraphic } from "@/components/apps/deployment-graphic";
 import { DeploymentsTable } from "@/components/apps/deployments-table/deployments-table";
 import { DeploymentHistoryHeader } from "@/components/apps/deployment-history-header";
+import { AppNoDeploymentsArt } from "@/components/art/apps";
 
 export const metadata = { title: "Deployments" };
 
@@ -59,7 +59,7 @@ export default async function AppDeploymentsPage(
             {gear}
           </div>
           <EmptyState
-            graphic={<DeploymentGraphic />}
+            graphic={<AppNoDeploymentsArt />}
             title="No deployments yet"
             docs="deploy.trace"
             description="Deploy this app and every build lands here, with its logs."

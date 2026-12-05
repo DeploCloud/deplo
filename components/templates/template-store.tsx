@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { CategoryChips } from "@/components/templates/category-chips";
 import { CategoryIcon } from "@/components/templates/category-icon";
 import { matchesQuery } from "@/components/templates/constellation";
-import { NoResultsGraphic } from "@/components/templates/no-results-graphic";
 import { TrademarkNote } from "@/components/templates/trademark-note";
 import { TemplatesNewMenu } from "@/components/templates/new-menu";
 import {
@@ -24,6 +23,7 @@ import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
 import type { Storefront } from "@/lib/templates/types";
 import { titleClass } from "@/components/shared/page-header";
 import { cn } from "@/lib/utils";
+import { NoTemplatesMatchArt } from "@/components/art/team";
 
 const MIN_COLLECTION_SIZE = 4;
 const GRID_LIMIT = 12;
@@ -198,7 +198,7 @@ const StoreResults = React.memo(function StoreResults({
           />
         ) : (
           <EmptyState
-            graphic={<NoResultsGraphic />}
+            graphic={<NoTemplatesMatchArt />}
             title="No templates match"
             description="Try a different word, or pick another category."
           />

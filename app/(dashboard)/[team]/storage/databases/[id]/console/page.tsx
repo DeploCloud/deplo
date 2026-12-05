@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
-import { Lock } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { getDatabaseConsoleInfo } from "@/lib/data/database-console";
 import { hasCapability } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DatabaseConsole } from "@/components/storage/database-console";
+import { DbConsoleLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Console" };
 
@@ -19,7 +19,7 @@ export default async function DatabaseConsolePage(
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center p-6">
         <EmptyState
-          icon={Lock}
+          graphic={<DbConsoleLockedArt />}
           title="No access to the console"
           docs="roles.floorCeiling"
           description="You don't have permission to open a console into this database. Ask a team admin for the “Open a database console” permission."

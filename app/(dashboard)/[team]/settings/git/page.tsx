@@ -12,6 +12,7 @@ import type { GitProviderId } from "@/lib/types/git";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { safeReturnPath } from "@/lib/utils";
 import { GitPanel } from "@/components/settings/git-panel";
+import { GitLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Settings · Git" };
 
@@ -23,6 +24,7 @@ export default async function SettingsGitPage(props: {
   if (!(await reachesWholeTeam()))
     return (
       <OutsideYourAccess
+        graphic={<GitLockedArt />}
         title="Git"
         description="Connect the hosts your code lives on, for imports and auto-deploys."
         what="Git connections"

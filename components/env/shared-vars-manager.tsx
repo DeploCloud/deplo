@@ -6,7 +6,6 @@ import {
   Plus,
   Trash2,
   Share2,
-  SearchX,
   AppWindow,
   Boxes,
   Layers,
@@ -34,7 +33,6 @@ import {
   EnvSelectionHead,
 } from "@/components/env/env-bulk-selection";
 import { sharedBulkItem } from "@/components/env/env-bulk-items";
-import { SharedVarsGraphic } from "@/components/env/shared-vars-graphic";
 import {
   EnvNoteUnderKey,
   EnvValueCell,
@@ -62,6 +60,10 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
 import { cn } from "@/lib/utils";
 import type { TeamEnvironment } from "@/lib/data/environments";
+import {
+  NoMatchingSharedVarsArt,
+  NoSharedVarsArt,
+} from "@/components/art/data";
 
 function matchSharing(v: SharedVarDTO, value: string): boolean {
   if (value === "team") return v.teamWide;
@@ -243,14 +245,14 @@ export function SharedVarsManager({
       >
         {rows.length === 0 ? (
           <EmptyState
-            graphic={<SharedVarsGraphic />}
+            graphic={<NoSharedVarsArt />}
             title="No shared variables yet"
             docs="env.shared"
             description="Create a shared variable to reuse it across projects, apps, or the whole team."
           />
         ) : shown.length === 0 ? (
           <EmptyState
-            icon={SearchX}
+            graphic={<NoMatchingSharedVarsArt />}
             title="No matching variables"
             description="No shared variable matches the current search and filters."
           />

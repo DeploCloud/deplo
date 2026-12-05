@@ -5,12 +5,12 @@ import { Logs, Repeat } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
-import { MigrationGraphic } from "../migration-graphic";
 import { RemoveMigrationSources } from "../remove-sources";
 import { StepShell } from "../step-shell";
 import type { SourceKind } from "../sources";
 import { ReportBody } from "./report-card";
 import type { RunReport } from "./session";
+import { MigrationArt } from "@/components/art/flows";
 
 const REDIRECT_MS = 3000;
 
@@ -47,11 +47,10 @@ export function DoneStep({
     <div className="mx-auto flex w-full flex-col items-center gap-8">
       <ConfettiBurst rain className="z-50" count={60} />
 
-      <MigrationGraphic
+      <MigrationArt
         state="done"
-        kind={kind}
-        grid
         className="h-auto w-full max-w-md"
+        kind={kind}
       />
 
       <div className="w-full max-w-xl min-w-0">

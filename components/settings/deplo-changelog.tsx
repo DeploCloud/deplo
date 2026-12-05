@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/accordion";
 import { EmptyState } from "@/components/shared/empty-state";
 import { RemoteMarkdown } from "@/components/shared/remote-markdown";
-import { UpdateGraphic } from "@/components/settings/update-graphic";
 import {
   parseReleaseNotes,
   type ReleaseNoteGroup,
@@ -22,6 +21,10 @@ import {
   type ParsedReleaseNotes,
 } from "@/lib/release-notes";
 import { cn } from "@/lib/utils";
+import {
+  NoReleasesArt,
+  ReleasesUnreadableArt,
+} from "@/components/art/settings";
 
 const REPO = "https://github.com/DeploCloud/deplo";
 
@@ -63,7 +66,7 @@ export function Changelog({
   if (releases.length === 0)
     return (
       <EmptyState
-        graphic={<UpdateGraphic className="w-40" />}
+        graphic={error ? <ReleasesUnreadableArt /> : <NoReleasesArt />}
         title={error ? "Couldn't read the release history" : "No releases yet"}
         description={
           error ??

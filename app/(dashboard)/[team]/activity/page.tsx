@@ -1,5 +1,3 @@
-import { History as ActivityIcon } from "lucide-react";
-
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import {
   activityCountsByActor,
@@ -36,6 +34,7 @@ import {
 } from "@/lib/activity-filter";
 import { reachesWholeTeam } from "@/lib/membership";
 import type { FacetOption } from "@/components/env/env-filters/types";
+import { ActivityNoMatchArt, ActivityNoneArt } from "@/components/art/team";
 
 export const metadata = { title: "Activity" };
 
@@ -108,7 +107,7 @@ export default async function ActivityPage(
       <>
         {filtered && filters("bar")}
         <EmptyState
-          icon={ActivityIcon}
+          graphic={filtered ? <ActivityNoMatchArt /> : <ActivityNoneArt />}
           docs="team.activity"
           title={filtered ? "No matching activity" : "No activity yet"}
           description={

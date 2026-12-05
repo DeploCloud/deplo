@@ -60,6 +60,7 @@ import { cn } from "@/lib/utils";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import type { DatabaseStatus } from "@/lib/types/database";
 import type { EnvironmentOption } from "./environment-combobox";
+import { NoMatchingDatabasesArt } from "@/components/art/data";
 
 type View = ListView;
 
@@ -228,7 +229,7 @@ export function DatabasesGrid({
         <SelectionCanvas canvasRef={canvasRef} marqueeRef={marqueeRef}>
           {filtered.length === 0 && pending.length === 0 ? (
             <EmptyState
-              icon={Database}
+              graphic={<NoMatchingDatabasesArt />}
               title="No matching databases"
               description="No database matches the current search and filters."
             />

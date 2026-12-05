@@ -62,6 +62,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { cn, timeAgo } from "@/lib/utils";
 import type { GlobalUserDTO } from "@/lib/data/members/instance-users";
 import type { RegistrationLinkDTO } from "@/lib/data/members/registration-links";
+import { NoMatchingUsersArt } from "@/components/art/team";
 
 const FACETS = ["team", "access", "status"] as const;
 
@@ -131,7 +132,7 @@ export function UsersPanel({
 
       {shown.length === 0 ? (
         <EmptyState
-          icon={UserCog}
+          graphic={<NoMatchingUsersArt />}
           title="No matching users"
           description="No account matches the current search and filters."
         />

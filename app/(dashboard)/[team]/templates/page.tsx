@@ -2,11 +2,11 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { toStoreTemplate } from "@/components/templates/template-card";
 import { TemplateStore } from "@/components/templates/template-store";
-import { CatalogOfflineGraphic } from "@/components/templates/catalog-offline-graphic";
 import { hasCapability } from "@/lib/membership";
 import { resolveOverviewPlacement } from "@/lib/data/placement";
 import { placementFromSearchParams } from "@/lib/overview-links";
 import { getStorefront, listCatalog } from "@/lib/templates/catalog";
+import { CatalogOfflineArt } from "@/components/art/team";
 
 export const metadata = { title: "Templates" };
 
@@ -29,7 +29,7 @@ export default async function TemplatesPage(
       <div className="space-y-6">
         <PageHeader title="Templates" docs="deploy.fromTemplate" />
         <EmptyState
-          graphic={<CatalogOfflineGraphic />}
+          graphic={<CatalogOfflineArt />}
           title="The template catalog is unreachable"
           description="Deplo could not reach the template service. Check this server's internet access and try again."
         />

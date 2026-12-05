@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  AppWindow,
-  ChevronRight,
-  CircleDot,
-  Shapes,
-  Users,
-} from "lucide-react";
+import { ChevronRight, CircleDot, Shapes, Users } from "lucide-react";
 
 import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -41,6 +35,7 @@ import type {
   ServerWorkload,
   WorkloadContainer,
 } from "@/lib/data/servers/workloads";
+import { WorkloadsEmptyArt, WorkloadsErrorArt } from "@/components/art/team";
 
 const WORKLOADS = /* GraphQL */ `
   query ServerWorkloads($id: String!) {
@@ -149,7 +144,7 @@ export function ServerWorkloads({
     return (
       <div role="alert">
         <EmptyState
-          icon={AppWindow}
+          graphic={<WorkloadsErrorArt />}
           title="Could not load apps"
           description={error}
         />
@@ -163,7 +158,7 @@ export function ServerWorkloads({
   if (list.length === 0)
     return (
       <EmptyState
-        icon={AppWindow}
+        graphic={<WorkloadsEmptyArt />}
         title="Nothing on this server"
         description="Apps and databases placed here show up with their live status."
       />

@@ -18,7 +18,6 @@ import { CommandLine } from "@/components/shared/code-block";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
-import { UpdateGraphic } from "@/components/settings/update-graphic";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
 import { shownVersion } from "./deplo-about-dialog";
@@ -39,6 +38,7 @@ import {
   useRunningUpdate,
   type RunningUpdate,
 } from "@/components/layout/update-state";
+import { UpdatesArt } from "@/components/art/flows";
 
 export type { FleetSummary };
 
@@ -438,7 +438,7 @@ function UpdatesLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
       <div className="relative order-first flex justify-center xl:sticky xl:top-24 xl:order-last xl:self-start">
-        <UpdateGraphic grid className="w-48 xl:w-[72%]" />
+        <UpdatesArt className="w-48 xl:w-[72%]" />
       </div>
       <div className="min-w-0 space-y-6">{children}</div>
     </div>

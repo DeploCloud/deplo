@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { Lock } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { getLogsInfo } from "@/lib/data/console";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LiveLogs } from "@/components/apps/live-logs";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
+import { AppLogsLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Logs" };
 
@@ -20,7 +20,7 @@ export default async function AppLogsPage(
   if (!(await hasAppCapability(project.id, "view_logs"))) {
     return (
       <EmptyState
-        icon={Lock}
+        graphic={<AppLogsLockedArt />}
         title="No access to logs"
         docs="roles.floorCeiling"
         description="You don't have permission to read this app's logs. Ask a team admin for the “View logs” permission."

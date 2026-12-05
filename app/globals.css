@@ -1,10 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./motion.css";
-@import "../components/iso/styles/motion.css";
-@import "../components/iso/styles/apps.css";
-@import "../components/iso/styles/data.css";
-@import "../components/iso/styles/settings.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -112,16 +108,6 @@
   --tpl-veil-l: 0.62;
   --tpl-veil-a: 0.16;
 
-  /* The isometric illustrations' solids (components/iso): three greys for a
-     neutral block, and the base a coloured block's sides are mixed toward. */
-  --iso-top: #fafafa;
-  --iso-left: #e4e4e7;
-  --iso-right: #f0f0f1;
-  --iso-floor: #f4f4f5;
-  --iso-base: #ffffff;
-  --iso-shade-left: 45%;
-  --iso-shade-right: 25%;
-
   @apply selection:bg-white/10;
 }
 
@@ -183,14 +169,6 @@
 
   --tpl-veil-l: 0.68;
   --tpl-veil-a: 0.22;
-
-  --iso-top: #2b2b2b;
-  --iso-left: #000000;
-  --iso-right: #141414;
-  --iso-floor: #161616;
-  --iso-base: #000000;
-  --iso-shade-left: 30%;
-  --iso-shade-right: 17%;
 }
 
 @theme inline {
@@ -767,4 +745,9 @@ html body[data-scroll-locked] {
   .text-\[11px\] {
     font-size: 12px;
   }
+}
+
+/* Hairlines stay one width however an outline drawing is scaled (components/art). */
+.art * {
+  vector-effect: non-scaling-stroke;
 }

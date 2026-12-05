@@ -3,15 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import {
-  Ban,
-  Boxes,
-  CalendarClock,
-  CircleDot,
-  HardDrive,
-  Play,
-  Trash2,
-} from "lucide-react";
+import { Ban, Boxes, CircleDot, HardDrive, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import {
@@ -38,6 +30,7 @@ import { BackupCard } from "@/components/storage/backup-card";
 import { gqlAction } from "@/lib/graphql-client";
 import type { BackupDTO } from "@/lib/data/backups/schedules";
 import type { DestinationOption } from "@/lib/data/destinations/dto";
+import { NoMatchingBackupsArt } from "@/components/art/data";
 
 const STATUS_LABELS: Record<string, string> = {
   success: "Succeeded",
@@ -187,7 +180,7 @@ export function BackupsView({
       <SelectionCanvas canvasRef={canvasRef} marqueeRef={marqueeRef}>
         {filtered.length === 0 ? (
           <EmptyState
-            icon={CalendarClock}
+            graphic={<NoMatchingBackupsArt />}
             title="No matching backups"
             description="No backup schedule matches the current search and filters."
           />

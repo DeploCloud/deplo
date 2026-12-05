@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Lock } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { hasCapability } from "@/lib/membership";
 import { listBackupRuns } from "@/lib/data/backups/run-listing";
@@ -8,6 +7,7 @@ import { ensureDefaultDestination } from "@/lib/data/destinations/create";
 import { listDestinationOptions } from "@/lib/data/destinations/listing";
 import { EmptyState } from "@/components/shared/empty-state";
 import { BackupsPanel } from "@/components/storage/backups-panel/backups-panel";
+import { DbBackupsLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Backups" };
 
@@ -21,7 +21,7 @@ export default async function DatabaseBackupsPage(
   if (!(await hasCapability("manage_backups"))) {
     return (
       <EmptyState
-        icon={Lock}
+        graphic={<DbBackupsLockedArt />}
         title="No access to backups"
         docs="roles.floorCeiling"
         description="You don't have permission to manage this database's backups. Ask a team admin for the “Manage backups” permission."

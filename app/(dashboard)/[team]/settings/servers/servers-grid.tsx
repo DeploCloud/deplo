@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Server as ServerIcon } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -46,6 +45,7 @@ import {
 import { ServerSelectionBar } from "@/components/servers/server-bulk";
 import { ServerCard, type ServerCardData } from "./server-card";
 import { useServerHealth } from "./server-health-provider";
+import { NoMatchingServersArt } from "@/components/art/team";
 
 // While filtering, cards stay put: a partial list has no place to move into.
 const still = () => null;
@@ -206,7 +206,7 @@ export function ServersGrid({
             </SortableContext>
           ) : (
             <EmptyState
-              icon={ServerIcon}
+              graphic={<NoMatchingServersArt />}
               title="No matching servers"
               description="No server matches the current search and filter."
             />

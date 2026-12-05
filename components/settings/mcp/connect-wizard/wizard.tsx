@@ -11,7 +11,6 @@ import { TOKEN_PRESETS, tokenPreset } from "@/lib/token-presets";
 import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import { AGENTS, type AgentId } from "../agents";
-import { ConnectGraphic, type ConnectState } from "../connect-graphic";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
@@ -22,6 +21,7 @@ import { DoneStep } from "./done-step";
 import { EnableStep } from "./enable-step";
 import { PermissionsStep } from "./permissions-step";
 import { AccessDialog, PermissionsDialog } from "./token-dialogs";
+import { ConnectArt, type ConnectState } from "@/components/art/flows";
 
 type StepId = "enable" | "agent" | "permissions" | "connect" | "done";
 
@@ -330,11 +330,7 @@ function WizardRun({
     <WizardFrame
       graphic={
         <>
-          <ConnectGraphic
-            state={scene}
-            agent={agent}
-            className="h-auto w-64 xl:w-full"
-          />
+          <ConnectArt state={scene} className="h-auto w-64 xl:w-full" />
           {connected && <ConfettiBurst className="top-28" />}
         </>
       }
@@ -466,9 +462,7 @@ const SKELETON_STEPS: StepId[] = ["agent", "connect", "done"];
 export function ConnectWizardSkeleton() {
   return (
     <WizardFrame
-      graphic={
-        <ConnectGraphic state="idle" className="h-auto w-64 xl:w-full" />
-      }
+      graphic={<ConnectArt state="idle" className="h-auto w-64 xl:w-full" />}
     >
       <div inert className="max-w-xl min-w-0 space-y-6">
         <WizardStepper

@@ -12,7 +12,6 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Layers,
-  SearchX,
 } from "lucide-react";
 import { SharedVarDialog } from "@/components/env/shared-var-wizard/dialog";
 import type {
@@ -29,8 +28,6 @@ import {
   sharedBulkItem,
   unlinkBulkItem,
 } from "@/components/env/env-bulk-items";
-import { AppsGraphic } from "@/components/apps/apps-graphic";
-import { AppVarsGraphic } from "@/components/env/app-vars-graphic";
 import { EnvVarDialog } from "@/components/env/env-var-dialog";
 import { SharedVarEditDialog } from "@/components/env/shared-var-edit-dialog";
 import { EnvFilters } from "@/components/env/env-filters/env-filters-toolbar";
@@ -60,6 +57,11 @@ import {
   rowKey,
   type EnvRow,
 } from "@/components/env/app-vars-card";
+import {
+  NoAppVarsArt,
+  NoAppsForVarsArt,
+  NoMatchingAppVarsArt,
+} from "@/components/art/data";
 
 function useCollapsed(storageKey: string) {
   const [collapsed, setCollapsed] = React.useState<ReadonlySet<string>>(
@@ -287,7 +289,7 @@ export function AllAppsEnvManager({
   if (groups.length === 0) {
     return (
       <EmptyState
-        graphic={<AppsGraphic />}
+        graphic={<NoAppsForVarsArt />}
         title="No apps yet"
         docs="deploy.sources"
         description="Create an app to start adding environment variables."
@@ -298,7 +300,7 @@ export function AllAppsEnvManager({
   if (rows.length === 0) {
     return (
       <EmptyState
-        graphic={<AppVarsGraphic />}
+        graphic={<NoAppVarsArt />}
         title="No variables yet"
         docs="env.allApps"
         description="None of your apps has an environment variable. Open an app to add its first one, or create a shared variable."
@@ -355,7 +357,7 @@ export function AllAppsEnvManager({
       >
         {sections.length === 0 && (
           <EmptyState
-            icon={SearchX}
+            graphic={<NoMatchingAppVarsArt />}
             title="No matching variables"
             description="No variable on this page matches the current search and filters."
             action={

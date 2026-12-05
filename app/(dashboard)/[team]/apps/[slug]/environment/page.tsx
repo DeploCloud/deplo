@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { withLogoSrc } from "@/lib/apps/logo-src";
-import { Lock } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listEnv, listEnvManageableApps } from "@/lib/data/env";
 import { listEnvExampleKeys } from "@/lib/data/env-example";
@@ -17,6 +16,7 @@ import { PendingChangesNotice } from "@/components/apps/pending-changes-notice";
 import { visiblePendingChanges } from "@/lib/apps/pending-changes";
 import { PreviewOverrides } from "@/components/env/preview-overrides";
 import { EmptyState } from "@/components/shared/empty-state";
+import { AppEnvLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Environment Variables" };
 
@@ -33,7 +33,7 @@ export default async function AppEnvPage(
   if (!(await hasAppCapability(project.id, "manage_env"))) {
     return (
       <EmptyState
-        icon={Lock}
+        graphic={<AppEnvLockedArt />}
         title="No access to environment variables"
         docs="roles.floorCeiling"
         description="You don't have permission to view this app's environment variables. Ask a team admin for the “Manage env vars” permission."

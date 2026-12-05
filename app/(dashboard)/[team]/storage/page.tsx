@@ -1,4 +1,3 @@
-import { Database } from "lucide-react";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { listDatabases } from "@/lib/data/databases/rows";
 import { databaseSecurityCounts } from "@/lib/data/security-updates/read";
@@ -32,9 +31,6 @@ import {
 import { StorageTabs } from "@/components/storage/storage-tabs";
 import { Badge } from "@/components/ui/badge";
 import { CreateDatabase } from "@/components/storage/create-database";
-import { DatabaseGraphic } from "@/components/storage/database-graphic";
-import { DestinationGraphic } from "@/components/storage/destination-graphic";
-import { BackupScheduleGraphic } from "@/components/storage/backup-schedule-graphic";
 import { DatabasesGrid } from "@/components/storage/databases-grid";
 import { CreateDestination } from "@/components/storage/create-destination";
 import { DestinationsView } from "@/components/storage/destinations-view";
@@ -44,6 +40,12 @@ import {
   PendingCreateProvider,
   PendingList,
 } from "@/components/shared/pending-create";
+import { StorageLockedArt } from "@/components/art/access";
+import {
+  NoBackupsScheduledArt,
+  NoDatabasesArt,
+  NoDestinationsArt,
+} from "@/components/art/data";
 
 export const metadata = { title: "Storage" };
 
@@ -68,7 +70,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
           description="Databases, backup destinations and backups."
         />
         <EmptyState
-          icon={Database}
+          graphic={<StorageLockedArt />}
           title="Outside your access"
           docs="roles.floorCeiling"
           description="Your role reaches part of this team. Databases and destinations belong to the whole of it."
@@ -194,7 +196,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
               empty={databases.length === 0}
               emptyState={
                 <EmptyState
-                  graphic={<DatabaseGraphic />}
+                  graphic={<NoDatabasesArt />}
                   title="No databases yet"
                   docs="databases.overview"
                   description={
@@ -251,7 +253,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
               empty={destinations.length === 0}
               emptyState={
                 <EmptyState
-                  graphic={<DestinationGraphic />}
+                  graphic={<NoDestinationsArt />}
                   title="No backup destinations"
                   docs="backups.destinations"
                   description={
@@ -298,7 +300,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
         <TabsContent value="backups" className="space-y-4">
           {backups.length === 0 ? (
             <EmptyState
-              graphic={<BackupScheduleGraphic />}
+              graphic={<NoBackupsScheduledArt />}
               title="No backups scheduled"
               docs="backups.schedule"
               description={

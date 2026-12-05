@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Link2, Loader2, UserPlus, Users } from "lucide-react";
+import { Link2, Loader2, Users } from "lucide-react";
 
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +27,7 @@ import {
   type PersonLanding,
 } from "./people";
 import type { Invite } from "./types";
+import { NoPeopleMatchArt, NobodyToBringArt } from "@/components/art/settings";
 
 export interface PeopleGroup {
   key: string;
@@ -77,7 +78,7 @@ export function PeopleStep({
     >
       {people.length === 0 ? (
         <EmptyState
-          icon={UserPlus}
+          graphic={<NobodyToBringArt />}
           title="Nobody else to bring over"
           description={`Nobody else is listed on ${panel}${single ? " for this team" : ""}.`}
         />
@@ -135,7 +136,7 @@ export function PeopleStep({
 
           {shown.length === 0 ? (
             <EmptyState
-              icon={UserPlus}
+              graphic={<NoPeopleMatchArt />}
               title="No matching people"
               description="Nobody here matches the current search and filter."
             />

@@ -33,7 +33,6 @@ import {
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { RegistryMark } from "@/components/shared/brand-icons";
-import { RegistryGraphic } from "@/components/settings/registry-graphic";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import {
@@ -47,6 +46,7 @@ import {
   REGISTRY_SECRET_LABEL,
   type RegistryType,
 } from "@/lib/types/integration";
+import { NoRegistryArt } from "@/components/art/settings";
 
 const TYPE_META: Record<
   RegistryType,
@@ -146,7 +146,7 @@ function RegistriesBody({
         <Bone box loading={loading} className="w-full rounded-xl">
           <EmptyState
             className={loading ? "w-full" : undefined}
-            graphic={<RegistryGraphic />}
+            graphic={<NoRegistryArt />}
             title="No registry connected"
             docs="registries.add"
             description="Connect one and its private images are yours to deploy, with the credentials kept here."

@@ -63,6 +63,7 @@ import { DatabaseTab } from "@/components/env/database-tab";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { AppSharedVarDTO } from "@/lib/data/shared-vars/app-view";
 import type { TeamEnvironment } from "@/lib/data/environments";
+import { NoSharedVarsDialogArt } from "@/components/art/data";
 
 type LinkableSharedVar = Omit<AppSharedVarDTO, "value">;
 
@@ -467,7 +468,7 @@ function SharedTab({
           </div>
         ) : vars.length === 0 ? (
           <EmptyState
-            icon={Share2}
+            graphic={<NoSharedVarsDialogArt />}
             title="No shared variables"
             docs="env.shared"
             description="One value, reused by as many apps as you like."

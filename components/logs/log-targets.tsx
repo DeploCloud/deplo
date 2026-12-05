@@ -15,7 +15,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { StatusDot } from "@/components/shared/status-badge";
-import { LogsGraphic } from "@/components/apps/logs-graphic";
 import { Combobox } from "@/components/shared/combobox";
 import { TintedMark } from "@/components/shared/tinted-mark";
 import {
@@ -28,6 +27,7 @@ import {
 } from "@/components/logs/log-target";
 import { titleClass } from "@/components/shared/page-header";
 import { cn } from "@/lib/utils";
+import { LogSourcesArt, LogSourcesEmptyArt } from "@/components/art/apps";
 
 function TargetMark({ target, size }: { target: LogTarget; size: number }) {
   return target.kind === "database" ? (
@@ -158,7 +158,7 @@ export function LogChooser({
       {hasTargets ? (
         <div className="w-full max-w-md">
           <div className="flex flex-col items-center text-center">
-            <LogsGraphic grid className="size-auto w-72" />
+            <LogSourcesArt className="size-auto w-72" />
             <h1 className={cn("mt-8", titleClass.page)}>
               Which logs do you want to see?
             </h1>
@@ -187,7 +187,7 @@ export function LogChooser({
         </div>
       ) : (
         <EmptyState
-          graphic={<LogsGraphic />}
+          graphic={<LogSourcesEmptyArt />}
           title="No logs to read yet"
           docs="logs.where"
           description="Deploy an app or create a database, and its logs show up here."

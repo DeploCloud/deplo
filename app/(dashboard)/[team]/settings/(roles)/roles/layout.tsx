@@ -3,6 +3,7 @@ import { listRoles } from "@/lib/data/roles/role-list";
 import { RolesHeader } from "@/components/settings/roles/roles-frame";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { RolesRail } from "@/components/settings/roles/roles-rail";
+import { RolesLockedArt } from "@/components/art/access";
 
 export default async function RolesLayout({
   children,
@@ -10,6 +11,7 @@ export default async function RolesLayout({
   if (!(await reachesWholeTeam()))
     return (
       <OutsideYourAccess
+        graphic={<RolesLockedArt />}
         title="Roles"
         description="What a member can do in this team. Assign a role to each member on the Members page."
         what="The team's roles"

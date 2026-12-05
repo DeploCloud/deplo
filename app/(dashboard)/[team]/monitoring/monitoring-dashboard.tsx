@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronsUpDown, Search, ServerOff } from "lucide-react";
+import { ChevronLeft, ChevronsUpDown, Search } from "lucide-react";
 import { TimeSeriesChart } from "@/components/monitoring/time-series-chart";
-import { MonitoringGraphic } from "@/components/monitoring/monitoring-graphic";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FleetList, type FleetRow } from "@/components/monitoring/fleet-list";
 import { CleanupNowButton } from "@/components/monitoring/cleanup-now-button";
@@ -43,6 +42,10 @@ import type { ServerMetrics } from "@/lib/data/monitoring";
 import type { ServerStatus } from "@/lib/types/server";
 import type { AgentReach } from "@/lib/version";
 import { serverLabel } from "@/lib/utils";
+import {
+  MonitoringNoServersArt,
+  NoLiveMetricsArt,
+} from "@/components/art/team";
 
 interface ServerLite {
   id: string;
@@ -214,7 +217,7 @@ export function MonitoringDashboard({
   if (!selected) {
     return (
       <EmptyState
-        icon={ServerOff}
+        graphic={<MonitoringNoServersArt />}
         title="No servers yet"
         description="Add a server to start seeing live CPU, memory, disk and network."
       />
@@ -303,7 +306,7 @@ export function MonitoringDashboard({
 
           {!online || !cur ? (
             <EmptyState
-              graphic={<MonitoringGraphic />}
+              graphic={<NoLiveMetricsArt />}
               title="No live metrics"
               docs="monitoring.overview"
               description={

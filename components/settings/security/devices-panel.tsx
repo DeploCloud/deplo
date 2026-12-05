@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { LogOut, MonitorSmartphone } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import {
   ariaSort,
@@ -30,6 +30,7 @@ import { titleClass } from "@/components/shared/page-header";
 import { gqlAction } from "@/lib/graphql-client";
 import { timeAgo } from "@/lib/utils";
 import type { UserSessionDTO } from "@/lib/data/sessions";
+import { NoDevicesArt } from "@/components/art/settings";
 
 const DEVICE_SORT = {
   device: (s: UserSessionDTO) => s.label,
@@ -137,7 +138,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
 
         {others.length === 0 ? (
           <EmptyState
-            icon={MonitorSmartphone}
+            graphic={<NoDevicesArt />}
             title="No other devices"
             docs="team.sessions"
             description="This is the only thing holding a session for your account."

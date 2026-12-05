@@ -9,7 +9,6 @@ import { gql, gqlAction } from "@/lib/graphql-client";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ContainerLogs } from "@/components/apps/container-logs";
-import { LogsGraphic } from "@/components/apps/logs-graphic";
 import { useLiveApp } from "@/components/apps/app-live-status";
 import {
   useAppRuntime,
@@ -20,6 +19,7 @@ import { RESTART_LOOP_THRESHOLD } from "@/lib/monitoring/restart-loop";
 import { PaneTitleLink, type PaneTitle } from "@/components/shared/pane-title";
 import type { ConsoleInstance } from "@/lib/data/console";
 import { useAction } from "@/lib/use-graphql";
+import { LiveNoLogsArt } from "@/components/art/apps";
 
 const LOGS_INFO_QUERY = /* GraphQL */ `
   query LogsInfo($appId: String!) {
@@ -122,7 +122,7 @@ export function LiveLogs({
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center p-6">
           <EmptyState
-            graphic={<LogsGraphic />}
+            graphic={<LiveNoLogsArt />}
             title="No logs yet"
             docs="logs.overview"
             description={

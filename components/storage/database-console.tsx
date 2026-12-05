@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Database } from "lucide-react";
 import { gqlAction } from "@/lib/graphql-client";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConsoleEmpty, ConsolePane } from "@/components/console/console-pane";
@@ -9,6 +8,7 @@ import { useLiveDatabaseStatus } from "@/components/storage/database-live-status
 import type { PaneTitle } from "@/components/shared/pane-title";
 import type { ConsoleInstance } from "@/lib/data/console";
 import type { DatabaseStatus } from "@/lib/types/database";
+import { DbNotRunningArt } from "@/components/art/data";
 
 export function DatabaseConsole({
   id,
@@ -50,7 +50,7 @@ export function DatabaseConsole({
     return (
       <ConsoleEmpty title={title}>
         <EmptyState
-          icon={Database}
+          graphic={<DbNotRunningArt />}
           title="Database is not running"
           docs="console.overview"
           description="Start the database, then come back to open a console in it."

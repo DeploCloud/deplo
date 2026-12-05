@@ -1,5 +1,5 @@
 import Link from "@/components/ui/link";
-import { BookOpen, CloudOff, Globe } from "lucide-react";
+import { BookOpen, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { GitHubIcon } from "@/components/shared/brand-icons";
@@ -32,6 +32,7 @@ import {
 import { defaultVariant } from "@/lib/templates/types";
 import { titleClass } from "@/components/shared/page-header";
 import { DeployButton, Row, TopBar } from "./template-parts";
+import { TemplateGoneArt } from "@/components/art/team";
 
 const RELATED_MIN = 6;
 const RELATED_MAX = 12;
@@ -63,7 +64,7 @@ export default async function TemplatePage(
       <div className="mx-auto w-full max-w-4xl space-y-6">
         <TopBar placement={placement} />
         <EmptyState
-          icon={CloudOff}
+          graphic={<TemplateGoneArt />}
           title="That template isn't available"
           description="It may have been renamed or removed from the catalog, or the catalog could not be reached."
           action={

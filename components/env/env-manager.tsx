@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
@@ -17,7 +16,6 @@ import {
   sharedBulkItem,
   unlinkBulkItem,
 } from "@/components/env/env-bulk-items";
-import { EnvGraphic } from "@/components/env/env-graphic";
 import { EnvList } from "@/components/env/env-list";
 import {
   EnvRowSkeleton,
@@ -60,6 +58,7 @@ import type {
   AppRef,
   ProjectRef,
 } from "@/components/env/shared-var-wizard/types";
+import { NoEnvVarsArt, NoMatchingEnvVarsArt } from "@/components/art/data";
 
 export function EnvManager({
   appId,
@@ -328,14 +327,14 @@ export function EnvManager({
       >
         {!hasVars ? (
           <EmptyState
-            graphic={<EnvGraphic />}
+            graphic={<NoEnvVarsArt />}
             title="No environment variables"
             docs="env.overview"
             description="Add variables to configure your app - available during builds and at runtime."
           />
         ) : !hasMatches ? (
           <EmptyState
-            icon={SearchX}
+            graphic={<NoMatchingEnvVarsArt />}
             title="No matching variables"
             description="No variable matches the current search and filters."
           />

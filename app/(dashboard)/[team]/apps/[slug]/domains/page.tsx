@@ -12,13 +12,13 @@ import { EmptyState } from "@/components/shared/empty-state";
 
 import { AddDomain } from "@/components/domains/add-domain";
 import { DomainNotices } from "@/components/domains/domain-notices";
-import { DomainGraphic } from "@/components/domains/domain-graphic";
 import { DomainTable, DomainsIntro } from "@/components/domains/domain-table";
 import {
   PendingCreateProvider,
   PendingList,
   PendingRows,
 } from "@/components/shared/pending-create";
+import { AppNoDomainsArt } from "@/components/art/apps";
 
 export const metadata = { title: "App Domains" };
 
@@ -85,7 +85,7 @@ export default async function AppDomainsPage(
           empty={domains.length === 0}
           emptyState={
             <EmptyState
-              graphic={<DomainGraphic />}
+              graphic={<AppNoDomainsArt />}
               title="No domains"
               docs="domains.overview"
               description="Add a custom domain to this app."
