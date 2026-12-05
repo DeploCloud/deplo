@@ -122,7 +122,7 @@ function fromRow<T>(row: Row, failure: unknown): DeploAnswer<T> {
   };
 }
 
-/** Deplo's own public repository, read through a small saved copy that also answers while GitHub refuses. */
+/** Deplo's own releases and repository, read through a small saved copy that also answers while GitHub refuses. */
 export async function readDeploGithub<T>(
   url: string,
   read: DeploRead,
@@ -135,18 +135,25 @@ export async function readDeploGithub<T>(
       await touch(url, { readAt: new Date().toISOString() });
     return fromRow(row, null);
   }
-  const api = new URL(url).hostname === "api.github.com";
+  const host = new URL(url).hostname;
+  const api = host === "api.github.com";
   try {
-    const res = await githubRequest(url, {
-      bucket: api ? ANON : RAW,
-      githubPriority: read.priority,
+    const init: RequestInit = {
       headers: {
         ...(api ? GH_HEADERS : { "User-Agent": GH_HEADERS["User-Agent"] }),
         ...(row?.etag ? { "If-None-Match": row.etag } : {}),
       },
       signal: AbortSignal.timeout(GH_TIMEOUT_MS),
       cache: "no-store",
-    });
+    };
+    const res =
+      host === "deplo.build"
+        ? await fetch(url, init)
+        : await githubRequest(url, {
+            ...init,
+            bucket: api ? ANON : RAW,
+            githubPriority: read.priority,
+          });
     const now = new Date().toISOString();
     if (res.status === 304 && row) {
       await touch(url, { fetchedAt: now, readAt: now });
@@ -167,6 +174,75 @@ export async function readDeploGithub<T>(
     if (row) return fromRow(row, e);
     throw e;
   }
+}
+
+export interface GitHubRelease {
+  tag_name?: string;
+  name?: string;
+  html_url?: string;
+  published_at?: string;
+  body?: string;
+  draft?: boolean;
+  prerelease?: boolean;
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+
+// Only what is read back: the saved copy stays small.
+export function trimRelease(r: unknown, withBody: boolean): GitHubRelease {
+  const o = (r ?? {}) as Record<string, unknown>;
+  return {
+    tag_name: str(o.tag_name),
+    name: str(o.name),
+    html_url: str(o.html_url),
+    published_at: str(o.published_at),
+    body: withBody ? str(o.body) : undefined,
+    draft: o.draft === true,
+    prerelease: o.prerelease === true,
+  };
+}
+
+/** A release as deplo.build lists it: GitHub's fields, plus the tag's package.json when the site could read it. */
+export type ListedRelease = GitHubRelease & { package?: unknown };
+
+export interface ReleasesFile {
+  /** What GitHub names its latest release: never a pre-release. */
+  latest: string | null;
+  releases: ListedRelease[];
+}
+
+export const RELEASES_FILE = "https://deplo.build/releases.json";
+
+function asReleasesFile(json: unknown): ReleasesFile | null {
+  const o = (json ?? {}) as { latest?: unknown; releases?: unknown };
+  if (!Array.isArray(o.releases)) return null;
+  return {
+    latest: str(o.latest) ?? null,
+    releases: o.releases.map((r: unknown) => {
+      const p = (r as { package?: unknown } | null)?.package;
+      if (!p || typeof p !== "object") return trimRelease(r, true);
+      const { version, deplo } = p as { version?: unknown; deplo?: unknown };
+      return { ...trimRelease(r, true), package: { version, deplo } };
+    }),
+  };
+}
+
+/** Every release, from deplo.build so no instance spends its GitHub limit; null sends the caller to GitHub. */
+export async function readReleasesFile(
+  read: DeploRead,
+): Promise<(ReleasesFile & { fetchedAt: string }) | null> {
+  try {
+    const a = await readDeploGithub(RELEASES_FILE, read, {
+      shrink: asReleasesFile,
+    });
+    if (!a.stale)
+      return a.status === 200 && a.json
+        ? { ...a.json, fetchedAt: a.fetchedAt }
+        : null;
+  } catch {}
+  // Not asked again until this ages out like any saved answer: one check reads the list several times.
+  await save(RELEASES_FILE, 0, null, null);
+  return null;
 }
 
 export async function sweepDeploGithub(): Promise<void> {

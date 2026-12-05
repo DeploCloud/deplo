@@ -1,7 +1,12 @@
 import "server-only";
 
 import { bareVersion, DEPLO_REPO, versionTag } from "../../version";
-import { PAGE_READ, readDeploGithub, type DeploRead } from "../deplo-github";
+import {
+  PAGE_READ,
+  readDeploGithub,
+  readReleasesFile,
+  type DeploRead,
+} from "../deplo-github";
 
 /** What a release declares in the `deplo` block of its package.json, beside its agent pin. */
 export interface ReleaseDeclaration {
@@ -16,12 +21,17 @@ export interface ReleaseDeclaration {
   manualUpdate: string | null;
 }
 
-/** Read off the release's tag without the API budget. Null when it could not be read. */
+/** Read off the release list deplo.build serves, or the release's tag. Null when it could not be read. */
 export async function readReleaseDeclaration(
   version: string,
   read: DeploRead = PAGE_READ,
 ): Promise<ReleaseDeclaration | null> {
-  return readDeclarationAt(versionTag(version), read);
+  const tag = versionTag(version);
+  const listed = (await readReleasesFile(read))?.releases.find(
+    (r) => r.tag_name === tag,
+  );
+  if (listed?.package) return declarationOf(listed.package);
+  return readDeclarationAt(tag, read);
 }
 
 /** The same, off a tag or a commit, neither of which changes. */
@@ -41,8 +51,15 @@ export async function readDeclarationAt(
         },
       },
     );
-    if (answer.status !== 200) return null;
-    const json = answer.json as {
+    return answer.status === 200 ? declarationOf(answer.json) : null;
+  } catch {
+    return null;
+  }
+}
+
+function declarationOf(pkg: unknown): ReleaseDeclaration | null {
+  try {
+    const json = pkg as {
       version?: unknown;
       deplo?: Record<string, unknown>;
     } | null;

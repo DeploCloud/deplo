@@ -18,7 +18,10 @@ import {
   CHECK_NOW_READ,
   PAGE_READ,
   readDeploGithub,
+  readReleasesFile,
+  trimRelease,
   type DeploRead,
+  type GitHubRelease,
 } from "./deplo-github";
 import { GithubLimitedError } from "../github/limit";
 
@@ -93,34 +96,8 @@ export interface DeploRelease {
 
 const MAX_RELEASES = 30;
 
-interface GitHubRelease {
-  tag_name?: string;
-  name?: string;
-  html_url?: string;
-  published_at?: string;
-  body?: string;
-  draft?: boolean;
-  prerelease?: boolean;
-}
-
 function listUrl(): string {
   return `https://api.github.com/repos/${DEPLO_REPO}/releases?per_page=${MAX_RELEASES}`;
-}
-
-const str = (v: unknown) => (typeof v === "string" ? v : undefined);
-
-// Only what is read back: the saved copy stays small.
-function trimRelease(r: unknown, withBody: boolean): GitHubRelease {
-  const o = (r ?? {}) as Record<string, unknown>;
-  return {
-    tag_name: str(o.tag_name),
-    name: str(o.name),
-    html_url: str(o.html_url),
-    published_at: str(o.published_at),
-    body: withBody ? str(o.body) : undefined,
-    draft: o.draft === true,
-    prerelease: o.prerelease === true,
-  };
 }
 
 const trimList = (json: unknown) =>
@@ -136,11 +113,40 @@ interface Newest {
   limitedUntil: string | null;
 }
 
-// Stable asks GitHub for its "latest", which never names a pre-release; canary takes the newest of all.
+function newestListed(list: GitHubRelease[], none: Newest): Newest {
+  const listed = list.filter(
+    (r) => r && !r.draft && typeof r.tag_name === "string",
+  );
+  const release = newestVersion(listed, (r) => r.tag_name!);
+  if (!release) return none;
+  const tags = listed.map((r) => r.tag_name!);
+  return {
+    ...none,
+    found: { release, current: rankedCurrent(DEPLO_VERSION, tags) },
+  };
+}
+
+// Stable takes GitHub's "latest", which never names a pre-release; canary takes the newest of all.
 async function fetchNewestRelease(
   read: DeploRead,
   canary: boolean,
 ): Promise<Newest> {
+  const file = await readReleasesFile(read);
+  if (file) {
+    const none = {
+      found: null,
+      fetchedAt: file.fetchedAt,
+      stale: null,
+      limitedUntil: null,
+    };
+    if (canary) return newestListed(file.releases, none);
+    const release = file.releases.find(
+      (r) => !r.draft && r.tag_name === file.latest,
+    );
+    return release
+      ? { ...none, found: { release, current: DEPLO_VERSION } }
+      : none;
+  }
   const answer = canary
     ? await readDeploGithub(listUrl(), read, { shrink: trimList })
     : await readDeploGithub(
@@ -156,23 +162,19 @@ async function fetchNewestRelease(
       ...none,
       found: { release: answer.json as GitHubRelease, current: DEPLO_VERSION },
     };
-  const listed = (answer.json as GitHubRelease[]).filter(
-    (r) => r && !r.draft && typeof r.tag_name === "string",
-  );
-  const release = newestVersion(listed, (r) => r.tag_name!);
-  if (!release) return none;
-  const tags = listed.map((r) => r.tag_name!);
-  return {
-    ...none,
-    found: { release, current: rankedCurrent(DEPLO_VERSION, tags) },
-  };
+  return newestListed(answer.json as GitHubRelease[], none);
 }
 
-// A stop can be older than the 30 releases the list carries, so it is looked up by its tag.
+// deplo.build lists every release; GitHub's list carries 30, so there a stop is looked up by its tag.
 async function releasePublished(
   version: string,
   read: DeploRead,
 ): Promise<{ publishedAt: string | null } | false | { error: string }> {
+  const file = await readReleasesFile(read);
+  if (file) {
+    const found = file.releases.find((r) => r.tag_name === versionTag(version));
+    return found ? { publishedAt: found.published_at ?? null } : false;
+  }
   try {
     const answer = await readDeploGithub(
       `https://api.github.com/repos/${DEPLO_REPO}/releases/tags/${versionTag(version)}`,
@@ -347,12 +349,16 @@ export async function listDeploReleases(): Promise<{
   let list: ReturnType<typeof asRelease> = [];
   let error: string | undefined;
   try {
-    // While GitHub refuses, this is the copy saved from its last answer.
-    const answer = await readDeploGithub(listUrl(), PAGE_READ, {
-      shrink: trimList,
-    });
-    list = ((answer.json as GitHubRelease[] | null) ?? []).flatMap(asRelease);
-    error = answer.stale ?? undefined;
+    const file = await readReleasesFile(PAGE_READ);
+    if (file) list = file.releases.slice(0, MAX_RELEASES).flatMap(asRelease);
+    else {
+      // While GitHub refuses, this is the copy saved from its last answer.
+      const answer = await readDeploGithub(listUrl(), PAGE_READ, {
+        shrink: trimList,
+      });
+      list = ((answer.json as GitHubRelease[] | null) ?? []).flatMap(asRelease);
+      error = answer.stale ?? undefined;
+    }
   } catch (e) {
     error = e instanceof Error ? e.message : "Could not read the changelog";
   }

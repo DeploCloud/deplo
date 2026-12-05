@@ -89,17 +89,40 @@ type Declared =
 const STOP: Declared = { updateStop: true };
 
 // A mocked GitHub: the newest stable, the published releases, and what each tag's package.json declares.
+// deplo.build serves the same list when `site` is up, without the packages named in `siteMissing`.
 async function github(feed: {
   latest: string;
   published?: string[];
   listed?: string[];
   declares?: Record<string, Declared>;
+  site?: "up" | "down";
+  siteMissing?: string[];
 }): Promise<FetchCapture> {
   // A new GitHub, so nothing the last one answered is still saved.
   await pg.exec("TRUNCATE github_cache");
   const published = new Set([feed.latest, ...(feed.published ?? [])]);
   const listed = feed.listed ?? [...published];
   return captureFetch((url) => {
+    if (url.startsWith("https://deplo.build/")) {
+      if (feed.site !== "up")
+        return new Response("", { status: feed.site === "down" ? 503 : 404 });
+      return json({
+        latest: `v${feed.latest}`,
+        releases: [...new Set([...listed, ...published])].map((v) => {
+          const d = feed.declares?.[v];
+          const pkg =
+            typeof d === "number" || feed.siteMissing?.includes(v)
+              ? {}
+              : {
+                  package: {
+                    version: v,
+                    deplo: d && { agentMin: "0.4.0", ...d },
+                  },
+                };
+          return { tag_name: `v${v}`, prerelease: v.includes("-"), ...pkg };
+        }),
+      });
+    }
     const raw = url.match(
       /raw\.githubusercontent\.com\/.+\/v([^/]+)\/package\.json$/,
     );
@@ -142,6 +165,60 @@ test("below a stop the newest release requires, Update installs the stop and say
       info.stop?.reason,
       "Deplo v99.1.0 has to come after v99.0.0, so Update installs v99.0.0 first.",
     );
+  } finally {
+    capture.restore();
+  }
+});
+
+const STOP_CHAIN = {
+  latest: "99.1.0",
+  published: ["99.0.0"],
+  declares: {
+    "99.1.0": { requiresStop: "99.0.0" },
+    "99.0.0": STOP,
+  },
+};
+const asked = (capture: FetchCapture, host: string) =>
+  capture.calls.filter((c) => new URL(c.url).hostname === host).length;
+
+test("deplo.build's list answers the whole check, and GitHub is never asked", async () => {
+  const capture = await github({ ...STOP_CHAIN, site: "up" });
+  try {
+    const info = await asAdmin(getUpdateInfo);
+    assert.equal(info.latest, "v99.1.0");
+    assert.equal(info.next, "v99.0.0");
+    assert.equal(capture.calls.length, 1);
+    assert.equal(asked(capture, "deplo.build"), 1);
+  } finally {
+    capture.restore();
+  }
+});
+
+test("while deplo.build does not answer, GitHub does, and the check asks deplo.build once", async () => {
+  const capture = await github({ ...STOP_CHAIN, site: "down" });
+  try {
+    const info = await asAdmin(getUpdateInfo);
+    assert.equal(info.next, "v99.0.0");
+    assert.equal(info.error, undefined);
+    assert.equal(asked(capture, "deplo.build"), 1);
+    assert.ok(asked(capture, "api.github.com") > 0);
+  } finally {
+    capture.restore();
+  }
+});
+
+test("a package.json deplo.build could not read is read off the release's tag", async () => {
+  const capture = await github({
+    ...STOP_CHAIN,
+    site: "up",
+    siteMissing: ["99.0.0"],
+  });
+  try {
+    const info = await asAdmin(getUpdateInfo);
+    assert.equal(info.next, "v99.0.0");
+    assert.equal(info.nextIsStop, true);
+    assert.equal(asked(capture, "raw.githubusercontent.com"), 1);
+    assert.equal(asked(capture, "api.github.com"), 0);
   } finally {
     capture.restore();
   }

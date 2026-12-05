@@ -86,6 +86,42 @@ test("drafts are dropped and the running version is the one marked installed", a
   }
 });
 
+test("What changed reads deplo.build's list, without asking GitHub", async () => {
+  const capture = captureFetch((url) =>
+    url.startsWith("https://deplo.build/")
+      ? json({
+          latest: "v9.0.0",
+          releases: [
+            {
+              tag_name: "v9.0.0",
+              name: "Nine",
+              html_url: "u2",
+              body: "notes",
+              package: { version: "9.0.0" },
+            },
+            { tag_name: `v${DEPLO_VERSION}`, html_url: "u3" },
+          ],
+        })
+      : new Response("no", { status: 500 }),
+  );
+  try {
+    const { releases, error } = await asUser(ADMIN, listDeploReleases);
+    assert.equal(error, undefined);
+    assert.deepEqual(
+      releases.map((r) => [r.tag, r.body]),
+      [
+        ["v9.0.0", "notes"],
+        [`v${DEPLO_VERSION}`, ""],
+      ],
+    );
+    assert.ok(
+      capture.calls.every((c) => c.url.startsWith("https://deplo.build/")),
+    );
+  } finally {
+    capture.restore();
+  }
+});
+
 test("a refusal from GitHub is reported, not served as an empty changelog", async () => {
   const capture = captureFetch(
     () => new Response("rate limited", { status: 403 }),
