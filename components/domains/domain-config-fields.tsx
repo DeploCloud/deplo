@@ -191,6 +191,8 @@ export function advancedSummary(
     );
   }
   if (state.proxied) parts.push("behind a proxy");
+  if (state.manualEntrypoint && state.certProvider !== "none")
+    parts.push(`${state.entrypoint} entrypoint`);
   if (!state.securityHeaders) parts.push("security headers off");
   const origins = parseMiddlewares(state.corsOrigins).length;
   if (origins)
@@ -320,7 +322,11 @@ export function DomainConfigFields({
   const entrypointValue =
     noCert || !state.manualEntrypoint ? ENTRYPOINT_AUTO : state.entrypoint;
   const summary = advancedSummary(
-    autoDns ? { ...state, proxied: false } : state,
+    {
+      ...state,
+      proxied: autoDns ? false : state.proxied,
+      manualEntrypoint: tunnel ? false : state.manualEntrypoint,
+    },
     hostname,
   );
 
@@ -436,55 +442,6 @@ export function DomainConfigFields({
               <OwnCertificateNote certificate={certificate} />
             )}
           </div>
-
-          <div className="space-y-2">
-            <FieldLabel
-              htmlFor={`${idPrefix}-entrypoint`}
-              info={
-                <>
-                  The proxy entrypoint this domain binds to:{" "}
-                  <code className="font-mono">websecure</code> (:443) serves
-                  HTTPS, <code className="font-mono">web</code> (:80) serves
-                  plain HTTP. Leave it Automatic and Deplo follows the
-                  certificate. Pick <code className="font-mono">web</code> only
-                  when something in front already terminates TLS, e.g.
-                  Cloudflare in Flexible mode.
-                </>
-              }
-              docs="domains.certificates"
-            >
-              Entrypoint
-            </FieldLabel>
-            <Select
-              value={entrypointValue}
-              disabled={noCert}
-              onValueChange={(v) =>
-                v === ENTRYPOINT_AUTO
-                  ? onChange({ ...state, manualEntrypoint: false })
-                  : onChange({
-                      ...state,
-                      manualEntrypoint: true,
-                      entrypoint: v as DomainEntrypoint,
-                    })
-              }
-            >
-              <SelectTrigger id={`${idPrefix}-entrypoint`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ENTRYPOINT_AUTO}>
-                  {noCert
-                    ? "Automatic - HTTP on web (:80)"
-                    : "Automatic - HTTPS on websecure (:443)"}
-                </SelectItem>
-                {ENTRYPOINTS.map((e) => (
-                  <SelectItem key={e.value} value={e.value}>
-                    {e.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
         </FieldGroup>
       )}
 
@@ -504,22 +461,74 @@ export function DomainConfigFields({
           </AccordionTrigger>
 
           <AccordionContent className="space-y-6 pt-2 text-foreground">
-            {!managed && !autoDns && (
+            {!managed && (
               <FieldGroup icon={Waypoints} title="Proxy">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
+                {!autoDns && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
+                    <FieldLabel
+                      htmlFor={`${idPrefix}-proxied`}
+                      className="cursor-pointer font-normal"
+                      info="Turn this on when a CDN or another proxy answers for this domain. Deplo then routes it without waiting for a DNS check."
+                      docs="domains.dnsStates"
+                    >
+                      Behind a proxy
+                    </FieldLabel>
+                    <Switch
+                      id={`${idPrefix}-proxied`}
+                      checked={state.proxied}
+                      onCheckedChange={(c) => set("proxied", c)}
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-2">
                   <FieldLabel
-                    htmlFor={`${idPrefix}-proxied`}
-                    className="cursor-pointer font-normal"
-                    info="Turn this on when a CDN or another proxy answers for this domain. Deplo then routes it without waiting for a DNS check."
-                    docs="domains.dnsStates"
+                    htmlFor={`${idPrefix}-entrypoint`}
+                    info={
+                      <>
+                        The proxy entrypoint this domain binds to:{" "}
+                        <code className="font-mono">websecure</code> (:443)
+                        serves HTTPS, <code className="font-mono">web</code>{" "}
+                        (:80) serves plain HTTP. Leave it Automatic and Deplo
+                        follows the certificate. Pick{" "}
+                        <code className="font-mono">web</code> only when
+                        something in front already terminates TLS, e.g.
+                        Cloudflare in Flexible mode.
+                      </>
+                    }
+                    docs="domains.certificates"
                   >
-                    Behind a proxy
+                    Entrypoint
                   </FieldLabel>
-                  <Switch
-                    id={`${idPrefix}-proxied`}
-                    checked={state.proxied}
-                    onCheckedChange={(c) => set("proxied", c)}
-                  />
+                  <Select
+                    value={entrypointValue}
+                    disabled={noCert}
+                    onValueChange={(v) =>
+                      v === ENTRYPOINT_AUTO
+                        ? onChange({ ...state, manualEntrypoint: false })
+                        : onChange({
+                            ...state,
+                            manualEntrypoint: true,
+                            entrypoint: v as DomainEntrypoint,
+                          })
+                    }
+                  >
+                    <SelectTrigger id={`${idPrefix}-entrypoint`}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ENTRYPOINT_AUTO}>
+                        {noCert
+                          ? "Automatic - HTTP on web (:80)"
+                          : "Automatic - HTTPS on websecure (:443)"}
+                      </SelectItem>
+                      {ENTRYPOINTS.map((e) => (
+                        <SelectItem key={e.value} value={e.value}>
+                          {e.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </FieldGroup>
             )}
