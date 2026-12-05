@@ -63,6 +63,22 @@ function SimpleTooltip({
   );
 }
 
+// A disabled button takes no pointer events, so the reason hangs on a wrapper around it.
+function DisabledTip({
+  content,
+  children,
+}: {
+  content: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  if (!content) return children;
+  return (
+    <SimpleTooltip content={content}>
+      <span className="inline-flex cursor-not-allowed">{children}</span>
+    </SimpleTooltip>
+  );
+}
+
 function MenuSubTooltip({
   Sub,
   SubTrigger,
@@ -105,5 +121,6 @@ export {
   TooltipContent,
   TooltipProvider,
   SimpleTooltip,
+  DisabledTip,
   MenuSubTooltip,
 };

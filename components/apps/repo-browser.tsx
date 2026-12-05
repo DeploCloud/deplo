@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FieldLabel } from "@/components/ui/info-tip";
+import { DisabledTip } from "@/components/ui/tooltip";
 import { cn, timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
@@ -374,19 +375,23 @@ export function RepoBrowser({
             placeholder="Search repositories"
             className="pr-9 pl-9"
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
-            onClick={() => loadRepos(sourceId)}
-            disabled={wait !== null}
-            aria-label="Refresh repositories"
-          >
-            <RefreshCw
-              className={cn("size-4", loadingRepos && "animate-spin")}
-            />
-          </Button>
+          <span className="absolute top-1/2 right-1 inline-flex -translate-y-1/2">
+            <DisabledTip content={wait && githubWaitLine(wait)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground"
+                onClick={() => loadRepos(sourceId)}
+                disabled={wait !== null}
+                aria-label="Refresh repositories"
+              >
+                <RefreshCw
+                  className={cn("size-4", loadingRepos && "animate-spin")}
+                />
+              </Button>
+            </DisabledTip>
+          </span>
         </div>
         <Select
           value={visibility}

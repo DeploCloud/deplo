@@ -5,7 +5,7 @@ import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Play, Square, RefreshCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SimpleTooltip } from "@/components/ui/tooltip";
+import { DisabledTip, SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
 import {
   useLiveStatus,
@@ -95,14 +95,12 @@ export function useAppLifecycle(appId: string, serverStatus: AppStatus) {
 
 function BusyButton({ label, tip }: { label: string; tip: string }) {
   return (
-    <SimpleTooltip content={tip}>
-      <span className="inline-flex cursor-not-allowed">
-        <Button variant="outline" size="sm" disabled>
-          <Loader2 className="size-4 animate-spin" />
-          {label}
-        </Button>
-      </span>
-    </SimpleTooltip>
+    <DisabledTip content={tip}>
+      <Button variant="outline" size="sm" disabled>
+        <Loader2 className="size-4 animate-spin" />
+        {label}
+      </Button>
+    </DisabledTip>
   );
 }
 

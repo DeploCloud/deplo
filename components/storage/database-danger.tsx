@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DeleteDatabaseDialog } from "@/components/storage/delete-database-dialog";
 import { TransferDatabaseDialog } from "@/components/storage/transfer-database-dialog";
-import { SimpleTooltip } from "@/components/ui/tooltip";
+import { DisabledTip } from "@/components/ui/tooltip";
 import { needsCapability } from "@/components/apps/app-capabilities";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
@@ -63,14 +63,12 @@ export function DatabaseDanger({
               }
             />
           ) : (
-            <SimpleTooltip content={needsCapability("move_databases")}>
-              <span className="inline-flex cursor-not-allowed">
-                <Button variant="outline" size="sm" disabled>
-                  <ArrowLeftRight className="size-4" />
-                  Transfer
-                </Button>
-              </span>
-            </SimpleTooltip>
+            <DisabledTip content={needsCapability("move_databases")}>
+              <Button variant="outline" size="sm" disabled>
+                <ArrowLeftRight className="size-4" />
+                Transfer
+              </Button>
+            </DisabledTip>
           )}
         </div>
 

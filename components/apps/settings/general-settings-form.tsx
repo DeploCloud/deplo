@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldLabel } from "@/components/ui/info-tip";
+import { DisabledTip } from "@/components/ui/tooltip";
 import { AppLogo } from "@/components/shared/project-logo";
 import {
   LOGO_ACCEPT_ATTR,
@@ -26,7 +27,7 @@ import {
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
 import { formatBytes } from "@/lib/utils";
-import { tryAgainIn, useRetryAt } from "@/components/shared/live-state";
+import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { gqlAction } from "@/lib/graphql-client";
 
 export function GeneralSettingsForm({
@@ -137,20 +138,21 @@ export function GeneralSettingsForm({
                   {logo ? "Replace image" : "Upload image"}
                 </Button>
                 {detectable && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={detectFromSource}
-                    disabled={detecting || wait !== null}
-                    className="tabular-nums"
-                  >
-                    {detecting ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Wand2 className="size-4" />
-                    )}
-                    {wait ? tryAgainIn(wait) : "Detect from source"}
-                  </Button>
+                  <DisabledTip content={wait && githubWaitLine(wait)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={detectFromSource}
+                      disabled={detecting || wait !== null}
+                    >
+                      {detecting ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Wand2 className="size-4" />
+                      )}
+                      Detect from source
+                    </Button>
+                  </DisabledTip>
                 )}
                 {logo && (
                   <Button

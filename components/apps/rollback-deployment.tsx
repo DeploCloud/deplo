@@ -6,7 +6,7 @@ import { RotateCcwClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
-import { SimpleTooltip } from "@/components/ui/tooltip";
+import { DisabledTip, SimpleTooltip } from "@/components/ui/tooltip";
 import Link from "@/components/ui/link";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { gqlAction } from "@/lib/graphql-client";
@@ -172,13 +172,11 @@ export function AppRollbackButton({
   );
   if (!canBackups)
     return (
-      <SimpleTooltip content="No earlier build is kept on the server to go back to">
-        <span className="inline-flex cursor-not-allowed">
-          <Button variant="outline" size="sm" disabled>
-            {label}
-          </Button>
-        </span>
-      </SimpleTooltip>
+      <DisabledTip content="No earlier build is kept on the server to go back to">
+        <Button variant="outline" size="sm" disabled>
+          {label}
+        </Button>
+      </DisabledTip>
     );
   return (
     <SimpleTooltip content="No earlier build to go back to - restore this app from a backup instead">

@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
+import { DisabledTip } from "@/components/ui/tooltip";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
 import {
@@ -434,17 +435,18 @@ function CheckNowButton({
 }) {
   const wait = useCooldown(retryAt);
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      className="tabular-nums"
-      onClick={onClick}
-      disabled={checking || wait !== null}
-    >
-      <RefreshCw className={checking ? "size-4 animate-spin" : "size-4"} />
-      {checking ? "Checking" : wait ? tryAgainIn(wait) : "Check now"}
-    </Button>
+    <DisabledTip content={!checking && wait && tryAgainIn(wait)}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onClick}
+        disabled={checking || wait !== null}
+      >
+        <RefreshCw className={checking ? "size-4 animate-spin" : "size-4"} />
+        {checking ? "Checking" : "Check now"}
+      </Button>
+    </DisabledTip>
   );
 }
 
