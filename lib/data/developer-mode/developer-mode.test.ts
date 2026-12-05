@@ -70,9 +70,11 @@ describe("developer mode", () => {
     });
   });
 
-  test("lint runs become builds: one per commit, newest first, the title off the first line", () => {
+  test("green lint runs become builds: one per commit, newest first, the title off the first line", () => {
     const builds = devBuildsOf([
       {
+        conclusion: "success",
+
         head_sha: A,
         head_commit: {
           message: "fix: a\n\nwhy",
@@ -80,18 +82,29 @@ describe("developer mode", () => {
         },
       },
       {
+        conclusion: "success",
+
         head_sha: B,
         head_commit: { message: "feat: b", timestamp: "2026-12-01T12:00:00Z" },
       },
       {
+        conclusion: "success",
+
         head_sha: A,
         head_commit: { message: "fix: a", timestamp: "2026-12-01T10:00:00Z" },
       },
       {
+        conclusion: "success",
+
         head_sha: "main",
         head_commit: { message: "x", timestamp: "2026-12-01T13:00:00Z" },
       },
       { head_sha: C, head_commit: { message: "no date" } },
+      {
+        conclusion: "failure",
+        head_sha: "d".repeat(40),
+        head_commit: { message: "red", timestamp: "2026-12-01T14:00:00Z" },
+      },
     ]);
     assert.deepEqual(
       builds.map((b) => [b.sha, b.title]),
@@ -276,6 +289,8 @@ describe("developer mode", () => {
         ? json({
             workflow_runs: [
               {
+                conclusion: "success",
+
                 head_sha: C,
                 head_commit: {
                   message: "c",
@@ -283,6 +298,8 @@ describe("developer mode", () => {
                 },
               },
               {
+                conclusion: "success",
+
                 head_sha: B,
                 head_commit: {
                   message: "b",
@@ -290,6 +307,8 @@ describe("developer mode", () => {
                 },
               },
               {
+                conclusion: "success",
+
                 head_sha: A,
                 head_commit: {
                   message: "a",

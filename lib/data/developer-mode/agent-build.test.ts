@@ -42,6 +42,8 @@ const github = (branch: string | null) => (url: string) => {
     return json({
       workflow_runs: [
         {
+          conclusion: "success",
+
           head_sha: A,
           head_commit: { message: "fix: x", timestamp: "2026-12-03T10:00:00Z" },
         },

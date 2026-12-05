@@ -22,6 +22,7 @@ export interface DevUpdate extends DevBuild {
 
 interface LintRun {
   head_sha?: string;
+  conclusion?: string | null;
   head_commit?: { message?: string; timestamp?: string } | null;
 }
 
@@ -44,10 +45,10 @@ export async function listDevBuilds(
       signal: AbortSignal.timeout(GH_TIMEOUT_MS),
       ...init,
     });
+  // GitHub's status filter lags minutes behind a finished run, so the conclusion is read here.
   const runsQuery = new URLSearchParams({
     branch,
     event: "push",
-    status: "success",
     per_page: "30",
   });
   // A run outlives a force-push, so only a commit still on the branch counts.
@@ -78,6 +79,7 @@ export function devBuildsOf(runs: LintRun[]): DevBuild[] {
   for (const r of runs) {
     const sha = r.head_sha ?? "";
     const at = r.head_commit?.timestamp ?? "";
+    if (r.conclusion !== "success") continue;
     if (!SHA.test(sha) || seen.has(sha) || Number.isNaN(Date.parse(at)))
       continue;
     seen.add(sha);
