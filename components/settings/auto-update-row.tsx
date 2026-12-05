@@ -19,7 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
+import { FieldLabel } from "@/components/ui/info-tip";
 import {
   Select,
   SelectContent,
@@ -31,10 +31,8 @@ import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
 import { TimezonePicker } from "@/components/servers/timezone-picker";
 import { gqlAction } from "@/lib/graphql-client";
-import {
-  ChangedDot,
-  useSavedDraft,
-} from "@/components/shared/save-bar/save-bar";
+import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
+import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { describeAt, slotHours } from "@/lib/auto-updates/window";
 import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
 
@@ -79,37 +77,25 @@ export function autoUpdateLine(
   return "On.";
 }
 
-export const UPDATE_ROW =
-  "flex flex-col gap-3 border-t border-border p-5 sm:flex-row sm:items-center sm:justify-between";
-
-function RowTitle() {
-  return (
-    <p className="flex items-center gap-1.5 text-sm font-medium">
-      <Clock className="size-4 shrink-0 text-muted-foreground" />
-      <label htmlFor="auto-updates">Automatic updates</label>
-      <InfoTip
-        content="New stable versions install themselves at night, at the first of three checks where nothing is deploying or backing up."
-        docs="upgrade.automatic"
-      />
-    </p>
-  );
-}
+const ROW = {
+  icon: Clock,
+  title: "Automatic updates",
+  htmlFor: "auto-updates",
+  info: "New stable versions install themselves at night, at the first of three checks where nothing is deploying or backing up.",
+  docs: "upgrade.automatic",
+} as const;
 
 export function AutoUpdateRowSkeleton() {
   return (
-    <div className={UPDATE_ROW}>
-      <div className="min-w-0 flex-1">
-        <RowTitle />
-        <p className="mt-1 text-sm text-muted-foreground">
-          <Bone>Next check today at 03:00 (Europe/Rome).</Bone>
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
+    <SettingItem
+      {...ROW}
+      description={<Bone>Next check today at 03:00 (Europe/Rome).</Bone>}
+      control={
         <Bone box>
           <Switch checked={false} disabled aria-hidden />
         </Bone>
-      </div>
-    </div>
+      }
+    />
   );
 }
 
@@ -176,58 +162,56 @@ export function AutoUpdateRow({
   );
 
   return (
-    <div id="auto-updates-row" className={UPDATE_ROW}>
-      <div className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <RowTitle />
-          <ChangedDot show={draft.dirty} />
-        </span>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {autoUpdateLine(status, next, new Date())}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <Switch
-          id="auto-updates"
-          checked={draft.value && !blocked}
-          disabled={blocked || pending}
-          onCheckedChange={draft.set}
-        />
-        {!blocked && status.enabled && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="-mr-1 text-muted-foreground hover:text-foreground"
-                aria-label="Automatic updates options"
-                disabled={pending}
-              >
-                <MoreHorizontal className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52">
-              {canPostpone && (
-                <DropdownMenuItem onSelect={postpone}>
-                  <PauseCircle className="size-4" />
-                  Postpone one night
+    <SettingItem
+      {...ROW}
+      id="auto-updates-row"
+      changed={draft.dirty}
+      description={autoUpdateLine(status, next, new Date())}
+      control={
+        <>
+          <Switch
+            id="auto-updates"
+            checked={draft.value && !blocked}
+            disabled={blocked || pending}
+            onCheckedChange={draft.set}
+          />
+          {!blocked && status.enabled && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="-mr-1 text-muted-foreground hover:text-foreground"
+                  aria-label="Automatic updates options"
+                  disabled={pending}
+                >
+                  <MoreHorizontal className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                {canPostpone && (
+                  <DropdownMenuItem onSelect={postpone}>
+                    <PauseCircle className="size-4" />
+                    Postpone one night
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onSelect={() => setEditing(true)}>
+                  <Clock className="size-4" />
+                  Change schedule
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onSelect={() => setEditing(true)}>
-                <Clock className="size-4" />
-                Change schedule
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </>
+      }
+    >
       <ScheduleDialog
         open={editing}
         onOpenChange={setEditing}
         status={status}
         onSaved={onChanged}
       />
-    </div>
+    </SettingItem>
   );
 }
 

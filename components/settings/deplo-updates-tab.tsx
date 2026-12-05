@@ -31,15 +31,6 @@ import { shownVersion } from "./deplo-about-dialog";
 import { DEPLO_COMMIT } from "@/lib/version";
 import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
-import {
-  CanaryReleasesRow,
-  CanaryReleasesRowSkeleton,
-} from "@/components/settings/canary-releases-row";
-import {
-  AutoUpdateRow,
-  AutoUpdateRowSkeleton,
-  type AutoUpdateStatus,
-} from "./auto-update-row";
 import { UpdateLogDialog } from "./update-log-dialog";
 import {
   useRunningUpdate,
@@ -57,7 +48,7 @@ type UpdateInfo = {
   nextIsStop: boolean;
   stop: UpdateStop | null;
   manualUpdate?: string | null;
-  automatic?: AutoUpdateStatus | null;
+  automatic?: { timezone: string } | null;
   publishedAt: string | null;
   checkedAt?: string | null;
   retryAt?: string | null;
@@ -125,17 +116,7 @@ const UPDATES_QUERY = /* GraphQL */ `
       devBranch
       devNewest
       automatic {
-        enabled
-        blockedBy
-        hour
         timezone
-        timezoneSource
-        installsAt
-        nextCheckAt
-        heldReason
-        postponedUntil
-        postponedBy
-        postponedTimes
       }
     }
     deploChangelog {
@@ -163,13 +144,10 @@ type UpdatesData = {
 export function DeploUpdatesTab({
   active,
   version,
-  devBranch,
   fleet: seed,
 }: {
   active: boolean;
   version: string;
-  // The branch developer mode follows, null while off: a change reads Updates again.
-  devBranch: string | null;
   fleet: FleetSummary;
 }) {
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
@@ -187,7 +165,6 @@ export function DeploUpdatesTab({
   // Someone else's update: this page only waits for it.
   const waitOnly = updating !== null && !stalled && !updating.mine;
   const [manual, setManual] = React.useState<string | null>(null);
-  const loaded = React.useRef(false);
   const params = useSearchParams();
   const showLog = params.get("view") === "log";
   const pushedLog = React.useRef(false);
@@ -226,16 +203,11 @@ export function DeploUpdatesTab({
     return () => clearInterval(timer);
   }, [active, waiting, updating, load]);
 
-  // Developer mode's branch is set on another tab; the next visit here reads what it now offers.
+  // Developer mode and canary releases are set on Advanced: each visit reads what they now offer.
   React.useEffect(() => {
-    loaded.current = false;
-  }, [devBranch]);
-
-  React.useEffect(() => {
-    if (!active || loaded.current) return;
-    loaded.current = true;
-    void load();
-  }, [active, devBranch, load]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (active) void load();
+  }, [active, load]);
 
   async function check() {
     setChecking(true);
@@ -386,16 +358,6 @@ export function DeploUpdatesTab({
             </div>
           )}
         </CardContent>
-        {info?.automatic && !updating && (
-          <AutoUpdateRow
-            status={info.automatic}
-            next={info.updateAvailable ? info.next : null}
-            onChanged={load}
-          />
-        )}
-        {info && !updating && (
-          <CanaryReleasesRow enabled={info.canary} onChanged={load} />
-        )}
         {extras && !waitOnly && (
           <div className="space-y-3 border-t border-border p-5">
             {readFirst && <ReadFirstNotice {...readFirst} />}
@@ -656,8 +618,6 @@ export function UpdatesSkeleton() {
             </Button>
           </div>
         </CardContent>
-        <AutoUpdateRowSkeleton />
-        <CanaryReleasesRowSkeleton />
       </Card>
 
       <section className="space-y-3">

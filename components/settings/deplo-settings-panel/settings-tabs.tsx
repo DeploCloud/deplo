@@ -50,6 +50,7 @@ import { CertificatesCard } from "./certificates-card";
 import { SettingGroup } from "./setting-item";
 import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
 import { DeveloperModeGroup } from "@/components/settings/developer-mode-group";
+import { UpdateSettingsGroup } from "@/components/settings/update-settings-group";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
   MigrationsTab,
@@ -132,7 +133,6 @@ export function DeploSettingsPanel({
         <DeploUpdatesTab
           active={active === "updates"}
           version={settings.version}
-          devBranch={developerMode.enabled ? developerMode.branch : null}
           fleet={fleet}
         />
       </TabsContent>
@@ -146,6 +146,7 @@ export function DeploSettingsPanel({
         </TabsContent>
       )}
       <TabsContent value="advanced" className="space-y-8">
+        <UpdateSettingsGroup />
         <SettingGroup icon={SlidersHorizontal} title="Instance">
           <LogsRetentionCard logMaxDays={settings.logMaxDays} />
         </SettingGroup>
