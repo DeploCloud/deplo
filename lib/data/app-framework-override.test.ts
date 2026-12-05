@@ -122,7 +122,7 @@ test("the wizard reads a repository for Railpack and Detect automatically, never
     ] as const) {
       asked.length = 0;
       await asUser1(() =>
-        previewRepoFramework({ repo: "acme/web", buildMethod }),
+        previewRepoFramework({ repo: `acme/${buildMethod}`, buildMethod }),
       );
       assert.equal(asked.length > 0, reads, buildMethod);
     }
