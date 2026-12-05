@@ -36,8 +36,7 @@ const world: DnsAsk = async (servers, name, type) => {
       ? ["fise-example-com.cluster.example.com"]
       : [];
   if (servers.every((s) => ZONE_NS.includes(s)))
-    return name === "fise-example-com.cluster.example.com" &&
-      type === "AAAA"
+    return name === "fise-example-com.cluster.example.com" && type === "AAAA"
       ? MEMBERS
       : [];
   return null;

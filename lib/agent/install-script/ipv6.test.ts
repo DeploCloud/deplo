@@ -58,7 +58,7 @@ test("the installer spells an address exactly as the panel does", async () => {
     "2001:db8:0:0:1:0:0:1",
     "2001:db8::",
     "2a12:0:0:1:0:0:0:0",
-    "2001:DB8:1821:07CF:0000:0000:0000:000A",
+    "2001:0DB8:1821:07CF:0000:0000:0000:000A",
     "2001:db8:1821:7cf:1234:5678:9abc:def0",
   ];
   const out = await bash(

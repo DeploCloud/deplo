@@ -58,7 +58,10 @@ test("two Deplos on IPv6 addresses are told apart past the first colon", async (
   );
   assert.equal(
     await foreignPanel(
-      { "bootstrap.env": "DEPLO_BOOTSTRAP_URL=https://[2001:db8:dead::1]:3000\n" },
+      {
+        "bootstrap.env":
+          "DEPLO_BOOTSTRAP_URL=https://[2001:db8:dead::1]:3000\n",
+      },
       "https://[2001:db8:dead::1]/api/agent/bootstrap",
     ),
     "",
