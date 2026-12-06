@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { DeploymentEnvironmentEnum, DeploymentStatusEnum } from "../enums";
 import { AppRef, reloadApp } from "./app-object";
 import { DeploymentRef } from "./deployment-object";
 import { getAppById } from "@/lib/data/apps/listing";
@@ -130,8 +131,8 @@ builder.mutationFields((t) => ({
     args: {
       appId: t.arg.id({ required: false }),
       serverId: t.arg.id({ required: false }),
-      environment: t.arg.string({ required: false }),
-      status: t.arg.string({ required: false }),
+      environment: t.arg({ type: DeploymentEnvironmentEnum, required: false }),
+      status: t.arg({ type: DeploymentStatusEnum, required: false }),
     },
     resolve: (_r, { appId, serverId, environment, status }) =>
       cancelAllDeployments(
@@ -157,8 +158,8 @@ builder.mutationFields((t) => ({
     args: {
       appId: t.arg.id({ required: false }),
       serverId: t.arg.id({ required: false }),
-      environment: t.arg.string({ required: false }),
-      status: t.arg.string({ required: false }),
+      environment: t.arg({ type: DeploymentEnvironmentEnum, required: false }),
+      status: t.arg({ type: DeploymentStatusEnum, required: false }),
     },
     resolve: (_r, { appId, serverId, environment, status }) =>
       deleteAllDeployments(

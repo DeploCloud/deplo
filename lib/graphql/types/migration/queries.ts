@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { WorkloadKindEnum } from "../enums";
 import { RecopySourceRef } from "./data-move";
 import { ImportRunRef } from "./run-types";
 import { recopySourceFor } from "@/lib/data/migration-data/recopy";
@@ -17,11 +18,10 @@ builder.queryFields((t) => ({
     description:
       "Where a workload whose data did not come across was imported from, so the copy can be run again from its own page. Null when nothing here came from a migration.",
     args: {
-      kind: t.arg.string({ required: true }),
+      kind: t.arg({ type: WorkloadKindEnum, required: true }),
       id: t.arg.string({ required: true }),
     },
-    resolve: (_r, { kind, id }) =>
-      recopySourceFor(kind === "database" ? "database" : "app", id),
+    resolve: (_r, { kind, id }) => recopySourceFor(kind, id),
   }),
   migrationRuns: t.field({
     type: [ImportRunRef],

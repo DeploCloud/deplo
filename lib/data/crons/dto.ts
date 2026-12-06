@@ -45,7 +45,7 @@ export interface CronRunDTO {
   id: string;
   jobId: string;
   status: CronRunStatus;
-  trigger: string;
+  trigger: "schedule" | "manual";
   actor: string;
   scheduledFor: string;
   startedAt: string;
@@ -115,7 +115,7 @@ export function toRunDTO(r: typeof cronRunsTable.$inferSelect): CronRunDTO {
     id: r.id,
     jobId: r.jobId,
     status: r.status as CronRunStatus,
-    trigger: r.trigger,
+    trigger: r.trigger === "manual" ? "manual" : "schedule",
     actor: r.actor,
     scheduledFor: r.scheduledFor,
     startedAt: r.startedAt,

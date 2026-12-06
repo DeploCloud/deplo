@@ -1,10 +1,18 @@
 import { builder } from "../../builder";
+import { WorkloadKindEnum } from "../enums";
 import { MigrationOutcomeEnum, MigrationPlatformEnum } from "./enums";
 import { type MigrationInvite } from "@/lib/data/migration-import/member-invites";
 import { type ImportProjectResult } from "@/lib/data/migration-import/project-import";
 import { type RevertResultDTO } from "@/lib/data/migration-import/revert";
 import { type ImportRunDTO } from "@/lib/data/migration-import/run-queries";
 import type { ImportItemDTO } from "@/lib/data/migration-import/run-report";
+
+const MigrationRunPhaseEnum = builder.enumType("MigrationRunPhase", {
+  values: ["config", "data", "done"] as const,
+});
+const MigrationRunStatusEnum = builder.enumType("MigrationRunStatus", {
+  values: ["running", "done", "failed"] as const,
+});
 
 export const ImportItemRef = builder
   .objectRef<ImportItemDTO>("MigrationRunItem")
@@ -20,7 +28,11 @@ export const ImportItemRef = builder
         type: MigrationOutcomeEnum,
         resolve: (i) => i.outcome as never,
       }),
-      targetKind: t.exposeString("targetKind", { nullable: true }),
+      targetKind: t.field({
+        type: WorkloadKindEnum,
+        nullable: true,
+        resolve: (i) => i.targetKind as never,
+      }),
       targetId: t.exposeString("targetId", { nullable: true }),
       message: t.exposeString("message", { nullable: true }),
       blocking: t.exposeBoolean("blocking", {
@@ -88,9 +100,11 @@ export const ImportRunRef = builder
       sourceUrl: t.exposeString("sourceUrl"),
       orgName: t.exposeString("orgName", { nullable: true }),
       actor: t.exposeString("actor"),
-      status: t.exposeString("status", {
+      status: t.field({
+        type: MigrationRunStatusEnum,
         description:
           "running | done | failed. A run left open by a closed tab is failed as `Interrupted` by the next one.",
+        resolve: (x) => x.status as never,
       }),
       created: t.exposeInt("created"),
       skipped: t.exposeInt("skipped"),
@@ -105,9 +119,11 @@ export const ImportRunRef = builder
       error: t.exposeString("error", { nullable: true }),
       startedAt: t.exposeString("startedAt"),
       finishedAt: t.exposeString("finishedAt", { nullable: true }),
-      phase: t.exposeString("phase", {
+      phase: t.field({
+        type: MigrationRunPhaseEnum,
         description:
           "`config` | `data` | `done`. Which half the run is in - the two count different things, so their step numbers are not one scale.",
+        resolve: (x) => x.phase as never,
       }),
       doneSteps: t.exposeInt("doneSteps"),
       totalSteps: t.exposeInt("totalSteps"),

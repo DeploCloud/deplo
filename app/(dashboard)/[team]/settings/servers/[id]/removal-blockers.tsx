@@ -94,7 +94,7 @@ const BLOCKERS = /* GraphQL */ `
 const MOVE_OFF = /* GraphQL */ `
   mutation MoveOffServer(
     $serverId: String!
-    $kind: String!
+    $kind: WorkloadKind!
     $id: String!
     $toServerId: String!
   ) {

@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { WorkloadKindEnum } from "../enums";
 import {
   serverHostInfo,
   setServerTimezone,
@@ -85,7 +86,7 @@ const RestartedWorkloadRef = builder
   .implement({
     description: "One workload that could not be restarted, and why.",
     fields: (t) => ({
-      kind: t.exposeString("kind", { description: '"app" or "database".' }),
+      kind: t.field({ type: WorkloadKindEnum, resolve: (x) => x.kind }),
       name: t.exposeString("name"),
       error: t.string({
         nullable: true,

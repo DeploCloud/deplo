@@ -86,7 +86,7 @@ export const CRON: McpToolDef[] = [
       ...JOB_OPTIONS,
     }),
     query: /* GraphQL */ `
-      mutation McpCreateCronJob($targetId: ID!, $targetKind: String!, $input: CronJobInput!) {
+      mutation McpCreateCronJob($targetId: ID!, $targetKind: WorkloadKind!, $input: CronJobInput!) {
         createCronJob(targetId: $targetId, targetKind: $targetKind, input: $input) { ${CRON_FIELDS} }
       }
     `,
@@ -181,7 +181,7 @@ export const CRON_ADMIN: McpToolDef[] = [
     query: /* GraphQL */ `
       mutation McpSetCronEnabled(
         $targetId: ID!
-        $targetKind: String!
+        $targetKind: WorkloadKind!
         $enabled: Boolean!
       ) {
         setCronEnabled(

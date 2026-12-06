@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { GitProviderKindEnum } from "./enums";
 import { VarAuthorRef } from "./env";
 import { listActivity } from "@/lib/data/activity";
 import type { Activity, ActivityType } from "@/lib/types/activity";
@@ -40,12 +41,14 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
       nullable: true,
       resolve: (a) => a.actorUser,
     }),
-    actorProvider: t.exposeString("actorProvider", {
+    actorProvider: t.field({
+      type: GitProviderKindEnum,
       nullable: true,
       description:
         "The git host `actor` is a login on, when a webhook push wrote this " +
         "row (`github`, `gitlab`, `bitbucket`, `gitea`). Null for a person on " +
         "this instance and for an actor with no host, like `system`.",
+      resolve: (x) => x.actorProvider as never,
     }),
     appId: t.exposeID("appId", { nullable: true }),
     databaseId: t.exposeID("databaseId", { nullable: true }),

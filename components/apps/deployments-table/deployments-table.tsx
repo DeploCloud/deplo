@@ -36,8 +36,8 @@ import { DeploymentFilterBar } from "./deployment-filter-bar";
 import { PAGE_SIZE, useDeploymentFilters } from "./use-deployment-filters";
 
 const DELETE_DEPLOYMENTS = `mutation ($ids: [ID!]!) { deleteDeployments(ids: $ids) }`;
-const DELETE_ALL = `mutation ($appId: ID, $serverId: ID, $status: String) { deleteAllDeployments(appId: $appId, serverId: $serverId, status: $status) }`;
-const CANCEL_ALL = `mutation ($appId: ID, $serverId: ID, $status: String) { cancelAllDeployments(appId: $appId, serverId: $serverId, status: $status) }`;
+const DELETE_ALL = `mutation ($appId: ID, $serverId: ID, $status: DeploymentStatus) { deleteAllDeployments(appId: $appId, serverId: $serverId, status: $status) }`;
+const CANCEL_ALL = `mutation ($appId: ID, $serverId: ID, $status: DeploymentStatus) { cancelAllDeployments(appId: $appId, serverId: $serverId, status: $status) }`;
 const CANCEL_ONE = `mutation ($id: String!) { cancelDeployment(id: $id) }`;
 
 const DEPLOYMENT_SORT = {

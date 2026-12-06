@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { WorkloadKindEnum } from "../enums";
 import {
   moveOffServer,
   removeDestinationOffServer,
@@ -113,13 +114,11 @@ builder.mutationFields((t) => ({
       'Move one App or database (`kind`: "app" or "database") off a server being removed, to a server its team can use. It stays its team\'s, and the move is recorded in that team\'s Activity. Returns true.',
     args: {
       serverId: t.arg.string({ required: true }),
-      kind: t.arg.string({ required: true }),
+      kind: t.arg({ type: WorkloadKindEnum, required: true }),
       id: t.arg.string({ required: true }),
       toServerId: t.arg.string({ required: true }),
     },
     resolve: async (_r, { serverId, kind, id, toServerId }) => {
-      if (kind !== "app" && kind !== "database")
-        throw new Error('kind is "app" or "database"');
       await moveOffServer(serverId, kind, id, toServerId);
       return true;
     },

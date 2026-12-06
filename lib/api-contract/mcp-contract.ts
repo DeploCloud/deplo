@@ -44,6 +44,8 @@ export function mcpBreaks(before: McpContract, after: McpContract): string[] {
         if (is.required && !was.required) out.push(`${at} became required.`);
         if (JSON.stringify(is.type) !== JSON.stringify(was.type))
           out.push(`${at} changed type.`);
+        if (is.enum && !was.enum)
+          out.push(`${at} now accepts only listed values.`);
         for (const v of was.enum ?? [])
           if (is.enum && !is.enum.includes(v))
             out.push(`${at} no longer accepts ${JSON.stringify(v)}.`);

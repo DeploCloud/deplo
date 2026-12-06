@@ -73,7 +73,7 @@ export function useRepoFramework(input: RepoFrameworkInput): {
     const controller = new AbortController();
     const timer = setTimeout(() => {
       void gql<{ detectRepoFramework: RepoRead | null }>(
-        `query($repo: String!, $url: String, $branch: String, $installationId: String, $buildMethod: String!, $rootDirectory: String) {
+        `query($repo: String!, $url: String, $branch: String, $installationId: String, $buildMethod: BuildMethodChoice!, $rootDirectory: String) {
           detectRepoFramework(
             repo: $repo
             url: $url

@@ -138,7 +138,7 @@ export function SettingsTab({
         );
       case "role":
         return gqlAction(
-          `mutation SetServerRole($id: String!, $role: String!) { setServerRole(id: $id, role: $role) { id } }`,
+          `mutation SetServerRole($id: String!, $role: ServerRole!) { setServerRole(id: $id, role: $role) { id } }`,
           { id, role: draft.role },
         );
       case "concurrency":

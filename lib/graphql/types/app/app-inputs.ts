@@ -1,15 +1,25 @@
 import { builder } from "../../builder";
-import { DeploySourceEnum } from "../enums";
-import { MountPropagationEnum, VolumeKindEnum } from "./app-object";
+import {
+  BuildMethodChoiceEnum,
+  DeploySourceEnum,
+  GitProviderKindEnum,
+} from "../enums";
+import {
+  MountPropagationEnum,
+  PortProtocolEnum,
+  VolumeKindEnum,
+} from "./app-object";
 import type { GitRepo } from "@/lib/types/build";
+import { EnvVarTypeEnum } from "../env";
+
+const GitTriggerEnum = builder.enumType("GitTrigger", {
+  description: "Deploy on a push to the branch, or on a new tag.",
+  values: ["push", "tag"] as const,
+});
 
 const GitRepoInput = builder.inputType("GitRepoInput", {
   fields: (t) => ({
-    provider: t.string({
-      required: true,
-      description:
-        "github | gitlab | bitbucket | gitea | git. Anything else is stored as git.",
-    }),
+    provider: t.field({ type: GitProviderKindEnum, required: true }),
     url: t.string({ required: true }),
     repo: t.string({ required: true }),
     branch: t.string({ required: true }),
@@ -22,7 +32,7 @@ const GitRepoInput = builder.inputType("GitRepoInput", {
       description:
         "A git connection (any other host) that authenticates the clone and carries the push webhook.",
     }),
-    triggerType: t.string({ required: false, description: '"push" or "tag".' }),
+    triggerType: t.field({ type: GitTriggerEnum, required: false }),
     watchPaths: t.stringList({ required: false }),
     submodules: t.boolean({ required: false }),
   }),
@@ -80,11 +90,7 @@ export const BuildConfigInput = builder.inputType("BuildConfigInput", {
   description:
     "Partial build configuration; only the provided fields are changed.",
   fields: (t) => ({
-    buildMethod: t.string({
-      required: false,
-      description:
-        "auto (Deplo picks: the Dockerfile, else the compose file, else Railpack, on every deploy), railpack, dockerfile or compose.",
-    }),
+    buildMethod: t.field({ type: BuildMethodChoiceEnum, required: false }),
     rootDir: t.string({ required: false }),
     includeFilesOutsideRoot: t.boolean({ required: false }),
     skipUnchangedDeployments: t.boolean({ required: false }),
@@ -123,11 +129,12 @@ const AppEnvInput = builder.inputType("AppEnvInput", {
   fields: (t) => ({
     key: t.string({ required: true }),
     value: t.string({ required: true }),
-    type: t.string({
+    type: t.field({
+      type: EnvVarTypeEnum,
       required: false,
       description:
-        '"plain" or "secret". Omitted is plain - nothing is typed secret on ' +
-        "your behalf; a secret is write-only from the moment it lands.",
+        "Omitted is plain - nothing is typed secret on your behalf; a secret " +
+        "is write-only from the moment it lands.",
     }),
     note: t.string({
       required: false,
@@ -166,7 +173,7 @@ export const PublishedPortInput = builder.inputType("PublishedPortInput", {
     id: t.string({ required: false }),
     published: t.int({ required: true }),
     target: t.int({ required: true }),
-    protocol: t.string({ required: false }),
+    protocol: t.field({ type: PortProtocolEnum, required: false }),
   }),
 });
 

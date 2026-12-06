@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { WorkloadKindEnum } from "../enums";
 import { ConnectInputRef } from "./inputs";
 import {
   moveMigrationServiceData,
@@ -54,7 +55,10 @@ export const DataMoveServiceRef = builder
       sourceId: t.exposeString("sourceId"),
       sourceName: t.exposeString("sourceName"),
       sourceServerId: t.exposeString("sourceServerId"),
-      targetKind: t.exposeString("targetKind"),
+      targetKind: t.field({
+        type: WorkloadKindEnum,
+        resolve: (x) => x.targetKind,
+      }),
       targetId: t.exposeString("targetId"),
       targetName: t.exposeString("targetName"),
       targetServerId: t.exposeString("targetServerId"),

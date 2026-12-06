@@ -41,7 +41,7 @@ import type { CronJobDTO } from "@/lib/data/crons/dto";
 const SERVICE_INHERIT = "__default__";
 
 const CREATE = /* GraphQL */ `
-  mutation ($targetKind: String!, $targetId: ID!, $input: CronJobInput!) {
+  mutation ($targetKind: WorkloadKind!, $targetId: ID!, $input: CronJobInput!) {
     createCronJob(targetKind: $targetKind, targetId: $targetId, input: $input) {
       id
     }

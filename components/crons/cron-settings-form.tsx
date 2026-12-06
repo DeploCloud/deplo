@@ -9,7 +9,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET_ENABLED = /* GraphQL */ `
-  mutation ($targetKind: String!, $targetId: ID!, $enabled: Boolean!) {
+  mutation ($targetKind: WorkloadKind!, $targetId: ID!, $enabled: Boolean!) {
     setCronEnabled(
       targetKind: $targetKind
       targetId: $targetId

@@ -28,6 +28,10 @@ const MIGRATION_ITEM =
 const TYPED =
   "Typed instead of free-form JSON, so a wrong key or value is refused, not dropped.";
 
+const CLOSED =
+  "A closed set of values is an enum, so a typo is refused instead of stored as something else.";
+const LABELS = "A list of labels, like the field that reads them back.";
+
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
   "MCP tool cancel_deployment was removed.": MERGED,
@@ -149,4 +153,106 @@ export const BREAKS: Record<string, string> = {
   "Field Query.apiContext changed type from JSON to ApiContext.": TYPED,
   "Field Query.notificationChannels changed type from JSON to [NotificationChannel!].":
     TYPED,
+  "Argument Mutation.cancelAllDeployments(environment:) has changed type from String to DeploymentEnvironment.":
+    CLOSED,
+  "Argument Mutation.cancelAllDeployments(status:) has changed type from String to DeploymentStatus.":
+    CLOSED,
+  "Argument Mutation.createCronJob(targetKind:) has changed type from String! to WorkloadKind!.":
+    CLOSED,
+  "Argument Mutation.deleteAllDeployments(environment:) has changed type from String to DeploymentEnvironment.":
+    CLOSED,
+  "Argument Mutation.deleteAllDeployments(status:) has changed type from String to DeploymentStatus.":
+    CLOSED,
+  "Argument Mutation.moveOffServer(kind:) has changed type from String! to WorkloadKind!.":
+    CLOSED,
+  "Argument Mutation.setCronEnabled(targetKind:) has changed type from String! to WorkloadKind!.":
+    CLOSED,
+  "Argument Mutation.setServerRole(role:) has changed type from String! to ServerRole!.":
+    CLOSED,
+  "Argument Query.dataRecopySource(kind:) has changed type from String! to WorkloadKind!.":
+    CLOSED,
+  "Argument Query.detectRepoFramework(buildMethod:) has changed type from String! to BuildMethodChoice!.":
+    CLOSED,
+  "Field Activity.actorProvider changed type from String to GitProviderKind.":
+    CLOSED,
+  "Field AppEnvInput.type changed type from String to EnvVarType.": CLOSED,
+  "Field AppPreviewSettingsInput.forkPolicy changed type from String to PreviewForkPolicy.":
+    CLOSED,
+  "Field AppPreviewSettingsInput.requiredLabels changed type from String to [String!].":
+    LABELS,
+  "Field AppPreview.status changed type from String to AppPreviewStatus.":
+    CLOSED,
+  "Field AppPreviewsView.forkPolicy changed type from String to PreviewForkPolicy.":
+    CLOSED,
+  "Field AppSharedVar.scope changed type from String to SharedVarScope.":
+    CLOSED,
+  "Field BuildConfigInput.buildMethod changed type from String to BuildMethodChoice.":
+    CLOSED,
+  "Field CloneDestination.provider changed type from String to GitProviderKind.":
+    CLOSED,
+  "Field ClonedRepository.provider changed type from String to GitProviderKind.":
+    CLOSED,
+  "Field ConnectGitProviderInput.provider changed type from String! to GitConnectionProvider!.":
+    CLOSED,
+  "Field CronJobInput.overlap changed type from String to CronOverlap.": CLOSED,
+  "Field CronJobInput.shell changed type from String to CronShell.": CLOSED,
+  "Field CronJob.lastStatus changed type from String to CronRunStatus.": CLOSED,
+  "Field CronJob.overlap changed type from String to CronOverlap.": CLOSED,
+  "Field CronJob.shell changed type from String to CronShell.": CLOSED,
+  "Field CronJobsView.targetKind changed type from String to WorkloadKind.":
+    CLOSED,
+  "Field CronJob.targetKind changed type from String to WorkloadKind.": CLOSED,
+  "Field CronRun.status changed type from String to CronRunStatus.": CLOSED,
+  "Field CronRun.trigger changed type from String to CronTrigger.": CLOSED,
+  "Field Deployment.creatorProvider changed type from String to GitProviderKind.":
+    CLOSED,
+  "Field DiskWorkload.kind changed type from String to WorkloadKind.": CLOSED,
+  "Field Domain.source changed type from String to DomainSource.": CLOSED,
+  "Field Environment.kind changed type from String to EnvironmentKind.": CLOSED,
+  "Field GitConnection.provider changed type from String to GitConnectionProvider.":
+    CLOSED,
+  "Field GitRepoInput.provider changed type from String! to GitProviderKind!.":
+    CLOSED,
+  "Field GitRepoInput.triggerType changed type from String to GitTrigger.":
+    CLOSED,
+  "Field InstanceSettings.panelUrlSource changed type from String to PanelUrlSource.":
+    CLOSED,
+  "Field LogLine.level changed type from String to LogLevel.": CLOSED,
+  "Field MigrationDataService.targetKind changed type from String to WorkloadKind.":
+    CLOSED,
+  "Field MigrationRunItem.targetKind changed type from String to WorkloadKind.":
+    CLOSED,
+  "Field MigrationRun.phase changed type from String to MigrationRunPhase.":
+    CLOSED,
+  "Field MigrationRun.status changed type from String to MigrationRunStatus.":
+    CLOSED,
+  "Field PanelTunnel.status changed type from String to PanelTunnelStatus.":
+    CLOSED,
+  "Field PreviewEnvVar.type changed type from String to EnvVarType.": CLOSED,
+  "Field PublishedPortInput.protocol changed type from String to PortProtocol.":
+    CLOSED,
+  "Field PublishedPort.protocol changed type from String to PortProtocol.":
+    CLOSED,
+  "Field RestartedWorkload.kind changed type from String to WorkloadKind.":
+    CLOSED,
+  "Field SearchCron.targetKind changed type from String to WorkloadKind.":
+    CLOSED,
+  "Field SearchEnvironment.kind changed type from String to EnvironmentKind.":
+    CLOSED,
+  "Field SecuritySubject.kind changed type from String to WorkloadKind.":
+    CLOSED,
+  "Field Server.role changed type from String to ServerRole.": CLOSED,
+  "Field ServerWorkload.kind changed type from String to WorkloadKind.": CLOSED,
+  "Field Volume.type changed type from String to VolumeKind.": CLOSED,
+  "MCP tool delete_deployments input status now accepts only listed values.":
+    CLOSED,
+  "MCP tool set_app_preview_settings input forkPolicy now accepts only listed values.":
+    CLOSED,
+  "MCP tool set_app_preview_settings input requiredLabels changed type.":
+    LABELS,
+  "MCP tool update_cron_job input overlap now accepts only listed values.":
+    CLOSED,
+  "MCP tool update_cron_job input shell now accepts only listed values.":
+    CLOSED,
+  "MCP tool update_server input role now accepts only listed values.": CLOSED,
 };

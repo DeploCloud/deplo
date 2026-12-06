@@ -16,6 +16,12 @@ import type { RepoSummary } from "@/lib/git/providers/types";
 import { tokenScopesLine } from "@/lib/git/provider-access";
 import type { GitProviderId } from "@/lib/types/git";
 
+const GitConnectionProviderEnum = builder.enumType("GitConnectionProvider", {
+  description:
+    "A git host other than GitHub, which connects through the GitHub App.",
+  values: ["gitlab", "bitbucket", "gitea", "git"] as const,
+});
+
 const GitConnectionRef = builder
   .objectRef<GitConnectionDTO>("GitConnection")
   .implement({
@@ -23,8 +29,9 @@ const GitConnectionRef = builder
       "A team's stored credentials for one git host that is not GitHub. The token is never exposed.",
     fields: (t) => ({
       id: t.exposeID("id"),
-      provider: t.exposeString("provider", {
-        description: "gitlab | bitbucket | gitea | git.",
+      provider: t.field({
+        type: GitConnectionProviderEnum,
+        resolve: (c) => c.provider,
       }),
       label: t.exposeString("label"),
       baseUrl: t.exposeString("baseUrl"),
@@ -154,10 +161,7 @@ const ConnectGitProviderInputRef = builder.inputType(
   "ConnectGitProviderInput",
   {
     fields: (t) => ({
-      provider: t.string({
-        required: true,
-        description: "gitlab | bitbucket | gitea | git.",
-      }),
+      provider: t.field({ type: GitConnectionProviderEnum, required: true }),
       label: t.string({ required: true }),
       baseUrl: t.string({
         required: true,

@@ -1,5 +1,11 @@
 import { builder } from "../builder";
-import { AppStatusEnum, DatabaseTypeEnum, DomainStatusEnum } from "./enums";
+import {
+  AppStatusEnum,
+  DatabaseTypeEnum,
+  DomainStatusEnum,
+  EnvironmentKindEnum,
+  WorkloadKindEnum,
+} from "./enums";
 import { DatabaseStatusEnum } from "./database";
 import { ServerStatusEnum } from "./server/server-ref";
 import {
@@ -110,7 +116,10 @@ const SearchEnvironmentRef = builder
       id: t.exposeID("id"),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
-      kind: t.exposeString("kind"),
+      kind: t.field({
+        type: EnvironmentKindEnum,
+        resolve: (x) => x.kind as never,
+      }),
       projectId: t.exposeID("projectId"),
       projectName: t.exposeString("projectName"),
       team: t.field({ type: SearchTeamRef, resolve: (e) => e.team }),
@@ -180,7 +189,10 @@ const SearchCronRef = builder.objectRef<SearchCron>("SearchCron").implement({
     name: t.exposeString("name"),
     schedule: t.exposeString("schedule"),
     enabled: t.exposeBoolean("enabled"),
-    targetKind: t.exposeString("targetKind"),
+    targetKind: t.field({
+      type: WorkloadKindEnum,
+      resolve: (x) => x.targetKind as never,
+    }),
     targetRef: t.exposeString("targetRef", {
       description:
         "The app's SLUG or the database's ID - the deep link, either way.",

@@ -111,7 +111,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
               port: Number(form.port) || null,
               buildDrafts: form.buildDrafts,
               comment: form.comment,
-              requiredLabels: form.requiredLabels,
+              requiredLabels: form.requiredLabels.split("\n"),
             },
           },
         ),

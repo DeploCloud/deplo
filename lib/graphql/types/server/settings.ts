@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { ServerRoleEnum } from "../enums";
 import { AddressFamilyEnum, ServerRef } from "./server-ref";
 import {
   setServerAddressFamily,
@@ -54,7 +55,7 @@ builder.mutationFields((t) => ({
       'Change what a server is for: "everything", "build" or "storage". Leaving "everything" is refused while the host still has apps or databases on it. A server INSTALLED as backups-only has no Docker and stays pinned to "storage" until its install command is re-run on the host. "import" is not settable and a migration source is not convertible: the install command is the way in and the way out.',
     args: {
       id: t.arg.string({ required: true }),
-      role: t.arg.string({ required: true }),
+      role: t.arg({ type: ServerRoleEnum, required: true }),
     },
     resolve: (_r, { id, role }) => setServerRole(id, role as ServerRole),
   }),

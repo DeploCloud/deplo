@@ -610,7 +610,10 @@ export const APPS_SETTINGS: McpToolDef[] = [
         .string()
         .optional()
         .describe("Bulk: every deployment of this app."),
-      status: z.string().optional().describe("Bulk: only this status."),
+      status: z
+        .enum(["queued", "building", "ready", "error", "canceled"])
+        .optional()
+        .describe("Bulk: only this status."),
     }),
     variables: (a) => {
       if (!a.ids?.length && !a.appId)
@@ -627,7 +630,7 @@ export const APPS_SETTINGS: McpToolDef[] = [
       mutation McpDeleteDeployments(
         $ids: [ID!]!
         $appId: ID
-        $status: String
+        $status: DeploymentStatus
         $byIds: Boolean!
         $bulk: Boolean!
       ) {

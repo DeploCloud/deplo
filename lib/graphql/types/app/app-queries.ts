@@ -1,5 +1,9 @@
 import { builder } from "../../builder";
-import { DeploymentStatusEnum, DeploymentEnvironmentEnum } from "../enums";
+import {
+  BuildMethodChoiceEnum,
+  DeploymentStatusEnum,
+  DeploymentEnvironmentEnum,
+} from "../enums";
 import { AppRef } from "./app-object";
 import { DeploymentRef } from "./deployment-object";
 import {
@@ -278,10 +282,10 @@ builder.queryFields((t) => ({
           "GitHub App installation to read a private repo through. Ignored " +
           "unless it belongs to the active team.",
       }),
-      buildMethod: t.arg.string({
+      buildMethod: t.arg({
+        type: BuildMethodChoiceEnum,
         required: true,
-        description:
-          'The build method the app will use: "auto", "railpack", "dockerfile" or "compose".',
+        description: "The build method the app will use.",
       }),
       rootDirectory: t.arg.string({
         required: false,

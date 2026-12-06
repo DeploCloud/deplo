@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { GitProviderKindEnum } from "./enums";
 import {
   cloneRepository,
   githubSignInUrl,
@@ -16,8 +17,9 @@ const CloneDestinationRef = builder
       "An account or group on one of the team's git connections where Deplo can create a repository.",
     fields: (t) => ({
       key: t.exposeString("key"),
-      provider: t.exposeString("provider", {
-        description: "github | gitlab | bitbucket | gitea.",
+      provider: t.field({
+        type: GitProviderKindEnum,
+        resolve: (d) => d.provider,
       }),
       providerLabel: t.exposeString("providerLabel"),
       installationId: t.exposeString("installationId", { nullable: true }),
@@ -60,7 +62,10 @@ const ClonedRepositoryRef = builder
     description:
       "The new repository: create the app from it as from any other repository.",
     fields: (t) => ({
-      provider: t.exposeString("provider"),
+      provider: t.field({
+        type: GitProviderKindEnum,
+        resolve: (r) => r.provider,
+      }),
       fullName: t.exposeString("fullName"),
       url: t.exposeString("url"),
       branch: t.exposeString("branch"),

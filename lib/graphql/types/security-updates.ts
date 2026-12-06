@@ -1,5 +1,5 @@
 import { builder } from "../builder";
-import { DatabaseTypeEnum } from "./enums";
+import { DatabaseTypeEnum, WorkloadKindEnum } from "./enums";
 import {
   appSecurityUpdates,
   databaseSecurityUpdates,
@@ -222,7 +222,7 @@ const SecuritySubjectRef = builder
   .implement({
     description: "An app or database with security updates to apply.",
     fields: (t) => ({
-      kind: t.exposeString("kind", { description: "`app` or `database`." }),
+      kind: t.field({ type: WorkloadKindEnum, resolve: (x) => x.kind }),
       id: t.exposeID("id"),
       name: t.exposeString("name"),
       slug: t.exposeString("slug", {

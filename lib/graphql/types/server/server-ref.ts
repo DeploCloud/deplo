@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { ServerRoleEnum } from "../enums";
 import { TeamRef } from "../team";
 import { serverRole } from "@/lib/data/servers/roster";
 import { getServerTeams } from "@/lib/data/servers/team-access";
@@ -100,9 +101,10 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       description:
         "How many deployments this server runs at once (default 1 = strict per-server serialization). Deploys on other servers run in parallel; a same-app deploy never overlaps regardless. Editable via setServerDeployConcurrency (instance-admin). With a build server, the lane belongs to the BUILDER - that is where a deploy's cost is.",
     }),
-    role: t.string({
+    role: t.field({
+      type: ServerRoleEnum,
       description:
-        'What this server is for: "everything" (the default), "build" (Docker but no proxy; it compiles for other hosts and runs nothing), "storage" (no Docker; it only holds backups) or "import" (a MIGRATION SOURCE: another platform\'s host, registered by the import wizard to read its volumes, out of every deploy and build picker and swept by nothing). Only the build axis is changeable after installation; "import" is refused by setServerRole in both directions.',
+        "What this server is for: everything (the default), build (Docker but no proxy; it compiles for other hosts and runs nothing), storage (no Docker; it only holds backups) or import (a MIGRATION SOURCE: another platform's host, registered by the import wizard to read its volumes, out of every deploy and build picker and swept by nothing). Only the build axis is changeable after installation; import is refused by setServerRole in both directions.",
       resolve: (s) => serverRole(s),
     }),
     uninstallPending: t.exposeBoolean("uninstallPending", {

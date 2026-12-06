@@ -114,3 +114,26 @@ export const S3ProviderEnum = builder.enumType("S3Provider", {
 export const RegistryTypeEnum = builder.enumType("RegistryType", {
   values: ["ghcr", "dockerhub", "gitlab", "generic"] as const,
 });
+
+export const GitProviderKindEnum = builder.enumType("GitProviderKind", {
+  values: ["github", "gitlab", "bitbucket", "gitea", "git"] as const,
+});
+
+export const BuildMethodChoiceEnum = builder.enumType("BuildMethodChoice", {
+  description:
+    "auto picks on every deploy: the Dockerfile, else the compose file, else Railpack.",
+  values: ["auto", "railpack", "dockerfile", "compose"] as const,
+});
+
+export const ServerRoleEnum = builder.enumType("ServerRole", {
+  values: ["everything", "build", "storage", "import"] as const,
+});
+
+export const WorkloadKindEnum = builder.enumType("WorkloadKind", {
+  description: "An App or a managed database.",
+  values: ["app", "database"] as const,
+});
+
+export const EnvironmentKindEnum = builder.enumType("EnvironmentKind", {
+  values: ["development", "preview", "production", "custom"] as const,
+});

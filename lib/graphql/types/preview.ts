@@ -15,6 +15,26 @@ import {
   type PreviewEnvVarDTO,
 } from "@/lib/data/previews";
 import type { GithubPullRequestSummary } from "@/lib/github/app";
+import { EnvVarTypeEnum } from "./env";
+
+const AppPreviewStatusEnum = builder.enumType("AppPreviewStatus", {
+  values: [
+    "blocked",
+    "queued",
+    "building",
+    "active",
+    "error",
+    "idle",
+    "evicted",
+    "offline",
+  ] as const,
+});
+
+const ForkPolicyEnum = builder.enumType("PreviewForkPolicy", {
+  description:
+    "A pull request from a fork: never previewed, previewed once someone approves it, or always.",
+  values: ["deny", "approve", "allow"] as const,
+});
 
 export const AppPreviewRef = builder
   .objectRef<AppPreviewDTO>("AppPreview")
@@ -43,10 +63,12 @@ export const AppPreviewRef = builder
           "A fork's pull request only builds once a member with `deploy` approves it.",
       }),
       approvedSha: t.exposeString("approvedSha", { nullable: true }),
-      status: t.exposeString("status", {
+      status: t.field({
+        type: AppPreviewStatusEnum,
         description:
           "blocked | queued | building | active | error | idle | evicted | offline. " +
           "`offline`: its server stopped; the next push or a redeploy places it again.",
+        resolve: (x) => x.status,
       }),
       url: t.exposeString("url"),
       host: t.exposeString("host"),
@@ -81,7 +103,10 @@ export const AppPreviewsViewRef = builder
       baseDomain: t.exposeString("baseDomain", { nullable: true }),
       maxActive: t.exposeInt("maxActive"),
       ttlDays: t.exposeInt("ttlDays"),
-      forkPolicy: t.exposeString("forkPolicy"),
+      forkPolicy: t.field({
+        type: ForkPolicyEnum,
+        resolve: (p) => p.forkPolicy,
+      }),
       serverId: t.exposeString("serverId", { nullable: true }),
       https: t.exposeBoolean("https"),
       autoDeploy: t.exposeBoolean("autoDeploy"),
@@ -121,7 +146,7 @@ export const PreviewEnvVarRef = builder
       "the value is never projected and there is no reveal path.",
     fields: (t) => ({
       key: t.exposeString("key"),
-      type: t.exposeString("type"),
+      type: t.field({ type: EnvVarTypeEnum, resolve: (v) => v.type }),
       updatedAt: t.exposeString("updatedAt"),
     }),
   });
@@ -167,10 +192,7 @@ const PreviewSettingsInput = builder.inputType("AppPreviewSettingsInput", {
     }),
     maxActive: t.int({ required: false }),
     ttlDays: t.int({ required: false }),
-    forkPolicy: t.string({
-      required: false,
-      description: "deny | approve | allow.",
-    }),
+    forkPolicy: t.field({ type: ForkPolicyEnum, required: false }),
     serverId: t.string({
       required: false,
       description: "Where previews run. Empty ⇒ the app's own server.",
@@ -195,10 +217,9 @@ const PreviewSettingsInput = builder.inputType("AppPreviewSettingsInput", {
       required: false,
       description: "Post the preview URL as a comment on the pull request.",
     }),
-    requiredLabels: t.string({
+    requiredLabels: t.stringList({
       required: false,
-      description:
-        "Newline-separated labels a pull request must carry. Empty ⇒ no filter.",
+      description: "Labels a pull request must carry. Empty ⇒ no filter.",
     }),
   }),
 });
@@ -226,7 +247,7 @@ builder.mutationFields((t) => ({
         port: input.port,
         buildDrafts: input.buildDrafts ?? undefined,
         comment: input.comment ?? undefined,
-        requiredLabels: input.requiredLabels,
+        requiredLabels: input.requiredLabels && input.requiredLabels.join("\n"),
       });
       return true;
     },

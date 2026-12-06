@@ -17,6 +17,10 @@ import {
   type SharedVarDTO,
 } from "@/lib/data/shared-vars/team-view";
 
+const SharedVarScopeEnum = builder.enumType("SharedVarScope", {
+  values: ["teamWide", "environment", "project"] as const,
+});
+
 const SharedVarEnvironmentRef = builder
   .objectRef<SharedVarDTO["environments"][number]>("SharedVarEnvironment")
   .implement({
@@ -126,10 +130,12 @@ const AppSharedVarRef = builder
         description:
           "An availability scope (team / environment / project) covers this app.",
       }),
-      scope: t.exposeString("scope", {
+      scope: t.field({
+        type: SharedVarScopeEnum,
         nullable: true,
         description:
           "The most specific covering scope: teamWide | environment | project.",
+        resolve: (x) => x.scope,
       }),
       updatedBy: t.field({
         type: VarAuthorRef,

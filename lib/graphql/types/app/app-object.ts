@@ -23,6 +23,10 @@ export const MountPropagationEnum = builder.enumType("MountPropagation", {
   values: MOUNT_PROPAGATIONS,
 });
 
+export const PortProtocolEnum = builder.enumType("PortProtocol", {
+  values: ["tcp", "udp"] as const,
+});
+
 // An enum, not a String: an unknown value used to fall through to a managed volume, with no error.
 export const VolumeKindEnum = builder.enumType("VolumeKind", {
   description:
@@ -38,7 +42,7 @@ const VolumeRef = builder.objectRef<VolumeMount>("Volume").implement({
     "app-files bind, or a host bind mount.",
   fields: (t) => ({
     id: t.exposeID("id"),
-    type: t.string({ resolve: (v) => v.type ?? "named" }),
+    type: t.field({ type: VolumeKindEnum, resolve: (v) => v.type ?? "named" }),
     name: t.exposeString("name"),
     projectPath: t.exposeString("projectPath", { nullable: true }),
     hostPath: t.exposeString("hostPath", { nullable: true }),
@@ -73,7 +77,7 @@ const PublishedPortRef = builder
       target: t.exposeInt("target", {
         description: "The port inside the container.",
       }),
-      protocol: t.string({ resolve: (p) => p.protocol }),
+      protocol: t.field({ type: PortProtocolEnum, resolve: (p) => p.protocol }),
     }),
   });
 

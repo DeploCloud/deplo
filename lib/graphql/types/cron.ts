@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { WorkloadKindEnum } from "./enums";
 import type {
   CronJobDTO,
   CronJobsView,
@@ -21,14 +22,37 @@ import {
 } from "@/lib/data/crons/runs";
 import type { CronTargetKind } from "@/lib/types/cron";
 
+const CronShellEnum = builder.enumType("CronShell", {
+  values: ["sh", "bash"] as const,
+});
+const CronOverlapEnum = builder.enumType("CronOverlap", {
+  description: "What happens when the previous run is still going.",
+  values: ["skip", "allow"] as const,
+});
+const CronRunStatusEnum = builder.enumType("CronRunStatus", {
+  values: [
+    "running",
+    "succeeded",
+    "failed",
+    "timedout",
+    "skipped",
+    "lost",
+    "server_lost",
+  ] as const,
+});
+const CronTriggerEnum = builder.enumType("CronTrigger", {
+  values: ["schedule", "manual"] as const,
+});
+
 export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
   description:
     "A command run inside one container of an App or a Database, on a cron " +
     "schedule, in the job's own timezone. Running it produces a CronRun.",
   fields: (t) => ({
     id: t.exposeID("id"),
-    targetKind: t.exposeString("targetKind", {
-      description: "app | database.",
+    targetKind: t.field({
+      type: WorkloadKindEnum,
+      resolve: (j) => j.targetKind,
     }),
     appId: t.exposeID("appId", { nullable: true }),
     databaseId: t.exposeID("databaseId", { nullable: true }),
@@ -46,7 +70,7 @@ export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
       description:
         "IANA zone the schedule is read in. NOT UTC unless you say so.",
     }),
-    shell: t.exposeString("shell", { description: "sh | bash." }),
+    shell: t.field({ type: CronShellEnum, resolve: (j) => j.shell }),
     command: t.exposeString("command"),
     enabled: t.exposeBoolean("enabled"),
     timeoutSeconds: t.exposeInt("timeoutSeconds", {
@@ -57,15 +81,16 @@ export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
     maxAttempts: t.exposeInt("maxAttempts", {
       description: "Launches per scheduled fire. 1 means no retry.",
     }),
-    overlap: t.exposeString("overlap", {
-      description:
-        "skip | allow - what happens when the previous run is still going.",
-    }),
+    overlap: t.field({ type: CronOverlapEnum, resolve: (j) => j.overlap }),
     keepRuns: t.exposeInt("keepRuns"),
     workdir: t.exposeString("workdir", { nullable: true }),
     user: t.exposeString("user", { nullable: true }),
     lastRunAt: t.exposeString("lastRunAt", { nullable: true }),
-    lastStatus: t.exposeString("lastStatus", { nullable: true }),
+    lastStatus: t.field({
+      type: CronRunStatusEnum,
+      nullable: true,
+      resolve: (j) => j.lastStatus,
+    }),
     lastSuccessAt: t.exposeString("lastSuccessAt", {
       nullable: true,
       description:
@@ -99,16 +124,17 @@ export const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
   fields: (t) => ({
     id: t.exposeID("id"),
     jobId: t.exposeID("jobId"),
-    status: t.exposeString("status", {
+    status: t.field({
+      type: CronRunStatusEnum,
+      resolve: (r) => r.status,
       description:
-        "running | succeeded | failed | timedout | skipped | lost | server_lost. " +
         "`skipped` never started (the container was stopped, or the previous " +
         "run was still going), `lost` means the outcome is unknown - the agent " +
         "restarted mid-run - and `server_lost` means the server running it " +
         "stopped. None of the three is retried; run a lost one again with " +
         "runCronJobNow.",
     }),
-    trigger: t.exposeString("trigger", { description: "schedule | manual." }),
+    trigger: t.field({ type: CronTriggerEnum, resolve: (r) => r.trigger }),
     actor: t.exposeString("actor"),
     scheduledFor: t.exposeString("scheduledFor"),
     startedAt: t.exposeString("startedAt"),
@@ -141,7 +167,10 @@ export const CronJobsViewRef = builder
   .implement({
     description: "Everything a Cron jobs page renders in one read.",
     fields: (t) => ({
-      targetKind: t.exposeString("targetKind"),
+      targetKind: t.field({
+        type: WorkloadKindEnum,
+        resolve: (v) => v.targetKind,
+      }),
       targetId: t.exposeID("targetId"),
       enabled: t.exposeBoolean("enabled", {
         description:
@@ -191,7 +220,7 @@ const CronJobInputRef = builder.inputType("CronJobInput", {
       required: false,
       description: "IANA zone, e.g. Europe/Rome.",
     }),
-    shell: t.string({ required: false, description: "sh | bash." }),
+    shell: t.field({ type: CronShellEnum, required: false }),
     command: t.string({ required: false }),
     enabled: t.boolean({ required: false }),
     timeoutSeconds: t.int({
@@ -202,7 +231,7 @@ const CronJobInputRef = builder.inputType("CronJobInput", {
       required: false,
       description: "1 to 4. 1 means no retry.",
     }),
-    overlap: t.string({ required: false, description: "skip | allow." }),
+    overlap: t.field({ type: CronOverlapEnum, required: false }),
     keepRuns: t.int({ required: false, description: "10 to 500." }),
     workdir: t.string({ required: false }),
     user: t.string({ required: false }),
@@ -254,10 +283,7 @@ builder.mutationFields((t) => ({
       "Turn cron jobs on or off for one target. Off stops the schedule and keeps " +
       "the jobs; runs already in flight are left to finish.",
     args: {
-      targetKind: t.arg.string({
-        required: true,
-        description: "app | database.",
-      }),
+      targetKind: t.arg({ type: WorkloadKindEnum, required: true }),
       targetId: t.arg.id({ required: true }),
       enabled: t.arg.boolean({ required: true }),
     },
@@ -274,10 +300,7 @@ builder.mutationFields((t) => ({
     type: CronJobRef,
     authScopes: cronScope,
     args: {
-      targetKind: t.arg.string({
-        required: true,
-        description: "app | database.",
-      }),
+      targetKind: t.arg({ type: WorkloadKindEnum, required: true }),
       targetId: t.arg.id({ required: true }),
       input: t.arg({ type: CronJobInputRef, required: true }),
     },

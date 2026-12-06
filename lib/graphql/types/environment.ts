@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { EnvironmentKindEnum } from "./enums";
 import {
   listEnvironmentsForProject,
   createEnvironment,
@@ -21,7 +22,10 @@ export const EnvironmentRef = builder
       projectId: t.exposeID("projectId"),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
-      kind: t.exposeString("kind"),
+      kind: t.field({
+        type: EnvironmentKindEnum,
+        resolve: (x) => x.kind,
+      }),
       gitBranch: t.exposeString("gitBranch"),
       isDefault: t.exposeBoolean("isDefault"),
       position: t.exposeInt("position"),

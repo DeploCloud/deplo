@@ -2,8 +2,9 @@ import { builder } from "../../builder";
 import { VarAuthorRef } from "../env";
 import {
   CommitSignatureEnum,
-  DeploymentStatusEnum,
   DeploymentEnvironmentEnum,
+  DeploymentStatusEnum,
+  GitProviderKindEnum,
 } from "../enums";
 import {
   getLogs,
@@ -13,10 +14,17 @@ import { rollbackModeFor } from "@/lib/data/deployments/rollback";
 import { screenshotCapturedAt } from "@/lib/data/deployments/screenshot";
 import type { Deployment, LogLine } from "@/lib/types/deployment";
 
+const LogLevelEnum = builder.enumType("LogLevel", {
+  values: ["info", "warn", "error", "debug", "command", "success"] as const,
+});
+
 const LogLineRef = builder.objectRef<LogLine>("LogLine").implement({
   fields: (t) => ({
     ts: t.exposeString("ts"),
-    level: t.exposeString("level"),
+    level: t.field({
+      type: LogLevelEnum,
+      resolve: (x) => x.level,
+    }),
     text: t.exposeString("text"),
   }),
 });
@@ -89,12 +97,14 @@ export const DeploymentRef = builder
         nullable: true,
         resolve: (d) => d.creatorUser,
       }),
-      creatorProvider: t.exposeString("creatorProvider", {
+      creatorProvider: t.field({
+        type: GitProviderKindEnum,
         nullable: true,
         description:
           "The git host `creator` is a login on, when a webhook push started " +
           "this build (`github`, `gitlab`, `bitbucket`, `gitea`). Null when " +
           "somebody on this instance ran it.",
+        resolve: (x) => x.creatorProvider as never,
       }),
       rollbackOf: t.exposeID("rollbackOf", {
         nullable: true,

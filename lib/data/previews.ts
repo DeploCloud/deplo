@@ -456,7 +456,7 @@ export async function writeAppPreviewSettings(
 
 export interface PreviewEnvVarDTO {
   key: string;
-  type: string;
+  type: "plain" | "secret";
   updatedAt: string;
 }
 
@@ -474,7 +474,10 @@ export const listPreviewEnvVars = cache(
       .from(appPreviewEnvVarsTable)
       .where(eq(appPreviewEnvVarsTable.appId, appId))
       .orderBy(asc(appPreviewEnvVarsTable.key));
-    return rows;
+    return rows.map((r) => ({
+      ...r,
+      type: r.type === "secret" ? "secret" : "plain",
+    }));
   },
 );
 

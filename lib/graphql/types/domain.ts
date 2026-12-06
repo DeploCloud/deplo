@@ -15,6 +15,10 @@ import { rerouteApp } from "@/lib/deploy/build/reroute";
 import { isRoutableDomain } from "@/lib/deploy/cloudflare";
 import type { Domain } from "@/lib/types/domain";
 
+const DomainSourceEnum = builder.enumType("DomainSource", {
+  values: ["auto", "custom", "redirect"] as const,
+});
+
 const CertProviderEnum = builder.enumType("CertProvider", {
   values: ["letsencrypt", "cloudflare", "none", "custom"] as const,
 });
@@ -61,7 +65,11 @@ export const DomainRef = builder.objectRef<DomainRow>("Domain").implement({
         "its www / non-www pair), or null when it serves the app itself.",
     }),
     ssl: t.exposeBoolean("ssl"),
-    source: t.exposeString("source", { nullable: true }),
+    source: t.field({
+      type: DomainSourceEnum,
+      nullable: true,
+      resolve: (d) => d.source,
+    }),
     port: t.exposeInt("port", { nullable: true }),
     entrypoint: t.field({
       type: DomainEntrypointEnum,

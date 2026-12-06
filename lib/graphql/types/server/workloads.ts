@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { WorkloadKindEnum } from "../enums";
 import {
   listServerWorkloads,
   type ServerWorkload,
@@ -36,7 +37,7 @@ const ServerWorkloadRef = builder
       "An app or database placed on a server, with its live status and usage.",
     fields: (t) => ({
       id: t.exposeID("id"),
-      kind: t.exposeString("kind", { description: '"app" or "database".' }),
+      kind: t.field({ type: WorkloadKindEnum, resolve: (x) => x.kind }),
       name: t.exposeString("name"),
       logo: t.exposeString("logo", { nullable: true }),
       logoTone: t.exposeString("logoTone", { nullable: true }),
@@ -85,7 +86,7 @@ const DiskWorkloadRef = builder
     description: "An app or database and the bytes its data keeps on disk.",
     fields: (t) => ({
       id: t.exposeID("id"),
-      kind: t.exposeString("kind", { description: '"app" or "database".' }),
+      kind: t.field({ type: WorkloadKindEnum, resolve: (x) => x.kind }),
       name: t.exposeString("name"),
       logo: t.exposeString("logo", { nullable: true }),
       logoTone: t.exposeString("logoTone", { nullable: true }),

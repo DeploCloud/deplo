@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { gql, gqlAction } from "@/lib/graphql-client";
 
 const SOURCE = /* GraphQL */ `
-  query DataRecopySource($kind: String!, $id: String!) {
+  query DataRecopySource($kind: WorkloadKind!, $id: String!) {
     dataRecopySource(kind: $kind, id: $id) {
       runId
       sourceUrl

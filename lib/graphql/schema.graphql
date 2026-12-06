@@ -32,7 +32,7 @@ type Activity {
   """
   The git host `actor` is a login on, when a webhook push wrote this row (`github`, `gitlab`, `bitbucket`, `gitea`). Null for a person on this instance and for an actor with no host, like `system`.
   """
-  actorProvider: String
+  actorProvider: GitProviderKind
   actorUser: VarAuthor
   actorUserId: ID
   appId: ID
@@ -353,9 +353,9 @@ input AppEnvInput {
   note: String
 
   """
-  "plain" or "secret". Omitted is plain - nothing is typed secret on your behalf; a secret is write-only from the moment it lands.
+  Omitted is plain - nothing is typed secret on your behalf; a secret is write-only from the moment it lands.
   """
-  type: String
+  type: EnvVarType
   value: String!
 }
 
@@ -420,7 +420,7 @@ type AppPreview {
   """
   blocked | queued | building | active | error | idle | evicted | offline. `offline`: its server stopped; the next push or a redeploy places it again.
   """
-  status: String
+  status: AppPreviewStatus
   title: String
   updatedAt: String
   url: String
@@ -441,9 +441,7 @@ input AppPreviewSettingsInput {
   """Post the preview URL as a comment on the pull request."""
   comment: Boolean
   enabled: Boolean
-
-  """deny | approve | allow."""
-  forkPolicy: String
+  forkPolicy: PreviewForkPolicy
 
   """Serve previews over HTTPS. Needs a preview domain."""
   https: Boolean
@@ -452,12 +450,23 @@ input AppPreviewSettingsInput {
   """Container port. Empty ⇒ the app's build port."""
   port: Int
 
-  """Newline-separated labels a pull request must carry. Empty ⇒ no filter."""
-  requiredLabels: String
+  """Labels a pull request must carry. Empty ⇒ no filter."""
+  requiredLabels: [String!]
 
   """Where previews run. Empty ⇒ the app's own server."""
   serverId: String
   ttlDays: Int
+}
+
+enum AppPreviewStatus {
+  active
+  blocked
+  building
+  error
+  evicted
+  idle
+  offline
+  queued
 }
 
 """
@@ -473,7 +482,7 @@ type AppPreviewsView {
   buildDrafts: Boolean
   comment: Boolean
   enabled: Boolean
-  forkPolicy: String
+  forkPolicy: PreviewForkPolicy
   githubSettingsUrl: String
   https: Boolean
   maxActive: Int
@@ -532,7 +541,7 @@ type AppSharedVar {
   note: String
 
   """The most specific covering scope: teamWide | environment | project."""
-  scope: String
+  scope: SharedVarScope
   targets: [EnvTarget!]
   type: EnvVarType
   updatedAt: String
@@ -874,11 +883,7 @@ input BuildConfigInput {
   """
   buildCache: Boolean
   buildCommand: String
-
-  """
-  auto (Deplo picks: the Dockerfile, else the compose file, else Railpack, on every deploy), railpack, dockerfile or compose.
-  """
-  buildMethod: String
+  buildMethod: BuildMethodChoice
   includeFilesOutsideRoot: Boolean
   installCommand: String
   outputDir: String
@@ -888,6 +893,16 @@ input BuildConfigInput {
   settings: BuildMethodSettingsInput
   skipUnchangedDeployments: Boolean
   startCommand: String
+}
+
+"""
+auto picks on every deploy: the Dockerfile, else the compose file, else Railpack.
+"""
+enum BuildMethodChoice {
+  auto
+  compose
+  dockerfile
+  railpack
 }
 
 """The options of the chosen build method; the others are ignored."""
@@ -1110,9 +1125,7 @@ type CloneDestination {
   """Pass it back as cloneRepository's owner."""
   ownerId: String
   personal: Boolean
-
-  """github | gitlab | bitbucket | gitea."""
-  provider: String
+  provider: GitProviderKind
   providerLabel: String
 
   """Where to grant the missing GitHub App permissions."""
@@ -1159,7 +1172,7 @@ type ClonedRepository {
 
   """The port the app answers on, when its framework says."""
   port: Int
-  provider: String
+  provider: GitProviderKind
 
   """
   A production start command, when the project's own `start` runs a development server.
@@ -1205,9 +1218,7 @@ input ConnectGitProviderInput {
   """
   baseUrl: String!
   label: String!
-
-  """gitlab | bitbucket | gitea | git."""
-  provider: String!
+  provider: GitConnectionProvider!
 
   """Access token. Write-only."""
   token: String!
@@ -1548,7 +1559,7 @@ type CronJob {
   id: ID
   keepRuns: Int
   lastRunAt: String
-  lastStatus: String
+  lastStatus: CronRunStatus
 
   """
   The last time it actually worked. Separate from lastRunAt so a job quietly skipped for a week (its container is stopped) is visible.
@@ -1563,9 +1574,7 @@ type CronJob {
   Computed, never stored, from the clock of whoever asked. Null while the job is disabled. It is a snapshot, not a countdown: re-read it rather than letting an old answer age into the past.
   """
   nextRunAt: String
-
-  """skip | allow - what happens when the previous run is still going."""
-  overlap: String
+  overlap: CronOverlap
 
   """
   A run of this job is in flight. Not the same as lastStatus, which is written when a run SETTLES and so never says `running`.
@@ -1579,12 +1588,8 @@ type CronJob {
   Compose service to run in. Null means the target's own container - the only possibility for a database. Never a container name: a redeploy mints new ones, so it is resolved live before every attempt.
   """
   service: String
-
-  """sh | bash."""
-  shell: String
-
-  """app | database."""
-  targetKind: String
+  shell: CronShell
+  targetKind: WorkloadKind
 
   """
   Per ATTEMPT - it is the agent's exec deadline. timeout x attempts is capped at 24 hours.
@@ -1627,18 +1632,14 @@ input CronJobInput {
   """1 to 4. 1 means no retry."""
   maxAttempts: Int
   name: String
-
-  """skip | allow."""
-  overlap: String
+  overlap: CronOverlap
 
   """5-field cron."""
   schedule: String
 
   """Empty ⇒ the target's own container."""
   service: String
-
-  """sh | bash."""
-  shell: String
+  shell: CronShell
 
   """Per attempt, 1s to 24h."""
   timeoutSeconds: Int
@@ -1665,7 +1666,13 @@ type CronJobsView {
   """Compose services a job can target. Empty for a database."""
   services: [String!]
   targetId: ID
-  targetKind: String
+  targetKind: WorkloadKind
+}
+
+"""What happens when the previous run is still going."""
+enum CronOverlap {
+  allow
+  skip
 }
 
 """One scheduled fire of a cron job, retries included."""
@@ -1691,16 +1698,34 @@ type CronRun {
   startedAt: String
 
   """
-  running | succeeded | failed | timedout | skipped | lost | server_lost. `skipped` never started (the container was stopped, or the previous run was still going), `lost` means the outcome is unknown - the agent restarted mid-run - and `server_lost` means the server running it stopped. None of the three is retried; run a lost one again with runCronJobNow.
+  `skipped` never started (the container was stopped, or the previous run was still going), `lost` means the outcome is unknown - the agent restarted mid-run - and `server_lost` means the server running it stopped. None of the three is retried; run a lost one again with runCronJobNow.
   """
-  status: String
+  status: CronRunStatus
   stderr: String
 
   """Last 16 KiB - the tail."""
   stdout: String
+  trigger: CronTrigger
+}
 
-  """schedule | manual."""
-  trigger: String
+enum CronRunStatus {
+  failed
+  lost
+  running
+  server_lost
+  skipped
+  succeeded
+  timedout
+}
+
+enum CronShell {
+  bash
+  sh
+}
+
+enum CronTrigger {
+  manual
+  schedule
 }
 
 """
@@ -2375,7 +2400,7 @@ type Deployment {
   """
   The git host `creator` is a login on, when a webhook push started this build (`github`, `gitlab`, `bitbucket`, `gitea`). Null when somebody on this instance ran it.
   """
-  creatorProvider: String
+  creatorProvider: GitProviderKind
   creatorUser: VarAuthor
 
   """
@@ -2516,9 +2541,7 @@ type DiskWorkload {
   engine: String
   href: String
   id: ID
-
-  """"app" or "database"."""
-  kind: String
+  kind: WorkloadKind
   logo: String
   logoTone: String
   name: String
@@ -2610,7 +2633,7 @@ type Domain {
   securityHeaders: Boolean
   service: String
   serviceName: String
-  source: String
+  source: DomainSource
   ssl: Boolean
 
   """
@@ -2683,6 +2706,12 @@ input DomainPatchInput {
   """
   tunnel: Boolean
   www: DomainWwwRedirect
+}
+
+enum DomainSource {
+  auto
+  custom
+  redirect
 }
 
 """A custom domain's DNS verification state."""
@@ -2822,12 +2851,19 @@ type Environment {
   gitBranch: String
   id: ID
   isDefault: Boolean
-  kind: String
+  kind: EnvironmentKind
   name: String
   position: Int
   projectId: ID
   slug: String
   updatedAt: String
+}
+
+enum EnvironmentKind {
+  custom
+  development
+  preview
+  production
 }
 
 input ExecConsoleInput {
@@ -3056,11 +3092,17 @@ type GitConnection {
   id: ID
   label: String
   lastCheckedAt: String
-
-  """gitlab | bitbucket | gitea | git."""
-  provider: String
+  provider: GitConnectionProvider
   tokenExpiresAt: String
   username: String
+}
+
+"""A git host other than GitHub, which connects through the GitHub App."""
+enum GitConnectionProvider {
+  bitbucket
+  git
+  gitea
+  gitlab
 }
 
 """A git host Deplo can connect to, other than GitHub (beta)."""
@@ -3080,6 +3122,14 @@ type GitProvider {
   tokenScopes: String
 }
 
+enum GitProviderKind {
+  bitbucket
+  git
+  gitea
+  github
+  gitlab
+}
+
 input GitRepoInput {
   branch: String!
 
@@ -3090,16 +3140,10 @@ input GitRepoInput {
 
   """A GitHub App installation that authenticates the clone."""
   installationId: String
-
-  """
-  github | gitlab | bitbucket | gitea | git. Anything else is stored as git.
-  """
-  provider: String!
+  provider: GitProviderKind!
   repo: String!
   submodules: Boolean
-
-  """"push" or "tag"."""
-  triggerType: String
+  triggerType: GitTrigger
   url: String!
   watchPaths: [String!]
 }
@@ -3112,6 +3156,12 @@ type GitRepoSummary {
   private: Boolean
   updatedAt: String
   url: String
+}
+
+"""Deploy on a push to the branch, or on a new tag."""
+enum GitTrigger {
+  push
+  tag
 }
 
 """A GitHub App connected to a team (no secrets exposed)."""
@@ -3298,7 +3348,7 @@ type InstanceSettings {
   """
   `stored` (set here), `environment` (DEPLO_PUBLIC_URL, set at install time) or `request` (derived from the browser's own host, which is a guess).
   """
-  panelUrlSource: String
+  panelUrlSource: PanelUrlSource
   storedPanelUrl: String
 
   """When the last Usage report left, or null when none ever has."""
@@ -3321,8 +3371,17 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://
 """
 scalar JSON @specifiedBy(url: "http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
 
+enum LogLevel {
+  command
+  debug
+  error
+  info
+  success
+  warn
+}
+
 type LogLine {
-  level: String
+  level: LogLevel
   text: String
   ts: String
 }
@@ -3451,7 +3510,7 @@ type MigrationDataService {
   sourceReachable: Boolean
   sourceServerId: String
   targetId: String
-  targetKind: String
+  targetKind: WorkloadKind
   targetName: String
   targetServerId: String
   volumes: [MigrationDataVolume!]
@@ -3763,7 +3822,7 @@ type MigrationRun {
   """
   `config` | `data` | `done`. Which half the run is in - the two count different things, so their step numbers are not one scale.
   """
-  phase: String
+  phase: MigrationRunPhase
 
   """Which product this run read. Decided once, when it connected."""
   platform: MigrationPlatform
@@ -3779,7 +3838,7 @@ type MigrationRun {
   """
   running | done | failed. A run left open by a closed tab is failed as `Interrupted` by the next one.
   """
-  status: String
+  status: MigrationRunStatus
   stepLabel: String
 
   """
@@ -3813,7 +3872,19 @@ type MigrationRunItem {
   sourceKind: String
   sourceName: String
   targetId: String
-  targetKind: String
+  targetKind: WorkloadKind
+}
+
+enum MigrationRunPhase {
+  config
+  data
+  done
+}
+
+enum MigrationRunStatus {
+  done
+  failed
+  running
 }
 
 input MigrationRunTargetInput {
@@ -3996,7 +4067,7 @@ type Mutation {
   """
   Cancel every in-progress deployment (queued/building) for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. Terminal deployments are left. Returns how many builds were stopped.
   """
-  cancelAllDeployments(appId: ID, environment: String, serverId: ID, status: String): Int
+  cancelAllDeployments(appId: ID, environment: DeploymentEnvironment, serverId: ID, status: DeploymentStatus): Int
 
   """
   Stop a backup that is running: the record settles as canceled and the dump is aborted on the host it runs on. Returns false when it had already finished.
@@ -4108,13 +4179,7 @@ type Mutation {
 
   """Create a backup schedule. Returns true."""
   createBackup(input: CreateBackupInput!): Boolean
-  createCronJob(
-    input: CronJobInput!
-    targetId: ID!
-
-    """app | database."""
-    targetKind: String!
-  ): CronJob
+  createCronJob(input: CronJobInput!, targetId: ID!, targetKind: WorkloadKind!): CronJob
   createDatabase(input: CreateDatabaseInput!): Database
 
   """
@@ -4155,7 +4220,7 @@ type Mutation {
   """
   Delete every finished deployment for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. In-progress deployments are left. Returns how many were deleted.
   """
-  deleteAllDeployments(appId: ID, environment: String, serverId: ID, status: String): Int
+  deleteAllDeployments(appId: ID, environment: DeploymentEnvironment, serverId: ID, status: DeploymentStatus): Int
 
   """
   Delete the app. Returns as soon as the deletion is RECORDED - from that moment the app is refused by every gate and gone from the product, and the stack teardown finishes on the host behind the response. Its stored backups are deleted first; if one cannot be, nothing is deleted.
@@ -4475,7 +4540,7 @@ type Mutation {
   """
   Move one App or database (`kind`: "app" or "database") off a server being removed, to a server its team can use. It stays its team's, and the move is recorded in that team's Activity. Returns true.
   """
-  moveOffServer(id: String!, kind: String!, serverId: String!, toServerId: String!): Boolean
+  moveOffServer(id: String!, kind: WorkloadKind!, serverId: String!, toServerId: String!): Boolean
 
   """
   Resolve the panel's own hostname and classify it the way a custom domain is classified: `valid` when its A or AAAA records point at this host and none points elsewhere, `cloudflare` when they are Cloudflare's anycast addresses and the origin cannot be read from DNS, `misconfigured` when it answers with something else, `pending` when it does not resolve, and `unknown` when there is nothing to check (a bare IP, or no host address on record). A mutation despite writing nothing, for the same reason panelHttps is one: it leaves the process.
@@ -4951,13 +5016,7 @@ type Mutation {
   """
   Turn cron jobs on or off for one target. Off stops the schedule and keeps the jobs; runs already in flight are left to finish.
   """
-  setCronEnabled(
-    enabled: Boolean!
-    targetId: ID!
-
-    """app | database."""
-    targetKind: String!
-  ): Boolean
+  setCronEnabled(enabled: Boolean!, targetId: ID!, targetKind: WorkloadKind!): Boolean
 
   """
   Replace the database's config files (whole set - an omitted file is removed) and APPLY them: the files are written next to the stack and the container is recreated, unlike the image/command overrides beside them. A path inside the engine's data directory is refused.
@@ -5096,7 +5155,7 @@ type Mutation {
   """
   Change what a server is for: "everything", "build" or "storage". Leaving "everything" is refused while the host still has apps or databases on it. A server INSTALLED as backups-only has no Docker and stays pinned to "storage" until its install command is re-run on the host. "import" is not settable and a migration source is not convertible: the install command is the way in and the way out.
   """
-  setServerRole(id: String!, role: String!): Server
+  setServerRole(id: String!, role: ServerRole!): Server
 
   """
   Set a server's team access. allTeams: true makes it available to every team; false restricts it to teamIds. Blocked (clear error) when a team that still has apps or databases on the server would lose access.
@@ -5646,7 +5705,7 @@ type PanelTunnel {
   """
   What Cloudflare says, live: `healthy`, `degraded`, `down`, `inactive` (never connected), or `unknown` when it could not be asked. Null while the tunnel is off.
   """
-  status: String
+  status: PanelTunnelStatus
 
   """
   Why a tunnel cannot be turned on here: the server running Deplo is not added, or its proxy is not one Deplo installed.
@@ -5657,6 +5716,20 @@ type PanelTunnel {
   Something the change just made could not finish, such as deleting the old tunnel in Cloudflare.
   """
   warning: String
+}
+
+enum PanelTunnelStatus {
+  degraded
+  down
+  healthy
+  inactive
+  unknown
+}
+
+enum PanelUrlSource {
+  environment
+  request
+  stored
 }
 
 """
@@ -5685,13 +5758,27 @@ enum PasskeyKind {
   synced
 }
 
+enum PortProtocol {
+  tcp
+  udp
+}
+
 """
 A preview-only variable override. Write-only, like every stored secret: the value is never projected and there is no reveal path.
 """
 type PreviewEnvVar {
   key: String
-  type: String
+  type: EnvVarType
   updatedAt: String
+}
+
+"""
+A pull request from a fork: never previewed, previewed once someone approves it, or always.
+"""
+enum PreviewForkPolicy {
+  allow
+  approve
+  deny
 }
 
 """
@@ -5717,7 +5804,7 @@ A host port an app publishes, for what the proxy cannot route - a game server, a
 """
 type PublishedPort {
   id: ID
-  protocol: String
+  protocol: PortProtocol
 
   """The port on the host."""
   published: Int
@@ -5729,7 +5816,7 @@ type PublishedPort {
 """A host port an app publishes."""
 input PublishedPortInput {
   id: String
-  protocol: String
+  protocol: PortProtocol
   published: Int!
   target: Int!
 }
@@ -5903,7 +5990,7 @@ type Query {
   """
   Where a workload whose data did not come across was imported from, so the copy can be run again from its own page. Null when nothing here came from a migration.
   """
-  dataRecopySource(id: String!, kind: String!): MigrationRecopySource
+  dataRecopySource(id: String!, kind: WorkloadKind!): MigrationRecopySource
   database(id: String!): Database
 
   """Which apps a database is connected to, and which it could be."""
@@ -5994,10 +6081,8 @@ type Query {
     """Branch to read; empty ⇒ the repository's default branch."""
     branch: String
 
-    """
-    The build method the app will use: "auto", "railpack", "dockerfile" or "compose".
-    """
-    buildMethod: String!
+    """The build method the app will use."""
+    buildMethod: BuildMethodChoice!
 
     """
     GitHub App installation to read a private repo through. Ignored unless it belongs to the active team.
@@ -6508,9 +6593,7 @@ input ResourceLimitsInput {
 type RestartedWorkload {
   """The failure, verbatim from the host."""
   error: String
-
-  """"app" or "database"."""
-  kind: String
+  kind: WorkloadKind
   name: String
 }
 
@@ -6672,7 +6755,7 @@ type SearchCron {
   id: ID
   name: String
   schedule: String
-  targetKind: String
+  targetKind: WorkloadKind
   targetName: String
 
   """The app's SLUG or the database's ID - the deep link, either way."""
@@ -6703,7 +6786,7 @@ type SearchDomain {
 """An environment a search matched, with the project it is in."""
 type SearchEnvironment {
   id: ID
-  kind: String
+  kind: EnvironmentKind
   name: String
   projectId: ID
   projectName: String
@@ -6835,9 +6918,7 @@ type SecuritySubject {
   databaseType: DatabaseType
   exploited: Int
   id: ID
-
-  """`app` or `database`."""
-  kind: String
+  kind: WorkloadKind
   logo: String
   logoTone: String
   name: String
@@ -7087,9 +7168,9 @@ type Server {
   provisioned: Boolean
 
   """
-  What this server is for: "everything" (the default), "build" (Docker but no proxy; it compiles for other hosts and runs nothing), "storage" (no Docker; it only holds backups) or "import" (a MIGRATION SOURCE: another platform's host, registered by the import wizard to read its volumes, out of every deploy and build picker and swept by nothing). Only the build axis is changeable after installation; "import" is refused by setServerRole in both directions.
+  What this server is for: everything (the default), build (Docker but no proxy; it compiles for other hosts and runs nothing), storage (no Docker; it only holds backups) or import (a MIGRATION SOURCE: another platform's host, registered by the import wizard to read its volumes, out of every deploy and build picker and swept by nothing). Only the build axis is changeable after installation; import is refused by setServerRole in both directions.
   """
-  role: String
+  role: ServerRole
   status: ServerStatus
 
   """
@@ -7426,6 +7507,13 @@ type ServerRestartReport {
   skipped: Int
 }
 
+enum ServerRole {
+  build
+  everything
+  import
+  storage
+}
+
 enum ServerStatus {
   error
   offline
@@ -7471,9 +7559,7 @@ type ServerWorkload {
   """Its page, or null when the viewer is not in the owning team."""
   href: String
   id: ID
-
-  """"app" or "database"."""
-  kind: String
+  kind: WorkloadKind
   logo: String
   logoTone: String
   memUsed: Float
@@ -7566,6 +7652,12 @@ type SharedVarProject {
   id: ID
   name: String
   slug: String
+}
+
+enum SharedVarScope {
+  environment
+  project
+  teamWide
 }
 
 input ShellLabelInput {
@@ -8211,7 +8303,7 @@ type Volume {
   propagation: MountPropagation
   readOnly: Boolean
   service: String
-  type: String
+  type: VolumeKind
 }
 
 """A persistent volume mounted into an app."""
@@ -8253,4 +8345,10 @@ type WorkloadContainer {
 
   """Docker's state: "running", "restarting", "exited", ..."""
   state: String
+}
+
+"""An App or a managed database."""
+enum WorkloadKind {
+  app
+  database
 }

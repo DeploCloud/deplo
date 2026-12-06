@@ -35,3 +35,11 @@ test("breaks.ts lists only what really breaks", () => {
     [],
   );
 });
+
+test("a free-text MCP input that becomes a list of values is a break", () => {
+  const input = { required: false, type: "string" };
+  assert.deepEqual(
+    mcpBreaks({ t: { x: input } }, { t: { x: { ...input, enum: ["a"] } } }),
+    ["MCP tool t input x now accepts only listed values."],
+  );
+});

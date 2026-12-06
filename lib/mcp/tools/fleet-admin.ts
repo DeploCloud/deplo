@@ -70,7 +70,7 @@ export const FLEET: McpToolDef[] = [
     idempotent: true,
     input: z.object({
       serverId,
-      role: z.string().optional(),
+      role: z.enum(["everything", "build", "storage"]).optional(),
       allTeams: z.boolean().optional(),
       teamIds: z.array(z.string()).optional(),
       buildFallback: z.boolean().optional(),
@@ -91,7 +91,7 @@ export const FLEET: McpToolDef[] = [
     }),
     variables: (a) => ({
       id: a.serverId,
-      role: a.role ?? "",
+      role: a.role ?? "everything",
       teams: {
         serverId: a.serverId,
         allTeams: a.allTeams ?? false,
@@ -113,7 +113,7 @@ export const FLEET: McpToolDef[] = [
     query: /* GraphQL */ `
       mutation McpUpdateServer(
         $id: String!
-        $role: String!
+        $role: ServerRole!
         $teams: SetServerTeamsInput!
         $buildFallback: Boolean
         $family: AddressFamily

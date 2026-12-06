@@ -37,6 +37,13 @@ import {
   type UsageReportPreview,
 } from "@/lib/data/usage-report";
 
+const PanelTunnelStatusEnum = builder.enumType("PanelTunnelStatus", {
+  values: ["healthy", "degraded", "down", "inactive", "unknown"] as const,
+});
+const PanelUrlSourceEnum = builder.enumType("PanelUrlSource", {
+  values: ["stored", "environment", "request"] as const,
+});
+
 const InstanceSettingsRef = builder
   .objectRef<InstanceSettings>("InstanceSettings")
   .implement({
@@ -64,9 +71,11 @@ const InstanceSettingsRef = builder
         description:
           "When the last Usage report left, or null when none ever has.",
       }),
-      panelUrlSource: t.exposeString("panelUrlSource", {
+      panelUrlSource: t.field({
+        type: PanelUrlSourceEnum,
         description:
           "`stored` (set here), `environment` (DEPLO_PUBLIC_URL, set at install time) or `request` (derived from the browser's own host, which is a guess).",
+        resolve: (x) => x.panelUrlSource,
       }),
       storedPanelUrl: t.exposeString("storedPanelUrl", { nullable: true }),
       panelFallbackUrl: t.exposeString("panelFallbackUrl", {
@@ -228,10 +237,12 @@ const PanelTunnelRef = builder.objectRef<PanelTunnel>("PanelTunnel").implement({
   fields: (t) => ({
     enabled: t.exposeBoolean("enabled"),
     hostname: t.exposeString("hostname", { nullable: true }),
-    status: t.exposeString("status", {
+    status: t.field({
+      type: PanelTunnelStatusEnum,
       nullable: true,
       description:
         "What Cloudflare says, live: `healthy`, `degraded`, `down`, `inactive` (never connected), or `unknown` when it could not be asked. Null while the tunnel is off.",
+      resolve: (x) => x.status,
     }),
     connections: t.exposeInt("connections", {
       description:
