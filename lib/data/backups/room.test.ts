@@ -39,6 +39,7 @@ const hello = async () => ({
   ],
 });
 
+let storeChecks = 0;
 function fleet(free: number, total: number) {
   const source = {
     hello,
@@ -49,13 +50,16 @@ function fleet(free: number, total: number) {
   const sink = {
     hello,
     close() {},
-    storeCheck: async () => ({
-      ok: true,
-      error: "",
-      freeBytes: free,
-      totalBytes: total,
-      root: "/var/lib/deplo-agent/backups",
-    }),
+    storeCheck: async () => (
+      storeChecks++,
+      {
+        ok: true,
+        error: "",
+        freeBytes: free,
+        totalBytes: total,
+        root: "/var/lib/deplo-agent/backups",
+      }
+    ),
   } as unknown as AgentConnection;
   __setAgentConnectorForTest(async (id) =>
     id === "srv_src" ? source : id === "srv_dst" ? sink : null,
@@ -100,4 +104,16 @@ test("a backup that fits with a tenth of the disk to spare starts", async () => 
 test("a bucket has no disk to fill", async () => {
   fleet(0, 14 * GiB);
   assert.equal(await roomForBackup(creds("s3"), app, "prj_b2g"), null);
+});
+
+// A custom folder is set up by the store check, so a first backup of unknown size still runs it.
+test("a backup of unknown size still checks its folder first", async () => {
+  fleet(5 * GiB, 14 * GiB);
+  storeChecks = 0;
+  const empty = {
+    ...app,
+    project: { slug: "lab-b2g", volumeNames: [] } as never,
+  };
+  assert.equal(await roomForBackup(creds("server"), empty, "prj_b2g"), null);
+  assert.equal(storeChecks, 1);
 });

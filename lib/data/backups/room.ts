@@ -50,7 +50,7 @@ async function expectedBytes(
 
 /**
  * A backup never fills a disk: it starts only when what it will write leaves a tenth of its destination
- * server's disk free. Returns why it does not start, or null.
+ * server's disk free. Returns why it does not start, or null. Every server destination is checked first.
  */
 export async function roomForBackup(
   creds: DestinationWithSecrets,
@@ -60,16 +60,16 @@ export async function roomForBackup(
   const dest = creds.destination;
   if (dest.kind !== "server") return null;
   const need = await expectedBytes(target, targetId);
-  if (need <= 0) return null;
   const serverId = destinationServerId(dest, target.serverId);
   const conn = await connectBackupAgent(serverId, { store: true });
   let check: Awaited<ReturnType<typeof conn.storeCheck>>;
   try {
+    // Even with no size to weigh: the check is what sets up a folder Deplo has not written to yet.
     check = await conn.storeCheck(storeTargetFor(dest, ""));
   } finally {
     conn.close();
   }
-  if (!check.ok || check.totalBytes <= 0) return null;
+  if (need <= 0 || !check.ok || check.totalBytes <= 0) return null;
   if (check.freeBytes - need >= check.totalBytes / 10) return null;
   const name =
     (await getServerById(serverId))?.name ?? "The destination server";
