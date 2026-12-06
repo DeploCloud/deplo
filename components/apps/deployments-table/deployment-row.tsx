@@ -4,15 +4,10 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 import { useRouter, useTeamSlug } from "@/lib/nav";
 import { withTeam } from "@/lib/team-path";
-import {
-  GitBranch,
-  GitPullRequest,
-  Hammer,
-  RotateCcwClock,
-} from "lucide-react";
+import { GitBranch, Hammer } from "lucide-react";
 import { DeploymentCreator } from "@/components/apps/deployment-creator";
+import { DeploymentTags } from "@/components/apps/deployment-tags";
 import { AppLogo } from "@/components/shared/project-logo";
-import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -59,6 +54,7 @@ export interface DeploymentRow {
   canRollback?: boolean;
   rollbackRebuilds?: boolean;
   rollbackOf?: string | null;
+  redeploy?: boolean;
   appMigrating?: boolean;
 }
 
@@ -159,28 +155,11 @@ export function DeploymentTableRow({
               className="font-mono text-xs text-muted-foreground"
             />
           </Bone>
-          {d.prNumber ? (
-            <SimpleTooltip content={`Built for pull request #${d.prNumber}`}>
-              <Badge
-                variant="outline"
-                className="gap-1 px-1.5 py-0 text-xs font-normal"
-              >
-                <GitPullRequest className="size-3" />
-                {d.prNumber}
-              </Badge>
-            </SimpleTooltip>
-          ) : null}
-          {d.rollbackOf ? (
-            <SimpleTooltip content="This deployment put the app back on an earlier build">
-              <Badge
-                variant="outline"
-                className="gap-1 px-1.5 py-0 text-xs font-normal"
-              >
-                <RotateCcwClock className="size-3" />
-                Rollback
-              </Badge>
-            </SimpleTooltip>
-          ) : null}
+          <DeploymentTags
+            prNumber={d.prNumber}
+            rollbackOf={d.rollbackOf}
+            redeploy={d.redeploy}
+          />
         </span>
       </TableCell>
 

@@ -67,7 +67,11 @@ export default async function AppOverview(
         canConfigure={canConfigure}
       />
 
-      <RecentDeployments slug={slug} deployments={deployments} />
+      <RecentDeployments
+        slug={slug}
+        deployments={deployments}
+        currentId={prod?.id}
+      />
     </div>
   );
 }

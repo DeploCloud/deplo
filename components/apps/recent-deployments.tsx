@@ -1,9 +1,11 @@
 import Link from "@/components/ui/link";
-import { ArrowRight, GitBranch, GitPullRequest } from "lucide-react";
+import { ArrowRight, GitBranch } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Bone, Skeleton } from "@/components/ui/skeleton";
-import { StatusDot } from "@/components/shared/status-badge";
+import { Bone } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { DeploymentTags } from "@/components/apps/deployment-tags";
+import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
 import { EmptyState } from "@/components/shared/empty-state";
 import { CommitLink } from "@/components/apps/commit-link";
 import { titleClass } from "@/components/shared/page-header";
@@ -34,18 +36,23 @@ function Section({
   );
 }
 
-// The App overview's four latest deployments.
+// The App overview's four latest deployments, canceled builds left to the full list.
 export function RecentDeployments({
   slug,
   deployments,
+  currentId,
 }: {
   slug: string;
   deployments: DeploymentRow[];
+  currentId?: string;
 }) {
+  const recent = withRedeployMessages(deployments)
+    .filter((d) => d.status !== "canceled")
+    .slice(0, 4);
   return (
     <Section
       seeAll={
-        deployments.length > 4 && (
+        deployments.length > recent.length && (
           <Button
             variant="ghost"
             size="sm"
@@ -68,47 +75,50 @@ export function RecentDeployments({
           description="Deploy this app and every build lands here, with its logs."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border">
-          {deployments.slice(0, 4).map((d) => (
-            <Link
-              key={d.id}
-              href={`/apps/${slug}/deployments/${d.id}`}
-              className={`${ROW} cursor-pointer hover:bg-surface`}
-            >
-              <StatusDot status={d.status} />
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-1 text-sm font-medium">
-                  {d.commitMessage}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <CommitLink
-                    sha={d.commitSha}
-                    url={d.commitUrl}
-                    signature={d.commitSignature}
-                    className="font-mono"
-                  />
-                  <GitBranch className="size-3" />
-                  {d.branch}
-                </p>
-              </div>
-              {d.prNumber != null && (
-                <Badge
-                  variant="outline"
-                  className="hidden gap-1 font-normal sm:inline-flex"
-                >
-                  <GitPullRequest className="size-3" />
-                  {d.prNumber}
-                </Badge>
-              )}
-              <span className="hidden text-xs text-muted-foreground sm:inline">
-                {formatBuildDuration(d.buildDurationMs)}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {timeAgoShort(d.createdAt)}
-              </span>
-            </Link>
-          ))}
-        </div>
+        recent.length > 0 && (
+          <div className="overflow-hidden rounded-xl border border-border">
+            {recent.map((d) => (
+              <Link
+                key={d.id}
+                href={`/apps/${slug}/deployments/${d.id}`}
+                className={`${ROW} cursor-pointer hover:bg-surface`}
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <span className="line-clamp-1">{d.commitMessage}</span>
+                    {d.id === currentId && (
+                      <Badge variant="outline" className="shrink-0">
+                        Current
+                      </Badge>
+                    )}
+                  </p>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <CommitLink
+                      sha={d.commitSha}
+                      url={d.commitUrl}
+                      signature={d.commitSignature}
+                      className="font-mono"
+                    />
+                    <GitBranch className="size-3" />
+                    {d.branch}
+                    <DeploymentTags
+                      prNumber={d.prNumber}
+                      rollbackOf={d.rollbackOf}
+                      redeploy={d.redeploy}
+                    />
+                  </p>
+                </div>
+                <span className="hidden text-xs text-muted-foreground sm:inline">
+                  {formatBuildDuration(d.buildDurationMs)}
+                </span>
+                <StatusBadge status={d.status} />
+                <span className="text-xs text-muted-foreground">
+                  {timeAgoShort(d.createdAt)}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )
       )}
     </Section>
   );
@@ -129,7 +139,6 @@ export function RecentDeploymentsSkeleton() {
       <div className="overflow-hidden rounded-xl border border-border">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className={ROW}>
-            <Skeleton className="size-2.5 shrink-0 rounded-full" />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-1 text-sm font-medium">
                 <Bone>Commit message of the build</Bone>
@@ -141,6 +150,9 @@ export function RecentDeploymentsSkeleton() {
             <span className="hidden text-xs text-muted-foreground sm:inline">
               <Bone>1m 30s</Bone>
             </span>
+            <Bone box>
+              <StatusBadge status="ready" />
+            </Bone>
             <span className="text-xs text-muted-foreground">
               <Bone>2d ago</Bone>
             </span>

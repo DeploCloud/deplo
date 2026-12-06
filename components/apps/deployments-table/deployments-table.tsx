@@ -27,6 +27,7 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
+import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
 import {
   IN_PROGRESS,
   STATUS_LABELS,
@@ -56,7 +57,7 @@ const DEPLOYMENT_SORT = {
 };
 
 export function DeploymentsTable({
-  deployments,
+  deployments: rows,
   header,
   actions,
   showApp = false,
@@ -78,6 +79,7 @@ export function DeploymentsTable({
   loading?: boolean;
   complete?: boolean;
 }) {
+  const deployments = React.useMemo(() => withRedeployMessages(rows), [rows]);
   const router = useRouter();
   const path = useFlatPathname();
   const search = useSearchParams();

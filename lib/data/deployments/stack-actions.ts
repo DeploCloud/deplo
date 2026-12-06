@@ -9,7 +9,7 @@ import { rerouteApp } from "../../deploy/build/reroute";
 import { destroyStack } from "../../deploy/build/stack-lifecycle";
 import { loadDeployment, appInTeam, appSourceInTeam } from "../app-graph-load";
 import { requireAppCapability } from "../node-access";
-import type { DeploySource } from "../../types/app";
+import { REDEPLOY_MESSAGE } from "../../deploy/redeploy-message";
 import type { Deployment } from "../../types/deployment";
 
 export async function reloadApp(
@@ -26,14 +26,6 @@ export async function reloadApp(
     await recordActivity("app", `Reloaded routing`, user.name, appId);
   return result;
 }
-
-const REDEPLOY_MESSAGE: Record<DeploySource, string> = {
-  github: "Redeploy of latest commit",
-  git: "Redeploy of latest commit",
-  "docker-image": "Redeploy of latest image",
-  upload: "Redeploy of the uploaded archive",
-  compose: "Redeploy of the compose stack",
-};
 
 export async function redeploy(
   appId: string,
