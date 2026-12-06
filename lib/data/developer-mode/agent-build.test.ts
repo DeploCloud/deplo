@@ -33,12 +33,12 @@ const SUM = "f".repeat(64);
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 
-// The agent's repository: `branch` has one commit with a green lint run, any other is missing.
+// The agent's repository: `branch` has one commit with green lint and CI runs, any other is missing.
 const github = (branch: string | null) => (url: string) => {
   if (url.includes("/releases/download/"))
     return new Response(`${SUM}  deplo-agent-linux-amd64\n`);
   if (!branch || !url.includes(`=${branch}`)) return json({}, 404);
-  if (url.includes("/lint.yml/runs"))
+  if (/\/(lint|ci)\.yml\/runs/.test(url))
     return json({
       workflow_runs: [
         {

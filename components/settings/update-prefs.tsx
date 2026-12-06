@@ -33,7 +33,7 @@ type Step = { canary: boolean } | { developer: boolean };
 const CHANNEL_LINE: Record<Channel, string> = {
   stable: "Only stable versions show up as updates.",
   canary: "Every new version shows up, before it is marked stable.",
-  developer: "The newest commits that pass lint show up too.",
+  developer: "The newest commits that pass every check show up too.",
 };
 
 const CHANNEL_ROW = {

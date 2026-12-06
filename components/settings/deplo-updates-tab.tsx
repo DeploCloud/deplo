@@ -647,10 +647,11 @@ function devLine(
   commit: string,
 ) {
   const you = `You're on ${shownVersion(version)}`;
-  if (!newest) return `${you}. No commit of ${branch} has passed lint yet.`;
+  if (!newest)
+    return `${you}. No commit of ${branch} has passed every check yet.`;
   if (newest === commit)
-    return `${you}, the newest commit of ${branch} that passed lint.`;
-  return `${you}, newer than every commit of ${branch} that passed lint.`;
+    return `${you}, the newest commit of ${branch} that passed every check.`;
+  return `${you}, newer than every commit of ${branch} that passed every check.`;
 }
 
 export function UpdatesSkeleton() {

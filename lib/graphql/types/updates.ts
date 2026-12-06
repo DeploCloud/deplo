@@ -193,7 +193,7 @@ const DeveloperModeRef = builder
   .objectRef<DeveloperMode>("DeveloperMode")
   .implement({
     description:
-      "Developer mode: Updates also offers the newest commits of a branch that pass lint.",
+      "Developer mode: Updates also offers the newest commits of a branch that pass lint and CI.",
     fields: (t) => ({
       enabled: t.exposeBoolean("enabled"),
       branch: t.exposeString("branch"),

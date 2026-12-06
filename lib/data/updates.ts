@@ -75,7 +75,7 @@ export interface UpdateInfo {
   canary: boolean;
   /** Developer mode's newest commit, when it is newer than `next`. Never installed by itself. */
   dev: DevUpdate | null;
-  /** The branch developer mode follows, and its newest commit that passed lint; null while it is off. */
+  /** The branch developer mode follows, and its newest commit that passed lint and CI; null while it is off. */
   devBranch: string | null;
   devNewest: string | null;
   error?: string;

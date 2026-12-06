@@ -44,7 +44,7 @@ export const instanceSettings = pgTable("instance_settings", {
   agentRolloutBy: text("agent_rollout_by"),
   // Offer canary (pre-release) versions of Deplo as updates. Never installs one by itself.
   canaryReleases: boolean("canary_releases").notNull().default(false),
-  // Developer mode: also offer the newest commits of this branch that pass lint, built on the host.
+  // Developer mode: also offer the newest commits of this branch that pass lint and CI, built on the host.
   devMode: boolean("dev_mode").notNull().default(false),
   devModeBranch: text("dev_mode_branch").notNull().default("main"),
   // https://deplo.build/docs/operations/update#automatic-updates

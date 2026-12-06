@@ -9,7 +9,7 @@ import {
 import { readDeclarationAt } from "../update-stops/declaration";
 import { stopPassed } from "../update-stops/passed";
 
-/** A commit of the followed branch whose lint run passed: what developer mode can install. */
+/** A commit of the followed branch whose lint and tests passed: what developer mode can install. */
 export interface DevBuild {
   sha: string;
   title: string;
@@ -32,7 +32,7 @@ interface LintRun {
 
 const SHA = /^[0-9a-f]{40}$/;
 
-/** The branch's commits that passed lint, newest first, and the order of every commit on it. */
+/** The branch's commits that passed lint and tests, newest first, and the order of every commit on it. */
 export interface DevBranch {
   builds: DevBuild[];
   order: string[];
@@ -70,11 +70,17 @@ export async function listDevBuilds(
   });
   // A run outlives a force-push, so only a commit still on the branch counts.
   let runs: DeploAnswer<LintRun[]>;
+  let tested: DeploAnswer<LintRun[]>;
   let commits: DeploAnswer<string[]>;
   try {
-    [runs, commits] = await Promise.all([
+    [runs, tested, commits] = await Promise.all([
       readDeploGithub(
         `${api}/actions/workflows/lint.yml/runs?${runsQuery}`,
+        read,
+        { shrink: trimRuns },
+      ),
+      readDeploGithub(
+        `${api}/actions/workflows/ci.yml/runs?${runsQuery}`,
         read,
         { shrink: trimRuns },
       ),
@@ -89,24 +95,27 @@ export async function listDevBuilds(
       error: e instanceof Error ? e.message : "Could not read the commits",
     };
   }
-  if (runs.status === 404 || commits.status === 404)
+  if (runs.status === 404 || tested.status === 404 || commits.status === 404)
     return { builds: [], order: [] };
   const order = commits.json ?? [];
-  const lint = runs.json ?? [];
   // Branch order, not dates: a commit can carry a date older than the one before it.
-  const builds = devBuildsOf(lint)
+  const builds = devBuildsOf(runs.json ?? [], tested.json ?? [])
     .filter((b) => order.includes(b.sha))
     .sort((a, b) => order.indexOf(a.sha) - order.indexOf(b.sha));
   return { builds, order };
 }
 
-export function devBuildsOf(runs: LintRun[]): DevBuild[] {
+/** Green lint runs whose commit's CI (tests, types, audit) passed too: a red suite never reaches a panel. */
+export function devBuildsOf(runs: LintRun[], tested: LintRun[]): DevBuild[] {
+  const passed = new Set(
+    tested.filter((r) => r.conclusion === "success").map((r) => r.head_sha),
+  );
   const seen = new Set<string>();
   const builds: DevBuild[] = [];
   for (const r of runs) {
     const sha = r.head_sha ?? "";
     const at = r.head_commit?.timestamp ?? "";
-    if (r.conclusion !== "success") continue;
+    if (r.conclusion !== "success" || !passed.has(sha)) continue;
     if (!SHA.test(sha) || seen.has(sha) || Number.isNaN(Date.parse(at)))
       continue;
     seen.add(sha);

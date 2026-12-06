@@ -219,15 +219,15 @@ test("developer mode says what it found on its branch when there is nothing newe
     }).line;
   assert.equal(
     dev("a".repeat(40)),
-    "You're on v0.4.0, the newest commit of canary that passed lint.",
+    "You're on v0.4.0, the newest commit of canary that passed every check.",
   );
   assert.equal(
     dev(null),
-    "You're on v0.4.0. No commit of canary has passed lint yet.",
+    "You're on v0.4.0. No commit of canary has passed every check yet.",
   );
   assert.equal(
     dev("b".repeat(40)),
-    "You're on v0.4.0, newer than every commit of canary that passed lint.",
+    "You're on v0.4.0, newer than every commit of canary that passed every check.",
   );
 });
 

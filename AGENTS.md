@@ -214,7 +214,7 @@ file**; widening an allowlist there is a decision to state in the commit, never 
 - **CI is `.github/workflows/ci.yml`** - tests, `tsc --noEmit` and `bun audit
 --audit-level=high` on every push to any branch and every PR, plus a weekly audit run so a
   newly-published advisory turns the repo red on its own. **Lint is `lint.yml`**, never skipped:
-  its green runs on a branch are the commits developer mode offers as updates. The tests job must keep `DEPLO_DATABASE_URL` **unset** (the
+  a commit green on it and on `ci.yml` is one developer mode offers as an update. The tests job must keep `DEPLO_DATABASE_URL` **unset** (the
   suite is pglite in-process; a real URL makes the lease/scheduler tests bind to it and fail).
   The types job runs **`bunx next typegen` first**: `PageProps` / `LayoutProps` / `RouteContext`
   are GENERATED globals under `.next/types` (which `tsconfig.json` includes), so they exist on

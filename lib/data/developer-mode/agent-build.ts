@@ -51,7 +51,7 @@ export function __resetDevAgentForTest(devBuild = DEPLO_DEV_BUILD): void {
 const agentDir = () => path.join(dataDir(), "agent-dev");
 
 /**
- * The server agent of developer mode's branch, built once per boot from its newest commit with a green lint run.
+ * The server agent of developer mode's branch, built once per boot from its newest commit whose lint and tests passed.
  * Null while it builds; the pin when the branch is not in the agent's repository or developer mode is off.
  */
 export async function fleetAgentRelease(): Promise<AgentRelease | null> {

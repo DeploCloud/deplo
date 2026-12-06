@@ -2595,7 +2595,7 @@ type DevUpdate {
 }
 
 """
-Developer mode: Updates also offers the newest commits of a branch that pass lint.
+Developer mode: Updates also offers the newest commits of a branch that pass lint and CI.
 """
 type DeveloperMode {
   branch: String
