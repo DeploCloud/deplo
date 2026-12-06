@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./motion.css";
+@import "../components/shared/confetti-burst.css";
 @import "../components/iso/styles/motion.css";
 @import "../components/iso/styles/apps.css";
 @import "../components/iso/styles/settings.css";
