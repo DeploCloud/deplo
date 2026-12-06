@@ -43,6 +43,11 @@ export const AppBackupsLockedArt = art(
   [app(X(0)), crate(X(2.4), { icon: Archive }), lock(1.5, 1)],
 );
 
+export const AppPreviewsLockedArt = art(
+  "An app and the preview a pull request makes, behind a padlock",
+  [app(X(0)), app(X(2.4), { ghost: true, body: rows(2, true) }), lock(1.5, 1)],
+);
+
 export const AppCronLockedArt = art("An app and its clock behind a padlock", [
   app(X(0)),
   disc(X(2.5), 0.5, Clock),

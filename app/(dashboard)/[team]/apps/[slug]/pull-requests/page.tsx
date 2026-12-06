@@ -4,6 +4,7 @@ import Link from "@/components/ui/link";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listAppPreviews } from "@/lib/data/previews";
 import { hasCapability } from "@/lib/membership";
+import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
@@ -19,6 +20,7 @@ import {
 } from "@/components/apps/previews/previews-unavailable";
 import { previewSecurityCounts } from "@/lib/data/security-updates/read";
 import { NoPreviewsArt, PrNoGithubAppArt } from "@/components/art/apps";
+import { AppPreviewsLockedArt } from "@/components/art/access";
 
 export const metadata = { title: "Pull requests" };
 
@@ -28,14 +30,22 @@ export default async function AppPullRequestsPage(
   const { slug } = await props.params;
   const app = await getAppBySlug(slug);
   if (!app) notFound();
-  const [view, canDeploy, canManageGit] = await Promise.all([
+  if (!(await hasAppCapability(app.id, "manage_previews"))) {
+    return (
+      <EmptyState
+        graphic={<AppPreviewsLockedArt />}
+        title="No access to pull requests"
+        docs="roles.floorCeiling"
+        description="You don't have permission to see this app's pull request previews. Ask a team admin for the “Manage pull request previews” permission."
+      />
+    );
+  }
+  const [view, canManageGit] = await Promise.all([
     listAppPreviews(app.id),
-    hasCapability("manage_previews"),
     hasCapability("manage_git"),
   ]);
 
   const deployButton =
-    canDeploy &&
     view.unavailable !== "not-github" &&
     view.unavailable !== "no-installation" ? (
       <DeployPullRequestDialog appId={app.id} repoBranch={view.branch} />
@@ -105,7 +115,7 @@ export default async function AppPullRequestsPage(
               ...p,
               securityUpdates: previewSecurity.get(p.id),
             }))}
-            canDeploy={canDeploy}
+            canDeploy
             maxActive={view.maxActive}
           />
         ))}
