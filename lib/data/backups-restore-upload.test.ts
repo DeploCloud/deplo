@@ -15,6 +15,7 @@ import {
   USER_1,
 } from "./identity-test-helpers";
 import { seedApp, seedServer } from "./app-graph-test-helpers";
+import { hasPendingLock, holdKeyedLock } from "./keyed-mutex";
 import { seedDatabase, TRUNCATE_BACKUPS } from "./backup-test-helpers";
 import {
   prepareUploadRestore,
@@ -253,6 +254,27 @@ test("a refusal releases the lock, so the next attempt is judged on its own", as
       ),
     /not an app backup/,
   );
+});
+
+// A restore and a deploy of one app must never overlap: the deploy would start it on a half-written volume.
+test("an upload restore is refused while the app is busy, and frees the app when refused", async () => {
+  const release = await holdKeyedLock("app-lifecycle:prj_1");
+  const upload = (body: Buffer) =>
+    asUser1(() =>
+      prepareUploadRestore({
+        kind: "app",
+        targetId: "prj_1",
+        recoveryKey: "",
+        body: bodyOf(body),
+      }),
+    );
+  await assert.rejects(upload(appArtifact()), /busy with a deploy/);
+  release();
+  await new Promise((r) => setImmediate(r));
+
+  await assert.rejects(upload(databaseArtifact()), /not an app backup/);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(hasPendingLock("app-lifecycle:prj_1"), false);
 });
 
 test("an app with no stack on its host refuses an uploaded archive", () => {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { withKeyedLock, hasPendingLock } from "./keyed-mutex";
+import { withKeyedLock, hasPendingLock, holdKeyedLock } from "./keyed-mutex";
 
 function deferred<T = void>() {
   let resolve!: (v: T) => void;
@@ -119,4 +119,15 @@ test("a key contended again after draining still serializes", async () => {
   a.resolve();
   await Promise.all([p1, p2]);
   assert.deepEqual(order, ["a:start", "a:end", "b"]);
+});
+
+test("a held lock keeps the next holder out until it is released", async () => {
+  const release = await holdKeyedLock("stream");
+  let ran = false;
+  const next = withKeyedLock("stream", async () => void (ran = true));
+  await tick();
+  assert.equal(ran, false);
+  release();
+  await next;
+  assert.equal(ran, true);
 });

@@ -25,6 +25,16 @@ export function withKeyedLock<T>(
   return run;
 }
 
+/** Takes the lock and hands back its release, for work that ends outside one call (a streamed restore). */
+export function holdKeyedLock(key: string): Promise<() => void> {
+  return new Promise((held) => {
+    void withKeyedLock(
+      key,
+      () => new Promise<void>((release) => held(release)),
+    );
+  });
+}
+
 export function hasPendingLock(key: string): boolean {
   return chains.has(key);
 }

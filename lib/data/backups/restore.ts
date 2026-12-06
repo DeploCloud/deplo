@@ -50,7 +50,9 @@ export async function restoreBackup(runId: string): Promise<void> {
   const withLifecycleLock = async <T>(fn: () => Promise<T>): Promise<T> =>
     run.targetKind === "app" && run.appId
       ? withKeyedLock(`app-lifecycle:${run.appId}`, fn)
-      : fn();
+      : run.databaseId
+        ? withKeyedLock(run.databaseId, fn)
+        : fn();
   let target!: Awaited<ReturnType<typeof resolveTarget>>;
   await withLifecycleLock(async () => {
     target = await resolveTarget(

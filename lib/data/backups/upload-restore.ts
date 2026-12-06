@@ -8,6 +8,8 @@ import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { openUploadRestore } from "../backup-transport";
 import { SNIFF_HEAD_BYTES, sniffArtifact } from "../../backups/artifact-sniff";
+import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget, type ResolvedTarget } from "./target-descriptor";
 import type { RestoreEvent } from "../../agent/gen/agent";
@@ -41,7 +43,15 @@ export async function prepareUploadRestore(input: {
     throw new Error(
       `A restore is already running for this ${noun} - wait for it to finish`,
     );
+  await assertNotPausedForMove(input.kind, input.targetId);
+  // The lock every deploy, move and delete of it waits on; refused rather than awaited, as the upload is waiting.
+  const lifecycleKey = appId ? `app-lifecycle:${appId}` : input.targetId;
+  if (hasPendingLock(lifecycleKey))
+    throw new Error(
+      `This ${noun} is busy with a deploy, a move or another change - try again once it ends`,
+    );
   uploadRestoresInFlight.add(lockKey);
+  const release = await holdKeyedLock(lifecycleKey);
 
   let opened: Awaited<ReturnType<typeof openUploadRestore>> | null = null;
   let target: ResolvedTarget;
@@ -72,6 +82,7 @@ export async function prepareUploadRestore(input: {
   } catch (e) {
     opened?.close();
     uploadRestoresInFlight.delete(lockKey);
+    release();
     throw mapBackupUnsupported(e);
   }
 
@@ -108,6 +119,7 @@ export async function prepareUploadRestore(input: {
     });
     agent.close();
     uploadRestoresInFlight.delete(lockKey);
+    release();
   }
 
   async function* relay(): AsyncGenerator<RestoreEvent, void, unknown> {
