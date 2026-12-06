@@ -18,6 +18,7 @@ import {
   destroyStackOn,
 } from "../volume-migration";
 import { withKeyedLock } from "../keyed-mutex";
+import { teardownOrQueue } from "../teardown-queue";
 import { databaseHostClash, hostNameClaims } from "../host-name-claims";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import {
@@ -174,11 +175,15 @@ async function applyDatabasePlacement(
           );
       } catch (copyErr) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
-        await startStackOn(movingFrom, cur.host).catch(() => {});
+        const oldUp = await startStackOn(movingFrom, cur.host).then(
+          () => true,
+          () => false,
+        );
         throw new Error(
           `Failed to copy ${cur.name}'s data to ${targetServer.name}: ` +
             `${copyErr instanceof Error ? copyErr.message : String(copyErr)}. ` +
-            `The move was rolled back - the database is still on its original server.`,
+            `The move was rolled back - the database is still on its original server` +
+            (oldUp ? "." : ", but it did not start there: press Start."),
         );
       }
       try {
@@ -190,26 +195,19 @@ async function applyDatabasePlacement(
           `Redeploy the database to bring it up.`;
       }
 
-      try {
-        const old = await connectAgent(movingFrom);
-        try {
-          // Only reached once the copy landed: this destroys the OLD data volume too.
-          const r = await old.destroyStack(cur.host, true);
-          if (!r.ok)
-            moveWarning =
-              `Moved ${cur.name} to ${targetServer.name}, but the old server did ` +
-              `not cleanly tear down ${cur.host} (${r.error || "unknown error"}). ` +
-              `Its old container/volume may need a manual sweep on that host.`;
-        } finally {
-          old.close();
-        }
-      } catch (e) {
+      // Only reached once the copy landed: this removes the OLD data volume too, now or once it answers.
+      const gone = await teardownOrQueue({
+        serverId: movingFrom,
+        deployKey: cur.host,
+        projectLabel: cur.id,
+        label: cur.name,
+        teamId: cur.teamId,
+        reclaimVolumes: [dbVolumeHostName(cur.host)],
+      }).catch(() => false);
+      if (!gone && !moveWarning)
         moveWarning =
-          `Moved ${cur.name} to ${targetServer.name}, but the old server was ` +
-          `unreachable to tear down ${cur.host} ` +
-          `(${e instanceof Error ? e.message : String(e)}). Its old container/` +
-          `volume may need a manual sweep on that host.`;
-      }
+          `Moved ${cur.name} to ${targetServer.name}, but its old server did not ` +
+          `remove the old copy yet; Deplo keeps retrying there.`;
     }
 
     await getDb()
