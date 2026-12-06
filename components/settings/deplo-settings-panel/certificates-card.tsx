@@ -3,11 +3,10 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { toast } from "sonner";
-import { Server as ServerIcon, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Mail, Server as ServerIcon, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -17,13 +16,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { InfoTip } from "@/components/ui/info-tip";
 import { gqlAction } from "@/lib/graphql-client";
 import {
-  ChangedDot,
   useConfirmGate,
   useSaveBarSection,
 } from "@/components/shared/save-bar/save-bar";
+import { SettingItem } from "./setting-item";
 
 type CertificateAccount = {
   serverId: string;
@@ -37,10 +35,10 @@ type CertificateAccount = {
 const ACCOUNT_FIELDS =
   "serverId serverName email unavailable customCertificates expiresInDays";
 
-export function CertificatesCard({
-  loading: placeholder = false,
+export function CertificateEmailItem({
+  onEmail,
 }: {
-  loading?: boolean;
+  onEmail: (email: string | null) => void;
 }) {
   const [accounts, setAccounts] = React.useState<CertificateAccount[] | null>(
     null,
@@ -77,8 +75,9 @@ export function CertificatesCard({
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!placeholder) void load();
-  }, [load, placeholder]);
+    void load();
+  }, [load]);
+  React.useEffect(() => onEmail(loadedEmail || null), [onEmail, loadedEmail]);
 
   const manageable = (accounts ?? []).filter((a) => !a.unavailable);
   const dirty =
@@ -126,86 +125,71 @@ export function CertificatesCard({
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex w-fit items-center gap-2 text-base">
-            <ShieldCheck className="size-4" />
-            Certificates
-            <InfoTip
-              content="Let's Encrypt sends expiry and revocation notices here, on every server, so use an address somebody reads."
-              docs="panel.certEmail"
-            />
-            <ChangedDot show={dirty} />
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div
-              id="acme-email-row"
-              className="flex flex-wrap items-center gap-2"
-            >
-              <Input
-                id="acme-email"
-                type="email"
-                aria-label="Certificate account email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="ops@example.com"
-                autoComplete="off"
-                disabled={loading}
-                className="w-full max-w-xs"
-              />
-            </div>
-
-            {loading ? (
-              <div className="h-[5.5rem] animate-pulse rounded-lg bg-surface-strong" />
-            ) : error ? (
-              <p className="text-sm text-muted-foreground">{error}</p>
-            ) : accounts && accounts.length > 0 ? (
-              <div className="divide-y divide-border rounded-lg border border-border">
-                {accounts.map((account) => (
-                  <div
-                    key={account.serverId}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 pr-2 pl-3"
-                  >
-                    <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
-                      <ServerIcon className="size-4 shrink-0 text-muted-foreground" />
-                      <span className="truncate">{account.serverName}</span>
-                    </span>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <CertificateExpiry account={account} />
-                      <span
-                        className={
-                          account.unavailable
-                            ? "text-xs text-muted-foreground"
-                            : "font-mono text-xs text-muted-foreground"
-                        }
-                      >
-                        {account.unavailable ??
-                          (account.email || "No address set")}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No servers connected yet.
-              </p>
-            )}
-            <p className="text-xs text-muted-foreground">
-              Your own certificates live under{" "}
-              <Link
-                href="/settings/certificates"
-                className="text-foreground underline-offset-4 hover:underline"
+      <SettingItem
+        id="acme-email-row"
+        icon={Mail}
+        title="Certificate email"
+        htmlFor="acme-email"
+        changed={dirty}
+        info="Let's Encrypt sends expiry and revocation notices here, on every server, so use an address somebody reads."
+        docs="panel.certEmail"
+      >
+        <Input
+          id="acme-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="ops@example.com"
+          autoComplete="off"
+          disabled={loading}
+          className="w-full max-w-xs"
+        />
+        {loading ? (
+          <div className="h-[5.5rem] animate-pulse rounded-lg bg-surface-strong" />
+        ) : error ? (
+          <p className="text-sm text-muted-foreground">{error}</p>
+        ) : accounts && accounts.length > 0 ? (
+          <div className="divide-y divide-border rounded-lg border border-border">
+            {accounts.map((account) => (
+              <div
+                key={account.serverId}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 pr-2 pl-3"
               >
-                Certificates
-              </Link>
-              .
-            </p>
+                <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                  <ServerIcon className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{account.serverName}</span>
+                </span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <CertificateExpiry account={account} />
+                  <span
+                    className={
+                      account.unavailable
+                        ? "text-xs text-muted-foreground"
+                        : "font-mono text-xs text-muted-foreground"
+                    }
+                  >
+                    {account.unavailable ?? (account.email || "No address set")}
+                  </span>
+                </span>
+              </div>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No servers connected yet.
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          Your own certificates live under{" "}
+          <Link
+            href="/settings/certificates"
+            className="text-foreground underline-offset-4 hover:underline"
+          >
+            Certificates
+          </Link>
+          .
+        </p>
+      </SettingItem>
 
       <Dialog open={confirm.open} onOpenChange={(o) => !o && confirm.cancel()}>
         <DialogContent>

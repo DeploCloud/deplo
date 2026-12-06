@@ -37,6 +37,9 @@ import {
   type RunningUpdate,
 } from "@/components/layout/update-state";
 import { UpdateGraphic } from "@/components/settings/update-graphic";
+import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
+import { UpdatePrefs, UpdatePrefsSkeleton } from "./update-prefs";
+import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 
 export type { FleetSummary };
 
@@ -48,7 +51,7 @@ type UpdateInfo = {
   nextIsStop: boolean;
   stop: UpdateStop | null;
   manualUpdate?: string | null;
-  automatic?: { timezone: string } | null;
+  automatic?: AutoUpdateStatus | null;
   publishedAt: string | null;
   checkedAt?: string | null;
   retryAt?: string | null;
@@ -116,7 +119,17 @@ const UPDATES_QUERY = /* GraphQL */ `
       devBranch
       devNewest
       automatic {
+        enabled
+        blockedBy
+        hour
         timezone
+        timezoneSource
+        installsAt
+        nextCheckAt
+        heldReason
+        postponedUntil
+        postponedBy
+        postponedTimes
       }
     }
     deploChangelog {
@@ -145,10 +158,12 @@ export function DeploUpdatesTab({
   active,
   version,
   fleet: seed,
+  developerMode,
 }: {
   active: boolean;
   version: string;
   fleet: FleetSummary;
+  developerMode: DeveloperMode;
 }) {
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
   const [info, setInfo] = React.useState<UpdateInfo | null>(null);
@@ -203,7 +218,7 @@ export function DeploUpdatesTab({
     return () => clearInterval(timer);
   }, [active, waiting, updating, load]);
 
-  // Developer mode and canary releases are set on Advanced: each visit reads what they now offer.
+  // Each visit reads what is on offer now.
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (active) void load();
@@ -365,6 +380,15 @@ export function DeploUpdatesTab({
             {manual && !updating && <ManualUpdate />}
             <FleetBehind fleet={fleet} onSettled={refreshFleet} />
           </div>
+        )}
+        {info && (!updating || stalled) && (
+          <UpdatePrefs
+            automatic={info.automatic ?? null}
+            next={info.updateAvailable ? info.next : null}
+            canary={info.canary}
+            developer={developerMode}
+            onChanged={load}
+          />
         )}
       </Card>
 
@@ -614,6 +638,7 @@ export function UpdatesSkeleton() {
             </Button>
           </div>
         </CardContent>
+        <UpdatePrefsSkeleton />
       </Card>
 
       <section className="space-y-3">

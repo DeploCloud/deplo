@@ -1,16 +1,17 @@
-export const TABS = ["general", "updates", "migrations", "advanced"] as const;
+export const TABS = ["updates", "general", "migrations"] as const;
 export type TabId = (typeof TABS)[number];
 
-// Experiments and About were tabs once: their old links land where each went.
+// Experiments, About and Advanced were tabs once: their old links land where each went.
 const MOVED: Record<string, TabId> = {
-  experiments: "advanced",
+  experiments: "general",
   about: "general",
+  advanced: "general",
 };
 
 export function tabOf(requested: string | null): TabId {
   if ((TABS as readonly string[]).includes(requested ?? ""))
     return requested as TabId;
-  return MOVED[requested ?? ""] ?? "general";
+  return MOVED[requested ?? ""] ?? "updates";
 }
 
 export function aboutOpen(params: { get(key: string): string | null }) {

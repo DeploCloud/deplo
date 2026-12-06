@@ -2,14 +2,7 @@
 
 import * as React from "react";
 import { useSearchParams } from "@/lib/nav";
-import {
-  Cable,
-  CircleFadingArrowUp,
-  Globe,
-  LifeBuoy,
-  ShieldCheck,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Cable, CircleFadingArrowUp, Globe } from "lucide-react";
 
 import {
   Tabs,
@@ -26,31 +19,25 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { BetaChip } from "@/components/shared/beta-chip";
 import {
-  DeploDiagnosticsCard,
+  InstanceFactsCard,
+  InstanceFactsSkeleton,
   type DiagnosticHost,
-} from "@/components/settings/deplo-diagnostics-card";
+} from "@/components/settings/instance-facts-card";
 import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
 import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
+import { ExtensionsCard } from "@/components/settings/extensions-card";
 import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
+import type { ExtensionState } from "@/lib/data/extensions/settings";
 import {
-  InstanceOwnerCard,
+  InstanceOwnerRow,
   type OwnerCandidate,
 } from "@/components/settings/instance-owner-card";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
-import {
-  PanelAddressCard,
-  PanelAddressCardSkeleton,
-  SOURCE_LABEL,
-} from "./panel-address-card";
-import { PanelBackupAddressCard } from "./panel-backup-address-card";
-import { PanelHttpCard } from "./panel-http-card";
-import { PanelTunnelCard } from "./panel-tunnel-card";
-import { CertificatesCard } from "./certificates-card";
-import { SettingGroup } from "./setting-item";
+import { SOURCE_LABEL } from "./panel-address-card";
+import { PanelAccessCard, PanelAccessSkeleton } from "./panel-access-card";
+import { SettingCard } from "./setting-item";
 import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
-import { DeveloperModeGroup } from "@/components/settings/developer-mode-group";
-import { UpdateSettingsGroup } from "@/components/settings/update-settings-group";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
   MigrationsTab,
@@ -69,9 +56,11 @@ export function DeploSettingsPanel({
   hosts,
   security,
   developerMode,
+  extensions,
   migrations,
 }: {
   developerMode: DeveloperMode;
+  extensions: ExtensionState[];
   migrations: MigrationsTabData;
   security: SecurityUpdatesStatus;
   settings: InstanceSettings;
@@ -96,7 +85,7 @@ export function DeploSettingsPanel({
     next.delete("view");
     // The migration wizard keeps its step in the address; the other tabs have none.
     if (tab !== "migrations") next.delete("step");
-    if (tab === "general") next.delete("tab");
+    if (tab === "updates") next.delete("tab");
     else next.set("tab", tab);
     const s = next.toString();
     window.history.replaceState(
@@ -110,21 +99,6 @@ export function DeploSettingsPanel({
     <Tabs value={active} onValueChange={selectTab} className="space-y-3">
       <TabBar />
 
-      <TabsContent value="general">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <PanelAddressCard settings={settings} />
-          <CertificatesCard />
-          <div className="lg:col-span-2">
-            <InstanceOwnerCard
-              ownerName={settings.ownerName}
-              viewerIsOwner={viewerIsOwner}
-              viewerTwoFactorEnabled={viewerTwoFactorEnabled}
-              candidates={ownerCandidates}
-            />
-          </div>
-        </div>
-      </TabsContent>
-
       <TabsContent
         value="updates"
         forceMount
@@ -134,8 +108,47 @@ export function DeploSettingsPanel({
           active={active === "updates"}
           version={settings.version}
           fleet={fleet}
+          developerMode={developerMode}
         />
       </TabsContent>
+
+      <TabsContent value="general">
+        <GeneralLayout
+          side={
+            <InstanceFactsCard
+              facts={{
+                version: settings.version,
+                panelUrl: settings.panelUrl,
+                panelUrlSource: SOURCE_LABEL[settings.panelUrlSource],
+                deploHostName: settings.deploHostName,
+                expectedAgentVersion: fleet.expected,
+                hosts,
+              }}
+              owner={
+                <InstanceOwnerRow
+                  ownerName={settings.ownerName}
+                  viewerIsOwner={viewerIsOwner}
+                  viewerTwoFactorEnabled={viewerTwoFactorEnabled}
+                  candidates={ownerCandidates}
+                />
+              }
+            />
+          }
+        >
+          <PanelAccessCard settings={settings} />
+          <SettingCard title="Instance">
+            <LogsRetentionCard logMaxDays={settings.logMaxDays} />
+            <SecurityUpdatesCard status={security} />
+            <UsageReportCard
+              enabled={settings.usageReportsEnabled}
+              forcedOff={settings.usageReportsForcedOff}
+              lastSentAt={settings.usageReportLastSentAt}
+            />
+          </SettingCard>
+          <ExtensionsCard extensions={extensions} />
+        </GeneralLayout>
+      </TabsContent>
+
       {migrationsSeen && (
         <TabsContent
           value="migrations"
@@ -145,61 +158,40 @@ export function DeploSettingsPanel({
           <MigrationsTab data={migrations} openOutbound={openOutbound} />
         </TabsContent>
       )}
-      <TabsContent value="advanced" className="space-y-8">
-        <UpdateSettingsGroup />
-        <SettingGroup icon={SlidersHorizontal} title="Instance">
-          <LogsRetentionCard logMaxDays={settings.logMaxDays} />
-        </SettingGroup>
-        <SettingGroup icon={Globe} title="Panel access">
-          <PanelBackupAddressCard settings={settings} />
-          <PanelHttpCard />
-          <PanelTunnelCard settings={settings} />
-        </SettingGroup>
-        <SettingGroup icon={ShieldCheck} title="Privacy">
-          <SecurityUpdatesCard status={security} />
-          <UsageReportCard
-            enabled={settings.usageReportsEnabled}
-            forcedOff={settings.usageReportsForcedOff}
-            lastSentAt={settings.usageReportLastSentAt}
-          />
-        </SettingGroup>
-        <SettingGroup icon={LifeBuoy} title="Support">
-          <DeploDiagnosticsCard
-            version={settings.version}
-            panelUrl={settings.panelUrl}
-            panelUrlSource={SOURCE_LABEL[settings.panelUrlSource]}
-            deploHostName={settings.deploHostName}
-            expectedAgentVersion={fleet.expected}
-            hosts={hosts}
-          />
-        </SettingGroup>
-        {developerMode.enabled && (
-          <DeveloperModeGroup initial={developerMode} />
-        )}
-      </TabsContent>
     </Tabs>
+  );
+}
+
+function GeneralLayout({
+  side,
+  children,
+}: {
+  side: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
+      <div className="min-w-0 space-y-4">{children}</div>
+      {side}
+    </div>
   );
 }
 
 function TabBar() {
   return (
     <UnderlineTabsList>
-      <UnderlineTabsTrigger value="general">
-        <Globe className="size-4" />
-        General
-      </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="updates">
         <CircleFadingArrowUp className="size-4" />
         Updates
+      </UnderlineTabsTrigger>
+      <UnderlineTabsTrigger value="general">
+        <Globe className="size-4" />
+        General
       </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="migrations">
         <Cable className="size-4" />
         Migrations
         <BetaChip />
-      </UnderlineTabsTrigger>
-      <UnderlineTabsTrigger value="advanced">
-        <SlidersHorizontal className="size-4" />
-        Advanced
       </UnderlineTabsTrigger>
     </UnderlineTabsList>
   );
@@ -268,29 +260,18 @@ export function DeploSettingsHeader({
   );
 }
 
-// Advanced stays blank until the page arrives.
 export function DeploSettingsPanelSkeleton() {
   const active = tabOf(useSearchParams().get("tab"));
   return (
     <Tabs value={active} className="space-y-3">
       <TabBar />
-      <TabsContent value="general">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <PanelAddressCardSkeleton />
-          <CertificatesCard loading />
-          <div className="lg:col-span-2">
-            <InstanceOwnerCard
-              ownerName={null}
-              viewerIsOwner={false}
-              viewerTwoFactorEnabled={false}
-              candidates={[]}
-              loading
-            />
-          </div>
-        </div>
-      </TabsContent>
       <TabsContent value="updates">
         <UpdatesSkeleton />
+      </TabsContent>
+      <TabsContent value="general">
+        <GeneralLayout side={<InstanceFactsSkeleton />}>
+          <PanelAccessSkeleton />
+        </GeneralLayout>
       </TabsContent>
       <TabsContent value="migrations">
         <MigrationsTabSkeleton />

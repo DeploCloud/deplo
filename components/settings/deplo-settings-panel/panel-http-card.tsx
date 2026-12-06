@@ -45,8 +45,11 @@ export function usePanelHttps(): {
   return { cert, loading, setCert };
 }
 
-export function PanelHttpCard() {
-  const { cert, loading, setCert } = usePanelHttps();
+export function PanelHttpCard({
+  https: { cert, loading, setCert },
+}: {
+  https: ReturnType<typeof usePanelHttps>;
+}) {
   const confirm = useConfirmGate();
   const draft = useSavedDraft(cert?.enabled ?? false, {
     anchor: "panel-http-row",
@@ -148,6 +151,6 @@ function HttpsStatus({
       </span>
     );
   if (cert.certificateTrusted === false)
-    return "The browser does not recognise this certificate. Set your own domain under General to get one it does.";
+    return "The browser does not recognise this certificate. Give the panel your own address above to get one it does.";
   return "Let's Encrypt issues the certificate, and renews it on its own.";
 }

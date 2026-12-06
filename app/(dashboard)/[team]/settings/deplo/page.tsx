@@ -15,6 +15,7 @@ import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
+import { listExtensions } from "@/lib/data/extensions/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -25,7 +26,7 @@ import {
   listAllMigrationRuns,
   resumableMigrationAnywhere,
 } from "@/lib/data/migration-import/run-queries";
-import { sameMachineHost } from "@/lib/deploy/domains";
+import { isDeploHostServer, sameMachineHost } from "@/lib/deploy/domains";
 import { sourceMoveStatus } from "@/lib/data/deplo-move/source";
 import {
   currentTargetMove,
@@ -49,6 +50,7 @@ export default async function DeploSettingsPage() {
     developerMode,
     migrations,
     canary,
+    extensions,
   ] = await Promise.all([
     getInstanceSettings(),
     viewerIsInstanceOwner(),
@@ -60,6 +62,7 @@ export default async function DeploSettingsPage() {
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
+    listExtensions(),
   ]);
 
   const ownerCandidates = users
@@ -75,6 +78,7 @@ export default async function DeploSettingsPage() {
     .filter((s) => !s.importOnly)
     .map((s) => ({
       name: s.name,
+      deploHost: isDeploHostServer(s),
       agentVersion: reportedAgentVersion(s),
       dockerVersion: s.dockerVersion,
       hostArch: s.hostArch,
@@ -98,6 +102,7 @@ export default async function DeploSettingsPage() {
         hosts={hosts}
         security={security}
         developerMode={developerMode}
+        extensions={extensions}
         migrations={migrations}
       />
     </div>

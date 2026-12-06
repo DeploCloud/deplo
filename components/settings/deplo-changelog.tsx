@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { TriangleAlert } from "lucide-react";
+import { ChevronDown, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton, TextLine } from "@/components/ui/skeleton";
 import {
   Accordion,
@@ -54,6 +55,19 @@ function when(r: Release): string {
   });
 }
 
+const SHOWN = 5;
+
+// Only what Update installs sits open, else what is running.
+export function openRelease(releases: Release[]): number {
+  const i = releases.findIndex((r) => r.available);
+  return i >= 0
+    ? i
+    : Math.max(
+        0,
+        releases.findIndex((r) => r.current),
+      );
+}
+
 export function Changelog({
   releases,
   error,
@@ -61,6 +75,7 @@ export function Changelog({
   releases: Release[] | null;
   error: string | null;
 }) {
+  const [all, setAll] = React.useState(false);
   if (releases === null) return <ChangelogSkeleton />;
 
   if (releases.length === 0)
@@ -76,6 +91,8 @@ export function Changelog({
       />
     );
 
+  const open = openRelease(releases);
+  const shown = all ? releases : releases.slice(0, Math.max(SHOWN, open + 1));
   return (
     <>
       {error && (
@@ -85,12 +102,10 @@ export function Changelog({
       )}
       <Accordion
         type="multiple"
-        defaultValue={releases
-          .filter((r, i) => (r.available && !r.dev) || r.current || i === 0)
-          .map((r) => r.tag)}
+        defaultValue={[releases[open].tag]}
         className="rounded-xl border border-border px-4"
       >
-        {releases.map((r) => (
+        {shown.map((r) => (
           <AccordionItem key={r.tag} value={r.tag} className="last:border-b-0">
             <AccordionTrigger>
               <span className="flex flex-wrap items-center gap-2 text-left">
@@ -112,6 +127,14 @@ export function Changelog({
           </AccordionItem>
         ))}
       </Accordion>
+      {shown.length < releases.length && (
+        <div className="flex justify-center">
+          <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
+            <ChevronDown className="size-4" />
+            Show older versions
+          </Button>
+        </div>
+      )}
     </>
   );
 }

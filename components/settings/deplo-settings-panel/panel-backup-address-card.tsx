@@ -16,21 +16,23 @@ import { RevealChip } from "@/components/shared/reveal-chip";
 import { gqlAction } from "@/lib/graphql-client";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { hostPart } from "./panel-address-card";
-import { usePanelHttps } from "./panel-http-card";
+import type { PanelHttps } from "./panel-http-card";
+
+// What Traefik routes today, not what Deplo would mint now: an older install is on its own zone.
+export const backupAddress = (s: InstanceSettings, cert: PanelHttps | null) =>
+  cert?.fallbackDomain ? `https://${cert.fallbackDomain}` : s.panelFallbackUrl;
 
 export function PanelBackupAddressCard({
   settings,
+  cert,
 }: {
   settings: InstanceSettings;
+  cert: PanelHttps | null;
 }) {
   const [revealed, setRevealed] = React.useState(false);
   const confirmOff = useConfirmGate();
 
-  // What Traefik routes today, not what Deplo would mint now: an older install is on its own zone.
-  const { cert } = usePanelHttps();
-  const url = cert?.fallbackDomain
-    ? `https://${cert.fallbackDomain}`
-    : settings.panelFallbackUrl;
+  const url = backupAddress(settings, cert);
   const off = settings.panelFallbackDisabled;
   const isOwnAddress = !!url && url === settings.panelUrl;
 

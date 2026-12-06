@@ -1,31 +1,20 @@
 "use client";
 
 import * as React from "react";
-import {
-  CheckCircle2,
-  Globe,
-  LifeBuoy,
-  Loader2,
-  TriangleAlert,
-} from "lucide-react";
+import { CheckCircle2, Globe, Loader2, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Bone } from "@/components/ui/skeleton";
-import { InfoTip } from "@/components/ui/info-tip";
 import { CopyButton } from "@/components/shared/copy-button";
 import { CloudflareNote } from "@/components/domains/cloudflare-note";
 import { CloudflareIcon } from "@/components/shared/brand-icons";
-import Link from "@/components/ui/link";
-import { RevealChip } from "@/components/shared/reveal-chip";
 import { PanelAddressDialog } from "@/components/settings/panel-address-dialog";
 import {
-  ChangedDot,
   useConfirmGate,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import { usePanelHttps } from "./panel-http-card";
+import type { PanelHttps } from "./panel-http-card";
+import { SettingItem } from "./setting-item";
 import { gqlAction } from "@/lib/graphql-client";
 import { dnsRecordsFor } from "@/lib/host-address";
 import { cn } from "@/lib/utils";
@@ -41,12 +30,15 @@ export const SOURCE_LABEL: Record<InstanceSettings["panelUrlSource"], string> =
 
 export const hostPart = (url: string) => url.replace(/^https?:\/\//i, "");
 
-export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
-  // What Traefik routes today, not what Deplo would mint now: an older install is on its own zone.
-  const { cert } = usePanelHttps();
-  const routedFallbackUrl = cert?.fallbackDomain
-    ? `https://${cert.fallbackDomain}`
-    : null;
+export function PanelAddressItem({
+  settings,
+  cert,
+  onDns,
+}: {
+  settings: InstanceSettings;
+  cert: PanelHttps | null;
+  onDns: (dns: PanelDns) => void;
+}) {
   const current = settings.storedPanelUrl ?? settings.panelUrl;
   const routed = cert && !cert.unavailable ? cert : null;
   const scheme = (routed ? routed.enabled : !current.startsWith("http://"))
@@ -79,125 +71,65 @@ export function PanelAddressCard({ settings }: { settings: InstanceSettings }) {
       undefined,
       (d) => d.panelDns,
     );
-    if (res.ok && res.data) setDns(res.data);
-  }, []);
+    if (!res.ok || !res.data) return;
+    setDns(res.data);
+    onDns(res.data);
+  }, [onDns]);
 
   React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!tunneled) void checkDns();
   }, [checkDns, tunneled]);
 
   return (
-    <AddressFrame
-      dialog={
-        <PanelAddressDialog
-          open={confirm.open}
-          onOpenChange={(o) => !o && confirm.cancel()}
-          url={dirty ? target : ""}
-          title={`Move the panel to ${target}?`}
-          confirmLabel="Change address"
-          onConfirm={async () => {
-            confirm.confirm();
-            return { ok: true };
-          }}
-        />
-      }
+    <SettingItem
+      icon={Globe}
+      title="Address"
+      htmlFor="panel-url"
+      changed={draft.dirty}
+      info="Install commands, deploy hooks and invite links are built from this address. Point its DNS at this server first."
+      docs="panel.address"
       badge={
         settings.panelUrlSource !== "stored" && (
           <Badge variant="muted">{SOURCE_LABEL[settings.panelUrlSource]}</Badge>
         )
       }
     >
-      <div id="panel-url-row" className="flex flex-wrap items-center gap-2">
-        <div className="relative w-full max-w-sm">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-muted-foreground select-none">
-            {scheme}://
-          </span>
-          <Input
-            id="panel-url"
-            aria-label="Panel address"
-            value={draft.value}
-            onChange={(e) => draft.set(hostPart(e.target.value))}
-            placeholder="deplo.example.com"
-            autoComplete="off"
-            spellCheck={false}
-            disabled={tunneled}
-            className={`w-full font-mono text-sm ${
-              scheme === "https"
-                ? "pl-[calc(0.75rem_+_8ch)]"
-                : "pl-[calc(0.75rem_+_7ch)]"
-            }`}
-          />
-        </div>
-        <ChangedDot show={draft.dirty} />
+      <div id="panel-url-row" className="relative w-full max-w-sm">
+        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-muted-foreground select-none">
+          {scheme}://
+        </span>
+        <Input
+          id="panel-url"
+          value={draft.value}
+          onChange={(e) => draft.set(hostPart(e.target.value))}
+          placeholder="deplo.example.com"
+          autoComplete="off"
+          spellCheck={false}
+          disabled={tunneled}
+          className={`w-full font-mono text-sm ${
+            scheme === "https"
+              ? "pl-[calc(0.75rem_+_8ch)]"
+              : "pl-[calc(0.75rem_+_7ch)]"
+          }`}
+        />
       </div>
-
       {tunneled ? (
         <TunnelNote />
       ) : (
         <PanelDnsBlock dns={dns} serverIp={settings.deploHostIp} />
       )}
-
-      <PanelFallbackRow
-        url={routedFallbackUrl ?? settings.panelFallbackUrl}
-        panelUrl={settings.panelUrl}
-        disabled={settings.panelFallbackDisabled}
+      <PanelAddressDialog
+        open={confirm.open}
+        onOpenChange={(o) => !o && confirm.cancel()}
+        url={dirty ? target : ""}
+        title={`Move the panel to ${target}?`}
+        confirmLabel="Change address"
+        onConfirm={async () => {
+          confirm.confirm();
+          return { ok: true };
+        }}
       />
-    </AddressFrame>
-  );
-}
-
-function AddressFrame({
-  badge,
-  dialog,
-  children,
-}: {
-  badge: React.ReactNode;
-  dialog?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <Card>
-      <CardHeader className="flex-row flex-wrap items-center gap-2 space-y-0">
-        <CardTitle className="flex w-fit items-center gap-2 text-base">
-          <Globe className="size-4" />
-          Panel address
-          <InfoTip
-            content="Install commands, deploy hooks and invite links are built from this address. Point its DNS at this server first."
-            docs="panel.address"
-          />
-        </CardTitle>
-        {badge}
-      </CardHeader>
-      <CardContent className="space-y-4">{children}</CardContent>
-      {dialog}
-    </Card>
-  );
-}
-
-export function PanelAddressCardSkeleton() {
-  return (
-    <AddressFrame badge={null}>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative w-full max-w-sm" aria-hidden>
-          <span className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center font-mono text-sm text-muted-foreground select-none">
-            https://
-          </span>
-          <Input
-            readOnly
-            tabIndex={-1}
-            className="w-full pl-[calc(0.75rem_+_8ch)] font-mono text-sm"
-          />
-          <span className="pointer-events-none absolute inset-y-0 left-[calc(0.75rem_+_8ch)] flex items-center font-mono text-sm">
-            <Bone>deplo.example.com</Bone>
-          </span>
-        </div>
-      </div>
-      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        Checking where this address points
-      </p>
-    </AddressFrame>
+    </SettingItem>
   );
 }
 
@@ -205,14 +137,8 @@ function TunnelNote() {
   return (
     <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
       <CloudflareIcon className="size-4 text-[#f38020]" />
-      Served through a Cloudflare Tunnel. Change it under{" "}
-      <Link
-        href="/settings/deplo?tab=advanced"
-        className="underline underline-offset-2 hover:text-foreground"
-      >
-        Advanced
-      </Link>
-      .
+      The Cloudflare Tunnel below serves the panel, so its address changes
+      there.
     </p>
   );
 }
@@ -293,52 +219,6 @@ function PanelDnsBlock({
         </div>
       ) : (
         <AddServerHint className="mt-1" />
-      )}
-    </div>
-  );
-}
-
-function PanelFallbackRow({
-  url,
-  panelUrl,
-  disabled,
-}: {
-  url: string | null;
-  panelUrl: string;
-  disabled: boolean;
-}) {
-  const [revealed, setRevealed] = React.useState(false);
-  if (!url || url === panelUrl) return null;
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border p-3">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <LifeBuoy className="size-4 text-muted-foreground" />
-          Backup address
-          <Badge variant="muted">{disabled ? "Off" : "Always on"}</Badge>
-          <InfoTip
-            content="Deplo generates this address from the server's own IP, so it resolves here with no DNS to set up. Use the address above day to day."
-            docs="panel.address"
-          />
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {disabled
-            ? "Turned off under Advanced. The panel answers on the address above and nowhere else."
-            : "Works even when the domain above stops answering."}
-        </p>
-      </div>
-      {!disabled && (
-        <RevealChip
-          value={url}
-          revealed={revealed}
-          onToggle={() => setRevealed((v) => !v)}
-          onCopy={() => url}
-          copyLabel="Copy the backup address"
-          labels={{
-            reveal: "Reveal the backup address",
-            hide: "Hide the backup address",
-          }}
-        />
       )}
     </div>
   );

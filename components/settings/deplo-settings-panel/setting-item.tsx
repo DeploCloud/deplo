@@ -2,24 +2,26 @@ import * as React from "react";
 
 import { Card } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import type { DocsTopic } from "@/lib/docs";
 
-export function SettingGroup({
-  icon,
+export function SettingCard({
   title,
+  action,
   children,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
   title: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-3">
-      <SettingsSection icon={icon} title={title} />
-      <Card className="divide-y divide-border">{children}</Card>
-    </section>
+    <Card>
+      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+        {action}
+      </div>
+      <div className="divide-y divide-border">{children}</div>
+    </Card>
   );
 }
 
