@@ -4,8 +4,14 @@ import { FLOATING_BAR } from "@/components/shared/floating-bar";
 import * as React from "react";
 import { useFlatPathname, useRouter, useSearchParams } from "@/lib/nav";
 import { toast } from "sonner";
-import { Trash2, CircleStop, X } from "lucide-react";
+import { Trash2, CircleStop, X, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Bone } from "@/components/ui/skeleton";
@@ -292,14 +298,27 @@ export function DeploymentsTable({
                   </Button>
                 )}
                 {showDeleteAll && (
-                  <Button
-                    variant="destructive"
-                    disabled={!bulkReady}
-                    onClick={() => setDeleteAllOpen(true)}
-                  >
-                    <Trash2 />
-                    Delete all
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label="More actions"
+                      >
+                        <MoreHorizontal />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        variant="destructive"
+                        disabled={!bulkReady}
+                        onSelect={() => setDeleteAllOpen(true)}
+                      >
+                        <Trash2 className="size-4" />
+                        Delete all finished
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 )}
               </div>
             </Bone>
