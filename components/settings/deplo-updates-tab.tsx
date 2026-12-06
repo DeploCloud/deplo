@@ -368,19 +368,15 @@ export function DeploUpdatesTab({
         )}
       </Card>
 
-      {!waitOnly && (
-        <>
-          <section className="space-y-3">
-            <ChangelogHeading onLog={() => openLog(true)} />
-            <Changelog releases={releases} error={listError} />
-          </section>
-          <UpdateLogDialog
-            open={showLog}
-            onOpenChange={openLog}
-            timezone={info?.automatic?.timezone ?? null}
-          />
-        </>
-      )}
+      <section className="space-y-3">
+        <ChangelogHeading onLog={() => openLog(true)} />
+        <Changelog releases={releases} error={listError} />
+      </section>
+      <UpdateLogDialog
+        open={showLog}
+        onOpenChange={openLog}
+        timezone={info?.automatic?.timezone ?? null}
+      />
     </UpdatesLayout>
   );
 }
