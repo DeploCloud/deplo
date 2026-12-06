@@ -8,13 +8,19 @@ import { cn } from "@/lib/utils";
 import { titleClass } from "@/components/shared/page-header";
 
 export function AdvancedSection({
+  label = "Advanced",
   summary,
+  defaultOpen = false,
+  className,
   children,
 }: {
+  label?: string;
   summary?: React.ReactNode;
+  defaultOpen?: boolean;
+  className?: string;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(defaultOpen);
   return (
     <div className="rounded-lg border border-border">
       <button
@@ -23,7 +29,7 @@ export function AdvancedSection({
         aria-expanded={open}
         className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <span className="font-medium">Advanced</span>
+        <span className="font-medium">{label}</span>
         <span className="flex min-w-0 items-center gap-2">
           {summary && !open && (
             <span className="truncate text-xs text-muted-foreground">
@@ -38,7 +44,10 @@ export function AdvancedSection({
           />
         </span>
       </button>
-      <Collapse open={open} className="space-y-5 border-t border-border p-4">
+      <Collapse
+        open={open}
+        className={cn("space-y-5 border-t border-border p-4", className)}
+      >
         {children}
       </Collapse>
     </div>
