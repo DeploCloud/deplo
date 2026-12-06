@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nextMode, parseMode, resizeStep } from "./sidebar-state";
+import {
+  nextMode,
+  parseMode,
+  resizeStep,
+  scrollFadeMask,
+} from "./sidebar-state";
 
 test("past the floor the sidebar resizes", () => {
   assert.deepEqual(resizeStep(320), { mode: "expanded", width: 320, peek: 0 });
@@ -28,4 +33,20 @@ test("a stored mode is read back, the old hidden sidebar becomes the rail", () =
 test("the toggle swaps expanded and the rail", () => {
   assert.equal(nextMode("expanded"), "rail");
   assert.equal(nextMode("rail"), "expanded");
+});
+
+test("only an edge with more menu behind it fades", () => {
+  assert.equal(scrollFadeMask(0, 400, 400), undefined);
+  assert.match(
+    scrollFadeMask(0, 300, 400)!,
+    /#000 0px, #000 calc\(100% - 1.5rem\)/,
+  );
+  assert.match(
+    scrollFadeMask(100, 300, 400)!,
+    /#000 1.5rem, #000 calc\(100% - 0px\)/,
+  );
+  assert.match(
+    scrollFadeMask(50, 300, 400)!,
+    /#000 1.5rem, #000 calc\(100% - 1.5rem\)/,
+  );
 });

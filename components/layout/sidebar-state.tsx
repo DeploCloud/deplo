@@ -20,6 +20,22 @@ export function parseMode(raw: string | null): SidebarMode {
     : "expanded";
 }
 
+const FADE_EDGE = "1.5rem";
+
+// The menu shows no bar, so an edge with more menu behind it fades out.
+export function scrollFadeMask(
+  scrollTop: number,
+  clientHeight: number,
+  scrollHeight: number,
+): string | undefined {
+  const top = scrollTop > 1;
+  const bottom = scrollTop + clientHeight < scrollHeight - 1;
+  if (!top && !bottom) return undefined;
+  const from = top ? FADE_EDGE : "0px";
+  const to = bottom ? FADE_EDGE : "0px";
+  return `linear-gradient(transparent, #000 ${from}, #000 calc(100% - ${to}), transparent)`;
+}
+
 export const nextMode = (mode: SidebarMode): SidebarMode =>
   mode === "expanded" ? "rail" : "expanded";
 

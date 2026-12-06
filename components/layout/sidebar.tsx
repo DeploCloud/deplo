@@ -9,7 +9,7 @@ import { DeploLogo, DeploMark } from "@/components/logo";
 import { sidebarMenuFor } from "@/components/layout/nav-config/active-route";
 import { NavLabel, SidebarNav, SubmenuChevron } from "./sidebar-nav";
 import { SidebarTips } from "./sidebar-tips";
-import { RAIL_WIDTH, useSidebar } from "./sidebar-state";
+import { RAIL_WIDTH, scrollFadeMask, useSidebar } from "./sidebar-state";
 import {
   PaletteKbd,
   SearchTrigger,
@@ -22,6 +22,26 @@ import {
 import { cn } from "@/lib/utils";
 
 const FADE = "transition-opacity duration-200";
+
+function useScrollFade(ref: React.RefObject<HTMLElement | null>) {
+  const [mask, setMask] = React.useState<string>();
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () =>
+      setMask(scrollFadeMask(el.scrollTop, el.clientHeight, el.scrollHeight));
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    for (const child of el.children) ro.observe(child);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+  }, [ref]);
+  return mask;
+}
 
 const FOOTER_LINK =
   "group flex h-10 w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-3 text-left text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:bg-surface";
@@ -48,6 +68,17 @@ export function Sidebar({
     resetWidth,
   } = useSidebar();
   const rail = mode === "rail";
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const mask = useScrollFade(scrollRef);
+  // A new menu opens at its top, or low enough to show the active page.
+  React.useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const active = el.querySelector<HTMLElement>('[data-active="true"]');
+    el.scrollTop = active
+      ? active.offsetTop + active.offsetHeight + 12 - el.clientHeight
+      : 0;
+  }, [menu]);
   const tipDelay = rail ? 0 : 400;
   return (
     <aside
@@ -94,7 +125,11 @@ export function Sidebar({
           </Tooltip>
         </div>
 
-        <div className="flex-1 overflow-x-hidden overflow-y-auto">
+        <div
+          ref={scrollRef}
+          style={{ maskImage: mask }}
+          className="scrollbar-none flex-1 overflow-x-hidden overflow-y-auto"
+        >
           <SidebarNav
             collapsed={rail}
             capabilities={capabilities}
