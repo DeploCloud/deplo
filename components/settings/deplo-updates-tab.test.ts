@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { heroState, RefusedUpdateNotice } from "./deplo-updates-tab";
+import { checkDue, heroState, RefusedUpdateNotice } from "./deplo-updates-tab";
 import type { FleetSummary } from "./fleet-agents";
 
 const fleet = (over: Partial<FleetSummary> = {}): FleetSummary => ({
@@ -229,4 +229,13 @@ test("developer mode says what it found on its branch when there is nothing newe
     dev("b".repeat(40)),
     "You're on v0.4.0, newer than every commit of canary that passed lint.",
   );
+});
+
+test("a visit checks by itself only once Check now is out of its cooldown", () => {
+  const now = Date.parse("2026-12-06T10:00:00Z");
+  const at = (retryAt: string | null) => checkDue(info({ retryAt }), now);
+  assert.equal(at(null), true);
+  assert.equal(at("2026-12-06T09:59:00Z"), true);
+  assert.equal(at("2026-12-06T10:00:30Z"), false);
+  assert.equal(checkDue(null, now), false);
 });

@@ -200,11 +200,12 @@ export function DeploUpdatesTab({
     if (!res.ok) {
       setListError(res.error);
       setReleases([]);
-      return;
+      return null;
     }
     setInfo(res.data?.updateInfo ?? null);
     setReleases(res.data?.deploChangelog?.releases ?? []);
     setListError(res.data?.deploChangelog?.error ?? null);
+    return res.data?.updateInfo ?? null;
   }, []);
 
   // On the stop, the newer release is offered by itself as soon as its conditions hold.
@@ -215,13 +216,7 @@ export function DeploUpdatesTab({
     return () => clearInterval(timer);
   }, [active, waiting, updating, load]);
 
-  // Each visit reads what is on offer now.
-  React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (active) void load();
-  }, [active, load]);
-
-  async function check() {
+  const check = React.useCallback(async () => {
     setChecking(true);
     try {
       const res = await gqlAction(/* GraphQL */ `
@@ -239,7 +234,20 @@ export function DeploUpdatesTab({
     } finally {
       setChecking(false);
     }
-  }
+  }, [load]);
+
+  // Each visit reads what is on offer now, then checks by itself once Check now is out of its cooldown.
+  React.useEffect(() => {
+    if (!active) return;
+    let live = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load().then((read) => {
+      if (live && checkDue(read)) void check();
+    });
+    return () => {
+      live = false;
+    };
+  }, [active, load, check]);
 
   // The run closes when Deplo boots again, on the new version or back on the old one.
   const waited = React.useRef(false);
@@ -434,6 +442,9 @@ function PrefsLine({
     </div>
   );
 }
+
+export const checkDue = (info: UpdateInfo | null, now = Date.now()) =>
+  info !== null && !(Date.parse(info.retryAt ?? "") > now);
 
 // GitHub answers Deplo a limited number of times an hour: a check is a minute apart, or waits for its reset.
 function CheckNowButton({
