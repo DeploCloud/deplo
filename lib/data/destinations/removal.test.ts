@@ -20,6 +20,9 @@ import {
 } from "../backup-test-helpers";
 import { deleteDestination, destinationRemovalImpact } from "./removal";
 import { runWithIdentity } from "../../auth/request-context";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import { seedServer } from "../app-graph-test-helpers";
 import {
   TRUNCATE,
   USER_STORAGE,
@@ -160,24 +163,61 @@ test("deleteDestination can take the backup files with it, or leave them", async
     "the records always go with the destination",
   );
 
-  await seedDestination(db, { id: "dst_sweep", kind: "s3" });
-  await seedRun(db, {
-    id: "r_sweep",
-    destinationId: "dst_sweep",
-    databaseId: "db_2",
-  });
-  await asUser1(async () => {
-    await assert.rejects(() =>
-      deleteDestination("dst_sweep", { deleteArtifacts: true }),
+  // An S3 bucket has no server of its own: any server that can reach it deletes the files.
+  await seedServer(db, "srv_ok", { provisioned: true });
+  for (const ok of [false, true]) {
+    const dst = `dst_sweep_${ok}`;
+    const run = `r_sweep_${ok}`;
+    await seedDestination(db, { id: dst, kind: "s3" });
+    await seedRun(db, { id: run, destinationId: dst, databaseId: "db_2" });
+    const deleted: string[] = [];
+    __setAgentConnectorForTest(async () => fakeAgent(ok, deleted));
+    try {
+      await asUser1(() =>
+        ok
+          ? deleteDestination(dst, { deleteArtifacts: true })
+          : assert.rejects(() =>
+              deleteDestination(dst, { deleteArtifacts: true }),
+            ),
+      );
+    } finally {
+      __setAgentConnectorForTest();
+    }
+    const runs = await db
+      .select()
+      .from(backupRunsTable)
+      .where(eq(backupRunsTable.id, run));
+    assert.equal(
+      runs.length,
+      ok ? 0 : 1,
+      "nothing is dropped while its file is still out there",
     );
-  });
-  const survivors = await db.select().from(backupRunsTable);
-  assert.equal(
-    survivors.filter((r) => r.id === "r_sweep").length,
-    1,
-    "nothing is dropped while its file is still out there",
-  );
+    assert.equal(deleted.length, 1);
+  }
 });
+
+const fakeAgent = (ok: boolean, deleted: string[]) =>
+  new Proxy(
+    {},
+    {
+      get(_t, prop: string) {
+        if (prop === "close") return () => {};
+        if (prop === "then") return undefined;
+        return async (...args: unknown[]) => {
+          if (prop === "s3Delete") {
+            deleted.push((args[0] as { objectKey?: string }).objectKey ?? "");
+            return { ok, error: ok ? "" : "denied", deleted: ok ? 1 : 0 };
+          }
+          if (prop === "hello")
+            return {
+              ok: true,
+              capabilities: ["backup", "backup-store", "backup-encrypt-s3"],
+            };
+          return { ok: true, error: "" };
+        };
+      },
+    },
+  ) as unknown as AgentConnection;
 
 test("deleting the backup files needs delete_backups too", async () => {
   await seedDestination(db, { id: "dst_files", kind: "s3" });

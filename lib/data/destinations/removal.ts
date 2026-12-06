@@ -16,7 +16,11 @@ import {
 } from "../../membership";
 import { recordActivity } from "../activity";
 import { notCopied } from "../backups/copied-runs";
-import { getDestinationWithSecretsForTeam } from "./credentials";
+import { anyBackupCapableServer } from "../backups/target-lookup";
+import {
+  destinationServerId,
+  getDestinationWithSecretsForTeam,
+} from "./credentials";
 import { loadDestination } from "./listing";
 
 export interface DestinationRemovalImpact {
@@ -123,11 +127,14 @@ export async function dropDestination(
     if (keys.length > 0) {
       const { deleteManyFromDestination } = await import("../backup-transport");
       const creds = await getDestinationWithSecretsForTeam(teamId, id);
-      const results = await deleteManyFromDestination(
-        creds,
-        creds.destination.serverId ?? "",
-        keys,
-      );
+      const via =
+        destinationServerId(creds.destination, "") ||
+        (await anyBackupCapableServer());
+      if (!via)
+        throw new Error(
+          "No server on this instance can reach this destination to delete its backup files",
+        );
+      const results = await deleteManyFromDestination(creds, via, keys);
       const failed = results.filter((r) => !r.ok);
       if (failed.length > 0)
         throw new Error(

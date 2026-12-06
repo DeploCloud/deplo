@@ -10,7 +10,7 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import { memberships } from "../../db/schema/control-plane/access-control";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { TEAM_A, TEAM_B } from "../identity-test-helpers";
-import { SERVER_1 } from "../app-graph-test-helpers";
+import { SERVER_1, seedServer } from "../app-graph-test-helpers";
 import { seedDestination, seedRun } from "../backup-test-helpers";
 import {
   destinationRemovalImpact,
@@ -173,6 +173,7 @@ test("removing a destination with its backups leaves the copied files", async ()
   await seed("r_a", "2026-02-01T00:00:00.000Z", false);
   const impact = await asUser1(() => destinationRemovalImpact("s3_1"));
   assert.equal(impact.artifacts, 1, "only the file that will go is counted");
+  await seedServer(db, "srv_any", { provisioned: true });
   await asUser1(() => deleteDestination("s3_1", { deleteArtifacts: true }));
   assert.deepEqual(deletes, [{ key: key("r_a"), prefix: false }]);
   assert.deepEqual(await runIds(), []);
