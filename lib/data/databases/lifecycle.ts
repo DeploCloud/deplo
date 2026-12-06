@@ -164,7 +164,7 @@ export async function redeployDatabase(
   );
 }
 
-export async function rebuildDatabase(id: string): Promise<void> {
+export async function wipeDatabase(id: string): Promise<void> {
   const teamId = (await requireCapability("delete_databases")).teamId;
   const user = (await getCurrentUser())!;
   let name = "";

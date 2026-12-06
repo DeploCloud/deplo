@@ -24,7 +24,7 @@ import {
   deleteDatabase,
   restartDatabase,
   redeployDatabase,
-  rebuildDatabase,
+  wipeDatabase,
 } from "./lifecycle";
 import { getDatabase } from "./rows";
 import { asUser1, seedBase } from "./databases-test-helpers";
@@ -142,14 +142,14 @@ test("restart/redeploy/rebuild: gated while provisioning with the curated messag
   await asUser1(async () => {
     await assert.rejects(restartDatabase("db_prov"), /still provisioning/);
     await assert.rejects(redeployDatabase("db_prov"), /still provisioning/);
-    await assert.rejects(rebuildDatabase("db_prov"), /still provisioning/);
+    await assert.rejects(wipeDatabase("db_prov"), /still provisioning/);
   });
 });
 
-test("rebuildDatabase: unreachable agent fails clearly and leaves the row intact", async () => {
+test("wipeDatabase: unreachable agent fails clearly and leaves the row intact", async () => {
   await seedDatabase(db, { id: "db_rb", name: "rb" });
   await asUser1(async () => {
-    await assert.rejects(rebuildDatabase("db_rb"));
+    await assert.rejects(wipeDatabase("db_rb"));
     const dto = await getDatabase("db_rb");
     assert.ok(dto, "row survives the failed rebuild");
     assert.equal(
@@ -169,7 +169,7 @@ test("rebuild/redeploy refuse to render an undecryptable password (no empty-auth
     })
     .where(eq(databasesTable.id, "db_undec"));
   await asUser1(async () => {
-    await assert.rejects(rebuildDatabase("db_undec"), /could not be decrypted/);
+    await assert.rejects(wipeDatabase("db_undec"), /could not be decrypted/);
     await assert.rejects(
       redeployDatabase("db_undec"),
       /could not be decrypted/,

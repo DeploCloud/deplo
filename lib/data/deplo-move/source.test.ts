@@ -41,7 +41,7 @@ import {
 import { startDeployment } from "../../deploy/build/deploy-start";
 import { rebuildApp, startApp, stopApp } from "../apps/lifecycle";
 import {
-  rebuildDatabase,
+  wipeDatabase,
   redeployDatabase,
   restartDatabase,
   setDatabaseRunning,
@@ -1143,7 +1143,7 @@ test("a paused workload refuses every start, restart, deploy and redeploy until 
     ["stop", () => setDatabaseRunning(MAIN.id, false)],
     ["restart", () => restartDatabase(MAIN.id)],
     ["redeploy", () => redeployDatabase(MAIN.id)],
-    ["rebuild", () => rebuildDatabase(MAIN.id)],
+    ["rebuild", () => wipeDatabase(MAIN.id)],
   ] as [string, () => Promise<unknown>][])
     await assert.rejects(asAdmin(attempt), { message: database }, what);
   for (const [what, attempt] of [

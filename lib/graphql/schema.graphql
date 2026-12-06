@@ -1667,7 +1667,7 @@ type Database {
   customImage: String
 
   """
-  Why this database's data did not arrive, when a migration tried to copy it and could not. Empty in the common case. While it is set, restarting and redeploying are refused: an engine started on the emptied volume initialises a NEW database over the old one's place. `startWithoutMigratedData` accepts that; `rebuildDatabase` also clears it, since a factory reset makes the empty volume the intended state.
+  Why this database's data did not arrive, when a migration tried to copy it and could not. Empty in the common case. While it is set, restarting and redeploying are refused: an engine started on the emptied volume initialises a NEW database over the old one's place. `startWithoutMigratedData` accepts that; `wipeDatabase` also clears it, since a factory reset makes the empty volume the intended state.
   """
   dataCopyError: String
   dbName: String
@@ -4470,11 +4470,6 @@ type Mutation {
   rebuildApp(id: String!): App
 
   """
-  DESTRUCTIVE factory reset: tear down the database container AND its data volume, then re-provision a fresh, empty stack from the current settings - same engine, version and credentials, so the connection string is unchanged. ALL DATA IS ERASED. Use redeployDatabase for the data-preserving recreate.
-  """
-  rebuildDatabase(id: String!): Database
-
-  """
   Deploy the app again from the latest commit of its branch. With `deploymentId`, the latest commit of that deployment's branch or tag instead. A preview deployment is rebuilt with `redeployPreview`. `pullBase` fetches a Dockerfile's base images again instead of reusing the server's copies, which is how a fixed base image is picked up.
   """
   redeploy(appId: String!, deploymentId: String, pullBase: Boolean): Deployment
@@ -5368,6 +5363,11 @@ type Mutation {
   Mark the first-run welcome as shown, so it opens exactly once in an instance's life. Stamped on the singleton settings row rather than in the browser, because the wizard's `?welcome=1` is lost on a reload and a second browser would otherwise replay the celebration. Only the instance owner writes it; anybody else is a no-op, and so is a second call.
   """
   welcomeSeen: Boolean
+
+  """
+  DESTRUCTIVE factory reset: tear down the database container AND its data volume, then re-provision a fresh, empty stack from the current settings - same engine, version and credentials, so the connection string is unchanged. ALL DATA IS ERASED. Use redeployDatabase for the data-preserving recreate.
+  """
+  wipeDatabase(id: String!): Database
 
   """Write the file a File storage entry points at. Answers its path."""
   writeAppFile(appId: String!, content: String!, path: String!): String

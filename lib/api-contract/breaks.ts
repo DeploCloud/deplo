@@ -96,4 +96,6 @@ export const BREAKS: Record<string, string> = {
     "Use `counted`, which it always equaled.",
   "Enum value VolumeKind.service was removed.":
     "Use `app`, which it always meant.",
+  "Field Mutation.rebuildDatabase was removed.":
+    "Renamed `wipeDatabase`: it erases the data, unlike `rebuildApp`.",
 };

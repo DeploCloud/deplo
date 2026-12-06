@@ -10,7 +10,7 @@ import {
   setDatabaseRunning,
   restartDatabase,
   redeployDatabase,
-  rebuildDatabase,
+  wipeDatabase,
   deleteDatabase,
 } from "@/lib/data/databases/lifecycle";
 import { setDatabaseMounts } from "@/lib/data/databases/mounts";
@@ -65,7 +65,7 @@ export const DatabaseRef = builder
       }),
       dataCopyError: t.exposeString("dataCopyError", {
         description:
-          "Why this database's data did not arrive, when a migration tried to copy it and could not. Empty in the common case. While it is set, restarting and redeploying are refused: an engine started on the emptied volume initialises a NEW database over the old one's place. `startWithoutMigratedData` accepts that; `rebuildDatabase` also clears it, since a factory reset makes the empty volume the intended state.",
+          "Why this database's data did not arrive, when a migration tried to copy it and could not. Empty in the common case. While it is set, restarting and redeploying are refused: an engine started on the emptied volume initialises a NEW database over the old one's place. `startWithoutMigratedData` accepts that; `wipeDatabase` also clears it, since a factory reset makes the empty volume the intended state.",
       }),
       type: t.field({ type: DatabaseTypeEnum, resolve: (d) => d.type }),
       version: t.exposeString("version"),
@@ -437,7 +437,7 @@ builder.mutationFields((t) => ({
       return reloadDatabase(id);
     },
   }),
-  rebuildDatabase: t.field({
+  wipeDatabase: t.field({
     type: DatabaseRef,
     authScopes: { capability: "delete_databases" },
     description:
@@ -448,7 +448,7 @@ builder.mutationFields((t) => ({
       "data-preserving recreate.",
     args: { id: t.arg.string({ required: true }) },
     resolve: async (_r, { id }) => {
-      await rebuildDatabase(id);
+      await wipeDatabase(id);
       return reloadDatabase(id);
     },
   }),

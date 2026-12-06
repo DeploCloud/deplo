@@ -138,7 +138,7 @@ export const DATABASES: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: databaseId }),
     query: /* GraphQL */ `
-      mutation McpRebuildDatabase($id: String!) { rebuildDatabase(id: $id) { ${DATABASE_FIELDS} } }
+      mutation McpWipeDatabase($id: String!) { wipeDatabase(id: $id) { ${DATABASE_FIELDS} } }
     `,
   }),
   tool({

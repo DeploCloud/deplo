@@ -10,11 +10,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { runWithIdentity } from "../../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { seedDatabase, settleProvisioning } from "../backup-test-helpers";
-import {
-  restartDatabase,
-  redeployDatabase,
-  rebuildDatabase,
-} from "./lifecycle";
+import { restartDatabase, redeployDatabase, wipeDatabase } from "./lifecycle";
 import { rotateDatabasePassword } from "./rotate-password";
 import { updateDatabase } from "./server-move";
 import { updateDatabaseResources, updateDatabaseImage } from "./settings";
@@ -58,7 +54,7 @@ test("focused mutations reject a member without manage_infra", async () => {
     await assert.rejects(updateDatabaseImage("db_cap", { version: "16" }));
     await assert.rejects(restartDatabase("db_cap"));
     await assert.rejects(redeployDatabase("db_cap"));
-    await assert.rejects(rebuildDatabase("db_cap"));
+    await assert.rejects(wipeDatabase("db_cap"));
     await assert.rejects(rotateDatabasePassword("db_cap"));
   });
 });
