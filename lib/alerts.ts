@@ -199,9 +199,9 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     defaultOn: true,
   },
   teardown_abandoned: {
-    label: "Leftover containers",
+    label: "Leftovers after a delete",
     description:
-      "Deplo stopped trying to remove the containers of something you deleted.",
+      "Deplo could not remove the containers or backups of something you deleted.",
     keywords: "orphan teardown delete stack volumes leftover",
     defaultOn: true,
   },

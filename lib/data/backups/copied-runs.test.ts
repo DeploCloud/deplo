@@ -220,8 +220,9 @@ test("deleting a team on a Deplo never copied sweeps its whole folder", async ()
   await seedDisk();
   await seed("r_a", LONG_AGO, false, onDisk);
   await deleteTeamA();
-  assert.equal(deletes.length, 1);
-  assert.equal(deletes[0].prefix, true);
+  // The disk and the bucket both, though the team has no workload left to relay through.
+  const folder = { key: "deplo/team_a/", prefix: true };
+  assert.deepEqual(deletes, [folder, folder]);
 });
 
 // The other Deplo keeps this team's id, so the same folder of a shared bucket holds its backups too.

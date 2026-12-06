@@ -19,6 +19,9 @@ import {
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { folders as foldersTable } from "../db/schema/control-plane/projects";
 import { runWithIdentity } from "../auth/request-context";
+import { encryptSecret } from "../crypto";
+import type { AgentConnection } from "../infra/agent-client/connection";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { capabilitiesForRole } from "../membership-shared";
 import {
   seedIdentity,
@@ -140,6 +143,60 @@ test("a team the user is alone in is deleted with the account, apps and all", as
   assert.equal(await exists(usersTable, USER_2), false);
   assert.equal(await exists(teamsTable, TEAM_B), false);
   assert.equal(await exists(appsTable, "prj_solo"), false);
+});
+
+test("the account's last team takes its backups with it, and one it can't reach is announced (REL-01)", async () => {
+  await seedAdminAndTarget();
+  await seedServer(db, "srv_host", { deploHost: true });
+  const key = encryptSecret("k");
+  await pg.query(
+    `insert into backup_destination (id, team_id, name, kind, provider, endpoint, region, bucket, access_key_enc, secret_key_enc, status, created_at)
+       values ('s3_ok', $1, 'Nightly bucket', 's3', 'aws', 'https://s3.acme.com', 'r', 'b', $2, $2, 'connected', $3),
+              ('s3_bad', $1, 'Old bucket', 's3', 'aws', 'https://s3.acme.com', 'r', 'b', 'garbage', 'garbage', 'connected', $3),
+              ('s3_down', $1, 'Down bucket', 's3', 'aws', 'https://s3.acme.com', 'r', 'down', $2, $2, 'connected', $3)`,
+    [TEAM_B, key, T0],
+  );
+  const deleted: { via: string; key: string; prefix: boolean }[] = [];
+  __setAgentConnectorForTest(
+    async (serverId) =>
+      ({
+        hello: async () => ({ capabilities: ["backup"] }),
+        s3Delete: async (
+          t: { bucket: string; objectKey: string },
+          prefix: boolean,
+        ) => {
+          if (t.bucket === "down")
+            return { ok: false, error: "503 Slow Down", deleted: 0 };
+          deleted.push({ via: serverId, key: t.objectKey, prefix });
+          return { ok: true, error: "", deleted: 1 };
+        },
+        close() {},
+      }) as unknown as AgentConnection,
+  );
+  const warnings: string[] = [];
+  const warn = console.warn;
+  console.warn = (m: unknown) => void warnings.push(String(m));
+  try {
+    await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      deleteUser(USER_2, ALL_OFF),
+    );
+    for (let i = 0; i < 100 && warnings.length < 2; i++)
+      await new Promise((r) => setTimeout(r, 20));
+  } finally {
+    console.warn = warn;
+    __setAgentConnectorForTest();
+  }
+  assert.deepEqual(deleted, [
+    { via: "srv_host", key: `deplo/${TEAM_B}/`, prefix: true },
+  ]);
+  for (const left of [
+    /Old bucket.*deplo\/team_b\//,
+    /Down bucket: 503 Slow Down/,
+  ])
+    assert.ok(
+      warnings.some((w) => left.test(w)),
+      warnings.join("\n"),
+    );
 });
 
 test("a shared team survives; the account just loses its membership", async () => {

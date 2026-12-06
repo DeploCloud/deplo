@@ -22,7 +22,11 @@ import { getCurrentUser } from "../auth/current-user";
 import { requireInstanceAdmin } from "../membership";
 import { recordActivity } from "./activity";
 import { instanceOwnerUserId } from "./instance-owner";
-import { teardownTeamResources, type TeardownPlan } from "./team-delete";
+import {
+  backupSweepsForTeam,
+  teardownTeamResources,
+  type TeardownPlan,
+} from "./team-delete";
 import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
 
@@ -364,6 +368,18 @@ export async function deleteUser(
 ): Promise<DeleteUserResult> {
   const { userId: actingUserId } = await requireInstanceAdmin();
   const actor = (await getCurrentUser())!;
+  const doomsTeam = (t: TeamShape) =>
+    isSoloTeam(t) || (options.deleteFoundedTeams && t.isFounder);
+  // Read outside the transaction (pglite has one connection); a team the delete spares drops its entry below.
+  const backups = new Map(
+    await Promise.all(
+      (await teamsAroundUser(getDb(), userId))
+        .filter(doomsTeam)
+        .map(
+          async (t) => [t.teamId, await backupSweepsForTeam(t.teamId)] as const,
+        ),
+    ),
+  );
 
   const { result, plan, healed, handed, kept } = await getDb().transaction(
     async (tx) => {
@@ -381,9 +397,7 @@ export async function deleteUser(
       if (blocked) throw new Error(blocked);
 
       const teams = await teamsAroundUser(tx, userId);
-      const teamsToDelete = teams.filter(
-        (t) => isSoloTeam(t) || (options.deleteFoundedTeams && t.isFounder),
-      );
+      const teamsToDelete = teams.filter(doomsTeam);
       const deletedTeamIds = teamsToDelete.map((t) => t.teamId);
       const survivingTeamIds = teams
         .filter((t) => !deletedTeamIds.includes(t.teamId))
@@ -498,13 +512,18 @@ export async function deleteUser(
           services: [...teamApps, ...looseApps.values()],
           previewStacks,
           databases: teamDatabases,
+          backupSweeps: deletedTeamIds.flatMap(
+            (id) => backups.get(id)?.sweeps ?? [],
+          ),
+          backupLeftovers: deletedTeamIds.flatMap(
+            (id) => backups.get(id)?.leftovers ?? [],
+          ),
         } satisfies TeardownPlan,
       };
     },
   );
 
-  if (plan.services.length || plan.databases.length)
-    teardownTeamResources(plan, "user-delete");
+  teardownTeamResources(plan, "user-delete");
 
   // One entry per team it concerns, naming nothing from another team.
   const who = `@${result.username}`;
