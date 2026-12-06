@@ -187,6 +187,13 @@ function json(text: string): Record<string, unknown> {
   return JSON.parse(text) as Record<string, unknown>;
 }
 
+// STACK publishes ports, and a token never inherits that grant from its user's instance admin.
+async function grantPorts(): Promise<void> {
+  await pg.query(`update users set can_expose_ports = true where id = $1`, [
+    USER_1,
+  ]);
+}
+
 function mintToken(
   capabilities: Capability[] = ["view", "manage_domains"],
 ): Promise<{ raw: string }> {
@@ -711,6 +718,7 @@ test("render_compose shows the agent the routing it just wrote", async () => {
 });
 
 test("the compose file is the agent's to edit, whole, and get_app shows the edit", async () => {
+  await grantPorts();
   const { raw } = await mintToken(["view", "configure_apps"]);
   const edited = STACK.replace("redis:7", "redis:7.4");
   const res = await callTool(raw, "update_app_compose", {
@@ -723,6 +731,7 @@ test("the compose file is the agent's to edit, whole, and get_app shows the edit
 });
 
 test("an edit the editor would refuse is refused in the editor's words", async () => {
+  await grantPorts();
   const { raw } = await mintToken(["view", "configure_apps"]);
   const res = await callTool(raw, "update_app_compose", {
     appId: "prj_analytics",
