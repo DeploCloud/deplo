@@ -4,7 +4,14 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
-import { runWithIdentity } from "../../auth/request-context";
+import { runWithIdentity, type TokenScope } from "../../auth/request-context";
+import {
+  canExposePorts,
+  canMountHostVolumes,
+  requireMountHostVolumes,
+  userMayReachHost,
+} from "../../membership";
+import { createTeam } from "../teams";
 import { type Capability } from "../../types/identity";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../leaf-test-helpers";
 import { authenticateToken } from "./authenticate";
@@ -278,4 +285,68 @@ test("a connected AI client's token can neither mint nor re-author a token", asy
   });
   const names = (await asUser1(() => listTokens())).map((t) => t.name);
   assert.deepEqual(names, ["Claude"], "nothing was minted or renamed");
+});
+
+const asToken = <T>(
+  instanceAdmin: boolean,
+  scope: TokenScope | null,
+  fn: () => Promise<T>,
+): Promise<T> =>
+  runWithIdentity(
+    {
+      userId: USER_1,
+      teamId: TEAM_A,
+      token: {
+        id: "tok_actor",
+        capabilities: ["view", "deploy_apps"] as Capability[],
+        instanceAdmin,
+        scope,
+      },
+    },
+    fn,
+  );
+const oneProject: TokenScope = {
+  teamIds: [TEAM_A],
+  wholeTeamIds: [],
+  projectIds: ["prc_x"],
+  folderIds: [],
+  appIds: [],
+  appProjectIds: [],
+};
+
+test("a token reaches the server only with the admin box, and never when narrowed (SEC-01)", async () => {
+  const grants = async () => [
+    await canMountHostVolumes(),
+    await canExposePorts(),
+  ];
+  assert.deepEqual(await asUser1(grants), [true, true], "the admin's session");
+  assert.deepEqual(await asToken(true, null, grants), [true, true]);
+  assert.deepEqual(await asToken(false, null, grants), [false, false]);
+  assert.deepEqual(await asToken(true, oneProject, grants), [false, false]);
+  await asToken(false, null, () =>
+    assert.rejects(() => requireMountHostVolumes(), /permission/),
+  );
+  assert.equal(
+    await asToken(false, null, () => userMayReachHost(USER_1)),
+    true,
+    "a saved compose is judged on its saver, not on who redeploys it",
+  );
+
+  await pg.query(
+    `update users set is_instance_admin = false, can_mount_host_volumes = true where id = $1`,
+    [USER_1],
+  );
+  assert.deepEqual(await asToken(false, null, grants), [true, false]);
+  assert.deepEqual(await asToken(false, oneProject, grants), [false, false]);
+});
+
+test("a scoped token can't create a team (LIVE-03)", async () => {
+  const scoped = { ...oneProject, wholeTeamIds: [TEAM_A], projectIds: [] };
+  await asToken(false, scoped, () =>
+    assert.rejects(() => createTeam({ name: "Elsewhere" }), /scoped/),
+  );
+  const { rows } = await pg.query(
+    `select 1 from teams where name = 'Elsewhere'`,
+  );
+  assert.equal(rows.length, 0);
 });

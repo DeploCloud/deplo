@@ -474,11 +474,14 @@ export async function reachesWholeTeam(): Promise<boolean> {
 }
 
 // Re-reads the stored user because the grant flags are server-enforced only and never ride on PublicUser.
+// For the caller, a token counts its user's admin only when minted with it, and a narrowed token holds neither.
 async function hasGrant(
   user: { id: string } | null,
   flag: "canExposePorts" | "canMountHostVolumes",
+  caller = true,
 ): Promise<boolean> {
   if (!user) return false;
+  if (caller && narrowedScope()) return false;
   const rows = await getDb()
     .select({
       isInstanceAdmin: usersTable.isInstanceAdmin,
@@ -489,7 +492,8 @@ async function hasGrant(
     .where(eq(usersTable.id, user.id))
     .limit(1);
   const raw = rows[0];
-  return Boolean(raw && (raw.isInstanceAdmin || raw[flag]));
+  const admin = raw?.isInstanceAdmin && (!caller || tokenHoldsInstanceAdmin());
+  return Boolean(raw && (admin || raw[flag]));
 }
 
 export async function canExposePorts(): Promise<boolean> {
@@ -542,7 +546,7 @@ export async function canMountHostVolumes(): Promise<boolean> {
 }
 
 export async function userMayReachHost(userId: string): Promise<boolean> {
-  return hasGrant({ id: userId }, "canMountHostVolumes");
+  return hasGrant({ id: userId }, "canMountHostVolumes", false);
 }
 
 export async function requireMountHostVolumes(
