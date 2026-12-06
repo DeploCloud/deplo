@@ -5,6 +5,7 @@ import type { DocsTopic } from "@/lib/docs";
 export const titleClass = {
   page: "text-xl font-semibold tracking-tight",
   section: "text-base font-semibold tracking-tight lg:text-lg",
+  group: "text-sm font-semibold",
 } as const;
 
 export function PageHeader({

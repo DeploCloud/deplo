@@ -14,6 +14,8 @@ import {
   withMethodChoice,
 } from "@/lib/apps/build-method";
 import type { BuildConfig, BuildMethodSettings } from "@/lib/types/build";
+import { titleClass } from "@/components/shared/page-header";
+import { cn } from "@/lib/utils";
 
 export function BuildConfigFields({
   build,
@@ -176,7 +178,7 @@ function FieldGroup({
     <div
       className={first ? "space-y-3" : "space-y-3 border-t border-border pt-5"}
     >
-      <p className="flex w-fit items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <p className={cn("flex w-fit items-center gap-1.5", titleClass.group)}>
         {title}
         {hint && <InfoTip content={hint} />}
       </p>

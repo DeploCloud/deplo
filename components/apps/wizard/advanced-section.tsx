@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 
 import { Collapse } from "@/components/shared/collapse";
 import { cn } from "@/lib/utils";
+import { titleClass } from "@/components/shared/page-header";
 
 export function AdvancedSection({
   summary,
@@ -53,9 +54,7 @@ export function AdvancedGroup({
 }) {
   return (
     <div className="space-y-3">
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {title}
-      </p>
+      <p className={titleClass.group}>{title}</p>
       {children}
     </div>
   );

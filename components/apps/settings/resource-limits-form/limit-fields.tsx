@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
 import type { DocsTopic } from "@/lib/docs";
 import { cn } from "@/lib/utils";
+import { titleClass } from "@/components/shared/page-header";
 
 export function LimitInput({
   id,
@@ -100,7 +101,7 @@ export function LimitGroup({
       aria-label={title}
       className="rounded-xl border border-border px-4 py-3"
     >
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+      <p className={cn("flex items-center gap-2", titleClass.group)}>
         <Icon className="size-3.5" />
         {title}
       </p>

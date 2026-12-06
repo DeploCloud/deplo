@@ -11,6 +11,7 @@ import { Bone } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { ActivityType } from "@/lib/types/activity";
 import type { VarAuthor } from "@/lib/types/identity";
+import { titleClass } from "@/components/shared/page-header";
 
 export interface SummaryCount {
   value: string;
@@ -47,9 +48,7 @@ export function ActivitySummary({
   const empty = events.length === 0 && people.length === 0;
   return (
     <div className={cn("space-y-3", className)} inert={loading || undefined}>
-      <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {label}
-      </h2>
+      <h2 className={titleClass.group}>{label}</h2>
       {empty ? (
         <p className="text-sm text-muted-foreground">
           Nothing happened in this window.

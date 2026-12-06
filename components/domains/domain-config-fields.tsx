@@ -28,6 +28,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { wwwCounterpart, type WwwRedirect } from "@/lib/www-redirect";
+import { titleClass } from "@/components/shared/page-header";
+import { cn } from "@/lib/utils";
 import {
   useHostnameCertificate,
   type HostnameCertificate,
@@ -243,7 +245,7 @@ function FieldGroup({
 }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+      <legend className={cn("flex items-center gap-2", titleClass.group)}>
         <Icon className="size-3.5" />
         {title}
       </legend>

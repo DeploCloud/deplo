@@ -4,6 +4,7 @@ import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import type { TeamEnvironment } from "@/lib/data/environments";
 import type { AppRef, ProjectScope, WizardRef } from "./types";
+import { titleClass } from "@/components/shared/page-header";
 
 export function Review({
   varKeys,
@@ -62,7 +63,7 @@ export function Review({
     <div className="space-y-4">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <p className={titleClass.group}>
             {varKeys.length === 1 ? "Variable" : `${varKeys.length} variables`}
           </p>
           <Badge variant="muted" className="text-[10px]">
@@ -78,9 +79,7 @@ export function Review({
         </div>
       </div>
       <div className="space-y-3">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Available to
-        </p>
+        <p className={titleClass.group}>Available to</p>
         <ChipGroup title="This team" chips={teamChips} />
         <ChipGroup title="Projects" chips={projectChips} />
         <ChipGroup title="Added to these apps" chips={appChips} />

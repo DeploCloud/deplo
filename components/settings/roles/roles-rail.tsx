@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { useFlatPathname, useRouter } from "@/lib/nav";
+import { titleClass } from "@/components/shared/page-header";
 import {
   Plus,
   Crown,
@@ -54,7 +55,7 @@ export function RolesRail({
   return (
     <div className="space-y-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
       <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        <h2 className={titleClass.group}>
           Roles
           <span className="ml-1.5 text-muted-foreground/70 tabular-nums">
             <Bone loading={loading}>{roles.length}</Bone>

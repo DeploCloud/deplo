@@ -17,6 +17,7 @@ import { LogLines, LogRow } from "@/components/shared/log-line-row";
 import { cn, timeAgo } from "@/lib/utils";
 import { gql } from "@/lib/graphql-client";
 import type { LogLevel } from "@/lib/types/deployment";
+import { titleClass } from "@/components/shared/page-header";
 
 export type S3TestReportView = {
   ok: boolean;
@@ -259,9 +260,7 @@ function Section({
   return (
     <div className="space-y-2">
       <div className="flex items-baseline gap-2">
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          {title}
-        </p>
+        <p className={titleClass.group}>{title}</p>
         {hint && <p className="text-xs text-muted-foreground/70">{hint}</p>}
       </div>
       {children}

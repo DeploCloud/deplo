@@ -5,6 +5,7 @@ import { DocsLink } from "@/components/ui/docs-link";
 import { cn } from "@/lib/utils";
 import type { DocsTopic } from "@/lib/docs";
 import { ChangedDot } from "@/components/shared/save-bar/save-bar";
+import { titleClass } from "@/components/shared/page-header";
 
 export interface SettingsServer {
   id: string;
@@ -27,13 +28,11 @@ export function SettingsSection({
   return (
     <div className="flex items-center gap-2">
       <Icon className="size-4 text-muted-foreground" />
-      <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        {title}
-      </h2>
+      <h2 className={titleClass.section}>{title}</h2>
       {info != null ? (
         <InfoTip content={info} docs={docs} />
       ) : (
-        docs && <DocsLink topic={docs} className="text-xs normal-case" />
+        docs && <DocsLink topic={docs} className="text-sm" />
       )}
     </div>
   );
