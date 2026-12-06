@@ -1020,25 +1020,6 @@ input CertificateAccessInput {
   teamIds: [String!]!
 }
 
-"""
-One server's Let's Encrypt account, read from that host's own proxy configuration. `email` is null when Deplo cannot manage certificates there; `unavailable` says why, in the host's own words.
-"""
-type CertificateAccount {
-  """
-  How many of the uploaded certificates (see `certificates`) this host's proxy holds.
-  """
-  customCertificates: Int
-  email: String
-
-  """
-  Whole days until the first of those expires, negative once one has, null when there are none. Nothing renews an uploaded certificate.
-  """
-  expiresInDays: Int
-  serverId: String
-  serverName: String
-  unavailable: String
-}
-
 """A certificate and the private key it was issued for, as PEM text."""
 input CertificateInput {
   """
@@ -4464,7 +4445,7 @@ type Mutation {
   panelDns: PanelDns
 
   """
-  Read how the panel is served off the proxy that publishes it, live. A mutation despite writing nothing, for the same reason serverCertificateAccounts is one: it dials a server.
+  Read how the panel is served off the proxy that publishes it, live. A mutation despite writing nothing, because it dials a server.
   """
   panelHttps: PanelHttps
 
@@ -4835,11 +4816,6 @@ type Mutation {
     """
     newTeam: Boolean
   ): MigrationPlan
-
-  """
-  Read the Let's Encrypt account email off every server's proxy, live. Per host, because the address is a flag in each host's own stack file and a fleet installed over time can genuinely disagree with itself. A host Deplo cannot manage reports why instead of an address.
-  """
-  serverCertificateAccounts: [CertificateAccount!]
   setAppAutoDeploy(id: String!, value: Boolean!): App
 
   """
@@ -4928,11 +4904,6 @@ type Mutation {
   Offer canary (pre-release) versions of Deplo as updates. Installs nothing; off also turns off developer mode.
   """
   setCanaryReleases(enabled: Boolean!): UpdateInfo
-
-  """
-  Point every manageable server's certificates at this account email, where Let's Encrypt sends expiry and revocation notices. Each host's proxy is recreated to pick it up, one host at a time, so routing there is interrupted for a few seconds; certificates already issued keep working. Servers Deplo cannot manage are skipped and reported as skipped, never counted as done.
-  """
-  setCertificateEmail(email: String!): [CertificateAccount!]
 
   """
   Choose which teams may use a certificate. Refused, naming them, when a team still has domains it serves. Returns the whole list.

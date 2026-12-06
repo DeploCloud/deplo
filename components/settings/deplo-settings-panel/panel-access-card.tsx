@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Globe,
   LifeBuoy,
-  Mail,
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
@@ -19,7 +18,6 @@ import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { PanelAddressItem } from "./panel-address-card";
 import { PanelBackupAddressCard } from "./panel-backup-address-card";
-import { CertificateEmailItem } from "./certificates-card";
 import { PanelHttpCard, usePanelHttps } from "./panel-http-card";
 import { PanelTunnelCard } from "./panel-tunnel-card";
 import { SettingCard, SettingItem } from "./setting-item";
@@ -28,7 +26,6 @@ import { SettingCard, SettingItem } from "./setting-item";
 export function PanelAccessCard({ settings }: { settings: InstanceSettings }) {
   const https = usePanelHttps();
   const [dns, setDns] = React.useState<PanelDns | null>(null);
-  const [email, setEmail] = React.useState<string | null>(null);
 
   return (
     <SettingCard title="Panel access">
@@ -57,22 +54,6 @@ export function PanelAccessCard({ settings }: { settings: InstanceSettings }) {
       />
       <PanelBackupAddressCard settings={settings} cert={https.cert} />
       <PanelHttpCard https={https} />
-      <Folding
-        summary={(open) => (
-          <SettingItem
-            icon={Mail}
-            title="Certificate email"
-            description={email ?? "Not set yet."}
-            control={<ChangeButton onClick={open} />}
-          />
-        )}
-        editor={(close) => (
-          <CertificateEmailItem
-            onEmail={setEmail}
-            control={<CloseButton onClick={close} />}
-          />
-        )}
-      />
       <PanelTunnelCard settings={settings} />
     </SettingCard>
   );
@@ -84,7 +65,6 @@ export function PanelAccessSkeleton() {
       [Globe, "Address", false],
       [LifeBuoy, "Backup address", true],
       [ShieldCheck, "HTTPS", true],
-      [Mail, "Certificate email", false],
       [CloudflareIcon, "Cloudflare Tunnel", true],
     ];
   return (

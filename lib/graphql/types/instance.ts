@@ -4,11 +4,6 @@ import {
   retryNetworkIsolationSweep,
 } from "@/lib/deploy/network-migration";
 import {
-  listCertificateAccounts,
-  setCertificateEmail,
-  type CertificateAccount,
-} from "@/lib/data/instance-settings/certificate-accounts";
-import {
   checkPanelDns,
   type PanelDns,
 } from "@/lib/data/instance-settings/panel-address";
@@ -170,28 +165,6 @@ const PanelHttpsRef = builder.objectRef<PanelHttps>("PanelHttps").implement({
   }),
 });
 
-const CertificateAccountRef = builder
-  .objectRef<CertificateAccount>("CertificateAccount")
-  .implement({
-    description:
-      "One server's Let's Encrypt account, read from that host's own proxy configuration. `email` is null when Deplo cannot manage certificates there; `unavailable` says why, in the host's own words.",
-    fields: (t) => ({
-      serverId: t.exposeString("serverId"),
-      serverName: t.exposeString("serverName"),
-      email: t.exposeString("email", { nullable: true }),
-      unavailable: t.exposeString("unavailable", { nullable: true }),
-      customCertificates: t.exposeInt("customCertificates", {
-        description:
-          "How many of the uploaded certificates (see `certificates`) this host's proxy holds.",
-      }),
-      expiresInDays: t.exposeInt("expiresInDays", {
-        nullable: true,
-        description:
-          "Whole days until the first of those expires, negative once one has, null when there are none. Nothing renews an uploaded certificate.",
-      }),
-    }),
-  });
-
 const UsageReportPreviewRef = builder
   .objectRef<UsageReportPreview>("UsageReportPreview")
   .implement({
@@ -341,7 +314,7 @@ builder.mutationFields((t) => ({
     type: PanelHttpsRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Read how the panel is served off the proxy that publishes it, live. A mutation despite writing nothing, for the same reason serverCertificateAccounts is one: it dials a server.",
+      "Read how the panel is served off the proxy that publishes it, live. A mutation despite writing nothing, because it dials a server.",
     resolve: () => getPanelHttps(),
   }),
   setPanelHttps: t.field({
@@ -375,21 +348,6 @@ builder.mutationFields((t) => ({
       "Turn anonymous usage statistics on or off for the whole instance. Off takes effect at once - no final report, no goodbye - and clears the instance id, so turning it on again starts a history that cannot be joined to the old one. Recorded in Activity. Has no effect while the install set DO_NOT_TRACK=1.",
     args: { enabled: t.arg.boolean({ required: true }) },
     resolve: (_r, { enabled }) => setUsageReportsEnabled(enabled),
-  }),
-  serverCertificateAccounts: t.field({
-    type: [CertificateAccountRef],
-    authScopes: { instanceAdmin: true },
-    description:
-      "Read the Let's Encrypt account email off every server's proxy, live. Per host, because the address is a flag in each host's own stack file and a fleet installed over time can genuinely disagree with itself. A host Deplo cannot manage reports why instead of an address.",
-    resolve: () => listCertificateAccounts(),
-  }),
-  setCertificateEmail: t.field({
-    type: [CertificateAccountRef],
-    authScopes: { instanceAdmin: true },
-    description:
-      "Point every manageable server's certificates at this account email, where Let's Encrypt sends expiry and revocation notices. Each host's proxy is recreated to pick it up, one host at a time, so routing there is interrupted for a few seconds; certificates already issued keep working. Servers Deplo cannot manage are skipped and reported as skipped, never counted as done.",
-    args: { email: t.arg.string({ required: true }) },
-    resolve: (_r, { email }) => setCertificateEmail(email),
   }),
   welcomeSeen: t.field({
     type: "Boolean",

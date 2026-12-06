@@ -3,10 +3,8 @@ import assert from "node:assert/strict";
 import * as yaml from "js-yaml";
 
 import {
-  acmeEmail,
   panelRoute,
   stackCertResolver,
-  withAcmeEmail,
   withPanelRoute,
   traefikCertificates,
   withEcdsaKeys,
@@ -80,85 +78,6 @@ test("editing the stack keeps the comments the operator wrote in it", () => {
     commentsIn(withTraefikCertificates(HAND_MAINTAINED, [CERT])),
     before,
   );
-  const remailed = withAcmeEmail(HAND_MAINTAINED, "certs@acme.com");
-  assert.equal(commentsIn(remailed), before);
-  assert.ok(remailed.includes("MUST stay `letsencrypt`"));
-  assert.equal(acmeEmail(remailed), "certs@acme.com");
-});
-
-test("acmeEmail reads the address off the host's own resolver", () => {
-  assert.equal(acmeEmail(INSTALLED), "ops@acme.com");
-  const noEmail = INSTALLED.replace(
-    "      - --certificatesresolvers.letsencrypt.acme.email=ops@acme.com\n",
-    "",
-  );
-  assert.equal(acmeEmail(noEmail), "");
-  const placeholder = INSTALLED.replace("=ops@acme.com", "=${ACME_EMAIL}");
-  assert.equal(
-    acmeEmail(placeholder),
-    "",
-    "an unresolved variable is no address",
-  );
-  const noAcme = INSTALLED.split("\n")
-    .filter((l) => !l.includes("--certificatesresolvers."))
-    .join("\n");
-  assert.equal(acmeEmail(noAcme), null);
-  assert.equal(acmeEmail("not a compose file"), null);
-});
-
-test("changing the email moves ONE flag and leaves the rest of the host alone", () => {
-  const out = withAcmeEmail(INSTALLED, "  Certs@Example.com ".trim());
-  const before = parse(INSTALLED).services.traefik;
-  const after = parse(out).services.traefik;
-
-  assert.equal(acmeEmail(out), "Certs@Example.com");
-  assert.equal(
-    commandOf(out).filter((c) => c.includes(".acme.email=")).length,
-    1,
-    "two email flags would leave Traefik reading whichever it saw last",
-  );
-  assert.ok(
-    commandOf(out).includes(
-      "--certificatesresolvers.letsencrypt.acme.storage=/acme/acme.json",
-    ),
-  );
-  assert.ok(
-    commandOf(out).includes(
-      "--certificatesresolvers.letsencrypt.acme.httpchallenge=true",
-    ),
-  );
-  assert.deepEqual(after.volumes, before.volumes);
-  assert.deepEqual(after.ports, before.ports);
-  assert.equal(after.image, before.image);
-});
-
-test("the resolver's real name is used, not the installer's default", () => {
-  const dnsResolver = INSTALLED.replace(
-    /certificatesresolvers\.letsencrypt\./g,
-    "certificatesresolvers.cloudflare.",
-  );
-  const out = withAcmeEmail(dnsResolver, "certs@example.com");
-  assert.ok(
-    commandOf(out).includes(
-      "--certificatesresolvers.cloudflare.acme.email=certs@example.com",
-    ),
-    "a flag on a resolver this host does not define would silently do nothing",
-  );
-  assert.equal(
-    commandOf(out).filter((c) => c.includes(".acme.email=")).length,
-    1,
-  );
-});
-
-test("a proxy that issues no certificates refuses the setting instead of pretending", () => {
-  const noAcme = INSTALLED.split("\n")
-    .filter((l) => !l.includes("--certificatesresolvers."))
-    .join("\n");
-  assert.throws(
-    () => withAcmeEmail(noAcme, "certs@example.com"),
-    /no Let's Encrypt resolver/i,
-  );
-  assert.throws(() => withAcmeEmail(INSTALLED, "   "), /Enter the email/i);
 });
 
 const CERT = {
@@ -232,7 +151,6 @@ test("every write heals the entrypoint, not just the one that publishes the pane
 
   for (const [what, out] of [
     ["a certificate", withTraefikCertificates(INSTALLED, [CERT])],
-    ["the account email", withAcmeEmail(INSTALLED, "new@acme.com")],
     ["the panel", withPanelRoute(INSTALLED, PANEL_ROUTE)],
   ] as const) {
     assert.ok(
@@ -487,7 +405,6 @@ test("a proxy that issues nothing at all reports no resolver", () => {
     .filter((l) => !l.includes("--certificatesresolvers."))
     .join("\n");
   assert.equal(stackCertResolver(none), null);
-  assert.equal(acmeEmail(none), null);
 });
 
 test("moving the panel's address rewrites only the rule", () => {

@@ -77,18 +77,6 @@ export function withEcdsaKeys(currentYaml: string): string | null {
   return dump(doc);
 }
 
-export function acmeEmail(currentYaml: string): string | null {
-  const resolver = stackCertResolver(currentYaml);
-  if (resolver === null) return null;
-  const command = listOf(
-    traefikService(parseCompose(currentYaml)).get("command", true),
-  );
-  const flag = `--certificatesresolvers.${resolver}.acme.email=`;
-  const found = command.find((c) => c.startsWith(flag))?.slice(flag.length);
-  // An older installer wrote `${ACME_EMAIL}` itself; its value lives in an env file the panel never reads.
-  return !found || found.startsWith("$") ? "" : found;
-}
-
 export function stackCertResolver(currentYaml: string): string | null {
   let command: string[];
   try {
@@ -101,30 +89,6 @@ export function stackCertResolver(currentYaml: string): string | null {
   if (!command.some((c) => c.startsWith("--certificatesresolvers.")))
     return null;
   return certResolver(command);
-}
-
-export function withAcmeEmail(currentYaml: string, email: string): string {
-  const address = email.trim();
-  if (!address)
-    throw new Error(
-      "Enter the email address certificates should be issued under",
-    );
-
-  const doc = parseCompose(currentYaml);
-  const service = traefikService(doc);
-  withRedirectFallback(doc, service);
-  const command = listOf(service.get("command", true));
-  if (!command.some((c) => c.startsWith("--certificatesresolvers.")))
-    throw new Error(
-      "This server's proxy has no Let's Encrypt resolver configured, so there is no certificate account to change.",
-    );
-
-  const resolver = certResolver(command);
-  const flag = `--certificatesresolvers.${resolver}.acme.email=`;
-  const next = command.filter((c) => !c.startsWith(flag));
-  next.push(`${flag}${address}`);
-  setList(doc, service, "command", next);
-  return dump(doc);
 }
 
 export type CustomCertificate = { certPem: string; keyPem: string };

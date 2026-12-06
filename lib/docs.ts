@@ -218,8 +218,6 @@ export const DOCS = {
     "operations/panel-address-and-certificates#panel-access-settings",
   "panel.https":
     "operations/panel-address-and-certificates#panel-access-settings",
-  "panel.certEmail":
-    "operations/panel-address-and-certificates#panel-access-settings",
   "panel.tunnel": "operations/cloudflare-tunnel",
   "upgrade.overview": "operations/update",
   "upgrade.releases": "operations/update#update-now",
