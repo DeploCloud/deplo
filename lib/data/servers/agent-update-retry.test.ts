@@ -40,6 +40,8 @@ interface FakeAgent {
   // hellos still answered by the old process after the update: it execs after a renewal (agent #142).
   oldHellos?: number;
   staged?: string;
+  // busy: a backup or a restore runs on it, so it refuses the update.
+  busy?: boolean;
   updates: number;
 }
 const agents = new Map<string, FakeAgent>();
@@ -62,6 +64,10 @@ function fakeConnector(id: string): Promise<AgentConnection> {
       };
     },
     selfUpdate: async (version: string) => {
+      if (a.busy)
+        throw Object.assign(new Error("10 ABORTED: busy: 1 backups"), {
+          code: 10,
+        });
       a.updates++;
       order.push(id);
       if (a.goesBack) return { version, restarting: true };
@@ -174,6 +180,17 @@ test("an unreachable server fails on its own; the next one is still updated", as
       m.includes("Updated the server agent on srv_ok"),
     ),
   );
+});
+
+test("a server with a restore running is tried again later, not failed", async () => {
+  await server("srv_busy", BEHIND, { busy: true });
+  await server("srv_ok", BEHIND);
+  await runAgentRollout();
+  const row = (await getAgentUpdate("srv_busy"))!;
+  assert.equal(row.failure, "busy");
+  assert.ok(row.nextRetryAt);
+  assert.equal(agents.get("srv_busy")!.version, BEHIND);
+  assert.equal(agents.get("srv_ok")!.version, AGENT_VERSION);
 });
 
 test("a server that does not come back pauses the rest until it recovers", async () => {

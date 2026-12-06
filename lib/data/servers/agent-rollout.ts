@@ -1,5 +1,6 @@
 import "server-only";
 
+import { status as GrpcStatus } from "@grpc/grpc-js";
 import { count, eq, inArray, sql } from "drizzle-orm";
 
 import { plural } from "../../utils";
@@ -370,6 +371,12 @@ export async function attemptAgentUpdate(
     try {
       await selfUpdateServerAgent(server.id, release);
     } catch (e) {
+      // The server agent answers ABORTED while a backup, a restore or a copy runs on it.
+      if ((e as { code?: unknown } | null)?.code === GrpcStatus.ABORTED)
+        return fail(
+          "busy",
+          "A backup, a restore or a copy is running on it; Deplo updates it once that ends.",
+        );
       return fail("error", errorText(e));
     }
     const { version, back, seconds } = await confirmUpdated(server.id, before);
