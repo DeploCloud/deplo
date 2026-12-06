@@ -57,6 +57,7 @@ export function DeploSettingsPanel({
   viewerIsOwner,
   viewerTwoFactorEnabled,
   ownerCandidates,
+  ownerAvatarUrl,
   fleet,
   hosts,
   security,
@@ -72,6 +73,7 @@ export function DeploSettingsPanel({
   viewerIsOwner: boolean;
   viewerTwoFactorEnabled: boolean;
   ownerCandidates: OwnerCandidate[];
+  ownerAvatarUrl: string | null;
   fleet: FleetSummary;
   hosts: DiagnosticHost[];
 }) {
@@ -133,6 +135,7 @@ export function DeploSettingsPanel({
               owner={
                 <InstanceOwnerRow
                   ownerName={settings.ownerName}
+                  ownerAvatarUrl={ownerAvatarUrl}
                   viewerIsOwner={viewerIsOwner}
                   viewerTwoFactorEnabled={viewerTwoFactorEnabled}
                   candidates={ownerCandidates}

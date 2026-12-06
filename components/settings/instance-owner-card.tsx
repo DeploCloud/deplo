@@ -24,11 +24,13 @@ export type OwnerCandidate = {
 
 export function InstanceOwnerRow({
   ownerName,
+  ownerAvatarUrl,
   viewerIsOwner,
   viewerTwoFactorEnabled,
   candidates,
 }: {
   ownerName: string | null;
+  ownerAvatarUrl: string | null;
   viewerIsOwner: boolean;
   viewerTwoFactorEnabled: boolean;
   candidates: OwnerCandidate[];
@@ -51,7 +53,15 @@ export function InstanceOwnerRow({
         ownerName ? (
           <>
             This instance belongs to{" "}
-            <span className="font-medium text-foreground">{ownerName}</span>.
+            <span className="inline-flex items-center gap-1.5 align-middle font-medium text-foreground">
+              <UserAvatar
+                name={ownerName}
+                avatarUrl={ownerAvatarUrl}
+                size="sm"
+              />
+              {ownerName}
+            </span>
+            .
           </>
         ) : (
           "Nobody owns this instance yet."

@@ -74,6 +74,8 @@ export default async function DeploSettingsPage() {
       avatarUrl: u.avatarUrl,
     }));
 
+  const owner = users.find((u) => u.isInstanceOwner);
+
   const hosts = servers
     .filter((s) => !s.importOnly)
     .map((s) => ({
@@ -98,6 +100,7 @@ export default async function DeploSettingsPage() {
         viewerIsOwner={viewerIsOwner}
         viewerTwoFactorEnabled={viewer?.twoFactorEnabled ?? false}
         ownerCandidates={ownerCandidates}
+        ownerAvatarUrl={owner?.avatarUrl ?? null}
         fleet={fleet}
         hosts={hosts}
         security={security}
