@@ -51,7 +51,7 @@ function noteOf(
     : { note };
 }
 
-// The one .env reader: the paste box, importEnv, .env.example and the migration importers.
+// The one .env reader: the paste box, MCP import_env, .env.example and the migration importers.
 // see https://deplo.build/docs/guides/configure/environment-variables#add-variables
 export function parseEnvFile(
   text: string | null | undefined,

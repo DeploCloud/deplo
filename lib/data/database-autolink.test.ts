@@ -22,7 +22,7 @@ import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import { createApp } from "./apps/create";
 import {
   deleteEnv,
-  importEnv,
+  addEnv,
   listEnv,
   renameEnv,
   setAppEnv,
@@ -34,6 +34,10 @@ import {
   unlinkEnv,
 } from "./database-links";
 import { autoLinkAllEnv } from "./database-autolink";
+import { parseEnvFile } from "../env-file";
+
+const pasteEnv = (appId: string, blob: string) =>
+  addEnv(appId, parseEnvFile(blob));
 
 const HUB = "postgres://app:pw@db-ia-hub:5432/db-ia-hub";
 const HUB_PUBLIC = "postgres://app:pw@203.0.113.10:15432/db-ia-hub";
@@ -319,7 +323,7 @@ describe("database auto-link", () => {
 
   test("a pasted .env connects only the lines that are a database's string", async () => {
     const res = await asOwner(() =>
-      importEnv(
+      pasteEnv(
         "prj_hub",
         [`DATABASE_URL=${HUB}`, "DB_HOST=db-ia-hub", "PORT=3000"].join("\n"),
       ),
@@ -498,7 +502,7 @@ describe("database auto-link", () => {
 
   test("unlinking from the database side keeps every variable of that app", async () => {
     await asOwner(async () => {
-      await importEnv("prj_hub", `DATABASE_URL=${HUB}\nREPLICA_URL=${HUB}`);
+      await pasteEnv("prj_hub", `DATABASE_URL=${HUB}\nREPLICA_URL=${HUB}`);
       await disconnectDatabase({ appId: "prj_hub", databaseId: "db_hub" });
       const vars = await listEnv("prj_hub");
       assert.equal(vars.length, 2);

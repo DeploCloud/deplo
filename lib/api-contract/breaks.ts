@@ -45,6 +45,8 @@ const SCHEDULE =
   "A backup schedule is called one: `BackupSchedule`, `backupSchedules`, `createBackupSchedule` and the rest; a run names its `scheduleId`.";
 const SETTINGS =
   "One mutation for an App's settings, `updateAppSettings`, instead of one per setting (ADR-0052).";
+const ENV_ADD =
+  "One way to add many variables: `addEnv` takes the parsed lines of a .env file.";
 
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
@@ -271,7 +273,6 @@ export const BREAKS: Record<string, string> = {
   "A required argument Mutation.addEnv(id:) was added.": APP_ID,
   "A required argument Mutation.dismissImportedDomains(id:) was added.": APP_ID,
   "A required argument Mutation.dismissPendingChanges(id:) was added.": APP_ID,
-  "A required argument Mutation.importEnv(id:) was added.": APP_ID,
   "A required argument Mutation.moveAppToEnvironment(id:) was added.": APP_ID,
   "A required argument Mutation.moveAppToFolder(id:) was added.": APP_ID,
   "A required argument Mutation.moveAppToProject(id:) was added.": APP_ID,
@@ -365,7 +366,6 @@ export const BREAKS: Record<string, string> = {
     IDS,
   "Argument Mutation.ignoreSecurityUpdate(vulnIds:) has changed type from [String!]! to [ID!]!.":
     IDS,
-  "Argument Mutation.importEnv(appId:) was removed.": APP_ID,
   "Argument Mutation.importMigrationMembers(runId:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.importMigrationProject(projectId:) has changed type from String! to ID!.":
@@ -868,4 +868,5 @@ export const BREAKS: Record<string, string> = {
   "Field Mutation.setAppScreenshots was removed.": SETTINGS,
   "Field Mutation.setAppStickySessions was removed.": SETTINGS,
   "Field Mutation.setConsoleEnabled was removed.": SETTINGS,
+  "Field Mutation.importEnv was removed.": ENV_ADD,
 };

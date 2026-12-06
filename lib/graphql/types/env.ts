@@ -5,7 +5,6 @@ import {
   listAllAppEnv,
   upsertEnv,
   renameEnv,
-  importEnv,
   addEnv,
   setEnvNote,
   setAppEnv,
@@ -333,21 +332,6 @@ builder.mutationFields((t) => ({
       await dismissEnvExampleKey(id);
       return true;
     },
-  }),
-  importEnv: t.field({
-    type: EnvImportResultRef,
-    authScopes: { capability: "manage_env" },
-    unauthorizedError: () =>
-      "You can’t import environment variables with your current team role. Ask a team admin for the Manage environment variables capability.",
-    description:
-      "Bulk-import a .env-style blob. Every line lands as plain, so a key that already exists as a secret is skipped rather than downgraded.",
-    args: {
-      id: t.arg.id({ required: true }),
-      blob: t.arg.string({ required: true }),
-      targets: t.arg({ type: [EnvTargetEnum], required: false }),
-    },
-    resolve: (_r, { id: appId, blob, targets }) =>
-      importEnv(appId, blob, targets ?? undefined),
   }),
   addEnv: t.field({
     type: EnvImportResultRef,

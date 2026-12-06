@@ -4507,11 +4507,6 @@ type Mutation {
   ): Boolean
 
   """
-  Bulk-import a .env-style blob. Every line lands as plain, so a key that already exists as a secret is skipped rather than downgraded.
-  """
-  importEnv(blob: String!, id: ID!, targets: [EnvTarget!]): EnvImportResult
-
-  """
   Experimental: Bring the source team's people over. Someone who already has a Deplo account is added to this team; everyone else gets a single-use registration link to send them. Passwords cannot travel in either direction, and everyone arrives as a plain member whatever they were over there - the report says who was an owner or admin so it can be granted on purpose.
   """
   importMigrationMembers(input: MigrationSourceInput!, runId: ID!): [MigrationInvite!]

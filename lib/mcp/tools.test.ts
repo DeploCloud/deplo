@@ -345,6 +345,18 @@ test("an argument combination that lights no branch is refused", () => {
   }
 });
 
+test("import_env sends the parsed lines, notes included", () => {
+  const tool = MCP_TOOLS.find((t) => t.name === "import_env")!;
+  const long = "a long note ".repeat(200);
+  const { entries } = tool.variables!({
+    appId: "prj_1",
+    blob: `A=1 # first\n# ${long}\nB=2`,
+  } as never) as { entries: object[] };
+  assert.deepEqual(entries[0], { key: "A", value: "1", note: "first" });
+  // EnvEntryInput has no noteCut, and GraphQL refuses an unknown input field.
+  assert.deepEqual(Object.keys(entries[1]), ["key", "value", "note"]);
+});
+
 test("a tool that replaces a whole list is flagged destructive", () => {
   for (const t of MCP_TOOLS)
     if (/wholesale|whole (variable )?list/i.test(t.description))

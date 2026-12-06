@@ -20,7 +20,7 @@ import {
   requireAppCapability,
 } from "./node-access";
 import { encryptSecret, decryptSecret } from "../crypto";
-import { KEY_RE, noteInput, parseEnvFile } from "../env-file";
+import { KEY_RE, noteInput } from "../env-file";
 import {
   insertEnvVars,
   loadEnvVar,
@@ -274,14 +274,6 @@ export async function renameEnv(
     existing.appId,
   );
   return existing.appId;
-}
-
-export async function importEnv(
-  appId: string,
-  blob: string,
-  targets?: EnvTarget[],
-): Promise<EnvAddResult> {
-  return addEnv(appId, parseEnvFile(blob), targets);
 }
 
 export interface EnvEntryInput {

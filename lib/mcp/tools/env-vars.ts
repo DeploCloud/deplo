@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { appId, tool, type McpToolDef } from "./tool-def";
-import { NOTE_MAX } from "../../env-file";
+import { NOTE_MAX, parseEnvFile } from "../../env-file";
 
 export const ENV: McpToolDef[] = [
   tool({
@@ -129,13 +129,21 @@ export const ENV: McpToolDef[] = [
       blob: z.string().describe("The .env file's contents."),
     }),
     query: /* GraphQL */ `
-      mutation McpImportEnv($appId: ID!, $blob: String!) {
-        importEnv(id: $appId, blob: $blob) {
+      mutation McpImportEnv($appId: ID!, $entries: [EnvEntryInput!]!) {
+        addEnv(id: $appId, entries: $entries) {
           added
           skippedSecrets
         }
       }
     `,
+    variables: (a) => ({
+      appId: a.appId,
+      entries: parseEnvFile(a.blob).map(({ key, value, note }) => ({
+        key,
+        value,
+        note,
+      })),
+    }),
   }),
 ];
 

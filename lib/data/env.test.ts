@@ -21,10 +21,13 @@ import {
   listEnv,
   upsertEnv,
   renameEnv,
-  importEnv,
   addEnv,
   setEnvNote,
 } from "./env";
+import { parseEnvFile } from "../env-file";
+
+const pasteEnv = (appId: string, blob: string) =>
+  addEnv(appId, parseEnvFile(blob));
 
 let db: TestDb;
 let pg: PGlite;
@@ -177,9 +180,9 @@ test("renaming to the same key is a harmless no-op", async () => {
   assert.equal(rows[0].key, "SAME");
 });
 
-test("importEnv keeps an inline comment out of the value", async () => {
+test("a pasted .env keeps an inline comment out of the value", async () => {
   const r = await asUser1(() =>
-    importEnv(
+    pasteEnv(
       "app_web",
       "# heading\nAPI_URL=https://acme.com # public\nPASS='a #b'",
     ),
@@ -228,7 +231,7 @@ test("a note travels with the variable and a line without one keeps it", async (
   let [row] = await asUser1(() => listEnv("app_web"));
   assert.deepEqual([row.value, row.note], ["b", "Public base URL"]);
   await asUser1(() =>
-    importEnv("app_web", "# Where the API lives\nAPI_URL=c\nOTHER=1 # second"),
+    pasteEnv("app_web", "# Where the API lives\nAPI_URL=c\nOTHER=1 # second"),
   );
   const rows = await asUser1(() => listEnv("app_web"));
   assert.deepEqual(

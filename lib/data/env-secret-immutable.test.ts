@@ -25,7 +25,7 @@ import {
   USER_1,
 } from "./identity-test-helpers";
 import {
-  importEnv,
+  addEnv,
   listEnv,
   renameEnv,
   setAppEnv,
@@ -35,6 +35,10 @@ import {
 import { saveSharedVar, makeSharedVarSecret } from "./shared-vars/authoring";
 import { listSharedVars } from "./shared-vars/team-view";
 import { listPreviewEnvVars, setPreviewEnvVar } from "./previews";
+import { parseEnvFile } from "../env-file";
+
+const pasteEnv = (appId: string, blob: string) =>
+  addEnv(appId, parseEnvFile(blob));
 
 let db: TestDb;
 let pg: PGlite;
@@ -129,10 +133,10 @@ test("renameEnv refuses on a secret - a frozen row is frozen in its key too", as
   assert.equal((await as1(() => listEnv(APP)))[0]!.key, "API_KEY");
 });
 
-test("importEnv skips a key that is already a secret, and counts it", async () => {
+test("a pasted .env skips a key that is already a secret, and counts it", async () => {
   await seedSecret();
   const res = await as1(() =>
-    importEnv(APP, "API_KEY=leaked\nPORT=3000\nDEBUG=1"),
+    pasteEnv(APP, "API_KEY=leaked\nPORT=3000\nDEBUG=1"),
   );
   assert.deepEqual(res, { added: 2, skippedSecrets: 1, autoLinked: [] });
   const list = await as1(() => listEnv(APP));
