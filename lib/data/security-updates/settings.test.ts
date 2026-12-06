@@ -5,10 +5,9 @@ import type { PGlite } from "@electric-sql/pglite";
 
 import { runWithIdentity } from "../../auth/request-context";
 import { __resetTestDb, __setTestDb } from "../../db/client";
-import { activities } from "../../db/schema/control-plane/activity";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { seedIdentity, TEAM_A } from "../identity-test-helpers";
-import { securityUpdatesStatus, setSecurityUpdatesEnabled } from "./settings";
+import { securityUpdatesStatus } from "./settings";
 
 let db: TestDb;
 let pg: PGlite;
@@ -40,15 +39,8 @@ beforeEach(async () => {
   });
 });
 
-test("checks are on by default, and only an instance admin turns them off", async () => {
-  assert.equal((await as(ADMIN, () => securityUpdatesStatus())).enabled, true);
-  await assert.rejects(as(MEMBER, () => setSecurityUpdatesEnabled(false)));
+test("checks have no switch, and only an instance admin reads their health", async () => {
+  const s = await as(ADMIN, () => securityUpdatesStatus());
+  assert.deepEqual(s, { lastCheckedAt: null, failingSince: null });
   await assert.rejects(as(MEMBER, () => securityUpdatesStatus()));
-  const s = await as(ADMIN, () => setSecurityUpdatesEnabled(false));
-  assert.equal(s.enabled, false);
-  const acts = await db.select().from(activities);
-  assert.deepEqual(
-    acts.map((a) => a.message),
-    ["Turned off security updates"],
-  );
 });

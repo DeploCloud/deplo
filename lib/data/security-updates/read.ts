@@ -27,7 +27,6 @@ import {
   type UpdateGroup,
 } from "../../security-updates/group";
 import { activeIgnores, ignoreKey } from "../../security-updates/ignored";
-import { securityState } from "../../security-updates/state";
 import {
   newerUnreadable,
   newerVersion,
@@ -263,12 +262,11 @@ async function subjectUpdates(
   };
 }
 
-// An app's security updates; null when the app is out of reach or the instance switch is off.
+// An app's security updates; null when the app is out of reach.
 export const appSecurityUpdates = cache(async function appSecurityUpdates(
   appId: string,
 ): Promise<SecurityUpdates | null> {
   const teamId = await requireActiveTeamId();
-  if (!(await securityState()).enabled) return null;
   if (!(await hasAppCapability(appId, "view"))) return null;
   return subjectUpdates(teamId, { kind: "app", appId });
 });
@@ -278,7 +276,6 @@ export const databaseSecurityUpdates = cache(
     databaseId: string,
   ): Promise<SecurityUpdates | null> {
     const teamId = await requireActiveTeamId();
-    if (!(await securityState()).enabled) return null;
     if (!(await getDatabase(databaseId))) return null;
     return subjectUpdates(teamId, { kind: "database", databaseId });
   },
@@ -292,7 +289,6 @@ async function countsBy(
   const out = new Map<string, SecurityCount>();
   if (ids.length === 0) return out;
   const teamId = await requireActiveTeamId();
-  if (!(await securityState()).enabled) return out;
   const idCol =
     kind === "app"
       ? workloadImages.appId

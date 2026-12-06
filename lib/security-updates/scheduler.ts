@@ -63,7 +63,6 @@ export async function runSecurityUpdatesTick(
   try {
     if (!(await acquireLease(SECURITY_UPDATES_LEASE, state.owner, now))) return;
     const s = await securityState();
-    if (!s.enabled) return;
 
     const servers = (await listAllServers()).filter((x) => !x.importOnly);
     const keepGoing = () => acquireLease(SECURITY_UPDATES_LEASE, state.owner);

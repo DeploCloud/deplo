@@ -17,7 +17,6 @@ import {
 } from "@/lib/data/security-updates/overview";
 import {
   securityUpdatesStatus,
-  setSecurityUpdatesEnabled,
   type SecurityUpdatesStatus,
 } from "@/lib/data/security-updates/settings";
 
@@ -248,9 +247,8 @@ const SecuritySubjectRef = builder
 const SecurityUpdatesStatusRef = builder
   .objectRef<SecurityUpdatesStatus>("SecurityUpdatesStatus")
   .implement({
-    description: "The instance-wide switch and the health of the last checks.",
+    description: "The health of the last checks, which are always on.",
     fields: (t) => ({
-      enabled: t.exposeBoolean("enabled"),
       lastCheckedAt: t.exposeString("lastCheckedAt", { nullable: true }),
       failingSince: t.exposeString("failingSince", {
         nullable: true,
@@ -266,7 +264,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { loggedIn: true },
     description:
-      "The security updates of one app (`appId`) or managed database (`databaseId`) in the active team. Null when it is out of reach or the instance turned checks off.",
+      "The security updates of one app (`appId`) or managed database (`databaseId`) in the active team. Null when it is out of reach.",
     args: {
       appId: t.arg.id({ required: false }),
       databaseId: t.arg.id({ required: false }),
@@ -282,7 +280,7 @@ builder.queryFields((t) => ({
     type: [SecuritySubjectRef],
     authScopes: { loggedIn: true },
     description:
-      "Every app and database in the active team with security updates to apply, most urgent first. Empty when the instance turned checks off.",
+      "Every app and database in the active team with security updates to apply, most urgent first.",
     resolve: () => securityUpdatesOverview(),
   }),
   securityUpdatesStatus: t.field({
@@ -338,13 +336,5 @@ builder.mutationFields((t) => ({
       });
       return true;
     },
-  }),
-  setSecurityUpdatesEnabled: t.field({
-    type: SecurityUpdatesStatusRef,
-    authScopes: { instanceAdmin: true },
-    description:
-      "Turn security update checks on or off for the whole instance. On, Deplo sends OSV.dev the name and version of each package the team's images contain, never an app name or anything that identifies this Deplo. Recorded in Activity.",
-    args: { enabled: t.arg.boolean({ required: true }) },
-    resolve: (_r, { enabled }) => setSecurityUpdatesEnabled(enabled),
   }),
 }));

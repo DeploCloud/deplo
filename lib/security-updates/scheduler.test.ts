@@ -121,10 +121,10 @@ test("a tick records workloads, matches them and stamps the check", async () => 
   assert.equal(s.failingSince, null);
 });
 
-test("switched off, a tick asks no server", async () => {
+test("the old switch, left off, no longer stops a tick", async () => {
   await db.update(instanceSettings).set({ securityUpdatesEnabled: false });
   await runSecurityUpdatesTick(NOW);
-  assert.equal(listed, 0);
+  assert.equal(listed, 1);
 });
 
 test("frozen by a Deplo move, a tick does nothing", async () => {

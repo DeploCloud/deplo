@@ -2045,6 +2045,13 @@
       "when": 1796473619550,
       "tag": "0302_instance_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 303,
+      "version": "7",
+      "when": 1796473679550,
+      "tag": "0303_security_updates_always_on",
+      "breakpoints": true
     }
   ]
 }

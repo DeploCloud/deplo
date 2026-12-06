@@ -196,14 +196,12 @@ test("an app in a folder the member was never granted is out of reach", async ()
   assert.equal(member, null);
 });
 
-test("with the instance switch off nothing is answered", async () => {
+test("the old switch, left off, hides nothing", async () => {
   await db.update(instanceSettings).set({ securityUpdatesEnabled: false });
-  assert.equal(
+  assert.notEqual(
     await as(OWNER, TEAM_A, () => appSecurityUpdates("prj_web")),
     null,
   );
-  const counts = await as(OWNER, TEAM_A, () => appSecurityCounts(["prj_web"]));
-  assert.equal(counts.size, 0);
 });
 
 test("a deploy that went live after the last check hides the old image's updates", async () => {

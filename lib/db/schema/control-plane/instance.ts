@@ -57,7 +57,8 @@ export const instanceSettings = pgTable("instance_settings", {
   usageInstanceId: text("usage_instance_id"),
   usageInstanceIdMintedAt: isoTimestamptz("usage_instance_id_minted_at"),
   usageReportSentAt: isoTimestamptz("usage_report_sent_at"),
-  // ADR-0038: the instance switch, and when this machine last matched (or failed to reach OSV).
+  // ADR-0038: when this machine last matched (or failed to reach OSV). Checks are always on;
+  // the old switch stays for a rollback to the previous release.
   securityUpdatesEnabled: boolean("security_updates_enabled")
     .notNull()
     .default(true),

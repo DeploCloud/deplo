@@ -5065,11 +5065,6 @@ type Mutation {
   setSaveMetrics(enabled: Boolean!): MonitoringSettings
 
   """
-  Turn security update checks on or off for the whole instance. On, Deplo sends OSV.dev the name and version of each package the team's images contain, never an app name or anything that identifies this Deplo. Recorded in Activity.
-  """
-  setSecurityUpdatesEnabled(enabled: Boolean!): SecurityUpdatesStatus
-
-  """
   Choose which kind of address (ipv4 | ipv6), read automatically, the generated .deplo.site domains of apps on this server carry; omit the family to go back to automatic. Clears a typed address (setServerPreferredAddress). Every generated name already on the server is renamed at once, and the count of apps whose names moved is returned: each answers on its new name after its next deploy. Refused when the server has no address of that kind.
   """
   setServerAddressFamily(family: AddressFamily, id: String!): Int
@@ -6117,12 +6112,12 @@ type Query {
   searchUsers(query: String!): [UserSearchResult!]
 
   """
-  The security updates of one app (`appId`) or managed database (`databaseId`) in the active team. Null when it is out of reach or the instance turned checks off.
+  The security updates of one app (`appId`) or managed database (`databaseId`) in the active team. Null when it is out of reach.
   """
   securityUpdates(appId: ID, databaseId: ID): SecurityUpdates
 
   """
-  Every app and database in the active team with security updates to apply, most urgent first. Empty when the instance turned checks off.
+  Every app and database in the active team with security updates to apply, most urgent first.
   """
   securityUpdatesOverview: [SecuritySubject!]
   securityUpdatesStatus: SecurityUpdatesStatus
@@ -6890,10 +6885,8 @@ type SecurityUpdates {
   updates: [SecurityUpdate!]
 }
 
-"""The instance-wide switch and the health of the last checks."""
+"""The health of the last checks, which are always on."""
 type SecurityUpdatesStatus {
-  enabled: Boolean
-
   """Since when OSV.dev could not be reached; null while checks succeed."""
   failingSince: String
   lastCheckedAt: String
