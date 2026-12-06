@@ -10,8 +10,9 @@ import { cn } from "@/lib/utils";
 export function SlidingButtonGroup({
   children,
   className,
+  indicatorClassName,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.HTMLAttributes<HTMLDivElement> & { indicatorClassName?: string }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const rect = useSlidingRect(
     ref,
@@ -30,7 +31,10 @@ export function SlidingButtonGroup({
       )}
       {...props}
     >
-      <SlidingBackground rect={rect} className="rounded-md bg-secondary" />
+      <SlidingBackground
+        rect={rect}
+        className={cn("rounded-md bg-secondary", indicatorClassName)}
+      />
       {children}
     </div>
   );

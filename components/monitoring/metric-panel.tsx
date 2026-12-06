@@ -112,6 +112,7 @@ export function MetricTabs({
     <SlidingButtonGroup
       aria-label="Metric"
       className="grid grid-cols-2 gap-1 rounded-xl p-1 lg:grid-cols-4"
+      indicatorClassName="bg-secondary/50"
     >
       {ORDER.map((m) => (
         <button
