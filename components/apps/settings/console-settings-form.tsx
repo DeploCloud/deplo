@@ -17,8 +17,8 @@ import {
 } from "@/components/shared/save-bar/save-bar";
 
 const SET_ENABLED = /* GraphQL */ `
-  mutation ($appId: String!, $enabled: Boolean!) {
-    setConsoleEnabled(appId: $appId, enabled: $enabled)
+  mutation ($appId: ID!, $enabled: Boolean!) {
+    setConsoleEnabled(id: $appId, enabled: $enabled)
   }
 `;
 

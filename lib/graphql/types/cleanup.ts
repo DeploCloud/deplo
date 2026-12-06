@@ -41,7 +41,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "START a full sweep of this server now, the same one Deplo runs every night and whenever its disk passes 85%. Returns IMMEDIATELY with the `running` run; the outcome lands in Activity. Errors only when the server is unknown or a sweep is already running there. It never removes a container, a named volume, or anything a container still uses.",
-    args: { serverId: t.arg.string({ required: true }) },
+    args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => runCleanupNow(serverId),
   }),
 }));

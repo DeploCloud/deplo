@@ -201,8 +201,8 @@ export function PendingRow({
     startSaving(async () => {
       type AddResult = { added: number; autoLinked: AutoLinked[] };
       const res = await gqlAction<{ addEnv: AddResult }, AddResult>(
-        `mutation($appId: String!, $entries: [EnvEntryInput!]!) {
-          addEnv(appId: $appId, entries: $entries) {
+        `mutation($appId: ID!, $entries: [EnvEntryInput!]!) {
+          addEnv(id: $appId, entries: $entries) {
             added autoLinked { key database }
           }
         }`,
@@ -386,7 +386,7 @@ function SharedRowActions({
     onRemoved();
     void (async () => {
       const res = await gqlAction(
-        `mutation($varId: String!, $appId: String!, $linked: Boolean!) {
+        `mutation($varId: ID!, $appId: ID!, $linked: Boolean!) {
            setSharedVarAppLink(varId: $varId, appId: $appId, linked: $linked)
          }`,
         { varId: row.id, appId, linked: false },
@@ -471,7 +471,7 @@ async function unlinkVariable(
 ): Promise<boolean> {
   const res = await gqlAction(
     /* GraphQL */ `
-      mutation ($id: String!) {
+      mutation ($id: ID!) {
         unlinkEnv(id: $id) {
           id
         }

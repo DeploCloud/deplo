@@ -41,7 +41,7 @@ type TransferInfo = {
 };
 
 const INFO_QUERY = /* GraphQL */ `
-  query ($appId: String!) {
+  query ($appId: ID!) {
     appTransferInfo(appId: $appId) {
       appName
       serverName
@@ -293,8 +293,8 @@ export function TransferTeamDialog({
       onConfirm={async () => {
         const res = await gqlAction(
           /* GraphQL */ `
-            mutation ($appId: String!, $teamId: String!) {
-              transferAppToTeam(appId: $appId, teamId: $teamId)
+            mutation ($appId: ID!, $teamId: ID!) {
+              transferAppToTeam(id: $appId, teamId: $teamId)
             }
           `,
           { appId, teamId },

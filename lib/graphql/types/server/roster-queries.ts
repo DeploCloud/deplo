@@ -53,7 +53,7 @@ builder.queryFields((t) => ({
     type: ServerRef,
     nullable: true,
     authScopes: { loggedIn: true },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => getServer(id),
   }),
   agentUninstallCommand: t.string({

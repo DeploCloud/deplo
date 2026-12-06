@@ -42,7 +42,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
     problem: (v) => (v.trim() ? null : "The database needs a name"),
     save: (v) =>
       gqlAction(
-        `mutation($id: String!, $name: String!) { renameDatabase(id: $id, name: $name) { id name } }`,
+        `mutation($id: ID!, $name: String!) { renameDatabase(id: $id, name: $name) { id name } }`,
         { id: db.id, name: v.trim() },
       ),
   });
@@ -50,7 +50,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
     anchor: "db-logo",
     save: (v) =>
       gqlAction(
-        `mutation($id: String!, $logo: String) { updateDatabaseLogo(id: $id, logo: $logo) { id } }`,
+        `mutation($id: ID!, $logo: String) { updateDatabaseLogo(id: $id, logo: $logo) { id } }`,
         { id: db.id, logo: v },
       ),
   });

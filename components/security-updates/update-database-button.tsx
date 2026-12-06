@@ -36,7 +36,7 @@ export function UpdateDatabaseButton({
       successMessage="Database updated"
       onConfirm={() =>
         gqlAction(
-          `mutation($id: String!) { redeployDatabase(id: $id, pull: true) { id } }`,
+          `mutation($id: ID!) { redeployDatabase(id: $id, pull: true) { id } }`,
           { id },
         )
       }

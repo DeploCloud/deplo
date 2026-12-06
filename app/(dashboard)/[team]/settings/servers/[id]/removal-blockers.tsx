@@ -55,7 +55,7 @@ export type RemovalBlockers = {
 };
 
 const BLOCKERS = /* GraphQL */ `
-  query ServerRemovalBlockers($id: String!) {
+  query ServerRemovalBlockers($id: ID!) {
     serverRemovalBlockers(id: $id) {
       apps {
         ...RemovalItem
@@ -93,10 +93,10 @@ const BLOCKERS = /* GraphQL */ `
 
 const MOVE_OFF = /* GraphQL */ `
   mutation MoveOffServer(
-    $serverId: String!
+    $serverId: ID!
     $kind: WorkloadKind!
-    $id: String!
-    $toServerId: String!
+    $id: ID!
+    $toServerId: ID!
   ) {
     moveOffServer(
       serverId: $serverId
@@ -109,8 +109,8 @@ const MOVE_OFF = /* GraphQL */ `
 
 const REMOVE_DESTINATION = /* GraphQL */ `
   mutation RemoveDestinationOffServer(
-    $serverId: String!
-    $id: String!
+    $serverId: ID!
+    $id: ID!
     $deleteArtifacts: Boolean
   ) {
     removeDestinationOffServer(

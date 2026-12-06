@@ -184,7 +184,7 @@ function RegistriesBody({
           const id = deleting!.id;
           remove(id);
           const res = await gqlAction(
-            `mutation($id: String!) { deleteRegistry(id: $id) }`,
+            `mutation($id: ID!) { deleteRegistry(id: $id) }`,
             { id },
           );
           if (!res.ok) restore(id);

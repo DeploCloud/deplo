@@ -65,7 +65,7 @@ const STATUS_FIELDS = `
 `;
 
 const DEPLO_MOVE_STATUS = /* GraphQL */ `
-  query DeploMoveStatus($id: String!) {
+  query DeploMoveStatus($id: ID!) {
     deploMoveStatus(id: $id) {
       ${STATUS_FIELDS}
     }
@@ -73,7 +73,7 @@ const DEPLO_MOVE_STATUS = /* GraphQL */ `
 `;
 
 const RETRY_DEPLO_MOVE = /* GraphQL */ `
-  mutation RetryDeploMove($id: String!) {
+  mutation RetryDeploMove($id: ID!) {
     retryDeploMove(id: $id) {
       ${STATUS_FIELDS}
     }
@@ -81,7 +81,7 @@ const RETRY_DEPLO_MOVE = /* GraphQL */ `
 `;
 
 const CANCEL_DEPLO_MOVE = /* GraphQL */ `
-  mutation CancelDeploMove($id: String!) {
+  mutation CancelDeploMove($id: ID!) {
     cancelDeploMove(id: $id) {
       ${STATUS_FIELDS}
     }
@@ -89,7 +89,7 @@ const CANCEL_DEPLO_MOVE = /* GraphQL */ `
 `;
 
 const FINISH_WITHOUT_SOURCE = /* GraphQL */ `
-  mutation FinishDeploMoveWithoutSource($id: String!) {
+  mutation FinishDeploMoveWithoutSource($id: ID!) {
     finishDeploMoveWithoutSource(id: $id) {
       ${STATUS_FIELDS}
     }
@@ -98,9 +98,9 @@ const FINISH_WITHOUT_SOURCE = /* GraphQL */ `
 
 const SKIP_WORKLOAD = /* GraphQL */ `
   mutation SkipDeploMoveWorkload(
-    $id: String!
+    $id: ID!
     $kind: DeploMoveWorkloadKind!
-    $workloadId: String!
+    $workloadId: ID!
   ) {
     skipDeploMoveWorkload(id: $id, kind: $kind, workloadId: $workloadId) {
       ${STATUS_FIELDS}

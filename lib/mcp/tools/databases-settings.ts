@@ -66,7 +66,7 @@ type DatabaseSettingsArgs = z.infer<typeof DATABASE_SETTINGS_INPUT>;
 const given = (v: unknown) => v !== undefined;
 
 const DATABASE_EXPOSURE = /* GraphQL */ `
-  query McpDatabaseExposure($id: String!) {
+  query McpDatabaseExposure($id: ID!) {
     database(id: $id) {
       exposedPublicly
       exposedPort
@@ -80,7 +80,7 @@ export const DATABASE_SETTING_STEPS: Step<DatabaseSettingsArgs>[] = [
     when: (a) => given(a.name),
     variables: (a) => ({ id: a.databaseId, name: a.name }),
     query: /* GraphQL */ `
-      mutation McpRenameDatabase($id: String!, $name: String!) {
+      mutation McpRenameDatabase($id: ID!, $name: String!) {
         renameDatabase(id: $id, name: $name) {
           id
           name
@@ -102,7 +102,7 @@ export const DATABASE_SETTING_STEPS: Step<DatabaseSettingsArgs>[] = [
     }),
     query: /* GraphQL */ `
       mutation McpSetDatabaseImage(
-        $id: String!
+        $id: ID!
         $input: UpdateDatabaseImageInput!
       ) {
         updateDatabaseImage(id: $id, input: $input) {
@@ -120,7 +120,7 @@ export const DATABASE_SETTING_STEPS: Step<DatabaseSettingsArgs>[] = [
     variables: (a) => ({ id: a.databaseId, limits: a.resources }),
     query: /* GraphQL */ `
       mutation McpSetDatabaseResources(
-        $id: String!
+        $id: ID!
         $limits: ResourceLimitsInput!
       ) {
         updateDatabaseResources(id: $id, limits: $limits) {
@@ -140,7 +140,7 @@ export const DATABASE_SETTING_STEPS: Step<DatabaseSettingsArgs>[] = [
     when: (a) => given(a.environmentId),
     variables: (a) => ({ id: a.databaseId, environmentId: a.environmentId }),
     query: /* GraphQL */ `
-      mutation McpMoveDatabase($id: String!, $environmentId: ID) {
+      mutation McpMoveDatabase($id: ID!, $environmentId: ID) {
         moveDatabaseToEnvironment(id: $id, environmentId: $environmentId)
       }
     `,
@@ -158,7 +158,7 @@ export const DATABASE_SETTING_STEPS: Step<DatabaseSettingsArgs>[] = [
       },
     }),
     query: /* GraphQL */ `
-      mutation McpUpdateDatabase($id: String!, $input: UpdateDatabaseInput!) {
+      mutation McpUpdateDatabase($id: ID!, $input: UpdateDatabaseInput!) {
         updateDatabase(id: $id, input: $input) {
           id
           serverId
@@ -242,7 +242,7 @@ export const DATABASES_SETTINGS: McpToolDef[] = [
     variables: (a) => ({ id: a.databaseId, mounts: a.mounts }),
     query: /* GraphQL */ `
       mutation McpSetDatabaseMounts(
-        $id: String!
+        $id: ID!
         $mounts: [DatabaseMountInput!]!
       ) {
         setDatabaseMounts(id: $id, mounts: $mounts) { ${DATABASE_FIELDS_SETTINGS} }

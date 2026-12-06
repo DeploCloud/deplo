@@ -75,7 +75,7 @@ builder.queryFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Every team's apps and databases on one server, with live status and usage. Instance admins only.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => listServerWorkloads(id),
   }),
 }));
@@ -111,9 +111,7 @@ const ServerDiskUsageRef = builder
         nullable: true,
         description: "What a cleanup would free now; null when unknown.",
       }),
-      measuredAt: t.exposeFloat("measuredAt", {
-        description: "Epoch milliseconds.",
-      }),
+      measuredAt: t.exposeString("measuredAt"),
     }),
   });
 
@@ -124,7 +122,7 @@ builder.queryFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its agent cannot measure.",
-    args: { serverId: t.arg.string({ required: true }) },
+    args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => getServerDiskUsage(serverId),
   }),
 }));

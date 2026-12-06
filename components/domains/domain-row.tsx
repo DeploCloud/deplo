@@ -202,7 +202,7 @@ export function DomainRow({
     call(
       () =>
         gqlAction<{ setPrimaryDomain: boolean }, undefined>(
-          `mutation($id: String!) { setPrimaryDomain(id: $id) }`,
+          `mutation($id: ID!) { setPrimaryDomain(id: $id) }`,
           { id: domain.id },
           () => undefined,
         ),
@@ -242,7 +242,7 @@ export function DomainRow({
       const res = await gqlAction<{
         updateDomain: { id: string; status: string };
       }>(
-        `mutation($id: String!, $patch: DomainPatchInput!) {
+        `mutation($id: ID!, $patch: DomainPatchInput!) {
           updateDomain(id: $id, patch: $patch) { id status }
         }`,
         {
@@ -306,7 +306,7 @@ export function DomainRow({
       verifyDomain: { id: string; status: string };
     }>(
       /* GraphQL */ `
-        mutation ($id: String!) {
+        mutation ($id: ID!) {
           verifyDomain(id: $id) {
             id
             status
@@ -579,7 +579,7 @@ export function DomainRow({
           onConfirm={async () => {
             hide();
             const res = await gqlAction<{ removeDomain: boolean }>(
-              `mutation($id: String!) { removeDomain(id: $id) }`,
+              `mutation($id: ID!) { removeDomain(id: $id) }`,
               { id: domain.id },
             );
             if (!res.ok) restore();

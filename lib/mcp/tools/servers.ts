@@ -44,7 +44,7 @@ export const SERVERS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: serverId }),
     query: /* GraphQL */ `
-      query McpGetServer($id: String!) {
+      query McpGetServer($id: ID!) {
         server(id: $id) {
           ${SERVER_FIELDS}
           dockerVersion hostArch deployConcurrency traefikEnabled allTeams
@@ -62,7 +62,7 @@ export const SERVERS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: serverId }),
     query: /* GraphQL */ `
-      mutation McpCheckServerHealth($id: String!) {
+      mutation McpCheckServerHealth($id: ID!) {
         checkServerHealth(id: $id, force: true) { ${SERVER_FIELDS} }
       }
     `,
@@ -78,7 +78,7 @@ export const SERVERS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: serverId }),
     query: /* GraphQL */ `
-      mutation McpCheckServerReadiness($id: String!) {
+      mutation McpCheckServerReadiness($id: ID!) {
         checkServerReadiness(id: $id) {
           serverId
           serverName
@@ -107,7 +107,7 @@ export const SERVERS: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: serverId }),
     query: /* GraphQL */ `
-      mutation McpRetryServerAgentUpdate($id: String!) {
+      mutation McpRetryServerAgentUpdate($id: ID!) {
         retryServerAgentUpdate(id: $id) {
           running
           attempts
@@ -126,7 +126,7 @@ export const SERVERS: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: serverId }),
     query: /* GraphQL */ `
-      mutation McpRestartServerWorkloads($id: String!) {
+      mutation McpRestartServerWorkloads($id: ID!) {
         restartServerWorkloads(id: $id) {
           restarted
           skipped
@@ -149,7 +149,7 @@ export const SERVERS: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: serverId }),
     query: /* GraphQL */ `
-      mutation McpRestartServerTraefik($id: String!) {
+      mutation McpRestartServerTraefik($id: ID!) {
         restartServerTraefik(id: $id)
       }
     `,
@@ -163,7 +163,7 @@ export const SERVERS: McpToolDef[] = [
     requires: "instanceAdmin",
     input: z.object({ serverId }),
     query: /* GraphQL */ `
-      mutation McpRunCleanup($serverId: String!) {
+      mutation McpRunCleanup($serverId: ID!) {
         runCleanupNow(serverId: $serverId) {
           id
           serverId

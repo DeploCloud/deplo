@@ -86,7 +86,7 @@ export const METRICS: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       query McpMetrics(
-        $id: String!
+        $id: ID!
         $isApp: Boolean!
         $isDatabase: Boolean!
         $isServer: Boolean!
@@ -145,7 +145,7 @@ export const METRICS_HISTORY: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       query McpMetricsHistory(
-        $id: String!
+        $id: ID!
         $app: Boolean!
         $database: Boolean!
         $server: Boolean!

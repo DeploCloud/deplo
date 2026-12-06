@@ -72,7 +72,7 @@ export function DomainDnsAutoCheck({
           verifyDomain: { id: string; status: string };
         }>(
           /* GraphQL */ `
-            mutation ($id: String!) {
+            mutation ($id: ID!) {
               verifyDomain(id: $id) {
                 id
                 status

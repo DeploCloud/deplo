@@ -492,7 +492,7 @@ export function MemberDetailTabs({
           }
           onConfirm={async () => {
             const res = await gqlAction(
-              `mutation ($userId: String!, $password: String!, $code: String) {
+              `mutation ($userId: ID!, $password: String!, $code: String) {
                 transferTeamOwnership(userId: $userId, password: $password, code: $code)
               }`,
               {
@@ -521,7 +521,7 @@ export function MemberDetailTabs({
         successMessage="Member removed"
         onConfirm={async () => {
           const res = await gqlAction(
-            `mutation($userId: String!) { removeMember(userId: $userId) }`,
+            `mutation($userId: ID!) { removeMember(userId: $userId) }`,
             { userId: member.userId },
           );
           if (res.ok) {

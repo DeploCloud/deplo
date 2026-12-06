@@ -52,7 +52,7 @@ export function DatabaseControls({
             size="sm"
             onClick={() =>
               act(
-                `mutation($id: String!) { setDatabaseRunning(id: $id, running: false) { id } }`,
+                `mutation($id: ID!) { setDatabaseRunning(id: $id, running: false) { id } }`,
                 "Database stopped",
               )
             }
@@ -68,7 +68,7 @@ export function DatabaseControls({
             size="sm"
             onClick={() =>
               act(
-                `mutation($id: String!) { setDatabaseRunning(id: $id, running: true) { id } }`,
+                `mutation($id: ID!) { setDatabaseRunning(id: $id, running: true) { id } }`,
                 "Database started",
               )
             }
@@ -84,7 +84,7 @@ export function DatabaseControls({
           size="sm"
           onClick={() =>
             act(
-              `mutation($id: String!) { restartDatabase(id: $id) { id } }`,
+              `mutation($id: ID!) { restartDatabase(id: $id) { id } }`,
               "Database restarted",
             )
           }

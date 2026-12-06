@@ -161,7 +161,7 @@ export function AppCard({
         { redeploy: { id: string | null } | null },
         { id: string | null } | null
       >(
-        `mutation($appId: String!) { redeploy(appId: $appId) { id } }`,
+        `mutation($appId: ID!) { redeploy(id: $appId) { id } }`,
         { appId: project.id },
         (d) => d.redeploy,
       );
@@ -191,7 +191,7 @@ export function AppCard({
   function reload() {
     startAction(async () => {
       const res = await gqlAction<{ reloadApp: string | null }, string>(
-        `mutation($id: String!) { reloadApp(id: $id) }`,
+        `mutation($id: ID!) { reloadApp(id: $id) }`,
         { id: project.id },
         (d) => d.reloadApp ?? "",
       );
@@ -214,7 +214,7 @@ export function AppCard({
     onMoved?.();
     startAction(async () => {
       const res = await gqlAction(
-        `mutation($appId: ID!, $folderId: ID) { moveAppToFolder(appId: $appId, folderId: $folderId) }`,
+        `mutation($appId: ID!, $folderId: ID) { moveAppToFolder(id: $appId, folderId: $folderId) }`,
         { appId: project.id, folderId },
       );
       if (res.ok)
@@ -232,11 +232,11 @@ export function AppCard({
     startAction(async () => {
       const res = environmentId
         ? await gqlAction(
-            `mutation($appId: ID!, $environmentId: ID!) { moveAppToEnvironment(appId: $appId, environmentId: $environmentId) }`,
+            `mutation($appId: ID!, $environmentId: ID!) { moveAppToEnvironment(id: $appId, environmentId: $environmentId) }`,
             { appId: project.id, environmentId },
           )
         : await gqlAction(
-            `mutation($appId: ID!) { moveAppToProject(appId: $appId) }`,
+            `mutation($appId: ID!) { moveAppToProject(id: $appId) }`,
             { appId: project.id },
           );
       if (res.ok) {
@@ -285,7 +285,7 @@ export function AppCard({
           <K.Item
             onSelect={() =>
               act(
-                `mutation($id: String!) { startApp(id: $id) { id } }`,
+                `mutation($id: ID!) { startApp(id: $id) { id } }`,
                 "Container started",
               )
             }
@@ -300,7 +300,7 @@ export function AppCard({
           <K.Item
             onSelect={() =>
               act(
-                `mutation($id: String!) { stopApp(id: $id) { id } }`,
+                `mutation($id: ID!) { stopApp(id: $id) { id } }`,
                 "Container stopped",
               )
             }
@@ -509,7 +509,7 @@ export function AppCard({
         confirmLabel="Delete app"
         successMessage="App deleted"
         deleteMutation={() =>
-          gqlAction(`mutation($id: String!) { deleteApp(id: $id) }`, {
+          gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
             id: project.id,
           })
         }

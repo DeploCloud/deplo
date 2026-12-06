@@ -29,7 +29,7 @@ export function PendingChangesNotice({
   function dismiss() {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($appId: String!) { dismissPendingChanges(appId: $appId) }`,
+        `mutation($appId: ID!) { dismissPendingChanges(id: $appId) }`,
         { appId },
       );
       if (res.ok) router.refresh();

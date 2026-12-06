@@ -38,7 +38,7 @@ import type {
 import { WorkloadsEmptyArt, WorkloadsErrorArt } from "@/components/art/team";
 
 const WORKLOADS = /* GraphQL */ `
-  query ServerWorkloads($id: String!) {
+  query ServerWorkloads($id: ID!) {
     serverWorkloads(id: $id) {
       id
       kind

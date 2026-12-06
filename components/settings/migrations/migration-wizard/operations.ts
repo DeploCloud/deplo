@@ -86,7 +86,7 @@ export const SCAN = /* GraphQL */ `
 `;
 
 export const STOP = /* GraphQL */ `
-  mutation StopMigration($runId: String!) {
+  mutation StopMigration($runId: ID!) {
     stopMigration(runId: $runId)
   }
 `;
@@ -117,13 +117,13 @@ export const FLEET = /* GraphQL */ `
 `;
 
 export const HAND_OVER_SOURCES = /* GraphQL */ `
-  mutation HandOverMigrationSources($fromTeamId: String!) {
+  mutation HandOverMigrationSources($fromTeamId: ID!) {
     handOverMigrationSources(fromTeamId: $fromTeamId)
   }
 `;
 
 export const DISMISS = /* GraphQL */ `
-  mutation DismissMigrationReport($runId: String!) {
+  mutation DismissMigrationReport($runId: ID!) {
     dismissMigrationReport(runId: $runId)
   }
 `;
@@ -135,7 +135,7 @@ export const ABANDON = /* GraphQL */ `
 `;
 
 export const SESSION = /* GraphQL */ `
-  query MigrationSession($runId: String!) {
+  query MigrationSession($runId: ID!) {
     migrationSession(runId: $runId) {
       id
       teamId

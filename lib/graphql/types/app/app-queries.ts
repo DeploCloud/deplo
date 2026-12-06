@@ -31,10 +31,10 @@ const ComposeNameClashesInputType = builder.inputType(
   {
     fields: (t) => ({
       compose: t.string({ required: true }),
-      serverId: t.string({ required: false }),
-      folderId: t.string({ required: false }),
-      projectId: t.string({ required: false }),
-      environmentId: t.string({ required: false }),
+      serverId: t.id({ required: false }),
+      folderId: t.id({ required: false }),
+      projectId: t.id({ required: false }),
+      environmentId: t.id({ required: false }),
     }),
   },
 );
@@ -73,7 +73,7 @@ const RecognizedFrameworkRef = builder
       "declares for ITSELF in its package.json. Never invented from the " +
       "framework - null means the repo said nothing and the builder decides.",
     fields: (t) => ({
-      id: t.string({
+      id: t.id({
         nullable: true,
         description:
           'Stable framework id, e.g. "nextjs" - also the key for its brand ' +
@@ -228,7 +228,7 @@ builder.queryFields((t) => ({
     description:
       "What transferring this app to another team would change, and which of " +
       "the viewer's other teams could take it.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => appTransferInfo(appId),
   }),
   apps: t.field({
@@ -276,7 +276,7 @@ builder.queryFields((t) => ({
         required: false,
         description: "Branch to read; empty ⇒ the repository's default branch.",
       }),
-      installationId: t.arg.string({
+      installationId: t.arg.id({
         required: false,
         description:
           "GitHub App installation to read a private repo through. Ignored " +
@@ -315,7 +315,7 @@ builder.queryFields((t) => ({
     type: [DeploymentRef],
     authScopes: { loggedIn: true },
     args: {
-      appId: t.arg.string({ required: false }),
+      appId: t.arg.id({ required: false }),
       environment: t.arg({ type: DeploymentEnvironmentEnum, required: false }),
       status: t.arg({ type: DeploymentStatusEnum, required: false }),
     },
@@ -330,7 +330,7 @@ builder.queryFields((t) => ({
     type: DeploymentRef,
     nullable: true,
     authScopes: { loggedIn: true },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => getDeployment(id),
   }),
 }));

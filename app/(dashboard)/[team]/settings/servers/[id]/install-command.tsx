@@ -29,7 +29,7 @@ export function useInstallCommand(server: Pick<ServerSummary, "id" | "name">) {
       const res = await gqlAction<{
         reissueServerBootstrap: { installCommand: string };
       }>(
-        `mutation ReissueServerBootstrap($id: String!) {
+        `mutation ReissueServerBootstrap($id: ID!) {
           reissueServerBootstrap(id: $id) { installCommand }
         }`,
         { id: server.id },

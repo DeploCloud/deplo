@@ -334,7 +334,7 @@ test("a server map the roles do not allow is refused through the API, before any
   const { id } = connected.data?.connectDeploMove as { id: string };
   const res = await run(
     admin,
-    `mutation S($id: String!, $map: [DeploMoveServerMapInput!]) {
+    `mutation S($id: ID!, $map: [DeploMoveServerMapInput!]) {
       startDeploMove(id: $id, map: $map) { state }
     }`,
     { id, map: [{ from: "srv_nope", to: "srv_self" }] },

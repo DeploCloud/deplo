@@ -505,7 +505,7 @@ export function RoleEditor({
             successMessage="Role reset to its default"
             onConfirm={async () => {
               const res = await gqlAction(
-                `mutation($id: String!) { resetRole(id: $id) }`,
+                `mutation($id: ID!) { resetRole(id: $id) }`,
                 { id: role!.id },
               );
               if (res.ok) router.refresh();
@@ -526,7 +526,7 @@ export function RoleEditor({
             successMessage="Role deleted"
             onConfirm={async () => {
               const res = await gqlAction(
-                `mutation($id: String!) { deleteRole(id: $id) }`,
+                `mutation($id: ID!) { deleteRole(id: $id) }`,
                 { id: role!.id },
               );
               if (res.ok) {

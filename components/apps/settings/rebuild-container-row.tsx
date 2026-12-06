@@ -38,7 +38,7 @@ export function RebuildContainerRow({
   function rebuild() {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: String!) { rebuildApp(id: $id) { id latestDeployment { id } } }`,
+        `mutation($id: ID!) { rebuildApp(id: $id) { id latestDeployment { id } } }`,
         { id: appId },
         (d: {
           rebuildApp: { latestDeployment: { id: string } | null } | null;

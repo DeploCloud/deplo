@@ -89,7 +89,7 @@ export function useDeploymentSettings(
     anchor: "deploy-on-push",
     save: (value) =>
       gqlAction(
-        `mutation($id: String!, $value: Boolean!) { setAppAutoDeploy(id: $id, value: $value) { id } }`,
+        `mutation($id: ID!, $value: Boolean!) { setAppAutoDeploy(id: $id, value: $value) { id } }`,
         { id: appId, value },
       ),
   });
@@ -286,7 +286,7 @@ export function useDeploymentSettings(
       };
     }
     const res = await gqlAction(
-      `mutation($id: String!, $input: UpdateSourceInput!) { updateAppSource(id: $id, input: $input) { id } }`,
+      `mutation($id: ID!, $input: UpdateSourceInput!) { updateAppSource(id: $id, input: $input) { id } }`,
       {
         id: appId,
         input: {
@@ -313,7 +313,7 @@ export function useDeploymentSettings(
   async function writeRootDir(): Promise<boolean> {
     const committed = currentRootKey;
     const res = await gqlAction(
-      `mutation($id: String!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
+      `mutation($id: ID!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
       { id: appId, build: { rootDir: build.rootDirectory } },
     );
     if (!res.ok) {
@@ -354,7 +354,7 @@ export function useDeploymentSettings(
     }
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($appId: String!) { redeploy(appId: $appId) { id } }`,
+        `mutation($appId: ID!) { redeploy(id: $appId) { id } }`,
         { appId },
         (d: { redeploy: { id: string } }) => d.redeploy,
       );
@@ -371,7 +371,7 @@ export function useDeploymentSettings(
     const committed = currentBuildKey;
     if (frameworkOverride !== savedFrameworkOverride) {
       const res = await gqlAction(
-        `mutation($id: String!, $framework: String) { setAppFramework(id: $id, framework: $framework) { id } }`,
+        `mutation($id: ID!, $framework: String) { setAppFramework(id: $id, framework: $framework) { id } }`,
         { id: appId, framework: frameworkOverride },
       );
       if (!res.ok) {
@@ -381,7 +381,7 @@ export function useDeploymentSettings(
       setSavedFrameworkOverride(frameworkOverride);
     }
     const res = await gqlAction(
-      `mutation($id: String!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
+      `mutation($id: ID!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
       {
         id: appId,
         build: {

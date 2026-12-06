@@ -107,7 +107,7 @@ builder.queryFields((t) => ({
     type: [GithubRepoRef],
     authScopes: { loggedIn: true },
     description: "Repositories accessible to a GitHub App installation.",
-    args: { installationId: t.arg.string({ required: true }) },
+    args: { installationId: t.arg.id({ required: true }) },
     resolve: async (_r, { installationId }) => {
       await assertUser();
       return listInstallationRepos(installationId);
@@ -118,7 +118,7 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description: "Branch names for a repo accessible to an installation.",
     args: {
-      installationId: t.arg.string({ required: true }),
+      installationId: t.arg.id({ required: true }),
       fullName: t.arg.string({ required: true }),
     },
     resolve: async (_r, { installationId, fullName }) => {
@@ -165,7 +165,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t disconnect a GitHub App with your current team role. Ask a team admin for the Manage Git connections capability.",
     description: "Disconnect a GitHub App and its installations. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await removeGithubApp(id);
       return true;

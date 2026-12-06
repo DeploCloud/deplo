@@ -158,15 +158,15 @@ export async function workloadRunning(
   kind: WorkloadKind,
   id: string,
 ): Promise<boolean | null> {
+  // A literal, not a variable: an older Deplo types these ids String!, a newer one ID!.
+  const at = JSON.stringify(id);
   const field =
     kind === "app"
-      ? "appRuntime(appId: $id)"
-      : "databaseRuntime(databaseId: $id)";
+      ? `appRuntime(appId: ${at})`
+      : `databaseRuntime(databaseId: ${at})`;
   const d = await graphql<{
     runtime: { running?: number | null; unreachable?: boolean | null } | null;
-  }>(c, `query ($id: String!) { runtime: ${field} { running unreachable } }`, {
-    id,
-  });
+  }>(c, `query { runtime: ${field} { running unreachable } }`, {});
   if (!d.runtime || d.runtime.unreachable) return null;
   return (d.runtime.running ?? 0) > 0;
 }
@@ -180,16 +180,14 @@ export async function setRunning(
   if (kind === "database")
     await graphql(
       c,
-      "mutation ($id: String!, $running: Boolean!) { setDatabaseRunning(id: $id, running: $running) { id } }",
-      { id, running },
+      `mutation ($running: Boolean!) { setDatabaseRunning(id: ${JSON.stringify(id)}, running: $running) { id } }`,
+      { running },
     );
   else
     await graphql(
       c,
-      running
-        ? "mutation ($id: String!) { startApp(id: $id) { id } }"
-        : "mutation ($id: String!) { stopApp(id: $id) { id } }",
-      { id },
+      `mutation { ${running ? "startApp" : "stopApp"}(id: ${JSON.stringify(id)}) { id } }`,
+      {},
     );
 }
 

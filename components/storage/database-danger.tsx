@@ -102,7 +102,7 @@ export function DatabaseDanger({
             successMessage="Database rebuilt from scratch"
             onConfirm={async () => {
               const res = await gqlAction(
-                `mutation($id: String!) { wipeDatabase(id: $id) { id } }`,
+                `mutation($id: ID!) { wipeDatabase(id: $id) { id } }`,
                 { id: db.id },
               );
               if (res.ok) router.refresh();

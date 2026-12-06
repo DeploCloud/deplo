@@ -48,7 +48,7 @@ const SecurityUpdateRef = builder
     description:
       "One known vulnerability in a package an app or database runs.",
     fields: (t) => ({
-      vulnId: t.exposeString("vulnId", {
+      vulnId: t.exposeID("vulnId", {
         description:
           "The OSV id, for example GHSA-xvch-5gv4-984h or GO-2024-2687.",
       }),
@@ -292,7 +292,7 @@ const ignoreArgs = (
 ) => ({
   appId: t.arg.id({ required: false }),
   databaseId: t.arg.id({ required: false }),
-  vulnIds: t.arg.stringList({
+  vulnIds: t.arg.idList({
     required: true,
     description:
       "The advisory ids (`vulnId`) to act on: every advisory of one package, usually.",

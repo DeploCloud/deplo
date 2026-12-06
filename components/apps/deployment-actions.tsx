@@ -91,7 +91,7 @@ export function DeploymentActions({
             { redeploy: { id: string | null } | null },
             string | null
           >(
-            `mutation ($appId: String!, $deploymentId: String) { redeploy(appId: $appId, deploymentId: $deploymentId) { id } }`,
+            `mutation ($appId: ID!, $deploymentId: ID) { redeploy(id: $appId, deploymentId: $deploymentId) { id } }`,
             { appId, deploymentId: id },
             (d) => d.redeploy?.id ?? null,
           );
@@ -109,7 +109,7 @@ export function DeploymentActions({
   function cancel() {
     startAction(async () => {
       const res = await gqlAction<{ cancelDeployment: boolean }, boolean>(
-        `mutation ($id: String!) { cancelDeployment(id: $id) }`,
+        `mutation ($id: ID!) { cancelDeployment(id: $id) }`,
         { id },
         (d) => d.cancelDeployment,
       );

@@ -12,10 +12,10 @@ type AccessTarget {
 One capability set, applied to every target named here. Send several to give different targets different sets.
 """
 input AccessTargetInput {
-  appIds: [String!]
+  appIds: [ID!]
   capabilities: [Capability!]!
-  folderIds: [String!]
-  projectIds: [String!]
+  folderIds: [ID!]
+  projectIds: [ID!]
 }
 
 """What a per-target capability set is attached to."""
@@ -69,8 +69,8 @@ enum ActivityType {
 input AddMemberInput {
   capabilities: [Capability!]
   rank: MemberRank
-  roleId: String
-  userId: String!
+  roleId: ID
+  userId: ID!
 }
 
 input AddRegistryInput {
@@ -95,7 +95,7 @@ input AddServerInput {
   importOnly: Boolean
   name: String!
   storageOnly: Boolean
-  teamIds: [String!]
+  teamIds: [ID!]
 }
 
 """A newly registered server + its one-time agent install command."""
@@ -144,7 +144,7 @@ A PERSONAL API token: it belongs to the person who minted it, and nobody else ca
 """
 type ApiToken {
   """Individually-named apps in the scope."""
-  appIds: [String!]
+  appIds: [ID!]
 
   """
   What this token itself may do. Its effective power is this set intersected with what its creator can still do in the team, so a token can never outlive the access of the member who minted it.
@@ -165,7 +165,7 @@ type ApiToken {
   """
   Whole folders in the scope: every app in them and in the folders nested under them. Most apps live in a folder, so this is usually the level a scope is drawn at.
   """
-  folderIds: [String!]
+  folderIds: [ID!]
   id: ID
 
   """
@@ -189,7 +189,7 @@ type ApiToken {
   """
   Whole projects in the scope: every app in them, now and later. Naming one narrows the token inside that team, so the team-wide permissions it holds (managing members, roles, databases) stop applying there.
   """
-  projectIds: [String!]
+  projectIds: [ID!]
 
   """
   Whether this token is limited at all. False means every team its owner may use API tokens in, and everything in it.
@@ -197,7 +197,7 @@ type ApiToken {
   scoped: Boolean
 
   """Whole teams in the scope: every project and every app in them."""
-  teamIds: [String!]
+  teamIds: [ID!]
 }
 
 """A deployable application owned by a team."""
@@ -454,7 +454,7 @@ input AppPreviewSettingsInput {
   requiredLabels: [String!]
 
   """Where previews run. Empty ⇒ the app's own server."""
-  serverId: String
+  serverId: ID
   ttlDays: Int
 }
 
@@ -489,7 +489,7 @@ type AppPreviewsView {
   port: Int
   previews: [AppPreview!]
   requiredLabels: [String!]
-  serverId: String
+  serverId: ID
   ttlDays: Int
 
   """
@@ -1029,7 +1029,7 @@ type Certificate {
 
   """Its SHA-256 fingerprint."""
   fingerprint: String
-  id: String
+  id: ID
 
   """Who signed it."""
   issuer: String
@@ -1047,7 +1047,7 @@ type Certificate {
 
   """Its common name, or its first domain when it carries none."""
   subject: String
-  teamIds: [String!]
+  teamIds: [ID!]
 
   """The domains set to their own certificate that this one serves."""
   usedBy: [CertificateUse!]
@@ -1056,7 +1056,7 @@ type Certificate {
 """Which teams may serve their domains with a certificate."""
 input CertificateAccessInput {
   allTeams: Boolean!
-  teamIds: [String!]!
+  teamIds: [ID!]!
 }
 
 """A certificate and the private key it was issued for, as PEM text."""
@@ -1074,7 +1074,7 @@ input CertificateInput {
 
 """A domain served with this certificate."""
 type CertificateUse {
-  appId: String
+  appId: ID
   appName: String
   domain: String
   teamName: String
@@ -1112,8 +1112,8 @@ An account or group on one of the team's git connections where Deplo can create 
 """
 type CloneDestination {
   avatarUrl: String
-  connectionId: String
-  installationId: String
+  connectionId: ID
+  installationId: ID
   key: String
   login: String
 
@@ -1123,7 +1123,7 @@ type CloneDestination {
   needs: String
 
   """Pass it back as cloneRepository's owner."""
-  ownerId: String
+  ownerId: ID
   personal: Boolean
   provider: GitProviderKind
   providerLabel: String
@@ -1146,10 +1146,10 @@ input CloneRepositoryInput {
   compose: String
 
   """Create it through this git connection."""
-  connectionId: String
+  connectionId: ID
 
   """Create it on this GitHub account."""
-  installationId: String
+  installationId: ID
   name: String!
 
   """The CloneDestination's ownerId."""
@@ -1166,9 +1166,9 @@ The new repository: create the app from it as from any other repository.
 type ClonedRepository {
   branch: String
   composeFile: String
-  connectionId: String
+  connectionId: ID
   fullName: String
-  installationId: String
+  installationId: ID
 
   """The port the app answers on, when its framework says."""
   port: Int
@@ -1201,10 +1201,10 @@ type ComposeNameClash {
 
 input ComposeNameClashesInput {
   compose: String!
-  environmentId: String
-  folderId: String
-  projectId: String
-  serverId: String
+  environmentId: ID
+  folderId: ID
+  projectId: ID
+  serverId: ID
 }
 
 input ConnectGitProviderInput {
@@ -1389,13 +1389,13 @@ input CreateAppFromTemplateInput {
   Request the first deployment. Defaults to false; a token also needs deploy_apps.
   """
   deploy: Boolean
-  environmentId: String
-  folderId: String
+  environmentId: ID
+  folderId: ID
 
   """The new App name. Omitted uses the template name."""
   name: String
-  projectId: String
-  serverId: String
+  projectId: ID
+  serverId: ID
 
   """The catalog template slug from templateVariants."""
   templateSlug: String!
@@ -1417,7 +1417,7 @@ input CreateAppInput {
   """
   Where the app COMPILES, when that is not where it runs. Omitted is Automatic - a build-only server if the fleet has one.
   """
-  buildServerId: String
+  buildServerId: ID
   compose: String
   composePort: Int
   composeService: String
@@ -1431,9 +1431,9 @@ input CreateAppInput {
   deploy: Boolean
   dockerImage: String
   env: [AppEnvInput!]
-  environmentId: String
+  environmentId: ID
   extraDomains: [ExtraDomainInput!]
-  folderId: String
+  folderId: ID
   logo: String
 
   """
@@ -1442,26 +1442,26 @@ input CreateAppInput {
   logoFromTemplate: Boolean
   mounts: [MountInput!]
   name: String!
-  projectId: String
+  projectId: ID
 
   """
   Rename a service whose name a neighbour on the destination network already answers to (`db` becomes `db-2`), carrying its references, instead of refusing the stack. See `composeNameClashes`.
   """
   renameClashes: Boolean
   repo: GitRepoInput
-  serverId: String
+  serverId: ID
 
   """
   Shared variables to link to the new app, so its FIRST deploy already carries them (ADR-0012: linking is the injection, and it is opt-in).
   """
-  sharedVarIds: [String!]
+  sharedVarIds: [ID!]
   source: DeploySource!
 }
 
 input CreateBackupInput {
-  appId: String
-  databaseId: String
-  destinationId: String!
+  appId: ID
+  databaseId: ID
+  destinationId: ID!
   name: String!
   retentionCount: Int!
   schedule: String!
@@ -1505,7 +1505,7 @@ input CreateDestinationInput {
   region: String
   s3ExtraArgs: String
   secretKey: String
-  serverId: String
+  serverId: ID
 }
 
 input CreateRoleInput {
@@ -1517,10 +1517,10 @@ input CreateRoleInput {
 }
 
 input CreateTokenInput {
-  appIds: [String!]
+  appIds: [ID!]
   capabilities: [Capability!]
   expiresAt: String
-  folderIds: [String!]
+  folderIds: [ID!]
   instanceAdmin: Boolean
 
   """
@@ -1528,8 +1528,8 @@ input CreateTokenInput {
   """
   mcpAgent: String
   name: String!
-  projectIds: [String!]
-  teamIds: [String!]
+  projectIds: [ID!]
+  teamIds: [ID!]
 }
 
 """
@@ -1930,11 +1930,6 @@ enum DatabaseType {
   redis
 }
 
-"""
-A date-time string at UTC, such as 2007-12-03T10:15:30Z, compliant with the `date-time` format outlined in section 5.6 of the RFC 3339 profile of the ISO 8601 standard for representation of dates and times using the Gregorian calendar.
-"""
-scalar DateTime
-
 enum DefaultRole {
   member
   owner
@@ -1979,7 +1974,7 @@ input DeleteUserInput {
   deleteCreatedApps: Boolean
   deleteFoundedTeams: Boolean
   deleteOwnedWorkspaces: Boolean
-  userId: String!
+  userId: ID!
 }
 
 type DeleteUserKeptTeam {
@@ -2027,7 +2022,7 @@ type DeploMoveDatabaseHost {
   Unique per server only: two databases with the same one cannot land on one server here.
   """
   host: String
-  id: String
+  id: ID
   name: String
 }
 
@@ -2041,7 +2036,7 @@ type DeploMovePreview {
   """
   The move's id. It is also the key to its public progress page, /moving/<id>.
   """
-  id: String
+  id: ID
   peerUrl: String
 
   """
@@ -2083,7 +2078,7 @@ type DeploMovePreviewServer {
 
   """False for a server that never finished connecting."""
   enrolled: Boolean
-  id: String
+  id: ID
 
   """The machine the old Deplo itself runs on."""
   isPanelHost: Boolean
@@ -2119,11 +2114,11 @@ type DeploMoveReadiness {
 """Where one of the old Deplo's servers landed here."""
 type DeploMoveServer {
   """The old Deplo's server id."""
-  id: String
+  id: ID
   name: String
 
   """The server here that takes its place. Null: not copied."""
-  targetId: String
+  targetId: ID
   targetName: String
 }
 
@@ -2188,7 +2183,7 @@ type DeploMoveStatus {
   """
   error: String
   finishedAt: String
-  id: String
+  id: ID
 
   """
   The copy landed, so cancelling, finishing or skipping needs an instance admin signed in here, and the viewer is not one.
@@ -2247,7 +2242,7 @@ type DeploMoveTargetServer {
   It runs apps and databases: not a storage, build or migration-source server.
   """
   canHostWorkloads: Boolean
-  id: String
+  id: ID
 
   """The machine this Deplo itself runs on."""
   isThisMachine: Boolean
@@ -2262,7 +2257,7 @@ type DeploMoveWorkload {
   Why it failed or was left out, or for a copied one what was not copied. Empty otherwise.
   """
   error: String
-  id: String
+  id: ID
   kind: DeploMoveWorkloadKind
   name: String
   state: DeploMoveWorkloadState
@@ -2867,14 +2862,14 @@ enum EnvironmentKind {
 }
 
 input ExecConsoleInput {
-  appId: String!
+  appId: ID!
   command: String!
   containerName: String
 }
 
 input ExecDatabaseConsoleInput {
   command: String!
-  databaseId: String!
+  databaseId: ID!
 }
 
 """Output of an exec'd console command."""
@@ -3110,7 +3105,7 @@ type GitProvider {
   defaultBaseUrl: String
   defaultUsername: String
   hasApi: Boolean
-  id: String
+  id: ID
   label: String
 
   """
@@ -3136,10 +3131,10 @@ input GitRepoInput {
   """
   A git connection (any other host) that authenticates the clone and carries the push webhook.
   """
-  connectionId: String
+  connectionId: ID
 
   """A GitHub App installation that authenticates the clone."""
-  installationId: String
+  installationId: ID
   provider: GitProviderKind!
   repo: String!
   submodules: Boolean
@@ -3314,7 +3309,7 @@ type InstanceSettings {
   The running build as the update log names it: v1.2.3, or v1.2.3 (dev abc1234) when developer mode built it.
   """
   build: String
-  deploHostId: String
+  deploHostId: ID
 
   """The IPv4 an A record for the panel's domain should point at."""
   deploHostIp: String
@@ -3500,7 +3495,7 @@ type MigrationDataService {
   Still up over there. Moving the data stops it, which is the point of a cutover.
   """
   running: Boolean
-  sourceId: String
+  sourceId: ID
   sourceKind: String
   sourceName: String
 
@@ -3508,11 +3503,11 @@ type MigrationDataService {
   Whether the machine holding this data ANSWERS Deplo right now - a live Hello, not the stored status, which can be minutes old. False means the copy cannot start at all, and the caller must not begin it: one unreachable machine is one refusal, not one failure per service.
   """
   sourceReachable: Boolean
-  sourceServerId: String
-  targetId: String
+  sourceServerId: ID
+  targetId: ID
   targetKind: WorkloadKind
   targetName: String
-  targetServerId: String
+  targetServerId: ID
   volumes: [MigrationDataVolume!]
 }
 
@@ -3568,14 +3563,14 @@ enum MigrationOutcome {
 Where one service lands. `serviceId` is the `sourceId` a scan reports. Omit `buildServerId` (or send null) for Automatic - Deplo uses a build server if the fleet has one, and compiles where the app runs otherwise.
 """
 input MigrationPlacementInput {
-  buildServerId: String
+  buildServerId: ID
 
   """
   A database's host port. Omit the field to keep the port it had over there (what the import has always done); send null to publish nothing; send a number to publish there instead - which is how a review resolves a port something else already holds on the target server. Ignored for anything that is not a database.
   """
   exposedPort: Int
-  serverId: String!
-  serviceId: String!
+  serverId: ID!
+  serviceId: ID!
 }
 
 """
@@ -3608,7 +3603,7 @@ type MigrationPlanEnvironment {
   exists: Boolean
   items: [MigrationPlanItem!]
   name: String
-  sourceId: String
+  sourceId: ID
 }
 
 """
@@ -3648,12 +3643,12 @@ type MigrationPlanItem {
 
   """What will not come across, or will need a look afterwards."""
   notes: [String!]
-  sourceId: String
+  sourceId: ID
 
   """
   The panel's server it runs on. Empty string means the panel's own host, which has no server row over there.
   """
-  sourceServerId: String
+  sourceServerId: ID
   status: MigrationPlanStatus
 
   """app or database, or null when Deplo has no equivalent."""
@@ -3681,7 +3676,7 @@ type MigrationPlanProject {
   environments: [MigrationPlanEnvironment!]
   exists: Boolean
   name: String
-  sourceId: String
+  sourceId: ID
 }
 
 """
@@ -3696,7 +3691,7 @@ type MigrationPlanServer {
   """
   The Deplo server at that same address, or null when Deplo has no agent there. Data cannot be copied off a machine Deplo cannot reach: a volume is read by the agent ON its host, and agents cannot dial each other.
   """
-  deploServerId: String
+  deploServerId: ID
   deploServerName: String
 
   """
@@ -3705,7 +3700,7 @@ type MigrationPlanServer {
   deploServerOnline: Boolean
   ipAddress: String
   name: String
-  sourceId: String
+  sourceId: ID
 }
 
 """
@@ -3749,7 +3744,7 @@ input MigrationQueuedTeamInput {
   """
   The Deplo team it lands in. Omit to have one created for it now, named by `newTeamName`.
   """
-  teamId: String
+  teamId: ID
 }
 
 """
@@ -3757,8 +3752,8 @@ The panel service a blocked app or database was imported from. Its key is NOT he
 """
 type MigrationRecopySource {
   platform: String
-  runId: String
-  sourceId: String
+  runId: ID
+  sourceId: ID
   sourceKind: String
   sourceName: String
   sourceUrl: String
@@ -3798,7 +3793,7 @@ type MigrationRun {
   When the control plane driving this run last said it was alive, or null while nothing has picked it up. A run is a row that says `running` whether or not anybody is driving it, so this is the only honest answer to "is it actually doing something": older than 90 seconds (or null) means no runner has it, and the next tick anywhere on the instance will take it over.
   """
   heartbeatAt: String
-  id: String
+  id: ID
 
   """The report. Only loaded by the single-run query."""
   items: [MigrationRunItem!]
@@ -3830,7 +3825,7 @@ type MigrationRun {
   """
   The runs of ONE walk of the wizard share this: several teams of the same panel are several runs, brought over one after another by the control plane. Null on runs made before the queue left the browser.
   """
-  sessionId: String
+  sessionId: ID
   skipped: Int
   sourceUrl: String
   startedAt: String
@@ -3848,7 +3843,7 @@ type MigrationRun {
   teamAvatarUrl: String
 
   """The Deplo team this run landed in."""
-  teamId: String
+  teamId: ID
   teamName: String
   teamSlug: String
   totalSteps: Int
@@ -3871,7 +3866,7 @@ type MigrationRunItem {
   path: String
   sourceKind: String
   sourceName: String
-  targetId: String
+  targetId: ID
   targetKind: WorkloadKind
 }
 
@@ -3888,24 +3883,24 @@ enum MigrationRunStatus {
 }
 
 input MigrationRunTargetInput {
-  buildServerId: String
+  buildServerId: ID
 
   """
   A database's host port. THREE values, and the difference matters: omitted keeps the source's own, `null` publishes nothing, a number publishes there.
   """
   exposedPort: Int
-  projectId: String!
+  projectId: ID!
 
   """
   Shown while the run works through it, so the runner needs no second read of the API for a name.
   """
   projectName: String!
-  serverId: String
+  serverId: ID
 
   """
   Empty picks the project itself, so a project with nothing in it still comes across.
   """
-  serviceId: String!
+  serviceId: ID!
 }
 
 """
@@ -3946,7 +3941,7 @@ type MigrationSourceTeam {
   """
   The team's own id over there, which is how two tokens of ONE team are told apart from two tokens of two teams. Null when the panel would not say.
   """
-  teamId: String
+  teamId: ID
   teamName: String
 }
 
@@ -3999,18 +3994,18 @@ type Mutation {
   """
   Add a basic-auth user to an app. The login is required on every one of its domains within seconds - the routing is re-applied to the running container, no redeploy needed.
   """
-  addBasicAuthUser(appId: String!, password: String!, username: String!): BasicAuthUser
+  addBasicAuthUser(appId: ID!, password: String!, username: String!): BasicAuthUser
 
   """
   Upload a TLS certificate. The pair is checked first: a key that does not match, or a certificate already expired, is refused. One whose every name it covers is replaced, and keeps its teams unless `access` says otherwise. Deplo then installs it on the servers that need it, which restarts their proxy for a moment. Returns the whole list.
   """
   addCertificate(access: CertificateAccessInput, input: CertificateInput!): [Certificate!]
-  addDomain(appId: String!, config: DomainConfigInput, name: String!): Domain
+  addDomain(appId: ID!, config: DomainConfigInput, name: String!): Domain
 
   """
   Add or update several variables at once, leaving the others alone. Every entry lands as plain, so a key that already exists as a secret is skipped rather than downgraded.
   """
-  addEnv(appId: String!, entries: [EnvEntryInput!]!, targets: [EnvTarget!]): EnvImportResult
+  addEnv(entries: [EnvEntryInput!]!, id: ID!, targets: [EnvTarget!]): EnvImportResult
 
   """Add an already-registered user to the active team."""
   addExistingMember(input: AddMemberInput!): Member
@@ -4036,17 +4031,17 @@ type Mutation {
   Approve an AI client: mint a personal API token with the chosen capabilities and scope, and link it to the client. It cannot grant more than the approver holds. The OAuth handshake itself is finished by the browser posting to `/api/auth/oauth2/consent`. `teamIds` names the teams the connection may work in, each gated on `manage_mcp` there; naming nothing means every team the approver may connect agents to, live.
   """
   authorizeMcpClient(
-    appIds: [String!]
+    appIds: [ID!]
     capabilities: [String!]
-    clientId: String!
+    clientId: ID!
 
     """
     The team the consent screen showed. Not a choice - the server takes the team from the session, but a disagreement is refused rather than connecting the client to a team nobody read.
     """
-    expectedTeamId: String
-    folderIds: [String!]
-    projectIds: [String!]
-    teamIds: [String!]
+    expectedTeamId: ID
+    folderIds: [ID!]
+    projectIds: [ID!]
+    teamIds: [ID!]
   ): Boolean
 
   """
@@ -4072,7 +4067,7 @@ type Mutation {
   """
   Stop a backup that is running: the record settles as canceled and the dump is aborted on the host it runs on. Returns false when it had already finished.
   """
-  cancelBackupRun(runId: String!): Boolean
+  cancelBackupRun(runId: ID!): Boolean
 
   """Stop a run that is in flight."""
   cancelCronRun(id: ID!): Boolean
@@ -4080,8 +4075,8 @@ type Mutation {
   """
   Abandon a move any time before it is done, even while it runs: the old Deplo starts what it paused, what the move deployed here is removed and this Deplo goes back to setup. Public by the move's id until the copy lands; after that, for an instance admin only.
   """
-  cancelDeploMove(id: String!): DeploMoveStatus
-  cancelDeployment(id: String!): Boolean
+  cancelDeploMove(id: ID!): DeploMoveStatus
+  cancelDeployment(id: ID!): Boolean
 
   """
   Withdraw the move code, or stop a copy in progress: every app paused for it starts again here. A finished copy has nothing to cancel.
@@ -4124,23 +4119,23 @@ type Mutation {
     Bypass the ambient throttle (the operator asked for this check explicitly). A short floor still applies.
     """
     force: Boolean
-    id: String!
+    id: ID!
   ): Server
 
   """
   Read what this server IS, right now: CPU model and core count, installed RAM, disk, distribution, kernel, architecture, Docker version and data root, uptime, and the host's own clock and timezone. Also reports whether Deplo manages the Traefik here and whether the Deplo panel runs in a container the agent could restart. Persists nothing. Errors clearly when the agent is unreachable or too old for host management.
   """
-  checkServerHostInfo(id: String!): ServerHostInfo
+  checkServerHostInfo(id: ID!): ServerHostInfo
 
   """
   Check whether ONE server's installation is complete enough to run deployments, right now. Dials the agent (Hello), bind-tests host ports 80 and 443, and reads host metrics, then reports what it found: the agent's handshake/protocol/version and which build methods and platform features it supports, whether Docker answers, whether a Traefik container is running and holds the web ports, disk headroom, and this server's team access and deploy concurrency. Never persisted - it does not touch `status`, so it can neither create nor cure a stale badge. Degrades honestly: an agent too old to bind-test ports reports those rows as skipped, never as a pass.
   """
-  checkServerReadiness(id: String!): ServerReadinessReport
+  checkServerReadiness(id: ID!): ServerReadinessReport
 
   """
   Clear this app's build cache: the next deployment builds from scratch instead of reusing cached layers, then caches again. Nothing is pruned on the server - the build cache is shared by every app on it.
   """
-  clearAppBuildCache(id: String!): App
+  clearAppBuildCache(id: ID!): App
 
   """
   Copy a public repository into a new repository on one of the team's git accounts. It never deletes or changes an existing repository.
@@ -4158,7 +4153,7 @@ type Mutation {
   """
   Give an app a variable whose value is this database's connection string, derived again at every deploy so a password change follows on its own. Replaces a variable of that name. Production only. Needs manage_env and reveal_secrets on the app; refused when the app cannot reach the database.
   """
-  connectDatabase(appId: String!, databaseId: String!, key: String!): Boolean
+  connectDatabase(appId: ID!, databaseId: ID!, key: String!): Boolean
 
   """
   Reach the old Deplo with its move code and preview the move. Changes nothing on either side; only a fresh Deplo can receive one.
@@ -4185,7 +4180,7 @@ type Mutation {
   """
   Create a database on the app's own server and Environment, and connect it as `key`. Needs create_databases, and manage_env and reveal_secrets on the app; refused before anything is created.
   """
-  createDatabaseForApp(appId: String!, input: CreateDatabaseForAppInput!, key: String!): Database
+  createDatabaseForApp(appId: ID!, input: CreateDatabaseForAppInput!, key: String!): Database
   createDestination(input: CreateDestinationInput!): BackupDestination
 
   """Add a custom environment to a Project container."""
@@ -4225,7 +4220,7 @@ type Mutation {
   """
   Delete the app. Returns as soon as the deletion is RECORDED - from that moment the app is refused by every gate and gone from the product, and the stack teardown finishes on the host behind the response. Its stored backups are deleted first; if one cannot be, nothing is deleted.
   """
-  deleteApp(id: String!): Boolean
+  deleteApp(id: ID!): Boolean
 
   """
   Bulk-delete several apps. Returns how many were recorded as deleted; the bounded-concurrency teardown runs behind the response.
@@ -4233,17 +4228,17 @@ type Mutation {
   deleteApps(ids: [ID!]!): Int
 
   """Delete a backup schedule. Returns true."""
-  deleteBackup(id: String!): Boolean
+  deleteBackup(id: ID!): Boolean
 
   """
   Delete ALL of a live target's backup artifacts (across every destination it ran to) plus their run records; needs delete_backups. deleteApp and deleteDatabase already take a target's backups with it. Returns the number removed. Throws if any destination's sweep failed.
   """
-  deleteBackupArtifacts(targetId: String!, targetKind: BackupTargetKind!): Int
+  deleteBackupArtifacts(targetId: ID!, targetKind: BackupTargetKind!): Int
 
   """
   Permanently delete ONE backup: the artifact at its destination and the run record together. Not the schedule (see deleteBackup) and not the target's whole history (see deleteBackupArtifacts). Returns true.
   """
-  deleteBackupRun(runId: String!): Boolean
+  deleteBackupRun(runId: ID!): Boolean
 
   """Delete a job and its run history."""
   deleteCronJob(id: ID!): Boolean
@@ -4251,7 +4246,7 @@ type Mutation {
   """
   Delete its stored backups, then stop and destroy the database's container + data volume on its server, then delete it (dependent backup schedules cascade). A backup that cannot be deleted stops it all unless `force`, which leaves it to the orphan sweep. The teardown must verifiably succeed: if the server can't be reached, or something of the stack survives it, nothing is deleted and the mutation errors, so a live database is never silently forgotten. `force` deletes the record anyway (for a host that is never coming back) and queues the teardown, which Deplo retries until the host confirms it. Returns true.
   """
-  deleteDatabase(force: Boolean, id: String!): Boolean
+  deleteDatabase(force: Boolean, id: ID!): Boolean
 
   """
   Delete finished deployments (ready/error/canceled) by id; in-progress ones (queued/building) are left to be canceled first. Returns how many were deleted.
@@ -4261,10 +4256,10 @@ type Mutation {
   """
   Delete the destination, and with it every schedule and run record that points at it. With `deleteArtifacts`, the stored backup files go too - otherwise they stay where they are, which for a server destination means on that disk with nothing left in Deplo that can name them. Returns true.
   """
-  deleteDestination(deleteArtifacts: Boolean, id: String!): Boolean
+  deleteDestination(deleteArtifacts: Boolean, id: ID!): Boolean
 
   """Delete an env var. Returns true."""
-  deleteEnv(id: String!): Boolean
+  deleteEnv(id: ID!): Boolean
 
   """
   Delete a non-default environment (never the default or the last remaining one).
@@ -4282,7 +4277,7 @@ type Mutation {
   """
   Remove a passkey. Requires the account password, and refuses the last one while a team's two-factor policy rests on it.
   """
-  deletePasskey(id: String!, password: String!): Boolean
+  deletePasskey(id: ID!, password: String!): Boolean
 
   """Remove a preview-only override."""
   deletePreviewEnvVar(appId: ID!, key: String!): Boolean
@@ -4293,20 +4288,20 @@ type Mutation {
   deleteProject(deleteApps: Boolean, id: ID!): Boolean
 
   """Delete a registry credential. Returns true."""
-  deleteRegistry(id: String!): Boolean
+  deleteRegistry(id: ID!): Boolean
 
   """
   Delete a custom role. Refuses while any member still holds it. Returns true.
   """
-  deleteRole(id: String!): Boolean
+  deleteRole(id: ID!): Boolean
 
   """Delete a shared variable. Returns true."""
-  deleteSharedVar(id: String!): Boolean
+  deleteSharedVar(id: ID!): Boolean
 
   """
   Permanently delete a team. teamId must be the ACTIVE team (the delete fails closed if the active team changed since the page was loaded). Removes every team-scoped record; the app/database stack teardown continues in the background. Founder or instance admin only; the caller's last team can't be deleted. Returns true.
   """
-  deleteTeam(teamId: String!): Boolean
+  deleteTeam(teamId: ID!): Boolean
 
   """
   Permanently delete a user account. Teams they are the only member of always go with it; the rest is opt-in.
@@ -4321,12 +4316,12 @@ type Mutation {
   """
   Accept that the data a migration or a move could not copy is not coming, and deploy this app now: clears `dataCopyError` and starts a deploy, once a move's old copy is stopped. The way out for an app whose source machine has since been turned off, which is how a migration normally ends. Recorded in Activity, with "Deployed" once that deploy is ready.
   """
-  deployWithoutMigratedData(id: String!): App
+  deployWithoutMigratedData(id: ID!): App
 
   """
   Fetch a server destination's recovery key, and mark it saved. This hands over the ability to read every artifact at that destination, so it is recorded in Activity. A mutation rather than a field precisely so that reading the destination never carries the key.
   """
-  destinationRecoveryKey(id: String!): RecoveryKey
+  destinationRecoveryKey(id: ID!): RecoveryKey
 
   """
   Stop a preview and remove its containers and volumes. The next commit on the pull request builds it again.
@@ -4336,7 +4331,7 @@ type Mutation {
   """
   Auto-detect a favicon from the app's own files - its GitHub repo, its uploaded archive, or (for a compose stack) its files dir on its server, and set it as the logo. Errors if none is found.
   """
-  detectAppLogo(id: String!): App
+  detectAppLogo(id: ID!): App
 
   """
   Stop serving the panel through its Cloudflare Tunnel. The panel moves to `url`, or to its backup address when none is given, and the move is undone if that address does not answer. Deplo then deletes the tunnel and its DNS record in Cloudflare; what it could not delete comes back as `warning`.
@@ -4351,27 +4346,27 @@ type Mutation {
   """
   Stop every variable of the app that comes from this database following it. They keep the value they resolve to now.
   """
-  disconnectDatabase(appId: String!, databaseId: String!): Boolean
+  disconnectDatabase(appId: ID!, databaseId: ID!): Boolean
 
   """
   Disconnect a database from every app connected to it, so its environment can change. Refused before any change unless you have manage_env on all of them. Their variables keep the value they resolve to now. Returns how many apps.
   """
-  disconnectDatabaseFromAllApps(databaseId: String!): Int
+  disconnectDatabaseFromAllApps(databaseId: ID!): Int
 
   """
   Hide a name the app's .env.example asks for. It comes back when the file drops the name and lists it again. Returns true.
   """
-  dismissEnvExampleKey(id: String!): Boolean
+  dismissEnvExampleKey(id: ID!): Boolean
 
   """
   Stop telling this app that its addresses changed when it was imported: clears `importedFrom` on every one of its domains. Per app on purpose - a migration brings over many, and one blanket dismissal would hide the fact on every app nobody has looked at yet.
   """
-  dismissImportedDomains(appId: String!): Boolean
+  dismissImportedDomains(id: ID!): Boolean
 
   """
   "I am done looking at this run": the migration wizard stops opening on it and shows an empty connect form again. Pressing Finish on the report is what sends it.
   """
-  dismissMigrationReport(runId: String!): Boolean
+  dismissMigrationReport(runId: ID!): Boolean
 
   """
   Put the Overview's network-isolation notice away for good. It reports how many stacks the one-time move could not reach; the stacks themselves are untouched and each one still moves on its next deploy. `retryNetworkIsolation` brings the notice back if a stack still cannot be reached.
@@ -4381,7 +4376,7 @@ type Mutation {
   """
   Clear this app's "changes not deployed yet" notice without deploying - the change was undone, or it was never one a deploy has to carry. The next config change stamps it again.
   """
-  dismissPendingChanges(appId: String!): Boolean
+  dismissPendingChanges(id: ID!): Boolean
 
   """
   Run a command in the app's live container (docker exec). Gated on the deploy capability - this is arbitrary code execution.
@@ -4396,17 +4391,17 @@ type Mutation {
   """
   Detect a favicon from the app's own files like detectAppLogo, and return it without saving it. Errors if none is found.
   """
-  findAppLogo(id: String!): String
+  findAppLogo(id: ID!): String
 
   """
   Finish a stopped move when the old Deplo is gone for good: every app or database whose data never came across is left out, not deployed. Refused while the old Deplo answers. For an instance admin only: it runs after the copy landed.
   """
-  finishDeploMoveWithoutSource(id: String!): DeploMoveStatus
+  finishDeploMoveWithoutSource(id: ID!): DeploMoveStatus
 
   """
   Close the run and settle its totals. Idempotent - a finished run is left alone.
   """
-  finishMigration(runId: String!): Boolean
+  finishMigration(runId: ID!): Boolean
 
   """
   Register the credential the authenticator produced. No password: the challenge it answers was minted behind one.
@@ -4426,7 +4421,7 @@ type Mutation {
   """
   Point a migration at another team: the machines Deplo installed its agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.
   """
-  handOverMigrationSources(fromTeamId: String!): Int
+  handOverMigrationSources(fromTeamId: ID!): Int
 
   """
   WHICH team a token reads, without reading it all. A token covers one team of the panel, so bringing several over takes one token each, and this is what lets the wizard collect them without paying for a full scan per token. Refuses a token that cannot read values, exactly as the scan does. Writes nothing.
@@ -4445,18 +4440,18 @@ type Mutation {
     """
     The advisory ids (`vulnId`) to act on: every advisory of one package, usually.
     """
-    vulnIds: [String!]!
+    vulnIds: [ID!]!
   ): Boolean
 
   """
   Bulk-import a .env-style blob. Every line lands as plain, so a key that already exists as a secret is skipped rather than downgraded.
   """
-  importEnv(appId: String!, blob: String!, targets: [EnvTarget!]): EnvImportResult
+  importEnv(blob: String!, id: ID!, targets: [EnvTarget!]): EnvImportResult
 
   """
   Bring the source team's people over. Someone who already has a Deplo account is added to this team; everyone else gets a single-use registration link to send them. Passwords cannot travel in either direction, and everyone arrives as a plain member whatever they were over there - the report says who was an owner or admin so it can be granted on purpose.
   """
-  importMigrationMembers(input: MigrationSourceInput!, runId: String!): [MigrationInvite!]
+  importMigrationMembers(input: MigrationSourceInput!, runId: ID!): [MigrationInvite!]
 
   """
   Import ONE project from the source panel into the active team: its environments, apps, compose stacks, databases, variables, domains, config files, volumes, resource limits, basic-auth users and crons. Nothing is deployed - the source instance is still answering those hostnames. Anything already here is skipped by name, so running it again resumes an interrupted import instead of duplicating it. One object failing never stops the rest: it becomes a line in the report.
@@ -4470,14 +4465,14 @@ type Mutation {
     placements: [MigrationPlacementInput!]
 
     """The panel's `projectId` to import."""
-    projectId: String!
-    runId: String!
+    projectId: ID!
+    runId: ID!
     servers: [MigrationServerChoiceInput!]
 
     """
     Which of the project's services to import, by their id over there (the `sourceId` a scan reports). Omit to import all of them. A service left out is left out silently - it is a choice, not an outcome, so it produces no report line. An environment nothing was picked from is not created.
     """
-    serviceIds: [String!]
+    serviceIds: [ID!]
   ): MigrationProjectResult
 
   """Sign in with email + password. Sets the session cookie."""
@@ -4487,10 +4482,10 @@ type Mutation {
   logout: Boolean
 
   """Make a variable Secret without changing its stored value or scope."""
-  makeEnvSecret(id: String!): Boolean
+  makeEnvSecret(id: ID!): Boolean
 
   """Make a variable Secret without changing its stored value or scope."""
-  makeSharedVarSecret(id: String!): Boolean
+  makeSharedVarSecret(id: ID!): Boolean
 
   """
   Mint a single-use registration link. Returns the absolute /register URL.
@@ -4500,22 +4495,22 @@ type Mutation {
   """
   Move an app into a specific environment of a Project (ADR-0009: each environment holds its own apps). The app's project follows the environment.
   """
-  moveAppToEnvironment(appId: ID!, environmentId: ID!): Boolean
+  moveAppToEnvironment(environmentId: ID!, id: ID!): Boolean
 
   """
   Move an app into a folder, or back to the top level when folderId is omitted/null.
   """
-  moveAppToFolder(appId: ID!, folderId: ID): Boolean
+  moveAppToFolder(folderId: ID, id: ID!): Boolean
 
   """
   Move an app into a Project (landing in its default environment), or back to the top level when projectId is omitted/null.
   """
-  moveAppToProject(appId: ID!, projectId: ID): Boolean
+  moveAppToProject(id: ID!, projectId: ID): Boolean
 
   """
   Move an app to another server and redeploy it there, copying its data. Its source is unchanged.
   """
-  moveAppToServer(id: String!, serverId: String!): App
+  moveAppToServer(id: ID!, serverId: ID!): App
 
   """
   Bulk-move several apps into a folder (or to the top level when folderId is omitted/null) in one write. Returns how many moved.
@@ -4525,7 +4520,7 @@ type Mutation {
   """
   Move a database into an Environment, or out to the team's top level (null). The placement is also the network it answers on, so the container is brought up again on the new one before this returns - an app reaches `db-<slug>` only from the same Environment. Refused while any app is connected to it: disconnectDatabaseFromAllApps first.
   """
-  moveDatabaseToEnvironment(environmentId: ID, id: String!): Boolean
+  moveDatabaseToEnvironment(environmentId: ID, id: ID!): Boolean
 
   """
   Move a folder under a new parent folder, or to the top level when parentId is omitted/null. Rejects moving a folder into itself or a descendant.
@@ -4535,12 +4530,12 @@ type Mutation {
   """
   Cut ONE service's data over: STOP it on the panel (and leave it stopped - a volume read while its container writes cannot be trusted), then copy every paired volume into the app or database imported from it. A database is started again afterwards and checked, so the report says the engine reads the copied data rather than only that bytes moved. Additionally gated on `restore_backups` on the target, which is what overwriting a resource's data already requires. NEITHER side is taken from the caller: the volumes are derived from the service and the app, and the host the data is read from is derived from that machine's address - naming either would be an instruction to copy any volume on any host over any other one.
   """
-  moveMigrationItemData(input: MigrationSourceInput!, runId: String!, sourceId: String!, sourceKind: String!): MigrationDataMoveResult
+  moveMigrationItemData(input: MigrationSourceInput!, runId: ID!, sourceId: ID!, sourceKind: String!): MigrationDataMoveResult
 
   """
   Move one App or database (`kind`: "app" or "database") off a server being removed, to a server its team can use. It stays its team's, and the move is recorded in that team's Activity. Returns true.
   """
-  moveOffServer(id: String!, kind: WorkloadKind!, serverId: String!, toServerId: String!): Boolean
+  moveOffServer(id: ID!, kind: WorkloadKind!, serverId: ID!, toServerId: ID!): Boolean
 
   """
   Resolve the panel's own hostname and classify it the way a custom domain is classified: `valid` when its A or AAAA records point at this host and none points elsewhere, `cloudflare` when they are Cloudflare's anycast addresses and the origin cannot be read from DNS, `misconfigured` when it answers with something else, `pending` when it does not resolve, and `unknown` when there is nothing to check (a bare IP, or no host address on record). A mutation despite writing nothing, for the same reason panelHttps is one: it leaves the process.
@@ -4565,7 +4560,7 @@ type Mutation {
   """
   The services THIS RUN imported whose DATA can still be moved, with each volume paired to the Deplo one that would receive it (paired by container path, the only identity the two platforms share). Reads both sides and writes nothing. Scoped to the run because the copy WIPES its target before writing: what a service became is a fact the run recorded, never a name that happens to match.
   """
-  planMigrationDataMove(input: MigrationSourceInput!, runId: String!): [MigrationDataService!]
+  planMigrationDataMove(input: MigrationSourceInput!, runId: ID!): [MigrationDataService!]
 
   """
   Skip the next night of automatic updates, or the one after a night already skipped. Recorded in the update log.
@@ -4575,17 +4570,17 @@ type Mutation {
   """
   Rebuild the image from the current source and REPLACE the running container, even if nothing about the stack changed. Volumes, domains and data are untouched.
   """
-  rebuildApp(id: String!): App
+  rebuildApp(id: ID!): App
 
   """
   Deploy the app again from the latest commit of its branch. With `deploymentId`, the latest commit of that deployment's branch or tag instead. A preview deployment is rebuilt with `redeployPreview`. `pullBase` fetches a Dockerfile's base images again instead of reusing the server's copies, which is how a fixed base image is picked up.
   """
-  redeploy(appId: String!, deploymentId: String, pullBase: Boolean): Deployment
+  redeploy(deploymentId: ID, id: ID!, pullBase: Boolean): Deployment
 
   """
   Re-render the database's compose from its current settings (resource limits, image/command overrides, exposure) and reroute it on its server. The container is recreated only when its config actually changed; the data volume is always preserved. `pull` pulls the same image tag again first, which is how a database picks up a security fix in its image.
   """
-  redeployDatabase(id: String!, pull: Boolean): Database
+  redeployDatabase(id: ID!, pull: Boolean): Database
 
   """Rebuild an existing preview at its current head."""
   redeployPreview(id: ID!): AppPreview
@@ -4603,35 +4598,35 @@ type Mutation {
   """
   Mint a fresh install command for a server still provisioning (the original token expired or was lost).
   """
-  reissueServerBootstrap(id: String!): AddServerPayload
+  reissueServerBootstrap(id: ID!): AddServerPayload
 
   """
   Re-apply the app's routing (domains + basic auth) to the running stack without a rebuild. Returns 'rerouted', 'unchanged', or 'deferred'.
   """
-  reloadApp(id: String!): String
+  reloadApp(id: ID!): String
 
   """
   Remove a basic-auth user, so its login stops working within seconds. Removing the last one drops the login prompt entirely. Returns true.
   """
-  removeBasicAuthUser(id: String!): Boolean
+  removeBasicAuthUser(id: ID!): Boolean
 
   """
   Delete an uploaded certificate. Refused, naming them, while domains still use it. Returns the whole list.
   """
-  removeCertificate(id: String!): [Certificate!]
+  removeCertificate(id: ID!): [Certificate!]
 
   """
   Remove a backup destination kept on a server being removed, with its schedules and restore points, for whichever team owns it. With `deleteArtifacts` the backup files go too. Returns true.
   """
-  removeDestinationOffServer(deleteArtifacts: Boolean, id: String!, serverId: String!): Boolean
+  removeDestinationOffServer(deleteArtifacts: Boolean, id: ID!, serverId: ID!): Boolean
 
   """
   Disconnect a domain from automatic DNS: its token is forgotten and its Cloudflare Tunnel connectors stop. Its tunnels and records stay, so connecting the same domain again serves them at once. Returns what Deplo could not stop, or null.
   """
-  removeDnsProvider(id: String!): String
+  removeDnsProvider(id: ID!): String
 
   """Remove the domain so it stops routing. Returns true."""
-  removeDomain(id: String!): Boolean
+  removeDomain(id: ID!): Boolean
 
   """
   Revoke a user's access to a folder. Owner/admin only. Returns the fresh access list.
@@ -4641,32 +4636,32 @@ type Mutation {
   """
   Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).
   """
-  removeGitConnection(id: String!): Int
+  removeGitConnection(id: ID!): Int
 
   """Disconnect a GitHub App and its installations. Returns true."""
-  removeGithubApp(id: String!): Boolean
+  removeGithubApp(id: ID!): Boolean
 
   """Remove a member from the active team. Returns true."""
-  removeMember(userId: String!): Boolean
+  removeMember(userId: ID!): Boolean
 
   """
   Remove a server: revoke its agent's trust and forget the row. This does NOT uninstall anything on the host (the agent, Traefik and the Deplo network keep running there), so the returned payload always carries the host-side uninstall command. Blocked while any App or database still lives on the server.
   """
-  removeServer(id: String!): ServerRemoval
+  removeServer(id: ID!): ServerRemoval
 
   """
   Take this person out of a team. Per-target access belongs to a team, so this is the one action that removes all of it at once.
   """
   removeUserFromTeam(input: UserTeamInput!): [UserTeamAccess!]
-  renameApp(id: String!, name: String!): App
+  renameApp(id: ID!, name: String!): App
 
   """
   Rename a database - its DISPLAY name only. The container's identity (compose project, data volume, DNS name and therefore the connection string) is fixed at creation and is untouched, so nothing restarts. The name must be unique within the team.
   """
-  renameDatabase(id: String!, name: String!): Database
+  renameDatabase(id: ID!, name: String!): Database
 
   """Rename an env var's key in place, then return the stored entity."""
-  renameEnv(id: String!, newKey: String!): EnvVar
+  renameEnv(id: ID!, newKey: String!): EnvVar
 
   """Rename an environment."""
   renameEnvironment(id: ID!, name: String!): Boolean
@@ -4675,7 +4670,7 @@ type Mutation {
   renameFolder(id: ID!, name: String!): Boolean
 
   """Relabel a passkey. A label is not a credential, so no password."""
-  renamePasskey(id: String!, name: String!): Boolean
+  renamePasskey(id: ID!, name: String!): Boolean
 
   """Rename a Project container."""
   renameProject(id: ID!, name: String!): Boolean
@@ -4683,10 +4678,10 @@ type Mutation {
   """
   Change a server's display name. Cosmetic: nothing dials, routes or deploys by name.
   """
-  renameServer(id: String!, name: String!): Server
+  renameServer(id: ID!, name: String!): Server
 
   """Render the docker-compose stack an app would deploy."""
-  renderComposeStack(appId: String!): String
+  renderComposeStack(id: ID!): String
 
   """Set the team-wide display order of apps in Overview."""
   reorderApps(appIds: [ID!]!): Boolean
@@ -4702,7 +4697,7 @@ type Mutation {
   """
   Set the current user's own order for the topbar team switcher, first to last. Personal, never team-wide: nobody else's list moves. Ids the user is not a member of are ignored, and any team left out of the list keeps its place at the end. Returns true.
   """
-  reorderMyTeams(teamIds: [String!]!): Boolean
+  reorderMyTeams(teamIds: [ID!]!): Boolean
 
   """Set the team-wide display order of Project containers."""
   reorderProjects(projectIds: [ID!]!): Boolean
@@ -4710,7 +4705,7 @@ type Mutation {
   """
   Set the order of servers on the Servers page, the same for every admin. Servers left out keep their order after these.
   """
-  reorderServers(serverIds: [String!]!): Boolean
+  reorderServers(serverIds: [ID!]!): Boolean
 
   """
   Give the panel's Cloudflare Tunnel a new API token, for when Cloudflare refuses the saved one. Kept only once Cloudflare accepts it for the tunnel's account and zone; otherwise the saved token stays. The old token is not deleted in Cloudflare: that is for the admin to do.
@@ -4739,48 +4734,48 @@ type Mutation {
     """
     The migration that finished. Required unless `discardData` says nothing is being brought across.
     """
-    runId: String
+    runId: ID
   ): Takeover
 
   """
   Restore a default role to exactly what Deplo ships, for its members too. Returns true.
   """
-  resetRole(id: String!): Boolean
+  resetRole(id: ID!): Boolean
 
   """
   Remove every passkey from a user's account. The escape hatch for a lost device: while a dead passkey exists it still satisfies the account's two-factor policy. Touches no password and no session.
   """
-  resetUserPasskeys(userId: String!): UserDetail
+  resetUserPasskeys(userId: ID!): UserDetail
 
   """
   Clear a user's two-factor enrolment so they can sign in with their password again. The escape hatch for a lost phone AND lost recovery codes; touches no credential and no session.
   """
-  resetUserTwoFactor(userId: String!): UserDetail
+  resetUserTwoFactor(userId: ID!): UserDetail
 
   """
   Restart the database container (stop + start) without re-rendering its compose. Use redeployDatabase to apply pending settings.
   """
-  restartDatabase(id: String!): Database
+  restartDatabase(id: ID!): Database
 
   """
   Restart the Deplo control plane on the host that runs it. Refused for any other server. Returns once the restart is SCHEDULED, not once it is done: the restart ends the process serving this request, so the answer necessarily arrives first - expect the dashboard to be briefly unreachable.
   """
-  restartDeploPanel(id: String!): Boolean
+  restartDeploPanel(id: ID!): Boolean
 
   """
   Restart the Traefik reverse proxy on this server. The configuration is untouched - this is the 'it is wedged, bounce it' action. Routing on this host is interrupted for the few seconds Traefik takes to come back. Errors when Deplo did not install Traefik there.
   """
-  restartServerTraefik(id: String!): Boolean
+  restartServerTraefik(id: ID!): Boolean
 
   """
   Restart every App and database Deplo runs on this server, one at a time. Containers Deplo did not deploy are never touched. Workloads that are already stopped are skipped rather than started (restarting and starting are different actions), as are workloads with a deploy in flight, which come back on their own. An App whose last deploy FAILED is restarted, not skipped: a failed deploy usually leaves the previous stack serving. Reports per-workload failures instead of stopping at the first one, and says explicitly when a workload stopped but did not start again.
   """
-  restartServerWorkloads(id: String!): ServerRestartReport
+  restartServerWorkloads(id: ID!): ServerRestartReport
 
   """
   Restore a backup run in place (overwrites the live target). Returns true.
   """
-  restoreBackup(runId: String!): Boolean
+  restoreBackup(runId: ID!): Boolean
 
   """
   Turn on the cron jobs and backup schedules a Deplo move left paused here, so they never run on both Deplos at once.
@@ -4790,12 +4785,12 @@ type Mutation {
   """
   Take the deployment's light and dark picture again, and wait for it. Only the deployment its address serves today can be taken again. Fails with the reason when the site answers with an error, comes out blank or cannot be reached; the previous picture then stays.
   """
-  retakeDeploymentScreenshot(deploymentId: String!): Deployment
+  retakeDeploymentScreenshot(deploymentId: ID!): Deployment
 
   """
   Resume a failed move: the copy again if it never landed, else every app or database not copied yet. Public by the move's unguessable id, like its progress page.
   """
-  retryDeploMove(id: String!): DeploMoveStatus
+  retryDeploMove(id: ID!): DeploMoveStatus
 
   """
   Run the network-isolation move again for every stack it could not reach the first time. Each app and database is brought up on the network its environment owns, one host at a time; one that still cannot be reached stays where it is and is reported in Activity. Safe to run more than once - a stack already on the right network is a no-op.
@@ -4805,30 +4800,30 @@ type Mutation {
   """
   Try again, now, to update this server's agent to the version this Deplo is pinned to. Only after Deplo's own attempt failed: it cancels the scheduled retry, keeps the 24-hour window running, and is refused while another attempt is in progress. Returns the attempt as it starts; poll `server(id).agentUpdate` for the outcome.
   """
-  retryServerAgentUpdate(id: String!): ServerAgentUpdate
+  retryServerAgentUpdate(id: ID!): ServerAgentUpdate
 
   """
   The app's full deploy hook URL, minting it on first read. Calling it still requires an API token as `Authorization: Bearer deplo_…`.
   """
-  revealAppDeployHook(id: String!): String
+  revealAppDeployHook(id: ID!): String
 
   """
   Reveal one credential's password. A basic-auth login is handed to a person, so whoever may change it may also read it back, otherwise the only answer to “what is the password?” is to reset it and lock everyone out. A mutation, not a query, so it is never cached or prefetched.
   """
-  revealBasicAuthPassword(id: String!): String
+  revealBasicAuthPassword(id: ID!): String
 
   """Reveal the full (unmasked) connection string for a database."""
-  revealConnection(id: String!): String
+  revealConnection(id: ID!): String
 
   """
   The full registration URL of a link that is still pending, so the admin who minted it can hand it over again instead of minting a second one. Errors, rather than returning a dead URL, when the link was used, revoked, expired, or minted before the token was stored encrypted.
   """
-  revealRegistrationLink(id: String!): String
+  revealRegistrationLink(id: ID!): String
 
   """
   Remove everything this run CREATED in Deplo - apps, databases, and the projects it made. Anything it merely reused is left alone, and the source is not restarted. Each delete keeps its own capability gate, so what the actor may not remove comes back in `failed`.
   """
-  revertMigration(runId: String!): MigrationRevertResult
+  revertMigration(runId: ID!): MigrationRevertResult
 
   """Revoke every pending registration link. Returns how many were revoked."""
   revokeAllRegistrationLinks: Int
@@ -4839,48 +4834,48 @@ type Mutation {
   revokeOtherSessions: Int
 
   """Revoke a pending registration link. Returns true."""
-  revokeRegistrationLink(id: String!): Boolean
+  revokeRegistrationLink(id: ID!): Boolean
 
   """
   Sign one device out. Refuses the viewer's own session - use `logout` for that. Returns true.
   """
-  revokeSession(id: String!): Boolean
+  revokeSession(id: ID!): Boolean
 
   """
   Delete one of your tokens. The credential stops working immediately in every team it reached, and an OAuth connection's consent and refresh token go with it. Only its owner can. Returns true.
   """
-  revokeToken(id: String!): Boolean
+  revokeToken(id: ID!): Boolean
 
   """
   Put an app back on a previous deployment by re-running the image that build left on the server - no clone, no rebuild, no pull. When that image is no longer kept, an app deployed from a repository rebuilds the deployment's commit instead, which takes minutes. Only a successful production deployment of an app Deplo builds can be rolled back to; ask for `canRollback` and `rollbackRebuilds` on the deployment to know. The code goes back and NOTHING ELSE does: the stack is rendered from the app's current variables, domains, volumes, build settings and resource limits. Returns the new deployment.
   """
-  rollbackDeployment(deploymentId: String!): Deployment
+  rollbackDeployment(deploymentId: ID!): Deployment
 
   """
   Mint a new deploy hook URL for the app and return it. Every copy of the previous URL stops working immediately.
   """
-  rotateAppDeployHook(id: String!): String
+  rotateAppDeployHook(id: ID!): String
 
   """
   Rotate the database's engine password (auto-generated when none is given) and return the NEW connection string - shown once, like revealConnection. Engines that persist users in the data volume are told first via an exec in the running container; the compose is then re-rendered so env/command/healthcheck agree. Requires the database to be running.
   """
-  rotateDatabasePassword(id: String!, password: String): String
+  rotateDatabasePassword(id: ID!, password: String): String
 
   """
   Reroll one of your tokens: issue a new secret for the same token and restart its expiry. The old secret stops working on its next call, on the API, MCP and deploy hooks alike. Name, permissions and scope stay. `expiresAt` works as in `createToken`: omitted is 90 days, null is never. A bearer token can reroll only itself, never past its own expiry, and a connected AI client's token can't be rerolled. The new raw secret is returned once in the payload.
   """
-  rotateToken(expiresAt: String, id: String!): CreateTokenPayload
+  rotateToken(expiresAt: String, id: ID!): CreateTokenPayload
 
   """Run an ad-hoc backup of an app now (no owning schedule). Returns true."""
-  runAppBackup(appId: String!, destinationId: String!): Boolean
+  runAppBackup(destinationId: ID!, id: ID!): Boolean
 
   """Run a backup schedule manually now. Returns true."""
-  runBackup(id: String!): Boolean
+  runBackup(id: ID!): Boolean
 
   """
   START a full sweep of this server now, the same one Deplo runs every night and whenever its disk passes 85%. Returns IMMEDIATELY with the `running` run; the outcome lands in Activity. Errors only when the server is unknown or a sweep is already running there. It never removes a container, a named volume, or anything a container still uses.
   """
-  runCleanupNow(serverId: String!): CleanupRun
+  runCleanupNow(serverId: ID!): CleanupRun
 
   """
   Run a job now, outside its schedule. Honours the overlap setting: while a run is in flight, a job set to skip answers with a `skipped` run.
@@ -4890,12 +4885,12 @@ type Mutation {
   """
   Run an ad-hoc backup of a database now (no owning schedule). Returns true.
   """
-  runDatabaseBackup(databaseId: String!, destinationId: String!): Boolean
+  runDatabaseBackup(databaseId: ID!, destinationId: ID!): Boolean
 
   """
   Connect a domain for automatic DNS in the given teams, or replace the token of one the caller already connected.
   """
-  saveDnsProvider(apiToken: String!, provider: DnsProviderKind!, shared: Boolean!, teamIds: [String!]!, zone: String!): DnsProvider
+  saveDnsProvider(apiToken: String!, provider: DnsProviderKind!, shared: Boolean!, teamIds: [ID!]!, zone: String!): DnsProvider
 
   """Create a channel (omit id) or replace one. Returns the saved channel."""
   saveNotificationChannel(id: ID, input: NotificationChannelInput!): NotificationChannel
@@ -4914,76 +4909,76 @@ type Mutation {
     """
     newTeam: Boolean
   ): MigrationPlan
-  setAppAutoDeploy(id: String!, value: Boolean!): App
+  setAppAutoDeploy(id: ID!, value: Boolean!): App
 
   """
   Choose which server BUILDS this app. Null buildServerId is Automatic (a build-only server if the fleet has one this team can reach and its architecture matches, otherwise build where the app runs); passing the app's own server id means 'always build here'. buildFallback decides what happens when that host cannot compile: try the fleet's build fallbacks and then the app's own server (the default), or fail the deploy. Changing either never starts a deploy.
   """
-  setAppBuildServer(buildFallback: Boolean, buildServerId: String, id: String!): App
+  setAppBuildServer(buildFallback: Boolean, buildServerId: ID, id: ID!): App
 
   """
   Set (or clear, with null) the extra flags appended to this app's `docker compose up`. Rejects anything that isn't a plain flag, and any flag that would choose the project, stack file or env-file.
   """
-  setAppComposeUpArgs(id: String!, value: String): App
+  setAppComposeUpArgs(id: ID!, value: String): App
 
   """
   Turn this app's deploy hook on or off. Off ⇒ the endpoint refuses every call, whatever URL or API token it carries.
   """
-  setAppDeployHookEnabled(id: String!, value: Boolean!): App
+  setAppDeployHookEnabled(id: ID!, value: Boolean!): App
 
   """
   Replace an app's whole env set from the .env editor (upsert the given entries, delete the rest). New vars default to plain; existing secrets are left untouched. Returns the resulting variable count.
   """
-  setAppEnv(appId: String!, defaultTargets: [EnvTarget!], entries: [EnvEntryInput!]!): Int
+  setAppEnv(defaultTargets: [EnvTarget!], entries: [EnvEntryInput!]!, id: ID!): Int
 
   """
   Correct the framework Deplo recognised in this app's source (a catalog id such as "vite"), or pass null to go back to trusting detection. The correction survives every later deploy's re-detection.
   """
-  setAppFramework(framework: String, id: String!): App
+  setAppFramework(framework: String, id: ID!): App
 
   """
   Replace the host ports an app publishes. Needs the publish-ports grant, and is refused for a compose stack, which publishes its own.
   """
-  setAppPorts(id: String!, ports: [PublishedPortInput!]!): App
+  setAppPorts(id: ID!, ports: [PublishedPortInput!]!): App
 
   """Turn pull request previews on or off, and set their options."""
-  setAppPreviewSettings(appId: ID!, input: AppPreviewSettingsInput!): Boolean
+  setAppPreviewSettings(id: ID!, input: AppPreviewSettingsInput!): Boolean
 
   """
   Run a single-image app as 1 to 10 replicas on its server. Refused with a Volume, a Bind or a published host port. Applies from the next deploy.
   """
-  setAppReplicas(id: String!, value: Int!): App
+  setAppReplicas(id: ID!, value: Int!): App
 
   """
   Turn restart loop protection on or off for one app. Applies at once - there is nothing to redeploy.
   """
-  setAppRestartLoopGuard(id: String!, value: Boolean!): App
+  setAppRestartLoopGuard(id: ID!, value: Boolean!): App
 
   """
   Turn automatic restart on or off for one app: on, the server agent restarts it when it stops answering. Applies from the next deploy.
   """
-  setAppRestartWhenUnresponsive(id: String!, value: Boolean!): App
+  setAppRestartWhenUnresponsive(id: ID!, value: Boolean!): App
 
   """
   How many previous deployments this app can be rolled back to (0-20, default 3). It is retention: the app's server keeps this many of its images behind the running one. Takes effect on the next sweep - lowering it removes nothing now, and raising it cannot bring back images already removed.
   """
-  setAppRollbackKeep(count: Int!, id: String!): App
+  setAppRollbackKeep(count: Int!, id: ID!): App
 
   """
   Turn deployment screenshots on or off for one app. Off stops taking them and deletes every saved one; on takes the next at the next deploy.
   """
-  setAppScreenshots(id: String!, value: Boolean!): App
+  setAppScreenshots(id: ID!, value: Boolean!): App
 
   """
   Keep each visitor on the same replica with a cookie. Needs more than one replica, set on the App or in a compose stack's own YAML. Applies from the next deploy.
   """
-  setAppStickySessions(id: String!, value: Boolean!): App
-  setAppTraefikLabels(id: String!, labels: [TraefikLabelInput!]!): App
+  setAppStickySessions(id: ID!, value: Boolean!): App
+  setAppTraefikLabels(id: ID!, labels: [TraefikLabelInput!]!): App
 
   """
   Replace an app's volumes (named, app-files, and host bind mounts). Compose-stack apps included - each volume names the service it mounts into.
   """
-  setAppVolumes(id: String!, volumes: [VolumeInput!]!): App
+  setAppVolumes(id: ID!, volumes: [VolumeInput!]!): App
 
   """
   Turn the automatic updates on or off, or move their three hourly checks. Omitted arguments keep their value; an empty `timezone` follows the machine's own again.
@@ -5006,12 +5001,12 @@ type Mutation {
   """
   Choose which teams may use a certificate. Refused, naming them, when a team still has domains it serves. Returns the whole list.
   """
-  setCertificateTeams(access: CertificateAccessInput!, id: String!): [Certificate!]
+  setCertificateTeams(access: CertificateAccessInput!, id: ID!): [Certificate!]
 
   """
   Turn the container console on or off for one app. Off closes the attach sessions already open and hides the console everywhere.
   """
-  setConsoleEnabled(appId: String!, enabled: Boolean!): Boolean
+  setConsoleEnabled(enabled: Boolean!, id: ID!): Boolean
 
   """
   Turn cron jobs on or off for one target. Off stops the schedule and keeps the jobs; runs already in flight are left to finish.
@@ -5021,13 +5016,13 @@ type Mutation {
   """
   Replace the database's config files (whole set - an omitted file is removed) and APPLY them: the files are written next to the stack and the container is recreated, unlike the image/command overrides beside them. A path inside the engine's data directory is refused.
   """
-  setDatabaseMounts(id: String!, mounts: [DatabaseMountInput!]!): Database
+  setDatabaseMounts(id: ID!, mounts: [DatabaseMountInput!]!): Database
 
   """
   Turn restart loop protection on or off for one database. Applies at once - there is nothing to redeploy.
   """
-  setDatabaseRestartLoopGuard(id: String!, value: Boolean!): Boolean
-  setDatabaseRunning(id: String!, running: Boolean!): Database
+  setDatabaseRestartLoopGuard(id: ID!, value: Boolean!): Boolean
+  setDatabaseRunning(id: ID!, running: Boolean!): Database
 
   """Make an environment the project's default (unsets the previous one)."""
   setDefaultEnvironment(id: ID!): Boolean
@@ -5043,7 +5038,7 @@ type Mutation {
   """
   Set or remove (null or empty) a variable's note, secrets included. A note is not deployed, so the app has no pending changes after it.
   """
-  setEnvNote(id: String!, note: String): EnvVar
+  setEnvNote(id: ID!, note: String): EnvVar
 
   """
   Set the git branch an environment builds from (empty ⇒ the app's default branch).
@@ -5085,12 +5080,12 @@ type Mutation {
   """
   setMigrationMachineAddress(
     address: String!
-    serverId: String!
+    serverId: ID!
 
     """
     The panel's own machine id. Empty string for the host the panel itself runs on.
     """
-    sourceId: String!
+    sourceId: ID!
     url: String!
   ): String
 
@@ -5120,7 +5115,7 @@ type Mutation {
   setPreviewEnvVar(appId: ID!, key: String!, secret: Boolean, value: String!): Boolean
 
   """Make this domain its app's primary (canonical) host. Returns true."""
-  setPrimaryDomain(id: String!): Boolean
+  setPrimaryDomain(id: ID!): Boolean
 
   """
   Set a Project container's accent colour (hex), or clear it when color is omitted/null.
@@ -5135,27 +5130,27 @@ type Mutation {
   """
   Choose which kind of address (ipv4 | ipv6), read automatically, the generated .deplo.site domains of apps on this server carry; omit the family to go back to automatic. Clears a typed address (setServerPreferredAddress). Every generated name already on the server is renamed at once, and the count of apps whose names moved is returned: each answers on its new name after its next deploy. Refused when the server has no address of that kind.
   """
-  setServerAddressFamily(family: AddressFamily, id: String!): Int
+  setServerAddressFamily(family: AddressFamily, id: ID!): Int
 
   """
   Whether this host may compile for an app whose own build server could not be reached (the app's own server stays the last resort). Omit the flag to go back to automatic: the Deplo host builds as a fallback, no other server does. Refused on a host with no Docker of ours to build with.
   """
-  setServerBuildFallback(buildFallback: Boolean, id: String!): Server
+  setServerBuildFallback(buildFallback: Boolean, id: ID!): Server
 
   """
   Set how many deployments this server runs at once (the per-server slot count the deploy queue enforces). 1 = strict serialization. Whole number in [1, 50].
   """
-  setServerDeployConcurrency(concurrency: Int!, id: String!): Server
+  setServerDeployConcurrency(concurrency: Int!, id: ID!): Server
 
   """
   Type the address the generated .deplo.site domains of apps on this server carry: any IPv4, or a public IPv6. Omit it to read it automatically again. Every generated domain already on the server moves at once; returns the count of apps whose domains moved.
   """
-  setServerPreferredAddress(address: String, id: String!): Int
+  setServerPreferredAddress(address: String, id: ID!): Int
 
   """
   Change what a server is for: "everything", "build" or "storage". Leaving "everything" is refused while the host still has apps or databases on it. A server INSTALLED as backups-only has no Docker and stays pinned to "storage" until its install command is re-run on the host. "import" is not settable and a migration source is not convertible: the install command is the way in and the way out.
   """
-  setServerRole(id: String!, role: ServerRole!): Server
+  setServerRole(id: ID!, role: ServerRole!): Server
 
   """
   Set a server's team access. allTeams: true makes it available to every team; false restricts it to teamIds. Blocked (clear error) when a team that still has apps or databases on the server would lose access.
@@ -5165,15 +5160,15 @@ type Mutation {
   """
   Set the host clock's timezone to an IANA zone name (e.g. "Europe/Rome"). Changes the wall-clock LABEL, not the instant: nothing restarts, and Deplo's own schedules (backups, cleanup) stay on UTC. Aliases are accepted and canonicalised ("US/Eastern" is stored as "America/New_York"); a bare UTC offset is not a zone and is refused. Returns a fresh reading of the host, so the moved clock is visible without a second call. The agent rejects a zone the host does not carry.
   """
-  setServerTimezone(id: String!, timezone: String!): ServerHostInfo
+  setServerTimezone(id: ID!, timezone: String!): ServerHostInfo
 
   """Link or unlink a shared variable to one app. Returns true."""
-  setSharedVarAppLink(appId: String!, linked: Boolean!, varId: String!): Boolean
+  setSharedVarAppLink(appId: ID!, linked: Boolean!, varId: ID!): Boolean
 
   """
   Set or remove (null or empty) a shared variable's note, secrets included. A note is not deployed, so no app has pending changes after it.
   """
-  setSharedVarNote(id: String!, note: String): Boolean
+  setSharedVarNote(id: ID!, note: String): Boolean
 
   """
   Turn the new-repository cards on the Overview on or off, for the caller in the active team only.
@@ -5193,14 +5188,14 @@ type Mutation {
   """
   Leave out an app or database that failed to copy, so the move can finish without it. It stays in this Deplo, stopped and without its data; once nothing else is left, the move finishes.
   """
-  skipDeploMoveWorkload(id: String!, kind: DeploMoveWorkloadKind!, workloadId: String!): DeploMoveStatus
-  startApp(id: String!): App
+  skipDeploMoveWorkload(id: ID!, kind: DeploMoveWorkloadKind!, workloadId: ID!): DeploMoveStatus
+  startApp(id: ID!): App
 
   """
   Start a connected move: everything here is replaced by a copy of the old Deplo, then each app and database is deployed on its mapped server and filled with its data. The old Deplo keeps running.
   """
   startDeploMove(
-    id: String!
+    id: ID!
 
     """
     Where each old server lands here. Every one but a migration source needs a server here, and one holding apps or databases needs one that runs apps.
@@ -5258,24 +5253,24 @@ type Mutation {
   """
   Accept that the data a migration could not copy is not coming, and let this database start again: clears `dataCopyError`. The engine will initialise an EMPTY database on the volume, which is exactly what the refusal exists to stop - so this is a decision, not a retry. Recorded in Activity.
   """
-  startWithoutMigratedData(id: String!): Database
-  stopApp(id: String!): App
+  startWithoutMigratedData(id: ID!): Database
+  stopApp(id: ID!): App
 
   """
   Close a run somebody stopped part-way, WITHOUT finishing it - the migration sources keep their agents, because re-running is how a stopped migration is resumed.
   """
-  stopMigration(runId: String!): Boolean
+  stopMigration(runId: ID!): Boolean
 
   """Register this browser for push alerts in the active team."""
   subscribeWebPush(auth: String!, endpoint: String!, p256dh: String!): Boolean
 
   """Switch the active team (sets a cookie server-side). Returns true."""
-  switchTeam(teamId: String!): Boolean
+  switchTeam(teamId: ID!): Boolean
 
   """
   Probe the destination through its agent - for a bucket, head/write/remove; for a server, resolve the folder, check it is writable and report its free space, and return BOTH the repainted destination and the verdict. A failed probe resolves normally with `report.ok = false`: check it rather than assuming success, and show `report.error` verbatim.
   """
-  testDestination(id: String!): DestinationTestResult
+  testDestination(id: ID!): DestinationTestResult
 
   """
   Re-probe EVERY destination in the active team and return them with their badges repainted, newest first. For pickers that must show live connectivity the moment they open, rather than a status that was true hours ago. A destination whose probe fails comes back as `error` with `lastTestError` set - the call itself still resolves.
@@ -5285,33 +5280,33 @@ type Mutation {
   """
   Ask the provider who the stored token belongs to and record the answer.
   """
-  testGitConnection(id: String!): GitConnection
+  testGitConnection(id: ID!): GitConnection
 
   """Send a one-off test alert through one channel, using its saved config."""
   testNotificationChannel(id: ID!): Boolean
 
   """Enable or disable a backup schedule. Returns true."""
-  toggleBackup(enabled: Boolean!, id: String!): Boolean
+  toggleBackup(enabled: Boolean!, id: ID!): Boolean
 
   """
   Hand this app over to another team the viewer belongs to. A live app restarts briefly on that team's network (nothing is rebuilt); it leaves its folder/project, loses its shared-variable links, backup schedules and cron jobs, and keeps its GitHub connection only if the destination team has its own installation on that account. Returns true.
   """
-  transferAppToTeam(appId: String!, teamId: String!): Boolean
+  transferAppToTeam(id: ID!, teamId: ID!): Boolean
 
   """
   Hand this database, with its data, to another team the viewer belongs to. It lands at that team's top level and restarts on its network; backup schedules and cron jobs are removed. Returns true.
   """
-  transferDatabaseToTeam(id: String!, teamId: String!): Boolean
+  transferDatabaseToTeam(id: ID!, teamId: ID!): Boolean
 
   """
   Hand instance ownership to another instance admin. Owner-only; requires the caller's password, plus a two-factor code when their account has 2FA on. Returns true.
   """
-  transferInstanceOwner(code: String, password: String!, userId: String!): Boolean
+  transferInstanceOwner(code: String, password: String!, userId: ID!): Boolean
 
   """
   Hand the active team to another member, who is put on the Owner role with the whole team in reach as part of the same write. Primary-owner only; requires the caller's password, plus a two-factor code when their account has 2FA on. Returns true.
   """
-  transferTeamOwnership(code: String, password: String!, userId: String!): Boolean
+  transferTeamOwnership(code: String, password: String!, userId: ID!): Boolean
 
   """
   Count and alert on advisories set aside with ignoreSecurityUpdate again. Recorded in Activity.
@@ -5323,65 +5318,65 @@ type Mutation {
     """
     The advisory ids (`vulnId`) to act on: every advisory of one package, usually.
     """
-    vulnIds: [String!]!
+    vulnIds: [ID!]!
   ): Boolean
 
   """
   Take Deplo off a MIGRATION SOURCE: uninstall the agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.
   """
-  uninstallServerAgent(id: String!): ServerUninstall
+  uninstallServerAgent(id: ID!): ServerUninstall
 
   """
   Stop a variable following its database. It keeps the value it resolves to now, and Deplo never connects it again on its own.
   """
-  unlinkEnv(id: String!): EnvVar
+  unlinkEnv(id: ID!): EnvVar
 
   """Forget this browser's push registration."""
   unsubscribeWebPush(endpoint: String!): Boolean
-  updateAppBuild(build: BuildConfigInput!, id: String!): App
+  updateAppBuild(build: BuildConfigInput!, id: ID!): App
 
   """
   Save the app's health check, or send no input to turn it off. Applied on the next deploy, because the block is baked into the rendered compose. Refused for a compose stack: that YAML is its author's, and a `healthcheck:` written there is the one that runs.
   """
-  updateAppHealthCheck(id: String!, input: HealthCheckInput): App
-  updateAppLogo(id: String!, logo: String): App
+  updateAppHealthCheck(id: ID!, input: HealthCheckInput): App
+  updateAppLogo(id: ID!, logo: String): App
 
   """
   Save the app's per-app resource caps (RAM/CPU/PIDs/disk/…). Applied on the next deploy. A cleared field ⇒ that dimension is uncapped.
   """
-  updateAppResources(id: String!, limits: ResourceLimitsInput!): App
-  updateAppSource(id: String!, input: UpdateSourceInput!): App
+  updateAppResources(id: ID!, limits: ResourceLimitsInput!): App
+  updateAppSource(id: ID!, input: UpdateSourceInput!): App
 
   """
   Edit a backup schedule's name, destination, cron and retention. The target it backs up is fixed at creation and cannot be changed. Returns true.
   """
-  updateBackup(id: String!, input: UpdateBackupInput!): Boolean
+  updateBackup(id: ID!, input: UpdateBackupInput!): Boolean
 
   """
   Change a basic-auth user's password. The new password is live on every domain of the app within seconds (the old one stops working).
   """
-  updateBasicAuthUserPassword(id: String!, password: String!): BasicAuthUser
+  updateBasicAuthUserPassword(id: ID!, password: String!): BasicAuthUser
   updateCronJob(id: ID!, input: CronJobInput!): CronJob
 
   """
   Edit a database's public exposure (publish/unpublish + host port) and, optionally, the server it runs on. An in-place edit re-renders the compose and reroutes the container on its current host (data volume preserved). A server change recreates the container on the new host, COPIES its data volume there host-to-host (relayed through the control plane, not via S3) so the data follows the move, then tears down the old host's stack. The copy runs with both stacks stopped and rolls back on failure (the DB stays put). The connection string is re-derived. Everything else is create-only. The publish-ports grant is enforced in the data layer when exposure is on.
   """
-  updateDatabase(id: String!, input: UpdateDatabaseInput!): Database
+  updateDatabase(id: ID!, input: UpdateDatabaseInput!): Database
 
   """
   Save the database's expert overrides: custom image, custom command, and/or engine version (image tag). Applied on the next redeploy. An absent field is left unchanged; an explicit null clears the override.
   """
-  updateDatabaseImage(id: String!, input: UpdateDatabaseImageInput!): Database
+  updateDatabaseImage(id: ID!, input: UpdateDatabaseImageInput!): Database
 
   """
   Set the database's display logo (an image data-URI), or clear it with null to fall back to the engine's own brand mark. Cosmetic only.
   """
-  updateDatabaseLogo(id: String!, logo: String): Database
+  updateDatabaseLogo(id: ID!, logo: String): Database
 
   """
   Save the database's per-container resource limits. Applied on the next redeploy or settings-driven reroute.
   """
-  updateDatabaseResources(id: String!, limits: ResourceLimitsInput!): Database
+  updateDatabaseResources(id: ID!, limits: ResourceLimitsInput!): Database
 
   """
   Update this instance to `updateInfo.next`: the newest release, or the update stop it has to pass first. The server agent on the machine Deplo runs on re-runs the installer.
@@ -5396,12 +5391,12 @@ type Mutation {
   """
   Change which teams may use a connected domain, who in them, and, when `apiToken` is given, the API token it uses.
   """
-  updateDnsProvider(apiToken: String, id: String!, shared: Boolean!, teamIds: [String!]!): DnsProvider
+  updateDnsProvider(apiToken: String, id: ID!, shared: Boolean!, teamIds: [ID!]!): DnsProvider
 
   """
   Apply a full edit to a domain and return the updated domain (reloaded).
   """
-  updateDomain(id: String!, patch: DomainPatchInput!): Domain
+  updateDomain(id: ID!, patch: DomainPatchInput!): Domain
 
   """
   Change the current user's email after re-checking their password. Returns true.
@@ -5409,7 +5404,7 @@ type Mutation {
   updateEmail(currentPassword: String!, email: String!): Boolean
 
   """Rename a git connection or rotate its token."""
-  updateGitConnection(id: String!, input: UpdateGitConnectionInput!): GitConnection
+  updateGitConnection(id: ID!, input: UpdateGitConnectionInput!): GitConnection
 
   """Change a member's role and/or capabilities."""
   updateMember(input: UpdateMemberInput!): Member
@@ -5449,7 +5444,7 @@ type Mutation {
   """
   Re-check the domain's DNS and (re)issue its certificate. A check that finds the host proxied through Cloudflare moves a certificate-less domain onto `letsencrypt`; one already proxied is matched to Cloudflare's SSL mode.
   """
-  verifyDomain(id: String!): Domain
+  verifyDomain(id: ID!): Domain
 
   """
   Finish a passkey sign-in with what the authenticator produced. Sets the session cookie.
@@ -5469,10 +5464,10 @@ type Mutation {
   """
   DESTRUCTIVE factory reset: tear down the database container AND its data volume, then re-provision a fresh, empty stack from the current settings - same engine, version and credentials, so the connection string is unchanged. ALL DATA IS ERASED. Use redeployDatabase for the data-preserving recreate.
   """
-  wipeDatabase(id: String!): Database
+  wipeDatabase(id: ID!): Database
 
   """Write the file a File storage entry points at. Answers its path."""
-  writeAppFile(appId: String!, content: String!, path: String!): String
+  writeAppFile(content: String!, id: ID!, path: String!): String
 }
 
 enum NotificationAlert {
@@ -5737,7 +5732,7 @@ A WebAuthn credential on this account. Carries no key material: the public key a
 """
 type Passkey {
   createdAt: String
-  id: String
+  id: ID
   kind: PasskeyKind
 
   """The label shown in the list, e.g. "Chrome on macOS"."""
@@ -5815,7 +5810,7 @@ type PublishedPort {
 
 """A host port an app publishes."""
 input PublishedPortInput {
-  id: String
+  id: ID
   protocol: PortProtocol
   published: Int!
   target: Int!
@@ -5881,25 +5876,25 @@ type Query {
   """
   The team's databases seen from one app, reachable ones first. Empty without manage_env on the app or a role that reaches the whole team.
   """
-  appDatabaseOptions(appId: String!): [DatabaseLinkOption!]
+  appDatabaseOptions(appId: ID!): [DatabaseLinkOption!]
 
   """A fresh live per-container metrics snapshot for one app."""
-  appMetrics(appId: String!): ContainerMetrics
+  appMetrics(appId: ID!): ContainerMetrics
 
   """
   The metrics history buffered for one app (oldest first) - what the app's Monitoring charts seed from. Empty when the owning server's telemetry stream has not delivered a frame for it yet.
   """
-  appMetricsHistory(appId: String!): [ContainerMetricsSample!]
+  appMetricsHistory(appId: ID!): [ContainerMetricsSample!]
 
   """
   Each move of one app inside the metrics history window (oldest first), so a jump in a chart has its explanation beside it.
   """
-  appMetricsMarkers(appId: String!): [MetricsMarker!]
+  appMetricsMarkers(appId: ID!): [MetricsMarker!]
 
   """
   Where a database created for this app would go. Null without create_databases, or manage_env and reveal_secrets on the app.
   """
-  appNewDatabase(appId: String!): AppNewDatabase
+  appNewDatabase(appId: ID!): AppNewDatabase
 
   """Pull request previews for an app, plus why they may not work."""
   appPreviews(appId: ID!): AppPreviewsView
@@ -5907,17 +5902,17 @@ type Query {
   """
   Live container state for an app, straight from the owning agent - the truth behind the stored status. Polled by the app's status badge.
   """
-  appRuntime(appId: String!): AppRuntime
+  appRuntime(appId: ID!): AppRuntime
 
   """
   Read the file a File storage entry points at (Settings → Storage). A path that is not there yet answers state "new" with an empty body instead of failing, so the editor can offer it as a file to write.
   """
-  appStorageFile(appId: String!, path: String!): AppStorageFile
+  appStorageFile(appId: ID!, path: String!): AppStorageFile
 
   """
   What transferring this app to another team would change, and which of the viewer's other teams could take it.
   """
-  appTransferInfo(appId: String!): AppTransferInfo
+  appTransferInfo(appId: ID!): AppTransferInfo
 
   """All apps in the active team, newest first."""
   apps(
@@ -5935,7 +5930,7 @@ type Query {
   """
   How many stored backup artifacts (successful runs) one target has. Deleting the target removes them, so this is what that delete takes with it.
   """
-  backupArtifactCount(targetId: String!, targetKind: BackupTargetKind!): Int
+  backupArtifactCount(targetId: ID!, targetKind: BackupTargetKind!): Int
 
   """
   The team's backup destinations as a picker needs them, newest first. Unlike `backupDestinations` this is readable by a member scoped to part of the team: they may hold `manage_backups` on an app and still need somewhere to send its backups.
@@ -5948,7 +5943,7 @@ type Query {
   """
   Recorded backup runs for one target (an app OR a database), newest first. Pass exactly one of appId / databaseId.
   """
-  backupRuns(appId: String, databaseId: String): [BackupRun!]
+  backupRuns(appId: ID, databaseId: ID): [BackupRun!]
 
   """All backup schedules in the active team, newest first."""
   backups: [Backup!]
@@ -5956,7 +5951,7 @@ type Query {
   """
   Basic-auth users of an app, alphabetical by username (requires manage_domains).
   """
-  basicAuthUsers(appId: String!): [BasicAuthUser!]
+  basicAuthUsers(appId: ID!): [BasicAuthUser!]
 
   """
   The hosts this team can compile on, for an app's 'Build on' setting. Wider than the deploy-target list on purpose: a build-only server is here BECAUSE it cannot deploy, and an ordinary server is here too (one big machine can build for several small ones without giving up its own apps). Two roles are excluded: storage-only (no Docker, no build) and a migration source (it has Docker, but it is another platform's machine and a build would ship the app's source and decrypted env there). `hostArch` is included so the caller can disable the servers whose architecture cannot produce a runnable image for the target.
@@ -5980,7 +5975,7 @@ type Query {
   composeNameClashes(input: ComposeNameClashesInput!): [ComposeNameClash!]
 
   """Attachable instances + default target for an app's console."""
-  consoleInfo(appId: String!): ConsoleInfo
+  consoleInfo(appId: ID!): ConsoleInfo
 
   """
   One job's run history, newest first. Gated on manage_crons and not on view: stdout can carry whatever the command printed.
@@ -5990,48 +5985,48 @@ type Query {
   """
   Where a workload whose data did not come across was imported from, so the copy can be run again from its own page. Null when nothing here came from a migration.
   """
-  dataRecopySource(id: String!, kind: WorkloadKind!): MigrationRecopySource
-  database(id: String!): Database
+  dataRecopySource(id: ID!, kind: WorkloadKind!): MigrationRecopySource
+  database(id: ID!): Database
 
   """Which apps a database is connected to, and which it could be."""
-  databaseAppLinks(databaseId: String!): DatabaseAppLinks
+  databaseAppLinks(databaseId: ID!): DatabaseAppLinks
 
   """Attachable container + default target for a database's console."""
-  databaseConsoleInfo(databaseId: String!): ConsoleInfo
+  databaseConsoleInfo(databaseId: ID!): ConsoleInfo
 
   """A database's cron jobs and its master switch."""
   databaseCronJobs(databaseId: ID!): CronJobsView
 
   """Container list for a database's logs viewer."""
-  databaseLogsInfo(databaseId: String!): LogsInfo
+  databaseLogsInfo(databaseId: ID!): LogsInfo
 
   """A fresh live per-container metrics snapshot for one database."""
-  databaseMetrics(databaseId: String!): ContainerMetrics
+  databaseMetrics(databaseId: ID!): ContainerMetrics
 
   """
   The metrics history buffered for one database (oldest first). Empty when the owning server's telemetry stream has not delivered a frame for it yet.
   """
-  databaseMetricsHistory(databaseId: String!): [ContainerMetricsSample!]
+  databaseMetricsHistory(databaseId: ID!): [ContainerMetricsSample!]
 
   """
   Each move of one database inside the metrics history window (oldest first), so a jump in a chart has its explanation beside it.
   """
-  databaseMetricsMarkers(databaseId: String!): [MetricsMarker!]
+  databaseMetricsMarkers(databaseId: ID!): [MetricsMarker!]
 
   """
   Live container state for a database, straight from the owning agent. Polled by the database's status badge (same shape as appRuntime).
   """
-  databaseRuntime(databaseId: String!): AppRuntime
+  databaseRuntime(databaseId: ID!): AppRuntime
 
   """
   The database container's shell label - drives the console's "no shell" notice, like shellLabel does for apps.
   """
-  databaseShellLabel(databaseId: String!): String
+  databaseShellLabel(databaseId: ID!): String
 
   """
   What transferring this database to another team would change, and which of the viewer's other teams could take it.
   """
-  databaseTransferInfo(id: String!): DatabaseTransferInfo
+  databaseTransferInfo(id: ID!): DatabaseTransferInfo
 
   """All databases in the active team, newest first."""
   databases(
@@ -6044,7 +6039,7 @@ type Query {
   """
   What permanently deleting this account would remove. Read-only - nothing is deleted.
   """
-  deleteUserImpact(userId: String!): DeleteUserImpact
+  deleteUserImpact(userId: ID!): DeleteUserImpact
 
   """
   Deplo's published releases with their notes, newest first; canaries only while `updateInfo.canary` is on (or the one running). Cached for an hour and refreshed by checkForUpdates.
@@ -6055,24 +6050,24 @@ type Query {
   """
   Public on purpose: the id is unguessable and the copy signs everyone out, so the progress page cannot lean on a session. Null for an unknown id.
   """
-  deploMoveStatus(id: String!): DeploMoveStatus
+  deploMoveStatus(id: ID!): DeploMoveStatus
 
   """
   Every update of Deplo in the last 90 days, newest first: who or what started it and how it ended.
   """
   deploUpdateLog: [DeploUpdateLogEntry!]
-  deployment(id: String!): Deployment
-  deployments(appId: String, environment: DeploymentEnvironment, status: DeploymentStatus): [Deployment!]
+  deployment(id: ID!): Deployment
+  deployments(appId: ID, environment: DeploymentEnvironment, status: DeploymentStatus): [Deployment!]
 
   """
   What deleting this destination would destroy. Read by the confirm dialog, so it can name the schedules and restore points instead of saying backups will 'stop running'.
   """
-  destinationRemovalImpact(id: String!): DestinationRemovalImpact
+  destinationRemovalImpact(id: ID!): DestinationRemovalImpact
 
   """
   The STORED result of this destination's last connection test - reading it never re-dials. `never` is true until the first test.
   """
-  destinationTestReport(id: String!): S3TestReport
+  destinationTestReport(id: ID!): S3TestReport
 
   """
   Read a GitHub repository before an app exists for it - the framework and the build command the new-app wizard prefills while you pick a repo. Null when there is nothing to read at all: a build method other than Railpack or auto (the only ones this applies to), a repository Deplo can't read, or one with neither a framework nor a script. Reads only; the app's first deploy re-derives and stores the framework.
@@ -6087,7 +6082,7 @@ type Query {
     """
     GitHub App installation to read a private repo through. Ignored unless it belongs to the active team.
     """
-    installationId: String
+    installationId: ID
 
     """The repository as "owner/name"."""
     repo: String!
@@ -6111,10 +6106,10 @@ type Query {
   """
   Domains in the active team, primary first. Optionally filtered to one project.
   """
-  domains(appId: String): [Domain!]
+  domains(appId: ID): [Domain!]
 
   """Env vars of a single project (requires manage_env)."""
-  env(appId: String!): [EnvVar!]
+  env(appId: ID!): [EnvVar!]
 
   """The environments of a Project container, in display order."""
   environments(projectId: ID!): [Environment!]
@@ -6146,7 +6141,7 @@ type Query {
   folders: [Folder!]
 
   """Branch names of a repository a git connection can reach."""
-  gitBranches(connectionId: String!, fullName: String!): [String!]
+  gitBranches(connectionId: ID!, fullName: String!): [String!]
 
   """The active team's git connections, newest first."""
   gitConnections: [GitConnection!]
@@ -6157,24 +6152,24 @@ type Query {
   gitProviders: [GitProvider!]
 
   """Repositories a git connection can reach. Empty for plain git."""
-  gitRepos(connectionId: String!): [GitRepoSummary!]
+  gitRepos(connectionId: ID!): [GitRepoSummary!]
 
   """Connected GitHub Apps in the active team."""
   githubApps: [GithubApp!]
 
   """Branch names for a repo accessible to an installation."""
-  githubBranches(fullName: String!, installationId: String!): [String!]
+  githubBranches(fullName: String!, installationId: ID!): [String!]
 
   """Installations of the active team's connected Apps."""
   githubInstallations: [GithubInstallation!]
 
   """Repositories accessible to a GitHub App installation."""
-  githubRepos(installationId: String!): [GithubRepo!]
+  githubRepos(installationId: ID!): [GithubRepo!]
 
   """
   Where to send a person to sign in to GitHub, so Deplo can create a repository in their personal account.
   """
-  githubSignInUrl(installationId: String!, returnTo: String): String
+  githubSignInUrl(installationId: ID!, returnTo: String): String
 
   """
   Which of these host ports are already taken on a server - both by something listening right now and by a database that has reserved one. For a screen that has to say so before anything is created, such as the import review. `checked` is false when the server's agent could not answer (too old, or unreachable); the reason says which. Requires the publish-ports grant.
@@ -6187,7 +6182,7 @@ type Query {
   instanceSettings: InstanceSettings
 
   """Lighter instance list for the logs viewer."""
-  logsInfo(appId: String!): LogsInfo
+  logsInfo(appId: ID!): LogsInfo
 
   """
   How many of the caller's own AI agents can act in this team over MCP. Tokens are personal, so nobody else's are counted.
@@ -6197,7 +6192,7 @@ type Query {
   """
   Has this API token spoken MCP yet? What the connect wizard waits on before saying an agent is really connected.
   """
-  mcpConnected(tokenId: String!): Boolean
+  mcpConnected(tokenId: ID!): Boolean
 
   """The active team's MCP policy."""
   mcpSettings: McpSettings
@@ -6221,7 +6216,7 @@ type Query {
   migrationExport: JSON
 
   """One import with its full report."""
-  migrationRun(id: String!): MigrationRun
+  migrationRun(id: ID!): MigrationRun
 
   """
   This team's import history, newest first. Without the per-run report - read one run for that.
@@ -6233,7 +6228,7 @@ type Query {
   """
   migrationSession(
     """Any run of the session."""
-    runId: String!
+    runId: ID!
   ): [MigrationRun!]
 
   """The instance-wide monitoring settings."""
@@ -6321,30 +6316,30 @@ type Query {
   """
   securityUpdatesOverview: [SecuritySubject!]
   securityUpdatesStatus: SecurityUpdatesStatus
-  server(id: String!): Server
+  server(id: ID!): Server
 
   """
   What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its agent cannot measure.
   """
-  serverDiskUsage(serverId: String!): ServerDiskUsage
+  serverDiskUsage(serverId: ID!): ServerDiskUsage
 
   """A fresh live metrics snapshot for one server."""
-  serverMetrics(serverId: String!): ServerMetrics
+  serverMetrics(serverId: ID!): ServerMetrics
 
   """
   The metrics history buffered on the control plane for one server (oldest first) - what the Monitoring charts seed from on load. Empty when saving is off or the control plane restarted recently.
   """
-  serverMetricsHistory(serverId: String!): [ServerMetrics!]
+  serverMetricsHistory(serverId: ID!): [ServerMetrics!]
 
   """
   What keeps this server from being removed, so it can be fixed before removeServer refuses. Instance admins only.
   """
-  serverRemovalBlockers(id: String!): ServerRemovalBlockers
+  serverRemovalBlockers(id: ID!): ServerRemovalBlockers
 
   """
   Every team's apps and databases on one server, with live status and usage. Instance admins only.
   """
-  serverWorkloads(id: String!): [ServerWorkload!]
+  serverWorkloads(id: ID!): [ServerWorkload!]
 
   """All servers, by creation order."""
   servers: [Server!]
@@ -6360,7 +6355,7 @@ type Query {
   """
   Every team shared variable as seen from one app, with its opt-in (link) state.
   """
-  sharedVarsForApp(appId: String!): [AppSharedVar!]
+  sharedVarsForApp(appId: ID!): [AppSharedVar!]
 
   """
   The default (or chosen) container's shell label, e.g. "/bin/sh" or "raw exec (no shell)".
@@ -6417,7 +6412,7 @@ type Query {
   usageReport: UsageReportPreview
 
   """Full detail (incl. email) for one user."""
-  userDetail(userId: String!): UserDetail
+  userDetail(userId: ID!): UserDetail
 
   """Whether the viewer owns this instance (the tier above instance admin)."""
   viewerIsInstanceOwner: Boolean
@@ -6448,7 +6443,7 @@ type RecognizedFramework {
   """
   Stable framework id, e.g. "nextjs" - also the key for its brand mark. Null for a repo with no framework Deplo knows.
   """
-  id: String
+  id: ID
 
   """Display name, e.g. "Next.js"."""
   name: String
@@ -6531,7 +6526,7 @@ enum RegistrationMode {
 input RegistrationTeamAssignmentInput {
   capabilities: [Capability!]
   rank: MemberRank!
-  teamId: String!
+  teamId: ID!
 }
 
 """
@@ -6601,20 +6596,20 @@ type RestartedWorkload {
 The projects, folders and apps a role reaches. A folder brings its whole subtree. All three empty means it reaches nothing, which is what a scope whose nodes were all deleted becomes.
 """
 type RoleScope {
-  appIds: [String!]
-  environmentIds: [String!]
-  folderIds: [String!]
-  projectIds: [String!]
+  appIds: [ID!]
+  environmentIds: [ID!]
+  folderIds: [ID!]
+  projectIds: [ID!]
 }
 
 """
 The nodes a role reaches. Ticking a project, one of its environments or a folder covers everything inside it, now and later; omit the field entirely for the whole team.
 """
 input RoleScopeInput {
-  appIds: [String!]
-  environmentIds: [String!]
-  folderIds: [String!]
-  projectIds: [String!]
+  appIds: [ID!]
+  environmentIds: [ID!]
+  folderIds: [ID!]
+  projectIds: [ID!]
 }
 
 """
@@ -6716,9 +6711,9 @@ input SaveSharedVarInput {
   """
   The per-app links, as a whole set. OMIT to leave the existing links untouched - that is what preserves setSharedVarAppLink's app-side toggle.
   """
-  appIds: [String!]
+  appIds: [ID!]
   environmentIds: [ID!]!
-  id: String
+  id: ID
   key: String!
 
   """
@@ -6991,7 +6986,7 @@ type SecurityUpdate {
   via: [String!]
 
   """The OSV id, for example GHSA-xvch-5gv4-984h or GO-2024-2687."""
-  vulnId: String
+  vulnId: ID
 }
 
 """
@@ -7233,9 +7228,7 @@ type ServerAgentUpdate {
 type ServerDiskUsage {
   """What a cleanup would free now; null when unknown."""
   cleanableBytes: Float
-
-  """Epoch milliseconds."""
-  measuredAt: Float
+  measuredAt: String
 
   """Apps and databases keeping data, biggest first."""
   workloads: [DiskWorkload!]
@@ -7367,7 +7360,7 @@ type ServerReadinessCheck {
   hint: String
 
   """Stable row id, e.g. "docker.available" or "build.railpack"."""
-  id: String
+  id: ID
   label: String
   severity: ServerReadinessSeverity
 }
@@ -7388,7 +7381,7 @@ type ServerReadinessReport {
   """When the probe STARTED (ISO). Never fabricated."""
   checkedAt: String
   checks: [ServerReadinessCheck!]
-  serverId: String
+  serverId: ID
   serverName: String
 
   """One sentence for the banner."""
@@ -7582,9 +7575,9 @@ Deliberately carries no teamId: the active team is the caller's, and an id here 
 input SetMemberAccessInput {
   capabilities: [Capability!]
   granular: Boolean!
-  roleId: String!
+  roleId: ID!
   targets: [AccessTargetInput!]
-  userId: String!
+  userId: ID!
 }
 
 """
@@ -7592,16 +7585,16 @@ Set which teams may target a server. allTeams: true opens it to every team (clea
 """
 input SetServerTeamsInput {
   allTeams: Boolean!
-  serverId: String!
-  teamIds: [String!]
+  serverId: ID!
+  teamIds: [ID!]
 }
 
 input SetUserTeamAccessInput {
   granular: Boolean!
-  roleId: String!
+  roleId: ID!
   targets: [AccessTargetInput!]
-  teamId: String!
-  userId: String!
+  teamId: ID!
+  userId: ID!
 }
 
 """
@@ -7661,7 +7654,7 @@ enum SharedVarScope {
 }
 
 input ShellLabelInput {
-  appId: String!
+  appId: ID!
   containerName: String
 }
 
@@ -7694,7 +7687,7 @@ type SourceMove {
 
   """When the copy finished, once it is done."""
   finishedAt: String
-  id: String
+  id: ID
 
   """The new Deplo's address, once one has connected with the code."""
   peerUrl: String
@@ -7743,12 +7736,12 @@ type Subscription {
   """
   Emits the database whenever its status changes (provisioning → running, start/stop, redeploy, …). Fires once immediately with the current snapshot, then on every change; ends when the database is deleted.
   """
-  databaseStatus(id: String!): Database
+  databaseStatus(id: ID!): Database
 
   """
   databaseStatus for a whole list on one stream: emits each database once, then again whenever one of them changes. An id the caller cannot see is skipped.
   """
-  databasesStatus(ids: [String!]!): Database
+  databasesStatus(ids: [ID!]!): Database
 
   """
   Fires once with the in-flight deployment count, then whenever that count moves or something in the active team changes. One stream per open dashboard tab.
@@ -7770,7 +7763,7 @@ type Takeover {
   """
   error: String
   platform: TakeoverPlatform
-  runId: String
+  runId: ID
 
   """
   Whether anything but the installer has ever reached this panel. False means its port is probably closed, not that nobody has looked.
@@ -7928,7 +7921,7 @@ type TwoFactorEnrolment {
 }
 
 input UpdateBackupInput {
-  destinationId: String!
+  destinationId: ID!
   name: String!
   retentionCount: Int!
   schedule: String!
@@ -8034,15 +8027,15 @@ type UpdateInfo {
 input UpdateMemberInput {
   capabilities: [Capability!]
   rank: MemberRank
-  roleId: String
-  userId: String!
+  roleId: ID
+  userId: ID!
 }
 
 input UpdateRoleInput {
   capabilities: [Capability!]
   clearScope: Boolean
   description: String
-  id: String!
+  id: ID!
   name: String!
   requireTwoFactor: Boolean
   scope: RoleScopeInput
@@ -8052,7 +8045,7 @@ input UpdateSourceInput {
   compose: String
   dockerImage: String
   repo: GitRepoInput
-  serverId: String
+  serverId: ID
   source: DeploySource!
 }
 
@@ -8076,15 +8069,15 @@ input UpdateTeamInput {
 }
 
 input UpdateTokenInput {
-  appIds: [String!]
+  appIds: [ID!]
   capabilities: [Capability!]
   expiresAt: String
-  folderIds: [String!]
-  id: String!
+  folderIds: [ID!]
+  id: ID!
   instanceAdmin: Boolean
   name: String!
-  projectIds: [String!]
-  teamIds: [String!]
+  projectIds: [ID!]
+  teamIds: [ID!]
 }
 
 input UpdateUserAdminInput {
@@ -8094,11 +8087,11 @@ input UpdateUserAdminInput {
   isInstanceAdmin: Boolean!
   newPassword: String
   suspended: Boolean!
-  userId: String!
+  userId: ID!
 }
 
 input UpsertEnvInput {
-  appId: String!
+  appId: ID!
   key: String!
 
   """
@@ -8117,7 +8110,7 @@ type UsageReportPreview {
   """
   The random id the reports are keyed by - quote it to ask Deplo to erase them. Null until the first send mints one; turning the switch off clears it and the next on mints a fresh one.
   """
-  instanceId: String
+  instanceId: ID
 
   """The whole document, pretty-printed JSON."""
   json: String
@@ -8245,9 +8238,9 @@ type UserTeamAccess {
 }
 
 input UserTeamInput {
-  roleId: String
-  teamId: String!
-  userId: String!
+  roleId: ID
+  teamId: ID!
+  userId: ID!
 }
 
 """
@@ -8309,7 +8302,7 @@ type Volume {
 """A persistent volume mounted into an app."""
 input VolumeInput {
   hostPath: String
-  id: String
+  id: ID
   mountPath: String!
   name: String
   projectPath: String

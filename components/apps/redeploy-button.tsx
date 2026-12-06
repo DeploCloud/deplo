@@ -44,7 +44,7 @@ export function RedeployButton({
         { redeploy: { id: string | null } | null },
         { id: string | null } | null
       >(
-        `mutation($appId: String!, $pullBase: Boolean) { redeploy(appId: $appId, pullBase: $pullBase) { id } }`,
+        `mutation($appId: ID!, $pullBase: Boolean) { redeploy(id: $appId, pullBase: $pullBase) { id } }`,
         { appId, pullBase },
         (d) => d.redeploy,
       );

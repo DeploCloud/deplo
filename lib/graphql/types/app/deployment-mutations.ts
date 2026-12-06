@@ -24,8 +24,8 @@ builder.mutationFields((t) => ({
     nullable: true,
     authScopes: { loggedIn: true },
     description: "Render the docker-compose stack an app would deploy.",
-    args: { appId: t.arg.string({ required: true }) },
-    resolve: async (_r, { appId }) => {
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_r, { id: appId }) => {
       // Team-scopes the request before rendering: renderAppStack itself is unscoped.
       const project = await getAppById(appId);
       if (!project) throw new Error("App not found");
@@ -43,7 +43,7 @@ builder.mutationFields((t) => ({
       "a move's old copy is stopped. The way out for an app whose source machine " +
       "has since been turned off, which is how a migration normally ends. " +
       'Recorded in Activity, with "Deployed" once that deploy is ready.',
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await acceptDataCopyLoss({ kind: "app", id });
       return reloadApp(id);
@@ -61,11 +61,11 @@ builder.mutationFields((t) => ({
       "`pullBase` fetches a Dockerfile's base images again instead of reusing " +
       "the server's copies, which is how a fixed base image is picked up.",
     args: {
-      appId: t.arg.string({ required: true }),
-      deploymentId: t.arg.string({ required: false }),
+      id: t.arg.id({ required: true }),
+      deploymentId: t.arg.id({ required: false }),
       pullBase: t.arg.boolean({ required: false }),
     },
-    resolve: (_r, { appId, deploymentId, pullBase }) =>
+    resolve: (_r, { id: appId, deploymentId, pullBase }) =>
       redeploy(appId, deploymentId, { pullBase: pullBase ?? false }),
   }),
   rollbackDeployment: t.field({
@@ -81,7 +81,7 @@ builder.mutationFields((t) => ({
       "code goes back and NOTHING ELSE does: the stack is rendered from the " +
       "app's current variables, domains, volumes, build settings and resource " +
       "limits. Returns the new deployment.",
-    args: { deploymentId: t.arg.string({ required: true }) },
+    args: { deploymentId: t.arg.id({ required: true }) },
     resolve: (_r, { deploymentId }) => rollbackDeployment(deploymentId),
   }),
   retakeDeploymentScreenshot: t.field({
@@ -93,7 +93,7 @@ builder.mutationFields((t) => ({
       "Only the deployment its address serves today can be taken again. " +
       "Fails with the reason when the site answers with an error, comes out " +
       "blank or cannot be reached; the previous picture then stays.",
-    args: { deploymentId: t.arg.string({ required: true }) },
+    args: { deploymentId: t.arg.id({ required: true }) },
     resolve: async (_r, { deploymentId }) => {
       await retakeDeploymentScreenshot(deploymentId);
       return getDeployment(deploymentId);
@@ -109,7 +109,7 @@ builder.mutationFields((t) => ({
       "it removes nothing now, and raising it cannot bring back images already " +
       "removed.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       count: t.arg.int({ required: true }),
     },
     resolve: async (_r, { id, count }) => {
@@ -120,7 +120,7 @@ builder.mutationFields((t) => ({
   cancelDeployment: t.field({
     type: "Boolean",
     authScopes: { capability: "deploy_apps" },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => cancelDeployment(id),
   }),
   cancelAllDeployments: t.field({

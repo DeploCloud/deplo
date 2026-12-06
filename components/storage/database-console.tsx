@@ -37,7 +37,7 @@ export function DatabaseConsole({
 
   const probeShell = React.useCallback(async () => {
     const res = await gqlAction(
-      `query($databaseId: String!){ databaseShellLabel(databaseId: $databaseId) }`,
+      `query($databaseId: ID!){ databaseShellLabel(databaseId: $databaseId) }`,
       { databaseId: id },
       (d: { databaseShellLabel: string | null }) => ({
         shell: d.databaseShellLabel,

@@ -120,9 +120,9 @@ const CreateBackupInputType = builder.inputType("CreateBackupInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
     targetKind: t.field({ type: BackupTargetKindEnum, required: false }),
-    databaseId: t.string({ required: false }),
-    appId: t.string({ required: false }),
-    destinationId: t.string({ required: true }),
+    databaseId: t.id({ required: false }),
+    appId: t.id({ required: false }),
+    destinationId: t.id({ required: true }),
     schedule: t.string({ required: true }),
     timezone: t.string({ required: false }),
     retentionCount: t.int({ required: true }),
@@ -132,7 +132,7 @@ const CreateBackupInputType = builder.inputType("CreateBackupInput", {
 const UpdateBackupInputType = builder.inputType("UpdateBackupInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
-    destinationId: t.string({ required: true }),
+    destinationId: t.id({ required: true }),
     schedule: t.string({ required: true }),
     timezone: t.string({ required: false }),
     retentionCount: t.int({ required: true }),
@@ -153,8 +153,8 @@ builder.queryFields((t) => ({
       "Recorded backup runs for one target (an app OR a database), " +
       "newest first. Pass exactly one of appId / databaseId.",
     args: {
-      appId: t.arg.string({ required: false }),
-      databaseId: t.arg.string({ required: false }),
+      appId: t.arg.id({ required: false }),
+      databaseId: t.arg.id({ required: false }),
     },
     resolve: (_r, { appId, databaseId }) =>
       listBackupRuns({
@@ -170,7 +170,7 @@ builder.queryFields((t) => ({
       "with it.",
     args: {
       targetKind: t.arg({ type: BackupTargetKindEnum, required: true }),
-      targetId: t.arg.string({ required: true }),
+      targetId: t.arg.id({ required: true }),
     },
     resolve: (_r, { targetKind, targetId }) =>
       countBackupArtifacts({ kind: targetKind, targetId }),
@@ -205,7 +205,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t run this backup with your current team role. Ask a team admin for the Manage backups capability.",
     description: "Run a backup schedule manually now. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await runBackup(id);
       return true;
@@ -220,10 +220,10 @@ builder.mutationFields((t) => ({
       "Run an ad-hoc backup of an app now (no owning schedule). Returns " +
       "true.",
     args: {
-      appId: t.arg.string({ required: true }),
-      destinationId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
+      destinationId: t.arg.id({ required: true }),
     },
-    resolve: async (_r, { appId, destinationId }) => {
+    resolve: async (_r, { id: appId, destinationId }) => {
       await runAppBackup(appId, destinationId);
       return true;
     },
@@ -237,8 +237,8 @@ builder.mutationFields((t) => ({
       "Run an ad-hoc backup of a database now (no owning schedule). Returns " +
       "true.",
     args: {
-      databaseId: t.arg.string({ required: true }),
-      destinationId: t.arg.string({ required: true }),
+      databaseId: t.arg.id({ required: true }),
+      destinationId: t.arg.id({ required: true }),
     },
     resolve: async (_r, { databaseId, destinationId }) => {
       await runDatabaseBackup(databaseId, destinationId);
@@ -253,7 +253,7 @@ builder.mutationFields((t) => ({
     description:
       "Restore a backup run in place (overwrites the live target). Returns " +
       "true.",
-    args: { runId: t.arg.string({ required: true }) },
+    args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await restoreBackup(runId);
       return true;
@@ -266,7 +266,7 @@ builder.mutationFields((t) => ({
       "You can’t enable or disable this backup schedule with your current team role. Ask a team admin for the Manage backups capability.",
     description: "Enable or disable a backup schedule. Returns true.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       enabled: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, enabled }) => {
@@ -284,7 +284,7 @@ builder.mutationFields((t) => ({
       "target it backs up is fixed at creation and cannot be changed. Returns " +
       "true.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       input: t.arg({ type: UpdateBackupInputType, required: true }),
     },
     resolve: async (_r, { id, input }) => {
@@ -307,7 +307,7 @@ builder.mutationFields((t) => ({
       "Stop a backup that is running: the record settles as canceled and the " +
       "dump is aborted on the host it runs on. Returns false when it had " +
       "already finished.",
-    args: { runId: t.arg.string({ required: true }) },
+    args: { runId: t.arg.id({ required: true }) },
     resolve: (_r, { runId }) => cancelBackupRun(runId),
   }),
   deleteBackupRun: t.field({
@@ -319,7 +319,7 @@ builder.mutationFields((t) => ({
       "Permanently delete ONE backup: the artifact at its destination and the " +
       "run record together. Not the schedule (see deleteBackup) and not the " +
       "target's whole history (see deleteBackupArtifacts). Returns true.",
-    args: { runId: t.arg.string({ required: true }) },
+    args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await deleteBackupRun(runId);
       return true;
@@ -331,7 +331,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t delete this backup schedule with your current team role. Ask a team admin for the Manage backups capability.",
     description: "Delete a backup schedule. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await deleteBackup(id);
       return true;
@@ -347,7 +347,7 @@ builder.mutationFields((t) => ({
       "number removed. Throws if any destination's sweep failed.",
     args: {
       targetKind: t.arg({ type: BackupTargetKindEnum, required: true }),
-      targetId: t.arg.string({ required: true }),
+      targetId: t.arg.id({ required: true }),
     },
     resolve: async (_r, { targetKind, targetId }) => {
       const { deleted, failedDestinations } = await deleteAllBackupArtifacts({

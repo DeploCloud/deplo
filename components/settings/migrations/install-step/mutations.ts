@@ -12,7 +12,7 @@ export const ADD_SERVER = /* GraphQL */ `
 `;
 
 export const CHECK_HEALTH = /* GraphQL */ `
-  mutation CheckMigrationServerHealth($id: String!) {
+  mutation CheckMigrationServerHealth($id: ID!) {
     checkServerHealth(id: $id, force: true) {
       id
       status
@@ -24,8 +24,8 @@ export const CHECK_HEALTH = /* GraphQL */ `
 export const CHANGE_ADDRESS = /* GraphQL */ `
   mutation SetMigrationMachineAddress(
     $url: String!
-    $sourceId: String!
-    $id: String!
+    $sourceId: ID!
+    $id: ID!
     $address: String!
   ) {
     setMigrationMachineAddress(
@@ -38,7 +38,7 @@ export const CHANGE_ADDRESS = /* GraphQL */ `
 `;
 
 export const REISSUE = /* GraphQL */ `
-  mutation ReissueMigrationBootstrap($id: String!) {
+  mutation ReissueMigrationBootstrap($id: ID!) {
     reissueServerBootstrap(id: $id) {
       server {
         id

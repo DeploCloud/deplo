@@ -19,7 +19,7 @@ builder.queryFields((t) => ({
       "Where a workload whose data did not come across was imported from, so the copy can be run again from its own page. Null when nothing here came from a migration.",
     args: {
       kind: t.arg({ type: WorkloadKindEnum, required: true }),
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
     },
     resolve: (_r, { kind, id }) => recopySourceFor(kind, id),
   }),
@@ -35,7 +35,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { capability: "create_projects" },
     description: "One import with its full report.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => getMigrationRun(id),
   }),
   migrationSession: t.field({
@@ -44,7 +44,7 @@ builder.queryFields((t) => ({
     description:
       "Every team of ONE walk of the wizard, oldest first, with the people each run brought over. A panel with three teams is three runs, started one after another by the control plane - this is what makes them one migration on screen again after the tab that began them is gone. A team still waiting its turn is in here with status `queued`.",
     args: {
-      runId: t.arg.string({
+      runId: t.arg.id({
         required: true,
         description: "Any run of the session.",
       }),

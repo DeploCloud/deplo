@@ -72,18 +72,18 @@ const AccessTargetInputType = builder.inputType("AccessTargetInput", {
   description:
     "One capability set, applied to every target named here. Send several to give different targets different sets.",
   fields: (t) => ({
-    projectIds: t.stringList({ required: false }),
-    folderIds: t.stringList({ required: false }),
-    appIds: t.stringList({ required: false }),
+    projectIds: t.idList({ required: false }),
+    folderIds: t.idList({ required: false }),
+    appIds: t.idList({ required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: true }),
   }),
 });
 
 const SetUserTeamAccessInputType = builder.inputType("SetUserTeamAccessInput", {
   fields: (t) => ({
-    userId: t.string({ required: true }),
-    teamId: t.string({ required: true }),
-    roleId: t.string({ required: true }),
+    userId: t.id({ required: true }),
+    teamId: t.id({ required: true }),
+    roleId: t.id({ required: true }),
     granular: t.boolean({ required: true }),
     targets: t.field({ type: [AccessTargetInputType], required: false }),
   }),
@@ -93,8 +93,8 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
   description:
     "Deliberately carries no teamId: the active team is the caller's, and an id here would be a way to write another team's memberships.",
   fields: (t) => ({
-    userId: t.string({ required: true }),
-    roleId: t.string({ required: true }),
+    userId: t.id({ required: true }),
+    roleId: t.id({ required: true }),
     granular: t.boolean({ required: true }),
     targets: t.field({ type: [AccessTargetInputType], required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
@@ -103,9 +103,9 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
 
 const UserTeamInputType = builder.inputType("UserTeamInput", {
   fields: (t) => ({
-    userId: t.string({ required: true }),
-    teamId: t.string({ required: true }),
-    roleId: t.string({ required: false }),
+    userId: t.id({ required: true }),
+    teamId: t.id({ required: true }),
+    roleId: t.id({ required: false }),
   }),
 });
 

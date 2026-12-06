@@ -82,7 +82,7 @@ export function SharedVarEditDialog({
           )
         : noteChanged
           ? await gqlAction(
-              `mutation($id: String!, $note: String) { setSharedVarNote(id: $id, note: $note) }`,
+              `mutation($id: ID!, $note: String) { setSharedVarNote(id: $id, note: $note) }`,
               { id: editing.id, note: cleanNote(note) },
             )
           : null;

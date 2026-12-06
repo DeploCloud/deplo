@@ -47,7 +47,7 @@ export function IgnoreDialog({
     e.preventDefault();
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($appId: ID, $databaseId: ID, $vulnIds: [String!]!, $reason: String, $days: Int) {
+        `mutation($appId: ID, $databaseId: ID, $vulnIds: [ID!]!, $reason: String, $days: Int) {
            ignoreSecurityUpdate(appId: $appId, databaseId: $databaseId, vulnIds: $vulnIds, reason: $reason, days: $days)
          }`,
         {

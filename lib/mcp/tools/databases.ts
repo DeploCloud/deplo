@@ -51,7 +51,7 @@ export const DATABASES: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: databaseId }),
     query: /* GraphQL */ `
-      query McpGetDatabase($id: String!) {
+      query McpGetDatabase($id: ID!) {
         database(id: $id) {
           ${DATABASE_FIELDS}
           customImage
@@ -103,7 +103,7 @@ export const DATABASES: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       mutation McpControlDatabase(
-        $id: String!
+        $id: ID!
         $running: Boolean!
         $isRunning: Boolean!
         $isRestart: Boolean!
@@ -123,7 +123,7 @@ export const DATABASES: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: databaseId }),
     query: /* GraphQL */ `
-      mutation McpRedeployDatabase($id: String!) {
+      mutation McpRedeployDatabase($id: ID!) {
         redeployDatabase(id: $id) { ${DATABASE_FIELDS} }
       }
     `,
@@ -138,7 +138,7 @@ export const DATABASES: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: databaseId }),
     query: /* GraphQL */ `
-      mutation McpWipeDatabase($id: String!) { wipeDatabase(id: $id) { ${DATABASE_FIELDS} } }
+      mutation McpWipeDatabase($id: ID!) { wipeDatabase(id: $id) { ${DATABASE_FIELDS} } }
     `,
   }),
   tool({
@@ -151,7 +151,7 @@ export const DATABASES: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: databaseId }),
     query: /* GraphQL */ `
-      mutation McpDeleteDatabase($id: String!) {
+      mutation McpDeleteDatabase($id: ID!) {
         deleteDatabase(id: $id)
       }
     `,
@@ -175,8 +175,8 @@ export const DATABASES: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       mutation McpConnectDatabase(
-        $appId: String!
-        $databaseId: String!
+        $appId: ID!
+        $databaseId: ID!
         $key: String!
       ) {
         connectDatabase(appId: $appId, databaseId: $databaseId, key: $key)
@@ -192,7 +192,7 @@ export const DATABASES: McpToolDef[] = [
     requires: "manage_env",
     input: z.object({ appId, databaseId }),
     query: /* GraphQL */ `
-      mutation McpDisconnectDatabase($appId: String!, $databaseId: String!) {
+      mutation McpDisconnectDatabase($appId: ID!, $databaseId: ID!) {
         disconnectDatabase(appId: $appId, databaseId: $databaseId)
       }
     `,

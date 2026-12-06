@@ -61,7 +61,7 @@ builder.mutationFields((t) => ({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       labels: t.arg({ type: [TraefikLabelInput], required: true }),
     },
     resolve: async (_r, { id, labels }) => {
@@ -125,7 +125,7 @@ builder.mutationFields((t) => ({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       name: t.arg.string({ required: true }),
     },
     resolve: async (_r, { id, name }) => {
@@ -147,7 +147,7 @@ builder.mutationFields((t) => ({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       build: t.arg({ type: BuildConfigInput, required: true }),
     },
     resolve: async (_r, { id, build }) => {
@@ -161,8 +161,8 @@ builder.mutationFields((t) => ({
     description:
       "Choose which server BUILDS this app. Null buildServerId is Automatic (a build-only server if the fleet has one this team can reach and its architecture matches, otherwise build where the app runs); passing the app's own server id means 'always build here'. buildFallback decides what happens when that host cannot compile: try the fleet's build fallbacks and then the app's own server (the default), or fail the deploy. Changing either never starts a deploy.",
     args: {
-      id: t.arg.string({ required: true }),
-      buildServerId: t.arg.string({ required: false }),
+      id: t.arg.id({ required: true }),
+      buildServerId: t.arg.id({ required: false }),
       buildFallback: t.arg.boolean({ required: false }),
     },
     resolve: async (_r, { id, buildServerId, buildFallback }) => {
@@ -180,7 +180,7 @@ builder.mutationFields((t) => ({
       "instead of reusing cached layers, then caches again. Nothing is pruned " +
       "on the server - the build cache is shared by every app on it.",
     authScopes: { capability: "configure_apps" },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await clearAppBuildCache(id);
       return reloadApp(id);
@@ -194,7 +194,7 @@ builder.mutationFields((t) => ({
       'id such as "vite"), or pass null to go back to trusting detection. The ' +
       "correction survives every later deploy's re-detection.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       framework: t.arg.string({ required: false }),
     },
     resolve: async (_r, { id, framework }) => {
@@ -209,7 +209,7 @@ builder.mutationFields((t) => ({
       "the next deploy. A cleared field ⇒ that dimension is uncapped.",
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       limits: t.arg({ type: ResourceLimitsInputType, required: true }),
     },
     resolve: async (_r, { id, limits }) => {
@@ -223,7 +223,7 @@ builder.mutationFields((t) => ({
       "Save the app's health check, or send no input to turn it off. Applied on the next deploy, because the block is baked into the rendered compose. Refused for a compose stack: that YAML is its author's, and a `healthcheck:` written there is the one that runs.",
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       input: t.arg({ type: HealthCheckInputType, required: false }),
     },
     resolve: async (_r, { id, input }) => {
@@ -249,7 +249,7 @@ builder.mutationFields((t) => ({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       input: t.arg({ type: UpdateSourceInputType, required: true }),
     },
     resolve: async (_r, { id, input }) => {
@@ -269,8 +269,8 @@ builder.mutationFields((t) => ({
     description:
       "Move an app to another server and redeploy it there, copying its data. Its source is unchanged.",
     args: {
-      id: t.arg.string({ required: true }),
-      serverId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
+      serverId: t.arg.id({ required: true }),
     },
     resolve: async (_r, { id, serverId }) => {
       await moveAppToServer(id, serverId);
@@ -283,7 +283,7 @@ builder.mutationFields((t) => ({
     description:
       "Replace an app's volumes (named, app-files, and host bind mounts). Compose-stack apps included - each volume names the service it mounts into.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       volumes: t.arg({ type: [VolumeInput], required: true }),
     },
     resolve: async (_r, { id, volumes }) => {
@@ -315,7 +315,7 @@ builder.mutationFields((t) => ({
     description:
       "Replace the host ports an app publishes. Needs the publish-ports grant, and is refused for a compose stack, which publishes its own.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       ports: t.arg({ type: [PublishedPortInput], required: true }),
     },
     resolve: async (_r, { id, ports }) => {
@@ -338,7 +338,7 @@ builder.mutationFields((t) => ({
       "Turn restart loop protection on or off for one app. Applies at once - " +
       "there is nothing to redeploy.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -353,7 +353,7 @@ builder.mutationFields((t) => ({
       "Turn automatic restart on or off for one app: on, the server agent restarts " +
       "it when it stops answering. Applies from the next deploy.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -368,7 +368,7 @@ builder.mutationFields((t) => ({
       "Run a single-image app as 1 to 10 replicas on its server. Refused with a Volume, " +
       "a Bind or a published host port. Applies from the next deploy.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.int({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -383,7 +383,7 @@ builder.mutationFields((t) => ({
       "Keep each visitor on the same replica with a cookie. Needs more than one " +
       "replica, set on the App or in a compose stack's own YAML. Applies from the next deploy.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -398,7 +398,7 @@ builder.mutationFields((t) => ({
       "Turn deployment screenshots on or off for one app. Off stops taking " +
       "them and deletes every saved one; on takes the next at the next deploy.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -410,7 +410,7 @@ builder.mutationFields((t) => ({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -426,7 +426,7 @@ builder.mutationFields((t) => ({
       "`docker compose up`. Rejects anything that isn't a plain flag, and any " +
       "flag that would choose the project, stack file or env-file.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.string({ required: false }),
     },
     resolve: async (_r, { id, value }) => {
@@ -441,7 +441,7 @@ builder.mutationFields((t) => ({
       "Turn this app's deploy hook on or off. Off ⇒ the endpoint refuses every " +
       "call, whatever URL or API token it carries.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -455,7 +455,7 @@ builder.mutationFields((t) => ({
     description:
       "The app's full deploy hook URL, minting it on first read. Calling it " +
       "still requires an API token as `Authorization: Bearer deplo_…`.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => revealDeployHook(id),
   }),
   rotateAppDeployHook: t.field({
@@ -465,14 +465,14 @@ builder.mutationFields((t) => ({
     description:
       "Mint a new deploy hook URL for the app and return it. Every copy of the " +
       "previous URL stops working immediately.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => rotateDeployHook(id),
   }),
   updateAppLogo: t.field({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       logo: t.arg.string({ required: false }),
     },
     resolve: async (_r, { id, logo }) => {
@@ -484,7 +484,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "configure_apps" },
     description:
       "Detect a favicon from the app's own files like detectAppLogo, and return it without saving it. Errors if none is found.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => findAppLogo(id),
   }),
   detectAppLogo: t.field({
@@ -492,7 +492,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "configure_apps" },
     description:
       "Auto-detect a favicon from the app's own files - its GitHub repo, its uploaded archive, or (for a compose stack) its files dir on its server, and set it as the logo. Errors if none is found.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await redetectAppLogo(id);
       return reloadApp(id);

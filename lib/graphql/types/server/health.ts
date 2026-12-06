@@ -42,7 +42,7 @@ const ServerReadinessCheckRef = builder
     description:
       "One row of a server readiness report: a single thing Deplo could verify about the host, and what it found.",
     fields: (t) => ({
-      id: t.exposeString("id", {
+      id: t.exposeID("id", {
         description:
           'Stable row id, e.g. "docker.available" or "build.railpack".',
       }),
@@ -73,7 +73,7 @@ const ServerReadinessReportRef = builder
     description:
       "A live, never-persisted answer to 'is this host set up to run deployments?'. Assembled from one agent Hello, two host port bind-tests and one host-metrics call, plus the control plane's own record of the server. It is NOT a sixth ServerStatus and nothing gates on it - the deploy gate is and stays the mandatory live Hello pre-flight.",
     fields: (t) => ({
-      serverId: t.exposeString("serverId"),
+      serverId: t.exposeID("serverId"),
       serverName: t.exposeString("serverName"),
       checkedAt: t.exposeString("checkedAt", {
         description: "When the probe STARTED (ISO). Never fabricated.",
@@ -100,7 +100,7 @@ builder.mutationFields((t) => ({
     description:
       "Probe ONE server's agent right now (a live Hello) and persist what it reports: online, warning (agent up, Docker unreachable), error (agent untrusted or broken) or offline. Returns the refreshed server. Throttled server-side even when forced, so it cannot be used to hammer a host; an inconclusive probe leaves the previous observation untouched rather than guessing.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       force: t.arg.boolean({
         required: false,
         description:
@@ -129,7 +129,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Check whether ONE server's installation is complete enough to run deployments, right now. Dials the agent (Hello), bind-tests host ports 80 and 443, and reads host metrics, then reports what it found: the agent's handshake/protocol/version and which build methods and platform features it supports, whether Docker answers, whether a Traefik container is running and holds the web ports, disk headroom, and this server's team access and deploy concurrency. Never persisted - it does not touch `status`, so it can neither create nor cure a stale badge. Degrades honestly: an agent too old to bind-test ports reports those rows as skipped, never as a pass.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => checkServerReadiness(id),
   }),
 }));

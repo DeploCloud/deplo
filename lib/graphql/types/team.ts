@@ -109,7 +109,7 @@ builder.mutationFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Set the current user's own order for the topbar team switcher, first to last. Personal, never team-wide: nobody else's list moves. Ids the user is not a member of are ignored, and any team left out of the list keeps its place at the end. Returns true.",
-    args: { teamIds: t.arg.stringList({ required: true }) },
+    args: { teamIds: t.arg.idList({ required: true }) },
     resolve: async (_r, { teamIds }) => {
       await reorderMyTeams(teamIds);
       return true;
@@ -124,7 +124,7 @@ builder.mutationFields((t) => ({
       "only; requires the caller's password, plus a two-factor code when their " +
       "account has 2FA on. Returns true.",
     args: {
-      userId: t.arg.string({ required: true }),
+      userId: t.arg.id({ required: true }),
       password: t.arg.string({ required: true }),
       code: t.arg.string({ required: false }),
     },
@@ -153,7 +153,7 @@ builder.mutationFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Switch the active team (sets a cookie server-side). Returns true.",
-    args: { teamId: t.arg.string({ required: true }) },
+    args: { teamId: t.arg.id({ required: true }) },
     resolve: async (_r, { teamId }) => {
       await switchTeam(teamId);
       return true;
@@ -168,7 +168,7 @@ builder.mutationFields((t) => ({
       "Removes every team-scoped record; the app/database stack teardown " +
       "continues in the background. Founder or instance admin only; the " +
       "caller's last team can't be deleted. Returns true.",
-    args: { teamId: t.arg.string({ required: true }) },
+    args: { teamId: t.arg.id({ required: true }) },
     resolve: async (_r, { teamId }) => {
       await deleteTeam(teamId);
       return true;

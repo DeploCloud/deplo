@@ -15,7 +15,7 @@ export async function probe(
     if (!tokenId) return false;
     const res = await gqlAction<{ mcpConnected: boolean }, boolean>(
       /* GraphQL */ `
-        query McpConnected($tokenId: String!) {
+        query McpConnected($tokenId: ID!) {
           mcpConnected(tokenId: $tokenId)
         }
       `,

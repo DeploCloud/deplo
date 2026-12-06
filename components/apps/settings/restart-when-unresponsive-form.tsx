@@ -9,7 +9,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET = /* GraphQL */ `
-  mutation ($id: String!, $value: Boolean!) {
+  mutation ($id: ID!, $value: Boolean!) {
     setAppRestartWhenUnresponsive(id: $id, value: $value) {
       id
     }

@@ -60,7 +60,7 @@ builder.mutationFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Sign one device out. Refuses the viewer's own session - use `logout` for that. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await revokeSession(id);
       return true;

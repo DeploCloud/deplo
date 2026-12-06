@@ -45,7 +45,7 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Basic-auth users of an app, alphabetical by username (requires manage_domains).",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => listBasicAuthUsers(appId),
   }),
 }));
@@ -59,7 +59,7 @@ builder.mutationFields((t) => ({
       "its domains within seconds - the routing is re-applied to the running " +
       "container, no redeploy needed.",
     args: {
-      appId: t.arg.string({ required: true }),
+      appId: t.arg.id({ required: true }),
       username: t.arg.string({ required: true }),
       password: t.arg.string({ required: true }),
     },
@@ -76,7 +76,7 @@ builder.mutationFields((t) => ({
       "Change a basic-auth user's password. The new password is live on every " +
       "domain of the app within seconds (the old one stops working).",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       password: t.arg.string({ required: true }),
     },
     resolve: async (_r, { id, password }) => {
@@ -93,7 +93,7 @@ builder.mutationFields((t) => ({
       "person, so whoever may change it may also read it back, otherwise the " +
       "only answer to “what is the password?” is to reset it and lock everyone " +
       "out. A mutation, not a query, so it is never cached or prefetched.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => revealBasicAuthPassword(id),
   }),
   removeBasicAuthUser: t.field({
@@ -102,7 +102,7 @@ builder.mutationFields((t) => ({
     description:
       "Remove a basic-auth user, so its login stops working within seconds. " +
       "Removing the last one drops the login prompt entirely. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await applyRouting(await removeBasicAuthUser(id));
       return true;

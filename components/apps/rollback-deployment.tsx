@@ -41,7 +41,7 @@ export function RollbackDialog({
       { rollbackDeployment: { id: string | null } | null },
       { id: string | null } | null
     >(
-      `mutation ($deploymentId: String!) { rollbackDeployment(deploymentId: $deploymentId) { id } }`,
+      `mutation ($deploymentId: ID!) { rollbackDeployment(deploymentId: $deploymentId) { id } }`,
       { deploymentId: id },
       (d) => d.rollbackDeployment,
     );

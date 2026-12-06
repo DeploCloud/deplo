@@ -96,7 +96,7 @@ export function DatabaseConfigFiles({
     save: async (rs) => {
       if (!(await restart.ask())) return null;
       return gqlAction(
-        `mutation($id: String!, $mounts: [DatabaseMountInput!]!) {
+        `mutation($id: ID!, $mounts: [DatabaseMountInput!]!) {
           setDatabaseMounts(id: $id, mounts: $mounts) { id }
         }`,
         {

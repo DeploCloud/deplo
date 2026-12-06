@@ -68,7 +68,7 @@ async function call(doc: string, variables: Record<string, unknown>) {
 
 const SET = /* GraphQL */ `
   mutation ($appId: ID!, $input: AppPreviewSettingsInput!) {
-    setAppPreviewSettings(appId: $appId, input: $input)
+    setAppPreviewSettings(id: $appId, input: $input)
   }
 `;
 

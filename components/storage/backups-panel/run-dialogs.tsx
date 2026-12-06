@@ -29,7 +29,7 @@ export function CancelRunDialog({
       description="The dump stops on the server and nothing is kept: the half-written file is removed, so this leaves no backup behind."
       onConfirm={async () => {
         const res = await gqlAction(
-          `mutation($runId: String!) { cancelBackupRun(runId: $runId) }`,
+          `mutation($runId: ID!) { cancelBackupRun(runId: $runId) }`,
           { runId },
         );
         if (res.ok) router.refresh();
@@ -69,7 +69,7 @@ export function RestoreRunDialog({
       consequence={`The ${noun(target)} is stopped and its current data is wiped. The current state is not recoverable.`}
       onConfirm={async () => {
         const res = await gqlAction(
-          `mutation($runId: String!) { restoreBackup(runId: $runId) }`,
+          `mutation($runId: ID!) { restoreBackup(runId: $runId) }`,
           { runId: run.id },
         );
         if (res.ok) router.refresh();
@@ -119,7 +119,7 @@ export function DeleteRunDialog({
       onConfirm={async () => {
         hide();
         const res = await gqlAction(
-          `mutation($runId: String!) { deleteBackupRun(runId: $runId) }`,
+          `mutation($runId: ID!) { deleteBackupRun(runId: $runId) }`,
           { runId: run.id },
         );
         if (!res.ok) restore();

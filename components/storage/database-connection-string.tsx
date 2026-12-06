@@ -25,7 +25,7 @@ export function DatabaseConnectionString({
     if (value !== null) return value;
     setPending(true);
     const res = await gqlAction<{ revealConnection: string }, string>(
-      `mutation($id: String!) { revealConnection(id: $id) }`,
+      `mutation($id: ID!) { revealConnection(id: $id) }`,
       { id },
       (d) => d.revealConnection,
     );

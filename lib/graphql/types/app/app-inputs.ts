@@ -23,11 +23,11 @@ const GitRepoInput = builder.inputType("GitRepoInput", {
     url: t.string({ required: true }),
     repo: t.string({ required: true }),
     branch: t.string({ required: true }),
-    installationId: t.string({
+    installationId: t.id({
       required: false,
       description: "A GitHub App installation that authenticates the clone.",
     }),
-    connectionId: t.string({
+    connectionId: t.id({
       required: false,
       description:
         "A git connection (any other host) that authenticates the clone and carries the push webhook.",
@@ -155,7 +155,7 @@ const MountInput = builder.inputType("MountInput", {
 export const VolumeInput = builder.inputType("VolumeInput", {
   description: "A persistent volume mounted into an app.",
   fields: (t) => ({
-    id: t.string({ required: false }),
+    id: t.id({ required: false }),
     type: t.field({ type: VolumeKindEnum, required: false }),
     name: t.string({ required: false }),
     projectPath: t.string({ required: false }),
@@ -170,7 +170,7 @@ export const VolumeInput = builder.inputType("VolumeInput", {
 export const PublishedPortInput = builder.inputType("PublishedPortInput", {
   description: "A host port an app publishes.",
   fields: (t) => ({
-    id: t.string({ required: false }),
+    id: t.id({ required: false }),
     published: t.int({ required: true }),
     target: t.int({ required: true }),
     protocol: t.field({ type: PortProtocolEnum, required: false }),
@@ -190,8 +190,8 @@ export const CreateAppInputType = builder.inputType("CreateAppInput", {
         "The logo above is a template's own. Deplo reads it once for the plate that keeps a monochrome mark visible on both themes.",
     }),
     compose: t.string({ required: false }),
-    serverId: t.string({ required: false }),
-    buildServerId: t.string({
+    serverId: t.id({ required: false }),
+    buildServerId: t.id({
       required: false,
       description:
         "Where the app COMPILES, when that is not where it runs. Omitted is " +
@@ -203,7 +203,7 @@ export const CreateAppInputType = builder.inputType("CreateAppInput", {
         "Extra flags appended to `docker compose up` for a compose stack. " +
         "Validated against the same allow-list the app's settings use.",
     }),
-    sharedVarIds: t.stringList({
+    sharedVarIds: t.idList({
       required: false,
       description:
         "Shared variables to link to the new app, so its FIRST deploy already " +
@@ -226,9 +226,9 @@ export const CreateAppInputType = builder.inputType("CreateAppInput", {
     }),
     autoDomainPath: t.string({ required: false }),
     mounts: t.field({ type: [MountInput], required: false }),
-    folderId: t.string({ required: false }),
-    projectId: t.string({ required: false }),
-    environmentId: t.string({ required: false }),
+    folderId: t.id({ required: false }),
+    projectId: t.id({ required: false }),
+    environmentId: t.id({ required: false }),
     renameClashes: t.boolean({
       required: false,
       description:
@@ -244,7 +244,7 @@ export const UpdateSourceInputType = builder.inputType("UpdateSourceInput", {
     source: t.field({ type: DeploySourceEnum, required: true }),
     repo: t.field({ type: GitRepoInput, required: false }),
     dockerImage: t.string({ required: false }),
-    serverId: t.string({ required: false }),
+    serverId: t.id({ required: false }),
     compose: t.string({ required: false }),
   }),
 });

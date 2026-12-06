@@ -1,14 +1,14 @@
 import SchemaBuilder from "@pothos/core";
 import ScopeAuthPlugin from "@pothos/plugin-scope-auth";
 import { GraphQLError } from "graphql";
-import { DateTimeResolver, JSONResolver } from "graphql-scalars";
+import { JSONResolver } from "graphql-scalars";
 import type { GraphQLContext } from "./context";
 import type { Capability } from "@/lib/types/identity";
 
 export const builder = new SchemaBuilder<{
   Context: GraphQLContext;
   Scalars: {
-    DateTime: { Input: Date; Output: Date | string };
+    ID: { Input: string; Output: string | number };
     JSON: { Input: unknown; Output: unknown };
   };
   AuthScopes: {
@@ -34,7 +34,6 @@ export const builder = new SchemaBuilder<{
   },
 });
 
-builder.addScalarType("DateTime", DateTimeResolver);
 builder.addScalarType("JSON", JSONResolver);
 
 builder.queryType({});

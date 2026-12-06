@@ -48,7 +48,7 @@ export function ReleasesCard({
     anchor: "rollback-keep",
     save: (text) =>
       gqlAction(
-        `mutation($id: String!, $count: Int!) {
+        `mutation($id: ID!, $count: Int!) {
            setAppRollbackKeep(id: $id, count: $count) { id }
          }`,
         { id: appId, count: clamp(text) },

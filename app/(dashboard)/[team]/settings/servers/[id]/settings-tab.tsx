@@ -122,7 +122,7 @@ export function SettingsTab({
     switch (change) {
       case "name":
         return gqlAction(
-          `mutation RenameServer($id: String!, $name: String!) { renameServer(id: $id, name: $name) { id } }`,
+          `mutation RenameServer($id: ID!, $name: String!) { renameServer(id: $id, name: $name) { id } }`,
           { id, name: draft.name.trim() },
         );
       case "access":
@@ -138,32 +138,32 @@ export function SettingsTab({
         );
       case "role":
         return gqlAction(
-          `mutation SetServerRole($id: String!, $role: ServerRole!) { setServerRole(id: $id, role: $role) { id } }`,
+          `mutation SetServerRole($id: ID!, $role: ServerRole!) { setServerRole(id: $id, role: $role) { id } }`,
           { id, role: draft.role },
         );
       case "concurrency":
         return gqlAction(
-          `mutation SetServerDeployConcurrency($id: String!, $concurrency: Int!) { setServerDeployConcurrency(id: $id, concurrency: $concurrency) { id } }`,
+          `mutation SetServerDeployConcurrency($id: ID!, $concurrency: Int!) { setServerDeployConcurrency(id: $id, concurrency: $concurrency) { id } }`,
           { id, concurrency: concurrencyValue(draft.concurrency) },
         );
       case "buildFallback":
         return gqlAction(
-          `mutation SetServerBuildFallback($id: String!, $buildFallback: Boolean) { setServerBuildFallback(id: $id, buildFallback: $buildFallback) { id } }`,
+          `mutation SetServerBuildFallback($id: ID!, $buildFallback: Boolean) { setServerBuildFallback(id: $id, buildFallback: $buildFallback) { id } }`,
           { id, buildFallback: draft.buildFallback },
         );
       case "address":
         return draft.addressMode === "manual"
           ? gqlAction(
-              `mutation SetServerPreferredAddress($id: String!, $address: String) { setServerPreferredAddress(id: $id, address: $address) }`,
+              `mutation SetServerPreferredAddress($id: ID!, $address: String) { setServerPreferredAddress(id: $id, address: $address) }`,
               { id, address: draft.manualAddress.trim() },
             )
           : gqlAction(
-              `mutation SetServerAddressFamily($id: String!, $family: AddressFamily) { setServerAddressFamily(id: $id, family: $family) }`,
+              `mutation SetServerAddressFamily($id: ID!, $family: AddressFamily) { setServerAddressFamily(id: $id, family: $family) }`,
               { id, family: draft.addressMode },
             );
       case "timezone":
         return gqlAction<{ setServerTimezone: HostInfo }>(
-          `mutation SetServerTimezone($id: String!, $timezone: String!) { setServerTimezone(id: $id, timezone: $timezone) { ${HOST_INFO_FIELDS} } }`,
+          `mutation SetServerTimezone($id: ID!, $timezone: String!) { setServerTimezone(id: $id, timezone: $timezone) { ${HOST_INFO_FIELDS} } }`,
           { id, timezone: draft.timezone },
         ).then((res) => {
           if (res.ok && res.data)
@@ -474,7 +474,7 @@ function useAddressChoices(serverId: string, enabled: boolean) {
     let live = true;
     void gqlAction<{ server: { generatedAddresses: Choices } | null }>(
       /* GraphQL */ `
-        query ServerGeneratedAddresses($id: String!) {
+        query ServerGeneratedAddresses($id: ID!) {
           server(id: $id) {
             generatedAddresses {
               ipv4

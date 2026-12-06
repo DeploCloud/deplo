@@ -324,8 +324,8 @@ function StandaloneTab({
         autoLinked: AutoLinked[];
       };
       const res = await gqlAction<{ addEnv: AddResult }, AddResult>(
-        `mutation($appId: String!, $entries: [EnvEntryInput!]!) {
-          addEnv(appId: $appId, entries: $entries) {
+        `mutation($appId: ID!, $entries: [EnvEntryInput!]!) {
+          addEnv(id: $appId, entries: $entries) {
             added skippedSecrets autoLinked { key database }
           }
         }`,
@@ -437,7 +437,7 @@ function SharedTab({
     if (!active || sharedVars) return;
     let alive = true;
     gql<{ sharedVarsForApp: LinkableSharedVar[] }>(
-      `query($appId: String!) {
+      `query($appId: ID!) {
         sharedVarsForApp(appId: $appId) {
           id key masked type targets linked inScope scope
           updatedAt updatedBy { id name username avatarColor avatarUrl }
@@ -538,7 +538,7 @@ function SharedVarLinkRow({
     setLinked(next);
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($varId: String!, $appId: String!, $linked: Boolean!) {
+        `mutation($varId: ID!, $appId: ID!, $linked: Boolean!) {
           setSharedVarAppLink(varId: $varId, appId: $appId, linked: $linked)
         }`,
         { varId: sharedVar.id, appId, linked: next },

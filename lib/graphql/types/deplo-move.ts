@@ -94,7 +94,7 @@ const SourceMoveRef = builder
   .implement({
     description: "This Deplo's side of a Deplo move, as the old Deplo.",
     fields: (t) => ({
-      id: t.exposeString("id"),
+      id: t.exposeID("id"),
       state: t.field({ type: SourceMoveStateEnum, resolve: (s) => s.state }),
       peerUrl: t.exposeString("peerUrl", {
         nullable: true,
@@ -148,7 +148,7 @@ const TargetServerRef = builder
     description:
       "One of this Deplo's own servers, as a place an old server can land.",
     fields: (t) => ({
-      id: t.exposeString("id"),
+      id: t.exposeID("id"),
       name: t.exposeString("name"),
       address: t.exposeString("address"),
       isThisMachine: t.exposeBoolean("isThisMachine", {
@@ -169,7 +169,7 @@ const DatabaseHostRef = builder
     description:
       "A database on one of the old Deplo's servers, by the address it answers at there.",
     fields: (t) => ({
-      id: t.exposeString("id"),
+      id: t.exposeID("id"),
       name: t.exposeString("name"),
       host: t.exposeString("host", {
         description:
@@ -184,7 +184,7 @@ const PreviewServerRef = builder
     description:
       "One of the old Deplo's servers, as a move would take it. It stays with the old Deplo: only what it holds is copied.",
     fields: (t) => ({
-      id: t.exposeString("id"),
+      id: t.exposeID("id"),
       name: t.exposeString("name"),
       address: t.exposeString("address"),
       role: t.field({ type: DeploMoveServerRoleEnum, resolve: (s) => s.role }),
@@ -230,7 +230,7 @@ const PreviewRef = builder
     description:
       "What a Deplo move would bring here, read from the old Deplo. Nothing has changed on either side yet.",
     fields: (t) => ({
-      id: t.exposeString("id", {
+      id: t.exposeID("id", {
         description:
           "The move's id. It is also the key to its public progress page, /moving/<id>.",
       }),
@@ -287,9 +287,9 @@ const StatusServerRef = builder
   .implement({
     description: "Where one of the old Deplo's servers landed here.",
     fields: (t) => ({
-      id: t.exposeString("id", { description: "The old Deplo's server id." }),
+      id: t.exposeID("id", { description: "The old Deplo's server id." }),
       name: t.exposeString("name"),
-      targetId: t.exposeString("targetId", {
+      targetId: t.exposeID("targetId", {
         nullable: true,
         description: "The server here that takes its place. Null: not copied.",
       }),
@@ -307,7 +307,7 @@ const StatusWorkloadRef = builder
         type: DeploMoveWorkloadKindEnum,
         resolve: (w) => w.kind,
       }),
-      id: t.exposeString("id"),
+      id: t.exposeID("id"),
       name: t.exposeString("name"),
       state: t.field({
         type: DeploMoveWorkloadStateEnum,
@@ -324,7 +324,7 @@ const StatusRef = builder.objectRef<MoveStatus>("DeploMoveStatus").implement({
   description:
     "A Deplo move into this Deplo, as its progress page shows it. Read by its id alone: the copy signs everyone out.",
   fields: (t) => ({
-    id: t.exposeString("id"),
+    id: t.exposeID("id"),
     state: t.field({ type: DeploMoveStateEnum, resolve: (s) => s.state }),
     error: t.exposeString("error", {
       description:
@@ -403,7 +403,7 @@ builder.queryFields((t) => ({
     nullable: true,
     description:
       "Public on purpose: the id is unguessable and the copy signs everyone out, so the progress page cannot lean on a session. Null for an unknown id.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => moveStatus(id),
   }),
 }));
@@ -445,7 +445,7 @@ builder.mutationFields((t) => ({
     description:
       "Start a connected move: everything here is replaced by a copy of the old Deplo, then each app and database is deployed on its mapped server and filled with its data. The old Deplo keeps running.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       map: t.arg({
         type: [ServerMapInput],
         required: false,
@@ -463,21 +463,21 @@ builder.mutationFields((t) => ({
     type: StatusRef,
     description:
       "Resume a failed move: the copy again if it never landed, else every app or database not copied yet. Public by the move's unguessable id, like its progress page.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => retryMove(id),
   }),
   cancelDeploMove: t.field({
     type: StatusRef,
     description:
       "Abandon a move any time before it is done, even while it runs: the old Deplo starts what it paused, what the move deployed here is removed and this Deplo goes back to setup. Public by the move's id until the copy lands; after that, for an instance admin only.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => cancelMove(id),
   }),
   finishDeploMoveWithoutSource: t.field({
     type: StatusRef,
     description:
       "Finish a stopped move when the old Deplo is gone for good: every app or database whose data never came across is left out, not deployed. Refused while the old Deplo answers. For an instance admin only: it runs after the copy landed.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => finishMoveWithoutSource(id),
   }),
   skipDeploMoveWorkload: t.field({
@@ -486,9 +486,9 @@ builder.mutationFields((t) => ({
     description:
       "Leave out an app or database that failed to copy, so the move can finish without it. It stays in this Deplo, stopped and without its data; once nothing else is left, the move finishes.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       kind: t.arg({ type: DeploMoveWorkloadKindEnum, required: true }),
-      workloadId: t.arg.string({ required: true }),
+      workloadId: t.arg.id({ required: true }),
     },
     resolve: (_r, { id, kind, workloadId }) =>
       skipMoveWorkload(id, kind, workloadId),

@@ -109,7 +109,7 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
   function rotate() {
     startTransition(async () => {
       const res = await gqlAction<{ rotateDatabasePassword: string }, string>(
-        `mutation($id: String!, $password: String) { rotateDatabasePassword(id: $id, password: $password) }`,
+        `mutation($id: ID!, $password: String) { rotateDatabasePassword(id: $id, password: $password) }`,
         { id: db.id, password: custom.trim() || null },
         (d) => d.rotateDatabasePassword,
       );

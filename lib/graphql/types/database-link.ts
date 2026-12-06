@@ -153,7 +153,7 @@ builder.queryFields((t) => ({
     description:
       "Where a database created for this app would go. Null without " +
       "create_databases, or manage_env and reveal_secrets on the app.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => appNewDatabase(appId),
   }),
   appDatabaseOptions: t.field({
@@ -162,7 +162,7 @@ builder.queryFields((t) => ({
     description:
       "The team's databases seen from one app, reachable ones first. Empty " +
       "without manage_env on the app or a role that reaches the whole team.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => listDatabaseLinkOptionsForApp(appId),
   }),
   databaseAppLinks: t.field({
@@ -171,7 +171,7 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Which apps a database is connected to, and which it could be.",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => listDatabaseAppLinks(databaseId),
   }),
 }));
@@ -185,7 +185,7 @@ builder.mutationFields((t) => ({
       "and connect it as `key`. Needs create_databases, and manage_env and " +
       "reveal_secrets on the app; refused before anything is created.",
     args: {
-      appId: t.arg.string({ required: true }),
+      appId: t.arg.id({ required: true }),
       key: t.arg.string({ required: true }),
       input: t.arg({ type: CreateDatabaseForAppInputType, required: true }),
     },
@@ -212,8 +212,8 @@ builder.mutationFields((t) => ({
       "Replaces a variable of that name. Production only. Needs manage_env and " +
       "reveal_secrets on the app; refused when the app cannot reach the database.",
     args: {
-      appId: t.arg.string({ required: true }),
-      databaseId: t.arg.string({ required: true }),
+      appId: t.arg.id({ required: true }),
+      databaseId: t.arg.id({ required: true }),
       key: t.arg.string({ required: true }),
     },
     resolve: async (_r, args) => {
@@ -228,8 +228,8 @@ builder.mutationFields((t) => ({
       "Stop every variable of the app that comes from this database following it. " +
       "They keep the value they resolve to now.",
     args: {
-      appId: t.arg.string({ required: true }),
-      databaseId: t.arg.string({ required: true }),
+      appId: t.arg.id({ required: true }),
+      databaseId: t.arg.id({ required: true }),
     },
     resolve: async (_r, args) => {
       await disconnectDatabase(args);
@@ -243,7 +243,7 @@ builder.mutationFields((t) => ({
       "Disconnect a database from every app connected to it, so its environment " +
       "can change. Refused before any change unless you have manage_env on all of " +
       "them. Their variables keep the value they resolve to now. Returns how many apps.",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => disconnectDatabaseFromAllApps(databaseId),
   }),
 }));

@@ -29,7 +29,7 @@ export function ComposeArgsPanel({
     problem: validateComposeUpArgs,
     save: (value) =>
       gqlAction(
-        `mutation($id: String!, $value: String) { setAppComposeUpArgs(id: $id, value: $value) { id } }`,
+        `mutation($id: ID!, $value: String) { setAppComposeUpArgs(id: $id, value: $value) { id } }`,
         { id: appId, value: value.trim() || null },
       ),
   });

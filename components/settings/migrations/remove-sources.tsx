@@ -24,7 +24,7 @@ const SOURCES = /* GraphQL */ `
 `;
 
 const UNINSTALL = /* GraphQL */ `
-  mutation FinishMigration($id: String!) {
+  mutation FinishMigration($id: ID!) {
     uninstallServerAgent(id: $id) {
       removed
       error
@@ -33,7 +33,7 @@ const UNINSTALL = /* GraphQL */ `
 `;
 
 const FORGET = /* GraphQL */ `
-  mutation ForgetMigrationSource($id: String!) {
+  mutation ForgetMigrationSource($id: ID!) {
     removeServer(id: $id) {
       warning
     }

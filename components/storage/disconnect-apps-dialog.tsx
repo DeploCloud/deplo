@@ -43,7 +43,7 @@ export function DisconnectAppsDialog({
       onConfirm={async () => {
         const res = await gqlAction(
           /* GraphQL */ `
-            mutation ($databaseId: String!) {
+            mutation ($databaseId: ID!) {
               disconnectDatabaseFromAllApps(databaseId: $databaseId)
             }
           `,

@@ -56,7 +56,7 @@ export function useAppLifecycle(appId: string, serverStatus: AppStatus) {
   function reload() {
     startAction(async () => {
       const res = await gqlAction<{ reloadApp: string | null }, string>(
-        `mutation($id: String!) { reloadApp(id: $id) }`,
+        `mutation($id: ID!) { reloadApp(id: $id) }`,
         { id: appId },
         (d) => d.reloadApp ?? "",
       );
@@ -81,12 +81,12 @@ export function useAppLifecycle(appId: string, serverStatus: AppStatus) {
     canControl,
     start: () =>
       act(
-        `mutation($id: String!) { startApp(id: $id) { id } }`,
+        `mutation($id: ID!) { startApp(id: $id) { id } }`,
         "Container started",
       ),
     stop: () =>
       act(
-        `mutation($id: String!) { stopApp(id: $id) { id } }`,
+        `mutation($id: ID!) { stopApp(id: $id) { id } }`,
         "Container stopped",
       ),
     reload,

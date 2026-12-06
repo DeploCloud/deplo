@@ -53,7 +53,7 @@ export const FLEET: McpToolDef[] = [
     input: z.object({ serverId }),
     variables: (a) => ({ id: a.serverId }),
     query: /* GraphQL */ `
-      mutation McpRemoveServer($id: String!) {
+      mutation McpRemoveServer($id: ID!) {
         removeServer(id: $id) {
           warning
         }
@@ -112,7 +112,7 @@ export const FLEET: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       mutation McpUpdateServer(
-        $id: String!
+        $id: ID!
         $role: ServerRole!
         $teams: SetServerTeamsInput!
         $buildFallback: Boolean
@@ -168,7 +168,7 @@ export const FLEET: McpToolDef[] = [
     input: z.object({ serverId }),
     variables: (a) => ({ id: a.serverId }),
     query: /* GraphQL */ `
-      mutation McpHostInfo($id: String!) {
+      mutation McpHostInfo($id: ID!) {
         checkServerHostInfo(id: $id) {
           osPretty
           kernel

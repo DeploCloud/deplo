@@ -60,7 +60,7 @@ export function BuildServerPanel({
       anchor: "build-server",
       save: (next) =>
         gqlAction(
-          `mutation($id: String!, $buildServerId: String, $buildFallback: Boolean) {
+          `mutation($id: ID!, $buildServerId: ID, $buildFallback: Boolean) {
           setAppBuildServer(id: $id, buildServerId: $buildServerId, buildFallback: $buildFallback) { id }
         }`,
           {

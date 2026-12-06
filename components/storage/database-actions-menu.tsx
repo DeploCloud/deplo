@@ -16,7 +16,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { DeleteDatabaseDialog } from "@/components/storage/delete-database-dialog";
 import { needsCapability } from "@/components/apps/app-capabilities";
 
-export const RENAME_DATABASE = `mutation($id: String!, $name: String!) { renameDatabase(id: $id, name: $name) { id } }`;
+export const RENAME_DATABASE = `mutation($id: ID!, $name: String!) { renameDatabase(id: $id, name: $name) { id } }`;
 
 export function DatabaseActionsMenu({
   id,

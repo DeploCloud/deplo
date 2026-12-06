@@ -122,14 +122,14 @@ export function RepoBrowser({
       const res =
         kindRef.current === "github"
           ? await gqlAction<{ githubBranches: string[] }, string[]>(
-              `query($installationId: String!, $fullName: String!) {
+              `query($installationId: ID!, $fullName: String!) {
                 githubBranches(installationId: $installationId, fullName: $fullName)
               }`,
               { installationId: id, fullName },
               (d) => d.githubBranches,
             )
           : await gqlAction<{ gitBranches: string[] }, string[]>(
-              `query($connectionId: String!, $fullName: String!) {
+              `query($connectionId: ID!, $fullName: String!) {
                 gitBranches(connectionId: $connectionId, fullName: $fullName)
               }`,
               { connectionId: id, fullName },
@@ -165,7 +165,7 @@ export function RepoBrowser({
       const res =
         kindRef.current === "github"
           ? await gqlAction<{ githubRepos: RepoSummary[] }, RepoSummary[]>(
-              `query($installationId: String!) {
+              `query($installationId: ID!) {
                 githubRepos(installationId: $installationId) {
                   fullName name private defaultBranch url updatedAt
                 }
@@ -174,7 +174,7 @@ export function RepoBrowser({
               (d) => d.githubRepos,
             )
           : await gqlAction<{ gitRepos: RepoSummary[] }, RepoSummary[]>(
-              `query($connectionId: String!) {
+              `query($connectionId: ID!) {
                 gitRepos(connectionId: $connectionId) {
                   fullName name private defaultBranch url updatedAt
                 }

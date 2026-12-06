@@ -6,7 +6,7 @@ import type { RuntimeSnapshot } from "@/lib/apps/display-status";
 import type { RuntimeContainerView } from "@/components/apps/use-app-runtime";
 
 const DATABASE_RUNTIME_QUERY = /* GraphQL */ `
-  query DatabaseRuntime($databaseId: String!) {
+  query DatabaseRuntime($databaseId: ID!) {
     databaseRuntime(databaseId: $databaseId) {
       total
       running

@@ -16,7 +16,7 @@ export const PlanServiceRef = builder
     description:
       "One thing on the panel (an application, a compose stack, or a database) as it would land here.",
     fields: (t) => ({
-      sourceId: t.exposeString("sourceId"),
+      sourceId: t.exposeID("sourceId"),
       kind: t.exposeString("kind", {
         description:
           "What it is over there: application, compose, or one of the panel's database engines.",
@@ -30,7 +30,7 @@ export const PlanServiceRef = builder
         type: MigrationPlanStatusEnum,
         resolve: (s) => s.status,
       }),
-      sourceServerId: t.exposeString("sourceServerId", {
+      sourceServerId: t.exposeID("sourceServerId", {
         description:
           "The panel's server it runs on. Empty string means the panel's own host, which has no server row over there.",
       }),
@@ -68,7 +68,7 @@ export const PlanEnvironmentRef = builder
   .objectRef<PlanEnvironment>("MigrationPlanEnvironment")
   .implement({
     fields: (t) => ({
-      sourceId: t.exposeString("sourceId"),
+      sourceId: t.exposeID("sourceId"),
       name: t.exposeString("name"),
       exists: t.exposeBoolean("exists", {
         description:
@@ -82,7 +82,7 @@ export const PlanProjectRef = builder
   .objectRef<PlanProject>("MigrationPlanProject")
   .implement({
     fields: (t) => ({
-      sourceId: t.exposeString("sourceId"),
+      sourceId: t.exposeID("sourceId"),
       name: t.exposeString("name"),
       exists: t.exposeBoolean("exists"),
       environments: t.field({
@@ -98,14 +98,14 @@ export const PlanServerRef = builder
     description:
       "One machine behind the source instance. The FIRST entry is always the host the source instance itself runs on, whose `sourceId` is the empty string - the same key the server mapping and the data cutover use for it.",
     fields: (t) => ({
-      sourceId: t.exposeString("sourceId"),
+      sourceId: t.exposeID("sourceId"),
       name: t.exposeString("name"),
       ipAddress: t.exposeString("ipAddress", { nullable: true }),
       cloudflare: t.exposeBoolean("cloudflare", {
         description:
           "That address resolves into Cloudflare's proxy ranges, so it answers as the proxy: no agent can ever be dialled on it, and the machine's own IP has to be given instead.",
       }),
-      deploServerId: t.exposeString("deploServerId", {
+      deploServerId: t.exposeID("deploServerId", {
         nullable: true,
         description:
           "The Deplo server at that same address, or null when Deplo has no agent there. Data cannot be copied off a machine Deplo cannot reach: a volume is read by the agent ON its host, and agents cannot dial each other.",
@@ -175,7 +175,7 @@ export const SourceIdentityRef = builder
         type: MigrationPlatformEnum,
         resolve: (i) => i.platform,
       }),
-      teamId: t.exposeString("teamId", {
+      teamId: t.exposeID("teamId", {
         nullable: true,
         description:
           "The team's own id over there, which is how two tokens of ONE team are told apart from two tokens of two teams. Null when the panel would not say.",

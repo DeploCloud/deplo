@@ -90,7 +90,7 @@ export function TeamDangerZone({
             confirmText={teamName}
             onConfirm={async () => {
               const res = await gqlAction(
-                `mutation($teamId: String!) { deleteTeam(teamId: $teamId) }`,
+                `mutation($teamId: ID!) { deleteTeam(teamId: $teamId) }`,
                 { teamId },
               );
               if (res.ok) {
@@ -285,7 +285,7 @@ function TransferOwnership({
         }
         onConfirm={async () => {
           const res = await gqlAction(
-            `mutation ($userId: String!, $password: String!, $code: String) {
+            `mutation ($userId: ID!, $password: String!, $code: String) {
               transferTeamOwnership(userId: $userId, password: $password, code: $code)
             }`,
             { userId, password, code: code || null },

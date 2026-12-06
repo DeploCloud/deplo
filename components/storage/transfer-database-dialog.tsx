@@ -35,7 +35,7 @@ type Info = {
 };
 
 const INFO_QUERY = /* GraphQL */ `
-  query ($id: String!) {
+  query ($id: ID!) {
     databaseTransferInfo(id: $id) {
       databaseName
       serverName
@@ -239,7 +239,7 @@ export function TransferDatabaseDialog({
       onConfirm={async () => {
         const res = await gqlAction(
           /* GraphQL */ `
-            mutation ($id: String!, $teamId: String!) {
+            mutation ($id: ID!, $teamId: ID!) {
               transferDatabaseToTeam(id: $id, teamId: $teamId)
             }
           `,

@@ -34,7 +34,7 @@ import { reportLevel, type ReportLevel } from "./steps";
 import type { ReportItem } from "./types";
 
 const RUN_LOG = /* GraphQL */ `
-  query MigrationLog($id: String!) {
+  query MigrationLog($id: ID!) {
     migrationRun(id: $id) {
       id
       status

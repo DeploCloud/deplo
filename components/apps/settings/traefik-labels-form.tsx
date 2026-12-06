@@ -12,7 +12,7 @@ import {
 } from "@/components/shared/save-bar/save-bar";
 
 const SET = /* GraphQL */ `
-  mutation ($id: String!, $labels: [TraefikLabelInput!]!) {
+  mutation ($id: ID!, $labels: [TraefikLabelInput!]!) {
     setAppTraefikLabels(id: $id, labels: $labels) {
       id
     }

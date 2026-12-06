@@ -26,7 +26,7 @@ import {
 import type { HealthCheck } from "@/lib/types/container";
 
 const SAVE = /* GraphQL */ `
-  mutation ($id: String!, $input: HealthCheckInput) {
+  mutation ($id: ID!, $input: HealthCheckInput) {
     updateAppHealthCheck(id: $id, input: $input) {
       id
     }

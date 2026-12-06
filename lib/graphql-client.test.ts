@@ -103,7 +103,7 @@ test("once paused, an interaction is refused without touching the network", asyn
 
   const before = requested.length;
   await assert.rejects(
-    () => gql('mutation { redeploy(appId: "prj_1") { id } }'),
+    () => gql('mutation { redeploy(id: "prj_1") { id } }'),
     (e: unknown) =>
       e instanceof ServerUnreachableError &&
       e.message === SERVER_UNREACHABLE_MESSAGE,
@@ -127,7 +127,7 @@ test("a real GraphQL error still reaches the user verbatim", async () => {
   );
 
   await assert.rejects(
-    () => gql('mutation { redeploy(appId: "prj_1") { id } }'),
+    () => gql('mutation { redeploy(id: "prj_1") { id } }'),
     (e: unknown) =>
       e instanceof GraphQLRequestError &&
       e.message === "You don't have permission to deploy",

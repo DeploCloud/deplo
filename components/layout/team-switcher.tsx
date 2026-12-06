@@ -73,7 +73,7 @@ export function TeamSwitcher({
     setDraggedIds(next);
     startReorder(async () => {
       const res = await gqlAction(
-        `mutation($teamIds: [String!]!) { reorderMyTeams(teamIds: $teamIds) }`,
+        `mutation($teamIds: [ID!]!) { reorderMyTeams(teamIds: $teamIds) }`,
         { teamIds: next },
       );
       if (res.ok) router.refresh();

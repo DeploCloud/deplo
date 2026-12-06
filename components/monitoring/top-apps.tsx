@@ -16,7 +16,7 @@ type Row = Pick<
 >;
 
 const QUERY = /* GraphQL */ `
-  query MonitoringTopApps($id: String!) {
+  query MonitoringTopApps($id: ID!) {
     serverWorkloads(id: $id) {
       id
       name

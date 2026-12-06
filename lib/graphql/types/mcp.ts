@@ -68,7 +68,7 @@ builder.queryFields((t) => ({
     description:
       "Has this API token spoken MCP yet? What the connect wizard waits on " +
       "before saying an agent is really connected.",
-    args: { tokenId: t.arg.string({ required: true }) },
+    args: { tokenId: t.arg.id({ required: true }) },
     resolve: (_p, a) => mcpTokenConnected(a.tokenId),
   }),
 }));
@@ -95,13 +95,13 @@ builder.mutationFields((t) => ({
       "the teams the connection may work in, each gated on `manage_mcp` there; " +
       "naming nothing means every team the approver may connect agents to, live.",
     args: {
-      clientId: t.arg.string({ required: true }),
+      clientId: t.arg.id({ required: true }),
       capabilities: t.arg.stringList({ required: false }),
-      teamIds: t.arg.stringList({ required: false }),
-      projectIds: t.arg.stringList({ required: false }),
-      folderIds: t.arg.stringList({ required: false }),
-      appIds: t.arg.stringList({ required: false }),
-      expectedTeamId: t.arg.string({
+      teamIds: t.arg.idList({ required: false }),
+      projectIds: t.arg.idList({ required: false }),
+      folderIds: t.arg.idList({ required: false }),
+      appIds: t.arg.idList({ required: false }),
+      expectedTeamId: t.arg.id({
         required: false,
         description:
           "The team the consent screen showed. Not a choice - the server takes " +

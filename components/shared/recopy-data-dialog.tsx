@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { gql, gqlAction } from "@/lib/graphql-client";
 
 const SOURCE = /* GraphQL */ `
-  query DataRecopySource($kind: WorkloadKind!, $id: String!) {
+  query DataRecopySource($kind: WorkloadKind!, $id: ID!) {
     dataRecopySource(kind: $kind, id: $id) {
       runId
       sourceUrl
@@ -32,7 +32,7 @@ const SOURCE = /* GraphQL */ `
 `;
 
 const PLAN = /* GraphQL */ `
-  mutation PlanRecopy($input: MigrationSourceInput!, $runId: String!) {
+  mutation PlanRecopy($input: MigrationSourceInput!, $runId: ID!) {
     planMigrationDataMove(input: $input, runId: $runId) {
       sourceId
       sourceName
@@ -52,9 +52,9 @@ const PLAN = /* GraphQL */ `
 const MOVE = /* GraphQL */ `
   mutation MoveOneServiceData(
     $input: MigrationSourceInput!
-    $runId: String!
+    $runId: ID!
     $sourceKind: String!
-    $sourceId: String!
+    $sourceId: ID!
   ) {
     moveMigrationItemData(
       input: $input

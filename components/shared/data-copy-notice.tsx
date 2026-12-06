@@ -9,7 +9,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { RecopyDataDialog } from "@/components/shared/recopy-data-dialog";
 
 const ACCEPT_APP = /* GraphQL */ `
-  mutation DeployWithoutMigratedData($id: String!) {
+  mutation DeployWithoutMigratedData($id: ID!) {
     deployWithoutMigratedData(id: $id) {
       id
       dataCopyError
@@ -18,7 +18,7 @@ const ACCEPT_APP = /* GraphQL */ `
 `;
 
 const ACCEPT_DATABASE = /* GraphQL */ `
-  mutation StartWithoutMigratedData($id: String!) {
+  mutation StartWithoutMigratedData($id: ID!) {
     startWithoutMigratedData(id: $id) {
       id
       dataCopyError

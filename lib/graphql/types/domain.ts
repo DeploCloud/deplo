@@ -221,7 +221,7 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Domains in the active team, primary first. Optionally filtered to one project.",
-    args: { appId: t.arg.string({ required: false }) },
+    args: { appId: t.arg.id({ required: false }) },
     resolve: (_r, { appId }) => listDomains(appId ?? undefined),
   }),
 }));
@@ -237,8 +237,8 @@ builder.mutationFields((t) => ({
       "clears `importedFrom` on every one of its domains. Per app on purpose - " +
       "a migration brings over many, and one blanket dismissal would hide the " +
       "fact on every app nobody has looked at yet.",
-    args: { appId: t.arg.string({ required: true }) },
-    resolve: async (_r, { appId }) => {
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_r, { id: appId }) => {
       await dismissImportedDomains(appId);
       return true;
     },
@@ -249,7 +249,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t add a domain with your current team role. Ask a team admin for the Manage domains capability.",
     args: {
-      appId: t.arg.string({ required: true }),
+      appId: t.arg.id({ required: true }),
       name: t.arg.string({ required: true }),
       config: t.arg({ type: DomainConfigInput, required: false }),
     },
@@ -281,7 +281,7 @@ builder.mutationFields((t) => ({
     description:
       "Apply a full edit to a domain and return the updated domain (reloaded).",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       patch: t.arg({ type: DomainPatchInput, required: true }),
     },
     resolve: async (_r, { id, patch }) => {
@@ -315,7 +315,7 @@ builder.mutationFields((t) => ({
       "Re-check the domain's DNS and (re)issue its certificate. A check that " +
       "finds the host proxied through Cloudflare moves a certificate-less domain " +
       "onto `letsencrypt`; one already proxied is matched to Cloudflare's SSL mode.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       const domain = await verifyDomain(id);
       const routable = isRoutableDomain(domain);
@@ -330,7 +330,7 @@ builder.mutationFields((t) => ({
       "You can’t set the primary domain with your current team role. Ask a team admin for the Manage domains capability.",
     description:
       "Make this domain its app's primary (canonical) host. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await applyRouting(await setPrimaryDomain(id));
       return true;
@@ -342,7 +342,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t remove this domain with your current team role. Ask a team admin for the Manage domains capability.",
     description: "Remove the domain so it stops routing. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await applyRouting(await removeDomain(id), "removed");
       return true;

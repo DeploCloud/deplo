@@ -55,7 +55,7 @@ function volumesKey(vs: VolumeMount[], workdir?: string | null): string {
 }
 
 const READ_FILE = /* GraphQL */ `
-  query AppStorageFile($appId: String!, $path: String!) {
+  query AppStorageFile($appId: ID!, $path: String!) {
     appStorageFile(appId: $appId, path: $path) {
       path
       state
@@ -65,13 +65,13 @@ const READ_FILE = /* GraphQL */ `
 `;
 
 const WRITE_FILE = /* GraphQL */ `
-  mutation WriteAppFile($appId: String!, $path: String!, $content: String!) {
-    writeAppFile(appId: $appId, path: $path, content: $content)
+  mutation WriteAppFile($appId: ID!, $path: String!, $content: String!) {
+    writeAppFile(id: $appId, path: $path, content: $content)
   }
 `;
 
 const SET_VOLUMES = /* GraphQL */ `
-  mutation SetAppVolumes($id: String!, $volumes: [VolumeInput!]!) {
+  mutation SetAppVolumes($id: ID!, $volumes: [VolumeInput!]!) {
     setAppVolumes(id: $id, volumes: $volumes) {
       id
     }

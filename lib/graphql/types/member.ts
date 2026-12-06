@@ -287,8 +287,8 @@ export const RegistrationLinkRef = builder
 
 const AddMemberInputType = builder.inputType("AddMemberInput", {
   fields: (t) => ({
-    userId: t.string({ required: true }),
-    roleId: t.string({ required: false }),
+    userId: t.id({ required: true }),
+    roleId: t.id({ required: false }),
     rank: t.field({ type: MemberRankEnum, required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
   }),
@@ -296,8 +296,8 @@ const AddMemberInputType = builder.inputType("AddMemberInput", {
 
 const UpdateMemberInputType = builder.inputType("UpdateMemberInput", {
   fields: (t) => ({
-    userId: t.string({ required: true }),
-    roleId: t.string({ required: false }),
+    userId: t.id({ required: true }),
+    roleId: t.id({ required: false }),
     rank: t.field({ type: MemberRankEnum, required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
   }),
@@ -305,7 +305,7 @@ const UpdateMemberInputType = builder.inputType("UpdateMemberInput", {
 
 const UpdateUserAdminInputType = builder.inputType("UpdateUserAdminInput", {
   fields: (t) => ({
-    userId: t.string({ required: true }),
+    userId: t.id({ required: true }),
     isInstanceAdmin: t.boolean({ required: true }),
     suspended: t.boolean({ required: true }),
     canExposePorts: t.boolean({ required: false }),
@@ -318,7 +318,7 @@ const UpdateUserAdminInputType = builder.inputType("UpdateUserAdminInput", {
 // All default to FALSE: an omitted flag must never be read as "destroy that too".
 const DeleteUserInputType = builder.inputType("DeleteUserInput", {
   fields: (t) => ({
-    userId: t.string({ required: true }),
+    userId: t.id({ required: true }),
     deleteCreatedApps: t.boolean({ required: false }),
     deleteOwnedWorkspaces: t.boolean({ required: false }),
     deleteFoundedTeams: t.boolean({ required: false }),
@@ -329,7 +329,7 @@ const RegistrationTeamAssignmentInput = builder.inputType(
   "RegistrationTeamAssignmentInput",
   {
     fields: (t) => ({
-      teamId: t.string({ required: true }),
+      teamId: t.id({ required: true }),
       rank: t.field({ type: MemberRankEnum, required: true }),
       capabilities: t.field({ type: [CapabilityEnum], required: false }),
     }),
@@ -374,7 +374,7 @@ builder.queryFields((t) => ({
     type: UserDetailRef,
     authScopes: { instanceAdmin: true },
     description: "Full detail (incl. email) for one user.",
-    args: { userId: t.arg.string({ required: true }) },
+    args: { userId: t.arg.id({ required: true }) },
     resolve: (_r, { userId }) => getUserDetail(userId),
   }),
   deleteUserImpact: t.field({
@@ -382,7 +382,7 @@ builder.queryFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "What permanently deleting this account would remove. Read-only - nothing is deleted.",
-    args: { userId: t.arg.string({ required: true }) },
+    args: { userId: t.arg.id({ required: true }) },
     resolve: (_r, { userId }) => getDeleteUserImpact(userId),
   }),
   registrationLinks: t.field({
@@ -439,7 +439,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t remove this team member with your current team role. Ask a team admin for the Manage members capability.",
     description: "Remove a member from the active team. Returns true.",
-    args: { userId: t.arg.string({ required: true }) },
+    args: { userId: t.arg.id({ required: true }) },
     resolve: async (_r, { userId }) => {
       await removeMember(userId);
       return true;
@@ -472,14 +472,14 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "The full registration URL of a link that is still pending, so the admin who minted it can hand it over again instead of minting a second one. Errors, rather than returning a dead URL, when the link was used, revoked, expired, or minted before the token was stored encrypted.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => revealRegistrationLink(id),
   }),
   revokeRegistrationLink: t.field({
     type: "Boolean",
     authScopes: { instanceAdmin: true },
     description: "Revoke a pending registration link. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await revokeRegistrationLink(id);
       return true;
@@ -519,7 +519,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Clear a user's two-factor enrolment so they can sign in with their password again. The escape hatch for a lost phone AND lost recovery codes; touches no credential and no session.",
-    args: { userId: t.arg.string({ required: true }) },
+    args: { userId: t.arg.id({ required: true }) },
     resolve: async (_r, { userId }) => {
       await resetUserTwoFactor(userId);
       return getUserDetail(userId);
@@ -530,7 +530,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Remove every passkey from a user's account. The escape hatch for a lost device: while a dead passkey exists it still satisfies the account's two-factor policy. Touches no password and no session.",
-    args: { userId: t.arg.string({ required: true }) },
+    args: { userId: t.arg.id({ required: true }) },
     resolve: async (_r, { userId }) => {
       await resetUserPasskeys(userId);
       return getUserDetail(userId);
@@ -555,7 +555,7 @@ builder.mutationFields((t) => ({
     description:
       "Hand instance ownership to another instance admin. Owner-only; requires the caller's password, plus a two-factor code when their account has 2FA on. Returns true.",
     args: {
-      userId: t.arg.string({ required: true }),
+      userId: t.arg.id({ required: true }),
       password: t.arg.string({ required: true }),
       code: t.arg.string({ required: false }),
     },

@@ -54,7 +54,7 @@ export function ResourceLimitsForm({
     anchor: "resource-limits",
     save: (form) =>
       gqlAction(
-        `mutation($id: String!, $limits: ResourceLimitsInput!) {
+        `mutation($id: ID!, $limits: ResourceLimitsInput!) {
            ${mutation}(id: $id, limits: $limits) { id }
          }`,
         { id, limits: formToLimitsInput(form) },

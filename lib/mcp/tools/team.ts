@@ -148,7 +148,7 @@ export const TEAM_ADMIN: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: z.string().describe("From list_roles.") }),
     query: /* GraphQL */ `
-      mutation McpDeleteRole($id: String!) {
+      mutation McpDeleteRole($id: ID!) {
         deleteRole(id: $id)
       }
     `,
@@ -162,7 +162,7 @@ export const TEAM_ADMIN: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: z.string().describe("From list_roles.") }),
     query: /* GraphQL */ `
-      mutation McpResetRole($id: String!) {
+      mutation McpResetRole($id: ID!) {
         resetRole(id: $id)
       }
     `,
@@ -229,7 +229,7 @@ export const TEAM_ADMIN: McpToolDef[] = [
     destructive: true,
     input: z.object({ userId: z.string().describe("From list_members.") }),
     query: /* GraphQL */ `
-      mutation McpRemoveMember($userId: String!) {
+      mutation McpRemoveMember($userId: ID!) {
         removeMember(userId: $userId)
       }
     `,
@@ -270,8 +270,8 @@ export const TEAM_ADMIN: McpToolDef[] = [
       teamId: z.string().describe("The destination team, from list_teams."),
     }),
     query: /* GraphQL */ `
-      mutation McpTransferApp($appId: String!, $teamId: String!) {
-        transferAppToTeam(appId: $appId, teamId: $teamId)
+      mutation McpTransferApp($appId: ID!, $teamId: ID!) {
+        transferAppToTeam(id: $appId, teamId: $teamId)
       }
     `,
   }),
@@ -287,7 +287,7 @@ export const TEAM_ADMIN: McpToolDef[] = [
       teamId: z.string().describe("The destination team, from list_teams."),
     }),
     query: /* GraphQL */ `
-      mutation McpTransferDatabase($id: String!, $teamId: String!) {
+      mutation McpTransferDatabase($id: ID!, $teamId: ID!) {
         transferDatabaseToTeam(id: $id, teamId: $teamId)
       }
     `,

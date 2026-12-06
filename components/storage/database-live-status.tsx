@@ -12,7 +12,7 @@ export type LiveDatabase = {
 };
 
 const DATABASE_STATUS_SUBSCRIPTION = /* GraphQL */ `
-  subscription DatabaseStatus($id: String!) {
+  subscription DatabaseStatus($id: ID!) {
     databaseStatus(id: $id) {
       id
       name
@@ -32,7 +32,7 @@ type SubResult = {
 };
 
 const DATABASES_STATUS_SUBSCRIPTION = /* GraphQL */ `
-  subscription DatabasesStatus($ids: [String!]!) {
+  subscription DatabasesStatus($ids: [ID!]!) {
     databasesStatus(ids: $ids) {
       id
       name

@@ -217,7 +217,7 @@ export function DestinationsView({
               size="sm"
               onClick={() =>
                 void bulkRun(
-                  `mutation($id: String!) { testDestination(id: $id) { report { ok } } }`,
+                  `mutation($id: ID!) { testDestination(id: $id) { report { ok } } }`,
                   (id) => ({ id }),
                   `${selectionNoun} tested`,
                 )
@@ -248,7 +248,7 @@ export function DestinationsView({
         confirmLabel={`Remove ${selectionCount === 1 ? "destination" : "destinations"}`}
         onConfirm={() =>
           bulkRun(
-            `mutation($id: String!) { deleteDestination(id: $id) }`,
+            `mutation($id: ID!) { deleteDestination(id: $id) }`,
             (id) => ({ id }),
             `${selectionNoun} removed`,
           )

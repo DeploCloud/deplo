@@ -154,7 +154,7 @@ export function ContainerMonitoringDashboard({
             markers: ChartMarker[];
           }
         >(
-          `query Metrics($id: String!) {
+          `query Metrics($id: ID!) {
             ${metricsField}(${idArg}: $id) { ${LIVE_FIELDS} }
             ${historyField}(${idArg}: $id) { ${HISTORY_FIELDS} }
             ${markersField}(${idArg}: $id) { ts label }

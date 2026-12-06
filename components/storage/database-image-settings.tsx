@@ -30,7 +30,7 @@ export function DatabaseImageSettings({ db }: { db: DatabaseDTO }) {
       anchor: "db-image",
       save: (d) =>
         gqlAction(
-          `mutation($id: String!, $input: UpdateDatabaseImageInput!) {
+          `mutation($id: ID!, $input: UpdateDatabaseImageInput!) {
           updateDatabaseImage(id: $id, input: $input) { id }
         }`,
           {

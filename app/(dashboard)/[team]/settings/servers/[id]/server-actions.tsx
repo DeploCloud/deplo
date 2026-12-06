@@ -55,19 +55,19 @@ const RESTARTS: Record<
 > = {
   workloads: {
     label: "Restart all",
-    mutation: `mutation RestartServerWorkloads($id: String!) {
+    mutation: `mutation RestartServerWorkloads($id: ID!) {
       restartServerWorkloads(id: $id) { restarted skipped failures { kind name error } }
     }`,
     done: "",
   },
   traefik: {
     label: "Restart routing",
-    mutation: `mutation RestartServerTraefik($id: String!) { restartServerTraefik(id: $id) }`,
+    mutation: `mutation RestartServerTraefik($id: ID!) { restartServerTraefik(id: $id) }`,
     done: "Routing restarted",
   },
   panel: {
     label: "Restart Deplo",
-    mutation: `mutation RestartDeploPanel($id: String!) { restartDeploPanel(id: $id) }`,
+    mutation: `mutation RestartDeploPanel($id: ID!) { restartDeploPanel(id: $id) }`,
     done: "Deplo is restarting - this page will be briefly unavailable",
   },
 };
@@ -110,7 +110,7 @@ export function ServerActions({ server }: { server: ServerSummary }) {
   function cleanUp() {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation RunDockerCleanupNow($serverId: String!) {
+        `mutation RunDockerCleanupNow($serverId: ID!) {
           runCleanupNow(serverId: $serverId) { id }
         }`,
         { serverId: server.id },

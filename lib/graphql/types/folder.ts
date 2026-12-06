@@ -200,10 +200,10 @@ builder.mutationFields((t) => ({
     description:
       "Move an app into a folder, or back to the top level when folderId is omitted/null.",
     args: {
-      appId: t.arg.id({ required: true }),
+      id: t.arg.id({ required: true }),
       folderId: t.arg.id({ required: false }),
     },
-    resolve: async (_r, { appId, folderId }) => {
+    resolve: async (_r, { id: appId, folderId }) => {
       await moveAppToFolder(
         String(appId),
         folderId != null ? String(folderId) : null,

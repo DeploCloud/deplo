@@ -3,19 +3,19 @@ import { MigrationPlatformEnum } from "./enums";
 
 export const RunTargetInput = builder.inputType("MigrationRunTargetInput", {
   fields: (t) => ({
-    projectId: t.string({ required: true }),
+    projectId: t.id({ required: true }),
     projectName: t.string({
       required: true,
       description:
         "Shown while the run works through it, so the runner needs no second read of the API for a name.",
     }),
-    serviceId: t.string({
+    serviceId: t.id({
       required: true,
       description:
         "Empty picks the project itself, so a project with nothing in it still comes across.",
     }),
-    serverId: t.string({ required: false }),
-    buildServerId: t.string({ required: false }),
+    serverId: t.id({ required: false }),
+    buildServerId: t.id({ required: false }),
     exposedPort: t.int({
       required: false,
       description:
@@ -33,7 +33,7 @@ export const QueuedTeamInputRef = builder.inputType(
         description: "That team's own token - a key reads exactly one team.",
       }),
       orgName: t.string({ required: false }),
-      teamId: t.string({
+      teamId: t.id({
         required: false,
         description:
           "The Deplo team it lands in. Omit to have one created for it now, named by `newTeamName`.",
@@ -62,9 +62,9 @@ export const PlacementInput = builder.inputType("MigrationPlacementInput", {
   description:
     "Where one service lands. `serviceId` is the `sourceId` a scan reports. Omit `buildServerId` (or send null) for Automatic - Deplo uses a build server if the fleet has one, and compiles where the app runs otherwise.",
   fields: (t) => ({
-    serviceId: t.string({ required: true }),
-    serverId: t.string({ required: true }),
-    buildServerId: t.string({ required: false }),
+    serviceId: t.id({ required: true }),
+    serverId: t.id({ required: true }),
+    buildServerId: t.id({ required: false }),
     exposedPort: t.int({
       required: false,
       description:

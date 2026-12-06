@@ -29,7 +29,7 @@ export function DeployHookPanel({
     anchor: "deploy-hook",
     save: (value) =>
       gqlAction(
-        `mutation($id: String!, $value: Boolean!) { setAppDeployHookEnabled(id: $id, value: $value) { id } }`,
+        `mutation($id: ID!, $value: Boolean!) { setAppDeployHookEnabled(id: $id, value: $value) { id } }`,
         { id: appId, value },
       ),
   });
@@ -41,7 +41,7 @@ export function DeployHookPanel({
     if (url !== null) return url;
     setPending(true);
     const res = await gqlAction<{ revealAppDeployHook: string }, string>(
-      `mutation($id: String!) { revealAppDeployHook(id: $id) }`,
+      `mutation($id: ID!) { revealAppDeployHook(id: $id) }`,
       { id: appId },
       (d) => d.revealAppDeployHook,
     );
@@ -56,7 +56,7 @@ export function DeployHookPanel({
 
   async function rotate() {
     const res = await gqlAction<{ rotateAppDeployHook: string }, string>(
-      `mutation($id: String!) { rotateAppDeployHook(id: $id) }`,
+      `mutation($id: ID!) { rotateAppDeployHook(id: $id) }`,
       { id: appId },
       (d) => d.rotateAppDeployHook,
     );

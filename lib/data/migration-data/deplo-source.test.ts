@@ -84,7 +84,7 @@ function fakeDeplo() {
         },
       });
     if (query.includes("stopApp")) {
-      panel.asked.push(`stop:${(body.variables as { id: string }).id}`);
+      panel.asked.push(`stop:${/stopApp\(id: "([^"]+)"/.exec(query)?.[1]}`);
       panel.running = false;
       return json({ data: { stopApp: { id: "src_web" } } });
     }

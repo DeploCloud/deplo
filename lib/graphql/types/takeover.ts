@@ -31,7 +31,7 @@ const TakeoverRef = builder.objectRef<TakeoverStatus>("Takeover").implement({
       resolve: (s) => s.platform,
     }),
     state: t.field({ type: TakeoverStateEnum, resolve: (s) => s.state }),
-    runId: t.exposeString("runId", { nullable: true }),
+    runId: t.exposeID("runId", { nullable: true }),
     seenExternalRequest: t.exposeBoolean("seenExternalRequest", {
       description:
         "Whether anything but the installer has ever reached this panel. False means its port is probably closed, not that nobody has looked.",
@@ -109,7 +109,7 @@ builder.mutationFields((t) => ({
     description:
       "Hand the machine to Deplo. The installer is waiting for this: it stops the other platform, inherits its certificates, moves Traefik onto 80/443 and the dashboard onto 3000, and then takes the other platform off the disk for good.",
     args: {
-      runId: t.arg.string({
+      runId: t.arg.id({
         required: false,
         description:
           "The migration that finished. Required unless `discardData` says nothing is being brought across.",

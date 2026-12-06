@@ -1,27 +1,27 @@
 export const M = {
   redeploy: /* GraphQL */ `
-    mutation ($appId: String!) {
-      redeploy(appId: $appId) {
+    mutation ($appId: ID!) {
+      redeploy(id: $appId) {
         id
       }
     }
   `,
   stopApp: /* GraphQL */ `
-    mutation ($id: String!) {
+    mutation ($id: ID!) {
       stopApp(id: $id) {
         id
       }
     }
   `,
   renameApp: /* GraphQL */ `
-    mutation ($id: String!, $name: String!) {
+    mutation ($id: ID!, $name: String!) {
       renameApp(id: $id, name: $name) {
         id
       }
     }
   `,
   deleteApp: /* GraphQL */ `
-    mutation ($id: String!) {
+    mutation ($id: ID!) {
       deleteApp(id: $id)
     }
   `,
@@ -38,7 +38,7 @@ export const M = {
     }
   `,
   addDomain: /* GraphQL */ `
-    mutation ($appId: String!, $name: String!) {
+    mutation ($appId: ID!, $name: String!) {
       addDomain(appId: $appId, name: $name) {
         id
       }
@@ -83,12 +83,12 @@ export const M = {
     }
   `,
   deleteDatabase: /* GraphQL */ `
-    mutation ($id: String!) {
+    mutation ($id: ID!) {
       deleteDatabase(id: $id)
     }
   `,
   revealConnection: /* GraphQL */ `
-    mutation ($id: String!) {
+    mutation ($id: ID!) {
       revealConnection(id: $id)
     }
   `,
@@ -101,7 +101,7 @@ export const M = {
     }
   `,
   removeMember: /* GraphQL */ `
-    mutation ($userId: String!) {
+    mutation ($userId: ID!) {
       removeMember(userId: $userId)
     }
   `,
@@ -156,7 +156,7 @@ export const M = {
     }
   `,
   deleteRole: /* GraphQL */ `
-    mutation ($id: String!) {
+    mutation ($id: ID!) {
       deleteRole(id: $id)
     }
   `,
@@ -171,7 +171,7 @@ export const M = {
     }
   `,
   rotateToken: /* GraphQL */ `
-    mutation ($id: String!, $expiresAt: String) {
+    mutation ($id: ID!, $expiresAt: String) {
       rotateToken(id: $id, expiresAt: $expiresAt) {
         raw
         token {
@@ -188,12 +188,12 @@ export const M = {
     }
   `,
   deleteTeam: /* GraphQL */ `
-    mutation ($teamId: String!) {
+    mutation ($teamId: ID!) {
       deleteTeam(teamId: $teamId)
     }
   `,
   switchTeam: /* GraphQL */ `
-    mutation ($teamId: String!) {
+    mutation ($teamId: ID!) {
       switchTeam(teamId: $teamId)
     }
   `,
@@ -211,7 +211,7 @@ export const M = {
   `,
   moveAppToFolder: /* GraphQL */ `
     mutation ($appId: ID!, $folderId: ID) {
-      moveAppToFolder(appId: $appId, folderId: $folderId)
+      moveAppToFolder(id: $appId, folderId: $folderId)
     }
   `,
   moveAppsToFolder: /* GraphQL */ `
@@ -220,14 +220,14 @@ export const M = {
     }
   `,
   rollback: /* GraphQL */ `
-    mutation ($deploymentId: String!) {
+    mutation ($deploymentId: ID!) {
       rollbackDeployment(deploymentId: $deploymentId) {
         id
       }
     }
   `,
   cancel: /* GraphQL */ `
-    mutation ($id: String!) {
+    mutation ($id: ID!) {
       cancelDeployment(id: $id)
     }
   `,

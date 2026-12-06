@@ -29,24 +29,24 @@ export const ApiTokenRef = builder
           "Whether this token is limited at all. False means every team its " +
           "owner may use API tokens in, and everything in it.",
       }),
-      teamIds: t.exposeStringList("teamIds", {
+      teamIds: t.exposeIDList("teamIds", {
         description:
           "Whole teams in the scope: every project and every app in them.",
       }),
-      projectIds: t.exposeStringList("projectIds", {
+      projectIds: t.exposeIDList("projectIds", {
         description:
           "Whole projects in the scope: every app in them, now and later. " +
           "Naming one narrows the token inside that team, so the team-wide " +
           "permissions it holds (managing members, roles, databases) stop " +
           "applying there.",
       }),
-      folderIds: t.exposeStringList("folderIds", {
+      folderIds: t.exposeIDList("folderIds", {
         description:
           "Whole folders in the scope: every app in them and in the folders " +
           "nested under them. Most apps live in a folder, so this is usually " +
           "the level a scope is drawn at.",
       }),
-      appIds: t.exposeStringList("appIds", {
+      appIds: t.exposeIDList("appIds", {
         description: "Individually-named apps in the scope.",
       }),
       instanceAdmin: t.exposeBoolean("instanceAdmin", {
@@ -106,10 +106,10 @@ const CreateTokenInputType = builder.inputType("CreateTokenInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
-    teamIds: t.stringList({ required: false }),
-    projectIds: t.stringList({ required: false }),
-    folderIds: t.stringList({ required: false }),
-    appIds: t.stringList({ required: false }),
+    teamIds: t.idList({ required: false }),
+    projectIds: t.idList({ required: false }),
+    folderIds: t.idList({ required: false }),
+    appIds: t.idList({ required: false }),
     instanceAdmin: t.boolean({ required: false }),
     expiresAt: t.string({ required: false }),
     mcpAgent: t.string({
@@ -122,13 +122,13 @@ const CreateTokenInputType = builder.inputType("CreateTokenInput", {
 
 const UpdateTokenInputType = builder.inputType("UpdateTokenInput", {
   fields: (t) => ({
-    id: t.string({ required: true }),
+    id: t.id({ required: true }),
     name: t.string({ required: true }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
-    teamIds: t.stringList({ required: false }),
-    projectIds: t.stringList({ required: false }),
-    folderIds: t.stringList({ required: false }),
-    appIds: t.stringList({ required: false }),
+    teamIds: t.idList({ required: false }),
+    projectIds: t.idList({ required: false }),
+    folderIds: t.idList({ required: false }),
+    appIds: t.idList({ required: false }),
     instanceAdmin: t.boolean({ required: false }),
     expiresAt: t.string({ required: false }),
   }),
@@ -205,7 +205,7 @@ builder.mutationFields((t) => ({
       "expiry, and a connected AI client's token can't be rerolled. The new " +
       "raw secret is returned once in the payload.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       expiresAt: t.arg.string({ required: false }),
     },
     resolve: (_r, { id, expiresAt }) => rotateToken(id, { expiresAt }),
@@ -217,7 +217,7 @@ builder.mutationFields((t) => ({
       "Delete one of your tokens. The credential stops working immediately in " +
       "every team it reached, and an OAuth connection's consent and refresh " +
       "token go with it. Only its owner can. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await revokeToken(id);
       return true;

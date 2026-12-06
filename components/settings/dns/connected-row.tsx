@@ -110,7 +110,7 @@ export function ConnectedRow({
             string | null
           >(
             /* GraphQL */ `
-              mutation RemoveDnsProvider($id: String!) {
+              mutation RemoveDnsProvider($id: ID!) {
                 removeDnsProvider(id: $id)
               }
             `,
@@ -160,8 +160,8 @@ function EditAccessDialog({
     const res = await gqlAction(
       /* GraphQL */ `
         mutation UpdateDnsProvider(
-          $id: String!
-          $teamIds: [String!]!
+          $id: ID!
+          $teamIds: [ID!]!
           $shared: Boolean!
           $apiToken: String
         ) {

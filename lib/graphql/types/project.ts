@@ -143,10 +143,10 @@ builder.mutationFields((t) => ({
     description:
       "Move an app into a Project (landing in its default environment), or back to the top level when projectId is omitted/null.",
     args: {
-      appId: t.arg.id({ required: true }),
+      id: t.arg.id({ required: true }),
       projectId: t.arg.id({ required: false }),
     },
-    resolve: async (_r, { appId, projectId }) => {
+    resolve: async (_r, { id: appId, projectId }) => {
       await moveAppToProject(
         String(appId),
         projectId != null ? String(projectId) : null,
@@ -160,10 +160,10 @@ builder.mutationFields((t) => ({
     description:
       "Move an app into a specific environment of a Project (ADR-0009: each environment holds its own apps). The app's project follows the environment.",
     args: {
-      appId: t.arg.id({ required: true }),
+      id: t.arg.id({ required: true }),
       environmentId: t.arg.id({ required: true }),
     },
-    resolve: async (_r, { appId, environmentId }) => {
+    resolve: async (_r, { id: appId, environmentId }) => {
       await moveAppToEnvironment(String(appId), String(environmentId));
       return true;
     },

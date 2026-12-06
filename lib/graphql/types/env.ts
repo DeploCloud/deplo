@@ -166,7 +166,7 @@ const EnvImportResultRef = builder
 
 const UpsertEnvInputType = builder.inputType("UpsertEnvInput", {
   fields: (t) => ({
-    appId: t.string({ required: true }),
+    appId: t.id({ required: true }),
     key: t.string({ required: true }),
     value: t.string({ required: true }),
     targets: t.field({ type: [EnvTargetEnum], required: false }),
@@ -201,7 +201,7 @@ builder.queryFields((t) => ({
     type: [EnvVarRef],
     authScopes: { loggedIn: true },
     description: "Env vars of a single project (requires manage_env).",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => listEnv(appId),
   }),
   allAppEnv: t.field({
@@ -220,7 +220,7 @@ builder.mutationFields((t) => ({
       "You can’t mark this environment variable as secret with your current team role. Ask a team admin for the Manage environment variables capability.",
     description:
       "Make a variable Secret without changing its stored value or scope.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await makeEnvSecret(id);
       return true;
@@ -253,7 +253,7 @@ builder.mutationFields((t) => ({
     description:
       "Set or remove (null or empty) a variable's note, secrets included. A note is not deployed, so the app has no pending changes after it.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       note: t.arg.string({ required: false }),
     },
     resolve: async (_r, { id, note }) => {
@@ -271,7 +271,7 @@ builder.mutationFields((t) => ({
     description:
       "Rename an env var's key in place, then return the stored entity.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       newKey: t.arg.string({ required: true }),
     },
     resolve: async (_r, { id, newKey }) => {
@@ -288,8 +288,8 @@ builder.mutationFields((t) => ({
       'Clear this app\'s "changes not deployed yet" notice without deploying - ' +
       "the change was undone, or it was never one a deploy has to carry. " +
       "The next config change stamps it again.",
-    args: { appId: t.arg.string({ required: true }) },
-    resolve: async (_r, { appId }) => {
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_r, { id: appId }) => {
       await dismissPendingChanges(appId);
       return true;
     },
@@ -301,7 +301,7 @@ builder.mutationFields((t) => ({
       "You can’t unlink this environment variable with your current team role. Ask a team admin for the Manage environment variables capability.",
     description:
       "Stop a variable following its database. It keeps the value it resolves to now, and Deplo never connects it again on its own.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       const appId = await unlinkEnv(id);
       const found = (await listEnv(appId)).find((e) => e.id === id);
@@ -315,7 +315,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t delete this environment variable with your current team role. Ask a team admin for the Manage environment variables capability.",
     description: "Delete an env var. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await deleteEnv(id);
       return true;
@@ -328,7 +328,7 @@ builder.mutationFields((t) => ({
       "You can’t change this App’s environment variables with your current team role. Ask a team admin for the Manage environment variables capability.",
     description:
       "Hide a name the app's .env.example asks for. It comes back when the file drops the name and lists it again. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await dismissEnvExampleKey(id);
       return true;
@@ -342,11 +342,11 @@ builder.mutationFields((t) => ({
     description:
       "Bulk-import a .env-style blob. Every line lands as plain, so a key that already exists as a secret is skipped rather than downgraded.",
     args: {
-      appId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       blob: t.arg.string({ required: true }),
       targets: t.arg({ type: [EnvTargetEnum], required: false }),
     },
-    resolve: (_r, { appId, blob, targets }) =>
+    resolve: (_r, { id: appId, blob, targets }) =>
       importEnv(appId, blob, targets ?? undefined),
   }),
   addEnv: t.field({
@@ -357,11 +357,11 @@ builder.mutationFields((t) => ({
     description:
       "Add or update several variables at once, leaving the others alone. Every entry lands as plain, so a key that already exists as a secret is skipped rather than downgraded.",
     args: {
-      appId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       entries: t.arg({ type: [EnvEntryInputType], required: true }),
       targets: t.arg({ type: [EnvTargetEnum], required: false }),
     },
-    resolve: (_r, { appId, entries, targets }) =>
+    resolve: (_r, { id: appId, entries, targets }) =>
       addEnv(appId, entries, targets ?? undefined),
   }),
   setAppEnv: t.field({
@@ -372,11 +372,11 @@ builder.mutationFields((t) => ({
     description:
       "Replace an app's whole env set from the .env editor (upsert the given entries, delete the rest). New vars default to plain; existing secrets are left untouched. Returns the resulting variable count.",
     args: {
-      appId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       entries: t.arg({ type: [EnvEntryInputType], required: true }),
       defaultTargets: t.arg({ type: [EnvTargetEnum], required: false }),
     },
-    resolve: (_r, { appId, entries, defaultTargets }) =>
+    resolve: (_r, { id: appId, entries, defaultTargets }) =>
       setAppEnv(
         appId,
         entries.map((e) => ({ key: e.key, value: e.value, note: e.note })),

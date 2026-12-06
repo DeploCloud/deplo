@@ -12,8 +12,8 @@ export const APPS_OPS: McpToolDef[] = [
     requires: "deploy_apps",
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      mutation McpRedeploy($appId: String!) {
-        redeploy(appId: $appId) { ${DEPLOYMENT_FIELDS} }
+      mutation McpRedeploy($appId: ID!) {
+        redeploy(id: $appId) { ${DEPLOYMENT_FIELDS} }
       }
     `,
   }),
@@ -27,7 +27,7 @@ export const APPS_OPS: McpToolDef[] = [
     destructive: true,
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      mutation McpRebuildApp($id: String!) { rebuildApp(id: $id) { ${APP_FIELDS} } }
+      mutation McpRebuildApp($id: ID!) { rebuildApp(id: $id) { ${APP_FIELDS} } }
     `,
     variables: (a) => ({ id: a.appId }),
   }),
@@ -45,7 +45,7 @@ export const APPS_OPS: McpToolDef[] = [
         .describe("The deployment to return to (needs canRollback: true)."),
     }),
     query: /* GraphQL */ `
-      mutation McpRollback($deploymentId: String!) {
+      mutation McpRollback($deploymentId: ID!) {
         rollbackDeployment(deploymentId: $deploymentId) { ${DEPLOYMENT_FIELDS} }
       }
     `,
@@ -86,7 +86,7 @@ export const APPS_OPS: McpToolDef[] = [
     },
     query: /* GraphQL */ `
       mutation McpCancelDeployments(
-        $id: String!
+        $id: ID!
         $appId: ID
         $serverId: ID
         $one: Boolean!
@@ -119,7 +119,7 @@ export const APPS_OPS: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       mutation McpControlApp(
-        $id: String!
+        $id: ID!
         $isStart: Boolean!
         $isReload: Boolean!
       ) {
@@ -139,7 +139,7 @@ export const APPS_OPS: McpToolDef[] = [
     destructive: true,
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      mutation McpStopApp($id: String!) { stopApp(id: $id) { ${APP_FIELDS} } }
+      mutation McpStopApp($id: ID!) { stopApp(id: $id) { ${APP_FIELDS} } }
     `,
     variables: (a) => ({ id: a.appId }),
   }),

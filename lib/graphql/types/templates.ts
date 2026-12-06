@@ -88,10 +88,10 @@ const CreateAppFromTemplateInputType = builder.inputType(
         required: false,
         description: "The new App name. Omitted uses the template name.",
       }),
-      serverId: t.string({ required: false }),
-      projectId: t.string({ required: false }),
-      environmentId: t.string({ required: false }),
-      folderId: t.string({ required: false }),
+      serverId: t.id({ required: false }),
+      projectId: t.id({ required: false }),
+      environmentId: t.id({ required: false }),
+      folderId: t.id({ required: false }),
       deploy: t.boolean({
         required: false,
         description:

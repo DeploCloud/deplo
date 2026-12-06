@@ -27,7 +27,7 @@ export function ImportedDomainsNotice({
   function dismiss() {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($appId: String!) { dismissImportedDomains(appId: $appId) }`,
+        `mutation($appId: ID!) { dismissImportedDomains(id: $appId) }`,
         { appId },
       );
       if (res.ok) router.refresh();

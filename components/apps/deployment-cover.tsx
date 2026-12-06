@@ -15,7 +15,7 @@ import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 const RETAKE = /* GraphQL */ `
-  mutation RetakeScreenshot($id: String!) {
+  mutation RetakeScreenshot($id: ID!) {
     retakeDeploymentScreenshot(deploymentId: $id) {
       id
       screenshotAt

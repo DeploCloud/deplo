@@ -35,11 +35,11 @@ export const RecopySourceRef = builder
     description:
       "The panel service a blocked app or database was imported from. Its key is NOT here: a run wipes the token the moment it ends, so copying the data again asks for it once more.",
     fields: (t) => ({
-      runId: t.exposeString("runId"),
+      runId: t.exposeID("runId"),
       sourceUrl: t.exposeString("sourceUrl"),
       platform: t.exposeString("platform"),
       sourceKind: t.exposeString("sourceKind"),
-      sourceId: t.exposeString("sourceId"),
+      sourceId: t.exposeID("sourceId"),
       sourceName: t.exposeString("sourceName"),
     }),
   });
@@ -52,16 +52,16 @@ export const DataMoveServiceRef = builder
     fields: (t) => ({
       path: t.exposeString("path"),
       sourceKind: t.exposeString("sourceKind"),
-      sourceId: t.exposeString("sourceId"),
+      sourceId: t.exposeID("sourceId"),
       sourceName: t.exposeString("sourceName"),
-      sourceServerId: t.exposeString("sourceServerId"),
+      sourceServerId: t.exposeID("sourceServerId"),
       targetKind: t.field({
         type: WorkloadKindEnum,
         resolve: (x) => x.targetKind,
       }),
-      targetId: t.exposeString("targetId"),
+      targetId: t.exposeID("targetId"),
       targetName: t.exposeString("targetName"),
-      targetServerId: t.exposeString("targetServerId"),
+      targetServerId: t.exposeID("targetServerId"),
       running: t.exposeBoolean("running", {
         description:
           "Still up over there. Moving the data stops it, which is the point of a cutover.",
@@ -100,7 +100,7 @@ builder.mutationFields((t) => ({
       "The services THIS RUN imported whose DATA can still be moved, with each volume paired to the Deplo one that would receive it (paired by container path, the only identity the two platforms share). Reads both sides and writes nothing. Scoped to the run because the copy WIPES its target before writing: what a service became is a fact the run recorded, never a name that happens to match.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
-      runId: t.arg.string({ required: true }),
+      runId: t.arg.id({ required: true }),
     },
     resolve: (_r, { input, runId }) =>
       planMigrationDataMove({
@@ -117,9 +117,9 @@ builder.mutationFields((t) => ({
       "Cut ONE service's data over: STOP it on the panel (and leave it stopped - a volume read while its container writes cannot be trusted), then copy every paired volume into the app or database imported from it. A database is started again afterwards and checked, so the report says the engine reads the copied data rather than only that bytes moved. Additionally gated on `restore_backups` on the target, which is what overwriting a resource's data already requires. NEITHER side is taken from the caller: the volumes are derived from the service and the app, and the host the data is read from is derived from that machine's address - naming either would be an instruction to copy any volume on any host over any other one.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
-      runId: t.arg.string({ required: true }),
+      runId: t.arg.id({ required: true }),
       sourceKind: t.arg.string({ required: true }),
-      sourceId: t.arg.string({ required: true }),
+      sourceId: t.arg.id({ required: true }),
     },
     resolve: (_r, { input, runId, sourceKind, sourceId }) =>
       moveMigrationServiceData({

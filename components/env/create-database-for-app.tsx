@@ -77,7 +77,7 @@ export function CreateDatabaseForApp({
       const res = await gqlAction(
         /* GraphQL */ `
           mutation (
-            $appId: String!
+            $appId: ID!
             $key: String!
             $input: CreateDatabaseForAppInput!
           ) {

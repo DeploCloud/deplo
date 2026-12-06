@@ -36,7 +36,7 @@ export function useDatabaseExposure(db: DatabaseDTO) {
           : null,
       save: (d) =>
         gqlAction(
-          `mutation($id: String!, $input: UpdateDatabaseInput!) {
+          `mutation($id: ID!, $input: UpdateDatabaseInput!) {
           updateDatabase(id: $id, input: $input) { id }
         }`,
           {

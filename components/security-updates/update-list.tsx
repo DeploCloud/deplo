@@ -39,7 +39,7 @@ export function UpdateList({
   function stopIgnoring(g: UpdateGroup<Update>) {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($appId: ID, $databaseId: ID, $vulnIds: [String!]!) {
+        `mutation($appId: ID, $databaseId: ID, $vulnIds: [ID!]!) {
            unignoreSecurityUpdate(appId: $appId, databaseId: $databaseId, vulnIds: $vulnIds)
          }`,
         {

@@ -6,7 +6,7 @@ import type { RuntimeSnapshot } from "@/lib/apps/display-status";
 import { useLiveApp } from "@/components/apps/app-live-status";
 
 const APP_RUNTIME_QUERY = /* GraphQL */ `
-  query AppRuntime($appId: String!) {
+  query AppRuntime($appId: ID!) {
     appRuntime(appId: $appId) {
       total
       running

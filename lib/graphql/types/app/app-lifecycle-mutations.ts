@@ -33,7 +33,7 @@ builder.mutationFields((t) => ({
   stopApp: t.field({
     type: AppRef,
     authScopes: { capability: "control_apps" },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await stopApp(id);
       return reloadApp(id);
@@ -42,7 +42,7 @@ builder.mutationFields((t) => ({
   startApp: t.field({
     type: AppRef,
     authScopes: { capability: "control_apps" },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await startApp(id);
       return reloadApp(id);
@@ -57,7 +57,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "deploy_apps" },
     unauthorizedError: () =>
       "You can’t rebuild this App with your current team role. Ask a team admin for the Deploy apps capability.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await rebuildApp(id);
       return reloadApp(id);
@@ -68,7 +68,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "control_apps" },
     description:
       "Re-apply the app's routing (domains + basic auth) to the running stack without a rebuild. Returns 'rerouted', 'unchanged', or 'deferred'.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => reapplyRouting(id),
   }),
   transferAppToTeam: t.field({
@@ -81,10 +81,10 @@ builder.mutationFields((t) => ({
       "and cron jobs, and keeps its GitHub connection only if the destination " +
       "team has its own installation on that account. Returns true.",
     args: {
-      appId: t.arg.string({ required: true }),
-      teamId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
+      teamId: t.arg.id({ required: true }),
     },
-    resolve: async (_r, { appId, teamId }) => {
+    resolve: async (_r, { id: appId, teamId }) => {
       await transferAppToTeam(appId, teamId);
       return true;
     },
@@ -99,7 +99,7 @@ builder.mutationFields((t) => ({
       "moment the app is refused by every gate and gone from the product, and " +
       "the stack teardown finishes on the host behind the response. Its stored " +
       "backups are deleted first; if one cannot be, nothing is deleted.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await startAppDelete(id);
       return true;

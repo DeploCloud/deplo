@@ -125,7 +125,7 @@ export const PREVIEWS_ADMIN: McpToolDef[] = [
         $appId: ID!
         $input: AppPreviewSettingsInput!
       ) {
-        setAppPreviewSettings(appId: $appId, input: $input)
+        setAppPreviewSettings(id: $appId, input: $input)
       }
     `,
   }),

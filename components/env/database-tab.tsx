@@ -56,7 +56,7 @@ export function DatabaseTab({
       appNewDatabase: AppNewDatabase | null;
     }>(
       /* GraphQL */ `
-        query ($appId: String!) {
+        query ($appId: ID!) {
           appNewDatabase(appId: $appId) {
             appName
             appLogo
@@ -138,7 +138,7 @@ export function DatabaseTab({
       onConnect={async (databaseId, key) => {
         const res = await gqlAction(
           /* GraphQL */ `
-            mutation ($appId: String!, $databaseId: String!, $key: String!) {
+            mutation ($appId: ID!, $databaseId: ID!, $key: String!) {
               connectDatabase(appId: $appId, databaseId: $databaseId, key: $key)
             }
           `,

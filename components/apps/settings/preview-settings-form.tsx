@@ -69,7 +69,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
       if (!v && props.activeCount > 0 && !(await offGate.ask())) return null;
       return gqlAction(
         `mutation ($appId: ID!, $input: AppPreviewSettingsInput!) {
-          setAppPreviewSettings(appId: $appId, input: $input)
+          setAppPreviewSettings(id: $appId, input: $input)
         }`,
         { appId: props.appId, input: { enabled: v } },
       );
@@ -96,7 +96,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
       save: (form) =>
         gqlAction(
           `mutation ($appId: ID!, $input: AppPreviewSettingsInput!) {
-          setAppPreviewSettings(appId: $appId, input: $input)
+          setAppPreviewSettings(id: $appId, input: $input)
         }`,
           {
             appId: props.appId,

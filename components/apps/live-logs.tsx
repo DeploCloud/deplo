@@ -22,7 +22,7 @@ import { useAction } from "@/lib/use-graphql";
 import { LiveNoLogsArt } from "@/components/art/apps";
 
 const LOGS_INFO_QUERY = /* GraphQL */ `
-  query LogsInfo($appId: String!) {
+  query LogsInfo($appId: ID!) {
     logsInfo(appId: $appId) {
       running
       streamable
@@ -176,7 +176,7 @@ function StartAfterLoopButton({ appId }: { appId: string }) {
         startAction(async () => {
           const res = await gqlAction(
             /* GraphQL */ `
-              mutation ($id: String!) {
+              mutation ($id: ID!) {
                 startApp(id: $id) {
                   id
                 }

@@ -92,12 +92,12 @@ builder.mutationFields((t) => ({
       "Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.",
     args: {
       url: t.arg.string({ required: true }),
-      sourceId: t.arg.string({
+      sourceId: t.arg.id({
         required: true,
         description:
           "The panel's own machine id. Empty string for the host the panel itself runs on.",
       }),
-      serverId: t.arg.string({ required: true }),
+      serverId: t.arg.id({ required: true }),
       address: t.arg.string({ required: true }),
     },
     resolve: async (_r, args) => {
@@ -115,7 +115,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "create_projects" },
     description:
       "Close a run somebody stopped part-way, WITHOUT finishing it - the migration sources keep their agents, because re-running is how a stopped migration is resumed.",
-    args: { runId: t.arg.string({ required: true }) },
+    args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await requestStopMigrationRun(runId);
       return true;
@@ -126,7 +126,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "create_projects" },
     description:
       "Remove everything this run CREATED in Deplo - apps, databases, and the projects it made. Anything it merely reused is left alone, and the source is not restarted. Each delete keeps its own capability gate, so what the actor may not remove comes back in `failed`.",
-    args: { runId: t.arg.string({ required: true }) },
+    args: { runId: t.arg.id({ required: true }) },
     resolve: (_r, { runId }) => revertMigration(runId),
   }),
   handOverMigrationSources: t.field({
@@ -134,7 +134,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "create_projects" },
     description:
       "Point a migration at another team: the machines Deplo installed its agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.",
-    args: { fromTeamId: t.arg.string({ required: true }) },
+    args: { fromTeamId: t.arg.id({ required: true }) },
     resolve: (_r, { fromTeamId }) => handOverMigrationSources(fromTeamId),
   }),
   abandonMigration: t.field({
@@ -151,7 +151,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "create_projects" },
     description:
       '"I am done looking at this run": the migration wizard stops opening on it and shows an empty connect form again. Pressing Finish on the report is what sends it.',
-    args: { runId: t.arg.string({ required: true }) },
+    args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await dismissMigrationReport(runId);
       return true;
@@ -162,7 +162,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "create_projects" },
     description:
       "Close the run and settle its totals. Idempotent - a finished run is left alone.",
-    args: { runId: t.arg.string({ required: true }) },
+    args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await finishMigration(runId);
       return true;

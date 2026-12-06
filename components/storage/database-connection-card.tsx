@@ -348,7 +348,7 @@ function EnvironmentPicker({
 }) {
   const [lockOpen, setLockOpen] = React.useState(false);
   const { run, pending, error } = useGraphqlMutation(/* GraphQL */ `
-    mutation ($id: String!, $environmentId: ID) {
+    mutation ($id: ID!, $environmentId: ID) {
       moveDatabaseToEnvironment(id: $id, environmentId: $environmentId)
     }
   `);

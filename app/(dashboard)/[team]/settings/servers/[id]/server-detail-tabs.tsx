@@ -152,7 +152,7 @@ function useHostInfo(serverId: string): [HostReading, (r: Reading) => void] {
     setLoading(true);
     setError(null);
     const res = await gqlAction<{ checkServerHostInfo: HostInfo }>(
-      `mutation CheckServerHostInfo($id: String!) {
+      `mutation CheckServerHostInfo($id: ID!) {
         checkServerHostInfo(id: $id) { ${HOST_INFO_FIELDS} }
       }`,
       { id: serverId },

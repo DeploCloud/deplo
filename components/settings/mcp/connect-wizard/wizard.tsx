@@ -217,7 +217,7 @@ function WizardRun({
   async function discardToken() {
     const res = await gqlAction(
       /* GraphQL */ `
-        mutation DiscardMcpToken($id: String!) {
+        mutation DiscardMcpToken($id: ID!) {
           revokeToken(id: $id)
         }
       `,

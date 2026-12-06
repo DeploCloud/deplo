@@ -49,7 +49,7 @@ export const Q = {
     }
   `,
   env: /* GraphQL */ `
-    query ($appId: String!) {
+    query ($appId: ID!) {
       env(appId: $appId) {
         id
       }

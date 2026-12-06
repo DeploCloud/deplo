@@ -33,7 +33,7 @@ interface Impact {
 }
 
 const IMPACT_QUERY = /* GraphQL */ `
-  query ($userId: String!) {
+  query ($userId: ID!) {
     deleteUserImpact(userId: $userId) {
       userId
       username

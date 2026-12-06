@@ -168,7 +168,7 @@ export function InstanceOwnerRow({
               if (!picked)
                 return { ok: false, error: "Pick an instance admin." };
               const res = await gqlAction(
-                `mutation ($userId: String!, $password: String!, $code: String) {
+                `mutation ($userId: ID!, $password: String!, $code: String) {
                   transferInstanceOwner(userId: $userId, password: $password, code: $code)
                 }`,
                 { userId: picked.userId, password, code: code || null },

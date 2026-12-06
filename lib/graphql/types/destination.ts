@@ -244,7 +244,7 @@ const CreateDestinationInputType = builder.inputType("CreateDestinationInput", {
     secretKey: t.string({ required: false }),
     allowPrivateEndpoint: t.boolean({ required: false }),
     s3ExtraArgs: t.string({ required: false }),
-    serverId: t.string({ required: false }),
+    serverId: t.id({ required: false }),
     path: t.string({ required: false }),
   }),
 });
@@ -273,7 +273,7 @@ builder.queryFields((t) => ({
       "What deleting this destination would destroy. Read by the confirm " +
       "dialog, so it can name the schedules and restore points instead of " +
       "saying backups will 'stop running'.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => destinationRemovalImpact(id),
   }),
   destinationTestReport: t.field({
@@ -282,7 +282,7 @@ builder.queryFields((t) => ({
     description:
       "The STORED result of this destination's last connection test - reading it " +
       "never re-dials. `never` is true until the first test.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => destinationTestReport(id),
   }),
 }));
@@ -319,7 +319,7 @@ builder.mutationFields((t) => ({
       "space, and return BOTH the repainted destination and the verdict. A failed " +
       "probe resolves normally with `report.ok = false`: check it rather than " +
       "assuming success, and show `report.error` verbatim.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => testDestination(id),
   }),
   testDestinations: t.field({
@@ -341,7 +341,7 @@ builder.mutationFields((t) => ({
       "over the ability to read every artifact at that destination, so it is " +
       "recorded in Activity. A mutation rather than a field precisely so that " +
       "reading the destination never carries the key.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => revealRecoveryKey(id),
   }),
   deleteDestination: t.field({
@@ -353,7 +353,7 @@ builder.mutationFields((t) => ({
       "otherwise they stay where they are, which for a server destination means " +
       "on that disk with nothing left in Deplo that can name them. Returns true.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       deleteArtifacts: t.arg.boolean({ required: false }),
     },
     resolve: async (_r, { id, deleteArtifacts }) => {

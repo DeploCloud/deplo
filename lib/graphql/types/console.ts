@@ -210,14 +210,14 @@ const ExecResultRef = builder.objectRef<ExecResult>("ExecResult").implement({
 
 const ShellLabelInputType = builder.inputType("ShellLabelInput", {
   fields: (t) => ({
-    appId: t.string({ required: true }),
+    appId: t.id({ required: true }),
     containerName: t.string({ required: false }),
   }),
 });
 
 const ExecConsoleInputType = builder.inputType("ExecConsoleInput", {
   fields: (t) => ({
-    appId: t.string({ required: true }),
+    appId: t.id({ required: true }),
     command: t.string({ required: true }),
     containerName: t.string({ required: false }),
   }),
@@ -227,7 +227,7 @@ const ExecDatabaseConsoleInputType = builder.inputType(
   "ExecDatabaseConsoleInput",
   {
     fields: (t) => ({
-      databaseId: t.string({ required: true }),
+      databaseId: t.id({ required: true }),
       command: t.string({ required: true }),
     }),
   },
@@ -239,7 +239,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { loggedIn: true },
     description: "Attachable instances + default target for an app's console.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => getConsoleInfo(appId),
   }),
   logsInfo: t.field({
@@ -247,7 +247,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { capability: "view_logs" },
     description: "Lighter instance list for the logs viewer.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => getLogsInfo(appId),
   }),
   appRuntime: t.field({
@@ -257,7 +257,7 @@ builder.queryFields((t) => ({
     description:
       "Live container state for an app, straight from the owning agent - the " +
       "truth behind the stored status. Polled by the app's status badge.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => getAppRuntime(appId),
   }),
   overviewAppStates: t.field({
@@ -276,7 +276,7 @@ builder.queryFields((t) => ({
     description:
       "Live container state for a database, straight from the owning agent. " +
       "Polled by the database's status badge (same shape as appRuntime).",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseRuntime(databaseId),
   }),
   shellLabel: t.field({
@@ -295,7 +295,7 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Attachable container + default target for a database's console.",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseConsoleInfo(databaseId),
   }),
   databaseLogsInfo: t.field({
@@ -303,7 +303,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { capability: "view_logs" },
     description: "Container list for a database's logs viewer.",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseLogsInfo(databaseId),
   }),
   databaseShellLabel: t.field({
@@ -312,7 +312,7 @@ builder.queryFields((t) => ({
     description:
       "The database container's shell label - drives the console's " +
       '"no shell" notice, like shellLabel does for apps.',
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseShellLabel(databaseId),
   }),
 }));
@@ -325,10 +325,10 @@ builder.mutationFields((t) => ({
       "Turn the container console on or off for one app. Off closes the attach " +
       "sessions already open and hides the console everywhere.",
     args: {
-      appId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       enabled: t.arg.boolean({ required: true }),
     },
-    resolve: async (_r, { appId, enabled }) => {
+    resolve: async (_r, { id: appId, enabled }) => {
       await setConsoleEnabled(appId, enabled);
       return true;
     },

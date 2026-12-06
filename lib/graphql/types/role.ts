@@ -23,10 +23,10 @@ const RoleScopeRef = builder
     description:
       "The projects, folders and apps a role reaches. A folder brings its whole subtree. All three empty means it reaches nothing, which is what a scope whose nodes were all deleted becomes.",
     fields: (t) => ({
-      projectIds: t.exposeStringList("projectIds"),
-      environmentIds: t.exposeStringList("environmentIds"),
-      folderIds: t.exposeStringList("folderIds"),
-      appIds: t.exposeStringList("appIds"),
+      projectIds: t.exposeIDList("projectIds"),
+      environmentIds: t.exposeIDList("environmentIds"),
+      folderIds: t.exposeIDList("folderIds"),
+      appIds: t.exposeIDList("appIds"),
     }),
   });
 
@@ -80,10 +80,10 @@ const RoleScopeInputType = builder.inputType("RoleScopeInput", {
   description:
     "The nodes a role reaches. Ticking a project, one of its environments or a folder covers everything inside it, now and later; omit the field entirely for the whole team.",
   fields: (t) => ({
-    projectIds: t.stringList({ required: false }),
-    environmentIds: t.stringList({ required: false }),
-    folderIds: t.stringList({ required: false }),
-    appIds: t.stringList({ required: false }),
+    projectIds: t.idList({ required: false }),
+    environmentIds: t.idList({ required: false }),
+    folderIds: t.idList({ required: false }),
+    appIds: t.idList({ required: false }),
   }),
 });
 
@@ -99,7 +99,7 @@ const CreateRoleInputType = builder.inputType("CreateRoleInput", {
 
 const UpdateRoleInputType = builder.inputType("UpdateRoleInput", {
   fields: (t) => ({
-    id: t.string({ required: true }),
+    id: t.id({ required: true }),
     name: t.string({ required: true }),
     description: t.string({ required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
@@ -174,7 +174,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "manage_roles" },
     description:
       "Restore a default role to exactly what Deplo ships, for its members too. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await resetRole(id);
       return true;
@@ -185,7 +185,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "manage_roles" },
     description:
       "Delete a custom role. Refuses while any member still holds it. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await deleteRole(id);
       return true;

@@ -356,7 +356,7 @@ function CardActions({
   function toggleRunning() {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: String!, $running: Boolean!) { setDatabaseRunning(id: $id, running: $running) { id } }`,
+        `mutation($id: ID!, $running: Boolean!) { setDatabaseRunning(id: $id, running: $running) { id } }`,
         { id: db.id, running: !running },
       );
       if (!res.ok) toast.error(res.error);
@@ -374,7 +374,7 @@ function CardActions({
         databaseAppLinks: { links: { appName: string }[] } | null;
       }>(
         /* GraphQL */ `
-          query ($id: String!) {
+          query ($id: ID!) {
             databaseAppLinks(databaseId: $id) {
               links {
                 appName
@@ -392,7 +392,7 @@ function CardActions({
         return setLockOpen(true);
       }
       const res = await gqlAction(
-        `mutation($id: String!, $environmentId: ID) {
+        `mutation($id: ID!, $environmentId: ID) {
            moveDatabaseToEnvironment(id: $id, environmentId: $environmentId)
          }`,
         { id: db.id, environmentId },

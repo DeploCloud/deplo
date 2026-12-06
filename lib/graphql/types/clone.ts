@@ -22,9 +22,9 @@ const CloneDestinationRef = builder
         resolve: (d) => d.provider,
       }),
       providerLabel: t.exposeString("providerLabel"),
-      installationId: t.exposeString("installationId", { nullable: true }),
-      connectionId: t.exposeString("connectionId", { nullable: true }),
-      ownerId: t.exposeString("ownerId", {
+      installationId: t.exposeID("installationId", { nullable: true }),
+      connectionId: t.exposeID("connectionId", { nullable: true }),
+      ownerId: t.exposeID("ownerId", {
         description: "Pass it back as cloneRepository's owner.",
       }),
       login: t.exposeString("login"),
@@ -69,8 +69,8 @@ const ClonedRepositoryRef = builder
       fullName: t.exposeString("fullName"),
       url: t.exposeString("url"),
       branch: t.exposeString("branch"),
-      installationId: t.exposeString("installationId", { nullable: true }),
-      connectionId: t.exposeString("connectionId", { nullable: true }),
+      installationId: t.exposeID("installationId", { nullable: true }),
+      connectionId: t.exposeID("connectionId", { nullable: true }),
       composeFile: t.exposeString("composeFile", { nullable: true }),
       port: t.exposeInt("port", {
         nullable: true,
@@ -95,11 +95,11 @@ const CloneRepositoryInputRef = builder.inputType("CloneRepositoryInput", {
       description:
         "A link to a compose file in that repository. Alone, it names the repository too.",
     }),
-    installationId: t.string({
+    installationId: t.id({
       required: false,
       description: "Create it on this GitHub account.",
     }),
-    connectionId: t.string({
+    connectionId: t.id({
       required: false,
       description: "Create it through this git connection.",
     }),
@@ -126,7 +126,7 @@ builder.queryFields((t) => ({
     description:
       "Where to send a person to sign in to GitHub, so Deplo can create a repository in their personal account.",
     args: {
-      installationId: t.arg.string({ required: true }),
+      installationId: t.arg.id({ required: true }),
       returnTo: t.arg.string({ required: false }),
     },
     resolve: (_r, { installationId, returnTo }) =>

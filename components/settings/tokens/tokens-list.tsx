@@ -294,7 +294,7 @@ export function TokensList({
           const id = revoke!.id;
           remove(id);
           const res = await gqlAction(
-            `mutation($id: String!) { revokeToken(id: $id) }`,
+            `mutation($id: ID!) { revokeToken(id: $id) }`,
             { id },
           );
           if (!res.ok) restore(id);

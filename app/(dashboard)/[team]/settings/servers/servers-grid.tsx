@@ -50,7 +50,7 @@ import { NoMatchingServersArt } from "@/components/art/team";
 // While filtering, cards stay put: a partial list has no place to move into.
 const still = () => null;
 
-const REORDER_SERVERS = `mutation($ids: [String!]!) { reorderServers(serverIds: $ids) }`;
+const REORDER_SERVERS = `mutation($ids: [ID!]!) { reorderServers(serverIds: $ids) }`;
 
 /** The page's order, until a drag moves it ahead of the next refresh. */
 function useLocalOrder(ids: string[]) {

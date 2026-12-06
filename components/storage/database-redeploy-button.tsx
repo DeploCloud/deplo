@@ -23,7 +23,7 @@ export function DatabaseRedeployButton({
   function redeploy() {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: String!) { redeployDatabase(id: $id) { id } }`,
+        `mutation($id: ID!) { redeployDatabase(id: $id) { id } }`,
         { id },
       );
       if (res.ok) {

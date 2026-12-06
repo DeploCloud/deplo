@@ -563,7 +563,7 @@ export function TokenEditor({
           successMessage="Token revoked"
           onConfirm={async () => {
             const res = await gqlAction(
-              `mutation($id: String!) { revokeToken(id: $id) }`,
+              `mutation($id: ID!) { revokeToken(id: $id) }`,
               { id: token.id },
             );
             if (res.ok) {

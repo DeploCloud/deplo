@@ -8,7 +8,8 @@ const DOC = /\/\*\s*GraphQL\s*\*\/\s*`((?:[^`\\]|\\.)*)`/g;
 // An untagged document is checked too: gqlAction(`mutation ...`) is most of the client.
 const UNTAGGED =
   /`\s*((?:query|mutation|subscription)\b[^`{]*\{(?:[^`\\]|\\.)*)`/g;
-const CONST = /const\s+([A-Z][A-Z0-9_]*)\s*=\s*`((?:[^`\\]|\\.)*)`/g;
+const CONST =
+  /const\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:`((?:[^`\\]|\\.)*)`|"((?:[^"\\]|\\.)*)")/g;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -27,14 +28,24 @@ test("every inline GraphQL document in the client is valid", () => {
   );
   const failures: string[] = [];
   let checked = 0;
+  const files = [...walk("app"), ...walk("components"), ...walk("lib")].filter(
+    (f) =>
+      !f.endsWith(".test.ts") &&
+      !f.endsWith(".test.tsx") &&
+      !f.includes(join("lib", "mcp", "tools") + sep),
+  );
 
-  for (const file of [...walk("app"), ...walk("components"), ...walk("lib")]) {
-    if (file.endsWith(".test.ts") || file.endsWith(".test.tsx")) continue;
-    if (file.includes(join("lib", "mcp", "tools") + sep)) continue;
+  // A fragment imported from another file resolves by name, unless two files define it.
+  const shared = new Map<string, string | null>();
+  for (const file of files)
+    for (const m of readFileSync(file, "utf8").matchAll(CONST))
+      shared.set(m[1], shared.has(m[1]) ? null : (m[2] ?? m[3]));
+
+  for (const file of files) {
     const src = readFileSync(file, "utf8");
 
     const fragments = new Map<string, string>();
-    for (const m of src.matchAll(CONST)) fragments.set(m[1], m[2]);
+    for (const m of src.matchAll(CONST)) fragments.set(m[1], m[2] ?? m[3]);
 
     const docs = new Set(
       [...src.matchAll(DOC), ...src.matchAll(UNTAGGED)].map((m) => m[1]),
@@ -43,7 +54,7 @@ test("every inline GraphQL document in the client is valid", () => {
       for (let i = 0; i < 3 && doc.includes("${"); i++)
         doc = doc.replace(
           /\$\{([A-Z][A-Z0-9_]*)\}/g,
-          (all, name: string) => fragments.get(name) ?? all,
+          (all, name: string) => fragments.get(name) ?? shared.get(name) ?? all,
         );
       if (doc.includes("${")) continue;
       checked++;
@@ -56,6 +67,6 @@ test("every inline GraphQL document in the client is valid", () => {
     }
   }
 
-  assert.ok(checked > 400, `only ${checked} documents found - scan is broken`);
+  assert.ok(checked > 650, `only ${checked} documents found - scan is broken`);
   assert.deepEqual(failures, [], `\n  ${failures.join("\n  ")}\n`);
 });

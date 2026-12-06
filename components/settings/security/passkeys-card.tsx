@@ -344,7 +344,7 @@ function RenamePasskey({
       }
       onConfirm={async () => {
         const res = await gqlAction(
-          `mutation ($id: String!, $name: String!) { renamePasskey(id: $id, name: $name) }`,
+          `mutation ($id: ID!, $name: String!) { renamePasskey(id: $id, name: $name) }`,
           { id: passkey.id, name },
         );
         if (res.ok) onDone();
@@ -401,7 +401,7 @@ function DeletePasskey({
       }
       onConfirm={async () => {
         const res = await gqlAction(
-          `mutation ($id: String!, $password: String!) { deletePasskey(id: $id, password: $password) }`,
+          `mutation ($id: ID!, $password: String!) { deletePasskey(id: $id, password: $password) }`,
           { id: passkey.id, password },
         );
         if (res.ok) onDone();

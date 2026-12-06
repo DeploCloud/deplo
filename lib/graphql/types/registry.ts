@@ -67,7 +67,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t remove this registry with your current team role. Ask a team admin for the Manage container registries capability.",
     description: "Delete a registry credential. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await deleteRegistry(id);
       return true;

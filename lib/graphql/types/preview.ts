@@ -107,7 +107,7 @@ export const AppPreviewsViewRef = builder
         type: ForkPolicyEnum,
         resolve: (p) => p.forkPolicy,
       }),
-      serverId: t.exposeString("serverId", { nullable: true }),
+      serverId: t.exposeID("serverId", { nullable: true }),
       https: t.exposeBoolean("https"),
       autoDeploy: t.exposeBoolean("autoDeploy"),
       port: t.exposeInt("port", { nullable: true }),
@@ -193,7 +193,7 @@ const PreviewSettingsInput = builder.inputType("AppPreviewSettingsInput", {
     maxActive: t.int({ required: false }),
     ttlDays: t.int({ required: false }),
     forkPolicy: t.field({ type: ForkPolicyEnum, required: false }),
-    serverId: t.string({
+    serverId: t.id({
       required: false,
       description: "Where previews run. Empty ⇒ the app's own server.",
     }),
@@ -230,10 +230,10 @@ builder.mutationFields((t) => ({
     authScopes: deployScope,
     description: "Turn pull request previews on or off, and set their options.",
     args: {
-      appId: t.arg.id({ required: true }),
+      id: t.arg.id({ required: true }),
       input: t.arg({ type: PreviewSettingsInput, required: true }),
     },
-    resolve: async (_r, { appId, input }) => {
+    resolve: async (_r, { id: appId, input }) => {
       // An explicit null CLEARS: `?? undefined` here made "back to the app's port" a no-op save.
       await setAppPreviewSettings(String(appId), {
         enabled: input.enabled ?? undefined,

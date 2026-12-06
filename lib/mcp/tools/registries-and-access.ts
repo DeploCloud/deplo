@@ -69,7 +69,7 @@ export const REGISTRIES_AND_ACCESS: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: z.string().describe("From list_registries.") }),
     query: /* GraphQL */ `
-      mutation McpDeleteRegistry($id: String!) {
+      mutation McpDeleteRegistry($id: ID!) {
         deleteRegistry(id: $id)
       }
     `,
@@ -85,7 +85,7 @@ export const REGISTRIES_AND_ACCESS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      query McpBasicAuthUsers($appId: String!) {
+      query McpBasicAuthUsers($appId: ID!) {
         basicAuthUsers(appId: $appId) {
           id
           username
@@ -127,8 +127,8 @@ export const REGISTRIES_AND_ACCESS: McpToolDef[] = [
     },
     query: /* GraphQL */ `
       mutation McpSetBasicAuthUser(
-        $appId: String!
-        $id: String!
+        $appId: ID!
+        $id: ID!
         $username: String!
         $password: String!
         $isAdd: Boolean!
@@ -162,7 +162,7 @@ export const REGISTRIES_AND_ACCESS: McpToolDef[] = [
       id: z.string().describe("From list_basic_auth_users."),
     }),
     query: /* GraphQL */ `
-      mutation McpRemoveBasicAuthUser($id: String!) {
+      mutation McpRemoveBasicAuthUser($id: ID!) {
         removeBasicAuthUser(id: $id)
       }
     `,

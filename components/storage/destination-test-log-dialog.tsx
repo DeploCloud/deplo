@@ -64,7 +64,7 @@ export function DestinationTestLogDialog({
     if (!open) return;
     const controller = new AbortController();
     gql<{ destinationTestReport: S3TestReportView }>(
-      `query ($id: String!) { destinationTestReport(id: $id) { ${S3_TEST_REPORT_FIELDS} } }`,
+      `query ($id: ID!) { destinationTestReport(id: $id) { ${S3_TEST_REPORT_FIELDS} } }`,
       { id: destinationId },
       controller.signal,
     )
@@ -89,7 +89,7 @@ export function DestinationTestLogDialog({
     setRunning(true);
     setRunError(null);
     gql<{ testDestination: { report: S3TestReportView } }>(
-      `mutation ($id: String!) { testDestination(id: $id) { report { ${S3_TEST_REPORT_FIELDS} } } }`,
+      `mutation ($id: ID!) { testDestination(id: $id) { report { ${S3_TEST_REPORT_FIELDS} } } }`,
       { id: destinationId },
     )
       .then((d) => {

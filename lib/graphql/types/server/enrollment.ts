@@ -86,7 +86,7 @@ const AddServerInputType = builder.inputType("AddServerInput", {
         "Only a migration source takes it: the other platform's machine. Deplo finds every other server's addresses itself, and refuses one given here.",
     }),
     allTeams: t.boolean({ required: false }),
-    teamIds: t.stringList({ required: false }),
+    teamIds: t.idList({ required: false }),
     storageOnly: t.boolean({ required: false }),
     buildOnly: t.boolean({ required: false }),
     importOnly: t.boolean({ required: false }),
@@ -114,7 +114,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       'Take Deplo off a MIGRATION SOURCE: uninstall the agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.',
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => uninstallServerAgent(id),
   }),
   reissueServerBootstrap: t.field({
@@ -122,7 +122,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Mint a fresh install command for a server still provisioning (the original token expired or was lost).",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => reissueBootstrap(id),
   }),
   removeServer: t.field({
@@ -130,7 +130,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Remove a server: revoke its agent's trust and forget the row. This does NOT uninstall anything on the host (the agent, Traefik and the Deplo network keep running there), so the returned payload always carries the host-side uninstall command. Blocked while any App or database still lives on the server.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => removeServer(id),
   }),
   retryServerAgentUpdate: t.field({
@@ -138,7 +138,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Try again, now, to update this server's agent to the version this Deplo is pinned to. Only after Deplo's own attempt failed: it cancels the scheduled retry, keeps the 24-hour window running, and is refused while another attempt is in progress. Returns the attempt as it starts; poll `server(id).agentUpdate` for the outcome.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => retryServerAgentUpdate(id),
   }),
 }));

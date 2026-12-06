@@ -102,7 +102,7 @@ test("editing a role re-answers the API for everyone holding it, with nothing ca
     createRole({ name: "Deployer", capabilities: ["deploy_apps"] }),
   );
   await asOwner(() => updateMember({ userId: USER_M, roleId: role.id }));
-  const deploy = `mutation { redeploy(appId: "prj_nonexistent") { id } }`;
+  const deploy = `mutation { redeploy(id: "prj_nonexistent") { id } }`;
   assert.ok(
     !refused(await callAs(USER_M, deploy)),
     "the role's holder can deploy while the role says so",

@@ -40,7 +40,7 @@ const POLL_MS = 500;
 const BOTTOM_THRESHOLD = 24;
 
 const DEPLOYMENT_LOGS_QUERY = /* GraphQL */ `
-  query DeploymentLogs($id: String!, $after: Int!) {
+  query DeploymentLogs($id: ID!, $after: Int!) {
     deployment(id: $id) {
       status
       queuePosition
@@ -113,7 +113,7 @@ export function BuildLogStream({
   function stopBuild() {
     startStop(async () => {
       const res = await gqlAction<{ cancelDeployment: boolean }, boolean>(
-        `mutation ($id: String!) { cancelDeployment(id: $id) }`,
+        `mutation ($id: ID!) { cancelDeployment(id: $id) }`,
         { id: deploymentId },
         (d) => d.cancelDeployment,
       );

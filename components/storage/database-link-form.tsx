@@ -240,7 +240,7 @@ export function connectedToast(message: string, appId: string): void {
       label: "Redeploy",
       onClick: () =>
         void gqlAction(
-          `mutation($appId: String!) { redeploy(appId: $appId) { id } }`,
+          `mutation($appId: ID!) { redeploy(id: $appId) { id } }`,
           { appId },
         ).then((r) =>
           r.ok ? toast.success("Redeploy started") : toast.error(r.error),

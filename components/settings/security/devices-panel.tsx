@@ -55,7 +55,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
   ): Promise<{ ok: true } | { ok: false; error: string }> {
     remove(id);
     const res = await gqlAction(
-      `mutation ($id: String!) { revokeSession(id: $id) }`,
+      `mutation ($id: ID!) { revokeSession(id: $id) }`,
       {
         id,
       },

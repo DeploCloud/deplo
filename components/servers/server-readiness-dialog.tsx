@@ -53,7 +53,7 @@ interface ReadinessReportRow {
 }
 
 const CHECK_READINESS = /* GraphQL */ `
-  mutation CheckServerReadiness($id: String!) {
+  mutation CheckServerReadiness($id: ID!) {
     checkServerReadiness(id: $id) {
       serverId
       serverName

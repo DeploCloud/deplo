@@ -54,7 +54,7 @@ export function GeneralSettingsForm({
     problem: (v) => (v.trim() ? null : "The app needs a name"),
     save: (v) =>
       gqlAction(
-        `mutation($id: String!, $name: String!) { renameApp(id: $id, name: $name) { id } }`,
+        `mutation($id: ID!, $name: String!) { renameApp(id: $id, name: $name) { id } }`,
         { id: appId, name: v.trim() },
       ),
   });
@@ -62,7 +62,7 @@ export function GeneralSettingsForm({
     anchor: "app-logo",
     save: (v) =>
       gqlAction(
-        `mutation($id: String!, $logo: String) { updateAppLogo(id: $id, logo: $logo) { id } }`,
+        `mutation($id: ID!, $logo: String) { updateAppLogo(id: $id, logo: $logo) { id } }`,
         { id: appId, logo: v },
       ),
   });
@@ -101,7 +101,7 @@ export function GeneralSettingsForm({
   function detectFromSource() {
     startDetect(async () => {
       const res = await gqlAction(
-        `mutation($id: String!) { findAppLogo(id: $id) }`,
+        `mutation($id: ID!) { findAppLogo(id: $id) }`,
         { id: appId },
         (d: { findAppLogo: string }) => d.findAppLogo,
       );

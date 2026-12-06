@@ -15,7 +15,7 @@ export const ENV: McpToolDef[] = [
     idempotent: true,
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      query McpListEnv($appId: String!) {
+      query McpListEnv($appId: ID!) {
         env(appId: $appId) {
           id
           key
@@ -92,7 +92,7 @@ export const ENV: McpToolDef[] = [
         .describe("Omit or leave empty to remove the note."),
     }),
     query: /* GraphQL */ `
-      mutation McpSetEnvNote($id: String!, $note: String) {
+      mutation McpSetEnvNote($id: ID!, $note: String) {
         setEnvNote(id: $id, note: $note) {
           id
           key
@@ -112,7 +112,7 @@ export const ENV: McpToolDef[] = [
       id: z.string().describe("The variable's id, from list_env."),
     }),
     query: /* GraphQL */ `
-      mutation McpDeleteEnv($id: String!) {
+      mutation McpDeleteEnv($id: ID!) {
         deleteEnv(id: $id)
       }
     `,
@@ -129,8 +129,8 @@ export const ENV: McpToolDef[] = [
       blob: z.string().describe("The .env file's contents."),
     }),
     query: /* GraphQL */ `
-      mutation McpImportEnv($appId: String!, $blob: String!) {
-        importEnv(appId: $appId, blob: $blob) {
+      mutation McpImportEnv($appId: ID!, $blob: String!) {
+        importEnv(id: $appId, blob: $blob) {
           added
           skippedSecrets
         }
@@ -179,7 +179,7 @@ export const APP_SHARED_ENV: McpToolDef[] = [
     idempotent: true,
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      query McpAppSharedVars($appId: String!) {
+      query McpAppSharedVars($appId: ID!) {
         sharedVarsForApp(appId: $appId) {
           id
           key
@@ -268,7 +268,7 @@ export const APP_SHARED_ENV: McpToolDef[] = [
         .describe("Omit or leave empty to remove the note."),
     }),
     query: /* GraphQL */ `
-      mutation McpSetSharedVarNote($id: String!, $note: String) {
+      mutation McpSetSharedVarNote($id: ID!, $note: String) {
         setSharedVarNote(id: $id, note: $note)
       }
     `,
@@ -287,11 +287,7 @@ export const APP_SHARED_ENV: McpToolDef[] = [
       linked: z.boolean(),
     }),
     query: /* GraphQL */ `
-      mutation McpLinkSharedVar(
-        $varId: String!
-        $appId: String!
-        $linked: Boolean!
-      ) {
+      mutation McpLinkSharedVar($varId: ID!, $appId: ID!, $linked: Boolean!) {
         setSharedVarAppLink(varId: $varId, appId: $appId, linked: $linked)
       }
     `,
@@ -306,7 +302,7 @@ export const APP_SHARED_ENV: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: z.string().describe("From list_shared_vars.") }),
     query: /* GraphQL */ `
-      mutation McpDeleteSharedVar($id: String!) {
+      mutation McpDeleteSharedVar($id: ID!) {
         deleteSharedVar(id: $id)
       }
     `,

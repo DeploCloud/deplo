@@ -33,7 +33,7 @@ export const ImportItemRef = builder
         nullable: true,
         resolve: (i) => i.targetKind as never,
       }),
-      targetId: t.exposeString("targetId", { nullable: true }),
+      targetId: t.exposeID("targetId", { nullable: true }),
       message: t.exposeString("message", { nullable: true }),
       blocking: t.exposeBoolean("blocking", {
         description:
@@ -90,7 +90,7 @@ export const ImportRunRef = builder
     description:
       "One import, kept after the tab that started it is gone. The API key is stored encrypted only for as long as the run needs it, then wiped.",
     fields: (t) => ({
-      id: t.exposeString("id"),
+      id: t.exposeID("id"),
       platform: t.field({
         type: MigrationPlatformEnum,
         description:
@@ -147,13 +147,13 @@ export const ImportRunRef = builder
         description: "The report. Only loaded by the single-run query.",
         resolve: (r) => r.items ?? [],
       }),
-      teamId: t.exposeString("teamId", {
+      teamId: t.exposeID("teamId", {
         description: "The Deplo team this run landed in.",
       }),
       teamName: t.exposeString("teamName"),
       teamSlug: t.exposeString("teamSlug"),
       teamAvatarUrl: t.exposeString("teamAvatarUrl", { nullable: true }),
-      sessionId: t.exposeString("sessionId", {
+      sessionId: t.exposeID("sessionId", {
         nullable: true,
         description:
           "The runs of ONE walk of the wizard share this: several teams of the same panel are several runs, brought over one after another by the control plane. Null on runs made before the queue left the browser.",

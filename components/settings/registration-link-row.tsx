@@ -12,7 +12,7 @@ import { cn, timeAgo } from "@/lib/utils";
 import type { RegistrationLinkDTO } from "@/lib/data/members/registration-links";
 
 const REVEAL = /* GraphQL */ `
-  mutation ($id: String!) {
+  mutation ($id: ID!) {
     revealRegistrationLink(id: $id)
   }
 `;
@@ -67,7 +67,7 @@ export function RegistrationLinkRow({
     onRemoved?.();
     startRevoke(async () => {
       const res = await gqlAction(
-        `mutation ($id: String!) { revokeRegistrationLink(id: $id) }`,
+        `mutation ($id: ID!) { revokeRegistrationLink(id: $id) }`,
         { id: link.id },
       );
       if (res.ok) toast.success("Link revoked");

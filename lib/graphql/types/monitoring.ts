@@ -308,7 +308,7 @@ builder.queryFields((t) => ({
     type: ServerMetricsRef,
     authScopes: { capability: "view_metrics" },
     description: "A fresh live metrics snapshot for one server.",
-    args: { serverId: t.arg.string({ required: true }) },
+    args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => getServerMetrics(serverId),
   }),
   serverMetricsHistory: t.field({
@@ -318,7 +318,7 @@ builder.queryFields((t) => ({
       "The metrics history buffered on the control plane for one server (oldest " +
       "first) - what the Monitoring charts seed from on load. Empty when saving " +
       "is off or the control plane restarted recently.",
-    args: { serverId: t.arg.string({ required: true }) },
+    args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => getServerMetricsHistory(serverId),
   }),
   fleetMetrics: t.field({
@@ -342,7 +342,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { capability: "view_metrics" },
     description: "A fresh live per-container metrics snapshot for one app.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => getAppMetrics(appId),
   }),
   appMetricsHistory: t.field({
@@ -352,7 +352,7 @@ builder.queryFields((t) => ({
       "The metrics history buffered for one app (oldest first) - what the app's " +
       "Monitoring charts seed from. Empty when the owning server's telemetry " +
       "stream has not delivered a frame for it yet.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => getAppMetricsHistory(appId),
   }),
   appMetricsMarkers: t.field({
@@ -361,7 +361,7 @@ builder.queryFields((t) => ({
     description:
       "Each move of one app inside the metrics history window " +
       "(oldest first), so a jump in a chart has its explanation beside it.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => getAppMetricsMarkers(appId),
   }),
   databaseMetrics: t.field({
@@ -370,7 +370,7 @@ builder.queryFields((t) => ({
     authScopes: { capability: "view_metrics" },
     description:
       "A fresh live per-container metrics snapshot for one database.",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseMetrics(databaseId),
   }),
   databaseMetricsHistory: t.field({
@@ -379,7 +379,7 @@ builder.queryFields((t) => ({
     description:
       "The metrics history buffered for one database (oldest first). Empty when " +
       "the owning server's telemetry stream has not delivered a frame for it yet.",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseMetricsHistory(databaseId),
   }),
   databaseMetricsMarkers: t.field({
@@ -388,7 +388,7 @@ builder.queryFields((t) => ({
     description:
       "Each move of one database inside the metrics history window " +
       "(oldest first), so a jump in a chart has its explanation beside it.",
-    args: { databaseId: t.arg.string({ required: true }) },
+    args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseMetricsMarkers(databaseId),
   }),
 }));

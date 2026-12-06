@@ -186,7 +186,7 @@ export const APPS_READ: McpToolDef[] = [
       ...page,
     }),
     query: /* GraphQL */ `
-      query McpListDeployments($appId: String, $status: DeploymentStatus) {
+      query McpListDeployments($appId: ID, $status: DeploymentStatus) {
         deployments(appId: $appId, status: $status) { ${DEPLOYMENT_FIELDS} }
       }
     `,
@@ -204,7 +204,7 @@ export const APPS_READ: McpToolDef[] = [
       id: z.string().describe("The deployment's id, from list_deployments."),
     }),
     query: /* GraphQL */ `
-      query McpGetDeployment($id: String!) {
+      query McpGetDeployment($id: ID!) {
         deployment(id: $id) {
           ${DEPLOYMENT_FIELDS}
           logs { ts level text }
@@ -223,8 +223,8 @@ export const APPS_READ: McpToolDef[] = [
     idempotent: true,
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      mutation McpRenderCompose($appId: String!) {
-        renderComposeStack(appId: $appId)
+      mutation McpRenderCompose($appId: ID!) {
+        renderComposeStack(id: $appId)
       }
     `,
   }),

@@ -465,7 +465,7 @@ export function AllAppsEnvManager({
           const key = `standalone:${id}`;
           remove(key);
           const res = await gqlAction<{ deleteEnv: boolean }>(
-            `mutation($id: String!) { deleteEnv(id: $id) }`,
+            `mutation($id: ID!) { deleteEnv(id: $id) }`,
             { id },
           );
           if (res.ok) router.refresh();

@@ -19,9 +19,9 @@ const SetServerTeamsInputType = builder.inputType("SetServerTeamsInput", {
   description:
     "Set which teams may target a server. allTeams: true opens it to every team (clearing specific grants); false restricts it to teamIds.",
   fields: (t) => ({
-    serverId: t.string({ required: true }),
+    serverId: t.id({ required: true }),
     allTeams: t.boolean({ required: true }),
-    teamIds: t.stringList({ required: false }),
+    teamIds: t.idList({ required: false }),
   }),
 });
 
@@ -31,7 +31,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Set the order of servers on the Servers page, the same for every admin. Servers left out keep their order after these.",
-    args: { serverIds: t.arg.stringList({ required: true }) },
+    args: { serverIds: t.arg.idList({ required: true }) },
     resolve: async (_r, { serverIds }) => {
       await reorderServers(serverIds);
       return true;
@@ -43,7 +43,7 @@ builder.mutationFields((t) => ({
     description:
       "Change a server's display name. Cosmetic: nothing dials, routes or deploys by name.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       name: t.arg.string({ required: true }),
     },
     resolve: (_r, { id, name }) => renameServer(id, name),
@@ -54,7 +54,7 @@ builder.mutationFields((t) => ({
     description:
       'Change what a server is for: "everything", "build" or "storage". Leaving "everything" is refused while the host still has apps or databases on it. A server INSTALLED as backups-only has no Docker and stays pinned to "storage" until its install command is re-run on the host. "import" is not settable and a migration source is not convertible: the install command is the way in and the way out.',
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       role: t.arg({ type: ServerRoleEnum, required: true }),
     },
     resolve: (_r, { id, role }) => setServerRole(id, role as ServerRole),
@@ -65,7 +65,7 @@ builder.mutationFields((t) => ({
     description:
       "Whether this host may compile for an app whose own build server could not be reached (the app's own server stays the last resort). Omit the flag to go back to automatic: the Deplo host builds as a fallback, no other server does. Refused on a host with no Docker of ours to build with.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       buildFallback: t.arg.boolean({ required: false }),
     },
     resolve: (_r, { id, buildFallback }) =>
@@ -77,7 +77,7 @@ builder.mutationFields((t) => ({
     description:
       "Choose which kind of address (ipv4 | ipv6), read automatically, the generated .deplo.site domains of apps on this server carry; omit the family to go back to automatic. Clears a typed address (setServerPreferredAddress). Every generated name already on the server is renamed at once, and the count of apps whose names moved is returned: each answers on its new name after its next deploy. Refused when the server has no address of that kind.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       family: t.arg({ type: AddressFamilyEnum, required: false }),
     },
     resolve: async (_r, { id, family }) =>
@@ -89,7 +89,7 @@ builder.mutationFields((t) => ({
     description:
       "Type the address the generated .deplo.site domains of apps on this server carry: any IPv4, or a public IPv6. Omit it to read it automatically again. Every generated domain already on the server moves at once; returns the count of apps whose domains moved.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       address: t.arg.string({ required: false }),
     },
     resolve: async (_r, { id, address }) =>
@@ -113,7 +113,7 @@ builder.mutationFields((t) => ({
     description:
       "Set how many deployments this server runs at once (the per-server slot count the deploy queue enforces). 1 = strict serialization. Whole number in [1, 50].",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       concurrency: t.arg.int({ required: true }),
     },
     resolve: (_r, { id, concurrency }) =>

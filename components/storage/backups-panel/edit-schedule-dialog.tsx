@@ -58,7 +58,7 @@ export function EditScheduleDialog({
     onOpenChange(false);
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: String!, $input: UpdateBackupInput!) { updateBackup(id: $id, input: $input) }`,
+        `mutation($id: ID!, $input: UpdateBackupInput!) { updateBackup(id: $id, input: $input) }`,
         {
           id: schedule.id,
           input: {

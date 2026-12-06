@@ -19,7 +19,7 @@ const CertificateUseRef = builder
     description: "A domain served with this certificate.",
     fields: (t) => ({
       domain: t.exposeString("domain"),
-      appId: t.exposeString("appId"),
+      appId: t.exposeID("appId"),
       appName: t.exposeString("appName"),
       teamName: t.exposeString("teamName"),
     }),
@@ -30,7 +30,7 @@ const CertificateRef = builder.objectRef<Certificate>("Certificate").implement({
     "A TLS certificate an instance admin uploaded. Deplo installs it on every server that serves a domain it covers, " +
     "for the teams it is shared with. Its private key has no read path at all.",
   fields: (t) => ({
-    id: t.exposeString("id"),
+    id: t.exposeID("id"),
     fingerprint: t.exposeString("fingerprint", {
       description: "Its SHA-256 fingerprint.",
     }),
@@ -55,7 +55,7 @@ const CertificateRef = builder.objectRef<Certificate>("Certificate").implement({
     allTeams: t.exposeBoolean("allTeams", {
       description: "Shared with every team; otherwise only with `teamIds`.",
     }),
-    teamIds: t.exposeStringList("teamIds"),
+    teamIds: t.exposeIDList("teamIds"),
     keptOn: t.exposeStringList("keptOn", {
       description:
         "Servers whose proxy held it before this list existed. It stays on them until it is deleted, serving whatever it served there.",
@@ -103,7 +103,7 @@ const CertificateAccessInput = builder.inputType("CertificateAccessInput", {
   description: "Which teams may serve their domains with a certificate.",
   fields: (t) => ({
     allTeams: t.boolean({ required: true }),
-    teamIds: t.stringList({ required: true }),
+    teamIds: t.idList({ required: true }),
   }),
 });
 
@@ -152,7 +152,7 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Delete an uploaded certificate. Refused, naming them, while domains still use it. Returns the whole list.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       const list = await removeCertificate(id);
       void syncCertificatesSoon();
@@ -165,7 +165,7 @@ builder.mutationFields((t) => ({
     description:
       "Choose which teams may use a certificate. Refused, naming them, when a team still has domains it serves. Returns the whole list.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       access: t.arg({ type: CertificateAccessInput, required: true }),
     },
     resolve: async (_r, { id, access }) => {

@@ -52,7 +52,7 @@ export function DatabaseConnectedApps({
     startUnlink(async () => {
       const res = await gqlAction(
         /* GraphQL */ `
-          mutation ($appId: String!, $databaseId: String!) {
+          mutation ($appId: ID!, $databaseId: ID!) {
             disconnectDatabase(appId: $appId, databaseId: $databaseId)
           }
         `,
@@ -179,11 +179,7 @@ export function DatabaseConnectedApps({
               onConnect={async (appId, key) => {
                 const res = await gqlAction(
                   /* GraphQL */ `
-                    mutation (
-                      $appId: String!
-                      $databaseId: String!
-                      $key: String!
-                    ) {
+                    mutation ($appId: ID!, $databaseId: ID!, $key: String!) {
                       connectDatabase(
                         appId: $appId
                         databaseId: $databaseId

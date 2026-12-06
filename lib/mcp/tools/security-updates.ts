@@ -94,7 +94,7 @@ export const SECURITY_UPDATES: McpToolDef[] = [
       mutation McpIgnoreSecurityUpdate(
         $appId: ID
         $databaseId: ID
-        $vulnIds: [String!]!
+        $vulnIds: [ID!]!
         $reason: String
         $days: Int
       ) {
@@ -127,7 +127,7 @@ export const SECURITY_UPDATES: McpToolDef[] = [
       mutation McpUnignoreSecurityUpdate(
         $appId: ID
         $databaseId: ID
-        $vulnIds: [String!]!
+        $vulnIds: [ID!]!
       ) {
         unignoreSecurityUpdate(
           appId: $appId

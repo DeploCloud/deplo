@@ -215,7 +215,7 @@ export function BasicAuthManager({
           const id = deleting!.id;
           remove(id);
           const res = await gqlAction<{ removeBasicAuthUser: boolean }>(
-            `mutation($id: String!) { removeBasicAuthUser(id: $id) }`,
+            `mutation($id: ID!) { removeBasicAuthUser(id: $id) }`,
             { id },
           );
           if (!res.ok) restore(id);
@@ -374,7 +374,7 @@ function BasicAuthDialog({
         const res = await gqlAction<{
           updateBasicAuthUserPassword: { id: string };
         }>(
-          `mutation($id: String!, $password: String!) {
+          `mutation($id: ID!, $password: String!) {
               updateBasicAuthUserPassword(id: $id, password: $password) { id }
             }`,
           { id: editing.id, password },
@@ -399,7 +399,7 @@ function BasicAuthDialog({
       { label: typed.username, note: "Adding credential…" },
       () =>
         gqlAction<{ addBasicAuthUser: { id: string } }>(
-          `mutation($appId: String!, $username: String!, $password: String!) {
+          `mutation($appId: ID!, $username: String!, $password: String!) {
               addBasicAuthUser(appId: $appId, username: $username, password: $password) { id }
             }`,
           { appId, username: typed.username, password: typed.password },

@@ -151,7 +151,7 @@ const SaveSharedVarInputType = builder.inputType("SaveSharedVarInput", {
     "Create (omit id) or update (provide id) one shared variable. It must be " +
     "shared with something: the team, ≥1 environment, ≥1 project, or ≥1 app.",
   fields: (t) => ({
-    id: t.string({ required: false }),
+    id: t.id({ required: false }),
     key: t.string({ required: true }),
     value: t.string({ required: true }),
     type: t.field({ type: EnvVarTypeEnum, required: true }),
@@ -169,7 +169,7 @@ const SaveSharedVarInputType = builder.inputType("SaveSharedVarInput", {
     }),
     environmentIds: t.idList({ required: true }),
     projectIds: t.idList({ required: true }),
-    appIds: t.stringList({
+    appIds: t.idList({
       required: false,
       description:
         "The per-app links, as a whole set. OMIT to leave the existing links " +
@@ -190,7 +190,7 @@ builder.queryFields((t) => ({
     authScopes: { capability: "manage_env" },
     description:
       "Every team shared variable as seen from one app, with its opt-in (link) state.",
-    args: { appId: t.arg.string({ required: true }) },
+    args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => listSharedVarsForApp(appId),
   }),
 }));
@@ -203,7 +203,7 @@ builder.mutationFields((t) => ({
       "You can’t mark this shared variable as secret with your current team role. Ask a team admin for the Manage environment variables capability.",
     description:
       "Make a variable Secret without changing its stored value or scope.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await makeSharedVarSecret(id);
       return true;
@@ -243,7 +243,7 @@ builder.mutationFields((t) => ({
     description:
       "Set or remove (null or empty) a shared variable's note, secrets included. A note is not deployed, so no app has pending changes after it.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       note: t.arg.string({ required: false }),
     },
     resolve: async (_r, { id, note }) => {
@@ -258,8 +258,8 @@ builder.mutationFields((t) => ({
       "You can’t change which Apps use this shared variable with your current team role. Ask a team admin for the Manage environment variables capability.",
     description: "Link or unlink a shared variable to one app. Returns true.",
     args: {
-      varId: t.arg.string({ required: true }),
-      appId: t.arg.string({ required: true }),
+      varId: t.arg.id({ required: true }),
+      appId: t.arg.id({ required: true }),
       linked: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { varId, appId, linked }) => {
@@ -273,7 +273,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t delete this shared variable with your current team role. Ask a team admin for the Manage environment variables capability.",
     description: "Delete a shared variable. Returns true.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await deleteSharedVar(id);
       return true;

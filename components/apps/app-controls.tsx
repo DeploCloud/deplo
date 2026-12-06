@@ -274,7 +274,7 @@ export function AppControls({
         confirmLabel="Delete app"
         successMessage="App deleted"
         deleteMutation={() =>
-          gqlAction(`mutation($id: String!) { deleteApp(id: $id) }`, {
+          gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
             id: appId,
           })
         }

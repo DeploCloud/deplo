@@ -16,7 +16,7 @@ import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { MAX_REPLICAS, REPLICAS_AGENT_MESSAGE } from "@/lib/deploy/replicas";
 
 const SET = /* GraphQL */ `
-  mutation ($id: String!, $value: Int!) {
+  mutation ($id: ID!, $value: Int!) {
     setAppReplicas(id: $id, value: $value) {
       id
     }

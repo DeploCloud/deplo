@@ -86,7 +86,7 @@ function DestinationLabel({ dest }: { dest: WizardCloneDestination }) {
 async function startGithubSignIn(installationId: string) {
   const res = await gqlAction(
     /* GraphQL */ `
-      query ($installationId: String!, $returnTo: String) {
+      query ($installationId: ID!, $returnTo: String) {
         githubSignInUrl(installationId: $installationId, returnTo: $returnTo)
       }
     `,

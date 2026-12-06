@@ -27,7 +27,7 @@ builder.queryFields((t) => ({
       'A path that is not there yet answers state "new" with an empty body ' +
       "instead of failing, so the editor can offer it as a file to write.",
     args: {
-      appId: t.arg.string({ required: true }),
+      appId: t.arg.id({ required: true }),
       path: t.arg.string({ required: true }),
     },
     resolve: (_r, { appId, path }) => readAppStorageFile(appId, path),
@@ -41,11 +41,11 @@ builder.mutationFields((t) => ({
     description:
       "Write the file a File storage entry points at. Answers its path.",
     args: {
-      appId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       path: t.arg.string({ required: true }),
       content: t.arg.string({ required: true }),
     },
-    resolve: (_r, { appId, path, content }) =>
+    resolve: (_r, { id: appId, path, content }) =>
       writeAppFile(appId, path, content),
   }),
 }));

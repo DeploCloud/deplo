@@ -36,13 +36,13 @@ import type { ConsentClientDTO } from "@/lib/data/mcp-clients";
 
 const AUTHORIZE = /* GraphQL */ `
   mutation (
-    $clientId: String!
+    $clientId: ID!
     $capabilities: [String!]
-    $teamIds: [String!]
-    $projectIds: [String!]
-    $folderIds: [String!]
-    $appIds: [String!]
-    $expectedTeamId: String
+    $teamIds: [ID!]
+    $projectIds: [ID!]
+    $folderIds: [ID!]
+    $appIds: [ID!]
+    $expectedTeamId: ID
   ) {
     authorizeMcpClient(
       clientId: $clientId

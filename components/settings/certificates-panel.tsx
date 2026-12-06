@@ -149,7 +149,7 @@ export function CertificatesPanel({
         successMessage="Certificate deleted"
         onConfirm={async () => {
           const res = await gqlAction<{ removeCertificate: CertificateRow[] }>(
-            `mutation RemoveCertificate($id: String!) { removeCertificate(id: $id) { ${FIELDS} } }`,
+            `mutation RemoveCertificate($id: ID!) { removeCertificate(id: $id) { ${FIELDS} } }`,
             { id: deleting!.id },
           );
           if (res.ok) setCertificates(res.data?.removeCertificate ?? []);
@@ -489,7 +489,7 @@ function TeamsDialog({
     if (!certificate) return;
     startTransition(async () => {
       const res = await gqlAction<{ setCertificateTeams: CertificateRow[] }>(
-        `mutation SetCertificateTeams($id: String!, $access: CertificateAccessInput!) {
+        `mutation SetCertificateTeams($id: ID!, $access: CertificateAccessInput!) {
           setCertificateTeams(id: $id, access: $access) { ${FIELDS} }
         }`,
         { id: certificate.id, access },

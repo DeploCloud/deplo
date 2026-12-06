@@ -76,7 +76,7 @@ const GitProviderRef = builder
   .implement({
     description: "A git host Deplo can connect to, other than GitHub (beta).",
     fields: (t) => ({
-      id: t.exposeString("id"),
+      id: t.exposeID("id"),
       label: t.exposeString("label"),
       defaultBaseUrl: t.exposeString("defaultBaseUrl", { nullable: true }),
       defaultUsername: t.exposeString("defaultUsername"),
@@ -136,7 +136,7 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Repositories a git connection can reach. Empty for plain git.",
-    args: { connectionId: t.arg.string({ required: true }) },
+    args: { connectionId: t.arg.id({ required: true }) },
     resolve: async (_r, { connectionId }) => {
       await assertUser();
       return listGitRepos(connectionId);
@@ -147,7 +147,7 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description: "Branch names of a repository a git connection can reach.",
     args: {
-      connectionId: t.arg.string({ required: true }),
+      connectionId: t.arg.id({ required: true }),
       fullName: t.arg.string({ required: true }),
     },
     resolve: async (_r, { connectionId, fullName }) => {
@@ -228,7 +228,7 @@ builder.mutationFields((t) => ({
       "You can’t edit this Git connection with your current team role. Ask a team admin for the Manage Git connections capability.",
     description: "Rename a git connection or rotate its token.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       input: t.arg({ type: UpdateGitConnectionInputRef, required: true }),
     },
     resolve: (_r, { id, input }) => updateGitConnection(id, input),
@@ -240,7 +240,7 @@ builder.mutationFields((t) => ({
       "You can’t test this Git connection with your current team role. Ask a team admin for the Manage Git connections capability.",
     description:
       "Ask the provider who the stored token belongs to and record the answer.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => testGitConnection(id),
   }),
   removeGitConnection: t.field({
@@ -250,7 +250,7 @@ builder.mutationFields((t) => ({
       "You can’t remove this Git connection with your current team role. Ask a team admin for the Manage Git connections capability.",
     description:
       "Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => removeGitConnection(id),
   }),
   setSuggestNewRepos: t.field({

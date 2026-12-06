@@ -71,7 +71,7 @@ builder.queryFields((t) => ({
     description:
       "What transferring this database to another team would change, and which " +
       "of the viewer's other teams could take it.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => databaseTransferInfo(id),
   }),
 }));
@@ -85,8 +85,8 @@ builder.mutationFields((t) => ({
       "It lands at that team's top level and restarts on its network; backup " +
       "schedules and cron jobs are removed. Returns true.",
     args: {
-      id: t.arg.string({ required: true }),
-      teamId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
+      teamId: t.arg.id({ required: true }),
     },
     resolve: async (_r, { id, teamId }) => {
       await transferDatabaseToTeam(id, teamId);

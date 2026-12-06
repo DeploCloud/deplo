@@ -102,7 +102,7 @@ const InstanceSettingsRef = builder
         description:
           "The running build as the update log names it: v1.2.3, or v1.2.3 (dev abc1234) when developer mode built it.",
       }),
-      deploHostId: t.exposeString("deploHostId", { nullable: true }),
+      deploHostId: t.exposeID("deploHostId", { nullable: true }),
       deploHostName: t.exposeString("deploHostName", { nullable: true }),
     }),
   });
@@ -183,7 +183,7 @@ const UsageReportPreviewRef = builder
       json: t.exposeString("json", {
         description: "The whole document, pretty-printed JSON.",
       }),
-      instanceId: t.exposeString("instanceId", {
+      instanceId: t.exposeID("instanceId", {
         nullable: true,
         description:
           "The random id the reports are keyed by - quote it to ask Deplo to erase them. Null until the first send mints one; turning the switch off clears it and the next on mints a fresh one.",

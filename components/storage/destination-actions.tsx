@@ -106,7 +106,7 @@ export function useDestinationActions({
         const data = await gql<{
           testDestination: { report: S3TestReportView };
         }>(
-          `mutation ($id: String!) { testDestination(id: $id) { report { ${S3_TEST_REPORT_FIELDS} } } }`,
+          `mutation ($id: ID!) { testDestination(id: $id) { report { ${S3_TEST_REPORT_FIELDS} } } }`,
           { id: dest.id },
         );
         const report = data.testDestination.report;
@@ -150,7 +150,7 @@ export function useDestinationActions({
     if (!confirmOpen) return;
     let cancelled = false;
     gql<{ destinationRemovalImpact: RemovalImpact }>(
-      `query ($id: String!) {
+      `query ($id: ID!) {
         destinationRemovalImpact(id: $id) { schedules runs artifacts }
       }`,
       { id: dest.id },
@@ -300,7 +300,7 @@ export function useDestinationActions({
         onConfirm={async () => {
           hide();
           const res = await gqlAction(
-            `mutation ($id: String!, $deleteArtifacts: Boolean) {
+            `mutation ($id: ID!, $deleteArtifacts: Boolean) {
               deleteDestination(id: $id, deleteArtifacts: $deleteArtifacts)
             }`,
             { id: dest.id, deleteArtifacts: alsoDeleteFiles },

@@ -140,11 +140,10 @@ export const ORGANIZATION: McpToolDef[] = [
         $isProject: Boolean!
         $isEnvironment: Boolean!
       ) {
-        moveAppToFolder(appId: $appId, folderId: $folderId)
-          @include(if: $isFolder)
-        moveAppToProject(appId: $appId, projectId: $projectId)
+        moveAppToFolder(id: $appId, folderId: $folderId) @include(if: $isFolder)
+        moveAppToProject(id: $appId, projectId: $projectId)
           @include(if: $isProject)
-        moveAppToEnvironment(appId: $appId, environmentId: $environmentId)
+        moveAppToEnvironment(id: $appId, environmentId: $environmentId)
           @include(if: $isEnvironment)
       }
     `,

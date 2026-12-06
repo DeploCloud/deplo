@@ -52,7 +52,7 @@ export function AgentUpdateStatus({
           const data = await gql<{
             server: { agentUpdate: AgentUpdateDTO | null } | null;
           }>(
-            /* GraphQL */ `query AgentUpdate($id: String!) { server(id: $id) { agentUpdate { ${FIELDS} } } }`,
+            /* GraphQL */ `query AgentUpdate($id: ID!) { server(id: $id) { agentUpdate { ${FIELDS} } } }`,
             { id: serverId },
           );
           const value = data.server?.agentUpdate ?? null;
@@ -68,7 +68,7 @@ export function AgentUpdateStatus({
   function retry() {
     startTransition(async () => {
       const res = await gqlAction<{ retryServerAgentUpdate: AgentUpdateDTO }>(
-        /* GraphQL */ `mutation RetryServerAgentUpdate($id: String!) { retryServerAgentUpdate(id: $id) { ${FIELDS} } }`,
+        /* GraphQL */ `mutation RetryServerAgentUpdate($id: ID!) { retryServerAgentUpdate(id: $id) { ${FIELDS} } }`,
         { id: serverId },
       );
       if (!res.ok) {

@@ -105,7 +105,7 @@ export function MyAgents({ agents }: { agents: MyMcpAgentDTO[] }) {
           remove(id);
           const res = await gqlAction(
             /* GraphQL */ `
-              mutation RemoveMcpAgent($id: String!) {
+              mutation RemoveMcpAgent($id: ID!) {
                 revokeToken(id: $id)
               }
             `,

@@ -37,7 +37,7 @@ export function FullComposeDialog({ appId }: { appId: string }) {
     setLoading(true);
     setError(null);
     gqlAction(
-      `mutation($appId: String!) { renderComposeStack(appId: $appId) }`,
+      `mutation($appId: ID!) { renderComposeStack(id: $appId) }`,
       { appId },
       (d: { renderComposeStack: string | null }) => d.renderComposeStack,
     )

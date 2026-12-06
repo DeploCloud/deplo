@@ -64,7 +64,7 @@ export function EnvVarEditForm({
       // The rename goes first: it is keyed by id, so it cannot clash with the upsert below.
       if (renamed) {
         const r = await gqlAction<{ renameEnv: { id: string } }>(
-          `mutation($id: String!, $newKey: String!) {
+          `mutation($id: ID!, $newKey: String!) {
             renameEnv(id: $id, newKey: $newKey) { id }
           }`,
           { id: editing.id, newKey: trimmedKey },
@@ -78,7 +78,7 @@ export function EnvVarEditForm({
       // A note on its own goes through setEnvNote, which leaves "Updated by" and pending changes alone.
       if (noteChanged && !valueChanged) {
         const n = await gqlAction<{ setEnvNote: { id: string } }>(
-          `mutation($id: String!, $note: String) {
+          `mutation($id: ID!, $note: String) {
             setEnvNote(id: $id, note: $note) { id }
           }`,
           { id: editing.id, note: cleanNote(note) },

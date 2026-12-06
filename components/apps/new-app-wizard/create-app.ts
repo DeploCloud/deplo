@@ -325,7 +325,7 @@ export async function submitCreatedApp(
       return;
     }
     const dep = await gqlAction(
-      `mutation($appId: String!) { redeploy(appId: $appId) { id } }`,
+      `mutation($appId: ID!) { redeploy(id: $appId) { id } }`,
       { appId: app.id },
       (d: { redeploy: { id: string } }) => d.redeploy,
     );

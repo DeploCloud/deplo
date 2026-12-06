@@ -46,10 +46,10 @@ export function BackUpNow({
     onOpenChange(false);
     const mutation =
       target.kind === "app"
-        ? `mutation($id: String!, $destinationId: String!) {
-             runAppBackup(appId: $id, destinationId: $destinationId)
+        ? `mutation($id: ID!, $destinationId: ID!) {
+             runAppBackup(id: $id, destinationId: $destinationId)
            }`
-        : `mutation($id: String!, $destinationId: String!) {
+        : `mutation($id: ID!, $destinationId: ID!) {
              runDatabaseBackup(databaseId: $id, destinationId: $destinationId)
            }`;
     onStart(destinationId, () =>

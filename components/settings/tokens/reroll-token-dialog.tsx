@@ -79,7 +79,7 @@ export function RerollTokenDialog({
           { rotateToken: { raw: string } },
           { raw: string }
         >(
-          `mutation($id: String!, $expiresAt: String) { rotateToken(id: $id, expiresAt: $expiresAt) { raw } }`,
+          `mutation($id: ID!, $expiresAt: String) { rotateToken(id: $id, expiresAt: $expiresAt) { raw } }`,
           { id: tokenId, expiresAt: expiresAtFor(expiry) },
           (d) => d.rotateToken,
         );

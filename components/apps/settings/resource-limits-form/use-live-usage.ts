@@ -42,7 +42,7 @@ export function useLiveUsage({
     const read = async () => {
       if (document.visibilityState === "hidden") return;
       const res = await gqlAction<Record<string, UsageSample[]>, UsageSample[]>(
-        `query($id: String!) {
+        `query($id: ID!) {
            ${historyField}(${idArg}: $id) { ts online cpu memUsed running }
          }`,
         { id },

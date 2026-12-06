@@ -31,7 +31,7 @@ const UPDATE_SOURCE_INPUT = z.object({
 });
 
 export const UPDATE_SOURCE = /* GraphQL */ `
-  mutation McpUpdateAppSource($id: String!, $input: UpdateSourceInput!) {
+  mutation McpUpdateAppSource($id: ID!, $input: UpdateSourceInput!) {
     updateAppSource(id: $id, input: $input) { ${APP_FIELDS} }
   }
 `;
@@ -229,7 +229,7 @@ export const APPS_CONFIG: McpToolDef[] = [
     destructive: true,
     input: z.object({ appId, serverId: z.string() }),
     query: /* GraphQL */ `
-      mutation McpMoveAppToServer($id: String!, $serverId: String!) {
+      mutation McpMoveAppToServer($id: ID!, $serverId: ID!) {
         moveAppToServer(id: $id, serverId: $serverId) { ${APP_FIELDS} }
       }
     `,
@@ -248,7 +248,7 @@ export const APPS_CONFIG: McpToolDef[] = [
       compose: z.string().describe("The complete compose YAML, not a diff."),
     }),
     query: /* GraphQL */ `
-      mutation McpUpdateAppCompose($id: String!, $input: UpdateSourceInput!) {
+      mutation McpUpdateAppCompose($id: ID!, $input: UpdateSourceInput!) {
         updateAppSource(id: $id, input: $input) { ${APP_FIELDS} }
       }
     `,
@@ -293,7 +293,7 @@ export const APPS_CONFIG: McpToolDef[] = [
     }),
     variables: (a) => ({ id: a.appId, volumes: a.volumes }),
     query: /* GraphQL */ `
-      mutation McpSetAppVolumes($id: String!, $volumes: [VolumeInput!]!) {
+      mutation McpSetAppVolumes($id: ID!, $volumes: [VolumeInput!]!) {
         setAppVolumes(id: $id, volumes: $volumes) { ${APP_FIELDS} }
       }
     `,
@@ -308,7 +308,7 @@ export const APPS_CONFIG: McpToolDef[] = [
     destructive: true,
     input: z.object({ appId }),
     query: /* GraphQL */ `
-      mutation McpDeleteApp($id: String!) {
+      mutation McpDeleteApp($id: ID!) {
         deleteApp(id: $id)
       }
     `,

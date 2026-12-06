@@ -23,7 +23,7 @@ export interface ServerDiskUsage {
   workloads: DiskWorkload[];
   /** What a cleanup would free now; null when the server could not say. */
   cleanableBytes: number | null;
-  measuredAt: number;
+  measuredAt: string;
 }
 
 // Measuring walks every volume on the disk, so one answer serves every viewer for a while.
@@ -105,7 +105,7 @@ async function measure(serverId: string): Promise<ServerDiskUsage | null> {
       .filter((w) => w.bytes > 0)
       .sort((a, b) => b.bytes - a.bytes),
     cleanableBytes: await cleanableBytes(serverId),
-    measuredAt: Date.now(),
+    measuredAt: new Date().toISOString(),
   };
 }
 

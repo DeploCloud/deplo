@@ -101,7 +101,7 @@ builder.queryFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "What keeps this server from being removed, so it can be fixed before removeServer refuses. Instance admins only.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => serverRemovalBlockers(id),
   }),
 }));
@@ -113,10 +113,10 @@ builder.mutationFields((t) => ({
     description:
       'Move one App or database (`kind`: "app" or "database") off a server being removed, to a server its team can use. It stays its team\'s, and the move is recorded in that team\'s Activity. Returns true.',
     args: {
-      serverId: t.arg.string({ required: true }),
+      serverId: t.arg.id({ required: true }),
       kind: t.arg({ type: WorkloadKindEnum, required: true }),
-      id: t.arg.string({ required: true }),
-      toServerId: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
+      toServerId: t.arg.id({ required: true }),
     },
     resolve: async (_r, { serverId, kind, id, toServerId }) => {
       await moveOffServer(serverId, kind, id, toServerId);
@@ -129,8 +129,8 @@ builder.mutationFields((t) => ({
     description:
       "Remove a backup destination kept on a server being removed, with its schedules and restore points, for whichever team owns it. With `deleteArtifacts` the backup files go too. Returns true.",
     args: {
-      serverId: t.arg.string({ required: true }),
-      id: t.arg.string({ required: true }),
+      serverId: t.arg.id({ required: true }),
+      id: t.arg.id({ required: true }),
       deleteArtifacts: t.arg.boolean({ required: false }),
     },
     resolve: async (_r, { serverId, id, deleteArtifacts }) => {

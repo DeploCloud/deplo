@@ -64,7 +64,7 @@ export function RestoreRunsDialog({
     const controller = new AbortController();
     const arg = targetKind === "app" ? "appId" : "databaseId";
     gql<{ backupRuns: BackupRunLite[] }>(
-      `query($id: String) {
+      `query($id: ID) {
         backupRuns(${arg}: $id) {
           id status sizeBytes startedAt error verified
         }
@@ -224,7 +224,7 @@ function RestoreRunRow({
           consequence={`The ${targetKind} is taken offline while it restores, and its current state is not recoverable.`}
           onConfirm={async () => {
             const res = await gqlAction(
-              `mutation($runId: String!) { restoreBackup(runId: $runId) }`,
+              `mutation($runId: ID!) { restoreBackup(runId: $runId) }`,
               { runId: run.id },
             );
             if (res.ok) onRestored();

@@ -104,7 +104,7 @@ export function ConnectDnsDialog({
           $provider: DnsProviderKind!
           $zone: String!
           $apiToken: String!
-          $teamIds: [String!]!
+          $teamIds: [ID!]!
           $shared: Boolean!
         ) {
           saveDnsProvider(

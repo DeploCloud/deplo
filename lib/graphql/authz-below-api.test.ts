@@ -166,7 +166,7 @@ const CASES: { name: string; doc: string; cap: Capability | null }[] = [
   },
   {
     name: "moveAppToFolder",
-    doc: `mutation { moveAppToFolder(appId: "${APP_ROOT}", folderId: null) }`,
+    doc: `mutation { moveAppToFolder(id: "${APP_ROOT}", folderId: null) }`,
     cap: "move_apps",
   },
   {

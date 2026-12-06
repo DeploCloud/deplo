@@ -48,7 +48,7 @@ export function AppServerCard({
       successMessage={`Moving ${name}`}
       move={(to) =>
         gqlAction(
-          `mutation($id: String!, $serverId: String!) { moveAppToServer(id: $id, serverId: $serverId) { id } }`,
+          `mutation($id: ID!, $serverId: ID!) { moveAppToServer(id: $id, serverId: $serverId) { id } }`,
           { id: appId, serverId: to },
         )
       }
@@ -76,7 +76,7 @@ export function DatabaseServerCard({
       successMessage="Database moved"
       move={(to) =>
         gqlAction(
-          `mutation($id: String!, $input: UpdateDatabaseInput!) { updateDatabase(id: $id, input: $input) { id } }`,
+          `mutation($id: ID!, $input: UpdateDatabaseInput!) { updateDatabase(id: $id, input: $input) { id } }`,
           {
             id: db.id,
             input: {

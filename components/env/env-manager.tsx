@@ -112,7 +112,7 @@ export function EnvManager({
     setDismissed((prev) => new Set(prev).add(id));
     void (async () => {
       const res = await gqlAction(
-        `mutation($id: String!) { dismissEnvExampleKey(id: $id) }`,
+        `mutation($id: ID!) { dismissEnvExampleKey(id: $id) }`,
         { id },
       );
       if (res.ok) {
@@ -143,8 +143,8 @@ export function EnvManager({
       autoLinked: AutoLinked[];
     };
     const res = await gqlAction<{ addEnv: AddResult }, AddResult>(
-      `mutation($appId: String!, $entries: [EnvEntryInput!]!) {
-          addEnv(appId: $appId, entries: $entries) {
+      `mutation($appId: ID!, $entries: [EnvEntryInput!]!) {
+          addEnv(id: $appId, entries: $entries) {
             added skippedSecrets autoLinked { key database }
           }
         }`,
@@ -422,7 +422,7 @@ export function EnvManager({
           const key = `standalone:${id}`;
           remove(key);
           const res = await gqlAction<{ deleteEnv: boolean }>(
-            `mutation($id: String!) { deleteEnv(id: $id) }`,
+            `mutation($id: ID!) { deleteEnv(id: $id) }`,
             { id },
           );
           if (res.ok) router.refresh();

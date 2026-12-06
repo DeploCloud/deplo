@@ -16,7 +16,7 @@ import type { DatabaseType } from "@/lib/types/database";
 import { cn, friendlyBytes } from "@/lib/utils";
 
 const QUERY = /* GraphQL */ `
-  query MonitoringDiskUsage($serverId: String!) {
+  query MonitoringDiskUsage($serverId: ID!) {
     serverDiskUsage(serverId: $serverId) {
       cleanableBytes
       measuredAt
@@ -37,7 +37,7 @@ const QUERY = /* GraphQL */ `
 type Usage = {
   workloads: DiskWorkloadRow[];
   cleanableBytes: number | null;
-  measuredAt: number;
+  measuredAt: string;
 };
 
 const POLL_MS = 60_000;
@@ -115,8 +115,8 @@ export function DiskBreakdown({
   );
 }
 
-function measuredLine(at: number): string {
-  const min = Math.round((Date.now() - at) / 60_000);
+function measuredLine(at: string): string {
+  const min = Math.round((Date.now() - Date.parse(at)) / 60_000);
   return min < 1 ? "Measured just now." : `Measured ${min} min ago.`;
 }
 

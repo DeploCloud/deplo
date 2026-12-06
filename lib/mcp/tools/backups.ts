@@ -47,7 +47,7 @@ export const BACKUPS: McpToolDef[] = [
       ...page,
     }),
     query: /* GraphQL */ `
-      query McpListBackupRuns($appId: String, $databaseId: String) {
+      query McpListBackupRuns($appId: ID, $databaseId: ID) {
         backupRuns(appId: $appId, databaseId: $databaseId) {
           id
           backupId
@@ -95,13 +95,13 @@ export const BACKUPS: McpToolDef[] = [
     },
     query: /* GraphQL */ `
       mutation McpRunBackup(
-        $id: String!
-        $destinationId: String!
+        $id: ID!
+        $destinationId: ID!
         $isApp: Boolean!
         $isDatabase: Boolean!
         $isSchedule: Boolean!
       ) {
-        runAppBackup(appId: $id, destinationId: $destinationId)
+        runAppBackup(id: $id, destinationId: $destinationId)
           @include(if: $isApp)
         runDatabaseBackup(databaseId: $id, destinationId: $destinationId)
           @include(if: $isDatabase)
@@ -121,7 +121,7 @@ export const BACKUPS: McpToolDef[] = [
       runId: z.string().describe("The backup run's id, from list_backup_runs."),
     }),
     query: /* GraphQL */ `
-      mutation McpRestoreBackup($runId: String!) {
+      mutation McpRestoreBackup($runId: ID!) {
         restoreBackup(runId: $runId)
       }
     `,
@@ -235,7 +235,7 @@ export const BACKUP_SCHEDULES: McpToolDef[] = [
     },
     query: /* GraphQL */ `
       mutation McpSetBackupSchedule(
-        $id: String!
+        $id: ID!
         $enabled: Boolean!
         $create: CreateBackupInput!
         $update: UpdateBackupInput!
@@ -259,7 +259,7 @@ export const BACKUP_SCHEDULES: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: z.string().describe("From list_backups.") }),
     query: /* GraphQL */ `
-      mutation McpDeleteBackupSchedule($id: String!) {
+      mutation McpDeleteBackupSchedule($id: ID!) {
         deleteBackup(id: $id)
       }
     `,
@@ -275,7 +275,7 @@ export const BACKUPS_ADMIN: McpToolDef[] = [
     requires: "manage_backups",
     input: z.object({ runId: z.string().describe("From list_backup_runs.") }),
     query: /* GraphQL */ `
-      mutation McpCancelBackupRun($runId: String!) {
+      mutation McpCancelBackupRun($runId: ID!) {
         cancelBackupRun(runId: $runId)
       }
     `,
@@ -289,7 +289,7 @@ export const BACKUPS_ADMIN: McpToolDef[] = [
     destructive: true,
     input: z.object({ runId: z.string().describe("From list_backup_runs.") }),
     query: /* GraphQL */ `
-      mutation McpDeleteBackupRun($runId: String!) {
+      mutation McpDeleteBackupRun($runId: ID!) {
         deleteBackupRun(runId: $runId)
       }
     `,
@@ -307,7 +307,7 @@ export const BACKUPS_ADMIN: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       mutation McpDeleteBackupArtifacts(
-        $targetId: String!
+        $targetId: ID!
         $targetKind: BackupTargetKind!
       ) {
         deleteBackupArtifacts(targetId: $targetId, targetKind: $targetKind)
@@ -404,7 +404,7 @@ export const DESTINATIONS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: z.string().describe("From list_destinations.") }),
     query: /* GraphQL */ `
-      mutation McpTestDestination($id: String!) {
+      mutation McpTestDestination($id: ID!) {
         testDestination(id: $id) {
           destination { ${DESTINATION_FIELDS} }
         }
@@ -424,7 +424,7 @@ export const DESTINATIONS: McpToolDef[] = [
       deleteArtifacts: z.boolean().optional(),
     }),
     query: /* GraphQL */ `
-      mutation McpDeleteDestination($id: String!, $deleteArtifacts: Boolean) {
+      mutation McpDeleteDestination($id: ID!, $deleteArtifacts: Boolean) {
         deleteDestination(id: $id, deleteArtifacts: $deleteArtifacts)
       }
     `,

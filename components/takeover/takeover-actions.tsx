@@ -25,7 +25,7 @@ const STATUS = /* GraphQL */ `
 
 const TAKE_PORTS = /* GraphQL */ `
   mutation RequestTakeover(
-    $runId: String
+    $runId: ID
     $noOtherTeams: Boolean
     $discardData: Boolean
     $acceptDataLoss: Boolean

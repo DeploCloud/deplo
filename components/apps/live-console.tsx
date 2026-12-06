@@ -22,7 +22,7 @@ type ConsoleInfo = {
 };
 
 const CONSOLE_INFO_QUERY = /* GraphQL */ `
-  query ConsoleInfo($appId: String!) {
+  query ConsoleInfo($appId: ID!) {
     consoleInfo(appId: $appId) {
       containerName
       running

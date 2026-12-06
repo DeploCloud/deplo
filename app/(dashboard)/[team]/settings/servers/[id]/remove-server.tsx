@@ -47,7 +47,7 @@ export function RemoveServerFlow({
       const res = await gqlAction<{
         removeServer: { uninstallCommand: string; warning: string | null };
       }>(
-        `mutation RemoveServer($id: String!) {
+        `mutation RemoveServer($id: ID!) {
           removeServer(id: $id) { uninstallCommand warning }
         }`,
         { id: server.id },

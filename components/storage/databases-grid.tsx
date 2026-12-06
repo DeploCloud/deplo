@@ -330,19 +330,19 @@ export function DatabasesGrid({
             canDelete={canDelete}
             onStart={() =>
               void bulkRun(
-                `mutation($id: String!) { setDatabaseRunning(id: $id, running: true) { id } }`,
+                `mutation($id: ID!) { setDatabaseRunning(id: $id, running: true) { id } }`,
                 `${selectionNoun} started`,
               )
             }
             onStop={() =>
               void bulkRun(
-                `mutation($id: String!) { setDatabaseRunning(id: $id, running: false) { id } }`,
+                `mutation($id: ID!) { setDatabaseRunning(id: $id, running: false) { id } }`,
                 `${selectionNoun} stopped`,
               )
             }
             onRestart={() =>
               void bulkRun(
-                `mutation($id: String!) { restartDatabase(id: $id) { id } }`,
+                `mutation($id: ID!) { restartDatabase(id: $id) { id } }`,
                 `${selectionNoun} restarted`,
               )
             }
@@ -363,7 +363,7 @@ export function DatabasesGrid({
   );
 }
 
-const DELETE_DATABASE = `mutation($id: String!) { deleteDatabase(id: $id) }`;
+const DELETE_DATABASE = `mutation($id: ID!) { deleteDatabase(id: $id) }`;
 
 function DatabaseBulkActions({
   canControl,

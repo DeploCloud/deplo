@@ -91,7 +91,7 @@ export function GitPanel({
   async function test(conn: GitConnectionDTO) {
     setTestingId(conn.id);
     const res = await gqlAction(
-      `mutation ($id: String!) { testGitConnection(id: $id) { id health } }`,
+      `mutation ($id: ID!) { testGitConnection(id: $id) { id health } }`,
       { id: conn.id },
     );
     setTestingId(null);
@@ -207,7 +207,7 @@ export function GitPanel({
           const id = deletingApp!.id;
           hideApp(id);
           const res = await gqlAction(
-            `mutation ($id: String!) { removeGithubApp(id: $id) }`,
+            `mutation ($id: ID!) { removeGithubApp(id: $id) }`,
             { id },
           );
           if (!res.ok) restoreApp(id);
@@ -243,7 +243,7 @@ export function GitPanel({
           const id = deleting!.id;
           hideConn(id);
           const res = await gqlAction(
-            `mutation ($id: String!) { removeGitConnection(id: $id) }`,
+            `mutation ($id: ID!) { removeGitConnection(id: $id) }`,
             { id },
           );
           if (!res.ok) restoreConn(id);
@@ -520,7 +520,7 @@ function EditDialog({
     if (pending) return;
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation ($id: String!, $input: UpdateGitConnectionInput!) {
+        `mutation ($id: ID!, $input: UpdateGitConnectionInput!) {
           updateGitConnection(id: $id, input: $input) { id }
         }`,
         {

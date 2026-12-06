@@ -96,7 +96,7 @@ export function AddDomain({
         gqlAction<{
           addDomain: { id: string; status: string };
         }>(
-          `mutation AddDomain($appId: String!, $name: String!, $config: DomainConfigInput) {
+          `mutation AddDomain($appId: ID!, $name: String!, $config: DomainConfigInput) {
           addDomain(appId: $appId, name: $name, config: $config) { id status }
         }`,
           {

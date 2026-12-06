@@ -28,7 +28,7 @@ export async function downloadRecoveryKey(id: string): Promise<boolean> {
         where: string;
       };
     }>(
-      `mutation ($id: String!) {
+      `mutation ($id: ID!) {
         destinationRecoveryKey(id: $id) { name recipient identity where }
       }`,
       { id },

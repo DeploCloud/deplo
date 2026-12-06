@@ -25,7 +25,7 @@ export function BuildCachePanel({
     anchor: "build-cache",
     save: (value) =>
       gqlAction(
-        `mutation($id: String!, $value: Boolean!) { updateAppBuild(id: $id, build: { buildCache: $value }) { id } }`,
+        `mutation($id: ID!, $value: Boolean!) { updateAppBuild(id: $id, build: { buildCache: $value }) { id } }`,
         { id: appId, value },
       ),
   });
@@ -36,7 +36,7 @@ export function BuildCachePanel({
   function clear() {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: String!) { clearAppBuildCache(id: $id) { id } }`,
+        `mutation($id: ID!) { clearAppBuildCache(id: $id) { id } }`,
         { id: appId },
       );
       if (res.ok) {

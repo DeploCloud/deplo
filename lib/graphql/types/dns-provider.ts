@@ -121,7 +121,7 @@ builder.mutationFields((t) => ({
       provider: t.arg({ type: DnsProviderKindEnum, required: true }),
       zone: t.arg.string({ required: true }),
       apiToken: t.arg.string({ required: true }),
-      teamIds: t.arg.stringList({ required: true }),
+      teamIds: t.arg.idList({ required: true }),
       shared: t.arg.boolean({ required: true }),
     },
     resolve: (_r, args) => saveDnsProvider(args),
@@ -133,8 +133,8 @@ builder.mutationFields((t) => ({
       "Change which teams may use a connected domain, who in them, and, when " +
       "`apiToken` is given, the API token it uses.",
     args: {
-      id: t.arg.string({ required: true }),
-      teamIds: t.arg.stringList({ required: true }),
+      id: t.arg.id({ required: true }),
+      teamIds: t.arg.idList({ required: true }),
       shared: t.arg.boolean({ required: true }),
       apiToken: t.arg.string({ required: false }),
     },
@@ -149,7 +149,7 @@ builder.mutationFields((t) => ({
       "Cloudflare Tunnel connectors stop. Its tunnels and records stay, so " +
       "connecting the same domain again serves them at once. Returns what Deplo " +
       "could not stop, or null.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => removeDnsProvider(id),
   }),
 }));

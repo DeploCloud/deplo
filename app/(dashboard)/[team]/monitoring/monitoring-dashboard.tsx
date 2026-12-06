@@ -140,7 +140,7 @@ export function MonitoringDashboard({
           { serverMetricsHistory: ServerMetrics[]; fleetMetrics: FleetRow[] },
           { history: ServerMetrics[]; fleet: FleetRow[] }
         >(
-          `query MonitoringTick($serverId: String!) {
+          `query MonitoringTick($serverId: ID!) {
             serverMetricsHistory(serverId: $serverId) { ${SERVER_FIELDS} }
             fleetMetrics { ${FLEET_FIELDS} }
           }`,

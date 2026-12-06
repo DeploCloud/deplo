@@ -18,7 +18,7 @@ const PasskeyRef = builder.objectRef<PasskeyDTO>("Passkey").implement({
   description:
     "A WebAuthn credential on this account. Carries no key material: the public key and the credential id stay server-side.",
   fields: (t) => ({
-    id: t.exposeString("id"),
+    id: t.exposeID("id"),
     name: t.exposeString("name", {
       description: 'The label shown in the list, e.g. "Chrome on macOS".',
     }),
@@ -67,7 +67,7 @@ builder.mutationFields((t) => ({
     description:
       "Relabel a passkey. A label is not a credential, so no password.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       name: t.arg.string({ required: true }),
     },
     resolve: async (_r, { id, name }) => {
@@ -81,7 +81,7 @@ builder.mutationFields((t) => ({
     description:
       "Remove a passkey. Requires the account password, and refuses the last one while a team's two-factor policy rests on it.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       password: t.arg.string({ required: true }),
     },
     resolve: async (_r, { id, password }) => {

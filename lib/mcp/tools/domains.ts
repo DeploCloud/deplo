@@ -30,7 +30,7 @@ export const DOMAINS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ appId: appId.optional() }),
     query: /* GraphQL */ `
-      query McpListDomains($appId: String) { domains(appId: $appId) { ${DOMAIN_FIELDS} } }
+      query McpListDomains($appId: ID) { domains(appId: $appId) { ${DOMAIN_FIELDS} } }
     `,
   }),
   tool({
@@ -83,7 +83,7 @@ export const DOMAINS: McpToolDef[] = [
         ),
     }),
     query: /* GraphQL */ `
-      mutation McpAddDomain($appId: String!, $name: String!, $config: DomainConfigInput) {
+      mutation McpAddDomain($appId: ID!, $name: String!, $config: DomainConfigInput) {
         addDomain(appId: $appId, name: $name, config: $config) { ${DOMAIN_FIELDS} }
       }
     `,
@@ -134,7 +134,7 @@ export const DOMAINS: McpToolDef[] = [
         ),
     }),
     query: /* GraphQL */ `
-      mutation McpUpdateDomain($id: String!, $patch: DomainPatchInput!) {
+      mutation McpUpdateDomain($id: ID!, $patch: DomainPatchInput!) {
         updateDomain(id: $id, patch: $patch) { ${DOMAIN_FIELDS} }
       }
     `,
@@ -160,7 +160,7 @@ export const DOMAINS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: z.string().describe("The domain's id.") }),
     query: /* GraphQL */ `
-      mutation McpVerifyDomain($id: String!) { verifyDomain(id: $id) { ${DOMAIN_FIELDS} } }
+      mutation McpVerifyDomain($id: ID!) { verifyDomain(id: $id) { ${DOMAIN_FIELDS} } }
     `,
   }),
   tool({
@@ -173,7 +173,7 @@ export const DOMAINS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: z.string().describe("The domain's id.") }),
     query: /* GraphQL */ `
-      mutation McpSetPrimaryDomain($id: String!) {
+      mutation McpSetPrimaryDomain($id: ID!) {
         setPrimaryDomain(id: $id)
       }
     `,
@@ -187,7 +187,7 @@ export const DOMAINS: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: z.string().describe("The domain's id.") }),
     query: /* GraphQL */ `
-      mutation McpRemoveDomain($id: String!) {
+      mutation McpRemoveDomain($id: ID!) {
         removeDomain(id: $id)
       }
     `,

@@ -33,7 +33,7 @@ export function BasicAuthPasswordCell({
     if (pending) return;
     setPending(true);
     const res = await gqlAction<{ revealBasicAuthPassword: string }, string>(
-      `mutation($id: String!) { revealBasicAuthPassword(id: $id) }`,
+      `mutation($id: ID!) { revealBasicAuthPassword(id: $id) }`,
       { id },
       (d) => d.revealBasicAuthPassword,
     );

@@ -13,7 +13,7 @@ export function pendingBulkItem(item: EnvExampleKeyDTO): BulkEnvItem {
     value: item.example ?? "",
     note: item.note,
     remove: () =>
-      gqlAction(`mutation($id: String!) { dismissEnvExampleKey(id: $id) }`, {
+      gqlAction(`mutation($id: ID!) { dismissEnvExampleKey(id: $id) }`, {
         id: item.id,
       }),
   };
@@ -29,13 +29,13 @@ export function standaloneBulkItem(
     id,
     scope,
     remove: () =>
-      gqlAction(`mutation($id: String!) { deleteEnv(id: $id) }`, {
+      gqlAction(`mutation($id: ID!) { deleteEnv(id: $id) }`, {
         id: row.id,
       }),
     makeSecret:
       row.type === "plain" && !row.masked
         ? () =>
-            gqlAction(`mutation($id: String!) { makeEnvSecret(id: $id) }`, {
+            gqlAction(`mutation($id: ID!) { makeEnvSecret(id: $id) }`, {
               id: row.id,
             })
         : undefined,
@@ -47,17 +47,16 @@ export function sharedBulkItem(row: SharedVarDTO, id = row.id): BulkEnvItem {
     ...row,
     id,
     remove: () =>
-      gqlAction(`mutation($id: String!) { deleteSharedVar(id: $id) }`, {
+      gqlAction(`mutation($id: ID!) { deleteSharedVar(id: $id) }`, {
         id: row.id,
       }),
     secretId: row.id,
     makeSecret:
       row.type === "plain" && !row.masked
         ? () =>
-            gqlAction(
-              `mutation($id: String!) { makeSharedVarSecret(id: $id) }`,
-              { id: row.id },
-            )
+            gqlAction(`mutation($id: ID!) { makeSharedVarSecret(id: $id) }`, {
+              id: row.id,
+            })
         : undefined,
   };
 }
@@ -81,7 +80,7 @@ export function unlinkBulkItem(
     type: row.masked ? "secret" : "plain",
     remove: () =>
       gqlAction(
-        `mutation($varId: String!, $appId: String!, $linked: Boolean!) {
+        `mutation($varId: ID!, $appId: ID!, $linked: Boolean!) {
           setSharedVarAppLink(varId: $varId, appId: $appId, linked: $linked)
         }`,
         { varId: row.id, appId, linked: false },

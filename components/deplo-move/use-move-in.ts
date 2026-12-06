@@ -55,7 +55,7 @@ const CONNECT_DEPLO_MOVE = /* GraphQL */ `
 `;
 
 const START_DEPLO_MOVE = /* GraphQL */ `
-  mutation StartDeploMove($id: String!, $map: [DeploMoveServerMapInput!]) {
+  mutation StartDeploMove($id: ID!, $map: [DeploMoveServerMapInput!]) {
     startDeploMove(id: $id, map: $map) {
       id
       state

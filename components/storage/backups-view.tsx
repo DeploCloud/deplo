@@ -330,7 +330,7 @@ export function BackupsView({
         confirmLabel={`Delete ${selectionCount === 1 ? "schedule" : "schedules"}`}
         onConfirm={() =>
           bulkRun(
-            `mutation($id: String!) { deleteBackup(id: $id) }`,
+            `mutation($id: ID!) { deleteBackup(id: $id) }`,
             (id) => ({ id }),
             `${selectionNoun} deleted`,
           )
@@ -340,6 +340,6 @@ export function BackupsView({
   );
 }
 
-const TOGGLE_BACKUP = `mutation($id: String!, $enabled: Boolean!) {
+const TOGGLE_BACKUP = `mutation($id: ID!, $enabled: Boolean!) {
   toggleBackup(id: $id, enabled: $enabled)
 }`;

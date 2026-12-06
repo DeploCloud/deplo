@@ -164,7 +164,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.name),
     variables: (a) => ({ id: a.appId, name: a.name }),
     query: /* GraphQL */ `
-      mutation McpRenameApp($id: String!, $name: String!) {
+      mutation McpRenameApp($id: ID!, $name: String!) {
         renameApp(id: $id, name: $name) {
           id
           slug
@@ -178,7 +178,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.build),
     variables: (a) => ({ id: a.appId, build: a.build }),
     query: /* GraphQL */ `
-      mutation McpUpdateAppBuild($id: String!, $build: BuildConfigInput!) {
+      mutation McpUpdateAppBuild($id: ID!, $build: BuildConfigInput!) {
         updateAppBuild(id: $id, build: $build) {
           id
           slug
@@ -191,7 +191,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.resources),
     variables: (a) => ({ id: a.appId, limits: a.resources }),
     query: /* GraphQL */ `
-      mutation McpSetAppResources($id: String!, $limits: ResourceLimitsInput!) {
+      mutation McpSetAppResources($id: ID!, $limits: ResourceLimitsInput!) {
         updateAppResources(id: $id, limits: $limits) {
           id
           slug
@@ -210,7 +210,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.autoDeploy),
     variables: (a) => ({ id: a.appId, value: a.autoDeploy }),
     query: /* GraphQL */ `
-      mutation McpSetAutoDeploy($id: String!, $value: Boolean!) {
+      mutation McpSetAutoDeploy($id: ID!, $value: Boolean!) {
         setAppAutoDeploy(id: $id, value: $value) {
           id
           slug
@@ -224,7 +224,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.framework),
     variables: (a) => ({ id: a.appId, framework: a.framework }),
     query: /* GraphQL */ `
-      mutation McpSetAppFramework($id: String!, $framework: String) {
+      mutation McpSetAppFramework($id: ID!, $framework: String) {
         setAppFramework(id: $id, framework: $framework) {
           id
           slug
@@ -239,7 +239,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.healthCheck),
     variables: (a) => ({ id: a.appId, input: a.healthCheck }),
     query: /* GraphQL */ `
-      mutation McpSetHealthCheck($id: String!, $input: HealthCheckInput) {
+      mutation McpSetHealthCheck($id: ID!, $input: HealthCheckInput) {
         updateAppHealthCheck(id: $id, input: $input) {
           id
           slug
@@ -262,7 +262,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.restartWhenUnresponsive),
     variables: (a) => ({ id: a.appId, value: a.restartWhenUnresponsive }),
     query: /* GraphQL */ `
-      mutation McpSetRestartWhenUnresponsive($id: String!, $value: Boolean!) {
+      mutation McpSetRestartWhenUnresponsive($id: ID!, $value: Boolean!) {
         setAppRestartWhenUnresponsive(id: $id, value: $value) {
           id
           slug
@@ -277,7 +277,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.replicas),
     variables: (a) => ({ id: a.appId, value: a.replicas }),
     query: /* GraphQL */ `
-      mutation McpSetAppReplicas($id: String!, $value: Int!) {
+      mutation McpSetAppReplicas($id: ID!, $value: Int!) {
         setAppReplicas(id: $id, value: $value) {
           id
           slug
@@ -291,7 +291,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.stickySessions),
     variables: (a) => ({ id: a.appId, value: a.stickySessions }),
     query: /* GraphQL */ `
-      mutation McpSetAppStickySessions($id: String!, $value: Boolean!) {
+      mutation McpSetAppStickySessions($id: ID!, $value: Boolean!) {
         setAppStickySessions(id: $id, value: $value) {
           id
           slug
@@ -305,7 +305,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.rollbackKeep),
     variables: (a) => ({ id: a.appId, count: a.rollbackKeep }),
     query: /* GraphQL */ `
-      mutation McpSetRollbackKeep($id: String!, $count: Int!) {
+      mutation McpSetRollbackKeep($id: ID!, $count: Int!) {
         setAppRollbackKeep(id: $id, count: $count) {
           id
           slug
@@ -329,8 +329,8 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     }),
     query: /* GraphQL */ `
       mutation McpSetBuildServer(
-        $id: String!
-        $buildServerId: String
+        $id: ID!
+        $buildServerId: ID
         $buildFallback: Boolean
       ) {
         setAppBuildServer(
@@ -351,7 +351,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.composeUpArgs),
     variables: (a) => ({ id: a.appId, value: a.composeUpArgs }),
     query: /* GraphQL */ `
-      mutation McpSetComposeArgs($id: String!, $value: String) {
+      mutation McpSetComposeArgs($id: ID!, $value: String) {
         setAppComposeUpArgs(id: $id, value: $value) {
           id
           slug
@@ -365,7 +365,7 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.deployHookEnabled),
     variables: (a) => ({ id: a.appId, value: a.deployHookEnabled }),
     query: /* GraphQL */ `
-      mutation McpSetDeployHook($id: String!, $value: Boolean!) {
+      mutation McpSetDeployHook($id: ID!, $value: Boolean!) {
         setAppDeployHookEnabled(id: $id, value: $value) {
           id
           slug
@@ -379,8 +379,8 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     when: (a) => given(a.consoleEnabled),
     variables: (a) => ({ appId: a.appId, enabled: a.consoleEnabled }),
     query: /* GraphQL */ `
-      mutation McpSetConsoleEnabled($appId: String!, $enabled: Boolean!) {
-        setConsoleEnabled(appId: $appId, enabled: $enabled)
+      mutation McpSetConsoleEnabled($appId: ID!, $enabled: Boolean!) {
+        setConsoleEnabled(id: $appId, enabled: $enabled)
       }
     `,
   },
@@ -402,7 +402,7 @@ export const APPS_SETTINGS: McpToolDef[] = [
     }),
     variables: (a) => ({ id: a.id, isDatabase: a.kind === "database" }),
     query: /* GraphQL */ `
-      query McpRuntime($id: String!, $isDatabase: Boolean!) {
+      query McpRuntime($id: ID!, $isDatabase: Boolean!) {
         appRuntime(appId: $id) @skip(if: $isDatabase) {
           total
           running
@@ -470,12 +470,12 @@ export const APPS_SETTINGS: McpToolDef[] = [
     }),
     query: /* GraphQL */ `
       mutation McpSetEnv(
-        $appId: String!
+        $appId: ID!
         $entries: [EnvEntryInput!]!
         $defaultTargets: [EnvTarget!]
       ) {
         setAppEnv(
-          appId: $appId
+          id: $appId
           entries: $entries
           defaultTargets: $defaultTargets
         )
@@ -503,7 +503,7 @@ export const APPS_SETTINGS: McpToolDef[] = [
     }),
     variables: (a) => ({ id: a.appId, ports: a.ports }),
     query: /* GraphQL */ `
-      mutation McpSetAppPorts($id: String!, $ports: [PublishedPortInput!]!) {
+      mutation McpSetAppPorts($id: ID!, $ports: [PublishedPortInput!]!) {
         setAppPorts(id: $id, ports: $ports) { ${APP_FIELDS_SETTINGS} }
       }
     `,
@@ -541,7 +541,7 @@ export const APPS_SETTINGS: McpToolDef[] = [
     input: z.object({ appId }),
     variables: (a) => ({ id: a.appId }),
     query: /* GraphQL */ `
-      mutation McpClearBuildCache($id: String!) {
+      mutation McpClearBuildCache($id: ID!) {
         clearAppBuildCache(id: $id) {
           id
           slug
@@ -563,7 +563,7 @@ export const APPS_SETTINGS: McpToolDef[] = [
       path: z.string().describe("Path inside the app's files directory."),
     }),
     query: /* GraphQL */ `
-      query McpReadAppFile($appId: String!, $path: String!) {
+      query McpReadAppFile($appId: ID!, $path: String!) {
         appStorageFile(appId: $appId, path: $path) {
           path
           state
@@ -587,12 +587,8 @@ export const APPS_SETTINGS: McpToolDef[] = [
       content: z.string(),
     }),
     query: /* GraphQL */ `
-      mutation McpWriteAppFile(
-        $appId: String!
-        $path: String!
-        $content: String!
-      ) {
-        writeAppFile(appId: $appId, path: $path, content: $content)
+      mutation McpWriteAppFile($appId: ID!, $path: String!, $content: String!) {
+        writeAppFile(id: $appId, path: $path, content: $content)
       }
     `,
   }),

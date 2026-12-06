@@ -9,7 +9,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET_APP = /* GraphQL */ `
-  mutation ($id: String!, $value: Boolean!) {
+  mutation ($id: ID!, $value: Boolean!) {
     setAppRestartLoopGuard(id: $id, value: $value) {
       id
     }
@@ -17,7 +17,7 @@ const SET_APP = /* GraphQL */ `
 `;
 
 const SET_DATABASE = /* GraphQL */ `
-  mutation ($id: String!, $value: Boolean!) {
+  mutation ($id: ID!, $value: Boolean!) {
     setDatabaseRestartLoopGuard(id: $id, value: $value)
   }
 `;

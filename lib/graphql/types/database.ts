@@ -235,7 +235,7 @@ builder.queryFields((t) => ({
     type: DatabaseRef,
     nullable: true,
     authScopes: { loggedIn: true },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => getDatabase(id),
   }),
   hostPortsInUse: t.field({
@@ -283,7 +283,7 @@ builder.mutationFields((t) => ({
       "Turn restart loop protection on or off for one database. Applies at " +
       "once - there is nothing to redeploy.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       value: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, value }) => {
@@ -301,7 +301,7 @@ builder.mutationFields((t) => ({
       "`db-<slug>` only from the same Environment. Refused while any app is " +
       "connected to it: disconnectDatabaseFromAllApps first.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       environmentId: t.arg.id({ required: false }),
     },
     resolve: async (_r, { id, environmentId }) => {
@@ -326,7 +326,7 @@ builder.mutationFields((t) => ({
       "The connection string is re-derived. Everything else is create-only. The " +
       "publish-ports grant is enforced in the data layer when exposure is on.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       input: t.arg({ type: UpdateDatabaseInputType, required: true }),
     },
     resolve: async (_r, { id, input }) => {
@@ -347,7 +347,7 @@ builder.mutationFields((t) => ({
       "string) is fixed at creation and is untouched, so nothing restarts. The " +
       "name must be unique within the team.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       name: t.arg.string({ required: true }),
     },
     resolve: async (_r, { id, name }) => {
@@ -362,7 +362,7 @@ builder.mutationFields((t) => ({
       "Set the database's display logo (an image data-URI), or clear it with " +
       "null to fall back to the engine's own brand mark. Cosmetic only.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       logo: t.arg.string({ required: false }),
     },
     resolve: async (_r, { id, logo }) => {
@@ -384,7 +384,7 @@ builder.mutationFields((t) => ({
     type: DatabaseRef,
     authScopes: { capability: "control_databases" },
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       running: t.arg.boolean({ required: true }),
     },
     resolve: async (_r, { id, running }) => {
@@ -398,7 +398,7 @@ builder.mutationFields((t) => ({
     description:
       "Restart the database container (stop + start) without re-rendering its " +
       "compose. Use redeployDatabase to apply pending settings.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await restartDatabase(id);
       return reloadDatabase(id);
@@ -413,7 +413,7 @@ builder.mutationFields((t) => ({
       "initialise an EMPTY database on the volume, which is exactly what the " +
       "refusal exists to stop - so this is a decision, not a retry. Recorded in " +
       "Activity.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await acceptDataCopyLoss({ kind: "database", id });
       return reloadDatabase(id);
@@ -429,7 +429,7 @@ builder.mutationFields((t) => ({
       "data volume is always preserved. `pull` pulls the same image tag again " +
       "first, which is how a database picks up a security fix in its image.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       pull: t.arg.boolean({ required: false }),
     },
     resolve: async (_r, { id, pull }) => {
@@ -446,7 +446,7 @@ builder.mutationFields((t) => ({
       "settings - same engine, version and credentials, so the connection " +
       "string is unchanged. ALL DATA IS ERASED. Use redeployDatabase for the " +
       "data-preserving recreate.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await wipeDatabase(id);
       return reloadDatabase(id);
@@ -459,7 +459,7 @@ builder.mutationFields((t) => ({
       "Save the database's per-container resource limits. Applied on the next " +
       "redeploy or settings-driven reroute.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       limits: t.arg({ type: ResourceLimitsInputType, required: true }),
     },
     resolve: async (_r, { id, limits }) => {
@@ -475,7 +475,7 @@ builder.mutationFields((t) => ({
       "and/or engine version (image tag). Applied on the next redeploy. An " +
       "absent field is left unchanged; an explicit null clears the override.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       input: t.arg({ type: UpdateDatabaseImageInputType, required: true }),
     },
     resolve: async (_r, { id, input }) => {
@@ -496,7 +496,7 @@ builder.mutationFields((t) => ({
       "container is recreated, unlike the image/command overrides beside them. " +
       "A path inside the engine's data directory is refused.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       mounts: t.arg({ type: [DatabaseMountInputType], required: true }),
     },
     resolve: async (_r, { id, mounts }) => {
@@ -523,7 +523,7 @@ builder.mutationFields((t) => ({
       "re-rendered so env/command/healthcheck agree. Requires the database to " +
       "be running.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       password: t.arg.string({ required: false }),
     },
     resolve: (_r, { id, password }) =>
@@ -543,7 +543,7 @@ builder.mutationFields((t) => ({
       "(for a host that is never coming back) and queues the teardown, which " +
       "Deplo retries until the host confirms it. Returns true.",
     args: {
-      id: t.arg.string({ required: true }),
+      id: t.arg.id({ required: true }),
       force: t.arg.boolean({ required: false }),
     },
     resolve: async (_r, { id, force }) => {
@@ -568,7 +568,7 @@ builder.mutationFields((t) => ({
     type: "String",
     authScopes: { capability: "reveal_secrets" },
     description: "Reveal the full (unmasked) connection string for a database.",
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => getConnectionString(id),
   }),
 }));
@@ -587,7 +587,7 @@ builder.subscriptionFields((t) => ({
       "start/stop, redeploy, …). Fires once immediately with the current " +
       "snapshot, then on every change; ends when the database is deleted.",
     authScopes: { loggedIn: true },
-    args: { id: t.arg.string({ required: true }) },
+    args: { id: t.arg.id({ required: true }) },
     subscribe: (_root, { id }, ctx) =>
       databaseStatusStream(id, ctx.teamId, ctx.viewer?.id ?? null),
     resolve: (db) => db,
@@ -598,7 +598,7 @@ builder.subscriptionFields((t) => ({
       "databaseStatus for a whole list on one stream: emits each database once, " +
       "then again whenever one of them changes. An id the caller cannot see is skipped.",
     authScopes: { loggedIn: true },
-    args: { ids: t.arg.stringList({ required: true }) },
+    args: { ids: t.arg.idList({ required: true }) },
     subscribe: (_root, { ids }, ctx) =>
       databasesStatusStream(ids, ctx.teamId, ctx.viewer?.id ?? null),
     resolve: (db) => db,

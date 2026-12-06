@@ -66,7 +66,7 @@ const CHECK_ALL = /* GraphQL */ `
 `;
 
 const CHECK_ONE = /* GraphQL */ `
-  mutation CheckServerHealth($id: String!, $force: Boolean) {
+  mutation CheckServerHealth($id: ID!, $force: Boolean) {
     checkServerHealth(id: $id, force: $force) {
       ${HEALTH_FIELDS}
     }

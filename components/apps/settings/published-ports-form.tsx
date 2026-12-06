@@ -28,7 +28,7 @@ import {
 import { MAX_PUBLISHED_PORTS, type PublishedPort } from "@/lib/types/container";
 
 const SAVE = /* GraphQL */ `
-  mutation ($id: String!, $ports: [PublishedPortInput!]!) {
+  mutation ($id: ID!, $ports: [PublishedPortInput!]!) {
     setAppPorts(id: $id, ports: $ports) {
       id
     }

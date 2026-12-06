@@ -114,7 +114,7 @@ export function UserAccountSettings({
   React.useEffect(() => {
     let cancelled = false;
     gqlAction<{ userDetail: UserDetailDTO }, UserDetailDTO>(
-      `query ($userId: String!) {
+      `query ($userId: ID!) {
         userDetail(userId: $userId) {
           userId
           username
@@ -241,7 +241,7 @@ export function UserAccountSettings({
       { resetUserTwoFactor: { userId: string } },
       { userId: string }
     >(
-      `mutation ($userId: String!) {
+      `mutation ($userId: ID!) {
         resetUserTwoFactor(userId: $userId) { userId }
       }`,
       { userId: user.userId },
@@ -260,7 +260,7 @@ export function UserAccountSettings({
     const before = passkeyCount;
     setPasskeyCount(0);
     const res = await gqlAction(
-      `mutation ($userId: String!) {
+      `mutation ($userId: ID!) {
         resetUserPasskeys(userId: $userId) { userId }
       }`,
       { userId: user.userId },

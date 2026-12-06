@@ -41,7 +41,7 @@ export function DeleteDatabaseDialog({
       }}
       deleteMutation={({ force }) =>
         gqlAction(
-          `mutation($id: String!, $force: Boolean) { deleteDatabase(id: $id, force: $force) }`,
+          `mutation($id: ID!, $force: Boolean) { deleteDatabase(id: $id, force: $force) }`,
           { id: databaseId, force },
         )
       }
@@ -58,7 +58,7 @@ function useConnectedApps(databaseId: string | null): string[] {
     let alive = true;
     gql<{ databaseAppLinks: { links: { appName: string }[] } | null }>(
       /* GraphQL */ `
-        query ($id: String!) {
+        query ($id: ID!) {
           databaseAppLinks(databaseId: $id) {
             links {
               appName

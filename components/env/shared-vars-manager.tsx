@@ -429,7 +429,7 @@ export function SharedVarsManager({
           const id = deleteId!;
           remove(id);
           const res = await gqlAction<{ deleteSharedVar: boolean }>(
-            `mutation($id: String!) { deleteSharedVar(id: $id) }`,
+            `mutation($id: ID!) { deleteSharedVar(id: $id) }`,
             { id },
           );
           if (res.ok) router.refresh();

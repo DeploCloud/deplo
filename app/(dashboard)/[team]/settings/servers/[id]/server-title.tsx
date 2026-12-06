@@ -8,7 +8,7 @@ import {
   type InlineRename,
 } from "@/components/shared/inline-rename";
 
-export const RENAME_SERVER = `mutation($id: String!, $name: String!) { renameServer(id: $id, name: $name) { id } }`;
+export const RENAME_SERVER = `mutation($id: ID!, $name: String!) { renameServer(id: $id, name: $name) { id } }`;
 
 const ServerRenameContext = React.createContext<InlineRename | null>(null);
 

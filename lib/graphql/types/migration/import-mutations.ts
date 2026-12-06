@@ -72,13 +72,13 @@ builder.mutationFields((t) => ({
       "Import ONE project from the source panel into the active team: its environments, apps, compose stacks, databases, variables, domains, config files, volumes, resource limits, basic-auth users and crons. Nothing is deployed - the source instance is still answering those hostnames. Anything already here is skipped by name, so running it again resumes an interrupted import instead of duplicating it. One object failing never stops the rest: it becomes a line in the report.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
-      runId: t.arg.string({ required: true }),
-      projectId: t.arg.string({
+      runId: t.arg.id({ required: true }),
+      projectId: t.arg.id({
         required: true,
         description: "The panel's `projectId` to import.",
       }),
       servers: t.arg({ type: [ServerChoiceInput], required: false }),
-      serviceIds: t.arg.stringList({
+      serviceIds: t.arg.idList({
         required: false,
         description:
           "Which of the project's services to import, by their id over there (the `sourceId` a scan reports). Omit to import all of them. A service left out is left out silently - it is a choice, not an outcome, so it produces no report line. An environment nothing was picked from is not created.",
@@ -117,7 +117,7 @@ builder.mutationFields((t) => ({
       "Bring the source team's people over. Someone who already has a Deplo account is added to this team; everyone else gets a single-use registration link to send them. Passwords cannot travel in either direction, and everyone arrives as a plain member whatever they were over there - the report says who was an owner or admin so it can be granted on purpose.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
-      runId: t.arg.string({ required: true }),
+      runId: t.arg.id({ required: true }),
     },
     resolve: (_r, { input, runId }) =>
       importMigrationMembers({

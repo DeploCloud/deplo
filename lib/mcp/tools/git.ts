@@ -74,8 +74,8 @@ export const GIT: McpToolDef[] = [
     },
     query: /* GraphQL */ `
       query McpRepos(
-        $installationId: String!
-        $connectionId: String!
+        $installationId: ID!
+        $connectionId: ID!
         $repo: String!
         $isGithubRepos: Boolean!
         $isGithubBranches: Boolean!
@@ -171,7 +171,7 @@ export const GIT_CONNECTIONS: McpToolDef[] = [
     }),
     variables: ({ id, ...input }) => ({ id, input }),
     query: /* GraphQL */ `
-      mutation McpUpdateGit($id: String!, $input: UpdateGitConnectionInput!) {
+      mutation McpUpdateGit($id: ID!, $input: UpdateGitConnectionInput!) {
         updateGitConnection(id: $id, input: $input) {
           id
           label
@@ -189,7 +189,7 @@ export const GIT_CONNECTIONS: McpToolDef[] = [
     idempotent: true,
     input: z.object({ id: z.string().describe("From list_git_sources.") }),
     query: /* GraphQL */ `
-      mutation McpTestGit($id: String!) {
+      mutation McpTestGit($id: ID!) {
         testGitConnection(id: $id) {
           id
           health
@@ -209,7 +209,7 @@ export const GIT_CONNECTIONS: McpToolDef[] = [
     destructive: true,
     input: z.object({ id: z.string().describe("From list_git_sources.") }),
     query: /* GraphQL */ `
-      mutation McpRemoveGit($id: String!) {
+      mutation McpRemoveGit($id: ID!) {
         removeGitConnection(id: $id)
       }
     `,
