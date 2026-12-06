@@ -20,6 +20,8 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { formatDateTime } from "@/lib/utils";
 
+const noSubscribe = () => () => {};
+
 export function UsageReportCard({
   enabled,
   forcedOff,
@@ -29,6 +31,12 @@ export function UsageReportCard({
   forcedOff: boolean;
   lastSentAt: string | null;
 }) {
+  // The server's clock is not the viewer's, so the time waits for hydration.
+  const hydrated = React.useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
   const draft = useSavedDraft(enabled, {
     anchor: "usage-reports-row",
     save: (next) =>
@@ -91,7 +99,7 @@ export function UsageReportCard({
           <p className="mt-1 text-xs">
             {forcedOff
               ? "Turned off by the install"
-              : `Last sent: ${lastSentAt ? formatDateTime(lastSentAt) : "Never"}`}
+              : `Last sent: ${lastSentAt ? (hydrated ? formatDateTime(lastSentAt) : "") : "Never"}`}
           </p>
         </>
       }
