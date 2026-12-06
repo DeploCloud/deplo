@@ -87,6 +87,22 @@ test("an empty parent over populated subfolders no longer reads 0", async () => 
   });
 });
 
+test("failingCount rolls a failed app up to every ancestor folder", async () => {
+  await asOwner(async () => {
+    const top = await createFolder("Top");
+    const leaf = await createFolder("Leaf", null, top.id);
+    await seedApp(db, { id: "svc_ok", teamId: TEAM_A });
+    await seedApp(db, { id: "svc_down", teamId: TEAM_A, status: "error" });
+    await moveAppToFolder("svc_ok", top.id);
+    await moveAppToFolder("svc_down", leaf.id);
+
+    const byId = new Map((await listFolders()).map((f) => [f.id, f]));
+    assert.equal(byId.get(top.id)?.failingCount, 1);
+    assert.equal(byId.get(leaf.id)?.failingCount, 1);
+    assert.equal(byId.get(top.id)?.appCount, 2);
+  });
+});
+
 test("project appCount reaches services inside a legacy folder-in-project subtree", async () => {
   await asOwner(async () => {
     const p = await createProject("Container");

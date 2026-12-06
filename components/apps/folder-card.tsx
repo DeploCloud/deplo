@@ -5,6 +5,7 @@ import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
+  CircleAlert,
   Folder,
   FolderOpen,
   FolderInput,
@@ -53,6 +54,7 @@ export interface FolderCardData {
   name: string;
   appCount: number;
   subfolderCount?: number;
+  failingCount?: number;
   color?: string | null;
   capabilities?: string[];
   isOwner?: boolean;
@@ -148,13 +150,6 @@ export function FolderCard({
       }
     : undefined;
   const tileClass = tileColored ? "" : "bg-secondary text-muted-foreground";
-
-  const cardStyle = shownColor
-    ? {
-        backgroundColor: `color-mix(in srgb, ${shownColor} 10%, var(--background))`,
-        borderColor: `color-mix(in srgb, ${shownColor} 25%, var(--background))`,
-      }
-    : undefined;
 
   function onColorSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -430,10 +425,36 @@ export function FolderCard({
       </>
     ) : null;
 
+  const failing = folder.failingCount ?? 0;
+  const tile = (
+    <div
+      className={cn(
+        "flex size-9 shrink-0 items-center justify-center rounded-lg",
+        tileClass,
+      )}
+      style={tileStyle}
+    >
+      <Folder className="size-4.5" />
+    </div>
+  );
+  const subtitle = (
+    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+      {countLabel}
+      {failing > 0 && (
+        <span className="flex items-center gap-1 text-destructive">
+          <span aria-hidden className="text-muted-foreground/40">
+            ·
+          </span>
+          <CircleAlert className="size-3.5" />
+          {failing} failing
+        </span>
+      )}
+    </p>
+  );
+
   const cardInner =
     view === "list" ? (
       <Card
-        style={cardStyle}
         className={cn(
           "group relative flex items-center gap-4 p-4 transition-colors hover:border-foreground/20",
           dropActive && "border-primary ring-2 ring-primary/40",
@@ -441,25 +462,16 @@ export function FolderCard({
       >
         {overlayLink}
         <div className="pointer-events-none relative z-[1] flex min-w-0 flex-1 items-center gap-4">
-          <div
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-lg",
-              tileClass,
-            )}
-            style={tileStyle}
-          >
-            <Folder className="size-4.5" />
-          </div>
+          {tile}
           <div className="min-w-0 flex-1">
             {title}
-            <p className="mt-1 text-xs text-muted-foreground">{countLabel}</p>
+            {subtitle}
           </div>
         </div>
         {actions}
       </Card>
     ) : (
       <Card
-        style={cardStyle}
         className={cn(
           "group relative flex flex-col gap-4 p-5 transition-colors hover:border-foreground/20",
           dropActive && "border-primary ring-2 ring-primary/40",
@@ -468,18 +480,10 @@ export function FolderCard({
         {overlayLink}
         <div className="pointer-events-none relative z-[1] flex flex-1 items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div
-              className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                tileClass,
-              )}
-              style={tileStyle}
-            >
-              <Folder className="size-4.5" />
-            </div>
+            {tile}
             <div className="min-w-0">
               {title}
-              <p className="mt-1 text-xs text-muted-foreground">{countLabel}</p>
+              {subtitle}
             </div>
           </div>
           {actions}

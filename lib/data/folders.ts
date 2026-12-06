@@ -37,6 +37,8 @@ import type { Folder } from "../types/team";
 export interface FolderSummary extends Folder {
   appCount: number;
   subfolderCount: number;
+  // Apps in the subtree whose last deploy left them in error.
+  failingCount: number;
 }
 
 const MAX_NAME = 60;
@@ -45,11 +47,13 @@ function summarizeFolder(
   f: Folder,
   appCounts: Map<string, number>,
   subfolderCounts: Map<string, number>,
+  failingCounts: Map<string, number> = new Map(),
 ): FolderSummary {
   return {
     ...f,
     appCount: appCounts.get(f.id) ?? 0,
     subfolderCount: subfolderCounts.get(f.id) ?? 0,
+    failingCount: failingCounts.get(f.id) ?? 0,
   };
 }
 
@@ -100,6 +104,7 @@ async function teamFoldersWithCounts(teamId: string): Promise<{
   folders: Folder[];
   appCounts: Map<string, number>;
   subfolderCounts: Map<string, number>;
+  failingCounts: Map<string, number>;
 }> {
   const folderRows = await getDb()
     .select()
@@ -107,14 +112,19 @@ async function teamFoldersWithCounts(teamId: string): Promise<{
     .where(eq(foldersTable.teamId, teamId));
   const folders = folderRows.map(assembleFolder);
   const projRows = await getDb()
-    .select({ folderId: appsTable.folderId })
+    .select({ folderId: appsTable.folderId, status: appsTable.status })
     .from(appsTable)
     .where(eq(appsTable.teamId, teamId));
   const directCounts = new Map<string, number>();
-  for (const r of projRows)
-    if (r.folderId)
-      directCounts.set(r.folderId, (directCounts.get(r.folderId) ?? 0) + 1);
+  const directFailing = new Map<string, number>();
+  for (const r of projRows) {
+    if (!r.folderId) continue;
+    directCounts.set(r.folderId, (directCounts.get(r.folderId) ?? 0) + 1);
+    if (r.status === "error")
+      directFailing.set(r.folderId, (directFailing.get(r.folderId) ?? 0) + 1);
+  }
   const appCounts = rollUpAppCounts(folders, directCounts);
+  const failingCounts = rollUpAppCounts(folders, directFailing);
   const subfolderCounts = new Map<string, number>();
   for (const f of folders)
     if (f.parentId)
@@ -122,14 +132,14 @@ async function teamFoldersWithCounts(teamId: string): Promise<{
         f.parentId,
         (subfolderCounts.get(f.parentId) ?? 0) + 1,
       );
-  return { folders, appCounts, subfolderCounts };
+  return { folders, appCounts, subfolderCounts, failingCounts };
 }
 
 export const listFolders = cache(async function listFolders(): Promise<
   FolderSummary[]
 > {
   const teamId = await requireActiveTeamId();
-  const { folders, appCounts, subfolderCounts } =
+  const { folders, appCounts, subfolderCounts, failingCounts } =
     await teamFoldersWithCounts(teamId);
   const rank = await folderOrderRank(teamId);
   const visible = await visibleFolderIds(teamId);
@@ -147,7 +157,9 @@ export const listFolders = cache(async function listFolders(): Promise<
           return m;
         })();
   return seen
-    .map((f) => summarizeFolder(f, appCounts, shownSubfolderCounts))
+    .map((f) =>
+      summarizeFolder(f, appCounts, shownSubfolderCounts, failingCounts),
+    )
     .sort((a, b) => {
       const ra = rank.get(a.id) ?? Infinity;
       const rb = rank.get(b.id) ?? Infinity;

@@ -117,12 +117,6 @@ export function ProjectContainerCard({
   const tileStyle = shownColor
     ? { backgroundColor: shownColor, color: readableTextColor(shownColor) }
     : undefined;
-  const cardStyle = shownColor
-    ? {
-        backgroundColor: `color-mix(in srgb, ${shownColor} 10%, var(--background))`,
-        borderColor: `color-mix(in srgb, ${shownColor} 25%, var(--background))`,
-      }
-    : undefined;
 
   function onColorSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -319,7 +313,6 @@ export function ProjectContainerCard({
   const card =
     view === "list" ? (
       <Card
-        style={cardStyle}
         className={cn(
           "group relative flex items-center gap-4 p-4 transition-colors hover:border-foreground/20",
           dropActive && "border-primary ring-2 ring-primary/40",
@@ -338,7 +331,6 @@ export function ProjectContainerCard({
       </Card>
     ) : (
       <Card
-        style={cardStyle}
         className={cn(
           "group relative flex flex-col gap-4 p-5 transition-colors hover:border-foreground/20",
           dropActive && "border-primary ring-2 ring-primary/40",
