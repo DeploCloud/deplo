@@ -282,8 +282,8 @@ export function ContainerMonitoringDashboard({
     body = (
       <EmptyState
         graphic={<UpdateAgentArt />}
-        title="Update the agent"
-        description={`The agent on this ${noun}'s server is too old to report its usage. Update the agent on that server (Servers → the server → update) to enable this tab.`}
+        title="Waiting for a server update"
+        description={`This ${noun}'s server runs an older version that does not report usage. Deplo updates it on its own, and this tab fills in once it has.`}
       />
     );
   } else if (!cur || !reading) {

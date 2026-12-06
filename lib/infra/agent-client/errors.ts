@@ -83,18 +83,18 @@ export class AgentControlPlaneUpdateUnsupportedError extends AgentOutdatedError 
 
 export const CLEANUP_UNSUPPORTED_MESSAGE =
   "The agent on this server is too old to clean up Docker disk. " +
-  "Update the agent on this server, then try again.";
+  "Deplo updates this server on its own; try again once it has.";
 
 export const CRON_UNSUPPORTED_MESSAGE =
-  "This server's agent is too old to run cron jobs. Update the agent on this server, then try again.";
+  "This server's agent is too old to run cron jobs. Deplo updates this server on its own; try again once it has.";
 
 export const HOSTOPS_UNSUPPORTED_MESSAGE =
   "The agent on this server is too old for host management. " +
-  "Update the agent on this server, then try again.";
+  "Deplo updates this server on its own; try again once it has.";
 
 export const CONTROL_PLANE_UPDATE_UNSUPPORTED_MESSAGE =
   "The agent on this server is too old to update Deplo itself. " +
-  "Update the agent on this server first, or run the command below on the machine.";
+  "Deplo updates this server on its own first, or run the command below on the machine.";
 
 const TRANSPORT_DOWN_CODES = new Set<number>([
   GrpcStatus.UNAVAILABLE,
@@ -126,7 +126,7 @@ export function mapCheckPortUnsupported(e: unknown): Error {
   if (e instanceof AgentCheckPortUnsupportedError) return e;
   if ((e as Partial<ServiceError> | null)?.code === GrpcStatus.UNIMPLEMENTED) {
     return new AgentCheckPortUnsupportedError(
-      "This server's agent is too old to check port availability. Update the agent on this server, then try again.",
+      "This server's agent is too old to check port availability. Deplo updates this server on its own; try again once it has.",
     );
   }
   return e instanceof Error ? e : new Error(String(e));
@@ -136,7 +136,7 @@ export function mapVolumeCopyUnsupported(e: unknown, which: string): Error {
   if (e instanceof AgentVolumeCopyUnsupportedError) return e;
   if ((e as Partial<ServiceError> | null)?.code === GrpcStatus.UNIMPLEMENTED) {
     return new AgentVolumeCopyUnsupportedError(
-      `The ${which} server's agent is too old to copy data between servers. Update the agent on that server, then try again.`,
+      `The ${which} server's agent is too old to copy data between servers. Deplo updates that server on its own; try again once it has.`,
     );
   }
   return e instanceof Error ? e : new Error(String(e));
@@ -164,7 +164,7 @@ export function mapBackupUnsupported(e: unknown): Error {
   if ((e as Partial<ServiceError> | null)?.code === GrpcStatus.UNIMPLEMENTED) {
     return new AgentBackupUnsupportedError(
       `The agent on this server is too old to run backups. ` +
-        `Update the agent on this server, then try again.`,
+        `Deplo updates this server on its own; try again once it has.`,
     );
   }
   return e instanceof Error ? e : new Error(String(e));

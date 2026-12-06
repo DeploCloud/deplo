@@ -153,7 +153,7 @@ export function FleetList({
                   )
                 )}
                 {row?.source === "docker-stats" && (
-                  <SimpleTooltip content="This host samples through docker stats instead of cgroups, which costs the machine noticeably more CPU. Updating the agent usually switches it back.">
+                  <SimpleTooltip content="This server samples through docker stats, which costs it more CPU. Deplo's next update of it usually switches that back.">
                     <span
                       role="img"
                       aria-label="Sampling through docker stats, the slower path"

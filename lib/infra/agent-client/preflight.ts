@@ -138,13 +138,13 @@ export async function connectBackupAgent(
     if (!hello.capabilities?.includes(BACKUP_CAPABILITY)) {
       throw new AgentBackupUnsupportedError(
         `The agent on this server is too old to run backups. ` +
-          `Update the agent on this server, then try again.`,
+          `Deplo updates this server on its own; try again once it has.`,
       );
     }
     if (opts.store && !hello.capabilities?.includes(BACKUP_STORE_CAPABILITY)) {
       throw new AgentBackupStoreUnsupportedError(
         `The agent on this server is too old to store backups on its disk. ` +
-          `Update the agent on this server, then try again.`,
+          `Deplo updates this server on its own; try again once it has.`,
       );
     }
     // Fail, never downgrade: an agent without it writes the artifact, decrypted env and all, in plaintext under a .age key.
@@ -154,8 +154,8 @@ export async function connectBackupAgent(
     ) {
       throw new AgentBackupStoreUnsupportedError(
         `The agent on this server is too old to encrypt backups sent to a bucket, ` +
-          `and Deplo will not write them unencrypted. Update the agent on this ` +
-          `server, then try again.`,
+          `and Deplo will not write them unencrypted. Deplo updates this server on ` +
+          `its own; try again once it has.`,
       );
     }
     if (
@@ -164,7 +164,7 @@ export async function connectBackupAgent(
     ) {
       throw new AgentBackupStoreUnsupportedError(
         `The agent on this server is too old to read a backup back out of a ` +
-          `bucket. Update the agent on this server, then try again.`,
+          `bucket. Deplo updates this server on its own; try again once it has.`,
       );
     }
     if (
@@ -174,7 +174,7 @@ export async function connectBackupAgent(
       throw new AgentBackupStoreUnsupportedError(
         `The agent on this server is too old to restore from an uploaded file ` +
           `safely: it would take the stack configuration out of the file itself. ` +
-          `Update the agent on this server, then try again.`,
+          `Deplo updates this server on its own; try again once it has.`,
       );
     }
     if (
@@ -183,7 +183,7 @@ export async function connectBackupAgent(
     ) {
       throw new AgentBackupStoreUnsupportedError(
         `The agent on this server is too old to restore a Redis database: ` +
-          `it would come back empty. Update the agent on this server, then try again.`,
+          `it would come back empty. Deplo updates this server on its own; try again once it has.`,
       );
     }
     if (

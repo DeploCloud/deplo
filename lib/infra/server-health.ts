@@ -20,9 +20,9 @@ export const HEALTH_MESSAGES = {
   certExpired:
     "The agent's certificate has expired (or is not yet valid). The host is up - re-run the install command on this server to re-provision the certificate.",
   contract:
-    "The agent speaks an unsupported protocol version. Update the agent on this server.",
+    "This server runs a version Deplo cannot talk to. Deplo updates it on its own.",
   agentError:
-    "The agent answered with an error. Check the agent's logs on the host.",
+    "The server answered with an error. Check again; if it keeps failing, check the server's status under Servers.",
   dockerDown:
     "The agent is up but Docker is unreachable - deploys to this server will fail.",
   // Every server that does not answer, however Deplo reaches it.

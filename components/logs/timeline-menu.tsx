@@ -111,7 +111,7 @@ export function TimelineMenu({
       <SimpleTooltip
         content={
           disabledReason ??
-          "Update this server's agent to filter logs by time range"
+          "Filtering logs by time range comes with this server's next update, which Deplo installs on its own"
         }
       >
         <span className="inline-flex">{trigger}</span>

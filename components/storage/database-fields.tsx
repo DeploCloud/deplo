@@ -193,7 +193,7 @@ export function DatabaseCredentials({ f }: { f: DatabaseFields }) {
     <div className="space-y-3 rounded-xl border border-border p-3">
       <p className="flex items-center gap-1.5 text-sm font-medium">
         Credentials
-        <InfoTip content="Optional. Leave blank to use generated defaults. These are set only when the database is first created and can't be changed later." />
+        <InfoTip content="Optional. Leave blank to use generated defaults. The username and database name are set once, when the database is created; the password can be rotated later." />
       </p>
       {creds.username && (
         <div className="space-y-1.5">

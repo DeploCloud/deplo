@@ -16,11 +16,10 @@ export function ServersHeader({ actions }: { actions: React.ReactNode }) {
           <InfoTip
             content={
               <>
-                Start with <strong>this host</strong>: add it (use its IP), then
-                run the one-time install command it gives you on the box to
-                install the agent. Add more Linux hosts the same way. The agent
-                calls home and provisions itself - Deplo never needs SSH access
-                to your servers.
+                The machine running Deplo is already here. To add another Linux
+                server, <strong>Add server</strong> gives you one command to run
+                on it once; the server then connects to Deplo on its own, and
+                Deplo never needs SSH access to it.
               </>
             }
           />

@@ -8,7 +8,7 @@ export const READINESS_MESSAGES = {
   contract:
     "The agent speaks an unsupported protocol version, so nothing else it reports can be trusted.",
   agentError:
-    "The agent answered with an error. Check the agent's logs on the host.",
+    "The server answered with an error. Run this check again; if it keeps failing, check the server's status under Servers.",
   offline: "This server is offline.",
   timedOut: "The agent did not answer within the readiness check's deadline.",
   featuresUnknown:
@@ -36,7 +36,7 @@ export const READINESS_HINTS = {
     "Check that the machine is on and connected to the internet, and that the deplo-agent service is running on it.",
   offline: LINK_OFFLINE_MESSAGE,
   updateAgent:
-    "Update the agent on this server (Server actions → Update agent), then run this check again.",
+    "Deplo updates this server on its own; run this check again once it has.",
   startDocker:
     "Install Docker on the host, or start it (systemctl start docker), then run this check again.",
   installTraefik:

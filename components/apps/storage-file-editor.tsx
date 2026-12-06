@@ -1,5 +1,6 @@
 "use client";
 
+import { CAPABILITY_META } from "@/lib/capabilities";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { FolderOpen, RotateCw, ShieldAlert, TriangleAlert } from "lucide-react";
@@ -44,9 +45,10 @@ export function StorageFileEditor({
     return (
       <Section label={label}>
         <Note icon={ShieldAlert} tone="warning">
-          Writing this file needs the &quot;Manage files&quot; capability, which
-          your account doesn&apos;t have. An admin grants it in Settings →
-          Users. You can still say where the file goes.
+          Writing this file needs the &quot;
+          {CAPABILITY_META.configure_apps.label}&quot; capability, which your
+          account doesn&apos;t have. Ask a team admin for it. You can still say
+          where the file goes.
         </Note>
       </Section>
     );

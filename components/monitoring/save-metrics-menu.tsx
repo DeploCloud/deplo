@@ -1,5 +1,6 @@
 "use client";
 
+import { CAPABILITY_META } from "@/lib/capabilities";
 import * as React from "react";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
@@ -78,7 +79,9 @@ export function SaveMetricsMenu({
           {canManage ? (
             control
           ) : (
-            <SimpleTooltip content="Requires the Manage monitoring capability">
+            <SimpleTooltip
+              content={`Requires the ${CAPABILITY_META.manage_monitoring.label} capability`}
+            >
               <span className="mt-0.5 inline-flex">{control}</span>
             </SimpleTooltip>
           )}
