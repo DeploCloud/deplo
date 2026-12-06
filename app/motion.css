@@ -70,6 +70,114 @@
   animation: deplo-slide-in-left 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* A drill-in's cards (the Overview path, the Storage tabs): the old ones leave
+ * toward where you came from, the new ones arrive one 30ms beat apart. */
+@keyframes deplo-cards-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+@keyframes deplo-cards-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes deplo-cards-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes deplo-cards-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+[data-cards="forward"] .deplo-cards > * {
+  animation: deplo-cards-in-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--deplo-card-i, 0) * 30ms);
+}
+
+[data-cards="back"] .deplo-cards > * {
+  animation: deplo-cards-in-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--deplo-card-i, 0) * 30ms);
+}
+
+.deplo-cards > :nth-child(2) {
+  --deplo-card-i: 1;
+}
+
+.deplo-cards > :nth-child(3) {
+  --deplo-card-i: 2;
+}
+
+.deplo-cards > :nth-child(4) {
+  --deplo-card-i: 3;
+}
+
+.deplo-cards > :nth-child(5) {
+  --deplo-card-i: 4;
+}
+
+.deplo-cards > :nth-child(6) {
+  --deplo-card-i: 5;
+}
+
+.deplo-cards > :nth-child(7) {
+  --deplo-card-i: 6;
+}
+
+.deplo-cards > :nth-child(8) {
+  --deplo-card-i: 7;
+}
+
+.deplo-cards > :nth-child(n + 9) {
+  --deplo-card-i: 8;
+}
+
+[data-cards="leave-forward"] .deplo-cards > * {
+  animation: deplo-cards-out-left 0.16s ease-in both;
+}
+
+[data-cards="leave-back"] .deplo-cards > * {
+  animation: deplo-cards-out-right 0.16s ease-in both;
+}
+
+/* A tab panel that leaves stays mounted until this ends (Radix Presence). */
+[data-cards="forward"]
+  > [role="tabpanel"][data-state="inactive"]:not([hidden]) {
+  animation: deplo-cards-out-left 0.16s ease-in both;
+}
+
+[data-cards="back"] > [role="tabpanel"][data-state="inactive"]:not([hidden]) {
+  animation: deplo-cards-out-right 0.16s ease-in both;
+}
+
+/* The arriving panel waits for it; showing it again starts its cards' entrance. */
+[data-cards]
+  > [role="tabpanel"][data-state="inactive"]:not([hidden])
+  ~ [role="tabpanel"][data-state="active"],
+[data-cards]
+  > [role="tabpanel"][data-state="active"]:has(
+    ~ [role="tabpanel"][data-state="inactive"]:not([hidden])
+  ) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cards] .deplo-cards > *,
+  [data-cards] > [role="tabpanel"][data-state="inactive"]:not([hidden]) {
+    animation: none;
+  }
+}
+
 /* The new-app wizard's step swap: the card leaves in the direction of travel and
  * the next one arrives from the opposite edge, so Back reads as Back. Paired with
  * `AnimatedHeight`, which eases the card's height over the same beat. */

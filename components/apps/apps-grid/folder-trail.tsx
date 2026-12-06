@@ -22,7 +22,10 @@ export function FolderTrail({
   view: "grid" | "list";
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-sm">
+    <div
+      data-folder-trail
+      className="flex flex-wrap items-center gap-1.5 text-sm"
+    >
       <Link
         href={allAppsHref(view)}
         className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"

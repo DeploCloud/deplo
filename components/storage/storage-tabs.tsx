@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/ui/tabs";
+import { cardsSlide, type CardsSlide } from "@/components/shared/cards-slide";
 
 const TABS = ["databases", "destinations", "backups"] as const;
 export type StorageTabId = (typeof TABS)[number];
@@ -22,6 +23,18 @@ export function StorageTabs({
     ? (requested as StorageTabId)
     : defaultTab;
 
+  const [prev, setPrev] = React.useState(active);
+  const [slide, setSlide] = React.useState<CardsSlide>();
+  if (prev !== active) {
+    setPrev(active);
+    setSlide(
+      cardsSlide(
+        { key: prev, depth: TABS.indexOf(prev) },
+        { key: active, depth: TABS.indexOf(active) },
+      ),
+    );
+  }
+
   function selectTab(tab: string) {
     const next = new URLSearchParams(params.toString());
     next.delete("new");
@@ -36,7 +49,12 @@ export function StorageTabs({
   }
 
   return (
-    <Tabs value={active} onValueChange={selectTab} className="space-y-3">
+    <Tabs
+      value={active}
+      onValueChange={selectTab}
+      data-cards={slide}
+      className="space-y-3"
+    >
       {children}
     </Tabs>
   );

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
+import { useOverviewSlide } from "@/components/shared/cards-slide";
 import { useOverviewAppStates } from "./overview-runtime";
 import { StaticGrid } from "./static-grid";
 import { SortableGrid } from "./sortable-grid";
@@ -34,6 +36,39 @@ export function AppsGrid(props: AppsGridProps) {
     onDeleted: hide,
     onRestored: unhide,
   };
-  if (!props.canReorder && !props.canMoveApps) return <StaticGrid {...grid} />;
-  return <SortableGrid {...grid} />;
+  const open = props.openFolder ?? props.openProject;
+  const slide = useOverviewSlide(
+    open?.id ?? "",
+    open ? props.folderPath.length : 0,
+  );
+  const search = useSearchParams().toString();
+  const [leaving, setLeaving] = React.useState<{ to: string; from: string }>();
+
+  // The cards leave as soon as a drill link is clicked; the remount on arrival brings the new ones in.
+  function onClick(e: React.MouseEvent) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    const a = (e.target as HTMLElement).closest("a[href]");
+    if (!(a instanceof HTMLAnchorElement) || a.target) return;
+    if (a.pathname !== location.pathname || a.search === location.search)
+      return;
+    const to = a.closest("[data-folder-trail]")
+      ? "leave-back"
+      : "leave-forward";
+    setLeaving({ to, from: search });
+  }
+
+  return (
+    <div
+      className="contents"
+      data-cards={leaving?.from === search ? leaving.to : slide}
+      onClick={onClick}
+    >
+      {!props.canReorder && !props.canMoveApps ? (
+        <StaticGrid {...grid} />
+      ) : (
+        <SortableGrid {...grid} />
+      )}
+    </div>
+  );
 }
