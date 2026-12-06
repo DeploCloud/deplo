@@ -18,11 +18,17 @@ function resolvePackage(name, fromDir, root) {
   }
 }
 
-function licenseOf(pkg) {
+const SPDX = /^\(?[\w.+-]+\)?(?: (?:AND|OR|WITH) \(?[\w.+-]+\)?)*$/;
+
+// "SEE LICENSE IN LICENSE.md" and friends: the license text carries the terms.
+export function licenseOf(pkg) {
   const l = pkg.license ?? pkg.licenses;
-  if (typeof l === "string") return l;
-  if (Array.isArray(l)) return l.map((x) => x?.type ?? x).join(" OR ");
-  return l?.type ?? "UNKNOWN";
+  const name = Array.isArray(l)
+    ? l.map((x) => x?.type ?? x).join(" OR ")
+    : typeof l === "string"
+      ? l
+      : (l?.type ?? "UNKNOWN");
+  return SPDX.test(name) ? name : "Custom";
 }
 
 function sourceOf(pkg) {

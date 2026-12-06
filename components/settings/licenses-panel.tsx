@@ -124,6 +124,9 @@ function LicensesHead({
   );
 }
 
+// The name takes what the other columns leave and truncates, so the table never scrolls sideways.
+const NAME_CELL = "w-full max-w-0 min-w-40";
+
 // One option, so the facet draws as it will once loaded, not as an empty one.
 const PLACEHOLDER_OPTIONS = [{ value: "", label: "" }];
 const SKELETON_PACKAGES = [
@@ -149,7 +152,7 @@ export function LicensesPanelSkeleton() {
           <TableBody>
             {SKELETON_PACKAGES.map((name) => (
               <TableRow key={name}>
-                <TableCell className="min-w-40">
+                <TableCell className={NAME_CELL}>
                   <span className="font-medium">
                     <Bone>{name}</Bone>
                   </span>
@@ -241,10 +244,11 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
                   className="cursor-pointer"
                   onClick={() => open(n)}
                 >
-                  <TableCell className="min-w-40">
+                  <TableCell className={NAME_CELL}>
                     <button
                       type="button"
-                      className="cursor-pointer text-left font-medium"
+                      title={n.name}
+                      className="block max-w-full cursor-pointer truncate text-left font-medium"
                     >
                       {n.name}
                     </button>
@@ -298,8 +302,6 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
     </div>
   );
 }
-
-// A scoped name may wrap after its scope, never inside a word.
 
 function SourceLinks({
   notice,

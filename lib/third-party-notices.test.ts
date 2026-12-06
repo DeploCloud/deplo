@@ -7,6 +7,7 @@ import path from "node:path";
 import {
   collectNotices,
   githubUrl,
+  licenseOf,
   renderNotices,
 } from "../scripts/third-party-notices.mjs";
 
@@ -67,6 +68,20 @@ describe("third-party notices", () => {
     assert.match(out, /Source: https:\/\/github\.com\/acme\/b\n\n## License/);
     // DB-IP's licence asks for the credit wherever its data ships (ADR-0049).
     assert.match(out, /IP geolocation by DB-IP \(https:\/\/db-ip\.com\)/);
+  });
+
+  it("names a license that is not an SPDX expression Custom", () => {
+    for (const [license, shown] of [
+      ["MIT", "MIT"],
+      ["(MIT OR Apache-2.0)", "(MIT OR Apache-2.0)"],
+      ["LGPL-3.0-or-later", "LGPL-3.0-or-later"],
+      [[{ type: "MIT" }, { type: "BSD-2-Clause" }], "MIT OR BSD-2-Clause"],
+      ["SEE LICENSE IN LICENSE.md", "Custom"],
+      ["Standard 'no charge' license: https://gsap.com/x.", "Custom"],
+    ] as const) {
+      assert.equal(licenseOf({ license }), shown);
+    }
+    assert.equal(licenseOf({}), "UNKNOWN");
   });
 
   it("finds the GitHub page behind every way npm spells it", () => {
