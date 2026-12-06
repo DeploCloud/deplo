@@ -146,9 +146,20 @@ export async function withDevReleases(
     current: b.sha === DEPLO_COMMIT && devBuild,
     available: b.sha !== DEPLO_COMMIT,
   }));
-  return [...listed, ...commits].sort(
-    (a, b) =>
-      (Date.parse(b.publishedAt ?? "") || 0) -
-      (Date.parse(a.publishedAt ?? "") || 0),
-  );
+  return besideReleases(listed, commits);
+}
+
+const at = (r: DeploRelease) => Date.parse(r.publishedAt ?? "") || 0;
+
+// Releases keep their version order: each commit goes before the first release older than it.
+export function besideReleases(
+  releases: DeploRelease[],
+  commits: DeploRelease[],
+): DeploRelease[] {
+  const out = [...releases];
+  for (const c of [...commits].sort((a, b) => at(b) - at(a))) {
+    const i = out.findIndex((r) => !r.dev && at(r) < at(c));
+    out.splice(i < 0 ? out.length : i, 0, c);
+  }
+  return out;
 }

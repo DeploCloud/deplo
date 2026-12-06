@@ -24,7 +24,7 @@ import {
 } from "../updates";
 import { PAGE_READ } from "../deplo-github";
 import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
-import { __setDevBuildForTest } from "./update";
+import { __setDevBuildForTest, besideReleases } from "./update";
 import {
   developerMode,
   setDeveloperMode,
@@ -338,6 +338,40 @@ describe("developer mode", () => {
     } finally {
       capture.restore();
     }
+  });
+
+  test("commits join the changelog by date, and releases keep their version order", () => {
+    const r = (tag: string, at: string, dev = false) => ({
+      tag,
+      name: tag,
+      url: "",
+      publishedAt: at,
+      body: "",
+      prerelease: !dev,
+      dev,
+      current: false,
+      available: false,
+    });
+    // canary.4 was published again after canary.5.
+    const releases = [
+      r("v1.0.0-canary.5", "2026-12-05T10:00:00Z"),
+      r("v1.0.0-canary.4", "2026-12-05T12:00:00Z"),
+      r("v1.0.0-canary.3", "2026-12-04T10:00:00Z"),
+    ];
+    const commits = [
+      r("aaaaaaa", "2026-12-04T12:00:00Z", true),
+      r("bbbbbbb", "2026-12-06T10:00:00Z", true),
+    ];
+    assert.deepEqual(
+      besideReleases(releases, commits).map((x) => x.tag),
+      [
+        "bbbbbbb",
+        "v1.0.0-canary.5",
+        "v1.0.0-canary.4",
+        "aaaaaaa",
+        "v1.0.0-canary.3",
+      ],
+    );
   });
 
   test("a dev build with developer mode off is offered the newest release, whatever its version", async () => {
