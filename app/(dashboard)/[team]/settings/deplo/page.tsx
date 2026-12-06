@@ -15,7 +15,7 @@ import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
-import { listExtensions } from "@/lib/data/extensions/settings";
+import { extensionsState } from "@/lib/data/extensions/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -62,7 +62,7 @@ export default async function DeploSettingsPage() {
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
-    listExtensions(),
+    extensionsState(),
   ]);
 
   const ownerCandidates = users

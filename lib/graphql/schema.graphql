@@ -2832,23 +2832,28 @@ type ExecResult {
   output: String
 }
 
-"""
-An experimental feature an instance admin switches on for the whole instance. Off until switched.
-"""
-type Extension {
+"""A feature still in testing that the Extensions switch turns on."""
+type ExtensionFeature {
   description: String
-  enabled: Boolean
   key: String
   label: String
 
-  """Why it cannot be turned off right now."""
+  """Why Extensions cannot be turned off right now."""
   lockedOn: String
 
-  """What stops working when it goes off while in use."""
+  """What stops working when Extensions go off while it is in use."""
   offConsequence: String
 
   """What uses it now, e.g. "2 apps"; null when nothing does."""
   usage: String
+}
+
+"""
+One instance switch for every feature still in testing. Off until an instance admin turns it on.
+"""
+type Extensions {
+  enabled: Boolean
+  features: [ExtensionFeature!]
 }
 
 """
@@ -4983,9 +4988,9 @@ type Mutation {
   setEnvironmentBranch(branch: String!, id: ID!): Boolean
 
   """
-  Turn an Extension on or off. Off is refused while something still needs it (`lockedOn`).
+  Turn every Extension on or off. Off is refused while a feature still needs it (`lockedOn`).
   """
-  setExtension(enabled: Boolean!, key: String!): Extension
+  setExtensions(enabled: Boolean!): Extensions
 
   """
   Set a folder's accent colour (hex, e.g. #3b82f6), or clear it back to the default when color is omitted/null.
@@ -5914,8 +5919,8 @@ type Query {
   """The environments of a Project container, in display order."""
   environments(projectId: ID!): [Environment!]
 
-  """Every Extension this Deplo offers, with its switch."""
-  extensions: [Extension!]
+  """The Extensions switch and the features it turns on."""
+  extensions: Extensions
 
   """
   The fleet's agent versions, and whether Deplo is still rolling an update out to them.

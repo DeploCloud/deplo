@@ -57,6 +57,8 @@ export const instanceSettings = pgTable("instance_settings", {
   usageInstanceId: text("usage_instance_id"),
   usageInstanceIdMintedAt: isoTimestamptz("usage_instance_id_minted_at"),
   usageReportSentAt: isoTimestamptz("usage_report_sent_at"),
+  // Every feature still in testing at once: lib/data/extensions/catalog.ts.
+  extensionsEnabled: boolean("extensions_enabled").notNull().default(false),
   // ADR-0038: when this machine last matched (or failed to reach OSV). Checks are always on;
   // the old switch stays for a rollback to the previous release.
   securityUpdatesEnabled: boolean("security_updates_enabled")
@@ -141,10 +143,3 @@ export const rateLimits = pgTable(
   },
   (t) => [index("rate_limits_reset_at_idx").on(t.resetAt)],
 );
-
-// One row per Extension an admin has switched; a key with no row is off. Catalog: lib/data/extensions.
-export const instanceExtensions = pgTable("instance_extensions", {
-  key: text("key").primaryKey(),
-  enabled: boolean("enabled").notNull(),
-  updatedAt: isoTimestamptz("updated_at").notNull(),
-});

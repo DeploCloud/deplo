@@ -14,10 +14,10 @@ import {
 } from "../identity-test-helpers";
 import type { ExtensionDef } from "./catalog";
 import {
-  extensionOn,
-  listExtensions,
+  extensionsOn,
+  extensionsState,
   requireExtension,
-  setExtension,
+  setExtensions,
 } from "./settings";
 
 const ADMIN = "admin1";
@@ -59,7 +59,7 @@ describe("extensions", () => {
   beforeEach(async () => {
     locked = null;
     await pg.exec(TRUNCATE_IDENTITY);
-    await pg.exec("delete from instance_extensions; delete from activities");
+    await pg.exec("delete from instance_settings; delete from activities");
     await seedIdentity(db, {
       users: [
         { id: ADMIN, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
@@ -68,67 +68,62 @@ describe("extensions", () => {
     });
   });
 
-  test("every Extension starts off, with what it is and nothing using it", async () => {
-    const list = await asUser(ADMIN, () => listExtensions(CATALOG));
+  test("Extensions start off, listing each feature and nothing using it", async () => {
+    const state = await asUser(ADMIN, () => extensionsState(CATALOG));
+    assert.equal(state.enabled, false);
     assert.deepEqual(
-      list.map((e) => [e.key, e.enabled, e.usage]),
+      state.features.map((f) => [f.key, f.usage, f.lockedOn]),
       [
-        ["previews", false, null],
-        ["crons", false, null],
+        ["previews", null, null],
+        ["crons", null, null],
       ],
     );
-    assert.equal(list[0].offConsequence, "New pull requests get no preview.");
-    assert.equal(await extensionOn("previews"), false);
+    assert.equal(
+      state.features[0].offConsequence,
+      "New pull requests get no preview.",
+    );
+    assert.equal(await extensionsOn(), false);
   });
 
-  test("an admin switches one on and off, and each switch is in the activity", async () => {
-    await asUser(ADMIN, () => setExtension("crons", true, CATALOG));
-    assert.equal(await extensionOn("crons"), true);
-    assert.equal(await extensionOn("previews"), false);
+  test("one switch turns every feature on and off, and each switch is in the activity", async () => {
+    await asUser(ADMIN, () => setExtensions(true, CATALOG));
+    assert.equal(await extensionsOn(), true);
     await asUser(ADMIN, () => requireExtension("crons", CATALOG));
-    await asUser(ADMIN, () => setExtension("crons", false, CATALOG));
-    assert.equal(await extensionOn("crons"), false);
+    await asUser(ADMIN, () => requireExtension("previews", CATALOG));
+    await asUser(ADMIN, () => setExtensions(false, CATALOG));
+    assert.equal(await extensionsOn(), false);
     const said = (await db.select().from(activities)).map((a) => a.message);
     assert.deepEqual(said.sort(), [
-      "Turned off the Cron jobs Extension",
-      "Turned on the Cron jobs Extension",
+      "Turned off Extensions",
+      "Turned on Extensions",
     ]);
   });
 
   test("switching to the state it already has writes nothing", async () => {
-    await asUser(ADMIN, () => setExtension("crons", false, CATALOG));
+    await asUser(ADMIN, () => setExtensions(false, CATALOG));
     assert.equal((await db.select().from(activities)).length, 0);
   });
 
-  test("an Extension still in use cannot be turned off", async () => {
-    await asUser(ADMIN, () => setExtension("previews", true, CATALOG));
+  test("Extensions stay on while a feature still needs them", async () => {
+    await asUser(ADMIN, () => setExtensions(true, CATALOG));
     locked = "2 apps still deploy their pull requests. Turn those off first.";
     await assert.rejects(
-      asUser(ADMIN, () => setExtension("previews", false, CATALOG)),
+      asUser(ADMIN, () => setExtensions(false, CATALOG)),
       /Turn those off first/,
     );
-    assert.equal(await extensionOn("previews"), true);
+    assert.equal(await extensionsOn(), true);
   });
 
-  test("a gate names the Extension that is off", async () => {
+  test("a gate names the feature and says Extensions are off", async () => {
     await assert.rejects(
       asUser(ADMIN, () => requireExtension("crons", CATALOG)),
-      /Cron jobs is an Extension that is off/,
+      /Cron jobs is an Extension, and Extensions are off/,
     );
   });
 
-  test("a key outside the catalog is refused", async () => {
-    await assert.rejects(
-      asUser(ADMIN, () => setExtension("nope", true, CATALOG)),
-      /no Extension called "nope"/,
-    );
-  });
-
-  test("only an instance admin lists or switches them", async () => {
-    await assert.rejects(asUser(MEMBER, () => listExtensions(CATALOG)));
-    await assert.rejects(
-      asUser(MEMBER, () => setExtension("crons", true, CATALOG)),
-    );
-    assert.equal(await extensionOn("crons"), false);
+  test("only an instance admin reads or switches them", async () => {
+    await assert.rejects(asUser(MEMBER, () => extensionsState(CATALOG)));
+    await assert.rejects(asUser(MEMBER, () => setExtensions(true, CATALOG)));
+    assert.equal(await extensionsOn(), false);
   });
 });

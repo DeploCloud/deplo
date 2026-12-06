@@ -16,5 +16,5 @@ export interface ExtensionDef {
   usage?: () => Promise<ExtensionUsage>;
 }
 
-// Every experimental feature an instance admin can switch on; empty while none is in testing.
+// The features still in testing that the Extensions switch turns on; empty while none is.
 export const EXTENSIONS: readonly ExtensionDef[] = [];

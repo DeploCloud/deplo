@@ -26,9 +26,9 @@ import {
 import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
 import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
-import { ExtensionsCard } from "@/components/settings/extensions-card";
+import { ExtensionsRow } from "@/components/settings/extensions-row";
 import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
-import type { ExtensionState } from "@/lib/data/extensions/settings";
+import type { ExtensionsState } from "@/lib/data/extensions/settings";
 import {
   InstanceOwnerRow,
   type OwnerCandidate,
@@ -60,7 +60,7 @@ export function DeploSettingsPanel({
   migrations,
 }: {
   developerMode: DeveloperMode;
-  extensions: ExtensionState[];
+  extensions: ExtensionsState;
   migrations: MigrationsTabData;
   security: SecurityUpdatesStatus;
   settings: InstanceSettings;
@@ -144,8 +144,8 @@ export function DeploSettingsPanel({
               forcedOff={settings.usageReportsForcedOff}
               lastSentAt={settings.usageReportLastSentAt}
             />
+            <ExtensionsRow extensions={extensions} />
           </SettingCard>
-          <ExtensionsCard extensions={extensions} />
         </GeneralLayout>
       </TabsContent>
 

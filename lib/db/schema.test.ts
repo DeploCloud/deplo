@@ -73,7 +73,6 @@ const CONTROL_PLANE = [
   "dns_providers",
   "docker_cleanup_runs",
   "monitoring_settings",
-  "instance_extensions",
   "instance_settings",
   "passed_update_stops",
   "deplo_update_log",

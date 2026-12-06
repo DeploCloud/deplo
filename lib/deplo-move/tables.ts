@@ -131,7 +131,6 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   // Read again from the new Deplo's own servers (ADR-0038).
   image_inventories: { kind: "skip" },
   image_inventory_packages: { kind: "skip" },
-  instance_extensions: COPY,
   instance_settings: {
     kind: "copy",
     rekey: {

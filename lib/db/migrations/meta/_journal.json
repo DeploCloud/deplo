@@ -2052,6 +2052,13 @@
       "when": 1796473679550,
       "tag": "0303_security_updates_always_on",
       "breakpoints": true
+    },
+    {
+      "idx": 304,
+      "version": "7",
+      "when": 1796473739550,
+      "tag": "0304_extensions_switch",
+      "breakpoints": true
     }
   ]
 }
