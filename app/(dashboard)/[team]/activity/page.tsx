@@ -2,7 +2,6 @@ import { withLogoSrc } from "@/lib/apps/logo-src";
 import {
   activityCountsByActor,
   activityCountsByType,
-  activityMonths,
   listActivity,
   listActivityActors,
 } from "@/lib/data/activity";
@@ -52,7 +51,6 @@ export default async function ActivityPage(
 
   const [
     activities,
-    months,
     actors,
     apps,
     folders,
@@ -62,7 +60,6 @@ export default async function ActivityPage(
     actorCounts,
   ] = await Promise.all([
     listActivity(ACTIVITY_PAGE_SIZE, filter),
-    activityMonths(filter),
     listActivityActors(),
     listApps().then((rows) => withLogoSrc("app", rows)),
     listFolders(),
@@ -150,9 +147,6 @@ export default async function ActivityPage(
         <ActivityFeed
           key={activityHref(params)}
           initialItems={activities.map(toActivityItem)}
-          monthCounts={Object.fromEntries(
-            months.map((m) => [m.month, m.count]),
-          )}
           appLinks={toAppLinks(apps)}
           databaseLinks={toDatabaseLinks(databases)}
           variables={{

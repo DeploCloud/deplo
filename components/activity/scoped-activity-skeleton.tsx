@@ -59,12 +59,7 @@ export function ScopedActivitySkeleton({
         {summary("hidden lg:block")}
       </aside>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-        <ActivityTimeline
-          loading
-          items={FEED}
-          monthCounts={{ "2026-01": FEED.length }}
-          showActor={!pinnedActor}
-        />
+        <ActivityTimeline loading items={FEED} showActor={!pinnedActor} />
       </div>
       {summary("lg:hidden")}
     </div>

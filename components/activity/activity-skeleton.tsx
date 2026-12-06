@@ -77,11 +77,7 @@ export function ActivitySkeleton() {
         <Summary className="hidden lg:block" />
       </aside>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-        <ActivityTimeline
-          loading
-          items={FEED}
-          monthCounts={{ "2026-01": FEED.length }}
-        />
+        <ActivityTimeline loading items={FEED} />
       </div>
       <Summary className="lg:hidden" />
     </div>

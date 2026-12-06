@@ -184,30 +184,6 @@ async function scopedActivityWhere(): Promise<SQL | undefined> {
   );
 }
 
-export async function activityMonths(
-  filter: ActivityFilter = {},
-  tz = "UTC",
-): Promise<{ month: string; count: number }[]> {
-  const teamId = await requireActiveTeamId();
-  if (!(await hasCapability("view_activity"))) return [];
-  const month = sql<string>`to_char(${activitiesTable.createdAt} at time zone ${tz}, 'YYYY-MM')`;
-  return getDb()
-    .select({
-      month: month.as("month"),
-      count: sql<number>`count(*)::int`.as("count"),
-    })
-    .from(activitiesTable)
-    .where(
-      and(
-        eq(activitiesTable.teamId, teamId),
-        ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
-        await scopedActivityWhere(),
-      ),
-    )
-    .groupBy(sql`1`)
-    .orderBy(sql`1 desc`);
-}
-
 export async function activityCountsByType(
   filter: ActivityFilter = {},
 ): Promise<{ type: ActivityType; count: number }[]> {

@@ -1,7 +1,6 @@
 import {
   activityCountsByActor,
   activityCountsByType,
-  activityMonths,
   listActivity,
   listActivityActors,
 } from "@/lib/data/activity";
@@ -71,16 +70,14 @@ export async function ScopedActivity({
   const noActors: Actor[] = [];
   const noCounts: ActorCount[] = [];
 
-  const [activities, months, actors, typeCounts, actorCounts] =
-    await Promise.all([
-      listActivity(ACTIVITY_PAGE_SIZE, filter),
-      activityMonths(filter),
-      pinnedActor ? noActors : listActivityActors(),
-      activityCountsByType({ ...counted, types: [] }),
-      pinnedActor
-        ? noCounts
-        : activityCountsByActor({ ...counted, actorUserIds: [] }),
-    ]);
+  const [activities, actors, typeCounts, actorCounts] = await Promise.all([
+    listActivity(ACTIVITY_PAGE_SIZE, filter),
+    pinnedActor ? noActors : listActivityActors(),
+    activityCountsByType({ ...counted, types: [] }),
+    pinnedActor
+      ? noCounts
+      : activityCountsByActor({ ...counted, actorUserIds: [] }),
+  ]);
 
   const byType = Object.fromEntries(typeCounts.map((c) => [c.type, c.count]));
   const byActor = Object.fromEntries(
@@ -169,9 +166,6 @@ export async function ScopedActivity({
         <ActivityFeed
           key={activityHref(params, base)}
           initialItems={activities.map(toActivityItem)}
-          monthCounts={Object.fromEntries(
-            months.map((m) => [m.month, m.count]),
-          )}
           appLinks={appLinks ?? {}}
           databaseLinks={databaseLinks ?? {}}
           showActor={!pinnedActor}

@@ -53,7 +53,6 @@ const PAGE = /* GraphQL */ `
 
 export function ActivityFeed({
   initialItems,
-  monthCounts,
   appLinks,
   databaseLinks,
   variables,
@@ -61,7 +60,6 @@ export function ActivityFeed({
   showActor,
 }: {
   initialItems: ActivityItem[];
-  monthCounts: Record<string, number>;
   appLinks: AppLinks;
   databaseLinks: DatabaseLinks;
   variables: Record<string, unknown>;
@@ -108,7 +106,6 @@ export function ActivityFeed({
   return (
     <ActivityTimeline
       items={items}
-      monthCounts={monthCounts}
       appLinks={appLinks}
       databaseLinks={databaseLinks}
       showActor={showActor}

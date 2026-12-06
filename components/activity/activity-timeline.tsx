@@ -153,13 +153,38 @@ const MONTHS = [
   "December",
 ];
 
-export function monthLabel(key: string): string {
-  const [year, month] = key.split("-");
-  return `${MONTHS[Number(month) - 1] ?? key} ${year}`;
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+export function clock(iso: string): string {
+  return /T(\d{2}:\d{2})/.exec(iso)?.[1] ?? "";
 }
 
-export function monthKey(createdAt: string): string {
-  return createdAt.slice(0, 7);
+export function dayKey(createdAt: string): string {
+  return createdAt.slice(0, 10);
+}
+
+/** "Today", "Yesterday" or the weekday, then the date; UTC like `stamp`. */
+export function dayLabel(key: string, today: string): [string, string] {
+  const d = new Date(`${key}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return [key, ""];
+  const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000);
+  const lead =
+    key === today
+      ? "Today"
+      : key === yesterday.toISOString().slice(0, 10)
+        ? "Yesterday"
+        : WEEKDAYS[d.getUTCDay()]!;
+  const year =
+    key.slice(0, 4) === today.slice(0, 4) ? "" : ` ${key.slice(0, 4)}`;
+  return [lead, `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year}`];
 }
 
 function ActivityMarker({
@@ -225,10 +250,12 @@ export function ActivityRow({
   const times = repeats ?? [item.createdAt];
   const many = times.length > 1;
   const sentence = messageWithLink(item, appLinks, databaseLinks, showMark);
-  const stampAtEnd = size === "lg";
+  // The full page sits under a day heading, so the time alone dates a row.
+  const full = size === "lg";
+  const meta = cn("text-muted-foreground", full ? "text-sm" : "text-xs");
   // The compact card keeps a long message (a cleanup error) to six lines; the full text is on hover.
-  const clamp = size === "md" ? "line-clamp-6 break-words" : undefined;
-  const fullText = size === "md" ? item.message : undefined;
+  const clamp = full ? "max-w-lg text-balance" : "line-clamp-6 break-words";
+  const fullText = full ? undefined : item.message;
   const headerLine = cn(
     "flex flex-wrap content-center items-baseline gap-x-1.5 text-sm",
     size === "lg" ? "min-h-8" : "min-h-6",
@@ -252,18 +279,21 @@ export function ActivityRow({
       <time
         dateTime={item.createdAt}
         title={new Date(item.createdAt).toUTCString()}
-        className="text-xs text-muted-foreground"
+        className={meta}
         suppressHydrationWarning
       >
         <Bone loading={loading}>{timeAgoShort(item.createdAt)}</Bone>
       </time>
-      {(many || !stampAtEnd) && (
-        <span className="text-xs text-muted-foreground">
-          <Bone loading={loading}>
-            · {many ? `${times.length} times` : stamp(item.createdAt)}
-          </Bone>
-        </span>
-      )}
+      <span className={cn(meta, "tabular-nums")}>
+        <Bone loading={loading}>
+          ·{" "}
+          {many
+            ? `${times.length} times`
+            : full
+              ? clock(item.createdAt)
+              : stamp(item.createdAt)}
+        </Bone>
+      </span>
     </>
   );
   return (
@@ -290,12 +320,22 @@ export function ActivityRow({
               {times.map((t, i) => (
                 <li
                   key={`${t}-${i}`}
-                  className="flex items-baseline justify-between gap-3 text-sm text-muted-foreground"
+                  className={cn(
+                    "flex items-baseline gap-3 text-sm text-muted-foreground",
+                    !full && "justify-between",
+                  )}
                 >
+                  {full && (
+                    <time dateTime={t} className="shrink-0 tabular-nums">
+                      {clock(t)}
+                    </time>
+                  )}
                   <span className={cn("min-w-0", clamp)} title={fullText}>
                     {sentence}
                   </span>
-                  <span className="shrink-0 text-xs">{stamp(t)}</span>
+                  {!full && (
+                    <span className="shrink-0 text-xs">{stamp(t)}</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -303,23 +343,12 @@ export function ActivityRow({
         ) : (
           <>
             <p className={headerLine}>{header}</p>
-            {stampAtEnd ? (
-              <p className="mt-1 flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
-                <span className="min-w-0">
-                  <Bone loading={loading}>{sentence}</Bone>
-                </span>
-                <span className="shrink-0 text-xs">
-                  <Bone loading={loading}>{stamp(item.createdAt)}</Bone>
-                </span>
-              </p>
-            ) : (
-              <p
-                className={cn("mt-1 text-sm text-muted-foreground", clamp)}
-                title={fullText}
-              >
-                <Bone loading={loading}>{sentence}</Bone>
-              </p>
-            )}
+            <p
+              className={cn("mt-1 text-sm text-muted-foreground", clamp)}
+              title={fullText}
+            >
+              <Bone loading={loading}>{sentence}</Bone>
+            </p>
           </>
         )}
       </div>
@@ -339,7 +368,7 @@ export function foldRuns(
       last.item.message === item.message &&
       last.item.appId === item.appId &&
       last.item.databaseId === item.databaseId &&
-      monthKey(last.item.createdAt) === monthKey(item.createdAt)
+      dayKey(last.item.createdAt) === dayKey(item.createdAt)
     )
       last.times.push(item.createdAt);
     else runs.push({ item, times: [item.createdAt] });
@@ -347,44 +376,35 @@ export function foldRuns(
   return runs;
 }
 
-function MonthHeading({
-  month,
-  count,
-  offset,
+function DayHeading({
+  day,
+  today,
   loading,
 }: {
-  month: string;
-  count?: number;
-  offset: string;
+  day: string;
+  today: string;
   loading: boolean;
 }) {
+  const [lead, date] = dayLabel(day, today);
+  // mb-0: the rail runs on from the heading straight into the first marker.
   return (
-    <li
-      className={cn(
-        "sticky z-10 -mx-1 bg-background/95 px-1 py-2 backdrop-blur-sm",
-        offset,
-      )}
-    >
-      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+    <li className="sticky top-14 z-10 -mx-1 mb-0 bg-background/95 px-1 py-2 backdrop-blur-sm sm:top-[7.25rem] lg:top-14">
+      <h2
+        className="text-sm font-medium text-foreground"
+        suppressHydrationWarning
+      >
         <Bone loading={loading}>
-          {monthLabel(month)}
-          {count != null && (
-            <span className="ml-1.5 normal-case">
-              · {count} {count === 1 ? "event" : "events"}
-            </span>
-          )}
+          {lead}{" "}
+          <span className="font-normal text-muted-foreground">· {date}</span>
         </Bone>
       </h2>
     </li>
   );
 }
 
-const HEADING_OFFSET = "top-14 sm:top-[7.25rem] lg:top-14";
-
 export function ActivityTimeline({
   items,
   variant = "full",
-  monthCounts,
   showActor = true,
   showMark = true,
   appLinks,
@@ -394,7 +414,6 @@ export function ActivityTimeline({
 }: {
   items: ActivityItem[];
   variant?: "full" | "compact";
-  monthCounts?: Record<string, number>;
   showActor?: boolean;
   showMark?: boolean;
   appLinks?: AppLinks;
@@ -404,21 +423,21 @@ export function ActivityTimeline({
 }) {
   const full = variant === "full";
   const size = full ? "lg" : "md";
+  const today = dayKey(new Date().toISOString());
   const rows: React.ReactNode[] = [];
-  let month = "";
+  let day = "";
   for (const run of foldRuns(items)) {
-    const key = monthKey(run.item.createdAt);
-    if (full && key !== month)
+    const key = dayKey(run.item.createdAt);
+    if (full && key !== day)
       rows.push(
-        <MonthHeading
-          key={`m-${key}`}
-          month={key}
-          count={monthCounts?.[key]}
-          offset={HEADING_OFFSET}
+        <DayHeading
+          key={`d-${key}`}
+          day={key}
+          today={today}
           loading={loading}
         />,
       );
-    month = key;
+    day = key;
     rows.push(
       <ActivityRow
         key={run.item.id}

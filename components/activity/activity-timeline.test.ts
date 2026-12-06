@@ -5,9 +5,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import {
   ActivityRow,
+  clock,
+  dayKey,
+  dayLabel,
   foldRuns,
   mentionAt,
-  monthKey,
   stamp,
   type ActivityItem,
 } from "./activity-timeline";
@@ -112,16 +114,48 @@ test("foldRuns only folds NEIGHBOURS, so the trail keeps its order", () => {
   );
 });
 
-test("foldRuns never folds across a month heading", () => {
+test("foldRuns never folds across a day heading", () => {
   const runs = foldRuns([
-    row({ id: "a", createdAt: "2026-08-01T09:00:00.000Z" }),
-    row({ id: "b", createdAt: "2026-07-31T23:00:00.000Z" }),
+    row({ id: "a", createdAt: "2026-08-27T00:10:00.000Z" }),
+    row({ id: "b", createdAt: "2026-08-26T23:50:00.000Z" }),
   ]);
   assert.equal(runs.length, 2, "a run may not span two headings");
   assert.notEqual(
-    monthKey(runs[0]!.item.createdAt),
-    monthKey(runs[1]!.item.createdAt),
+    dayKey(runs[0]!.item.createdAt),
+    dayKey(runs[1]!.item.createdAt),
   );
+});
+
+test("dayLabel names today, yesterday, then the weekday, in UTC", () => {
+  const today = "2026-12-06";
+  assert.deepEqual(dayLabel("2026-12-06", today), ["Today", "6 December"]);
+  assert.deepEqual(dayLabel("2026-12-05", today), ["Yesterday", "5 December"]);
+  assert.deepEqual(dayLabel("2026-12-04", today), ["Friday", "4 December"]);
+  assert.deepEqual(dayLabel("2026-01-01", "2026-01-02"), [
+    "Yesterday",
+    "1 January",
+  ]);
+  assert.deepEqual(
+    dayLabel("2025-12-31", "2026-01-02"),
+    ["Wednesday", "31 December 2025"],
+    "another year says which",
+  );
+});
+
+test("clock reads the time of day straight off the ISO string", () => {
+  assert.equal(clock("2026-08-26T04:02:11.000Z"), "04:02");
+  assert.equal(clock("not a date"), "");
+});
+
+test("the Activity page puts the time beside the name, not at the far edge", () => {
+  const html = renderToStaticMarkup(
+    createElement(ActivityRow, { item: row({ id: "a" }), size: "lg" }),
+  );
+  const header =
+    /<p class="[^"]*min-h-8[^"]*">(.*?)<\/p>/.exec(html)?.[1] ?? "";
+  assert.match(header, /· 14:32/, "the time sits in the header line");
+  assert.doesNotMatch(html, /justify-between/);
+  assert.match(html, /max-w-lg text-balance/, "a long message wraps evenly");
 });
 
 function headerClass(item: ActivityItem, repeats?: string[]): string {

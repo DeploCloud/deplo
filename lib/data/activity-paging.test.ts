@@ -22,7 +22,6 @@ import {
 import { seedDatabase } from "./backup-test-helpers";
 import {
   ACTOR_SYSTEM,
-  activityMonths,
   listActivity,
   listActivityActors,
   recordActivity,
@@ -263,44 +262,6 @@ test("filters: another team's app id reaches none of this team's rows", async ()
   await seedActivity(db, { id: "a_a", teamId: TEAM_A, appId: null });
   await asUser1(async () => {
     assert.deepEqual(await listActivity(50, { resourceIds: ["prj_b"] }), []);
-  });
-});
-
-test("activityMonths: buckets in UTC whatever the session timezone is", async () => {
-  await seedActivity(db, { id: "a_1", teamId: TEAM_A, createdAt: MAY });
-  await seedActivity(db, { id: "a_2", teamId: TEAM_A, createdAt: AUG });
-  await seedActivity(db, { id: "a_3", teamId: TEAM_A, createdAt: AUG });
-  await seedActivity(db, { id: "a_b", teamId: TEAM_B, createdAt: AUG });
-
-  await asUser1(async () => {
-    const expected = [
-      { month: "2026-08", count: 2 },
-      { month: "2026-05", count: 1 },
-    ];
-    assert.deepEqual(await activityMonths(), expected);
-    await pg.exec("set time zone 'Etc/GMT-1'");
-    assert.deepEqual(await activityMonths(), expected);
-    await pg.exec("set time zone 'UTC'");
-  });
-});
-
-test("activityMonths: honours the same filters as the feed", async () => {
-  await seedActivity(db, {
-    id: "a_1",
-    teamId: TEAM_A,
-    createdAt: AUG,
-    type: "app",
-  });
-  await seedActivity(db, {
-    id: "a_2",
-    teamId: TEAM_A,
-    createdAt: AUG,
-    type: "server",
-  });
-  await asUser1(async () => {
-    assert.deepEqual(await activityMonths({ types: ["server"] }), [
-      { month: "2026-08", count: 1 },
-    ]);
   });
 });
 
