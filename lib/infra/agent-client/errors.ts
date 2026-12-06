@@ -34,10 +34,13 @@ export class AgentNeedsReinstallError extends AgentUnreachableError {
   }
 }
 
-export class AgentNetworkUnsupportedError extends Error {}
+// A server agent too old for what was asked: updating it is the fix.
+export class AgentOutdatedError extends Error {}
+
+export class AgentNetworkUnsupportedError extends AgentOutdatedError {}
 
 // An agent below the panel's agentMin: unusable until it updates (ADR-0037).
-export class AgentTooOldError extends Error {
+export class AgentTooOldError extends AgentOutdatedError {
   constructor(readonly agentVersion: string) {
     super(AGENT_TOO_OLD_MESSAGE);
   }
@@ -47,7 +50,7 @@ export function assertAgentUsable(agentVersion: string): void {
   if (!agentUsable(agentVersion)) throw new AgentTooOldError(agentVersion);
 }
 
-export class AgentUpdateUnsupportedError extends Error {}
+export class AgentUpdateUnsupportedError extends AgentOutdatedError {}
 
 // Raised before any agent is reached, so a GitHub outage never counts against a server.
 export class AgentReleaseUnavailableError extends Error {
@@ -58,25 +61,25 @@ export class AgentReleaseUnavailableError extends Error {
   }
 }
 
-export class AgentUninstallUnsupportedError extends Error {}
+export class AgentUninstallUnsupportedError extends AgentOutdatedError {}
 
-export class AgentBackupUnsupportedError extends Error {}
+export class AgentBackupUnsupportedError extends AgentOutdatedError {}
 
-export class AgentBackupStoreUnsupportedError extends Error {}
+export class AgentBackupStoreUnsupportedError extends AgentOutdatedError {}
 
-export class AgentMetricsStreamUnsupportedError extends Error {}
+export class AgentMetricsStreamUnsupportedError extends AgentOutdatedError {}
 
-export class AgentCheckPortUnsupportedError extends Error {}
+export class AgentCheckPortUnsupportedError extends AgentOutdatedError {}
 
-export class AgentVolumeCopyUnsupportedError extends Error {}
+export class AgentVolumeCopyUnsupportedError extends AgentOutdatedError {}
 
-export class AgentCleanupUnsupportedError extends Error {}
+export class AgentCleanupUnsupportedError extends AgentOutdatedError {}
 
-export class AgentCronUnsupportedError extends Error {}
+export class AgentCronUnsupportedError extends AgentOutdatedError {}
 
-export class AgentHostOpsUnsupportedError extends Error {}
+export class AgentHostOpsUnsupportedError extends AgentOutdatedError {}
 
-export class AgentControlPlaneUpdateUnsupportedError extends Error {}
+export class AgentControlPlaneUpdateUnsupportedError extends AgentOutdatedError {}
 
 export const CLEANUP_UNSUPPORTED_MESSAGE =
   "The agent on this server is too old to clean up Docker disk. " +

@@ -4,7 +4,14 @@ import assert from "node:assert/strict";
 import { GraphQLError } from "graphql";
 
 import { GithubLimitedError, installBucket } from "../github/limit";
-import { maskError } from "./mask-error";
+import {
+  AgentCronUnsupportedError,
+  AgentOfflineError,
+  AgentReleaseUnavailableError,
+  AgentTooOldError,
+} from "../infra/agent-client/errors";
+import { TwoFactorRequiredError } from "../membership";
+import { ERROR_CODES, maskError, type ErrorCode } from "./mask-error";
 
 test("GitHub's limit reaches the client with when to try again", () => {
   const until = new Date(Date.now() + 120_000).toISOString();
@@ -20,4 +27,49 @@ test("GitHub's limit reaches the client with when to try again", () => {
     code: "GITHUB_LIMITED",
     retryAt: until,
   });
+});
+
+test("every error carries a code from the closed set (API-10)", () => {
+  const cases: [unknown, ErrorCode][] = [
+    [new Error("Unauthorized"), "UNAUTHENTICATED"],
+    [new Error("You don't have permission to deploy"), "FORBIDDEN"],
+    [new Error("Only an instance admin can do that"), "FORBIDDEN"],
+    [new TwoFactorRequiredError("team_a", "Acme"), "TWO_FACTOR_REQUIRED"],
+    [new Error("App not found"), "NOT_FOUND"],
+    [new Error("Team name is required"), "BAD_INPUT"],
+    [new Error("That domain is already in use"), "CONFLICT"],
+    [new Error("Too many attempts. Try again later."), "RATE_LIMITED"],
+    [new AgentOfflineError("srv_1"), "SERVER_UNREACHABLE"],
+    [new AgentCronUnsupportedError("too old"), "SERVER_OUTDATED"],
+    [new AgentTooOldError("0.1.0"), "SERVER_OUTDATED"],
+    [new AgentReleaseUnavailableError(), "UNAVAILABLE"],
+    [
+      Object.assign(new Error("connect ECONNREFUSED"), {
+        code: "ECONNREFUSED",
+      }),
+      "INTERNAL",
+    ],
+  ];
+  for (const [error, code] of cases) {
+    const masked = maskError(
+      new GraphQLError("x", { originalError: error as Error, path: ["app"] }),
+    );
+    assert.equal(masked.extensions.code, code, String(error));
+    assert.deepEqual(masked.path, ["app"], "the path survives the mask");
+    assert.ok(ERROR_CODES.includes(code));
+  }
+});
+
+test("a GraphQL error raised on purpose keeps its message and gains a code", () => {
+  const validation = maskError(new GraphQLError('Cannot query field "nope"'));
+  assert.equal(validation.message, 'Cannot query field "nope"');
+  assert.equal(validation.extensions.code, "BAD_INPUT");
+  const ours = maskError(
+    new GraphQLError("x", {
+      originalError: new GraphQLError("Not authorized to resolve Query.apps", {
+        extensions: { code: "UNAUTHENTICATED" },
+      }),
+    }),
+  );
+  assert.equal(ours.extensions.code, "UNAUTHENTICATED");
 });

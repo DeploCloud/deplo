@@ -701,3 +701,30 @@ test("a team the token cannot act in is a 403 that names it, never another team"
   }
   assert.equal((await db.select().from(foldersTable)).length, 0);
 });
+
+test("a refusal says on the wire whether the caller is unknown or not allowed (API-10)", async () => {
+  await reset(["view", "manage_tokens"]);
+  const raw = await mintToken(["view"], USER_M);
+  const call = async (authorization?: string) => {
+    const res = await yoga.fetch(
+      new Request("http://localhost/api/graphql", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(authorization ? { authorization } : {}),
+        },
+        body: JSON.stringify({
+          query: 'mutation { createFolder(name: "x") { id } }',
+        }),
+      }),
+    );
+    const body = (await res.json()) as {
+      errors: { path?: string[]; extensions?: { code?: string } }[];
+    };
+    return body.errors[0];
+  };
+  const anonymous = await call();
+  assert.equal(anonymous.extensions?.code, "UNAUTHENTICATED");
+  assert.deepEqual(anonymous.path, ["createFolder"]);
+  assert.equal((await call(`Bearer ${raw}`)).extensions?.code, "FORBIDDEN");
+});

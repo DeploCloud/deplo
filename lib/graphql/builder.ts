@@ -1,5 +1,6 @@
 import SchemaBuilder from "@pothos/core";
 import ScopeAuthPlugin from "@pothos/plugin-scope-auth";
+import { GraphQLError } from "graphql";
 import { DateTimeResolver, JSONResolver } from "graphql-scalars";
 import type { GraphQLContext } from "./context";
 import type { Capability } from "@/lib/types/identity";
@@ -26,6 +27,10 @@ export const builder = new SchemaBuilder<{
         !!ctx.viewer?.isInstanceAdmin &&
         (!ctx.identity?.token || ctx.identity.token.instanceAdmin),
     }),
+    unauthorizedError: (_parent, ctx, _info, result) =>
+      new GraphQLError(result.message, {
+        extensions: { code: ctx.viewer ? "FORBIDDEN" : "UNAUTHENTICATED" },
+      }),
   },
 });
 
