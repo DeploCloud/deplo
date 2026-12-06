@@ -5,6 +5,9 @@ import { join, sep } from "node:path";
 import { buildSchema, parse, validate } from "graphql";
 
 const DOC = /\/\*\s*GraphQL\s*\*\/\s*`((?:[^`\\]|\\.)*)`/g;
+// An untagged document is checked too: gqlAction(`mutation ...`) is most of the client.
+const UNTAGGED =
+  /`\s*((?:query|mutation|subscription)\b[^`{]*\{(?:[^`\\]|\\.)*)`/g;
 const CONST = /const\s+([A-Z][A-Z0-9_]*)\s*=\s*`((?:[^`\\]|\\.)*)`/g;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -29,13 +32,14 @@ test("every inline GraphQL document in the client is valid", () => {
     if (file.endsWith(".test.ts") || file.endsWith(".test.tsx")) continue;
     if (file.includes(join("lib", "mcp", "tools") + sep)) continue;
     const src = readFileSync(file, "utf8");
-    if (!src.includes("/* GraphQL */")) continue;
 
     const fragments = new Map<string, string>();
     for (const m of src.matchAll(CONST)) fragments.set(m[1], m[2]);
 
-    for (const m of src.matchAll(DOC)) {
-      let doc = m[1];
+    const docs = new Set(
+      [...src.matchAll(DOC), ...src.matchAll(UNTAGGED)].map((m) => m[1]),
+    );
+    for (let doc of docs) {
       for (let i = 0; i < 3 && doc.includes("${"); i++)
         doc = doc.replace(
           /\$\{([A-Z][A-Z0-9_]*)\}/g,
@@ -52,6 +56,6 @@ test("every inline GraphQL document in the client is valid", () => {
     }
   }
 
-  assert.ok(checked > 90, `only ${checked} documents found - scan is broken`);
+  assert.ok(checked > 400, `only ${checked} documents found - scan is broken`);
   assert.deepEqual(failures, [], `\n  ${failures.join("\n  ")}\n`);
 });

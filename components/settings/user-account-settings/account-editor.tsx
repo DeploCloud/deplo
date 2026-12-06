@@ -131,7 +131,7 @@ export function UserAccountSettings({
           canConfigureTraefik
           twoFactorEnabled
           passkeyCount
-          teams { teamId teamName teamAvatarUrl role }
+          teams { teamId teamName teamAvatarUrl role: rank }
         }
       }`,
       { userId: user.userId },
