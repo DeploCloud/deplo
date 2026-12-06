@@ -99,7 +99,7 @@ export function DeploAboutDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         selfManaged
-        className="h-[46rem] max-h-[85vh] max-w-3xl grid-rows-[minmax(0,1fr)] gap-0 p-0"
+        className="h-[46rem] max-h-[85vh] max-w-3xl grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden p-0"
       >
         <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]">
           <div className="space-y-4 border-b border-border p-4 pr-12 sm:p-6 sm:pr-12">
