@@ -50,7 +50,7 @@ builder.queryFields((t) => ({
     type: ExperimentalFeaturesRef,
     authScopes: { instanceAdmin: true },
     description:
-      "The experimental features switch and the features it turns on.",
+      "Experimental: The experimental features switch and the features it turns on.",
     resolve: () => experimentalFeaturesState(),
   }),
 }));
@@ -60,7 +60,7 @@ builder.mutationFields((t) => ({
     type: ExperimentalFeaturesRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Turn every experimental feature on or off. Off is refused while a feature still needs it (`lockedOn`).",
+      "Experimental: Turn every experimental feature on or off. Off is refused while a feature still needs it (`lockedOn`).",
     args: { enabled: t.arg.boolean({ required: true }) },
     resolve: (_r, { enabled }) => setExperimentalFeatures(enabled),
   }),

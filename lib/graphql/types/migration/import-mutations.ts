@@ -18,7 +18,7 @@ builder.mutationFields((t) => ({
       $any: { instanceAdmin: true, capability: "create_projects" },
     },
     description:
-      "WHICH team a token reads, without reading it all. A token covers one team of the panel, so bringing several over takes one token each, and this is what lets the wizard collect them without paying for a full scan per token. Refuses a token that cannot read values, exactly as the scan does. Writes nothing.",
+      "Experimental: WHICH team a token reads, without reading it all. A token covers one team of the panel, so bringing several over takes one token each, and this is what lets the wizard collect them without paying for a full scan per token. Refuses a token that cannot read values, exactly as the scan does. Writes nothing.",
     args: { input: t.arg({ type: ConnectInputRef, required: true }) },
     resolve: (_r, { input }) =>
       identifyMigrationSource({
@@ -33,7 +33,7 @@ builder.mutationFields((t) => ({
       $any: { instanceAdmin: true, capability: "create_projects" },
     },
     description:
-      "Read a source panel and describe what an import would do. Works out which product it is when `kind` is omitted. Writes NOTHING, here or there. The per-service detail calls happen now, not at import time, so the preview can already say which hostname belongs to another team, which compose file needs a grant you do not hold, and what has no equivalent here. Answers about the request's team, which needs `create_projects` there - or, with `newTeam`, about a team not made yet, which an instance admin may ask from any team of theirs.",
+      "Experimental: Read a source panel and describe what an import would do. Works out which product it is when `kind` is omitted. Writes NOTHING, here or there. The per-service detail calls happen now, not at import time, so the preview can already say which hostname belongs to another team, which compose file needs a grant you do not hold, and what has no equivalent here. Answers about the request's team, which needs `create_projects` there - or, with `newTeam`, about a team not made yet, which an instance admin may ask from any team of theirs.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
       newTeam: t.arg.boolean({
@@ -56,7 +56,7 @@ builder.mutationFields((t) => ({
     type: "String",
     authScopes: { capability: "create_projects" },
     description:
-      "Open an import run and return its id. Any run this team left open (a closed tab) is closed as failed first, so the history never shows two live imports.",
+      "Experimental: Open an import run and return its id. Any run this team left open (a closed tab) is closed as failed first, so the history never shows two live imports.",
     args: {
       url: t.arg.string({ required: true }),
       orgName: t.arg.string({ required: false }),
@@ -69,7 +69,7 @@ builder.mutationFields((t) => ({
     type: ImportProjectResultRef,
     authScopes: { capability: "create_projects" },
     description:
-      "Import ONE project from the source panel into the active team: its environments, apps, compose stacks, databases, variables, domains, config files, volumes, resource limits, basic-auth users and crons. Nothing is deployed - the source instance is still answering those hostnames. Anything already here is skipped by name, so running it again resumes an interrupted import instead of duplicating it. One object failing never stops the rest: it becomes a line in the report.",
+      "Experimental: Import ONE project from the source panel into the active team: its environments, apps, compose stacks, databases, variables, domains, config files, volumes, resource limits, basic-auth users and crons. Nothing is deployed - the source instance is still answering those hostnames. Anything already here is skipped by name, so running it again resumes an interrupted import instead of duplicating it. One object failing never stops the rest: it becomes a line in the report.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
       runId: t.arg.id({ required: true }),
@@ -114,7 +114,7 @@ builder.mutationFields((t) => ({
     type: [InviteRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Bring the source team's people over. Someone who already has a Deplo account is added to this team; everyone else gets a single-use registration link to send them. Passwords cannot travel in either direction, and everyone arrives as a plain member whatever they were over there - the report says who was an owner or admin so it can be granted on purpose.",
+      "Experimental: Bring the source team's people over. Someone who already has a Deplo account is added to this team; everyone else gets a single-use registration link to send them. Passwords cannot travel in either direction, and everyone arrives as a plain member whatever they were over there - the report says who was an owner or admin so it can be granted on purpose.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
       runId: t.arg.id({ required: true }),

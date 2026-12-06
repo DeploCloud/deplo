@@ -820,7 +820,7 @@ type BackupDestination {
   resolvedPath: String
 
   """
-  Advanced per-store quirk flags, as typed. Null when none. A server whose agent is too old ignores them and Deplo says so.
+  Experimental: advanced per-store quirk flags, as typed. Null when none. A server whose agent is too old ignores them and Deplo says so.
   """
   s3ExtraArgs: String
   serverId: ID
@@ -1575,6 +1575,8 @@ input CreateDestinationInput {
   path: String
   provider: S3Provider
   region: String
+
+  """Experimental: advanced per-store quirk flags, as typed."""
   s3ExtraArgs: String
   secretKey: String
   serverId: ID
@@ -2543,7 +2545,12 @@ enum DeploymentStatus {
 }
 
 enum DestinationKind {
+  """A bucket on any S3-compatible store."""
   s3
+
+  """
+  Experimental: a folder on one of your servers, not covered by the API's stability promise.
+  """
   server
 }
 
@@ -4049,7 +4056,7 @@ type MoveCode {
 
 type Mutation {
   """
-  Leaving the wizard behind: take Deplo's agent back off the machines it registered to read, exactly the way finishing does. No-op while a run is in flight (it owns those agents) and after one whose volume copy failed (the bytes are still over there). Returns how many sources it is removing.
+  Experimental: Leaving the wizard behind: take Deplo's agent back off the machines it registered to read, exactly the way finishing does. No-op while a run is in flight (it owns those agents) and after one whose volume copy failed (the bytes are still over there). Returns how many sources it is removing.
   """
   abandonMigration: Int
 
@@ -4106,7 +4113,7 @@ type Mutation {
   ): Boolean
 
   """
-  Open an import run and return its id. Any run this team left open (a closed tab) is closed as failed first, so the history never shows two live imports.
+  Experimental: Open an import run and return its id. Any run this team left open (a closed tab) is closed as failed first, so the history never shows two live imports.
   """
   beginMigration(kind: MigrationPlatform, orgName: String, url: String!): String
 
@@ -4145,7 +4152,7 @@ type Mutation {
   cancelMoveCode: Boolean
 
   """
-  Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. The panel's API token is wiped when a run ends, so one has to be handed over again.
+  Experimental: Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. The panel's API token is wiped when a run ends, so one has to be handed over again.
   """
   cancelTakeover(apiKey: String): TakeoverCancelResult
 
@@ -4227,7 +4234,7 @@ type Mutation {
   ): DeploMovePreview
 
   """
-  Store credentials for a git host, after proving the token works against it.
+  Experimental: Store credentials for a git host, after proving the token works against it.
   """
   connectGitProvider(input: ConnectGitProviderInput!): GitConnection
   createApp(input: CreateAppInput!): App
@@ -4420,7 +4427,7 @@ type Mutation {
   dismissImportedDomains(id: ID!): Boolean
 
   """
-  "I am done looking at this run": the migration wizard stops opening on it and shows an empty connect form again. Pressing Finish on the report is what sends it.
+  Experimental: "I am done looking at this run": the migration wizard stops opening on it and shows an empty connect form again. Pressing Finish on the report is what sends it.
   """
   dismissMigrationReport(runId: ID!): Boolean
 
@@ -4455,7 +4462,7 @@ type Mutation {
   finishDeploMoveWithoutSource(id: ID!): DeploMoveStatus
 
   """
-  Close the run and settle its totals. Idempotent - a finished run is left alone.
+  Experimental: Close the run and settle its totals. Idempotent - a finished run is left alone.
   """
   finishMigration(runId: ID!): Boolean
 
@@ -4475,12 +4482,12 @@ type Mutation {
   generateAvailableDbPort(serverId: ID): Int
 
   """
-  Point a migration at another team: the machines Deplo installed its agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.
+  Experimental: Point a migration at another team: the machines Deplo installed its agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.
   """
   handOverMigrationSources(fromTeamId: ID!): Int
 
   """
-  WHICH team a token reads, without reading it all. A token covers one team of the panel, so bringing several over takes one token each, and this is what lets the wizard collect them without paying for a full scan per token. Refuses a token that cannot read values, exactly as the scan does. Writes nothing.
+  Experimental: WHICH team a token reads, without reading it all. A token covers one team of the panel, so bringing several over takes one token each, and this is what lets the wizard collect them without paying for a full scan per token. Refuses a token that cannot read values, exactly as the scan does. Writes nothing.
   """
   identifyMigrationSource(input: MigrationSourceInput!): MigrationSourceTeam
 
@@ -4505,12 +4512,12 @@ type Mutation {
   importEnv(blob: String!, id: ID!, targets: [EnvTarget!]): EnvImportResult
 
   """
-  Bring the source team's people over. Someone who already has a Deplo account is added to this team; everyone else gets a single-use registration link to send them. Passwords cannot travel in either direction, and everyone arrives as a plain member whatever they were over there - the report says who was an owner or admin so it can be granted on purpose.
+  Experimental: Bring the source team's people over. Someone who already has a Deplo account is added to this team; everyone else gets a single-use registration link to send them. Passwords cannot travel in either direction, and everyone arrives as a plain member whatever they were over there - the report says who was an owner or admin so it can be granted on purpose.
   """
   importMigrationMembers(input: MigrationSourceInput!, runId: ID!): [MigrationInvite!]
 
   """
-  Import ONE project from the source panel into the active team: its environments, apps, compose stacks, databases, variables, domains, config files, volumes, resource limits, basic-auth users and crons. Nothing is deployed - the source instance is still answering those hostnames. Anything already here is skipped by name, so running it again resumes an interrupted import instead of duplicating it. One object failing never stops the rest: it becomes a line in the report.
+  Experimental: Import ONE project from the source panel into the active team: its environments, apps, compose stacks, databases, variables, domains, config files, volumes, resource limits, basic-auth users and crons. Nothing is deployed - the source instance is still answering those hostnames. Anything already here is skipped by name, so running it again resumes an interrupted import instead of duplicating it. One object failing never stops the rest: it becomes a line in the report.
   """
   importMigrationProject(
     input: MigrationSourceInput!
@@ -4584,7 +4591,7 @@ type Mutation {
   moveFolder(id: ID!, parentId: ID): Boolean
 
   """
-  Cut ONE service's data over: STOP it on the panel (and leave it stopped - a volume read while its container writes cannot be trusted), then copy every paired volume into the app or database imported from it. A database is started again afterwards and checked, so the report says the engine reads the copied data rather than only that bytes moved. Additionally gated on `restore_backups` on the target, which is what overwriting a resource's data already requires. NEITHER side is taken from the caller: the volumes are derived from the service and the app, and the host the data is read from is derived from that machine's address - naming either would be an instruction to copy any volume on any host over any other one.
+  Experimental: Cut ONE service's data over: STOP it on the panel (and leave it stopped - a volume read while its container writes cannot be trusted), then copy every paired volume into the app or database imported from it. A database is started again afterwards and checked, so the report says the engine reads the copied data rather than only that bytes moved. Additionally gated on `restore_backups` on the target, which is what overwriting a resource's data already requires. NEITHER side is taken from the caller: the volumes are derived from the service and the app, and the host the data is read from is derived from that machine's address - naming either would be an instruction to copy any volume on any host over any other one.
   """
   moveMigrationItemData(input: MigrationSourceInput!, runId: ID!, sourceId: ID!, sourceKind: String!): MigrationDataMoveResult
 
@@ -4614,7 +4621,7 @@ type Mutation {
   passkeyChallenge: JSON
 
   """
-  The services THIS RUN imported whose DATA can still be moved, with each volume paired to the Deplo one that would receive it (paired by container path, the only identity the two platforms share). Reads both sides and writes nothing. Scoped to the run because the copy WIPES its target before writing: what a service became is a fact the run recorded, never a name that happens to match.
+  Experimental: The services THIS RUN imported whose DATA can still be moved, with each volume paired to the Deplo one that would receive it (paired by container path, the only identity the two platforms share). Reads both sides and writes nothing. Scoped to the run because the copy WIPES its target before writing: what a service became is a fact the run recorded, never a name that happens to match.
   """
   planMigrationDataMove(input: MigrationSourceInput!, runId: ID!): [MigrationDataService!]
 
@@ -4690,7 +4697,7 @@ type Mutation {
   removeFolderAccess(folderId: ID!, userId: ID!): [FolderAccess!]
 
   """
-  Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).
+  Experimental: Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).
   """
   removeGitConnection(id: ID!): Int
 
@@ -4770,7 +4777,7 @@ type Mutation {
   replacePanelTunnelToken(apiToken: String!): PanelTunnel
 
   """
-  Hand the machine to Deplo. The installer is waiting for this: it stops the other platform, inherits its certificates, moves Traefik onto 80/443 and the dashboard onto 3000, and then takes the other platform off the disk for good.
+  Experimental: Hand the machine to Deplo. The installer is waiting for this: it stops the other platform, inherits its certificates, moves Traefik onto 80/443 and the dashboard onto 3000, and then takes the other platform off the disk for good.
   """
   requestTakeover(
     """
@@ -4878,7 +4885,7 @@ type Mutation {
   revealRegistrationLink(id: ID!): String
 
   """
-  Remove everything this run CREATED in Deplo - apps, databases, and the projects it made. Anything it merely reused is left alone, and the source is not restarted. Each delete keeps its own capability gate, so what the actor may not remove comes back in `failed`.
+  Experimental: Remove everything this run CREATED in Deplo - apps, databases, and the projects it made. Anything it merely reused is left alone, and the source is not restarted. Each delete keeps its own capability gate, so what the actor may not remove comes back in `failed`.
   """
   revertMigration(runId: ID!): MigrationRevertResult
 
@@ -4956,7 +4963,7 @@ type Mutation {
   saveSharedVar(input: SaveSharedVarInput!): SharedVar
 
   """
-  Read a source panel and describe what an import would do. Works out which product it is when `kind` is omitted. Writes NOTHING, here or there. The per-service detail calls happen now, not at import time, so the preview can already say which hostname belongs to another team, which compose file needs a grant you do not hold, and what has no equivalent here. Answers about the request's team, which needs `create_projects` there - or, with `newTeam`, about a team not made yet, which an instance admin may ask from any team of theirs.
+  Experimental: Read a source panel and describe what an import would do. Works out which product it is when `kind` is omitted. Writes NOTHING, here or there. The per-service detail calls happen now, not at import time, so the preview can already say which hostname belongs to another team, which compose file needs a grant you do not hold, and what has no equivalent here. Answers about the request's team, which needs `create_projects` there - or, with `newTeam`, about a team not made yet, which an instance admin may ask from any team of theirs.
   """
   scanMigrationSource(
     input: MigrationSourceInput!
@@ -5031,11 +5038,13 @@ type Mutation {
   """Make an environment the project's default (unsets the previous one)."""
   setDefaultEnvironment(id: ID!): Boolean
 
-  """Turn developer mode on or off. On needs Canary releases on."""
+  """
+  Experimental: Turn developer mode on or off. On needs Canary releases on.
+  """
   setDeveloperMode(enabled: Boolean!): DeveloperMode
 
   """
-  The branch whose commits developer mode offers. It has to exist on GitHub.
+  Experimental: The branch whose commits developer mode offers. It has to exist on GitHub.
   """
   setDeveloperModeBranch(branch: String!): DeveloperMode
 
@@ -5050,7 +5059,7 @@ type Mutation {
   setEnvironmentBranch(branch: String!, id: ID!): Boolean
 
   """
-  Turn every experimental feature on or off. Off is refused while a feature still needs it (`lockedOn`).
+  Experimental: Turn every experimental feature on or off. Off is refused while a feature still needs it (`lockedOn`).
   """
   setExperimentalFeatures(enabled: Boolean!): ExperimentalFeatures
 
@@ -5080,7 +5089,7 @@ type Mutation {
   setMemberAccess(input: SetMemberAccessInput!): [UserTeamAccess!]
 
   """
-  Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.
+  Experimental: Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.
   """
   setMigrationMachineAddress(
     address: String!
@@ -5215,7 +5224,7 @@ type Mutation {
   ): GithubConnectStart
 
   """
-  Start a migration and hand it to the control plane. Returns the run id as soon as the plan is DURABLE, not when the migration is done: the loop lives here now, under the identity of whoever started it, so the tab can be closed, reloaded or replaced and the run does not notice. The panel's token is stored encrypted for the length of the run and wiped the moment it leaves `running` - a deliberate reversal of never storing it, made because the alternative is a migration that cannot survive a page reload.
+  Experimental: Start a migration and hand it to the control plane. Returns the run id as soon as the plan is DURABLE, not when the migration is done: the loop lives here now, under the identity of whoever started it, so the tab can be closed, reloaded or replaced and the run does not notice. The panel's token is stored encrypted for the length of the run and wiped the moment it leaves `running` - a deliberate reversal of never storing it, made because the alternative is a migration that cannot survive a page reload.
   """
   startMigration(
     input: MigrationSourceInput!
@@ -5256,7 +5265,7 @@ type Mutation {
   stopApp(id: ID!): App
 
   """
-  Close a run somebody stopped part-way, WITHOUT finishing it - the migration sources keep their agents, because re-running is how a stopped migration is resumed.
+  Experimental: Close a run somebody stopped part-way, WITHOUT finishing it - the migration sources keep their agents, because re-running is how a stopped migration is resumed.
   """
   stopMigration(runId: ID!): Boolean
 
@@ -5277,7 +5286,7 @@ type Mutation {
   testDestinations: [BackupDestination!]
 
   """
-  Ask the provider who the stored token belongs to and record the answer.
+  Experimental: Ask the provider who the stored token belongs to and record the answer.
   """
   testGitConnection(id: ID!): GitConnection
 
@@ -5404,7 +5413,7 @@ type Mutation {
   """
   updateEmail(currentPassword: String!, email: String!): Boolean
 
-  """Rename a git connection or rotate its token."""
+  """Experimental: Rename a git connection or rotate its token."""
   updateGitConnection(id: ID!, input: UpdateGitConnectionInput!): GitConnection
 
   """Change a member's role and/or capabilities."""
@@ -6094,6 +6103,8 @@ type Query {
     """Its clone URL, when the caller has one (else derived)."""
     url: String
   ): RecognizedFramework
+
+  """Experimental: developer mode and the branch it follows."""
   developerMode: DeveloperMode
 
   """
@@ -6115,7 +6126,9 @@ type Query {
   """The environments of a Project container, in display order."""
   environments(projectId: ID!): [Environment!]
 
-  """The experimental features switch and the features it turns on."""
+  """
+  Experimental: The experimental features switch and the features it turns on.
+  """
   experimentalFeatures: ExperimentalFeatures
 
   """
@@ -6150,11 +6163,11 @@ type Query {
     fullName: String!
   ): [String!]
 
-  """The active team's git connections, newest first."""
+  """Experimental: The active team's git connections, newest first."""
   gitConnections: [GitConnection!]
 
   """
-  Git hosts other than GitHub that Deplo can connect to. Static catalogue.
+  Experimental: Git hosts other than GitHub that Deplo can connect to. Static catalogue.
   """
   gitProviders: [GitProvider!]
 
@@ -6218,16 +6231,16 @@ type Query {
   """
   migrationExport: JSON
 
-  """One import with its full report."""
+  """Experimental: One import with its full report."""
   migrationRun(id: ID!): MigrationRun
 
   """
-  This team's import history, newest first. Without the per-run report - read one run for that.
+  Experimental: This team's import history, newest first. Without the per-run report - read one run for that.
   """
   migrationRuns: [MigrationRun!]
 
   """
-  Every team of ONE walk of the wizard, oldest first, with the people each run brought over. A panel with three teams is three runs, started one after another by the control plane - this is what makes them one migration on screen again after the tab that began them is gone. A team still waiting its turn is in here with status `queued`.
+  Experimental: Every team of ONE walk of the wizard, oldest first, with the people each run brought over. A panel with three teams is three runs, started one after another by the control plane - this is what makes them one migration on screen again after the tab that began them is gone. A team still waiting its turn is in here with status `queued`.
   """
   migrationSession(
     """Any run of the session."""
@@ -6371,12 +6384,12 @@ type Query {
   sourceMove: SourceMove
 
   """
-  The takeover in progress, or null. The screen that replaces the dashboard reads its own state server-side; this is the poll behind the buttons, and only an instance admin has any.
+  Experimental: The takeover in progress, or null. The screen that replaces the dashboard reads its own state server-side; this is the poll behind the buttons, and only an instance admin has any.
   """
   takeover: Takeover
 
   """
-  Null when this panel's own machine is not a server Deplo knows about, which is the one case where none of it can be measured.
+  Experimental: Null when this panel's own machine is not a server Deplo knows about, which is the one case where none of it can be measured.
   """
   takeoverPreflight: TakeoverPreflight
 
@@ -7714,7 +7727,7 @@ type Subscription {
   activeDeployments: Int
 
   """
-  Emits the migration this team currently has in flight - or, once it is done, the finished run until somebody closes its report - or null. Fires once immediately, then whenever a run starts, moves on or ends - it is what the header chip and the wizard's panel read. Deliberately NOT gated on `create_projects`: "somebody is moving a platform into this team right now" is a warning every member needs.
+  Experimental: Emits the migration this team currently has in flight - or, once it is done, the finished run until somebody closes its report - or null. Fires once immediately, then whenever a run starts, moves on or ends - it is what the header chip and the wizard's panel read. Deliberately NOT gated on `create_projects`: "somebody is moving a platform into this team right now" is a warning every member needs.
   """
   activeMigration: MigrationRun
 

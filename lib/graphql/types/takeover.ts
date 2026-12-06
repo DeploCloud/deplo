@@ -89,7 +89,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "Null when this panel's own machine is not a server Deplo knows about, which is the one case where none of it can be measured.",
+      "Experimental: Null when this panel's own machine is not a server Deplo knows about, which is the one case where none of it can be measured.",
     resolve: () => takeoverPreflight(),
   }),
   takeover: t.field({
@@ -97,7 +97,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "The takeover in progress, or null. The screen that replaces the dashboard reads its own state server-side; this is the poll behind the buttons, and only an instance admin has any.",
+      "Experimental: The takeover in progress, or null. The screen that replaces the dashboard reads its own state server-side; this is the poll behind the buttons, and only an instance admin has any.",
     resolve: () => takeoverStatus(),
   }),
 }));
@@ -107,7 +107,7 @@ builder.mutationFields((t) => ({
     type: TakeoverRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Hand the machine to Deplo. The installer is waiting for this: it stops the other platform, inherits its certificates, moves Traefik onto 80/443 and the dashboard onto 3000, and then takes the other platform off the disk for good.",
+      "Experimental: Hand the machine to Deplo. The installer is waiting for this: it stops the other platform, inherits its certificates, moves Traefik onto 80/443 and the dashboard onto 3000, and then takes the other platform off the disk for good.",
     args: {
       runId: t.arg.id({
         required: false,
@@ -141,7 +141,7 @@ builder.mutationFields((t) => ({
     type: CancelResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. The panel's API token is wiped when a run ends, so one has to be handed over again.",
+      "Experimental: Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. The panel's API token is wiped when a run ends, so one has to be handed over again.",
     args: { apiKey: t.arg.string({ required: false }) },
     resolve: (_r, { apiKey }) => cancelTakeover(apiKey ?? undefined),
   }),

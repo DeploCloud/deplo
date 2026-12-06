@@ -529,6 +529,7 @@ builder.queryFields((t) => ({
     resolve: () => listDeploReleases(),
   }),
   developerMode: t.field({
+    description: "Experimental: developer mode and the branch it follows.",
     type: DeveloperModeRef,
     authScopes: { instanceAdmin: true },
     resolve: () => readDeveloperMode(),
@@ -563,7 +564,8 @@ builder.mutationFields((t) => ({
   setDeveloperMode: t.field({
     type: DeveloperModeRef,
     authScopes: { instanceAdmin: true },
-    description: "Turn developer mode on or off. On needs Canary releases on.",
+    description:
+      "Experimental: Turn developer mode on or off. On needs Canary releases on.",
     args: { enabled: t.arg.boolean({ required: true }) },
     resolve: (_r, { enabled }) => setDeveloperMode(enabled),
   }),
@@ -571,7 +573,7 @@ builder.mutationFields((t) => ({
     type: DeveloperModeRef,
     authScopes: { instanceAdmin: true },
     description:
-      "The branch whose commits developer mode offers. It has to exist on GitHub.",
+      "Experimental: The branch whose commits developer mode offers. It has to exist on GitHub.",
     args: { branch: t.arg.string({ required: true }) },
     resolve: (_r, { branch }) => setDeveloperModeBranch(branch),
   }),

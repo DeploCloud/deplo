@@ -27,14 +27,14 @@ builder.queryFields((t) => ({
     type: [ImportRunRef],
     authScopes: { capability: "create_projects" },
     description:
-      "This team's import history, newest first. Without the per-run report - read one run for that.",
+      "Experimental: This team's import history, newest first. Without the per-run report - read one run for that.",
     resolve: () => listMigrationRuns(),
   }),
   migrationRun: t.field({
     type: ImportRunRef,
     nullable: true,
     authScopes: { capability: "create_projects" },
-    description: "One import with its full report.",
+    description: "Experimental: One import with its full report.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => getMigrationRun(id),
   }),
@@ -42,7 +42,7 @@ builder.queryFields((t) => ({
     type: [ImportRunRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Every team of ONE walk of the wizard, oldest first, with the people each run brought over. A panel with three teams is three runs, started one after another by the control plane - this is what makes them one migration on screen again after the tab that began them is gone. A team still waiting its turn is in here with status `queued`.",
+      "Experimental: Every team of ONE walk of the wizard, oldest first, with the people each run brought over. A panel with three teams is three runs, started one after another by the control plane - this is what makes them one migration on screen again after the tab that began them is gone. A team still waiting its turn is in here with status `queued`.",
     args: {
       runId: t.arg.id({
         required: true,

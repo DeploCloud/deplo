@@ -271,6 +271,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   release's snapshot; a removed or renamed name, a new required argument or a narrowed enum fails
   it until `lib/api-contract/breaks.ts` names the change and why, which the release notes print
   under Breaking. From 1.0 a break needs a major: deprecate first (2 minors, 90 days).
+  A surface still in Beta starts its description with `Experimental:` and is outside the promise.
 - Validation = **Pothos arg requiredness** + hand-rolled cleaners (`cleanName`,
   `normalizeHexColor`, `validateUsername`). Zod is for **schemas a machine reads**: every
   `lib/mcp/tools/*` input shape (that is what MCP publishes), plus `types/auth.ts`.
