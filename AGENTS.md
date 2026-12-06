@@ -557,6 +557,10 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 
 **Font weight never changes with interaction state: bold stays bold, normal stays normal.**
 
+**Nothing jumps: a height that changes animates**, on a page as much as in a modal. `Collapse`
+(`components/shared/collapse.tsx`) opens and closes, `AnimatedHeight` follows content that changes;
+`tests/height-animates.test.ts` guards it.
+
 ## UX philosophy to preserve
 
 - **Everything is scoped to the active team, and the URL is what names it** (ADR-0031):

@@ -23,7 +23,8 @@ function walk(dir: string, out: string[] = []) {
   return out;
 }
 
-const selfManaged = [...walk("app"), ...walk("components")].filter(
+const tsx = [...walk("app"), ...walk("components")];
+const selfManaged = tsx.filter(
   (f) =>
     f !== join("components", "ui", "dialog.tsx") &&
     /\bselfManaged\b/.test(readFileSync(f, "utf8")),
@@ -47,4 +48,32 @@ test("OWN_HEIGHT names only self-managed dialogs that still exist", () => {
     assert.ok(existsSync(f), `${f} is gone`);
     assert.ok(selfManaged.includes(f), `${f} is no longer selfManaged`);
   }
+});
+
+// A row, card or field that opens in place grows with Collapse or AnimatedHeight, never a bare `hidden`.
+const HIDDEN_TOGGLE = /<[a-z][\w-]*\b[^<>]*?\shidden=\{/;
+const HIDDEN_OK: Record<string, string> = {
+  "components/settings/migrations/migration-wizard/connect-step.tsx":
+    "inside the wizard's AnimatedHeight",
+};
+
+test("nothing on a page opens or closes with a bare hidden attribute", () => {
+  const jumpy = tsx.filter(
+    (f) =>
+      HIDDEN_TOGGLE.test(readFileSync(f, "utf8")) &&
+      !(f.replaceAll("\\", "/") in HIDDEN_OK),
+  );
+  assert.deepEqual(
+    jumpy,
+    [],
+    "Wrap it in <Collapse open={...}> (components/shared/collapse.tsx), or list the file in HIDDEN_OK with the reason.",
+  );
+});
+
+test("HIDDEN_OK names only files that still toggle hidden", () => {
+  for (const f of Object.keys(HIDDEN_OK))
+    assert.ok(
+      HIDDEN_TOGGLE.test(readFileSync(f, "utf8")),
+      `${f} no longer does`,
+    );
 });
