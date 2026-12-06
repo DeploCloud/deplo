@@ -4301,7 +4301,7 @@ type Mutation {
   deleteBackupArtifacts(targetId: ID!, targetKind: BackupTargetKind!): Int
 
   """
-  Permanently delete ONE backup: the artifact at its destination and the run record together. Not the schedule (see deleteBackup) and not the target's whole history (see deleteBackupArtifacts). Returns true.
+  Permanently delete ONE backup: the artifact at its destination and the run record together. Not the schedule (see deleteBackupSchedule) and not the target's whole history (see deleteBackupArtifacts). Returns true.
   """
   deleteBackupRun(runId: ID!): Boolean
 

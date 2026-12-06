@@ -272,6 +272,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   it until `lib/api-contract/breaks.ts` names the change and why, which the release notes print
   under Breaking. From 1.0 a break needs a major: deprecate first (2 minors, 90 days).
   A surface still in Beta starts its description with `Experimental:` and is outside the promise.
+  A REST route another version calls (a server agent, another Deplo, a stored install command)
+  is kept for the whole major too: https://deplo.build/docs/api-reference/rest names them.
 - Validation = **Pothos arg requiredness** + hand-rolled cleaners (`cleanName`,
   `normalizeHexColor`, `validateUsername`). Zod is for **schemas a machine reads**: every
   `lib/mcp/tools/*` input shape (that is what MCP publishes), plus `types/auth.ts`.
@@ -301,9 +303,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     page Traefik's last-resort router serves when no app's own router is up: it answers
     503 for a hostname this Deplo holds and 404 for one it does not, and reflects
     nothing from the request) and
-    `agent/release/[file]`, which streams only the agent binaries this Deplo pins from
-    their GitHub release, so a server that reaches GitHub slowly still updates (the agent checks
-    the release's own sha256), and
+    `agent/release/[file]`, which redirects to the agent binary this Deplo pins on its GitHub
+    release (streaming it through the panel clogged it for everyone; only a developer-mode build
+    is streamed, and the agent checks the release's own sha256), and
     `avatar/[style]/[preset]/[seed]`, which renders a deterministic picture from the path and
     reads nothing - onboarding shows the picker before an account exists. Its styles and presets
     are a FIXED list (`lib/apps/avatar-shared.ts`): four packs plus `initials`, each preset one

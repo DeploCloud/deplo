@@ -320,7 +320,7 @@ builder.mutationFields((t) => ({
       "You can’t delete this backup run with your current team role. Ask a team admin for the Delete backups capability.",
     description:
       "Permanently delete ONE backup: the artifact at its destination and the " +
-      "run record together. Not the schedule (see deleteBackup) and not the " +
+      "run record together. Not the schedule (see deleteBackupSchedule) and not the " +
       "target's whole history (see deleteBackupArtifacts). Returns true.",
     args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
