@@ -27,6 +27,7 @@ import {
 } from "@/lib/data/instance-settings/panel-tunnel";
 import {
   getInstanceSettings,
+  setHistoryRetention,
   setLogMaxDays,
   setUsageReportsEnabled,
   type InstanceSettings,
@@ -57,6 +58,14 @@ const InstanceSettingsRef = builder
       logMaxDays: t.exposeInt("logMaxDays", {
         description:
           "How far back the log viewer's time range may reach, in days. Instance-wide because the logs live on the host, which several teams share. It bounds what may be ASKED for and nothing else: docker rotates its json-file logs by size, so no setting here makes the host actually hold that much.",
+      }),
+      deploymentsKept: t.exposeInt("deploymentsKept", {
+        description:
+          "How many deployments of each App the automatic cleanup keeps, with their build logs and pictures. Never removes the live deployment, one still running, or one a rollback can go back to.",
+      }),
+      activityKeepDays: t.exposeInt("activityKeepDays", {
+        description:
+          "How many days an Activity entry is kept before the automatic cleanup removes it, in every team.",
       }),
       usageReportsEnabled: t.exposeBoolean("usageReportsEnabled", {
         description:
@@ -351,6 +360,18 @@ builder.mutationFields((t) => ({
       "Set how far back the log viewer's time range may reach, in days. It is a ceiling on the ranges the picker offers, not a retention policy: docker rotates a container's logs by SIZE, so nothing here makes a host hold more of them, and a window that comes back empty says the host rotated them rather than pretending the app was quiet. Clamped rather than rejected - the field is a number input with the same bounds, so a value outside them arrived from an API client, and the honest answer to \"keep 900 days\" is the ceiling.",
     args: { days: t.arg.int({ required: true }) },
     resolve: (_r, { days }) => setLogMaxDays(days),
+  }),
+  setHistoryRetention: t.field({
+    type: InstanceSettingsRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Set how much history the automatic cleanup keeps: deployments per App (10 to 1000) and days of Activity (30 to 3650). An omitted argument keeps its value; one outside the bounds is clamped. Recorded in Activity.",
+    args: {
+      deploymentsKept: t.arg.int(),
+      activityKeepDays: t.arg.int(),
+    },
+    resolve: (_r, { deploymentsKept, activityKeepDays }) =>
+      setHistoryRetention({ deploymentsKept, activityKeepDays }),
   }),
   setUsageReportsEnabled: t.field({
     type: InstanceSettingsRef,

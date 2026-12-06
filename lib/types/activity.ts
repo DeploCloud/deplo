@@ -1,5 +1,10 @@
 import type { ID, VarAuthor } from "./identity";
 
+// How long an Activity entry is kept before the maintenance sweep removes it.
+export const DEFAULT_ACTIVITY_KEEP_DAYS = 365;
+export const MIN_ACTIVITY_KEEP_DAYS = 30;
+export const MAX_ACTIVITY_KEEP_DAYS = 3650;
+
 export type ActivityType =
   | "deployment"
   | "app"

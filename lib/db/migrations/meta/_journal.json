@@ -2066,6 +2066,13 @@
       "when": 1796473799550,
       "tag": "0305_experimental_features",
       "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1796601226595,
+      "tag": "0306_history_retention",
+      "breakpoints": true
     }
   ]
 }

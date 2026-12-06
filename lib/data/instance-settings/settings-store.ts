@@ -15,7 +15,16 @@ import {
   DEFAULT_LOG_RANGE_DAYS,
   MAX_LOG_RANGE_DAYS,
   MIN_LOG_RANGE_DAYS,
+  DEFAULT_DEPLOYMENTS_KEPT,
+  MAX_DEPLOYMENTS_KEPT,
+  MIN_DEPLOYMENTS_KEPT,
 } from "../../types/deployment";
+import {
+  DEFAULT_ACTIVITY_KEEP_DAYS,
+  MAX_ACTIVITY_KEEP_DAYS,
+  MIN_ACTIVITY_KEEP_DAYS,
+} from "../../types/activity";
+import { clampInt } from "../docker-cleanup/policy";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import {
   requestOrigin,
@@ -49,6 +58,8 @@ export type InstanceSettings = {
   panelTunnelHostname: string | null;
   deploHostIp: string | null;
   logMaxDays: number;
+  deploymentsKept: number;
+  activityKeepDays: number;
   usageReportsEnabled: boolean;
   usageReportsForcedOff: boolean;
   usageReportLastSentAt: string | null;
@@ -60,15 +71,19 @@ export type InstanceSettings = {
 };
 
 export const loadSettings = cache(
-  async (): Promise<{
-    panelUrl: string | null;
-    logMaxDays: number;
-    panelFallbackDisabled: boolean;
-  }> => {
+  async (): Promise<
+    {
+      panelUrl: string | null;
+      logMaxDays: number;
+      panelFallbackDisabled: boolean;
+    } & HistoryRetention
+  > => {
     const [row] = await getDb()
       .select({
         panelUrl: instanceSettings.panelUrl,
         logMaxDays: instanceSettings.logMaxDays,
+        deploymentsKept: instanceSettings.deploymentsKept,
+        activityKeepDays: instanceSettings.activityKeepDays,
         panelFallbackDisabled: instanceSettings.panelFallbackDisabled,
       })
       .from(instanceSettings)
@@ -77,9 +92,70 @@ export const loadSettings = cache(
       panelUrl: row?.panelUrl ?? null,
       panelFallbackDisabled: row?.panelFallbackDisabled ?? false,
       logMaxDays: row?.logMaxDays ?? DEFAULT_LOG_RANGE_DAYS,
+      ...clampHistoryRetention({
+        deploymentsKept: row?.deploymentsKept ?? DEFAULT_DEPLOYMENTS_KEPT,
+        activityKeepDays: row?.activityKeepDays ?? DEFAULT_ACTIVITY_KEEP_DAYS,
+      }),
     };
   },
 );
+
+export type HistoryRetention = {
+  deploymentsKept: number;
+  activityKeepDays: number;
+};
+
+function clampHistoryRetention(r: HistoryRetention): HistoryRetention {
+  return {
+    deploymentsKept: clampInt(
+      r.deploymentsKept,
+      MIN_DEPLOYMENTS_KEPT,
+      MAX_DEPLOYMENTS_KEPT,
+      DEFAULT_DEPLOYMENTS_KEPT,
+    ),
+    activityKeepDays: clampInt(
+      r.activityKeepDays,
+      MIN_ACTIVITY_KEEP_DAYS,
+      MAX_ACTIVITY_KEEP_DAYS,
+      DEFAULT_ACTIVITY_KEEP_DAYS,
+    ),
+  };
+}
+
+// Ungated on purpose: the maintenance sweep runs with no identity.
+export async function historyRetention(): Promise<HistoryRetention> {
+  const { deploymentsKept, activityKeepDays } = await loadSettings();
+  return { deploymentsKept, activityKeepDays };
+}
+
+// Clamped like setLogMaxDays: a value outside the bounds came from an API client.
+export async function setHistoryRetention(change: {
+  [K in keyof HistoryRetention]?: number | null;
+}): Promise<InstanceSettings> {
+  await requireInstanceAdmin();
+  const teamId = await requireActiveTeamId();
+  const user = (await getCurrentUser())!;
+  const next = clampHistoryRetention({
+    ...(await historyRetention()),
+    ...Object.fromEntries(Object.entries(change).filter(([, v]) => v != null)),
+  });
+  const now = nowIso();
+  await getDb()
+    .insert(instanceSettings)
+    .values({ id: SETTINGS_ID, ...next, updatedAt: now })
+    .onConflictDoUpdate({
+      target: instanceSettings.id,
+      set: { ...next, updatedAt: now },
+    });
+  await recordActivity(
+    "instance",
+    `Set history kept to ${next.deploymentsKept} deployments per App and ${next.activityKeepDays} days of activity`,
+    user.name,
+    null,
+    teamId,
+  );
+  return getInstanceSettings();
+}
 
 export async function logMaxDays(): Promise<number> {
   const { logMaxDays } = await loadSettings();
@@ -260,7 +336,13 @@ export function reachableHostIp(host: { ip?: string } | null): string | null {
 
 export async function getInstanceSettings(): Promise<InstanceSettings> {
   await requireInstanceAdmin();
-  const { panelUrl, logMaxDays, panelFallbackDisabled } = await loadSettings();
+  const {
+    panelUrl,
+    logMaxDays,
+    panelFallbackDisabled,
+    deploymentsKept,
+    activityKeepDays,
+  } = await loadSettings();
   const [host, ownerName, usage, tunnelHostname] = await Promise.all([
     deploHostServer(),
     instanceOwnerName(),
@@ -284,6 +366,8 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
         : "request",
     storedPanelUrl: panelUrl,
     logMaxDays: clampLogMaxDays(logMaxDays),
+    deploymentsKept,
+    activityKeepDays,
     usageReportsEnabled: usage.enabled,
     usageReportsForcedOff: usageReportsForcedOff(),
     usageReportLastSentAt: usage.lastSentAt,

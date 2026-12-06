@@ -4,6 +4,11 @@ export const DEFAULT_LOG_RANGE_DAYS = 7;
 export const MAX_LOG_RANGE_DAYS = 90;
 export const MIN_LOG_RANGE_DAYS = 1;
 
+// How many deployments of one App the maintenance sweep leaves, with their logs and pictures.
+export const DEFAULT_DEPLOYMENTS_KEPT = 100;
+export const MIN_DEPLOYMENTS_KEPT = 10;
+export const MAX_DEPLOYMENTS_KEPT = 1000;
+
 export type DeploymentStatus =
   "queued" | "building" | "ready" | "error" | "canceled";
 

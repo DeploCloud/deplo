@@ -6,7 +6,7 @@ export const INSTANCE: McpToolDef[] = [
     name: "get_instance",
     title: "Read this Deplo's own settings",
     description:
-      "The panel's address, version, log retention, and what Update installs: the newest release, or an update stop it has to pass first, with why. Also the last update rolled back, and why.",
+      "The panel's address, version, log range, history kept, and what Update installs: the newest release, or an update stop it has to pass first, with why. Also the last update rolled back, and why.",
     group: "Instance",
     requires: "instanceAdmin",
     readOnly: true,
@@ -21,6 +21,8 @@ export const INSTANCE: McpToolDef[] = [
           storedPanelUrl
           panelFallbackUrl
           logMaxDays
+          deploymentsKept
+          activityKeepDays
           deploHostName
           deploHostIp
         }

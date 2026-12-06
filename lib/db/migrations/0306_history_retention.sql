@@ -1,0 +1,2 @@
+ALTER TABLE "instance_settings" ADD COLUMN "deployments_kept" integer DEFAULT 100 NOT NULL;--> statement-breakpoint
+ALTER TABLE "instance_settings" ADD COLUMN "activity_keep_days" integer DEFAULT 365 NOT NULL;

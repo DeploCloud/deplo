@@ -30,6 +30,7 @@ import {
   type UpdateInfo,
 } from "../data/updates";
 import { sweepUpdateLog } from "../data/update-log";
+import { sweepOldHistory } from "../data/history-retention";
 import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
 import { sweepFinishedMigrationMarks } from "../data/migration-import/run-report";
 import { sweepOldMigrationRuns } from "../data/migration-import/run-retention";
@@ -57,6 +58,7 @@ export async function runMaintenanceSweep(): Promise<void> {
   await settle("oauth clients", sweepAbandonedOauthClients);
   await settle("expired challenges", sweepExpiredVerifications);
   await settle("update log", () => sweepUpdateLog());
+  await settle("old history", () => sweepOldHistory());
   await settle("usage report", async () => {
     await sendUsageReport();
   });
