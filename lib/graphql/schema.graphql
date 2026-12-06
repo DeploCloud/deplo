@@ -228,6 +228,9 @@ type App {
   Extra flags this app appends to the `docker compose up` that brings it up, or null for the untouched command. Additive only - the flags that choose the project, stack file or env-file are refused.
   """
   composeUpArgs: String
+
+  """Whether members holding open_app_console may open a shell."""
+  consoleEnabled: Boolean
   createdAt: String
 
   """
@@ -249,7 +252,7 @@ type App {
   folderId: ID
 
   """
-  The JavaScript framework backing this app ("nextjs", "astro", "nestjs", …), or null when none was found or the app doesn't build with Railpack. Detected on every deploy, unless setAppFramework has corrected it - in which case that choice is what this returns.
+  The JavaScript framework backing this app ("nextjs", "astro", "nestjs", …), or null when none was found or the app doesn't build with Railpack. Detected on every deploy, unless updateAppSettings has corrected it - in which case that choice is what this returns.
   """
   framework: String
 
@@ -524,6 +527,70 @@ type AppRuntime {
 
   """The agent did not answer: the counts are unknown, not zero."""
   unreachable: Boolean
+}
+
+"""
+An App's settings, one field each. Only the fields sent change; a field sent as null clears it where that is allowed.
+"""
+input AppSettingsInput {
+  """Deploy on every push to the App's branch."""
+  autoDeploy: Boolean
+
+  """
+  When the build server cannot compile: try the fleet's build fallbacks and then the App's own server (true, the default), or fail the deploy.
+  """
+  buildFallback: Boolean
+
+  """
+  Which server BUILDS this App. Null is Automatic (a build-only server if the fleet has one this team can reach and its architecture matches, otherwise where the App runs); the App's own server id means 'always build here'. Never starts a deploy.
+  """
+  buildServerId: ID
+
+  """
+  Extra flags appended to this App's `docker compose up`, null clears them. Refuses anything that isn't a plain flag, and any flag that would choose the project, stack file or env-file.
+  """
+  composeUpArgs: String
+
+  """
+  The container console. Off closes the sessions already open and hides the console everywhere.
+  """
+  consoleEnabled: Boolean
+
+  """
+  The deploy hook. Off, the endpoint refuses every call, whatever URL or API token it carries.
+  """
+  deployHookEnabled: Boolean
+
+  """
+  Correct the framework Deplo recognised (a catalog id such as "vite"), or null to trust detection again. Survives every later deploy's re-detection.
+  """
+  framework: String
+
+  """
+  Run a single-image App as 1 to 10 replicas. Refused with a Volume, a Bind or a published host port. Applies from the next deploy.
+  """
+  replicas: Int
+
+  """Restart loop protection. Applies at once."""
+  restartLoopGuard: Boolean
+
+  """Restart the App when it stops answering. Applies from the next deploy."""
+  restartWhenUnresponsive: Boolean
+
+  """
+  How many previous deployments the App can be rolled back to (0-20, default 3): the server keeps this many images behind the running one. Lowering it removes nothing now; raising it cannot bring back images already removed.
+  """
+  rollbackKeep: Int
+
+  """
+  Deployment screenshots. Off stops taking them and deletes every saved one.
+  """
+  screenshots: Boolean
+
+  """
+  Keep each visitor on the same replica with a cookie. Needs more than one replica. Applies from the next deploy.
+  """
+  stickySessions: Boolean
 }
 
 """
@@ -4899,32 +4966,11 @@ type Mutation {
     """
     newTeam: Boolean
   ): MigrationPlan
-  setAppAutoDeploy(id: ID!, value: Boolean!): App
-
-  """
-  Choose which server BUILDS this app. Null buildServerId is Automatic (a build-only server if the fleet has one this team can reach and its architecture matches, otherwise build where the app runs); passing the app's own server id means 'always build here'. buildFallback decides what happens when that host cannot compile: try the fleet's build fallbacks and then the app's own server (the default), or fail the deploy. Changing either never starts a deploy.
-  """
-  setAppBuildServer(buildFallback: Boolean, buildServerId: ID, id: ID!): App
-
-  """
-  Set (or clear, with null) the extra flags appended to this app's `docker compose up`. Rejects anything that isn't a plain flag, and any flag that would choose the project, stack file or env-file.
-  """
-  setAppComposeUpArgs(id: ID!, value: String): App
-
-  """
-  Turn this app's deploy hook on or off. Off ⇒ the endpoint refuses every call, whatever URL or API token it carries.
-  """
-  setAppDeployHookEnabled(id: ID!, value: Boolean!): App
 
   """
   Replace an app's whole env set from the .env editor (upsert the given entries, delete the rest). New vars default to plain; existing secrets are left untouched. Returns the resulting variable count.
   """
   setAppEnv(defaultTargets: [EnvTarget!], entries: [EnvEntryInput!]!, id: ID!): Int
-
-  """
-  Correct the framework Deplo recognised in this app's source (a catalog id such as "vite"), or pass null to go back to trusting detection. The correction survives every later deploy's re-detection.
-  """
-  setAppFramework(framework: String, id: ID!): App
 
   """
   Replace the host ports an app publishes. Needs the publish-ports grant, and is refused for a compose stack, which publishes its own.
@@ -4933,36 +4979,6 @@ type Mutation {
 
   """Turn pull request previews on or off, and set their options."""
   setAppPreviewSettings(id: ID!, input: AppPreviewSettingsInput!): Boolean
-
-  """
-  Run a single-image app as 1 to 10 replicas on its server. Refused with a Volume, a Bind or a published host port. Applies from the next deploy.
-  """
-  setAppReplicas(id: ID!, value: Int!): App
-
-  """
-  Turn restart loop protection on or off for one app. Applies at once - there is nothing to redeploy.
-  """
-  setAppRestartLoopGuard(id: ID!, value: Boolean!): App
-
-  """
-  Turn automatic restart on or off for one app: on, the server agent restarts it when it stops answering. Applies from the next deploy.
-  """
-  setAppRestartWhenUnresponsive(id: ID!, value: Boolean!): App
-
-  """
-  How many previous deployments this app can be rolled back to (0-20, default 3). It is retention: the app's server keeps this many of its images behind the running one. Takes effect on the next sweep - lowering it removes nothing now, and raising it cannot bring back images already removed.
-  """
-  setAppRollbackKeep(count: Int!, id: ID!): App
-
-  """
-  Turn deployment screenshots on or off for one app. Off stops taking them and deletes every saved one; on takes the next at the next deploy.
-  """
-  setAppScreenshots(id: ID!, value: Boolean!): App
-
-  """
-  Keep each visitor on the same replica with a cookie. Needs more than one replica, set on the App or in a compose stack's own YAML. Applies from the next deploy.
-  """
-  setAppStickySessions(id: ID!, value: Boolean!): App
   setAppTraefikLabels(id: ID!, labels: [TraefikLabelInput!]!): App
 
   """
@@ -4995,11 +5011,6 @@ type Mutation {
   Choose which teams may use a certificate. Refused, naming them, when a team still has domains it serves. Returns the whole list.
   """
   setCertificateTeams(access: CertificateAccessInput!, id: ID!): [Certificate!]
-
-  """
-  Turn the container console on or off for one app. Off closes the attach sessions already open and hides the console everywhere.
-  """
-  setConsoleEnabled(enabled: Boolean!, id: ID!): Boolean
 
   """
   Turn cron jobs on or off for one target. Off stops the schedule and keeps the jobs; runs already in flight are left to finish.
@@ -5330,6 +5341,11 @@ type Mutation {
   Save the app's per-app resource caps (RAM/CPU/PIDs/disk/…). Applied on the next deploy. A cleared field ⇒ that dimension is uncapped.
   """
   updateAppResources(id: ID!, limits: ResourceLimitsInput!): App
+
+  """
+  Change any of an App's settings in one call. Settings apply in the order listed in AppSettingsInput; if one is refused, the ones before it stay applied.
+  """
+  updateAppSettings(id: ID!, input: AppSettingsInput!): App
   updateAppSource(id: ID!, input: UpdateSourceInput!): App
 
   """
@@ -7090,7 +7106,7 @@ type Server {
   allTeams: Boolean
 
   """
-  Whether this host compiles for an app whose own build server could not be reached. On by default for the Deplo host and off for every other server, until setServerBuildFallback says otherwise. An app opts out of the whole chain with setAppBuildServer's buildFallback.
+  Whether this host compiles for an app whose own build server could not be reached. On by default for the Deplo host and off for every other server, until setServerBuildFallback says otherwise. An app opts out of the whole chain with updateAppSettings' buildFallback.
   """
   buildFallback: Boolean
 

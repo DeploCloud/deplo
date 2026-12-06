@@ -83,14 +83,7 @@ test("update_app_settings changes several settings at once and leaves the rest",
   });
   assert.equal(error, undefined, error ?? "");
   const result = data as { changed: string[]; name: string };
-  assert.deepEqual(result.changed, [
-    "name",
-    "resources",
-    "autoDeploy",
-    "rollbackKeep",
-    "deployHookEnabled",
-    "consoleEnabled",
-  ]);
+  assert.deepEqual(result.changed, ["name", "resources", "settings"]);
   assert.equal(result.name, "Storefront");
 
   const after = await app();
@@ -112,8 +105,7 @@ test("a refused step names what had already changed and what was not tried", asy
     buildServerId: "srv_nope",
     consoleEnabled: true,
   });
-  assert.match(String(error), /^Changed name, then buildServer was refused: /);
-  assert.match(String(error), /Not tried: consoleEnabled\.$/);
+  assert.match(String(error), /^Changed name, then settings was refused: /);
   const after = await app();
   assert.equal(after.name, "Renamed", "what changed before stays changed");
   assert.equal(after.consoleEnabled, false, "nothing after the refusal ran");
@@ -126,14 +118,23 @@ test("a call that changes nothing is refused and touches nothing", async () => {
   assert.match(String(error), /Pass at least one setting to change/);
 });
 
-test("a lone buildFallback refuses the whole call before any step runs", async () => {
+test("a lone buildFallback changes only the fallback, not the build server", async () => {
+  const pinned = await runTool(ME, "update_app_settings", {
+    appId: "prj_web",
+    buildServerId: (await app()).serverId,
+    buildFallback: true,
+  });
+  assert.equal(pinned.error, undefined, pinned.error ?? "");
+  const before = await app();
+  assert.ok(before.buildServerId, "a build server is pinned");
   const { error } = await runTool(ME, "update_app_settings", {
     appId: "prj_web",
-    name: "Never",
     buildFallback: false,
   });
-  assert.match(String(error), /buildFallback goes with buildServerId/);
-  assert.equal((await app()).name, "prj_web");
+  assert.equal(error, undefined, error ?? "");
+  const after = await app();
+  assert.equal(after.buildFallback, false);
+  assert.equal(after.buildServerId, before.buildServerId);
 });
 
 test("a member without configure_apps changes nothing", async () => {

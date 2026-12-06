@@ -17,7 +17,7 @@ import { MAX_REPLICAS, REPLICAS_AGENT_MESSAGE } from "@/lib/deploy/replicas";
 
 const SET = /* GraphQL */ `
   mutation ($id: ID!, $value: Int!) {
-    setAppReplicas(id: $id, value: $value) {
+    updateAppSettings(id: $id, input: { replicas: $value }) {
       id
     }
   }

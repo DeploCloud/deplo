@@ -49,7 +49,7 @@ export function ReleasesCard({
     save: (text) =>
       gqlAction(
         `mutation($id: ID!, $count: Int!) {
-           setAppRollbackKeep(id: $id, count: $count) { id }
+           updateAppSettings(id: $id, input: { rollbackKeep: $count }) { id }
          }`,
         { id: appId, count: clamp(text) },
       ),

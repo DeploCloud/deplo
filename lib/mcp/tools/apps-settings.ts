@@ -130,9 +130,7 @@ const APP_SETTINGS_INPUT = z.object({
   buildFallback: z
     .boolean()
     .optional()
-    .describe(
-      "Only with buildServerId: fall back to other servers when it cannot build.",
-    ),
+    .describe("Fall back to other servers when the build server cannot build."),
   composeUpArgs: z
     .string()
     .nullable()
@@ -157,6 +155,20 @@ const APP_SETTINGS_INPUT = z.object({
 type AppSettingsArgs = z.infer<typeof APP_SETTINGS_INPUT>;
 
 const given = (v: unknown) => v !== undefined;
+
+const SETTING_KEYS = [
+  "autoDeploy",
+  "buildFallback",
+  "buildServerId",
+  "composeUpArgs",
+  "consoleEnabled",
+  "deployHookEnabled",
+  "framework",
+  "replicas",
+  "restartWhenUnresponsive",
+  "rollbackKeep",
+  "stickySessions",
+] as const;
 
 export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
   {
@@ -206,35 +218,6 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     `,
   },
   {
-    key: "autoDeploy",
-    when: (a) => given(a.autoDeploy),
-    variables: (a) => ({ id: a.appId, value: a.autoDeploy }),
-    query: /* GraphQL */ `
-      mutation McpSetAutoDeploy($id: ID!, $value: Boolean!) {
-        setAppAutoDeploy(id: $id, value: $value) {
-          id
-          slug
-          autoDeploy
-        }
-      }
-    `,
-  },
-  {
-    key: "framework",
-    when: (a) => given(a.framework),
-    variables: (a) => ({ id: a.appId, framework: a.framework }),
-    query: /* GraphQL */ `
-      mutation McpSetAppFramework($id: ID!, $framework: String) {
-        setAppFramework(id: $id, framework: $framework) {
-          id
-          slug
-          framework
-          frameworkDetected
-        }
-      }
-    `,
-  },
-  {
     key: "healthCheck",
     when: (a) => given(a.healthCheck),
     variables: (a) => ({ id: a.appId, input: a.healthCheck }),
@@ -258,129 +241,30 @@ export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [
     `,
   },
   {
-    key: "restartWhenUnresponsive",
-    when: (a) => given(a.restartWhenUnresponsive),
-    variables: (a) => ({ id: a.appId, value: a.restartWhenUnresponsive }),
-    query: /* GraphQL */ `
-      mutation McpSetRestartWhenUnresponsive($id: ID!, $value: Boolean!) {
-        setAppRestartWhenUnresponsive(id: $id, value: $value) {
-          id
-          slug
-          restartWhenUnresponsive
-          restartsPausedAt
-        }
-      }
-    `,
-  },
-  {
-    key: "replicas",
-    when: (a) => given(a.replicas),
-    variables: (a) => ({ id: a.appId, value: a.replicas }),
-    query: /* GraphQL */ `
-      mutation McpSetAppReplicas($id: ID!, $value: Int!) {
-        setAppReplicas(id: $id, value: $value) {
-          id
-          slug
-          replicas
-        }
-      }
-    `,
-  },
-  {
-    key: "stickySessions",
-    when: (a) => given(a.stickySessions),
-    variables: (a) => ({ id: a.appId, value: a.stickySessions }),
-    query: /* GraphQL */ `
-      mutation McpSetAppStickySessions($id: ID!, $value: Boolean!) {
-        setAppStickySessions(id: $id, value: $value) {
-          id
-          slug
-          stickySessions
-        }
-      }
-    `,
-  },
-  {
-    key: "rollbackKeep",
-    when: (a) => given(a.rollbackKeep),
-    variables: (a) => ({ id: a.appId, count: a.rollbackKeep }),
-    query: /* GraphQL */ `
-      mutation McpSetRollbackKeep($id: ID!, $count: Int!) {
-        setAppRollbackKeep(id: $id, count: $count) {
-          id
-          slug
-          rollbackKeep
-        }
-      }
-    `,
-  },
-  {
-    key: "buildServer",
-    when: (a) => given(a.buildServerId) || given(a.buildFallback),
-    // The mutation reads an absent buildServerId as Automatic, so a lone buildFallback would reset it.
-    refuse: (a) =>
-      given(a.buildServerId)
-        ? null
-        : "buildFallback goes with buildServerId: pass the server too (null is Automatic).",
+    key: "settings",
+    when: (a) => SETTING_KEYS.some((k) => given(a[k])),
     variables: (a) => ({
       id: a.appId,
-      buildServerId: a.buildServerId,
-      buildFallback: a.buildFallback,
+      input: Object.fromEntries(SETTING_KEYS.map((k) => [k, a[k]])),
     }),
     query: /* GraphQL */ `
-      mutation McpSetBuildServer(
-        $id: ID!
-        $buildServerId: ID
-        $buildFallback: Boolean
-      ) {
-        setAppBuildServer(
-          id: $id
-          buildServerId: $buildServerId
-          buildFallback: $buildFallback
-        ) {
+      mutation McpUpdateAppSettings($id: ID!, $input: AppSettingsInput!) {
+        updateAppSettings(id: $id, input: $input) {
           id
           slug
+          autoDeploy
+          framework
+          frameworkDetected
+          restartWhenUnresponsive
+          replicas
+          stickySessions
+          rollbackKeep
           buildServerId
           buildFallback
-        }
-      }
-    `,
-  },
-  {
-    key: "composeUpArgs",
-    when: (a) => given(a.composeUpArgs),
-    variables: (a) => ({ id: a.appId, value: a.composeUpArgs }),
-    query: /* GraphQL */ `
-      mutation McpSetComposeArgs($id: ID!, $value: String) {
-        setAppComposeUpArgs(id: $id, value: $value) {
-          id
-          slug
           composeUpArgs
-        }
-      }
-    `,
-  },
-  {
-    key: "deployHookEnabled",
-    when: (a) => given(a.deployHookEnabled),
-    variables: (a) => ({ id: a.appId, value: a.deployHookEnabled }),
-    query: /* GraphQL */ `
-      mutation McpSetDeployHook($id: ID!, $value: Boolean!) {
-        setAppDeployHookEnabled(id: $id, value: $value) {
-          id
-          slug
           deployHookEnabled
+          consoleEnabled
         }
-      }
-    `,
-  },
-  {
-    key: "consoleEnabled",
-    when: (a) => given(a.consoleEnabled),
-    variables: (a) => ({ appId: a.appId, enabled: a.consoleEnabled }),
-    query: /* GraphQL */ `
-      mutation McpSetConsoleEnabled($appId: ID!, $enabled: Boolean!) {
-        setConsoleEnabled(id: $appId, enabled: $enabled)
       }
     `,
   },

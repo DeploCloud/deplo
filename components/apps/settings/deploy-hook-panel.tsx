@@ -29,7 +29,7 @@ export function DeployHookPanel({
     anchor: "deploy-hook",
     save: (value) =>
       gqlAction(
-        `mutation($id: ID!, $value: Boolean!) { setAppDeployHookEnabled(id: $id, value: $value) { id } }`,
+        `mutation($id: ID!, $value: Boolean!) { updateAppSettings(id: $id, input: { deployHookEnabled: $value }) { id } }`,
         { id: appId, value },
       ),
   });

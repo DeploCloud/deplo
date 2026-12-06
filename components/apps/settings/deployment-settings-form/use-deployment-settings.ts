@@ -89,7 +89,7 @@ export function useDeploymentSettings(
     anchor: "deploy-on-push",
     save: (value) =>
       gqlAction(
-        `mutation($id: ID!, $value: Boolean!) { setAppAutoDeploy(id: $id, value: $value) { id } }`,
+        `mutation($id: ID!, $value: Boolean!) { updateAppSettings(id: $id, input: { autoDeploy: $value }) { id } }`,
         { id: appId, value },
       ),
   });
@@ -371,7 +371,7 @@ export function useDeploymentSettings(
     const committed = currentBuildKey;
     if (frameworkOverride !== savedFrameworkOverride) {
       const res = await gqlAction(
-        `mutation($id: ID!, $framework: String) { setAppFramework(id: $id, framework: $framework) { id } }`,
+        `mutation($id: ID!, $framework: String) { updateAppSettings(id: $id, input: { framework: $framework }) { id } }`,
         { id: appId, framework: frameworkOverride },
       );
       if (!res.ok) {

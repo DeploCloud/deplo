@@ -6,7 +6,6 @@ import {
   getAppRuntime,
   getOverviewAppStates,
   execInContainer,
-  setConsoleEnabled,
   type ConsoleInfo,
   type LogsInfo,
   type ConsoleInstance,
@@ -318,21 +317,6 @@ builder.queryFields((t) => ({
 }));
 
 builder.mutationFields((t) => ({
-  setConsoleEnabled: t.field({
-    type: "Boolean",
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Turn the container console on or off for one app. Off closes the attach " +
-      "sessions already open and hides the console everywhere.",
-    args: {
-      id: t.arg.id({ required: true }),
-      enabled: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { id: appId, enabled }) => {
-      await setConsoleEnabled(appId, enabled);
-      return true;
-    },
-  }),
   execConsole: t.field({
     type: ExecResultRef,
     authScopes: { capability: "open_app_console" },

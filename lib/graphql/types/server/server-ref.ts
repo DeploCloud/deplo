@@ -121,7 +121,7 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
     }),
     buildFallback: t.boolean({
       description:
-        "Whether this host compiles for an app whose own build server could not be reached. On by default for the Deplo host and off for every other server, until setServerBuildFallback says otherwise. An app opts out of the whole chain with setAppBuildServer's buildFallback.",
+        "Whether this host compiles for an app whose own build server could not be reached. On by default for the Deplo host and off for every other server, until setServerBuildFallback says otherwise. An app opts out of the whole chain with updateAppSettings' buildFallback.",
       resolve: (s) => isBuildFallbackServer(s),
     }),
     generatedAddressFamily: t.field({

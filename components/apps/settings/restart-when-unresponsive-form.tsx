@@ -10,7 +10,7 @@ import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET = /* GraphQL */ `
   mutation ($id: ID!, $value: Boolean!) {
-    setAppRestartWhenUnresponsive(id: $id, value: $value) {
+    updateAppSettings(id: $id, input: { restartWhenUnresponsive: $value }) {
       id
     }
   }

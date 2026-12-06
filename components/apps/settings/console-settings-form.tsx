@@ -18,7 +18,9 @@ import {
 
 const SET_ENABLED = /* GraphQL */ `
   mutation ($appId: ID!, $enabled: Boolean!) {
-    setConsoleEnabled(id: $appId, enabled: $enabled)
+    updateAppSettings(id: $appId, input: { consoleEnabled: $enabled }) {
+      id
+    }
   }
 `;
 

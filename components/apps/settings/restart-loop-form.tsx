@@ -10,7 +10,7 @@ import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
 const SET_APP = /* GraphQL */ `
   mutation ($id: ID!, $value: Boolean!) {
-    setAppRestartLoopGuard(id: $id, value: $value) {
+    updateAppSettings(id: $id, input: { restartLoopGuard: $value }) {
       id
     }
   }

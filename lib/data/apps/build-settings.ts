@@ -99,7 +99,8 @@ export async function clearAppBuildCache(id: string): Promise<void> {
 
 export async function setAppBuildServer(
   id: string,
-  input: { buildServerId: string | null; buildFallback?: boolean },
+  // Left out keeps the current build server, so buildFallback can change alone.
+  input: { buildServerId?: string | null; buildFallback?: boolean },
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const user = (await getCurrentUser())!;
@@ -107,7 +108,8 @@ export async function setAppBuildServer(
   if (!project || project.teamId !== membership.teamId)
     throw new Error("App not found");
 
-  let buildServerId: string | null = null;
+  let buildServerId: string | null =
+    input.buildServerId === undefined ? (project.buildServerId ?? null) : null;
   if (input.buildServerId) {
     const servers = await listServersForTeam(membership.teamId);
     const picked = servers.find((s) => s.id === input.buildServerId);

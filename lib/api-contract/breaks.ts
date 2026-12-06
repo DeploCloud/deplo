@@ -43,6 +43,8 @@ const ONE_MEMBER_API =
   "One member API: `addExistingMember`, `setMemberAccess` and `removeMember` take a `teamId` for an instance admin acting on another team.";
 const SCHEDULE =
   "A backup schedule is called one: `BackupSchedule`, `backupSchedules`, `createBackupSchedule` and the rest; a run names its `scheduleId`.";
+const SETTINGS =
+  "One mutation for an App's settings, `updateAppSettings`, instead of one per setting (ADR-0052).";
 
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
@@ -278,7 +280,6 @@ export const BREAKS: Record<string, string> = {
   "A required argument Mutation.runAppBackup(id:) was added.": APP_ID,
   "A required argument Mutation.setAppEnv(id:) was added.": APP_ID,
   "A required argument Mutation.setAppPreviewSettings(id:) was added.": APP_ID,
-  "A required argument Mutation.setConsoleEnabled(id:) was added.": APP_ID,
   "A required argument Mutation.transferAppToTeam(id:) was added.": APP_ID,
   "A required argument Mutation.writeAppFile(id:) was added.": APP_ID,
   "Argument Mutation.addBasicAuthUser(appId:) has changed type from String! to ID!.":
@@ -493,41 +494,16 @@ export const BREAKS: Record<string, string> = {
     IDS,
   "Argument Mutation.saveDnsProvider(teamIds:) has changed type from [String!]! to [ID!]!.":
     IDS,
-  "Argument Mutation.setAppAutoDeploy(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppBuildServer(buildServerId:) has changed type from String to ID.":
-    IDS,
-  "Argument Mutation.setAppBuildServer(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppComposeUpArgs(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppDeployHookEnabled(id:) has changed type from String! to ID!.":
-    IDS,
   "Argument Mutation.setAppEnv(appId:) was removed.": APP_ID,
-  "Argument Mutation.setAppFramework(id:) has changed type from String! to ID!.":
-    IDS,
   "Argument Mutation.setAppPorts(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.setAppPreviewSettings(appId:) was removed.": APP_ID,
-  "Argument Mutation.setAppReplicas(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppRestartLoopGuard(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppRestartWhenUnresponsive(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppRollbackKeep(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppScreenshots(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.setAppStickySessions(id:) has changed type from String! to ID!.":
-    IDS,
   "Argument Mutation.setAppTraefikLabels(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.setAppVolumes(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.setCertificateTeams(id:) has changed type from String! to ID!.":
     IDS,
-  "Argument Mutation.setConsoleEnabled(appId:) was removed.": APP_ID,
   "Argument Mutation.setDatabaseMounts(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.setDatabaseRestartLoopGuard(id:) has changed type from String! to ID!.":
@@ -880,4 +856,16 @@ export const BREAKS: Record<string, string> = {
   "Field Mutation.toggleBackup was removed.": SCHEDULE,
   "Field Mutation.updateBackup was removed.": SCHEDULE,
   "Field Query.backups was removed.": SCHEDULE,
+  "Field Mutation.setAppAutoDeploy was removed.": SETTINGS,
+  "Field Mutation.setAppBuildServer was removed.": SETTINGS,
+  "Field Mutation.setAppComposeUpArgs was removed.": SETTINGS,
+  "Field Mutation.setAppDeployHookEnabled was removed.": SETTINGS,
+  "Field Mutation.setAppFramework was removed.": SETTINGS,
+  "Field Mutation.setAppReplicas was removed.": SETTINGS,
+  "Field Mutation.setAppRestartLoopGuard was removed.": SETTINGS,
+  "Field Mutation.setAppRestartWhenUnresponsive was removed.": SETTINGS,
+  "Field Mutation.setAppRollbackKeep was removed.": SETTINGS,
+  "Field Mutation.setAppScreenshots was removed.": SETTINGS,
+  "Field Mutation.setAppStickySessions was removed.": SETTINGS,
+  "Field Mutation.setConsoleEnabled was removed.": SETTINGS,
 };

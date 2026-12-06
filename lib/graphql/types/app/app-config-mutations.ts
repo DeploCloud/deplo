@@ -14,7 +14,6 @@ import {
 } from "./app-inputs";
 import {
   updateAppBuild,
-  setAppBuildServer,
   clearAppBuildCache,
 } from "@/lib/data/apps/build-settings";
 import { createApp } from "@/lib/data/apps/create";
@@ -25,25 +24,10 @@ import {
   updateAppResources,
   type ResourceLimitsInput,
 } from "@/lib/data/apps/resources";
-import {
-  setAutoDeploy,
-  renameApp,
-  updateAppHealthCheck,
-  setAppFramework,
-  setAppComposeUpArgs,
-  setAppRestartLoopGuard,
-  setAppReplicas,
-  setAppStickySessions,
-  setAppRestartWhenUnresponsive,
-  setAppScreenshots,
-} from "@/lib/data/apps/settings";
+import { renameApp, updateAppHealthCheck } from "@/lib/data/apps/settings";
 import { moveAppToServer, updateAppSource } from "@/lib/data/apps/source";
 import { setAppVolumes } from "@/lib/data/apps/volumes";
-import {
-  revealDeployHook,
-  rotateDeployHook,
-  setDeployHookEnabled,
-} from "@/lib/data/deploy-hook";
+import { revealDeployHook, rotateDeployHook } from "@/lib/data/deploy-hook";
 
 const TraefikLabelInput = builder.inputType("TraefikLabelInput", {
   fields: (t) => ({
@@ -151,24 +135,6 @@ builder.mutationFields((t) => ({
       return reloadApp(id);
     },
   }),
-  setAppBuildServer: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Choose which server BUILDS this app. Null buildServerId is Automatic (a build-only server if the fleet has one this team can reach and its architecture matches, otherwise build where the app runs); passing the app's own server id means 'always build here'. buildFallback decides what happens when that host cannot compile: try the fleet's build fallbacks and then the app's own server (the default), or fail the deploy. Changing either never starts a deploy.",
-    args: {
-      id: t.arg.id({ required: true }),
-      buildServerId: t.arg.id({ required: false }),
-      buildFallback: t.arg.boolean({ required: false }),
-    },
-    resolve: async (_r, { id, buildServerId, buildFallback }) => {
-      await setAppBuildServer(id, {
-        buildServerId: buildServerId ?? null,
-        buildFallback: buildFallback ?? undefined,
-      });
-      return reloadApp(id);
-    },
-  }),
   clearAppBuildCache: t.field({
     type: AppRef,
     description:
@@ -179,22 +145,6 @@ builder.mutationFields((t) => ({
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await clearAppBuildCache(id);
-      return reloadApp(id);
-    },
-  }),
-  setAppFramework: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Correct the framework Deplo recognised in this app's source (a catalog " +
-      'id such as "vite"), or pass null to go back to trusting detection. The ' +
-      "correction survives every later deploy's re-detection.",
-    args: {
-      id: t.arg.id({ required: true }),
-      framework: t.arg.string({ required: false }),
-    },
-    resolve: async (_r, { id, framework }) => {
-      await setAppFramework(id, framework ?? null);
       return reloadApp(id);
     },
   }),
@@ -324,124 +274,6 @@ builder.mutationFields((t) => ({
           protocol: p.protocol === "udp" ? ("udp" as const) : ("tcp" as const),
         })),
       );
-      return reloadApp(id);
-    },
-  }),
-  setAppRestartLoopGuard: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Turn restart loop protection on or off for one app. Applies at once - " +
-      "there is nothing to redeploy.",
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setAppRestartLoopGuard(id, value);
-      return reloadApp(id);
-    },
-  }),
-  setAppRestartWhenUnresponsive: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Turn automatic restart on or off for one app: on, the server agent restarts " +
-      "it when it stops answering. Applies from the next deploy.",
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setAppRestartWhenUnresponsive(id, value);
-      return reloadApp(id);
-    },
-  }),
-  setAppReplicas: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Run a single-image app as 1 to 10 replicas on its server. Refused with a Volume, " +
-      "a Bind or a published host port. Applies from the next deploy.",
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.int({ required: true }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setAppReplicas(id, value);
-      return reloadApp(id);
-    },
-  }),
-  setAppStickySessions: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Keep each visitor on the same replica with a cookie. Needs more than one " +
-      "replica, set on the App or in a compose stack's own YAML. Applies from the next deploy.",
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setAppStickySessions(id, value);
-      return reloadApp(id);
-    },
-  }),
-  setAppScreenshots: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Turn deployment screenshots on or off for one app. Off stops taking " +
-      "them and deletes every saved one; on takes the next at the next deploy.",
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setAppScreenshots(id, value);
-      return reloadApp(id);
-    },
-  }),
-  setAppAutoDeploy: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setAutoDeploy(id, value);
-      return reloadApp(id);
-    },
-  }),
-  setAppComposeUpArgs: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Set (or clear, with null) the extra flags appended to this app's " +
-      "`docker compose up`. Rejects anything that isn't a plain flag, and any " +
-      "flag that would choose the project, stack file or env-file.",
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.string({ required: false }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setAppComposeUpArgs(id, value ?? null);
-      return reloadApp(id);
-    },
-  }),
-  setAppDeployHookEnabled: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Turn this app's deploy hook on or off. Off ⇒ the endpoint refuses every " +
-      "call, whatever URL or API token it carries.",
-    args: {
-      id: t.arg.id({ required: true }),
-      value: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { id, value }) => {
-      await setDeployHookEnabled(id, value);
       return reloadApp(id);
     },
   }),

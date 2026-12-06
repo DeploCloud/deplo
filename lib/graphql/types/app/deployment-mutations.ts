@@ -3,7 +3,6 @@ import { DeploymentEnvironmentEnum, DeploymentStatusEnum } from "../enums";
 import { AppRef, reloadApp } from "./app-object";
 import { DeploymentRef } from "./deployment-object";
 import { getAppById } from "@/lib/data/apps/listing";
-import { setAppRollbackKeep } from "@/lib/data/apps/settings";
 import {
   cancelDeployment,
   cancelAllDeployments,
@@ -97,24 +96,6 @@ builder.mutationFields((t) => ({
     resolve: async (_r, { deploymentId }) => {
       await retakeDeploymentScreenshot(deploymentId);
       return getDeployment(deploymentId);
-    },
-  }),
-  setAppRollbackKeep: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "How many previous deployments this app can be rolled back to (0-20, " +
-      "default 3). It is retention: the app's server keeps this many of its " +
-      "images behind the running one. Takes effect on the next sweep - lowering " +
-      "it removes nothing now, and raising it cannot bring back images already " +
-      "removed.",
-    args: {
-      id: t.arg.id({ required: true }),
-      count: t.arg.int({ required: true }),
-    },
-    resolve: async (_r, { id, count }) => {
-      await setAppRollbackKeep(id, count);
-      return reloadApp(id);
     },
   }),
   cancelDeployment: t.field({

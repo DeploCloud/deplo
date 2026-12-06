@@ -215,24 +215,25 @@ test("a settings tool refuses a call that changes nothing, naming what it takes"
   );
 });
 
-test("a lone buildFallback is refused before anything changes", () => {
-  assert.throws(
-    () =>
-      stepsFor(APP_SETTING_STEPS, {
-        appId: "prj_1",
-        name: "web",
-        buildFallback: true,
-      }),
-    /buildFallback goes with buildServerId/,
-  );
+test("a lone buildFallback keeps the build server it does not name", () => {
+  const steps = stepsFor(APP_SETTING_STEPS, {
+    appId: "prj_1",
+    name: "web",
+    buildFallback: true,
+  });
   assert.deepEqual(
-    stepsFor(APP_SETTING_STEPS, {
-      appId: "prj_1",
-      buildServerId: null,
-      buildFallback: true,
-    }).map((s) => s.key),
-    ["buildServer"],
+    steps.map((s) => s.key),
+    ["name", "settings"],
   );
+  const vars = steps[1].variables({
+    appId: "prj_1",
+    name: "web",
+    buildFallback: true,
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(vars)), {
+    id: "prj_1",
+    input: { buildFallback: true },
+  });
 });
 
 test("null is a value a settings tool passes on, not a missing one", () => {
@@ -243,7 +244,20 @@ test("null is a value a settings tool passes on, not a missing one", () => {
       healthCheck: null,
       composeUpArgs: null,
     }).map((s) => s.key),
-    ["framework", "healthCheck", "composeUpArgs"],
+    ["healthCheck", "settings"],
+  );
+  const settings = APP_SETTING_STEPS.find((s) => s.key === "settings")!;
+  assert.deepEqual(
+    JSON.parse(
+      JSON.stringify(
+        settings.variables({
+          appId: "prj_1",
+          framework: null,
+          composeUpArgs: null,
+        }),
+      ),
+    ).input,
+    { composeUpArgs: null, framework: null },
   );
   assert.deepEqual(
     stepsFor(DATABASE_SETTING_STEPS, {

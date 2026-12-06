@@ -61,7 +61,7 @@ export function BuildServerPanel({
       save: (next) =>
         gqlAction(
           `mutation($id: ID!, $buildServerId: ID, $buildFallback: Boolean) {
-          setAppBuildServer(id: $id, buildServerId: $buildServerId, buildFallback: $buildFallback) { id }
+          updateAppSettings(id: $id, input: { buildServerId: $buildServerId, buildFallback: $buildFallback }) { id }
         }`,
           {
             id: appId,

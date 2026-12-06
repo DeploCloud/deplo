@@ -123,7 +123,7 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
         "The JavaScript framework backing this app " +
         '("nextjs", "astro", "nestjs", …), or null when none was found or the ' +
         "app doesn't build with Railpack. Detected on every deploy, unless " +
-        "setAppFramework has corrected it - in which case that choice is what " +
+        "updateAppSettings has corrected it - in which case that choice is what " +
         "this returns.",
       resolve: (p) => effectiveFramework(p),
     }),
@@ -176,6 +176,9 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
     productionUrl: t.exposeString("productionUrl", { nullable: true }),
     status: t.field({ type: AppStatusEnum, resolve: (p) => p.status }),
     autoDeploy: t.exposeBoolean("autoDeploy"),
+    consoleEnabled: t.exposeBoolean("consoleEnabled", {
+      description: "Whether members holding open_app_console may open a shell.",
+    }),
     deployHookEnabled: t.exposeBoolean("deployHookEnabled", {
       description:
         "Whether this app's deploy hook answers. The hook URL itself is never " +
