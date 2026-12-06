@@ -178,6 +178,37 @@ test("queueing the same stack twice is one row", async () => {
   assert.equal(rows[0].projectLabel, "prj_1");
 });
 
+// Once the app's row is gone the queue is the only record of its stack: a lost insert must surface.
+test("a teardown that cannot be queued is an error, after one more try", async () => {
+  const entry = {
+    serverId: SERVER_1,
+    deployKey: "blink",
+    projectLabel: "prj_1",
+    label: "blink",
+    teamId: TEAM_A,
+  };
+  let fails = 0;
+  const failing = new Proxy(db as object, {
+    get(target, prop, receiver) {
+      if (prop === "insert" && fails > 0) {
+        fails--;
+        throw new Error("pool exhausted");
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  }) as TestDb;
+  __setTestDb(failing);
+  try {
+    fails = 2;
+    await assert.rejects(enqueueTeardowns([entry]), /pool exhausted/);
+    fails = 1;
+    await enqueueTeardowns([entry]);
+  } finally {
+    __setTestDb(db);
+  }
+  assert.equal((await queued()).length, 1);
+});
+
 test("a teardown that is not due yet is left alone", async () => {
   await asOwner(async () => {
     await seedApp(db, { id: "prj_1", slug: "blink" });

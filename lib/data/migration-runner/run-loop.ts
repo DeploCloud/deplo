@@ -214,13 +214,21 @@ async function failRun(row: RunRow, why: string): Promise<void> {
   await releaseMigrating(row.id);
 
   if (reached === "data") {
-    await markRunTargetsUncopied(row.id, why).catch(() => 0);
+    const held = await markRunTargetsUncopied(row.id, why).then(
+      () => true,
+      (e) => {
+        console.error("[migration] could not hold the uncopied targets:", e);
+        return false;
+      },
+    );
     await appendRunItem(row.id, panelNameFor(row), {
       path: "Migration",
       sourceKind: "run",
       sourceName: "Migration",
       outcome: "manual",
-      message: `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. The lines above name every service whose data did not come across; each one refuses to deploy until you bring its data over yourself or choose "Deploy anyway" on its page.`,
+      message: held
+        ? `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. The lines above name every service whose data did not come across; each one refuses to deploy until you bring its data over yourself or choose "Deploy anyway" on its page.`
+        : `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. Deplo could not hold back the services whose data did not come across, so they can deploy on empty storage: bring their data over before anyone deploys them.`,
     });
     return;
   }

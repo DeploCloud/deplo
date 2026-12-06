@@ -78,8 +78,8 @@ export async function enqueueTeardowns(
   if (entries.length === 0) return;
   const now = nowIso();
   const firstDrain = new Date(Date.now() + INLINE_GRACE_MS).toISOString();
-  try {
-    await getDb()
+  const insert = async () =>
+    getDb()
       .insert(pendingTeardowns)
       .values(
         entries.map((e) => ({
@@ -104,9 +104,8 @@ export async function enqueueTeardowns(
           reclaimVolumes: sql`case when excluded.reclaim_volumes = '[]' then ${pendingTeardowns.reclaimVolumes} else excluded.reclaim_volumes end`,
         },
       });
-  } catch (e) {
-    console.error("[deplo] could not queue a teardown:", errMsg(e));
-  }
+  // Once the row it covers is gone this is the only record of the stack, so a lost write is an error.
+  await insert().catch(() => insert());
 }
 
 async function stackContainers(

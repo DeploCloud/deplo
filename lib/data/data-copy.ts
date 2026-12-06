@@ -43,7 +43,7 @@ export async function markDataCopyFailed(
   )
     return;
   const text = message.trim() || "the copy failed";
-  try {
+  const write = async () => {
     if (target.kind === "app")
       await getDb()
         .update(appsTable)
@@ -54,7 +54,9 @@ export async function markDataCopyFailed(
         .update(databasesTable)
         .set({ dataCopyError: text })
         .where(eq(databasesTable.id, target.id));
-  } catch {}
+  };
+  // This flag is what refuses a deploy on empty storage: a lost write is an error, never a shrug.
+  await write().catch(() => write());
 }
 
 export async function dataAlreadyCopiedInto(
