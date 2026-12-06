@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 
+import { serverErrorText } from "@/lib/infra/server-health";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { downloadBackupArtifact } from "@/lib/data/backups/download";
@@ -22,7 +23,7 @@ export async function GET(
   try {
     artifact = await downloadBackupArtifact(runId);
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
+    const message = serverErrorText(e);
     return Response.json(
       { error: message },
       { status: statusForBackupError(message) },

@@ -18,11 +18,10 @@ import { assertDataCopyIntact } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { recordActivity } from "../activity";
 import { publishAppChanged } from "../../graphql/pubsub";
+import { serverErrorText } from "../../infra/server-health";
 import type { AppStatus, DeploySource } from "../../types/app";
 
-export function errMsg(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
+export const errMsg = serverErrorText;
 
 // Neither gated nor team-scoped: every caller resolved the app through a capability check first.
 export async function setAppStatus(

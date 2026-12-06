@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 
+import { serverErrorText } from "@/lib/infra/server-health";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { prepareUploadRestore } from "@/lib/data/backups/upload-restore";
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
         controller.enqueue(
           line({
             ok: false,
-            error: e instanceof Error ? e.message : String(e),
+            error: serverErrorText(e),
           }),
         );
         controller.close();

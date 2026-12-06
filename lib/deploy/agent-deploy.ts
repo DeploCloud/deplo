@@ -13,6 +13,7 @@ import { status as GrpcStatus } from "@grpc/grpc-js";
 import { connectAgent } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { agentPreflight } from "../infra/agent-client/preflight";
+import { serverErrorText } from "../infra/server-health";
 import {
   DEPLOY_PULL_BASE_CAPABILITY,
   FILES_BIND_CHECK_CAPABILITY,
@@ -320,13 +321,11 @@ export async function runAgentDeploy(opts: {
   } catch (e) {
     if (e instanceof AgentUnavailableError && !started) throw e;
     if (!started) {
-      throw new AgentUnavailableError(
-        e instanceof Error ? e.message : String(e),
-      );
+      throw new AgentUnavailableError(serverErrorText(e));
     }
     opts.sink.log(
       "warn",
-      `Agent stream dropped (${e instanceof Error ? e.message : String(e)}); reconnecting…`,
+      `The connection to the server dropped (${serverErrorText(e)}); reconnecting…`,
     );
   } finally {
     first.close();

@@ -8,6 +8,7 @@ import {
 } from "./agent-client/errors";
 import {
   classifyServerHealth,
+  serverErrorText,
   unreachableMessage,
   HEALTH_MESSAGES,
 } from "./server-health";
@@ -187,4 +188,20 @@ test("a call that found no link fails as offline, in the same plain words", () =
   assert.match(told, /offline/);
   assert.ok(told.endsWith(HEALTH_MESSAGES.offline), told);
   assert.doesNotMatch(told, /srv_9f2c|agent/i, "no internal id or jargon");
+});
+
+test("a failed call reads as its reason, never as gRPC's status frame", () => {
+  const grpc = (code: number, details: string) =>
+    Object.assign(new Error(`${code} ${GrpcStatus[code]}: ${details}`), {
+      code,
+    });
+  assert.match(
+    serverErrorText(grpc(GrpcStatus.UNAVAILABLE, "No connection established")),
+    /^This server is offline\./,
+  );
+  assert.equal(
+    serverErrorText(grpc(GrpcStatus.INTERNAL, "dump failed: disk full")),
+    "dump failed: disk full",
+  );
+  assert.equal(serverErrorText(new Error("App not found")), "App not found");
 });

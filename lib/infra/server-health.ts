@@ -59,6 +59,19 @@ export function classifyServerHealth(
   return { status: "online", message: null };
 }
 
+// What a person reads when a call to a server fails: the reason, never gRPC's "14 UNAVAILABLE:" frame.
+export function serverErrorText(e: unknown): string {
+  const known = unreachableMessage(e);
+  if (known) return known;
+  const code = (e as { code?: unknown } | null)?.code;
+  if (code === GrpcStatus.UNAVAILABLE)
+    return `This server is offline. ${HEALTH_MESSAGES.offline}`;
+  if (code === GrpcStatus.DEADLINE_EXCEEDED)
+    return "This server did not answer in time - it may be overloaded, or unreachable.";
+  const text = e instanceof Error ? e.message : String(e);
+  return text.replace(/^\d+ [A-Z_]+: /, "");
+}
+
 export function unreachableMessage(err: unknown): string | null {
   if (!(err instanceof AgentUnreachableError)) return null;
   if (err.trust) return HEALTH_MESSAGES.untrusted;

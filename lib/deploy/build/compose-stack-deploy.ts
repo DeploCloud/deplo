@@ -11,6 +11,7 @@ import {
   serverSupports,
 } from "../../infra/agent-client/preflight";
 import { PROBE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import { serverErrorText } from "../../infra/server-health";
 import type { ResourceLimits, VolumeMount } from "../../types/container";
 import type { DeploymentEnvironment } from "../../types/deployment";
 import { buildComposeStack } from "../compose-stack/render";
@@ -262,7 +263,7 @@ export async function deployComposeStackViaAgent(
     log(
       depId,
       "error",
-      `Remote agent unavailable: ${e instanceof Error ? e.message : String(e)}`,
+      `The server could not be reached: ${serverErrorText(e)}`,
     );
     await finishComposeStack(opts, false);
     return;

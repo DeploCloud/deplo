@@ -1,5 +1,6 @@
 import "server-only";
 
+import { serverErrorText } from "../../infra/server-health";
 import { eq } from "drizzle-orm";
 import { withKeyedLock } from "../../data/keyed-mutex";
 import { getServerById } from "../../data/servers/roster";
@@ -402,7 +403,11 @@ export async function tryAgent(opts: {
     } catch (e) {
       if (agentIsDown(e)) {
         console.error(`[deplo] agent ${opts.serverId} unavailable:`, e);
-        log(opts.depId, "error", `Agent unavailable: ${agentDownReason(e)}`);
+        log(
+          opts.depId,
+          "error",
+          `The server could not be reached: ${agentDownReason(e)}`,
+        );
         return { outcome: "failed", commitSha: "" };
       }
       throw e;
@@ -484,7 +489,7 @@ export async function assertBuildMethodCapability(opts: {
       log(
         depId,
         "error",
-        `Agent unavailable: ${e instanceof Error ? e.message : String(e)}`,
+        `The server could not be reached: ${serverErrorText(e)}`,
       );
       await commitOutcome(
         depId,

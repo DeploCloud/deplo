@@ -20,7 +20,7 @@ import { dispatchAlert } from "../../notify/dispatch";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { backupServerOffline } from "./offline";
-import { unreachableMessage } from "../../infra/server-health";
+import { serverErrorText, unreachableMessage } from "../../infra/server-health";
 import {
   destinationServerId,
   getDestinationWithSecretsForTeam,
@@ -267,7 +267,7 @@ export async function executeBackup(
     failure =
       (await backupServerOffline(e, targetServerId).catch(() => null)) ??
       offline ??
-      (mapBackupUnsupported(e) as Error).message;
+      serverErrorText(mapBackupUnsupported(e));
   } finally {
     backupRunsInFlight.delete(runId);
   }
