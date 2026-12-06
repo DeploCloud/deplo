@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
 import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { Collapse } from "@/components/shared/collapse";
 import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { PanelAddressItem } from "./panel-address-card";
@@ -118,10 +119,26 @@ function Folding({
   editor: (close: () => void) => React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
+  const id = React.useId();
+  // The button just clicked goes inert, so focus moves to the side that opened.
+  const flip = (to: boolean) => {
+    setOpen(to);
+    requestAnimationFrame(() => {
+      const side = document.querySelector(`[id="${id}"] [data-side="${to}"]`);
+      const target =
+        side?.querySelector<HTMLElement>("input:not(:disabled)") ??
+        side?.querySelector<HTMLElement>("button:not(:disabled)");
+      target?.focus({ preventScroll: true });
+    });
+  };
   return (
-    <div>
-      {!open && summary(() => setOpen(true))}
-      <div hidden={!open}>{editor(() => setOpen(false))}</div>
+    <div id={id}>
+      <Collapse open={!open}>
+        <div data-side="false">{summary(() => flip(true))}</div>
+      </Collapse>
+      <Collapse open={open}>
+        <div data-side="true">{editor(() => flip(false))}</div>
+      </Collapse>
     </div>
   );
 }
