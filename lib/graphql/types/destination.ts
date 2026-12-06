@@ -360,7 +360,9 @@ builder.mutationFields((t) => ({
       "Delete the destination, and with it every schedule and run record that " +
       "points at it. With `deleteArtifacts`, the stored backup files go too - " +
       "otherwise they stay where they are, which for a server destination means " +
-      "on that disk with nothing left in Deplo that can name them. Returns true.",
+      "on that disk with nothing left in Deplo that can name them. `deleteArtifacts` " +
+      "needs `delete_backups`. Keeping encrypted files is refused until the recovery " +
+      "key was downloaded, since removing the destination deletes it. Returns true.",
     args: {
       id: t.arg.id({ required: true }),
       deleteArtifacts: t.arg.boolean({ required: false }),

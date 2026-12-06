@@ -76,8 +76,23 @@ export async function deleteDestination(
   opts: { deleteArtifacts?: boolean } = {},
 ): Promise<void> {
   const { membership } = await requireCapability("manage_backup_destinations");
+  if (opts.deleteArtifacts) await requireCapability("delete_backups");
+  else await refuseLosingTheKey(membership.teamId, id);
   const user = (await getCurrentUser())!;
   await dropDestination(membership.teamId, id, user.name, opts);
+}
+
+// Removing the destination deletes the only key that opens the encrypted files it keeps.
+async function refuseLosingTheKey(teamId: string, id: string): Promise<void> {
+  const d = await loadDestination(id, teamId);
+  if (!d?.ageRecipient || d.recoveryKeySavedAt) return;
+  const { artifacts } = await removalImpactIn(teamId, id);
+  if (artifacts === 0) return;
+  const files = artifacts === 1 ? "backup file" : "backup files";
+  throw new Error(
+    `The ${artifacts} ${files} kept at ${d.name} are encrypted, and removing it deletes ` +
+      "the only key that opens them. Download its recovery key first, or also delete the backup files.",
+  );
 }
 
 /** Ungated: `deleteDestination` holds the gate, or an instance admin removing the server it lives on. */

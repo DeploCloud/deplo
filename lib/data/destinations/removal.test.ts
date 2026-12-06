@@ -11,7 +11,7 @@ import {
   backupRuns as backupRunsTable,
   backupDestination as destTable,
 } from "../../db/schema/control-plane/backups";
-import { TEAM_B } from "../identity-test-helpers";
+import { TEAM_A, TEAM_B } from "../identity-test-helpers";
 import {
   seedBackup,
   seedDatabase,
@@ -19,8 +19,10 @@ import {
   seedRun,
 } from "../backup-test-helpers";
 import { deleteDestination, destinationRemovalImpact } from "./removal";
+import { runWithIdentity } from "../../auth/request-context";
 import {
   TRUNCATE,
+  USER_STORAGE,
   asUser1,
   seedDestinationFixtures,
 } from "./destinations-test-helpers";
@@ -43,6 +45,12 @@ beforeEach(async () => {
   await seedDestinationFixtures(db);
 });
 
+const keySaved = (id: string) =>
+  db
+    .update(destTable)
+    .set({ recoveryKeySavedAt: "2026-12-06T10:00:00.000Z" })
+    .where(eq(destTable.id, id));
+
 test("deleteDestination removes dependent schedules AND run history in one transaction", async () => {
   await seedDatabase(db, { id: "db_1" });
   await seedDestination(db, { id: "s3_1" });
@@ -57,6 +65,7 @@ test("deleteDestination removes dependent schedules AND run history in one trans
     databaseId: "db_1",
     backupId: "bkp_1",
   });
+  await keySaved("s3_1");
 
   await asUser1(() => deleteDestination("s3_1"));
 
@@ -129,6 +138,19 @@ test("deleteDestination can take the backup files with it, or leave them", async
     databaseId: "db_2",
   });
   await asUser1(async () => {
+    await assert.rejects(
+      () => deleteDestination("dst_keep"),
+      /Download its recovery key first, or also delete the backup files/,
+    );
+  });
+  assert.equal(
+    (await db.select().from(destTable).where(eq(destTable.id, "dst_keep")))
+      .length,
+    1,
+    "kept files would outlive the only key that opens them",
+  );
+  await keySaved("dst_keep");
+  await asUser1(async () => {
     await deleteDestination("dst_keep");
   });
   const left = await db.select().from(backupRunsTable);
@@ -154,5 +176,30 @@ test("deleteDestination can take the backup files with it, or leave them", async
     survivors.filter((r) => r.id === "r_sweep").length,
     1,
     "nothing is dropped while its file is still out there",
+  );
+});
+
+test("deleting the backup files needs delete_backups too", async () => {
+  await seedDestination(db, { id: "dst_files", kind: "s3" });
+  await seedDatabase(db, { id: "db_3", name: "three" });
+  await seedRun(db, {
+    id: "r_files",
+    destinationId: "dst_files",
+    databaseId: "db_3",
+  });
+  await runWithIdentity({ userId: USER_STORAGE, teamId: TEAM_A }, () =>
+    assert.rejects(
+      () => deleteDestination("dst_files", { deleteArtifacts: true }),
+      /delete_backups|Delete backups/i,
+    ),
+  );
+  assert.equal(
+    (
+      await db
+        .select()
+        .from(backupRunsTable)
+        .where(eq(backupRunsTable.id, "r_files"))
+    ).length,
+    1,
   );
 });

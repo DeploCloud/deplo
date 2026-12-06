@@ -416,7 +416,7 @@ export const DESTINATIONS: McpToolDef[] = [
     name: "delete_destination",
     title: "Delete a backup destination",
     description:
-      "Remove a destination. Refused while schedules point at it; deleteArtifacts also removes the backups it holds.",
+      "Remove a destination and the schedules that use it. deleteArtifacts also removes the backups it holds and needs delete_backups; keeping encrypted backups needs the recovery key downloaded first.",
     group: "Backups",
     requires: "manage_backup_destinations",
     destructive: true,
