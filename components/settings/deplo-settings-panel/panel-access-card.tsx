@@ -154,7 +154,7 @@ function Summary({
 }) {
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 flex-1 space-y-1">
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Icon className="size-3.5 shrink-0" />
           {label}
@@ -198,6 +198,7 @@ function BackupValue({
   if (settings.panelFallbackDisabled) return "Off";
   return (
     <RevealChip
+      className="max-w-72"
       value={url}
       revealed={revealed}
       onToggle={() => setRevealed((v) => !v)}
