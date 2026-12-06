@@ -2,16 +2,16 @@ import { builder } from "../builder";
 import type { CleanupRunDTO } from "@/lib/data/docker-cleanup/run-history";
 import { runCleanupNow } from "@/lib/data/docker-cleanup/sweep";
 
-const DockerCleanupTriggerEnum = builder.enumType("DockerCleanupTrigger", {
+const DockerCleanupTriggerEnum = builder.enumType("CleanupTrigger", {
   values: ["manual", "scheduled"] as const,
 });
 
-const DockerCleanupRunStatusEnum = builder.enumType("DockerCleanupRunStatus", {
+const DockerCleanupRunStatusEnum = builder.enumType("CleanupRunStatus", {
   values: ["running", "success", "failed"] as const,
 });
 
 const DockerCleanupRunRef = builder
-  .objectRef<CleanupRunDTO>("DockerCleanupRun")
+  .objectRef<CleanupRunDTO>("CleanupRun")
   .implement({
     description:
       "One sweep on one server. Its outcome lands in Activity: what was reclaimed, or why it failed.",
@@ -36,7 +36,7 @@ const DockerCleanupRunRef = builder
   });
 
 builder.mutationFields((t) => ({
-  runDockerCleanupNow: t.field({
+  runCleanupNow: t.field({
     type: DockerCleanupRunRef,
     authScopes: { instanceAdmin: true },
     description:

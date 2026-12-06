@@ -22,7 +22,7 @@ export function CleanupNowButton({
       const res = await gqlAction(
         /* GraphQL */ `
           mutation RunDockerCleanupNow($serverId: String!) {
-            runDockerCleanupNow(serverId: $serverId) {
+            runCleanupNow(serverId: $serverId) {
               id
             }
           }

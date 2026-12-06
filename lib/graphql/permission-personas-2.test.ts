@@ -78,7 +78,7 @@ test("an instance admin who is not a member administers the team, and works in i
         teamId: TEAM,
         roleId: lab.roles.get("member"),
         granular: true,
-        grants: [{ appIds: [APP_TOP], capabilities: ["deploy_apps"] }],
+        targets: [{ appIds: [APP_TOP], capabilities: ["deploy_apps"] }],
       },
     }),
     "and shapes their reach",
@@ -162,7 +162,7 @@ test("a member given one project holds it whole, environments included", async (
       userId: VIEWER,
       roleId: lab.roles.get("viewer"),
       granular: true,
-      grants: [
+      targets: [
         {
           projectIds: [PRJ_A],
           capabilities: ["create_apps", "deploy_apps", "manage_env"],
@@ -199,7 +199,7 @@ test("a member given one folder holds its subtree, and a nearer app grant wins i
       userId: VIEWER,
       roleId: lab.roles.get("viewer"),
       granular: true,
-      grants: [
+      targets: [
         { folderIds: [FLD_F], capabilities: ["deploy_apps", "configure_apps"] },
         { appIds: [APP_F_CHILD], capabilities: ["view_logs"] },
       ],
@@ -272,12 +272,12 @@ test("a share can carry only what the sharer holds on the folder", async () => {
     "files an app",
   );
   const grants = field<{ userId: string; capabilities: string[] }[]>(
-    await gql(MEMBER, M.setFolderGrant, {
+    await gql(MEMBER, M.setFolderAccess, {
       folderId,
       userId: VIEWER,
       capabilities: ["deploy_apps", "manage_backups"],
     }),
-    "setFolderGrant",
+    "setFolderAccess",
   );
   const viewerRow = grants.find((g) => g.userId === VIEWER)!;
   assert.ok(viewerRow.capabilities.includes("deploy_apps"));

@@ -206,7 +206,7 @@ export function MemberDetailTabs({
             userId: member.userId,
             roleId,
             granular,
-            grants: buildGrants(
+            targets: buildGrants(
               granular ? selection : extra,
               groups,
               onNodes,

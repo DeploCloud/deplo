@@ -46,7 +46,7 @@ interface ShareCandidate {
 }
 
 const GRANTS_QUERY = `query($folderId: ID!) {
-  folderGrants(folderId: $folderId) {
+  folderAccess(folderId: $folderId) {
     folderId
     userId
     username
@@ -59,7 +59,7 @@ const GRANTS_QUERY = `query($folderId: ID!) {
 }`;
 
 const GRANTABLE_QUERY = `query($folderId: ID!) {
-  grantableFolderCapabilities(folderId: $folderId)
+  shareableFolderCapabilities(folderId: $folderId)
 }`;
 
 const CANDIDATES_QUERY = `query($folderId: ID!, $query: String) {
@@ -108,13 +108,13 @@ export function ShareFolderDialog({
     setLoading(true);
     try {
       const [g, cap] = await Promise.all([
-        gql<{ folderGrants: FolderGrant[] }>(GRANTS_QUERY, { folderId }),
-        gql<{ grantableFolderCapabilities: string[] }>(GRANTABLE_QUERY, {
+        gql<{ folderAccess: FolderGrant[] }>(GRANTS_QUERY, { folderId }),
+        gql<{ shareableFolderCapabilities: string[] }>(GRANTABLE_QUERY, {
           folderId,
         }),
       ]);
-      setGrants(g.folderGrants);
-      setGrantable(cap.grantableFolderCapabilities as Capability[]);
+      setGrants(g.folderAccess);
+      setGrantable(cap.shareableFolderCapabilities as Capability[]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to load access");
     } finally {
@@ -202,11 +202,11 @@ export function ShareFolderDialog({
     resetAddFlow();
     startTransition(async () => {
       const res = await gqlAction<
-        { setFolderGrant: FolderGrant[] },
+        { setFolderAccess: FolderGrant[] },
         FolderGrant[]
       >(
         `mutation($folderId: ID!, $userId: ID!, $capabilities: [String!]!) {
-          setFolderGrant(folderId: $folderId, userId: $userId, capabilities: $capabilities) {
+          setFolderAccess(folderId: $folderId, userId: $userId, capabilities: $capabilities) {
             folderId
             userId
             username
@@ -218,7 +218,7 @@ export function ShareFolderDialog({
           }
         }`,
         { folderId, userId: chosen.userId, capabilities },
-        (d) => d.setFolderGrant,
+        (d) => d.setFolderAccess,
       );
       if (res.ok) {
         toast.success(`Shared with @${chosen.username}`);
@@ -237,11 +237,11 @@ export function ShareFolderDialog({
     setGrants((prev) => prev.filter((x) => x.userId !== g.userId));
     startTransition(async () => {
       const res = await gqlAction<
-        { removeFolderGrant: FolderGrant[] },
+        { removeFolderAccess: FolderGrant[] },
         FolderGrant[]
       >(
         `mutation($folderId: ID!, $userId: ID!) {
-          removeFolderGrant(folderId: $folderId, userId: $userId) {
+          removeFolderAccess(folderId: $folderId, userId: $userId) {
             folderId
             userId
             username
@@ -253,7 +253,7 @@ export function ShareFolderDialog({
           }
         }`,
         { folderId, userId: g.userId },
-        (d) => d.removeFolderGrant,
+        (d) => d.removeFolderAccess,
       );
       if (res.ok) {
         toast.success(`Removed @${g.username}`);

@@ -17,6 +17,14 @@ const DEPRECATED = "Long deprecated, removed before the API freezes at 1.0.";
 const LINKED =
   "A server reaches Deplo over its own link, so it has no port to show and no update stop to wait on.";
 
+const RANK =
+  "A member has a role; the owner, member or viewer the old `role` held is their `rank` (`MemberRank`).";
+const ACCESS =
+  "Folder sharing and per-target access are called access, as in the app, not grants or nodes.";
+const CLEANUP = "Named for what it does, not the tool underneath.";
+const MIGRATION_ITEM =
+  "A migration item can be an App or a database, so it is no longer called a service.";
+
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
   "MCP tool cancel_deployment was removed.": MERGED,
@@ -98,4 +106,35 @@ export const BREAKS: Record<string, string> = {
     "Use `app`, which it always meant.",
   "Field Mutation.rebuildDatabase was removed.":
     "Renamed `wipeDatabase`: it erases the data, unlike `rebuildApp`.",
+  "AccessNodeGrant was removed.": ACCESS,
+  "AccessNodeKind was removed.": ACCESS,
+  "A required field RegistrationTeamAssignmentInput.rank was added.": RANK,
+  "DockerCleanupRunStatus was removed.": CLEANUP,
+  "DockerCleanupRun was removed.": CLEANUP,
+  "DockerCleanupTrigger was removed.": CLEANUP,
+  "Field AddMemberInput.role was removed.": RANK,
+  "Field Member.role was removed.": RANK,
+  "Field MigrationPlanEnvironment.services was removed.": MIGRATION_ITEM,
+  "Field Mutation.moveMigrationServiceData was removed.": MIGRATION_ITEM,
+  "Field Mutation.removeFolderGrant was removed.": ACCESS,
+  "Field Mutation.runDockerCleanupNow was removed.": CLEANUP,
+  "Field Mutation.setFolderGrant was removed.": ACCESS,
+  "Field Query.folderGrants was removed.": ACCESS,
+  "Field Query.grantableFolderCapabilities was removed.": ACCESS,
+  "Field RegistrationTeamAssignmentInput.role was removed.": RANK,
+  "Field SetMemberAccessInput.grants was removed.": ACCESS,
+  "Field SetUserTeamAccessInput.grants was removed.": ACCESS,
+  "Field TeamMembership.role was removed.": RANK,
+  "Field TeamRole.builtinKey changed type from Role to DefaultRole.": RANK,
+  "Field UpdateMemberInput.role was removed.": RANK,
+  "Field UserDetailTeam.role was removed.": RANK,
+  "Field UserTeamAccess.nodes was removed.": ACCESS,
+  "Field UserTeamAccess.rank changed type from String to MemberRank.": RANK,
+  "FolderGrant was removed.": ACCESS,
+  "MCP tool list_folder_grants was removed.": ACCESS,
+  "MCP tool run_docker_cleanup was removed.": CLEANUP,
+  "MCP tool set_folder_grant was removed.": ACCESS,
+  "MigrationPlanService was removed.": MIGRATION_ITEM,
+  "NodeGrantInput was removed.": ACCESS,
+  "Role was removed.": RANK,
 };

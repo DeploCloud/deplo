@@ -106,7 +106,7 @@ builder.mutationFields((t) => ({
         runId,
       }),
   }),
-  moveMigrationServiceData: t.field({
+  moveMigrationItemData: t.field({
     type: DataMoveResultRef,
     authScopes: { capability: "create_projects" },
     description:

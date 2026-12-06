@@ -1,5 +1,5 @@
 import { builder } from "../builder";
-import { RoleEnum, CapabilityEnum } from "./enums";
+import { MemberRankEnum, CapabilityEnum } from "./enums";
 import { addExistingMember, updateMember } from "@/lib/data/members/assignment";
 import {
   listAllUsers,
@@ -51,10 +51,9 @@ export const MemberRef = builder.objectRef<MemberDTO>("Member").implement({
     membershipId: t.exposeID("membershipId"),
     username: t.exposeString("username"),
     name: t.exposeString("name"),
-    role: t.field({
-      type: RoleEnum,
-      description:
-        "The member's RANK (only `owner` outranks). For what to show, read `roleName`.",
+    rank: t.field({
+      type: MemberRankEnum,
+      description: "Only `owner` outranks. For what to show, read `roleName`.",
       resolve: (m) => m.role,
     }),
     roleId: t.exposeID("roleId", {
@@ -138,7 +137,7 @@ const UserDetailTeamRef = builder
       teamId: t.exposeID("teamId"),
       teamName: t.exposeString("teamName"),
       teamAvatarUrl: t.exposeString("teamAvatarUrl", { nullable: true }),
-      role: t.field({ type: RoleEnum, resolve: (x) => x.role }),
+      rank: t.field({ type: MemberRankEnum, resolve: (x) => x.role }),
     }),
   });
 
@@ -290,7 +289,7 @@ const AddMemberInputType = builder.inputType("AddMemberInput", {
   fields: (t) => ({
     userId: t.string({ required: true }),
     roleId: t.string({ required: false }),
-    role: t.field({ type: RoleEnum, required: false }),
+    rank: t.field({ type: MemberRankEnum, required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
   }),
 });
@@ -299,7 +298,7 @@ const UpdateMemberInputType = builder.inputType("UpdateMemberInput", {
   fields: (t) => ({
     userId: t.string({ required: true }),
     roleId: t.string({ required: false }),
-    role: t.field({ type: RoleEnum, required: false }),
+    rank: t.field({ type: MemberRankEnum, required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
   }),
 });
@@ -331,7 +330,7 @@ const RegistrationTeamAssignmentInput = builder.inputType(
   {
     fields: (t) => ({
       teamId: t.string({ required: true }),
-      role: t.field({ type: RoleEnum, required: true }),
+      rank: t.field({ type: MemberRankEnum, required: true }),
       capabilities: t.field({ type: [CapabilityEnum], required: false }),
     }),
   },
@@ -413,7 +412,7 @@ builder.mutationFields((t) => ({
       addExistingMember({
         userId: input.userId,
         roleId: input.roleId ?? undefined,
-        role: input.role ?? undefined,
+        role: input.rank ?? undefined,
         capabilities: (input.capabilities ?? undefined) as never,
       }),
   }),
@@ -428,7 +427,7 @@ builder.mutationFields((t) => ({
       await updateMember({
         userId: input.userId,
         roleId: input.roleId ?? undefined,
-        role: input.role ?? undefined,
+        role: input.rank ?? undefined,
         capabilities: (input.capabilities ?? undefined) as never,
       });
       return reloadMember(input.userId);
@@ -461,7 +460,7 @@ builder.mutationFields((t) => ({
         teamAssignments:
           input.teamAssignments?.map((a) => ({
             teamId: a.teamId,
-            role: a.role,
+            role: a.rank,
             capabilities: (a.capabilities ?? undefined) as never,
           })) ?? undefined,
       });

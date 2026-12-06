@@ -114,7 +114,7 @@ test("a Viewer reads everything public and changes nothing", async () => {
     [M.updateTeam, { input: { name: "renamed" } }],
     [M.deleteTeam, { teamId: TEAM }],
     [
-      M.setFolderGrant,
+      M.setFolderAccess,
       { folderId: FLD_F, userId: MEMBER, capabilities: ["deploy_apps"] },
     ],
     [M.moveAppToFolder, { appId: APP_TOP, folderId: FLD_F }],
@@ -265,7 +265,7 @@ test("a team administrator manages people within what they hold themselves", asy
         userId: VIEWER,
         roleId: lab.roles.get("viewer"),
         granular: true,
-        grants: [{ appIds: [APP_TOP], capabilities: ["deploy_apps"] }],
+        targets: [{ appIds: [APP_TOP], capabilities: ["deploy_apps"] }],
       },
     }),
     "cannot hand out deploy on a node they don't hold it on",
@@ -402,7 +402,7 @@ test("a private folder is invisible until shared, and the share is exactly what 
     "only deploy was shared",
   );
   refused(
-    await gql(GRANTEE, M.setFolderGrant, {
+    await gql(GRANTEE, M.setFolderAccess, {
       folderId: FLD_P,
       userId: MEMBER,
       capabilities: ["deploy_apps"],
@@ -410,7 +410,7 @@ test("a private folder is invisible until shared, and the share is exactly what 
     "a grantee never re-shares",
   );
   passed(
-    await gql(OWNER, M.setFolderGrant, {
+    await gql(OWNER, M.setFolderAccess, {
       folderId: FLD_P,
       userId: MEMBER,
       capabilities: ["deploy_apps"],
@@ -429,7 +429,7 @@ test("a private folder is invisible until shared, and the share is exactly what 
 
 test("saving a member's page keeps the folders that were shared with them", async () => {
   passed(
-    await gql(OWNER, M.setFolderGrant, {
+    await gql(OWNER, M.setFolderAccess, {
       folderId: FLD_P,
       userId: MEMBER,
       capabilities: ["deploy_apps"],
@@ -446,7 +446,7 @@ test("saving a member's page keeps the folders that were shared with them", asyn
       roleId,
       granular: false,
       capabilities: own,
-      grants: [{ folderIds: [FLD_P], capabilities: ["deploy_apps"] }],
+      targets: [{ folderIds: [FLD_P], capabilities: ["deploy_apps"] }],
     },
   });
   assert.equal(saved.error, undefined, saved.error ?? "");
@@ -706,7 +706,7 @@ test("removing a member hands the folders they owned to the primary owner", asyn
     "and can see, and share, what is inside",
   );
   passed(
-    await gql(OWNER, M.setFolderGrant, {
+    await gql(OWNER, M.setFolderAccess, {
       folderId,
       userId: VIEWER,
       capabilities: ["deploy_apps"],
@@ -743,7 +743,7 @@ test("an owner of another team reaches nothing here, by id or by header", async 
   refused(
     await inOwn(
       { folderId: FLD_F, userId: STRANGER, capabilities: ["deploy_apps"] },
-      M.setFolderGrant,
+      M.setFolderAccess,
     ),
     "a folder of ours",
   );

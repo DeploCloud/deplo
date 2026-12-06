@@ -1,5 +1,5 @@
 import { builder } from "../builder";
-import { RoleEnum, CapabilityEnum } from "./enums";
+import { CapabilityEnum } from "./enums";
 import { resetRole } from "@/lib/data/roles/builtin-roles";
 import {
   createRole,
@@ -7,6 +7,10 @@ import {
   deleteRole,
 } from "@/lib/data/roles/role-editing";
 import { listRoles, type TeamRoleDTO } from "@/lib/data/roles/role-list";
+
+const DefaultRoleEnum = builder.enumType("DefaultRole", {
+  values: ["owner", "member", "viewer"] as const,
+});
 
 const RoleScopeRef = builder
   .objectRef<{
@@ -36,7 +40,7 @@ export const TeamRoleRef = builder
       name: t.exposeString("name"),
       description: t.exposeString("description", { nullable: true }),
       builtinKey: t.field({
-        type: RoleEnum,
+        type: DefaultRoleEnum,
         nullable: true,
         description:
           "Set for one of the three default roles; null for a role the team created.",

@@ -78,9 +78,9 @@ export const Q = {
       }
     }
   `,
-  folderGrants: /* GraphQL */ `
+  folderAccess: /* GraphQL */ `
     query ($folderId: ID!) {
-      folderGrants(folderId: $folderId) {
+      folderAccess(folderId: $folderId) {
         userId
         capabilities
       }

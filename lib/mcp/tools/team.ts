@@ -17,7 +17,7 @@ export const TEAM: McpToolDef[] = [
           userId
           username
           name
-          role
+          rank
           roleName
           isInstanceAdmin
           capabilities

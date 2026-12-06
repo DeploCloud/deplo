@@ -175,13 +175,13 @@ const CASES: { name: string; doc: string; cap: Capability | null }[] = [
     cap: "move_apps",
   },
   {
-    name: "setFolderGrant",
-    doc: `mutation { setFolderGrant(folderId: "${FOLDER}", userId: "${USER_M}", capabilities: ["view"]) { userId } }`,
+    name: "setFolderAccess",
+    doc: `mutation { setFolderAccess(folderId: "${FOLDER}", userId: "${USER_M}", capabilities: ["view"]) { userId } }`,
     cap: "manage_team",
   },
   {
-    name: "removeFolderGrant",
-    doc: `mutation { removeFolderGrant(folderId: "${FOLDER}", userId: "${USER_M}") { userId } }`,
+    name: "removeFolderAccess",
+    doc: `mutation { removeFolderAccess(folderId: "${FOLDER}", userId: "${USER_M}") { userId } }`,
     cap: "manage_team",
   },
   {

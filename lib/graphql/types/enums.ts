@@ -1,7 +1,8 @@
 import { builder } from "../builder";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 
-export const RoleEnum = builder.enumType("Role", {
+export const MemberRankEnum = builder.enumType("MemberRank", {
+  description: "A member's rank in a team: only `owner` outranks.",
   values: ["owner", "member", "viewer"] as const,
 });
 

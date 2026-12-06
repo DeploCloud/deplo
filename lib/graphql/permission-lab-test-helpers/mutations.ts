@@ -197,9 +197,9 @@ export const M = {
       switchTeam(teamId: $teamId)
     }
   `,
-  setFolderGrant: /* GraphQL */ `
+  setFolderAccess: /* GraphQL */ `
     mutation ($folderId: ID!, $userId: ID!, $capabilities: [String!]!) {
-      setFolderGrant(
+      setFolderAccess(
         folderId: $folderId
         userId: $userId
         capabilities: $capabilities

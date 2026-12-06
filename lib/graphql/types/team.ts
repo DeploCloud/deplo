@@ -1,4 +1,6 @@
 import { builder } from "../builder";
+import { MemberRankEnum } from "./enums";
+import type { Role } from "@/lib/types/identity";
 import {
   getTeam,
   listMyTeams,
@@ -49,7 +51,7 @@ export const TeamMembershipRef = builder
       plan: t.field({ type: TeamPlanEnum, resolve: (x) => x.plan }),
       avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
       createdAt: t.exposeString("createdAt"),
-      role: t.exposeString("role"),
+      rank: t.field({ type: MemberRankEnum, resolve: (x) => x.role as Role }),
       memberCount: t.exposeInt("memberCount"),
     }),
   });

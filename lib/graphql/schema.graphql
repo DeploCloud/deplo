@@ -1,15 +1,25 @@
 """
-A capability set attached to one project, folder or app. It REPLACES the team role's set inside that node, and may grant more than the role does.
+A capability set attached to one project, folder or app. It REPLACES the team role's set inside it, and may allow more than the role does.
 """
-type AccessNodeGrant {
+type AccessTarget {
   capabilities: [Capability!]
-  kind: AccessNodeKind
+  kind: AccessTargetKind
   name: String
-  nodeId: ID
+  targetId: ID
 }
 
-"""What a per-node capability set is attached to."""
-enum AccessNodeKind {
+"""
+One capability set, applied to every target named here. Send several to give different targets different sets.
+"""
+input AccessTargetInput {
+  appIds: [String!]
+  capabilities: [Capability!]!
+  folderIds: [String!]
+  projectIds: [String!]
+}
+
+"""What a per-target capability set is attached to."""
+enum AccessTargetKind {
   app
   folder
   project
@@ -58,7 +68,7 @@ enum ActivityType {
 
 input AddMemberInput {
   capabilities: [Capability!]
-  role: Role
+  rank: MemberRank
   roleId: String
   userId: String!
 }
@@ -1039,6 +1049,33 @@ type CertificateUse {
 }
 
 """
+One sweep on one server. Its outcome lands in Activity: what was reclaimed, or why it failed.
+"""
+type CleanupRun {
+  actor: String
+  error: String
+  finishedAt: String
+  id: ID
+  reclaimedBytes: Float
+  serverId: ID
+  serverName: String
+  startedAt: String
+  status: CleanupRunStatus
+  trigger: CleanupTrigger
+}
+
+enum CleanupRunStatus {
+  failed
+  running
+  success
+}
+
+enum CleanupTrigger {
+  manual
+  scheduled
+}
+
+"""
 An account or group on one of the team's git connections where Deplo can create a repository.
 """
 type CloneDestination {
@@ -1856,6 +1893,12 @@ A date-time string at UTC, such as 2007-12-03T10:15:30Z, compliant with the `dat
 """
 scalar DateTime
 
+enum DefaultRole {
+  member
+  owner
+  viewer
+}
+
 """
 Exactly what permanently deleting an account would take with it - read live so the confirmation states facts, not warnings.
 """
@@ -2496,33 +2539,6 @@ type DnsProviderTeam {
   slug: String
 }
 
-"""
-One sweep on one server. Its outcome lands in Activity: what was reclaimed, or why it failed.
-"""
-type DockerCleanupRun {
-  actor: String
-  error: String
-  finishedAt: String
-  id: ID
-  reclaimedBytes: Float
-  serverId: ID
-  serverName: String
-  startedAt: String
-  status: DockerCleanupRunStatus
-  trigger: DockerCleanupTrigger
-}
-
-enum DockerCleanupRunStatus {
-  failed
-  running
-  success
-}
-
-enum DockerCleanupTrigger {
-  manual
-  scheduled
-}
-
 """A routable hostname attached to an app (Traefik router)."""
 type Domain {
   appId: ID
@@ -2950,9 +2966,9 @@ type Folder {
 }
 
 """
-A user's access to a folder: the owner (isOwner=true, implicit) or a grantee the owner has shared it with, plus their effective capabilities.
+A user's access to a folder: the owner (isOwner=true, implicit) or a member the owner has shared it with, plus their effective capabilities.
 """
-type FolderGrant {
+type FolderAccess {
   avatarColor: String
   avatarUrl: String
   capabilities: [String!]
@@ -2964,7 +2980,7 @@ type FolderGrant {
 }
 
 """
-A team member who could be granted access to a folder (used to populate the Share dialog's picker).
+A team member the folder could be shared with (used to populate the Share dialog's picker).
 """
 type FolderShareCandidate {
   avatarColor: String
@@ -3349,10 +3365,8 @@ type Member {
   membershipId: ID
   name: String
 
-  """
-  The member's RANK (only `owner` outranks). For what to show, read `roleName`.
-  """
-  role: Role
+  """Only `owner` outranks. For what to show, read `roleName`."""
+  rank: MemberRank
 
   """
   The assigned team role, or null when the member holds a hand-picked capability set.
@@ -3363,6 +3377,13 @@ type Member {
   roleName: String
   userId: ID
   username: String
+}
+
+"""A member's rank in a team: only `owner` outranks."""
+enum MemberRank {
+  member
+  owner
+  viewer
 }
 
 """
@@ -3504,9 +3525,58 @@ type MigrationPlanEnvironment {
   An environment of that name is already in the matching project - the panel's `production` maps onto the one every Deplo project starts with.
   """
   exists: Boolean
+  items: [MigrationPlanItem!]
   name: String
-  services: [MigrationPlanService!]
   sourceId: String
+}
+
+"""
+One thing on the panel (an application, a compose stack, or a database) as it would land here.
+"""
+type MigrationPlanItem {
+  """
+  Whether Deplo would ever compile this. False for a compose stack, a prebuilt image and a database - all of them deploy as they are, so a build server would have nothing to do for them.
+  """
+  buildsFromSource: Boolean
+
+  """
+  The hostnames that would come across. The panel's generated throwaway hosts (traefik.me, sslip.io, nip.io, deplo.site) are already dropped - Deplo mints its own.
+  """
+  domains: [String!]
+
+  """
+  Deplo's own engine id for a database (`mongo` over there is `mongodb` here), so a client can show the engine's brand mark. Null for anything that is not a database Deplo has.
+  """
+  engine: String
+
+  """
+  The host port this database publishes over there, so a review can say what will be published and offer another port when that one is taken here. Describes the SOURCE: it is reported whether or not the caller holds the publish-ports grant, and null only for something that is not a database or publishes nothing.
+  """
+  exposedPort: Int
+
+  """
+  What it is over there: application, compose, or one of the panel's database engines.
+  """
+  kind: String
+
+  """
+  The icon this service would arrive with, as an inline data-URI, or null when it has none. Already validated against what Deplo will store, so a client can render it as-is.
+  """
+  logo: String
+  name: String
+
+  """What will not come across, or will need a look afterwards."""
+  notes: [String!]
+  sourceId: String
+
+  """
+  The panel's server it runs on. Empty string means the panel's own host, which has no server row over there.
+  """
+  sourceServerId: String
+  status: MigrationPlanStatus
+
+  """app or database, or null when Deplo has no equivalent."""
+  targetKind: String
 }
 
 """
@@ -3555,55 +3625,6 @@ type MigrationPlanServer {
   ipAddress: String
   name: String
   sourceId: String
-}
-
-"""
-One service on the panel (an application, a compose stack, or a database) as it would land here.
-"""
-type MigrationPlanService {
-  """
-  Whether Deplo would ever compile this. False for a compose stack, a prebuilt image and a database - all of them deploy as they are, so a build server would have nothing to do for them.
-  """
-  buildsFromSource: Boolean
-
-  """
-  The hostnames that would come across. The panel's generated throwaway hosts (traefik.me, sslip.io, nip.io, deplo.site) are already dropped - Deplo mints its own.
-  """
-  domains: [String!]
-
-  """
-  Deplo's own engine id for a database (`mongo` over there is `mongodb` here), so a client can show the engine's brand mark. Null for anything that is not a database Deplo has.
-  """
-  engine: String
-
-  """
-  The host port this database publishes over there, so a review can say what will be published and offer another port when that one is taken here. Describes the SOURCE: it is reported whether or not the caller holds the publish-ports grant, and null only for something that is not a database or publishes nothing.
-  """
-  exposedPort: Int
-
-  """
-  What it is over there: application, compose, or one of the panel's database engines.
-  """
-  kind: String
-
-  """
-  The icon this service would arrive with, as an inline data-URI, or null when it has none. Already validated against what Deplo will store, so a client can render it as-is.
-  """
-  logo: String
-  name: String
-
-  """What will not come across, or will need a look afterwards."""
-  notes: [String!]
-  sourceId: String
-
-  """
-  The panel's server it runs on. Empty string means the panel's own host, which has no server row over there.
-  """
-  sourceServerId: String
-  status: MigrationPlanStatus
-
-  """app or database, or null when Deplo has no equivalent."""
-  targetKind: String
 }
 
 """
@@ -4427,7 +4448,7 @@ type Mutation {
   """
   Cut ONE service's data over: STOP it on the panel (and leave it stopped - a volume read while its container writes cannot be trusted), then copy every paired volume into the app or database imported from it. A database is started again afterwards and checked, so the report says the engine reads the copied data rather than only that bytes moved. Additionally gated on `restore_backups` on the target, which is what overwriting a resource's data already requires. NEITHER side is taken from the caller: the volumes are derived from the service and the app, and the host the data is read from is derived from that machine's address - naming either would be an instruction to copy any volume on any host over any other one.
   """
-  moveMigrationServiceData(input: MigrationSourceInput!, runId: String!, sourceId: String!, sourceKind: String!): MigrationDataMoveResult
+  moveMigrationItemData(input: MigrationSourceInput!, runId: String!, sourceId: String!, sourceKind: String!): MigrationDataMoveResult
 
   """
   Move one App or database (`kind`: "app" or "database") off a server being removed, to a server its team can use. It stays its team's, and the move is recorded in that team's Activity. Returns true.
@@ -4526,9 +4547,9 @@ type Mutation {
   removeDomain(id: String!): Boolean
 
   """
-  Revoke a user's access to a folder. Owner/admin only. Returns the fresh grant list.
+  Revoke a user's access to a folder. Owner/admin only. Returns the fresh access list.
   """
-  removeFolderGrant(folderId: ID!, userId: ID!): [FolderGrant!]
+  removeFolderAccess(folderId: ID!, userId: ID!): [FolderAccess!]
 
   """
   Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).
@@ -4547,7 +4568,7 @@ type Mutation {
   removeServer(id: String!): ServerRemoval
 
   """
-  Take this person out of a team. Since node grants are scoped to a team, this is the one action that revokes all of them at once.
+  Take this person out of a team. Per-target access belongs to a team, so this is the one action that removes all of it at once.
   """
   removeUserFromTeam(input: UserTeamInput!): [UserTeamAccess!]
   renameApp(id: String!, name: String!): App
@@ -4770,6 +4791,11 @@ type Mutation {
   runBackup(id: String!): Boolean
 
   """
+  START a full sweep of this server now, the same one Deplo runs every night and whenever its disk passes 85%. Returns IMMEDIATELY with the `running` run; the outcome lands in Activity. Errors only when the server is unknown or a sweep is already running there. It never removes a container, a named volume, or anything a container still uses.
+  """
+  runCleanupNow(serverId: String!): CleanupRun
+
+  """
   Run a job now, outside its schedule. Honours the overlap setting: while a run is in flight, a job set to skip answers with a `skipped` run.
   """
   runCronJobNow(id: ID!): CronRun
@@ -4778,11 +4804,6 @@ type Mutation {
   Run an ad-hoc backup of a database now (no owning schedule). Returns true.
   """
   runDatabaseBackup(databaseId: String!, destinationId: String!): Boolean
-
-  """
-  START a full sweep of this server now, the same one Deplo runs every night and whenever its disk passes 85%. Returns IMMEDIATELY with the `running` run; the outcome lands in Activity. Errors only when the server is unknown or a sweep is already running there. It never removes a container, a named volume, or anything a container still uses.
-  """
-  runDockerCleanupNow(serverId: String!): DockerCleanupRun
 
   """
   Connect a domain for automatic DNS in the given teams, or replace the token of one the caller already connected.
@@ -4954,14 +4975,14 @@ type Mutation {
   setExperimentalFeatures(enabled: Boolean!): ExperimentalFeatures
 
   """
+  Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.
+  """
+  setFolderAccess(capabilities: [String!]!, folderId: ID!, userId: ID!): [FolderAccess!]
+
+  """
   Set a folder's accent colour (hex, e.g. #3b82f6), or clear it back to the default when color is omitted/null.
   """
   setFolderColor(color: String, id: ID!): Boolean
-
-  """
-  Grant (or replace) a user's capabilities on a folder. Bounded by both the granter's and the grantee's caps; owner/admin only. Returns the fresh grant list.
-  """
-  setFolderGrant(capabilities: [String!]!, folderId: ID!, userId: ID!): [FolderGrant!]
 
   """
   Set how far back the log viewer's time range may reach, in days. It is a ceiling on the ranges the picker offers, not a retention policy: docker rotates a container's logs by SIZE, so nothing here makes a host hold more of them, and a window that comes back empty says the host rotated them rather than pretending the app was quiet. Clamped rather than rejected - the field is a number input with the same bounds, so a value outside them arrived from an API client, and the honest answer to "keep 900 days" is the ceiling.
@@ -4974,7 +4995,7 @@ type Mutation {
   setMcpSettings(enabled: Boolean!): McpSettings
 
   """
-  Set one member's role and per-node overrides in the ACTIVE team. The team is the caller's own - there is no id to pass, which is what keeps it from reaching another one.
+  Set one member's role and per-target access in the ACTIVE team. The team is the caller's own - there is no id to pass, which is what keeps it from reaching another one.
   """
   setMemberAccess(input: SetMemberAccessInput!): [UserTeamAccess!]
 
@@ -5084,7 +5105,7 @@ type Mutation {
   setUsageReportsEnabled(enabled: Boolean!): InstanceSettings
 
   """
-  Set one person's role and per-node overrides in one team. Whole-set replace: node grants not sent are removed.
+  Set one person's role and per-target access in one team. Whole-set replace: targets not sent are removed.
   """
   setUserTeamAccess(input: SetUserTeamAccessInput!): [UserTeamAccess!]
 
@@ -5371,16 +5392,6 @@ type Mutation {
 
   """Write the file a File storage entry points at. Answers its path."""
   writeAppFile(appId: String!, content: String!, path: String!): String
-}
-
-"""
-One capability set, applied to every node named here. Send several to give different nodes different sets.
-"""
-input NodeGrantInput {
-  appIds: [String!]
-  capabilities: [Capability!]!
-  folderIds: [String!]
-  projectIds: [String!]
 }
 
 type OverviewAppState {
@@ -5901,10 +5912,10 @@ type Query {
   """
   Who can access a folder - its owner plus every user it's shared with. Owner/admin only.
   """
-  folderGrants(folderId: ID!): [FolderGrant!]
+  folderAccess(folderId: ID!): [FolderAccess!]
 
   """
-  Team members who could be granted access to a folder (not the owner, not already granted). Owner/admin only.
+  Team members the folder could be shared with (not the owner, not already sharing it). Owner/admin only.
   """
   folderShareCandidates(folderId: ID!, query: String): [FolderShareCandidate!]
 
@@ -5941,11 +5952,6 @@ type Query {
   Where to send a person to sign in to GitHub, so Deplo can create a repository in their personal account.
   """
   githubSignInUrl(installationId: String!, returnTo: String): String
-
-  """
-  The capabilities the caller may hand out on a folder (their own effective folder caps). Owner/admin only.
-  """
-  grantableFolderCapabilities(folderId: ID!): [String!]
 
   """
   Which of these host ports are already taken on a server - both by something listening right now and by a database that has reserved one. For a screen that has to say so before anything is created, such as the import review. `checked` is false when the server's agent could not answer (too old, or unreachable); the reason says which. Requires the publish-ports grant.
@@ -6119,6 +6125,11 @@ type Query {
 
   """All servers, by creation order."""
   servers: [Server!]
+
+  """
+  The capabilities the caller may hand out on a folder (their own effective folder caps). Owner/admin only.
+  """
+  shareableFolderCapabilities(folderId: ID!): [String!]
 
   """All shared variables in the active team, A→Z."""
   sharedVars: [SharedVar!]
@@ -6296,7 +6307,7 @@ enum RegistrationMode {
 
 input RegistrationTeamAssignmentInput {
   capabilities: [Capability!]
-  role: Role!
+  rank: MemberRank!
   teamId: String!
 }
 
@@ -6363,12 +6374,6 @@ type RestartedWorkload {
   """"app" or "database"."""
   kind: String
   name: String
-}
-
-enum Role {
-  member
-  owner
-  viewer
 }
 
 """
@@ -7352,9 +7357,9 @@ Deliberately carries no teamId: the active team is the caller's, and an id here 
 """
 input SetMemberAccessInput {
   capabilities: [Capability!]
-  grants: [NodeGrantInput!]
   granular: Boolean!
   roleId: String!
+  targets: [AccessTargetInput!]
   userId: String!
 }
 
@@ -7368,9 +7373,9 @@ input SetServerTeamsInput {
 }
 
 input SetUserTeamAccessInput {
-  grants: [NodeGrantInput!]
   granular: Boolean!
   roleId: String!
+  targets: [AccessTargetInput!]
   teamId: String!
   userId: String!
 }
@@ -7612,7 +7617,7 @@ type TeamMembership {
   memberCount: Int
   name: String
   plan: TeamPlan
-  role: String
+  rank: MemberRank
   slug: String
 }
 
@@ -7634,7 +7639,7 @@ type TeamRole {
   """
   Set for one of the three default roles; null for a role the team created.
   """
-  builtinKey: Role
+  builtinKey: DefaultRole
 
   """
   Exactly what a member holding this role can do. `view` is always included.
@@ -7798,7 +7803,7 @@ type UpdateInfo {
 
 input UpdateMemberInput {
   capabilities: [Capability!]
-  role: Role
+  rank: MemberRank
   roleId: String
   userId: String!
 }
@@ -7926,7 +7931,7 @@ type UserDetail {
 }
 
 type UserDetailTeam {
-  role: Role
+  rank: MemberRank
   teamAvatarUrl: String
   teamId: ID
   teamName: String
@@ -7991,7 +7996,7 @@ type UserTeamAccess {
   customCapabilities: Boolean
 
   """
-  Their reach IS the nodes below: they touch those and nothing else, whatever their role reaches. Stored as the admin's choice, so deleting the last granted node doesn't silently turn it off.
+  Their reach IS the targets below: they touch those and nothing else, whatever their role reaches. Stored as the admin's choice, so deleting the last target doesn't silently turn it off.
   """
   granular: Boolean
 
@@ -7999,12 +8004,12 @@ type UserTeamAccess {
   The team's primary owner. Their access can't be changed by anyone, instance admins included.
   """
   isFounder: Boolean
-  nodes: [AccessNodeGrant!]
 
-  """`owner` outranks everyone; anything else ranks as a member."""
-  rank: String
+  """Only `owner` outranks."""
+  rank: MemberRank
   roleId: ID
   roleName: String
+  targets: [AccessTarget!]
   teamId: ID
   teamName: String
 }

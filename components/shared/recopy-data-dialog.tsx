@@ -56,7 +56,7 @@ const MOVE = /* GraphQL */ `
     $sourceKind: String!
     $sourceId: String!
   ) {
-    moveMigrationServiceData(
+    moveMigrationItemData(
       input: $input
       runId: $runId
       sourceKind: $sourceKind
@@ -162,7 +162,7 @@ export function RecopyDataDialog({
     setCopying(true);
     void (async () => {
       const res = await gqlAction<
-        { moveMigrationServiceData: { moved: number; failed: number } },
+        { moveMigrationItemData: { moved: number; failed: number } },
         { moved: number; failed: number }
       >(
         MOVE,
@@ -172,7 +172,7 @@ export function RecopyDataDialog({
           sourceKind: source.sourceKind,
           sourceId: source.sourceId,
         },
-        (d) => d.moveMigrationServiceData,
+        (d) => d.moveMigrationItemData,
       );
       setCopying(false);
       if (!res.ok) {

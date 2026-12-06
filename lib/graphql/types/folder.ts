@@ -53,21 +53,23 @@ export const FolderRef = builder.objectRef<FolderSummary>("Folder").implement({
   }),
 });
 
-const FolderGrantRef = builder.objectRef<FolderGrant>("FolderGrant").implement({
-  description:
-    "A user's access to a folder: the owner (isOwner=true, implicit) or a " +
-    "grantee the owner has shared it with, plus their effective capabilities.",
-  fields: (t) => ({
-    folderId: t.exposeID("folderId"),
-    userId: t.exposeID("userId"),
-    username: t.exposeString("username"),
-    name: t.exposeString("name"),
-    avatarColor: t.exposeString("avatarColor"),
-    avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
-    capabilities: t.exposeStringList("capabilities"),
-    isOwner: t.exposeBoolean("isOwner"),
-  }),
-});
+const FolderAccessRef = builder
+  .objectRef<FolderGrant>("FolderAccess")
+  .implement({
+    description:
+      "A user's access to a folder: the owner (isOwner=true, implicit) or a " +
+      "member the owner has shared it with, plus their effective capabilities.",
+    fields: (t) => ({
+      folderId: t.exposeID("folderId"),
+      userId: t.exposeID("userId"),
+      username: t.exposeString("username"),
+      name: t.exposeString("name"),
+      avatarColor: t.exposeString("avatarColor"),
+      avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
+      capabilities: t.exposeStringList("capabilities"),
+      isOwner: t.exposeBoolean("isOwner"),
+    }),
+  });
 
 const FolderShareCandidateRef = builder
   .objectRef<{
@@ -79,7 +81,7 @@ const FolderShareCandidateRef = builder
   }>("FolderShareCandidate")
   .implement({
     description:
-      "A team member who could be granted access to a folder (used to populate the Share dialog's picker).",
+      "A team member the folder could be shared with (used to populate the Share dialog's picker).",
     fields: (t) => ({
       userId: t.exposeID("userId"),
       username: t.exposeString("username"),
@@ -96,15 +98,15 @@ builder.queryFields((t) => ({
     description: "All folders in the active team, in display order.",
     resolve: () => listFolders(),
   }),
-  folderGrants: t.field({
-    type: [FolderGrantRef],
+  folderAccess: t.field({
+    type: [FolderAccessRef],
     authScopes: { loggedIn: true },
     description:
       "Who can access a folder - its owner plus every user it's shared with. Owner/admin only.",
     args: { folderId: t.arg.id({ required: true }) },
     resolve: (_r, { folderId }) => listFolderGrants(String(folderId)),
   }),
-  grantableFolderCapabilities: t.field({
+  shareableFolderCapabilities: t.field({
     type: ["String"],
     authScopes: { loggedIn: true },
     description:
@@ -117,7 +119,7 @@ builder.queryFields((t) => ({
     type: [FolderShareCandidateRef],
     authScopes: { loggedIn: true },
     description:
-      "Team members who could be granted access to a folder (not the owner, not already granted). Owner/admin only.",
+      "Team members the folder could be shared with (not the owner, not already sharing it). Owner/admin only.",
     args: {
       folderId: t.arg.id({ required: true }),
       query: t.arg.string({ required: false }),
@@ -248,11 +250,11 @@ builder.mutationFields((t) => ({
       return true;
     },
   }),
-  setFolderGrant: t.field({
-    type: [FolderGrantRef],
+  setFolderAccess: t.field({
+    type: [FolderAccessRef],
     authScopes: perFolder,
     description:
-      "Grant (or replace) a user's capabilities on a folder. Bounded by both the granter's and the grantee's caps; owner/admin only. Returns the fresh grant list.",
+      "Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.",
     args: {
       folderId: t.arg.id({ required: true }),
       userId: t.arg.id({ required: true }),
@@ -265,11 +267,11 @@ builder.mutationFields((t) => ({
         capabilities as Capability[],
       ),
   }),
-  removeFolderGrant: t.field({
-    type: [FolderGrantRef],
+  removeFolderAccess: t.field({
+    type: [FolderAccessRef],
     authScopes: perFolder,
     description:
-      "Revoke a user's access to a folder. Owner/admin only. Returns the fresh grant list.",
+      "Revoke a user's access to a folder. Owner/admin only. Returns the fresh access list.",
     args: {
       folderId: t.arg.id({ required: true }),
       userId: t.arg.id({ required: true }),

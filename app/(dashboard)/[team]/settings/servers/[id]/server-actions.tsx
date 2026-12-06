@@ -111,7 +111,7 @@ export function ServerActions({ server }: { server: ServerSummary }) {
     startTransition(async () => {
       const res = await gqlAction(
         `mutation RunDockerCleanupNow($serverId: String!) {
-          runDockerCleanupNow(serverId: $serverId) { id }
+          runCleanupNow(serverId: $serverId) { id }
         }`,
         { serverId: server.id },
       );

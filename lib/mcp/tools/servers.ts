@@ -155,16 +155,16 @@ export const SERVERS: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "run_docker_cleanup",
+    name: "run_cleanup",
     title: "Reclaim disk on a server",
     description:
-      "Run the full Docker cleanup sweep on one host now; the result lands in Activity. Never removes named volumes or anything in use.",
+      "Run the full cleanup sweep on one server now; the result lands in Activity. Never removes named volumes or anything in use.",
     group: "Servers",
     requires: "instanceAdmin",
     input: z.object({ serverId }),
     query: /* GraphQL */ `
-      mutation McpRunDockerCleanup($serverId: String!) {
-        runDockerCleanupNow(serverId: $serverId) {
+      mutation McpRunCleanup($serverId: String!) {
+        runCleanupNow(serverId: $serverId) {
           id
           serverId
           status

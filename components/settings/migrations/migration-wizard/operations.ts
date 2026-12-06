@@ -65,7 +65,7 @@ export const SCAN = /* GraphQL */ `
           sourceId
           name
           exists
-          services {
+          services: items {
             sourceId
             kind
             name

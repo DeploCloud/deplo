@@ -418,9 +418,9 @@ test("every branch of a merged tool coerces its variables", async () => {
     ["update_folder", { id: "fld_1", name: "n" }],
     ["update_folder", { id: "fld_1", parentId: null }],
     ["update_folder", { id: "fld_1", color: "#fff" }],
-    ["set_folder_grant", { folderId: "fld_1", userId: "u", capabilities: [] }],
+    ["set_folder_access", { folderId: "fld_1", userId: "u", capabilities: [] }],
     [
-      "set_folder_grant",
+      "set_folder_access",
       { folderId: "fld_1", userId: "u", capabilities: ["view"] },
     ],
     ["get_app_runtime", { id: "prj_1" }],

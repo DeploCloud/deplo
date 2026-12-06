@@ -177,7 +177,7 @@ export function RegisterUserWizard({
               mode: "existing_teams" as const,
               teamAssignments: Object.entries(assign).map(([teamId, a]) => ({
                 teamId,
-                role: a.role,
+                rank: a.role,
                 capabilities: a.capabilities,
               })),
             }

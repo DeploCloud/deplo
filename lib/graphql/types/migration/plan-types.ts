@@ -11,10 +11,10 @@ import { type PlanServer } from "@/lib/data/migration-import/source-machines";
 import type { PlanMember } from "@/lib/data/migration-import/source-people";
 
 export const PlanServiceRef = builder
-  .objectRef<PlanService>("MigrationPlanService")
+  .objectRef<PlanService>("MigrationPlanItem")
   .implement({
     description:
-      "One service on the panel (an application, a compose stack, or a database) as it would land here.",
+      "One thing on the panel (an application, a compose stack, or a database) as it would land here.",
     fields: (t) => ({
       sourceId: t.exposeString("sourceId"),
       kind: t.exposeString("kind", {
@@ -74,7 +74,7 @@ export const PlanEnvironmentRef = builder
         description:
           "An environment of that name is already in the matching project - the panel's `production` maps onto the one every Deplo project starts with.",
       }),
-      services: t.field({ type: [PlanServiceRef], resolve: (e) => e.services }),
+      items: t.field({ type: [PlanServiceRef], resolve: (e) => e.services }),
     }),
   });
 

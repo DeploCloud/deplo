@@ -435,33 +435,33 @@ export const STRUCTURE: McpToolDef[] = [
     `,
   }),
   tool({
-    name: "list_folder_grants",
+    name: "list_folder_access",
     title: "List who can access a folder",
     description:
-      "The people granted access to a folder and what each may do there, plus which capabilities you could grant.",
+      "The people a folder is shared with and what each may do there, plus which capabilities you could hand out.",
     group: "Organization",
     requires: "view",
     readOnly: true,
     idempotent: true,
     input: z.object({ folderId: z.string().describe("From list_folders.") }),
     query: /* GraphQL */ `
-      query McpFolderGrants($folderId: ID!) {
-        folderGrants(folderId: $folderId) {
+      query McpFolderAccess($folderId: ID!) {
+        folderAccess(folderId: $folderId) {
           userId
           username
           name
           isOwner
           capabilities
         }
-        grantableFolderCapabilities(folderId: $folderId)
+        shareableFolderCapabilities(folderId: $folderId)
       }
     `,
   }),
   tool({
-    name: "set_folder_grant",
-    title: "Grant or change someone's access to a folder",
+    name: "set_folder_access",
+    title: "Share a folder or change someone's access",
     description:
-      "Give a member access to a folder with exactly these capabilities, replacing any grant they had. Pass an empty list to remove them.",
+      "Give a member access to a folder with exactly these capabilities, replacing what they had. Pass an empty list to remove them.",
     group: "Organization",
     requires: "organize_folders",
     idempotent: true,
@@ -470,7 +470,7 @@ export const STRUCTURE: McpToolDef[] = [
       userId: z.string().describe("From list_members."),
       capabilities: z
         .array(z.string())
-        .describe("Capability names. Empty removes the grant."),
+        .describe("Capability names. Empty removes their access."),
     }),
     variables: (a) => ({
       folderId: a.folderId,
@@ -480,14 +480,14 @@ export const STRUCTURE: McpToolDef[] = [
       grant: a.capabilities.length > 0,
     }),
     query: /* GraphQL */ `
-      mutation McpSetFolderGrant(
+      mutation McpSetFolderAccess(
         $folderId: ID!
         $userId: ID!
         $capabilities: [String!]!
         $grant: Boolean!
         $remove: Boolean!
       ) {
-        setFolderGrant(
+        setFolderAccess(
           folderId: $folderId
           userId: $userId
           capabilities: $capabilities
@@ -495,7 +495,7 @@ export const STRUCTURE: McpToolDef[] = [
           userId
           capabilities
         }
-        removeFolderGrant(folderId: $folderId, userId: $userId)
+        removeFolderAccess(folderId: $folderId, userId: $userId)
           @include(if: $remove) {
           userId
           capabilities

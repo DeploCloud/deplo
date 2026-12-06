@@ -1,6 +1,6 @@
 import { builder } from "../builder";
-import type { Capability } from "@/lib/types/identity";
-import { CapabilityEnum } from "./enums";
+import type { Capability, Role } from "@/lib/types/identity";
+import { CapabilityEnum, MemberRankEnum } from "./enums";
 import {
   addUserToTeam,
   removeUserFromTeam,
@@ -10,19 +10,19 @@ import {
   type UserTeamAccessDTO,
 } from "@/lib/data/user-access";
 
-const AccessNodeKindEnum = builder.enumType("AccessNodeKind", {
+const AccessTargetKindEnum = builder.enumType("AccessTargetKind", {
   values: ["project", "folder", "app"] as const,
-  description: "What a per-node capability set is attached to.",
+  description: "What a per-target capability set is attached to.",
 });
 
-export const AccessNodeGrantRef = builder
-  .objectRef<AccessNodeGrant>("AccessNodeGrant")
+export const AccessTargetRef = builder
+  .objectRef<AccessNodeGrant>("AccessTarget")
   .implement({
     description:
-      "A capability set attached to one project, folder or app. It REPLACES the team role's set inside that node, and may grant more than the role does.",
+      "A capability set attached to one project, folder or app. It REPLACES the team role's set inside it, and may allow more than the role does.",
     fields: (t) => ({
-      kind: t.field({ type: AccessNodeKindEnum, resolve: (n) => n.kind }),
-      nodeId: t.exposeID("nodeId"),
+      kind: t.field({ type: AccessTargetKindEnum, resolve: (n) => n.kind }),
+      targetId: t.id({ resolve: (n) => n.nodeId }),
       name: t.exposeString("name"),
       capabilities: t.field({
         type: [CapabilityEnum],
@@ -41,13 +41,14 @@ export const UserTeamAccessRef = builder
       teamName: t.exposeString("teamName"),
       roleId: t.exposeID("roleId", { nullable: true }),
       roleName: t.exposeString("roleName", { nullable: true }),
-      rank: t.exposeString("rank", {
-        description:
-          "`owner` outranks everyone; anything else ranks as a member.",
+      rank: t.field({
+        type: MemberRankEnum,
+        description: "Only `owner` outranks.",
+        resolve: (a) => a.rank as Role,
       }),
       granular: t.exposeBoolean("granular", {
         description:
-          "Their reach IS the nodes below: they touch those and nothing else, whatever their role reaches. Stored as the admin's choice, so deleting the last granted node doesn't silently turn it off.",
+          "Their reach IS the targets below: they touch those and nothing else, whatever their role reaches. Stored as the admin's choice, so deleting the last target doesn't silently turn it off.",
       }),
       baseCapabilities: t.field({
         type: [CapabilityEnum],
@@ -59,7 +60,7 @@ export const UserTeamAccessRef = builder
         description:
           "That set is theirs, so saving their role no longer rewrites it.",
       }),
-      nodes: t.field({ type: [AccessNodeGrantRef], resolve: (a) => a.nodes }),
+      targets: t.field({ type: [AccessTargetRef], resolve: (a) => a.nodes }),
       isFounder: t.exposeBoolean("isFounder", {
         description:
           "The team's primary owner. Their access can't be changed by anyone, instance admins included.",
@@ -67,9 +68,9 @@ export const UserTeamAccessRef = builder
     }),
   });
 
-const NodeGrantInputType = builder.inputType("NodeGrantInput", {
+const AccessTargetInputType = builder.inputType("AccessTargetInput", {
   description:
-    "One capability set, applied to every node named here. Send several to give different nodes different sets.",
+    "One capability set, applied to every target named here. Send several to give different targets different sets.",
   fields: (t) => ({
     projectIds: t.stringList({ required: false }),
     folderIds: t.stringList({ required: false }),
@@ -84,7 +85,7 @@ const SetUserTeamAccessInputType = builder.inputType("SetUserTeamAccessInput", {
     teamId: t.string({ required: true }),
     roleId: t.string({ required: true }),
     granular: t.boolean({ required: true }),
-    grants: t.field({ type: [NodeGrantInputType], required: false }),
+    targets: t.field({ type: [AccessTargetInputType], required: false }),
   }),
 });
 
@@ -95,7 +96,7 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
     userId: t.string({ required: true }),
     roleId: t.string({ required: true }),
     granular: t.boolean({ required: true }),
-    grants: t.field({ type: [NodeGrantInputType], required: false }),
+    targets: t.field({ type: [AccessTargetInputType], required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
   }),
 });
@@ -113,7 +114,7 @@ builder.mutationFields((t) => ({
     type: [UserTeamAccessRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Set one person's role and per-node overrides in one team. Whole-set replace: node grants not sent are removed.",
+      "Set one person's role and per-target access in one team. Whole-set replace: targets not sent are removed.",
     args: {
       input: t.arg({ type: SetUserTeamAccessInputType, required: true }),
     },
@@ -123,7 +124,7 @@ builder.mutationFields((t) => ({
         teamId: input.teamId,
         roleId: input.roleId,
         granular: input.granular,
-        grants: input.grants?.map((g) => ({
+        grants: input.targets?.map((g) => ({
           projectIds: g.projectIds ?? undefined,
           folderIds: g.folderIds ?? undefined,
           appIds: g.appIds ?? undefined,
@@ -137,14 +138,14 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t change this team member’s access with your current team role. Ask a team admin for the Manage members capability.",
     description:
-      "Set one member's role and per-node overrides in the ACTIVE team. The team is the caller's own - there is no id to pass, which is what keeps it from reaching another one.",
+      "Set one member's role and per-target access in the ACTIVE team. The team is the caller's own - there is no id to pass, which is what keeps it from reaching another one.",
     args: { input: t.arg({ type: SetMemberAccessInputType, required: true }) },
     resolve: (_root, { input }) =>
       setMemberAccess({
         userId: input.userId,
         roleId: input.roleId,
         granular: input.granular,
-        grants: input.grants?.map((g) => ({
+        grants: input.targets?.map((g) => ({
           projectIds: g.projectIds ?? undefined,
           folderIds: g.folderIds ?? undefined,
           appIds: g.appIds ?? undefined,
@@ -171,7 +172,7 @@ builder.mutationFields((t) => ({
     type: [UserTeamAccessRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Take this person out of a team. Since node grants are scoped to a team, this is the one action that revokes all of them at once.",
+      "Take this person out of a team. Per-target access belongs to a team, so this is the one action that removes all of it at once.",
     args: { input: t.arg({ type: UserTeamInputType, required: true }) },
     resolve: (_root, { input }) =>
       removeUserFromTeam({ userId: input.userId, teamId: input.teamId }),
