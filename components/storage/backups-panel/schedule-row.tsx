@@ -94,7 +94,7 @@ export function ScheduleRow({
   function run() {
     setRunning(true);
     onStart(schedule.destinationId, () =>
-      gqlAction(`mutation($id: ID!) { runBackup(id: $id) }`, {
+      gqlAction(`mutation($id: ID!) { runBackupSchedule(id: $id) }`, {
         id: schedule.id,
       }).then((res) => {
         setRunning(false);
@@ -108,7 +108,7 @@ export function ScheduleRow({
   function toggle(enabled: boolean) {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: ID!, $enabled: Boolean!) { toggleBackup(id: $id, enabled: $enabled) }`,
+        `mutation($id: ID!, $enabled: Boolean!) { setBackupScheduleEnabled(id: $id, enabled: $enabled) }`,
         { id: schedule.id, enabled },
       );
       if (!res.ok) toast.error(res.error);
@@ -233,7 +233,7 @@ export function ScheduleRow({
           onConfirm={async () => {
             hide();
             const res = await gqlAction(
-              `mutation($id: ID!) { deleteBackup(id: $id) }`,
+              `mutation($id: ID!) { deleteBackupSchedule(id: $id) }`,
               { id: schedule.id },
             );
             if (!res.ok) restore();

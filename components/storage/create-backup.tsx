@@ -167,7 +167,7 @@ export function CreateBackup({
     setOpen(false);
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($input: CreateBackupInput!) { createBackup(input: $input) }`,
+        `mutation($input: CreateBackupScheduleInput!) { createBackupSchedule(input: $input) }`,
         {
           input: {
             name,

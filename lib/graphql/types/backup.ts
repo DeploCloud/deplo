@@ -34,41 +34,43 @@ const BackupRunStatusEnum = builder.enumType("BackupRunStatus", {
   values: ["running", "success", "failed", "canceled"] as const,
 });
 
-export const BackupRef = builder.objectRef<BackupDTO>("Backup").implement({
-  description:
-    "A scheduled backup of a database or project to a backup destination.",
-  fields: (t) => ({
-    id: t.exposeID("id"),
-    teamId: t.exposeID("teamId"),
-    name: t.exposeString("name"),
-    targetKind: t.field({
-      type: BackupTargetKindEnum,
-      resolve: (b) => b.targetKind,
+export const BackupRef = builder
+  .objectRef<BackupDTO>("BackupSchedule")
+  .implement({
+    description:
+      "A scheduled backup of a database or project to a backup destination.",
+    fields: (t) => ({
+      id: t.exposeID("id"),
+      teamId: t.exposeID("teamId"),
+      name: t.exposeString("name"),
+      targetKind: t.field({
+        type: BackupTargetKindEnum,
+        resolve: (b) => b.targetKind,
+      }),
+      databaseId: t.exposeID("databaseId", { nullable: true }),
+      databaseName: t.exposeString("databaseName", { nullable: true }),
+      appId: t.exposeID("appId", { nullable: true }),
+      serviceName: t.exposeString("serviceName", { nullable: true }),
+      destinationId: t.exposeID("destinationId"),
+      destinationName: t.exposeString("destinationName"),
+      schedule: t.exposeString("schedule", { description: "Cron expression." }),
+      timezone: t.exposeString("timezone", {
+        description: "IANA zone the cron is read in. UTC for older schedules.",
+      }),
+      retentionCount: t.exposeInt("retentionCount", {
+        description:
+          "How many backups this schedule keeps at its destination. A count, " +
+          "not a window in days.",
+      }),
+      lastRunAt: t.exposeString("lastRunAt", { nullable: true }),
+      lastStatus: t.field({
+        type: BackupStatusEnum,
+        resolve: (b) => b.lastStatus,
+      }),
+      enabled: t.exposeBoolean("enabled"),
+      createdAt: t.exposeString("createdAt"),
     }),
-    databaseId: t.exposeID("databaseId", { nullable: true }),
-    databaseName: t.exposeString("databaseName", { nullable: true }),
-    appId: t.exposeID("appId", { nullable: true }),
-    serviceName: t.exposeString("serviceName", { nullable: true }),
-    destinationId: t.exposeID("destinationId"),
-    destinationName: t.exposeString("destinationName"),
-    schedule: t.exposeString("schedule", { description: "Cron expression." }),
-    timezone: t.exposeString("timezone", {
-      description: "IANA zone the cron is read in. UTC for older schedules.",
-    }),
-    retentionCount: t.exposeInt("retentionCount", {
-      description:
-        "How many backups this schedule keeps at its destination. A count, " +
-        "not a window in days.",
-    }),
-    lastRunAt: t.exposeString("lastRunAt", { nullable: true }),
-    lastStatus: t.field({
-      type: BackupStatusEnum,
-      resolve: (b) => b.lastStatus,
-    }),
-    enabled: t.exposeBoolean("enabled"),
-    createdAt: t.exposeString("createdAt"),
-  }),
-});
+  });
 
 export const BackupRunRef = builder
   .objectRef<BackupRun>("BackupRun")
@@ -79,7 +81,8 @@ export const BackupRunRef = builder
     fields: (t) => ({
       id: t.exposeID("id"),
       teamId: t.exposeID("teamId"),
-      backupId: t.exposeID("backupId", {
+      scheduleId: t.id({
+        resolve: (r) => r.backupId,
         nullable: true,
         description: "The owning schedule, or null for an ad-hoc run.",
       }),
@@ -116,7 +119,7 @@ export const BackupRunRef = builder
     }),
   });
 
-const CreateBackupInputType = builder.inputType("CreateBackupInput", {
+const CreateBackupInputType = builder.inputType("CreateBackupScheduleInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
     targetKind: t.field({ type: BackupTargetKindEnum, required: false }),
@@ -129,7 +132,7 @@ const CreateBackupInputType = builder.inputType("CreateBackupInput", {
   }),
 });
 
-const UpdateBackupInputType = builder.inputType("UpdateBackupInput", {
+const UpdateBackupInputType = builder.inputType("UpdateBackupScheduleInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
     destinationId: t.id({ required: true }),
@@ -140,7 +143,7 @@ const UpdateBackupInputType = builder.inputType("UpdateBackupInput", {
 });
 
 builder.queryFields((t) => ({
-  backups: t.field({
+  backupSchedules: t.field({
     type: [BackupRef],
     authScopes: { loggedIn: true },
     description: "All backup schedules in the active team, newest first.",
@@ -178,7 +181,7 @@ builder.queryFields((t) => ({
 }));
 
 builder.mutationFields((t) => ({
-  createBackup: t.field({
+  createBackupSchedule: t.field({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
@@ -199,7 +202,7 @@ builder.mutationFields((t) => ({
       return true;
     },
   }),
-  runBackup: t.field({
+  runBackupSchedule: t.field({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
@@ -259,7 +262,7 @@ builder.mutationFields((t) => ({
       return true;
     },
   }),
-  toggleBackup: t.field({
+  setBackupScheduleEnabled: t.field({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
@@ -274,7 +277,7 @@ builder.mutationFields((t) => ({
       return true;
     },
   }),
-  updateBackup: t.field({
+  updateBackupSchedule: t.field({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
@@ -325,7 +328,7 @@ builder.mutationFields((t) => ({
       return true;
     },
   }),
-  deleteBackup: t.field({
+  deleteBackupSchedule: t.field({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>

@@ -78,7 +78,7 @@ export function useBackupActions({
 
   function run() {
     setRunning(true);
-    void gqlAction(`mutation($id: ID!) { runBackup(id: $id) }`, {
+    void gqlAction(`mutation($id: ID!) { runBackupSchedule(id: $id) }`, {
       id: backup.id,
     }).then((res) => {
       setRunning(false);
@@ -91,7 +91,7 @@ export function useBackupActions({
   function toggle(enabled: boolean) {
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: ID!, $enabled: Boolean!) { toggleBackup(id: $id, enabled: $enabled) }`,
+        `mutation($id: ID!, $enabled: Boolean!) { setBackupScheduleEnabled(id: $id, enabled: $enabled) }`,
         { id: backup.id, enabled },
       );
       if (!res.ok) toast.error(res.error);
@@ -192,7 +192,7 @@ export function useBackupActions({
         onConfirm={async () => {
           hide();
           const res = await gqlAction(
-            `mutation($id: ID!) { deleteBackup(id: $id) }`,
+            `mutation($id: ID!) { deleteBackupSchedule(id: $id) }`,
             { id: backup.id },
           );
           if (!res.ok) restore();
@@ -255,7 +255,7 @@ function EditBackupDialog({
     onOpenChange(false);
     startTransition(async () => {
       const res = await gqlAction(
-        `mutation($id: ID!, $input: UpdateBackupInput!) { updateBackup(id: $id, input: $input) }`,
+        `mutation($id: ID!, $input: UpdateBackupScheduleInput!) { updateBackupSchedule(id: $id, input: $input) }`,
         {
           id: backup.id,
           input: {

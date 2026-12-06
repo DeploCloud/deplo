@@ -722,35 +722,6 @@ enum AutoUpdateTimezoneSource {
   set
 }
 
-"""A scheduled backup of a database or project to a backup destination."""
-type Backup {
-  appId: ID
-  createdAt: String
-  databaseId: ID
-  databaseName: String
-  destinationId: ID
-  destinationName: String
-  enabled: Boolean
-  id: ID
-  lastRunAt: String
-  lastStatus: BackupStatus
-  name: String
-
-  """
-  How many backups this schedule keeps at its destination. A count, not a window in days.
-  """
-  retentionCount: Int
-
-  """Cron expression."""
-  schedule: String
-  serviceName: String
-  targetKind: BackupTargetKind
-  teamId: ID
-
-  """IANA zone the cron is read in. UTC for older schedules."""
-  timezone: String
-}
-
 """
 Where a team's backup artifacts are kept: an S3-compatible bucket, or a directory on a server in the fleet. Secrets are masked and the recovery key is never a field - it has its own mutation, which records who took it.
 """
@@ -812,9 +783,6 @@ One executed backup - a single dump+upload artifact, and the source for an in-pl
 """
 type BackupRun {
   appId: ID
-
-  """The owning schedule, or null for an ad-hoc run."""
-  backupId: ID
   databaseId: ID
   destinationId: ID
   error: String
@@ -828,6 +796,9 @@ type BackupRun {
 
   """Object key of the stored artifact."""
   objectKey: String
+
+  """The owning schedule, or null for an ad-hoc run."""
+  scheduleId: ID
   sizeBytes: Float
   startedAt: String
   status: BackupRunStatus
@@ -845,6 +816,35 @@ enum BackupRunStatus {
   failed
   running
   success
+}
+
+"""A scheduled backup of a database or project to a backup destination."""
+type BackupSchedule {
+  appId: ID
+  createdAt: String
+  databaseId: ID
+  databaseName: String
+  destinationId: ID
+  destinationName: String
+  enabled: Boolean
+  id: ID
+  lastRunAt: String
+  lastStatus: BackupStatus
+  name: String
+
+  """
+  How many backups this schedule keeps at its destination. A count, not a window in days.
+  """
+  retentionCount: Int
+
+  """Cron expression."""
+  schedule: String
+  serviceName: String
+  targetKind: BackupTargetKind
+  teamId: ID
+
+  """IANA zone the cron is read in. UTC for older schedules."""
+  timezone: String
 }
 
 enum BackupStatus {
@@ -1463,7 +1463,7 @@ input CreateAppInput {
   source: DeploySource!
 }
 
-input CreateBackupInput {
+input CreateBackupScheduleInput {
   appId: ID
   databaseId: ID
   destinationId: ID!
@@ -4167,7 +4167,7 @@ type Mutation {
   createAppFromTemplate(input: CreateAppFromTemplateInput!): App
 
   """Create a backup schedule. Returns true."""
-  createBackup(input: CreateBackupInput!): Boolean
+  createBackupSchedule(input: CreateBackupScheduleInput!): Boolean
   createCronJob(input: CronJobInput!, targetId: ID!, targetKind: WorkloadKind!): CronJob
   createDatabase(input: CreateDatabaseInput!): Database
 
@@ -4221,9 +4221,6 @@ type Mutation {
   """
   deleteApps(ids: [ID!]!): Int
 
-  """Delete a backup schedule. Returns true."""
-  deleteBackup(id: ID!): Boolean
-
   """
   Delete ALL of a live target's backup artifacts (across every destination it ran to) plus their run records; needs delete_backups. deleteApp and deleteDatabase already take a target's backups with it. Returns the number removed. Throws if any destination's sweep failed.
   """
@@ -4233,6 +4230,9 @@ type Mutation {
   Permanently delete ONE backup: the artifact at its destination and the run record together. Not the schedule (see deleteBackup) and not the target's whole history (see deleteBackupArtifacts). Returns true.
   """
   deleteBackupRun(runId: ID!): Boolean
+
+  """Delete a backup schedule. Returns true."""
+  deleteBackupSchedule(id: ID!): Boolean
 
   """Delete a job and its run history."""
   deleteCronJob(id: ID!): Boolean
@@ -4860,7 +4860,7 @@ type Mutation {
   runAppBackup(destinationId: ID!, id: ID!): Boolean
 
   """Run a backup schedule manually now. Returns true."""
-  runBackup(id: ID!): Boolean
+  runBackupSchedule(id: ID!): Boolean
 
   """
   START a full sweep of this server now, the same one Deplo runs every night and whenever its disk passes 85%. Returns IMMEDIATELY with the `running` run; the outcome lands in Activity. Errors only when the server is unknown or a sweep is already running there. It never removes a container, a named volume, or anything a container still uses.
@@ -4982,6 +4982,9 @@ type Mutation {
     """An IANA zone, like "Europe/Rome"."""
     timezone: String
   ): UpdateInfo
+
+  """Enable or disable a backup schedule. Returns true."""
+  setBackupScheduleEnabled(enabled: Boolean!, id: ID!): Boolean
 
   """
   Offer canary (pre-release) versions of Deplo as updates. Installs nothing; off also turns off developer mode.
@@ -5270,9 +5273,6 @@ type Mutation {
   """Send a one-off test alert through one channel, using its saved config."""
   testNotificationChannel(id: ID!): Boolean
 
-  """Enable or disable a backup schedule. Returns true."""
-  toggleBackup(enabled: Boolean!, id: ID!): Boolean
-
   """
   Hand this app over to another team the viewer belongs to. A live app restarts briefly on that team's network (nothing is rebuilt); it leaves its folder/project, loses its shared-variable links, backup schedules and cron jobs, and keeps its GitHub connection only if the destination team has its own installation on that account. Returns true.
   """
@@ -5335,7 +5335,7 @@ type Mutation {
   """
   Edit a backup schedule's name, destination, cron and retention. The target it backs up is fixed at creation and cannot be changed. Returns true.
   """
-  updateBackup(id: ID!, input: UpdateBackupInput!): Boolean
+  updateBackupSchedule(id: ID!, input: UpdateBackupScheduleInput!): Boolean
 
   """
   Change a basic-auth user's password. The new password is live on every domain of the app within seconds (the old one stops working).
@@ -5931,7 +5931,7 @@ type Query {
   backupRuns(appId: ID, databaseId: ID): [BackupRun!]
 
   """All backup schedules in the active team, newest first."""
-  backups: [Backup!]
+  backupSchedules: [BackupSchedule!]
 
   """
   Basic-auth users of an app, alphabetical by username (requires manage_domains).
@@ -7899,7 +7899,7 @@ type TwoFactorEnrolment {
   totpUri: String
 }
 
-input UpdateBackupInput {
+input UpdateBackupScheduleInput {
   destinationId: ID!
   name: String!
   retentionCount: Int!

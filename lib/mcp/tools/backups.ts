@@ -14,7 +14,7 @@ export const BACKUPS: McpToolDef[] = [
     input: z.object({ ...page }),
     query: /* GraphQL */ `
       query McpListBackups {
-        backups {
+        backupSchedules {
           id
           name
           targetKind
@@ -50,7 +50,7 @@ export const BACKUPS: McpToolDef[] = [
       query McpListBackupRuns($appId: ID, $databaseId: ID) {
         backupRuns(appId: $appId, databaseId: $databaseId) {
           id
-          backupId
+          scheduleId
           status
           startedAt
           finishedAt
@@ -105,7 +105,7 @@ export const BACKUPS: McpToolDef[] = [
           @include(if: $isApp)
         runDatabaseBackup(databaseId: $id, destinationId: $destinationId)
           @include(if: $isDatabase)
-        runBackup(id: $id) @include(if: $isSchedule)
+        runBackupSchedule(id: $id) @include(if: $isSchedule)
       }
     `,
   }),
@@ -237,15 +237,16 @@ export const BACKUP_SCHEDULES: McpToolDef[] = [
       mutation McpSetBackupSchedule(
         $id: ID!
         $enabled: Boolean!
-        $create: CreateBackupInput!
-        $update: UpdateBackupInput!
+        $create: CreateBackupScheduleInput!
+        $update: UpdateBackupScheduleInput!
         $isCreate: Boolean!
         $isUpdate: Boolean!
         $isToggle: Boolean!
       ) {
-        createBackup(input: $create) @include(if: $isCreate)
-        updateBackup(id: $id, input: $update) @include(if: $isUpdate)
-        toggleBackup(id: $id, enabled: $enabled) @include(if: $isToggle)
+        createBackupSchedule(input: $create) @include(if: $isCreate)
+        updateBackupSchedule(id: $id, input: $update) @include(if: $isUpdate)
+        setBackupScheduleEnabled(id: $id, enabled: $enabled)
+          @include(if: $isToggle)
       }
     `,
   }),
@@ -260,7 +261,7 @@ export const BACKUP_SCHEDULES: McpToolDef[] = [
     input: z.object({ id: z.string().describe("From list_backups.") }),
     query: /* GraphQL */ `
       mutation McpDeleteBackupSchedule($id: ID!) {
-        deleteBackup(id: $id)
+        deleteBackupSchedule(id: $id)
       }
     `,
   }),

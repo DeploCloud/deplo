@@ -41,6 +41,8 @@ const DATES =
   "Every date is an ISO 8601 string; the `DateTime` scalar no field used went with it.";
 const ONE_MEMBER_API =
   "One member API: `addExistingMember`, `setMemberAccess` and `removeMember` take a `teamId` for an instance admin acting on another team.";
+const SCHEDULE =
+  "A backup schedule is called one: `BackupSchedule`, `backupSchedules`, `createBackupSchedule` and the rest; a run names its `scheduleId`.";
 
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
@@ -319,8 +321,6 @@ export const BREAKS: Record<string, string> = {
   "Argument Mutation.deleteApp(id:) has changed type from String! to ID!.": IDS,
   "Argument Mutation.deleteBackupArtifacts(targetId:) has changed type from String! to ID!.":
     IDS,
-  "Argument Mutation.deleteBackup(id:) has changed type from String! to ID!.":
-    IDS,
   "Argument Mutation.deleteBackupRun(runId:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.deleteDatabase(id:) has changed type from String! to ID!.":
@@ -487,7 +487,6 @@ export const BREAKS: Record<string, string> = {
   "Argument Mutation.runAppBackup(appId:) was removed.": APP_ID,
   "Argument Mutation.runAppBackup(destinationId:) has changed type from String! to ID!.":
     IDS,
-  "Argument Mutation.runBackup(id:) has changed type from String! to ID!.": IDS,
   "Argument Mutation.runDatabaseBackup(databaseId:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.runDatabaseBackup(destinationId:) has changed type from String! to ID!.":
@@ -579,8 +578,6 @@ export const BREAKS: Record<string, string> = {
     IDS,
   "Argument Mutation.testGitConnection(id:) has changed type from String! to ID!.":
     IDS,
-  "Argument Mutation.toggleBackup(id:) has changed type from String! to ID!.":
-    IDS,
   "Argument Mutation.transferAppToTeam(appId:) was removed.": APP_ID,
   "Argument Mutation.transferAppToTeam(teamId:) has changed type from String! to ID!.":
     IDS,
@@ -606,8 +603,6 @@ export const BREAKS: Record<string, string> = {
   "Argument Mutation.updateAppResources(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.updateAppSource(id:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Mutation.updateBackup(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.updateBasicAuthUserPassword(id:) has changed type from String! to ID!.":
     IDS,
@@ -766,10 +761,6 @@ export const BREAKS: Record<string, string> = {
   "Field CreateAppInput.serverId changed type from String to ID.": IDS,
   "Field CreateAppInput.sharedVarIds changed type from [String!] to [ID!].":
     IDS,
-  "Field CreateBackupInput.appId changed type from String to ID.": IDS,
-  "Field CreateBackupInput.databaseId changed type from String to ID.": IDS,
-  "Field CreateBackupInput.destinationId changed type from String! to ID!.":
-    IDS,
   "Field CreateDestinationInput.serverId changed type from String to ID.": IDS,
   "Field CreateTokenInput.appIds changed type from [String!] to [ID!].": IDS,
   "Field CreateTokenInput.folderIds changed type from [String!] to [ID!].": IDS,
@@ -853,8 +844,6 @@ export const BREAKS: Record<string, string> = {
   "Field ShellLabelInput.appId changed type from String! to ID!.": IDS,
   "Field SourceMove.id changed type from String to ID.": IDS,
   "Field Takeover.runId changed type from String to ID.": IDS,
-  "Field UpdateBackupInput.destinationId changed type from String! to ID!.":
-    IDS,
   "Field UpdateMemberInput.roleId changed type from String to ID.": IDS,
   "Field UpdateMemberInput.userId changed type from String! to ID!.": IDS,
   "Field UpdateRoleInput.id changed type from String! to ID!.": IDS,
@@ -881,4 +870,14 @@ export const BREAKS: Record<string, string> = {
   "Field Mutation.addUserToTeam was removed.": ONE_MEMBER_API,
   "Field Mutation.removeUserFromTeam was removed.": ONE_MEMBER_API,
   "Field Mutation.setUserTeamAccess was removed.": ONE_MEMBER_API,
+  "Backup was removed.": SCHEDULE,
+  "CreateBackupInput was removed.": SCHEDULE,
+  "UpdateBackupInput was removed.": SCHEDULE,
+  "Field BackupRun.backupId was removed.": SCHEDULE,
+  "Field Mutation.createBackup was removed.": SCHEDULE,
+  "Field Mutation.deleteBackup was removed.": SCHEDULE,
+  "Field Mutation.runBackup was removed.": SCHEDULE,
+  "Field Mutation.toggleBackup was removed.": SCHEDULE,
+  "Field Mutation.updateBackup was removed.": SCHEDULE,
+  "Field Query.backups was removed.": SCHEDULE,
 };
