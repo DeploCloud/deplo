@@ -3,8 +3,9 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { TriangleAlert, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { WarningNotice } from "@/components/shared/warning-notice";
 import { RedeployButton } from "@/components/apps/redeploy-button";
 import { useAppCan } from "@/components/apps/app-capabilities";
 import { gqlAction } from "@/lib/graphql-client";
@@ -38,33 +39,29 @@ export function PendingChangesNotice({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning-wash-strong px-3.5 py-2.5 text-sm">
-      <div className="flex items-start gap-2.5">
-        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-        <div>
-          <p className="font-medium text-warning">Changes not deployed yet</p>
-          <p className="mt-1 text-muted-foreground">
-            {canDeploy
-              ? "Deploy the app to apply them."
-              : "They apply on this app's next deploy."}
-          </p>
-        </div>
-      </div>
-      <div className="flex items-center gap-1">
-        {canDeploy && <RedeployButton appId={appId} slug={slug} />}
-        {canDismiss && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Dismiss"
-            disabled={pending}
-            onClick={dismiss}
-          >
-            <X className="size-3.5" />
-          </Button>
-        )}
-      </div>
-    </div>
+    <WarningNotice
+      title="Changes not deployed yet"
+      actions={
+        <>
+          {canDeploy && <RedeployButton appId={appId} slug={slug} />}
+          {canDismiss && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Dismiss"
+              disabled={pending}
+              onClick={dismiss}
+            >
+              <X className="size-3.5" />
+            </Button>
+          )}
+        </>
+      }
+    >
+      {canDeploy
+        ? "Deploy the app to apply them."
+        : "They apply on this app's next deploy."}
+    </WarningNotice>
   );
 }

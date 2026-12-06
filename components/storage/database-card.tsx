@@ -14,6 +14,7 @@ import {
   Server as ServerIcon,
   Globe,
   Lock,
+  ShieldAlert,
   Pencil,
   ArrowLeftRight,
 } from "lucide-react";
@@ -228,16 +229,13 @@ function DatabaseCardGrid({
             <ServerIcon className="size-3.5 shrink-0" />
             <span className="min-w-0 truncate">{serverName ?? "—"}</span>
             <span className="shrink-0 text-muted-foreground/40">·</span>
-            {db.exposedPublicly ? (
-              <Globe className="size-3.5 shrink-0" />
-            ) : (
-              <Lock className="size-3.5 shrink-0" />
+            <Reach db={db} />
+            {db.backedUp === false && (
+              <>
+                <span className="shrink-0 text-muted-foreground/40">·</span>
+                <NoBackups />
+              </>
             )}
-            <span className="shrink-0">
-              {db.exposedPublicly && db.exposedPort
-                ? `Public · ${db.exposedPort}`
-                : "Internal"}
-            </span>
           </div>
         </div>
       </div>
@@ -271,15 +269,13 @@ function DatabaseCardList({
             </span>
           </p>
         </div>
+        {db.backedUp === false && (
+          <span className="hidden items-center gap-1.5 text-xs md:flex">
+            <NoBackups />
+          </span>
+        )}
         <span className="hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">
-          {db.exposedPublicly ? (
-            <Globe className="size-3.5 shrink-0" />
-          ) : (
-            <Lock className="size-3.5 shrink-0" />
-          )}
-          {db.exposedPublicly && db.exposedPort
-            ? `Public · ${db.exposedPort}`
-            : "Internal"}
+          <Reach db={db} />
         </span>
         <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
           <ServerIcon className="size-3.5 shrink-0" />
@@ -298,6 +294,31 @@ function DatabaseCardList({
         onRename={rename.start}
       />
     </Card>
+  );
+}
+
+function Reach({ db }: { db: DatabaseDTO }) {
+  if (!db.exposedPublicly)
+    return (
+      <>
+        <Lock className="size-3.5 shrink-0" />
+        <span className="shrink-0">Internal</span>
+      </>
+    );
+  return (
+    <span className="flex shrink-0 items-center gap-1.5 text-warning">
+      <Globe className="size-3.5 shrink-0" />
+      {db.exposedPort ? `Public · ${db.exposedPort}` : "Public"}
+    </span>
+  );
+}
+
+function NoBackups() {
+  return (
+    <span className="flex shrink-0 items-center gap-1.5 text-warning">
+      <ShieldAlert className="size-3.5 shrink-0" />
+      No backups
+    </span>
   );
 }
 

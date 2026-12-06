@@ -25,6 +25,8 @@ export interface DatabaseDTO extends Omit<Database, "connectionStringEnc"> {
   connectionStringMasked: string;
   // Filled by the Storage page for the card's shield (ADR-0038).
   securityUpdates?: { count: number; exploited: number };
+  // Filled by the Storage page: false when no backup schedule targets it.
+  backedUp?: boolean;
 }
 
 function maskConnectionString(conn: string): string {

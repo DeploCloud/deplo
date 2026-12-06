@@ -30,6 +30,9 @@ import {
 } from "@/components/ui/tabs";
 import { StorageTabs } from "@/components/storage/storage-tabs";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import Link from "@/components/ui/link";
+import { WarningNotice } from "@/components/shared/warning-notice";
 import { CreateDatabase } from "@/components/storage/create-database";
 import { DatabasesGrid } from "@/components/storage/databases-grid";
 import { CreateDestination } from "@/components/storage/create-destination";
@@ -114,6 +117,8 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     isInstanceAdmin(),
   ]);
   const dbSecurity = await databaseSecurityCounts(databases.map((d) => d.id));
+  const scheduled = new Set(backups.map((b) => b.databaseId));
+  const unprotected = databases.filter((d) => !scheduled.has(d.id)).length;
 
   const provisioned = new Set(
     servers.filter((s) => s.agent?.certFingerprint).map((s) => s.id),
@@ -191,6 +196,24 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
         </UnderlineTabsList>
 
         <TabsContent value="databases" className="space-y-4">
+          {unprotected > 0 && (
+            <WarningNotice
+              title={
+                unprotected === 1
+                  ? "1 database has no backups"
+                  : `${unprotected} databases have no backups`
+              }
+              actions={
+                canManageBackups && (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href="/storage?new=backup">Schedule backups</Link>
+                  </Button>
+                )
+              }
+            >
+              A failed server would take the data with it.
+            </WarningNotice>
+          )}
           <PendingCreateProvider count={databases.length}>
             <PendingList
               empty={databases.length === 0}
@@ -224,6 +247,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                 databases={databases.map((d) => ({
                   ...d,
                   securityUpdates: dbSecurity.get(d.id),
+                  backedUp: scheduled.has(d.id),
                 }))}
                 serverNames={serverNames}
                 environments={dbEnvironments}
