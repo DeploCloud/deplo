@@ -266,6 +266,11 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   which throws at module load without a database URL.
   `lib/graphql/schema.graphql` is generated output, **never hand-edit**. No hook runs it; CI's Types job
   regenerates it and fails on any drift.
+- **An API break lists itself** (https://deplo.build/docs/api-reference/stability).
+  `lib/api-contract/contract.test.ts` compares the SDL and the MCP tools with the last stable
+  release's snapshot; a removed or renamed name, a new required argument or a narrowed enum fails
+  it until `lib/api-contract/breaks.ts` names the change and why, which the release notes print
+  under Breaking. From 1.0 a break needs a major: deprecate first (2 minors, 90 days).
 - Validation = **Pothos arg requiredness** + hand-rolled cleaners (`cleanName`,
   `normalizeHexColor`, `validateUsername`). Zod is for **schemas a machine reads**: every
   `lib/mcp/tools/*` input shape (that is what MCP publishes), plus `types/auth.ts`.

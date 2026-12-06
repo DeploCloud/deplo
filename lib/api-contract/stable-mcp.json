@@ -1,0 +1,2403 @@
+{
+  "add_certificate": {
+    "certificate": {
+      "required": true,
+      "type": "string"
+    },
+    "privateKey": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "add_domain": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "certProvider": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "none",
+        "letsencrypt",
+        "custom"
+      ]
+    },
+    "corsOrigins": {
+      "required": false,
+      "type": "array"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "pathPrefix": {
+      "required": false,
+      "type": "string"
+    },
+    "port": {
+      "required": false,
+      "type": "integer"
+    },
+    "securityHeaders": {
+      "required": false,
+      "type": "boolean"
+    },
+    "service": {
+      "required": false,
+      "type": "string"
+    },
+    "stripPrefix": {
+      "required": false,
+      "type": "boolean"
+    }
+  },
+  "add_member": {
+    "capabilities": {
+      "required": false,
+      "type": "array"
+    },
+    "roleId": {
+      "required": false,
+      "type": "string"
+    },
+    "userId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "add_registry": {
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "password": {
+      "required": true,
+      "type": "string"
+    },
+    "registryUrl": {
+      "required": false,
+      "type": "string"
+    },
+    "type": {
+      "required": true,
+      "type": "string"
+    },
+    "username": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "add_server": {
+    "allTeams": {
+      "required": false,
+      "type": "boolean"
+    },
+    "buildOnly": {
+      "required": false,
+      "type": "boolean"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "storageOnly": {
+      "required": false,
+      "type": "boolean"
+    },
+    "teamIds": {
+      "required": false,
+      "type": "array"
+    }
+  },
+  "approve_preview": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "bulk_app_action": {
+    "action": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "start",
+        "stop",
+        "restart"
+      ]
+    },
+    "folderId": {
+      "required": false,
+      "type": "string"
+    },
+    "projectId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "bulk_redeploy_apps": {
+    "folderId": {
+      "required": false,
+      "type": "string"
+    },
+    "projectId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "cancel_all_deployments": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "cancel_backup_run": {
+    "runId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "cancel_cron_run": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "cancel_deployment": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "check_for_updates": {},
+  "check_host_ports": {
+    "ports": {
+      "required": true,
+      "type": "array"
+    },
+    "serverId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "check_server_health": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "check_server_readiness": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "clear_app_build_cache": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "connect_database": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    },
+    "key": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "connect_git_provider": {
+    "baseUrl": {
+      "required": true,
+      "type": "string"
+    },
+    "label": {
+      "required": true,
+      "type": "string"
+    },
+    "provider": {
+      "required": true,
+      "type": "string"
+    },
+    "token": {
+      "required": true,
+      "type": "string"
+    },
+    "username": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "control_app": {
+    "action": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "start",
+        "reload"
+      ]
+    },
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "control_database": {
+    "action": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "start",
+        "stop",
+        "restart"
+      ]
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "create_app": {
+    "autoDeploy": {
+      "required": false,
+      "type": "boolean"
+    },
+    "branch": {
+      "required": false,
+      "type": "string"
+    },
+    "compose": {
+      "required": false,
+      "type": "string"
+    },
+    "connectionId": {
+      "required": false,
+      "type": "string"
+    },
+    "dockerImage": {
+      "required": false,
+      "type": "string"
+    },
+    "environmentId": {
+      "required": false,
+      "type": "string"
+    },
+    "folderId": {
+      "required": false,
+      "type": "string"
+    },
+    "installationId": {
+      "required": false,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "projectId": {
+      "required": false,
+      "type": "string"
+    },
+    "repo": {
+      "required": false,
+      "type": "string"
+    },
+    "repoUrl": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    },
+    "source": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "GIT",
+        "GITHUB",
+        "DOCKER_IMAGE",
+        "COMPOSE"
+      ]
+    }
+  },
+  "create_app_from_template": {
+    "deploy": {
+      "required": false,
+      "type": "boolean"
+    },
+    "environmentId": {
+      "required": false,
+      "type": "string"
+    },
+    "folderId": {
+      "required": false,
+      "type": "string"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    },
+    "projectId": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    },
+    "templateSlug": {
+      "required": true,
+      "type": "string"
+    },
+    "variantSlug": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "create_cron_job": {
+    "command": {
+      "required": true,
+      "type": "string"
+    },
+    "description": {
+      "required": false,
+      "type": "string"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "kind": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "app",
+        "database"
+      ]
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "schedule": {
+      "required": true,
+      "type": "string"
+    },
+    "service": {
+      "required": false,
+      "type": "string"
+    },
+    "timezone": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "create_database": {
+    "dbName": {
+      "required": false,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    },
+    "type": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "postgres",
+        "mysql",
+        "mariadb",
+        "mongodb",
+        "redis",
+        "clickhouse"
+      ]
+    },
+    "username": {
+      "required": false,
+      "type": "string"
+    },
+    "version": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "create_destination": {
+    "accessKey": {
+      "required": false,
+      "type": "string"
+    },
+    "bucket": {
+      "required": false,
+      "type": "string"
+    },
+    "endpoint": {
+      "required": false,
+      "type": "string"
+    },
+    "kind": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "s3",
+        "server"
+      ]
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "path": {
+      "required": false,
+      "type": "string"
+    },
+    "provider": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "AWS",
+        "BACKBLAZE_B2",
+        "CLOUDFLARE_R2",
+        "DIGITALOCEAN",
+        "MINIO",
+        "OTHER",
+        "WASABI"
+      ]
+    },
+    "region": {
+      "required": false,
+      "type": "string"
+    },
+    "s3ExtraArgs": {
+      "required": false,
+      "type": "string"
+    },
+    "secretKey": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "create_environment": {
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "projectId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "create_folder": {
+    "color": {
+      "required": false,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "parentId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "create_project": {
+    "color": {
+      "required": false,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "create_role": {
+    "capabilities": {
+      "required": true,
+      "type": "array"
+    },
+    "description": {
+      "required": false,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "requireTwoFactor": {
+      "required": false,
+      "type": "boolean"
+    },
+    "scope": {
+      "required": false,
+      "type": "object"
+    }
+  },
+  "delete_app": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_backup_artifacts": {
+    "targetId": {
+      "required": true,
+      "type": "string"
+    },
+    "targetKind": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "app",
+        "database"
+      ]
+    }
+  },
+  "delete_backup_run": {
+    "runId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_backup_schedule": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_cron_job": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_database": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_deployments": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "ids": {
+      "required": false,
+      "type": "array"
+    },
+    "status": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "delete_destination": {
+    "deleteArtifacts": {
+      "required": false,
+      "type": "boolean"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_env_var": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_environment": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_folder": {
+    "deleteApps": {
+      "required": false,
+      "type": "boolean"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_notification_channel": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_project": {
+    "deleteApps": {
+      "required": false,
+      "type": "boolean"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_registry": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_role": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "delete_shared_var": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "deploy_app": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "deploy_pull_request": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "prNumber": {
+      "required": true,
+      "type": "integer"
+    }
+  },
+  "destroy_preview": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "detect_app_logo": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "disconnect_database": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "find": {
+    "q": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "fleet_metrics": {},
+  "get_app": {
+    "slug": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "get_app_runtime": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "kind": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "app",
+        "database"
+      ]
+    }
+  },
+  "get_database": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "get_deployment": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "get_instance": {},
+  "get_project": {
+    "slug": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "get_server": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "get_server_host_info": {
+    "serverId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "graphql_mutate": {
+    "query": {
+      "required": true,
+      "type": "string"
+    },
+    "variables": {
+      "required": false,
+      "type": "object"
+    }
+  },
+  "graphql_query": {
+    "query": {
+      "required": true,
+      "type": "string"
+    },
+    "variables": {
+      "required": false,
+      "type": "object"
+    }
+  },
+  "ignore_security_update": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": false,
+      "type": "string"
+    },
+    "days": {
+      "required": false
+    },
+    "reason": {
+      "required": false,
+      "type": "string"
+    },
+    "vulnIds": {
+      "required": true,
+      "type": "array"
+    }
+  },
+  "import_env": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "blob": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "link_shared_var": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "linked": {
+      "required": true,
+      "type": "boolean"
+    },
+    "varId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_activity": {
+    "limit": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "list_app_shared_vars": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_apps": {
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    },
+    "q": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "list_backup_destination_options": {},
+  "list_backup_runs": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": false,
+      "type": "string"
+    },
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "list_backups": {
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "list_basic_auth_users": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_build_servers": {},
+  "list_certificates": {},
+  "list_cron_jobs": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "kind": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "app",
+        "database"
+      ]
+    }
+  },
+  "list_cron_runs": {
+    "jobId": {
+      "required": true,
+      "type": "string"
+    },
+    "limit": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "list_databases": {
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    },
+    "q": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "list_deployments": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    },
+    "status": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "queued",
+        "building",
+        "success",
+        "failed",
+        "cancelled"
+      ]
+    }
+  },
+  "list_destinations": {},
+  "list_domains": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "list_env": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_environments": {
+    "projectId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_experiments": {},
+  "list_folder_grants": {
+    "folderId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_folders": {},
+  "list_git_providers": {},
+  "list_git_sources": {},
+  "list_members": {},
+  "list_notification_channels": {},
+  "list_open_pull_requests": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_preview_env": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_previews": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "list_projects": {},
+  "list_registries": {},
+  "list_repos": {
+    "connectionId": {
+      "required": false,
+      "type": "string"
+    },
+    "installationId": {
+      "required": false,
+      "type": "string"
+    },
+    "repo": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "list_roles": {},
+  "list_security_updates": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "list_servers": {},
+  "list_shared_vars": {},
+  "list_teams": {},
+  "list_templates": {
+    "category": {
+      "required": false,
+      "type": "string"
+    },
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    },
+    "q": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "logs": {
+    "container": {
+      "required": false,
+      "type": "string"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "kind": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "app",
+        "database"
+      ]
+    },
+    "lines": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "metrics": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "kind": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "app",
+        "database",
+        "server"
+      ]
+    }
+  },
+  "metrics_history": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "kind": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "app",
+        "database",
+        "server"
+      ]
+    },
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "move_app": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "environmentId": {
+      "required": false,
+      "type": "string"
+    },
+    "folderId": {
+      "required": false,
+      "type": "string"
+    },
+    "projectId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "move_app_to_server": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "serverId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "move_apps_to_folder": {
+    "appIds": {
+      "required": true,
+      "type": "array"
+    },
+    "folderId": {
+      "required": false,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "move_database": {
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    },
+    "environmentId": {
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "postpone_automatic_update": {},
+  "read_app_file": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "path": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "read_changelog": {},
+  "read_update_log": {},
+  "rebuild_app": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "rebuild_database": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "redeploy_database": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "redeploy_preview": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "remove_basic_auth_user": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "remove_certificate": {
+    "certificateId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "remove_domain": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "remove_git_connection": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "remove_member": {
+    "userId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "remove_server": {
+    "serverId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "rename_app": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "rename_database": {
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "render_compose": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "reset_role": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "restart_panel": {
+    "serverId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "restart_server_traefik": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "restart_server_workloads": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "restore_backup": {
+    "runId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "retake_deployment_screenshot": {
+    "deploymentId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "retry_server_agent_update": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "rollback_deployment": {
+    "deploymentId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "run_backup": {
+    "destinationId": {
+      "required": false,
+      "type": "string"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "kind": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "app",
+        "database",
+        "schedule"
+      ]
+    }
+  },
+  "run_cron_job_now": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "run_docker_cleanup": {
+    "serverId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "save_notification_channel": {
+    "id": {
+      "required": false,
+      "type": "string"
+    },
+    "input": {
+      "required": true,
+      "type": "object"
+    }
+  },
+  "save_shared_var": {
+    "appIds": {
+      "required": false,
+      "type": "array"
+    },
+    "environmentIds": {
+      "required": false,
+      "type": "array"
+    },
+    "id": {
+      "required": false,
+      "type": "string"
+    },
+    "key": {
+      "required": true,
+      "type": "string"
+    },
+    "note": {
+      "required": false,
+      "type": "string"
+    },
+    "projectIds": {
+      "required": false,
+      "type": "array"
+    },
+    "secret": {
+      "required": false,
+      "type": "boolean"
+    },
+    "targets": {
+      "required": false,
+      "type": "array"
+    },
+    "teamIds": {
+      "required": false,
+      "type": "array"
+    },
+    "value": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "set_app_auto_deploy": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_app_build_server": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "buildFallback": {
+      "required": false,
+      "type": "boolean"
+    },
+    "buildServerId": {
+      "required": false,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "set_app_compose_args": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "value": {
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "set_app_console_enabled": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_app_deploy_hook_enabled": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_app_framework": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "framework": {
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "set_app_health_check": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "healthCheck": {
+      "required": true
+    }
+  },
+  "set_app_ports": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "ports": {
+      "required": true,
+      "type": "array"
+    }
+  },
+  "set_app_preview_settings": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "autoDeploy": {
+      "required": false,
+      "type": "boolean"
+    },
+    "baseDomain": {
+      "required": false,
+      "type": "string"
+    },
+    "buildDrafts": {
+      "required": false,
+      "type": "boolean"
+    },
+    "comment": {
+      "required": false,
+      "type": "boolean"
+    },
+    "enabled": {
+      "required": false,
+      "type": "boolean"
+    },
+    "forkPolicy": {
+      "required": false,
+      "type": "string"
+    },
+    "https": {
+      "required": false,
+      "type": "boolean"
+    },
+    "maxActive": {
+      "required": false,
+      "type": "integer"
+    },
+    "port": {
+      "required": false,
+      "type": "integer"
+    },
+    "requiredLabels": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    },
+    "ttlDays": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "set_app_replicas": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "replicas": {
+      "required": true,
+      "type": "integer"
+    }
+  },
+  "set_app_resources": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "cpuMilli": {
+      "required": false,
+      "type": "integer"
+    },
+    "memoryMb": {
+      "required": false,
+      "type": "integer"
+    },
+    "pidsLimit": {
+      "required": false,
+      "type": "integer"
+    },
+    "storageGb": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "set_app_restart_when_unresponsive": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_app_rollback_keep": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "count": {
+      "required": true,
+      "type": "integer"
+    }
+  },
+  "set_app_sticky_sessions": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_app_volumes": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "volumes": {
+      "required": true,
+      "type": "array"
+    }
+  },
+  "set_automatic_updates": {
+    "enabled": {
+      "required": false,
+      "type": "boolean"
+    },
+    "hour": {
+      "required": false,
+      "type": "integer"
+    },
+    "timezone": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "set_backup_schedule": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": false,
+      "type": "string"
+    },
+    "destinationId": {
+      "required": false,
+      "type": "string"
+    },
+    "enabled": {
+      "required": false,
+      "type": "boolean"
+    },
+    "id": {
+      "required": false,
+      "type": "string"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    },
+    "retentionCount": {
+      "required": false,
+      "type": "integer"
+    },
+    "schedule": {
+      "required": false,
+      "type": "string"
+    },
+    "timezone": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "set_basic_auth_user": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "id": {
+      "required": false,
+      "type": "string"
+    },
+    "password": {
+      "required": true,
+      "type": "string"
+    },
+    "username": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "set_canary_releases": {
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_certificate_email": {
+    "email": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "set_certificate_teams": {
+    "allTeams": {
+      "required": true,
+      "type": "boolean"
+    },
+    "certificateId": {
+      "required": true,
+      "type": "string"
+    },
+    "teamIds": {
+      "required": false,
+      "type": "array"
+    }
+  },
+  "set_cron_enabled": {
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    },
+    "targetId": {
+      "required": true,
+      "type": "string"
+    },
+    "targetKind": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "app",
+        "database"
+      ]
+    }
+  },
+  "set_database_config_files": {
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    },
+    "mounts": {
+      "required": true,
+      "type": "array"
+    }
+  },
+  "set_database_image": {
+    "customCommand": {
+      "required": false,
+      "type": "string"
+    },
+    "customImage": {
+      "required": false,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    },
+    "version": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "set_database_resources": {
+    "cpuMilli": {
+      "required": false,
+      "type": "integer"
+    },
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    },
+    "memoryMb": {
+      "required": false,
+      "type": "integer"
+    },
+    "pidsLimit": {
+      "required": false,
+      "type": "integer"
+    },
+    "storageGb": {
+      "required": false,
+      "type": "integer"
+    }
+  },
+  "set_env": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "defaultTargets": {
+      "required": false,
+      "type": "array"
+    },
+    "entries": {
+      "required": true,
+      "type": "array"
+    }
+  },
+  "set_env_note": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "note": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "set_env_var": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "key": {
+      "required": true,
+      "type": "string"
+    },
+    "note": {
+      "required": false,
+      "type": "string"
+    },
+    "secret": {
+      "required": false,
+      "type": "boolean"
+    },
+    "value": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "set_experiment": {
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    },
+    "key": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "tunnels"
+      ]
+    }
+  },
+  "set_folder_grant": {
+    "capabilities": {
+      "required": true,
+      "type": "array"
+    },
+    "folderId": {
+      "required": true,
+      "type": "string"
+    },
+    "userId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "set_log_retention": {
+    "days": {
+      "required": true,
+      "type": "integer"
+    }
+  },
+  "set_metrics_retention": {
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_panel_https": {
+    "enabled": {
+      "required": true,
+      "type": "boolean"
+    }
+  },
+  "set_panel_url": {
+    "url": {
+      "required": true,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "set_preview_env_var": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "key": {
+      "required": true,
+      "type": "string"
+    },
+    "secret": {
+      "required": false,
+      "type": "boolean"
+    },
+    "value": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "set_primary_domain": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "set_shared_var_note": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "note": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "stop_app": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "test_destination": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "test_git_connection": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "test_notification_channel": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "transfer_app": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "teamId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "transfer_database": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "teamId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "unignore_security_update": {
+    "appId": {
+      "required": false,
+      "type": "string"
+    },
+    "databaseId": {
+      "required": false,
+      "type": "string"
+    },
+    "vulnIds": {
+      "required": true,
+      "type": "array"
+    }
+  },
+  "uninstall_server_agent": {
+    "serverId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "update_app_build": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "buildCache": {
+      "required": false,
+      "type": "boolean"
+    },
+    "buildCommand": {
+      "required": false,
+      "type": "string"
+    },
+    "buildMethod": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "auto",
+        "railpack",
+        "dockerfile",
+        "compose"
+      ]
+    },
+    "installCommand": {
+      "required": false,
+      "type": "string"
+    },
+    "outputDir": {
+      "required": false,
+      "type": "string"
+    },
+    "port": {
+      "required": false,
+      "type": "integer"
+    },
+    "rootDir": {
+      "required": false,
+      "type": "string"
+    },
+    "runtimeVersion": {
+      "required": false,
+      "type": "string"
+    },
+    "startCommand": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_app_compose": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "compose": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "update_app_source": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "branch": {
+      "required": false,
+      "type": "string"
+    },
+    "compose": {
+      "required": false,
+      "type": "string"
+    },
+    "connectionId": {
+      "required": false,
+      "type": "string"
+    },
+    "dockerImage": {
+      "required": false,
+      "type": "string"
+    },
+    "installationId": {
+      "required": false,
+      "type": "string"
+    },
+    "repo": {
+      "required": false,
+      "type": "string"
+    },
+    "repoUrl": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    },
+    "source": {
+      "required": true,
+      "type": "string",
+      "enum": [
+        "GIT",
+        "GITHUB",
+        "DOCKER_IMAGE",
+        "COMPOSE"
+      ]
+    }
+  },
+  "update_cron_job": {
+    "command": {
+      "required": false,
+      "type": "string"
+    },
+    "description": {
+      "required": false,
+      "type": "string"
+    },
+    "enabled": {
+      "required": false,
+      "type": "boolean"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "keepRuns": {
+      "required": false,
+      "type": "integer"
+    },
+    "maxAttempts": {
+      "required": false,
+      "type": "integer"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    },
+    "overlap": {
+      "required": false,
+      "type": "string"
+    },
+    "schedule": {
+      "required": false,
+      "type": "string"
+    },
+    "service": {
+      "required": false,
+      "type": "string"
+    },
+    "shell": {
+      "required": false,
+      "type": "string"
+    },
+    "timeoutSeconds": {
+      "required": false,
+      "type": "integer"
+    },
+    "timezone": {
+      "required": false,
+      "type": "string"
+    },
+    "user": {
+      "required": false,
+      "type": "string"
+    },
+    "workdir": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_database": {
+    "databaseId": {
+      "required": true,
+      "type": "string"
+    },
+    "exposedPort": {
+      "required": false,
+      "type": "integer"
+    },
+    "exposedPublicly": {
+      "required": true,
+      "type": "boolean"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_domain": {
+    "certProvider": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "none",
+        "letsencrypt",
+        "custom"
+      ]
+    },
+    "corsOrigins": {
+      "required": false,
+      "type": "array"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    },
+    "port": {
+      "required": false,
+      "type": "integer"
+    },
+    "securityHeaders": {
+      "required": false,
+      "type": "boolean"
+    },
+    "service": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_environment": {
+    "branch": {
+      "required": false,
+      "type": "string"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "makeDefault": {
+      "required": false,
+      "type": "boolean"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_folder": {
+    "color": {
+      "required": false,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    },
+    "parentId": {
+      "required": false,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "update_git_connection": {
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "label": {
+      "required": false,
+      "type": "string"
+    },
+    "token": {
+      "required": false,
+      "type": "string"
+    },
+    "username": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_member": {
+    "capabilities": {
+      "required": false,
+      "type": "array"
+    },
+    "roleId": {
+      "required": false,
+      "type": "string"
+    },
+    "userId": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "update_project": {
+    "color": {
+      "required": false,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_role": {
+    "capabilities": {
+      "required": false,
+      "type": "array"
+    },
+    "clearScope": {
+      "required": false,
+      "type": "boolean"
+    },
+    "description": {
+      "required": false,
+      "type": "string"
+    },
+    "id": {
+      "required": true,
+      "type": "string"
+    },
+    "name": {
+      "required": true,
+      "type": "string"
+    },
+    "requireTwoFactor": {
+      "required": false,
+      "type": "boolean"
+    },
+    "scope": {
+      "required": false,
+      "type": "object"
+    }
+  },
+  "update_server": {
+    "addressFamily": {
+      "required": false,
+      "type": "string",
+      "enum": [
+        "ipv4",
+        "ipv6",
+        "automatic"
+      ]
+    },
+    "allTeams": {
+      "required": false,
+      "type": "boolean"
+    },
+    "buildFallback": {
+      "required": false,
+      "type": "boolean"
+    },
+    "deployConcurrency": {
+      "required": false,
+      "type": "integer"
+    },
+    "preferredAddress": {
+      "required": false,
+      "type": "string"
+    },
+    "role": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": true,
+      "type": "string"
+    },
+    "teamIds": {
+      "required": false,
+      "type": "array"
+    },
+    "timezone": {
+      "required": false,
+      "type": "string"
+    }
+  },
+  "update_team": {
+    "name": {
+      "required": false,
+      "type": "string"
+    },
+    "requireTwoFactor": {
+      "required": false,
+      "type": "boolean"
+    }
+  },
+  "verify_domain": {
+    "id": {
+      "required": true,
+      "type": "string"
+    }
+  },
+  "whoami": {},
+  "write_app_file": {
+    "appId": {
+      "required": true,
+      "type": "string"
+    },
+    "content": {
+      "required": true,
+      "type": "string"
+    },
+    "path": {
+      "required": true,
+      "type": "string"
+    }
+  }
+}

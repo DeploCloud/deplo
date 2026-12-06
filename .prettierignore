@@ -1,5 +1,7 @@
 # Generated output: reformatting it only creates drift with the generator.
 lib/graphql/schema.graphql
+lib/api-contract/stable.graphql
+lib/api-contract/stable-mcp.json
 lib/agent/gen/
 lib/db/migrations/
 next-env.d.ts
