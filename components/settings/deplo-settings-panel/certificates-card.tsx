@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Bone } from "@/components/ui/skeleton";
 import { gqlAction } from "@/lib/graphql-client";
 import {
   useConfirmGate,
@@ -137,50 +138,44 @@ export function CertificateEmailItem({
         docs="panel.certEmail"
         control={control}
       >
-        <Input
-          id="acme-email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="ops@example.com"
-          autoComplete="off"
-          disabled={loading}
-          className="w-full max-w-xs"
-        />
-        {loading ? (
-          <div className="h-[5.5rem] animate-pulse rounded-lg bg-surface-strong" />
-        ) : error ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            id="acme-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="ops@example.com"
+            autoComplete="off"
+            disabled={loading}
+            className="min-w-0 flex-1 sm:max-w-xs"
+          />
+          {!error && (loading || (accounts?.length ?? 0) > 0) && (
+            <span className="flex h-9 min-w-0 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium max-md:h-11">
+              <ServerIcon className="size-4 shrink-0 text-muted-foreground" />
+              {loading ? (
+                <Bone>eu-main-1</Bone>
+              ) : (
+                <span className="truncate">
+                  {accounts?.length === 1
+                    ? accounts[0].serverName
+                    : `All ${accounts?.length ?? 0} servers`}
+                </span>
+              )}
+            </span>
+          )}
+        </div>
+        {error ? (
           <p className="text-sm text-muted-foreground">{error}</p>
-        ) : accounts && accounts.length > 0 ? (
-          <div className="divide-y divide-border rounded-lg border border-border">
-            {accounts.map((account) => (
-              <div
-                key={account.serverId}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 pr-2 pl-3"
-              >
-                <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
-                  <ServerIcon className="size-4 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{account.serverName}</span>
-                </span>
-                <span className="flex min-w-0 items-center gap-2">
-                  <CertificateExpiry account={account} />
-                  <span
-                    className={
-                      account.unavailable
-                        ? "text-xs text-muted-foreground"
-                        : "font-mono text-xs text-muted-foreground"
-                    }
-                  >
-                    {account.unavailable ?? (account.email || "No address set")}
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
+        ) : accounts?.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No servers connected yet.
           </p>
+        ) : (
+          <AccountsApart
+            accounts={(accounts ?? []).filter(
+              (a) => a.unavailable || a.email !== loadedEmail || expiring(a),
+            )}
+          />
         )}
         <p className="text-xs text-muted-foreground">
           Your own certificates live under{" "}
@@ -216,10 +211,44 @@ export function CertificateEmailItem({
   );
 }
 
+const expiring = (a: CertificateAccount) =>
+  a.customCertificates > 0 && a.expiresInDays !== null && a.expiresInDays <= 21;
+
+// Only a server that is out of step with the email above, or needs a look, gets a line.
+function AccountsApart({ accounts }: { accounts: CertificateAccount[] }) {
+  if (accounts.length === 0) return null;
+  return (
+    <div className="divide-y divide-border rounded-lg border border-border">
+      {accounts.map((account) => (
+        <div
+          key={account.serverId}
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 pr-2 pl-3"
+        >
+          <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+            <ServerIcon className="size-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">{account.serverName}</span>
+          </span>
+          <span className="flex min-w-0 items-center gap-2">
+            <CertificateExpiry account={account} />
+            <span
+              className={
+                account.unavailable
+                  ? "text-xs text-muted-foreground"
+                  : "font-mono text-xs text-muted-foreground"
+              }
+            >
+              {account.unavailable ?? (account.email || "No address set")}
+            </span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function CertificateExpiry({ account }: { account: CertificateAccount }) {
   const days = account.expiresInDays;
-  if (account.customCertificates === 0 || days === null || days > 21)
-    return null;
+  if (!expiring(account) || days === null) return null;
   return (
     <Badge variant="destructive">
       <TriangleAlert className="size-3" />
