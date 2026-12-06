@@ -35,12 +35,7 @@ export default async function AppDeploymentsPage(
   ).length;
   const canManage = canDeploy || isAdmin;
 
-  const header = (
-    <DeploymentHistoryHeader
-      total={deployments.length}
-      inProgress={inProgress}
-    />
-  );
+  const header = <DeploymentHistoryHeader inProgress={inProgress} />;
 
   const gear = (
     <SettingsShortcut
