@@ -3,7 +3,12 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/ui/tabs";
-import { cardsSlide, type CardsSlide } from "@/components/shared/cards-slide";
+import {
+  cardsSlide,
+  useTeamSwap,
+  type CardsSlide,
+} from "@/components/shared/cards-slide";
+import { useTeamSlug } from "@/lib/nav";
 
 const TABS = ["databases", "destinations", "backups"] as const;
 export type StorageTabId = (typeof TABS)[number];
@@ -25,6 +30,7 @@ export function StorageTabs({
 
   const [prev, setPrev] = React.useState(active);
   const [slide, setSlide] = React.useState<CardsSlide>();
+  const swap = useTeamSwap(useTeamSlug());
   if (prev !== active) {
     setPrev(active);
     setSlide(
@@ -52,7 +58,7 @@ export function StorageTabs({
     <Tabs
       value={active}
       onValueChange={selectTab}
-      data-cards={slide}
+      data-cards={slide ?? swap}
       className="space-y-3"
     >
       {children}

@@ -71,18 +71,26 @@
 }
 
 /* A drill-in's cards (the Overview path, the Storage tabs): the old ones leave
- * toward where you came from, the new ones arrive one 30ms beat apart. */
+ * toward where you came from, the new ones arrive one 30ms beat apart. Another
+ * team's cards have no direction, so they only grow in. */
 @keyframes deplo-cards-in-right {
   from {
     opacity: 0;
-    transform: translateX(1.5rem);
+    transform: translateX(1.5rem) scale(0.95);
   }
 }
 
 @keyframes deplo-cards-in-left {
   from {
     opacity: 0;
-    transform: translateX(-1.5rem);
+    transform: translateX(-1.5rem) scale(0.95);
+  }
+}
+
+@keyframes deplo-cards-in-place {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
   }
 }
 
@@ -107,6 +115,11 @@
 
 [data-cards="back"] .deplo-cards > * {
   animation: deplo-cards-in-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--deplo-card-i, 0) * 30ms);
+}
+
+[data-cards="swap"] .deplo-cards > * {
+  animation: deplo-cards-in-place 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--deplo-card-i, 0) * 30ms);
 }
 
