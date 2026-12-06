@@ -11,7 +11,7 @@ import { Card, NavRow } from "./mobile-rows";
 import { backOutOf } from "./navigation-history";
 import { useNavSections } from "./use-nav-sections";
 
-// Below md an App or a database is a drill-down: its root lists the sections, each section leads back.
+// Below md an App or a database is a drill-down: its root lists the sections under its content, each section leads back.
 export interface MobileDetail {
   root: string;
   name: string;
@@ -71,10 +71,10 @@ export function DetailFrame({
         className={cn("space-y-6", locked && "opacity-70")}
       >
         <div className={cn(!atRoot && "max-md:hidden")}>{header}</div>
+        {children}
         {atRoot && (
           <MobileSections root={mobile.root} nav={mobile.nav} busy={busy} />
         )}
-        {children}
       </div>
     </div>
   );

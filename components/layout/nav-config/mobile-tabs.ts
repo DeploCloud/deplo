@@ -12,7 +12,7 @@ export interface MobileTab extends Pick<NavItem, "label" | "icon"> {
 
 // Four equal slots, the same for every member: nothing here is Capability-gated.
 export const MOBILE_TABS: MobileTab[] = [
-  { id: "home", label: "Home", href: "/", icon: House },
+  { id: "home", label: "Overview", href: "/", icon: House },
   {
     id: "deployments",
     label: "Deployments",
@@ -26,7 +26,7 @@ export const MOBILE_TABS: MobileTab[] = [
 const MORE_SECTIONS =
   /^\/(logs|variables|templates|activity|monitoring|settings)(\/|$)/;
 
-// An App or a Project drill-in lives under Home; the sections only More opens light More.
+// An App or a Project drill-in lives under Overview; the sections only More opens light More.
 export function activeMobileTab(pathname: string): MobileTabId {
   if (/^\/deployments(\/|$)/.test(pathname)) return "deployments";
   if (/^\/storage(\/|$)/.test(pathname)) return "storage";

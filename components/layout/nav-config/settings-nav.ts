@@ -19,7 +19,7 @@ import { DeploMark } from "@/components/logo";
 import { backSection, type NavSection } from "./nav-item";
 
 export const SETTINGS_NAV: NavSection[] = [
-  backSection("Back to overview", "/", "Return to the dashboard", true),
+  backSection("Back to overview", "/", "Return to the overview", true),
   {
     title: "Team",
     items: [
