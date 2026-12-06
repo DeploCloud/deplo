@@ -1,7 +1,6 @@
 import { builder } from "../builder";
 import {
   listGithubApps,
-  listGithubInstallations,
   removeGithubApp,
   type GithubAppDTO,
   type GithubInstallationDTO,
@@ -16,11 +15,6 @@ import {
   manifestCreateUrl,
   signConnectState,
 } from "@/lib/github/manifest";
-import {
-  listInstallationRepos,
-  listRepoBranches,
-  type GithubRepoSummary,
-} from "@/lib/github/app";
 
 interface GithubConnectStart {
   actionUrl: string;
@@ -64,20 +58,6 @@ export const GithubAppRef = builder
     }),
   });
 
-const GithubRepoRef = builder
-  .objectRef<GithubRepoSummary>("GithubRepo")
-  .implement({
-    description: "A repository the installation can list and clone.",
-    fields: (t) => ({
-      fullName: t.exposeString("fullName"),
-      name: t.exposeString("name"),
-      private: t.exposeBoolean("private"),
-      defaultBranch: t.exposeString("defaultBranch"),
-      url: t.exposeString("url"),
-      updatedAt: t.exposeString("updatedAt"),
-    }),
-  });
-
 const GithubConnectStartRef = builder
   .objectRef<GithubConnectStart>("GithubConnectStart")
   .implement({
@@ -96,35 +76,6 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description: "Connected GitHub Apps in the active team.",
     resolve: () => listGithubApps(),
-  }),
-  githubInstallations: t.field({
-    type: [GithubInstallationRef],
-    authScopes: { loggedIn: true },
-    description: "Installations of the active team's connected Apps.",
-    resolve: () => listGithubInstallations(),
-  }),
-  githubRepos: t.field({
-    type: [GithubRepoRef],
-    authScopes: { loggedIn: true },
-    description: "Repositories accessible to a GitHub App installation.",
-    args: { installationId: t.arg.id({ required: true }) },
-    resolve: async (_r, { installationId }) => {
-      await assertUser();
-      return listInstallationRepos(installationId);
-    },
-  }),
-  githubBranches: t.field({
-    type: ["String"],
-    authScopes: { loggedIn: true },
-    description: "Branch names for a repo accessible to an installation.",
-    args: {
-      installationId: t.arg.id({ required: true }),
-      fullName: t.arg.string({ required: true }),
-    },
-    resolve: async (_r, { installationId, fullName }) => {
-      await assertUser();
-      return listRepoBranches(installationId, fullName);
-    },
   }),
 }));
 

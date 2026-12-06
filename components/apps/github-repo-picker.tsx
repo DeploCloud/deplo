@@ -267,7 +267,6 @@ export function GithubRepoPicker({
         <ConnectPanel onUsePublicUrl={onUsePublicUrl} />
       ) : (
         <RepoBrowser
-          kind="github"
           sourceId={installationId}
           initial={initial}
           onChange={handleChange}

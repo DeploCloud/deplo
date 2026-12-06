@@ -14,7 +14,6 @@ import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { appInTeam, loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
-import { publishAppChanged } from "../../graphql/pubsub";
 
 export async function updateAppLogo(
   id: string,
@@ -96,17 +95,4 @@ async function detectLogo(id: string, teamId: string): Promise<string> {
 export async function findAppLogo(id: string): Promise<string> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   return detectLogo(id, membership.teamId);
-}
-
-export async function redetectAppLogo(id: string): Promise<string> {
-  const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
-  const logo = await detectLogo(id, membership.teamId);
-  await getDb()
-    .update(appsTable)
-    .set({ logo, logoTone: null, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
-  await recordActivity("app", `Detected app logo from source`, user.name, id);
-  publishAppChanged(id);
-  return logo;
 }

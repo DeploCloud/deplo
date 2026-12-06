@@ -47,8 +47,6 @@ export interface RepoSelection {
   branch: string;
 }
 
-export type RepoSourceKind = "github" | "connection";
-
 type RepoVisibility = "all" | "public" | "private";
 type RepoSort = "recent" | "name";
 
@@ -73,7 +71,6 @@ const REPO_SKELETON_WIDTHS = [
 ];
 
 export function RepoBrowser({
-  kind,
   sourceId,
   initial,
   onChange,
@@ -83,7 +80,6 @@ export function RepoBrowser({
   avatarFallback,
   repoLinkLabel = "Open repository",
 }: {
-  kind: RepoSourceKind;
   sourceId: string;
   initial?: { fullName: string; branch: string };
   onChange: (value: RepoSelection | null) => void;
@@ -112,29 +108,16 @@ export function RepoBrowser({
   React.useEffect(() => {
     initialRef.current = initial;
   });
-  const kindRef = React.useRef(kind);
-  React.useEffect(() => {
-    kindRef.current = kind;
-  });
 
   const fetchBranches = React.useCallback(
     async (id: string, fullName: string): Promise<string[]> => {
-      const res =
-        kindRef.current === "github"
-          ? await gqlAction<{ githubBranches: string[] }, string[]>(
-              `query($installationId: ID!, $fullName: String!) {
-                githubBranches(installationId: $installationId, fullName: $fullName)
-              }`,
-              { installationId: id, fullName },
-              (d) => d.githubBranches,
-            )
-          : await gqlAction<{ gitBranches: string[] }, string[]>(
-              `query($connectionId: ID!, $fullName: String!) {
-                gitBranches(connectionId: $connectionId, fullName: $fullName)
-              }`,
-              { connectionId: id, fullName },
-              (d) => d.gitBranches,
-            );
+      const res = await gqlAction<{ gitBranches: string[] }, string[]>(
+        `query($connectionId: ID!, $fullName: String!) {
+          gitBranches(connectionId: $connectionId, fullName: $fullName)
+        }`,
+        { connectionId: id, fullName },
+        (d) => d.gitBranches,
+      );
       return res.ok && res.data ? res.data : [];
     },
     [],
@@ -162,26 +145,15 @@ export function RepoBrowser({
       setBranches([]);
       setBranch("");
       setUnreachable(null);
-      const res =
-        kindRef.current === "github"
-          ? await gqlAction<{ githubRepos: RepoSummary[] }, RepoSummary[]>(
-              `query($installationId: ID!) {
-                githubRepos(installationId: $installationId) {
-                  fullName name private defaultBranch url updatedAt
-                }
-              }`,
-              { installationId: id },
-              (d) => d.githubRepos,
-            )
-          : await gqlAction<{ gitRepos: RepoSummary[] }, RepoSummary[]>(
-              `query($connectionId: ID!) {
-                gitRepos(connectionId: $connectionId) {
-                  fullName name private defaultBranch url updatedAt
-                }
-              }`,
-              { connectionId: id },
-              (d) => d.gitRepos,
-            );
+      const res = await gqlAction<{ gitRepos: RepoSummary[] }, RepoSummary[]>(
+        `query($connectionId: ID!) {
+          gitRepos(connectionId: $connectionId) {
+            fullName name private defaultBranch url updatedAt
+          }
+        }`,
+        { connectionId: id },
+        (d) => d.gitRepos,
+      );
       setLoadingRepos(false);
       setLoadedOnce(true);
       noteWait(res.ok ? null : res);

@@ -282,7 +282,6 @@ export function GitSourcePicker({
 
       {active?.hasApi ? (
         <RepoBrowser
-          kind="connection"
           sourceId={active.id}
           initial={
             initial?.repo

@@ -4,7 +4,11 @@ import { and, count, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { gitConnections as gitConnectionsTable } from "../db/schema/control-plane/integrations";
+import {
+  gitConnections as gitConnectionsTable,
+  githubInstallation as githubInstallationTable,
+} from "../db/schema/control-plane/integrations";
+import { listInstallationRepos, listRepoBranches } from "../github/app";
 import { getCurrentUser } from "../auth/current-user";
 import { decryptSecret, decryptSecretOrThrow, encryptSecret } from "../crypto";
 import { newId, nowIso } from "../ids";
@@ -411,10 +415,22 @@ export async function probeCredential(
   }
 }
 
+// A GitHub installation is a git connection too: its own app token lists it.
+async function isGithubInstallation(id: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: githubInstallationTable.id })
+    .from(githubInstallationTable)
+    .where(eq(githubInstallationTable.id, id))
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function listGitRepos(
   connectionId: string,
 ): Promise<RepoSummary[]> {
   await requireTeamWide("the team's git repositories");
+  if (await isGithubInstallation(connectionId))
+    return listInstallationRepos(connectionId);
   const cred = await requireOwnCredential(connectionId);
   const api = providerFor(cred.provider).api;
   if (!api) return [];
@@ -426,6 +442,8 @@ export async function listGitBranches(
   fullName: string,
 ): Promise<string[]> {
   await requireTeamWide("the team's git repositories");
+  if (await isGithubInstallation(connectionId))
+    return listRepoBranches(connectionId, fullName);
   const cred = await requireOwnCredential(connectionId);
   const api = providerFor(cred.provider).api;
   if (!api) return [];

@@ -19,11 +19,7 @@ import {
 } from "@/lib/data/apps/build-settings";
 import { createApp } from "@/lib/data/apps/create";
 import { reorderApps } from "@/lib/data/apps/listing";
-import {
-  findAppLogo,
-  updateAppLogo,
-  redetectAppLogo,
-} from "@/lib/data/apps/logo";
+import { findAppLogo, updateAppLogo } from "@/lib/data/apps/logo";
 import { setAppPorts } from "@/lib/data/apps/ports";
 import {
   updateAppResources,
@@ -483,19 +479,8 @@ builder.mutationFields((t) => ({
   findAppLogo: t.string({
     authScopes: { capability: "configure_apps" },
     description:
-      "Detect a favicon from the app's own files like detectAppLogo, and return it without saving it. Errors if none is found.",
+      "Detect a favicon from the app's own files - its git repo, its uploaded archive, or (for a compose stack) its files on its server - and return it without saving it: updateAppLogo saves it. Errors if none is found.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => findAppLogo(id),
-  }),
-  detectAppLogo: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Auto-detect a favicon from the app's own files - its GitHub repo, its uploaded archive, or (for a compose stack) its files dir on its server, and set it as the logo. Errors if none is found.",
-    args: { id: t.arg.id({ required: true }) },
-    resolve: async (_r, { id }) => {
-      await redetectAppLogo(id);
-      return reloadApp(id);
-    },
   }),
 }));

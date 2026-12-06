@@ -21,6 +21,7 @@ import {
 import { POST } from "../../app/api/github/webhook/route";
 import { runWithIdentity } from "../auth/request-context";
 import { listInstallationRepos, listRepoBranches } from "./app";
+import { listGitBranches, listGitRepos } from "../data/git-connections";
 
 let db: TestDb;
 let pg: PGlite;
@@ -122,7 +123,7 @@ test("the App's OWN installation still deploys", async () => {
   assert.equal(rows[0].appId, "prj_victim");
 });
 
-// `githubRepos` is loggedIn-only, so the team check has to live in the data layer.
+// `gitRepos` is loggedIn-only, so the team check has to live in the data layer.
 test("listing repos/branches refuses another team's installation id (IDOR)", async () => {
   await runWithIdentity({ userId: "u_attacker", teamId: TEAM_B }, async () => {
     await assert.rejects(
@@ -131,6 +132,14 @@ test("listing repos/branches refuses another team's installation id (IDOR)", asy
     );
     await assert.rejects(
       () => listRepoBranches("ghi_victim", "victimorg/private-app"),
+      /installation not found/i,
+    );
+    await assert.rejects(
+      () => listGitRepos("ghi_victim"),
+      /installation not found/i,
+    );
+    await assert.rejects(
+      () => listGitBranches("ghi_victim", "victimorg/private-app"),
       /installation not found/i,
     );
   });

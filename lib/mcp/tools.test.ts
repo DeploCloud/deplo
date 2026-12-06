@@ -314,8 +314,6 @@ test("an argument combination that lights no branch is refused", () => {
       { appId: "prj_1", folderId: "f", projectId: "p" },
       /not several/,
     ],
-    ["list_repos", { repo: "acme/site" }, /exactly one/],
-    ["list_repos", { installationId: "i", connectionId: "c" }, /exactly one/],
     ["set_backup_schedule", { name: "nightly" }, /needs name, destinationId/],
     ["set_basic_auth_user", { password: "x" }, /needs appId and username/],
     ["cancel_deployments", {}, /all: true for every one in the team/],
@@ -390,8 +388,6 @@ test("every branch of a merged tool coerces its variables", async () => {
         schedule: "0 3 * * *",
       },
     ],
-    ["list_repos", { installationId: "i" }],
-    ["list_repos", { installationId: "i", repo: "acme/site" }],
     ["list_repos", { connectionId: "c" }],
     ["list_repos", { connectionId: "c", repo: "acme/site" }],
     [

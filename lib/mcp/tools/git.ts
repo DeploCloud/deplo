@@ -14,11 +14,12 @@ export const GIT: McpToolDef[] = [
     input: z.object({}),
     query: /* GraphQL */ `
       query McpGitSources {
-        githubInstallations {
-          id
-          installationId
-          accountLogin
-          accountType
+        githubApps {
+          installations {
+            id
+            accountLogin
+            accountType
+          }
         }
         gitConnections {
           id
@@ -42,63 +43,37 @@ export const GIT: McpToolDef[] = [
     readOnly: true,
     idempotent: true,
     input: z.object({
-      installationId: z
-        .string()
-        .optional()
-        .describe("A GitHub installation, from list_git_sources."),
       connectionId: z
         .string()
-        .optional()
-        .describe("A non-GitHub git connection, from list_git_sources."),
+        .describe(
+          "A git connection or a GitHub installation, from list_git_sources.",
+        ),
       repo: z
         .string()
         .optional()
         .describe("owner/name. Given, this lists branches instead of repos."),
     }),
-    variables: (a) => {
-      if (Boolean(a.installationId) === Boolean(a.connectionId))
-        throw new Error(
-          "Pass exactly one of installationId or connectionId; see list_git_sources.",
-        );
-      const github = Boolean(a.installationId);
-      const branches = Boolean(a.repo);
-      return {
-        installationId: a.installationId ?? "",
-        connectionId: a.connectionId ?? "",
-        repo: a.repo ?? "",
-        isGithubRepos: github && !branches,
-        isGithubBranches: github && branches,
-        isGitRepos: !github && !branches,
-        isGitBranches: !github && branches,
-      };
-    },
+    variables: (a) => ({
+      connectionId: a.connectionId,
+      repo: a.repo ?? "",
+      isRepos: !a.repo,
+      isBranches: Boolean(a.repo),
+    }),
     query: /* GraphQL */ `
       query McpRepos(
-        $installationId: ID!
         $connectionId: ID!
         $repo: String!
-        $isGithubRepos: Boolean!
-        $isGithubBranches: Boolean!
-        $isGitRepos: Boolean!
-        $isGitBranches: Boolean!
+        $isRepos: Boolean!
+        $isBranches: Boolean!
       ) {
-        githubRepos(installationId: $installationId)
-          @include(if: $isGithubRepos) {
-          fullName
-          defaultBranch
-          private
-          updatedAt
-        }
-        githubBranches(installationId: $installationId, fullName: $repo)
-          @include(if: $isGithubBranches)
-        gitRepos(connectionId: $connectionId) @include(if: $isGitRepos) {
+        gitRepos(connectionId: $connectionId) @include(if: $isRepos) {
           fullName
           defaultBranch
           private
           updatedAt
         }
         gitBranches(connectionId: $connectionId, fullName: $repo)
-          @include(if: $isGitBranches)
+          @include(if: $isBranches)
       }
     `,
   }),

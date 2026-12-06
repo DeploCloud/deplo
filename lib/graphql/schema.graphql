@@ -3206,16 +3206,6 @@ type GithubPullRequest {
   updatedAt: String
 }
 
-"""A repository the installation can list and clone."""
-type GithubRepo {
-  defaultBranch: String
-  fullName: String
-  name: String
-  private: Boolean
-  updatedAt: String
-  url: String
-}
-
 """A registered user in the instance-wide Users list (no email exposed)."""
 type GlobalUser {
   avatarColor: String
@@ -4329,11 +4319,6 @@ type Mutation {
   destroyPreview(id: ID!): Boolean
 
   """
-  Auto-detect a favicon from the app's own files - its GitHub repo, its uploaded archive, or (for a compose stack) its files dir on its server, and set it as the logo. Errors if none is found.
-  """
-  detectAppLogo(id: ID!): App
-
-  """
   Stop serving the panel through its Cloudflare Tunnel. The panel moves to `url`, or to its backup address when none is given, and the move is undone if that address does not answer. Deplo then deletes the tunnel and its DNS record in Cloudflare; what it could not delete comes back as `warning`.
   """
   disablePanelTunnel(url: String): PanelTunnel
@@ -4389,7 +4374,7 @@ type Mutation {
   execDatabaseConsole(input: ExecDatabaseConsoleInput!): ExecResult
 
   """
-  Detect a favicon from the app's own files like detectAppLogo, and return it without saving it. Errors if none is found.
+  Detect a favicon from the app's own files - its git repo, its uploaded archive, or (for a compose stack) its files on its server - and return it without saving it: updateAppLogo saves it. Errors if none is found.
   """
   findAppLogo(id: ID!): String
 
@@ -6140,8 +6125,14 @@ type Query {
   """All folders in the active team, in display order."""
   folders: [Folder!]
 
-  """Branch names of a repository a git connection can reach."""
-  gitBranches(connectionId: ID!, fullName: String!): [String!]
+  """
+  Branch names of a repository a git connection or a GitHub installation can reach.
+  """
+  gitBranches(
+    """A git connection's id, or a GitHub installation's."""
+    connectionId: ID!
+    fullName: String!
+  ): [String!]
 
   """The active team's git connections, newest first."""
   gitConnections: [GitConnection!]
@@ -6151,20 +6142,16 @@ type Query {
   """
   gitProviders: [GitProvider!]
 
-  """Repositories a git connection can reach. Empty for plain git."""
-  gitRepos(connectionId: ID!): [GitRepoSummary!]
+  """
+  Repositories a git connection or a GitHub installation can reach. Empty for plain git.
+  """
+  gitRepos(
+    """A git connection's id, or a GitHub installation's."""
+    connectionId: ID!
+  ): [GitRepoSummary!]
 
   """Connected GitHub Apps in the active team."""
   githubApps: [GithubApp!]
-
-  """Branch names for a repo accessible to an installation."""
-  githubBranches(fullName: String!, installationId: ID!): [String!]
-
-  """Installations of the active team's connected Apps."""
-  githubInstallations: [GithubInstallation!]
-
-  """Repositories accessible to a GitHub App installation."""
-  githubRepos(installationId: ID!): [GithubRepo!]
 
   """
   Where to send a person to sign in to GitHub, so Deplo can create a repository in their personal account.

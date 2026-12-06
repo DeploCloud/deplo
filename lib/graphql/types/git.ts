@@ -135,8 +135,13 @@ builder.queryFields((t) => ({
     type: [GitRepoSummaryRef],
     authScopes: { loggedIn: true },
     description:
-      "Repositories a git connection can reach. Empty for plain git.",
-    args: { connectionId: t.arg.id({ required: true }) },
+      "Repositories a git connection or a GitHub installation can reach. Empty for plain git.",
+    args: {
+      connectionId: t.arg.id({
+        required: true,
+        description: "A git connection's id, or a GitHub installation's.",
+      }),
+    },
     resolve: async (_r, { connectionId }) => {
       await assertUser();
       return listGitRepos(connectionId);
@@ -145,9 +150,13 @@ builder.queryFields((t) => ({
   gitBranches: t.field({
     type: ["String"],
     authScopes: { loggedIn: true },
-    description: "Branch names of a repository a git connection can reach.",
+    description:
+      "Branch names of a repository a git connection or a GitHub installation can reach.",
     args: {
-      connectionId: t.arg.id({ required: true }),
+      connectionId: t.arg.id({
+        required: true,
+        description: "A git connection's id, or a GitHub installation's.",
+      }),
       fullName: t.arg.string({ required: true }),
     },
     resolve: async (_r, { connectionId, fullName }) => {

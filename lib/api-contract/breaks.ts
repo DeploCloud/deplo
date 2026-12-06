@@ -35,6 +35,8 @@ const LABELS = "A list of labels, like the field that reads them back.";
 const IDS = "Every id is an `ID`, so one variable type fits every id argument.";
 const APP_ID =
   "A mutation that acts on an App takes `id`, like every other App mutation.";
+const ONE_WAY =
+  "One way to do it: GitHub installations list through `gitRepos`, a logo is found with `findAppLogo` and saved with `updateAppLogo`.";
 const DATES =
   "Every date is an ISO 8601 string; the `DateTime` scalar no field used went with it.";
 
@@ -277,12 +279,12 @@ export const BREAKS: Record<string, string> = {
   "A required argument Mutation.transferAppToTeam(id:) was added.": APP_ID,
   "A required argument Mutation.writeAppFile(id:) was added.": APP_ID,
   "Argument Mutation.addBasicAuthUser(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Mutation.addDomain(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Mutation.addEnv(appId:) was removed.": APP_ID,
   "Argument Mutation.authorizeMcpClient(appIds:) has changed type from [String!] to [ID!].":
-    APP_ID,
+    IDS,
   "Argument Mutation.authorizeMcpClient(clientId:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.authorizeMcpClient(expectedTeamId:) has changed type from String to ID.":
@@ -308,11 +310,11 @@ export const BREAKS: Record<string, string> = {
   "Argument Mutation.clearAppBuildCache(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.connectDatabase(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Mutation.connectDatabase(databaseId:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.createDatabaseForApp(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Mutation.deleteApp(id:) has changed type from String! to ID!.": IDS,
   "Argument Mutation.deleteBackupArtifacts(targetId:) has changed type from String! to ID!.":
     IDS,
@@ -339,10 +341,8 @@ export const BREAKS: Record<string, string> = {
     IDS,
   "Argument Mutation.destinationRecoveryKey(id:) has changed type from String! to ID!.":
     IDS,
-  "Argument Mutation.detectAppLogo(id:) has changed type from String! to ID!.":
-    IDS,
   "Argument Mutation.disconnectDatabase(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Mutation.disconnectDatabase(databaseId:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.disconnectDatabaseFromAllApps(databaseId:) has changed type from String! to ID!.":
@@ -555,7 +555,7 @@ export const BREAKS: Record<string, string> = {
   "Argument Mutation.setServerTimezone(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.setSharedVarAppLink(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Mutation.setSharedVarAppLink(varId:) has changed type from String! to ID!.":
     IDS,
   "Argument Mutation.setSharedVarNote(id:) has changed type from String! to ID!.":
@@ -630,31 +630,30 @@ export const BREAKS: Record<string, string> = {
     IDS,
   "Argument Mutation.writeAppFile(appId:) was removed.": APP_ID,
   "Argument Query.appDatabaseOptions(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.appMetrics(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.appMetricsHistory(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.appMetricsMarkers(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.appNewDatabase(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.appRuntime(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.appStorageFile(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.appTransferInfo(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.backupArtifactCount(targetId:) has changed type from String! to ID!.":
     IDS,
-  "Argument Query.backupRuns(appId:) has changed type from String to ID.":
-    APP_ID,
+  "Argument Query.backupRuns(appId:) has changed type from String to ID.": IDS,
   "Argument Query.backupRuns(databaseId:) has changed type from String to ID.":
     IDS,
   "Argument Query.basicAuthUsers(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.consoleInfo(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.databaseAppLinks(databaseId:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.databaseConsoleInfo(databaseId:) has changed type from String! to ID!.":
@@ -681,28 +680,22 @@ export const BREAKS: Record<string, string> = {
   "Argument Query.deploMoveStatus(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.deployment(id:) has changed type from String! to ID!.": IDS,
-  "Argument Query.deployments(appId:) has changed type from String to ID.":
-    APP_ID,
+  "Argument Query.deployments(appId:) has changed type from String to ID.": IDS,
   "Argument Query.destinationRemovalImpact(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.destinationTestReport(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.detectRepoFramework(installationId:) has changed type from String to ID.":
     IDS,
-  "Argument Query.domains(appId:) has changed type from String to ID.": APP_ID,
-  "Argument Query.env(appId:) has changed type from String! to ID!.": APP_ID,
+  "Argument Query.domains(appId:) has changed type from String to ID.": IDS,
+  "Argument Query.env(appId:) has changed type from String! to ID!.": IDS,
   "Argument Query.gitBranches(connectionId:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Query.githubBranches(installationId:) has changed type from String! to ID!.":
-    IDS,
-  "Argument Query.githubRepos(installationId:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.githubSignInUrl(installationId:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.gitRepos(connectionId:) has changed type from String! to ID!.":
     IDS,
-  "Argument Query.logsInfo(appId:) has changed type from String! to ID!.":
-    APP_ID,
+  "Argument Query.logsInfo(appId:) has changed type from String! to ID!.": IDS,
   "Argument Query.mcpConnected(tokenId:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.migrationRun(id:) has changed type from String! to ID!.": IDS,
@@ -720,7 +713,7 @@ export const BREAKS: Record<string, string> = {
   "Argument Query.serverWorkloads(id:) has changed type from String! to ID!.":
     IDS,
   "Argument Query.sharedVarsForApp(appId:) has changed type from String! to ID!.":
-    APP_ID,
+    IDS,
   "Argument Query.userDetail(userId:) has changed type from String! to ID!.":
     IDS,
   "Argument Subscription.databasesStatus(ids:) has changed type from [String!]! to [ID!]!.":
@@ -731,7 +724,7 @@ export const BREAKS: Record<string, string> = {
   "Field AddMemberInput.roleId changed type from String to ID.": IDS,
   "Field AddMemberInput.userId changed type from String! to ID!.": IDS,
   "Field AddServerInput.teamIds changed type from [String!] to [ID!].": IDS,
-  "Field ApiToken.appIds changed type from [String!] to [ID!].": APP_ID,
+  "Field ApiToken.appIds changed type from [String!] to [ID!].": IDS,
   "Field ApiToken.folderIds changed type from [String!] to [ID!].": IDS,
   "Field ApiToken.projectIds changed type from [String!] to [ID!].": IDS,
   "Field ApiToken.teamIds changed type from [String!] to [ID!].": IDS,
@@ -741,7 +734,7 @@ export const BREAKS: Record<string, string> = {
     IDS,
   "Field Certificate.id changed type from String to ID.": IDS,
   "Field Certificate.teamIds changed type from [String!] to [ID!].": IDS,
-  "Field CertificateUse.appId changed type from String to ID.": APP_ID,
+  "Field CertificateUse.appId changed type from String to ID.": IDS,
   "Field CloneDestination.connectionId changed type from String to ID.": IDS,
   "Field CloneDestination.installationId changed type from String to ID.": IDS,
   "Field CloneDestination.ownerId changed type from String to ID.": IDS,
@@ -772,12 +765,12 @@ export const BREAKS: Record<string, string> = {
   "Field CreateAppInput.serverId changed type from String to ID.": IDS,
   "Field CreateAppInput.sharedVarIds changed type from [String!] to [ID!].":
     IDS,
-  "Field CreateBackupInput.appId changed type from String to ID.": APP_ID,
+  "Field CreateBackupInput.appId changed type from String to ID.": IDS,
   "Field CreateBackupInput.databaseId changed type from String to ID.": IDS,
   "Field CreateBackupInput.destinationId changed type from String! to ID!.":
     IDS,
   "Field CreateDestinationInput.serverId changed type from String to ID.": IDS,
-  "Field CreateTokenInput.appIds changed type from [String!] to [ID!].": APP_ID,
+  "Field CreateTokenInput.appIds changed type from [String!] to [ID!].": IDS,
   "Field CreateTokenInput.folderIds changed type from [String!] to [ID!].": IDS,
   "Field CreateTokenInput.projectIds changed type from [String!] to [ID!].":
     IDS,
@@ -791,7 +784,7 @@ export const BREAKS: Record<string, string> = {
   "Field DeploMoveStatus.id changed type from String to ID.": IDS,
   "Field DeploMoveTargetServer.id changed type from String to ID.": IDS,
   "Field DeploMoveWorkload.id changed type from String to ID.": IDS,
-  "Field ExecConsoleInput.appId changed type from String! to ID!.": APP_ID,
+  "Field ExecConsoleInput.appId changed type from String! to ID!.": IDS,
   "Field ExecDatabaseConsoleInput.databaseId changed type from String! to ID!.":
     IDS,
   "Field GitProvider.id changed type from String to ID.": IDS,
@@ -836,17 +829,16 @@ export const BREAKS: Record<string, string> = {
   "Field RecognizedFramework.id changed type from String to ID.": IDS,
   "Field RegistrationTeamAssignmentInput.teamId changed type from String! to ID!.":
     IDS,
-  "Field RoleScope.appIds changed type from [String!] to [ID!].": APP_ID,
+  "Field RoleScope.appIds changed type from [String!] to [ID!].": IDS,
   "Field RoleScope.environmentIds changed type from [String!] to [ID!].": IDS,
   "Field RoleScope.folderIds changed type from [String!] to [ID!].": IDS,
-  "Field RoleScopeInput.appIds changed type from [String!] to [ID!].": APP_ID,
+  "Field RoleScopeInput.appIds changed type from [String!] to [ID!].": IDS,
   "Field RoleScopeInput.environmentIds changed type from [String!] to [ID!].":
     IDS,
   "Field RoleScopeInput.folderIds changed type from [String!] to [ID!].": IDS,
   "Field RoleScopeInput.projectIds changed type from [String!] to [ID!].": IDS,
   "Field RoleScope.projectIds changed type from [String!] to [ID!].": IDS,
-  "Field SaveSharedVarInput.appIds changed type from [String!] to [ID!].":
-    APP_ID,
+  "Field SaveSharedVarInput.appIds changed type from [String!] to [ID!].": IDS,
   "Field SaveSharedVarInput.id changed type from String to ID.": IDS,
   "Field SecurityUpdate.vulnId changed type from String to ID.": IDS,
   "Field ServerDiskUsage.measuredAt changed type from Float to String.": DATES,
@@ -860,7 +852,7 @@ export const BREAKS: Record<string, string> = {
   "Field SetUserTeamAccessInput.roleId changed type from String! to ID!.": IDS,
   "Field SetUserTeamAccessInput.teamId changed type from String! to ID!.": IDS,
   "Field SetUserTeamAccessInput.userId changed type from String! to ID!.": IDS,
-  "Field ShellLabelInput.appId changed type from String! to ID!.": APP_ID,
+  "Field ShellLabelInput.appId changed type from String! to ID!.": IDS,
   "Field SourceMove.id changed type from String to ID.": IDS,
   "Field Takeover.runId changed type from String to ID.": IDS,
   "Field UpdateBackupInput.destinationId changed type from String! to ID!.":
@@ -869,17 +861,24 @@ export const BREAKS: Record<string, string> = {
   "Field UpdateMemberInput.userId changed type from String! to ID!.": IDS,
   "Field UpdateRoleInput.id changed type from String! to ID!.": IDS,
   "Field UpdateSourceInput.serverId changed type from String to ID.": IDS,
-  "Field UpdateTokenInput.appIds changed type from [String!] to [ID!].": APP_ID,
+  "Field UpdateTokenInput.appIds changed type from [String!] to [ID!].": IDS,
   "Field UpdateTokenInput.folderIds changed type from [String!] to [ID!].": IDS,
   "Field UpdateTokenInput.id changed type from String! to ID!.": IDS,
   "Field UpdateTokenInput.projectIds changed type from [String!] to [ID!].":
     IDS,
   "Field UpdateTokenInput.teamIds changed type from [String!] to [ID!].": IDS,
   "Field UpdateUserAdminInput.userId changed type from String! to ID!.": IDS,
-  "Field UpsertEnvInput.appId changed type from String! to ID!.": APP_ID,
+  "Field UpsertEnvInput.appId changed type from String! to ID!.": IDS,
   "Field UsageReportPreview.instanceId changed type from String to ID.": IDS,
   "Field UserTeamInput.roleId changed type from String to ID.": IDS,
   "Field UserTeamInput.teamId changed type from String! to ID!.": IDS,
   "Field UserTeamInput.userId changed type from String! to ID!.": IDS,
   "Field VolumeInput.id changed type from String to ID.": IDS,
+  "GithubRepo was removed.": ONE_WAY,
+  "Field Mutation.detectAppLogo was removed.": ONE_WAY,
+  "Field Query.githubBranches was removed.": ONE_WAY,
+  "Field Query.githubInstallations was removed.": ONE_WAY,
+  "Field Query.githubRepos was removed.": ONE_WAY,
+  "MCP tool list_repos input connectionId became required.": ONE_WAY,
+  "MCP tool list_repos input installationId was removed.": ONE_WAY,
 };
