@@ -71,6 +71,12 @@ describe("database auto-link", () => {
         { id: USER_1, teamId: TEAM_A, role: "owner" },
         { id: "user_2", teamId: TEAM_B, role: "owner" },
         { id: VIEWER, teamId: TEAM_A, role: "member", capabilities: ["view"] },
+        {
+          id: "user_env",
+          teamId: TEAM_A,
+          role: "member",
+          capabilities: ["view", "manage_env"],
+        },
       ],
     });
     await seedServer(db);
@@ -374,6 +380,24 @@ describe("database auto-link", () => {
       assert.equal((await appEnv("prj_hub", "preview")).DATABASE_URL, fresh);
       assert.equal((await listEnv("prj_hub"))[0].value, fresh);
     });
+  });
+
+  test("the new password stays out of the list without reveal_secrets", async () => {
+    await asOwner(() =>
+      upsertEnv({
+        appId: "prj_hub",
+        key: "DATABASE_URL",
+        value: HUB,
+        type: "plain",
+      }),
+    );
+    await stored("db_hub", "postgres://app:n3w@db-ia-hub:5432/db-ia-hub");
+    const [v] = await runWithIdentity(
+      { userId: "user_env", teamId: TEAM_A },
+      () => listEnv("prj_hub"),
+    );
+    assert.equal(v.value, HUB, "what was pasted, not the rotated password");
+    assert.equal(v.connected, true);
   });
 
   test("typing another value disconnects it, typing the string again reconnects it", async () => {

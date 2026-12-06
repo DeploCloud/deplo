@@ -82,10 +82,13 @@ export async function listEnv(appId: string): Promise<EnvVarDTO[]> {
   const vars = (await loadEnvVarsForApp(appId)).sort((a, b) =>
     a.key.localeCompare(b.key),
   );
-  const [authors, refs] = await Promise.all([
+  const [authors, refs, canReveal] = await Promise.all([
     loadUserIdentities(authorIds(vars)),
     envDatabaseRefs(appId, vars),
+    hasAppCapability(appId, "reveal_secrets"),
   ]);
+  // The live string carries the database's current password, so it is a reveal.
+  if (!canReveal) refs.live.clear();
   return vars.map((e) => toDTO(e, authors, refs));
 }
 
