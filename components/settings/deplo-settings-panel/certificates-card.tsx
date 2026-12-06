@@ -37,8 +37,10 @@ const ACCOUNT_FIELDS =
 
 export function CertificateEmailItem({
   onEmail,
+  control,
 }: {
   onEmail: (email: string | null) => void;
+  control?: React.ReactNode;
 }) {
   const [accounts, setAccounts] = React.useState<CertificateAccount[] | null>(
     null,
@@ -133,6 +135,7 @@ export function CertificateEmailItem({
         changed={dirty}
         info="Let's Encrypt sends expiry and revocation notices here, on every server, so use an address somebody reads."
         docs="panel.certEmail"
+        control={control}
       >
         <Input
           id="acme-email"

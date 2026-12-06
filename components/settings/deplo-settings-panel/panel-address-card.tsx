@@ -34,10 +34,12 @@ export function PanelAddressItem({
   settings,
   cert,
   onDns,
+  control,
 }: {
   settings: InstanceSettings;
   cert: PanelHttps | null;
   onDns: (dns: PanelDns) => void;
+  control?: React.ReactNode;
 }) {
   const current = settings.storedPanelUrl ?? settings.panelUrl;
   const routed = cert && !cert.unavailable ? cert : null;
@@ -88,6 +90,7 @@ export function PanelAddressItem({
       changed={draft.dirty}
       info="Install commands, deploy hooks and invite links are built from this address. Point its DNS at this server first."
       docs="panel.address"
+      control={control}
       badge={
         settings.panelUrlSource !== "stored" && (
           <Badge variant="muted">{SOURCE_LABEL[settings.panelUrlSource]}</Badge>

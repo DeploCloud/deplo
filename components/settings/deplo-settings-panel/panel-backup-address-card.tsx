@@ -79,7 +79,10 @@ export function PanelBackupAddressCard({
       }
     >
       {url && (
+        // As wide as the address in full, never wider than the row: the font sets what 1ch is.
         <RevealChip
+          className="max-w-full font-mono text-xs"
+          style={{ width: `calc(${url.length}ch + 4.5rem)` }}
           value={url}
           revealed={revealed}
           onToggle={() => setRevealed((v) => !v)}
