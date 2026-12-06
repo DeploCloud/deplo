@@ -122,6 +122,10 @@ function gateOf(field: GraphQLField<unknown, unknown>): Gate {
   return { kind: "none" };
 }
 
+// An optional teamId names another team, the instance-admin door the persona tests cover.
+const activeTeam = (a: { name: string; type: GraphQLInputType }) =>
+  a.name !== "teamId" || isNonNullType(a.type);
+
 function inputLiteral(type: GraphQLInputType, depth = 0): string {
   if (isNonNullType(type)) return inputLiteral(type.ofType, depth);
   if (isListType(type)) return `[${inputLiteral(type.ofType, depth)}]`;
@@ -145,6 +149,7 @@ function inputLiteral(type: GraphQLInputType, depth = 0): string {
   if (isInputObjectType(type)) {
     if (depth > 3) return "{}";
     return `{${Object.values(type.getFields())
+      .filter(activeTeam)
       .map((f) => `${f.name}: ${inputLiteral(f.type, depth + 1)}`)
       .join(", ")}}`;
   }
@@ -162,8 +167,9 @@ function documentFor(
   kind: Endpoint["kind"],
   field: GraphQLField<unknown, unknown>,
 ): string {
-  const args = field.args.length
-    ? `(${field.args.map((a) => `${a.name}: ${inputLiteral(a.type)}`).join(", ")})`
+  const given = field.args.filter(activeTeam);
+  const args = given.length
+    ? `(${given.map((a) => `${a.name}: ${inputLiteral(a.type)}`).join(", ")})`
     : "";
   return `${kind} { ${field.name}${args}${selectionFor(field.type)} }`;
 }
