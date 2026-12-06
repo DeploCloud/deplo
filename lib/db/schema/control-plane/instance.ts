@@ -140,3 +140,10 @@ export const rateLimits = pgTable(
   },
   (t) => [index("rate_limits_reset_at_idx").on(t.resetAt)],
 );
+
+// One row per Extension an admin has switched; a key with no row is off. Catalog: lib/data/extensions.
+export const instanceExtensions = pgTable("instance_extensions", {
+  key: text("key").primaryKey(),
+  enabled: boolean("enabled").notNull(),
+  updatedAt: isoTimestamptz("updated_at").notNull(),
+});

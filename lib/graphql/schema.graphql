@@ -2833,6 +2833,25 @@ type ExecResult {
 }
 
 """
+An experimental feature an instance admin switches on for the whole instance. Off until switched.
+"""
+type Extension {
+  description: String
+  enabled: Boolean
+  key: String
+  label: String
+
+  """Why it cannot be turned off right now."""
+  lockedOn: String
+
+  """What stops working when it goes off while in use."""
+  offConsequence: String
+
+  """What uses it now, e.g. "2 apps"; null when nothing does."""
+  usage: String
+}
+
+"""
 An extra (non-primary) routed host: the compose service + port it targets, its hostname and the path it answers on. No hostname ⇒ one is generated. Registered as an auto Domain row at creation; the `domains` table is the sole routing source after.
 """
 input ExtraDomainInput {
@@ -4964,6 +4983,11 @@ type Mutation {
   setEnvironmentBranch(branch: String!, id: ID!): Boolean
 
   """
+  Turn an Extension on or off. Off is refused while something still needs it (`lockedOn`).
+  """
+  setExtension(enabled: Boolean!, key: String!): Extension
+
+  """
   Set a folder's accent colour (hex, e.g. #3b82f6), or clear it back to the default when color is omitted/null.
   """
   setFolderColor(color: String, id: ID!): Boolean
@@ -5894,6 +5918,9 @@ type Query {
 
   """The environments of a Project container, in display order."""
   environments(projectId: ID!): [Environment!]
+
+  """Every Extension this Deplo offers, with its switch."""
+  extensions: [Extension!]
 
   """
   The fleet's agent versions, and whether Deplo is still rolling an update out to them.
