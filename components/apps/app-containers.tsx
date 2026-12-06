@@ -17,7 +17,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { StatusDot } from "@/components/shared/status-badge";
+import { StatusDot, statusVariant } from "@/components/shared/status-badge";
 import { useAppCan } from "@/components/apps/app-capabilities";
 import { useAppRuntime } from "@/components/apps/use-app-runtime";
 import {
@@ -79,7 +79,11 @@ export function AppContainers({
             {!runtime.unreachable && counts.size > 0 && (
               <div className="flex flex-wrap gap-2 pt-2">
                 {[...counts].map(([state, { dot, n }]) => (
-                  <Badge key={state} variant="outline" className="gap-1.5">
+                  <Badge
+                    key={state}
+                    variant={statusVariant(dot)}
+                    className="gap-1.5"
+                  >
                     <StatusDot status={dot} className="size-2" />
                     {n} {state.toLowerCase()}
                   </Badge>

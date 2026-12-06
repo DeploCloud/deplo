@@ -60,9 +60,7 @@ export function DatabaseStatusBadge({
   pollMs?: number;
 }) {
   const { status: shown, detail } = useDisplayStatus(status, id, pollMs);
-  const badge = (
-    <StatusBadge status={shown} tinted labels={{ running: "Running" }} />
-  );
+  const badge = <StatusBadge status={shown} labels={{ running: "Running" }} />;
   return detail ? (
     <SimpleTooltip content={detail}>
       <span className="inline-flex">{badge}</span>

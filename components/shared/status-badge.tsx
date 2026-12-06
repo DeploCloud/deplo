@@ -95,6 +95,7 @@ const VARIANTS: Record<
   provisioning: "warning",
   pending: "warning",
   unverified: "warning",
+  blocked: "warning",
   cloudflare: "warning",
   warning: "warning",
   restarting: "warning",
@@ -152,25 +153,33 @@ const LABELS: Record<string, string> = {
   cloudflare: "Proxied",
 };
 
+export function statusVariant(status: string) {
+  return VARIANTS[status] ?? "muted";
+}
+
+export function statusLabel(status: string, labels?: Record<string, string>) {
+  return (
+    labels?.[status] ??
+    LABELS[status] ??
+    status.replace(/^\w/, (c) => c.toUpperCase())
+  );
+}
+
 export function StatusBadge({
   status,
-  tinted,
   labels,
 }: {
   status: AnyStatus;
-  tinted?: boolean;
   labels?: Record<string, string>;
 }) {
   const key = String(status);
-  const label =
-    labels?.[key] ?? LABELS[key] ?? key.replace(/^\w/, (c) => c.toUpperCase());
   return (
     <Badge
-      variant={tinted ? (VARIANTS[key] ?? "muted") : "outline"}
+      variant={statusVariant(key)}
       className={cn("gap-1.5 capitalize", PULSE.has(key) && "animate-pulse")}
     >
       <StatusDot status={status} />
-      {label}
+      {statusLabel(key, labels)}
     </Badge>
   );
 }

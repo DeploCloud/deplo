@@ -1,7 +1,7 @@
 import { MoreHorizontal, RotateCcwClock, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
-import { StatusBadge } from "@/components/shared/status-badge";
+import { StatusDot } from "@/components/shared/status-badge";
 import { titleClass } from "@/components/shared/page-header";
 import { cn } from "@/lib/utils";
 
@@ -54,8 +54,8 @@ export function AppHeaderSkeleton() {
       }
       name={<Bone>Loading app</Bone>}
       status={
-        <Bone box>
-          <StatusBadge status="active" tinted labels={{ active: "Online" }} />
+        <Bone box className="rounded-full">
+          <StatusDot status="active" />
         </Bone>
       }
       subtitle={

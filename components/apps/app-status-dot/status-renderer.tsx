@@ -1,6 +1,10 @@
 "use client";
 
-import { StatusBadge, StatusDot } from "@/components/shared/status-badge";
+import {
+  StatusBadge,
+  StatusDot,
+  statusLabel,
+} from "@/components/shared/status-badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { displayStatus, type DisplayStatus } from "@/lib/apps/display-status";
 import type { AppStatus } from "@/lib/types/app";
@@ -56,21 +60,24 @@ export function StatusIndicator({
   /** Replaces the status's own word: "Moving to eu-2 · 34 s", "Offline: no up-to-date copy". */
   label?: string | null;
 }) {
-  const indicator = badge ? (
-    <StatusBadge
-      status={status}
-      tinted
-      labels={{ active: "Online", ...(label ? { [status]: label } : {}) }}
-    />
-  ) : (
-    <StatusDot status={status} />
-  );
-  return detail ? (
-    <SimpleTooltip content={detail}>
-      <span className="inline-flex">{indicator}</span>
+  const labels = { active: "Online", ...(label ? { [status]: label } : {}) };
+  if (badge) {
+    const chip = <StatusBadge status={status} labels={labels} />;
+    return detail ? (
+      <SimpleTooltip content={detail}>
+        <span className="inline-flex">{chip}</span>
+      </SimpleTooltip>
+    ) : (
+      chip
+    );
+  }
+  const word = statusLabel(status, labels);
+  return (
+    <SimpleTooltip content={detail ? `${word} · ${detail}` : word}>
+      <span role="img" aria-label={word} className="inline-flex">
+        <StatusDot status={status} />
+      </span>
     </SimpleTooltip>
-  ) : (
-    indicator
   );
 }
 

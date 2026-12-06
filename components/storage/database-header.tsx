@@ -78,11 +78,7 @@ export function DatabaseHeader({
               <DatabaseStatusBadge id={db.id} status={db.status} />
             ) : (
               <Bone box>
-                <StatusBadge
-                  status="running"
-                  tinted
-                  labels={{ running: "Running" }}
-                />
+                <StatusBadge status="running" labels={{ running: "Running" }} />
               </Bone>
             )}
           </div>

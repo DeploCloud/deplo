@@ -98,7 +98,6 @@ export function DestinationCombobox({
               ) : (
                 <StatusBadge
                   status={status}
-                  tinted
                   labels={{ unverified: "Not tested" }}
                 />
               )}

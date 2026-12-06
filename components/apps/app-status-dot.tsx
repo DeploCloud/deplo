@@ -39,8 +39,3 @@ export function AppStatusDot({ status }: { status: AppStatus }) {
   const { status: shown, detail } = useDisplayStatus(status);
   return <StatusIndicator status={shown} detail={detail} badge={false} />;
 }
-
-export function AppStatusBadge({ status }: { status: AppStatus }) {
-  const { status: shown, detail } = useDisplayStatus(status);
-  return <StatusIndicator status={shown} detail={detail} badge />;
-}

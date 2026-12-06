@@ -18,7 +18,7 @@ import { RedeployButton } from "@/components/apps/redeploy-button";
 import { AppRollbackButton } from "@/components/apps/rollback-deployment";
 import { AppLifecycleButtons } from "@/components/apps/app-lifecycle";
 import { AppControls } from "@/components/apps/app-controls";
-import { AppStatusBadge } from "@/components/apps/app-status-dot";
+import { AppStatusDot } from "@/components/apps/app-status-dot";
 import { AppNavSync } from "@/components/apps/app-nav-sync";
 import { DetailFrame } from "@/components/layout/detail-frame";
 import {
@@ -120,7 +120,7 @@ export default async function AppLayout(
                   </LogoEditLink>
                 }
                 name={<AppTitle />}
-                status={<AppStatusBadge status={project.status} />}
+                status={<AppStatusDot status={project.status} />}
                 subtitle={
                   project.productionUrl ? (
                     <a
