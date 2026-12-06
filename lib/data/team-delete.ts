@@ -199,11 +199,58 @@ function announceLeftoverBackups(tag: string, left: BackupLeftover): void {
   });
 }
 
+/** What a team or user delete tears down; queued in the same transaction that drops the rows. */
+export function teardownEntries(plan: TeardownPlan): {
+  previews: TeardownEntry[];
+  stacks: TeardownEntry[];
+  dbs: TeardownEntry[];
+} {
+  const previews: TeardownEntry[] = (plan.previewStacks ?? []).map((p) => ({
+    serverId: p.serverId,
+    deployKey: p.deployKey,
+    projectLabel: p.id,
+    label: `the preview stack ${p.deployKey}`,
+    teamId: null,
+  }));
+  const stacks: TeardownEntry[] = plan.services.map((service) => ({
+    serverId: service.serverId,
+    deployKey: service.slug,
+    projectLabel: service.id,
+    label: service.slug,
+    teamId: null,
+  }));
+  const dbs: TeardownEntry[] = plan.databases.map((d) => ({
+    serverId: d.serverId,
+    deployKey: d.host,
+    projectLabel: d.id,
+    label: d.host,
+    teamId: null,
+  }));
+  return { previews, stacks, dbs };
+}
+
 export function teardownTeamResources(
   plan: TeardownPlan,
   tag = "team-delete",
 ): void {
   void (async () => {
+    const { previews, stacks, dbs } = teardownEntries(plan);
+
+    await mapLimit(previews, 4, async (e) => {
+      await teardownOrQueue(e).catch(() => false);
+    });
+    await mapLimit(stacks, 4, async (e) => {
+      await teardownOrQueue(e).catch(() => false);
+    });
+    await mapLimit(plan.services, 4, async (service) => {
+      await removeUploads(service.id).catch(() => {});
+    });
+    await mapLimit(dbs, 4, async (e) => {
+      await withKeyedLock(e.projectLabel, async () => {
+        await teardownOrQueue(e).catch(() => false);
+      });
+    });
+    // Backups last: a sweep can take minutes, and the stacks are what keeps serving.
     for (const left of plan.backupLeftovers ?? [])
       announceLeftoverBackups(tag, left);
     await mapLimit(plan.backupSweeps ?? [], 2, async (sweep) => {
@@ -235,44 +282,6 @@ export function teardownTeamResources(
           error: e instanceof Error ? e.message : String(e),
         });
       }
-    });
-
-    const previews: TeardownEntry[] = (plan.previewStacks ?? []).map((p) => ({
-      serverId: p.serverId,
-      deployKey: p.deployKey,
-      projectLabel: p.id,
-      label: `the preview stack ${p.deployKey}`,
-      teamId: null,
-    }));
-    const stacks: TeardownEntry[] = plan.services.map((service) => ({
-      serverId: service.serverId,
-      deployKey: service.slug,
-      projectLabel: service.id,
-      label: service.slug,
-      teamId: null,
-    }));
-    const dbs: TeardownEntry[] = plan.databases.map((d) => ({
-      serverId: d.serverId,
-      deployKey: d.host,
-      projectLabel: d.id,
-      label: d.host,
-      teamId: null,
-    }));
-    await enqueueTeardowns([...previews, ...stacks, ...dbs]);
-
-    await mapLimit(previews, 4, async (e) => {
-      await teardownOrQueue(e).catch(() => false);
-    });
-    await mapLimit(stacks, 4, async (e) => {
-      await teardownOrQueue(e).catch(() => false);
-    });
-    await mapLimit(plan.services, 4, async (service) => {
-      await removeUploads(service.id).catch(() => {});
-    });
-    await mapLimit(dbs, 4, async (e) => {
-      await withKeyedLock(e.projectLabel, async () => {
-        await teardownOrQueue(e).catch(() => false);
-      });
     });
   })().catch((e) =>
     console.warn(
@@ -344,16 +353,21 @@ export async function deleteTeam(teamId: string): Promise<void> {
       const heldDns = await takeAppDns(services.map((a) => a.id)).catch(
         () => [],
       );
-      await db.delete(teamsTable).where(eq(teamsTable.id, ctx.teamId));
-      void deleteReleasedDns(heldDns).catch(() => null);
-
-      return {
+      const plan: TeardownPlan = {
         services,
         previewStacks,
         databases,
         backupSweeps,
         backupLeftovers,
       };
+      // A restart after this commit still finds every stack: the queue drains them.
+      await db.transaction(async (tx) => {
+        const { previews, stacks, dbs } = teardownEntries(plan);
+        await enqueueTeardowns([...previews, ...stacks, ...dbs], tx);
+        await tx.delete(teamsTable).where(eq(teamsTable.id, ctx.teamId));
+      });
+      void deleteReleasedDns(heldDns).catch(() => null);
+      return plan;
     },
   );
   if (plan) teardownTeamResources(plan);

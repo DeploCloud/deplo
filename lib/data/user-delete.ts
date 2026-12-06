@@ -24,9 +24,11 @@ import { recordActivity } from "./activity";
 import { instanceOwnerUserId } from "./instance-owner";
 import {
   backupSweepsForTeam,
+  teardownEntries,
   teardownTeamResources,
   type TeardownPlan,
 } from "./team-delete";
+import { enqueueTeardowns } from "./teardown-queue";
 import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
 
@@ -469,6 +471,21 @@ export async function deleteUser(
           }))
         : [];
 
+      const plan: TeardownPlan = {
+        services: [...teamApps, ...looseApps.values()],
+        previewStacks,
+        databases: teamDatabases,
+        backupSweeps: deletedTeamIds.flatMap(
+          (id) => backups.get(id)?.sweeps ?? [],
+        ),
+        backupLeftovers: deletedTeamIds.flatMap(
+          (id) => backups.get(id)?.leftovers ?? [],
+        ),
+      };
+      // Queued with the delete: a restart after the commit still finds every stack.
+      const { previews, stacks, dbs } = teardownEntries(plan);
+      await enqueueTeardowns([...previews, ...stacks, ...dbs], tx);
+
       if (looseApps.size > 0)
         await tx
           .delete(appsTable)
@@ -508,17 +525,7 @@ export async function deleteUser(
           appsDeleted: teamApps.length + looseApps.size,
           databasesDeleted: teamDatabases.length,
         },
-        plan: {
-          services: [...teamApps, ...looseApps.values()],
-          previewStacks,
-          databases: teamDatabases,
-          backupSweeps: deletedTeamIds.flatMap(
-            (id) => backups.get(id)?.sweeps ?? [],
-          ),
-          backupLeftovers: deletedTeamIds.flatMap(
-            (id) => backups.get(id)?.leftovers ?? [],
-          ),
-        } satisfies TeardownPlan,
+        plan,
       };
     },
   );

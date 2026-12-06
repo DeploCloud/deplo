@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 
-import { getDb } from "../db/client";
+import { getDb, type DbTx, type DrizzleClient } from "../db/client";
 import { pendingTeardowns } from "../db/schema/control-plane/deployments";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { newId, nowIso } from "../ids";
@@ -74,12 +74,13 @@ export function nextTeardownAttempt(
 
 export async function enqueueTeardowns(
   entries: TeardownEntry[],
+  db: DrizzleClient | DbTx = getDb(),
 ): Promise<void> {
   if (entries.length === 0) return;
   const now = nowIso();
   const firstDrain = new Date(Date.now() + INLINE_GRACE_MS).toISOString();
   const insert = async () =>
-    getDb()
+    db
       .insert(pendingTeardowns)
       .values(
         entries.map((e) => ({

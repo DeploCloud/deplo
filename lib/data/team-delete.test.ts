@@ -288,3 +288,37 @@ test("a deleted team's stacks are queued for teardown, with no team left to name
     [null, null],
   );
 });
+
+// Queued in the same transaction as the delete: a team whose stacks cannot be recorded is not deleted.
+test("a team whose teardowns cannot be queued is kept", async () => {
+  await seedIdentity(db);
+  await addMembership(USER_1, TEAM_B);
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A, slug: "blink" });
+  const refuseInserts = (tx: object) =>
+    new Proxy(tx, {
+      get(t, p, r) {
+        if (p === "insert") throw new Error("pool exhausted");
+        return Reflect.get(t, p, r);
+      },
+    });
+  const failing = new Proxy(db as object, {
+    get(t, p, r) {
+      if (p === "transaction")
+        return (cb: (tx: object) => Promise<unknown>) =>
+          db.transaction((tx) => cb(refuseInserts(tx)));
+      return Reflect.get(t, p, r);
+    },
+  }) as TestDb;
+  __setTestDb(failing);
+  try {
+    await assert.rejects(
+      runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+        deleteTeam(TEAM_A),
+      ),
+      /pool exhausted/,
+    );
+  } finally {
+    __setTestDb(db);
+  }
+  assert.equal(await teamExists(TEAM_A), true);
+});
