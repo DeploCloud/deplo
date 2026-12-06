@@ -6,6 +6,7 @@ import path from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 
 import journal from "./migrations/meta/_journal.json";
+import previousStable from "./previous-stable.json";
 import { makeTestDb, type TestDb } from "./test-harness";
 
 let db: TestDb;
@@ -282,8 +283,9 @@ const snapshot = (tag: string): Snapshot["tables"] =>
     ),
   ).tables;
 
-// Deplo 0.8.4's last migration: the installer rolls a failed update back onto this database.
-const PREVIOUS_STABLE_LAST = "0291";
+// The last stable release's last migration: the installer rolls a failed update back onto this
+// database. `bun run api:snapshot` moves it at each stable release.
+const PREVIOUS_STABLE_LAST = previousStable.lastMigration;
 // Tables that release defines but only a Deplo move ever reads.
 const UNREAD_BY_PREVIOUS_STABLE = new Set([
   "docker_cleanup_excluded_servers",
@@ -321,4 +323,21 @@ test("schema: the previous stable release still reads and writes this database",
     if (tables.has(x.t) && !was.has(key) && x.nullable === "NO" && !x.def)
       broken.push(`${key} has no default`);
   assert.deepEqual(broken, []);
+});
+
+// A column only the previous stable still reads waits one release; after that a migration drops it.
+test("schema: a column nothing reads any more is dropped", async () => {
+  const r = await pg.query<{ t: string; c: string }>(
+    `select table_name t, column_name c from information_schema.columns
+     where table_schema = 'public'`,
+  );
+  const known = new Set<string>();
+  for (const tag of [PREVIOUS_STABLE_LAST, journal.entries.at(-1)!.tag])
+    for (const t of Object.values(snapshot(tag)))
+      for (const c of Object.keys(t.columns)) known.add(`${t.name}.${c}`);
+  const tables = new Set([...known].map((k) => k.split(".")[0]));
+  const leftover = r.rows
+    .filter((x) => tables.has(x.t) && !known.has(`${x.t}.${x.c}`))
+    .map((x) => `${x.t}.${x.c}`);
+  assert.deepEqual(leftover, [], "add a migration with DROP COLUMN IF EXISTS");
 });
