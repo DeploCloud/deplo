@@ -122,6 +122,11 @@ export function SidebarNav({
           {i > 0 && !rendered[i - 1]?.backLink && (
             <hr className="my-2 border-t border-sidebar-border" />
           )}
+          {section.title && (
+            <p className="px-3 pt-1 pb-1 text-xs whitespace-nowrap text-muted-foreground">
+              <NavLabel hidden={collapsed}>{section.title}</NavLabel>
+            </p>
+          )}
           {section.items.map((item) => {
             const active = isActive(item.href, item.exact);
             const Icon = item.icon;

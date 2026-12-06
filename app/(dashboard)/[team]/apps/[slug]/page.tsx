@@ -11,6 +11,7 @@ import { ProductionDeploymentCard } from "@/components/apps/production-deploymen
 import { RepoLinkNotice } from "@/components/apps/repo-link-notice";
 import { repoCredentialMissing } from "@/lib/utils";
 import { RecentDeployments } from "@/components/apps/recent-deployments";
+import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
 
 export default async function AppOverview(
   props: PageProps<"/[team]/apps/[slug]">,
@@ -22,8 +23,9 @@ export default async function AppOverview(
   const deployments = await listDeployments({ appId: project.id });
   const canDeploy = await hasAppCapability(project.id, "deploy_apps");
   const prod =
-    deployments.find((d) => d.id === project.latestDeployment?.id) ??
-    project.latestDeployment;
+    withRedeployMessages(deployments).find(
+      (d) => d.id === project.latestDeployment?.id,
+    ) ?? project.latestDeployment;
   const [shot, canConfigure] = await Promise.all([
     prod ? getAppCoverScreenshot(project.id) : null,
     hasAppCapability(project.id, "configure_apps"),

@@ -84,15 +84,10 @@ export function RecentDeployments({
                 className={`${ROW} cursor-pointer hover:bg-surface`}
               >
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-sm font-medium">
-                    <span className="line-clamp-1">{d.commitMessage}</span>
-                    {d.id === currentId && (
-                      <Badge variant="outline" className="shrink-0">
-                        Current
-                      </Badge>
-                    )}
+                  <p className="line-clamp-2 text-sm font-medium sm:line-clamp-1">
+                    {d.commitMessage}
                   </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
                     <CommitLink
                       sha={d.commitSha}
                       url={d.commitUrl}
@@ -106,15 +101,22 @@ export function RecentDeployments({
                       rollbackOf={d.rollbackOf}
                       redeploy={d.redeploy}
                     />
+                    {d.id === currentId && (
+                      <Badge variant="outline" className="px-1.5 py-0 text-xs">
+                        Current
+                      </Badge>
+                    )}
                   </p>
                 </div>
                 <span className="hidden text-xs text-muted-foreground sm:inline">
                   {formatBuildDuration(d.buildDurationMs)}
                 </span>
-                <StatusBadge status={d.status} />
-                <span className="text-xs text-muted-foreground">
-                  {timeAgoShort(d.createdAt)}
-                </span>
+                <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+                  <StatusBadge status={d.status} />
+                  <span className="text-xs text-muted-foreground">
+                    {timeAgoShort(d.createdAt)}
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
@@ -150,12 +152,14 @@ export function RecentDeploymentsSkeleton() {
             <span className="hidden text-xs text-muted-foreground sm:inline">
               <Bone>1m 30s</Bone>
             </span>
-            <Bone box>
-              <StatusBadge status="ready" />
-            </Bone>
-            <span className="text-xs text-muted-foreground">
-              <Bone>2d ago</Bone>
-            </span>
+            <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+              <Bone box>
+                <StatusBadge status="ready" />
+              </Bone>
+              <span className="text-xs text-muted-foreground">
+                <Bone>2d ago</Bone>
+              </span>
+            </div>
           </div>
         ))}
       </div>
