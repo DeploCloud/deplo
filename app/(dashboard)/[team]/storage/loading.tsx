@@ -61,7 +61,7 @@ export default function Loading() {
                 <Bone box>
                   <Button>
                     <Plus className="size-4" />
-                    New Database
+                    New database
                   </Button>
                 </Bone>
               }

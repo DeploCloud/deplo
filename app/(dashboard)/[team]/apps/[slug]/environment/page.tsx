@@ -18,7 +18,7 @@ import { PreviewOverrides } from "@/components/env/preview-overrides";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AppEnvLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Environment Variables" };
+export const metadata = { title: "Environment variables" };
 
 export default async function AppEnvPage(
   props: PageProps<"/[team]/apps/[slug]/environment">,

@@ -109,7 +109,7 @@ export function DomainsSkeleton() {
           <Bone box>
             <Button size="sm" disabled>
               <Plus className="size-4" />
-              Add Domain
+              Add domain
             </Button>
           </Bone>
         }

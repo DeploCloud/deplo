@@ -7,7 +7,7 @@ export default function VariablesLayout(
     <div className="space-y-6">
       <PageHeader
         docs="env.allApps"
-        title="Environment Variables"
+        title="Environment variables"
         description="Per-app variables and reusable shared variables across your workspace."
       />
       {props.children}

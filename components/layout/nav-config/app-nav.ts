@@ -124,7 +124,7 @@ export function appNav(slug: string, f: AppNavFlags): NavSection[] {
   ];
 
   return [
-    backSection("Back to apps", "/", "Return to all apps", true),
+    backSection("Back to overview", "/", "Return to all apps", true),
     { items },
   ];
 }

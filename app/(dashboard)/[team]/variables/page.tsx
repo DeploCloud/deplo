@@ -12,7 +12,7 @@ import { AllAppsEnvManager } from "@/components/env/all-apps-env-manager";
 import { SharedVarsManager } from "@/components/env/shared-vars-manager";
 import { VariablesLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Environment Variables" };
+export const metadata = { title: "Environment variables" };
 
 export default async function VariablesPage(
   props: PageProps<"/[team]/variables">,

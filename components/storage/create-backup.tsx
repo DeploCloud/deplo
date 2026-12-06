@@ -200,14 +200,14 @@ export function CreateBackup({
             <span tabIndex={0}>
               <Button size={size} disabled>
                 <Plus className="size-4" />
-                New Backup
+                New backup
               </Button>
             </span>
           ) : (
             <DialogTrigger asChild>
               <Button size={size}>
                 <Plus className="size-4" />
-                New Backup
+                New backup
               </Button>
             </DialogTrigger>
           )}

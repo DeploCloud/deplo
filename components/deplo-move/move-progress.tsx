@@ -254,7 +254,7 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
             {status.setupPath ? (
               <Link href={status.setupPath}>Set up this Deplo</Link>
             ) : (
-              <Link href="/">Back to dashboard</Link>
+              <Link href="/">Back to overview</Link>
             )}
           </Button>
         </div>

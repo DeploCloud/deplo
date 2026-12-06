@@ -34,7 +34,7 @@ export function DatabaseDanger({
     <Card className="border-destructive/40">
       <CardHeader>
         <CardTitle className="text-base text-destructive">
-          Danger Zone
+          Danger zone
         </CardTitle>
         <CardDescription>
           Each action here asks you to type the database name first.{" "}

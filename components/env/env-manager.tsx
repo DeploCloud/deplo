@@ -290,7 +290,7 @@ export function EnvManager({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium">Environment Variables</h3>
+          <h3 className="text-sm font-medium">Environment variables</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             Secret values are encrypted at rest and never shown again.
           </p>

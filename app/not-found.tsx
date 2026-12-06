@@ -11,7 +11,7 @@ export default function NotFound() {
         <p className="text-muted-foreground">This page could not be found.</p>
       </div>
       <Button asChild>
-        <Link href="/">Back to dashboard</Link>
+        <Link href="/">Back to overview</Link>
       </Button>
     </div>
   );

@@ -90,7 +90,7 @@ export function DeploymentSections({
       <DetailRows value={open} onValueChange={setOpen}>
         <DetailRow
           value="logs"
-          title="Build Logs"
+          title="Build logs"
           className="p-4"
           meta={
             <>
@@ -136,7 +136,7 @@ export function DeploymentSections({
         </DetailRow>
         <DetailRow
           value="summary"
-          title="Deployment Summary"
+          title="Deployment summary"
           meta={summaryMeta}
           className="px-5 py-4"
         >
@@ -164,7 +164,7 @@ export function DeploymentSectionsSkeleton() {
       <DetailRows value={NO_ROWS}>
         <DetailRow
           value="logs"
-          title="Build Logs"
+          title="Build logs"
           className="p-4"
           meta={
             <>
@@ -179,7 +179,7 @@ export function DeploymentSectionsSkeleton() {
         </DetailRow>
         <DetailRow
           value="summary"
-          title="Deployment Summary"
+          title="Deployment summary"
           meta={
             <span className="inline-flex items-center gap-1.5">
               <Skeleton className="size-3.5 shrink-0" />

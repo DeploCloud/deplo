@@ -20,7 +20,7 @@ import {
 } from "@/components/shared/pending-create";
 import { AppNoDomainsArt } from "@/components/art/apps";
 
-export const metadata = { title: "App Domains" };
+export const metadata = { title: "App domains" };
 
 export default async function AppDomainsPage(
   props: PageProps<"/[team]/apps/[slug]/domains">,

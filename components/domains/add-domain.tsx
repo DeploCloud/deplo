@@ -167,7 +167,7 @@ export function AddDomain({
       <CapabilityTip cap="manage_domains">
         <Button size="sm" disabled>
           <Plus className="size-4" />
-          Add Domain
+          Add domain
         </Button>
       </CapabilityTip>
     );
@@ -178,7 +178,7 @@ export function AddDomain({
       <DialogTrigger asChild>
         <Button size="sm">
           <Plus className="size-4" />
-          Add Domain
+          Add domain
         </Button>
       </DialogTrigger>
       <DialogContent>

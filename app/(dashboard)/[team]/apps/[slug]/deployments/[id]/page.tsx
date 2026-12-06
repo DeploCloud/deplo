@@ -105,37 +105,6 @@ export default async function DeploymentDetailPage(
             };
           });
 
-  const settings = [
-    ...(source.isGit
-      ? [
-          {
-            label: "Deploy on push",
-            on: project.autoDeploy,
-            href: "/settings/deployments",
-          },
-        ]
-      : []),
-    ...(project.source === "github"
-      ? [
-          {
-            label: "Deploy pull requests",
-            on: project.previewEnabled,
-            href: "/settings/pull-requests",
-          },
-        ]
-      : []),
-    {
-      label: "Health check",
-      on: project.healthCheck != null,
-      href: "/settings/advanced",
-    },
-    {
-      label: "Restart loop protection",
-      on: project.restartLoopGuard,
-      href: "/settings/advanced",
-    },
-  ];
-
   return (
     <div className="space-y-4">
       <Button
@@ -173,7 +142,6 @@ export default async function DeploymentDetailPage(
           project.repo?.url,
         )}
         domains={domains}
-        settings={settings}
         canRollbackApps={canRollbackApps}
       />
 

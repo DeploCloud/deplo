@@ -49,7 +49,7 @@ import {
   NewTemplateGoneArt,
 } from "@/components/art/apps";
 
-export const metadata = { title: "New App" };
+export const metadata = { title: "New app" };
 
 const SOURCES: DeploySource[] = [
   "github",

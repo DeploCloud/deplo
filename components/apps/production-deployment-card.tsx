@@ -159,7 +159,7 @@ export function ProductionDeploymentCard({
             <Button size="sm" variant="outline" asChild>
               <Link href={`/apps/${slug}/deployments/${prod.id}`}>
                 <ScrollText className="size-4" />
-                Build Logs
+                Build logs
               </Link>
             </Button>
           )}
@@ -275,7 +275,7 @@ function ProdCard({
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-border px-6 py-3">
-        <CardTitle className="text-base">Production Deployment</CardTitle>
+        <CardTitle className="text-base">Production deployment</CardTitle>
         <div className="flex items-center gap-2">{actions}</div>
       </CardHeader>
       <CardContent className="pt-6">{children}</CardContent>
@@ -320,7 +320,7 @@ export function ProductionDeploymentCardSkeleton() {
           <Bone box>
             <Button size="sm" variant="outline" disabled>
               <ScrollText className="size-4" />
-              Build Logs
+              Build logs
             </Button>
           </Bone>
           <Bone box>

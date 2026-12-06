@@ -3,7 +3,6 @@ import {
   Activity,
   Braces,
   CircleCheck,
-  CircleX,
   Clock,
   ExternalLink,
   GitBranch,
@@ -27,7 +26,6 @@ import { CommitLink } from "@/components/apps/commit-link";
 import { FrameworkBadge } from "@/components/apps/framework-badge";
 import { BuildDuration } from "@/components/apps/build-duration";
 import { RollbackButton } from "@/components/apps/rollback-deployment";
-import { DetailRow, DetailRows } from "@/components/apps/detail-rows";
 import { WithCover } from "@/components/apps/deployment-cover";
 import type { AppSourceDescriptor } from "@/components/apps/app-source";
 import type { Deployment } from "@/lib/types/deployment";
@@ -45,7 +43,6 @@ const STATUS_LABEL: Record<Deployment["status"], string> = {
   canceled: "Canceled",
 };
 
-export type DeploymentSetting = { label: string; on: boolean; href: string };
 export type DeploymentDomain = {
   host: string;
   url: string;
@@ -73,14 +70,6 @@ function Cell({
   );
 }
 
-function SettingIcon({ on }: { on: boolean }) {
-  return on ? (
-    <CircleCheck className="size-4 shrink-0 fill-[var(--info)] text-background" />
-  ) : (
-    <CircleX className="size-4 shrink-0 fill-muted-foreground text-background" />
-  );
-}
-
 export function DeploymentDetailsCard({
   slug,
   deployment: d,
@@ -90,7 +79,6 @@ export function DeploymentDetailsCard({
   commitUrl,
   creatorUrl,
   domains,
-  settings,
   canRollbackApps,
 }: {
   slug: string;
@@ -104,7 +92,6 @@ export function DeploymentDetailsCard({
   commitUrl: string | null;
   creatorUrl: string | null;
   domains: DeploymentDomain[];
-  settings: DeploymentSetting[];
   canRollbackApps: boolean;
 }) {
   const [first, ...more] = domains;
@@ -129,40 +116,6 @@ export function DeploymentDetailsCard({
             </a>
           </Button>
         </>
-      }
-      settingsMeta={
-        <SettingsMeta>
-          {settings.map((s) => (
-            <span key={s.label} className={row}>
-              <SettingIcon on={s.on} />
-              <span className={s.on ? "" : "text-muted-foreground"}>
-                {s.label}
-              </span>
-            </span>
-          ))}
-        </SettingsMeta>
-      }
-      settings={
-        <ul className="divide-y divide-border">
-          {settings.map((s) => (
-            <li
-              key={s.label}
-              className="flex items-center gap-2 px-5 py-3 text-sm"
-            >
-              <SettingIcon on={s.on} />
-              <span className="font-medium">{s.label}</span>
-              <span className="text-muted-foreground">
-                {s.on ? "On" : "Off"}
-              </span>
-              <Link
-                href={`/apps/${slug}${s.href}`}
-                className="ml-auto text-muted-foreground hover:text-foreground"
-              >
-                Manage
-              </Link>
-            </li>
-          ))}
-        </ul>
       }
     >
       <WithCover cover={cover}>
@@ -282,48 +235,21 @@ export function DeploymentDetailsCard({
 
 function DetailsFrame({
   actions,
-  settingsMeta,
-  settings,
   children,
 }: {
   actions: React.ReactNode;
-  settingsMeta: React.ReactNode;
-  settings: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-        <p className="text-sm font-semibold">Deployment Details</p>
+        <p className="text-sm font-semibold">Deployment details</p>
         <div className="flex items-center gap-2">{actions}</div>
       </div>
       <div className="p-5">{children}</div>
-      <DetailRows className="border-t border-border">
-        <DetailRow
-          value="settings"
-          title="Deployment Settings"
-          meta={settingsMeta}
-        >
-          {settings}
-        </DetailRow>
-      </DetailRows>
     </Card>
   );
 }
-
-function SettingsMeta({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="hidden flex-wrap items-center gap-x-5 gap-y-1 md:flex">
-      {children}
-    </span>
-  );
-}
-
-const PLACEHOLDER_SETTINGS = [
-  "Deploy on push",
-  "Health check",
-  "Restart loop protection",
-];
 
 // Shaped like a git App's live production deployment.
 export function DeploymentDetailsCardSkeleton() {
@@ -337,19 +263,6 @@ export function DeploymentDetailsCardSkeleton() {
           </Button>
         </Bone>
       }
-      settingsMeta={
-        <SettingsMeta>
-          {PLACEHOLDER_SETTINGS.map((label) => (
-            <span key={label} className={row}>
-              <Bone box className="rounded-full">
-                <SettingIcon on />
-              </Bone>
-              <span>{label}</span>
-            </span>
-          ))}
-        </SettingsMeta>
-      }
-      settings={null}
     >
       <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
         <Cell label="Created">
@@ -542,7 +455,7 @@ export function DeploymentDomainList({
 const SHORTCUTS = [
   {
     key: "logs",
-    title: "Runtime Logs",
+    title: "Runtime logs",
     line: "See what the app prints while it runs",
     Icon: Logs,
   },
@@ -560,7 +473,7 @@ const SHORTCUTS = [
   },
   {
     key: "environment",
-    title: "Environment Variables",
+    title: "Environment variables",
     line: "The values this app runs with",
     Icon: Braces,
   },

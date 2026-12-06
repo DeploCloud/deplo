@@ -131,14 +131,14 @@ export function CreateDatabase({
             <span tabIndex={0}>
               <Button size={size} disabled>
                 <Plus className="size-4" />
-                New Database
+                New database
               </Button>
             </span>
           ) : (
             <DialogTrigger asChild>
               <Button size={size}>
                 <Plus className="size-4" />
-                New Database
+                New database
               </Button>
             </DialogTrigger>
           )}

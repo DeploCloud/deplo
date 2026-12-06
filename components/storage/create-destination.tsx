@@ -255,14 +255,14 @@ export function CreateDestination({
             <DialogTrigger asChild>
               <Button size={size}>
                 <Plus className="size-4" />
-                Add Destination
+                Add destination
               </Button>
             </DialogTrigger>
           ) : (
             <span tabIndex={0}>
               <Button size={size} disabled>
                 <Plus className="size-4" />
-                Add Destination
+                Add destination
               </Button>
             </span>
           )}

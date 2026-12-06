@@ -56,7 +56,7 @@ export function AddNewMenu({
           <span tabIndex={0}>
             <Button size="sm" disabled>
               <Plus className="size-4" />
-              Add New
+              Add new
               <ChevronDown className="size-3.5 opacity-70" />
             </Button>
           </span>
@@ -73,7 +73,7 @@ export function AddNewMenu({
         <DropdownMenuTrigger asChild>
           <Button size="sm">
             <Plus className="size-4" />
-            Add New
+            Add new
             <ChevronDown className="size-3.5 opacity-70" />
           </Button>
         </DropdownMenuTrigger>
