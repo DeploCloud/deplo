@@ -1,28 +1,12 @@
 import { builder } from "../builder";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
-import {
-  LEGACY_CAPABILITY_EXPANSION,
-  LEGACY_CAPABILITY_NAMES,
-} from "@/lib/capabilities";
 
 export const RoleEnum = builder.enumType("Role", {
   values: ["owner", "member", "viewer"] as const,
 });
 
-// The retired coarse names stay as deprecated input aliases, so an old API client keeps working.
 export const CapabilityEnum = builder.enumType("Capability", {
-  values: Object.fromEntries([
-    ...ALL_CAPABILITIES.map((c) => [c, { value: c }]),
-    ...LEGACY_CAPABILITY_NAMES.filter(
-      (n) => !(ALL_CAPABILITIES as string[]).includes(n),
-    ).map((n) => [
-      n,
-      {
-        value: n,
-        deprecationReason: `Split into finer permissions. Still accepted on input, where it means: ${LEGACY_CAPABILITY_EXPANSION[n].join(", ")}.`,
-      },
-    ]),
-  ]) as Record<string, { value: string; deprecationReason?: string }>,
+  values: ALL_CAPABILITIES,
 });
 
 export const AppStatusEnum = builder.enumType("AppStatus", {

@@ -271,12 +271,7 @@ function StorageSettingsCard({
       id: appId,
       volumes: volumes.map((v) => ({
         id: v.id,
-        type:
-          kindOf(v) === "host"
-            ? "host"
-            : kindOf(v) === "app"
-              ? "service"
-              : "named",
+        type: kindOf(v),
         name: kindOf(v) === "named" ? v.name.trim() : "",
         projectPath:
           kindOf(v) === "app" ? normalizeFilesPath(v.projectPath) : undefined,

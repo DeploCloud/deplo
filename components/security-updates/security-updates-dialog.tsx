@@ -38,7 +38,7 @@ const QUERY = /* GraphQL */ `
         installedVersion
         fixedVersion
         fix
-        actionable
+        actionable: counted
         ignored
         ignoredUntil
         ignoreReason

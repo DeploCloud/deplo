@@ -294,7 +294,7 @@ builder.mutationFields((t) => ({
           type:
             v.type === "host"
               ? ("host" as const)
-              : v.type === "app" || v.type === "service"
+              : v.type === "app"
                 ? ("app" as const)
                 : ("named" as const),
           name: v.name ?? "",

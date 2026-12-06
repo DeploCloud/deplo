@@ -13,6 +13,9 @@ const SECURITY = "Security updates are always on.";
 const SHARED =
   "A shared variable belongs to one team and reaches an App only through its link (ADR-0051).";
 const CLICKHOUSE = "ClickHouse is a template now, not a managed database.";
+const DEPRECATED = "Long deprecated, removed before the API freezes at 1.0.";
+const LINKED =
+  "A server reaches Deplo over its own link, so it has no port to show and no update stop to wait on.";
 
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
@@ -80,4 +83,17 @@ export const BREAKS: Record<string, string> = {
   "MCP tool save_shared_var input teamIds was removed.": SHARED,
   'MCP tool create_database input type no longer accepts "clickhouse".':
     CLICKHOUSE,
+  "UpdateStopServer was removed.": LINKED,
+  "Field DeploMovePreviewServer.port was removed.": LINKED,
+  "Field Mutation.leaveServerBehind was removed.": LINKED,
+  "Field Server.agentPort was removed.": LINKED,
+  "Field UpdateStop.leftBehind was removed.": LINKED,
+  "Field UpdateStop.waitingOn was removed.": LINKED,
+  "Enum value Capability.deploy was removed.": DEPRECATED,
+  "Enum value Capability.manage_infra was removed.": DEPRECATED,
+  "Enum value Capability.manage_s3 was removed.": DEPRECATED,
+  "Field SecurityUpdate.actionable was removed.":
+    "Use `counted`, which it always equaled.",
+  "Enum value VolumeKind.service was removed.":
+    "Use `app`, which it always meant.",
 };

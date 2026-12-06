@@ -155,24 +155,17 @@ async function asClient(
   });
 }
 
-// An API client written against the release before still validates for one release; each field is deprecated.
-test("an older API client's agent port is read as none, and ignored when it sends one", async () => {
-  const read = await asClient(
-    USER_1,
-    `{ server(id: "${PROVISIONED}") { agentPort } }`,
+test("the agent port and the update stop's server lists are gone from the API", () => {
+  const fields = (type: string) =>
+    (schema.getType(type) as GraphQLObjectType).getFields();
+  assert.equal(fields("Server").agentPort, undefined);
+  assert.equal(fields("DeploMovePreviewServer").port, undefined);
+  assert.equal(fields("UpdateStop").waitingOn, undefined);
+  assert.equal(fields("UpdateStop").leftBehind, undefined);
+  assert.equal(
+    schema.getMutationType()!.getFields().leaveServerBehind,
+    undefined,
   );
-  assert.deepEqual(read.errors, []);
-  assert.equal((read.data?.server as { agentPort: unknown }).agentPort, null);
-
-  for (const [type, name] of [
-    ["Server", "agentPort"],
-    ["DeploMovePreviewServer", "port"],
-  ])
-    assert.ok(
-      (schema.getType(type) as GraphQLObjectType).getFields()[name]
-        ?.deprecationReason,
-      `${type}.${name} is deprecated`,
-    );
 });
 
 // Nobody types a server's address any more: Deplo finds them and uses one once it reaches the server.
@@ -206,28 +199,6 @@ test("no API takes a typed address for an ordinary server", async () => {
     added.errors[0] ?? "",
     /Deplo finds a server's addresses itself/,
   );
-});
-
-test("an older API client's update stop lists are empty, and leaving a server behind is refused in plain words", async () => {
-  const stop = schema.getType("UpdateStop") as GraphQLObjectType;
-  for (const name of ["waitingOn", "leftBehind"])
-    assert.ok(stop.getFields()[name]?.deprecationReason, `${name} deprecated`);
-  const read = await asClient(
-    USER_1,
-    `{ updateInfo { stop { version waitingOn { id name } leftBehind { id name } } } }`,
-  );
-  assert.deepEqual(read.errors, []);
-
-  const leave = schema.getMutationType()!.getFields().leaveServerBehind;
-  assert.ok(leave?.deprecationReason, "leaveServerBehind is deprecated");
-  const LEAVE = `mutation { leaveServerBehind(id: "${PROVISIONED}") { current } }`;
-  const admin = await asClient(USER_1, LEAVE);
-  assert.deepEqual(admin.errors, [
-    "Deplo no longer waits on servers to update, so there is no server to leave behind.",
-  ]);
-  const member = await asClient("user_member", LEAVE);
-  assert.equal(member.errors.length, 1);
-  assert.doesNotMatch(member.errors[0], /no longer waits/);
 });
 
 test("keepHost writes only the address in use, leaving the one it was registered at", async () => {

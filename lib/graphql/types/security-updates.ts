@@ -76,9 +76,6 @@ const SecurityUpdateRef = builder
         description:
           "True when it is critical or already used in attacks, in the app's own dependencies or the software its image ships. Only these count in `count` and send alerts.",
       }),
-      actionable: t.exposeBoolean("actionable", {
-        deprecationReason: "Use `counted`, which it always equals.",
-      }),
       epss: t.exposeFloat("epss", {
         nullable: true,
         description:

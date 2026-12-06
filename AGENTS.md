@@ -355,10 +355,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   might want them apart, they are two. Picking the right one at a call site is the whole
   point: `deleteApp` is `delete_apps`, not `deploy_apps`.
   The eight coarse names (`deploy`, `manage_infra`, …) are RETIRED - migration 0056 expanded
-  every stored row via `LEGACY_CAPABILITY_EXPANSION` (which is also what still translates an
-  old name arriving from an API client). Never reintroduce one. `manage_files` is off that
-  list since the Files browser went: both halves it expanded to are gone, so an API client
-  sending it now gets an enum error rather than a silent nothing.
+  every stored row via `LEGACY_CAPABILITY_EXPANSION`, and since 0.9.0 the API refuses them
+  with an enum error. Never reintroduce one.
 - **`canMountHostVolumes` gates EVERY way out of the container, not only a path.** A compose
   stack is user-written YAML shipped to the agent almost verbatim, so `privileged`, `cap_add`,
   `devices`, `pid|ipc|uts: host`, `userns_mode`, an unconfining `security_opt`, `cgroup_parent`

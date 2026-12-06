@@ -930,7 +930,6 @@ enum Capability {
   delete_folders
   delete_projects
   delete_team
-  deploy @deprecated(reason: "Split into finer permissions. Still accepted on input, where it means: create_apps, deploy_apps, rollback_apps, control_apps, configure_apps, delete_apps, move_apps, open_app_console, manage_previews, manage_crons, create_folders, organize_folders, delete_folders, create_projects, organize_projects, delete_projects, manage_environments.")
   deploy_apps
   ignore_security_updates
   manage_backup_destinations
@@ -941,7 +940,6 @@ enum Capability {
   manage_env
   manage_environments
   manage_git
-  manage_infra @deprecated(reason: "Split into finer permissions. Still accepted on input, where it means: create_databases, configure_databases, control_databases, delete_databases, move_databases, open_database_console, manage_backups, restore_backups, delete_backups, manage_backup_destinations, manage_registries, manage_git, manage_tokens, manage_mcp, manage_notifications, manage_monitoring.")
   manage_mcp
   manage_members
   manage_monitoring
@@ -949,7 +947,6 @@ enum Capability {
   manage_previews
   manage_registries
   manage_roles
-  manage_s3 @deprecated(reason: "Split into finer permissions. Still accepted on input, where it means: manage_backup_destinations.")
   manage_team
   manage_tokens
   move_apps
@@ -2006,7 +2003,6 @@ type DeploMovePreviewServer {
   """The machine the old Deplo itself runs on."""
   isPanelHost: Boolean
   name: String
-  port: Int @deprecated(reason: "Always null: every server agent links in to Deplo (ADR-0040), so Deplo connects to no port. Goes in the next release.")
 
   """
   What keeps the move from starting because of this server, in one sentence.
@@ -4376,11 +4372,6 @@ type Mutation {
     serviceIds: [String!]
   ): MigrationProjectResult
 
-  """
-  Refused: no update stop waits on servers any more, so there is no server to leave behind.
-  """
-  leaveServerBehind(id: String!): UpdateInfo @deprecated(reason: "Always refused: no update stop waits on servers any more (ADR-0041). Goes in the next release.")
-
   """Sign in with email + password. Sets the session cookie."""
   login(email: String!, password: String!): AuthPayload
 
@@ -6714,8 +6705,6 @@ type SecuritySubject {
 
 """One known vulnerability in a package an app or database runs."""
 type SecurityUpdate {
-  actionable: Boolean @deprecated(reason: "Use `counted`, which it always equals.")
-
   """
   True when the flaw needs the package set up a certain way: its CVSS attack complexity is high. A conditional critical flaw is listed as `high`.
   """
@@ -6874,9 +6863,6 @@ type SecurityUpdatesStatus {
 
 """A connected host running deployments (reached via its agent)."""
 type Server {
-  """Always null: Deplo connects to no server's agent."""
-  agentPort: Int @deprecated(reason: "Always null: every server agent links in to Deplo (ADR-0040), so Deplo connects to no port. Goes in the next release.")
-
   """
   Deplo's update of this server's agent, while one is in flight or has failed. Null otherwise. Requires instanceAdmin.
   """
@@ -7839,8 +7825,6 @@ input UpdateSourceInput {
 A release this instance must install, and whose conditions it must meet, before it can update past it (ADR-0041).
 """
 type UpdateStop {
-  leftBehind: [UpdateStopServer!] @deprecated(reason: "Always empty: no update stop waits on servers any more (ADR-0041). Goes in the next release.")
-
   """One plain sentence saying why Update offers what it does."""
   reason: String
   version: String
@@ -7849,15 +7833,6 @@ type UpdateStop {
   This instance runs the stop and its conditions do not hold yet, so Update offers nothing until they do.
   """
   waiting: Boolean
-  waitingOn: [UpdateStopServer!] @deprecated(reason: "Always empty: no update stop waits on servers any more (ADR-0041). Goes in the next release.")
-}
-
-"""
-A server an update stop named. No stop names one any more: kept one release for older API clients.
-"""
-type UpdateStopServer {
-  id: ID
-  name: String
 }
 
 input UpdateTeamInput {
@@ -8110,13 +8085,12 @@ input VolumeInput {
 }
 
 """
-What the mount is: "named" is a Volume Deplo creates and keeps, "app" a File in the app's own files directory, "host" a Bind to a folder that already exists on the server. "service" is the volume editor's older spelling of "app" and still accepted.
+What the mount is: "named" is a Volume Deplo creates and keeps, "app" a File in the app's own files directory, "host" a Bind to a folder that already exists on the server.
 """
 enum VolumeKind {
   app
   host
   named
-  service
 }
 
 """One container of an app or database, from the live stream."""

@@ -28,9 +28,8 @@ export const VolumeKindEnum = builder.enumType("VolumeKind", {
   description:
     'What the mount is: "named" is a Volume Deplo creates and keeps, "app" a ' +
     'File in the app\'s own files directory, "host" a Bind to a folder that ' +
-    'already exists on the server. "service" is the volume editor\'s older ' +
-    'spelling of "app" and still accepted.',
-  values: ["named", "app", "service", "host"] as const,
+    "already exists on the server.",
+  values: ["named", "app", "host"] as const,
 });
 
 const VolumeRef = builder.objectRef<VolumeMount>("Volume").implement({
