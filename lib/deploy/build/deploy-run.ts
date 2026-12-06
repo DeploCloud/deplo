@@ -134,8 +134,10 @@ async function runDeployment(depId: string): Promise<void> {
 
   try {
     if (!preview) {
-      const kept = await keepUnnamedVolumes(project.id, runServerId, (m) =>
-        log(depId, "info", m),
+      const kept = await keepUnnamedVolumes(
+        project.id,
+        runServerId,
+        (m, level) => log(depId, level ?? "info", m),
       ).catch((e) => {
         log(
           depId,

@@ -430,13 +430,14 @@ export async function imageExposedPort(
   return singleExposedPort((await imageConfig(imageRef))?.ExposedPorts);
 }
 
-/** The paths an image declares as volumes, read with the login Deplo holds for a private one; null when unsaid. */
+/** The paths an image declares as volumes, read with the login Deplo holds for a private one; throws when unread. */
 export async function imageVolumes(
   imageRef: string,
   login?: RegistryLogin,
 ): Promise<string[] | null> {
-  const config = await imageConfig(imageRef, login).catch(() => null);
-  if (!config) return null;
+  if (!parseImageRef(imageRef)) return null;
+  const config = await imageConfig(imageRef, login);
+  if (!config) throw new Error(`could not read ${imageRef} from its registry`);
   return Object.keys(config.Volumes ?? {}).filter((p) => p.startsWith("/"));
 }
 

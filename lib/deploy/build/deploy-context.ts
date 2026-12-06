@@ -20,6 +20,7 @@ import { log, setDep, type targetFor } from "./deployment-state";
 import type { readyCheckFor } from "./ready-check";
 import { rerouteApp } from "./reroute";
 import { composeBuildsFromSource } from "./source-compose";
+import { messageOf } from "../../utils";
 
 export type DeployLegOutcome = "agent" | "failed" | "stack";
 
@@ -92,10 +93,13 @@ export async function keepBuiltVolumes(
   const kept = await keepUnnamedVolumes(
     project.id,
     serverId,
-    (m) => log(depId, "info", m),
+    (m, level) => log(depId, level ?? "info", m),
     undefined,
     attempt.imageVolumes,
-  ).catch(() => []);
+  ).catch((e) => {
+    log(depId, "warn", `Could not keep the image's volumes: ${messageOf(e)}`);
+    return [];
+  });
   if (kept.length === 0) return attempt;
   project.volumes = [...(project.volumes ?? []), ...kept];
   const again = await renderStack(ctx, image);

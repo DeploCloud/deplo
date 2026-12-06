@@ -103,14 +103,21 @@ describe("an App's unnamed volumes become Volumes", () => {
     assert.equal((await loadAppGraph(id))?.volumes, null);
   });
 
-  test("an unreadable registry names nothing and fails nothing", async () => {
+  test("an unreadable registry names nothing, fails nothing, and says so", async () => {
+    const said: string[] = [];
     const added = await keepUnnamedVolumes(
       id,
       SERVER_1,
-      () => {},
-      async () => null,
+      (m, level) => said.push(`${level}: ${m}`),
+      async () => {
+        throw new Error("429 Too Many Requests");
+      },
     );
     assert.deepEqual(added, []);
+    assert.match(
+      said[0],
+      /^warn: Could not read .*postgres:17.* from their registries/,
+    );
   });
 
   test("the deploy tells the agent which mount to carry", async () => {

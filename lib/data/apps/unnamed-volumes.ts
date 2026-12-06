@@ -34,7 +34,7 @@ const placeOf = (v: VolumeMount) =>
 export async function keepUnnamedVolumes(
   appId: string,
   serverId: string,
-  log: (message: string) => void,
+  log: (message: string, level?: "warn") => void,
   lookup?: (image: string) => Promise<string[] | null>,
   built?: string[],
 ): Promise<VolumeMount[]> {
@@ -56,12 +56,18 @@ export async function keepUnnamedVolumes(
   const declared = new Map<string, string[]>();
   // What the image Deplo built declares, read on the server that built it.
   if (!composeStack && built?.length) declared.set("", built);
+  const unread: string[] = [];
   await Promise.all(
     [...images].map(async ([service, image]) => {
-      const paths = await lookup(image).catch(() => null);
+      const paths = await lookup(image).catch(() => void unread.push(image));
       if (paths?.length) declared.set(service, paths);
     }),
   );
+  if (unread.length > 0)
+    log(
+      `Could not read ${unread.join(", ")} from ${unread.length === 1 ? "its registry" : "their registries"}, so a folder ${unread.length === 1 ? "it keeps" : "they keep"} data in may not be kept as a Volume yet. The next deploy tries again.`,
+      "warn",
+    );
   const places = unnamedPlaces(
     { compose: app.compose, composeStack, volumes: app.volumes },
     declared,
