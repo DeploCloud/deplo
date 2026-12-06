@@ -199,6 +199,8 @@ export function stackRpc(
               services: [],
               dropSetAside: false,
             },
+            new Metadata(),
+            { deadline: new Date(Date.now() + STACK_DEADLINE_MS) },
             (err, resp) =>
               err
                 ? reject(toAgentError(err))

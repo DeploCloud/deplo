@@ -29,3 +29,29 @@ test("reroute: every mount out of the app's files goes to the agent to check", a
   });
   assert.deepEqual(sent?.filesBindSources, ["data"]);
 });
+
+// A half-dead link answers pings but not calls: without a deadline the app's lifecycle lock is held forever.
+test("readStack gives up at the stack deadline", async () => {
+  let options: { deadline?: Date } | undefined;
+  const channel = {
+    client: {
+      readStack: (
+        _req: unknown,
+        _md: unknown,
+        o: { deadline?: Date },
+        cb: (
+          err: Error | null,
+          resp: { exists: boolean; yaml: string },
+        ) => void,
+      ) => {
+        options = o;
+        cb(null, { exists: true, yaml: "services: {}" });
+      },
+    },
+  } as unknown as AgentChannel;
+  assert.deepEqual(await stackRpc(channel).readStack("web"), {
+    exists: true,
+    yaml: "services: {}",
+  });
+  assert.ok(options?.deadline instanceof Date);
+});
