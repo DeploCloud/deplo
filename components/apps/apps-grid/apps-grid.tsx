@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { useOverviewSlide } from "@/components/shared/cards-slide";
-import { useTeamSlug } from "@/lib/nav";
+import { usePathname } from "@/lib/nav";
 import { useOverviewAppStates } from "./overview-runtime";
 import { StaticGrid } from "./static-grid";
 import { SortableGrid } from "./sortable-grid";
@@ -38,11 +38,11 @@ export function AppsGrid(props: AppsGridProps) {
     onRestored: unhide,
   };
   const open = props.openFolder ?? props.openProject;
-  const slide = useOverviewSlide(
-    useTeamSlug(),
-    open?.id ?? "",
-    open ? props.folderPath.length : 0,
-  );
+  const slide = useOverviewSlide({
+    page: usePathname(),
+    key: open?.id ?? "",
+    depth: open ? props.folderPath.length : 0,
+  });
   const search = useSearchParams().toString();
   const [leaving, setLeaving] = React.useState<{ to: string; from: string }>();
 

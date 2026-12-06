@@ -71,8 +71,8 @@
 }
 
 /* A drill-in's cards (the Overview path, the Storage tabs): the old ones leave
- * toward where you came from, the new ones arrive one 30ms beat apart. Another
- * team's cards have no direction, so they only grow in. */
+ * toward where you came from, the new ones arrive one 30ms beat apart. Arriving
+ * on the page (or another team) has no direction, so they only grow in. */
 @keyframes deplo-cards-in-right {
   from {
     opacity: 0;

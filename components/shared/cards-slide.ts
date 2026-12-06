@@ -1,46 +1,31 @@
 import * as React from "react";
 
-export type SlideAt = { key: string; depth: number };
+export type SlideAt = { page: string; key: string; depth: number };
 export type CardsSlide = "forward" | "back" | "swap";
 
-// Deeper or level arrives from the right, shallower from the left; staying put does not move.
+// Arriving on a page has no direction, so it only grows in; deeper or level slides in from the
+// right, shallower from the left, and staying put does not move.
 export function cardsSlide(
   from: SlideAt | null,
   to: SlideAt,
 ): CardsSlide | undefined {
-  if (!from || from.key === to.key) return undefined;
+  if (!from || from.page !== to.page) return "swap";
+  if (from.key === to.key) return undefined;
   return to.depth >= from.depth ? "forward" : "back";
 }
 
-// Another team's cards have no direction to come from: they only grow in.
-export function teamSwap(
-  from: string | null,
-  to: string | null,
-): CardsSlide | undefined {
-  return from && to && from !== to ? "swap" : undefined;
-}
-
-// Switching team remounts the dashboard and a drill-in remounts the grid, so both outlive them here.
-let lastTeam: string | null = null;
 let lastOverview: SlideAt | null = null;
 
-export function useTeamSwap(team: string | null): CardsSlide | undefined {
-  const [from] = React.useState(() => lastTeam);
-  React.useEffect(() => {
-    if (team) lastTeam = team;
-  }, [team]);
-  return teamSwap(from, team);
-}
-
-export function useOverviewSlide(
-  team: string | null,
-  key: string,
-  depth: number,
-): CardsSlide | undefined {
-  const swap = useTeamSwap(team);
+// The Overview grid remounts on every path change, so where it came from has to outlive it.
+export function useOverviewSlide(at: SlideAt): CardsSlide | undefined {
   const [from] = React.useState(() => lastOverview);
+  const { page, key, depth } = at;
   React.useEffect(() => {
-    lastOverview = { key, depth };
-  }, [key, depth]);
-  return swap ?? cardsSlide(from, { key, depth });
+    lastOverview = { page, key, depth };
+    return () => {
+      // Leaving the page forgets it, so coming back is an arrival.
+      if (location.pathname !== page) lastOverview = null;
+    };
+  }, [page, key, depth]);
+  return cardsSlide(from, at);
 }

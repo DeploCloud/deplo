@@ -3,12 +3,8 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/ui/tabs";
-import {
-  cardsSlide,
-  useTeamSwap,
-  type CardsSlide,
-} from "@/components/shared/cards-slide";
-import { useTeamSlug } from "@/lib/nav";
+import { cardsSlide, type CardsSlide } from "@/components/shared/cards-slide";
+import { usePathname } from "@/lib/nav";
 
 const TABS = ["databases", "destinations", "backups"] as const;
 export type StorageTabId = (typeof TABS)[number];
@@ -28,17 +24,16 @@ export function StorageTabs({
     ? (requested as StorageTabId)
     : defaultTab;
 
-  const [prev, setPrev] = React.useState(active);
-  const [slide, setSlide] = React.useState<CardsSlide>();
-  const swap = useTeamSwap(useTeamSlug());
-  if (prev !== active) {
-    setPrev(active);
-    setSlide(
-      cardsSlide(
-        { key: prev, depth: TABS.indexOf(prev) },
-        { key: active, depth: TABS.indexOf(active) },
-      ),
-    );
+  const at = {
+    page: usePathname(),
+    key: active,
+    depth: TABS.indexOf(active),
+  };
+  const [prev, setPrev] = React.useState(at);
+  const [slide, setSlide] = React.useState<CardsSlide | undefined>("swap");
+  if (prev.page !== at.page || prev.key !== at.key) {
+    setPrev(at);
+    setSlide(cardsSlide(prev, at));
   }
 
   function selectTab(tab: string) {
@@ -58,7 +53,7 @@ export function StorageTabs({
     <Tabs
       value={active}
       onValueChange={selectTab}
-      data-cards={slide ?? swap}
+      data-cards={slide}
       className="space-y-3"
     >
       {children}
