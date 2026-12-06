@@ -38,7 +38,7 @@ import {
 } from "@/components/layout/update-state";
 import { UpdateGraphic } from "@/components/settings/update-graphic";
 import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
-import { UpdatePrefs, UpdatePrefsSkeleton } from "./update-prefs";
+import { CHANNEL_NAME } from "./update-prefs";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 
 export type { FleetSummary };
@@ -51,7 +51,10 @@ type UpdateInfo = {
   nextIsStop: boolean;
   stop: UpdateStop | null;
   manualUpdate?: string | null;
-  automatic?: AutoUpdateStatus | null;
+  automatic?: Pick<
+    AutoUpdateStatus,
+    "enabled" | "blockedBy" | "timezone"
+  > | null;
   publishedAt: string | null;
   checkedAt?: string | null;
   retryAt?: string | null;
@@ -121,15 +124,7 @@ const UPDATES_QUERY = /* GraphQL */ `
       automatic {
         enabled
         blockedBy
-        hour
         timezone
-        timezoneSource
-        installsAt
-        nextCheckAt
-        heldReason
-        postponedUntil
-        postponedBy
-        postponedTimes
       }
     }
     deploChangelog {
@@ -159,11 +154,13 @@ export function DeploUpdatesTab({
   version,
   fleet: seed,
   developerMode,
+  onChangePrefs,
 }: {
   active: boolean;
   version: string;
   fleet: FleetSummary;
   developerMode: DeveloperMode;
+  onChangePrefs: () => void;
 }) {
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
   const [info, setInfo] = React.useState<UpdateInfo | null>(null);
@@ -382,13 +379,22 @@ export function DeploUpdatesTab({
           </div>
         )}
         {info && (!updating || stalled) && (
-          <UpdatePrefs
-            automatic={info.automatic ?? null}
-            next={info.updateAvailable ? info.next : null}
-            canary={info.canary}
-            developer={developerMode}
-            onChanged={load}
-          />
+          <PrefsLine onChange={onChangePrefs}>
+            {info.automatic?.enabled && !info.automatic.blockedBy
+              ? "Automatic updates on"
+              : "Automatic updates off"}
+            {" · "}
+            {
+              CHANNEL_NAME[
+                developerMode.enabled
+                  ? "developer"
+                  : info.canary
+                    ? "canary"
+                    : "stable"
+              ]
+            }{" "}
+            channel
+          </PrefsLine>
         )}
       </Card>
 
@@ -402,6 +408,30 @@ export function DeploUpdatesTab({
         timezone={info?.automatic?.timezone ?? null}
       />
     </UpdatesLayout>
+  );
+}
+
+// The preferences live on General: here they are one line.
+function PrefsLine({
+  onChange,
+  children,
+}: {
+  onChange?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
+      <p className="min-w-0 text-sm text-muted-foreground">{children}</p>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={onChange}
+        disabled={!onChange}
+      >
+        Change
+      </Button>
+    </div>
   );
 }
 
@@ -638,7 +668,9 @@ export function UpdatesSkeleton() {
             </Button>
           </div>
         </CardContent>
-        <UpdatePrefsSkeleton />
+        <PrefsLine>
+          <Bone>Automatic updates on · Stable channel</Bone>
+        </PrefsLine>
       </Card>
 
       <section className="space-y-3">

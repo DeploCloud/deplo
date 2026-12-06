@@ -58,7 +58,10 @@ export const SIDEBAR_TIPS: SidebarTip[] = [
     title: "Deplo updates itself now",
     description:
       "New stable versions install at night, when nothing is running. You pick when, or turn it off.",
-    cta: { label: "See when", href: "/settings/deplo?tab=updates" },
+    cta: {
+      label: "See when",
+      href: "/settings/deplo?tab=general#update-prefs",
+    },
     when: (ctx) => ctx.autoUpdates === true,
   },
 ];

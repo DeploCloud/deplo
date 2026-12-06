@@ -37,6 +37,11 @@ import type { InstanceSettings } from "@/lib/data/instance-settings/settings-sto
 import { SOURCE_LABEL } from "./panel-address-card";
 import { PanelAccessCard, PanelAccessSkeleton } from "./panel-access-card";
 import { SettingCard } from "./setting-item";
+import {
+  UPDATE_PREFS_ID,
+  UpdatePrefsCard,
+  UpdatePrefsSkeleton,
+} from "@/components/settings/update-prefs";
 import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
@@ -80,7 +85,7 @@ export function DeploSettingsPanel({
   );
   if (active === "migrations" && !migrationsSeen) setMigrationsSeen(true);
 
-  function selectTab(tab: string) {
+  function selectTab(tab: string, hash?: string) {
     const next = new URLSearchParams(params.toString());
     next.delete("view");
     // The migration wizard keeps its step in the address; the other tabs have none.
@@ -91,7 +96,7 @@ export function DeploSettingsPanel({
     window.history.replaceState(
       null,
       "",
-      s ? `?${s}` : window.location.pathname,
+      (s ? `?${s}` : window.location.pathname) + (hash ? `#${hash}` : ""),
     );
   }
 
@@ -109,6 +114,7 @@ export function DeploSettingsPanel({
           version={settings.version}
           fleet={fleet}
           developerMode={developerMode}
+          onChangePrefs={() => selectTab("general", UPDATE_PREFS_ID)}
         />
       </TabsContent>
 
@@ -136,6 +142,7 @@ export function DeploSettingsPanel({
           }
         >
           <PanelAccessCard settings={settings} />
+          <UpdatePrefsCard developer={developerMode} />
           <SettingCard title="Instance">
             <LogsRetentionCard logMaxDays={settings.logMaxDays} />
             <SecurityUpdatesCard status={security} />
@@ -271,6 +278,7 @@ export function DeploSettingsPanelSkeleton() {
       <TabsContent value="general">
         <GeneralLayout side={<InstanceFactsSkeleton />}>
           <PanelAccessSkeleton />
+          <UpdatePrefsSkeleton />
         </GeneralLayout>
       </TabsContent>
       <TabsContent value="migrations">

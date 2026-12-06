@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { FlaskConical, GitBranch } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,10 @@ import {
   useConfirmGate,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import {
+  SettingCard,
+  SettingItem,
+} from "@/components/settings/deplo-settings-panel/setting-item";
 import {
   AutoUpdateRow,
   AutoUpdateRowSkeleton,
@@ -66,45 +70,115 @@ const SET_DEVELOPER = /* GraphQL */ `
   }
 `;
 
-export function UpdatePrefs({
-  automatic,
-  next,
-  canary,
-  developer,
-  onChanged,
-}: {
-  automatic: AutoUpdateStatus | null;
-  next: string | null;
+type Prefs = {
   canary: boolean;
-  developer: DeveloperMode;
-  onChanged: () => Promise<void> | void;
-}) {
+  updateAvailable: boolean;
+  next: string | null;
+  automatic: AutoUpdateStatus | null;
+};
+
+const QUERY = /* GraphQL */ `
+  query DeploUpdateSettings {
+    updateInfo {
+      canary
+      updateAvailable
+      next
+      automatic {
+        enabled
+        blockedBy
+        hour
+        timezone
+        timezoneSource
+        installsAt
+        nextCheckAt
+        heldReason
+        postponedUntil
+        postponedBy
+        postponedTimes
+      }
+    }
+  }
+`;
+
+export const UPDATE_PREFS_ID = "update-prefs";
+
+export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
+  const [info, setInfo] = React.useState<Prefs | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const load = React.useCallback(async () => {
+    const res = await gqlAction<{ updateInfo: Prefs | null }>(QUERY);
+    if (!res.ok) return setError(res.error);
+    setError(null);
+    setInfo(res.data?.updateInfo ?? null);
+  }, []);
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  // Updates' Change and the sidebar tip land here by the address's hash.
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (window.location.hash === `#${UPDATE_PREFS_ID}`)
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
   return (
-    <div className="divide-y divide-border border-t border-border">
-      {automatic && (
-        <AutoUpdateRow status={automatic} next={next} onChanged={onChanged} />
+    <div ref={ref} id={UPDATE_PREFS_ID} className="scroll-mt-20">
+      {!info && !error ? (
+        <UpdatePrefsSkeleton />
+      ) : (
+        <SettingCard title="Updates">
+          {!info ? (
+            <p className="p-4 text-sm text-muted-foreground sm:px-5">{error}</p>
+          ) : (
+            <>
+              {info.automatic && (
+                <AutoUpdateRow
+                  status={info.automatic}
+                  next={info.updateAvailable ? info.next : null}
+                  onChanged={load}
+                />
+              )}
+              <ChannelRow
+                channel={
+                  developer.enabled
+                    ? "developer"
+                    : info.canary
+                      ? "canary"
+                      : "stable"
+                }
+                developer={developer}
+                onChanged={load}
+              />
+            </>
+          )}
+        </SettingCard>
       )}
-      <ChannelRow
-        channel={developer.enabled ? "developer" : canary ? "canary" : "stable"}
-        developer={developer}
-        onChanged={onChanged}
-      />
     </div>
   );
 }
 
 export function UpdatePrefsSkeleton() {
   return (
-    <div className="divide-y divide-border border-t border-border">
+    <SettingCard title="Updates">
       <AutoUpdateRowSkeleton />
       <SettingItem
         {...CHANNEL_ROW}
         description={<Bone>{CHANNEL_LINE.stable}</Bone>}
         control={<ChannelPicker value="stable" developer={false} />}
       />
-    </div>
+    </SettingCard>
   );
 }
+
+export const CHANNEL_NAME: Record<Channel, string> = {
+  stable: "Stable",
+  canary: "Canary",
+  developer: "Developer",
+};
 
 function ChannelRow({
   channel,
