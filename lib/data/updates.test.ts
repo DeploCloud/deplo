@@ -122,6 +122,32 @@ test("What changed reads deplo.build's list, without asking GitHub", async () =>
   }
 });
 
+test("What changed lists the newest version first, whatever order it was published in", async () => {
+  const tag = (t: string) => ({ tag_name: t, html_url: t });
+  const capture = captureFetch((url) =>
+    url.startsWith("https://deplo.build/")
+      ? json({
+          latest: "v9.0.0",
+          releases: [
+            tag("v9.0.0"),
+            tag("v8.0.0"),
+            tag("v8.1.0"),
+            tag(`v${DEPLO_VERSION}`),
+          ],
+        })
+      : new Response("no", { status: 500 }),
+  );
+  try {
+    const { releases } = await asUser(ADMIN, listDeploReleases);
+    assert.deepEqual(
+      releases.map((r) => r.tag),
+      ["v9.0.0", "v8.1.0", "v8.0.0", `v${DEPLO_VERSION}`],
+    );
+  } finally {
+    capture.restore();
+  }
+});
+
 test("a refusal from GitHub is reported, not served as an empty changelog", async () => {
   const capture = captureFetch(
     () => new Response("rate limited", { status: 403 }),

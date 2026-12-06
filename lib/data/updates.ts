@@ -363,6 +363,10 @@ export async function listDeploReleases(): Promise<{
     error = e instanceof Error ? e.message : "Could not read the changelog";
   }
   if (list.length === 0) return { releases: [], error };
+  // Listed in publishing order, and a re-run tag is published late: newest version first.
+  list.sort((a, b) =>
+    isNewer(a.tag, b.tag) ? -1 : isNewer(b.tag, a.tag) ? 1 : 0,
+  );
 
   const current = rankedCurrent(
     DEPLO_VERSION,
