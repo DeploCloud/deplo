@@ -1,5 +1,31 @@
 import * as z from "zod";
 import { tool, type McpToolDef } from "./tool-def";
+import {
+  ALL_ALERTS,
+  ALL_CHANNELS,
+  type AlertKey,
+} from "@/lib/types/notification";
+
+const CHANNEL_FIELDS = `id kind name enabled url target emailFrom emailProvider
+  smtpHost smtpPort smtpUser secretSet secret2Set alerts`;
+
+const channelInput = z.object({
+  kind: z.enum(ALL_CHANNELS),
+  name: z.string().optional(),
+  enabled: z.boolean().optional(),
+  url: z.string().optional().describe("discord, slack, msteams, webhook."),
+  target: z.string().optional().describe("email address or telegram chat id."),
+  emailFrom: z.string().optional(),
+  emailProvider: z.enum(["smtp", "resend"]).optional(),
+  smtpHost: z.string().optional(),
+  smtpPort: z.number().int().optional(),
+  smtpUser: z.string().optional(),
+  alerts: z.array(z.enum(ALL_ALERTS as [AlertKey, ...AlertKey[]])).optional(),
+  secrets: z
+    .object({ secret: z.string().optional(), secret2: z.string().optional() })
+    .optional()
+    .describe("Write-only; omit one to keep it."),
+});
 
 export const NOTIFICATIONS: McpToolDef[] = [
   tool({
@@ -14,7 +40,7 @@ export const NOTIFICATIONS: McpToolDef[] = [
     input: z.object({}),
     query: /* GraphQL */ `
       query McpNotificationChannels {
-        notificationChannels
+        notificationChannels { ${CHANNEL_FIELDS} }
       }
     `,
   }),
@@ -22,20 +48,19 @@ export const NOTIFICATIONS: McpToolDef[] = [
     name: "save_notification_channel",
     title: "Create or edit a notification channel",
     description:
-      "Create a channel from its settings object (type, name, target, which events), or edit one by passing its id.",
+      "Create a channel (kind, name, where it posts, which alerts), or replace one by passing its id.",
     group: "Notifications",
     requires: "manage_notifications",
     input: z.object({
       id: z.string().optional(),
-      input: z
-        .record(z.string(), z.unknown())
-        .describe(
-          "The channel's settings, as list_notification_channels shows them.",
-        ),
+      input: channelInput,
     }),
     query: /* GraphQL */ `
-      mutation McpSaveNotificationChannel($id: ID, $input: JSON!) {
-        saveNotificationChannel(id: $id, input: $input)
+      mutation McpSaveNotificationChannel(
+        $id: ID
+        $input: NotificationChannelInput!
+      ) {
+        saveNotificationChannel(id: $id, input: $input) { ${CHANNEL_FIELDS} }
       }
     `,
   }),

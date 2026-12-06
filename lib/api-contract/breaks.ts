@@ -25,6 +25,9 @@ const CLEANUP = "Named for what it does, not the tool underneath.";
 const MIGRATION_ITEM =
   "A migration item can be an App or a database, so it is no longer called a service.";
 
+const TYPED =
+  "Typed instead of free-form JSON, so a wrong key or value is refused, not dropped.";
+
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
   "MCP tool cancel_deployment was removed.": MERGED,
@@ -137,4 +140,13 @@ export const BREAKS: Record<string, string> = {
   "MigrationPlanService was removed.": MIGRATION_ITEM,
   "NodeGrantInput was removed.": ACCESS,
   "Role was removed.": RANK,
+  "Field BuildConfigInput.settings changed type from JSON to BuildMethodSettingsInput.":
+    TYPED,
+  "Argument Mutation.saveNotificationChannel(input:) has changed type from JSON! to NotificationChannelInput!.":
+    TYPED,
+  "Field Mutation.saveNotificationChannel changed type from JSON to NotificationChannel.":
+    TYPED,
+  "Field Query.apiContext changed type from JSON to ApiContext.": TYPED,
+  "Field Query.notificationChannels changed type from JSON to [NotificationChannel!].":
+    TYPED,
 };

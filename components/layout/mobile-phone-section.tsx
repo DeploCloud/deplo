@@ -116,7 +116,7 @@ function PushRow({
         if (!endpoint) return;
         if (info.channel === "NONE") {
           const res = await gqlAction(
-            `mutation($input: JSON!) { saveNotificationChannel(input: $input) }`,
+            `mutation($input: NotificationChannelInput!) { saveNotificationChannel(input: $input) { id } }`,
             {
               input: {
                 kind: "push",

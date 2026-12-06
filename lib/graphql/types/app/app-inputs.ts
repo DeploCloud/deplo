@@ -64,6 +64,18 @@ export function repoInputToGitRepo(repo: {
   };
 }
 
+const BuildMethodSettingsInput = builder.inputType("BuildMethodSettingsInput", {
+  description:
+    "The options of the chosen build method; the others are ignored.",
+  fields: (t) => ({
+    dockerfilePath: t.string({ required: false }),
+    dockerContextPath: t.string({ required: false }),
+    dockerBuildStage: t.string({ required: false }),
+    composeFile: t.string({ required: false }),
+    staticSinglePageApp: t.boolean({ required: false }),
+  }),
+});
+
 export const BuildConfigInput = builder.inputType("BuildConfigInput", {
   description:
     "Partial build configuration; only the provided fields are changed.",
@@ -88,7 +100,7 @@ export const BuildConfigInput = builder.inputType("BuildConfigInput", {
     startCommand: t.string({ required: false }),
     runtimeVersion: t.string({ required: false }),
     port: t.int({ required: false }),
-    settings: t.field({ type: "JSON", required: false }),
+    settings: t.field({ type: BuildMethodSettingsInput, required: false }),
   }),
 });
 

@@ -186,12 +186,12 @@ const CASES: { name: string; doc: string; cap: Capability | null }[] = [
   },
   {
     name: "notificationChannels",
-    doc: `query { notificationChannels }`,
+    doc: `query { notificationChannels { id } }`,
     cap: "manage_notifications",
   },
   {
     name: "saveNotificationChannel",
-    doc: `mutation { saveNotificationChannel(input: {kind: "discord", url: "https://discord/hook"}) }`,
+    doc: `mutation { saveNotificationChannel(input: {kind: discord, url: "https://discord/hook"}) { id } }`,
     cap: "manage_notifications",
   },
   {

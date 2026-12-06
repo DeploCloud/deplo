@@ -131,6 +131,14 @@ enum AgentReach {
   usable
 }
 
+type ApiContext {
+  capabilities: [Capability!]
+  teamId: ID
+
+  """`cookie`, `token` or `anonymous`."""
+  via: String
+}
+
 """
 A PERSONAL API token: it belongs to the person who minted it, and nobody else can list, edit or revoke it. Only the prefix is ever exposed - the raw token is shown once at creation and only its hash is persisted.
 """
@@ -877,9 +885,18 @@ input BuildConfigInput {
   port: Int
   rootDir: String
   runtimeVersion: String
-  settings: JSON
+  settings: BuildMethodSettingsInput
   skipUnchangedDeployments: Boolean
   startCommand: String
+}
+
+"""The options of the chosen build method; the others are ignored."""
+input BuildMethodSettingsInput {
+  composeFile: String
+  dockerBuildStage: String
+  dockerContextPath: String
+  dockerfilePath: String
+  staticSinglePageApp: Boolean
 }
 
 """One entry in the 'Build on' picker: a host this team may compile on."""
@@ -2701,6 +2718,11 @@ enum DomainWwwRedirect {
   none
   toCounterpart
   toThis
+}
+
+enum EmailProvider {
+  resend
+  smtp
 }
 
 """
@@ -4811,7 +4833,7 @@ type Mutation {
   saveDnsProvider(apiToken: String!, provider: DnsProviderKind!, shared: Boolean!, teamIds: [String!]!, zone: String!): DnsProvider
 
   """Create a channel (omit id) or replace one. Returns the saved channel."""
-  saveNotificationChannel(id: ID, input: JSON!): JSON
+  saveNotificationChannel(id: ID, input: NotificationChannelInput!): NotificationChannel
 
   """Create or update a shared variable; returns the saved entity."""
   saveSharedVar(input: SaveSharedVarInput!): SharedVar
@@ -5394,6 +5416,122 @@ type Mutation {
   writeAppFile(appId: String!, content: String!, path: String!): String
 }
 
+enum NotificationAlert {
+  agent_certificate_failed
+  agent_incompatible
+  app_crash_loop
+  app_out_of_memory
+  app_restarts_paused
+  app_unresponsive
+  backup_failed
+  backup_succeeded
+  certificate_expiring
+  cleanup_failed
+  cron_job_failed
+  cron_job_succeeded
+  cron_run_lost
+  database_deleted
+  database_failed
+  database_ready
+  database_rebuilt
+  deplo_auto_update_stopped
+  deplo_auto_updated
+  deplo_security_fix
+  deplo_update_available
+  deployment_failed
+  deployment_interrupted
+  deployment_succeeded
+  domain_dns_drift
+  failed_logins
+  git_access_missing
+  git_connection_failing
+  member_access_changed
+  member_joined
+  member_removed
+  restore_failed
+  restore_succeeded
+  security_update_available
+  server_disk_low
+  server_identity_copied
+  server_offline
+  server_online
+  server_resources_high
+  server_trust_changed
+  server_unmanageable
+  team_ownership_changed
+  teardown_abandoned
+  token_created
+  token_revoked
+  token_rotated
+  two_factor_policy_changed
+}
+
+"""
+Where a team is told about deploys and alerts. Which fields matter depends on `kind`; a credential is never returned, only whether one is set.
+"""
+type NotificationChannel {
+  alerts: [NotificationAlert!]
+  emailFrom: String
+  emailProvider: EmailProvider
+  enabled: Boolean
+  id: ID
+  kind: NotificationChannelKind
+  name: String
+
+  """Whether `secret2` is stored: the Resend API key."""
+  secret2Set: Boolean
+
+  """
+  Whether `secret` is stored: the Telegram bot token or the SMTP password.
+  """
+  secretSet: Boolean
+  smtpHost: String
+  smtpPort: Int
+  smtpUser: String
+
+  """The address (email) or chat id (telegram)."""
+  target: String
+
+  """
+  The webhook URL (discord, slack, msteams, webhook). Masked for an API token; saving the mask back keeps the stored one.
+  """
+  url: String
+}
+
+"""
+A channel's settings. Only `kind` is required; send the fields that kind uses.
+"""
+input NotificationChannelInput {
+  alerts: [NotificationAlert!]
+  emailFrom: String
+  emailProvider: EmailProvider
+  enabled: Boolean
+  kind: NotificationChannelKind!
+  name: String
+  secrets: NotificationChannelSecretsInput
+  smtpHost: String
+  smtpPort: Int
+  smtpUser: String
+  target: String
+  url: String
+}
+
+enum NotificationChannelKind {
+  discord
+  email
+  msteams
+  push
+  slack
+  telegram
+  webhook
+}
+
+"""Write-only. Leave one out to keep the stored value."""
+input NotificationChannelSecretsInput {
+  secret: String
+  secret2: String
+}
+
 type OverviewAppState {
   appId: ID!
   neverDeployed: Boolean!
@@ -5642,7 +5780,7 @@ type Query {
   """
   Diagnostic: how the request authenticated and the active team. Useful when testing token auth.
   """
-  apiContext: JSON
+  apiContext: ApiContext
 
   """
   Your own API tokens, whatever team they act in. A bearer request sees only the token it is made with.
@@ -6030,7 +6168,7 @@ type Query {
   """
   The active team's configured channels, each with its own subscribed alerts. Needs `manage_notifications`: a channel carries the webhook URL, which is the credential for the room it posts in, so an API token reads it masked. Saving the mask back keeps the stored URL.
   """
-  notificationChannels: JSON
+  notificationChannels: [NotificationChannel!]
 
   """
   Open pull requests on the app's repository, for the deploy picker. Needs only `pull_requests: read`, which every Deplo GitHub App has.

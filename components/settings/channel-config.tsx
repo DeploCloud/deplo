@@ -22,6 +22,21 @@ import type {
 export type Secrets = NonNullable<NotificationChannelInput["secrets"]>;
 export type Draft = Omit<NotificationChannelInstance, "id">;
 
+export const channelInput = (d: Draft, secrets: Secrets) => ({
+  kind: d.kind,
+  name: d.name,
+  enabled: d.enabled,
+  url: d.url,
+  target: d.target,
+  emailFrom: d.emailFrom,
+  emailProvider: d.emailProvider,
+  smtpHost: d.smtpHost,
+  smtpPort: d.smtpPort,
+  smtpUser: d.smtpUser,
+  alerts: d.alerts,
+  secrets,
+});
+
 export interface ChannelConfigProps {
   draft: Draft;
   secrets: Secrets;

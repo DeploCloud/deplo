@@ -14,7 +14,11 @@ export const DIAGNOSTICS: McpToolDef[] = [
     input: z.object({}),
     query: /* GraphQL */ `
       query McpWhoami {
-        apiContext
+        apiContext {
+          via
+          teamId
+          capabilities
+        }
         me {
           id
           username

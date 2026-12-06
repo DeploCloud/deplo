@@ -123,7 +123,10 @@ export const yoga = createYoga({
           role
           isInstanceAdmin
         }
-        apiContext
+        apiContext {
+          via
+          teamId
+        }
       }
     `,
   },

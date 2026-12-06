@@ -12,6 +12,7 @@ import {
 } from "@/components/settings/channel-brand";
 import {
   ChannelConfig,
+  channelInput,
   channelTarget,
   isChannelReady,
   type Draft,
@@ -139,8 +140,8 @@ export function NotificationsPanel({
     setOpen(false);
     startSave(async () => {
       const res = await gqlAction(
-        `mutation($id: ID, $input: JSON!) { saveNotificationChannel(id: $id, input: $input) }`,
-        { id: editingId, input: { ...draft, secrets } },
+        `mutation($id: ID, $input: NotificationChannelInput!) { saveNotificationChannel(id: $id, input: $input) { id } }`,
+        { id: editingId, input: channelInput(draft, secrets) },
       );
       if (res.ok) toast.success(editingId ? "Channel saved" : "Channel added");
       else {
@@ -181,8 +182,11 @@ export function NotificationsPanel({
       return;
     setPendingEnabled((p) => ({ ...p, [instance.id]: on }));
     const res = await gqlAction(
-      `mutation($id: ID, $input: JSON!) { saveNotificationChannel(id: $id, input: $input) }`,
-      { id: instance.id, input: { ...instance, enabled: on, secrets: {} } },
+      `mutation($id: ID, $input: NotificationChannelInput!) { saveNotificationChannel(id: $id, input: $input) { id } }`,
+      {
+        id: instance.id,
+        input: channelInput({ ...instance, enabled: on }, {}),
+      },
     );
     if (!res.ok) {
       setPendingEnabled((p) => {

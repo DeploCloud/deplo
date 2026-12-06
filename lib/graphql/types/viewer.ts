@@ -1,5 +1,6 @@
 import { builder } from "../builder";
-import type { PublicUser } from "@/lib/types/identity";
+import type { Capability, PublicUser } from "@/lib/types/identity";
+import { CapabilityEnum } from "./enums";
 
 export const ViewerRef = builder.objectRef<PublicUser>("Viewer").implement({
   description: "The authenticated principal for the current request.",
@@ -23,6 +24,25 @@ export const ViewerRef = builder.objectRef<PublicUser>("Viewer").implement({
   }),
 });
 
+const ApiContextRef = builder
+  .objectRef<{
+    via: "cookie" | "token" | "anonymous";
+    teamId: string | null;
+    capabilities: Capability[];
+  }>("ApiContext")
+  .implement({
+    fields: (t) => ({
+      via: t.exposeString("via", {
+        description: "`cookie`, `token` or `anonymous`.",
+      }),
+      teamId: t.exposeID("teamId", { nullable: true }),
+      capabilities: t.field({
+        type: [CapabilityEnum],
+        resolve: (c) => c.capabilities,
+      }),
+    }),
+  });
+
 builder.queryFields((t) => ({
   me: t.field({
     type: ViewerRef,
@@ -32,7 +52,7 @@ builder.queryFields((t) => ({
     resolve: (_root, _args, ctx) => ctx.viewer,
   }),
   apiContext: t.field({
-    type: "JSON",
+    type: ApiContextRef,
     description:
       "Diagnostic: how the request authenticated and the active team. Useful when testing token auth.",
     resolve: (_root, _args, ctx) => ({
