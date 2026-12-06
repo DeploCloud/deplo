@@ -29,6 +29,7 @@ export function RevealChip({
   readOnly = false,
   labels = { reveal: "Reveal value", hide: "Hide value" },
   className,
+  style,
 }: {
   value?: string | null;
   revealed?: boolean;
@@ -44,6 +45,7 @@ export function RevealChip({
   readOnly?: boolean;
   labels?: { reveal: string; hide: string };
   className?: string;
+  style?: React.CSSProperties;
 }) {
   function handleClick() {
     if (revealed && (window.getSelection()?.toString().length ?? 0) > 0) return;
@@ -54,6 +56,7 @@ export function RevealChip({
     return (
       <span
         title={locked ? lockedHint : placeholder}
+        style={style}
         className={cn(OUTER, "bg-surface ring-border/50", className)}
       >
         <span className={INNER}>
@@ -126,6 +129,7 @@ export function RevealChip({
     return (
       <button
         {...toggleProps}
+        style={style}
         className={cn(
           OUTER,
           TOGGLE,
@@ -142,7 +146,10 @@ export function RevealChip({
 
   // Two controls side by side: a button inside a button is not valid HTML.
   return (
-    <span className={cn(OUTER, "flex items-center", tone, className)}>
+    <span
+      style={style}
+      className={cn(OUTER, "flex items-center", tone, className)}
+    >
       <button
         {...toggleProps}
         className={cn(
