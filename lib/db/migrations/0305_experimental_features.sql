@@ -1,0 +1,1 @@
+ALTER TABLE "instance_settings" RENAME COLUMN "extensions_enabled" TO "experimental_features_enabled";

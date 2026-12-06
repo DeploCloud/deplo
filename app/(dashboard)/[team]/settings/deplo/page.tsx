@@ -15,7 +15,7 @@ import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
-import { extensionsState } from "@/lib/data/extensions/settings";
+import { experimentalFeaturesState } from "@/lib/data/experimental-features/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -50,7 +50,7 @@ export default async function DeploSettingsPage() {
     developerMode,
     migrations,
     canary,
-    extensions,
+    experimentalFeatures,
   ] = await Promise.all([
     getInstanceSettings(),
     viewerIsInstanceOwner(),
@@ -62,7 +62,7 @@ export default async function DeploSettingsPage() {
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
-    extensionsState(),
+    experimentalFeaturesState(),
   ]);
 
   const ownerCandidates = users
@@ -105,7 +105,7 @@ export default async function DeploSettingsPage() {
         hosts={hosts}
         security={security}
         developerMode={developerMode}
-        extensions={extensions}
+        experimentalFeatures={experimentalFeatures}
         migrations={migrations}
       />
     </div>

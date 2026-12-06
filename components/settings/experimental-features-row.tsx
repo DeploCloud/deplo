@@ -12,23 +12,23 @@ import {
 } from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { gqlAction } from "@/lib/graphql-client";
-import type { ExtensionsState } from "@/lib/data/extensions/settings";
+import type { ExperimentalFeaturesState } from "@/lib/data/experimental-features/settings";
 
-export function ExtensionsRow({
-  extensions: { enabled, features },
+export function ExperimentalFeaturesRow({
+  experimentalFeatures: { enabled, features },
 }: {
-  extensions: ExtensionsState;
+  experimentalFeatures: ExperimentalFeaturesState;
 }) {
   const confirmOff = useConfirmGate();
   const inUse = features.filter((f) => f.usage);
   const draft = useSavedDraft(enabled, {
-    anchor: "extensions-row",
+    anchor: "experimental-features-row",
     save: async (on) => {
       if (!on && inUse.length > 0 && !(await confirmOff.ask())) return null;
       return gqlAction(
         /* GraphQL */ `
-          mutation SetExtensions($enabled: Boolean!) {
-            setExtensions(enabled: $enabled) {
+          mutation SetExperimentalFeatures($enabled: Boolean!) {
+            setExperimentalFeatures(enabled: $enabled) {
               enabled
             }
           }
@@ -43,12 +43,12 @@ export function ExtensionsRow({
 
   return (
     <SettingItem
-      id="extensions-row"
+      id="experimental-features-row"
       changed={draft.dirty}
       icon={FlaskConical}
-      title="Extensions"
+      title="Experimental features"
       badge={<BetaChip />}
-      htmlFor="extensions-switch"
+      htmlFor="experimental-features-switch"
       description={
         features.length === 0
           ? "Features still in testing, for every team. None right now."
@@ -57,7 +57,7 @@ export function ExtensionsRow({
       control={
         <DisabledTip content={locked}>
           <Switch
-            id="extensions-switch"
+            id="experimental-features-switch"
             checked={draft.value}
             disabled={locked !== null}
             onCheckedChange={draft.set}
@@ -80,7 +80,7 @@ export function ExtensionsRow({
       )}
       <ConfirmAction
         {...confirmOff.confirmProps}
-        title="Turn off Extensions?"
+        title="Turn off experimental features?"
         description={inUse.map((f) => `${f.label}: ${f.usage}.`).join(" ")}
         consequence={inUse.map((f) => f.offConsequence).join(" ")}
         confirmLabel="Turn them off"

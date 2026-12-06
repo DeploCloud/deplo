@@ -193,7 +193,7 @@ const NOT_A_CREDENTIAL = new Set([
   "EnvAutoLink.key",
   "Deployment.deployKey",
   "EnvVar.key",
-  "ExtensionFeature.key",
+  "ExperimentalFeature.key",
   "GitConnection.tokenExpiresAt",
   "GitProvider.tokenHelpUrl",
   "GitProvider.tokenScopes",

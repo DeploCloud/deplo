@@ -57,8 +57,10 @@ export const instanceSettings = pgTable("instance_settings", {
   usageInstanceId: text("usage_instance_id"),
   usageInstanceIdMintedAt: isoTimestamptz("usage_instance_id_minted_at"),
   usageReportSentAt: isoTimestamptz("usage_report_sent_at"),
-  // Every feature still in testing at once: lib/data/extensions/catalog.ts.
-  extensionsEnabled: boolean("extensions_enabled").notNull().default(false),
+  // Every feature still in testing at once: lib/data/experimental-features/catalog.ts.
+  experimentalFeaturesEnabled: boolean("experimental_features_enabled")
+    .notNull()
+    .default(false),
   // ADR-0038: when this machine last matched (or failed to reach OSV). Checks are always on;
   // the old switch stays for a rollback to the previous release.
   securityUpdatesEnabled: boolean("security_updates_enabled")

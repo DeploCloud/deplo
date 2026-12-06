@@ -2059,6 +2059,13 @@
       "when": 1796473739550,
       "tag": "0304_extensions_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 305,
+      "version": "7",
+      "when": 1796473799550,
+      "tag": "0305_experimental_features",
+      "breakpoints": true
     }
   ]
 }
