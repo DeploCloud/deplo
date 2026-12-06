@@ -30,3 +30,12 @@ test("every slide the components set has its CSS", () => {
   for (const v of ["forward", "back", "swap", "leave-forward", "leave-back"])
     assert.ok(css.includes(`[data-cards="${v}"]`), v);
 });
+
+test("the cards replacing a skeleton skip the growth it already did", () => {
+  const css = readFileSync("app/motion.css", "utf8");
+  const swap = css.slice(css.indexOf('[data-cards="swap"]'));
+  const rule = swap.slice(0, swap.indexOf("}"));
+  assert.match(rule, /- var\(--deplo-cards-skip, 0ms\)/);
+  const ts = readFileSync("components/shared/cards-slide.ts", "utf8");
+  assert.ok(ts.includes('"--deplo-cards-skip"'));
+});

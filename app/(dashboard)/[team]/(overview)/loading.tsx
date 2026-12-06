@@ -12,6 +12,7 @@ import { ContainerCardSkeleton } from "@/components/apps/project-container-card"
 import { FolderTrail } from "@/components/apps/apps-grid/folder-trail";
 import { gridClass } from "@/components/apps/apps-grid/grid-contract";
 import { MARQUEE_BOX } from "@/components/shared/card-selection";
+import { useSkeletonSlide } from "@/components/shared/cards-slide";
 import {
   ActivityTimeline,
   placeholderActivity,
@@ -31,6 +32,7 @@ export default function Loading() {
   const view = params.get("view") === "list" ? "list" : "grid";
   const drilled = Boolean(params.get("folder") || params.get("project"));
   const flat = Boolean(params.get("q") || params.get("needs"));
+  const slide = useSkeletonSlide();
 
   return (
     <div aria-busy className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]">
@@ -70,7 +72,7 @@ export default function Loading() {
           }
         />
         <AppSearch initialQuery={params.get("q") ?? ""} initialView={view} />
-        <div className="relative min-h-[60vh] space-y-6">
+        <div className="relative min-h-[60vh] space-y-6" data-cards={slide}>
           <div className={MARQUEE_BOX} />
           {drilled && (
             <div className="px-1 py-1">

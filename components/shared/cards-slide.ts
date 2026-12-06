@@ -15,6 +15,30 @@ export function cardsSlide(
 }
 
 let lastOverview: SlideAt | null = null;
+let skeletonAt = 0;
+const noSubscribe = () => () => {};
+
+// A skeleton the server drew is gone before hydration, so only a client-drawn one grows in.
+export function useSkeletonSlide(): CardsSlide | undefined {
+  const drawn = React.useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  React.useLayoutEffect(() => {
+    skeletonAt = performance.now();
+    return () => void (skeletonAt = 0);
+  }, []);
+  return drawn ? "swap" : undefined;
+}
+
+// The cards replacing a growing skeleton pick its growth up instead of starting over (a useState
+// initializer: it has to read the skeleton before the commit removes it).
+export function skeletonHandoff(): React.CSSProperties | undefined {
+  if (!skeletonAt) return undefined;
+  const skip = Math.round(performance.now() - skeletonAt);
+  return { "--deplo-cards-skip": `${skip}ms` } as React.CSSProperties;
+}
 
 // The Overview grid remounts on every path change, so where it came from has to outlive it.
 export function useOverviewSlide(at: SlideAt): CardsSlide | undefined {

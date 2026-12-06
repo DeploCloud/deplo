@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { useOverviewSlide } from "@/components/shared/cards-slide";
+import {
+  useOverviewSlide,
+  skeletonHandoff,
+} from "@/components/shared/cards-slide";
 import { usePathname } from "@/lib/nav";
 import { useOverviewAppStates } from "./overview-runtime";
 import { StaticGrid } from "./static-grid";
@@ -43,6 +46,7 @@ export function AppsGrid(props: AppsGridProps) {
     key: open?.id ?? "",
     depth: open ? props.folderPath.length : 0,
   });
+  const [handoff] = React.useState(skeletonHandoff);
   const search = useSearchParams().toString();
   const [leaving, setLeaving] = React.useState<{ to: string; from: string }>();
 
@@ -64,6 +68,7 @@ export function AppsGrid(props: AppsGridProps) {
     <div
       className="contents"
       data-cards={leaving?.from === search ? leaving.to : slide}
+      style={handoff}
       onClick={onClick}
     >
       {!props.canReorder && !props.canMoveApps ? (

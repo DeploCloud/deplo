@@ -3,7 +3,11 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/ui/tabs";
-import { cardsSlide, type CardsSlide } from "@/components/shared/cards-slide";
+import {
+  cardsSlide,
+  skeletonHandoff,
+  type CardsSlide,
+} from "@/components/shared/cards-slide";
 import { usePathname } from "@/lib/nav";
 
 const TABS = ["databases", "destinations", "backups"] as const;
@@ -11,9 +15,12 @@ export type StorageTabId = (typeof TABS)[number];
 
 export function StorageTabs({
   defaultTab,
+  skeleton,
   children,
 }: {
   defaultTab: StorageTabId;
+  // The loading skeleton grows in on its own terms (useSkeletonSlide).
+  skeleton?: boolean;
   children: React.ReactNode;
 }) {
   const params = useSearchParams();
@@ -30,10 +37,14 @@ export function StorageTabs({
     depth: TABS.indexOf(active),
   };
   const [prev, setPrev] = React.useState(at);
-  const [slide, setSlide] = React.useState<CardsSlide | undefined>("swap");
+  const [slide, setSlide] = React.useState<CardsSlide | undefined>(
+    skeleton ? undefined : "swap",
+  );
+  const [handoff, setHandoff] = React.useState(skeletonHandoff);
   if (prev.page !== at.page || prev.key !== at.key) {
     setPrev(at);
     setSlide(cardsSlide(prev, at));
+    setHandoff(undefined);
   }
 
   function selectTab(tab: string) {
@@ -54,6 +65,7 @@ export function StorageTabs({
       value={active}
       onValueChange={selectTab}
       data-cards={slide}
+      style={handoff}
       className="space-y-3"
     >
       {children}

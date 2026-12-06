@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/shared/page-header";
 import { StorageTabs } from "@/components/storage/storage-tabs";
+import { useSkeletonSlide } from "@/components/shared/cards-slide";
 import {
   DatabasesToolbar,
   gridClass,
@@ -26,14 +27,15 @@ const TABS = [
 const noop = () => {};
 
 export default function Loading() {
+  const slide = useSkeletonSlide();
   return (
-    <div className="space-y-3" aria-busy>
+    <div className="space-y-3" aria-busy data-cards={slide}>
       <PageHeader
         docs="databases.overview"
         title="Storage"
         description="Managed databases, backup destinations and scheduled backups."
       />
-      <StorageTabs defaultTab="databases">
+      <StorageTabs defaultTab="databases" skeleton>
         <UnderlineTabsList>
           {TABS.map(([value, label]) => (
             <UnderlineTabsTrigger key={value} value={value}>

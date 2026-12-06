@@ -121,7 +121,9 @@
 /* A scale alone on the slide's curve is over in ~80ms, before the eye sees it. */
 [data-cards="swap"] .deplo-cards > * {
   animation: deplo-cards-in-place 0.5s cubic-bezier(0.33, 1, 0.68, 1) backwards;
-  animation-delay: calc(var(--deplo-card-i, 0) * 30ms);
+  animation-delay: calc(
+    var(--deplo-card-i, 0) * 30ms - var(--deplo-cards-skip, 0ms)
+  );
 }
 
 .deplo-cards > :nth-child(2) {
