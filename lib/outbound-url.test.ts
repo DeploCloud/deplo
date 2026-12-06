@@ -45,6 +45,18 @@ test("embedded-IPv4 forms of an internal address are refused", async () => {
   await refused("https://[ff02::1]/");
 });
 
+test("benchmark, reserved and multicast IPv4 ranges are refused", async () => {
+  for (const ip of [
+    "198.18.0.1",
+    "198.19.255.1",
+    "192.0.0.8",
+    "224.0.0.1",
+    "240.0.0.1",
+  ])
+    await refused(`https://${ip}/`);
+  await allowed("https://198.20.0.1/");
+});
+
 test("a DNS answer in one of those forms is refused too", async () => {
   await refused("https://nat64.example/hook");
   await refused("https://sixtofour.example/hook");

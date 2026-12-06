@@ -1,3 +1,4 @@
+import { assertSafeOutboundUrl } from "../../outbound-url";
 import { HOSTS } from "./hosts";
 import type { GitCredential, GitProviderApi } from "./types";
 
@@ -20,7 +21,7 @@ export function assertFullName(fullName: string): string {
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
-// ponytail: a redirect is refused, not re-validated. If a host is ever found that
+// ponytail: a redirect is refused, not re-validated; re-check each hop if a git host needs one.
 function timedFetch(
   target: string,
   init: RequestInit,
@@ -28,7 +29,7 @@ function timedFetch(
 ): Promise<Response> {
   return fetch(target, {
     ...init,
-    // The base URL is SSRF-checked once, when the connection is saved; a 302 is the way out, so redirects are refused.
+    // A 302 is the way out of the address check, so redirects are refused.
     redirect: "manual",
     signal: AbortSignal.timeout(timeoutMs),
   });
@@ -40,6 +41,9 @@ export async function call(
   init: RequestInit & { auth: Record<string, string>; timeoutMs?: number },
 ): Promise<Response> {
   const { auth, timeoutMs, ...rest } = init;
+  // ponytail: checked before each call, not at connect; pin the dialed address with an undici Agent if rebinding matters.
+  if (!HOSTS[c.provider]?.apiBaseUrl && !c.allowPrivate)
+    await assertSafeOutboundUrl(c.baseUrl, "Address", { allowHttp: true });
   const jsonBody = rest.body != null && !(rest.body instanceof FormData);
   const res = await timedFetch(
     url(c, path),

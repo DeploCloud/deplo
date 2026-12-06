@@ -6,6 +6,8 @@ export interface GitCredential {
   baseUrl: string;
   username: string;
   token: string;
+  /** An instance admin let this connection reach a private address. */
+  allowPrivate?: boolean;
 }
 
 export interface RepoSummary {

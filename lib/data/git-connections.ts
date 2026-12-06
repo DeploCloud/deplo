@@ -106,6 +106,7 @@ export async function readGitCredential(
     baseUrl: row.baseUrl,
     username: row.username,
     token: decryptSecretOrThrow(row.tokenEnc, "This git connection's token"),
+    allowPrivate: row.allowPrivateEndpoint,
     webhookSecret: decryptSecret(row.webhookSecretEnc),
     teamId: row.teamId,
   };
@@ -220,7 +221,13 @@ export async function connectGitProvider(
   const username = (input.username.trim() || adapter.defaultUsername).trim();
   if (!username) throw new Error("Enter the username the token belongs to");
 
-  const cred: GitCredential = { provider, baseUrl, username, token };
+  const cred: GitCredential = {
+    provider,
+    baseUrl,
+    username,
+    token,
+    allowPrivate: allowPrivateEndpoint,
+  };
   const account = adapter.api ? await adapter.api.whoami(cred) : null;
 
   const row = {
