@@ -179,7 +179,7 @@ function GeneralLayout({
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
       <div className="min-w-0 space-y-4">{children}</div>
-      {side}
+      <div className="lg:sticky lg:top-20">{side}</div>
     </div>
   );
 }
