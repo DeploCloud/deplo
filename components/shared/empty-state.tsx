@@ -31,13 +31,13 @@ export function EmptyState({
       </div>
       <h3 className="text-base font-semibold">{title}</h3>
       {(description || docs) && (
-        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+        <p className="mt-1 max-w-sm text-sm text-balance text-muted-foreground">
           {description}
           {docs && (
             <DocsLink
               topic={docs}
               label={docsLabel}
-              className={description ? "ml-1.5" : undefined}
+              className={cn("whitespace-nowrap", description && "ml-1.5")}
             />
           )}
         </p>

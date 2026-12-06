@@ -123,6 +123,7 @@ export function LiveLogs({
         <div className="flex min-h-0 flex-1 items-center justify-center p-6">
           <EmptyState
             graphic={<LiveNoLogsArt />}
+            className="border-0"
             title="No logs yet"
             docs="logs.overview"
             description={
