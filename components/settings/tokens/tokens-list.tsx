@@ -124,6 +124,21 @@ export function TokensList({
               (c) => CAPABILITY_META[c]?.sensitive,
             );
             const scope = scopeLabel(t, names);
+            const BadgeIcon = sensitive ? ShieldAlert : Icon;
+            const badge = (
+              <Badge variant="secondary" className="gap-1">
+                <BadgeIcon
+                  className="size-3"
+                  aria-label={sensitive ? "Sensitive permission" : undefined}
+                  aria-hidden={!sensitive}
+                />
+                {preset
+                  ? preset.name
+                  : granted === 0
+                    ? "View only"
+                    : `${granted} permissions`}
+              </Badge>
+            );
             return (
               <TableRow key={t.id}>
                 <TableCell>
@@ -144,25 +159,14 @@ export function TokensList({
                 <TableCell>
                   <span className="flex flex-wrap items-center gap-1.5">
                     <Bone box loading={loading}>
-                      <Badge variant="secondary" className="gap-1">
-                        <Icon className="size-3" aria-hidden />
-                        {preset
-                          ? preset.name
-                          : granted === 0
-                            ? "View only"
-                            : `${granted} permissions`}
-                      </Badge>
+                      {sensitive ? (
+                        <SimpleTooltip content="Holds a permission that can destroy data or hand over access">
+                          {badge}
+                        </SimpleTooltip>
+                      ) : (
+                        badge
+                      )}
                     </Bone>
-                    {sensitive && (
-                      <SimpleTooltip content="Holds a permission that can destroy data or hand over access">
-                        <span className="leading-none">
-                          <ShieldAlert
-                            className="size-3.5 text-amber-500"
-                            aria-label="Sensitive permission"
-                          />
-                        </span>
-                      </SimpleTooltip>
-                    )}
                     {t.instanceAdmin && (
                       <Badge variant="outline" className="gap-1">
                         <ServerCog className="size-3" aria-hidden />
