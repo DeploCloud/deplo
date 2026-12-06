@@ -121,26 +121,16 @@ export const M = {
       }
     }
   `,
-  addUserToTeam: /* GraphQL */ `
-    mutation ($input: UserTeamInput!) {
-      addUserToTeam(input: $input) {
-        teamId
+  addMemberToTeam: /* GraphQL */ `
+    mutation ($input: AddMemberInput!) {
+      addExistingMember(input: $input) {
+        userId
       }
     }
   `,
-  removeUserFromTeam: /* GraphQL */ `
-    mutation ($input: UserTeamInput!) {
-      removeUserFromTeam(input: $input) {
-        teamId
-      }
-    }
-  `,
-  setUserTeamAccess: /* GraphQL */ `
-    mutation ($input: SetUserTeamAccessInput!) {
-      setUserTeamAccess(input: $input) {
-        teamId
-        granular
-      }
+  removeMemberFromTeam: /* GraphQL */ `
+    mutation ($userId: ID!, $teamId: ID) {
+      removeMember(userId: $userId, teamId: $teamId)
     }
   `,
   createRole: /* GraphQL */ `

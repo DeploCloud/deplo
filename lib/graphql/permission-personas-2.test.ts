@@ -66,13 +66,13 @@ test("an instance admin who is not a member administers the team, and works in i
     gql(SYSADMIN, doc, vars, { teamId: OTHER });
   refused(await gql(SYSADMIN, Q.apps), "the lab is not one of their teams");
   passed(
-    await inOwn(M.addUserToTeam, {
+    await inOwn(M.addMemberToTeam, {
       input: { userId: NEWBIE, teamId: TEAM, roleId: lab.roles.get("viewer") },
     }),
     "the admin door adds people to a team they are not in",
   );
   passed(
-    await inOwn(M.setUserTeamAccess, {
+    await inOwn(M.setMemberAccess, {
       input: {
         userId: NEWBIE,
         teamId: TEAM,
@@ -86,15 +86,11 @@ test("an instance admin who is not a member administers the team, and works in i
   passed(await gql(NEWBIE, M.redeploy, { appId: APP_TOP }), "which works");
   refused(await gql(NEWBIE, M.redeploy, { appId: APP_X }), "and stops there");
   refused(
-    await inOwn(M.removeUserFromTeam, {
-      input: { userId: OWNER, teamId: TEAM },
-    }),
+    await inOwn(M.removeMemberFromTeam, { userId: OWNER, teamId: TEAM }),
     "the founder is closed to an instance admin too",
   );
   passed(
-    await inOwn(M.removeUserFromTeam, {
-      input: { userId: NEWBIE, teamId: TEAM },
-    }),
+    await inOwn(M.removeMemberFromTeam, { userId: NEWBIE, teamId: TEAM }),
     "removal through the admin door",
   );
   refused(await gql(NEWBIE, Q.apps), "gone");
@@ -107,7 +103,7 @@ test("an instance admin who is not a member administers the team, and works in i
   refused(
     await gql(
       SYSADMIN,
-      M.addUserToTeam,
+      M.addMemberToTeam,
       {
         input: {
           userId: NEWBIE,
@@ -118,6 +114,16 @@ test("an instance admin who is not a member administers the team, and works in i
       { teamId: OTHER, token },
     ),
     "instance administration is opt-in per token",
+  );
+  refused(
+    await gql(OWNER, M.addMemberToTeam, {
+      input: { userId: NEWBIE, teamId: OTHER, roleId: lab.roles.get("viewer") },
+    }),
+    "naming another team takes an instance admin, not manage_members",
+  );
+  refused(
+    await gql(OWNER, M.removeMemberFromTeam, { userId: NEWBIE, teamId: OTHER }),
+    "and so does removing someone there",
   );
 });
 

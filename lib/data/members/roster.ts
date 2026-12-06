@@ -22,7 +22,11 @@ import {
 } from "../../db/schema/control-plane/projects";
 import { tokenCountsByUser } from "../tokens/reach";
 import { avatarUrlFor } from "../../avatar";
-import { requireActiveTeamId, requireTeamWide } from "../../membership";
+import {
+  requireActiveTeamId,
+  requireInstanceAdmin,
+  requireTeamWide,
+} from "../../membership";
 import { accessDelta } from "../../membership-shared";
 import { ensureTeamRoles } from "../roles/builtin-roles";
 import { effectiveRoleCapabilities } from "../roles/member-capabilities";
@@ -72,7 +76,21 @@ async function capabilitiesByMembership(
 
 export async function listMembers(): Promise<MemberDTO[]> {
   await requireTeamWide("team members");
-  const teamId = await requireActiveTeamId();
+  return membersOf(await requireActiveTeamId());
+}
+
+// Another team's member, for an instance admin who just changed it.
+export async function memberOfAnyTeam(
+  teamId: string,
+  userId: string,
+): Promise<MemberDTO> {
+  await requireInstanceAdmin();
+  const member = (await membersOf(teamId)).find((m) => m.userId === userId);
+  if (!member) throw new Error("Not a member of that team");
+  return member;
+}
+
+async function membersOf(teamId: string): Promise<MemberDTO[]> {
   const db = getDb();
   await ensureTeamRoles(db, teamId);
   const founderId = await teamFounderUserId(db, teamId);

@@ -39,6 +39,8 @@ const ONE_WAY =
   "One way to do it: GitHub installations list through `gitRepos`, a logo is found with `findAppLogo` and saved with `updateAppLogo`.";
 const DATES =
   "Every date is an ISO 8601 string; the `DateTime` scalar no field used went with it.";
+const ONE_MEMBER_API =
+  "One member API: `addExistingMember`, `setMemberAccess` and `removeMember` take a `teamId` for an instance admin acting on another team.";
 
 export const BREAKS: Record<string, string> = {
   "MCP tool cancel_all_deployments was removed.": MERGED,
@@ -138,7 +140,6 @@ export const BREAKS: Record<string, string> = {
   "Field Query.grantableFolderCapabilities was removed.": ACCESS,
   "Field RegistrationTeamAssignmentInput.role was removed.": RANK,
   "Field SetMemberAccessInput.grants was removed.": ACCESS,
-  "Field SetUserTeamAccessInput.grants was removed.": ACCESS,
   "Field TeamMembership.role was removed.": RANK,
   "Field TeamRole.builtinKey changed type from Role to DefaultRole.": RANK,
   "Field UpdateMemberInput.role was removed.": RANK,
@@ -849,9 +850,6 @@ export const BREAKS: Record<string, string> = {
   "Field SetServerTeamsInput.serverId changed type from String! to ID!.": IDS,
   "Field SetServerTeamsInput.teamIds changed type from [String!] to [ID!].":
     IDS,
-  "Field SetUserTeamAccessInput.roleId changed type from String! to ID!.": IDS,
-  "Field SetUserTeamAccessInput.teamId changed type from String! to ID!.": IDS,
-  "Field SetUserTeamAccessInput.userId changed type from String! to ID!.": IDS,
   "Field ShellLabelInput.appId changed type from String! to ID!.": IDS,
   "Field SourceMove.id changed type from String to ID.": IDS,
   "Field Takeover.runId changed type from String to ID.": IDS,
@@ -870,9 +868,6 @@ export const BREAKS: Record<string, string> = {
   "Field UpdateUserAdminInput.userId changed type from String! to ID!.": IDS,
   "Field UpsertEnvInput.appId changed type from String! to ID!.": IDS,
   "Field UsageReportPreview.instanceId changed type from String to ID.": IDS,
-  "Field UserTeamInput.roleId changed type from String to ID.": IDS,
-  "Field UserTeamInput.teamId changed type from String! to ID!.": IDS,
-  "Field UserTeamInput.userId changed type from String! to ID!.": IDS,
   "Field VolumeInput.id changed type from String to ID.": IDS,
   "GithubRepo was removed.": ONE_WAY,
   "Field Mutation.detectAppLogo was removed.": ONE_WAY,
@@ -881,4 +876,9 @@ export const BREAKS: Record<string, string> = {
   "Field Query.githubRepos was removed.": ONE_WAY,
   "MCP tool list_repos input connectionId became required.": ONE_WAY,
   "MCP tool list_repos input installationId was removed.": ONE_WAY,
+  "SetUserTeamAccessInput was removed.": ONE_MEMBER_API,
+  "UserTeamInput was removed.": ONE_MEMBER_API,
+  "Field Mutation.addUserToTeam was removed.": ONE_MEMBER_API,
+  "Field Mutation.removeUserFromTeam was removed.": ONE_MEMBER_API,
+  "Field Mutation.setUserTeamAccess was removed.": ONE_MEMBER_API,
 };

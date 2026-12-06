@@ -2,8 +2,6 @@ import { builder } from "../builder";
 import type { Capability, Role } from "@/lib/types/identity";
 import { CapabilityEnum, MemberRankEnum } from "./enums";
 import {
-  addUserToTeam,
-  removeUserFromTeam,
   setMemberAccess,
   setUserTeamAccess,
   type AccessNodeGrant,
@@ -79,21 +77,14 @@ const AccessTargetInputType = builder.inputType("AccessTargetInput", {
   }),
 });
 
-const SetUserTeamAccessInputType = builder.inputType("SetUserTeamAccessInput", {
-  fields: (t) => ({
-    userId: t.id({ required: true }),
-    teamId: t.id({ required: true }),
-    roleId: t.id({ required: true }),
-    granular: t.boolean({ required: true }),
-    targets: t.field({ type: [AccessTargetInputType], required: false }),
-  }),
-});
-
 const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
-  description:
-    "Deliberately carries no teamId: the active team is the caller's, and an id here would be a way to write another team's memberships.",
   fields: (t) => ({
     userId: t.id({ required: true }),
+    teamId: t.id({
+      required: false,
+      description:
+        "Another team than the active one. Only an instance admin may name one.",
+    }),
     roleId: t.id({ required: true }),
     granular: t.boolean({ required: true }),
     targets: t.field({ type: [AccessTargetInputType], required: false }),
@@ -101,47 +92,17 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
   }),
 });
 
-const UserTeamInputType = builder.inputType("UserTeamInput", {
-  fields: (t) => ({
-    userId: t.id({ required: true }),
-    teamId: t.id({ required: true }),
-    roleId: t.id({ required: false }),
-  }),
-});
-
 builder.mutationFields((t) => ({
-  setUserTeamAccess: t.field({
-    type: [UserTeamAccessRef],
-    authScopes: { instanceAdmin: true },
-    description:
-      "Set one person's role and per-target access in one team. Whole-set replace: targets not sent are removed.",
-    args: {
-      input: t.arg({ type: SetUserTeamAccessInputType, required: true }),
-    },
-    resolve: (_root, { input }) =>
-      setUserTeamAccess({
-        userId: input.userId,
-        teamId: input.teamId,
-        roleId: input.roleId,
-        granular: input.granular,
-        grants: input.targets?.map((g) => ({
-          projectIds: g.projectIds ?? undefined,
-          folderIds: g.folderIds ?? undefined,
-          appIds: g.appIds ?? undefined,
-          capabilities: g.capabilities as never,
-        })),
-      }),
-  }),
   setMemberAccess: t.field({
     type: [UserTeamAccessRef],
-    authScopes: { capability: "manage_members" },
+    authScopes: { $any: { capability: "manage_members", instanceAdmin: true } },
     unauthorizedError: () =>
       "You can’t change this team member’s access with your current team role. Ask a team admin for the Manage members capability.",
     description:
-      "Set one member's role and per-target access in the ACTIVE team. The team is the caller's own - there is no id to pass, which is what keeps it from reaching another one.",
+      "Set one member's role and per-target access, in the active team or, for an instance admin, the team named by teamId. Whole-set replace: targets not sent are removed.",
     args: { input: t.arg({ type: SetMemberAccessInputType, required: true }) },
-    resolve: (_root, { input }) =>
-      setMemberAccess({
+    resolve: (_root, { input }) => {
+      const access = {
         userId: input.userId,
         roleId: input.roleId,
         granular: input.granular,
@@ -152,29 +113,10 @@ builder.mutationFields((t) => ({
           capabilities: g.capabilities as never,
         })),
         capabilities: (input.capabilities as Capability[] | null) ?? undefined,
-      }),
-  }),
-  addUserToTeam: t.field({
-    type: [UserTeamAccessRef],
-    authScopes: { instanceAdmin: true },
-    description: "Put this person in a team with a role.",
-    args: { input: t.arg({ type: UserTeamInputType, required: true }) },
-    resolve: (_root, { input }) => {
-      if (!input.roleId) throw new Error("Choose a role for this member");
-      return addUserToTeam({
-        userId: input.userId,
-        teamId: input.teamId,
-        roleId: input.roleId,
-      });
+      };
+      return input.teamId
+        ? setUserTeamAccess({ ...access, teamId: input.teamId })
+        : setMemberAccess(access);
     },
-  }),
-  removeUserFromTeam: t.field({
-    type: [UserTeamAccessRef],
-    authScopes: { instanceAdmin: true },
-    description:
-      "Take this person out of a team. Per-target access belongs to a team, so this is the one action that removes all of it at once.",
-    args: { input: t.arg({ type: UserTeamInputType, required: true }) },
-    resolve: (_root, { input }) =>
-      removeUserFromTeam({ userId: input.userId, teamId: input.teamId }),
   }),
 }));

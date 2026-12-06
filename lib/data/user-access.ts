@@ -234,6 +234,7 @@ export async function setUserTeamAccess(input: {
   roleId: string;
   granular: boolean;
   grants?: NodeGrantInput[];
+  capabilities?: Capability[];
 }): Promise<UserTeamAccessDTO[]> {
   const { userId: actingUserId } = await requireInstanceAdmin();
   await writeAccess(actingUserId, input, null);

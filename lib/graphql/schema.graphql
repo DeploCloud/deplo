@@ -70,6 +70,11 @@ input AddMemberInput {
   capabilities: [Capability!]
   rank: MemberRank
   roleId: ID
+
+  """
+  Another team than the active one. Only an instance admin may name one, with a roleId.
+  """
+  teamId: ID
   userId: ID!
 }
 
@@ -3997,15 +4002,14 @@ type Mutation {
   """
   addEnv(entries: [EnvEntryInput!]!, id: ID!, targets: [EnvTarget!]): EnvImportResult
 
-  """Add an already-registered user to the active team."""
+  """
+  Add an already-registered user to the active team or, for an instance admin, the team named by teamId.
+  """
   addExistingMember(input: AddMemberInput!): Member
 
   """Add a registry credential to the active team. Returns true."""
   addRegistry(input: AddRegistryInput!): Boolean
   addServer(input: AddServerInput!): AddServerPayload
-
-  """Put this person in a team with a role."""
-  addUserToTeam(input: UserTeamInput!): [UserTeamAccess!]
 
   """
   Offer the admin's own timezone for a machine that reports UTC. Changes nothing once a timezone is set or the machine names one.
@@ -4626,18 +4630,19 @@ type Mutation {
   """Disconnect a GitHub App and its installations. Returns true."""
   removeGithubApp(id: ID!): Boolean
 
-  """Remove a member from the active team. Returns true."""
-  removeMember(userId: ID!): Boolean
+  """
+  Remove a member from the active team or, for an instance admin, the team named by teamId. Their per-target access in that team goes with them. Returns true.
+  """
+  removeMember(
+    """Another team than the active one. Only an instance admin may name one."""
+    teamId: ID
+    userId: ID!
+  ): Boolean
 
   """
   Remove a server: revoke its agent's trust and forget the row. This does NOT uninstall anything on the host (the agent, Traefik and the Deplo network keep running there), so the returned payload always carries the host-side uninstall command. Blocked while any App or database still lives on the server.
   """
   removeServer(id: ID!): ServerRemoval
-
-  """
-  Take this person out of a team. Per-target access belongs to a team, so this is the one action that removes all of it at once.
-  """
-  removeUserFromTeam(input: UserTeamInput!): [UserTeamAccess!]
   renameApp(id: ID!, name: String!): App
 
   """
@@ -5056,7 +5061,7 @@ type Mutation {
   setMcpSettings(enabled: Boolean!): McpSettings
 
   """
-  Set one member's role and per-target access in the ACTIVE team. The team is the caller's own - there is no id to pass, which is what keeps it from reaching another one.
+  Set one member's role and per-target access, in the active team or, for an instance admin, the team named by teamId. Whole-set replace: targets not sent are removed.
   """
   setMemberAccess(input: SetMemberAccessInput!): [UserTeamAccess!]
 
@@ -5164,11 +5169,6 @@ type Mutation {
   Turn anonymous usage statistics on or off for the whole instance. Off takes effect at once - no final report, no goodbye - and clears the instance id, so turning it on again starts a history that cannot be joined to the old one. Recorded in Activity. Has no effect while the install set DO_NOT_TRACK=1.
   """
   setUsageReportsEnabled(enabled: Boolean!): InstanceSettings
-
-  """
-  Set one person's role and per-target access in one team. Whole-set replace: targets not sent are removed.
-  """
-  setUserTeamAccess(input: SetUserTeamAccessInput!): [UserTeamAccess!]
 
   """
   Leave out an app or database that failed to copy, so the move can finish without it. It stays in this Deplo, stopped and without its data; once nothing else is left, the move finishes.
@@ -7556,14 +7556,14 @@ type ServerWorkload {
   teamSlug: String
 }
 
-"""
-Deliberately carries no teamId: the active team is the caller's, and an id here would be a way to write another team's memberships.
-"""
 input SetMemberAccessInput {
   capabilities: [Capability!]
   granular: Boolean!
   roleId: ID!
   targets: [AccessTargetInput!]
+
+  """Another team than the active one. Only an instance admin may name one."""
+  teamId: ID
   userId: ID!
 }
 
@@ -7574,14 +7574,6 @@ input SetServerTeamsInput {
   allTeams: Boolean!
   serverId: ID!
   teamIds: [ID!]
-}
-
-input SetUserTeamAccessInput {
-  granular: Boolean!
-  roleId: ID!
-  targets: [AccessTargetInput!]
-  teamId: ID!
-  userId: ID!
 }
 
 """
@@ -8222,12 +8214,6 @@ type UserTeamAccess {
   targets: [AccessTarget!]
   teamId: ID
   teamName: String
-}
-
-input UserTeamInput {
-  roleId: ID
-  teamId: ID!
-  userId: ID!
 }
 
 """

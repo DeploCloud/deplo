@@ -19,7 +19,12 @@ import {
   type RegistrationLinkDTO,
 } from "@/lib/data/members/registration-links";
 import { removeMember } from "@/lib/data/members/removal";
-import { listMembers, type MemberDTO } from "@/lib/data/members/roster";
+import {
+  listMembers,
+  memberOfAnyTeam,
+  type MemberDTO,
+} from "@/lib/data/members/roster";
+import { addUserToTeam, removeUserFromTeam } from "@/lib/data/user-access";
 import {
   searchUsers,
   type UserSearchResult,
@@ -288,6 +293,11 @@ export const RegistrationLinkRef = builder
 const AddMemberInputType = builder.inputType("AddMemberInput", {
   fields: (t) => ({
     userId: t.id({ required: true }),
+    teamId: t.id({
+      required: false,
+      description:
+        "Another team than the active one. Only an instance admin may name one, with a roleId.",
+    }),
     roleId: t.id({ required: false }),
     rank: t.field({ type: MemberRankEnum, required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
@@ -403,18 +413,28 @@ builder.queryFields((t) => ({
 builder.mutationFields((t) => ({
   addExistingMember: t.field({
     type: MemberRef,
-    authScopes: { capability: "manage_members" },
+    authScopes: { $any: { capability: "manage_members", instanceAdmin: true } },
     unauthorizedError: () =>
       "You can’t add a team member with your current team role. Ask a team admin for the Manage members capability.",
-    description: "Add an already-registered user to the active team.",
+    description:
+      "Add an already-registered user to the active team or, for an instance admin, the team named by teamId.",
     args: { input: t.arg({ type: AddMemberInputType, required: true }) },
-    resolve: (_r, { input }) =>
-      addExistingMember({
+    resolve: async (_r, { input }) => {
+      if (!input.teamId)
+        return addExistingMember({
+          userId: input.userId,
+          roleId: input.roleId ?? undefined,
+          role: input.rank ?? undefined,
+          capabilities: (input.capabilities ?? undefined) as never,
+        });
+      if (!input.roleId) throw new Error("Choose a role for this member");
+      await addUserToTeam({
         userId: input.userId,
-        roleId: input.roleId ?? undefined,
-        role: input.rank ?? undefined,
-        capabilities: (input.capabilities ?? undefined) as never,
-      }),
+        teamId: input.teamId,
+        roleId: input.roleId,
+      });
+      return memberOfAnyTeam(input.teamId, input.userId);
+    },
   }),
   updateMember: t.field({
     type: MemberRef,
@@ -435,13 +455,22 @@ builder.mutationFields((t) => ({
   }),
   removeMember: t.field({
     type: "Boolean",
-    authScopes: { capability: "manage_members" },
+    authScopes: { $any: { capability: "manage_members", instanceAdmin: true } },
     unauthorizedError: () =>
       "You can’t remove this team member with your current team role. Ask a team admin for the Manage members capability.",
-    description: "Remove a member from the active team. Returns true.",
-    args: { userId: t.arg.id({ required: true }) },
-    resolve: async (_r, { userId }) => {
-      await removeMember(userId);
+    description:
+      "Remove a member from the active team or, for an instance admin, the team named by teamId. Their per-target access in that team goes with them. Returns true.",
+    args: {
+      userId: t.arg.id({ required: true }),
+      teamId: t.arg.id({
+        required: false,
+        description:
+          "Another team than the active one. Only an instance admin may name one.",
+      }),
+    },
+    resolve: async (_r, { userId, teamId }) => {
+      if (teamId) await removeUserFromTeam({ userId, teamId });
+      else await removeMember(userId);
       return true;
     },
   }),

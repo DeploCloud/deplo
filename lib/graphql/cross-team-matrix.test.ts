@@ -251,7 +251,6 @@ const SKIP = new Set([
   "switchTeam",
   "deleteTeam",
   "deleteUser",
-  "removeUserFromTeam",
   "removeMember",
 ]);
 

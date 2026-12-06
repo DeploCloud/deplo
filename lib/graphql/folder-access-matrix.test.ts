@@ -233,7 +233,6 @@ function docsFor(kind: "query" | "mutation") {
           "verifyTwoFactorLogin",
           "deleteTeam",
           "deleteUser",
-          "removeUserFromTeam",
           "removeMember",
         ].includes(f.name),
     )
