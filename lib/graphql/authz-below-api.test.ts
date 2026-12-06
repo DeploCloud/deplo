@@ -139,7 +139,7 @@ async function callAs(
 }
 
 const REFUSED =
-  /not authorized|don't have permission|only the folder owner|only an instance admin|not a member|only its primary owner|not found/i;
+  /not authorized|with your current team role|don't have permission|only the folder owner|only an instance admin|not a member|only its primary owner|not found/i;
 const refused = (messages: string[]): boolean =>
   messages.some((m) => REFUSED.test(m));
 
@@ -176,7 +176,7 @@ const CASES: { name: string; doc: string; cap: Capability | null }[] = [
   },
   {
     name: "setFolderAccess",
-    doc: `mutation { setFolderAccess(folderId: "${FOLDER}", userId: "${USER_M}", capabilities: ["view"]) { userId } }`,
+    doc: `mutation { setFolderAccess(folderId: "${FOLDER}", userId: "${USER_M}", capabilities: [view]) { userId } }`,
     cap: "manage_team",
   },
   {

@@ -5057,7 +5057,7 @@ type Mutation {
   """
   Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.
   """
-  setFolderAccess(capabilities: [String!]!, folderId: ID!, userId: ID!): [FolderAccess!]
+  setFolderAccess(capabilities: [Capability!]!, folderId: ID!, userId: ID!): [FolderAccess!]
 
   """
   Set a folder's accent colour (hex, e.g. #3b82f6), or clear it back to the default when color is omitted/null.

@@ -205,7 +205,7 @@ export function ShareFolderDialog({
         { setFolderAccess: FolderGrant[] },
         FolderGrant[]
       >(
-        `mutation($folderId: ID!, $userId: ID!, $capabilities: [String!]!) {
+        `mutation($folderId: ID!, $userId: ID!, $capabilities: [Capability!]!) {
           setFolderAccess(folderId: $folderId, userId: $userId, capabilities: $capabilities) {
             folderId
             userId

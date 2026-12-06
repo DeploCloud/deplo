@@ -22,6 +22,7 @@ import {
   type FolderGrant,
 } from "@/lib/data/folder-access";
 import type { Capability } from "@/lib/types/identity";
+import { CapabilityEnum } from "./enums";
 
 export const FolderRef = builder.objectRef<FolderSummary>("Folder").implement({
   description:
@@ -133,7 +134,8 @@ const folderScopes = {
   $any: { instanceAdmin: true, capability: "manage_team" },
 } as const;
 
-const perFolder = { loggedIn: true } as const;
+// Sharing is the folder owner's, a team owner's or an instance admin's: no capability says it.
+const folderOwner = { loggedIn: true } as const;
 
 builder.mutationFields((t) => ({
   createFolder: t.field({
@@ -155,7 +157,9 @@ builder.mutationFields((t) => ({
   }),
   renameFolder: t.field({
     type: "Boolean",
-    authScopes: perFolder,
+    authScopes: { capability: "organize_folders" },
+    unauthorizedError: () =>
+      "You can’t rename folders with your current team role. Ask a team admin for the Organize folders capability.",
     description: "Rename a folder.",
     args: {
       id: t.arg.id({ required: true }),
@@ -168,7 +172,9 @@ builder.mutationFields((t) => ({
   }),
   setFolderColor: t.field({
     type: "Boolean",
-    authScopes: perFolder,
+    authScopes: { capability: "organize_folders" },
+    unauthorizedError: () =>
+      "You can’t change a folder's color with your current team role. Ask a team admin for the Organize folders capability.",
     description:
       "Set a folder's accent colour (hex, e.g. #3b82f6), or clear it back to the default when color is omitted/null.",
     args: {
@@ -182,7 +188,9 @@ builder.mutationFields((t) => ({
   }),
   deleteFolder: t.field({
     type: "Boolean",
-    authScopes: perFolder,
+    authScopes: { capability: "delete_folders" },
+    unauthorizedError: () =>
+      "You can’t delete folders with your current team role. Ask a team admin for the Delete folders capability.",
     description:
       "Delete a folder; its apps fall back to the top level, or are stopped and deleted with it when deleteApps is true (which needs delete_apps on every one of them).",
     args: {
@@ -196,7 +204,9 @@ builder.mutationFields((t) => ({
   }),
   moveAppToFolder: t.field({
     type: "Boolean",
-    authScopes: perFolder,
+    authScopes: { capability: "move_apps" },
+    unauthorizedError: () =>
+      "You can’t move apps with your current team role. Ask a team admin for the Move & reorder apps capability.",
     description:
       "Move an app into a folder, or back to the top level when folderId is omitted/null.",
     args: {
@@ -213,7 +223,9 @@ builder.mutationFields((t) => ({
   }),
   moveFolder: t.field({
     type: "Boolean",
-    authScopes: perFolder,
+    authScopes: { capability: "organize_folders" },
+    unauthorizedError: () =>
+      "You can’t move folders with your current team role. Ask a team admin for the Organize folders capability.",
     description:
       "Move a folder under a new parent folder, or to the top level when parentId is omitted/null. Rejects moving a folder into itself or a descendant.",
     args: {
@@ -227,7 +239,9 @@ builder.mutationFields((t) => ({
   }),
   moveAppsToFolder: t.field({
     type: "Int",
-    authScopes: perFolder,
+    authScopes: { capability: "move_apps" },
+    unauthorizedError: () =>
+      "You can’t move apps with your current team role. Ask a team admin for the Move & reorder apps capability.",
     description:
       "Bulk-move several apps into a folder (or to the top level when folderId is omitted/null) in one write. Returns how many moved.",
     args: {
@@ -252,13 +266,13 @@ builder.mutationFields((t) => ({
   }),
   setFolderAccess: t.field({
     type: [FolderAccessRef],
-    authScopes: perFolder,
+    authScopes: folderOwner,
     description:
       "Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.",
     args: {
       folderId: t.arg.id({ required: true }),
       userId: t.arg.id({ required: true }),
-      capabilities: t.arg.stringList({ required: true }),
+      capabilities: t.arg({ type: [CapabilityEnum], required: true }),
     },
     resolve: (_r, { folderId, userId, capabilities }) =>
       setFolderGrant(
@@ -269,7 +283,7 @@ builder.mutationFields((t) => ({
   }),
   removeFolderAccess: t.field({
     type: [FolderAccessRef],
-    authScopes: perFolder,
+    authScopes: folderOwner,
     description:
       "Revoke a user's access to a folder. Owner/admin only. Returns the fresh access list.",
     args: {

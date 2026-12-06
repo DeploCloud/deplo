@@ -161,7 +161,9 @@ builder.mutationFields((t) => ({
   }),
   deleteTeam: t.field({
     type: "Boolean",
-    authScopes: { loggedIn: true },
+    authScopes: { $any: { capability: "delete_team", instanceAdmin: true } },
+    unauthorizedError: () =>
+      "You can’t delete this team with your current team role. Ask a team admin for the Delete the team capability.",
     description:
       "Permanently delete a team. teamId must be the ACTIVE team (the delete " +
       "fails closed if the active team changed since the page was loaded). " +

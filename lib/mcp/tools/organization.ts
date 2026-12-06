@@ -482,7 +482,7 @@ export const STRUCTURE: McpToolDef[] = [
       mutation McpSetFolderAccess(
         $folderId: ID!
         $userId: ID!
-        $capabilities: [String!]!
+        $capabilities: [Capability!]!
         $grant: Boolean!
         $remove: Boolean!
       ) {

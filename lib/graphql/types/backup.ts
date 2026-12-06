@@ -342,7 +342,9 @@ builder.mutationFields((t) => ({
   }),
   deleteBackupArtifacts: t.field({
     type: "Int",
-    authScopes: { loggedIn: true },
+    authScopes: { capability: "delete_backups" },
+    unauthorizedError: () =>
+      "You can’t delete backups with your current team role. Ask a team admin for the Delete backups capability.",
     description:
       "Delete ALL of a live target's backup artifacts (across every destination " +
       "it ran to) plus their run records; needs delete_backups. deleteApp and " +

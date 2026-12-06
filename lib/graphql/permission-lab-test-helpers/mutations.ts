@@ -188,7 +188,7 @@ export const M = {
     }
   `,
   setFolderAccess: /* GraphQL */ `
-    mutation ($folderId: ID!, $userId: ID!, $capabilities: [String!]!) {
+    mutation ($folderId: ID!, $userId: ID!, $capabilities: [Capability!]!) {
       setFolderAccess(
         folderId: $folderId
         userId: $userId
