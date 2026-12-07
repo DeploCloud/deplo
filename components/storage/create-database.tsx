@@ -33,8 +33,7 @@ import { usePendingCreate } from "@/components/shared/pending-create";
 import { gqlAction } from "@/lib/graphql-client";
 import { DB_NAMES } from "./db-engines";
 import {
-  DatabaseCredentials,
-  DatabaseExpose,
+  DatabaseAdvanced,
   DatabaseNameAndEngine,
   useDatabaseFields,
 } from "./database-fields";
@@ -157,7 +156,6 @@ export function CreateDatabase({
         <form className="grid gap-4" onSubmit={onSubmit}>
           <AnimatedHeight className="space-y-4" scroll={false}>
             <DatabaseNameAndEngine f={f} />
-            <DatabaseCredentials f={f} />
             {servers.length > 1 && (
               <div className="space-y-2">
                 <Label>Server</Label>
@@ -194,7 +192,7 @@ export function CreateDatabase({
                 />
               </div>
             )}
-            <DatabaseExpose
+            <DatabaseAdvanced
               f={f}
               serverId={effectiveServerId}
               canExposePorts={canExposePorts}

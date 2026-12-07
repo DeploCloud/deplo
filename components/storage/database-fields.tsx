@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/tooltip";
 import { RevealInput } from "@/components/ui/password-field";
 import { Combobox } from "@/components/shared/combobox";
+import { AdvancedSection } from "@/components/apps/wizard/advanced-section";
 import { gqlAction } from "@/lib/graphql-client";
 import { generatePassword } from "@/lib/password-policy";
 import type { DatabaseType } from "@/lib/types/database";
@@ -187,10 +188,37 @@ export function DatabaseNameAndEngine({ f }: { f: DatabaseFields }) {
   );
 }
 
-export function DatabaseCredentials({ f }: { f: DatabaseFields }) {
+// Credentials and public access: optional, so they wait under Advanced.
+export function DatabaseAdvanced({
+  f,
+  serverId,
+  canExposePorts,
+}: {
+  f: DatabaseFields;
+  serverId: string;
+  canExposePorts: boolean;
+}) {
+  const custom = !!(f.username.trim() || f.dbName.trim() || f.password);
+  const summary = [
+    custom ? "Custom credentials" : "Generated credentials",
+    f.exposed ? (f.port ? `Public on port ${f.port}` : "Public") : "Private",
+  ].join(" · ");
+  return (
+    <AdvancedSection summary={summary}>
+      <DatabaseCredentials f={f} />
+      <DatabaseExpose
+        f={f}
+        serverId={serverId}
+        canExposePorts={canExposePorts}
+      />
+    </AdvancedSection>
+  );
+}
+
+function DatabaseCredentials({ f }: { f: DatabaseFields }) {
   const { creds } = f;
   return (
-    <div className="space-y-3 rounded-xl border border-border p-3">
+    <div className="space-y-3">
       <p className="flex items-center gap-1.5 text-sm font-medium">
         Credentials
         <InfoTip content="Optional. Leave blank to use generated defaults. The username and database name are set once, when the database is created; the password can be rotated later." />
@@ -254,7 +282,7 @@ export function DatabaseCredentials({ f }: { f: DatabaseFields }) {
   );
 }
 
-export function DatabaseExpose({
+function DatabaseExpose({
   f,
   serverId,
   canExposePorts,
@@ -279,7 +307,7 @@ export function DatabaseExpose({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border p-3">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium">Expose publicly</p>

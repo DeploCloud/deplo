@@ -20,8 +20,7 @@ import { AnimatedHeight } from "@/components/shared/animated-height";
 import { AppLogo } from "@/components/shared/project-logo";
 import { connectedToast } from "@/components/storage/database-link-form";
 import {
-  DatabaseCredentials,
-  DatabaseExpose,
+  DatabaseAdvanced,
   DatabaseNameAndEngine,
   useDatabaseFields,
 } from "@/components/storage/database-fields";
@@ -148,7 +147,6 @@ export function CreateDatabaseForApp({
               </p>
             )}
             <DatabaseNameAndEngine f={f} />
-            <DatabaseCredentials f={f} />
             <div className="grid grid-cols-2 gap-3">
               <Fixed label="Server">
                 <ServerIcon className="size-4 shrink-0" />
@@ -161,7 +159,7 @@ export function CreateDatabaseForApp({
                 </span>
               </Fixed>
             </div>
-            <DatabaseExpose
+            <DatabaseAdvanced
               f={f}
               serverId={target.serverId}
               canExposePorts={target.canExposePorts}
