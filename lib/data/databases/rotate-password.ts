@@ -18,6 +18,7 @@ import {
 import { isDockerLevelStderr } from "../../infra/docker";
 import { withKeyedLock } from "../keyed-mutex";
 import { assertPasswordPolicy } from "../../password-policy";
+import { assertPasswordNotPwned } from "../../pwned-password";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { assertPasswordSafe } from "./validate";
 import { requireDatabase } from "./rows";
@@ -90,7 +91,10 @@ export async function rotateDatabasePassword(
   const newPassword = input.password?.trim() || randomToken(24);
   assertPasswordSafe(newPassword);
   // The policy only bounds a password a person typed: a generated token is base64url and often fails it.
-  if (input.password?.trim()) assertPasswordPolicy(newPassword);
+  if (input.password?.trim()) {
+    assertPasswordPolicy(newPassword);
+    await assertPasswordNotPwned(newPassword);
+  }
 
   let newConn = "";
   let name = "";
