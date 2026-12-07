@@ -14,7 +14,6 @@ import {
   Server as ServerIcon,
   Globe,
   Lock,
-  ShieldAlert,
   Pencil,
   ArrowLeftRight,
 } from "lucide-react";
@@ -230,12 +229,6 @@ function DatabaseCardGrid({
             <span className="min-w-0 truncate">{serverName ?? "—"}</span>
             <span className="shrink-0 text-muted-foreground/40">·</span>
             <Reach db={db} />
-            {db.backedUp === false && (
-              <>
-                <span className="shrink-0 text-muted-foreground/40">·</span>
-                <NoBackups />
-              </>
-            )}
           </div>
         </div>
       </div>
@@ -269,11 +262,6 @@ function DatabaseCardList({
             </span>
           </p>
         </div>
-        {db.backedUp === false && (
-          <span className="hidden items-center gap-1.5 text-xs md:flex">
-            <NoBackups />
-          </span>
-        )}
         <span className="hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">
           <Reach db={db} />
         </span>
@@ -309,15 +297,6 @@ function Reach({ db }: { db: DatabaseDTO }) {
     <span className="flex shrink-0 items-center gap-1.5 text-warning">
       <Globe className="size-3.5 shrink-0" />
       {db.exposedPort ? `Public · ${db.exposedPort}` : "Public"}
-    </span>
-  );
-}
-
-function NoBackups() {
-  return (
-    <span className="flex shrink-0 items-center gap-1.5 text-warning">
-      <ShieldAlert className="size-3.5 shrink-0" />
-      No backups
     </span>
   );
 }
