@@ -1689,9 +1689,9 @@ export interface ProbeHttpResponse {
  */
 export interface SelfUpdateRequest {
   /**
-   * The target version, normalized without a leading v (e.g. "1.2.0"). Used only
-   * for logging + the response echo; the agent does not gate on it (the control
-   * plane already decided this is the version to install).
+   * The target version, normalized without a leading v (e.g. "1.2.0"). The agent
+   * refuses one older than its own, and the guard that puts the old binary back
+   * waits for this version to answer.
    */
   version: string;
   /** The published binaries, keyed by Go arch ("amd64" | "arm64"). */
