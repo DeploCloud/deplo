@@ -7,23 +7,29 @@ import {
   type WorkloadRef,
 } from "@/lib/deplo-move/protocol";
 import {
-  MoveRefusedError,
-  dataRefusal,
   moveCancel,
   moveDump,
-  moveFiles,
   moveFinish,
   moveHello,
+} from "@/lib/data/deplo-move/source-api";
+import {
+  MoveRefusedError,
+  dataRefusal,
+  type MoveCaller,
+} from "@/lib/data/deplo-move/source-auth";
+import {
+  moveFiles,
   moveHostPath,
   moveImage,
-  movePause,
-  moveResume,
   moveUpload,
   moveVolume,
-  moveWorkload,
-  type MoveCaller,
   type MoveDataStream,
-} from "@/lib/data/deplo-move/source-api";
+} from "@/lib/data/deplo-move/source-streams";
+import {
+  movePause,
+  moveResume,
+  moveWorkload,
+} from "@/lib/data/deplo-move/source-workload";
 import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { readTextCapped } from "@/lib/http/body-cap";
 

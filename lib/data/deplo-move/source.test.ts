@@ -60,18 +60,18 @@ import {
   __setDumperForTest,
   moveCancel,
   moveDump,
-  moveFiles,
   moveFinish,
   moveHello,
+} from "./source-api";
+import type { MoveCaller } from "./source-auth";
+import {
+  moveFiles,
   moveHostPath,
   moveImage,
-  movePause,
-  moveResume,
   moveUpload,
   moveVolume,
-  moveWorkload,
-  type MoveCaller,
-} from "./source-api";
+} from "./source-streams";
+import { movePause, moveResume, moveWorkload } from "./source-workload";
 import { POST } from "@/app/api/deplo-move/[step]/route";
 
 let db: TestDb;
