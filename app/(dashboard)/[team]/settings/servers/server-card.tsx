@@ -228,7 +228,7 @@ export function ServerCard({
   const notes = (
     [
       server.uninstallPending && {
-        text: "Deplo is removing its agent from this machine.",
+        text: "Deplo is removing its server agent from this machine.",
         error: false,
       },
       server.uninstallError && {

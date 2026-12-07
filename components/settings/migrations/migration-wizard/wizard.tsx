@@ -364,7 +364,7 @@ export function MigrationWizard({
         description={
           starting
             ? "Nothing is written down until it has started. Leaving now can lose what you chose."
-            : "Deplo takes its agent back off the machines it installed one on if you do not come back within ten minutes."
+            : "Deplo takes its server agent back off the machines it installed one on if you do not come back within ten minutes."
         }
         confirmLabel="Leave anyway"
         cancelLabel="Stay on this page"

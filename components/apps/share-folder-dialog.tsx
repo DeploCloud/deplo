@@ -450,7 +450,7 @@ export function ShareFolderDialog({
 
                   <div className="space-y-2">
                     <FieldLabel
-                      info="You can only grant capabilities you hold yourself on this folder. View access is always included and can't be removed."
+                      info="You can only grant permissions you hold yourself on this folder. View access is always included and can't be removed."
                       docs="roles.folderGrant"
                     >
                       What can they do?

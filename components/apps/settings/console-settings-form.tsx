@@ -77,7 +77,7 @@ export function ConsoleSettingsForm({
         title="Turn on the console?"
         description={
           <>
-            Anyone holding the console Capability gets a{" "}
+            Anyone with the console permission gets a{" "}
             <strong>shell inside this app&apos;s container</strong>, with the
             container&apos;s own privileges.{" "}
             <DocsLink topic="console.overview" />

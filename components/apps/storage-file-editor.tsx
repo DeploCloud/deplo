@@ -46,7 +46,7 @@ export function StorageFileEditor({
       <Section label={label}>
         <Note icon={ShieldAlert} tone="warning">
           Writing this file needs the &quot;
-          {CAPABILITY_META.configure_apps.label}&quot; capability, which your
+          {CAPABILITY_META.configure_apps.label}&quot; permission, which your
           account doesn&apos;t have. Ask a team admin for it. You can still say
           where the file goes.
         </Note>

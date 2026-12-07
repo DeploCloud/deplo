@@ -92,15 +92,15 @@ export function RemoveServerFlow({
             <DialogTitle>Finish the cleanup on {server.name}</DialogTitle>
             <DialogDescription>
               Deplo no longer trusts this server, but{" "}
-              <strong>its agent is still running there</strong>. Run this on the
-              host, as root.
+              <strong>its server agent is still running there</strong>. Run this
+              on the host, as root.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label>Uninstall command</Label>
             {uninstall ? <CommandLine command={uninstall} /> : null}
             <p className="mt-1 text-xs text-muted-foreground">
-              Removes the agent, its certificates, the{" "}
+              Removes the server agent, its certificates, the{" "}
               <code>deplo-traefik</code> container and the Deplo network.{" "}
               <strong className="text-foreground">Your data survives</strong> -
               add <code>--purge-data</code> to delete it too, irreversibly.{" "}
@@ -177,7 +177,7 @@ function RemoveServerBody({
             </>
           ) : (
             <>
-              This revokes the agent&rsquo;s trust and{" "}
+              This revokes the server agent&rsquo;s trust and{" "}
               <strong>forgets the server</strong>.{" "}
               <DocsLink topic="servers.remove" />
             </>
@@ -205,8 +205,9 @@ function RemoveServerBody({
             </ConsequenceNote>
           )}
           <ConsequenceNote>
-            Nothing on the host is uninstalled: the agent, Traefik and the Deplo
-            network keep running. The command to remove them comes next.
+            Nothing on the host is uninstalled: the server agent, Traefik and
+            the Deplo network keep running. The command to remove them comes
+            next.
           </ConsequenceNote>
         </div>
       ) : (

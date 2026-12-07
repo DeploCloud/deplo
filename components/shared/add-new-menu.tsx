@@ -82,7 +82,7 @@ export function AddNewMenu({
             <DropdownMenuItem asChild>
               <Link href={newAppHref(placement)} className="cursor-pointer">
                 <Rocket className="size-4" />
-                Application
+                App
               </Link>
             </DropdownMenuItem>
           )}

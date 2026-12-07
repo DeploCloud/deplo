@@ -247,7 +247,7 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   },
   member_access_changed: {
     label: "Member access changed",
-    description: "Someone's role or capabilities changed.",
+    description: "Someone's role or permissions changed.",
     keywords: "role permission grant scope people",
     defaultOn: false,
   },

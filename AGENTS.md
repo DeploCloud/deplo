@@ -311,6 +311,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     reads nothing - onboarding shows the picker before an account exists. Its styles and presets
     are a FIXED list (`lib/apps/avatar-shared.ts`): four packs plus `initials`, each preset one
     of DiceBear's own published option sets - never a free-form option, never a style off the list.
+    Also the GETs that serve files a stranger must read: `app/(scripts)/*` (the install and
+    uninstall scripts and the agent binary) and `app/.well-known/*` (OAuth and MCP discovery).
+    A write never joins them.
   - **An API token** (`Authorization: Bearer deplo_<secret>`): the three below.
     **The three API-token routes** re-enter the normal gates via `runWithIdentity` and
     never bypass them with a hand-rolled capability check:
@@ -599,7 +602,8 @@ no exceptions. Lowercase `deplo` survives only where it is a MACHINE token that 
 
 Use **the glossary's exact terms**; avoid their banned synonyms. **App** (the deployable unit, never
 "service"/"project"; a bare compose "service" is a different thing) · **Project** (the
-container-folder, never container/group/folder) · **Capability** (never permission/scope/grant) ·
+container-folder, never container/group/folder) · **Capability** in code and the API (never
+scope/grant); UI copy and the manual say **permission**, the word users already know ·
 **server agent** / "the owning server" (never bare agent/node/worker/daemon) ·
 **active team** (never current/selected) ·
 **Environment** (never "env target"). If a concept isn't in the glossary, you're probably inventing

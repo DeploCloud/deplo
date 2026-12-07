@@ -13,7 +13,7 @@ export async function TakeoverPreflight() {
       {!pre.agentReady && (
         <Line
           icon={<PlugZap className="mt-0.5 size-4 shrink-0 text-destructive" />}
-          title="This machine's agent is not answering"
+          title="This machine's server agent is not answering"
           body={`Deplo reads a volume by asking the agent standing on the disk that holds it, so nothing can be copied until it does. ${pre.agentMessage}`}
         />
       )}

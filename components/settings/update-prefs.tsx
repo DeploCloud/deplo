@@ -230,7 +230,7 @@ function ChannelRow({
               as an update, before it is marked stable.
             </>
           }
-          consequence="Canary versions can be unstable and break the panel or a server's agent. Not recommended for production."
+          consequence="Canary versions can be unstable and break the panel or a server agent. Not recommended for production."
           confirmLabel="Turn on canary releases"
         />
       </SettingItem>

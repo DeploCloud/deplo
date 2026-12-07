@@ -80,7 +80,7 @@ export function SaveMetricsMenu({
             control
           ) : (
             <SimpleTooltip
-              content={`Requires the ${CAPABILITY_META.manage_monitoring.label} capability`}
+              content={`Requires the ${CAPABILITY_META.manage_monitoring.label} permission`}
             >
               <span className="mt-0.5 inline-flex">{control}</span>
             </SimpleTooltip>

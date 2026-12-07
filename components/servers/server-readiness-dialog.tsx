@@ -172,7 +172,7 @@ const GROUP_INFO: Partial<Record<ReadinessGroup, string>> = {
   routing:
     'Deplo looks for a running container whose image or name contains "traefik", and bind-tests ports 80 and 443 on the host. It cannot tell whether that container is the one it installed.',
   capacity:
-    "Measured on the host's root filesystem - the one the agent runs from. If Docker's images live on a separate volume, this does not describe it.",
+    "Measured on the host's root filesystem - the one the server agent runs from. If Docker's images live on a separate volume, this does not describe it.",
   build:
     "Supported means this server's agent knows how to run the build method. The images and binaries it needs are fetched on the first build that uses it - Deplo cannot check from here that they are already on the host.",
 };

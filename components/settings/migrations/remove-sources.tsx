@@ -142,8 +142,8 @@ export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
             {done
               ? "Deplo has stopped tracking these machines and can no longer remove their agents for you."
               : one
-                ? "Deplo tried three times to take its agent off the machine it imported from, and could not."
-                : "Deplo tried three times to take its agent off the machines it imported from, and could not."}
+                ? "Deplo tried three times to take its server agent off the machine it imported from, and could not."
+                : "Deplo tried three times to take its server agent off the machines it imported from, and could not."}
           </p>
         </div>
         {!done && (
@@ -180,7 +180,7 @@ export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
             <li key={name}>
               <p className="font-medium">{name}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                No longer tracked. Its agent is still on that machine.
+                No longer tracked. Its server agent is still on that machine.
               </p>
             </li>
           ))}
@@ -188,7 +188,8 @@ export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
         {command && (
           <div className="mt-4 space-y-2">
             <p className="text-xs text-muted-foreground">
-              Run this on each of those hosts, as root, to take the agent off.
+              Run this on each of those hosts, as root, to take the server agent
+              off.
             </p>
             <CommandLine command={command} />
           </div>

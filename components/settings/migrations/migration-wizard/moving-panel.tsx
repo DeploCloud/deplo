@@ -72,7 +72,7 @@ export function MovingPanel({
       }
       lead={
         undoing
-          ? "Deplo is removing everything this migration created and taking its agent back off the machines it was reading. Nothing is left half moved."
+          ? "Deplo is removing everything this migration created and taking its server agent back off the machines it was reading. Nothing is left half moved."
           : driven
             ? isTakeover
               ? "Deplo is doing this on the server. Reload this page any time to come back to it."
@@ -132,8 +132,8 @@ export function MovingPanel({
             confirmLabel="Stop and undo"
             description={
               <>
-                Deplo undoes this migration and takes its agent back off the
-                machines it was reading.{" "}
+                Deplo undoes this migration and takes its server agent back off
+                the machines it was reading.{" "}
                 <strong>There is no half-migrated state to keep.</strong>
               </>
             }

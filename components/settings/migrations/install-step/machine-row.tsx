@@ -91,7 +91,7 @@ export function MachineRow({
         ) : p ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin" />
-            Waiting for the agent
+            Waiting for the server agent
           </span>
         ) : canAddServers ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">

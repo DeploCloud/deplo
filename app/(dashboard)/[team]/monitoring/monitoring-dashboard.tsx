@@ -311,7 +311,7 @@ export function MonitoringDashboard({
               docs="monitoring.overview"
               description={
                 selected.status === "provisioning"
-                  ? "This server is still provisioning. Metrics appear once its agent is online."
+                  ? "This server is still provisioning. Metrics appear once its server agent is online."
                   : "Nothing has arrived from this server yet. Metrics appear as soon as it starts reporting."
               }
             />

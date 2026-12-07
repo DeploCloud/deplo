@@ -31,7 +31,7 @@ export const SERVER_USES: Record<
     label: "Migration source",
     icon: DownloadCloud,
     title:
-      "Another platform's host. Deplo installed its agent there to read the data being imported, and removes it when the migration is done.",
+      "Another platform's host. Deplo installed its server agent there to read the data being imported, and removes it when the migration is done.",
   },
 };
 

@@ -136,7 +136,7 @@ export function AddServer({
           </DialogTitle>
           <DialogDescription>
             {command
-              ? "Run this once on the server. The agent installs itself and calls home."
+              ? "Run this once on the server. The server agent installs itself and calls home."
               : "Name it, then run the install command on it. It connects to Deplo by itself, so there is no address to type."}
           </DialogDescription>
         </DialogHeader>

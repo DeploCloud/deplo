@@ -342,7 +342,7 @@ export function ReviewStep({
       {ports.unreachable.length > 0 && (
         <PortsNotice>
           Deplo can&rsquo;t check ports on {ports.unreachable.join(", ")}.
-          Update the agent there, or check them after the migration.
+          Update the server agent there, or check them after the migration.
         </PortsNotice>
       )}
 
