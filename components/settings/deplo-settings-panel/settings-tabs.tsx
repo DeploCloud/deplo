@@ -24,6 +24,7 @@ import {
   type DiagnosticHost,
 } from "@/components/settings/instance-facts-card";
 import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
+import { HistoryRetentionDrawer } from "@/components/settings/history-retention-drawer";
 import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
 import { ExperimentalFeaturesRow } from "@/components/settings/experimental-features-row";
@@ -156,6 +157,10 @@ export function DeploSettingsPanel({
             />
             <ExperimentalFeaturesRow
               experimentalFeatures={experimentalFeatures}
+            />
+            <HistoryRetentionDrawer
+              deploymentsKept={settings.deploymentsKept}
+              activityKeepDays={settings.activityKeepDays}
             />
           </SettingCard>
         </GeneralLayout>

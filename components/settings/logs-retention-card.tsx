@@ -8,16 +8,51 @@ import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import { MAX_LOG_RANGE_DAYS, MIN_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 
-const clampDays = (value: string) =>
-  Math.min(
-    MAX_LOG_RANGE_DAYS,
-    Math.max(
-      MIN_LOG_RANGE_DAYS,
-      Math.trunc(Number(value) || MIN_LOG_RANGE_DAYS),
-    ),
+export const clampTo = (min: number, max: number, value: string) =>
+  Math.min(max, Math.max(min, Math.trunc(Number(value) || min)));
+
+export function UnitNumberInput({
+  id,
+  min,
+  max,
+  value,
+  onChange,
+  unit,
+  wide = false,
+}: {
+  id: string;
+  min: number;
+  max: number;
+  value: string;
+  onChange: (value: string) => void;
+  unit: string;
+  wide?: boolean;
+}) {
+  return (
+    <div className={cn("relative", wide ? "w-32" : "w-28")}>
+      <Input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(
+          wide ? "pr-16" : "pr-12",
+          "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+        )}
+      />
+      <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-medium text-muted-foreground">
+        {unit}
+      </span>
+    </div>
   );
+}
 
 export function LogsRetentionCard({ logMaxDays }: { logMaxDays: number }) {
+  const clampDays = (value: string) =>
+    clampTo(MIN_LOG_RANGE_DAYS, MAX_LOG_RANGE_DAYS, value);
   const draft = useSavedDraft(String(logMaxDays), {
     anchor: "log-max-days-row",
     save: (value) =>
@@ -28,7 +63,6 @@ export function LogsRetentionCard({ logMaxDays }: { logMaxDays: number }) {
         { days: clampDays(value) },
       ),
   });
-  const parsed = clampDays(draft.value);
 
   return (
     <SettingItem
@@ -41,24 +75,14 @@ export function LogsRetentionCard({ logMaxDays }: { logMaxDays: number }) {
       docs="logs.retention"
       description="How far back the time range on a log page can reach."
       control={
-        <div className="relative w-28">
-          <Input
-            id="log-max-days"
-            type="number"
-            inputMode="numeric"
-            min={MIN_LOG_RANGE_DAYS}
-            max={MAX_LOG_RANGE_DAYS}
-            value={draft.value}
-            onChange={(e) => draft.set(e.target.value)}
-            className={cn(
-              "pr-12",
-              "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-            )}
-          />
-          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-medium text-muted-foreground">
-            {parsed === 1 ? "day" : "days"}
-          </span>
-        </div>
+        <UnitNumberInput
+          id="log-max-days"
+          min={MIN_LOG_RANGE_DAYS}
+          max={MAX_LOG_RANGE_DAYS}
+          value={draft.value}
+          onChange={draft.set}
+          unit={clampDays(draft.value) === 1 ? "day" : "days"}
+        />
       }
     />
   );

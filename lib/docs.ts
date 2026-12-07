@@ -117,6 +117,7 @@ export const DOCS = {
   "logs.overview": "guides/observability/logs",
   "logs.where": "guides/observability/logs#where-to-look",
   "logs.retention": "operations/instance-administration#instance-settings",
+  "instance.history": "operations/instance-administration#instance-settings",
   "health.overview": "guides/configure/health-checks",
   "monitoring.overview": "guides/observability/monitoring",
   "monitoring.saveMetrics":
