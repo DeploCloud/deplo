@@ -39,7 +39,7 @@ type Activity {
   createdAt: String
   cursor: String
   databaseId: ID
-  id: ID
+  id: ID!
   message: String
   teamId: ID
   type: ActivityType
@@ -175,7 +175,7 @@ type ApiToken {
   Whole folders in the scope: every app in them and in the folders nested under them. Most apps live in a folder, so this is usually the level a scope is drawn at.
   """
   folderIds: [ID!]
-  id: ID
+  id: ID!
 
   """
   The token may administer the whole instance (users, servers and the global environment), not just its team. Mutually exclusive with a project scope.
@@ -269,7 +269,7 @@ type App {
   The health check baked into this app's compose, or null when it has none.
   """
   healthCheck: HealthCheck
-  id: ID
+  id: ID!
   latestDeployment: Deployment
   logo: String
 
@@ -350,7 +350,7 @@ type AppEnvGroup {
 }
 
 type AppEnvGroupApp {
-  id: ID
+  id: ID!
   name: String
   slug: String
 }
@@ -377,7 +377,7 @@ type AppLinkOption {
   Why it cannot be connected, naming both places and the fix. Null when reachable.
   """
   hint: String
-  id: ID
+  id: ID!
   logo: String
   name: String
   place: String
@@ -419,7 +419,7 @@ type AppPreview {
   headBranch: String
   headRepo: String
   host: String
-  id: ID
+  id: ID!
 
   """
   The head lives in a repository the operator does not control, so its code is untrusted and it never receives secret-typed variables.
@@ -601,7 +601,7 @@ input AppSettingsInput {
 A shared variable as seen from one app. `linked` is the explicit opt-in (the only thing that injects - ADR-0012); `inScope`/`scope` say whether an availability scope suggests it here.
 """
 type AppSharedVar {
-  id: ID
+  id: ID!
 
   """An availability scope (team / environment / project) covers this app."""
   inScope: Boolean
@@ -708,7 +708,7 @@ type AppTransferTarget {
   True when the repository connection survives the move, because that team has its own GitHub App installed on the repository's account. False ⇒ the connection and auto-deploy are dropped and must be reconnected there. Always true when the app has no GitHub connection.
   """
   githubFollows: Boolean
-  id: ID
+  id: ID!
   name: String
 
   """
@@ -812,7 +812,7 @@ type BackupDestination {
   encrypted: Boolean
   endpoint: String
   freeBytes: Float
-  id: ID
+  id: ID!
   kind: DestinationKind
   lastTestAt: String
   lastTestError: String
@@ -840,7 +840,7 @@ A backup destination as a picker shows it. No credentials, no test history: read
 """
 type BackupDestinationOption {
   encrypted: Boolean
-  id: ID
+  id: ID!
   kind: DestinationKind
   name: String
   recoveryKeySavedAt: String
@@ -863,7 +863,7 @@ type BackupRun {
   How long the App was paused so its data could be copied consistently, in milliseconds. Null when it was not paused.
   """
   heldMs: Float
-  id: ID
+  id: ID!
 
   """Object key of the stored artifact."""
   objectKey: String
@@ -898,7 +898,7 @@ type BackupSchedule {
   destinationId: ID
   destinationName: String
   enabled: Boolean
-  id: ID
+  id: ID!
   lastRunAt: String
   lastStatus: BackupStatus
   name: String
@@ -939,7 +939,7 @@ type BasicAuthUser {
 
   """Who added the credential."""
   createdBy: VarAuthor
-  id: ID
+  id: ID!
 
   """
   The credential was carried over from another platform verbatim, so it never went through Deplo's password rules. Shown as a warning next to the user.
@@ -1006,7 +1006,7 @@ type BuildServerChoice {
   Its CPU architecture ("amd64" | "arm64"), or "" when the server agent is too old to report one. An image only runs on a host of the same architecture, so a choice whose arch differs from the app's server must be disabled rather than offered.
   """
   hostArch: String
-  id: ID
+  id: ID!
 
   """
   Whether this is the host running Deplo itself, as opposed to a remote that only runs the deploy agent.
@@ -1105,7 +1105,7 @@ type Certificate {
 
   """Its SHA-256 fingerprint."""
   fingerprint: String
-  id: ID
+  id: ID!
 
   """Who signed it."""
   issuer: String
@@ -1163,7 +1163,7 @@ type CleanupRun {
   actor: String
   error: String
   finishedAt: String
-  id: ID
+  id: ID!
   reclaimedBytes: Float
   serverId: ID
   serverName: String
@@ -1399,7 +1399,7 @@ type ContainerMetrics {
 
   """The owning machine's core count - see the sample type."""
   hostCores: Int
-  id: ID
+  id: ID!
 
   """Per-container usage (multi-container stacks). Live only."""
   instances: [ContainerInstanceMetrics!]
@@ -1433,7 +1433,7 @@ type ContainerMetricsSample {
   The owning machine's core count. `cpu` is a percentage of ONE core (like `docker stats` and htop), so 299% is three busy cores of this many. 0 before the first frame.
   """
   hostCores: Int
-  id: ID
+  id: ID!
   memLimit: Float
   memPct: Float
   memUsed: Float
@@ -1634,7 +1634,7 @@ type CronJob {
   The NAMES of the job's extra variables. The values are write-only and have no read path.
   """
   envKeys: [String!]
-  id: ID
+  id: ID!
   keepRuns: Int
   lastRunAt: String
   lastStatus: CronRunStatus
@@ -1766,7 +1766,7 @@ type CronRun {
   error: String
   exitCode: Int
   finishedAt: String
-  id: ID
+  id: ID!
   jobId: ID
   maxAttempts: Int
 
@@ -1836,7 +1836,7 @@ type Database {
   exposedPort: Int
   exposedPublicly: Boolean
   host: String
-  id: ID
+  id: ID!
 
   """
   Uploaded display logo as an image data-URI, or null to fall back to the engine's own brand mark (which is what the UI draws by default).
@@ -1909,7 +1909,7 @@ type DatabaseLinkOption {
   Why it cannot be connected, naming both places and the fix. Null when reachable.
   """
   hint: String
-  id: ID
+  id: ID!
   logo: String
   name: String
   place: String
@@ -1985,7 +1985,7 @@ A team the viewer could hand this database to - one of their own other teams whe
 """
 type DatabaseTransferTarget {
   avatarUrl: String
-  id: ID
+  id: ID!
   name: String
 
   """
@@ -2100,7 +2100,7 @@ type DeploMoveDatabaseHost {
   Unique per server only: two databases with the same one cannot land on one server here.
   """
   host: String
-  id: ID
+  id: ID!
   name: String
 }
 
@@ -2114,7 +2114,7 @@ type DeploMovePreview {
   """
   The move's id. It is also the key to its public progress page, /moving/<id>.
   """
-  id: ID
+  id: ID!
   peerUrl: String
 
   """
@@ -2156,7 +2156,7 @@ type DeploMovePreviewServer {
 
   """False for a server that never finished connecting."""
   enrolled: Boolean
-  id: ID
+  id: ID!
 
   """The machine the old Deplo itself runs on."""
   isPanelHost: Boolean
@@ -2192,7 +2192,7 @@ type DeploMoveReadiness {
 """Where one of the old Deplo's servers landed here."""
 type DeploMoveServer {
   """The old Deplo's server id."""
-  id: ID
+  id: ID!
   name: String
 
   """The server here that takes its place. Null: not copied."""
@@ -2261,7 +2261,7 @@ type DeploMoveStatus {
   """
   error: String
   finishedAt: String
-  id: ID
+  id: ID!
 
   """
   The copy landed, so cancelling, finishing or skipping needs an instance admin signed in here, and the viewer is not one.
@@ -2320,7 +2320,7 @@ type DeploMoveTargetServer {
   It runs apps and databases: not a storage, build or migration-source server.
   """
   canHostWorkloads: Boolean
-  id: ID
+  id: ID!
 
   """The machine this Deplo itself runs on."""
   isThisMachine: Boolean
@@ -2335,7 +2335,7 @@ type DeploMoveWorkload {
   Why it failed or was left out, or for a copied one what was not copied. Empty otherwise.
   """
   error: String
-  id: ID
+  id: ID!
   kind: DeploMoveWorkloadKind
   name: String
   state: DeploMoveWorkloadState
@@ -2384,7 +2384,7 @@ type DeploUpdateLogEntry {
   at: String
   finishedAt: String
   fromVersion: String
-  id: ID
+  id: ID!
   outcome: DeploUpdateOutcome
 
   """Why it rolled back or failed, in one plain sentence."""
@@ -2481,7 +2481,7 @@ type Deployment {
   """
   deployKey: String
   environment: DeploymentEnvironment
-  id: ID
+  id: ID!
 
   """
   Build logs for this deployment (most recent lines, capped). With `after`, only the lines after that many, oldest first.
@@ -2618,7 +2618,7 @@ type DiskWorkload {
   bytes: Float
   engine: String
   href: String
-  id: ID
+  id: ID!
   kind: WorkloadKind
   logo: String
   logoTone: String
@@ -2630,7 +2630,7 @@ A DNS provider account the caller connected for automatic DNS. Its API token bel
 """
 type DnsProvider {
   createdAt: String
-  id: ID
+  id: ID!
   provider: DnsProviderKind
 
   """Whether every member of its teams may use it, not only the caller."""
@@ -2652,7 +2652,7 @@ enum DnsProviderKind {
 }
 
 type DnsProviderTeam {
-  id: ID
+  id: ID!
   name: String
   slug: String
 }
@@ -2678,7 +2678,7 @@ type Domain {
   corsOrigins: [String!]
   createdAt: String
   entrypoint: DomainEntrypoint
-  id: ID
+  id: ID!
 
   """
   The hostname this domain REPLACED on the platform the app was imported from, or null when it is the address the app always had. An import cannot keep the source's own throwaway host (it carries that server's IP) nor a name another team here already serves, so the route is re-hosted onto an address Deplo mints - this is what the app's Domains section reads to say which address became which. Cleared by `dismissImportedDomains`.
@@ -2844,7 +2844,7 @@ type EnvAutoLink {
 type EnvDatabaseRef {
   """Why the app cannot reach it, with the fix. Null when it can."""
   hint: String
-  id: ID
+  id: ID!
   name: String
   reachable: Boolean
   type: DatabaseType
@@ -2901,7 +2901,7 @@ type EnvVar {
   The connected database; null when not connected or the viewer cannot see databases.
   """
   database: EnvDatabaseRef
-  id: ID
+  id: ID!
   isMasked: Boolean
   key: String
 
@@ -2927,7 +2927,7 @@ A per-Project, first-class isolated deploy target (Development/Preview/Productio
 type Environment {
   createdAt: String
   gitBranch: String
-  id: ID
+  id: ID!
   isDefault: Boolean
   kind: EnvironmentKind
   name: String
@@ -3001,7 +3001,7 @@ input ExtraDomainInput {
 
 """One server whose agent is older than the fleet version."""
 type FleetAgent {
-  id: ID
+  id: ID!
   name: String
 
   """
@@ -3087,7 +3087,7 @@ type Folder {
   capabilities: [String!]
   color: String
   createdAt: String
-  id: ID
+  id: ID!
 
   """
   Whether the caller owns this folder or is a folder super-user (manage_team / admin).
@@ -3167,7 +3167,7 @@ type GitConnection {
 
   """The provider's own refusal when health is failing."""
   healthError: String
-  id: ID
+  id: ID!
   label: String
   lastCheckedAt: String
   provider: GitConnectionProvider
@@ -3188,7 +3188,7 @@ type GitProvider {
   defaultBaseUrl: String
   defaultUsername: String
   hasApi: Boolean
-  id: ID
+  id: ID!
   label: String
 
   """
@@ -3247,7 +3247,7 @@ type GithubApp {
   appId: Int
   createdAt: String
   htmlUrl: String
-  id: ID
+  id: ID!
 
   """Installations of this App."""
   installations: [GithubInstallation!]
@@ -3272,7 +3272,7 @@ type GithubInstallation {
   """Name of the connected GitHub App this installation is of."""
   appName: String
   avatarUrl: String
-  id: ID
+  id: ID!
   installationId: Int
 }
 
@@ -3501,7 +3501,7 @@ A team as the MCP server names it: whether the team allows agents at all, and wh
 type McpTeam {
   """Whether the caller holds `manage_mcp` in this team."""
   canConnect: Boolean
-  id: ID
+  id: ID!
 
   """The team's own MCP switch."""
   mcpEnabled: Boolean
@@ -3876,7 +3876,7 @@ type MigrationRun {
   When the control plane driving this run last said it was alive, or null while nothing has picked it up. A run is a row that says `running` whether or not anybody is driving it, so this is the only honest answer to "is it actually doing something": older than 90 seconds (or null) means no runner has it, and the next tick anywhere on the instance will take it over.
   """
   heartbeatAt: String
-  id: ID
+  id: ID!
 
   """The report. Only loaded by the single-run query."""
   items: [MigrationRunItem!]
@@ -5552,7 +5552,7 @@ type NotificationChannel {
   emailFrom: String
   emailProvider: EmailProvider
   enabled: Boolean
-  id: ID
+  id: ID!
   kind: NotificationChannelKind
   name: String
 
@@ -5756,7 +5756,7 @@ A WebAuthn credential on this account. Carries no key material: the public key a
 """
 type Passkey {
   createdAt: String
-  id: ID
+  id: ID!
   kind: PasskeyKind
 
   """The label shown in the list, e.g. "Chrome on macOS"."""
@@ -5810,7 +5810,7 @@ type Project {
   environmentCount: Int
   environments: [Environment!]
   folderCount: Int
-  id: ID
+  id: ID!
   name: String
   ownerUserId: ID
   slug: String
@@ -5822,7 +5822,7 @@ type Project {
 A host port an app publishes, for what the proxy cannot route - a game server, an SMTP relay, a database the app exposes.
 """
 type PublishedPort {
-  id: ID
+  id: ID!
   protocol: PortProtocol
 
   """The port on the host."""
@@ -6565,7 +6565,7 @@ type RegistrationLink {
   createdAt: String
   createdBy: String
   expiresAt: String
-  id: ID
+  id: ID!
 
   """
   The link with its token blanked, for display while it is covered. Never carries the token.
@@ -6599,7 +6599,7 @@ A container-image registry credential owned by a team. The password / access tok
 """
 type Registry {
   createdAt: String
-  id: ID
+  id: ID!
   name: String
   registryUrl: String
   type: RegistryType
@@ -6800,7 +6800,7 @@ input SaveSharedVarInput {
 An app a search matched. Deliberately small: enough to recognise it and to read it in full with `app(slug:)` afterwards.
 """
 type SearchApp {
-  id: ID
+  id: ID!
   logo: String
   name: String
   productionUrl: String
@@ -6812,7 +6812,7 @@ type SearchApp {
 """A cron job a search matched, with the app or database it runs on."""
 type SearchCron {
   enabled: Boolean
-  id: ID
+  id: ID!
   name: String
   schedule: String
   targetKind: WorkloadKind
@@ -6825,7 +6825,7 @@ type SearchCron {
 
 """A database a search matched."""
 type SearchDatabase {
-  id: ID
+  id: ID!
   logo: String
   name: String
   status: DatabaseStatus
@@ -6837,7 +6837,7 @@ type SearchDatabase {
 type SearchDomain {
   appName: String
   appSlug: String
-  id: ID
+  id: ID!
   name: String
   status: DomainStatus
   team: SearchTeam
@@ -6845,7 +6845,7 @@ type SearchDomain {
 
 """An environment a search matched, with the project it is in."""
 type SearchEnvironment {
-  id: ID
+  id: ID!
   kind: EnvironmentKind
   name: String
   projectId: ID
@@ -6857,7 +6857,7 @@ type SearchEnvironment {
 """A folder a search matched. Folders have no slug: open one by id."""
 type SearchFolder {
   appCount: Int
-  id: ID
+  id: ID!
   name: String
   team: SearchTeam
 }
@@ -6893,7 +6893,7 @@ type SearchMember {
 """A project a search matched."""
 type SearchProject {
   appCount: Int
-  id: ID
+  id: ID!
   name: String
   slug: String
   team: SearchTeam
@@ -6917,7 +6917,7 @@ type SearchResults {
 """A team role a search matched, by name or description."""
 type SearchRole {
   description: String
-  id: ID
+  id: ID!
   memberCount: Int
   name: String
   team: SearchTeam
@@ -6928,7 +6928,7 @@ A server a search matched. Servers are the one resource shared across teams, so 
 """
 type SearchServer {
   host: String
-  id: ID
+  id: ID!
   name: String
   status: ServerStatus
 }
@@ -6936,7 +6936,7 @@ type SearchServer {
 """The team a search hit was found in."""
 type SearchTeam {
   avatarUrl: String
-  id: ID
+  id: ID!
   name: String
   slug: String
 }
@@ -6977,7 +6977,7 @@ type SecuritySubject {
   count: Int
   databaseType: DatabaseType
   exploited: Int
-  id: ID
+  id: ID!
   kind: WorkloadKind
   logo: String
   logoTone: String
@@ -7206,7 +7206,7 @@ type Server {
   This host's CPU architecture ("amd64" | "arm64"), observed from the server agent. Empty when the server agent is too old to report it. A build server can only build for a host of the SAME architecture.
   """
   hostArch: String
-  id: ID
+  id: ID!
   ip: String
 
   """
@@ -7425,7 +7425,7 @@ type ServerReadinessCheck {
   hint: String
 
   """Stable row id, e.g. "docker.available" or "build.railpack"."""
-  id: ID
+  id: ID!
   label: String
   severity: ServerReadinessSeverity
 }
@@ -7513,7 +7513,7 @@ type ServerRemovalBlockers {
 type ServerRemovalDestination {
   """Backup files kept there."""
   artifacts: Int
-  id: ID
+  id: ID!
   name: String
 
   """Backup schedules that go with it."""
@@ -7528,7 +7528,7 @@ An App or database that keeps a server from being removed until it moves.
 type ServerRemovalItem {
   """A database's engine ("postgres"); null otherwise."""
   engine: String
-  id: ID
+  id: ID!
   logo: String
   logoTone: String
 
@@ -7548,7 +7548,7 @@ type ServerRemovalItem {
 
 """A server something can move to."""
 type ServerRemovalTarget {
-  id: ID
+  id: ID!
   name: String
 }
 
@@ -7616,7 +7616,7 @@ type ServerWorkload {
 
   """Its page, or null when the viewer is not in the owning team."""
   href: String
-  id: ID
+  id: ID!
   kind: WorkloadKind
   logo: String
   logoTone: String
@@ -7664,7 +7664,7 @@ type SharedVar {
   createdBy: VarAuthor
   environmentIds: [ID!]
   environments: [SharedVarEnvironment!]
-  id: ID
+  id: ID!
   key: String
   masked: Boolean
 
@@ -7687,19 +7687,19 @@ type SharedVar {
 }
 
 type SharedVarApp {
-  id: ID
+  id: ID!
   name: String
   slug: String
 }
 
 type SharedVarEnvironment {
-  id: ID
+  id: ID!
   name: String
   projectName: String
 }
 
 type SharedVarProject {
-  id: ID
+  id: ID!
   name: String
   slug: String
 }
@@ -7744,7 +7744,7 @@ type SourceMove {
 
   """When the copy finished, once it is done."""
   finishedAt: String
-  id: ID
+  id: ID!
 
   """The new Deplo's address, once one has connected with the code."""
   peerUrl: String
@@ -7764,7 +7764,7 @@ enum SourceMoveState {
 
 """An offline server whose agent the offered Deplo version would refuse."""
 type StrandedServer {
-  id: ID
+  id: ID!
   name: String
   version: String
 }
@@ -7880,7 +7880,7 @@ type Team {
   """The team's picture, or null for its two-letter monogram."""
   avatarUrl: String
   createdAt: String
-  id: ID
+  id: ID!
   name: String
   plan: TeamPlan
 
@@ -7893,7 +7893,7 @@ type Team {
 type TeamMembership {
   avatarUrl: String
   createdAt: String
-  id: ID
+  id: ID!
   memberCount: Int
   name: String
   plan: TeamPlan
@@ -7927,7 +7927,7 @@ type TeamRole {
   capabilities: [Capability!]
   createdAt: String
   description: String
-  id: ID
+  id: ID!
 
   """
   The Owner default: always full access, not editable, so a team can never edit its way out of administering itself.
@@ -8250,7 +8250,7 @@ type UserSession {
   current: Boolean
   device: DeviceKind
   expiresAt: String
-  id: ID
+  id: ID!
   ipAddress: String
 
   """Human description, e.g. "Chrome on macOS"."""
@@ -8304,7 +8304,7 @@ type VarAuthor {
   Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.
   """
   avatarUrl: String
-  id: ID
+  id: ID!
   name: String
   username: String
 }
@@ -8318,7 +8318,7 @@ type Viewer {
   """
   avatarUrl: String
   email: String
-  id: ID
+  id: ID!
   isInstanceAdmin: Boolean
   name: String
   role: String
@@ -8335,7 +8335,7 @@ A persistent volume mounted into an app - a docker named volume, an app-files bi
 """
 type Volume {
   hostPath: String
-  id: ID
+  id: ID!
   mountPath: String
   name: String
 

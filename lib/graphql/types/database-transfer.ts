@@ -13,7 +13,7 @@ const DatabaseTransferTargetRef = builder
       "A team the viewer could hand this database to - one of their own other " +
       "teams where they hold move_databases.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
       serverAvailable: t.exposeBoolean("serverAvailable", {

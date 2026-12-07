@@ -223,7 +223,7 @@ const SecuritySubjectRef = builder
     description: "An app or database with security updates to apply.",
     fields: (t) => ({
       kind: t.field({ type: WorkloadKindEnum, resolve: (x) => x.kind }),
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug", {
         nullable: true,

@@ -18,7 +18,7 @@ export const EnvironmentRef = builder
       "Production + custom). `kind` is its well-known role; `slug` and `gitBranch` " +
       "drive the deploy pipeline (wired in a later phase).",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       projectId: t.exposeID("projectId"),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),

@@ -94,7 +94,7 @@ const SourceMoveRef = builder
   .implement({
     description: "This Deplo's side of a Deplo move, as the old Deplo.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       state: t.field({ type: SourceMoveStateEnum, resolve: (s) => s.state }),
       peerUrl: t.exposeString("peerUrl", {
         nullable: true,
@@ -148,7 +148,7 @@ const TargetServerRef = builder
     description:
       "One of this Deplo's own servers, as a place an old server can land.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       address: t.exposeString("address"),
       isThisMachine: t.exposeBoolean("isThisMachine", {
@@ -169,7 +169,7 @@ const DatabaseHostRef = builder
     description:
       "A database on one of the old Deplo's servers, by the address it answers at there.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       host: t.exposeString("host", {
         description:
@@ -184,7 +184,7 @@ const PreviewServerRef = builder
     description:
       "One of the old Deplo's servers, as a move would take it. It stays with the old Deplo: only what it holds is copied.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       address: t.exposeString("address"),
       role: t.field({ type: DeploMoveServerRoleEnum, resolve: (s) => s.role }),
@@ -231,6 +231,7 @@ const PreviewRef = builder
       "What a Deplo move would bring here, read from the old Deplo. Nothing has changed on either side yet.",
     fields: (t) => ({
       id: t.exposeID("id", {
+        nullable: false,
         description:
           "The move's id. It is also the key to its public progress page, /moving/<id>.",
       }),
@@ -287,7 +288,10 @@ const StatusServerRef = builder
   .implement({
     description: "Where one of the old Deplo's servers landed here.",
     fields: (t) => ({
-      id: t.exposeID("id", { description: "The old Deplo's server id." }),
+      id: t.exposeID("id", {
+        nullable: false,
+        description: "The old Deplo's server id.",
+      }),
       name: t.exposeString("name"),
       targetId: t.exposeID("targetId", {
         nullable: true,
@@ -307,7 +311,7 @@ const StatusWorkloadRef = builder
         type: DeploMoveWorkloadKindEnum,
         resolve: (w) => w.kind,
       }),
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       state: t.field({
         type: DeploMoveWorkloadStateEnum,
@@ -324,7 +328,7 @@ const StatusRef = builder.objectRef<MoveStatus>("DeploMoveStatus").implement({
   description:
     "A Deplo move into this Deplo, as its progress page shows it. Read by its id alone: the copy signs everyone out.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     state: t.field({ type: DeploMoveStateEnum, resolve: (s) => s.state }),
     error: t.exposeString("error", {
       description:

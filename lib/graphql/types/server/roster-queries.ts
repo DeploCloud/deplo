@@ -21,7 +21,7 @@ const BuildServerChoiceRef = builder
     description:
       "One entry in the 'Build on' picker: a host this team may compile on.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       hostArch: t.exposeString("hostArch", {
         description:

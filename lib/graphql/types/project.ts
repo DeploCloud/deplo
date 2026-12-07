@@ -24,7 +24,7 @@ export const ProjectRef = builder
       "Environments and holds folders/apps via their `projectId`. NOT the " +
       "deployable app - that is an `App`. A Project never nests in a Project.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       teamId: t.exposeID("teamId"),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),

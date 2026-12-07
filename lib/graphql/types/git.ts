@@ -28,7 +28,7 @@ const GitConnectionRef = builder
     description:
       "A team's stored credentials for one git host that is not GitHub. The token is never exposed.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       provider: t.field({
         type: GitConnectionProviderEnum,
         resolve: (c) => c.provider,
@@ -76,7 +76,7 @@ const GitProviderRef = builder
   .implement({
     description: "A git host Deplo can connect to, other than GitHub (beta).",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       label: t.exposeString("label"),
       defaultBaseUrl: t.exposeString("defaultBaseUrl", { nullable: true }),
       defaultUsername: t.exposeString("defaultUsername"),

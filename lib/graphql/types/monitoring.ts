@@ -181,7 +181,7 @@ const ContainerMetricsSampleRef = builder
       "from. net_* / block_* are cumulative bytes; the client derives bytes/sec " +
       "from the delta between consecutive samples.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       online: t.exposeBoolean("online"),
       ts: t.exposeFloat("ts"),
       cpu: t.exposeFloat("cpu"),
@@ -220,7 +220,7 @@ const ContainerMetricsRef = builder
       "`unsupported` flag (the owning server agent is too old for per-container " +
       "metrics - the tab shows 'update the server agent').",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       online: t.exposeBoolean("online"),
       unsupported: t.exposeBoolean("unsupported"),
       ts: t.exposeFloat("ts"),

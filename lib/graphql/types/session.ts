@@ -16,7 +16,7 @@ export const UserSessionRef = builder
     description:
       "A browser or client currently signed in to the viewer's account. Carries no credential - a session is addressed by its id, never by its token.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       current: t.exposeBoolean("current", {
         description:
           "This is the session making the request. It cannot be revoked from here; sign out instead.",

@@ -36,7 +36,7 @@ export const TeamRoleRef = builder
     description:
       "A named capability set members of the active team can be assigned. Three defaults (owner/member/viewer) plus any number the team authors itself.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       description: t.exposeString("description", { nullable: true }),
       builtinKey: t.field({

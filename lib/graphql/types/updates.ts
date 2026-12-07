@@ -52,7 +52,7 @@ const StrandedServerRef = builder
     description:
       "An offline server whose agent the offered Deplo version would refuse.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       version: t.exposeString("version", { nullable: true }),
     }),
@@ -353,7 +353,7 @@ const FleetAgentRef = builder
   .implement({
     description: "One server whose agent is older than the fleet version.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       version: t.exposeString("version", { nullable: true }),
       usable: t.exposeBoolean("usable", {
@@ -442,7 +442,7 @@ const UpdateLogEntryRef = builder
   .implement({
     description: "One update of Deplo itself, however it was started.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       trigger: t.field({
         type: UpdateTriggerEnum,
         resolve: (e) => e.trigger,

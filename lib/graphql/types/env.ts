@@ -29,7 +29,7 @@ export const VarAuthorRef = builder
     description:
       "The user who created or last modified a variable. Identity only, never an email.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       username: t.exposeString("username"),
       avatarColor: t.exposeString("avatarColor"),
@@ -46,7 +46,7 @@ const EnvDatabaseRefRef = builder
   .implement({
     description: "The managed database a variable's value comes from.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       type: t.field({ type: DatabaseTypeEnum, resolve: (d) => d.type }),
       reachable: t.exposeBoolean("reachable"),
@@ -71,7 +71,7 @@ const EnvVarRef = builder.objectRef<EnvVarDTO>("EnvVar").implement({
   description:
     "A single environment variable. Secret values are masked unless revealed.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     key: t.exposeString("key"),
     value: t.exposeString("value"),
     isMasked: t.exposeBoolean("masked"),
@@ -117,7 +117,7 @@ const AppEnvGroupAppRef = builder
   .objectRef<AppEnvGroupApp>("AppEnvGroupApp")
   .implement({
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
     }),

@@ -49,7 +49,7 @@ export const BackupDestinationRef = builder
       "directory on a server in the fleet. Secrets are masked and the recovery " +
       "key is never a field - it has its own mutation, which records who took it.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       teamId: t.exposeID("teamId"),
       name: t.exposeString("name"),
       kind: t.field({ type: DestinationKindEnum, resolve: (d) => d.kind }),
@@ -110,7 +110,7 @@ const BackupDestinationOptionRef = builder
       "history: readable by anyone who may schedule or run a backup, including " +
       "a member scoped to one folder.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       kind: t.field({ type: DestinationKindEnum, resolve: (d) => d.kind }),
       where: t.exposeString("where"),

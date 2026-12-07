@@ -27,7 +27,7 @@ const GithubInstallationRef = builder
   .implement({
     description: "An installation of a connected GitHub App on a user or org.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       installationId: t.exposeInt("installationId"),
       appName: t.exposeString("appName", {
         description:
@@ -44,7 +44,7 @@ export const GithubAppRef = builder
   .implement({
     description: "A GitHub App connected to a team (no secrets exposed).",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       appId: t.exposeInt("appId"),
       slug: t.exposeString("slug"),
       name: t.exposeString("name"),

@@ -25,7 +25,7 @@ const SharedVarEnvironmentRef = builder
   .objectRef<SharedVarDTO["environments"][number]>("SharedVarEnvironment")
   .implement({
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       projectName: t.exposeString("projectName"),
     }),
@@ -35,7 +35,7 @@ const SharedVarProjectRef = builder
   .objectRef<SharedVarDTO["projects"][number]>("SharedVarProject")
   .implement({
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
     }),
@@ -45,7 +45,7 @@ const SharedVarAppRef = builder
   .objectRef<SharedVarDTO["apps"][number]>("SharedVarApp")
   .implement({
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
     }),
@@ -57,7 +57,7 @@ const SharedVarRef = builder.objectRef<SharedVarDTO>("SharedVar").implement({
     "are masked. Team / environment / project scopes say who it is AVAILABLE to, and it " +
     "injects only through explicit per-app links (opt-in).",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     key: t.exposeString("key"),
     value: t.exposeString("value"),
     masked: t.exposeBoolean("masked"),
@@ -110,7 +110,7 @@ const AppSharedVarRef = builder
       "(the only thing that injects - ADR-0012); `inScope`/`scope` say whether an " +
       "availability scope suggests it here.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       key: t.exposeString("key"),
       value: t.exposeString("value", {
         description: "Masked for secrets, like SharedVar.value.",

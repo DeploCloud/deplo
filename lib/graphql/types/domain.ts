@@ -44,7 +44,7 @@ type DomainRow = Domain & {
 export const DomainRef = builder.objectRef<DomainRow>("Domain").implement({
   description: "A routable hostname attached to an app (Traefik router).",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     appId: t.exposeID("appId"),
     name: t.exposeString("name"),
     status: t.field({

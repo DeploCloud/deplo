@@ -29,7 +29,7 @@ export const McpTeamRef = builder.objectRef<McpTeamDTO>("McpTeam").implement({
     "A team as the MCP server names it: whether the team allows agents at " +
     "all, and whether the caller may connect theirs.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     slug: t.exposeString("slug"),
     mcpEnabled: t.exposeBoolean("mcpEnabled", {

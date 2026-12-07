@@ -16,7 +16,7 @@ const BasicAuthUserRef = builder
     description:
       "An HTTP Basic Auth credential that gates every domain of an app. The password is never a field - read one back with revealBasicAuthPassword.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       username: t.exposeString("username"),
       createdBy: t.field({
         type: VarAuthorRef,

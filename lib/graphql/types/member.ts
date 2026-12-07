@@ -269,7 +269,7 @@ export const RegistrationLinkRef = builder
   .implement({
     description: "A single-use link to register a new account.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       status: t.field({
         type: RegistrationLinkStatusEnum,
         resolve: (l) => l.status,

@@ -36,7 +36,7 @@ export const DeploymentRef = builder
   .implement({
     description: "A single build + release of an app.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       appId: t.exposeID("appId"),
       status: t.field({ type: DeploymentStatusEnum, resolve: (d) => d.status }),
       environment: t.field({

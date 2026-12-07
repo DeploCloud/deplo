@@ -29,7 +29,7 @@ const ChannelRef = builder
     description:
       "Where a team is told about deploys and alerts. Which fields matter depends on `kind`; a credential is never returned, only whether one is set.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       kind: t.field({ type: ChannelKindEnum, resolve: (c) => c.kind }),
       name: t.exposeString("name"),
       enabled: t.exposeBoolean("enabled"),

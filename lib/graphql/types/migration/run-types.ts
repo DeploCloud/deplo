@@ -90,7 +90,7 @@ export const ImportRunRef = builder
     description:
       "One import, kept after the tab that started it is gone. The API key is stored encrypted only for as long as the run needs it, then wiped.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       platform: t.field({
         type: MigrationPlatformEnum,
         description:

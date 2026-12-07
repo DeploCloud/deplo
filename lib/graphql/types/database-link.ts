@@ -36,7 +36,7 @@ const DatabaseLinkOptionRef = builder
     description:
       "A team database seen from one app, with whether it can be connected.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       type: t.field({ type: DatabaseTypeEnum, resolve: (d) => d.type }),
       logo: t.exposeString("logo", { nullable: true }),
@@ -58,7 +58,7 @@ const AppLinkOptionRef = builder
   .implement({
     description: "An app the viewer may connect a database to.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
       logo: t.exposeString("logo", { nullable: true }),

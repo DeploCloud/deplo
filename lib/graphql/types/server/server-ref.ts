@@ -76,7 +76,7 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
   description:
     "A connected host running deployments (reached via its server agent).",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     host: t.exposeString("host"),
     type: t.field({ type: ServerTypeEnum, resolve: (s) => s.type }),

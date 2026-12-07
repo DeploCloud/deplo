@@ -123,7 +123,7 @@ const AppTransferTargetRef = builder
       "A team the viewer could hand this app to - one of their OWN other teams " +
       "where they hold the deploy capability.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
       serverAvailable: t.exposeBoolean("serverAvailable", {

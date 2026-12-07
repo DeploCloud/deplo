@@ -41,7 +41,7 @@ const VolumeRef = builder.objectRef<VolumeMount>("Volume").implement({
     "A persistent volume mounted into an app - a docker named volume, an " +
     "app-files bind, or a host bind mount.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     type: t.field({ type: VolumeKindEnum, resolve: (v) => v.type ?? "named" }),
     name: t.exposeString("name"),
     projectPath: t.exposeString("projectPath", { nullable: true }),
@@ -70,7 +70,7 @@ const PublishedPortRef = builder
       "A host port an app publishes, for what the proxy cannot route - a game " +
       "server, an SMTP relay, a database the app exposes.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       published: t.exposeInt("published", {
         description: "The port on the host.",
       }),
@@ -84,7 +84,7 @@ const PublishedPortRef = builder
 export const AppRef = builder.objectRef<AppSummary>("App").implement({
   description: "A deployable application owned by a team.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     slug: t.exposeString("slug"),
     teamId: t.exposeID("teamId"),

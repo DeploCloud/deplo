@@ -30,7 +30,7 @@ const CertificateRef = builder.objectRef<Certificate>("Certificate").implement({
     "A TLS certificate an instance admin uploaded. Deplo installs it on every server that serves a domain it covers, " +
     "for the teams it is shared with. Its private key has no read path at all.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     fingerprint: t.exposeString("fingerprint", {
       description: "Its SHA-256 fingerprint.",
     }),

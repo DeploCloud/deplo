@@ -44,7 +44,7 @@ export const AppPreviewRef = builder
       "own stack `deplo-<slug>__pr-<n>` with its own URL. Not an App and not an " +
       "Environment.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       appId: t.exposeID("appId"),
       prNumber: t.exposeInt("prNumber"),
       title: t.exposeString("title"),

@@ -49,7 +49,7 @@ export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
     "A command run inside one container of an App or a Database, on a cron " +
     "schedule, in the job's own timezone. Running it produces a CronRun.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     targetKind: t.field({
       type: WorkloadKindEnum,
       resolve: (j) => j.targetKind,
@@ -122,7 +122,7 @@ export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
 export const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
   description: "One scheduled fire of a cron job, retries included.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     jobId: t.exposeID("jobId"),
     status: t.field({
       type: CronRunStatusEnum,

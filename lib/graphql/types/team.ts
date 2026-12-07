@@ -22,7 +22,7 @@ const TeamPlanEnum = builder.enumType("TeamPlan", {
 export const TeamRef = builder.objectRef<Team>("Team").implement({
   description: "A team that owns apps, infra and members.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     slug: t.exposeString("slug"),
     plan: t.field({ type: TeamPlanEnum, resolve: (x) => x.plan }),
@@ -45,7 +45,7 @@ export const TeamMembershipRef = builder
     description:
       "A team the viewer belongs to, carrying their role and the team size.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
       plan: t.field({ type: TeamPlanEnum, resolve: (x) => x.plan }),

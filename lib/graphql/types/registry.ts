@@ -14,7 +14,7 @@ export const RegistryRef = builder
       "A container-image registry credential owned by a team. The password / " +
       "access token is never exposed - only the connection metadata.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       type: t.field({ type: RegistryTypeEnum, resolve: (r) => r.type }),
       registryUrl: t.exposeString("registryUrl"),

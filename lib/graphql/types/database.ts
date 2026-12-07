@@ -50,7 +50,7 @@ export const DatabaseRef = builder
       "A provisioned database container owned by a team. The connection " +
       "string is masked; reveal it with the revealConnection mutation.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       teamId: t.exposeID("teamId"),
       name: t.exposeString("name", {
         description:

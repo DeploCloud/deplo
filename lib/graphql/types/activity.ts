@@ -30,7 +30,7 @@ const ActivityTypeEnum = builder.enumType("ActivityType", {
 const ActivityRef = builder.objectRef<Activity>("Activity").implement({
   description: "A single audit-log event in the active team's timeline.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     teamId: t.exposeID("teamId"),
     type: t.field({ type: ActivityTypeEnum, resolve: (a) => a.type }),
     message: t.exposeString("message"),

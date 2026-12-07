@@ -43,6 +43,7 @@ const ServerReadinessCheckRef = builder
       "One row of a server readiness report: a single thing Deplo could verify about the host, and what it found.",
     fields: (t) => ({
       id: t.exposeID("id", {
+        nullable: false,
         description:
           'Stable row id, e.g. "docker.available" or "build.railpack".',
       }),

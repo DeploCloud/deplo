@@ -29,7 +29,7 @@ export const FolderRef = builder.objectRef<FolderSummary>("Folder").implement({
     "A team-wide grouping of apps on the Overview. Apps reference their " +
     "folder via `App.folderId`; folders nest via `parentId` (a tree).",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     teamId: t.exposeID("teamId"),
     name: t.exposeString("name"),
     parentId: t.exposeID("parentId", { nullable: true }),

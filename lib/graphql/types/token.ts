@@ -15,7 +15,7 @@ export const ApiTokenRef = builder
       "exposed - the raw token is shown once at creation and only its hash " +
       "is persisted.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       prefix: t.exposeString("prefix"),
       capabilities: t.exposeStringList("capabilities", {

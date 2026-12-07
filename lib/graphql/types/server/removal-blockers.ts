@@ -15,7 +15,7 @@ const RemovalTargetRef = builder
   .implement({
     description: "A server something can move to.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
     }),
   });
@@ -26,7 +26,7 @@ const RemovalItemRef = builder
     description:
       "An App or database that keeps a server from being removed until it moves.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       teamName: t.exposeString("teamName", {
         description: "The team it belongs to.",
@@ -56,7 +56,7 @@ const RemovalDestinationRef = builder
   .implement({
     description: "A backup destination kept on a server being removed.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       teamName: t.exposeString("teamName"),
       teamAvatarUrl: t.exposeString("teamAvatarUrl", { nullable: true }),

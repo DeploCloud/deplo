@@ -5,7 +5,7 @@ import { CapabilityEnum } from "./enums";
 export const ViewerRef = builder.objectRef<PublicUser>("Viewer").implement({
   description: "The authenticated principal for the current request.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     email: t.exposeString("email"),
     username: t.exposeString("username"),
     name: t.exposeString("name"),

@@ -41,7 +41,7 @@ export const BackupRef = builder
     description:
       "A scheduled backup of a database or project to a backup destination.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       teamId: t.exposeID("teamId"),
       name: t.exposeString("name"),
       targetKind: t.field({
@@ -80,7 +80,7 @@ export const BackupRunRef = builder
       "One executed backup - a single dump+upload artifact, and the source " +
       "for an in-place restore.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       teamId: t.exposeID("teamId"),
       scheduleId: t.id({
         resolve: (r) => r.backupId,

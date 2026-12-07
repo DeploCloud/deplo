@@ -16,7 +16,7 @@ const DockerCleanupRunRef = builder
     description:
       "One sweep on one server. Its outcome lands in Activity: what was reclaimed, or why it failed.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       serverId: t.exposeID("serverId", { nullable: true }),
       serverName: t.exposeString("serverName"),
       trigger: t.field({

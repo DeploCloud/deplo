@@ -36,7 +36,7 @@ const ServerWorkloadRef = builder
     description:
       "An app or database placed on a server, with its live status and usage.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       kind: t.field({ type: WorkloadKindEnum, resolve: (x) => x.kind }),
       name: t.exposeString("name"),
       logo: t.exposeString("logo", { nullable: true }),
@@ -85,7 +85,7 @@ const DiskWorkloadRef = builder
   .implement({
     description: "An app or database and the bytes its data keeps on disk.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       kind: t.field({ type: WorkloadKindEnum, resolve: (x) => x.kind }),
       name: t.exposeString("name"),
       logo: t.exposeString("logo", { nullable: true }),

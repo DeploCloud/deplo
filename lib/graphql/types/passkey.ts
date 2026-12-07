@@ -18,7 +18,7 @@ const PasskeyRef = builder.objectRef<PasskeyDTO>("Passkey").implement({
   description:
     "A WebAuthn credential on this account. Carries no key material: the public key and the credential id stay server-side.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name", {
       description: 'The label shown in the list, e.g. "Chrome on macOS".',
     }),

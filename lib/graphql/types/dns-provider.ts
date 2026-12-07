@@ -23,7 +23,7 @@ const DnsProviderTeamRef = builder
   .objectRef<DnsProviderTeam>("DnsProviderTeam")
   .implement({
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
     }),
@@ -36,7 +36,7 @@ const DnsProviderRef = builder
       "A DNS provider account the caller connected for automatic DNS. Its API " +
       "token belongs to the caller and is never returned.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       provider: t.field({
         type: DnsProviderKindEnum,
         resolve: (p) => p.provider,

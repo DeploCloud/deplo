@@ -45,7 +45,7 @@ const SearchKindEnum = builder.enumType("SearchKind", {
 const SearchTeamRef = builder.objectRef<SearchTeam>("SearchTeam").implement({
   description: "The team a search hit was found in.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     slug: t.exposeString("slug"),
     avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
@@ -57,7 +57,7 @@ const SearchAppRef = builder.objectRef<SearchApp>("SearchApp").implement({
     "An app a search matched. Deliberately small: enough to recognise it and " +
     "to read it in full with `app(slug:)` afterwards.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     slug: t.exposeString("slug"),
     logo: t.exposeString("logo", { nullable: true }),
@@ -72,7 +72,7 @@ const SearchDatabaseRef = builder
   .implement({
     description: "A database a search matched.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       logo: t.exposeString("logo", { nullable: true }),
       type: t.field({ type: DatabaseTypeEnum, resolve: (d) => d.type }),
@@ -88,7 +88,7 @@ const SearchServerRef = builder
       "A server a search matched. Servers are the one resource shared across " +
       "teams, so a hit names none.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       host: t.exposeString("host"),
       status: t.field({ type: ServerStatusEnum, resolve: (s) => s.status }),
@@ -100,7 +100,7 @@ const SearchProjectRef = builder
   .implement({
     description: "A project a search matched.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
       appCount: t.exposeInt("appCount"),
@@ -113,7 +113,7 @@ const SearchEnvironmentRef = builder
   .implement({
     description: "An environment a search matched, with the project it is in.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       slug: t.exposeString("slug"),
       kind: t.field({
@@ -132,7 +132,7 @@ const SearchFolderRef = builder
     description:
       "A folder a search matched. Folders have no slug: open one by id.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       appCount: t.exposeInt("appCount"),
       team: t.field({ type: SearchTeamRef, resolve: (f) => f.team }),
@@ -144,7 +144,7 @@ const SearchDomainRef = builder
   .implement({
     description: "A domain a search matched, with the app that serves it.",
     fields: (t) => ({
-      id: t.exposeID("id"),
+      id: t.exposeID("id", { nullable: false }),
       name: t.exposeString("name"),
       appSlug: t.exposeString("appSlug"),
       appName: t.exposeString("appName"),
@@ -173,7 +173,7 @@ const SearchMemberRef = builder
 const SearchRoleRef = builder.objectRef<SearchRole>("SearchRole").implement({
   description: "A team role a search matched, by name or description.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     description: t.exposeString("description", { nullable: true }),
     memberCount: t.exposeInt("memberCount"),
@@ -185,7 +185,7 @@ const SearchCronRef = builder.objectRef<SearchCron>("SearchCron").implement({
   description:
     "A cron job a search matched, with the app or database it runs on.",
   fields: (t) => ({
-    id: t.exposeID("id"),
+    id: t.exposeID("id", { nullable: false }),
     name: t.exposeString("name"),
     schedule: t.exposeString("schedule"),
     enabled: t.exposeBoolean("enabled"),
