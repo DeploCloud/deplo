@@ -339,6 +339,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   input.env = hosts.env;
 
   // ponytail: renamed before the lock, like the import; a concurrent clashing
+  // create in the gap falls back to the refusal below, never to a collision.
   const renameNotes: string[] = [];
   if (input.renameClashes && input.compose) {
     const mine = new Set(

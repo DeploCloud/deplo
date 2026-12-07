@@ -13,6 +13,7 @@ import { mapLimit } from "../utils";
 import { recordActivity } from "./activity";
 
 // ponytail: the verdict covers containers, not volumes - no agent RPC lists
+// volumes. Upgrade path: a ListVolumes RPC, then check both here.
 
 export interface TeardownEntry {
   serverId: string;

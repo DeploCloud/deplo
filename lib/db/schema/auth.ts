@@ -74,6 +74,7 @@ export const twoFactor = pgTable(
 );
 
 // ponytail: `counter` is `integer` (2^31) where WebAuthn defines a uint32 - it is
+// what the Drizzle adapter hands over. Widen to `bigint` if a device nears it.
 export const passkey = pgTable(
   "passkey",
   {

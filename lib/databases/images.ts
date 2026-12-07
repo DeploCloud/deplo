@@ -27,6 +27,7 @@ export function isOfficialEngineImage(
 }
 
 // ponytail: rabbitmq/elasticsearch/minio/kafka are not here - add them the day
+// one of them actually collects a domain, not before.
 export function isDatastoreImage(image: string | null | undefined): boolean {
   const s = image?.trim();
   if (!s) return false;

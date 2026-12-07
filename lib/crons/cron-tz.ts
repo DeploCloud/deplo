@@ -118,6 +118,8 @@ export function nextCronRunInZone(
 }
 
 // ponytail: a STEPPED hour counts as an interval, so a repeated hour landing on a
+// step fires twice, once a year - the safe direction. Upgrade: treat a step of
+// n hours where `24 % n !== 0` as pinned.
 export function pinsHour(expr: string): boolean {
   const hour = expandCronMacro(expr).trim().split(/\s+/)[1] ?? "*";
   return !hour.includes("*") && !hour.includes("/");
@@ -148,6 +150,7 @@ export function canonicalTimeZone(tz: string): string | null {
 }
 
 // ponytail: reports the FIRST spring-forward ahead. A zone with two in the window
+// can hold a second gap this does not name. Upgrade: return the list.
 function springForwardGap(
   tz: string,
   from: Date,

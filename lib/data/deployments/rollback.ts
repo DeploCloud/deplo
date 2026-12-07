@@ -95,6 +95,8 @@ export async function rollbackModeFor(
 }
 
 // ponytail: ranks SUCCESSFUL builds while the host ranks IMAGES, so a target at
+// the very edge of the window can still be gone. The failure is legible, and the
+// exact answer needs an image-listing RPC the agent does not have.
 export function rollbackTargets(
   app: RollbackApp,
   deps: RollbackHistoryRow[],

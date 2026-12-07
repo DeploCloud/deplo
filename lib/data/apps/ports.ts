@@ -73,6 +73,7 @@ export async function setAppPorts(
     );
 
   // ponytail: rows only, no agent probe - a port something OUTSIDE Deplo holds
+  // surfaces as docker's own refusal on the deploy, like a compose stack's does.
   for (const p of validated)
     // A host port is a singleton on a shared machine: the row that would collide can belong to another team.
     if (await hostPortClaimed(app.serverId, p.published, { appId: id }))

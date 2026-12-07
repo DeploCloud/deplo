@@ -60,6 +60,7 @@ export async function runPreviewReaperTick(
   try {
     if (!(await acquireLease(PREVIEW_REAPER_LEASE, state.owner, now))) return;
     // ponytail: one lease for two loops. If they ever contend, the drain takes a
+    // fifth `scheduler_lease` name (no migration) and a boot block of its own.
     await drainTeardowns(now);
     await drainMigrationSourceUninstalls(now);
     await flushPendingPreviewComments().catch(() => {});

@@ -94,6 +94,7 @@ export const NODE_GRANTABLE_CAPABILITIES: Capability[] =
   );
 
 // ponytail: compares TICKED node ids, not their subtrees. Compare expanded reach
+// if that ever needs to be exact.
 export function accessDelta(input: {
   capabilities: Capability[];
   roleCapabilities: Capability[];

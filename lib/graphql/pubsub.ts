@@ -27,6 +27,8 @@ export const APP_ACTIVITY_TOPIC = "instance";
 export function publishAppChanged(appId: string): void {
   emit("appChanged", appId, appId);
   // ponytail: one instance-wide channel, so every open sidebar re-counts on any
+  // app change (a COUNT over the team's in-flight builds). Key it per team if
+  // the wakeups ever show up in a profile.
   emit("appActivity", APP_ACTIVITY_TOPIC, appId);
 }
 

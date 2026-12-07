@@ -76,6 +76,7 @@ export async function GET(
   if (!options) return new Response("Not found", { status: 404 });
 
   // ponytail: rendered per request (~1ms, no I/O); add a cache if a cold fleet
+  // ever makes it show up in a profile.
   const svg = new Avatar(STYLES[style], {
     seed,
     size: AVATAR_EDGE_PX,

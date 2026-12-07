@@ -306,6 +306,8 @@ export async function updateUserAdmin(input: {
 export async function resetUserTwoFactor(userId: string): Promise<void> {
   const { userId: actingUserId } = await requireInstanceAdmin();
   // ponytail: an instance whose ONLY admin loses both their phone and all ten
+  // recovery codes has no way back short of the database. Recovery codes are
+  // downloadable at enrolment, so a break-glass waits until someone gets stuck.
   if (userId === actingUserId)
     throw new Error(
       "You can't reset your own two-factor here. Turn it off from Settings → Security, which asks for a code.",

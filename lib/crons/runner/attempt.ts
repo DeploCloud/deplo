@@ -16,6 +16,8 @@ import type { CronTarget, InFlightRun, JobRow } from "./targets";
 import { listInFlightRuns, serverOf } from "./targets";
 
 // ponytail: serial in the fire phase - a job still going when the ladder runs out
+// pushes the next launch back by this much. Launch them concurrently if an
+// instance ever fires dozens in one minute.
 let quickFinishPolls = [150, 250, 350, 500];
 
 export function __setQuickFinishPolls(ms: number[]): void {

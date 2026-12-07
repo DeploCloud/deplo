@@ -464,6 +464,7 @@ export async function assertBuildMethodCapability(opts: {
     ? null
     : agentCapabilityForMethod(opts.build);
   // ponytail: only the head of the chain is gated; a fallback host too old for the
+  // method fails its build instead. Gate each one if the fleet ever runs mixed.
   const capServerId = builders[0]?.id ?? opts.serverId;
   if (!requiredCapability) return true;
   try {

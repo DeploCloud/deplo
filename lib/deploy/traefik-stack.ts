@@ -124,6 +124,8 @@ export function traefikCertificates(currentYaml: string): CustomCertificate[] {
 }
 
 // ponytail: the KEY sits in the host's compose file in cleartext, so the exposure
+// is "whoever can read it", i.e. root. Closing it needs an agent RPC that writes a
+// secret file, at which point the stack would carry a path instead of a PEM.
 export function withTraefikCertificates(
   currentYaml: string,
   certificates: CustomCertificate[],

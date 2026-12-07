@@ -359,6 +359,7 @@ export interface TakeoverPreflight {
   diskFreeBytes: number;
   diskTotalBytes: number;
   // ponytail: a `VolumeSize` RPC would make this a real comparison; it needs an
+  // agent release, and the free space is the number that actually goes wrong.
   diskTight: boolean;
   agentReady: boolean;
   agentMessage: string;
