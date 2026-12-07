@@ -6,7 +6,12 @@ import type { PGlite } from "@electric-sql/pglite";
 
 import { makeTestDb, type TestDb } from "./db/test-harness";
 import { __setTestDb, __resetTestDb } from "./db/client";
-import { rateLimit, sweepRateLimits } from "./security";
+import {
+  clearLoginLimits,
+  loginAccountLimits,
+  rateLimit,
+  sweepRateLimits,
+} from "./security";
 
 let db: TestDb;
 let pg: PGlite;
@@ -119,4 +124,26 @@ test("a key no row can hold still counts instead of failing open", async () => {
   }
   const rows = await pg.query<{ key: string }>(`select "key" from rate_limits`);
   assert.ok(rows.rows.every((r) => r.key.length <= 200));
+});
+
+test("sign-in: past the hour's allowance an account waits, and a right password clears it", async () => {
+  const email = "ada@acme.com";
+  const attempt = async () => {
+    const results = await Promise.all(
+      loginAccountLimits(email).map((l) => rateLimit(l.key, l)),
+    );
+    return results.every((r) => r.ok);
+  };
+  const closeMinute = () =>
+    pg.exec(
+      `update rate_limits set reset_at = now() - interval '1 second' where key = 'login:email:${email}'`,
+    );
+  // Four bursts of 8, the minute's window closing between them.
+  for (let burst = 0; burst < 4; burst++) {
+    for (let i = 0; i < 8; i++) assert.equal(await attempt(), true);
+    await closeMinute();
+  }
+  assert.equal(await attempt(), false, "the hour's allowance is spent");
+  await clearLoginLimits(email);
+  assert.equal(await attempt(), true);
 });

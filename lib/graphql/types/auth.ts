@@ -31,7 +31,11 @@ import {
   validateUsername,
 } from "@/lib/username";
 import { MAX_AVATAR_STRING_LEN } from "@/lib/apps/avatar-shared";
-import { rateLimit } from "@/lib/security";
+import {
+  clearLoginLimits,
+  loginAccountLimits,
+  rateLimit,
+} from "@/lib/security";
 import { clientAddressKey } from "@/lib/http/client-address";
 import { noteFailedLogin } from "@/lib/notify/security";
 import { sha256Hex } from "@/lib/crypto";
@@ -92,7 +96,9 @@ async function checkLimits(
     (w, r) => (r.ok ? w : Math.max(w, r.retryAfterSec)),
     0,
   );
-  return worst > 0 ? `Too many attempts. Try again in ${worst}s.` : null;
+  if (worst <= 0) return null;
+  const wait = worst > 120 ? `${Math.ceil(worst / 60)} minutes` : `${worst}s`;
+  return `Too many attempts. Try again in ${wait}.`;
 }
 
 const AuthPayloadRef = builder
@@ -166,11 +172,13 @@ builder.mutationFields((t) => ({
       const email = await emailForIdentifier(parsed.data.email);
       // Per-account AND per-client, never one global counter: that one locks every user out.
       const limited = await checkLimits([
-        { key: `login:email:${email}`, limit: 8, windowMs: 60_000 },
+        ...loginAccountLimits(email),
         { key: await clientKey("login"), limit: 30, windowMs: 60_000 },
       ]);
       if (limited) throw new Error(limited);
       const res = await login(email, parsed.data.password);
+      // The password was right: the guessing it counted is over.
+      if (res.ok || res.requiresTwoFactor) await clearLoginLimits(email);
       if (res.requiresTwoFactor)
         return { viewer: null, requiresTwoFactor: true };
       if (!res.ok) {

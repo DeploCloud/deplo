@@ -68,6 +68,25 @@ export async function rateLimit(
   }
 }
 
+// Per account: 8 a minute, and once the bursts repeat, the hour's allowance runs out too (audit SEC-12).
+export const loginAccountLimits = (email: string) => [
+  { key: `login:email:${email}`, limit: 8, windowMs: 60_000 },
+  { key: `login:email-hour:${email}`, limit: 32, windowMs: 60 * 60_000 },
+];
+
+/** A successful sign-in clears the account's buckets, so the owner is never held back by a guesser's count. */
+export async function clearLoginLimits(email: string): Promise<void> {
+  const keys = loginAccountLimits(email).map((l) => storedKey(l.key));
+  try {
+    await getDb().execute(
+      sql`delete from rate_limits where "key" in (${sql.join(
+        keys.map((k) => sql`${k}`),
+        sql`, `,
+      )})`,
+    );
+  } catch {}
+}
+
 export async function sweepRateLimits(): Promise<void> {
   try {
     await getDb().execute(
