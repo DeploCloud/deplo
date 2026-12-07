@@ -159,8 +159,8 @@ export function SidebarNav({
                 ? `${deploying} deployment${deploying === 1 ? "" : "s"} in progress`
                 : null;
             const updateTip =
-              upstream?.next && item.href === "/settings/deplo"
-                ? `Deplo ${upstream.next} is available`
+              upstream?.target && item.href === "/settings/deplo"
+                ? `Deplo ${upstream.target} is available`
                 : null;
             return (
               <Tooltip key={item.href} delayDuration={collapsed ? 0 : 400}>

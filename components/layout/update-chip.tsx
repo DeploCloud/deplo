@@ -26,7 +26,7 @@ export function UpdateChip() {
   const fix = update.securityFix;
   const label = fix
     ? `Deplo ${fix} fixes a security flaw`
-    : `Deplo ${update.next} is available`;
+    : `Deplo ${update.target} is available`;
   const Icon = fix ? ShieldAlert : Sparkles;
   return (
     <Tooltip delayDuration={200}>
@@ -39,7 +39,7 @@ export function UpdateChip() {
           <Link href={UPDATES} aria-label={label}>
             <Icon className="size-3.5" />
             <span className="hidden sm:inline">
-              {fix ? "Security fix" : update.next}
+              {fix ? "Security fix" : update.target}
             </span>
           </Link>
         </Badge>

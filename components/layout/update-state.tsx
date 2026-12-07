@@ -4,9 +4,9 @@ import * as React from "react";
 
 import { gqlAction } from "@/lib/graphql-client";
 
-// What Update installs (the newest release, or an update stop before it), and a security fix this instance lacks.
+// What Update installs (a release, an update stop or developer mode's commit), and a security fix this instance lacks.
 export interface UpstreamUpdate {
-  next: string | null;
+  target: string | null;
   current: string;
   securityFix: string | null;
 }
@@ -63,6 +63,10 @@ const UPDATE_QUERY = /* GraphQL */ `
       next
       current
       securityFix
+      dev {
+        sha
+        blocked
+      }
       automatic {
         enabled
         blockedBy
@@ -76,8 +80,21 @@ type Info = {
   next: string | null;
   current: string;
   securityFix: string | null;
+  dev: { sha: string; blocked: string | null } | null;
   automatic: { enabled: boolean; blockedBy: string | null } | null;
 };
+
+// Developer mode's commit wins: the server offers it only when it is newer than `next`.
+export function upstreamUpdate(d: Info): UpstreamUpdate | null {
+  const target =
+    d.dev && d.dev.blocked === null
+      ? `commit ${d.dev.sha.slice(0, 7)}`
+      : d.updateAvailable
+        ? d.next
+        : null;
+  if (!target && !d.securityFix) return null;
+  return { target, current: d.current, securityFix: d.securityFix };
+}
 
 export function UpdateProvider({
   enabled,
@@ -124,9 +141,7 @@ export function UpdateProvider({
       setAutoUpdates(
         Boolean(d.automatic?.enabled && d.automatic.blockedBy === null),
       );
-      const next = d.updateAvailable ? d.next : null;
-      if (!next && !d.securityFix) return;
-      setUpdate({ next, current: d.current, securityFix: d.securityFix });
+      setUpdate(upstreamUpdate(d));
     });
     return () => {
       active = false;
