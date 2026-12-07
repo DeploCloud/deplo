@@ -72,6 +72,8 @@ BUILD_ONLY="${DEPLO_BUILD_ONLY:-0}"
 # Set by the import wizard, which prefixes the command with DEPLO_IMPORT_ONLY=1.
 IMPORT_ONLY="${DEPLO_IMPORT_ONLY:-0}"
 
+UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-agent-install.log}"
+UI_ACTION="install"
 # ==== Deplo terminal UI ===================================== KEEP IN SYNC ====
 # One renderer for install.sh, install-agent.sh and uninstall.sh. It degrades on
 # purpose: no TTY, NO_COLOR, TERM=dumb or a non-UTF-8 locale drops to plain ASCII
@@ -79,8 +81,7 @@ IMPORT_ONLY="${DEPLO_IMPORT_ONLY:-0}"
 # bug report. Everything printed also lands in $UI_LOG, stripped of escapes.
 
 UI_COLOR=0; UI_UNICODE=0; UI_TTY=0; UI_QUIET=0; UI_DEPTH=256
-UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-agent-install.log}"
-UI_PHASE=""; UI_T0=0; UI_ACTION="install"
+UI_PHASE=""; UI_T0=0
 # The transcript gets EVERYTHING: every command bash runs, and the output of each
 # one - apt, docker, systemd, curl. DEPLO_TRACE=0 keeps only the output.
 UI_TRACE="${DEPLO_TRACE:-1}"
@@ -172,6 +173,7 @@ warn() { ui_line "$C_WARN" "$G_WARN" "$1" "${2:-}" force; }
 step() { ui_line "$C_ACC"  "$G_STEP" "$1" "${2:-}"; }
 skip() { ui_line "$C_DIM"  "$G_SKIP" "$1" "${2:-}"; }
 err()  {
+  [ -n "${FIRST_ERR:-}" ] || FIRST_ERR="$1"
   ui_log "  [!!] $1"
   if [ "$UI_UNICODE" = 1 ]; then printf '  %b%s%b %s\n' "$C_ERR" "$G_ERR" "$C_OFF" "$1" >&2
   else printf '  %b[!!]%b %s\n' "$C_ERR" "$C_OFF" "$1" >&2; fi
@@ -310,6 +312,7 @@ card_close() {
 ui_cleanup() {
   local code=$?
   spin_kill; [ "$UI_TTY" = 1 ] && printf '\033[?25h'
+  if declare -F ui_on_exit >/dev/null; then ui_on_exit "$code"; fi
   [ "$code" = 0 ] || [ "${UI_ERR_SEEN:-0}" = 1 ] || on_err "" "$code"
   return 0
 }
@@ -1055,7 +1058,7 @@ fi
 # 1b. Docker address pools ---------------------------------------------------
 # Docker's default pools allow ~31 networks and Deplo burns one PER APP, so an
 # untouched host dies on its 32nd deploy. Must run before any network exists:
-# only a full daemon restart loads new pools. KEEP IN SYNC with install.sh.
+# only a full daemon restart loads new pools.
 #   1. NEVER hardcode the whole of the 10 range - it swallows the host's own
 #      LAN/VPN and dockerd then refuses to start. Pick a /13 overlapping NO route.
 #   2. NEVER clobber the operator's daemon.json: an existing pool or log setting wins.

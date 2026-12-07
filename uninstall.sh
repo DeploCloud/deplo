@@ -51,6 +51,8 @@ takeover_platform() { [ -f "$CP_STATE" ] && sed -n "s/^takeover_platform=//p" "$
 TAKEOVER="$(takeover_platform)"
 TAKEOVER_STATE="$(takeover_state)"
 
+UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-uninstall.log}"
+UI_ACTION="uninstall"
 # ==== Deplo terminal UI ===================================== KEEP IN SYNC ====
 # One renderer for install.sh, install-agent.sh and uninstall.sh. It degrades on
 # purpose: no TTY, NO_COLOR, TERM=dumb or a non-UTF-8 locale drops to plain ASCII
@@ -58,8 +60,7 @@ TAKEOVER_STATE="$(takeover_state)"
 # bug report. Everything printed also lands in $UI_LOG, stripped of escapes.
 
 UI_COLOR=0; UI_UNICODE=0; UI_TTY=0; UI_QUIET=0; UI_DEPTH=256
-UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-uninstall.log}"
-UI_PHASE=""; UI_T0=0; UI_ACTION="uninstall"
+UI_PHASE=""; UI_T0=0
 # The transcript gets EVERYTHING: every command bash runs, and the output of each
 # one - apt, docker, systemd, curl. DEPLO_TRACE=0 keeps only the output.
 UI_TRACE="${DEPLO_TRACE:-1}"
@@ -151,6 +152,7 @@ warn() { ui_line "$C_WARN" "$G_WARN" "$1" "${2:-}" force; }
 step() { ui_line "$C_ACC"  "$G_STEP" "$1" "${2:-}"; }
 skip() { ui_line "$C_DIM"  "$G_SKIP" "$1" "${2:-}"; }
 err()  {
+  [ -n "${FIRST_ERR:-}" ] || FIRST_ERR="$1"
   ui_log "  [!!] $1"
   if [ "$UI_UNICODE" = 1 ]; then printf '  %b%s%b %s\n' "$C_ERR" "$G_ERR" "$C_OFF" "$1" >&2
   else printf '  %b[!!]%b %s\n' "$C_ERR" "$C_OFF" "$1" >&2; fi
@@ -224,7 +226,13 @@ spin_elapsed() {
   return 0
 }
 
-spin_ok()   { local e; e="$(spin_elapsed)"; spin_kill; ok   "${1:-$UI_SPIN_MSG}" "$e"; }
+# Both the caller's detail and the elapsed time: the detail is the half that says
+# what actually happened, and a stopwatch reading is no reason to drop it.
+spin_ok() {
+  local e d; e="$(spin_elapsed)"; d="${2:-}"; spin_kill
+  [ -n "$d" ] && [ -n "$e" ] && d="$d ($e)"
+  ok "${1:-$UI_SPIN_MSG}" "${d:-$e}"
+}
 spin_warn() { local e; e="$(spin_elapsed)"; spin_kill; warn "${1:-$UI_SPIN_MSG}" "$e"; }
 spin_err()  { spin_kill; err "${1:-$UI_SPIN_MSG}"; }
 
@@ -283,6 +291,7 @@ card_close() {
 ui_cleanup() {
   local code=$?
   spin_kill; [ "$UI_TTY" = 1 ] && printf '\033[?25h'
+  if declare -F ui_on_exit >/dev/null; then ui_on_exit "$code"; fi
   [ "$code" = 0 ] || [ "${UI_ERR_SEEN:-0}" = 1 ] || on_err "" "$code"
   return 0
 }

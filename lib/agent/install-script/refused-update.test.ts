@@ -105,7 +105,7 @@ async function stopped(setup: string) {
   const dir = await mkdtemp(join(tmpdir(), "deplo-stopped-"));
   try {
     const fns = await Promise.all(
-      ["leave_refused_note", "err", "ui_cleanup"].map((n) =>
+      ["leave_refused_note", "ui_on_exit", "err", "ui_cleanup"].map((n) =>
         shellFn("install.sh", n),
       ),
     );

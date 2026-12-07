@@ -52,6 +52,12 @@ leave_refused_note() {
   chmod 644 "$REFUSED_NOTE"
   REFUSED_LEFT=1
 }
+# An update that stopped before the new version ran: the Updates tab says why.
+ui_on_exit() {
+  if [ "$1" != 0 ] && [ "${MODE:-}" = update ] && [ "${CHECK_ONLY:-}" != true ] && [ "${REFUSED_LEFT:-0}" != 1 ]; then
+    leave_refused_note "${FIRST_ERR:-The update stopped before the new version ran.}" || true
+  fi
+}
 INSTALLER_URL="https://raw.githubusercontent.com/DeploCloud/deplo/main/install.sh"
 BACKUP_DIR="$DEPLO_DIR/backups"
 TRAEFIK_COMPOSE="$DEPLO_DIR/traefik/docker-compose.yml"
@@ -59,6 +65,8 @@ CERT_DIR="$DEPLO_DIR/traefik/certs"
 DEFAULT_CERT_PEM="$CERT_DIR/default.pem"
 DEFAULT_CERT_KEY="$CERT_DIR/default-key.pem"
 
+UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-install.log}"
+UI_ACTION="install"
 # ==== Deplo terminal UI ===================================== KEEP IN SYNC ====
 # One renderer for install.sh, install-agent.sh and uninstall.sh. It degrades on
 # purpose: no TTY, NO_COLOR, TERM=dumb or a non-UTF-8 locale drops to plain ASCII
@@ -66,8 +74,7 @@ DEFAULT_CERT_KEY="$CERT_DIR/default-key.pem"
 # bug report. Everything printed also lands in $UI_LOG, stripped of escapes.
 
 UI_COLOR=0; UI_UNICODE=0; UI_TTY=0; UI_QUIET=0; UI_DEPTH=256
-UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-install.log}"
-UI_PHASE=""; UI_T0=0; UI_ACTION="install"
+UI_PHASE=""; UI_T0=0
 # The transcript gets EVERYTHING: every command bash runs, and the output of each
 # one - apt, docker, systemd, curl. DEPLO_TRACE=0 keeps only the output.
 UI_TRACE="${DEPLO_TRACE:-1}"
@@ -298,10 +305,7 @@ card_close() {
 ui_cleanup() {
   local code=$?
   spin_kill; [ "$UI_TTY" = 1 ] && printf '\033[?25h'
-  # An update that stopped before the new version ran: the Updates tab says why.
-  if [ "$code" != 0 ] && [ "${MODE:-}" = update ] && [ "${CHECK_ONLY:-}" != true ] && [ "${REFUSED_LEFT:-0}" != 1 ]; then
-    leave_refused_note "${FIRST_ERR:-The update stopped before the new version ran.}" || true
-  fi
+  if declare -F ui_on_exit >/dev/null; then ui_on_exit "$code"; fi
   [ "$code" = 0 ] || [ "${UI_ERR_SEEN:-0}" = 1 ] || on_err "" "$code"
   return 0
 }
@@ -1839,7 +1843,7 @@ ensure_git
 # 1b. Docker address pools ---------------------------------------------------
 # Docker's default pools allow ~31 networks and Deplo burns one PER APP, so an
 # untouched host dies on its 32nd deploy. Must run before any network exists:
-# only a full daemon restart loads new pools. KEEP IN SYNC with install-agent.sh.
+# only a full daemon restart loads new pools.
 #   1. NEVER hardcode the whole of the 10 range - it swallows the host's own
 #      LAN/VPN and dockerd then refuses to start. Pick a /13 overlapping NO route.
 #   2. NEVER clobber the operator's daemon.json: an existing pool or log setting wins.
