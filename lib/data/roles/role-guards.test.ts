@@ -1,0 +1,91 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
+import {
+  memberships,
+  teamRoles,
+} from "../../db/schema/control-plane/access-control";
+import { users } from "../../db/schema/control-plane/identity";
+import {
+  seedIdentity,
+  TEAM_A,
+  TEAM_B,
+  TRUNCATE_IDENTITY,
+  USER_1,
+} from "../identity-test-helpers";
+import { assertActorCanMandateTwoFactor, assertNameFree } from "./role-guards";
+
+let db: TestDb;
+let pg: PGlite;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await pg.exec(TRUNCATE_IDENTITY);
+  await seedIdentity(db);
+  const role = (id: string, teamId: string, name: string) => ({
+    id,
+    teamId,
+    builtinKey: null,
+    name,
+    description: null,
+    requireTwoFactor: false,
+    scoped: false,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  await db
+    .insert(teamRoles)
+    .values([
+      role("role_deploy", TEAM_A, "Deployer"),
+      role("role_other", TEAM_A, "Viewer plus"),
+      role("role_ops", TEAM_B, "Ops"),
+    ]);
+});
+
+test("an actor without two-factor cannot mandate it on a role they hold themselves", async () => {
+  await db
+    .update(memberships)
+    .set({ roleId: "role_deploy" })
+    .where(eq(memberships.userId, USER_1));
+
+  await assert.rejects(
+    () => assertActorCanMandateTwoFactor(USER_1, "role_deploy"),
+    /turn on two-factor authentication for your own account first/,
+  );
+  await assertActorCanMandateTwoFactor(USER_1, "role_other");
+
+  await db
+    .update(users)
+    .set({ twoFactorEnabled: true })
+    .where(eq(users.id, USER_1));
+  await assertActorCanMandateTwoFactor(USER_1, "role_deploy");
+});
+
+test("a role name clashes with another role of the same team, whatever its case", async () => {
+  const free = (teamId: string, name: string, except: string | null) =>
+    getDb().transaction((tx) => assertNameFree(tx, teamId, name, except));
+
+  await assert.rejects(
+    () => free(TEAM_A, "deployer", null),
+    /already has a role called/,
+  );
+  await assert.rejects(
+    () => free(TEAM_A, "DEPLOYER", "role_other"),
+    /already has a role called/,
+  );
+  await free(TEAM_A, "DEPLOYER", "role_deploy");
+  await free(TEAM_A, "Ops", null);
+});
