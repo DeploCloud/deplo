@@ -18,7 +18,11 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { eq } from "drizzle-orm";
-import { publishAppChanged, publishTeamChanged } from "../graphql/pubsub";
+import {
+  pubSub,
+  publishAppChanged,
+  publishTeamChanged,
+} from "../graphql/pubsub";
 import { setFolderGrant } from "./folder-access";
 import { runWithIdentity } from "../auth/request-context";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -311,6 +315,18 @@ test("activeDeploymentsStream counts in-flight builds and only pushes on change"
   assert.equal((await drained).value, 0);
 
   await gen.return(undefined as never);
+});
+
+test("an App's change wakes only its own team's tabs", async () => {
+  await seedApp(db, { id: "prj_1", slug: "alpha", teamId: TEAM_A });
+  await seedApp(db, { id: "prj_2", slug: "beta", teamId: TEAM_B });
+
+  const sub = pubSub.subscribe("appActivity", TEAM_A)[Symbol.asyncIterator]();
+  const woke = sub.next();
+  publishAppChanged("prj_2");
+  publishAppChanged("prj_1");
+  assert.equal((await woke).value, "prj_1");
+  await sub.return?.();
 });
 
 test("a build inside a folder the member can't see is not counted", async () => {

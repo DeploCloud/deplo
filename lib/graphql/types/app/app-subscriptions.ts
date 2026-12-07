@@ -5,7 +5,7 @@ import {
   summarizeForTeam,
 } from "@/lib/data/apps/listing";
 import type { AppSummary } from "@/lib/data/apps/summary";
-import { pubSub, APP_ACTIVITY_TOPIC, type TeamChangeKind } from "../../pubsub";
+import { pubSub, type TeamChangeKind } from "../../pubsub";
 import { Repeater } from "@graphql-yoga/subscription";
 import { liveKeys, liveStream } from "../../live-stream";
 import { countActiveDeploymentsForTeam } from "@/lib/data/deployments/deployment-queries";
@@ -90,7 +90,7 @@ export function activeDeploymentsStream(
     let last = await countActiveDeploymentsForTeam(teamId, userId);
     yield last;
     for await (const changedId of track(
-      pubSub.subscribe("appActivity", APP_ACTIVITY_TOPIC),
+      pubSub.subscribe("appActivity", teamId),
     )) {
       void changedId;
       const next = await countActiveDeploymentsForTeam(teamId, userId);
@@ -114,10 +114,7 @@ export function shellPulseStream(teamId: string | null, userId: string | null) {
     let count = await countActiveDeploymentsForTeam(teamId, userId);
     yield { activeDeployments: count, changed: null, changedBy: null };
     const events = Repeater.merge([
-      tagged(
-        track(pubSub.subscribe("appActivity", APP_ACTIVITY_TOPIC)),
-        "deploy" as const,
-      ),
+      tagged(track(pubSub.subscribe("appActivity", teamId)), "deploy" as const),
       tagged(track(pubSub.subscribe("teamChanged", teamId)), "team" as const),
     ]);
     for await (const { tag, payload } of events) {

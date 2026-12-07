@@ -4,8 +4,11 @@ import { randomUUID } from "node:crypto";
 
 import { createPubSub } from "@graphql-yoga/subscription";
 import { Client } from "pg";
+import { eq } from "drizzle-orm";
 
 import { databaseUrl, getPool, isPostgresEnabled, isTestEnv } from "../db/pg";
+import { getDb } from "../db/client";
+import { apps } from "../db/schema/control-plane/apps";
 
 type Channels = {
   appChanged: [id: string, payload: string];
@@ -22,14 +25,18 @@ const g = globalThis as unknown as { [PUBSUB_KEY]?: ServicePubSub };
 export const pubSub: ServicePubSub = (g[PUBSUB_KEY] ??=
   createPubSub<Channels>());
 
-export const APP_ACTIVITY_TOPIC = "instance";
-
+// appActivity is keyed by team: an App's change wakes only its own team's open tabs.
 export function publishAppChanged(appId: string): void {
   emit("appChanged", appId, appId);
-  // ponytail: one instance-wide channel, so every open sidebar re-counts on any
-  // app change (a COUNT over the team's in-flight builds). Key it per team if
-  // the wakeups ever show up in a profile.
-  emit("appActivity", APP_ACTIVITY_TOPIC, appId);
+  void getDb()
+    .select({ teamId: apps.teamId })
+    .from(apps)
+    .where(eq(apps.id, appId))
+    .limit(1)
+    .then(([row]) => {
+      if (row) emit("appActivity", row.teamId, appId);
+    })
+    .catch(() => {});
 }
 
 export const MIGRATION_ACTIVITY_TOPIC = "instance";

@@ -1,0 +1,1 @@
+CREATE INDEX "deployments_in_flight_app_idx" ON "deployments" USING btree ("app_id") WHERE "deployments"."status" in ('queued', 'building');

@@ -87,6 +87,10 @@ export const deployments = pgTable(
     index("deployments_queued_lane_idx")
       .on(sql`coalesce(${t.buildServerId}, ${t.serverId})`, t.createdAt, t.seq)
       .where(sql`${t.status} = 'queued'`),
+    // The sidebar's live count reads only these (REL-13), never the team's whole history.
+    index("deployments_in_flight_app_idx")
+      .on(t.appId)
+      .where(sql`${t.status} in ('queued', 'building')`),
     index("deployments_preview_idx").on(
       t.previewId,
       t.createdAt.desc(),
