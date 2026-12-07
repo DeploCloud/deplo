@@ -18,6 +18,7 @@ import {
   safeReturnPath,
   shortId,
   timeAgoShort,
+  tintedCardStyle,
 } from "./utils";
 import { FOLDER_COLORS } from "./folder-colors";
 
@@ -360,4 +361,12 @@ test("friendlyBytes reads like a computer's file sizes, one decimal at most", as
   assert.equal(friendlyBytes(246 * 1024 ** 3), "246 GB");
   assert.equal(friendlyBytes(-5), "0 B");
   assert.equal(friendlyBytes(Number.NaN), "");
+});
+
+test("tintedCardStyle washes a coloured card and leaves an uncoloured one alone", () => {
+  assert.equal(tintedCardStyle(null), undefined);
+  assert.equal(
+    tintedCardStyle("#a855f7")?.backgroundColor,
+    "color-mix(in srgb, #a855f7 10%, var(--background))",
+  );
 });

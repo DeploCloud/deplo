@@ -320,6 +320,16 @@ export function readableTextColor(hex: string): "#000000" | "#ffffff" {
   return lum > 0.179 ? "#000000" : "#ffffff";
 }
 
+// A folder or Project card washed in its own colour.
+export function tintedCardStyle(color: string | null | undefined) {
+  return color
+    ? {
+        backgroundColor: `color-mix(in srgb, ${color} 10%, var(--background))`,
+        borderColor: `color-mix(in srgb, ${color} 25%, var(--background))`,
+      }
+    : undefined;
+}
+
 export async function mapLimit<T>(
   items: T[],
   limit: number,

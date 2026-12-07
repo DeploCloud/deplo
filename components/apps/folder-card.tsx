@@ -40,7 +40,7 @@ import { FolderColorPicker } from "@/components/apps/folder-color-picker";
 import { ShareFolderDialog } from "@/components/apps/share-folder-dialog";
 import { useBulkAppActions } from "@/components/apps/bulk-app-actions";
 import { DeleteAppsOption } from "@/components/apps/delete-apps-option";
-import { cn, readableTextColor } from "@/lib/utils";
+import { cn, readableTextColor, tintedCardStyle } from "@/lib/utils";
 import { useOptimisticValue } from "@/components/shared/use-optimistic-value";
 import {
   RenameInput,
@@ -150,6 +150,7 @@ export function FolderCard({
       }
     : undefined;
   const tileClass = tileColored ? "" : "bg-secondary text-muted-foreground";
+  const cardStyle = tintedCardStyle(shownColor);
 
   function onColorSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -455,6 +456,7 @@ export function FolderCard({
   const cardInner =
     view === "list" ? (
       <Card
+        style={cardStyle}
         className={cn(
           "group relative flex items-center gap-4 p-4 transition-colors hover:border-foreground/20",
           dropActive && "border-primary ring-2 ring-primary/40",
@@ -472,6 +474,7 @@ export function FolderCard({
       </Card>
     ) : (
       <Card
+        style={cardStyle}
         className={cn(
           "group relative flex flex-col gap-4 p-5 transition-colors hover:border-foreground/20",
           dropActive && "border-primary ring-2 ring-primary/40",
