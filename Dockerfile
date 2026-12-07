@@ -24,7 +24,7 @@ RUN bun install --frozen-lockfile
 # class of "bun crashed on our tree" from the release path. Keep the deps stage on
 # bun - bun.lock is the lockfile, and its node_modules layout is npm-compatible.
 # Same debian/glibc family as the bun image, so sharp's prebuild still resolves.
-FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1 AS builder
+FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -59,12 +59,12 @@ RUN node scripts/build-recover.mjs
 
 # Developer mode builds the server agent of the same branch on the panel's host; a release ships no Go.
 FROM golang:1.26-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS go-dev1
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS go-dev
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS go-dev
 RUN mkdir -p /usr/local/go
 FROM go-dev${DEPLO_DEV_BUILD} AS go
 
 # --- Runtime: minimal standalone server ---
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 # A larger young generation halves scavenge GC on a busy panel (measured 4% of CPU).
