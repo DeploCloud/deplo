@@ -13,6 +13,7 @@ import {
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CompactLabel } from "@/components/shared/compact-label";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { DeploymentCreator } from "@/components/apps/deployment-creator";
@@ -159,7 +160,7 @@ export function ProductionDeploymentCard({
             <Button size="sm" variant="outline" asChild>
               <Link href={`/apps/${slug}/deployments/${prod.id}`}>
                 <ScrollText className="size-4" />
-                Build logs
+                <CompactLabel>Build logs</CompactLabel>
               </Link>
             </Button>
           )}
@@ -171,7 +172,7 @@ export function ProductionDeploymentCard({
                 rel="noopener noreferrer"
               >
                 <ExternalLink className="size-4" />
-                Visit
+                <CompactLabel>Visit</CompactLabel>
               </a>
             </Button>
           )}
@@ -274,7 +275,7 @@ function ProdCard({
 }) {
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-border px-6 py-3">
+      <CardHeader className="flex-row flex-nowrap items-center justify-between gap-3 space-y-0 border-b border-border px-6 py-3">
         <CardTitle className="text-base">Production deployment</CardTitle>
         <div className="flex items-center gap-2">{actions}</div>
       </CardHeader>
@@ -320,13 +321,13 @@ export function ProductionDeploymentCardSkeleton() {
           <Bone box>
             <Button size="sm" variant="outline" disabled>
               <ScrollText className="size-4" />
-              Build logs
+              <CompactLabel>Build logs</CompactLabel>
             </Button>
           </Bone>
           <Bone box>
             <Button size="sm" variant="outline" disabled>
               <ExternalLink className="size-4" />
-              Visit
+              <CompactLabel>Visit</CompactLabel>
             </Button>
           </Bone>
         </>

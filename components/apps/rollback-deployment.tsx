@@ -4,11 +4,13 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { RotateCcwClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
 import { DisabledTip, SimpleTooltip } from "@/components/ui/tooltip";
 import Link from "@/components/ui/link";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
+import { CompactLabel } from "@/components/shared/compact-label";
 import { gqlAction } from "@/lib/graphql-client";
 
 export function RollbackDialog({
@@ -111,7 +113,7 @@ export function RollbackButton({
       <CapabilityTip cap="rollback_apps">
         <Button variant="outline" size={size} disabled>
           <RotateCcwClock className="size-4" />
-          Rollback
+          <CompactLabel>Rollback</CompactLabel>
         </Button>
       </CapabilityTip>
     );
@@ -121,7 +123,7 @@ export function RollbackButton({
     <>
       <Button variant="outline" size={size} onClick={() => setOpen(true)}>
         <RotateCcwClock className="size-4" />
-        Rollback
+        <CompactLabel>Rollback</CompactLabel>
       </Button>
       <RollbackDialog
         open={open}
@@ -136,17 +138,19 @@ export function RollbackButton({
   );
 }
 
+export type RollbackTarget = {
+  id: string;
+  commitSha: string;
+  commitMessage: string;
+  rebuild: boolean;
+} | null;
+
 export function AppRollbackButton({
   slug,
   target,
 }: {
   slug: string;
-  target: {
-    id: string;
-    commitSha: string;
-    commitMessage: string;
-    rebuild: boolean;
-  } | null;
+  target: RollbackTarget;
 }) {
   const canRollback = useAppCan("rollback_apps");
   const canBackups = useAppCan("manage_backups");
@@ -167,7 +171,7 @@ export function AppRollbackButton({
   const label = (
     <>
       <RotateCcwClock className="size-4" />
-      Rollback
+      <CompactLabel>Rollback</CompactLabel>
     </>
   );
   if (!canBackups)
@@ -184,5 +188,43 @@ export function AppRollbackButton({
         <Link href={`/apps/${slug}/backups`}>{label}</Link>
       </Button>
     </SimpleTooltip>
+  );
+}
+
+// The header's Rollback inside the App menu, where a phone keeps it.
+export function AppRollbackMenuItem({
+  slug,
+  target,
+  onOpen,
+}: {
+  slug: string;
+  target: RollbackTarget;
+  onOpen: () => void;
+}) {
+  const canRollback = useAppCan("rollback_apps");
+  const canBackups = useAppCan("manage_backups");
+  const icon = <RotateCcwClock className="size-4" />;
+
+  if (target && canRollback)
+    return (
+      <DropdownMenuItem className="md:hidden" onSelect={onOpen}>
+        {icon}
+        Rollback
+      </DropdownMenuItem>
+    );
+  if (!target && canBackups)
+    return (
+      <DropdownMenuItem className="md:hidden" asChild>
+        <Link href={`/apps/${slug}/backups`}>
+          {icon}
+          Restore from a backup
+        </Link>
+      </DropdownMenuItem>
+    );
+  return (
+    <DropdownMenuItem className="md:hidden" disabled>
+      {icon}
+      Rollback
+    </DropdownMenuItem>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { ArrowLeft, Plus } from "lucide-react";
-import Link from "@/components/ui/link";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
 import {
@@ -34,7 +33,10 @@ import { ContainerLogsSkeleton } from "@/components/apps/container-logs";
 import { LiveConsoleSkeleton } from "@/components/apps/live-console";
 import { ProductionDeploymentCardSkeleton } from "@/components/apps/production-deployment-card";
 import { RecentDeploymentsSkeleton } from "@/components/apps/recent-deployments";
-import { DeploymentDetailsCardSkeleton } from "@/components/apps/deployment-details";
+import {
+  BackToDeployments,
+  DeploymentDetailsCardSkeleton,
+} from "@/components/apps/deployment-details";
 import { DeploymentSectionsSkeleton } from "@/components/apps/deployment-sections";
 import { DeploymentShortcuts } from "@/components/apps/deployment-details";
 import { DeploymentsTableSkeleton } from "@/components/apps/deployments-table/deployments-table";
@@ -75,17 +77,7 @@ export function DeploymentDetailSkeleton() {
   const slug = useSlug();
   return (
     <div aria-busy className="space-y-4">
-      <Button
-        variant="ghost"
-        size="sm"
-        asChild
-        className="-ml-2 text-muted-foreground"
-      >
-        <Link href={`/apps/${slug}/deployments`}>
-          <ArrowLeft className="size-4" />
-          Back to deployments
-        </Link>
-      </Button>
+      <BackToDeployments slug={slug} />
       <DeploymentDetailsCardSkeleton />
       <DeploymentSectionsSkeleton />
       <DeploymentShortcuts

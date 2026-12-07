@@ -1,6 +1,4 @@
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -14,7 +12,6 @@ import {
 } from "@/lib/data/deployments/deployment-queries";
 import { listDomains } from "@/lib/data/domains/crud";
 import { domainScheme } from "@/lib/deploy/domains";
-import { Button } from "@/components/ui/button";
 import {
   githubPullRequestUrl,
   gitProfileUrl,
@@ -27,6 +24,7 @@ import { describeAppSource } from "@/components/apps/app-source";
 import { FrameworkBadge } from "@/components/apps/framework-badge";
 import { DeploymentSections } from "@/components/apps/deployment-sections";
 import {
+  BackToDeployments,
   DeploymentDetailsCard,
   DeploymentDomainList,
   DeploymentShortcuts,
@@ -107,17 +105,7 @@ export default async function DeploymentDetailPage(
 
   return (
     <div className="space-y-4">
-      <Button
-        variant="ghost"
-        size="sm"
-        asChild
-        className="-ml-2 text-muted-foreground"
-      >
-        <Link href={`/apps/${slug}/deployments`}>
-          <ArrowLeft className="size-4" />
-          Back to deployments
-        </Link>
-      </Button>
+      <BackToDeployments slug={slug} />
 
       <DeploymentDetailsCard
         slug={slug}

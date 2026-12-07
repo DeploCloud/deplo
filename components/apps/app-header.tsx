@@ -32,17 +32,14 @@ export function AppHeader({
             {subtitle}
           </div>
         </div>
-        {/* Below md the redeploy takes the whole first row; the rest share the second. */}
-        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:grid-cols-[1fr_1fr_auto] max-md:[&>:has([data-primary-action])]:order-first max-md:[&>:has([data-primary-action])]:col-span-full max-md:[&>:last-child]:col-start-3 max-md:[&>[data-primary-action]]:order-first max-md:[&>[data-primary-action]]:col-span-full">
+        {/* Below md one row: the redeploy stretches, everything else waits in the menu. */}
+        <div className="flex flex-wrap items-center gap-2 max-md:flex-nowrap max-md:[&>:has([data-primary-action])]:flex-1 max-md:[&>:has([data-primary-action])>*]:w-full max-md:[&>[data-primary-action]]:flex-1">
           {actions}
         </div>
       </div>
     </div>
   );
 }
-
-// A grid cell on a phone stretches; the bone and its button have to follow.
-const STRETCH = "max-md:w-auto max-md:[&>*]:flex-1";
 
 export function AppHeaderSkeleton() {
   return (
@@ -65,13 +62,13 @@ export function AppHeaderSkeleton() {
       }
       actions={
         <>
-          <Bone box className={STRETCH}>
+          <Bone box className="max-md:hidden">
             <Button variant="outline" size="sm" disabled>
               <RotateCcwClock className="size-4" />
               Rollback
             </Button>
           </Bone>
-          <Bone box className={STRETCH}>
+          <Bone box>
             <Button size="sm" disabled data-primary-action="">
               <RotateCw className="size-4" />
               Redeploy

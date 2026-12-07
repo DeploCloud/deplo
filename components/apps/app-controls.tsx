@@ -31,6 +31,11 @@ import { TransferTeamDialog } from "@/components/apps/settings/transfer-team-dia
 import { SecurityUpdatesDialog } from "@/components/security-updates/security-updates-dialog";
 import { gqlAction } from "@/lib/graphql-client";
 import { useAppLifecycle } from "@/components/apps/app-lifecycle";
+import {
+  AppRollbackMenuItem,
+  RollbackDialog,
+  type RollbackTarget,
+} from "@/components/apps/rollback-deployment";
 import { useAppRename } from "@/components/apps/app-title";
 import { needsCapability, useAppCan } from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
@@ -44,6 +49,7 @@ export function AppControls({
   productionUrl,
   repoUrl,
   showLifecycle,
+  rollback,
 }: {
   appId: string;
   slug: string;
@@ -52,8 +58,13 @@ export function AppControls({
   productionUrl: string | null;
   repoUrl: string | null;
   showLifecycle: boolean;
+  // Set for an App the header rolls back; the menu carries it below md.
+  rollback?: RollbackTarget;
 }) {
   const router = useRouter();
+  const [rollbackOpen, setRollbackOpen] = React.useState(false);
+  // The header's Start, Stop and Reload hide below md, so the menu takes them there.
+  const phoneOnly = showLifecycle ? undefined : "md:hidden";
   const [transferOpen, setTransferOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const rename = useAppRename();
@@ -84,6 +95,16 @@ export function AppControls({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
+          {rollback !== undefined && (
+            <>
+              <AppRollbackMenuItem
+                slug={slug}
+                target={rollback}
+                onOpen={() => setRollbackOpen(true)}
+              />
+              <DropdownMenuSeparator className="md:hidden" />
+            </>
+          )}
           <SimpleTooltip
             content={tip(
               "configure_apps",
@@ -98,14 +119,14 @@ export function AppControls({
             </DropdownMenuItem>
           </SimpleTooltip>
           <DropdownMenuSeparator />
-          {!showLifecycle || state === "never-deployed" ? null : (
+          {state === "never-deployed" ? null : (
             <>
               {state === "restoring" ? (
                 <SimpleTooltip
                   content="A backup is being restored into this app"
                   side="left"
                 >
-                  <DropdownMenuItem disabled>
+                  <DropdownMenuItem className={phoneOnly} disabled>
                     <Loader2 className="size-4 animate-spin" />
                     Restoring
                   </DropdownMenuItem>
@@ -115,7 +136,7 @@ export function AppControls({
                   content={`The container is currently ${state}`}
                   side="left"
                 >
-                  <DropdownMenuItem disabled>
+                  <DropdownMenuItem className={phoneOnly} disabled>
                     <Loader2 className="size-4 animate-spin" />
                     {state === "starting" ? "Starting" : "Stopping"}
                   </DropdownMenuItem>
@@ -129,7 +150,11 @@ export function AppControls({
                   )}
                   side="left"
                 >
-                  <DropdownMenuItem onSelect={start} disabled={!canControl}>
+                  <DropdownMenuItem
+                    className={phoneOnly}
+                    onSelect={start}
+                    disabled={!canControl}
+                  >
                     <Play className="size-4" />
                     Start
                   </DropdownMenuItem>
@@ -143,7 +168,11 @@ export function AppControls({
                   )}
                   side="left"
                 >
-                  <DropdownMenuItem onSelect={stop} disabled={!canControl}>
+                  <DropdownMenuItem
+                    className={phoneOnly}
+                    onSelect={stop}
+                    disabled={!canControl}
+                  >
                     <Square className="size-4" />
                     Stop
                   </DropdownMenuItem>
@@ -158,6 +187,7 @@ export function AppControls({
                 side="left"
               >
                 <DropdownMenuItem
+                  className={phoneOnly}
                   onSelect={reload}
                   disabled={!canControl || state === "restoring"}
                 >
@@ -165,7 +195,7 @@ export function AppControls({
                   Reload
                 </DropdownMenuItem>
               </SimpleTooltip>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className={phoneOnly} />
             </>
           )}
 
@@ -247,6 +277,17 @@ export function AppControls({
         </DropdownMenuContent>
       </DropdownMenu>
 
+      {rollback && (
+        <RollbackDialog
+          open={rollbackOpen}
+          onOpenChange={setRollbackOpen}
+          id={rollback.id}
+          appSlug={slug}
+          commitSha={rollback.commitSha}
+          commitMessage={rollback.commitMessage}
+          rebuild={rollback.rebuild}
+        />
+      )}
       <SecurityUpdatesDialog
         open={securityOpen}
         onOpenChange={setSecurityOpen}

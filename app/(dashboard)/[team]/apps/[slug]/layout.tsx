@@ -139,17 +139,19 @@ export default async function AppLayout(
                 }
                 actions={
                   <>
-                    {buildsOwnImage ? (
-                      <AppRollbackButton
-                        slug={project.slug}
-                        target={rollback}
-                      />
-                    ) : (
-                      <AppLifecycleButtons
-                        appId={project.id}
-                        status={project.status}
-                      />
-                    )}
+                    <div className="contents max-md:hidden">
+                      {buildsOwnImage ? (
+                        <AppRollbackButton
+                          slug={project.slug}
+                          target={rollback}
+                        />
+                      ) : (
+                        <AppLifecycleButtons
+                          appId={project.id}
+                          status={project.status}
+                        />
+                      )}
+                    </div>
                     <RedeployButton
                       appId={project.id}
                       slug={project.slug}
@@ -163,6 +165,7 @@ export default async function AppLayout(
                       productionUrl={project.productionUrl ?? null}
                       repoUrl={repoWebUrl(project.repo)}
                       showLifecycle={buildsOwnImage}
+                      rollback={buildsOwnImage ? rollback : undefined}
                     />
                   </>
                 }

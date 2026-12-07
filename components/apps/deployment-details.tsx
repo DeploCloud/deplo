@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Activity,
+  ArrowLeft,
   Braces,
   CircleCheck,
   Clock,
@@ -27,6 +28,7 @@ import { FrameworkBadge } from "@/components/apps/framework-badge";
 import { BuildDuration } from "@/components/apps/build-duration";
 import { RollbackButton } from "@/components/apps/rollback-deployment";
 import { WithCover } from "@/components/apps/deployment-cover";
+import { CompactLabel } from "@/components/shared/compact-label";
 import type { AppSourceDescriptor } from "@/components/apps/app-source";
 import type { Deployment } from "@/lib/types/deployment";
 import type { DomainStatus } from "@/lib/types/domain";
@@ -112,7 +114,7 @@ export function DeploymentDetailsCard({
           <Button variant="outline" size="sm" asChild>
             <a href={d.url} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="size-4" />
-              Visit
+              <CompactLabel>Visit</CompactLabel>
             </a>
           </Button>
         </>
@@ -233,6 +235,23 @@ export function DeploymentDetailsCard({
   );
 }
 
+// Below md the frame's own back link stands in for it.
+export function BackToDeployments({ slug }: { slug: string }) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      asChild
+      className="-ml-2 text-muted-foreground max-md:hidden"
+    >
+      <Link href={`/apps/${slug}/deployments`}>
+        <ArrowLeft className="size-4" />
+        Back to deployments
+      </Link>
+    </Button>
+  );
+}
+
 function DetailsFrame({
   actions,
   children,
@@ -259,7 +278,7 @@ export function DeploymentDetailsCardSkeleton() {
         <Bone box>
           <Button variant="outline" size="sm" disabled>
             <ExternalLink className="size-4" />
-            Visit
+            <CompactLabel>Visit</CompactLabel>
           </Button>
         </Bone>
       }
