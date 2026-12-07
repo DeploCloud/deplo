@@ -18,10 +18,13 @@ if [ "$MODE" = update ]; then
     spin_start "Dumping the panel's database before updating"
     if docker exec deplo-postgres-1 pg_dump -U deplo -d deplo 2>&9 | gzip > "$DUMP_PATH"; then
       chmod 600 "$DUMP_PATH"
+      # The version the copy belongs to: `deplo recover database` puts both back.
+      [ -z "$PREV_IMAGE" ] || printf '%s\n' "$PREV_IMAGE" > "${DUMP_PATH%.sql.gz}.image"
       spin_ok "Pre-update dump saved" "$(du -h "$DUMP_PATH" 2>/dev/null | awk '{print $1}' || true)"
       # Three is enough to cover "the last update broke it" without turning the
       # panel's own disk into a backup destination.
-      ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 | xargs -r rm -f || true
+      ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
+        while IFS= read -r old; do rm -f "$old" "${old%.sql.gz}.image"; done || true
     else
       rm -f "$DUMP_PATH"; DUMP_PATH=""
       spin_warn "Could not dump the database - continuing without a pre-update copy"
@@ -138,9 +141,50 @@ set -uo pipefail
 
 dc() { docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" "\$@"; }
 
+# Puts back the copy an update took first, and the version it belongs to: never on its own.
+# https://deplo.build/docs/operations/recovery#an-update-broke-deplo
+restore_database() {
+  local dump="\${1:-}" image="" answer="" keep
+  [ -n "\$dump" ] || dump="\$(ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | head -n1)"
+  if [ -z "\$dump" ] || [ ! -f "\$dump" ]; then
+    echo "No database copy to restore: Deplo takes one in $BACKUP_DIR before each update." >&2
+    return 1
+  fi
+  [ ! -f "\${dump%.sql.gz}.image" ] || image="\$(cat "\${dump%.sql.gz}.image")"
+  echo
+  echo "  This puts back Deplo's database from \$(basename "\$dump")."
+  echo "  Everything changed in Deplo since that copy was taken is lost."
+  [ -z "\$image" ] || echo "  Deplo also goes back to \$image, the version that copy belongs to."
+  echo "  The database as it is now is saved first, next to the copy."
+  echo
+  read -r -p "  Type restore to continue: " answer || true
+  if [ "\$answer" != restore ]; then echo "  Nothing changed."; return 1; fi
+  keep="$BACKUP_DIR/before-restore-\$(date -u '+%Y%m%d-%H%M%S').sql.gz"
+  if ! dc exec -T postgres pg_dump -U deplo -d deplo | gzip > "\$keep"; then
+    rm -f "\$keep"
+    echo "  Could not save the database as it is now, so nothing was restored." >&2
+    return 1
+  fi
+  chmod 600 "\$keep"
+  dc stop deplo
+  if ! dc exec -T postgres psql -q -v ON_ERROR_STOP=1 -U deplo -d postgres \\
+      -c 'DROP DATABASE deplo WITH (FORCE)' -c 'CREATE DATABASE deplo OWNER deplo' ||
+    ! gunzip -c "\$dump" | dc exec -T postgres psql -q -v ON_ERROR_STOP=1 -U deplo -d deplo > /dev/null; then
+    echo "  The restore failed. Put back the database as it was: deplo recover database \$keep" >&2
+    return 1
+  fi
+  if [ -n "\$image" ]; then
+    sed -i "/^    image: postgres:/!s|^    image: .*|    image: \$image|" "$DEPLO_DIR/docker-compose.yml"
+    sed -i "s|^image=.*|image=\$image|" "$STATE_FILE" 2>/dev/null || true
+  fi
+  dc up -d deplo
+  echo "  Restored. The database as it was is in \$keep."
+}
+
 case "\${1:-}" in
   recover)
     shift
+    if [ "\${1:-}" = database ]; then shift; restore_database "\$@"; exit; fi
     # \`run\`, not \`exec\`: a panel that will not start is exactly when this is
     # needed, and \`exec\` answers "service deplo is not running". Quiet, because
     # five lines of container progress and then two silent seconds read as a
@@ -165,6 +209,7 @@ case "\${1:-}" in
 Deplo on this host
 
   deplo recover [command]   break-glass account and address recovery
+  deplo recover database    put back the copy taken before the last update
   deplo logs [lines]        follow Deplo's logs
   deplo restart             restart Deplo
   deplo update              update to the newest version (canary too, if turned on)
@@ -250,7 +295,7 @@ roll_back_update() {
   wait_for_panel 30 || return 1
   ok "Rolled back - the panel is answering on $PREV_IMAGE again"
   [ -n "$reason" ] || note "The failed version's logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"
-  [ -z "$DUMP_PATH" ] || note "Pre-update database dump: $DUMP_PATH"
+  [ -z "$DUMP_PATH" ] || note "Pre-update database dump: $DUMP_PATH - put it back with: deplo recover database"
 }
 
 spin_start "Waiting for the control plane to answer"
@@ -266,7 +311,7 @@ else
     err "The rollback did not come up either."
   fi
   note "Logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"
-  [ -n "$DUMP_PATH" ] && note "Pre-update database dump: $DUMP_PATH"
+  [ -n "$DUMP_PATH" ] && note "Pre-update database dump: $DUMP_PATH - put it back with: deplo recover database"
   note "Transcript: $UI_LOG"
   exit 1
 fi

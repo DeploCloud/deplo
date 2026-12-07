@@ -236,6 +236,7 @@ export const DOCS = {
   "upgrade.canary": "operations/update#stable-or-canary-releases",
   "upgrade.log": "operations/update#if-an-update-did-not-take",
   "upgrade.automatic": "operations/update#automatic-updates",
+  "upgrade.recovery": "operations/recovery#an-update-broke-deplo",
   "deplo.move": "migrations/move-from-another-deplo",
 
   "migration.takeover": "migrations",

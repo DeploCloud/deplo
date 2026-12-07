@@ -40,6 +40,8 @@ import { UpdateGraphic } from "@/components/settings/update-graphic";
 import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
 import { CHANNEL_NAME } from "./update-prefs";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
+import { DocsLink } from "@/components/ui/docs-link";
+import type { DocsTopic } from "@/lib/docs";
 
 export type { FleetSummary };
 
@@ -330,7 +332,15 @@ export function DeploUpdatesTab({
                 )}
               </span>
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{hero.line}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {hero.line}
+              {hero.docs && (
+                <>
+                  {" "}
+                  <DocsLink topic={hero.docs} />
+                </>
+              )}
+            </p>
             {info?.checkedAt && !updating && (
               <LastChecked at={info.checkedAt} />
             )}
@@ -552,11 +562,12 @@ export function heroState({
   manual: string | null;
   fleet: FleetSummary;
   error: string | null;
-}): { tone: HeroTone; title: string; line: string } {
+}): { tone: HeroTone; title: string; line: string; docs?: DocsTopic } {
   if (updating && stalled)
     return {
       tone: "warn",
       title: "The update did not take",
+      docs: "upgrade.recovery",
       line: updating.logPath
         ? `Deplo is still on ${shownVersion(version)}. The machine wrote the run to ${updating.logPath}.`
         : `Deplo is still on ${shownVersion(version)}.`,
