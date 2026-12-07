@@ -32,6 +32,11 @@ jobs:
           done
           echo "::error::${GITHUB_REF_NAME} is not on main (or, for a canary, on canary): push it first"
           exit 1
+      # Prereleases compare their label as text, so only `canary` < `rc` order correctly.
+      - name: A prerelease is a canary or an rc
+        run: |
+          [[ "$GITHUB_REF_NAME" != *-* || "$GITHUB_REF_NAME" =~ -(canary|rc)\.[0-9]+$ ]] \
+            || { echo "::error::${GITHUB_REF_NAME}: a prerelease label is canary or rc"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: The pinned agent release is published
         run: |
@@ -130,15 +135,22 @@ jobs:
     steps:
       # A canary tag (v0.3.0-canary.1) is a pre-release: it never moves `:latest`,
       # and GitHub's `releases/latest` never names it, so stable installs stay put.
+      # A stable tag below the highest published one (a 1.0.5 backport after 1.1.0) is not `latest` either.
       - name: Extract version from tag
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF#refs/tags/v}"
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
           case "$VERSION" in
-            *-*) echo "PRERELEASE=true" >> "$GITHUB_OUTPUT" ;;
-            *) echo "PRERELEASE=false" >> "$GITHUB_OUTPUT" ;;
+            *-*) printf 'PRERELEASE=true\nLATEST=false\n' >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
+          echo "PRERELEASE=false" >> "$GITHUB_OUTPUT"
+          highest=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+            --limit 200 --json tagName --jq '.[].tagName' | sed 's/^v//' | sort -V | tail -1)
+          top=$(printf '%s\n%s\n' "${highest:-0}" "$VERSION" | sort -V | tail -1)
+          [ "$top" = "$VERSION" ] && echo "LATEST=true" >> "$GITHUB_OUTPUT" || echo "LATEST=false" >> "$GITHUB_OUTPUT"
 
       - name: Name the image
         id: image
@@ -170,7 +182,7 @@ jobs:
           IMAGE='${{ steps.image.outputs.IMAGE }}'
           VERSION='${{ steps.version.outputs.VERSION }}'
           TAGS=(-t "$IMAGE:$VERSION")
-          [ '${{ steps.version.outputs.PRERELEASE }}' = true ] || TAGS+=(-t "$IMAGE:latest")
+          [ '${{ steps.version.outputs.LATEST }}' = true ] && TAGS+=(-t "$IMAGE:latest")
           docker buildx imagetools create "${TAGS[@]}" \
             $(printf "$IMAGE@sha256:%s " *)
           digest="$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' | jq -r .digest)"
@@ -215,6 +227,6 @@ jobs:
         with:
           generate_release_notes: true
           prerelease: ${{ steps.version.outputs.PRERELEASE == 'true' }}
-          make_latest: ${{ steps.version.outputs.PRERELEASE != 'true' }}
+          make_latest: ${{ steps.version.outputs.LATEST == 'true' }}
           files: |
             deplo-${{ steps.version.outputs.VERSION }}.spdx.json
