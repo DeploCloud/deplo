@@ -25,7 +25,7 @@ const AddServerPayloadRef = builder
       installCommand: t.exposeString("installCommand", {
         extensions: { credential: true },
         description:
-          "Paste-on-the-server command to provision the agent. Shown once; embeds a single-use token.",
+          "Paste-on-the-server command to provision the server agent. Shown once; embeds a single-use token.",
       }),
     }),
   });
@@ -34,11 +34,11 @@ const ServerRemovalRef = builder
   .objectRef<ServerRemoval>("ServerRemoval")
   .implement({
     description:
-      "The result of removing a server. Removal revokes the agent's trust and forgets the row - it does NOT uninstall anything on the host, so the uninstall command is always returned.",
+      "The result of removing a server. Removal revokes the server agent's trust and forgets the row - it does NOT uninstall anything on the host, so the uninstall command is always returned.",
     fields: (t) => ({
       uninstallCommand: t.exposeString("uninstallCommand", {
         description:
-          "Paste-on-the-server command that removes the agent, Traefik and the Deplo network from the host. Deplo cannot do this remotely: revoking trust is precisely what ends its right to command that agent.",
+          "Paste-on-the-server command that removes the server agent, Traefik and the Deplo network from the host. Deplo cannot do this remotely: revoking trust is precisely what ends its right to command that server agent.",
       }),
       warning: t.exposeString("warning", {
         nullable: true,
@@ -52,11 +52,11 @@ const ServerUninstallRef = builder
   .objectRef<ServerUninstall>("ServerUninstall")
   .implement({
     description:
-      "The result of uninstalling the agent from a MIGRATION SOURCE. Unlike ServerRemoval this one DOES touch the host - it is the only case where Deplo installed the agent on a machine that is not part of the fleet, so taking it back off is Deplo's job and not the operator's.",
+      "The result of uninstalling the server agent from a MIGRATION SOURCE. Unlike ServerRemoval this one DOES touch the host - it is the only case where Deplo installed the server agent on a machine that is not part of the fleet, so taking it back off is Deplo's job and not the operator's.",
     fields: (t) => ({
       removed: t.exposeBoolean("removed", {
         description:
-          "True when the host is clean AND the server row is gone. False leaves both in place - the agent is still installed there, and pretending otherwise would strand a running agent nobody can see.",
+          "True when the host is clean AND the server row is gone. False leaves both in place - the server agent is still installed there, and pretending otherwise would strand a running agent nobody can see.",
       }),
       uninstallCommand: t.exposeString("uninstallCommand", {
         description:
@@ -113,7 +113,7 @@ builder.mutationFields((t) => ({
     type: ServerUninstallRef,
     authScopes: { instanceAdmin: true },
     description:
-      'Take Deplo off a MIGRATION SOURCE: uninstall the agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.',
+      'Take Deplo off a MIGRATION SOURCE: uninstall the server agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the server agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.',
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => uninstallServerAgent(id),
   }),
@@ -129,7 +129,7 @@ builder.mutationFields((t) => ({
     type: ServerRemovalRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Remove a server: revoke its agent's trust and forget the row. This does NOT uninstall anything on the host (the agent, Traefik and the Deplo network keep running there), so the returned payload always carries the host-side uninstall command. Blocked while any App or database still lives on the server.",
+      "Remove a server: revoke its server agent's trust and forget the row. This does NOT uninstall anything on the host (the server agent, Traefik and the Deplo network keep running there), so the returned payload always carries the host-side uninstall command. Blocked while any App or database still lives on the server.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => removeServer(id),
   }),
@@ -137,7 +137,7 @@ builder.mutationFields((t) => ({
     type: AgentUpdateRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Try again, now, to update this server's agent to the version this Deplo is pinned to. Only after Deplo's own attempt failed: it cancels the scheduled retry, keeps the 24-hour window running, and is refused while another attempt is in progress. Returns the attempt as it starts; poll `server(id).agentUpdate` for the outcome.",
+      "Try again, now, to update this server agent to the version this Deplo is pinned to. Only after Deplo's own attempt failed: it cancels the scheduled retry, keeps the 24-hour window running, and is refused while another attempt is in progress. Returns the attempt as it starts; poll `server(id).agentUpdate` for the outcome.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => retryServerAgentUpdate(id),
   }),

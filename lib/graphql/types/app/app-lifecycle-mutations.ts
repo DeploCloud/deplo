@@ -56,7 +56,7 @@ builder.mutationFields((t) => ({
       "and data are untouched.",
     authScopes: { capability: "deploy_apps" },
     unauthorizedError: () =>
-      "You can’t rebuild this App with your current team role. Ask a team admin for the Deploy apps capability.",
+      "You can’t rebuild this App with your role in this team. Ask a team admin for the Deploy apps permission.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await rebuildApp(id);
@@ -93,7 +93,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "delete_apps" },
     unauthorizedError: () =>
-      "You can’t delete this App with your current team role. Ask a team admin for the Delete apps capability.",
+      "You can’t delete this App with your role in this team. Ask a team admin for the Delete apps permission.",
     description:
       "Delete the app. Returns as soon as the deletion is RECORDED - from that " +
       "moment the app is refused by every gate and gone from the product, and " +
@@ -109,7 +109,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "delete_apps" },
     unauthorizedError: () =>
-      "You can’t delete these Apps with your current team role. Ask a team admin for the Delete apps capability.",
+      "You can’t delete these Apps with your role in this team. Ask a team admin for the Delete apps permission.",
     description:
       "Bulk-delete several apps. Returns how many were recorded as deleted; the " +
       "bounded-concurrency teardown runs behind the response.",
@@ -139,7 +139,7 @@ builder.mutationFields((t) => ({
     type: BulkAppActionResultRef,
     authScopes: { capability: "deploy_apps" },
     unauthorizedError: () =>
-      "You can’t redeploy these Apps with your current team role. Ask a team admin for the Deploy apps capability.",
+      "You can’t redeploy these Apps with your role in this team. Ask a team admin for the Deploy apps permission.",
     description:
       "Redeploy EVERY app in one folder (its whole subtree) or one project " +
       "(every environment): the bulk twin of `redeploy`. Give exactly one " +

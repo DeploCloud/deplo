@@ -46,14 +46,14 @@ const DatabaseTransferInfoRef = builder
       backupCount: t.exposeInt("backupCount", {
         description:
           "Backup schedules for this database - removed on transfer, because they " +
-          "write to the current team's storage. Backups already taken stay.",
+          "write to the active team's storage. Backups already taken stay.",
       }),
       cronCount: t.exposeInt("cronCount", {
         description: "Cron jobs for this database - removed on transfer.",
       }),
       usedBy: t.exposeStringList("usedBy", {
         description:
-          "Apps of the current team whose variables or compose name this " +
+          "Apps of the active team whose variables or compose name this " +
           "database's host. They stop reaching it once it leaves.",
       }),
       running: t.exposeBoolean("running"),

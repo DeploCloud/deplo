@@ -162,11 +162,11 @@ case "\${1:-}" in
     ;;
   *)
     cat <<'USAGE'
-Deplo - the control plane on this host
+Deplo on this host
 
   deplo recover [command]   break-glass account and address recovery
-  deplo logs [lines]        follow the control plane's logs
-  deplo restart             restart the control plane
+  deplo logs [lines]        follow Deplo's logs
+  deplo restart             restart Deplo
   deplo update              update to the newest version (canary too, if turned on)
 
 Run \`deplo recover\` on its own for the recovery commands.

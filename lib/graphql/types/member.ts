@@ -415,7 +415,7 @@ builder.mutationFields((t) => ({
     type: MemberRef,
     authScopes: { $any: { capability: "manage_members", instanceAdmin: true } },
     unauthorizedError: () =>
-      "You can’t add a team member with your current team role. Ask a team admin for the Manage members capability.",
+      "You can’t add a team member with your role in this team. Ask a team admin for the Manage members permission.",
     description:
       "Add an already-registered user to the active team or, for an instance admin, the team named by teamId.",
     args: { input: t.arg({ type: AddMemberInputType, required: true }) },
@@ -440,7 +440,7 @@ builder.mutationFields((t) => ({
     type: MemberRef,
     authScopes: { capability: "manage_members" },
     unauthorizedError: () =>
-      "You can’t change this team member’s role with your current team role. Ask a team admin for the Manage members capability.",
+      "You can’t change this team member’s role with your role in this team. Ask a team admin for the Manage members permission.",
     description: "Change a member's role and/or capabilities.",
     args: { input: t.arg({ type: UpdateMemberInputType, required: true }) },
     resolve: async (_r, { input }) => {
@@ -457,7 +457,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { $any: { capability: "manage_members", instanceAdmin: true } },
     unauthorizedError: () =>
-      "You can’t remove this team member with your current team role. Ask a team admin for the Manage members capability.",
+      "You can’t remove this team member with your role in this team. Ask a team admin for the Manage members permission.",
     description:
       "Remove a member from the active team or, for an instance admin, the team named by teamId. Their per-target access in that team goes with them. Returns true.",
     args: {

@@ -329,7 +329,7 @@ const ChangelogRef = builder
   });
 
 const AgentReachEnum = builder.enumType("AgentReach", {
-  description: "What this Deplo can do with a server's agent.",
+  description: "What this Deplo can do with a server agent.",
   values: {
     usable: { description: "It talks to it." },
     updatable: {
@@ -342,7 +342,7 @@ const AgentReachEnum = builder.enumType("AgentReach", {
     },
     reinstall: {
       description:
-        "The server can never connect: its agent is too old to, or it was left behind at an update stop on a version Deplo never read. Only reinstalling its server agent brings it back.",
+        "The server can never connect: its server agent is too old to, or it was left behind at an update stop on a version Deplo never read. Only reinstalling its server agent brings it back.",
     },
   } as const,
 });
@@ -357,7 +357,7 @@ const FleetAgentRef = builder
       version: t.exposeString("version", { nullable: true }),
       usable: t.exposeBoolean("usable", {
         description:
-          "False when the agent is older than `FleetAgents.minimum`, or the server has not connected to Deplo yet or never can: it refuses everything meanwhile.",
+          "False when the server agent is older than `FleetAgents.minimum`, or the server has not connected to Deplo yet or never can: it refuses everything meanwhile.",
       }),
       reach: t.field({
         type: AgentReachEnum,
@@ -377,10 +377,10 @@ const FleetAgentsRef = builder
   .objectRef<FleetAgentStatus>("FleetAgents")
   .implement({
     description:
-      "How far the server agents are from the agent this Deplo is pinned to. Deplo updates every server that is behind on its own, so `behind` is what it has not carried yet.",
+      "How far the server agents are from the server agent this Deplo is pinned to. Deplo updates every server that is behind on its own, so `behind` is what it has not carried yet.",
     fields: (t) => ({
       expected: t.exposeString("expected", {
-        description: "The agent version this Deplo installs everywhere.",
+        description: "The server agent version this Deplo installs everywhere.",
       }),
       minimum: t.exposeString("minimum", {
         description:

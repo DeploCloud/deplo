@@ -89,7 +89,7 @@ builder.mutationFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.",
+      "Experimental: Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its server agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.",
     args: {
       url: t.arg.string({ required: true }),
       sourceId: t.arg.id({
@@ -133,7 +133,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "create_projects" },
     description:
-      "Experimental: Point a migration at another team: the machines Deplo installed its agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.",
+      "Experimental: Point a migration at another team: the machines Deplo installed its server agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.",
     args: { fromTeamId: t.arg.id({ required: true }) },
     resolve: (_r, { fromTeamId }) => handOverMigrationSources(fromTeamId),
   }),

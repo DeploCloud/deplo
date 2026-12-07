@@ -259,7 +259,7 @@ builder.mutationFields((t) => ({
     type: AppRef,
     authScopes: { capability: "configure_apps" },
     description:
-      "Replace the host ports an app publishes. Needs the publish-ports grant, and is refused for a compose stack, which publishes its own.",
+      "Replace the host ports an app publishes. Needs `canExposePorts`, and is refused for a compose stack, which publishes its own.",
     args: {
       id: t.arg.id({ required: true }),
       ports: t.arg({ type: [PublishedPortInput], required: true }),

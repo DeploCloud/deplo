@@ -121,7 +121,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its agent cannot measure.",
+      "What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its server agent cannot measure.",
     args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => getServerDiskUsage(serverId),
   }),

@@ -126,7 +126,7 @@ builder.mutationFields((t) => ({
     type: ChannelRef,
     authScopes: { capability: "manage_notifications" },
     unauthorizedError: () =>
-      "You can’t change notification channels with your current team role. Ask a team admin for the Manage notifications capability.",
+      "You can’t change notification channels with your role in this team. Ask a team admin for the Manage notifications permission.",
     description:
       "Create a channel (omit id) or replace one. Returns the saved channel.",
     args: {
@@ -140,7 +140,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_notifications" },
     unauthorizedError: () =>
-      "You can’t delete notification channels with your current team role. Ask a team admin for the Manage notifications capability.",
+      "You can’t delete notification channels with your role in this team. Ask a team admin for the Manage notifications permission.",
     description: "Remove a channel. Its subscribed alerts go with it.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
@@ -152,7 +152,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_notifications" },
     unauthorizedError: () =>
-      "You can’t test notification channels with your current team role. Ask a team admin for the Manage notifications capability.",
+      "You can’t test notification channels with your role in this team. Ask a team admin for the Manage notifications permission.",
     description:
       "Send a one-off test alert through one channel, using its saved config.",
     args: { id: t.arg.id({ required: true }) },

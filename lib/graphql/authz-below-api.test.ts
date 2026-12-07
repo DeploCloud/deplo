@@ -139,7 +139,7 @@ async function callAs(
 }
 
 const REFUSED =
-  /not authorized|with your current team role|don't have permission|only the folder owner|only an instance admin|not a member|only its primary owner|not found/i;
+  /not authorized|with your role in this team|don't have permission|only the folder owner|only an instance admin|not a member|only its primary owner|not found/i;
 const refused = (messages: string[]): boolean =>
   messages.some((m) => REFUSED.test(m));
 

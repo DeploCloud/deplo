@@ -84,7 +84,7 @@ builder.mutationFields((t) => ({
     type: GithubConnectStartRef,
     authScopes: { capability: "manage_git" },
     unauthorizedError: () =>
-      "You can’t connect GitHub with your current team role. Ask a team admin for the Manage Git connections capability.",
+      "You can’t connect GitHub with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description:
       "Begin the GitHub App manifest flow; returns the form's POST target, manifest and signed state.",
     args: {
@@ -114,7 +114,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_git" },
     unauthorizedError: () =>
-      "You can’t disconnect a GitHub App with your current team role. Ask a team admin for the Manage Git connections capability.",
+      "You can’t disconnect a GitHub App with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description: "Disconnect a GitHub App and its installations. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {

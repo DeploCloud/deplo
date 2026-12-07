@@ -46,7 +46,7 @@ export const PlanServiceRef = builder
       exposedPort: t.exposeInt("exposedPort", {
         nullable: true,
         description:
-          "The host port this database publishes over there, so a review can say what will be published and offer another port when that one is taken here. Describes the SOURCE: it is reported whether or not the caller holds the publish-ports grant, and null only for something that is not a database or publishes nothing.",
+          "The host port this database publishes over there, so a review can say what will be published and offer another port when that one is taken here. Describes the SOURCE: it is reported whether or not the caller holds the `canExposePorts`, and null only for something that is not a database or publishes nothing.",
       }),
       domains: t.exposeStringList("domains", {
         description:
@@ -108,12 +108,12 @@ export const PlanServerRef = builder
       deploServerId: t.exposeID("deploServerId", {
         nullable: true,
         description:
-          "The Deplo server at that same address, or null when Deplo has no agent there. Data cannot be copied off a machine Deplo cannot reach: a volume is read by the agent ON its host, and agents cannot dial each other.",
+          "The Deplo server at that same address, or null when Deplo has no agent there. Data cannot be copied off a machine Deplo cannot reach: a volume is read by the server agent ON its host, and agents cannot dial each other.",
       }),
       deploServerName: t.exposeString("deploServerName", { nullable: true }),
       deploServerOnline: t.exposeBoolean("deploServerOnline", {
         description:
-          "Whether that server's agent answers. A row a failed attempt left behind sits at the same address and is matched all the same, so this - not the id - is what says the machine is ready to be read.",
+          "Whether that server agent answers. A row a failed attempt left behind sits at the same address and is matched all the same, so this - not the id - is what says the machine is ready to be read.",
       }),
     }),
   });

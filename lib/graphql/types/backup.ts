@@ -185,7 +185,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t schedule a backup with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t schedule a backup with your role in this team. Ask a team admin for the Manage backups permission.",
     description: "Create a backup schedule. Returns true.",
     args: { input: t.arg({ type: CreateBackupInputType, required: true }) },
     resolve: async (_r, { input }) => {
@@ -206,7 +206,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t run this backup with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t run this backup with your role in this team. Ask a team admin for the Manage backups permission.",
     description: "Run a backup schedule manually now. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
@@ -218,7 +218,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t back up this App with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t back up this App with your role in this team. Ask a team admin for the Manage backups permission.",
     description:
       "Run an ad-hoc backup of an app now (no owning schedule). Returns " +
       "true.",
@@ -235,7 +235,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t back up this database with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t back up this database with your role in this team. Ask a team admin for the Manage backups permission.",
     description:
       "Run an ad-hoc backup of a database now (no owning schedule). Returns " +
       "true.",
@@ -252,7 +252,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "restore_backups" },
     unauthorizedError: () =>
-      "You can’t restore this backup with your current team role. Ask a team admin for the Restore backups capability.",
+      "You can’t restore this backup with your role in this team. Ask a team admin for the Restore backups permission.",
     description:
       "Restore a backup run in place (overwrites the live target). Returns " +
       "true.",
@@ -266,7 +266,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t enable or disable this backup schedule with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t enable or disable this backup schedule with your role in this team. Ask a team admin for the Manage backups permission.",
     description: "Enable or disable a backup schedule. Returns true.",
     args: {
       id: t.arg.id({ required: true }),
@@ -281,7 +281,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t edit this backup schedule with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t edit this backup schedule with your role in this team. Ask a team admin for the Manage backups permission.",
     description:
       "Edit a backup schedule's name, destination, cron and retention. The " +
       "target it backs up is fixed at creation and cannot be changed. Returns " +
@@ -305,7 +305,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t cancel this backup run with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t cancel this backup run with your role in this team. Ask a team admin for the Manage backups permission.",
     description:
       "Stop a backup that is running: the record settles as canceled and the " +
       "dump is aborted on the host it runs on. Returns false when it had " +
@@ -317,7 +317,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "delete_backups" },
     unauthorizedError: () =>
-      "You can’t delete this backup run with your current team role. Ask a team admin for the Delete backups capability.",
+      "You can’t delete this backup run with your role in this team. Ask a team admin for the Delete backups permission.",
     description:
       "Permanently delete ONE backup: the artifact at its destination and the " +
       "run record together. Not the schedule (see deleteBackupSchedule) and not the " +
@@ -332,7 +332,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_backups" },
     unauthorizedError: () =>
-      "You can’t delete this backup schedule with your current team role. Ask a team admin for the Manage backups capability.",
+      "You can’t delete this backup schedule with your role in this team. Ask a team admin for the Manage backups permission.",
     description: "Delete a backup schedule. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
@@ -344,7 +344,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "delete_backups" },
     unauthorizedError: () =>
-      "You can’t delete backups with your current team role. Ask a team admin for the Delete backups capability.",
+      "You can’t delete backups with your role in this team. Ask a team admin for the Delete backups permission.",
     description:
       "Delete ALL of a live target's backup artifacts (across every destination " +
       "it ran to) plus their run records; needs delete_backups. deleteApp and " +

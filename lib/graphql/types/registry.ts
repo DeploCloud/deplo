@@ -47,7 +47,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_registries" },
     unauthorizedError: () =>
-      "You can’t add a registry with your current team role. Ask a team admin for the Manage container registries capability.",
+      "You can’t add a registry with your role in this team. Ask a team admin for the Manage container registries permission.",
     description: "Add a registry credential to the active team. Returns true.",
     args: { input: t.arg({ type: AddRegistryInputType, required: true }) },
     resolve: async (_r, { input }) => {
@@ -65,7 +65,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_registries" },
     unauthorizedError: () =>
-      "You can’t remove this registry with your current team role. Ask a team admin for the Manage container registries capability.",
+      "You can’t remove this registry with your role in this team. Ask a team admin for the Manage container registries permission.",
     description: "Delete a registry credential. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {

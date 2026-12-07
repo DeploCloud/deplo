@@ -75,7 +75,7 @@ export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
     enabled: t.exposeBoolean("enabled"),
     timeoutSeconds: t.exposeInt("timeoutSeconds", {
       description:
-        "Per ATTEMPT - it is the agent's exec deadline. timeout x attempts is " +
+        "Per ATTEMPT - it is the server agent's exec deadline. timeout x attempts is " +
         "capped at 24 hours.",
     }),
     maxAttempts: t.exposeInt("maxAttempts", {
@@ -129,7 +129,7 @@ export const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
       resolve: (r) => r.status,
       description:
         "`skipped` never started (the container was stopped, or the previous " +
-        "run was still going), `lost` means the outcome is unknown - the agent " +
+        "run was still going), `lost` means the outcome is unknown - the server agent " +
         "restarted mid-run - and `server_lost` means the server running it " +
         "stopped. None of the three is retried; run a lost one again with " +
         "runCronJobNow.",

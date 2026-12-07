@@ -77,7 +77,7 @@ const PreflightRef = builder
       }),
       agentReady: t.exposeBoolean("agentReady", {
         description:
-          "Whether the agent on this machine answers a live probe. Without it no volume can be read at all.",
+          "Whether the server agent on this machine answers a live probe. Without it no volume can be read at all.",
       }),
       agentMessage: t.exposeString("agentMessage"),
     }),

@@ -106,7 +106,7 @@ input AddServerInput {
 """A newly registered server + its one-time agent install command."""
 type AddServerPayload {
   """
-  Paste-on-the-server command to provision the agent. Shown once; embeds a single-use token.
+  Paste-on-the-server command to provision the server agent. Shown once; embeds a single-use token.
   """
   installCommand: String
   server: Server
@@ -117,10 +117,10 @@ enum AddressFamily {
   ipv6
 }
 
-"""What this Deplo can do with a server's agent."""
+"""What this Deplo can do with a server agent."""
 enum AgentReach {
   """
-  The server can never connect: its agent is too old to, or it was left behind at an update stop on a version Deplo never read. Only reinstalling its server agent brings it back.
+  The server can never connect: its server agent is too old to, or it was left behind at an update stop on a version Deplo never read. Only reinstalling its server agent brings it back.
   """
   reinstall
 
@@ -507,7 +507,7 @@ type AppPreviewsView {
 }
 
 """
-What an app's containers are ACTUALLY doing on the host, read live from the owning agent. `App.status` only records the last thing the control plane asked for (deploy / start / stop), so it keeps saying 'active' for an app that has been crash-looping since its deploy succeeded.
+What an app's containers are ACTUALLY doing on the host, read live from the owning server agent. `App.status` only records the last thing the control plane asked for (deploy / start / stop), so it keeps saying 'active' for an app that has been crash-looping since its deploy succeeded.
 """
 type AppRuntime {
   containers: [RuntimeContainer!]
@@ -525,7 +525,7 @@ type AppRuntime {
   """
   unhealthy: Int
 
-  """The agent did not answer: the counts are unknown, not zero."""
+  """The server agent did not answer: the counts are unknown, not zero."""
   unreachable: Boolean
 }
 
@@ -650,7 +650,7 @@ type AppTransferInfo {
   appName: String
 
   """
-  Backup schedules targeting this app - removed on transfer, because they point at the current team's backup destination.
+  Backup schedules targeting this app - removed on transfer, because they point at the active team's backup destination.
   """
   backupCount: Int
 
@@ -658,12 +658,12 @@ type AppTransferInfo {
   cronCount: Int
 
   """
-  Databases of the current team this app names by host. They stay behind, so the app stops reaching them once it moves.
+  Databases of the active team this app names by host. They stay behind, so the app stops reaching them once it moves.
   """
   databasesLost: [String!]
 
   """
-  The git connection authenticating this app's clone, or null. It is always dropped on transfer - a token is owned by the current team and cannot be assumed to reach the repository from another one.
+  The git connection authenticating this app's clone, or null. It is always dropped on transfer - a token is owned by the active team and cannot be assumed to reach the repository from another one.
   """
   gitConnectionLabel: String
   githubConnected: Boolean
@@ -685,7 +685,7 @@ type AppTransferInfo {
   serverName: String
 
   """
-  Shared variables linked to this app. The links do not survive the move (the variables belong to the current team).
+  Shared variables linked to this app. The links do not survive the move (the variables belong to the active team).
   """
   sharedVarCount: Int
   targets: [AppTransferTarget!]
@@ -999,7 +999,7 @@ type BuildServerChoice {
   buildOnly: Boolean
 
   """
-  Its CPU architecture ("amd64" | "arm64"), or "" when the agent is too old to report one. An image only runs on a host of the same architecture, so a choice whose arch differs from the app's server must be disabled rather than offered.
+  Its CPU architecture ("amd64" | "arm64"), or "" when the server agent is too old to report one. An image only runs on a host of the same architecture, so a choice whose arch differs from the app's server must be disabled rather than offered.
   """
   hostArch: String
   id: ID
@@ -1379,13 +1379,13 @@ type ContainerInstanceMetrics {
   service: String
 
   """
-  Raw docker state: running | restarting | exited | created | paused | dead | removing. Empty from an agent too old to report it.
+  Runtime state: running | restarting | exited | created | paused | dead | removing. Empty from a server agent too old to report it.
   """
   state: String
 }
 
 """
-A fresh live metrics snapshot for one app/database stack: the aggregate across its containers, plus the per-container breakdown and an `unsupported` flag (the owning server's agent is too old for per-container metrics - the tab shows 'update the agent').
+A fresh live metrics snapshot for one app/database stack: the aggregate across its containers, plus the per-container breakdown and an `unsupported` flag (the owning server agent is too old for per-container metrics - the tab shows 'update the server agent').
 """
 type ContainerMetrics {
   blockRead: Float
@@ -1666,7 +1666,7 @@ type CronJob {
   targetKind: WorkloadKind
 
   """
-  Per ATTEMPT - it is the agent's exec deadline. timeout x attempts is capped at 24 hours.
+  Per ATTEMPT - it is the server agent's exec deadline. timeout x attempts is capped at 24 hours.
   """
   timeoutSeconds: Int
 
@@ -1772,7 +1772,7 @@ type CronRun {
   startedAt: String
 
   """
-  `skipped` never started (the container was stopped, or the previous run was still going), `lost` means the outcome is unknown - the agent restarted mid-run - and `server_lost` means the server running it stopped. None of the three is retried; run a lost one again with runCronJobNow.
+  `skipped` never started (the container was stopped, or the previous run was still going), `lost` means the outcome is unknown - the server agent restarted mid-run - and `server_lost` means the server running it stopped. None of the three is retried; run a lost one again with runCronJobNow.
   """
   status: CronRunStatus
   stderr: String
@@ -1954,7 +1954,7 @@ What a transfer of this database would cost, plus the teams that could take it.
 """
 type DatabaseTransferInfo {
   """
-  Backup schedules for this database - removed on transfer, because they write to the current team's storage. Backups already taken stay.
+  Backup schedules for this database - removed on transfer, because they write to the active team's storage. Backups already taken stay.
   """
   backupCount: Int
 
@@ -1971,7 +1971,7 @@ type DatabaseTransferInfo {
   targets: [DatabaseTransferTarget!]
 
   """
-  Apps of the current team whose variables or compose name this database's host. They stop reaching it once it leaves.
+  Apps of the active team whose variables or compose name this database's host. They stop reaching it once it leaves.
   """
   usedBy: [String!]
 }
@@ -3007,19 +3007,19 @@ type FleetAgent {
   update: ServerAgentUpdate
 
   """
-  False when the agent is older than `FleetAgents.minimum`, or the server has not connected to Deplo yet or never can: it refuses everything meanwhile.
+  False when the server agent is older than `FleetAgents.minimum`, or the server has not connected to Deplo yet or never can: it refuses everything meanwhile.
   """
   usable: Boolean
   version: String
 }
 
 """
-How far the server agents are from the agent this Deplo is pinned to. Deplo updates every server that is behind on its own, so `behind` is what it has not carried yet.
+How far the server agents are from the server agent this Deplo is pinned to. Deplo updates every server that is behind on its own, so `behind` is what it has not carried yet.
 """
 type FleetAgents {
   behind: [FleetAgent!]
 
-  """The agent version this Deplo installs everywhere."""
+  """The server agent version this Deplo installs everywhere."""
   expected: String
 
   """
@@ -3123,7 +3123,7 @@ type FolderShareCandidate {
 }
 
 """
-The addresses this server's generated (.deplo.site) names can carry, read live from its agent and DNS.
+The addresses this server's generated (.deplo.site) names can carry, read live from its server agent and DNS.
 """
 type GeneratedAddresses {
   """
@@ -3309,7 +3309,7 @@ type GlobalUser {
 }
 
 """
-What Deplo writes into the app's compose `healthcheck:`. Docker runs it inside the container and the agent reports the verdict, which is what the status dot follows. Null on an app that has none.
+What Deplo writes into the app's compose `healthcheck:`. Docker runs it inside the container and the server agent reports the verdict, which is what the status dot follows. Null on an app that has none.
 """
 type HealthCheck {
   command: String
@@ -3325,7 +3325,7 @@ type HealthCheck {
 }
 
 """
-A health check to save. Send null instead to turn it off. An http check is asked BY DEPLO through the agent, so it works on any image and never changes routing; a command check runs inside the container as a compose `healthcheck:`.
+A health check to save. Send null instead to turn it off. An http check is asked BY DEPLO through the server agent, so it works on any image and never changes routing; a command check runs inside the container as a compose `healthcheck:`.
 """
 input HealthCheckInput {
   command: String
@@ -3480,7 +3480,7 @@ type LogsInfo {
   """
   supportsTimeline: Boolean
 
-  """The owning server's agent could not be reached."""
+  """The owning server agent could not be reached."""
   unreachable: Boolean
 }
 
@@ -3705,7 +3705,7 @@ type MigrationPlanItem {
   engine: String
 
   """
-  The host port this database publishes over there, so a review can say what will be published and offer another port when that one is taken here. Describes the SOURCE: it is reported whether or not the caller holds the publish-ports grant, and null only for something that is not a database or publishes nothing.
+  The host port this database publishes over there, so a review can say what will be published and offer another port when that one is taken here. Describes the SOURCE: it is reported whether or not the caller holds the `canExposePorts`, and null only for something that is not a database or publishes nothing.
   """
   exposedPort: Int
 
@@ -3768,13 +3768,13 @@ type MigrationPlanServer {
   cloudflare: Boolean
 
   """
-  The Deplo server at that same address, or null when Deplo has no agent there. Data cannot be copied off a machine Deplo cannot reach: a volume is read by the agent ON its host, and agents cannot dial each other.
+  The Deplo server at that same address, or null when Deplo has no agent there. Data cannot be copied off a machine Deplo cannot reach: a volume is read by the server agent ON its host, and agents cannot dial each other.
   """
   deploServerId: ID
   deploServerName: String
 
   """
-  Whether that server's agent answers. A row a failed attempt left behind sits at the same address and is matched all the same, so this - not the id - is what says the machine is ready to be read.
+  Whether that server agent answers. A row a failed attempt left behind sits at the same address and is matched all the same, so this - not the id - is what says the machine is ready to be read.
   """
   deploServerOnline: Boolean
   ipAddress: String
@@ -4172,7 +4172,7 @@ type Mutation {
   changePassword(currentPassword: String!, newPassword: String!): Boolean
 
   """
-  Probe every provisioned server's agent and persist each outcome; returns every server (unprovisioned ones pass through untouched). This is what the Servers page runs on load, so a reload always reflects reality rather than the status a server had when it first called home.
+  Probe every provisioned server agent and persist each outcome; returns every server (unprovisioned ones pass through untouched). This is what the Servers page runs on load, so a reload always reflects reality rather than the status a server had when it first called home.
   """
   checkAllServerHealth(
     """Bypass the ambient throttle (the header's 'Check all' button)."""
@@ -4190,7 +4190,7 @@ type Mutation {
   checkForUpdates: UpdateInfo
 
   """
-  Probe ONE server's agent right now (a live Hello) and persist what it reports: online, warning (agent up, Docker unreachable), error (agent untrusted or broken) or offline. Returns the refreshed server. Throttled server-side even when forced, so it cannot be used to hammer a host; an inconclusive probe leaves the previous observation untouched rather than guessing.
+  Probe ONE server agent right now (a live Hello) and persist what it reports: online, warning (agent up, Docker unreachable), error (agent untrusted or broken) or offline. Returns the refreshed server. Throttled server-side even when forced, so it cannot be used to hammer a host; an inconclusive probe leaves the previous observation untouched rather than guessing.
   """
   checkServerHealth(
     """
@@ -4201,12 +4201,12 @@ type Mutation {
   ): Server
 
   """
-  Read what this server IS, right now: CPU model and core count, installed RAM, disk, distribution, kernel, architecture, Docker version and data root, uptime, and the host's own clock and timezone. Also reports whether Deplo manages the Traefik here and whether the Deplo panel runs in a container the agent could restart. Persists nothing. Errors clearly when the agent is unreachable or too old for host management.
+  Read what this server IS, right now: CPU model and core count, installed RAM, disk, distribution, kernel, architecture, Docker version and data root, uptime, and the host's own clock and timezone. Also reports whether Deplo manages the Traefik here and whether the Deplo panel runs in a container the server agent could restart. Persists nothing. Errors clearly when the server agent is unreachable or too old for host management.
   """
   checkServerHostInfo(id: ID!): ServerHostInfo
 
   """
-  Check whether ONE server's installation is complete enough to run deployments, right now. Dials the agent (Hello), bind-tests host ports 80 and 443, and reads host metrics, then reports what it found: the agent's handshake/protocol/version and which build methods and platform features it supports, whether Docker answers, whether a Traefik container is running and holds the web ports, disk headroom, and this server's team access and deploy concurrency. Never persisted - it does not touch `status`, so it can neither create nor cure a stale badge. Degrades honestly: an agent too old to bind-test ports reports those rows as skipped, never as a pass.
+  Check whether ONE server's installation is complete enough to run deployments, right now. Dials the server agent (Hello), bind-tests host ports 80 and 443, and reads host metrics, then reports what it found: the server agent's handshake/protocol/version and which build methods and platform features it supports, whether Docker answers, whether a Traefik container is running and holds the web ports, disk headroom, and this server's team access and deploy concurrency. Never persisted - it does not touch `status`, so it can neither create nor cure a stale badge. Degrades honestly: a server agent too old to bind-test ports reports those rows as skipped, never as a pass.
   """
   checkServerReadiness(id: ID!): ServerReadinessReport
 
@@ -4286,7 +4286,7 @@ type Mutation {
   createTeam(image: String, name: String!): Team
 
   """
-  Create a personal API token with its own permissions. It reaches the teams where you hold `manage_tokens` and can never do more than you. The raw secret is returned once in the payload.
+  Create a personal API token with its own Capabilities. It reaches the teams where you hold `manage_tokens` and can never do more than you. The raw secret is returned once in the payload.
   """
   createToken(input: CreateTokenInput!): CreateTokenPayload
 
@@ -4487,12 +4487,12 @@ type Mutation {
   finishSetup(image: String, name: String!, password: String!, teamImage: String, teamName: String!, username: String): AuthPayload
 
   """
-  Suggest a host port that is currently free on the target server, for the database 'Expose publicly' flow. Requires the publish-ports grant.
+  Suggest a host port that is currently free on the target server, for the database 'Expose publicly' flow. Requires `canExposePorts`.
   """
   generateAvailableDbPort(serverId: ID): Int
 
   """
-  Experimental: Point a migration at another team: the machines Deplo installed its agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.
+  Experimental: Point a migration at another team: the machines Deplo installed its server agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.
   """
   handOverMigrationSources(fromTeamId: ID!): Int
 
@@ -4719,7 +4719,7 @@ type Mutation {
   ): Boolean
 
   """
-  Remove a server: revoke its agent's trust and forget the row. This does NOT uninstall anything on the host (the agent, Traefik and the Deplo network keep running there), so the returned payload always carries the host-side uninstall command. Blocked while any App or database still lives on the server.
+  Remove a server: revoke its server agent's trust and forget the row. This does NOT uninstall anything on the host (the server agent, Traefik and the Deplo network keep running there), so the returned payload always carries the host-side uninstall command. Blocked while any App or database still lives on the server.
   """
   removeServer(id: ID!): ServerRemoval
   renameApp(id: ID!, name: String!): App
@@ -4867,7 +4867,7 @@ type Mutation {
   retryNetworkIsolation: Boolean
 
   """
-  Try again, now, to update this server's agent to the version this Deplo is pinned to. Only after Deplo's own attempt failed: it cancels the scheduled retry, keeps the 24-hour window running, and is refused while another attempt is in progress. Returns the attempt as it starts; poll `server(id).agentUpdate` for the outcome.
+  Try again, now, to update this server agent to the version this Deplo is pinned to. Only after Deplo's own attempt failed: it cancels the scheduled retry, keeps the 24-hour window running, and is refused while another attempt is in progress. Returns the attempt as it starts; poll `server(id).agentUpdate` for the outcome.
   """
   retryServerAgentUpdate(id: ID!): ServerAgentUpdate
 
@@ -4985,7 +4985,7 @@ type Mutation {
   setAppEnv(defaultTargets: [EnvTarget!], entries: [EnvEntryInput!]!, id: ID!): Int
 
   """
-  Replace the host ports an app publishes. Needs the publish-ports grant, and is refused for a compose stack, which publishes its own.
+  Replace the host ports an app publishes. Needs `canExposePorts`, and is refused for a compose stack, which publishes its own.
   """
   setAppPorts(id: ID!, ports: [PublishedPortInput!]!): App
 
@@ -5099,7 +5099,7 @@ type Mutation {
   setMemberAccess(input: SetMemberAccessInput!): [UserTeamAccess!]
 
   """
-  Experimental: Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.
+  Experimental: Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its server agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.
   """
   setMigrationMachineAddress(
     address: String!
@@ -5181,7 +5181,7 @@ type Mutation {
   setServerTeams(input: SetServerTeamsInput!): Server
 
   """
-  Set the host clock's timezone to an IANA zone name (e.g. "Europe/Rome"). Changes the wall-clock LABEL, not the instant: nothing restarts, and Deplo's own schedules (backups, cleanup) stay on UTC. Aliases are accepted and canonicalised ("US/Eastern" is stored as "America/New_York"); a bare UTC offset is not a zone and is refused. Returns a fresh reading of the host, so the moved clock is visible without a second call. The agent rejects a zone the host does not carry.
+  Set the host clock's timezone to an IANA zone name (e.g. "Europe/Rome"). Changes the wall-clock LABEL, not the instant: nothing restarts, and Deplo's own schedules (backups, cleanup) stay on UTC. Aliases are accepted and canonicalised ("US/Eastern" is stored as "America/New_York"); a bare UTC offset is not a zone and is refused. Returns a fresh reading of the host, so the moved clock is visible without a second call. The server agent rejects a zone the host does not carry.
   """
   setServerTimezone(id: ID!, timezone: String!): ServerHostInfo
 
@@ -5286,7 +5286,7 @@ type Mutation {
   switchTeam(teamId: ID!): Boolean
 
   """
-  Probe the destination through its agent - for a bucket, head/write/remove; for a server, resolve the folder, check it is writable and report its free space, and return BOTH the repainted destination and the verdict. A failed probe resolves normally with `report.ok = false`: check it rather than assuming success, and show `report.error` verbatim.
+  Probe the destination through its server agent - for a bucket, head/write/remove; for a server, resolve the folder, check it is writable and report its free space, and return BOTH the repainted destination and the verdict. A failed probe resolves normally with `report.ok = false`: check it rather than assuming success, and show `report.error` verbatim.
   """
   testDestination(id: ID!): DestinationTestResult
 
@@ -5337,7 +5337,7 @@ type Mutation {
   ): Boolean
 
   """
-  Take Deplo off a MIGRATION SOURCE: uninstall the agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.
+  Take Deplo off a MIGRATION SOURCE: uninstall the server agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the server agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.
   """
   uninstallServerAgent(id: ID!): ServerUninstall
 
@@ -5379,7 +5379,7 @@ type Mutation {
   updateCronJob(id: ID!, input: CronJobInput!): CronJob
 
   """
-  Edit a database's public exposure (publish/unpublish + host port) and, optionally, the server it runs on. An in-place edit re-renders the compose and reroutes the container on its current host (data volume preserved). A server change recreates the container on the new host, COPIES its data volume there host-to-host (relayed through the control plane, not via S3) so the data follows the move, then tears down the old host's stack. The copy runs with both stacks stopped and rolls back on failure (the DB stays put). The connection string is re-derived. Everything else is create-only. The publish-ports grant is enforced in the data layer when exposure is on.
+  Edit a database's public exposure (publish/unpublish + host port) and, optionally, the server it runs on. An in-place edit re-renders the compose and reroutes the container on its current host (data volume preserved). A server change recreates the container on the new host, COPIES its data volume there host-to-host (relayed through the control plane, not via S3) so the data follows the move, then tears down the old host's stack. The copy runs with both stacks stopped and rolls back on failure (the DB stays put). The connection string is re-derived. Everything else is create-only. `canExposePorts` is enforced in the data layer when exposure is on.
   """
   updateDatabase(id: ID!, input: UpdateDatabaseInput!): Database
 
@@ -5451,7 +5451,7 @@ type Mutation {
   updateTeamAvatar(image: String): Team
 
   """
-  Change one of your tokens' name, permissions or scope. The secret is unchanged, so tightening a live token costs no rotation; `rotateToken` issues a new secret. Returns true.
+  Change one of your tokens' name, Capabilities or scope. The secret is unchanged, so tightening a live token costs no rotation; `rotateToken` issues a new secret. Returns true.
   """
   updateToken(input: UpdateTokenInput!): Boolean
 
@@ -5920,7 +5920,7 @@ type Query {
   appPreviews(appId: ID!): AppPreviewsView
 
   """
-  Live container state for an app, straight from the owning agent - the truth behind the stored status. Polled by the app's status badge.
+  Live container state for an app, straight from the owning server agent - the truth behind the stored status. Polled by the app's status badge.
   """
   appRuntime(appId: ID!): AppRuntime
 
@@ -6034,7 +6034,7 @@ type Query {
   databaseMetricsMarkers(databaseId: ID!): [MetricsMarker!]
 
   """
-  Live container state for a database, straight from the owning agent. Polled by the database's status badge (same shape as appRuntime).
+  Live container state for a database, straight from the owning server agent. Polled by the database's status badge (same shape as appRuntime).
   """
   databaseRuntime(databaseId: ID!): AppRuntime
 
@@ -6198,7 +6198,7 @@ type Query {
   githubSignInUrl(installationId: ID!, returnTo: String): String
 
   """
-  Which of these host ports are already taken on a server - both by something listening right now and by a database that has reserved one. For a screen that has to say so before anything is created, such as the import review. `checked` is false when the server's agent could not answer (too old, or unreachable); the reason says which. Requires the publish-ports grant.
+  Which of these host ports are already taken on a server - both by something listening right now and by a database that has reserved one. For a screen that has to say so before anything is created, such as the import review. `checked` is false when the server agent could not answer (too old, or unreachable); the reason says which. Requires `canExposePorts`.
   """
   hostPortsInUse(ports: [Int!]!, serverId: ID!): HostPortCheck
 
@@ -6345,7 +6345,7 @@ type Query {
   server(id: ID!): Server
 
   """
-  What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its agent cannot measure.
+  What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its server agent cannot measure.
   """
   serverDiskUsage(serverId: ID!): ServerDiskUsage
 
@@ -6673,12 +6673,12 @@ type RuntimeContainer {
   service: String
 
   """
-  When it last started, epoch seconds. 0 when it has never started, or when the owning agent predates the field - both mean there is no uptime to show, never 1970.
+  When it last started, epoch seconds. 0 when it has never started, or when the owning server agent predates the field - both mean there is no uptime to show, never 1970.
   """
   startedAtUnix: Int
 
   """
-  Raw docker state ("running" | "restarting" | "exited" | …), or "" when the owning agent is too old to report it.
+  Runtime state ("running" | "restarting" | "exited" | …), or "" when the owning server agent is too old to report it.
   """
   state: String
 }
@@ -6700,7 +6700,7 @@ type S3TestLogLine {
 }
 
 """
-The result of testing a destination: the verdict, the probe sequence, the agent's verbatim output, and the commands that reproduce the same three S3 calls by hand. `never` ⇒ it has not been tested yet.
+The result of testing a destination: the verdict, the probe sequence, the server agent's verbatim output, and the commands that reproduce the same three S3 calls by hand. `never` ⇒ it has not been tested yet.
 """
 type S3TestReport {
   command: String
@@ -6715,7 +6715,7 @@ type S3TestReport {
 }
 
 """
-One step of the fixed probe sequence the agent performs (pick a server, open the endpoint, head the bucket, write a probe file, remove it).
+One step of the fixed probe sequence the server agent performs (pick a server, open the endpoint, head the bucket, write a probe file, remove it).
 """
 type S3TestStep {
   detail: String
@@ -7106,20 +7106,20 @@ type SecurityUpdatesStatus {
   lastCheckedAt: String
 }
 
-"""A connected host running deployments (reached via its agent)."""
+"""A connected host running deployments (reached via its server agent)."""
 type Server {
   """
-  Deplo's update of this server's agent, while one is in flight or has failed. Null otherwise. Requires instanceAdmin.
+  Deplo's update of this server agent, while one is in flight or has failed. Null otherwise. Requires instanceAdmin.
   """
   agentUpdate: ServerAgentUpdate
 
   """
-  Whether this Deplo talks to the server's agent at all. False when the agent is older than the minimum this version of Deplo supports, which it updates on its own; when the server has not connected to Deplo yet, which it does by itself once it can; or when it can never connect (its agent too old to, or left behind at an update stop on a version Deplo never read), which only reinstalling its server agent fixes. Everything on the server is refused meanwhile, though its apps keep running. True while it is not provisioned yet.
+  Whether this Deplo talks to the server agent at all. False when the server agent is older than the minimum this version of Deplo supports, which it updates on its own; when the server has not connected to Deplo yet, which it does by itself once it can; or when it can never connect (its server agent too old to, or left behind at an update stop on a version Deplo never read), which only reinstalling its server agent fixes. Everything on the server is refused meanwhile, though its apps keep running. True while it is not provisioned yet.
   """
   agentUsable: Boolean
 
   """
-  The agent binary version last reported by this server on its last Hello. Null until the server's agent has called home and been provisioned.
+  The server agent binary version last reported by this server on its last Hello. Null until the server agent has called home and been provisioned.
   """
   agentVersion: String
 
@@ -7134,7 +7134,7 @@ type Server {
   buildFallback: Boolean
 
   """
-  Where this server's agent link last came from, as the panel's proxy saw it. Information only: a server is known by its agent's key, never by an address, and two servers may share one (several machines behind one router).
+  Where this server agent link last came from, as the panel's proxy saw it. Information only: a server is known by its server agent's key, never by an address, and two servers may share one (several machines behind one router).
   """
   connectedFrom: String
   cpuCores: Int
@@ -7148,7 +7148,7 @@ type Server {
   dockerVersion: String
 
   """
-  The agent version this server should be running: the one release of DeploCloud/deplo-agent this Deplo is pinned to. A newer agent is left alone, never downgraded.
+  The server agent version this server should be running: the one release of DeploCloud/deplo-agent this Deplo is pinned to. A newer agent is left alone, never downgraded.
   """
   expectedAgentVersion: String
 
@@ -7158,13 +7158,13 @@ type Server {
   generatedAddressFamily: AddressFamily
 
   """
-  Live: asks the server's agent and DNS, so select it on one server at a time. Requires instanceAdmin.
+  Live: asks the server agent and DNS, so select it on one server at a time. Requires instanceAdmin.
   """
   generatedAddresses: GeneratedAddresses
   host: String
 
   """
-  This host's CPU architecture ("amd64" | "arm64"), observed from the agent. Empty when the agent is too old to report it. A build server can only build for a host of the SAME architecture.
+  This host's CPU architecture ("amd64" | "arm64"), observed from the server agent. Empty when the server agent is too old to report it. A build server can only build for a host of the SAME architecture.
   """
   hostArch: String
   id: ID
@@ -7185,7 +7185,7 @@ type Server {
   """
   preferredAddress: String
 
-  """True once the server's agent has called home and been trusted."""
+  """True once the server agent has called home and been trusted."""
   provisioned: Boolean
 
   """
@@ -7200,7 +7200,7 @@ type Server {
   statusCheckedAt: String
 
   """
-  Why `status` is not `online` - e.g. "The agent is up but Docker is unreachable". Null when online or never probed. Requires instanceAdmin.
+  Why `status` is not `online` - e.g. "The server agent is up but Docker is unreachable". Null when online or never probed. Requires instanceAdmin.
   """
   statusMessage: String
 
@@ -7212,18 +7212,18 @@ type Server {
   type: ServerType
 
   """
-  Why Deplo could not take its agent off this migration source, after it stopped trying (three attempts over several minutes). Empty otherwise. This is the only state that needs a person: surface it verbatim next to the host-side uninstall command.
+  Why Deplo could not take its server agent off this migration source, after it stopped trying (three attempts over several minutes). Empty otherwise. This is the only state that needs a person: surface it verbatim next to the host-side uninstall command.
   """
   uninstallError: String
 
   """
-  Deplo is still trying to take its agent off this migration source, and will try again on its own. Nothing is asked of anyone while this is true. False for every other server.
+  Deplo is still trying to take its server agent off this migration source, and will try again on its own. Nothing is asked of anyone while this is true. False for every other server.
   """
   uninstallPending: Boolean
 }
 
 """
-Where Deplo's update of one server's agent stands. Deplo retries a failed update on its own (1, 2, 4 … up to 60 minutes apart) for 24 hours from the first failure; `retryServerAgentUpdate` tries again now.
+Where Deplo's update of one server agent stands. Deplo retries a failed update on its own (1, 2, 4 … up to 60 minutes apart) for 24 hours from the first failure; `retryServerAgentUpdate` tries again now.
 """
 type ServerAgentUpdate {
   attempts: Int
@@ -7261,14 +7261,14 @@ type ServerDiskUsage {
 }
 
 """
-What a server IS (its hardware, OS and clock) read live from its agent and stored nowhere. Distinct from the usage gauges on Monitoring: this is the make and model, not the load.
+What a server IS (its hardware, OS and clock) read live from its server agent and stored nowhere. Distinct from the usage gauges on Monitoring: this is the make and model, not the load.
 """
 type ServerHostInfo {
   """Machine architecture, e.g. "x86_64"."""
   arch: String
 
   """
-  Whether the Deplo panel runs in a container on this host that the agent could restart. False when Deplo was started some other way, in which case the restart action is not offered.
+  Whether the Deplo panel runs in a container on this host that the server agent could restart. False when Deplo was started some other way, in which case the restart action is not offered.
   """
   canRestartControlPlane: Boolean
 
@@ -7290,7 +7290,7 @@ type ServerHostInfo {
   """Logical processors - what schedulers and `nproc` count."""
   cpuThreads: Int
 
-  """Size of the filesystem the agent's data lives on, in bytes."""
+  """Size of the filesystem the server agent's data lives on, in bytes."""
   diskTotalBytes: Float
 
   """Used bytes on that filesystem."""
@@ -7416,7 +7416,7 @@ type ServerReadinessReport {
 }
 
 """
-How much a readiness row matters. fail = a deployment to this server cannot succeed. warn = a deployment succeeds, but the result is not fully usable. info = a true, neutral fact. pass = verified good. skip = we could not evaluate it (the agent is too old, or an upstream fact is missing) - a skip never moves the verdict.
+How much a readiness row matters. fail = a deployment to this server cannot succeed. warn = a deployment succeeds, but the result is not fully usable. info = a true, neutral fact. pass = verified good. skip = we could not evaluate it (the server agent is too old, or an upstream fact is missing) - a skip never moves the verdict.
 """
 enum ServerReadinessSeverity {
   fail
@@ -7437,11 +7437,11 @@ enum ServerReadinessVerdict {
 }
 
 """
-The result of removing a server. Removal revokes the agent's trust and forgets the row - it does NOT uninstall anything on the host, so the uninstall command is always returned.
+The result of removing a server. Removal revokes the server agent's trust and forgets the row - it does NOT uninstall anything on the host, so the uninstall command is always returned.
 """
 type ServerRemoval {
   """
-  Paste-on-the-server command that removes the agent, Traefik and the Deplo network from the host. Deplo cannot do this remotely: revoking trust is precisely what ends its right to command that agent.
+  Paste-on-the-server command that removes the server agent, Traefik and the Deplo network from the host. Deplo cannot do this remotely: revoking trust is precisely what ends its right to command that server agent.
   """
   uninstallCommand: String
 
@@ -7546,14 +7546,14 @@ enum ServerType {
 }
 
 """
-The result of uninstalling the agent from a MIGRATION SOURCE. Unlike ServerRemoval this one DOES touch the host - it is the only case where Deplo installed the agent on a machine that is not part of the fleet, so taking it back off is Deplo's job and not the operator's.
+The result of uninstalling the server agent from a MIGRATION SOURCE. Unlike ServerRemoval this one DOES touch the host - it is the only case where Deplo installed the server agent on a machine that is not part of the fleet, so taking it back off is Deplo's job and not the operator's.
 """
 type ServerUninstall {
   """Why the uninstall did not happen, or null. Surface it verbatim."""
   error: String
 
   """
-  True when the host is clean AND the server row is gone. False leaves both in place - the agent is still installed there, and pretending otherwise would strand a running agent nobody can see.
+  True when the host is clean AND the server row is gone. False leaves both in place - the server agent is still installed there, and pretending otherwise would strand a running agent nobody can see.
   """
   removed: Boolean
 
@@ -7811,7 +7811,7 @@ type TakeoverPreflight {
   agentMessage: String
 
   """
-  Whether the agent on this machine answers a live probe. Without it no volume can be read at all.
+  Whether the server agent on this machine answers a live probe. Without it no volume can be read at all.
   """
   agentReady: Boolean
   diskFreeBytes: Float

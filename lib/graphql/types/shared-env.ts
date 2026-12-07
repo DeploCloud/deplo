@@ -200,7 +200,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t mark this shared variable as secret with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t mark this shared variable as secret with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Make a variable Secret without changing its stored value or scope.",
     args: { id: t.arg.id({ required: true }) },
@@ -213,7 +213,7 @@ builder.mutationFields((t) => ({
     type: SharedVarRef,
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t save this shared variable with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t save this shared variable with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Create or update a shared variable; returns the saved entity.",
     args: { input: t.arg({ type: SaveSharedVarInputType, required: true }) },
@@ -239,7 +239,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t change this shared variable’s note with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t change this shared variable’s note with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Set or remove (null or empty) a shared variable's note, secrets included. A note is not deployed, so no app has pending changes after it.",
     args: {
@@ -255,7 +255,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t change which Apps use this shared variable with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t change which Apps use this shared variable with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description: "Link or unlink a shared variable to one app. Returns true.",
     args: {
       varId: t.arg.id({ required: true }),
@@ -271,7 +271,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t delete this shared variable with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t delete this shared variable with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description: "Delete a shared variable. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {

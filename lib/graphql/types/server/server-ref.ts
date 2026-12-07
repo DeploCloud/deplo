@@ -26,7 +26,7 @@ const GeneratedAddressesRef = builder
   }>("GeneratedAddresses")
   .implement({
     description:
-      "The addresses this server's generated (.deplo.site) names can carry, read live from its agent and DNS.",
+      "The addresses this server's generated (.deplo.site) names can carry, read live from its server agent and DNS.",
     fields: (t) => ({
       ipv4: t.string({ nullable: true, resolve: (a) => a.ipv4 }),
       ipv6: t.string({ nullable: true, resolve: (a) => a.ipv6 }),
@@ -47,7 +47,7 @@ export const AgentUpdateRef = builder
   .objectRef<AgentUpdateDTO>("ServerAgentUpdate")
   .implement({
     description:
-      "Where Deplo's update of one server's agent stands. Deplo retries a failed update on its own (1, 2, 4 … up to 60 minutes apart) for 24 hours from the first failure; `retryServerAgentUpdate` tries again now.",
+      "Where Deplo's update of one server agent stands. Deplo retries a failed update on its own (1, 2, 4 … up to 60 minutes apart) for 24 hours from the first failure; `retryServerAgentUpdate` tries again now.",
     fields: (t) => ({
       running: t.exposeBoolean("running", {
         description:
@@ -73,7 +73,8 @@ export const AgentUpdateRef = builder
   });
 
 export const ServerRef = builder.objectRef<Server>("Server").implement({
-  description: "A connected host running deployments (reached via its agent).",
+  description:
+    "A connected host running deployments (reached via its server agent).",
   fields: (t) => ({
     id: t.exposeID("id"),
     name: t.exposeString("name"),
@@ -84,7 +85,7 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
     connectedFrom: t.string({
       nullable: true,
       description:
-        "Where this server's agent link last came from, as the panel's proxy saw it. Information only: a server is known by its agent's key, never by an address, and two servers may share one (several machines behind one router).",
+        "Where this server agent link last came from, as the panel's proxy saw it. Information only: a server is known by its server agent's key, never by an address, and two servers may share one (several machines behind one router).",
       resolve: (s) => s.connectedFrom ?? null,
     }),
     dockerVersion: t.exposeString("dockerVersion"),
@@ -109,15 +110,15 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
     }),
     uninstallPending: t.exposeBoolean("uninstallPending", {
       description:
-        "Deplo is still trying to take its agent off this migration source, and will try again on its own. Nothing is asked of anyone while this is true. False for every other server.",
+        "Deplo is still trying to take its server agent off this migration source, and will try again on its own. Nothing is asked of anyone while this is true. False for every other server.",
     }),
     uninstallError: t.exposeString("uninstallError", {
       description:
-        "Why Deplo could not take its agent off this migration source, after it stopped trying (three attempts over several minutes). Empty otherwise. This is the only state that needs a person: surface it verbatim next to the host-side uninstall command.",
+        "Why Deplo could not take its server agent off this migration source, after it stopped trying (three attempts over several minutes). Empty otherwise. This is the only state that needs a person: surface it verbatim next to the host-side uninstall command.",
     }),
     hostArch: t.exposeString("hostArch", {
       description:
-        'This host\'s CPU architecture ("amd64" | "arm64"), observed from the agent. Empty when the agent is too old to report it. A build server can only build for a host of the SAME architecture.',
+        'This host\'s CPU architecture ("amd64" | "arm64"), observed from the server agent. Empty when the server agent is too old to report it. A build server can only build for a host of the SAME architecture.',
     }),
     buildFallback: t.boolean({
       description:
@@ -141,7 +142,7 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       type: GeneratedAddressesRef,
       authScopes: { instanceAdmin: true },
       description:
-        "Live: asks the server's agent and DNS, so select it on one server at a time. Requires instanceAdmin.",
+        "Live: asks the server agent and DNS, so select it on one server at a time. Requires instanceAdmin.",
       resolve: (s) => serverAddressChoices(s),
     }),
     teams: t.field({
@@ -153,23 +154,23 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
     }),
     provisioned: t.boolean({
       description:
-        "True once the server's agent has called home and been trusted.",
+        "True once the server agent has called home and been trusted.",
       resolve: (s) => Boolean(s.agent?.certFingerprint),
     }),
     agentVersion: t.string({
       nullable: true,
       description:
-        "The agent binary version last reported by this server on its last Hello. Null until the server's agent has called home and been provisioned.",
+        "The server agent binary version last reported by this server on its last Hello. Null until the server agent has called home and been provisioned.",
       resolve: (s) => reportedAgentVersion(s),
     }),
     expectedAgentVersion: t.string({
       description:
-        "The agent version this server should be running: the one release of DeploCloud/deplo-agent this Deplo is pinned to. A newer agent is left alone, never downgraded.",
+        "The server agent version this server should be running: the one release of DeploCloud/deplo-agent this Deplo is pinned to. A newer agent is left alone, never downgraded.",
       resolve: () => AGENT_VERSION,
     }),
     agentUsable: t.boolean({
       description:
-        "Whether this Deplo talks to the server's agent at all. False when the agent is older than the minimum this version of Deplo supports, which it updates on its own; when the server has not connected to Deplo yet, which it does by itself once it can; or when it can never connect (its agent too old to, or left behind at an update stop on a version Deplo never read), which only reinstalling its server agent fixes. Everything on the server is refused meanwhile, though its apps keep running. True while it is not provisioned yet.",
+        "Whether this Deplo talks to the server agent at all. False when the server agent is older than the minimum this version of Deplo supports, which it updates on its own; when the server has not connected to Deplo yet, which it does by itself once it can; or when it can never connect (its server agent too old to, or left behind at an update stop on a version Deplo never read), which only reinstalling its server agent fixes. Everything on the server is refused meanwhile, though its apps keep running. True while it is not provisioned yet.",
       resolve: (s) => !s.agent?.certFingerprint || agentReach(s) === "usable",
     }),
     agentUpdate: t.field({
@@ -177,7 +178,7 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       nullable: true,
       authScopes: { instanceAdmin: true },
       description:
-        "Deplo's update of this server's agent, while one is in flight or has failed. Null otherwise. Requires instanceAdmin.",
+        "Deplo's update of this server agent, while one is in flight or has failed. Null otherwise. Requires instanceAdmin.",
       resolve: (s) => serverAgentUpdate(s.id),
     }),
     lastSeenAt: t.string({
@@ -195,7 +196,7 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       nullable: true,
       authScopes: { instanceAdmin: true },
       description:
-        'Why `status` is not `online` - e.g. "The agent is up but Docker is unreachable". Null when online or never probed. Requires instanceAdmin.',
+        'Why `status` is not `online` - e.g. "The server agent is up but Docker is unreachable". Null when online or never probed. Requires instanceAdmin.',
       resolve: (s) => s.statusMessage ?? null,
     }),
     isDeploHost: t.boolean({

@@ -115,8 +115,8 @@ const ContainerInstanceMetricsRef = builder
       pids: t.exposeInt("pids"),
       state: t.exposeString("state", {
         description:
-          "Raw docker state: running | restarting | exited | created | paused | " +
-          "dead | removing. Empty from an agent too old to report it.",
+          "Runtime state: running | restarting | exited | created | paused | " +
+          "dead | removing. Empty from a server agent too old to report it.",
       }),
       health: t.exposeString("health", {
         description:
@@ -217,8 +217,8 @@ const ContainerMetricsRef = builder
     description:
       "A fresh live metrics snapshot for one app/database stack: the aggregate " +
       "across its containers, plus the per-container breakdown and an " +
-      "`unsupported` flag (the owning server's agent is too old for per-container " +
-      "metrics - the tab shows 'update the agent').",
+      "`unsupported` flag (the owning server agent is too old for per-container " +
+      "metrics - the tab shows 'update the server agent').",
     fields: (t) => ({
       id: t.exposeID("id"),
       online: t.exposeBoolean("online"),

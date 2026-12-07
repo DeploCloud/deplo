@@ -25,7 +25,7 @@ const BuildServerChoiceRef = builder
       name: t.exposeString("name"),
       hostArch: t.exposeString("hostArch", {
         description:
-          'Its CPU architecture ("amd64" | "arm64"), or "" when the agent is too old to report one. An image only runs on a host of the same architecture, so a choice whose arch differs from the app\'s server must be disabled rather than offered.',
+          'Its CPU architecture ("amd64" | "arm64"), or "" when the server agent is too old to report one. An image only runs on a host of the same architecture, so a choice whose arch differs from the app\'s server must be disabled rather than offered.',
       }),
       buildOnly: t.exposeBoolean("buildOnly", {
         description:

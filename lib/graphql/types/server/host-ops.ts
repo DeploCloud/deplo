@@ -15,7 +15,7 @@ const ServerHostInfoRef = builder
   .objectRef<ServerHostInfo>("ServerHostInfo")
   .implement({
     description:
-      "What a server IS (its hardware, OS and clock) read live from its agent and stored nowhere. Distinct from the usage gauges on Monitoring: this is the make and model, not the load.",
+      "What a server IS (its hardware, OS and clock) read live from its server agent and stored nowhere. Distinct from the usage gauges on Monitoring: this is the make and model, not the load.",
     fields: (t) => ({
       cpuModel: t.exposeString("cpuModel", {
         description:
@@ -33,7 +33,7 @@ const ServerHostInfoRef = builder
       }),
       diskTotalBytes: t.exposeFloat("diskTotalBytes", {
         description:
-          "Size of the filesystem the agent's data lives on, in bytes.",
+          "Size of the filesystem the server agent's data lives on, in bytes.",
       }),
       diskUsedBytes: t.exposeFloat("diskUsedBytes", {
         description: "Used bytes on that filesystem.",
@@ -76,7 +76,7 @@ const ServerHostInfoRef = builder
       }),
       canRestartControlPlane: t.exposeBoolean("canRestartControlPlane", {
         description:
-          "Whether the Deplo panel runs in a container on this host that the agent could restart. False when Deplo was started some other way, in which case the restart action is not offered.",
+          "Whether the Deplo panel runs in a container on this host that the server agent could restart. False when Deplo was started some other way, in which case the restart action is not offered.",
       }),
     }),
   });
@@ -119,7 +119,7 @@ builder.mutationFields((t) => ({
     type: ServerHostInfoRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Read what this server IS, right now: CPU model and core count, installed RAM, disk, distribution, kernel, architecture, Docker version and data root, uptime, and the host's own clock and timezone. Also reports whether Deplo manages the Traefik here and whether the Deplo panel runs in a container the agent could restart. Persists nothing. Errors clearly when the agent is unreachable or too old for host management.",
+      "Read what this server IS, right now: CPU model and core count, installed RAM, disk, distribution, kernel, architecture, Docker version and data root, uptime, and the host's own clock and timezone. Also reports whether Deplo manages the Traefik here and whether the Deplo panel runs in a container the server agent could restart. Persists nothing. Errors clearly when the server agent is unreachable or too old for host management.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => serverHostInfo(id),
   }),
@@ -127,7 +127,7 @@ builder.mutationFields((t) => ({
     type: ServerHostInfoRef,
     authScopes: { instanceAdmin: true },
     description:
-      'Set the host clock\'s timezone to an IANA zone name (e.g. "Europe/Rome"). Changes the wall-clock LABEL, not the instant: nothing restarts, and Deplo\'s own schedules (backups, cleanup) stay on UTC. Aliases are accepted and canonicalised ("US/Eastern" is stored as "America/New_York"); a bare UTC offset is not a zone and is refused. Returns a fresh reading of the host, so the moved clock is visible without a second call. The agent rejects a zone the host does not carry.',
+      'Set the host clock\'s timezone to an IANA zone name (e.g. "Europe/Rome"). Changes the wall-clock LABEL, not the instant: nothing restarts, and Deplo\'s own schedules (backups, cleanup) stay on UTC. Aliases are accepted and canonicalised ("US/Eastern" is stored as "America/New_York"); a bare UTC offset is not a zone and is refused. Returns a fresh reading of the host, so the moved clock is visible without a second call. The server agent rejects a zone the host does not carry.',
     args: {
       id: t.arg.id({ required: true }),
       timezone: t.arg.string({ required: true }),

@@ -181,7 +181,7 @@ const S3TestStepStatusEnum = builder.enumType("S3TestStepStatus", {
 
 const S3TestStepRef = builder.objectRef<S3TestStep>("S3TestStep").implement({
   description:
-    "One step of the fixed probe sequence the agent performs (pick a server, " +
+    "One step of the fixed probe sequence the server agent performs (pick a server, " +
     "open the endpoint, head the bucket, write a probe file, remove it).",
   fields: (t) => ({
     key: t.exposeString("key"),
@@ -207,7 +207,7 @@ const S3TestReportRef = builder
   .implement({
     description:
       "The result of testing a destination: the verdict, the probe sequence, the " +
-      "agent's verbatim output, and the commands that reproduce the same three S3 " +
+      "server agent's verbatim output, and the commands that reproduce the same three S3 " +
       "calls by hand. `never` ⇒ it has not been tested yet.",
     fields: (t) => ({
       ok: t.exposeBoolean("ok"),
@@ -323,7 +323,7 @@ builder.mutationFields((t) => ({
     type: DestinationTestResultRef,
     authScopes: { capability: "manage_backup_destinations" },
     description:
-      "Probe the destination through its agent - for a bucket, head/write/remove; " +
+      "Probe the destination through its server agent - for a bucket, head/write/remove; " +
       "for a server, resolve the folder, check it is writable and report its free " +
       "space, and return BOTH the repainted destination and the verdict. A failed " +
       "probe resolves normally with `report.ok = false`: check it rather than " +

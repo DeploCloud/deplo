@@ -157,19 +157,19 @@ const AppTransferInfoRef = builder
       sharedVarCount: t.exposeInt("sharedVarCount", {
         description:
           "Shared variables linked to this app. The links do not survive the " +
-          "move (the variables belong to the current team).",
+          "move (the variables belong to the active team).",
       }),
       backupCount: t.exposeInt("backupCount", {
         description:
           "Backup schedules targeting this app - removed on transfer, because " +
-          "they point at the current team's backup destination.",
+          "they point at the active team's backup destination.",
       }),
       githubConnected: t.exposeBoolean("githubConnected"),
       gitConnectionLabel: t.exposeString("gitConnectionLabel", {
         nullable: true,
         description:
           "The git connection authenticating this app's clone, or null. It is " +
-          "always dropped on transfer - a token is owned by the current team " +
+          "always dropped on transfer - a token is owned by the active team " +
           "and cannot be assumed to reach the repository from another one.",
       }),
       cronCount: t.exposeInt("cronCount", {
@@ -177,7 +177,7 @@ const AppTransferInfoRef = builder
       }),
       databasesLost: t.exposeStringList("databasesLost", {
         description:
-          "Databases of the current team this app names by host. They stay " +
+          "Databases of the active team this app names by host. They stay " +
           "behind, so the app stops reaching them once it moves.",
       }),
       peopleLosingAccess: t.exposeInt("peopleLosingAccess", {

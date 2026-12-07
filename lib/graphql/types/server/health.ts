@@ -14,7 +14,7 @@ const ServerReadinessSeverityEnum = builder.enumType(
   "ServerReadinessSeverity",
   {
     description:
-      "How much a readiness row matters. fail = a deployment to this server cannot succeed. warn = a deployment succeeds, but the result is not fully usable. info = a true, neutral fact. pass = verified good. skip = we could not evaluate it (the agent is too old, or an upstream fact is missing) - a skip never moves the verdict.",
+      "How much a readiness row matters. fail = a deployment to this server cannot succeed. warn = a deployment succeeds, but the result is not fully usable. info = a true, neutral fact. pass = verified good. skip = we could not evaluate it (the server agent is too old, or an upstream fact is missing) - a skip never moves the verdict.",
     values: ["pass", "info", "warn", "fail", "skip"] as const,
   },
 );
@@ -98,7 +98,7 @@ builder.mutationFields((t) => ({
     type: ServerRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Probe ONE server's agent right now (a live Hello) and persist what it reports: online, warning (agent up, Docker unreachable), error (agent untrusted or broken) or offline. Returns the refreshed server. Throttled server-side even when forced, so it cannot be used to hammer a host; an inconclusive probe leaves the previous observation untouched rather than guessing.",
+      "Probe ONE server agent right now (a live Hello) and persist what it reports: online, warning (agent up, Docker unreachable), error (agent untrusted or broken) or offline. Returns the refreshed server. Throttled server-side even when forced, so it cannot be used to hammer a host; an inconclusive probe leaves the previous observation untouched rather than guessing.",
     args: {
       id: t.arg.id({ required: true }),
       force: t.arg.boolean({
@@ -114,7 +114,7 @@ builder.mutationFields((t) => ({
     type: [ServerRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Probe every provisioned server's agent and persist each outcome; returns every server (unprovisioned ones pass through untouched). This is what the Servers page runs on load, so a reload always reflects reality rather than the status a server had when it first called home.",
+      "Probe every provisioned server agent and persist each outcome; returns every server (unprovisioned ones pass through untouched). This is what the Servers page runs on load, so a reload always reflects reality rather than the status a server had when it first called home.",
     args: {
       force: t.arg.boolean({
         required: false,
@@ -128,7 +128,7 @@ builder.mutationFields((t) => ({
     type: ServerReadinessReportRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Check whether ONE server's installation is complete enough to run deployments, right now. Dials the agent (Hello), bind-tests host ports 80 and 443, and reads host metrics, then reports what it found: the agent's handshake/protocol/version and which build methods and platform features it supports, whether Docker answers, whether a Traefik container is running and holds the web ports, disk headroom, and this server's team access and deploy concurrency. Never persisted - it does not touch `status`, so it can neither create nor cure a stale badge. Degrades honestly: an agent too old to bind-test ports reports those rows as skipped, never as a pass.",
+      "Check whether ONE server's installation is complete enough to run deployments, right now. Dials the server agent (Hello), bind-tests host ports 80 and 443, and reads host metrics, then reports what it found: the server agent's handshake/protocol/version and which build methods and platform features it supports, whether Docker answers, whether a Traefik container is running and holds the web ports, disk headroom, and this server's team access and deploy concurrency. Never persisted - it does not touch `status`, so it can neither create nor cure a stale badge. Degrades honestly: a server agent too old to bind-test ports reports those rows as skipped, never as a pass.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => checkServerReadiness(id),
   }),

@@ -215,7 +215,7 @@ builder.mutationFields((t) => ({
     type: GitConnectionRef,
     authScopes: { capability: "manage_git" },
     unauthorizedError: () =>
-      "You can’t connect a Git provider with your current team role. Ask a team admin for the Manage Git connections capability.",
+      "You can’t connect a Git provider with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description:
       "Experimental: Store credentials for a git host, after proving the token works against it.",
     args: {
@@ -235,7 +235,7 @@ builder.mutationFields((t) => ({
     type: GitConnectionRef,
     authScopes: { capability: "manage_git" },
     unauthorizedError: () =>
-      "You can’t edit this Git connection with your current team role. Ask a team admin for the Manage Git connections capability.",
+      "You can’t edit this Git connection with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description: "Experimental: Rename a git connection or rotate its token.",
     args: {
       id: t.arg.id({ required: true }),
@@ -247,7 +247,7 @@ builder.mutationFields((t) => ({
     type: GitConnectionRef,
     authScopes: { capability: "manage_git" },
     unauthorizedError: () =>
-      "You can’t test this Git connection with your current team role. Ask a team admin for the Manage Git connections capability.",
+      "You can’t test this Git connection with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description:
       "Experimental: Ask the provider who the stored token belongs to and record the answer.",
     args: { id: t.arg.id({ required: true }) },
@@ -257,7 +257,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "manage_git" },
     unauthorizedError: () =>
-      "You can’t remove this Git connection with your current team role. Ask a team admin for the Manage Git connections capability.",
+      "You can’t remove this Git connection with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description:
       "Experimental: Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).",
     args: { id: t.arg.id({ required: true }) },

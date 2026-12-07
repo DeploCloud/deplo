@@ -159,7 +159,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "organize_folders" },
     unauthorizedError: () =>
-      "You can’t rename folders with your current team role. Ask a team admin for the Organize folders capability.",
+      "You can’t rename folders with your role in this team. Ask a team admin for the Organize folders permission.",
     description: "Rename a folder.",
     args: {
       id: t.arg.id({ required: true }),
@@ -174,7 +174,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "organize_folders" },
     unauthorizedError: () =>
-      "You can’t change a folder's color with your current team role. Ask a team admin for the Organize folders capability.",
+      "You can’t change a folder's color with your role in this team. Ask a team admin for the Organize folders permission.",
     description:
       "Set a folder's accent colour (hex, e.g. #3b82f6), or clear it back to the default when color is omitted/null.",
     args: {
@@ -190,7 +190,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "delete_folders" },
     unauthorizedError: () =>
-      "You can’t delete folders with your current team role. Ask a team admin for the Delete folders capability.",
+      "You can’t delete folders with your role in this team. Ask a team admin for the Delete folders permission.",
     description:
       "Delete a folder; its apps fall back to the top level, or are stopped and deleted with it when deleteApps is true (which needs delete_apps on every one of them).",
     args: {
@@ -206,7 +206,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "move_apps" },
     unauthorizedError: () =>
-      "You can’t move apps with your current team role. Ask a team admin for the Move & reorder apps capability.",
+      "You can’t move apps with your role in this team. Ask a team admin for the Move & reorder apps permission.",
     description:
       "Move an app into a folder, or back to the top level when folderId is omitted/null.",
     args: {
@@ -225,7 +225,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "organize_folders" },
     unauthorizedError: () =>
-      "You can’t move folders with your current team role. Ask a team admin for the Organize folders capability.",
+      "You can’t move folders with your role in this team. Ask a team admin for the Organize folders permission.",
     description:
       "Move a folder under a new parent folder, or to the top level when parentId is omitted/null. Rejects moving a folder into itself or a descendant.",
     args: {
@@ -241,7 +241,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "move_apps" },
     unauthorizedError: () =>
-      "You can’t move apps with your current team role. Ask a team admin for the Move & reorder apps capability.",
+      "You can’t move apps with your role in this team. Ask a team admin for the Move & reorder apps permission.",
     description:
       "Bulk-move several apps into a folder (or to the top level when folderId is omitted/null) in one write. Returns how many moved.",
     args: {

@@ -231,7 +231,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_domains" },
     unauthorizedError: () =>
-      "You can’t dismiss these imported domains with your current team role. Ask a team admin for the Manage domains capability.",
+      "You can’t dismiss these imported domains with your role in this team. Ask a team admin for the Manage domains permission.",
     description:
       "Stop telling this app that its addresses changed when it was imported: " +
       "clears `importedFrom` on every one of its domains. Per app on purpose - " +
@@ -247,7 +247,7 @@ builder.mutationFields((t) => ({
     type: DomainRef,
     authScopes: { capability: "manage_domains" },
     unauthorizedError: () =>
-      "You can’t add a domain with your current team role. Ask a team admin for the Manage domains capability.",
+      "You can’t add a domain with your role in this team. Ask a team admin for the Manage domains permission.",
     args: {
       appId: t.arg.id({ required: true }),
       name: t.arg.string({ required: true }),
@@ -277,7 +277,7 @@ builder.mutationFields((t) => ({
     type: DomainRef,
     authScopes: { capability: "manage_domains" },
     unauthorizedError: () =>
-      "You can’t edit this domain with your current team role. Ask a team admin for the Manage domains capability.",
+      "You can’t edit this domain with your role in this team. Ask a team admin for the Manage domains permission.",
     description:
       "Apply a full edit to a domain and return the updated domain (reloaded).",
     args: {
@@ -310,7 +310,7 @@ builder.mutationFields((t) => ({
     type: DomainRef,
     authScopes: { capability: "manage_domains" },
     unauthorizedError: () =>
-      "You can’t verify this domain with your current team role. Ask a team admin for the Manage domains capability.",
+      "You can’t verify this domain with your role in this team. Ask a team admin for the Manage domains permission.",
     description:
       "Re-check the domain's DNS and (re)issue its certificate. A check that " +
       "finds the host proxied through Cloudflare moves a certificate-less domain " +
@@ -327,7 +327,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_domains" },
     unauthorizedError: () =>
-      "You can’t set the primary domain with your current team role. Ask a team admin for the Manage domains capability.",
+      "You can’t set the primary domain with your role in this team. Ask a team admin for the Manage domains permission.",
     description:
       "Make this domain its app's primary (canonical) host. Returns true.",
     args: { id: t.arg.id({ required: true }) },
@@ -340,7 +340,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_domains" },
     unauthorizedError: () =>
-      "You can’t remove this domain with your current team role. Ask a team admin for the Manage domains capability.",
+      "You can’t remove this domain with your role in this team. Ask a team admin for the Manage domains permission.",
     description: "Remove the domain so it stops routing. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {

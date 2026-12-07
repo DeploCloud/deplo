@@ -216,7 +216,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t mark this environment variable as secret with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t mark this environment variable as secret with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Make a variable Secret without changing its stored value or scope.",
     args: { id: t.arg.id({ required: true }) },
@@ -229,7 +229,7 @@ builder.mutationFields((t) => ({
     type: EnvVarRef,
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t save this environment variable with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t save this environment variable with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description: "Create or update an env var, then return the stored entity.",
     args: { input: t.arg({ type: UpsertEnvInputType, required: true }) },
     resolve: async (_r, { input }) => {
@@ -248,7 +248,7 @@ builder.mutationFields((t) => ({
     type: EnvVarRef,
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t change this variable’s note with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t change this variable’s note with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Set or remove (null or empty) a variable's note, secrets included. A note is not deployed, so the app has no pending changes after it.",
     args: {
@@ -266,7 +266,7 @@ builder.mutationFields((t) => ({
     type: EnvVarRef,
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t rename this environment variable with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t rename this environment variable with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Rename an env var's key in place, then return the stored entity.",
     args: {
@@ -282,7 +282,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t dismiss pending environment changes with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t dismiss pending environment changes with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       'Clear this app\'s "changes not deployed yet" notice without deploying - ' +
       "the change was undone, or it was never one a deploy has to carry. " +
@@ -297,7 +297,7 @@ builder.mutationFields((t) => ({
     type: EnvVarRef,
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t unlink this environment variable with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t unlink this environment variable with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Stop a variable following its database. It keeps the value it resolves to now, and Deplo never connects it again on its own.",
     args: { id: t.arg.id({ required: true }) },
@@ -312,7 +312,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t delete this environment variable with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t delete this environment variable with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description: "Delete an env var. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
@@ -324,7 +324,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t change this App’s environment variables with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t change this App’s environment variables with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Hide a name the app's .env.example asks for. It comes back when the file drops the name and lists it again. Returns true.",
     args: { id: t.arg.id({ required: true }) },
@@ -337,7 +337,7 @@ builder.mutationFields((t) => ({
     type: EnvImportResultRef,
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t add environment variables with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t add environment variables with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Add or update several variables at once, leaving the others alone. Every entry lands as plain, so a key that already exists as a secret is skipped rather than downgraded.",
     args: {
@@ -352,7 +352,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "manage_env" },
     unauthorizedError: () =>
-      "You can’t save this App’s environment variables with your current team role. Ask a team admin for the Manage environment variables capability.",
+      "You can’t save this App’s environment variables with your role in this team. Ask a team admin for the Manage environment variables permission.",
     description:
       "Replace an app's whole env set from the .env editor (upsert the given entries, delete the rest). New vars default to plain; existing secrets are left untouched. Returns the resulting variable count.",
     args: {

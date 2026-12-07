@@ -97,7 +97,7 @@ builder.mutationFields((t) => ({
     type: [UserTeamAccessRef],
     authScopes: { $any: { capability: "manage_members", instanceAdmin: true } },
     unauthorizedError: () =>
-      "You can’t change this team member’s access with your current team role. Ask a team admin for the Manage members capability.",
+      "You can’t change this team member’s access with your role in this team. Ask a team admin for the Manage members permission.",
     description:
       "Set one member's role and per-target access, in the active team or, for an instance admin, the team named by teamId. Whole-set replace: targets not sent are removed.",
     args: { input: t.arg({ type: SetMemberAccessInputType, required: true }) },

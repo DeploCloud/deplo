@@ -150,7 +150,7 @@ builder.mutationFields((t) => ({
     type: CreateTokenPayloadRef,
     authScopes: { loggedIn: true },
     description:
-      "Create a personal API token with its own permissions. It reaches the " +
+      "Create a personal API token with its own Capabilities. It reaches the " +
       "teams where you hold `manage_tokens` and can never do more than you. " +
       "The raw secret is returned once in the payload.",
     args: { input: t.arg({ type: CreateTokenInputType, required: true }) },
@@ -172,7 +172,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { loggedIn: true },
     description:
-      "Change one of your tokens' name, permissions or scope. The secret is " +
+      "Change one of your tokens' name, Capabilities or scope. The secret is " +
       "unchanged, so tightening a live token costs no rotation; " +
       "`rotateToken` issues a new secret. Returns true.",
     args: { input: t.arg({ type: UpdateTokenInputType, required: true }) },

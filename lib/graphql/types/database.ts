@@ -245,9 +245,9 @@ builder.queryFields((t) => ({
       "Which of these host ports are already taken on a server - both by " +
       "something listening right now and by a database that has reserved one. " +
       "For a screen that has to say so before anything is created, such as the " +
-      "import review. `checked` is false when the server's agent could not " +
-      "answer (too old, or unreachable); the reason says which. Requires the " +
-      "publish-ports grant.",
+      "import review. `checked` is false when the server agent could not " +
+      "answer (too old, or unreachable); the reason says which. Requires " +
+      "`canExposePorts`.",
     args: {
       serverId: t.arg.id({ required: true }),
       ports: t.arg.intList({ required: true }),
@@ -323,8 +323,8 @@ builder.mutationFields((t) => ({
       "volume there host-to-host (relayed through the control plane, not via S3) so " +
       "the data follows the move, then tears down the old host's stack. The copy " +
       "runs with both stacks stopped and rolls back on failure (the DB stays put). " +
-      "The connection string is re-derived. Everything else is create-only. The " +
-      "publish-ports grant is enforced in the data layer when exposure is on.",
+      "The connection string is re-derived. Everything else is create-only. " +
+      "`canExposePorts` is enforced in the data layer when exposure is on.",
     args: {
       id: t.arg.id({ required: true }),
       input: t.arg({ type: UpdateDatabaseInputType, required: true }),
@@ -375,7 +375,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "create_databases" },
     description:
       "Suggest a host port that is currently free on the target server, for the " +
-      "database 'Expose publicly' flow. Requires the publish-ports grant.",
+      "database 'Expose publicly' flow. Requires `canExposePorts`.",
     args: { serverId: t.arg.id({ required: false }) },
     resolve: (_r, { serverId }) =>
       generateAvailableDbPort({ serverId: serverId ?? undefined }),

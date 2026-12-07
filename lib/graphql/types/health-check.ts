@@ -11,7 +11,7 @@ export const HealthCheckRef = builder
   .objectRef<HealthCheck>("HealthCheck")
   .implement({
     description:
-      "What Deplo writes into the app's compose `healthcheck:`. Docker runs it inside the container and the agent reports the verdict, which is what the status dot follows. Null on an app that has none.",
+      "What Deplo writes into the app's compose `healthcheck:`. Docker runs it inside the container and the server agent reports the verdict, which is what the status dot follows. Null on an app that has none.",
     fields: (t) => ({
       type: t.field({ type: HealthCheckTypeEnum, resolve: (h) => h.type }),
       path: t.exposeString("path", { nullable: true }),
@@ -30,7 +30,7 @@ export const HealthCheckRef = builder
 
 export const HealthCheckInputType = builder.inputType("HealthCheckInput", {
   description:
-    "A health check to save. Send null instead to turn it off. An http check is asked BY DEPLO through the agent, so it works on any image and never changes routing; a command check runs inside the container as a compose `healthcheck:`.",
+    "A health check to save. Send null instead to turn it off. An http check is asked BY DEPLO through the server agent, so it works on any image and never changes routing; a command check runs inside the container as a compose `healthcheck:`.",
   fields: (t) => ({
     type: t.field({ type: HealthCheckTypeEnum, required: true }),
     path: t.string({ required: false }),

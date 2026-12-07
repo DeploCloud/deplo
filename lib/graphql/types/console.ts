@@ -72,7 +72,7 @@ const LogsInfoRef = builder.objectRef<LogsInfo>("LogsInfo").implement({
         "`running`: a crash-looping container is the one whose logs you need.",
     }),
     unreachable: t.exposeBoolean("unreachable", {
-      description: "The owning server's agent could not be reached.",
+      description: "The owning server agent could not be reached.",
     }),
     instances: t.field({
       type: [ConsoleInstanceRef],
@@ -103,8 +103,8 @@ const RuntimeContainerRef = builder
       service: t.exposeString("service"),
       state: t.exposeString("state", {
         description:
-          'Raw docker state ("running" | "restarting" | "exited" | …), or "" ' +
-          "when the owning agent is too old to report it.",
+          'Runtime state ("running" | "restarting" | "exited" | …), or "" ' +
+          "when the owning server agent is too old to report it.",
       }),
       health: t.exposeString("health", {
         description:
@@ -118,7 +118,7 @@ const RuntimeContainerRef = builder
       startedAtUnix: t.exposeInt("startedAtUnix", {
         description:
           "When it last started, epoch seconds. 0 when it has never started, " +
-          "or when the owning agent predates the field - both mean there is no " +
+          "or when the owning server agent predates the field - both mean there is no " +
           "uptime to show, never 1970.",
       }),
       running: t.exposeBoolean("running"),
@@ -129,7 +129,7 @@ const RuntimeContainerRef = builder
 const AppRuntimeRef = builder.objectRef<AppRuntime>("AppRuntime").implement({
   description:
     "What an app's containers are ACTUALLY doing on the host, read live from " +
-    "the owning agent. `App.status` only records the last thing the control " +
+    "the owning server agent. `App.status` only records the last thing the control " +
     "plane asked for (deploy / start / stop), so it keeps saying 'active' for " +
     "an app that has been crash-looping since its deploy succeeded.",
   fields: (t) => ({
@@ -149,7 +149,7 @@ const AppRuntimeRef = builder.objectRef<AppRuntime>("AppRuntime").implement({
     }),
     unreachable: t.exposeBoolean("unreachable", {
       description:
-        "The agent did not answer: the counts are unknown, not zero.",
+        "The server agent did not answer: the counts are unknown, not zero.",
     }),
     containers: t.field({
       type: [RuntimeContainerRef],
@@ -254,7 +254,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { loggedIn: true },
     description:
-      "Live container state for an app, straight from the owning agent - the " +
+      "Live container state for an app, straight from the owning server agent - the " +
       "truth behind the stored status. Polled by the app's status badge.",
     args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => getAppRuntime(appId),
@@ -273,7 +273,7 @@ builder.queryFields((t) => ({
     nullable: true,
     authScopes: { loggedIn: true },
     description:
-      "Live container state for a database, straight from the owning agent. " +
+      "Live container state for a database, straight from the owning server agent. " +
       "Polled by the database's status badge (same shape as appRuntime).",
     args: { databaseId: t.arg.id({ required: true }) },
     resolve: (_r, { databaseId }) => getDatabaseRuntime(databaseId),
