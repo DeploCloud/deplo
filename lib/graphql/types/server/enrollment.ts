@@ -90,6 +90,11 @@ const AddServerInputType = builder.inputType("AddServerInput", {
     storageOnly: t.boolean({ required: false }),
     buildOnly: t.boolean({ required: false }),
     importOnly: t.boolean({ required: false }),
+    acceptUnencrypted: t.boolean({
+      required: false,
+      description:
+        "Required when this Deplo is on an http address: the admin accepts that the install command and its token travel unencrypted.",
+    }),
   }),
 });
 
@@ -107,6 +112,7 @@ builder.mutationFields((t) => ({
         storageOnly: input.storageOnly ?? undefined,
         buildOnly: input.buildOnly ?? undefined,
         importOnly: input.importOnly ?? undefined,
+        acceptUnencrypted: input.acceptUnencrypted ?? undefined,
       }),
   }),
   uninstallServerAgent: t.field({

@@ -32,6 +32,12 @@ export const FLEET: McpToolDef[] = [
       teamIds: z.array(z.string()).optional(),
       buildOnly: z.boolean().optional(),
       storageOnly: z.boolean().optional(),
+      acceptUnencrypted: z
+        .boolean()
+        .optional()
+        .describe(
+          "Required on an http Deplo: the install travels unencrypted.",
+        ),
     }),
     variables: (a) => ({ input: a }),
     query: /* GraphQL */ `

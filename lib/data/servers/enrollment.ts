@@ -42,7 +42,12 @@ export interface AddServerInput {
   buildOnly?: boolean;
   importOnly?: boolean;
   teamIds?: string[];
+  /** The admin read that, on an http Deplo, the install travels unencrypted. */
+  acceptUnencrypted?: boolean;
 }
+
+export const UNENCRYPTED_INSTALL =
+  "This Deplo is on an http address, so the install command travels unencrypted. Confirm you accept that, or give Deplo a domain with HTTPS first.";
 
 export interface AddServerResult {
   server: Server;
@@ -67,6 +72,8 @@ export async function addServer(
   const { rawToken, stored } = mintBootstrap();
   // A server Deplo adds is never the machine it runs on: the installer enrolled that one.
   const baseUrl = await bootstrapBaseUrl({});
+  if (!importOnly && baseUrl.startsWith("http://") && !input.acceptUnencrypted)
+    throw new Error(UNENCRYPTED_INSTALL);
   const { fingerprint, insecure, pin } = await controlPlaneCert(baseUrl);
 
   if (importOnly) {

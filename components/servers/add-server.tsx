@@ -19,6 +19,8 @@ import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Label } from "@/components/ui/label";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { CommandLine } from "@/components/shared/code-block";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import {
@@ -35,7 +37,10 @@ export function AddServer({
   open: controlledOpen,
   onOpenChange,
   trigger = true,
+  unencrypted = false,
 }: {
+  /** This Deplo is on an http address, so the install travels in clear. */
+  unencrypted?: boolean;
   autoOpen?: boolean;
   teams?: TeamOption[];
   open?: boolean;
@@ -56,6 +61,7 @@ export function AddServer({
     teamIds: [],
   });
   const [command, setCommand] = React.useState<string | null>(null);
+  const [accepted, setAccepted] = React.useState(false);
   const [role, setRole] = React.useState<"everything" | "build" | "storage">(
     "everything",
   );
@@ -70,6 +76,7 @@ export function AddServer({
     setAccess({ allTeams: true, teamIds: [] });
     setRole("everything");
     setCommand(null);
+    setAccepted(false);
   }
 
   function onSubmit(e: React.FormEvent) {
@@ -96,6 +103,7 @@ export function AddServer({
             teamIds: access.allTeams ? [] : access.teamIds,
             storageOnly: role === "storage",
             buildOnly: role === "build",
+            ...(unencrypted ? { acceptUnencrypted: accepted } : {}),
           },
         },
       );
@@ -191,6 +199,29 @@ export function AddServer({
                     disabled={() => pending}
                   />
                 </div>
+                {unencrypted && (
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-wash-strong p-3 text-sm leading-relaxed">
+                    <Checkbox
+                      checked={accepted}
+                      onCheckedChange={(v) => setAccepted(v === true)}
+                      disabled={pending}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      <span className="font-medium">
+                        I understand this server installs over an unencrypted
+                        connection
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        This Deplo is on an http address, so anyone between the
+                        server and Deplo can swap the installer or take its
+                        token. On a network you do not trust, give Deplo a
+                        domain with HTTPS first.{" "}
+                        <DocsLink topic="servers.add" />
+                      </span>
+                    </span>
+                  </label>
+                )}
               </div>
             )}
           </AnimatedHeight>
@@ -209,7 +240,12 @@ export function AddServer({
               </Button>
               <Button
                 type="submit"
-                disabled={pending || !accessIsComplete(access) || !name.trim()}
+                disabled={
+                  pending ||
+                  !accessIsComplete(access) ||
+                  !name.trim() ||
+                  (unencrypted && !accepted)
+                }
               >
                 <span className="grid place-items-center">
                   <span

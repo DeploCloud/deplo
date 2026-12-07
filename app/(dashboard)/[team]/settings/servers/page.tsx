@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { AddServer } from "@/components/servers/add-server";
+import { bootstrapBaseUrl } from "@/lib/data/servers/panel-address";
 import { serverUse } from "@/components/servers/server-role-badge";
 import { listAllServers } from "@/lib/data/servers/roster";
 import { listAllServerTeamIds } from "@/lib/data/servers/team-access";
@@ -131,6 +132,9 @@ export default async function ServersPage(
     servers.map((s) => [s.id, healthOf(s)]),
   );
 
+  // The install command's own address: on http its token travels in clear.
+  const unencrypted = (await bootstrapBaseUrl({})).startsWith("http://");
+
   return (
     <ServerHealthProvider seed={healthSeed}>
       <div className="space-y-5">
@@ -138,7 +142,11 @@ export default async function ServersPage(
           actions={
             <>
               <RefreshFleetButton />
-              <AddServer autoOpen={autoOpenServer} teams={teams} />
+              <AddServer
+                autoOpen={autoOpenServer}
+                teams={teams}
+                unencrypted={unencrypted}
+              />
             </>
           }
         />

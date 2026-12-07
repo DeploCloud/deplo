@@ -90,6 +90,10 @@ input AddRegistryInput {
 Register a remote server. Provisioned by a call-home bootstrap (no SSH-in): you run the returned install command on the box.
 """
 input AddServerInput {
+  """
+  Required when this Deplo is on an http address: the admin accepts that the install command and its token travel unencrypted.
+  """
+  acceptUnencrypted: Boolean
   allTeams: Boolean
   buildOnly: Boolean
 
