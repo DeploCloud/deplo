@@ -3,8 +3,8 @@ import { ResourceLimitsRef } from "../resource-limits";
 import { HealthCheckRef } from "../health-check";
 import { DeploySourceEnum, AppStatusEnum } from "../enums";
 import { DeploymentRef } from "./deployment-object";
-import { listApps } from "@/lib/data/apps/listing";
-import type { AppSummary } from "@/lib/data/apps/summary";
+import { getAppById } from "@/lib/data/apps/listing";
+import { summarizeOne, type AppSummary } from "@/lib/data/apps/summary";
 import { effectiveFramework } from "@/lib/apps/framework-catalog";
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
@@ -244,14 +244,52 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
       description:
         "The app's most recent deployments, newest first (capped so a nested " +
         "query can't fan out over the whole history + per-deployment logs).",
-      resolve: (p) => listDeployments({ appId: p.id, limit: 100 }),
+      resolve: (p, _args, ctx) => deploymentsOf(ctx, p.id),
     }),
   }),
 });
 
+type AppDeployments = Awaited<ReturnType<typeof listDeployments>>;
+const loaders = new WeakMap<
+  object,
+  (appId: string) => Promise<AppDeployments>
+>();
+
+// Every App.deployments in one execution shares one read (REL-14).
+function deploymentsOf(ctx: object, appId: string): Promise<AppDeployments> {
+  let load = loaders.get(ctx);
+  if (!load) loaders.set(ctx, (load = batchedDeployments()));
+  return load(appId);
+}
+
+function batchedDeployments(): (appId: string) => Promise<AppDeployments> {
+  let queue: Map<string, PromiseWithResolvers<AppDeployments>> | null = null;
+  return (appId) => {
+    if (!queue) {
+      const batch = (queue = new Map());
+      // One promise hop, never a macrotask: graphql-js asks for a list's items in one loop.
+      void Promise.resolve().then(() => {
+        queue = null;
+        listDeployments({ appIds: [...batch.keys()], perApp: 100 }).then(
+          (rows) => {
+            const byApp = Map.groupBy(rows, (r) => r.appId);
+            for (const [id, waiter] of batch)
+              waiter.resolve(byApp.get(id) ?? []);
+          },
+          (e: unknown) => {
+            for (const waiter of batch.values()) waiter.reject(e);
+          },
+        );
+      });
+    }
+    let waiter = queue.get(appId);
+    if (!waiter) queue.set(appId, (waiter = Promise.withResolvers()));
+    return waiter.promise;
+  };
+}
+
 export async function reloadApp(id: string): Promise<AppSummary> {
-  const all = await listApps();
-  const found = all.find((p) => p.id === id);
-  if (!found) throw new Error("App not found");
-  return found;
+  const app = await getAppById(id);
+  if (!app || app.deletingAt) throw new Error("App not found");
+  return summarizeOne(app);
 }

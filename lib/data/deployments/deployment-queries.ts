@@ -1,6 +1,17 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  gt,
+  inArray,
+  isNull,
+  lte,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -31,6 +42,9 @@ import { logoSrc } from "../../apps/logo-src";
 
 export async function listDeployments(filter?: {
   appId?: string;
+  // With `perApp`, each of these Apps keeps its own newest rows instead of sharing `limit`.
+  appIds?: string[];
+  perApp?: number;
   environment?: DeploymentEnvironment;
   status?: Deployment["status"];
   limit?: number;
@@ -88,19 +102,20 @@ export async function listDeployments(filter?: {
   const logoOf = new Map(
     teamApps.map((p) => [p.id, logoSrc("app", p.id, p.logo)] as const),
   );
-  const appIds = filter?.appId
-    ? byId.has(filter.appId)
-      ? [filter.appId]
-      : []
+  const wanted = filter?.appIds ?? (filter?.appId ? [filter.appId] : null);
+  const appIds = wanted
+    ? wanted.filter((id) => byId.has(id))
     : teamApps.map((p) => p.id);
   if (appIds.length === 0) return [];
 
-  const base = getDb()
-    .select()
-    .from(deploymentsTable)
-    .where(inArray(deploymentsTable.appId, appIds))
-    .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq));
-  const rows = await base.limit(Math.min(filter?.limit ?? 200, 1000));
+  const rows = filter?.perApp
+    ? await newestPerApp(appIds, filter.perApp)
+    : await getDb()
+        .select()
+        .from(deploymentsTable)
+        .where(inArray(deploymentsTable.appId, appIds))
+        .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq))
+        .limit(Math.min(filter?.limit ?? 200, 1000));
 
   const serverIds = [
     ...new Set(
@@ -174,6 +189,25 @@ export async function listDeployments(filter?: {
         creatorUrl: gitProfileUrl(dep.creatorProvider, dep.creator, p?.repoUrl),
       };
     });
+}
+
+function newestPerApp(appIds: string[], n: number) {
+  const ranked = getDb()
+    .select({
+      id: deploymentsTable.id,
+      rank: sql<number>`row_number() over (partition by ${deploymentsTable.appId} order by ${deploymentsTable.createdAt} desc, ${deploymentsTable.seq} desc)`.as(
+        "rank",
+      ),
+    })
+    .from(deploymentsTable)
+    .where(inArray(deploymentsTable.appId, appIds))
+    .as("ranked");
+  return getDb()
+    .select(getTableColumns(deploymentsTable))
+    .from(deploymentsTable)
+    .innerJoin(ranked, eq(ranked.id, deploymentsTable.id))
+    .where(lte(ranked.rank, n))
+    .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq));
 }
 
 export async function getDeployment(id: string): Promise<
