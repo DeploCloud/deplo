@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 // cover: the installed app draws to the screen edge, and the tab bar keeps clear of the home indicator.
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: "#000000",
 };
 
 export default async function RootLayout({

@@ -24,7 +24,7 @@ const PALETTE = {
     mute: "#d4d4d8",
   },
   dark: {
-    bg: "#09090b",
+    bg: "#000000",
     side: "#0a0a0a",
     line: "#262626",
     soft: "#161616",
