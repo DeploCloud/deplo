@@ -2073,6 +2073,13 @@
       "when": 1796601226595,
       "tag": "0306_history_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 307,
+      "version": "7",
+      "when": 1796601500835,
+      "tag": "0307_backup_queue",
+      "breakpoints": true
     }
   ]
 }

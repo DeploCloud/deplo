@@ -10,6 +10,7 @@ import { backups as backupsTable } from "../../db/schema/control-plane/backups";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { seedBackup, seedS3 } from "../backup-test-helpers";
 import { asUser1, seedBase } from "./backups-test-helpers";
+import { spreadDailySchedule } from "../../schedule";
 import {
   createBackup,
   deleteBackup,
@@ -140,7 +141,7 @@ test("an unparseable cron is rejected, not stored - on create and on edit", asyn
       schedule: "",
       retentionCount: 7,
     });
-    assert.equal(dto.schedule, "0 3 * * *");
+    assert.equal(dto.schedule, spreadDailySchedule("db_1"));
   });
   const row = (
     await db.select().from(backupsTable).where(eq(backupsTable.id, "bkp_1"))

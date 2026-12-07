@@ -99,6 +99,10 @@ export const backups = pgTable(
     lastRunAt: isoTimestamptz("last_run_at"),
     lastStatus: text("last_status").notNull(),
     enabled: boolean("enabled").notNull(),
+    // The scheduler's queue, kept across a restart: due since then, waiting for its server's turn.
+    queuedAt: isoTimestamptz("queued_at"),
+    // Its next run is the second try of one that missed its pause.
+    secondTry: boolean("second_try").notNull().default(false),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
   (t) => [

@@ -20,7 +20,7 @@ import { recordActivity } from "../activity";
 import { requireAppCapability } from "../node-access";
 import { loadAppGraph, loadTeamApp } from "../app-graph-load";
 import {
-  DEFAULT_SCHEDULE,
+  spreadDailySchedule,
   backupTooFrequent,
   invalidScheduleMessage,
   isValidSchedule,
@@ -118,8 +118,8 @@ async function newestArtifactSizes(
   return out;
 }
 
-function normalizeSchedule(schedule: string): string {
-  const expr = (schedule || DEFAULT_SCHEDULE).trim();
+function normalizeSchedule(schedule: string, seed: string): string {
+  const expr = (schedule || spreadDailySchedule(seed)).trim();
   if (!isValidSchedule(expr)) throw new Error(invalidScheduleMessage(expr));
   if (backupTooFrequent(expr))
     throw new Error(
@@ -156,7 +156,10 @@ export async function createBackup(input: {
   const user = (await getCurrentUser())!;
   if (!input.name.trim()) throw new Error("Name is required");
   if (!input.destinationId) throw new Error("Select a destination");
-  const schedule = normalizeSchedule(input.schedule);
+  const schedule = normalizeSchedule(
+    input.schedule,
+    input.appId ?? input.databaseId ?? "",
+  );
   const timezone = normalizeTimezone(input.timezone);
 
   const targetKind: BackupTargetKind = input.targetKind ?? "database";
@@ -232,7 +235,7 @@ export async function updateBackup(
   const user = (await getCurrentUser())!;
   if (!input.name.trim()) throw new Error("Name is required");
   if (!input.destinationId) throw new Error("Select a destination");
-  const schedule = normalizeSchedule(input.schedule);
+  const schedule = normalizeSchedule(input.schedule, id);
   const timezone = normalizeTimezone(input.timezone);
 
   if (!(await destinationExists(input.destinationId, teamId)))

@@ -76,6 +76,13 @@ export const MAX_MONTH_DAY = 28;
 
 export const DEFAULT_SCHEDULE = "0 3 * * *";
 
+/** Daily around 03:00, the minute taken from `seed` so a fleet's backups do not all start at once. */
+export function spreadDailySchedule(seed: string): string {
+  let h = 0;
+  for (const c of seed) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
+  return `${h % 60} 3 * * *`;
+}
+
 export interface ScheduleParts {
   mode: ScheduleMode;
   hour: number;

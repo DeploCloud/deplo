@@ -45,7 +45,11 @@ import {
   type BackupTargetOption,
 } from "@/components/storage/target-combobox";
 import { gqlAction } from "@/lib/graphql-client";
-import { DEFAULT_SCHEDULE, isValidSchedule } from "@/lib/schedule";
+import {
+  DEFAULT_SCHEDULE,
+  isValidSchedule,
+  spreadDailySchedule,
+} from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 import type { DestinationOption } from "@/lib/data/destinations/dto";
 
@@ -127,7 +131,9 @@ export function CreateBackup({
   const [destinationId, setDestinationId] = React.useState<string>(
     destinations[0]?.id ?? "",
   );
-  const [schedule, setSchedule] = React.useState(DEFAULT_SCHEDULE);
+  const [schedule, setSchedule] = React.useState(() =>
+    spreadDailySchedule(services[0]?.id ?? databases[0]?.id ?? ""),
+  );
   const [timezone, setTimezone] = React.useState(browserTimezone);
   const [retention, setRetention] = React.useState(DEFAULT_RETENTION);
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   DEFAULT_SCHEDULE,
+  spreadDailySchedule,
   MAX_MONTH_DAY,
   DEFAULT_PARTS,
   SCHEDULE_OPTIONS,
@@ -229,4 +230,16 @@ test("the backup picker hides exactly what createBackup refuses", () => {
   assert.ok(!offered.includes("every-minute"));
   assert.ok(!offered.includes("every-5-minutes"));
   assert.ok(offered.includes("every-15-minutes"));
+});
+
+test("the default daily minute is spread by target, the same every time", () => {
+  const a = spreadDailySchedule("prj_web");
+  assert.equal(a, spreadDailySchedule("prj_web"));
+  assert.equal(partsFromCron(a)?.mode, "daily");
+  const minutes = new Set(
+    ["prj_a", "prj_b", "prj_c", "db_a", "db_b"].map(
+      (s) => partsFromCron(spreadDailySchedule(s))?.minute,
+    ),
+  );
+  assert.ok(minutes.size > 1);
 });

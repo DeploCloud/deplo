@@ -6,9 +6,12 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
-import { backupRuns as backupRunsTable } from "../db/schema/control-plane/backups";
+import {
+  backupRuns as backupRunsTable,
+  backups as backupsTable,
+} from "../db/schema/control-plane/backups";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { seedServer } from "../data/app-graph-test-helpers";
+import { seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import {
   seedBackup,
   seedDatabase,
@@ -83,9 +86,39 @@ const runsFor = (backupId: string) =>
 const NOW = new Date("2026-06-23T12:00:00Z");
 
 const tick = (now: Date) =>
-  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
-    scheduler.runSchedulerTick(now),
-  );
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, async () => {
+    await scheduler.runSchedulerTick(now);
+    await scheduler.__backupLanesIdle();
+  });
+
+function gatedAgent() {
+  const started: string[] = [];
+  let open!: () => void;
+  const gate = new Promise<void>((r) => (open = r));
+  __setAgentConnectorForTest(async (serverId) => {
+    const conn = {
+      hello: async () => ({
+        capabilities: [BACKUP_CAPABILITY, BACKUP_ENCRYPT_S3_CAPABILITY],
+      }),
+      async *backup() {
+        started.push(serverId);
+        await gate;
+        yield {
+          result: { ok: false, error: "boom", sizeBytes: 0, sha256: "" },
+        };
+      },
+      close: () => {},
+    };
+    return conn as unknown as AgentConnection;
+  });
+  return { started, open };
+}
+
+async function until(cond: () => boolean): Promise<void> {
+  for (let i = 0; i < 200 && !cond(); i++)
+    await new Promise((r) => setTimeout(r, 10));
+  assert.ok(cond(), "timed out");
+}
 
 test("a due, enabled schedule fires exactly once per tick", async () => {
   await seedDue("bkp_1");
@@ -273,4 +306,44 @@ test("a scheduled backup that missed its pause is tried once more later in the h
   assert.match((await said()).at(-1)!, /^Backup of .* failed a second time: /);
   await tick(at(30));
   assert.equal(missed, 2, "no third try");
+});
+
+test("backups run side by side across servers, one at a time on each", async (t) => {
+  t.after(() => __setAgentConnectorForTest());
+  await seedServer(db, "srv_2");
+  await seedDatabase(db, { id: "db_y", name: "y" });
+  await seedDatabase(db, { id: "db_z", name: "z", serverId: "srv_2" });
+  await seedDue("bkp_x");
+  await seedDue("bkp_y", { databaseId: "db_y" });
+  await seedDue("bkp_z", { databaseId: "db_z" });
+  const agent = gatedAgent();
+
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    scheduler.runSchedulerTick(NOW),
+  );
+  await until(() => agent.started.length === 2);
+  assert.deepEqual([...agent.started].sort(), [SERVER_1, "srv_2"]);
+  agent.open();
+  await scheduler.__backupLanesIdle();
+
+  assert.equal(agent.started.length, 3);
+  for (const id of ["bkp_x", "bkp_y", "bkp_z"])
+    assert.equal((await runsFor(id)).length, 1, id);
+});
+
+test("a due backup still waiting when Deplo restarts runs after it", async () => {
+  await seedDue("bkp_1", { schedule: "0 3 * * *" });
+  await db
+    .update(backupsTable)
+    .set({ queuedAt: new Date(NOW.getTime() - 3 * 60 * 60_000).toISOString() })
+    .where(eq(backupsTable.id, "bkp_1"));
+
+  await tick(NOW);
+
+  assert.equal((await runsFor("bkp_1")).length, 1);
+  const [row] = await db
+    .select({ queuedAt: backupsTable.queuedAt })
+    .from(backupsTable)
+    .where(eq(backupsTable.id, "bkp_1"));
+  assert.equal(row!.queuedAt, null);
 });

@@ -3,10 +3,12 @@ import "server-only";
 import { hostname } from "node:os";
 import { randomBytes } from "node:crypto";
 
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { backups as backupsTable } from "../db/schema/control-plane/backups";
+import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { assembleBackup } from "../data/backup-rows";
 import type { Backup } from "../types/backup";
 import { sweepOrphanedBackupArtifacts } from "../data/backups/orphan-sweep";
@@ -44,8 +46,8 @@ interface SchedulerState {
   ticking: boolean;
   lastTickAt: Date | null;
   lastOrphanSweepAt: number;
-  /** Schedules whose run missed its pause: when its second try runs, or null for its next scheduled run. */
-  pauseRetries: Map<string, number | null>;
+  /** One backup at a time per server, keyed by the server its target runs on. */
+  lanes: Map<string, Promise<void>>;
 }
 
 const STATE_KEY = Symbol.for("deplo.backup.scheduler");
@@ -58,9 +60,9 @@ const state: SchedulerState = (g[STATE_KEY] ??= {
   ticking: false,
   lastTickAt: null,
   lastOrphanSweepAt: 0,
-  pauseRetries: new Map(),
+  lanes: new Map(),
 });
-state.pauseRetries ??= new Map();
+state.lanes ??= new Map();
 
 export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
   if (await instanceFrozen()) return;
@@ -88,7 +90,7 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
       .from(backupsTable)
       .where(eq(backupsTable.enabled, true));
     const enabled = new Map(enabledRows.map((r) => [r.id, assembleBackup(r)]));
-    const due: { backup: Backup; firedFor: string | null }[] = [];
+    const due: { backup: Backup; firedFor: string }[] = [];
     for (const b of enabled.values()) {
       if (!b.schedule) continue;
       let fireAt: Date | undefined;
@@ -109,31 +111,22 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
       due.push({ backup: b, firedFor });
     }
 
-    for (const [id, at] of state.pauseRetries) {
-      const b = enabled.get(id);
-      if (!b) state.pauseRetries.delete(id);
-      else if (
-        at !== null &&
-        at <= now.getTime() &&
-        !due.some((d) => d.backup.id === id)
-      )
-        due.push({ backup: b, firedFor: null });
-    }
-    for (const { backup: b, firedFor } of due) {
-      if (!(await acquireLease(BACKUP_SCHEDULER_LEASE, state.owner))) break;
-      if (firedFor)
-        state.lastFired.set(b.id, { key: firedFor, at: now.getTime() });
-      const secondTry = state.pauseRetries.has(b.id);
-      state.pauseRetries.delete(b.id);
-      try {
-        if ((await runScheduledBackup(b, { secondTry })) && !secondTry)
-          state.pauseRetries.set(b.id, pauseRetryAt(b, now));
-      } catch (e) {
-        console.warn(
-          `[backups] scheduled backup ${b.id} errored: ${e instanceof Error ? e.message : String(e)}`,
+    for (const { backup: b, firedFor } of due)
+      state.lastFired.set(b.id, { key: firedFor, at: now.getTime() });
+    if (due.length > 0)
+      await getDb()
+        .update(backupsTable)
+        .set({ queuedAt: now.toISOString() })
+        .where(
+          and(
+            inArray(
+              backupsTable.id,
+              due.map((d) => d.backup.id),
+            ),
+            isNull(backupsTable.queuedAt),
+          ),
         );
-      }
-    }
+    await drainQueue(now);
 
     for (const [id, seen] of state.lastFired) {
       if (now.getTime() - seen.at > LEASE_STALE_MS) state.lastFired.delete(id);
@@ -157,6 +150,75 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
   } finally {
     state.lastTickAt = now;
     state.ticking = false;
+  }
+}
+
+// Due backups wait in the table, so a restart or a long run on one server loses none of them.
+async function drainQueue(now: Date): Promise<void> {
+  if ((await instanceFrozen()) || (await schedulesPaused())) return;
+  if (!(await acquireLease(BACKUP_SCHEDULER_LEASE, state.owner, now))) return;
+  const rows = await getDb()
+    .select({
+      backup: backupsTable,
+      serverId: sql<
+        string | null
+      >`coalesce(${appsTable.serverId}, ${databasesTable.serverId})`,
+    })
+    .from(backupsTable)
+    .leftJoin(appsTable, eq(appsTable.id, backupsTable.appId))
+    .leftJoin(databasesTable, eq(databasesTable.id, backupsTable.databaseId))
+    .where(
+      and(
+        eq(backupsTable.enabled, true),
+        lte(backupsTable.queuedAt, now.toISOString()),
+      ),
+    )
+    .orderBy(backupsTable.queuedAt);
+  for (const r of rows) {
+    const lane = r.serverId ?? "";
+    if (state.lanes.has(lane)) continue;
+    state.lanes.set(
+      lane,
+      runLane(lane, assembleBackup(r.backup), r.backup.secondTry, now),
+    );
+  }
+}
+
+async function runLane(
+  lane: string,
+  b: Backup,
+  secondTry: boolean,
+  now: Date,
+): Promise<void> {
+  try {
+    const [claimed] = await getDb()
+      .update(backupsTable)
+      .set({ queuedAt: null })
+      .where(and(eq(backupsTable.id, b.id), isNotNull(backupsTable.queuedAt)))
+      .returning({ id: backupsTable.id });
+    if (!claimed) return;
+    const retry =
+      (await runScheduledBackup(b, { secondTry })) && !secondTry
+        ? pauseRetryAt(b, now)
+        : undefined;
+    await getDb()
+      .update(backupsTable)
+      .set({
+        secondTry: retry !== undefined,
+        ...(retry ? { queuedAt: new Date(retry).toISOString() } : {}),
+      })
+      .where(eq(backupsTable.id, b.id));
+  } catch (e) {
+    console.warn(
+      `[backups] scheduled backup ${b.id} errored: ${e instanceof Error ? e.message : String(e)}`,
+    );
+  } finally {
+    state.lanes.delete(lane);
+    await drainQueue(now).catch((e) =>
+      console.warn(
+        `[backups] queue drain failed: ${e instanceof Error ? e.message : String(e)}`,
+      ),
+    );
   }
 }
 
@@ -188,8 +250,12 @@ export async function __stopBackupScheduler(): Promise<void> {
   state.timer = null;
   state.started = false;
   state.ticking = false;
+  await __backupLanesIdle();
   state.lastFired.clear();
-  state.pauseRetries.clear();
   state.lastTickAt = null;
   await releaseLease(BACKUP_SCHEDULER_LEASE, state.owner);
+}
+
+export async function __backupLanesIdle(): Promise<void> {
+  while (state.lanes.size > 0) await Promise.all(state.lanes.values());
 }
