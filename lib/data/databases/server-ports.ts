@@ -1,7 +1,11 @@
 import "server-only";
 
 import { listServersForTeam, canHostWorkloads } from "../servers/roster";
-import { requireActiveTeamId, canExposePorts } from "../../membership";
+import {
+  requireActiveTeamId,
+  requireCapability,
+  canExposePorts,
+} from "../../membership";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
 import { MAX_PORT } from "../../databases/ports";
@@ -101,7 +105,7 @@ export async function hostPortsInUse(
 export async function generateAvailableDbPort(input: {
   serverId?: string;
 }): Promise<number> {
-  const teamId = await requireActiveTeamId();
+  const { teamId } = await requireCapability("create_databases");
   if (!(await canExposePorts()))
     throw new Error("You don't have permission to publish ports");
   const server = await resolveTeamServer(teamId, input.serverId);

@@ -4689,7 +4689,7 @@ type Mutation {
   removeDestinationOffServer(deleteArtifacts: Boolean, id: ID!, serverId: ID!): Boolean
 
   """
-  Disconnect a domain from automatic DNS: its token is forgotten and its Cloudflare Tunnel connectors stop. Its tunnels and records stay, so connecting the same domain again serves them at once. Returns what Deplo could not stop, or null.
+  Disconnect a domain from automatic DNS: its token is forgotten and its Cloudflare Tunnel connectors stop. Its tunnels and records stay, so connecting the same domain again serves them at once. Returns what Deplo could not stop, or null. Only the person who connected it.
   """
   removeDnsProvider(id: ID!): String
 
@@ -4957,7 +4957,7 @@ type Mutation {
   runDatabaseBackup(databaseId: ID!, destinationId: ID!): Boolean
 
   """
-  Connect a domain for automatic DNS in the given teams, or replace the token of one the caller already connected.
+  Connect a domain for automatic DNS in the given teams, or replace the token of one the caller already connected. Needs Manage domains in every team named.
   """
   saveDnsProvider(apiToken: String!, provider: DnsProviderKind!, shared: Boolean!, teamIds: [ID!]!, zone: String!): DnsProvider
 
@@ -5409,7 +5409,7 @@ type Mutation {
   ): DeploUpdateStarted
 
   """
-  Change which teams may use a connected domain, who in them, and, when `apiToken` is given, the API token it uses.
+  Change which teams may use a connected domain, who in them, and, when `apiToken` is given, the API token it uses. Only the person who connected it; a team added needs Manage domains there.
   """
   updateDnsProvider(apiToken: String, id: ID!, shared: Boolean!, teamIds: [ID!]!): DnsProvider
 

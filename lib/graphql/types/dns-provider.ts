@@ -116,7 +116,8 @@ builder.mutationFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Connect a domain for automatic DNS in the given teams, or replace the " +
-      "token of one the caller already connected.",
+      "token of one the caller already connected. Needs Manage domains in " +
+      "every team named.",
     args: {
       provider: t.arg({ type: DnsProviderKindEnum, required: true }),
       zone: t.arg.string({ required: true }),
@@ -131,7 +132,8 @@ builder.mutationFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Change which teams may use a connected domain, who in them, and, when " +
-      "`apiToken` is given, the API token it uses.",
+      "`apiToken` is given, the API token it uses. Only the person who " +
+      "connected it; a team added needs Manage domains there.",
     args: {
       id: t.arg.id({ required: true }),
       teamIds: t.arg.idList({ required: true }),
@@ -148,7 +150,7 @@ builder.mutationFields((t) => ({
       "Disconnect a domain from automatic DNS: its token is forgotten and its " +
       "Cloudflare Tunnel connectors stop. Its tunnels and records stay, so " +
       "connecting the same domain again serves them at once. Returns what Deplo " +
-      "could not stop, or null.",
+      "could not stop, or null. Only the person who connected it.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => removeDnsProvider(id),
   }),

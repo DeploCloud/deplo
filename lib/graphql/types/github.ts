@@ -5,7 +5,7 @@ import {
   type GithubAppDTO,
   type GithubInstallationDTO,
 } from "@/lib/data/github";
-import { assertUser } from "@/lib/auth/current-user";
+import { requireCapability } from "@/lib/membership";
 import {
   resolveManifestBaseUrl,
   PUBLIC_URL_PLACEHOLDER,
@@ -96,7 +96,7 @@ builder.mutationFields((t) => ({
       }),
     },
     resolve: async (_r, { org, returnTo }): Promise<GithubConnectStart> => {
-      const user = await assertUser();
+      const { userId } = await requireCapability("manage_git");
       const base = resolveManifestBaseUrl();
       if (base === PUBLIC_URL_PLACEHOLDER) {
         throw new Error(
@@ -106,7 +106,7 @@ builder.mutationFields((t) => ({
       return {
         actionUrl: manifestCreateUrl(org ?? undefined),
         manifest: JSON.stringify(buildManifest(base)),
-        state: signConnectState(user.id, returnTo),
+        state: signConnectState(userId, returnTo),
       };
     },
   }),
