@@ -14,6 +14,7 @@ import {
 } from "@/components/monitoring/disk-slices";
 import type { DatabaseType } from "@/lib/types/database";
 import { cn, friendlyBytes } from "@/lib/utils";
+import { DocsLink } from "@/components/ui/docs-link";
 
 const QUERY = /* GraphQL */ `
   query MonitoringDiskUsage($serverId: ID!) {
@@ -41,8 +42,12 @@ type Usage = {
 };
 
 const POLL_MS = 60_000;
-const SUB: Partial<Record<DiskSlice["kind"], string>> = {
-  cleanable: "Old images and build cache",
+const SUB: Partial<Record<DiskSlice["kind"], React.ReactNode>> = {
+  cleanable: (
+    <>
+      Old images and build cache. <DocsLink topic="servers.cleanup" />
+    </>
+  ),
   system: "Deplo, the operating system and what apps run on",
 };
 

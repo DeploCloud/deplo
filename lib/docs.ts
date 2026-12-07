@@ -17,6 +17,7 @@ export const DOCS = {
   "deploy.dockerImage": "guides/deploy/docker-image",
   "deploy.fromTemplate": "guides/deploy/from-template",
   "deploy.button": "guides/deploy/deploy-button",
+  "deploy.upload": "guides/deploy/upload-code",
 
   "security.updates": "guides/observability/security-updates",
   "security.updatesPrivacy":
@@ -66,6 +67,7 @@ export const DOCS = {
   "domains.security":
     "guides/networking/domains-and-https#security-headers-and-cors",
   "domains.noDomainYet": "getting-started/add-a-domain#no-domain-yet",
+  "domains.basicAuth": "guides/networking/domains-and-https#http-basic-auth",
   "certificates.custom": "operations/panel-address-and-certificates",
   "certificates.customInstall":
     "operations/panel-address-and-certificates#add-a-certificate",
@@ -179,6 +181,8 @@ export const DOCS = {
   "servers.readiness": "operations/servers/add-a-server#check-readiness",
   "servers.teams": "operations/servers/add-a-server#let-teams-use-it",
   "servers.remove": "operations/remove-a-server-or-uninstall",
+  "servers.cleanup": "operations/servers/cleanup",
+  "servers.requirements": "reference/server-requirements",
   "servers.maintenance": "operations/servers/settings#server-actions",
   "servers.advanced": "operations/servers/settings#server-actions",
   "servers.generatedAddresses":

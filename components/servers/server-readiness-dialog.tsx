@@ -28,6 +28,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import { DocsLink } from "@/components/ui/docs-link";
+import type { DocsTopic } from "@/lib/docs";
 
 type ReadinessSeverity = "pass" | "info" | "warn" | "fail" | "skip";
 type ReadinessGroup =
@@ -177,6 +178,12 @@ const GROUP_INFO: Partial<Record<ReadinessGroup, string>> = {
     "Supported means this server's agent knows how to run the build method. The images and binaries it needs are fetched on the first build that uses it - Deplo cannot check from here that they are already on the host.",
 };
 
+const GROUP_DOCS: Partial<Record<ReadinessGroup, DocsTopic>> = {
+  routing: "servers.requirements",
+  capacity: "servers.requirements",
+  build: "servers.readiness",
+};
+
 export function ServerReadinessDialog({
   serverId,
   serverName,
@@ -311,7 +318,7 @@ export function ServerReadinessDialog({
                           {GROUP_LABELS[g]}
                         </h4>
                         {info ? (
-                          <InfoTip content={info} docs="servers.readiness" />
+                          <InfoTip content={info} docs={GROUP_DOCS[g]} />
                         ) : null}
                       </div>
                       <ul className="space-y-1.5">

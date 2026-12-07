@@ -8,6 +8,7 @@ import { UploadGraphic } from "@/components/apps/upload-graphic";
 import { cn, formatBytes, timeAgo } from "@/lib/utils";
 import { MAX_UPLOAD_BYTES, ACCEPT_ATTR } from "@/lib/deploy/upload-shared";
 import { validateArchive, uploadArchive } from "@/lib/deploy/upload-client";
+import { DocsLink } from "@/components/ui/docs-link";
 
 export interface CurrentUpload {
   filename: string;
@@ -151,6 +152,11 @@ export function UploadInput({
           </>
         )}
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        Deplo builds it the same way as a repository.{" "}
+        <DocsLink topic="deploy.upload" />
+      </p>
 
       <input
         ref={inputRef}

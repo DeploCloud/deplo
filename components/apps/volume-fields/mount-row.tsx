@@ -324,6 +324,7 @@ export function MountRow({
                 <FieldLabel
                   className="text-xs"
                   info="When something else mounts a disk or a folder inside this one, this app never notices it by default."
+                  docs="storage.overview"
                 >
                   What if something is mounted inside this folder?
                 </FieldLabel>
@@ -362,6 +363,7 @@ export function MountRow({
                 htmlFor={readOnlyId}
                 className="cursor-pointer text-xs font-normal"
                 info="The app can read this data but never write to it. Handy for a config file you want to stay exactly as you wrote it."
+                docs="storage.overview"
               >
                 Let the app read but not change it (ro)
               </FieldLabel>

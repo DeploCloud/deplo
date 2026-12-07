@@ -23,7 +23,7 @@ export default async function AppAccessSettingsPage(
       <SettingsSection
         icon={ShieldCheck}
         title="Access"
-        docs="domains.overview"
+        docs="domains.basicAuth"
       />
       <CapabilityFieldset cap="manage_basic_auth">
         <PendingCreateProvider count={basicAuthUsers.length}>

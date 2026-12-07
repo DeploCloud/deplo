@@ -101,6 +101,7 @@ export function HealthCheckForm({
                 <div className="grid gap-2">
                   <FieldLabel
                     htmlFor="health-check-path"
+                    docs="health.overview"
                     info="The path Deplo asks for. Anything under 400 is healthy."
                   >
                     Path
@@ -116,6 +117,7 @@ export function HealthCheckForm({
                 <div className="grid gap-2">
                   <FieldLabel
                     htmlFor="health-check-port"
+                    docs="health.overview"
                     info="The port inside the container. Leave it empty to use the app's own port."
                   >
                     Port
@@ -133,6 +135,7 @@ export function HealthCheckForm({
               <div className="grid gap-2 sm:col-span-2">
                 <FieldLabel
                   htmlFor="health-check-command"
+                  docs="health.overview"
                   info="Runs through a shell, so a pipe or a fallback works. Exit 0 means healthy."
                 >
                   Command
@@ -170,7 +173,11 @@ export function HealthCheckForm({
               ] as const
             ).map(([key, label, info]) => (
               <div key={key} className="grid gap-2">
-                <FieldLabel htmlFor={`health-check-${key}`} info={info}>
+                <FieldLabel
+                  htmlFor={`health-check-${key}`}
+                  info={info}
+                  docs="health.overview"
+                >
                   {label}
                 </FieldLabel>
                 <Input
