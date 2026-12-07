@@ -40,7 +40,7 @@ export function CleanupNowButton({
   }
 
   return (
-    <SimpleTooltip content="Deplo already does this every night, and as soon as the disk gets full. Run it now to free space right away.">
+    <SimpleTooltip content="Deplo does this every night and when the disk fills up. It removes every unused image and build cache on this server, Deplo's or not.">
       <button
         type="button"
         onClick={run}
