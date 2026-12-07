@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { pageArgs } from "../paging";
 import {
   countBackupArtifacts,
   deleteBackupRun,
@@ -154,15 +155,18 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     description:
       "Recorded backup runs for one target (an app OR a database), " +
-      "newest first. Pass exactly one of appId / databaseId.",
+      "newest first. Pass exactly one of appId / databaseId. Without `limit`, every run.",
     args: {
       appId: t.arg.id({ required: false }),
       databaseId: t.arg.id({ required: false }),
+      ...pageArgs,
     },
-    resolve: (_r, { appId, databaseId }) =>
+    resolve: (_r, { appId, databaseId, limit, offset }) =>
       listBackupRuns({
         appId: appId ?? undefined,
         databaseId: databaseId ?? undefined,
+        limit: limit ?? undefined,
+        offset: offset ?? undefined,
       }),
   }),
   backupArtifactCount: t.int({

@@ -15,6 +15,8 @@ import type { Backup, BackupRun, BackupRunStatus } from "../../types/backup";
 export async function listBackupRuns(filter: {
   appId?: string;
   databaseId?: string;
+  limit?: number;
+  offset?: number;
 }): Promise<BackupRun[]> {
   const teamId = await requireActiveTeamId();
   if (
@@ -30,12 +32,16 @@ export async function listBackupRuns(filter: {
       ? eq(backupRunsTable.databaseId, filter.databaseId)
       : null;
   if (!targetWhere) return [];
-  const rows = await getDb()
+  let q = getDb()
     .select()
     .from(backupRunsTable)
     .where(and(eq(backupRunsTable.teamId, teamId), targetWhere))
-    .orderBy(desc(backupRunsTable.startedAt), desc(backupRunsTable.seq));
-  return rows.map(assembleBackupRun);
+    .orderBy(desc(backupRunsTable.startedAt), desc(backupRunsTable.seq))
+    .$dynamic();
+  if (filter.limit != null)
+    q = q.limit(Math.min(Math.max(filter.limit, 1), 1000));
+  if (filter.offset) q = q.offset(Math.max(filter.offset, 0));
+  return (await q).map(assembleBackupRun);
 }
 
 export interface DatabaseBackupSummary {

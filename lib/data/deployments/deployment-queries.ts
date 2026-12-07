@@ -48,6 +48,7 @@ export async function listDeployments(filter?: {
   environment?: DeploymentEnvironment;
   status?: Deployment["status"];
   limit?: number;
+  offset?: number;
 }): Promise<
   (Deployment & {
     serviceName: string;
@@ -108,6 +109,8 @@ export async function listDeployments(filter?: {
     : teamApps.map((p) => p.id);
   if (appIds.length === 0) return [];
 
+  // Pages run over the newest 1000, so the rollback marks still see the live build.
+  const offset = Math.max(filter?.offset ?? 0, 0);
   const rows = filter?.perApp
     ? await newestPerApp(appIds, filter.perApp)
     : await getDb()
@@ -115,7 +118,7 @@ export async function listDeployments(filter?: {
         .from(deploymentsTable)
         .where(inArray(deploymentsTable.appId, appIds))
         .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq))
-        .limit(Math.min(filter?.limit ?? 200, 1000));
+        .limit(Math.min(offset + Math.max(filter?.limit ?? 200, 1), 1000));
 
   const serverIds = [
     ...new Set(
@@ -160,6 +163,7 @@ export async function listDeployments(filter?: {
         !filter?.environment || dep.environment === filter.environment,
     )
     .filter(({ dep }) => !filter?.status || dep.status === filter.status)
+    .slice(offset)
     .map(({ dep, rowServerId }) => {
       const p = byId.get(dep.appId);
       const serverId = rowServerId ?? p?.serverId ?? null;

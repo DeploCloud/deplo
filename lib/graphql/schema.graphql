@@ -5965,9 +5965,18 @@ type Query {
   backupDestinations: [BackupDestination!]
 
   """
-  Recorded backup runs for one target (an app OR a database), newest first. Pass exactly one of appId / databaseId.
+  Recorded backup runs for one target (an app OR a database), newest first. Pass exactly one of appId / databaseId. Without `limit`, every run.
   """
-  backupRuns(appId: ID, databaseId: ID): [BackupRun!]
+  backupRuns(
+    appId: ID
+    databaseId: ID
+
+    """Rows to return, 1 to 1000. Without it, the field says its default."""
+    limit: Int
+
+    """Rows to skip before the first one returned. Default 0."""
+    offset: Int
+  ): [BackupRun!]
 
   """All backup schedules in the active team, newest first."""
   backupSchedules: [BackupSchedule!]
@@ -6079,9 +6088,29 @@ type Query {
   """
   Every update of Deplo in the last 90 days, newest first: who or what started it and how it ended.
   """
-  deploUpdateLog: [DeploUpdateLogEntry!]
+  deploUpdateLog(
+    """Rows to return, 1 to 1000. Without it, the field says its default."""
+    limit: Int
+
+    """Rows to skip before the first one returned. Default 0."""
+    offset: Int
+  ): [DeploUpdateLogEntry!]
   deployment(id: ID!): Deployment
-  deployments(appId: ID, environment: DeploymentEnvironment, status: DeploymentStatus): [Deployment!]
+
+  """
+  Deployments in the active team, newest first: 200 without `limit`, and pages reach back over the newest 1000.
+  """
+  deployments(
+    appId: ID
+    environment: DeploymentEnvironment
+
+    """Rows to return, 1 to 1000. Without it, the field says its default."""
+    limit: Int
+
+    """Rows to skip before the first one returned. Default 0."""
+    offset: Int
+    status: DeploymentStatus
+  ): [Deployment!]
 
   """
   What deleting this destination would destroy. Read by the confirm dialog, so it can name the schedules and restore points instead of saying backups will 'stop running'.
@@ -6238,7 +6267,13 @@ type Query {
   me: Viewer
 
   """Members of the active team, oldest first."""
-  members: [Member!]
+  members(
+    """Rows to return, 1 to 1000. Without it, the field says its default."""
+    limit: Int
+
+    """Rows to skip before the first one returned. Default 0."""
+    offset: Int
+  ): [Member!]
 
   """
   The active team as another Deplo reads it to migrate it: projects, apps, databases, variables, domains, schedules and the volumes that hold their data - secret values DECRYPTED. Needs `reveal_secrets` over the whole team, and every read is recorded in Activity. Versioned (`version`); the shape is lib/migration/deplo/export-shape.ts.

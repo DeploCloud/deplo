@@ -18,6 +18,7 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../../../data/app-graph-test-helpers";
 import { runWithIdentity } from "../../../auth/request-context";
+import { listDeployments } from "../../../data/deployments/deployment-queries";
 import { getCurrentUser } from "../../../auth/current-user";
 import { reachableCapabilities } from "../../../membership";
 import { schema } from "../../schema";
@@ -90,4 +91,20 @@ test("every App's deployments come from one read, newest first", async () => {
   } finally {
     pg.query = query;
   }
+});
+
+test("the deployments list pages newest first", async () => {
+  await seedApp(db, { id: "prj_1" });
+  for (const n of [1, 2, 3])
+    await seedDeployment(db, {
+      id: `dep_${n}`,
+      appId: "prj_1",
+      createdAt: at(n),
+    });
+  const ids = (page: { limit?: number; offset?: number }) =>
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, async () =>
+      (await listDeployments(page)).map((d) => d.id),
+    );
+  assert.deepEqual(await ids({ limit: 2 }), ["dep_3", "dep_2"]);
+  assert.deepEqual(await ids({ limit: 2, offset: 2 }), ["dep_1"]);
 });

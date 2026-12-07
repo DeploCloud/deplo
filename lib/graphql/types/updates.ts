@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { pageArgs, pageOf } from "../paging";
 import { AgentUpdateRef } from "./server/server-ref";
 import {
   strandedByPanelUpdate,
@@ -505,7 +506,8 @@ builder.queryFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Every update of Deplo in the last 90 days, newest first: who or what started it and how it ended.",
-    resolve: () => listUpdateLog(),
+    args: pageArgs,
+    resolve: async (_r, a) => pageOf(await listUpdateLog(), a),
   }),
   fleetAgents: t.field({
     type: FleetAgentsRef,

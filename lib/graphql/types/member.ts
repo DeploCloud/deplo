@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { pageArgs, pageOf } from "../paging";
 import { MemberRankEnum, CapabilityEnum } from "./enums";
 import { addExistingMember, updateMember } from "@/lib/data/members/assignment";
 import {
@@ -364,7 +365,8 @@ builder.queryFields((t) => ({
     type: [MemberRef],
     authScopes: { loggedIn: true },
     description: "Members of the active team, oldest first.",
-    resolve: () => listMembers(),
+    args: pageArgs,
+    resolve: async (_r, a) => pageOf(await listMembers(), a),
   }),
   searchUsers: t.field({
     type: [UserSearchResultRef],

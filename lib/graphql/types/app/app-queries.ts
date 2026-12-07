@@ -1,4 +1,5 @@
 import { builder } from "../../builder";
+import { pageArgs } from "../../paging";
 import {
   BuildMethodChoiceEnum,
   DeploymentStatusEnum,
@@ -314,16 +315,21 @@ builder.queryFields((t) => ({
   deployments: t.field({
     type: [DeploymentRef],
     authScopes: { loggedIn: true },
+    description:
+      "Deployments in the active team, newest first: 200 without `limit`, and pages reach back over the newest 1000.",
     args: {
       appId: t.arg.id({ required: false }),
       environment: t.arg({ type: DeploymentEnvironmentEnum, required: false }),
       status: t.arg({ type: DeploymentStatusEnum, required: false }),
+      ...pageArgs,
     },
     resolve: (_r, args) =>
       listDeployments({
         appId: args.appId ?? undefined,
         environment: args.environment ?? undefined,
         status: args.status ?? undefined,
+        limit: args.limit ?? undefined,
+        offset: args.offset ?? undefined,
       }),
   }),
   deployment: t.field({
