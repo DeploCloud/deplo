@@ -129,7 +129,7 @@ export function LiveLogs({
             description={
               unreachable
                 ? "Can't reach the server this app runs on, so there's nothing to stream."
-                : "This app has no container on its server yet, so there's nothing to stream."
+                : "This app is not on its server yet, so there's nothing to stream."
             }
             action={
               depId ? (
@@ -185,7 +185,7 @@ function StartAfterLoopButton({ appId }: { appId: string }) {
             { id: appId },
           );
           if (res.ok) {
-            toast.success("Container started");
+            toast.success("App started");
             router.refresh();
           } else toast.error(res.error);
         })
@@ -209,7 +209,7 @@ export function runtimeNotice(
       tone: "error",
       icon: RotateCw,
       short: "Stopped",
-      title: `Deplo stopped this container after ${RESTART_LOOP_THRESHOLD} restarts`,
+      title: `Deplo stopped this app after ${RESTART_LOOP_THRESHOLD} restarts`,
       body: `It crashed ${RESTART_LOOP_THRESHOLD} times in half an hour, so Deplo stopped retrying. The error that kills it is in the output below.`,
       action: guard.action,
     };
@@ -219,8 +219,8 @@ export function runtimeNotice(
     return {
       tone: "error",
       icon: CircleAlert,
-      short: "No container",
-      title: `${runtime.missing.join(", ")} has no container on the host`,
+      short: "Missing",
+      title: `${runtime.missing.join(", ")} is missing from the server`,
       body: "The rest of the stack is up, but this service was never created (or was removed), so it has no logs of its own. Redeploy the app to bring it back.",
     };
   }
@@ -236,9 +236,9 @@ export function runtimeNotice(
       short: restarts > 0 ? `${restarts} restarts` : "Restart loop",
       title:
         restarts > 0
-          ? `This container is in a restart loop (${restarts} restarts)`
-          : "This container is in a restart loop",
-      body: "Docker starts it, it dies, and Docker starts it again. The output below is its live log across those restarts: the error that kills it is in there.",
+          ? `This app keeps crashing (${restarts} restarts)`
+          : "This app keeps crashing",
+      body: "It starts, stops, and starts again. The output below is its live log across those restarts: the error that stops it is in there.",
     };
   }
   if (runtime.unhealthy > 0) {
@@ -246,8 +246,8 @@ export function runtimeNotice(
       tone: "warn",
       icon: CircleAlert,
       short: "Unhealthy",
-      title: "This container is running but failing its healthcheck",
-      body: "The process is up and Docker's healthcheck says it is not working. The output below is live, so whatever the check is failing on should be in it.",
+      title: "This app is running but failing its health check",
+      body: "The app is up and its health check says it is not working. The output below is live, so whatever the check is failing on should be in it.",
     };
   }
   if (runtime.running === 0) {
@@ -255,8 +255,8 @@ export function runtimeNotice(
       tone: "error",
       icon: CircleAlert,
       short: "Not running",
-      title: "This container is not running",
-      body: "The app is deployed but nothing is up on the host. Below is the output the container produced before it stopped.",
+      title: "This app is not running",
+      body: "The app is deployed but nothing is up on its server. Below is the output it produced before it stopped.",
     };
   }
   if (runtime.running < runtime.total) {
@@ -264,8 +264,8 @@ export function runtimeNotice(
       tone: "warn",
       icon: CircleAlert,
       short: `${runtime.running}/${runtime.total} up`,
-      title: `Only ${runtime.running} of ${runtime.total} containers are running`,
-      body: "Part of this stack is down. Switch containers with the picker in the toolbar to read the one that stopped.",
+      title: `Only ${runtime.running} of ${runtime.total} parts are running`,
+      body: "Part of this stack is down. Switch with the picker in the toolbar to read the one that stopped.",
     };
   }
   return null;

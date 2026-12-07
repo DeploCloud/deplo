@@ -172,7 +172,7 @@ export function DatabaseNameAndEngine({ f }: { f: DatabaseFields }) {
         </div>
         <div className="space-y-2">
           <FieldLabel
-            info="Any published Docker Hub tag works - suggestions load as you type. Pick the version your app targets."
+            info="Any published version works - suggestions load as you type. Pick the version your app targets."
             docs="databases.engine"
           >
             Version

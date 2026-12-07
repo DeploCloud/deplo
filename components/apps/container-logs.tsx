@@ -61,8 +61,8 @@ type Status = "connecting" | "live" | "reattaching" | "ended" | "error";
 
 const FAILURE_TEXT: Record<string, string> = {
   unreachable: `This server is offline. ${LINK_OFFLINE_MESSAGE}`,
-  "not-found": "That container no longer exists on the host.",
-  denied: "That container does not belong to this app.",
+  "not-found": "That part of the app no longer exists on its server.",
+  denied: "That log does not belong to this app.",
   forbidden: "You no longer have access to these logs.",
   failed: "The log stream failed.",
 };
@@ -627,15 +627,15 @@ export function ContainerLogs({
 
         {status === "reattaching" ? (
           <p className="mt-1 text-[11px] text-[var(--warning)]">
-            The container exited - waiting for docker to restart it, then
-            picking the stream back up.
+            The app stopped - waiting for it to start again, then picking the
+            stream back up.
           </p>
         ) : null}
 
         {(status === "live" || busy) && output === "" && !failure ? (
           <p className="mt-1 text-[11px] text-zinc-500">
-            No output yet - new log lines will appear here as the container
-            emits them.
+            No output yet - new log lines will appear here as the app writes
+            them.
           </p>
         ) : null}
 
@@ -649,8 +649,8 @@ export function ContainerLogs({
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
             <PlugZap className="size-5 text-zinc-500" />
             <p className="max-w-100 text-[11px] text-zinc-500">
-              The log stream could not be opened. The container may be gone, or
-              its server unreachable. Use Reconnect to try again.
+              The log stream could not be opened. The app may be gone, or its
+              server unreachable. Use Reconnect to try again.
             </p>
           </div>
         ) : null}

@@ -84,7 +84,7 @@ export function appNav(slug: string, f: AppNavFlags): NavSection[] {
       label: "Console",
       href: `${base}/console`,
       icon: SquareTerminal,
-      tooltip: "Container console",
+      tooltip: "Console",
       requires: "open_app_console",
     }),
     {

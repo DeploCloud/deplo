@@ -80,15 +80,9 @@ export function useAppLifecycle(appId: string, serverStatus: AppStatus) {
     pending,
     canControl,
     start: () =>
-      act(
-        `mutation($id: ID!) { startApp(id: $id) { id } }`,
-        "Container started",
-      ),
+      act(`mutation($id: ID!) { startApp(id: $id) { id } }`, "App started"),
     stop: () =>
-      act(
-        `mutation($id: ID!) { stopApp(id: $id) { id } }`,
-        "Container stopped",
-      ),
+      act(`mutation($id: ID!) { stopApp(id: $id) { id } }`, "App stopped"),
     reload,
   };
 }
@@ -127,9 +121,9 @@ export function AppLifecycleButtons({
         tip="A backup is being restored into this app"
       />
     ) : state === "starting" ? (
-      <BusyButton label="Starting" tip="The container is currently starting" />
+      <BusyButton label="Starting" tip="The app is starting" />
     ) : state === "stopping" ? (
-      <BusyButton label="Stopping" tip="The container is currently stopping" />
+      <BusyButton label="Stopping" tip="The app is stopping" />
     ) : !canControl ? (
       <CapabilityTip cap="control_apps">
         <Button variant="outline" size="sm" disabled>
@@ -142,13 +136,7 @@ export function AppLifecycleButtons({
         </Button>
       </CapabilityTip>
     ) : (
-      <SimpleTooltip
-        content={
-          stopped
-            ? "Start this app's stopped container"
-            : "Stop this app's running container"
-        }
-      >
+      <SimpleTooltip content={stopped ? "Start this app" : "Stop this app"}>
         <Button
           variant="outline"
           size="sm"
@@ -165,7 +153,7 @@ export function AppLifecycleButtons({
     <>
       {power}
       {canControl ? (
-        <SimpleTooltip content="Re-apply domains and basic auth to the running container, no rebuild">
+        <SimpleTooltip content="Re-apply domains and basic auth to the running app, no rebuild">
           <Button
             variant="outline"
             size="sm"

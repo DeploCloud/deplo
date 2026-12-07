@@ -82,14 +82,11 @@ test("a rebuild names what it actually recreates", async () => {
   await seedApp(db, { id: "prj_r", source: "github" });
   await seedApp(db, { id: "prj_c", source: "compose", compose: "services:" });
   await seedApp(db, { id: "prj_i", source: "docker-image" });
-  assert.equal(await rebuildMessageOf("prj_r"), "Rebuild container");
-  assert.equal(
-    await rebuildMessageOf("prj_c"),
-    "Recreate the stack's containers",
-  );
+  assert.equal(await rebuildMessageOf("prj_r"), "Rebuild from scratch");
+  assert.equal(await rebuildMessageOf("prj_c"), "Recreate the whole stack");
   assert.equal(
     await rebuildMessageOf("prj_i"),
-    "Pull and recreate the container",
+    "Pull the image again and recreate",
   );
 });
 

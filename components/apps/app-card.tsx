@@ -271,22 +271,19 @@ export function AppCard({
           </K.Item>
         </SimpleTooltip>
       ) : transition ? (
-        <SimpleTooltip
-          content={`The container is currently ${transition}`}
-          side="left"
-        >
+        <SimpleTooltip content={`The app is ${transition}`} side="left">
           <K.Item disabled>
             <Loader2 className="size-4 animate-spin" />
             {transition === "starting" ? "Starting" : "Stopping"}
           </K.Item>
         </SimpleTooltip>
       ) : stopped ? (
-        <SimpleTooltip content="Start this app's stopped container" side="left">
+        <SimpleTooltip content="Start this app" side="left">
           <K.Item
             onSelect={() =>
               act(
                 `mutation($id: ID!) { startApp(id: $id) { id } }`,
-                "Container started",
+                "App started",
               )
             }
             disabled={!can("control_apps")}
@@ -296,12 +293,12 @@ export function AppCard({
           </K.Item>
         </SimpleTooltip>
       ) : (
-        <SimpleTooltip content="Stop this app's running container" side="left">
+        <SimpleTooltip content="Stop this app" side="left">
           <K.Item
             onSelect={() =>
               act(
                 `mutation($id: ID!) { stopApp(id: $id) { id } }`,
-                "Container stopped",
+                "App stopped",
               )
             }
             disabled={!can("control_apps")}
@@ -313,7 +310,7 @@ export function AppCard({
       )}
       {!neverDeployed && (
         <SimpleTooltip
-          content="Re-apply domains and basic auth to the running container, no rebuild"
+          content="Re-apply domains and basic auth to the running app, no rebuild"
           side="left"
         >
           <K.Item onSelect={reload} disabled={!can("control_apps")}>

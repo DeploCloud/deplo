@@ -12,14 +12,14 @@ import type { DeploySource } from "@/lib/types/app";
 
 const REBUILD_TIP: Record<DeploySource, string> = {
   github:
-    "A full deployment from the current source, for a container that looks stuck. Cached layers are reused.",
-  git: "A full deployment from the current source, for a container that looks stuck. Cached layers are reused.",
+    "A full deployment from the current source, for an app that looks stuck. Cached layers are reused.",
+  git: "A full deployment from the current source, for an app that looks stuck. Cached layers are reused.",
   upload:
-    "A full deployment from the current source, for a container that looks stuck. Cached layers are reused.",
+    "A full deployment from the current source, for an app that looks stuck. Cached layers are reused.",
   "docker-image":
-    "Pulls the image again and replaces the container even when nothing changed, for one that looks stuck.",
+    "Pulls the image again and replaces the app even when nothing changed, for one that looks stuck.",
   compose:
-    "Pulls every service's image again and replaces every container, for a stack that looks stuck.",
+    "Pulls every service's image again and replaces all of it, for a stack that looks stuck.",
 };
 
 export function RebuildContainerRow({
@@ -60,10 +60,10 @@ export function RebuildContainerRow({
   return (
     <FeatureRow
       icon={Hammer}
-      title="Rebuild container"
+      title="Rebuild from scratch"
       info={REBUILD_TIP[source]}
       docs="deploy.trace"
-      description="Volumes, domains and data are untouched, and the current container keeps serving until the new build is ready."
+      description="Volumes, domains and data are untouched, and the current release keeps serving until the new build is ready."
       control={
         <CapabilityTip cap="deploy_apps">
           <Button
@@ -73,7 +73,7 @@ export function RebuildContainerRow({
             disabled={pending || !can}
           >
             <Hammer className={pending ? "size-4 animate-pulse" : "size-4"} />
-            {pending ? "Starting rebuild" : "Rebuild container"}
+            {pending ? "Starting rebuild" : "Rebuild from scratch"}
           </Button>
         </CapabilityTip>
       }

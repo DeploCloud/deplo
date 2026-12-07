@@ -21,15 +21,15 @@ export function detailFor(runtime: StatusRuntime | null): string | null {
   if (runtime.restarting > 0) {
     const restarts = maxRestartCount(runtime);
     const times = restarts > 0 ? ` It has restarted ${restarts} times.` : "";
-    return `Docker keeps restarting this container: it starts, dies, and starts again.${times} The Logs tab shows why.`;
+    return `Your app keeps crashing: it starts, stops, and starts again.${times} The Logs tab shows why.`;
   }
   if (runtime.total === 0)
-    return "This app is deployed, but it has no container on its server at all.";
+    return "This app is deployed, but nothing of it is running on its server.";
   if (runtime.running === 0)
-    return "This app is deployed, but no container is running on the host. The Logs tab shows its last output.";
+    return "This app is deployed, but it is not running on its server. The Logs tab shows its last output.";
   if (runtime.unhealthy > 0) {
     const sick = unhealthyContainerNames(runtime);
-    return `Everything is running, but ${sick.join(", ") || "a container"} is failing its healthcheck - up, but not working.`;
+    return `Everything is running, but ${sick.join(", ") || "a part of it"} is failing its health check - up, but not working.`;
   }
   return null;
 }

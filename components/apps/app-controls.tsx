@@ -132,10 +132,7 @@ export function AppControls({
                   </DropdownMenuItem>
                 </SimpleTooltip>
               ) : state === "starting" || state === "stopping" ? (
-                <SimpleTooltip
-                  content={`The container is currently ${state}`}
-                  side="left"
-                >
+                <SimpleTooltip content={`The app is ${state}`} side="left">
                   <DropdownMenuItem className={phoneOnly} disabled>
                     <Loader2 className="size-4 animate-spin" />
                     {state === "starting" ? "Starting" : "Stopping"}
@@ -143,11 +140,7 @@ export function AppControls({
                 </SimpleTooltip>
               ) : state === "stopped" ? (
                 <SimpleTooltip
-                  content={tip(
-                    "control_apps",
-                    canControl,
-                    "Start this app's stopped container",
-                  )}
+                  content={tip("control_apps", canControl, "Start this app")}
                   side="left"
                 >
                   <DropdownMenuItem
@@ -161,11 +154,7 @@ export function AppControls({
                 </SimpleTooltip>
               ) : (
                 <SimpleTooltip
-                  content={tip(
-                    "control_apps",
-                    canControl,
-                    "Stop this app's running container",
-                  )}
+                  content={tip("control_apps", canControl, "Stop this app")}
                   side="left"
                 >
                   <DropdownMenuItem
@@ -182,7 +171,7 @@ export function AppControls({
                 content={tip(
                   "control_apps",
                   canControl,
-                  "Re-apply domains and basic auth to the running container, no rebuild",
+                  "Re-apply domains and basic auth to the running app, no rebuild",
                 )}
                 side="left"
               >

@@ -39,14 +39,14 @@ function detailFor(runtime: DatabaseRuntimeView | null): string | null {
       0,
     );
     const times = restarts > 0 ? ` It has restarted ${restarts} times.` : "";
-    return `Docker keeps restarting this container: it starts, dies, and starts again.${times} The Logs tab shows why.`;
+    return `Your database keeps crashing: it starts, stops, and starts again.${times} The Logs tab shows why.`;
   }
   if (runtime.total === 0)
-    return "This database is running, but it has no container on its server. Redeploy to recreate it.";
+    return "This database should be running, but it is missing from its server. Redeploy to recreate it.";
   if (runtime.running === 0)
-    return "This database is meant to be running, but no container is up. The Logs tab shows its last output.";
+    return "This database is meant to be running, but it is not. The Logs tab shows its last output.";
   if (runtime.unhealthy > 0)
-    return "The container is up but failing its healthcheck - running, but the engine isn't answering.";
+    return "The database is up but failing its health check - running, but the engine isn't answering.";
   return null;
 }
 

@@ -91,11 +91,11 @@ export async function startApp(id: string): Promise<void> {
 }
 
 const REBUILD_MESSAGE: Record<DeploySource, string> = {
-  github: "Rebuild container",
-  git: "Rebuild container",
-  upload: "Rebuild container",
-  "docker-image": "Pull and recreate the container",
-  compose: "Recreate the stack's containers",
+  github: "Rebuild from scratch",
+  git: "Rebuild from scratch",
+  upload: "Rebuild from scratch",
+  "docker-image": "Pull the image again and recreate",
+  compose: "Recreate the whole stack",
 };
 
 export async function rebuildApp(id: string): Promise<void> {

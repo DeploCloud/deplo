@@ -67,7 +67,7 @@ export function databaseNav(
           label: "Console",
           href: `${base}/console`,
           icon: SquareTerminal,
-          tooltip: "Container console",
+          tooltip: "Console",
           requires: "open_database_console",
         }),
         ...itemIf(f.cronsEnabled || on("/cron-jobs"), {

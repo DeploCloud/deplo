@@ -152,7 +152,7 @@ export function CreateDatabase({
         <DialogHeader>
           <DialogTitle>Create database</DialogTitle>
           <DialogDescription>
-            Spin up a managed database container on your server.
+            A database Deplo runs for you, on your server.
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>

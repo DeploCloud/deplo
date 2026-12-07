@@ -79,10 +79,7 @@ export function ConfigureStep({
       {detectingFramework ? (
         <FrameworkRowSkeleton />
       ) : framework ? (
-        <FrameworkRow
-          id={framework.id}
-          caption={`Detected in your repository · container port ${build.port}`}
-        />
+        <FrameworkRow id={framework.id} caption="Detected in your repository" />
       ) : (
         detectionPausedUntil && (
           <p className="text-xs text-muted-foreground">
@@ -110,7 +107,7 @@ export function ConfigureStep({
           <CommandField
             id="start-command"
             label="Deploy command"
-            info="Run to start the container. Leave it empty and the builder works it out."
+            info="Run to start your app. Leave it empty and the builder works it out."
             value={build.startCommand ?? ""}
             onChange={(v) => onBuildChange({ ...build, startCommand: v })}
             detected={prefilledStart}
