@@ -26,7 +26,7 @@ import type { ActionResult } from "@/lib/result";
 import type {
   MovePreviewServer,
   TargetMovePreview,
-} from "@/lib/data/deplo-move/target";
+} from "@/lib/data/deplo-move/target-connect";
 import { PeerLink } from "./peer-link";
 import type { ServerMap } from "./use-move-in";
 

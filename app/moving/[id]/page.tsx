@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { moveStatus } from "@/lib/data/deplo-move/target";
+import { moveStatus } from "@/lib/data/deplo-move/target-status";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { DeploLogo } from "@/components/logo";
 import {

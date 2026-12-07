@@ -2,7 +2,7 @@ import { CalendarClock, CirclePause, Copy } from "lucide-react";
 import type { ElementType, ReactNode } from "react";
 
 import Link from "@/components/ui/link";
-import { moveBanner } from "@/lib/data/deplo-move/target";
+import { moveBanner } from "@/lib/data/deplo-move/target-status";
 import { TurnOnSchedules } from "./turn-on-schedules";
 
 // A slim strip under the top bar while something instance-wide needs saying.

@@ -22,7 +22,7 @@ import type {
   MoveStatus,
   MoveStatusStepKey,
   MoveStatusStepState,
-} from "@/lib/data/deplo-move/target";
+} from "@/lib/data/deplo-move/target-status";
 import type { MoveWorkloadState } from "@/lib/deplo-move/protocol";
 import { cn } from "@/lib/utils";
 import { PeerLink } from "./peer-link";

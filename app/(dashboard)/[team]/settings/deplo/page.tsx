@@ -28,11 +28,11 @@ import {
 } from "@/lib/data/migration-import/run-queries";
 import { isDeploHostServer, sameMachineHost } from "@/lib/deploy/domains";
 import { sourceMoveStatus } from "@/lib/data/deplo-move/source";
+import { targetMoveReadiness } from "@/lib/data/deplo-move/target-connect";
 import {
   currentTargetMove,
   moveStatus,
-  targetMoveReadiness,
-} from "@/lib/data/deplo-move/target";
+} from "@/lib/data/deplo-move/target-status";
 import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
 
 export const metadata = { title: "Settings · Deplo" };

@@ -23,16 +23,17 @@ import { seedServerRow } from "../infra-test-helpers";
 import { invalidateFrozen } from "./freeze";
 import { __setRestorerForTest, __waitForMoveForTest } from "./runner";
 import {
-  DOMAINS_WARNING,
   cancelMove,
-  connectMove,
-  currentTargetMove,
   finishMoveWithoutSource,
-  moveStatus,
   retryMove,
   startMove,
-  targetMoveReadiness,
 } from "./target";
+import {
+  DOMAINS_WARNING,
+  connectMove,
+  targetMoveReadiness,
+} from "./target-connect";
+import { currentTargetMove, moveStatus } from "./target-status";
 import {
   MOVE_CODE,
   NEW,

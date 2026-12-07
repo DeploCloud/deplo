@@ -7,21 +7,25 @@ import {
 } from "@/lib/data/deplo-move/source";
 import {
   cancelMove,
-  connectMove,
-  currentTargetMove,
   finishMoveWithoutSource,
-  moveStatus,
   retryMove,
   skipMoveWorkload,
   startMove,
+} from "@/lib/data/deplo-move/target";
+import {
+  connectMove,
   targetMoveReadiness,
   type MovePreviewServer,
+  type MoveTargetServer,
+  type TargetMovePreview,
+} from "@/lib/data/deplo-move/target-connect";
+import {
+  currentTargetMove,
+  moveStatus,
   type MoveStatus,
   type MoveStatusServer,
   type MoveStatusWorkload,
-  type MoveTargetServer,
-  type TargetMovePreview,
-} from "@/lib/data/deplo-move/target";
+} from "@/lib/data/deplo-move/target-status";
 import { resumeMoveSchedules } from "@/lib/data/deplo-move/schedules";
 
 // ADR-0035. The move code itself never authenticates anything here: only /api/deplo-move/* reads it.

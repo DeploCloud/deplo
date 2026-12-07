@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
-import type { TargetMovePreview } from "@/lib/data/deplo-move/target";
+import type { TargetMovePreview } from "@/lib/data/deplo-move/target-connect";
 
 const CONNECT_DEPLO_MOVE = /* GraphQL */ `
   mutation ConnectDeploMove($url: String!, $code: String!) {

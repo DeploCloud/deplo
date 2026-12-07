@@ -58,14 +58,13 @@ import { invalidateSchedulesPaused, schedulesPaused } from "./schedules";
 import {
   SKIPPED_BY_HAND,
   cancelMove,
-  connectMove,
   finishMoveWithoutSource,
-  moveBanner,
-  moveStatus,
   retryMove,
   skipMoveWorkload,
   startMove,
 } from "./target";
+import { connectMove } from "./target-connect";
+import { moveBanner, moveStatus } from "./target-status";
 import {
   MOVE_CODE,
   NEW,
