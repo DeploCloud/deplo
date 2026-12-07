@@ -28,6 +28,7 @@ import {
   sheet,
   sign,
   term,
+  win,
   X,
   type Paint,
 } from "./kit";
@@ -156,6 +157,14 @@ export const CronsOffArt = art(
   [
     disc(X(0), 0.55, Clock),
     block(X(1.3), [1.1, 0.5, 0.34], { left: toggle(false) }),
+  ],
+);
+
+export const ConsoleOffArt = art(
+  "A console window with a switch turned off on its side",
+  [
+    panel(X(0), win(term(1)), { w: 1.5, h: 1.1 }),
+    block(X(2.2), [1.1, 0.5, 0.34], { left: toggle(false) }),
   ],
 );
 
