@@ -102,6 +102,14 @@ export function assertGitRepo(
     throw new Error("Choose the repository this App deploys from.");
 }
 
+export function assertComposeGiven(
+  source: DeploySource,
+  compose: string | null | undefined,
+): void {
+  if (source === "compose" && !compose?.trim())
+    throw new Error("Paste the compose file this App runs.");
+}
+
 // Drops a credential from another team rather than cloning a private repo with it.
 export async function scopeRepoCredentials(
   repo: GitRepo | null,

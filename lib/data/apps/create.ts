@@ -79,6 +79,7 @@ import { resolveNewAppPlacement, resolvePlacement } from "./placement";
 import {
   ON_IMPORT_SOURCE,
   assertComposeSavable,
+  assertComposeGiven,
   assertGitRepo,
   assertImageRef,
   scopeRepoCredentials,
@@ -254,6 +255,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   input = { ...input, name: cleanAppName(input.name) };
   assertImageRef(input.source, input.dockerImage);
   assertGitRepo(input.source, input.repo);
+  assertComposeGiven(input.source, input.compose);
 
   if (input.sharedVarIds?.length) await requireCapability("manage_env");
   const reach = await assertComposeSavable(input.compose);
