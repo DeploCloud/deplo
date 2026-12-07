@@ -192,7 +192,7 @@ export async function getDatabaseLogsInfo(
 export async function getDatabaseShellLabel(id: string): Promise<string> {
   const teamId = await requireActiveTeamId();
   const db = await loadDatabaseForTeam(id, teamId);
-  if (!db) return "raw exec (no shell)";
+  if (!db) throw new Error("Database not found");
   const { instances } = await listForDisplay(db);
   const pick = instances.find((i) => i.running);
   if (!pick) return "raw exec (no shell)";

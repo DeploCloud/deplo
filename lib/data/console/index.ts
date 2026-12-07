@@ -208,7 +208,7 @@ export async function getShellLabel(
 ): Promise<string> {
   const teamId = await requireActiveTeamId();
   const p = await loadTeamApp(appId, teamId);
-  if (!p) return "raw exec (no shell)";
+  if (!p) throw new Error("App not found");
   await requireAppCapability(appId, "view");
   let pick: InstanceTarget | undefined;
   try {
