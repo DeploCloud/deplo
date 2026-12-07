@@ -23,50 +23,35 @@ import {
 } from "../../db/schema/control-plane/projects";
 import { createProject, reorderProjects } from "../projects/lifecycle";
 import { ALL_CAPABILITIES } from "../../types/identity";
-import { appBasicAuthUsers } from "../../db/schema/control-plane/domains";
 import { appPreviewEnvVars } from "../../db/schema/control-plane/env-vars";
 import { cronJobEnv, cronJobs } from "../../db/schema/control-plane/crons";
 import {
   gitConnections,
   registries,
 } from "../../db/schema/control-plane/integrations";
-import { runWithIdentity } from "../../auth/request-context";
 import { encryptSecret } from "../../crypto";
-import { insertDomain, insertEnvVars } from "../app-graph-load";
-import { seedApp, seedServer } from "../app-graph-test-helpers";
-import {
-  seedBackup,
-  seedDatabase,
-  seedDestination,
-  seedRun,
-  TRUNCATE_BACKUPS,
-} from "../backup-test-helpers";
-import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { insertDomain } from "../app-graph-load";
+import { seedServer } from "../app-graph-test-helpers";
+import { seedBackup, seedDestination, seedRun } from "../backup-test-helpers";
+import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { DEPLO_EXPORT_VERSION } from "../../migration/deplo/export-shape";
 import { instanceFingerprint } from "../../migration/deplo/instance";
-import { __resetExportTrailForTest, exportTeamForMigration } from "./export";
+import { exportTeamForMigration } from "./export";
+import { ExportRefusedError, openWorkloadData } from "./data-stream";
 import {
-  ExportRefusedError,
-  openAppImage,
-  openAppUpload,
-  openDatabaseDump,
-  openWorkloadData,
-} from "./data-stream";
-import type { BackupRequest } from "../../agent/gen/agent";
-import type { AgentConnection } from "../../infra/agent-client/connection";
-import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
-import { storeUpload } from "../../deploy/upload";
+  INTRUDER,
+  T0,
+  USER_NO_REVEAL,
+  as,
+  resetExportFixture,
+  uploadArchive,
+} from "./export-test-helpers";
 import type { Domain } from "../../types/domain";
 import { saveFoundCertificates } from "../certificates/store";
 import { ACME_CERT, ACME_KEY } from "../certificate-test-fixtures";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
-const USER_NO_REVEAL = "user_no_reveal";
-const USER_B = "user_b";
-const INTRUDER = "user_intruder";
-const T0 = "2026-01-01T00:00:00.000Z";
 
 let db: TestDb;
 let pg: PGlite;
@@ -89,105 +74,89 @@ after(async () => {
   rmSync(dataDir, { recursive: true, force: true });
 });
 
-async function uploadArchive(appId: string, bytes: string) {
-  const stored = await storeUpload({
-    appId,
-    filename: "site.tar.gz",
-    ext: ".tar.gz",
-    body: new Blob([bytes]).stream(),
-  });
-  await db
-    .update(appsTable)
-    .set({
-      source: "upload",
-      uploadId: stored.id,
-      uploadFilename: stored.filename,
-      uploadPath: stored.path,
-      uploadSize: stored.size,
-      uploadUploadedAt: stored.uploadedAt,
-    })
-    .where(eq(appsTable.id, appId));
-  return stored;
-}
+beforeEach(() => resetExportFixture(db, pg));
 
-async function drain(chunks: AsyncIterable<Buffer>): Promise<string> {
-  const parts: Buffer[] = [];
-  for await (const c of chunks) parts.push(c);
-  return Buffer.concat(parts).toString();
-}
-
-const as = <T>(userId: string, teamId: string, fn: () => Promise<T>) =>
-  runWithIdentity({ userId, teamId }, fn);
-
-beforeEach(async () => {
-  __resetExportTrailForTest();
-  await pg.exec(`${TRUNCATE_BACKUPS}
-    truncate table activities, git_connections, registries, app_build_method_settings, app_build, apps,
-      servers, users, teams restart identity cascade;`);
-  await seedIdentity(db, {
-    users: [
-      { id: USER_1, teamId: TEAM_A, role: "owner" },
-      {
-        id: USER_NO_REVEAL,
-        teamId: TEAM_A,
-        role: "member",
-        capabilities: ["view", "manage_env", "configure_apps"],
-      },
-      { id: USER_B, teamId: TEAM_B, role: "owner" },
-      { id: INTRUDER, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
-    ],
-  });
-  await seedServer(db);
-  await seedApp(db, {
-    id: "prj_web",
-    teamId: TEAM_A,
-    compose: "services:\n  web:\n    image: nginx\n",
-    source: "compose",
-    repo: null,
-  });
-  await seedApp(db, { id: "prj_other", teamId: TEAM_B });
-  await insertEnvVars(db as unknown as Parameters<typeof insertEnvVars>[0], [
-    {
-      id: "env_plain",
-      appId: "prj_web",
-      key: "PUBLIC_URL",
-      valueEnc: encryptSecret("https://example.com"),
-      targets: ["production", "preview"],
-      type: "plain",
-      databaseId: null,
-      databaseUnlinked: false,
-      note: null,
-      createdByUserId: null,
-      updatedByUserId: null,
-      createdAt: T0,
-      updatedAt: T0,
-    },
-    {
-      id: "env_secret",
-      appId: "prj_web",
-      key: "API_KEY",
-      valueEnc: encryptSecret("s3cr3t"),
-      targets: ["production"],
-      type: "secret",
-      databaseId: null,
-      databaseUnlinked: false,
-      note: null,
-      createdByUserId: null,
-      updatedByUserId: null,
-      createdAt: T0,
-      updatedAt: T0,
-    },
-  ]);
-  await db.insert(appBasicAuthUsers).values({
-    id: "bau_1",
+const seedDomain = (d: Partial<Domain> & { id: string; name: string }) =>
+  insertDomain(db as unknown as Parameters<typeof insertDomain>[0], {
     appId: "prj_web",
-    username: "alice",
-    passwordEnc: encryptSecret("hunter22"),
+    status: "valid",
+    primary: false,
+    redirectTo: null,
+    ssl: true,
+    source: "custom",
     createdAt: T0,
-    updatedAt: T0,
+    ...d,
   });
-  await seedDatabase(db, { id: "db_main", name: "main" });
-});
+
+async function listed(certificates: { certPem: string; keyPem: string }[]) {
+  await pg.exec("truncate table tls_certificates cascade;");
+  await saveFoundCertificates(certificates);
+}
+
+const certificateOf = async (userId: string, host: string) =>
+  (await as(userId, TEAM_A, () => exportTeamForMigration())).apps
+    .find((a) => a.id === "prj_web")
+    ?.domains.find((d) => d.host === host)?.certificate;
+
+const CRON_ROW = {
+  teamId: TEAM_A,
+  description: "nightly",
+  service: null,
+  schedule: "0 3 * * *",
+  timezone: "Europe/Rome",
+  shell: "bash",
+  command: "./cleanup.sh",
+  enabled: false,
+  timeoutSeconds: 600,
+  maxAttempts: 3,
+  overlap: "allow",
+  keepRuns: 20,
+  workdir: "/srv",
+  user: "app",
+  createdAt: T0,
+  updatedAt: T0,
+};
+
+async function seedGitConnection() {
+  await db.insert(gitConnections).values({
+    id: "gitc_acme",
+    teamId: TEAM_A,
+    provider: "gitlab",
+    label: "Acme GitLab",
+    baseUrl: "https://gitlab.acme.com",
+    allowPrivateEndpoint: false,
+    username: "oauth2",
+    tokenEnc: encryptSecret("glpat-secret"),
+    webhookSecretEnc: encryptSecret("w"),
+    webhookToken: "wht_acme",
+    createdAt: T0,
+    createdBy: USER_1,
+  });
+}
+
+async function withoutCapability(userId: string, capability: string) {
+  await db
+    .delete(membershipCapabilities)
+    .where(
+      and(
+        eq(membershipCapabilities.membershipId, `mem_${userId}`),
+        eq(membershipCapabilities.capability, capability),
+      ),
+    );
+}
+
+async function seedRegistry() {
+  await db.insert(registries).values({
+    id: "reg_acme",
+    teamId: TEAM_A,
+    name: "Acme images",
+    type: "generic",
+    registryUrl: "registry.acme.com",
+    username: "ci",
+    passwordEnc: encryptSecret("reg-password"),
+    createdAt: T0,
+  });
+}
 
 test("the export carries the team's apps and databases with their secret values", async () => {
   const out = await as(USER_1, TEAM_A, () => exportTeamForMigration());
@@ -296,45 +265,6 @@ test("reading the export is written to Activity once per sitting", async () => {
     .from(activities)
     .where(eq(activities.teamId, TEAM_A));
   assert.equal(rows.filter((r) => /another Deplo/.test(r.message)).length, 1);
-});
-
-test("the data stream refuses a volume the named workload does not mount", async () => {
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () =>
-        openWorkloadData(
-          { kind: "database", id: "db_main" },
-          { volume: "deplo-postgres" },
-        ),
-      ),
-    (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
-  );
-});
-
-test("the data stream does not answer for another team's workload", async () => {
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () =>
-        openWorkloadData(
-          { kind: "app", id: "prj_other" },
-          { volume: "deplo-prj_other-data" },
-        ),
-      ),
-    (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
-  );
-});
-
-test("the data stream asks the owning server for a volume the workload does mount", async () => {
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () =>
-        openWorkloadData(
-          { kind: "database", id: "db_main" },
-          { volume: "deplo-db-main_db-main-data" },
-        ),
-      ),
-    (e: unknown) => !(e instanceof ExportRefusedError),
-  );
 });
 
 test("an app in a private folder the reader cannot open is counted, never handed over", async () => {
@@ -482,27 +412,6 @@ test("an app with no archive says so rather than leaving the field out", async (
   assert.equal(out.apps.find((a) => a.id === "prj_web")?.upload, null);
 });
 
-test("the data stream hands over an app's uploaded archive byte for byte", async () => {
-  await uploadArchive("prj_web", "the site");
-  const { chunks, close } = await as(USER_1, TEAM_A, () =>
-    openAppUpload({ kind: "app", id: "prj_web" }),
-  );
-  try {
-    assert.equal(await drain(chunks), "the site");
-  } finally {
-    close();
-  }
-});
-
-test("the data stream does not hand over another team's archive", async () => {
-  await uploadArchive("prj_other", "not yours");
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () => openAppUpload({ kind: "app", id: "prj_other" })),
-    (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
-  );
-});
-
 test("projects leave in the team's order, with their colour and each environment's kind and branch", async () => {
   const alpha = await as(USER_1, TEAM_A, () => createProject("Alpha"));
   const zeta = await as(USER_1, TEAM_A, () => createProject("Zeta", "#ff8800"));
@@ -533,26 +442,6 @@ test("projects leave in the team's order, with their colour and each environment
     ],
   );
 });
-
-test("the data stream answers 404 for an app with no archive", async () => {
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () => openAppUpload({ kind: "app", id: "prj_web" })),
-    (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
-  );
-});
-
-const seedDomain = (d: Partial<Domain> & { id: string; name: string }) =>
-  insertDomain(db as unknown as Parameters<typeof insertDomain>[0], {
-    appId: "prj_web",
-    status: "valid",
-    primary: false,
-    redirectTo: null,
-    ssl: true,
-    source: "custom",
-    createdAt: T0,
-    ...d,
-  });
 
 test("a domain's routing rules leave in the export", async () => {
   await seedDomain({
@@ -597,16 +486,6 @@ test("a domain's routing rules leave in the export", async () => {
   assert.deepEqual(www?.middlewares, []);
 });
 
-async function listed(certificates: { certPem: string; keyPem: string }[]) {
-  await pg.exec("truncate table tls_certificates cascade;");
-  await saveFoundCertificates(certificates);
-}
-
-const certificateOf = async (userId: string, host: string) =>
-  (await as(userId, TEAM_A, () => exportTeamForMigration())).apps
-    .find((a) => a.id === "prj_web")
-    ?.domains.find((d) => d.host === host)?.certificate;
-
 test("a custom certificate leaves with its key only for an instance admin", async () => {
   await db
     .insert(membershipCapabilities)
@@ -650,84 +529,6 @@ test("a custom certificate this Deplo does not have says so", async () => {
     withheld: "missing",
   });
 });
-
-const RECIPIENT =
-  "age1qyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqs3290gq";
-
-function dumpingAgent(asked: BackupRequest[]) {
-  return async () =>
-    ({
-      async hello() {
-        return { capabilities: ["backup", "backup-store"] };
-      },
-      async *backup(req: BackupRequest) {
-        asked.push(req);
-        yield { data: Buffer.from("encrypted ") };
-        yield { data: Buffer.from("dump") };
-        yield { result: { ok: true, error: "" } };
-      },
-      close() {},
-    }) as unknown as AgentConnection;
-}
-
-test("the data stream dumps a database through its engine, encrypted to the caller's key", async () => {
-  const asked: BackupRequest[] = [];
-  __setAgentConnectorForTest(dumpingAgent(asked));
-  try {
-    const { chunks } = await as(USER_1, TEAM_A, () =>
-      openDatabaseDump({ kind: "database", id: "db_main" }, RECIPIENT),
-    );
-    assert.equal(await drain(chunks), "encrypted dump");
-    assert.equal(asked.length, 1);
-    assert.equal(asked[0].streamOut, true);
-    assert.equal(asked[0].ageRecipient, RECIPIENT);
-    assert.equal(asked[0].database?.container, "db-main");
-    assert.equal(asked[0].database?.projectId, "db_main");
-  } finally {
-    __setAgentConnectorForTest();
-  }
-});
-
-test("the data stream dumps only a database, and only to an age key", async () => {
-  for (const [ref, recipient] of [
-    [{ kind: "app", id: "prj_web" }, RECIPIENT],
-    [{ kind: "database", id: "db_main" }, "not-a-key"],
-  ] as const)
-    await assert.rejects(
-      () => as(USER_1, TEAM_A, () => openDatabaseDump(ref, recipient)),
-      (e: unknown) => e instanceof ExportRefusedError && e.status === 400,
-    );
-});
-
-test("the data stream does not dump another team's database", async () => {
-  await seedDatabase(db, { id: "db_theirs", name: "theirs", teamId: TEAM_B });
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () =>
-        openDatabaseDump({ kind: "database", id: "db_theirs" }, RECIPIENT),
-      ),
-    (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
-  );
-});
-
-const CRON_ROW = {
-  teamId: TEAM_A,
-  description: "nightly",
-  service: null,
-  schedule: "0 3 * * *",
-  timezone: "Europe/Rome",
-  shell: "bash",
-  command: "./cleanup.sh",
-  enabled: false,
-  timeoutSeconds: 600,
-  maxAttempts: 3,
-  overlap: "allow",
-  keepRuns: 20,
-  workdir: "/srv",
-  user: "app",
-  createdAt: T0,
-  updatedAt: T0,
-};
 
 test("every cron job leaves with all its settings and variables, on apps and databases", async () => {
   await db
@@ -803,34 +604,6 @@ test("an app's compose flags, rollback count and deploy hook leave in the export
   assert.doesNotMatch(JSON.stringify(out), /hook-token/);
 });
 
-async function seedGitConnection() {
-  await db.insert(gitConnections).values({
-    id: "gitc_acme",
-    teamId: TEAM_A,
-    provider: "gitlab",
-    label: "Acme GitLab",
-    baseUrl: "https://gitlab.acme.com",
-    allowPrivateEndpoint: false,
-    username: "oauth2",
-    tokenEnc: encryptSecret("glpat-secret"),
-    webhookSecretEnc: encryptSecret("w"),
-    webhookToken: "wht_acme",
-    createdAt: T0,
-    createdBy: USER_1,
-  });
-}
-
-async function withoutCapability(userId: string, capability: string) {
-  await db
-    .delete(membershipCapabilities)
-    .where(
-      and(
-        eq(membershipCapabilities.membershipId, `mem_${userId}`),
-        eq(membershipCapabilities.capability, capability),
-      ),
-    );
-}
-
 test("the team's git connections leave with their tokens", async () => {
   await seedGitConnection();
   const out = await as(USER_1, TEAM_A, () => exportTeamForMigration());
@@ -856,19 +629,6 @@ test("a git token stays behind when the reader may not manage git connections", 
   assert.doesNotMatch(JSON.stringify(out), /glpat-secret/);
 });
 
-async function seedRegistry() {
-  await db.insert(registries).values({
-    id: "reg_acme",
-    teamId: TEAM_A,
-    name: "Acme images",
-    type: "generic",
-    registryUrl: "registry.acme.com",
-    username: "ci",
-    passwordEnc: encryptSecret("reg-password"),
-    createdAt: T0,
-  });
-}
-
 test("the team's registries leave with their passwords", async () => {
   await seedRegistry();
   const out = await as(USER_1, TEAM_A, () => exportTeamForMigration());
@@ -890,69 +650,6 @@ test("a registry password stays behind when the reader may not manage registries
   assert.equal(out.registries?.[0]?.name, "Acme images");
   assert.equal(out.registries?.[0]?.password, null);
   assert.doesNotMatch(JSON.stringify(out), /reg-password/);
-});
-
-async function imageApp() {
-  await seedApp(db, {
-    id: "prj_img",
-    teamId: TEAM_A,
-    source: "docker-image",
-    repo: null,
-  });
-  await db
-    .update(appsTable)
-    .set({ dockerImage: "acme-api:local" })
-    .where(eq(appsTable.id, "prj_img"));
-}
-
-test("the data stream hands over the image an app runs, from its own server", async () => {
-  await imageApp();
-  const asked: { server: string; ref: string; removeAfter: boolean }[] = [];
-  __setAgentConnectorForTest(
-    async (server) =>
-      ({
-        exportImage: (ref: string, removeAfter: boolean) => {
-          asked.push({ server, ref, removeAfter });
-          return (async function* () {
-            yield Buffer.from("image-bytes");
-          })();
-        },
-        close() {},
-      }) as unknown as AgentConnection,
-  );
-  try {
-    const { chunks, close } = await as(USER_1, TEAM_A, () =>
-      openAppImage({ kind: "app", id: "prj_img" }, "acme-api:local"),
-    );
-    try {
-      assert.equal(await drain(chunks), "image-bytes");
-    } finally {
-      close();
-    }
-    assert.deepEqual(asked, [
-      { server: "srv_1", ref: "acme-api:local", removeAfter: false },
-    ]);
-  } finally {
-    __setAgentConnectorForTest();
-  }
-});
-
-test("the data stream refuses an image the named app does not run", async () => {
-  await imageApp();
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () =>
-        openAppImage({ kind: "app", id: "prj_img" }, "postgres:16"),
-      ),
-    (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
-  );
-  await assert.rejects(
-    () =>
-      as(USER_1, TEAM_A, () =>
-        openAppImage({ kind: "app", id: "prj_other" }, "acme-api:local"),
-      ),
-    (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
-  );
 });
 
 test("roles, each member's role and their per-folder and per-app access leave by email", async () => {
