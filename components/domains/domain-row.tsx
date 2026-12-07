@@ -367,7 +367,11 @@ export function DomainRow({
                   It keeps answering meanwhile.
                 </span>
               )}
-              <DocsLink topic="domains.dnsStates" className="order-last" />
+              <DocsLink
+                topic="troubleshooting.dns"
+                label="What to do"
+                className="order-last"
+              />
               {stray ? (
                 <>
                   <span>

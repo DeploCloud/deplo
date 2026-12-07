@@ -145,7 +145,12 @@ export default function LoginPage() {
     <Collapse open={Boolean(error)}>
       <div className="mb-4 flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive-wash-strong px-3 py-2 text-sm text-destructive">
         <AlertCircle className="size-4 shrink-0" />
-        {error}
+        <span className="min-w-0 flex-1">{error}</span>
+        <DocsLink
+          topic="troubleshooting.signIn"
+          label="What to do"
+          className="shrink-0 text-destructive"
+        />
       </div>
     </Collapse>
   );

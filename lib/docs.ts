@@ -157,6 +157,13 @@ export const DOCS = {
     "guides/team/members#pick-the-person-and-what-they-can-do",
   "capabilities.reference": "reference/capabilities",
 
+  "troubleshooting.deploys": "troubleshooting/deploys-and-builds",
+  "troubleshooting.backups":
+    "troubleshooting/databases-and-backups#a-backup-fails",
+  "troubleshooting.dns":
+    "troubleshooting/domains-and-tls#dns-is-pending-or-misconfigured",
+  "troubleshooting.signIn":
+    "troubleshooting/sign-in-and-access#you-cannot-sign-in",
   "troubleshooting.serverOffline":
     "troubleshooting/servers-and-agents#a-server-is-offline",
   "troubleshooting.serverDisk":

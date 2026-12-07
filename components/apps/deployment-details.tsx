@@ -29,6 +29,7 @@ import { BuildDuration } from "@/components/apps/build-duration";
 import { RollbackButton } from "@/components/apps/rollback-deployment";
 import { WithCover } from "@/components/apps/deployment-cover";
 import { CompactLabel } from "@/components/shared/compact-label";
+import { DocsLink } from "@/components/ui/docs-link";
 import type { AppSourceDescriptor } from "@/components/apps/app-source";
 import type { Deployment } from "@/lib/types/deployment";
 import type { DomainStatus } from "@/lib/types/domain";
@@ -140,6 +141,13 @@ export function DeploymentDetailsCard({
             <span className={row}>
               <StatusDot status={d.status} />
               <span className="font-medium">{STATUS_LABEL[d.status]}</span>
+              {d.status === "error" && (
+                <DocsLink
+                  topic="troubleshooting.deploys"
+                  label="What to do"
+                  className="ml-2"
+                />
+              )}
             </span>
           </Cell>
           <Cell label="Duration">

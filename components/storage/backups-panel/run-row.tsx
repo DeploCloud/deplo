@@ -6,6 +6,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { Bone } from "@/components/ui/skeleton";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { StatusDot } from "@/components/shared/status-badge";
+import { DocsLink } from "@/components/ui/docs-link";
 import { formatBytes, formatDateTime, timeAgo } from "@/lib/utils";
 import type { BackupRun } from "@/lib/types/backup";
 import { heldLabel } from "@/lib/backup-hold";
@@ -109,6 +110,13 @@ export function RunRow({
             <span className="text-xs text-muted-foreground capitalize">
               {run.status}
             </span>
+          )}
+          {run.status === "failed" && (
+            <DocsLink
+              topic="troubleshooting.backups"
+              label="What to do"
+              className="text-xs"
+            />
           )}
         </div>
         <p
