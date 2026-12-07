@@ -19,8 +19,7 @@ import { CopyButton } from "@/components/shared/copy-button";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { formatDateTime } from "@/lib/utils";
-
-const noSubscribe = () => () => {};
+import { useHydrated } from "@/components/shared/use-hydrated";
 
 export function UsageReportCard({
   enabled,
@@ -32,11 +31,7 @@ export function UsageReportCard({
   lastSentAt: string | null;
 }) {
   // The server's clock is not the viewer's, so the time waits for hydration.
-  const hydrated = React.useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const draft = useSavedDraft(enabled, {
     anchor: "usage-reports-row",
     save: (next) =>

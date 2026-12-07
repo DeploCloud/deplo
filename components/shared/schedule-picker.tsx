@@ -29,6 +29,7 @@ import {
   type ScheduleParts,
 } from "@/lib/schedule";
 import { nextCronRunInZone } from "@/lib/crons/cron-tz";
+import { useHydrated } from "@/components/shared/use-hydrated";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -37,10 +38,6 @@ const GROUPS = [...new Set(SCHEDULE_OPTIONS.map((o) => o.group))];
 const DEFAULT_INFO =
   "How often this runs. Pick a frequency - the details it needs appear next to it. " +
   "Writing a cron expression by hand is the last option in the list.";
-
-const NEVER_CHANGES = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
 
 export function SchedulePicker({
   value,
@@ -82,11 +79,7 @@ export function SchedulePicker({
   const valid = isValidSchedule(value);
   const description = describeCron(value, { timeZone: timezone });
 
-  const hydrated = React.useSyncExternalStore(
-    NEVER_CHANGES,
-    onClient,
-    onServer,
-  );
+  const hydrated = useHydrated();
   const nextRun = hydrated
     ? nextCronRunInZone(value, new Date(), timezone)
     : null;

@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 
 import { useTheme, type Theme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
+import { useHydrated } from "@/components/shared/use-hydrated";
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
@@ -32,8 +33,6 @@ const PALETTE = {
   },
 };
 
-const noSubscribe = () => () => {};
-
 export function PreferencesPanel() {
   return (
     <div className="space-y-7">
@@ -51,11 +50,7 @@ export function PreferencesPanel() {
 function ThemePicker() {
   const { theme, setTheme } = useTheme();
   // The server only knows the resolved colour, so no choice is marked until hydration.
-  const hydrated = React.useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   return (
     <div
       role="group"

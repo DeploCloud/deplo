@@ -9,6 +9,7 @@ import { MigrationConsole } from "./migration-console";
 import { runOutcome } from "./steps";
 import type { ImportRun } from "./types";
 import { SourceMark } from "./sources";
+import { useHydrated } from "@/components/shared/use-hydrated";
 
 function day(iso: string): string {
   const d = new Date(iso);
@@ -22,6 +23,9 @@ function day(iso: string): string {
 
 export function MigrationsHistory({ runs }: { runs: ImportRun[] }) {
   const [open, setOpen] = React.useState<ImportRun | null>(null);
+  // The viewer's locale and year, not the server's.
+  const hydrated = useHydrated();
+  const when = (iso: string) => (hydrated ? day(iso) : "");
   return (
     <>
       <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
@@ -47,14 +51,14 @@ export function MigrationsHistory({ runs }: { runs: ImportRun[] }) {
                 <span className="truncate">{r.teamName}</span>
               </span>
               <span className="hidden text-muted-foreground tabular-nums md:block">
-                {day(r.startedAt)}
+                {when(r.startedAt)}
               </span>
               <span className="flex justify-end max-md:row-span-2">
                 <Badge variant={outcome.variant}>{outcome.label}</Badge>
               </span>
               <ChevronRight className="size-4 text-muted-foreground max-md:row-span-2" />
               <span className="truncate pl-6 text-xs text-muted-foreground md:hidden">
-                {r.teamName} · {day(r.startedAt)}
+                {r.teamName} · {when(r.startedAt)}
               </span>
             </button>
           );
