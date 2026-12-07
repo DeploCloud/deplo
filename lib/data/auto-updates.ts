@@ -73,8 +73,11 @@ const cache = globalThis as unknown as {
   [HOST_TZ]?: { at: number; zone: string | null };
 };
 
-export function __resetHostTimezoneForTest(zone?: string | null): void {
-  cache[HOST_TZ] = zone === undefined ? undefined : { at: Date.now(), zone };
+export function __resetHostTimezoneForTest(
+  zone?: string | null,
+  at = Date.now(),
+): void {
+  cache[HOST_TZ] = zone === undefined ? undefined : { at, zone };
 }
 
 // The panel's own clock is UTC in its container: the machine's zone comes from its server agent.
@@ -86,7 +89,9 @@ async function hostTimezone(): Promise<string | null> {
   if (server) {
     const { fetchHostInfo } = await import("../infra/agent-client/host-ops");
     const info = await fetchHostInfo(server.id).catch(() => null);
-    zone = info ? canonicalTimezone(info.timezone) : null;
+    // An unreachable server agent keeps the last answer and caches nothing, so UTC never sticks for an hour.
+    if (!info) return hit?.zone ?? null;
+    zone = canonicalTimezone(info.timezone);
   }
   cache[HOST_TZ] = { at: Date.now(), zone };
   return zone;

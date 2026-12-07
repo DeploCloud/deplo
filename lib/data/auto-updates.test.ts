@@ -26,12 +26,14 @@ import {
 import {
   __resetHostTimezoneForTest,
   adoptAutoUpdateTimezone,
+  autoUpdateTimezone,
   postponeAutoUpdate,
   readAutoUpdateSettings,
   readAutoUpdateStatus,
   setAutoUpdates,
 } from "./auto-updates";
 import { getUpdateInfo } from "./updates";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 
 let db: TestDb;
 let pg: PGlite;
@@ -193,4 +195,20 @@ test("an update that installs itself is not announced beforehand; a security fix
     deploUpdateAlert({ ...info, securityFix: "v99.0.0" }, true)?.key,
     "deplo_security_fix",
   );
+});
+
+test("an unreachable server agent keeps the last zone instead of caching UTC", async () => {
+  __resetHostTimezoneForTest("Europe/Rome", Date.now() - 2 * 60 * 60_000);
+  __setAgentConnectorForTest(async () => {
+    throw new Error("offline");
+  });
+  try {
+    assert.deepEqual(await autoUpdateTimezone(null), {
+      zone: "Europe/Rome",
+      source: "server",
+    });
+  } finally {
+    __setAgentConnectorForTest();
+    __resetHostTimezoneForTest(null);
+  }
 });

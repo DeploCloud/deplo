@@ -72,21 +72,53 @@ async function tearDownEverywhere(project: App): Promise<boolean> {
   return ok;
 }
 
+// Previews FIRST: the row DELETE cascades them away, and with them the only record those containers exist.
+async function removeApp(
+  project: App,
+  tearDown: () => Promise<boolean>,
+): Promise<{ ok: boolean; missed: string[] }> {
+  const id = project.id;
+  const missed: string[] = [];
+  const note = (what: string) => (e: unknown) => {
+    missed.push(`${what} (${errMsg(e)})`);
+  };
+  await destroyPreviewsForApp(id).catch(note("its previews"));
+  const ok = await tearDown();
+  await removeUploads(id).catch(note("its uploaded code"));
+  const heldDns = await takeAppDns([id]).catch((e) => {
+    note("its DNS records")(e);
+    return [];
+  });
+  await getDb().delete(appsTable).where(eq(appsTable.id, id));
+  const dns = await deleteReleasedDns(heldDns).catch((e) => errMsg(e));
+  if (dns) missed.push(dns);
+  return { ok, missed };
+}
+
+// A leftover goes in Activity, where the team sees it, not only in the panel's log.
+async function reportMissed(
+  project: App,
+  missed: string[],
+  actor: string,
+): Promise<void> {
+  if (missed.length === 0) return;
+  await recordActivity(
+    "app",
+    `Deleted ${project.name}, but Deplo could not remove ${missed.join("; ")}.`,
+    actor,
+    null,
+    project.teamId,
+  );
+}
+
 async function destroyApp(project: App, actor: string): Promise<void> {
   const id = project.id;
 
-  const tornDown = await withKeyedLock(`app-lifecycle:${id}`, async () => {
-    // Previews FIRST: the DELETE below cascades their rows away, and with them the only record those containers exist.
-    await destroyPreviewsForApp(id).catch(() => {});
-
-    const ok = await tearDownEverywhere(project);
-    await removeUploads(id).catch(() => {});
-
-    const heldDns = await takeAppDns([id]).catch(() => []);
-    await getDb().delete(appsTable).where(eq(appsTable.id, id));
-    await deleteReleasedDns(heldDns).catch(() => null);
-    return ok;
-  });
+  const { ok: tornDown, missed } = await withKeyedLock(
+    `app-lifecycle:${id}`,
+    () => removeApp(project, () => tearDownEverywhere(project)),
+  );
+  await reportMissed(project, missed, actor);
   const server = await getServerById(project.serverId);
   if (!tornDown) {
     await recordActivity(
@@ -100,7 +132,7 @@ async function destroyApp(project: App, actor: string): Promise<void> {
   }
   await recordActivity(
     "app",
-    `Deleted project ${project.name}`,
+    `Deleted ${project.name}`,
     actor,
     null,
     project.teamId,
@@ -166,13 +198,11 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
     const tornDown = await withKeyedLock(
       `app-lifecycle:${project.id}`,
       async () => {
-        await destroyPreviewsForApp(project.id).catch(() => {});
-        const ok = await tearDownEverywhere(project).catch(() => false);
-        await removeUploads(project.id).catch(() => {});
-        const heldDns = await takeAppDns([project.id]).catch(() => []);
-        await getDb().delete(appsTable).where(eq(appsTable.id, project.id));
-        await deleteReleasedDns(heldDns).catch(() => null);
-        return ok;
+        const done = await removeApp(project, () =>
+          tearDownEverywhere(project).catch(() => false),
+        );
+        await reportMissed(project, done.missed, actor);
+        return done.ok;
       },
     );
     if (!tornDown) {
@@ -183,7 +213,7 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
 
   await recordActivity(
     "app",
-    `Deleted ${apps.length} project${apps.length === 1 ? "" : "s"}`,
+    `Deleted ${apps.length} app${apps.length === 1 ? "" : "s"}`,
     actor,
     null,
     apps[0]!.teamId,

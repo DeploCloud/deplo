@@ -172,6 +172,7 @@ export async function executeBackup(
   let failure: string | null = null;
   // How long the App was paused, kept on a failed run too (c46: the 1 s pause's own failure had none).
   let heldMs: number | null = null;
+  let unchecked = false;
   // A live copy whose data holds no file yet is no backup and no failure: nothing is kept or alerted.
   let nothingYet = false;
   let objectKey = "";
@@ -239,7 +240,10 @@ export async function executeBackup(
         destinationServerId(creds.destination, target.serverId),
         result.objectKey,
         result.sha256,
-      ).catch(() => true))
+      ).catch(() => {
+        unchecked = true;
+        return true;
+      }))
     ) {
       failure = emptyArchiveMessage(label);
       nothingYet = !!live?.runs;
@@ -369,6 +373,10 @@ export async function executeBackup(
       : failure
         ? `Backup of ${label} failed${opts.secondTry && missedPause(failure) ? " a second time" : ""}: ${failure}`
         : `Backed up ${label} (${formatBytes(finished.sizeBytes)})${
+            unchecked
+              ? ". Deplo could not read it back to check it holds files"
+              : ""
+          }${
             result?.heldWhy
               ? `. It was paused for the whole copy (${heldLabel(result.heldMs)?.replace(/^App paused /, "") ?? "briefly"}): ${result.heldWhy}`
               : ""

@@ -558,14 +558,16 @@ export async function requireAppCapability(
   return gate.ctx;
 }
 
+// Only "you are not in this team" reads as no Capabilities; a database error is an error, not "App not found".
 export const appCapabilities = cache(async function appCapabilities(
   appId: string,
 ): Promise<Capability[]> {
   try {
-    return (await appGate(appId))?.caps ?? [];
+    await requireMembership();
   } catch {
     return [];
   }
+  return (await appGate(appId))?.caps ?? [];
 });
 
 export async function hasAppCapability(
