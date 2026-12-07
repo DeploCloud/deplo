@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Generated from scripts/install/: edit the parts there, then run `bun run gen:installers`.
 #
 # Deplo installer / updater
 #
@@ -67,7 +68,7 @@ DEFAULT_CERT_KEY="$CERT_DIR/default-key.pem"
 
 UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-install.log}"
 UI_ACTION="install"
-# ==== Deplo terminal UI ===================================== KEEP IN SYNC ====
+# ==== Deplo terminal UI ======================================================
 # One renderer for install.sh, install-agent.sh and uninstall.sh. It degrades on
 # purpose: no TTY, NO_COLOR, TERM=dumb or a non-UTF-8 locale drops to plain ASCII
 # carrying the same words, because installer output is what people paste into a
@@ -578,8 +579,8 @@ port_holder() {
   printf '%s' "$who"
 }
 
-# ==== Deplo IPv6 ============================================ KEEP IN SYNC ====
-# Identical in install.sh and install-agent.sh (a test holds them together).
+# ==== Deplo IPv6 =============================================================
+# Shared by install.sh and install-agent.sh.
 # An IPv6-only host needs three things set up, or nothing works: Docker's
 # networks get no way out, ghcr.io and github.com have no IPv6 address (a public
 # NAT64 carries them), and an app that dials IPv4 first needs an IPv4 to dial.
@@ -1029,11 +1030,6 @@ resolve_aaaa() {
 # The records of the kind this install serves on.
 resolve_target() { if [ "${IP_FAMILY:-ipv4}" = ipv6 ]; then resolve_aaaa "$1"; else resolve_a "$1"; fi; }
 
-# Reachable means "an HTTP response came back", NOT "the status was a success".
-# `curl -f` fails on any status >= 400, and https://ghcr.io/v2/ answers 401 to an
-# anonymous caller by design (it is the registry ping), so -f reported every host
-# on earth as having no egress. %{http_code} is 000 only when nothing answered at
-# all - no DNS, no TCP, no TLS, or a timeout - which is the actual question.
 # Pure bash: busybox `sort -V` is not everywhere, and it ranks 1.2.0-canary.1 above 1.2.0.
 # True when $1 is an older semver than $2.
 semver_lt() {
@@ -1208,6 +1204,11 @@ route_through_stops() {
   run_stop_installer "$target"
 }
 
+# Reachable means "an HTTP response came back", NOT "the status was a success".
+# `curl -f` fails on any status >= 400, and https://ghcr.io/v2/ answers 401 to an
+# anonymous caller by design (it is the registry ping), so -f reported every host
+# on earth as having no egress. %{http_code} is 000 only when nothing answered at
+# all - no DNS, no TCP, no TLS, or a timeout - which is the actual question.
 can_reach() {
   local code
   code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 6 "$1" </dev/null 2>&9 || true)"

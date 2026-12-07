@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Generated from scripts/install/: edit the parts there, then run `bun run gen:installers`.
 #
 # Deplo UNINSTALLER - the counterpart to install.sh.
 #
@@ -53,7 +54,7 @@ TAKEOVER_STATE="$(takeover_state)"
 
 UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-uninstall.log}"
 UI_ACTION="uninstall"
-# ==== Deplo terminal UI ===================================== KEEP IN SYNC ====
+# ==== Deplo terminal UI ======================================================
 # One renderer for install.sh, install-agent.sh and uninstall.sh. It degrades on
 # purpose: no TTY, NO_COLOR, TERM=dumb or a non-UTF-8 locale drops to plain ASCII
 # carrying the same words, because installer output is what people paste into a

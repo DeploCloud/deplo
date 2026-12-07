@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Generated from scripts/install/: edit the parts there, then run `bun run gen:installers`.
 #
 # Deplo SERVER-AGENT installer. Run on a Linux host to turn it into a Deplo
 # server: installs Docker (if absent) + the `deplo-agent` binary, writes a
@@ -74,7 +75,7 @@ IMPORT_ONLY="${DEPLO_IMPORT_ONLY:-0}"
 
 UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-agent-install.log}"
 UI_ACTION="install"
-# ==== Deplo terminal UI ===================================== KEEP IN SYNC ====
+# ==== Deplo terminal UI ======================================================
 # One renderer for install.sh, install-agent.sh and uninstall.sh. It degrades on
 # purpose: no TTY, NO_COLOR, TERM=dumb or a non-UTF-8 locale drops to plain ASCII
 # carrying the same words, because installer output is what people paste into a
@@ -423,8 +424,8 @@ case "$AGENT_URL_AMD64" in
     ;;
 esac
 
-# ==== Deplo IPv6 ============================================ KEEP IN SYNC ====
-# Identical in install.sh and install-agent.sh (a test holds them together).
+# ==== Deplo IPv6 =============================================================
+# Shared by install.sh and install-agent.sh.
 # An IPv6-only host needs three things set up, or nothing works: Docker's
 # networks get no way out, ghcr.io and github.com have no IPv6 address (a public
 # NAT64 carries them), and an app that dials IPv4 first needs an IPv4 to dial.

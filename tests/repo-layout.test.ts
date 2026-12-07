@@ -262,7 +262,9 @@ test("every script in scripts/ is run by something", () => {
       f === "package.json" ||
       f === "Dockerfile" ||
       f === "AGENTS.md" ||
-      /^\.github\/.+\.(ya?ml|md)$/.test(f),
+      /^\.github\/.+\.(ya?ml|md)$/.test(f) ||
+      // An installer part is run by the installer that includes it.
+      f.startsWith("scripts/install/"),
   )
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");

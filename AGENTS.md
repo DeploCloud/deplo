@@ -153,6 +153,7 @@ file**; widening an allowlist there is a decision to state in the commit, never 
 - **Root: only what a tool, GitHub or a public URL needs there** - the `ROOT` map in that test,
   each entry with its reason. `install.sh`, `install-agent.sh` and `uninstall.sh` stay because
   deplo.build and every installed panel fetch `raw.githubusercontent.com/.../main/<file>`.
+  All three are GENERATED from `scripts/install/`: edit the parts there, then `bun run gen:installers`.
 - **`app/`**: route groups, which never change a URL. `app/(dashboard)/[team]/` - every RSC page,
   under the team's slug (ADR-0031); Overview `page.tsx` is the one grid (projects → folders → apps)
   with drill-ins via `?project=&env=&folder=&q=&view=`. `app/(focus)/[team]/new` - the creation
