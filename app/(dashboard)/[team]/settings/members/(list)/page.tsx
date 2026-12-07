@@ -5,6 +5,7 @@ import {
   reachesWholeTeam,
 } from "@/lib/membership";
 import { listMembers } from "@/lib/data/members/roster";
+import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { MembersManager } from "@/components/members/members-manager";
 import { MembersLockedArt } from "@/components/art/access";
@@ -35,6 +36,7 @@ export default async function MembersPage() {
       currentUserId={user?.id ?? ""}
       canManage={canManage}
       isAdmin={isAdmin}
+      adminNames={canManage && !isAdmin ? await instanceAdminNames() : []}
     />
   );
 }

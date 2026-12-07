@@ -31,6 +31,8 @@ import {
 import { StorageTabs } from "@/components/storage/storage-tabs";
 import { Badge } from "@/components/ui/badge";
 import { CreateDatabase } from "@/components/storage/create-database";
+import { instanceAdminNames } from "@/lib/data/members/instance-admins";
+import { adminNamesSuffix } from "@/lib/members/admin-names";
 import { DatabasesGrid } from "@/components/storage/databases-grid";
 import { CreateDestination } from "@/components/storage/create-destination";
 import { DestinationsView } from "@/components/storage/destinations-view";
@@ -121,6 +123,9 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
   const dbServers = (await listServerChoices())
     .filter((c) => provisioned.has(c.id))
     .map((c) => ({ id: c.id, name: c.name, isDeploHost: c.isDeploHost }));
+  const noServerHint = mayUseCustomPath
+    ? "Add a server first"
+    : `Ask an instance admin to add a server${adminNamesSuffix(dbServers.length === 0 ? await instanceAdminNames() : [])}`;
   const dbEnvironments = (await listAllEnvironmentsForTeam()).map((e) => ({
     id: e.id,
     name: e.name,
@@ -200,9 +205,11 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                   title="No databases yet"
                   docs="databases.overview"
                   description={
-                    canCreateDatabase
-                      ? "Create a managed database to connect to your apps."
-                      : "You don't have permission to create databases. Ask a team admin for the “Create databases” permission."
+                    canCreateDatabase && dbServers.length === 0
+                      ? `Deplo runs databases on a server, and this team has none yet. ${noServerHint}.`
+                      : canCreateDatabase
+                        ? "Create a managed database to connect to your apps."
+                        : "You don't have permission to create databases. Ask a team admin for the “Create databases” permission."
                   }
                   action={
                     canCreateDatabase ? (
@@ -212,6 +219,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                         canCreate={canCreateDatabase}
                         canExposePorts={mayExposePorts}
                         autoOpen={autoOpenDatabase}
+                        noServerHint={noServerHint}
                         size="sm"
                       />
                     ) : undefined
@@ -240,6 +248,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                     canCreate={canCreateDatabase}
                     canExposePorts={mayExposePorts}
                     autoOpen={autoOpenDatabase}
+                    noServerHint={noServerHint}
                   />
                 }
               />

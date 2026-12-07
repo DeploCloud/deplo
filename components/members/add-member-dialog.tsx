@@ -19,6 +19,7 @@ import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RoleSelect } from "@/components/members/role-select";
 import { gqlAction } from "@/lib/graphql-client";
+import { adminNamesSuffix } from "@/lib/members/admin-names";
 import type { UserSearchResult } from "@/lib/data/members/user-search";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 
@@ -28,10 +29,13 @@ export function AddMemberDialog({
   canCreateUser = false,
   canAssignOwner = false,
   onCreateUser,
+  adminNames = [],
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   canCreateUser?: boolean;
+  /** Who creates an account when the viewer cannot. */
+  adminNames?: string[];
   canAssignOwner?: boolean;
   onCreateUser?: () => void;
 }) {
@@ -247,15 +251,15 @@ export function AddMemberDialog({
                     </button>
                   ))}
                 </div>
-                {canCreateUser && (
-                  <div className="space-y-3 pt-1">
-                    <div className="flex items-center gap-3">
-                      <span className="h-px flex-1 bg-border" />
-                      <span className="text-xs text-muted-foreground">
-                        not registered yet?
-                      </span>
-                      <span className="h-px flex-1 bg-border" />
-                    </div>
+                <div className="space-y-3 pt-1">
+                  <div className="flex items-center gap-3">
+                    <span className="h-px flex-1 bg-border" />
+                    <span className="text-xs text-muted-foreground">
+                      not registered yet?
+                    </span>
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                  {canCreateUser ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -278,8 +282,13 @@ export function AddMemberDialog({
                       </span>
                       <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
                     </button>
-                  </div>
-                )}
+                  ) : (
+                    <p className="px-1 text-center text-sm text-muted-foreground">
+                      An instance admin creates their account
+                      {adminNamesSuffix(adminNames)}.
+                    </p>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="space-y-4">

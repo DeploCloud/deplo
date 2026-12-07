@@ -39,6 +39,7 @@ import {
   suggestedRepoName,
 } from "@/lib/git/clone-source";
 import { listCloneDestinations } from "@/lib/data/clone-repository";
+import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import type { WizardClone } from "@/components/apps/new-app-wizard/types";
 import { docsUrl } from "@/lib/docs";
 import type { DeploySource } from "@/lib/types/app";
@@ -226,6 +227,8 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
         }))
       : null,
   ]);
+  const adminNames =
+    servers.length === 0 && !instanceAdmin ? await instanceAdminNames() : [];
   const signIn = one(params.github);
   const clone: WizardClone | undefined =
     cloneSource && cloneTargets
@@ -259,6 +262,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
         connections={connections}
         providers={gitProviderChoices()}
         isInstanceAdmin={instanceAdmin}
+        adminNames={adminNames}
         template={
           template
             ? {

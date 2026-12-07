@@ -50,6 +50,7 @@ export function CreateDatabase({
   canExposePorts = false,
   autoOpen = false,
   size = "default",
+  noServerHint = "Add a server first",
 }: {
   servers: {
     id: string;
@@ -61,6 +62,7 @@ export function CreateDatabase({
   canExposePorts?: boolean;
   autoOpen?: boolean;
   size?: "sm" | "default";
+  noServerHint?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(
@@ -81,7 +83,7 @@ export function CreateDatabase({
   const blocked = !canCreate
     ? "You don't have permission to create databases"
     : noServers
-      ? "Provision a server first"
+      ? noServerHint
       : null;
   // A soft router.refresh() reconciles `servers` in place, so the mount-only initializer can be stale.
   const effectiveServerId =

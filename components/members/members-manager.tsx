@@ -48,12 +48,14 @@ export function MembersManager({
   currentUserId,
   canManage,
   isAdmin = false,
+  adminNames = [],
   loading = false,
 }: {
   members: MemberDTO[];
   currentUserId: string;
   canManage: boolean;
   isAdmin?: boolean;
+  adminNames?: string[];
   loading?: boolean;
 }) {
   const [addOpen, setAddOpen] = React.useState(false);
@@ -101,6 +103,7 @@ export function MembersManager({
             open={addOpen}
             onOpenChange={setAddOpen}
             canCreateUser={isAdmin}
+            adminNames={adminNames}
             canAssignOwner={viewerIsOwner}
             onCreateUser={() => setUserOpen(true)}
           />

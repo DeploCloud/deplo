@@ -87,6 +87,7 @@ import type {
   WizardTemplate,
 } from "./types";
 import { NewAppNoServerArt } from "@/components/art/apps";
+import { adminNamesSuffix } from "@/lib/members/admin-names";
 
 export function NewAppWizard({
   servers,
@@ -104,6 +105,7 @@ export function NewAppWizard({
   connections,
   providers,
   isInstanceAdmin,
+  adminNames = [],
   placement,
   exitHref,
   backHref,
@@ -123,6 +125,8 @@ export function NewAppWizard({
   connections: GitConnectionDTO[];
   providers: GitProviderChoice[];
   isInstanceAdmin: boolean;
+  /** Who a member without instance admin can ask for a server. */
+  adminNames?: string[];
   placement?: WizardPlacement | null;
   exitHref: string;
   /** Where Back leads from the first step, when the wizard was opened from a list. */
@@ -504,11 +508,17 @@ export function NewAppWizard({
       graphic={<NewAppNoServerArt />}
       title="No server connected"
       docs="servers.add"
-      description="Deplo runs your apps on a server, and none is connected yet."
+      description={
+        isInstanceAdmin
+          ? "Deplo runs your apps on a server, and none is connected yet."
+          : `Deplo runs your apps on a server, and this team has none yet. An instance admin adds one${adminNamesSuffix(adminNames)}.`
+      }
       action={
-        <Button asChild>
-          <Link href="/settings/servers">Add a server</Link>
-        </Button>
+        isInstanceAdmin && (
+          <Button asChild>
+            <Link href="/settings/servers">Add a server</Link>
+          </Button>
+        )
       }
     />
   );
