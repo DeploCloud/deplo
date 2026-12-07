@@ -1,10 +1,8 @@
 "use client";
 
-import type * as React from "react";
 import Link from "@/components/ui/link";
 import { ArrowRight, LayoutTemplate } from "lucide-react";
 
-import { AdvancedSection } from "@/components/apps/wizard/advanced-section";
 import { BetaChip } from "@/components/shared/beta-chip";
 import { veilProps } from "@/components/templates/veil";
 import { SOURCE_TABS, type SourceTab } from "@/components/apps/source-tabs";
@@ -20,30 +18,33 @@ export function SourceTiles({
   onSelect: (source: DeploySource) => void;
   templatesHref: string;
 }) {
-  const [github, ...others] = SOURCE_TABS;
-  const tile = (tab: SourceTab, size: "lg" | "sm") => (
-    <SourceTile
-      key={tab.id}
-      tab={tab}
-      size={size}
-      selected={value === tab.id}
-      onSelect={() => onSelect(tab.id)}
-    />
-  );
+  const lead = SOURCE_TABS.slice(0, 2);
+  const rest = SOURCE_TABS.slice(2);
   return (
     <div role="radiogroup" aria-label="Source" className="space-y-2">
       <div className="grid gap-2 sm:grid-cols-2">
-        {tile(github, "lg")}
-        <TemplateTile href={templatesHref} />
+        {lead.map((tab) => (
+          <SourceTile
+            key={tab.id}
+            tab={tab}
+            size="lg"
+            selected={value === tab.id}
+            onSelect={() => onSelect(tab.id)}
+          />
+        ))}
       </div>
-      <AdvancedSection
-        label="Other ways to deploy"
-        summary={others.map((t) => t.label).join(", ")}
-        defaultOpen={others.some((t) => t.id === value)}
-        className="grid gap-2 space-y-0 p-2 sm:grid-cols-2"
-      >
-        {others.map((tab) => tile(tab, "sm"))}
-      </AdvancedSection>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {rest.map((tab) => (
+          <SourceTile
+            key={tab.id}
+            tab={tab}
+            size="sm"
+            selected={value === tab.id}
+            onSelect={() => onSelect(tab.id)}
+          />
+        ))}
+      </div>
+      <TemplateTile href={templatesHref} />
     </div>
   );
 }
@@ -54,42 +55,21 @@ function TemplateTile({ href }: { href: string }) {
     <Link
       href={href}
       className={cn(
-        "group flex flex-col items-start gap-3 rounded-lg border border-border p-4 transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:outline-none",
+        "group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:outline-none",
         veil.className,
       )}
     >
-      <MarkBox size="lg">
-        <LayoutTemplate className="size-5.5" />
-      </MarkBox>
-      <span className="w-full min-w-0">
-        <span className="flex items-center gap-2 text-base font-medium">
-          Template
-          <ArrowRight className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
-        </span>
-        <span className="mt-1 line-clamp-2 min-h-[2lh] text-xs leading-snug text-muted-foreground">
-          Start from a ready-made app.
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground ring-1 ring-border">
+        <LayoutTemplate className="size-4.5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">Template</span>
+        <span className="mt-1 block text-xs leading-snug text-muted-foreground">
+          Start from a ready-made stack.
         </span>
       </span>
+      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
     </Link>
-  );
-}
-
-function MarkBox({
-  size,
-  children,
-}: {
-  size: "sm" | "lg";
-  children: React.ReactNode;
-}) {
-  return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-lg bg-surface-strong text-foreground ring-1 ring-border",
-        size === "lg" ? "size-11" : "size-9",
-      )}
-    >
-      {children}
-    </span>
   );
 }
 
@@ -102,9 +82,15 @@ export function SourceMark({
 }) {
   const Icon = tab.icon;
   return (
-    <MarkBox size={size}>
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center ring-1 ring-border",
+        size === "lg" ? "size-11 rounded-lg" : "size-9 rounded-lg",
+      )}
+      style={{ backgroundColor: tab.brand.bg, color: tab.brand.fg }}
+    >
       <Icon className={size === "lg" ? "size-5.5" : "size-4.5"} />
-    </MarkBox>
+    </span>
   );
 }
 
