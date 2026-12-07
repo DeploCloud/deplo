@@ -126,7 +126,7 @@
 }
 
 .dark {
-  --background: #000000;
+  --background: #09090b;
   --foreground: #ededed;
 
   --card: #0a0a0a;
@@ -174,7 +174,7 @@
   --code-keyword: #c586c0;
   --code-punctuation: #d4d4d4;
 
-  --sidebar: #000000;
+  --sidebar: #09090b;
   --sidebar-foreground: #ededed;
   --sidebar-border: #1f1f1f;
   --sidebar-accent: #161616;
@@ -185,10 +185,10 @@
   --tpl-veil-a: 0.22;
 
   --iso-top: #2b2b2b;
-  --iso-left: #000000;
+  --iso-left: #09090b;
   --iso-right: #141414;
   --iso-floor: #161616;
-  --iso-base: #000000;
+  --iso-base: #09090b;
   --iso-shade-left: 30%;
   --iso-shade-right: 17%;
 }

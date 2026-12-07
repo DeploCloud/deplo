@@ -25,7 +25,7 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#000",
+          background: "#09090b",
           color: "#ededed",
           fontFamily: "ui-sans-serif, system-ui, sans-serif",
         }}
