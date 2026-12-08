@@ -7,65 +7,7 @@ import { createTranslator } from "next-intl";
 
 import { CLIENT_AREAS, RAW } from "./catalog";
 import { LOCALES, PUBLISHED, type Locale } from "./locales";
-
-type Tree = { [key: string]: string | Tree };
-
-function leaves(tree: Tree, prefix = ""): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const [k, v] of Object.entries(tree)) {
-    const key = prefix ? `${prefix}.${k}` : k;
-    if (typeof v === "string") out.set(key, v);
-    else for (const [kk, vv] of leaves(v, key)) out.set(kk, vv);
-  }
-  return out;
-}
-
-// Arguments and tags of an ICU message, reading inside plural and select branches.
-function parse(message: string): {
-  args: Map<string, string>;
-  tags: Set<string>;
-} {
-  const args = new Map<string, string>();
-  const tags = new Set<string>();
-  let i = 0;
-  const text = (nested: boolean): void => {
-    while (i < message.length) {
-      const c = message[i];
-      if (c === "'" && /['{}<]/.test(message[i + 1] ?? "")) {
-        const end =
-          message[i + 1] === "'" ? i + 1 : message.indexOf("'", i + 1);
-        i = end < 0 ? message.length : end + 1;
-      } else if (c === "<" && /^<\/?[A-Za-z]\w*>/.test(message.slice(i))) {
-        const tag = /^<\/?([A-Za-z]\w*)>/.exec(message.slice(i))!;
-        tags.add(tag[1]);
-        i += tag[0].length;
-      } else if (c === "{") {
-        i++;
-        argument();
-      } else if (c === "}" && nested) {
-        i++;
-        return;
-      } else i++;
-    }
-  };
-  const argument = (): void => {
-    const head = /^\s*(\w+)\s*(?:,\s*(\w+)\s*)?/.exec(message.slice(i))!;
-    i += head[0].length;
-    const type = head[2] ?? "";
-    args.set(head[1], type);
-    if (/^(plural|select|selectordinal)$/.test(type)) {
-      while (i < message.length && message[i] !== "}") {
-        if (message[i] === "{") {
-          i++;
-          text(true);
-        } else i++;
-      }
-    } else while (i < message.length && message[i] !== "}") i++;
-    i++;
-  };
-  text(false);
-  return { args, tags };
-}
+import { leaves, parse, sampleValues } from "./messages-test-helpers";
 
 function shape(message: string): string {
   const { args, tags } = parse(message);
@@ -75,21 +17,6 @@ function shape(message: string): string {
   ]
     .sort()
     .join(" ");
-}
-
-function sampleValues(message: string): Record<string, unknown> {
-  const { args, tags } = parse(message);
-  const values: Record<string, unknown> = {};
-  for (const [name, type] of args)
-    values[name] = /^(plural|selectordinal|number)$/.test(type)
-      ? 2
-      : /^(date|time)$/.test(type)
-        ? new Date(0)
-        : type === "select"
-          ? "other"
-          : "x";
-  for (const tag of tags) values[tag] = (chunks: string) => chunks;
-  return values;
 }
 
 const en = leaves(RAW.en);

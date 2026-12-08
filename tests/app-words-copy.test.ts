@@ -3,9 +3,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 
+import {
+  LOCALES,
+  keysIn,
+  plainMessages,
+} from "../lib/i18n/messages-test-helpers";
+
 // The screens a non-expert meets first speak of the app, not of the machinery under it.
 // `docker-image` is the source's id, not copy.
 const MACHINE_WORDS = /\bcontainers?\b|\bdocker\b(?!-image)/i;
+const MACHINE_WORDS_ANY_LANGUAGE =
+  /\bcontainers?\b|\bdocker\b|contenitor[ei]|contenedor|conteneur|contêiner/i;
 
 const CORE_SURFACES = [
   "components/apps/app-status-dot/status-renderer.tsx",
@@ -52,6 +60,19 @@ test("the core screens never say container or Docker", () => {
       ts.forEachChild(node, visit);
     };
     visit(source);
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test("their messages never say container or Docker, in any language", () => {
+  const offenders: string[] = [];
+  for (const file of CORE_SURFACES) {
+    for (const key of keysIn(readFileSync(file, "utf8")))
+      for (const locale of LOCALES) {
+        const text = plainMessages(locale).get(key);
+        if (text && MACHINE_WORDS_ANY_LANGUAGE.test(text))
+          offenders.push(`${file} ${locale} ${key}: ${text.slice(0, 80)}`);
+      }
   }
   assert.deepEqual(offenders, []);
 });

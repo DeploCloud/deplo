@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import ts from "typescript";
 
+import { LOCALES, plainMessages } from "../lib/i18n/messages-test-helpers";
+
 // A server connects out to Deplo (ADR-0040): no screen, error or API description asks for a port.
 const PORT_WORDS = /\b9443\b|firewall|\binbound\b|\boutbound\b/i;
 
@@ -50,5 +52,13 @@ test("no string a person reads asks for a port, a firewall or a direction", () =
     };
     visit(source);
   }
+  assert.deepEqual(offenders, []);
+});
+
+test("no message asks for a port or a firewall, in any language", () => {
+  const offenders: string[] = [];
+  for (const locale of LOCALES)
+    for (const [key, text] of plainMessages(locale))
+      if (/\b9443\b|firewall/i.test(text)) offenders.push(`${locale} ${key}`);
   assert.deepEqual(offenders, []);
 });
