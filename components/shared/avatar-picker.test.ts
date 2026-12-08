@@ -6,22 +6,25 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { AvatarPicker } from "./avatar-picker";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 const render = (children?: string) =>
   renderToStaticMarkup(
-    createElement(
-      AppRouterContext.Provider,
-      { value: {} as never },
+    withIntl(
       createElement(
-        PathnameContext.Provider,
-        { value: "/acme/settings" },
+        AppRouterContext.Provider,
+        { value: {} as never },
         createElement(
-          AvatarPicker,
-          {
-            preview: createElement("span", null, "AC"),
-            onSave: async () => ({ ok: true }),
-          },
-          children,
+          PathnameContext.Provider,
+          { value: "/acme/settings" },
+          createElement(
+            AvatarPicker,
+            {
+              preview: createElement("span", null, "AC"),
+              onSave: async () => ({ ok: true }),
+            },
+            children,
+          ),
         ),
       ),
     ),

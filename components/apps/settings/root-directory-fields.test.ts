@@ -6,16 +6,19 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { RootDirectoryFields } from "@/components/apps/settings/root-directory-fields";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { buildConfigFor } from "@/lib/frameworks";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 test("the root directory is a row: its label on the left, the input on the right", () => {
   const html = renderToStaticMarkup(
-    createElement(
-      TooltipProvider,
-      null,
-      createElement(RootDirectoryFields, {
-        build: { ...buildConfigFor({}), rootDirectory: "apps/web" },
-        onBuildChange: () => {},
-      }),
+    withIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(RootDirectoryFields, {
+          build: { ...buildConfigFor({}), rootDirectory: "apps/web" },
+          onBuildChange: () => {},
+        }),
+      ),
     ),
   );
   const root = html.match(/^<div class="([^"]+)"/)?.[1] ?? "";

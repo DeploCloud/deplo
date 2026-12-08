@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertCircle, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   AuthChrome,
@@ -76,11 +77,6 @@ const FINISH_SETUP = /* GraphQL */ `
 
 const INTRO_SEEN = "deplo.onboarding-intro";
 
-const STEPS = [
-  { id: "account", label: "Your account" },
-  { id: "team", label: "Your team" },
-];
-
 function errorField(err: unknown): string | null {
   if (!(err instanceof GraphQLRequestError)) return null;
   const field = err.errors[0]?.extensions?.field;
@@ -95,6 +91,9 @@ export function OnboardingWizard({
   setupKey?: string | null;
   finishEmail?: string;
 }) {
+  const t = useTranslations("auth.onboarding");
+  const tw = useTranslations("auth.wizard");
+  const tc = useTranslations("common");
   const { phase, markSeen } = useLogoIntro(INTRO_SEEN);
   // Finishing setup stands in for whatever page was asked for, so that address is left alone.
   const url = useUrlStep<"account" | "team">("account", !finishEmail);
@@ -130,7 +129,7 @@ export function OnboardingWizard({
           });
         window.location.assign("/?welcome=1");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Setup failed");
+        setError(err instanceof Error ? err.message : t("failed"));
         if (errorField(err) === "password") go("account", "back");
       }
     });
@@ -156,19 +155,16 @@ export function OnboardingWizard({
                 draft={account}
                 onChange={setAccount}
                 description={
-                  finishEmail
-                    ? "Your host created this account. Make it yours."
-                    : "Create the account that runs this instance."
+                  finishEmail ? t("finishDescription") : t("description")
                 }
                 emailLocked={Boolean(finishEmail)}
                 note={
                   <p className="flex items-start gap-2 text-xs text-muted-foreground">
                     <ShieldCheck className="mt-px size-3.5 shrink-0" />
-                    This account controls the whole instance. Turn on two-factor
-                    authentication once you are set up.
+                    {t("adminNote")}
                   </p>
                 }
-                submitLabel="Continue"
+                submitLabel={tc("continue")}
                 onSubmit={() => {
                   markSeen();
                   go("team", "forward");
@@ -178,20 +174,25 @@ export function OnboardingWizard({
               <TeamStep
                 draft={team}
                 onChange={setTeam}
-                submitLabel="Create team"
+                submitLabel={tw("createTeam")}
                 onBack={() => go("account", "back")}
                 pending={pending}
                 note={
                   <p className="text-xs text-muted-foreground">
-                    Deplo sends anonymous usage statistics. Turn this off any
-                    time in Settings → Deplo.
+                    {t("usageNote")}
                   </p>
                 }
                 onSubmit={submit}
               />
             )}
           </div>
-          <StepDots steps={STEPS} current={step} />
+          <StepDots
+            steps={[
+              { id: "account", label: tw("steps.account") },
+              { id: "team", label: tw("steps.team") },
+            ]}
+            current={step}
+          />
           {finishEmail && (
             <Button
               variant="ghost"
@@ -202,7 +203,7 @@ export function OnboardingWizard({
                 window.location.assign("/login");
               }}
             >
-              Sign out
+              {tc("signOut")}
             </Button>
           )}
         </div>

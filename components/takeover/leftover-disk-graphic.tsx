@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
   Box,
   Decal,
@@ -32,9 +34,10 @@ export function LeftoverDiskGraphic({
   grid?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("takeover");
   return (
     <IsoArt
-      label="A disk with the stopped platform still taking up part of it"
+      label={t("leftoverDiskArt")}
       view={wide(fit([{ at: [-0.3, -0.3, 0], size: [6.6, 2.6, 2.05] }]), 1.85)}
       className={cn("h-auto w-full", className)}
     >

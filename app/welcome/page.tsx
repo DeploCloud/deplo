@@ -1,10 +1,14 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
 import { listMyTeams } from "@/lib/data/teams";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { WelcomeCreateTeam } from "@/components/teams/welcome-create-team";
 
-export const metadata = { title: "Create a team" };
+export async function generateMetadata() {
+  const t = await getTranslations("auth.welcome");
+  return { title: t("metaTitle") };
+}
 
 export default async function WelcomePage() {
   const user = await requireUser();

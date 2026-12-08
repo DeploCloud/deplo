@@ -9,6 +9,7 @@ import {
   SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 const router: AppRouterInstance = {
   back() {},
@@ -22,16 +23,18 @@ const router: AppRouterInstance = {
 
 export function renderServerView(child: ReactNode, query = "") {
   return renderToStaticMarkup(
-    createElement(
-      AppRouterContext.Provider,
-      { value: router },
+    withIntl(
       createElement(
-        PathnameContext.Provider,
-        { value: "/customer/settings/servers/srv_one" },
+        AppRouterContext.Provider,
+        { value: router },
         createElement(
-          SearchParamsContext.Provider,
-          { value: new URLSearchParams(query) },
-          createElement(TooltipProvider, null, child),
+          PathnameContext.Provider,
+          { value: "/customer/settings/servers/srv_one" },
+          createElement(
+            SearchParamsContext.Provider,
+            { value: new URLSearchParams(query) },
+            createElement(TooltipProvider, null, child),
+          ),
         ),
       ),
     ),

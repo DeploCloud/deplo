@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
 import { gql } from "@/lib/graphql-client";
 import { Button } from "@/components/ui/button";
@@ -58,6 +59,8 @@ const VERIFY_2FA = /* GraphQL */ `
 `;
 
 export default function LoginPage() {
+  const t = useTranslations("auth.login");
+  const tc = useTranslations("common");
   const next = useSearchParams().get("next");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -96,7 +99,7 @@ export default function LoginPage() {
         }
         done();
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Sign in failed");
+        setError(err instanceof Error ? err.message : t("failed"));
       }
     });
   }
@@ -106,8 +109,7 @@ export default function LoginPage() {
     setError(null);
     startTransition(async () => {
       try {
-        if (!passkeysSupported())
-          throw new Error("This browser can't use passkeys.");
+        if (!passkeysSupported()) throw new Error(t("passkeyUnsupported"));
         const { passkeyChallenge } = await gql<{ passkeyChallenge: unknown }>(
           PASSKEY_CHALLENGE,
         );
@@ -129,7 +131,7 @@ export default function LoginPage() {
         await gql(VERIFY_2FA, { code: value, recoveryCode: useRecovery });
         done();
       } catch (err) {
-        setError(err instanceof Error ? err.message : "That code is not valid");
+        setError(err instanceof Error ? err.message : t("invalidCode"));
         setCode("");
       }
     });
@@ -148,7 +150,7 @@ export default function LoginPage() {
         <span className="min-w-0 flex-1">{error}</span>
         <DocsLink
           topic="troubleshooting.signIn"
-          label="What to do"
+          label={t("whatToDo")}
           className="shrink-0 text-destructive"
         />
       </div>
@@ -172,11 +174,11 @@ export default function LoginPage() {
       {step === "code" ? (
         <>
           {title(
-            "Two-factor authentication",
+            t("twoFactor.title"),
             <>
               {useRecovery
-                ? "Enter one of the recovery codes you saved when you turned this on."
-                : "Enter the 6-digit code from your authenticator app."}{" "}
+                ? t("twoFactor.recoveryHint")
+                : t("twoFactor.codeHint")}{" "}
               <DocsLink topic="team.twoFactor" />
             </>,
           )}
@@ -191,7 +193,7 @@ export default function LoginPage() {
           >
             {useRecovery ? (
               <div className="space-y-2">
-                <Label htmlFor="code">Recovery code</Label>
+                <Label htmlFor="code">{t("twoFactor.recoveryLabel")}</Label>
                 <Input
                   id="code"
                   value={code}
@@ -212,7 +214,7 @@ export default function LoginPage() {
                 disabled={pending}
                 invalid={!!error}
                 autoFocus
-                label="Authentication code"
+                label={t("twoFactor.codeLabel")}
               />
             )}
             <Button
@@ -221,7 +223,7 @@ export default function LoginPage() {
               disabled={pending || (!useRecovery && code.length !== 6)}
             >
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Verify
+              {t("twoFactor.verify")}
             </Button>
             <div className="flex items-center justify-between text-sm">
               <button
@@ -230,8 +232,8 @@ export default function LoginPage() {
                 onClick={switchCodeKind}
               >
                 {useRecovery
-                  ? "Use your authenticator app"
-                  : "Use a recovery code"}
+                  ? t("twoFactor.useApp")
+                  : t("twoFactor.useRecovery")}
               </button>
               <button
                 type="button"
@@ -243,18 +245,18 @@ export default function LoginPage() {
                   setError(null);
                 }}
               >
-                Back
+                {tc("back")}
               </button>
             </div>
           </form>
         </>
       ) : (
         <>
-          {title("Welcome back.", "Sign in to continue.")}
+          {title(t("title"), t("description"))}
           {banner}
           <form method="post" onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email or username</Label>
+              <Label htmlFor="email">{t("emailLabel")}</Label>
               <Input
                 id="email"
                 name="email"
@@ -265,7 +267,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{tc("password.label")}</Label>
               <RevealInput
                 id="password"
                 name="password"
@@ -276,7 +278,7 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full" disabled={pending}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Sign in
+              {t("signIn")}
             </Button>
           </form>
           <Button
@@ -286,7 +288,7 @@ export default function LoginPage() {
             disabled={pending}
           >
             <Fingerprint className="size-4" />
-            Sign in with a passkey
+            {t("passkey")}
           </Button>
         </>
       )}

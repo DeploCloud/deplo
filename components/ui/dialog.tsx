@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useNestedLayerDismissGuard } from "@/components/ui/use-nested-layer-dismiss-guard";
 import { overlayAutoFocus } from "@/components/ui/overlay-autofocus";
@@ -56,6 +57,7 @@ const DialogContent = React.forwardRef<
     },
     ref,
   ) => {
+    const t = useTranslations("common");
     const nestedLayerJustDismissed = useNestedLayerDismissGuard();
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const overlayRef = React.useRef<HTMLDivElement | null>(null);
@@ -124,7 +126,7 @@ const DialogContent = React.forwardRef<
               className="absolute top-4 right-4 cursor-pointer rounded-md opacity-60 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:outline-none max-md:sr-only"
             >
               <X className="size-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("close")}</span>
             </DialogPrimitive.Close>
           )}
           {sheet.confirmDiscard && (

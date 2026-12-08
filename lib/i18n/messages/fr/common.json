@@ -2,5 +2,62 @@
   "language": {
     "label": "Langue",
     "automatic": "Automatique ({language})"
+  },
+  "back": "Retour",
+  "continue": "Continuer",
+  "close": "Fermer",
+  "reload": "Recharger",
+  "tryAgain": "Réessayer",
+  "signOut": "Se déconnecter",
+  "learnMore": "En savoir plus",
+  "moreInformation": "Plus d'informations",
+  "whatCanIDo": "Que puis-je faire ?",
+  "email": "E-mail",
+  "password": {
+    "label": "Mot de passe",
+    "placeholder": "Choisissez un mot de passe robuste",
+    "confirmLabel": "Confirmer le mot de passe",
+    "confirmPlaceholder": "Répétez votre mot de passe",
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe",
+    "strength": "Robustesse du mot de passe",
+    "score": {
+      "weak": "Mot de passe faible",
+      "almost": "Presque",
+      "strong": "Mot de passe robuste"
+    },
+    "met": "{score}/{total} remplis",
+    "requirements": "Exigences du mot de passe",
+    "rules": {
+      "length": "Au moins {min} caractères",
+      "number": "Au moins 1 chiffre",
+      "lowercase": "Au moins 1 lettre minuscule",
+      "uppercase": "Au moins 1 lettre majuscule",
+      "special": "Au moins 1 caractère spécial"
+    },
+    "ruleMet": "rempli",
+    "ruleNotMet": "non rempli"
+  },
+  "otp": {
+    "label": "Code à usage unique",
+    "digit": "Chiffre {index} sur {count}"
+  },
+  "discardPrompt": {
+    "title": "Abandonner les modifications ?",
+    "body": "Ce que vous avez saisi ici <strong>sera perdu</strong>.",
+    "keepEditing": "Continuer à modifier",
+    "discard": "Abandonner"
+  },
+  "notFound": {
+    "body": "Cette page est introuvable.",
+    "backToOverview": "Retour à la vue d'ensemble"
+  },
+  "pageError": {
+    "title": "Une erreur s'est produite",
+    "body": "Une erreur inattendue s'est produite lors de l'affichage de cette page.",
+    "staleTitle": "{brand} a été mis à jour",
+    "staleBody": "Cet onglet utilise encore la version précédente. Rechargez pour obtenir la nouvelle.",
+    "interruptedTitle": "Connexion interrompue",
+    "interruptedBody": "Le chargement de la page s'est arrêté en cours de route. Rechargez pour le reprendre."
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import {
   backspace,
@@ -20,7 +21,7 @@ export function OtpInput({
   disabled = false,
   autoFocus = false,
   invalid = false,
-  label = "One-time code",
+  label,
   className,
 }: {
   value: string;
@@ -33,6 +34,7 @@ export function OtpInput({
   label?: string;
   className?: string;
 }) {
+  const t = useTranslations("common.otp");
   const refs = React.useRef<(HTMLInputElement | null)[]>([]);
   const focusBox = React.useCallback((i: number) => {
     const el = refs.current[i];
@@ -76,7 +78,7 @@ export function OtpInput({
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={label ?? t("label")}
       className={cn("flex items-center justify-center gap-2", className)}
     >
       {Array.from({ length }, (_, i) => {
@@ -95,7 +97,7 @@ export function OtpInput({
             value={char}
             disabled={disabled}
             autoFocus={autoFocus && i === 0}
-            aria-label={`Digit ${i + 1} of ${length}`}
+            aria-label={t("digit", { index: i + 1, count: length })}
             aria-invalid={invalid || undefined}
             onChange={(e) => {
               apply(typeOrFill(value, i, e.target.value, !char, length));

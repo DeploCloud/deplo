@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { TriangleAlert, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
 
@@ -12,6 +13,8 @@ export default function DashboardError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const t = useTranslations("common.pageError");
+  const tc = useTranslations("common");
   const recoverable = recoverableError(error);
 
   useEffect(() => {
@@ -27,17 +30,13 @@ export default function DashboardError({
         </div>
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">
-            {recoverable === "stale"
-              ? "Deplo was updated"
-              : "Connection interrupted"}
+            {recoverable === "stale" ? t("staleTitle") : t("interruptedTitle")}
           </h2>
           <p className="max-w-sm text-sm text-muted-foreground">
-            {recoverable === "stale"
-              ? "This tab is still running the previous version. Reloading picks up the new one."
-              : "The page stopped loading halfway. Reloading picks it up again."}
+            {recoverable === "stale" ? t("staleBody") : t("interruptedBody")}
           </p>
         </div>
-        <Button onClick={() => window.location.reload()}>Reload</Button>
+        <Button onClick={() => window.location.reload()}>{tc("reload")}</Button>
       </div>
     );
 
@@ -47,12 +46,10 @@ export default function DashboardError({
         <TriangleAlert className="size-5 text-[var(--warning)]" />
       </div>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Something went wrong</h2>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          An unexpected error occurred while rendering this page.
-        </p>
+        <h2 className="text-lg font-semibold">{t("title")}</h2>
+        <p className="max-w-sm text-sm text-muted-foreground">{t("body")}</p>
       </div>
-      <Button onClick={() => retry()}>Try again</Button>
+      <Button onClick={() => retry()}>{tc("tryAgain")}</Button>
     </div>
   );
 }

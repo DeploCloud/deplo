@@ -2,5 +2,62 @@
   "language": {
     "label": "Sprache",
     "automatic": "Automatisch ({language})"
+  },
+  "back": "Zurück",
+  "continue": "Weiter",
+  "close": "Schließen",
+  "reload": "Neu laden",
+  "tryAgain": "Erneut versuchen",
+  "signOut": "Abmelden",
+  "learnMore": "Mehr erfahren",
+  "moreInformation": "Weitere Informationen",
+  "whatCanIDo": "Was kann ich tun?",
+  "email": "E-Mail",
+  "password": {
+    "label": "Passwort",
+    "placeholder": "Wähle ein sicheres Passwort",
+    "confirmLabel": "Passwort bestätigen",
+    "confirmPlaceholder": "Passwort wiederholen",
+    "show": "Passwort anzeigen",
+    "hide": "Passwort verbergen",
+    "strength": "Passwortstärke",
+    "score": {
+      "weak": "Schwaches Passwort",
+      "almost": "Fast geschafft",
+      "strong": "Starkes Passwort"
+    },
+    "met": "{score}/{total} erfüllt",
+    "requirements": "Passwortanforderungen",
+    "rules": {
+      "length": "Mindestens {min} Zeichen",
+      "number": "Mindestens 1 Zahl",
+      "lowercase": "Mindestens 1 Kleinbuchstabe",
+      "uppercase": "Mindestens 1 Großbuchstabe",
+      "special": "Mindestens 1 Sonderzeichen"
+    },
+    "ruleMet": "erfüllt",
+    "ruleNotMet": "nicht erfüllt"
+  },
+  "otp": {
+    "label": "Einmalcode",
+    "digit": "Ziffer {index} von {count}"
+  },
+  "discardPrompt": {
+    "title": "Änderungen verwerfen?",
+    "body": "Was du hier eingegeben hast, <strong>geht verloren</strong>.",
+    "keepEditing": "Weiter bearbeiten",
+    "discard": "Verwerfen"
+  },
+  "notFound": {
+    "body": "Diese Seite wurde nicht gefunden.",
+    "backToOverview": "Zurück zur Übersicht"
+  },
+  "pageError": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Beim Anzeigen dieser Seite ist ein unerwarteter Fehler aufgetreten.",
+    "staleTitle": "{brand} wurde aktualisiert",
+    "staleBody": "Dieser Tab läuft noch mit der vorherigen Version. Neu laden holt die neue.",
+    "interruptedTitle": "Verbindung unterbrochen",
+    "interruptedBody": "Die Seite hat mitten im Laden aufgehört. Neu laden lädt sie weiter."
   }
 }

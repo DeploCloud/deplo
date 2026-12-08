@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CircleHelp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Popover,
   PopoverContent,
@@ -17,11 +18,12 @@ export function WhatCanIDo({
   children: React.ReactNode;
   docs: DocsTopic;
 }) {
+  const t = useTranslations("common");
   return (
     <Popover>
       <PopoverTrigger className="inline-flex cursor-pointer items-center gap-1 text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground">
         <CircleHelp className="size-3.5" aria-hidden />
-        What can I do?
+        {t("whatCanIDo")}
       </PopoverTrigger>
       <PopoverContent align="start" className="text-sm leading-6">
         {children}

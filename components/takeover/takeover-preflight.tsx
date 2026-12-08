@@ -1,4 +1,5 @@
 import { HardDrive, PlugZap } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { takeoverPreflight } from "@/lib/data/takeover";
 import { formatBytes } from "@/lib/utils";
@@ -7,21 +8,25 @@ export async function TakeoverPreflight() {
   const pre = await takeoverPreflight();
   if (!pre) return null;
   if (pre.agentReady && !pre.diskTight) return null;
+  const t = await getTranslations("takeover.preflight");
 
   return (
     <div className="grid gap-2 rounded-xl border border-warning/40 bg-warning-wash p-3 leading-relaxed">
       {!pre.agentReady && (
         <Line
           icon={<PlugZap className="mt-0.5 size-4 shrink-0 text-destructive" />}
-          title="This machine's server agent is not answering"
-          body={`Deplo reads a volume by asking the agent standing on the disk that holds it, so nothing can be copied until it does. ${pre.agentMessage}`}
+          title={t("agentTitle")}
+          body={t("agentBody", { detail: pre.agentMessage })}
         />
       )}
       {pre.diskTight && (
         <Line
           icon={<HardDrive className="mt-0.5 size-4 shrink-0 text-warning" />}
-          title={`${formatBytes(pre.diskFreeBytes)} free of ${formatBytes(pre.diskTotalBytes)}`}
-          body="Every volume that comes across is written a second time before the old one goes, so the copy needs room for both. Free some space first, or bring fewer projects at a time."
+          title={t("diskTitle", {
+            free: formatBytes(pre.diskFreeBytes),
+            total: formatBytes(pre.diskTotalBytes),
+          })}
+          body={t("diskBody")}
         />
       )}
     </div>

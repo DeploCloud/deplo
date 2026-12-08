@@ -9,10 +9,11 @@ import {
 } from "@/components/apps/build-method-fields";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { BuildMethodChoice } from "@/lib/apps/build-method";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 const noop = () => {};
 const render = (el: ReactElement) =>
-  renderToStaticMarkup(createElement(TooltipProvider, null, el));
+  renderToStaticMarkup(withIntl(createElement(TooltipProvider, null, el)));
 
 function activeTab(method: BuildMethodChoice) {
   const html = render(

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { moveStatus } from "@/lib/data/deplo-move/target-status";
 import { AuthChrome } from "@/components/auth/auth-chrome";
@@ -8,7 +9,10 @@ import {
   type MoveView,
 } from "@/components/deplo-move/move-progress";
 
-export const metadata = { title: "Moving Deplo" };
+export async function generateMetadata() {
+  const t = await getTranslations("auth.moving");
+  return { title: t("metaTitle") };
+}
 
 // Public on purpose: the id is unguessable, and the copy signs everyone out (ADR-0035).
 export default async function MovingPage(props: PageProps<"/moving/[id]">) {

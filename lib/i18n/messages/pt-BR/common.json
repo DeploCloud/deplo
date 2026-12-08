@@ -2,5 +2,62 @@
   "language": {
     "label": "Idioma",
     "automatic": "Automático ({language})"
+  },
+  "back": "Voltar",
+  "continue": "Continuar",
+  "close": "Fechar",
+  "reload": "Recarregar",
+  "tryAgain": "Tentar novamente",
+  "signOut": "Sair",
+  "learnMore": "Saiba mais",
+  "moreInformation": "Mais informações",
+  "whatCanIDo": "O que posso fazer?",
+  "email": "E-mail",
+  "password": {
+    "label": "Senha",
+    "placeholder": "Escolha uma senha forte",
+    "confirmLabel": "Confirmar senha",
+    "confirmPlaceholder": "Repita sua senha",
+    "show": "Mostrar senha",
+    "hide": "Ocultar senha",
+    "strength": "Força da senha",
+    "score": {
+      "weak": "Senha fraca",
+      "almost": "Quase lá",
+      "strong": "Senha forte"
+    },
+    "met": "{score}/{total} atendidos",
+    "requirements": "Requisitos da senha",
+    "rules": {
+      "length": "Pelo menos {min} caracteres",
+      "number": "Pelo menos 1 número",
+      "lowercase": "Pelo menos 1 letra minúscula",
+      "uppercase": "Pelo menos 1 letra maiúscula",
+      "special": "Pelo menos 1 caractere especial"
+    },
+    "ruleMet": "atendido",
+    "ruleNotMet": "não atendido"
+  },
+  "otp": {
+    "label": "Código de uso único",
+    "digit": "Dígito {index} de {count}"
+  },
+  "discardPrompt": {
+    "title": "Descartar as alterações?",
+    "body": "O que você digitou aqui <strong>será perdido</strong>.",
+    "keepEditing": "Continuar editando",
+    "discard": "Descartar"
+  },
+  "notFound": {
+    "body": "Esta página não foi encontrada.",
+    "backToOverview": "Voltar para a visão geral"
+  },
+  "pageError": {
+    "title": "Algo deu errado",
+    "body": "Ocorreu um erro inesperado ao exibir esta página.",
+    "staleTitle": "O {brand} foi atualizado",
+    "staleBody": "Esta aba ainda está na versão anterior. Recarregue para usar a nova.",
+    "interruptedTitle": "Conexão interrompida",
+    "interruptedBody": "A página parou de carregar no meio. Recarregue para continuar."
   }
 }

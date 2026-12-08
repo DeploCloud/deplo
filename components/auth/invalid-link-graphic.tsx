@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
   Box,
   Decal,
@@ -61,9 +63,10 @@ function Link({ face, at, back }: { face: Face; at: P; back: P }) {
 
 // A chain alternates planes: the left link stands up, the right one lies flat.
 export function InvalidLinkGraphic({ className }: { className?: string }) {
+  const t = useTranslations("auth");
   return (
     <IsoArt
-      label="A chain link that has come apart"
+      label={t("invalidLinkArt")}
       view={fit([FLOOR, { at: [0, 0, 0], size: [4.2, 1.6, 0.8] }])}
       className={cn("size-32", className)}
     >

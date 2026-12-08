@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Eye, EyeOff, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { FieldLabel } from "@/components/ui/info-tip";
 import type { DocsTopic } from "@/lib/docs";
@@ -11,7 +12,7 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from "@/components/ui/popover";
-import { passwordRuleStatus } from "@/lib/password-policy";
+import { PASSWORD_MIN_LENGTH, passwordRuleStatus } from "@/lib/password-policy";
 import { cn } from "@/lib/utils";
 
 function RevealToggle({
@@ -25,11 +26,12 @@ function RevealToggle({
   disabled?: boolean;
   controls?: string;
 }) {
+  const t = useTranslations("common.password");
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-label={visible ? "Hide password" : "Show password"}
+      aria-label={visible ? t("hide") : t("show")}
       aria-pressed={visible}
       aria-controls={controls}
       disabled={disabled}
@@ -79,12 +81,12 @@ export function PasswordField({
   id,
   value,
   onChange,
-  label = "Password",
+  label,
   info,
   docs,
   name,
   autoComplete = "new-password",
-  placeholder = "Choose a strong password",
+  placeholder,
   required,
   disabled,
   autoFocus,
@@ -104,6 +106,7 @@ export function PasswordField({
   autoFocus?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("common.password");
   const generatedId = React.useId();
   const fieldId = id ?? generatedId;
   const labelled = label !== null;
@@ -119,7 +122,7 @@ export function PasswordField({
     <div className={cn("space-y-2", className)}>
       {labelled && (
         <FieldLabel htmlFor={fieldId} info={info} docs={docs}>
-          {label}
+          {label ?? t("label")}
         </FieldLabel>
       )}
       <Popover open={open} onOpenChange={setHintOpen}>
@@ -143,11 +146,11 @@ export function PasswordField({
                 setHintOpen(true);
               }}
               autoComplete={autoComplete}
-              placeholder={placeholder}
+              placeholder={placeholder ?? t("placeholder")}
               required={required}
               disabled={disabled}
               autoFocus={autoFocus}
-              aria-label={labelled ? undefined : "Password"}
+              aria-label={labelled ? undefined : t("label")}
               aria-describedby={open ? `${fieldId}-strength` : undefined}
             />
             <RevealToggle
@@ -168,7 +171,7 @@ export function PasswordField({
         >
           <div
             role="progressbar"
-            aria-label="Password strength"
+            aria-label={t("strength")}
             aria-valuemin={0}
             aria-valuemax={rules.length}
             aria-valuenow={score}
@@ -192,15 +195,15 @@ export function PasswordField({
               aria-live="polite"
               className="text-sm font-medium"
             >
-              {strengthLabel(score)}
+              {t(`score.${strengthLevel(score)}`)}
             </p>
             <span className="text-xs text-muted-foreground">
-              {score}/{rules.length} met
+              {t("met", { score, total: rules.length })}
             </span>
           </div>
 
           {!complete && (
-            <ul aria-label="Password requirements" className="space-y-1">
+            <ul aria-label={t("requirements")} className="space-y-1">
               {rules.map((rule) => (
                 <li key={rule.text} className="flex items-center gap-1.5">
                   {rule.met ? (
@@ -220,9 +223,10 @@ export function PasswordField({
                       rule.met ? "text-success" : "text-muted-foreground",
                     )}
                   >
-                    {rule.text}
+                    {t(`rules.${rule.id}`, { min: PASSWORD_MIN_LENGTH })}
                     <span className="sr-only">
-                      {rule.met ? " - met" : " - not met"}
+                      {" - "}
+                      {rule.met ? t("ruleMet") : t("ruleNotMet")}
                     </span>
                   </span>
                 </li>
@@ -241,8 +245,8 @@ function strengthColor(score: number): string {
   return "bg-success";
 }
 
-function strengthLabel(score: number): string {
-  if (score <= 2) return "Weak password";
-  if (score <= 4) return "Almost there";
-  return "Strong password";
+function strengthLevel(score: number) {
+  if (score <= 2) return "weak";
+  if (score <= 4) return "almost";
+  return "strong";
 }

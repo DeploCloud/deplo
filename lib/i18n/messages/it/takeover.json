@@ -1,0 +1,50 @@
+{
+  "metaTitle": "Prendi il controllo di questa macchina",
+  "leftoverDiskArt": "Un disco in cui la piattaforma fermata occupa ancora una parte dello spazio",
+  "movingPorts": "Spostamento delle porte",
+  "preflight": {
+    "agentTitle": "L'agente del server di questa macchina non risponde",
+    "agentBody": "{brand} legge un volume chiedendolo all'agente che sta sul disco che lo contiene, quindi non si può copiare nulla finché non risponde. {detail}",
+    "diskTitle": "{free} liberi su {total}",
+    "diskBody": "Ogni volume che arriva viene scritto una seconda volta prima che il vecchio sparisca, quindi la copia ha bisogno di spazio per entrambi. Libera prima un po' di spazio, o porta meno progetti alla volta."
+  },
+  "confirm": {
+    "takeOver": "Prendi il controllo della macchina",
+    "takeLead": "{brand} prende le porte 80 e 443 da {platform}, ne eredita i certificati e lo toglie da questa macchina per sempre.",
+    "takeDialogTitle": "Prendere la macchina da {platform}?",
+    "takeConsequence": "I suoi container, le reti, le immagini e la cartella vengono eliminati. I volumi di quei carichi di lavoro restano sul disco.",
+    "takeUnderstand": "Non ho altri team su questo {platform}",
+    "takeUnderstandHint": "Un token legge un solo team. Tutto ciò che non è ancora stato portato resta su un pannello che smette di rispondere.",
+    "takeConfirm": "Prendi il controllo",
+    "deleteTitle": "Elimina {platform}",
+    "deleteLead": "{brand} prende le porte 80 e 443, poi {platform} e tutto ciò che esegue qui vengono eliminati.",
+    "deleteTrigger": "Eliminalo e prendi il controllo",
+    "deleteDialogTitle": "Eliminare {platform} da questa macchina?",
+    "deleteConsequence": "Le sue app, i team, le reti, le immagini e la cartella vengono eliminati e non arriva nulla. I volumi restano sul disco finché non li rimuovi tu.",
+    "deleteUnderstand": "Capisco che ogni app e tutti i suoi dati su questa macchina vengono distrutti",
+    "deleteUnderstandHint": "Non è stato portato nulla e non ne resta traccia da nessuna parte.",
+    "deleteConfirm": "Eliminalo",
+    "description": "{brand} prende le porte 80 e 443, poi <strong>{platform} lascia questa macchina</strong>.",
+    "portsBack": "Le porte sono state ripristinate. {platform} è di nuovo in esecuzione.",
+    "loss": "{count, plural, =1 {{first} perde i suoi dati} other {# servizi perdono i loro dati: {list}}}",
+    "lossHint": "La copia non è riuscita, quindi {platform} ha ancora l'unica copia e si ferma per sempre al passaggio."
+  },
+  "waiting": {
+    "removingTitle": "Rimozione di {platform}",
+    "removingBody": "{platform} e tutto ciò che eseguiva vengono rimossi da questa macchina. La dashboard si apre da sola quando non c'è più.",
+    "movingBody": "{platform} viene fermato e {brand} prende il suo posto sulle porte web. Questa pagina segue la dashboard al suo indirizzo da sola.",
+    "slow": "Ci vuole più del solito? Apri tu <link>{url}</link>. Il browser potrebbe mostrare un avviso una volta mentre viene emesso il certificato."
+  },
+  "cancel": {
+    "changedMind": "Hai cambiato idea?",
+    "trigger": "Annulla e rimuovi {brand}",
+    "title": "Rimuovere {brand} e tornare a {platform}?",
+    "description": "{brand} lascia questa macchina e i tuoi servizi ripartono. <strong>{platform} conserva tutti i suoi dati.</strong>",
+    "keyLabel": "{token}, per farli ripartire",
+    "keyPlaceholder": "Incolla {token}",
+    "confirm": "Rimuovi {brand}",
+    "partial": "{restarted} ripartiti. Questi non sono ripartiti: {left}",
+    "leavingTitle": "Rimozione di {brand} da questa macchina",
+    "leavingBody": "{platform} conserva tutto. {brand} si sta disinstallando."
+  }
+}

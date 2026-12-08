@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { BookOpen } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { DeploLogo } from "@/components/logo";
 import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
@@ -85,30 +86,35 @@ export function LogoIntro({ phase }: { phase: IntroPhase }) {
   );
 }
 
+// A product name stays as it is; null is the docs, named in the reader's language.
 const LINKS = [
-  { href: docsUrl("docs.home"), Icon: BookOpen, label: "Documentation" },
-  { href: GITHUB_URL, Icon: GitHubIcon, label: "GitHub" },
-  { href: DISCORD_URL, Icon: DiscordIcon, label: "Discord" },
+  { href: docsUrl("docs.home"), Icon: BookOpen, name: null },
+  { href: GITHUB_URL, Icon: GitHubIcon, name: "GitHub" },
+  { href: DISCORD_URL, Icon: DiscordIcon, name: "Discord" },
 ];
 
 export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
+  const t = useTranslations("auth.chrome");
   if (hidden) return null;
   return (
     <>
       <div className="animate-blur-in absolute inset-x-0 bottom-4 z-30 flex items-center justify-center gap-3 text-xs text-muted-foreground">
-        {LINKS.map(({ href, Icon, label }) => (
-          <a
-            key={label}
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            title={label}
-            aria-label={label}
-            className="transition-colors hover:text-foreground"
-          >
-            <Icon className="size-4" />
-          </a>
-        ))}
+        {LINKS.map(({ href, Icon, name }) => {
+          const label = name ?? t("documentation");
+          return (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              title={label}
+              aria-label={label}
+              className="transition-colors hover:text-foreground"
+            >
+              <Icon className="size-4" />
+            </a>
+          );
+        })}
         <LocaleSwitcher />
       </div>
     </>

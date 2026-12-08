@@ -15,6 +15,7 @@ import type {
   PlanService,
   ServerChoice,
 } from "./types";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 function service(
   over: Partial<PlanService> & { sourceId: string },
@@ -134,20 +135,22 @@ function render(
   } = {},
 ): string {
   return renderToStaticMarkup(
-    createElement(
-      TooltipProvider,
-      null,
-      createElement(MigrationTree, {
-        projects: opts.projects ?? PROJECTS,
-        chosen: new Set(chosen),
-        onChange: () => {},
-        servers: SERVERS,
-        buildServers: opts.buildServers ?? SERVERS,
-        placements: opts.placements ?? homePlacements(),
-        onPlacementsChange: () => {},
-        portConflicts: opts.portConflicts ?? {},
-        showPorts: opts.showPorts ?? true,
-      }),
+    withIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(MigrationTree, {
+          projects: opts.projects ?? PROJECTS,
+          chosen: new Set(chosen),
+          onChange: () => {},
+          servers: SERVERS,
+          buildServers: opts.buildServers ?? SERVERS,
+          placements: opts.placements ?? homePlacements(),
+          onPlacementsChange: () => {},
+          portConflicts: opts.portConflicts ?? {},
+          showPorts: opts.showPorts ?? true,
+        }),
+      ),
     ),
   );
 }

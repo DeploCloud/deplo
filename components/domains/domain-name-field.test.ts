@@ -5,9 +5,10 @@ import { renderToStaticMarkup as renderHtml } from "react-dom/server";
 import { TooltipProvider } from "../ui/tooltip";
 
 const renderToStaticMarkup = (element: ReactNode) =>
-  renderHtml(createElement(TooltipProvider, null, element));
+  renderHtml(withIntl(createElement(TooltipProvider, null, element)));
 import { DomainNameField } from "./domain-name-field";
 import { Button } from "../ui/button";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 const suggestedDomain = "web-otter-cb00711e.deplo.site";
 

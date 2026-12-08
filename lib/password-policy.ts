@@ -3,19 +3,30 @@ export const PASSWORD_MAX_LENGTH = 200;
 
 export const PASSWORD_RULES = [
   {
+    id: "length",
     regex: new RegExp(`.{${PASSWORD_MIN_LENGTH},}`),
     text: `At least ${PASSWORD_MIN_LENGTH} characters`,
   },
-  { regex: /[0-9]/, text: "At least 1 number" },
-  { regex: /[a-z]/, text: "At least 1 lowercase letter" },
-  { regex: /[A-Z]/, text: "At least 1 uppercase letter" },
-  { regex: /[^A-Za-z0-9]/, text: "At least 1 special character" },
+  { id: "number", regex: /[0-9]/, text: "At least 1 number" },
+  { id: "lowercase", regex: /[a-z]/, text: "At least 1 lowercase letter" },
+  { id: "uppercase", regex: /[A-Z]/, text: "At least 1 uppercase letter" },
+  {
+    id: "special",
+    regex: /[^A-Za-z0-9]/,
+    text: "At least 1 special character",
+  },
 ] as const;
 
-export type PasswordRuleStatus = { text: string; met: boolean };
+export type PasswordRuleId = (typeof PASSWORD_RULES)[number]["id"];
+export type PasswordRuleStatus = {
+  id: PasswordRuleId;
+  text: string;
+  met: boolean;
+};
 
 export function passwordRuleStatus(password: string): PasswordRuleStatus[] {
   return PASSWORD_RULES.map((rule) => ({
+    id: rule.id,
     text: rule.text,
     met: rule.regex.test(password),
   }));

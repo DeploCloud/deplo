@@ -2,5 +2,62 @@
   "language": {
     "label": "Language",
     "automatic": "Automatic ({language})"
+  },
+  "back": "Back",
+  "continue": "Continue",
+  "close": "Close",
+  "reload": "Reload",
+  "tryAgain": "Try again",
+  "signOut": "Sign out",
+  "learnMore": "Learn more",
+  "moreInformation": "More information",
+  "whatCanIDo": "What can I do?",
+  "email": "Email",
+  "password": {
+    "label": "Password",
+    "placeholder": "Choose a strong password",
+    "confirmLabel": "Confirm password",
+    "confirmPlaceholder": "Repeat your password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "strength": "Password strength",
+    "score": {
+      "weak": "Weak password",
+      "almost": "Almost there",
+      "strong": "Strong password"
+    },
+    "met": "{score}/{total} met",
+    "requirements": "Password requirements",
+    "rules": {
+      "length": "At least {min} characters",
+      "number": "At least 1 number",
+      "lowercase": "At least 1 lowercase letter",
+      "uppercase": "At least 1 uppercase letter",
+      "special": "At least 1 special character"
+    },
+    "ruleMet": "met",
+    "ruleNotMet": "not met"
+  },
+  "otp": {
+    "label": "One-time code",
+    "digit": "Digit {index} of {count}"
+  },
+  "discardPrompt": {
+    "title": "Discard changes?",
+    "body": "What you typed here <strong>will be lost</strong>.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
+  },
+  "notFound": {
+    "body": "This page could not be found.",
+    "backToOverview": "Back to overview"
+  },
+  "pageError": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred while rendering this page.",
+    "staleTitle": "{brand} was updated",
+    "staleBody": "This tab is still running the previous version. Reloading picks up the new one.",
+    "interruptedTitle": "Connection interrupted",
+    "interruptedBody": "The page stopped loading halfway. Reloading picks it up again."
   }
 }

@@ -2,5 +2,62 @@
   "language": {
     "label": "Lingua",
     "automatic": "Automatica ({language})"
+  },
+  "back": "Indietro",
+  "continue": "Continua",
+  "close": "Chiudi",
+  "reload": "Ricarica",
+  "tryAgain": "Riprova",
+  "signOut": "Esci",
+  "learnMore": "Scopri di più",
+  "moreInformation": "Altre informazioni",
+  "whatCanIDo": "Cosa posso fare?",
+  "email": "Email",
+  "password": {
+    "label": "Password",
+    "placeholder": "Scegli una password sicura",
+    "confirmLabel": "Conferma la password",
+    "confirmPlaceholder": "Ripeti la password",
+    "show": "Mostra la password",
+    "hide": "Nascondi la password",
+    "strength": "Sicurezza della password",
+    "score": {
+      "weak": "Password debole",
+      "almost": "Ci sei quasi",
+      "strong": "Password sicura"
+    },
+    "met": "{score}/{total} soddisfatti",
+    "requirements": "Requisiti della password",
+    "rules": {
+      "length": "Almeno {min} caratteri",
+      "number": "Almeno 1 numero",
+      "lowercase": "Almeno 1 lettera minuscola",
+      "uppercase": "Almeno 1 lettera maiuscola",
+      "special": "Almeno 1 carattere speciale"
+    },
+    "ruleMet": "soddisfatto",
+    "ruleNotMet": "non soddisfatto"
+  },
+  "otp": {
+    "label": "Codice monouso",
+    "digit": "Cifra {index} di {count}"
+  },
+  "discardPrompt": {
+    "title": "Scartare le modifiche?",
+    "body": "Quello che hai scritto qui <strong>andrà perso</strong>.",
+    "keepEditing": "Continua a modificare",
+    "discard": "Scarta"
+  },
+  "notFound": {
+    "body": "Impossibile trovare questa pagina.",
+    "backToOverview": "Torna alla panoramica"
+  },
+  "pageError": {
+    "title": "Qualcosa è andato storto",
+    "body": "Si è verificato un errore imprevisto durante la visualizzazione di questa pagina.",
+    "staleTitle": "{brand} è stato aggiornato",
+    "staleBody": "Questa scheda usa ancora la versione precedente. Ricaricando prendi quella nuova.",
+    "interruptedTitle": "Connessione interrotta",
+    "interruptedBody": "La pagina si è fermata a metà caricamento. Ricaricando riprende."
   }
 }

@@ -1,0 +1,50 @@
+{
+  "metaTitle": "Assumir esta máquina",
+  "leftoverDiskArt": "Um disco com a plataforma parada ainda ocupando parte dele",
+  "movingPorts": "Movendo as portas",
+  "preflight": {
+    "agentTitle": "O agente do servidor desta máquina não está respondendo",
+    "agentBody": "{brand} lê um volume pedindo ao agente do disco que o contém, então nada pode ser copiado até ele responder. {detail}",
+    "diskTitle": "{free} livres de {total}",
+    "diskBody": "Cada volume trazido é gravado uma segunda vez antes de o antigo sair, então a cópia precisa de espaço para os dois. Libere espaço primeiro ou traga menos projetos por vez."
+  },
+  "confirm": {
+    "takeOver": "Assumir a máquina",
+    "takeLead": "{brand} assume as portas 80 e 443 do {platform}, herda os certificados dele e o tira desta máquina de vez.",
+    "takeDialogTitle": "Assumir a máquina do {platform}?",
+    "takeConsequence": "Os contêineres, redes, imagens e o diretório dele são excluídos. Os volumes dessas cargas de trabalho continuam no disco.",
+    "takeUnderstand": "Não tenho outras equipes neste {platform}",
+    "takeUnderstandHint": "Um token lê uma equipe. O que ainda não foi trazido fica em um painel que para de responder.",
+    "takeConfirm": "Assumir",
+    "deleteTitle": "Excluir {platform}",
+    "deleteLead": "{brand} assume as portas 80 e 443, e depois o {platform} e tudo o que ele executa aqui são excluídos.",
+    "deleteTrigger": "Excluir e assumir",
+    "deleteDialogTitle": "Excluir o {platform} desta máquina?",
+    "deleteConsequence": "Os apps, equipes, redes, imagens e o diretório dele são excluídos, e nada é trazido. Os volumes continuam no disco até você removê-los.",
+    "deleteUnderstand": "Entendo que todos os apps e todos os dados deles nesta máquina serão destruídos",
+    "deleteUnderstandHint": "Nada foi trazido, e nada dele fica guardado em lugar nenhum.",
+    "deleteConfirm": "Excluir",
+    "description": "{brand} assume as portas 80 e 443, e depois <strong>o {platform} sai desta máquina</strong>.",
+    "portsBack": "As portas foram devolvidas. O {platform} está em execução de novo.",
+    "loss": "{count, plural, =1 {{first} perde os dados} other {# serviços perdem os dados: {list}}}",
+    "lossHint": "A cópia falhou, então o {platform} ainda tem a única cópia e para de vez na troca."
+  },
+  "waiting": {
+    "removingTitle": "Removendo o {platform}",
+    "removingBody": "O {platform} e tudo o que ele executava estão sendo removidos desta máquina. O painel abre sozinho quando ele sair.",
+    "movingBody": "O {platform} está sendo parado e o {brand} está assumindo o lugar dele nas portas web. Esta página segue o painel até o endereço dele sozinha.",
+    "slow": "Demorando mais que o normal? Abra <link>{url}</link> você mesmo. O navegador pode mostrar um aviso uma vez enquanto o certificado é emitido."
+  },
+  "cancel": {
+    "changedMind": "Mudou de ideia?",
+    "trigger": "Cancelar e remover o {brand}",
+    "title": "Remover o {brand} e voltar para o {platform}?",
+    "description": "O {brand} sai desta máquina e seus serviços iniciam de novo. <strong>O {platform} mantém todos os dados.</strong>",
+    "keyLabel": "{token}, para iniciá-los de novo",
+    "keyPlaceholder": "Cole {token}",
+    "confirm": "Remover o {brand}",
+    "partial": "{restarted} iniciados de novo. Estes não iniciaram: {left}",
+    "leavingTitle": "Tirando o {brand} desta máquina",
+    "leavingBody": "O {platform} mantém tudo. O {brand} está se desinstalando agora."
+  }
+}

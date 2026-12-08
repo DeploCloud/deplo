@@ -1,0 +1,50 @@
+{
+  "metaTitle": "Take over this machine",
+  "leftoverDiskArt": "A disk with the stopped platform still taking up part of it",
+  "movingPorts": "Moving the ports",
+  "preflight": {
+    "agentTitle": "This machine's server agent is not answering",
+    "agentBody": "{brand} reads a volume by asking the agent standing on the disk that holds it, so nothing can be copied until it does. {detail}",
+    "diskTitle": "{free} free of {total}",
+    "diskBody": "Every volume that comes across is written a second time before the old one goes, so the copy needs room for both. Free some space first, or bring fewer projects at a time."
+  },
+  "confirm": {
+    "takeOver": "Take over the machine",
+    "takeLead": "{brand} takes ports 80 and 443 from {platform}, inherits its certificates, and takes it off this machine for good.",
+    "takeDialogTitle": "Take the machine from {platform}?",
+    "takeConsequence": "Its containers, networks, images and directory are deleted. The volumes those workloads held stay on the disk.",
+    "takeUnderstand": "I have no other teams on this {platform}",
+    "takeUnderstandHint": "One token reads one team. Anything not brought over yet stays on a panel that stops answering.",
+    "takeConfirm": "Take it over",
+    "deleteTitle": "Delete {platform}",
+    "deleteLead": "{brand} takes ports 80 and 443, then {platform} and everything it runs here is deleted.",
+    "deleteTrigger": "Delete it and take over",
+    "deleteDialogTitle": "Delete {platform} from this machine?",
+    "deleteConsequence": "Its apps, teams, networks, images and directory are deleted, and nothing comes across. Their volumes stay on the disk until you remove them yourself.",
+    "deleteUnderstand": "I understand every app and all its data on this machine is destroyed",
+    "deleteUnderstandHint": "Nothing was brought over, and nothing about it is kept anywhere.",
+    "deleteConfirm": "Delete it",
+    "description": "{brand} takes ports 80 and 443, then <strong>{platform} comes off this machine</strong>.",
+    "portsBack": "The ports were put back. {platform} is running again.",
+    "loss": "{count, plural, =1 {{first} loses its data} other {# services lose their data: {list}}}",
+    "lossHint": "The copy failed, so {platform} still holds the only copy and it stops for good at the takeover."
+  },
+  "waiting": {
+    "removingTitle": "Removing {platform}",
+    "removingBody": "{platform} and everything it ran are being removed from this machine. The dashboard opens by itself when it is gone.",
+    "movingBody": "{platform} is being stopped and {brand} is taking its place on the web ports. This page follows the dashboard to its own address by itself.",
+    "slow": "Taking longer than usual? Open <link>{url}</link> yourself. The browser may warn once while the certificate is being issued."
+  },
+  "cancel": {
+    "changedMind": "Changed your mind?",
+    "trigger": "Cancel and remove {brand}",
+    "title": "Remove {brand} and go back to {platform}?",
+    "description": "{brand} comes off this machine and your services start again. <strong>{platform} keeps all of its data.</strong>",
+    "keyLabel": "{token}, to start them again",
+    "keyPlaceholder": "Paste the {token}",
+    "confirm": "Remove {brand}",
+    "partial": "Started {restarted} again. These would not start: {left}",
+    "leavingTitle": "Taking {brand} back off this machine",
+    "leavingBody": "{platform} keeps everything. {brand} is uninstalling itself now."
+  }
+}

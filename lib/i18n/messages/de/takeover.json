@@ -1,0 +1,50 @@
+{
+  "metaTitle": "Diese Maschine übernehmen",
+  "leftoverDiskArt": "Eine Festplatte, auf der die gestoppte Plattform noch einen Teil belegt",
+  "movingPorts": "Ports werden verschoben",
+  "preflight": {
+    "agentTitle": "Der Server-Agent dieser Maschine antwortet nicht",
+    "agentBody": "{brand} liest ein Volume über den Agent auf der Festplatte, die es enthält, daher kann nichts kopiert werden, bis er antwortet. {detail}",
+    "diskTitle": "{free} von {total} frei",
+    "diskBody": "Jedes übernommene Volume wird ein zweites Mal geschrieben, bevor das alte verschwindet, daher braucht die Kopie Platz für beide. Schaff zuerst Platz oder hol weniger Projekte auf einmal."
+  },
+  "confirm": {
+    "takeOver": "Maschine übernehmen",
+    "takeLead": "{brand} übernimmt die Ports 80 und 443 von {platform}, erbt seine Zertifikate und entfernt es endgültig von dieser Maschine.",
+    "takeDialogTitle": "Die Maschine von {platform} übernehmen?",
+    "takeConsequence": "Seine Container, Netzwerke, Images und sein Verzeichnis werden gelöscht. Die Volumes dieser Workloads bleiben auf der Festplatte.",
+    "takeUnderstand": "Ich habe keine weiteren Teams auf diesem {platform}",
+    "takeUnderstandHint": "Ein Token liest ein Team. Alles, was noch nicht übernommen wurde, bleibt auf einem Panel, das nicht mehr antwortet.",
+    "takeConfirm": "Übernehmen",
+    "deleteTitle": "{platform} löschen",
+    "deleteLead": "{brand} übernimmt die Ports 80 und 443, dann wird {platform} mit allem, was es hier ausführt, gelöscht.",
+    "deleteTrigger": "Löschen und übernehmen",
+    "deleteDialogTitle": "{platform} von dieser Maschine löschen?",
+    "deleteConsequence": "Seine Apps, Teams, Netzwerke, Images und sein Verzeichnis werden gelöscht, und nichts wird übernommen. Die Volumes bleiben auf der Festplatte, bis du sie selbst entfernst.",
+    "deleteUnderstand": "Ich verstehe, dass jede App und alle ihre Daten auf dieser Maschine zerstört werden",
+    "deleteUnderstandHint": "Nichts wurde übernommen, und nichts davon wird irgendwo aufbewahrt.",
+    "deleteConfirm": "Löschen",
+    "description": "{brand} übernimmt die Ports 80 und 443, dann <strong>verschwindet {platform} von dieser Maschine</strong>.",
+    "portsBack": "Die Ports wurden zurückgegeben. {platform} läuft wieder.",
+    "loss": "{count, plural, =1 {{first} verliert seine Daten} other {# Dienste verlieren ihre Daten: {list}}}",
+    "lossHint": "Die Kopie ist fehlgeschlagen, daher hat {platform} die einzige Kopie und wird bei der Übernahme endgültig gestoppt."
+  },
+  "waiting": {
+    "removingTitle": "{platform} wird entfernt",
+    "removingBody": "{platform} und alles, was es ausgeführt hat, wird von dieser Maschine entfernt. Das Dashboard öffnet sich von selbst, sobald es weg ist.",
+    "movingBody": "{platform} wird gestoppt und {brand} übernimmt seinen Platz auf den Web-Ports. Diese Seite folgt dem Dashboard von selbst zu seiner eigenen Adresse.",
+    "slow": "Dauert es länger als üblich? Öffne <link>{url}</link> selbst. Der Browser warnt eventuell einmal, während das Zertifikat ausgestellt wird."
+  },
+  "cancel": {
+    "changedMind": "Doch anders entschieden?",
+    "trigger": "Abbrechen und {brand} entfernen",
+    "title": "{brand} entfernen und zu {platform} zurückkehren?",
+    "description": "{brand} verschwindet von dieser Maschine und deine Dienste starten wieder. <strong>{platform} behält alle seine Daten.</strong>",
+    "keyLabel": "{token}, um sie wieder zu starten",
+    "keyPlaceholder": "{token} einfügen",
+    "confirm": "{brand} entfernen",
+    "partial": "{restarted} wieder gestartet. Diese ließen sich nicht starten: {left}",
+    "leavingTitle": "{brand} wird von dieser Maschine entfernt",
+    "leavingBody": "{platform} behält alles. {brand} deinstalliert sich jetzt."
+  }
+}

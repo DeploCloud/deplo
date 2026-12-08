@@ -1,0 +1,50 @@
+{
+  "metaTitle": "Prendre le contrôle de cette machine",
+  "leftoverDiskArt": "Un disque dont une partie est encore occupée par la plateforme arrêtée",
+  "movingPorts": "Transfert des ports",
+  "preflight": {
+    "agentTitle": "L'agent du serveur de cette machine ne répond pas",
+    "agentBody": "{brand} lit un volume en interrogeant l'agent du disque qui le contient, donc rien ne peut être copié tant qu'il ne répond pas. {detail}",
+    "diskTitle": "{free} libres sur {total}",
+    "diskBody": "Chaque volume transféré est écrit une seconde fois avant le départ de l'ancien, la copie a donc besoin de place pour les deux. Libérez d'abord de l'espace, ou transférez moins de projets à la fois."
+  },
+  "confirm": {
+    "takeOver": "Prendre le contrôle de la machine",
+    "takeLead": "{brand} reprend les ports 80 et 443 de {platform}, hérite de ses certificats et le retire définitivement de cette machine.",
+    "takeDialogTitle": "Reprendre la machine à {platform} ?",
+    "takeConsequence": "Ses conteneurs, réseaux, images et son répertoire sont supprimés. Les volumes de ces charges de travail restent sur le disque.",
+    "takeUnderstand": "Je n'ai pas d'autres équipes sur ce {platform}",
+    "takeUnderstandHint": "Un jeton lit une seule équipe. Tout ce qui n'a pas encore été transféré reste sur un panneau qui cesse de répondre.",
+    "takeConfirm": "Prendre le contrôle",
+    "deleteTitle": "Supprimer {platform}",
+    "deleteLead": "{brand} reprend les ports 80 et 443, puis {platform} et tout ce qu'il exécute ici sont supprimés.",
+    "deleteTrigger": "Le supprimer et prendre le contrôle",
+    "deleteDialogTitle": "Supprimer {platform} de cette machine ?",
+    "deleteConsequence": "Ses apps, équipes, réseaux, images et son répertoire sont supprimés, et rien n'est transféré. Leurs volumes restent sur le disque jusqu'à ce que vous les retiriez.",
+    "deleteUnderstand": "Je comprends que chaque app et toutes ses données sur cette machine sont détruites",
+    "deleteUnderstandHint": "Rien n'a été transféré, et rien n'en est conservé nulle part.",
+    "deleteConfirm": "Le supprimer",
+    "description": "{brand} reprend les ports 80 et 443, puis <strong>{platform} quitte cette machine</strong>.",
+    "portsBack": "Les ports ont été rendus. {platform} fonctionne de nouveau.",
+    "loss": "{count, plural, =1 {{first} perd ses données} other {# services perdent leurs données : {list}}}",
+    "lossHint": "La copie a échoué, {platform} détient donc la seule copie et s'arrête définitivement lors de la prise de contrôle."
+  },
+  "waiting": {
+    "removingTitle": "Suppression de {platform}",
+    "removingBody": "{platform} et tout ce qu'il exécutait sont en cours de suppression de cette machine. Le tableau de bord s'ouvre de lui-même une fois qu'il a disparu.",
+    "movingBody": "{platform} est en cours d'arrêt et {brand} prend sa place sur les ports web. Cette page suit d'elle-même le tableau de bord jusqu'à sa propre adresse.",
+    "slow": "Cela prend plus de temps que d'habitude ? Ouvrez <link>{url}</link> vous-même. Le navigateur peut afficher un avertissement le temps que le certificat soit émis."
+  },
+  "cancel": {
+    "changedMind": "Vous avez changé d'avis ?",
+    "trigger": "Annuler et retirer {brand}",
+    "title": "Retirer {brand} et revenir à {platform} ?",
+    "description": "{brand} quitte cette machine et vos services redémarrent. <strong>{platform} conserve toutes ses données.</strong>",
+    "keyLabel": "{token}, pour les redémarrer",
+    "keyPlaceholder": "Collez {token}",
+    "confirm": "Retirer {brand}",
+    "partial": "{restarted} redémarrés. Ceux-ci n'ont pas pu démarrer : {left}",
+    "leavingTitle": "Retrait de {brand} de cette machine",
+    "leavingBody": "{platform} conserve tout. {brand} se désinstalle maintenant."
+  }
+}

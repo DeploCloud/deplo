@@ -11,16 +11,19 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { MonitoringDashboard } from "@/app/(dashboard)/[team]/monitoring/monitoring-dashboard";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import { ServerWorkloads } from "./server-workloads";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 function render(child: ReactNode, query = "") {
   return renderToStaticMarkup(
-    createElement(
-      SearchParamsContext.Provider,
-      { value: new URLSearchParams(query) },
+    withIntl(
       createElement(
-        PathnameContext.Provider,
-        { value: "/customer/monitoring" },
-        createElement(TooltipProvider, null, child),
+        SearchParamsContext.Provider,
+        { value: new URLSearchParams(query) },
+        createElement(
+          PathnameContext.Provider,
+          { value: "/customer/monitoring" },
+          createElement(TooltipProvider, null, child),
+        ),
       ),
     ),
   );

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { requireUser } from "@/lib/auth/current-user";
 import { isInstanceAdmin } from "@/lib/membership";
@@ -29,7 +30,10 @@ import { DeploLogo } from "@/components/logo";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { formatHostPort } from "@/lib/host-address";
 
-export const metadata = { title: "Take over this machine" };
+export async function generateMetadata() {
+  const t = await getTranslations("takeover");
+  return { title: t("metaTitle") };
+}
 
 export default async function TakeoverPage() {
   const status = await takeoverStatus();

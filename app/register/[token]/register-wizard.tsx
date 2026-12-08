@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { AlertCircle, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   AuthChrome,
@@ -52,11 +53,6 @@ const REGISTER = /* GraphQL */ `
   }
 `;
 
-const STEPS = [
-  { id: "account", label: "Your account" },
-  { id: "team", label: "Your team" },
-];
-
 export function RegisterWizard({
   token,
   mode,
@@ -68,6 +64,9 @@ export function RegisterWizard({
   teams: { name: string; avatarUrl: string | null }[];
   prefill: { name: string; email: string };
 }) {
+  const t = useTranslations("auth.register");
+  const tw = useTranslations("auth.wizard");
+  const tc = useTranslations("common");
   const ownTeam = mode === "own_team";
   const { phase } = useLogoIntro();
   const url = useUrlStep<"account" | "team">("account", ownTeam);
@@ -96,12 +95,10 @@ export function RegisterWizard({
           teamName: ownTeam ? team.name : null,
           teamImage: ownTeam ? team.image : null,
         });
-        toast.success("Welcome to Deplo.");
+        toast.success(t("welcomeToast"));
         window.location.assign("/");
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Could not create the account",
-        );
+        setError(err instanceof Error ? err.message : t("failed"));
       }
     });
   }
@@ -125,20 +122,20 @@ export function RegisterWizard({
               <AccountStep
                 draft={account}
                 onChange={setAccount}
-                description="Create your account."
+                description={t("description")}
                 note={
                   <p className="flex items-start gap-2 text-xs text-muted-foreground">
                     <ShieldCheck className="mt-px size-3.5 shrink-0" />
-                    Turn on two-factor authentication once you are signed in.
+                    {t("twoFactorNote")}
                   </p>
                 }
-                submitLabel={ownTeam ? "Continue" : "Create account"}
+                submitLabel={ownTeam ? tc("continue") : t("createAccount")}
                 pending={!ownTeam && pending}
                 onSubmit={() => (ownTeam ? go("team", "forward") : submit())}
               >
                 {!ownTeam && teams.length > 0 && (
                   <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 text-sm text-muted-foreground">
-                    <span>You will join</span>
+                    <span>{t("youWillJoin")}</span>
                     {teams.map((t, i) => (
                       <span
                         key={t.name}
@@ -160,14 +157,22 @@ export function RegisterWizard({
               <TeamStep
                 draft={team}
                 onChange={setTeam}
-                submitLabel="Create team"
+                submitLabel={tw("createTeam")}
                 onBack={() => go("account", "back")}
                 pending={pending}
                 onSubmit={submit}
               />
             )}
           </div>
-          {ownTeam && <StepDots steps={STEPS} current={step} />}
+          {ownTeam && (
+            <StepDots
+              steps={[
+                { id: "account", label: tw("steps.account") },
+                { id: "team", label: tw("steps.team") },
+              ]}
+              current={step}
+            />
+          )}
         </div>
       )}
     </>

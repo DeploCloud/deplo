@@ -7,6 +7,7 @@ import {
   DomainConfigFields,
   initialDomainConfig,
 } from "./domain-config-fields";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 const behindCloudflare = {
   certProvider: "letsencrypt",
@@ -27,15 +28,17 @@ test("a domain behind Cloudflare opens on the certificate it has", () => {
 
 function certTrigger(detected: boolean) {
   const html = renderToStaticMarkup(
-    createElement(
-      TooltipProvider,
-      null,
-      createElement(DomainConfigFields, {
-        state: initialDomainConfig(behindCloudflare),
-        onChange() {},
-        idPrefix: "t",
-        proxied: detected,
-      }),
+    withIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(DomainConfigFields, {
+          state: initialDomainConfig(behindCloudflare),
+          onChange() {},
+          idPrefix: "t",
+          proxied: detected,
+        }),
+      ),
     ),
   );
   return html.match(/<button[^>]*id="t-cert"[^>]*>/)?.[0] ?? "";
@@ -48,15 +51,17 @@ test("the certificate stays editable while Cloudflare is detected", () => {
 
 function fields(tunnel: boolean) {
   return renderToStaticMarkup(
-    createElement(
-      TooltipProvider,
-      null,
-      createElement(DomainConfigFields, {
-        state: initialDomainConfig(behindCloudflare),
-        onChange() {},
-        idPrefix: "t",
-        tunnel,
-      }),
+    withIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(DomainConfigFields, {
+          state: initialDomainConfig(behindCloudflare),
+          onChange() {},
+          idPrefix: "t",
+          tunnel,
+        }),
+      ),
     ),
   );
 }

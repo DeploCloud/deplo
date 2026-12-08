@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ArrowLeft, Loader2, Pencil, Rocket } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { AvatarPicker } from "@/components/shared/avatar-picker";
 import {
@@ -174,6 +175,8 @@ export function AccountStep({
   onSubmit: () => void;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("auth.wizard");
+  const tc = useTranslations("common");
   const handle = draftHandle(draft);
   const pictureChoice = avatarChoiceFromValue(draft.image);
   const bad = handle ? validateUsername(handle) : null;
@@ -181,7 +184,7 @@ export function AccountStep({
   const nameError = draft.handleEdited ? null : bad;
   const mismatch =
     draft.confirm !== "" && draft.confirm !== draft.password
-      ? "Those passwords do not match"
+      ? t("mismatch")
       : null;
   const set = <K extends keyof AccountDraft>(k: K, v: AccountDraft[K]) =>
     onChange({ ...draft, [k]: v });
@@ -197,7 +200,7 @@ export function AccountStep({
       <div className="flex justify-center">
         <AvatarPicker
           quiet
-          label="Add a profile picture"
+          label={t("addPicture")}
           hasImage={Boolean(draft.image)}
           sources={{
             choice: pictureChoice,
@@ -220,18 +223,21 @@ export function AccountStep({
       <StepTitle
         title={
           <>
-            Welcome to{" "}
-            <span className="whitespace-nowrap">
-              Deplo
-              <GreetingTail name={draft.name} />
-            </span>
+            {t.rich("welcome", {
+              nowrap: (c) => (
+                <span className="whitespace-nowrap">
+                  {c}
+                  <GreetingTail name={draft.name} />
+                </span>
+              ),
+            })}
           </>
         }
         description={description}
       />
       {children}
       <div className="space-y-2">
-        <Label htmlFor="name">Your name</Label>
+        <Label htmlFor="name">{t("nameLabel")}</Label>
         <Field error={nameError}>
           <Input
             id="name"
@@ -259,7 +265,7 @@ export function AccountStep({
                 autoComplete="username"
                 minLength={USERNAME_MIN}
                 maxLength={USERNAME_MAX}
-                aria-label="Handle"
+                aria-label={t("handleLabel")}
                 autoFocus
                 aria-invalid={Boolean(handleError)}
                 className={cn(
@@ -276,13 +282,13 @@ export function AccountStep({
             onClick={() => onChange({ ...draft, handle, handleEdited: true })}
             className="flex cursor-pointer items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
-            @{handle || "your-handle"}
+            @{handle || t("handlePlaceholder")}
             <Pencil className="size-3" />
           </button>
         )}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{tc("email")}</Label>
         <Input
           id="email"
           type="email"
@@ -301,14 +307,14 @@ export function AccountStep({
         required
       />
       <div className="space-y-2">
-        <Label htmlFor="confirm">Confirm password</Label>
+        <Label htmlFor="confirm">{tc("password.confirmLabel")}</Label>
         <Field error={mismatch}>
           <RevealInput
             id="confirm"
             value={draft.confirm}
             onChange={(e) => set("confirm", e.target.value)}
             autoComplete="new-password"
-            placeholder="Repeat your password"
+            placeholder={tc("password.confirmPlaceholder")}
             required
             aria-invalid={Boolean(mismatch)}
             className={cn(fieldControl, mismatch && invalidField)}
@@ -330,8 +336,8 @@ export function AccountStep({
 export function TeamStep({
   draft,
   onChange,
-  title = "Name your team",
-  description = "Everything you deploy lives in a team.",
+  title,
+  description,
   submitLabel,
   onBack,
   pending = false,
@@ -348,6 +354,8 @@ export function TeamStep({
   note?: React.ReactNode;
   onSubmit: () => void;
 }) {
+  const t = useTranslations("auth.wizard");
+  const tc = useTranslations("common");
   const ready = draft.name.trim() !== "";
   const seed = useSettledSeed(draft.name);
   const picture = avatarPreviewUrl(draft.image);
@@ -362,7 +370,7 @@ export function TeamStep({
       <div className="flex justify-center">
         <AvatarPicker
           quiet
-          label="Add a team picture"
+          label={t("addTeamPicture")}
           hasImage={Boolean(draft.image)}
           sources={{
             team: true,
@@ -382,9 +390,12 @@ export function TeamStep({
           }
         />
       </div>
-      <StepTitle title={title} description={description} />
+      <StepTitle
+        title={title ?? t("teamTitle")}
+        description={description ?? t("teamDescription")}
+      />
       <div className="space-y-2">
-        <Label htmlFor="teamName">Team name</Label>
+        <Label htmlFor="teamName">{t("teamNameLabel")}</Label>
         <Input
           id="teamName"
           value={draft.name}
@@ -405,7 +416,7 @@ export function TeamStep({
             disabled={pending}
           >
             <ArrowLeft className="size-4" />
-            Back
+            {tc("back")}
           </Button>
         )}
         <Button type="submit" className="flex-1" disabled={pending || !ready}>

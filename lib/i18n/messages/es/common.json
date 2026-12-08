@@ -2,5 +2,62 @@
   "language": {
     "label": "Idioma",
     "automatic": "Automático ({language})"
+  },
+  "back": "Atrás",
+  "continue": "Continuar",
+  "close": "Cerrar",
+  "reload": "Recargar",
+  "tryAgain": "Reintentar",
+  "signOut": "Cerrar sesión",
+  "learnMore": "Más información",
+  "moreInformation": "Más detalles",
+  "whatCanIDo": "¿Qué puedo hacer?",
+  "email": "Correo electrónico",
+  "password": {
+    "label": "Contraseña",
+    "placeholder": "Elige una contraseña segura",
+    "confirmLabel": "Confirmar contraseña",
+    "confirmPlaceholder": "Repite tu contraseña",
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña",
+    "strength": "Seguridad de la contraseña",
+    "score": {
+      "weak": "Contraseña débil",
+      "almost": "Casi lista",
+      "strong": "Contraseña segura"
+    },
+    "met": "{score}/{total} cumplidos",
+    "requirements": "Requisitos de la contraseña",
+    "rules": {
+      "length": "Al menos {min} caracteres",
+      "number": "Al menos 1 número",
+      "lowercase": "Al menos 1 letra minúscula",
+      "uppercase": "Al menos 1 letra mayúscula",
+      "special": "Al menos 1 carácter especial"
+    },
+    "ruleMet": "cumplido",
+    "ruleNotMet": "no cumplido"
+  },
+  "otp": {
+    "label": "Código de un solo uso",
+    "digit": "Dígito {index} de {count}"
+  },
+  "discardPrompt": {
+    "title": "¿Descartar los cambios?",
+    "body": "Lo que escribiste aquí <strong>se perderá</strong>.",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar"
+  },
+  "notFound": {
+    "body": "No se encontró esta página.",
+    "backToOverview": "Volver al resumen"
+  },
+  "pageError": {
+    "title": "Algo salió mal",
+    "body": "Se produjo un error inesperado al mostrar esta página.",
+    "staleTitle": "{brand} se actualizó",
+    "staleBody": "Esta pestaña sigue en la versión anterior. Al recargar se carga la nueva.",
+    "interruptedTitle": "Conexión interrumpida",
+    "interruptedBody": "La página dejó de cargarse a medias. Al recargar se vuelve a cargar."
   }
 }

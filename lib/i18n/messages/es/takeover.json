@@ -1,0 +1,50 @@
+{
+  "metaTitle": "Tomar el control de esta máquina",
+  "leftoverDiskArt": "Un disco en el que la plataforma detenida aún ocupa una parte",
+  "movingPorts": "Moviendo los puertos",
+  "preflight": {
+    "agentTitle": "El agente del servidor de esta máquina no responde",
+    "agentBody": "{brand} lee un volumen pidiéndoselo al agente del disco que lo contiene, así que no se puede copiar nada hasta que responda. {detail}",
+    "diskTitle": "{free} libres de {total}",
+    "diskBody": "Cada volumen que llega se escribe una segunda vez antes de que se vaya el antiguo, así que la copia necesita espacio para ambos. Libera espacio primero o trae menos proyectos a la vez."
+  },
+  "confirm": {
+    "takeOver": "Tomar el control de la máquina",
+    "takeLead": "{brand} toma los puertos 80 y 443 de {platform}, hereda sus certificados y lo quita de esta máquina para siempre.",
+    "takeDialogTitle": "¿Tomar la máquina de {platform}?",
+    "takeConsequence": "Se eliminan sus contenedores, redes, imágenes y directorio. Los volúmenes de esas cargas de trabajo se quedan en el disco.",
+    "takeUnderstand": "No tengo otros equipos en este {platform}",
+    "takeUnderstandHint": "Un token lee un solo equipo. Lo que aún no se haya traído se queda en un panel que deja de responder.",
+    "takeConfirm": "Tomar el control",
+    "deleteTitle": "Eliminar {platform}",
+    "deleteLead": "{brand} toma los puertos 80 y 443, y después se elimina {platform} con todo lo que ejecuta aquí.",
+    "deleteTrigger": "Eliminarlo y tomar el control",
+    "deleteDialogTitle": "¿Eliminar {platform} de esta máquina?",
+    "deleteConsequence": "Se eliminan sus apps, equipos, redes, imágenes y directorio, y no se trae nada. Sus volúmenes se quedan en el disco hasta que los quites tú.",
+    "deleteUnderstand": "Entiendo que se destruyen todas las apps y todos sus datos en esta máquina",
+    "deleteUnderstandHint": "No se trajo nada y no se conserva nada de ello en ningún sitio.",
+    "deleteConfirm": "Eliminarlo",
+    "description": "{brand} toma los puertos 80 y 443, y después <strong>{platform} sale de esta máquina</strong>.",
+    "portsBack": "Se devolvieron los puertos. {platform} vuelve a estar en ejecución.",
+    "loss": "{count, plural, =1 {{first} pierde sus datos} other {# servicios pierden sus datos: {list}}}",
+    "lossHint": "La copia falló, así que {platform} tiene la única copia y se detiene para siempre al tomar el control."
+  },
+  "waiting": {
+    "removingTitle": "Eliminando {platform}",
+    "removingBody": "Se está eliminando {platform} y todo lo que ejecutaba en esta máquina. El panel se abre solo cuando ya no esté.",
+    "movingBody": "Se está deteniendo {platform} y {brand} ocupa su lugar en los puertos web. Esta página sigue al panel hasta su propia dirección por sí sola.",
+    "slow": "¿Tarda más de lo normal? Abre <link>{url}</link> tú mismo. El navegador puede mostrar un aviso una vez mientras se emite el certificado."
+  },
+  "cancel": {
+    "changedMind": "¿Cambiaste de opinión?",
+    "trigger": "Cancelar y quitar {brand}",
+    "title": "¿Quitar {brand} y volver a {platform}?",
+    "description": "{brand} sale de esta máquina y tus servicios vuelven a arrancar. <strong>{platform} conserva todos sus datos.</strong>",
+    "keyLabel": "{token}, para volver a arrancarlos",
+    "keyPlaceholder": "Pega {token}",
+    "confirm": "Quitar {brand}",
+    "partial": "{restarted} arrancados de nuevo. Estos no arrancaron: {left}",
+    "leavingTitle": "Quitando {brand} de esta máquina",
+    "leavingBody": "{platform} lo conserva todo. {brand} se está desinstalando."
+  }
+}

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Info, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Label } from "@/components/ui/label";
 import {
   Tooltip,
@@ -20,7 +21,7 @@ export function InfoTip({
   docsLabel,
   side = "top",
   className,
-  label = "More information",
+  label,
   tone = "info",
 }: {
   content: React.ReactNode;
@@ -31,13 +32,14 @@ export function InfoTip({
   label?: string;
   tone?: "info" | "warning";
 }) {
+  const t = useTranslations("common");
   const Icon = tone === "warning" ? TriangleAlert : Info;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={label}
+          aria-label={label ?? t("moreInformation")}
           data-hint-trigger=""
           className={cn(
             "inline-flex size-3.5 shrink-0 cursor-help items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { Loader2, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { gql, gqlAction } from "@/lib/graphql-client";
@@ -125,6 +126,9 @@ function TakeoverConfirm({
   error: string | null;
   dataLoss: string[];
 }) {
+  const t = useTranslations("takeover.confirm");
+  const tt = useTranslations("takeover");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [retrying, setRetrying] = React.useState(false);
   const clean = mode === "clean";
@@ -162,11 +166,13 @@ function TakeoverConfirm({
   return (
     <StepShell
       hero
-      title={clean ? `Delete ${platformLabel}` : "Take over the machine"}
+      title={
+        clean ? t("deleteTitle", { platform: platformLabel }) : t("takeOver")
+      }
       lead={
         clean
-          ? `Deplo takes ports 80 and 443, then ${platformLabel} and everything it runs here is deleted.`
-          : `Deplo takes ports 80 and 443 from ${platformLabel}, inherits its certificates, and takes it off this machine for good.`
+          ? t("deleteLead", { platform: platformLabel })
+          : t("takeLead", { platform: platformLabel })
       }
     >
       {error !== null && (
@@ -174,7 +180,7 @@ function TakeoverConfirm({
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
           <div className="min-w-0">
             <p className="font-medium">
-              The ports were put back. {platformLabel} is running again.
+              {t("portsBack", { platform: platformLabel })}
             </p>
             {error && (
               <p className="mt-1 break-words text-muted-foreground">{error}</p>
@@ -187,35 +193,31 @@ function TakeoverConfirm({
         {error !== null ? (
           <Button onClick={retry} disabled={retrying}>
             {retrying && <Loader2 className="animate-spin" />}
-            Try again
+            {tc("tryAgain")}
           </Button>
         ) : (
           <ConfirmAction
             trigger={
-              <Button>
-                {clean ? "Delete it and take over" : "Take over the machine"}
-              </Button>
+              <Button>{clean ? t("deleteTrigger") : t("takeOver")}</Button>
             }
             onOpenChange={(v) => {
               if (v) readLoss();
             }}
             title={
               clean
-                ? `Delete ${platformLabel} from this machine?`
-                : `Take the machine from ${platformLabel}?`
+                ? t("deleteDialogTitle", { platform: platformLabel })
+                : t("takeDialogTitle", { platform: platformLabel })
             }
             description={
               <>
-                Deplo takes ports 80 and 443, then{" "}
-                <strong>{platformLabel} comes off this machine</strong>.{" "}
+                {t.rich("description", {
+                  platform: platformLabel,
+                  strong: (c) => <strong>{c}</strong>,
+                })}{" "}
                 <DocsLink topic="migration.takeover" />
               </>
             }
-            consequence={
-              clean
-                ? `Its apps, teams, networks, images and directory are deleted, and nothing comes across. Their volumes stay on the disk until you remove them yourself.`
-                : `Its containers, networks, images and directory are deleted. The volumes those workloads held stay on the disk.`
-            }
+            consequence={clean ? t("deleteConsequence") : t("takeConsequence")}
             extra={
               <div className="grid gap-2">
                 <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-wash-strong p-3 text-sm leading-relaxed">
@@ -227,13 +229,13 @@ function TakeoverConfirm({
                   <span>
                     <span className="font-medium">
                       {clean
-                        ? "I understand every app and all its data on this machine is destroyed"
-                        : `I have no other teams on this ${platformLabel}`}
+                        ? t("deleteUnderstand")
+                        : t("takeUnderstand", { platform: platformLabel })}
                     </span>
                     <span className="mt-1 block text-xs text-muted-foreground">
                       {clean
-                        ? "Nothing was brought over, and nothing about it is kept anywhere."
-                        : "One token reads one team. Anything not brought over yet stays on a panel that stops answering."}
+                        ? t("deleteUnderstandHint")
+                        : t("takeUnderstandHint")}
                     </span>
                   </span>
                 </label>
@@ -246,12 +248,14 @@ function TakeoverConfirm({
                     />
                     <span>
                       <span className="font-medium">
-                        {loss.length === 1
-                          ? `${loss[0]} loses its data`
-                          : `${loss.length} services lose their data: ${loss.join(", ")}`}
+                        {t("loss", {
+                          count: loss.length,
+                          first: loss[0],
+                          list: loss.join(", "),
+                        })}
                       </span>
                       <span className="mt-1 block text-xs text-muted-foreground">
-                        {`The copy failed, so ${platformLabel} still holds the only copy and it stops for good at the takeover.`}
+                        {t("lossHint", { platform: platformLabel })}
                       </span>
                     </span>
                   </label>
@@ -260,9 +264,9 @@ function TakeoverConfirm({
             }
             confirmDisabled={!understood || (lossy && !lossAccepted)}
             confirmText={platformLabel.toLowerCase()}
-            confirmLabel={clean ? "Delete it" : "Take it over"}
+            confirmLabel={clean ? t("deleteConfirm") : t("takeConfirm")}
             variant={clean ? "destructive" : "default"}
-            successMessage="Moving the ports"
+            successMessage={tt("movingPorts")}
             optimistic
             onConfirm={async () => {
               const res = await gqlAction(TAKE_PORTS, args(understood));
@@ -294,6 +298,8 @@ function TakeoverWaiting({
   state: Exclude<TakeoverState, "cancelled" | "pending" | "failed">;
   finalUrl: string;
 }) {
+  const t = useTranslations("takeover.waiting");
+  const tt = useTranslations("takeover");
   const router = useRouter();
   const [slow, setSlow] = React.useState(false);
 
@@ -352,24 +358,26 @@ function TakeoverWaiting({
   if (state !== "ready")
     return (
       <Working
-        title={`Removing ${platformLabel}`}
-        body={`${platformLabel} and everything it ran are being removed from this machine. The dashboard opens by itself when it is gone.`}
+        title={t("removingTitle", { platform: platformLabel })}
+        body={t("removingBody", { platform: platformLabel })}
       />
     );
 
   return (
     <Working
-      title="Moving the ports"
-      body={`${platformLabel} is being stopped and Deplo is taking its place on the web ports. This page follows the dashboard to its own address by itself.`}
+      title={tt("movingPorts")}
+      body={t("movingBody", { platform: platformLabel })}
     >
       {slow && (
         <SlowNote>
-          Taking longer than usual? Open{" "}
-          <a className="underline underline-offset-4" href={finalUrl}>
-            {finalUrl}
-          </a>{" "}
-          yourself. The browser may warn once while the certificate is being
-          issued.
+          {t.rich("slow", {
+            url: finalUrl,
+            link: (c) => (
+              <a className="underline underline-offset-4" href={finalUrl}>
+                {c}
+              </a>
+            ),
+          })}
         </SlowNote>
       )}
     </Working>
@@ -383,6 +391,7 @@ export function TakeoverCancel({
   platformLabel: string;
   tokenLabel: string;
 }) {
+  const t = useTranslations("takeover.cancel");
   const [cancelKey, setCancelKey] = React.useState("");
   const [cancelling, setCancelling] = React.useState(false);
 
@@ -392,8 +401,8 @@ export function TakeoverCancel({
         <div className="w-full max-w-xl">
           <Working
             spinner
-            title="Taking Deplo back off this machine"
-            body={`${platformLabel} keeps everything. Deplo is uninstalling itself now.`}
+            title={t("leavingTitle")}
+            body={t("leavingBody", { platform: platformLabel })}
           />
         </div>
       </div>
@@ -401,27 +410,29 @@ export function TakeoverCancel({
 
   return (
     <p className="text-center text-xs text-muted-foreground">
-      Changed your mind?{" "}
+      {t("changedMind")}{" "}
       <ConfirmAction
         trigger={
           <Button
             variant="link"
             className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground"
           >
-            Cancel and remove Deplo
+            {t("trigger")}
           </Button>
         }
-        title={`Remove Deplo and go back to ${platformLabel}?`}
+        title={t("title", { platform: platformLabel })}
         description={
           <>
-            Deplo comes off this machine and your services start again.{" "}
-            <strong>{platformLabel} keeps all of its data.</strong>
+            {t.rich("description", {
+              platform: platformLabel,
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </>
         }
         extra={
           <div className="grid gap-1.5">
             <Label htmlFor="cancel-key">
-              {tokenLabel}, to start them again
+              {t("keyLabel", { token: tokenLabel })}
             </Label>
             <Input
               id="cancel-key"
@@ -429,11 +440,11 @@ export function TakeoverCancel({
               autoComplete="off"
               value={cancelKey}
               onChange={(e) => setCancelKey(e.target.value)}
-              placeholder={`Paste the ${tokenLabel}`}
+              placeholder={t("keyPlaceholder", { token: tokenLabel })}
             />
           </div>
         }
-        confirmLabel="Remove Deplo"
+        confirmLabel={t("confirm")}
         optimistic
         onConfirm={async () => {
           const res = await gqlAction<
@@ -445,7 +456,10 @@ export function TakeoverCancel({
             const left = res.data?.left ?? [];
             if (left.length > 0)
               toast.warning(
-                `Started ${res.data?.restarted ?? 0} again. These would not start: ${left.join("; ")}`,
+                t("partial", {
+                  restarted: res.data?.restarted ?? 0,
+                  left: left.join("; "),
+                }),
               );
           }
           return res;

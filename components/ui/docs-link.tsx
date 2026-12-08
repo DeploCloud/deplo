@@ -1,15 +1,18 @@
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 import { docsUrl, type DocsTopic } from "@/lib/docs";
 
 export function DocsLink({
   topic,
-  label = "Learn more",
+  label,
   className,
 }: {
   topic: DocsTopic;
   label?: string;
   className?: string;
 }) {
+  const t = useTranslations("common");
   return (
     <a
       href={docsUrl(topic)}
@@ -20,7 +23,7 @@ export function DocsLink({
         className,
       )}
     >
-      {label}
+      {label ?? t("learnMore")}
     </a>
   );
 }
