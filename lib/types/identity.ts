@@ -1,3 +1,5 @@
+import type { Locale } from "../i18n/locales";
+
 export type ID = string;
 
 export type Role = "owner" | "member" | "viewer";
@@ -124,6 +126,8 @@ export interface PublicUser {
   avatarColor: string;
   avatarUrl: string | null;
   twoFactorEnabled: boolean;
+  /** Null is automatic. */
+  locale: Locale | null;
 }
 
 export interface Membership {

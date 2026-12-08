@@ -31,6 +31,8 @@ export const instanceSettings = pgTable("instance_settings", {
   vapidPublicKey: text("vapid_public_key"),
   vapidPrivateKeyEnc: text("vapid_private_key_enc"),
   logMaxDays: integer("log_max_days").notNull().default(7),
+  // The language of whoever has not chosen one, and of the team's channels.
+  defaultLocale: text("default_locale").notNull().default("en"),
   deploymentsKept: integer("deployments_kept").notNull().default(100),
   activityKeepDays: integer("activity_keep_days").notNull().default(365),
   networkSweepAt: isoTimestamptz("network_sweep_at"),

@@ -38,6 +38,8 @@ export const users = pgTable(
       .default(false),
     emailVerified: boolean("email_verified").notNull().default(true),
     image: text("image"),
+    // Null is automatic: the browser's language, then the instance default (ADR-0054).
+    locale: text("locale"),
     updatedAt: isoTimestamptz("updated_at")
       .notNull()
       .default(sql`now()`),

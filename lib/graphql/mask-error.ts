@@ -14,6 +14,8 @@ import {
   TwoFactorRequiredError,
 } from "../membership";
 import { TeamUnavailableError } from "../team-path";
+import { currentLocale } from "../i18n/request-locale";
+import { translateError, UserError } from "../i18n/user-error";
 
 // The closed set a client may branch on; the message is not contract.
 // https://deplo.build/docs/api-reference/conventions#errors
@@ -48,6 +50,7 @@ export function userFacingMessage(error: unknown): string | null {
     if (!orig || orig instanceof GraphQLError) return error.message;
     error = orig;
   }
+  if (error instanceof UserError) return error.localized;
   const unreachable = unreachableMessage(error);
   if (unreachable) return unreachable;
   if (error instanceof Error && !isInternalError(error)) return error.message;
@@ -58,7 +61,7 @@ export function safeMessage(error: unknown): string {
   const msg = userFacingMessage(error);
   if (msg != null) return msg;
   console.error("[graphql] masked internal error:", error);
-  return "Something went wrong";
+  return translateError(currentLocale(), "generic");
 }
 
 const UNAUTHENTICATED_TEXT =

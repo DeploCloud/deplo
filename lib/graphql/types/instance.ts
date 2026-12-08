@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { LocaleEnum } from "./enums";
 import {
   dismissNetworkIsolationNotice,
   retryNetworkIsolationSweep,
@@ -28,6 +29,7 @@ import {
 import {
   getInstanceSettings,
   setHistoryRetention,
+  setDefaultLocale,
   setLogMaxDays,
   setUsageReportsEnabled,
   type InstanceSettings,
@@ -54,6 +56,12 @@ const InstanceSettingsRef = builder
       panelUrl: t.exposeString("panelUrl", {
         description:
           "The address Deplo uses for itself right now. Every install command, deploy hook URL and invite link is built from it.",
+      }),
+      defaultLocale: t.field({
+        type: LocaleEnum,
+        description:
+          "The language of everyone who has not chosen one, of pages outside login, and of the team's notification channels.",
+        resolve: (x) => x.defaultLocale,
       }),
       logMaxDays: t.exposeInt("logMaxDays", {
         description:
@@ -352,6 +360,14 @@ builder.mutationFields((t) => ({
       "Turn the generated `deplo-<hexip>.deplo.site` backup route on or off. Off drops the second router from the panel's own Traefik file and remembers the choice, so moving the address or the scheme afterwards does not put it back - which is the whole reason this is stored rather than read off the host. The panel then answers on its domain and nowhere else: if that domain, its DNS or its certificate breaks, the way back in is `deplo recover panel-address` on the server. Refused while the generated address IS the panel's own address, which would leave no route at all.",
     args: { enabled: t.arg.boolean({ required: true }) },
     resolve: (_r, { enabled }) => setPanelFallback(enabled),
+  }),
+  setDefaultLocale: t.field({
+    type: InstanceSettingsRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Set the instance's default language: what the panel speaks to everyone who has not chosen one and whose browser asks for none it has, and what team notifications are written in. Only a published language is accepted. Recorded in Activity.",
+    args: { locale: t.arg({ type: LocaleEnum, required: true }) },
+    resolve: (_r, { locale }) => setDefaultLocale(locale),
   }),
   setLogMaxDays: t.field({
     type: InstanceSettingsRef,

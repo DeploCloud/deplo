@@ -20,6 +20,8 @@ import { assertPasswordNotPwned } from "../pwned-password";
 import { rateLimit } from "../security";
 import { isValidUserAvatarValue } from "../apps/avatar-shared";
 import { normalizeUsername, validateUsername } from "../username";
+import { publishedLocale, type Locale } from "../i18n/locales";
+import { userError } from "../i18n/user-error";
 
 export async function updateProfile(input: {
   name: string;
@@ -53,6 +55,17 @@ export async function updateProfile(input: {
     .where(eq(usersTable.id, user.id))
     .returning({ id: usersTable.id });
   if (updated.length === 0) throw new Error("User not found");
+}
+
+export async function setMyLocale(locale: Locale | null): Promise<void> {
+  requirePersonalSession("your account settings");
+  const user = await assertUser();
+  if (locale !== null && !publishedLocale(locale))
+    throw userError("locale.unpublished");
+  await getDb()
+    .update(usersTable)
+    .set({ locale })
+    .where(eq(usersTable.id, user.id));
 }
 
 export async function updateMyAvatar(image: string | null): Promise<void> {

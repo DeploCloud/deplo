@@ -43,6 +43,13 @@ import { serverLabel } from "../../utils";
 import { recordActivity } from "../activity";
 import { instanceOwnerUserId } from "../instance-owner";
 import { panelTunnelHostname } from "./panel-tunnel-store";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_NAMES,
+  publishedLocale,
+  type Locale,
+} from "../../i18n/locales";
+import { userError } from "../../i18n/user-error";
 
 export const SETTINGS_ID = "default";
 
@@ -54,6 +61,7 @@ export type InstanceSettings = {
   storedPanelUrl: string | null;
   panelFallbackUrl: string | null;
   panelFallbackDisabled: boolean;
+  defaultLocale: Locale;
   /** The address a Cloudflare Tunnel serves the panel on; null while none does. */
   panelTunnelHostname: string | null;
   deploHostIp: string | null;
@@ -76,6 +84,7 @@ export const loadSettings = cache(
       panelUrl: string | null;
       logMaxDays: number;
       panelFallbackDisabled: boolean;
+      defaultLocale: string;
     } & HistoryRetention
   > => {
     const [row] = await getDb()
@@ -85,12 +94,14 @@ export const loadSettings = cache(
         deploymentsKept: instanceSettings.deploymentsKept,
         activityKeepDays: instanceSettings.activityKeepDays,
         panelFallbackDisabled: instanceSettings.panelFallbackDisabled,
+        defaultLocale: instanceSettings.defaultLocale,
       })
       .from(instanceSettings)
       .where(eq(instanceSettings.id, SETTINGS_ID));
     return {
       panelUrl: row?.panelUrl ?? null,
       panelFallbackDisabled: row?.panelFallbackDisabled ?? false,
+      defaultLocale: row?.defaultLocale ?? DEFAULT_LOCALE,
       logMaxDays: row?.logMaxDays ?? DEFAULT_LOG_RANGE_DAYS,
       ...clampHistoryRetention({
         deploymentsKept: row?.deploymentsKept ?? DEFAULT_DEPLOYMENTS_KEPT,
@@ -150,6 +161,38 @@ export async function setHistoryRetention(change: {
   await recordActivity(
     "instance",
     `Set history kept to ${next.deploymentsKept} deployments per App and ${next.activityKeepDays} days of activity`,
+    user.name,
+    null,
+    teamId,
+  );
+  return getInstanceSettings();
+}
+
+// Ungated: a signed-out page and a team's channels speak it too.
+export async function instanceDefaultLocale(): Promise<Locale> {
+  return (
+    publishedLocale((await loadSettings()).defaultLocale) ?? DEFAULT_LOCALE
+  );
+}
+
+export async function setDefaultLocale(
+  locale: Locale,
+): Promise<InstanceSettings> {
+  await requireInstanceAdmin();
+  const teamId = await requireActiveTeamId();
+  const user = (await getCurrentUser())!;
+  if (!publishedLocale(locale)) throw userError("locale.unpublished");
+  const now = nowIso();
+  await getDb()
+    .insert(instanceSettings)
+    .values({ id: SETTINGS_ID, defaultLocale: locale, updatedAt: now })
+    .onConflictDoUpdate({
+      target: instanceSettings.id,
+      set: { defaultLocale: locale, updatedAt: now },
+    });
+  await recordActivity(
+    "instance",
+    `Set the default language to ${LOCALE_NAMES[locale]}`,
     user.name,
     null,
     teamId,
@@ -342,6 +385,7 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
     panelFallbackDisabled,
     deploymentsKept,
     activityKeepDays,
+    defaultLocale,
   } = await loadSettings();
   const [host, ownerName, usage, tunnelHostname] = await Promise.all([
     deploHostServer(),
@@ -357,6 +401,7 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
     panelUrl: url,
     panelFallbackUrl: await panelFallbackUrlNow(url),
     panelFallbackDisabled,
+    defaultLocale: publishedLocale(defaultLocale) ?? DEFAULT_LOCALE,
     panelTunnelHostname: tunnelHostname,
     deploHostIp: hostIp,
     panelUrlSource: panelUrl

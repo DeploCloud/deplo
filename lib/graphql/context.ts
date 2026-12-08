@@ -15,6 +15,8 @@ import {
 import { GraphQLError } from "graphql";
 import { TEAM_HEADER, TeamUnavailableError } from "@/lib/team-path";
 import type { Capability, PublicUser } from "@/lib/types/identity";
+import { LOCALE_COOKIE, pickLocale, type Locale } from "@/lib/i18n/locales";
+import { instanceDefaultLocale } from "@/lib/data/instance-settings/settings-store";
 
 export interface GraphQLContext {
   viewer: PublicUser | null;
@@ -22,6 +24,8 @@ export interface GraphQLContext {
   capabilities: Capability[];
   via: "cookie" | "token" | "anonymous";
   identity: RequestIdentity | null;
+  /** A panel session's language; absent is English, which scripts and AI clients read. */
+  locale?: Locale;
 }
 
 export async function buildContext(request: Request): Promise<GraphQLContext> {
@@ -73,7 +77,21 @@ export async function buildContext(request: Request): Promise<GraphQLContext> {
     capabilities,
     via: viewer ? "cookie" : "anonymous",
     identity: null,
+    locale: pickLocale({
+      user: viewer?.locale,
+      cookie: cookieValue(request, LOCALE_COOKIE),
+      acceptLanguage: request.headers.get("accept-language"),
+      instanceDefault: await instanceDefaultLocale().catch(() => null),
+    }),
   };
+}
+
+function cookieValue(request: Request, name: string): string | null {
+  for (const part of request.headers.get("cookie")?.split(";") ?? []) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === name) return decodeURIComponent(v.join("="));
+  }
+  return null;
 }
 
 // A GraphQLError leaves yoga as it is: a raw error is masked and logged, and Next's patched inspect crashed that log (c42: a 500).

@@ -4,7 +4,9 @@ import {
   updateEmail,
   changePassword,
   updateMyAvatar,
+  setMyLocale,
 } from "@/lib/data/account";
+import { LocaleEnum } from "./enums";
 
 builder.mutationFields((t) => ({
   updateProfile: t.field({
@@ -18,6 +20,17 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_r, { name, username }) => {
       await updateProfile({ name, username: username ?? undefined });
+      return true;
+    },
+  }),
+  setMyLocale: t.field({
+    type: "Boolean",
+    authScopes: { loggedIn: true },
+    description:
+      "Choose the language the panel speaks to the current user, or pass null for automatic. Only a published language is accepted. Returns true.",
+    args: { locale: t.arg({ type: LocaleEnum, required: false }) },
+    resolve: async (_r, { locale }) => {
+      await setMyLocale(locale ?? null);
       return true;
     },
   }),

@@ -9,6 +9,7 @@ import { session as sessionTable } from "../db/schema/auth";
 import { apiTokens } from "../db/schema/control-plane/api-tokens";
 import { avatarUrlFor } from "../avatar";
 import type { PublicUser } from "../types/identity";
+import { publishedLocale } from "../i18n/locales";
 import { currentIdentity } from "./request-context";
 import { authHeaders } from "./session-cookies";
 import { SESSION_MAX_AGE_MS } from "./session-constants";
@@ -24,6 +25,7 @@ const PUBLIC_USER_COLS = {
   image: usersTable.image,
   twoFactorEnabled: usersTable.twoFactorEnabled,
   mustChangePassword: usersTable.mustChangePassword,
+  locale: usersTable.locale,
 } as const;
 
 async function toPublic(u: {
@@ -37,6 +39,7 @@ async function toPublic(u: {
   image: string | null;
   twoFactorEnabled: boolean | null;
   mustChangePassword: boolean | null;
+  locale: string | null;
 }): Promise<PublicUser> {
   return {
     id: u.id,
@@ -49,6 +52,7 @@ async function toPublic(u: {
     avatarColor: u.avatarColor,
     avatarUrl: avatarUrlFor(u),
     twoFactorEnabled: u.twoFactorEnabled ?? false,
+    locale: publishedLocale(u.locale),
   };
 }
 

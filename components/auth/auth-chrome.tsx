@@ -8,6 +8,7 @@ import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
 import { docsUrl } from "@/lib/docs";
 import { DISCORD_URL, GITHUB_URL } from "@/lib/links";
 import { cn } from "@/lib/utils";
+import { LocaleSwitcher } from "./locale-switcher";
 
 const INTRO_HOLD_MS = 1500;
 const INTRO_OUT_MS = 550;
@@ -108,6 +109,7 @@ export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
             <Icon className="size-4" />
           </a>
         ))}
+        <LocaleSwitcher />
       </div>
     </>
   );

@@ -51,6 +51,7 @@ before(async () => {
   await pg.exec(
     "ALTER TABLE users ADD COLUMN can_configure_traefik boolean NOT NULL DEFAULT false",
   );
+  await pg.exec("ALTER TABLE users ADD COLUMN locale text");
   await seedIdentity(db);
 
   await pg.exec(`

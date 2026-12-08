@@ -24,6 +24,7 @@ import {
   type DiagnosticHost,
 } from "@/components/settings/instance-facts-card";
 import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
+import { DefaultLanguageRow } from "@/components/settings/language-select";
 import { HistoryRetentionDrawer } from "@/components/settings/history-retention-drawer";
 import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
@@ -148,6 +149,7 @@ export function DeploSettingsPanel({
           <PanelAccessCard settings={settings} />
           <UpdatePrefsCard developer={developerMode} />
           <SettingCard title="Instance">
+            <DefaultLanguageRow locale={settings.defaultLocale} />
             <LogsRetentionCard logMaxDays={settings.logMaxDays} />
             <SecurityUpdatesCard status={security} />
             <UsageReportCard

@@ -1,0 +1,47 @@
+import "server-only";
+
+import { createTranslator } from "next-intl";
+
+import { messagesFor, type Messages } from "./catalog";
+import { DEFAULT_LOCALE, type Locale } from "./locales";
+import { currentLocale } from "./request-locale";
+
+type Translator = ReturnType<typeof createTranslator<Messages, "errors">>;
+export type ErrorKey = Parameters<Translator>[0];
+export type ErrorParams = Record<string, string | number | Date>;
+
+const translators = new Map<Locale, Translator>();
+
+export function translateError(
+  locale: Locale,
+  key: ErrorKey,
+  params?: ErrorParams,
+): string {
+  let t = translators.get(locale);
+  if (!t) {
+    t = createTranslator({
+      locale,
+      messages: messagesFor(locale),
+      namespace: "errors",
+    });
+    translators.set(locale, t);
+  }
+  return t(key, params as never);
+}
+
+// `message` stays English: logs, errorCode() and every API client read what they always read.
+export class UserError extends Error {
+  readonly localized: string;
+  constructor(
+    readonly key: ErrorKey,
+    readonly params?: ErrorParams,
+  ) {
+    super(translateError(DEFAULT_LOCALE, key, params));
+    this.name = "UserError";
+    this.localized = translateError(currentLocale(), key, params);
+  }
+}
+
+export function userError(key: ErrorKey, params?: ErrorParams): UserError {
+  return new UserError(key, params);
+}

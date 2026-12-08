@@ -2087,6 +2087,13 @@
       "when": 1796601560835,
       "tag": "0308_in_flight_deployments",
       "breakpoints": true
+    },
+    {
+      "idx": 309,
+      "version": "7",
+      "when": 1796601620835,
+      "tag": "0309_user_locale",
+      "breakpoints": true
     }
   ]
 }

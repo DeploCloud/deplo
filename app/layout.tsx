@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
+import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ServerConnectionGuard } from "@/components/layout/server-connection-guard";
+import { clientMessages } from "@/lib/i18n/catalog";
+import { I18nProvider } from "@/components/i18n-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,26 +51,29 @@ export default async function RootLayout({
   // No inline bootstrap script: React 19.2 refuses to run scripts rendered through React, so the theme rides this cookie.
   const stored = (await cookies()).get("theme")?.value;
   const theme = stored === "light" ? "light" : "dark";
+  const locale = await getLocale();
 
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full ${theme}`}
       style={{ colorScheme: theme }}
     >
       <body className="min-h-full bg-background text-foreground antialiased">
-        <ThemeProvider defaultTheme={theme}>
-          <TooltipProvider delayDuration={200}>
-            {children}
-            <Toaster
-              position="bottom-right"
-              offset={{ bottom: "var(--toast-bottom, 24px)" }}
-              mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
-            />
-            <ServerConnectionGuard />
-          </TooltipProvider>
-        </ThemeProvider>
+        <I18nProvider locale={locale} messages={clientMessages(locale)}>
+          <ThemeProvider defaultTheme={theme}>
+            <TooltipProvider delayDuration={200}>
+              {children}
+              <Toaster
+                position="bottom-right"
+                offset={{ bottom: "var(--toast-bottom, 24px)" }}
+                mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
+              />
+              <ServerConnectionGuard />
+            </TooltipProvider>
+          </ThemeProvider>
+        </I18nProvider>
       </body>
     </html>
   );

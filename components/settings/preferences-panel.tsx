@@ -6,6 +6,8 @@ import { Check } from "lucide-react";
 import { useTheme, type Theme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/components/shared/use-hydrated";
+import { MyLanguageSection } from "@/components/settings/language-select";
+import type { Locale } from "@/lib/i18n/locales";
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
@@ -33,7 +35,12 @@ const PALETTE = {
   },
 };
 
-export function PreferencesPanel() {
+export function PreferencesPanel({
+  language,
+}: {
+  /** Absent while the page loads. */
+  language?: { locale: Locale | null; automatic: Locale };
+}) {
   return (
     <div className="space-y-7">
       <section className="space-y-2">
@@ -43,6 +50,7 @@ export function PreferencesPanel() {
           Auto follows your system. Saved in this browser only.
         </p>
       </section>
+      {language && <MyLanguageSection {...language} />}
     </div>
   );
 }

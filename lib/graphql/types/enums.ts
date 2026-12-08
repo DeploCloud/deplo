@@ -6,6 +6,18 @@ export const MemberRankEnum = builder.enumType("MemberRank", {
   values: ["owner", "member", "viewer"] as const,
 });
 
+export const LocaleEnum = builder.enumType("Locale", {
+  description: "A language the panel speaks. `pt_BR` is Brazilian Portuguese.",
+  values: {
+    en: { value: "en" },
+    it: { value: "it" },
+    es: { value: "es" },
+    de: { value: "de" },
+    fr: { value: "fr" },
+    pt_BR: { value: "pt-BR" },
+  } as const,
+});
+
 export const CapabilityEnum = builder.enumType("Capability", {
   values: ALL_CAPABILITIES,
 });

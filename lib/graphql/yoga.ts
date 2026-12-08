@@ -10,6 +10,7 @@ import { maskError } from "./mask-error";
 import { getOperationAST } from "graphql";
 import { runWithIdentity } from "@/lib/auth/request-context";
 import { withoutRequestCache } from "@/lib/request-cache";
+import { runWithLocale } from "@/lib/i18n/request-locale";
 
 const identityPlugin: Plugin<GraphQLContext> = {
   onExecute({ args, setExecuteFn, executeFn }) {
@@ -29,6 +30,26 @@ const identityPlugin: Plugin<GraphQLContext> = {
       return isAsyncIterable(result)
         ? perTick(result, (fn) => runWithIdentity(identity, fn))
         : result;
+    });
+  },
+};
+
+// A panel session reads its errors in its own language; a token keeps English.
+const localePlugin: Plugin<GraphQLContext> = {
+  onExecute({ args, setExecuteFn, executeFn }) {
+    const locale = (args.contextValue as GraphQLContext).locale;
+    if (!locale) return;
+    setExecuteFn((execArgs) =>
+      runWithLocale(locale, () => executeFn(execArgs)),
+    );
+  },
+  onSubscribe({ args, setSubscribeFn, subscribeFn }) {
+    const locale = (args.contextValue as GraphQLContext).locale;
+    if (!locale) return;
+    const wrap = <R>(fn: () => R) => runWithLocale(locale, fn);
+    setSubscribeFn(async (subArgs) => {
+      const result = await wrap(() => subscribeFn(subArgs));
+      return isAsyncIterable(result) ? perTick(result, wrap) : result;
     });
   },
 };
@@ -102,6 +123,7 @@ export const yoga = createYoga({
   plugins: [
     requireJsonPost,
     identityPlugin,
+    localePlugin,
     uncachedWrites,
     maxDepthPlugin({ n: 12 }),
     maxAliasesPlugin({ n: 30 }),

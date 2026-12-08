@@ -1,6 +1,6 @@
 import { builder } from "../builder";
 import type { Capability, PublicUser } from "@/lib/types/identity";
-import { CapabilityEnum } from "./enums";
+import { CapabilityEnum, LocaleEnum } from "./enums";
 
 export const ViewerRef = builder.objectRef<PublicUser>("Viewer").implement({
   description: "The authenticated principal for the current request.",
@@ -20,6 +20,13 @@ export const ViewerRef = builder.objectRef<PublicUser>("Viewer").implement({
     twoFactorEnabled: t.exposeBoolean("twoFactorEnabled", {
       description:
         "Whether this account has a verified second factor. Says only that one exists, never anything about it.",
+    }),
+    locale: t.field({
+      type: LocaleEnum,
+      nullable: true,
+      description:
+        "The language the panel speaks to this person, or null for automatic: the browser's language, then the instance default.",
+      resolve: (u) => u.locale,
     }),
   }),
 });
