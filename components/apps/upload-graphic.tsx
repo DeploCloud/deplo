@@ -10,6 +10,8 @@ import {
   tone,
   type BoxShape,
 } from "@/components/iso/iso";
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 
 const FLOOR: BoxShape = { at: [-0.3, -0.3, 0], size: [3, 2.6, 0] };
@@ -23,9 +25,10 @@ const drop =
   "transition-[translate] duration-300 ease-out group-hover:translate-y-[58.2px] group-data-[active]:translate-y-[58.2px] motion-reduce:transition-none";
 
 export function UploadGraphic({ className }: { className?: string }) {
+  const t = useTranslations("newApp.upload");
   return (
     <IsoArt
-      label="An archive dropping into an open tray"
+      label={t("art")}
       view={fit([FLOOR, ARCHIVE])}
       className={cn("size-28", className)}
     >

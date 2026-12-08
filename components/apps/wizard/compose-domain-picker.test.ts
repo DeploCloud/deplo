@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { withIntl } from "@/lib/i18n/render-test-helpers";
+
 import { ComposeDomainPicker } from "./compose-domain-picker";
 import type { ComposeRouteCandidate } from "@/lib/deploy/compose-lint/routing";
 
@@ -39,11 +41,13 @@ const CANDIDATES: ComposeRouteCandidate[] = [
 
 function render(selected: string[] = []): string {
   return renderToStaticMarkup(
-    createElement(ComposeDomainPicker, {
-      candidates: CANDIDATES,
-      selected,
-      onToggle: () => {},
-    }),
+    withIntl(
+      createElement(ComposeDomainPicker, {
+        candidates: CANDIDATES,
+        selected,
+        onToggle: () => {},
+      }),
+    ),
   );
 }
 

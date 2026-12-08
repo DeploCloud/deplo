@@ -1,6 +1,7 @@
 "use client";
 
 import { FileText, Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import type { LintDiagnostic } from "@/lib/deploy/compose-lint/lint";
@@ -14,6 +15,7 @@ export function ComposeSummary({
   diagnostics: LintDiagnostic[];
   onOpen: () => void;
 }) {
+  const t = useTranslations("newApp.composeSummary");
   const errors = diagnostics.filter((d) => d.severity === "error").length;
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
@@ -22,14 +24,14 @@ export function ComposeSummary({
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">
             {services.length === 0
-              ? "No stack yet"
-              : `${services.length} service${services.length === 1 ? "" : "s"}`}
+              ? t("noStack")
+              : t("services", { count: services.length })}
           </p>
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {errors > 0
-              ? `${errors} error${errors === 1 ? "" : "s"} to fix`
+              ? t("errors", { count: errors })
               : services.length === 0
-                ? "Paste or write your docker-compose.yml"
+                ? t("pastePrompt")
                 : services.join(", ")}
           </p>
         </div>
@@ -38,12 +40,12 @@ export function ComposeSummary({
         {services.length === 0 ? (
           <>
             <FileText className="size-4" />
-            Write compose
+            {t("write")}
           </>
         ) : (
           <>
             <Pencil className="size-4" />
-            Edit compose
+            {t("edit")}
           </>
         )}
       </Button>

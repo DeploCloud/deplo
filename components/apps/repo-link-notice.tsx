@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { TriangleAlert, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ export function RepoLinkNotice({
   slug: string;
   repoName: string;
 }) {
+  const t = useTranslations("newApp");
   const key = `deplo:repo-link-dismissed:${slug}`;
   const [dismissed, setDismissed] = React.useState<string | null>(null);
 
@@ -39,26 +41,28 @@ export function RepoLinkNotice({
       <div className="flex items-start gap-2.5 text-sm">
         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
         <div className="space-y-1">
-          <p className="font-medium">No GitHub App is linked to this app</p>
+          <p className="font-medium">{t("repoLink.title")}</p>
           <p className="text-muted-foreground">
-            This app deploys from{" "}
-            <span className="font-medium text-foreground">{repoName}</span>{" "}
-            through a GitHub App, but none is saved - a private repository will
-            not clone, and pushes cannot deploy it.
+            {t.rich("repoLink.body", {
+              repo: repoName,
+              name: (c) => (
+                <span className="font-medium text-foreground">{c}</span>
+              ),
+            })}
           </p>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <Button asChild size="sm" variant="outline">
           <Link href={`/apps/${slug}/settings/deployments`}>
-            Deploy source settings
+            {t("repoLink.settings")}
           </Link>
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Dismiss"
+          aria-label={t("dismiss")}
           onClick={dismiss}
         >
           <X className="size-3.5" />

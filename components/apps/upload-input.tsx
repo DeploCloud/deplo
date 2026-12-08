@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { FileArchive, Loader2, CheckCircle2 } from "lucide-react";
@@ -27,6 +28,7 @@ export function UploadInput({
   onSelect?: (file: File | null) => void;
   file?: File | null;
 }) {
+  const t = useTranslations("newApp.upload");
   const router = useRouter();
   const deferred = typeof onSelect === "function";
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -58,12 +60,12 @@ export function UploadInput({
     uploadArchive(appId!, chosen, setProgress)
       .then(() => {
         setProgress(null);
-        toast.success("Archive saved - click Save & Deploy to deploy it");
+        toast.success(t("saved"));
         router.refresh();
       })
       .catch((e: unknown) => {
         setProgress(null);
-        toast.error(e instanceof Error ? e.message : "Upload failed");
+        toast.error(e instanceof Error ? e.message : t("failed"));
       });
   }
 
@@ -91,10 +93,12 @@ export function UploadInput({
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{shown.filename}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {formatBytes(shown.size)}
               {shown.uploadedAt
-                ? ` · uploaded ${timeAgo(shown.uploadedAt)}`
-                : " · ready to deploy"}
+                ? t("uploaded", {
+                    size: formatBytes(shown.size),
+                    time: timeAgo(shown.uploadedAt),
+                  })
+                : t("ready", { size: formatBytes(shown.size) })}
             </p>
           </div>
           <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
@@ -128,7 +132,7 @@ export function UploadInput({
           <>
             <Loader2 className="mb-3 size-7 animate-spin text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
-              Uploading {progress}%
+              {t("uploading", { progress })}
             </p>
             <div className="mt-3 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-muted">
               <div
@@ -141,21 +145,17 @@ export function UploadInput({
           <>
             <UploadGraphic className="mb-3" />
             <p className="text-sm font-medium">
-              {shown
-                ? "Replace with a new archive"
-                : "Drop an archive or click to browse"}
+              {shown ? t("replace") : t("drop")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              .tar.gz, .tgz, .tar or .zip · up to{" "}
-              {formatBytes(MAX_UPLOAD_BYTES)}
+              {t("formats", { size: formatBytes(MAX_UPLOAD_BYTES) })}
             </p>
           </>
         )}
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Deplo builds it the same way as a repository.{" "}
-        <DocsLink topic="deploy.upload" />
+        {t("hint")} <DocsLink topic="deploy.upload" />
       </p>
 
       <input

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   ArrowUpDown,
@@ -51,11 +52,12 @@ type RepoVisibility = "all" | "public" | "private";
 type RepoSort = "recent" | "name";
 
 function RepoVisibilityMark({ private: isPrivate }: { private: boolean }) {
+  const t = useTranslations("newApp.repos");
   const Icon = isPrivate ? Lock : Globe;
   return (
     <Icon
       role="img"
-      aria-label={isPrivate ? "Private" : "Public"}
+      aria-label={isPrivate ? t("private") : t("public")}
       className="size-3.5 shrink-0 text-muted-foreground"
     />
   );
@@ -78,7 +80,7 @@ export function RepoBrowser({
   emptyAction,
   avatarUrl,
   avatarFallback,
-  repoLinkLabel = "Open repository",
+  repoLinkLabel,
 }: {
   sourceId: string;
   initial?: { fullName: string; branch: string };
@@ -89,6 +91,8 @@ export function RepoBrowser({
   avatarFallback?: string;
   repoLinkLabel?: string;
 }) {
+  const t = useTranslations("newApp.repos");
+  const tc = useTranslations("common");
   const branchFieldId = React.useId();
   const [repos, setRepos] = React.useState<RepoSummary[]>([]);
   const [loadingRepos, setLoadingRepos] = React.useState(false);
@@ -231,7 +235,7 @@ export function RepoBrowser({
             <Bone>{initial.fullName}</Bone>
           </span>
         }
-        subtitle={<Bone>Updated 2 days ago</Bone>}
+        subtitle={<Bone>{t("updatedSkeleton")}</Bone>}
         link={<span className="size-4 shrink-0" />}
         branch={
           <Bone box>
@@ -276,8 +280,8 @@ export function RepoBrowser({
         }
         subtitle={
           selected.updatedAt
-            ? `Updated ${timeAgo(selected.updatedAt)}`
-            : "Selected repository"
+            ? t("updated", { time: timeAgo(selected.updatedAt) })
+            : t("selected")
         }
         link={
           selected.url && (
@@ -285,7 +289,7 @@ export function RepoBrowser({
               href={selected.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={repoLinkLabel}
+              aria-label={repoLinkLabel ?? t("openRepo")}
               className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
             >
               <ExternalLink className="size-4" />
@@ -321,10 +325,10 @@ export function RepoBrowser({
       <div className="flex items-center justify-between gap-2">
         <FieldLabel
           className="text-sm font-medium"
-          info="Search the repositories this credential can reach. Don't see one? Grant it access on your git provider."
+          info={t("info")}
           docs="git.githubRepos"
         >
-          Repository
+          {t("label")}
         </FieldLabel>
         {selected && (
           <Button
@@ -334,7 +338,7 @@ export function RepoBrowser({
             className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => setBrowsing(false)}
           >
-            Cancel
+            {tc("cancel")}
           </Button>
         )}
       </div>
@@ -344,7 +348,7 @@ export function RepoBrowser({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search repositories"
+            placeholder={t("search")}
             className="pr-9 pl-9"
           />
           <span className="absolute top-1/2 right-1 inline-flex -translate-y-1/2">
@@ -356,7 +360,7 @@ export function RepoBrowser({
                 className="text-muted-foreground"
                 onClick={() => loadRepos(sourceId)}
                 disabled={wait !== null}
-                aria-label="Refresh repositories"
+                aria-label={t("refresh")}
               >
                 <RefreshCw
                   className={cn("size-4", loadingRepos && "animate-spin")}
@@ -371,7 +375,7 @@ export function RepoBrowser({
         >
           <SelectTrigger
             className="w-full shrink-0 sm:w-[8rem]"
-            aria-label="Filter repositories"
+            aria-label={t("filter")}
           >
             <span className="flex! min-w-0 items-center gap-2">
               {visibility === "all" ? (
@@ -383,15 +387,15 @@ export function RepoBrowser({
             </span>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="public">Public</SelectItem>
-            <SelectItem value="private">Private</SelectItem>
+            <SelectItem value="all">{t("all")}</SelectItem>
+            <SelectItem value="public">{t("public")}</SelectItem>
+            <SelectItem value="private">{t("private")}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sort} onValueChange={(v) => setSort(v as RepoSort)}>
           <SelectTrigger
             className="w-full shrink-0 sm:w-[11rem]"
-            aria-label="Sort repositories"
+            aria-label={t("sort")}
           >
             <span className="flex! min-w-0 items-center gap-2">
               <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -399,16 +403,19 @@ export function RepoBrowser({
             </span>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="recent">Recently updated</SelectItem>
-            <SelectItem value="name">Name (A-Z)</SelectItem>
+            <SelectItem value="recent">{t("recent")}</SelectItem>
+            <SelectItem value="name">{t("byName")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
       {unreachable && !loadingRepos && (
         <p className="rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/5 px-3 py-2 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{unreachable}</span> is
-          not among the repositories this credential can reach. Grant it access,
-          or pick another repository.
+          {t.rich("unreachable", {
+            repo: unreachable,
+            name: (c) => (
+              <span className="font-medium text-foreground">{c}</span>
+            ),
+          })}
           {emptyAction && <span className="mt-1 block">{emptyAction}</span>}
         </p>
       )}
@@ -427,10 +434,10 @@ export function RepoBrowser({
               {wait
                 ? githubWaitLine(wait)
                 : repos.length === 0
-                  ? (emptyMessage ?? "No repositories to show.")
+                  ? (emptyMessage ?? t("empty"))
                   : visibility === "all"
-                    ? "No repositories match your search."
-                    : "No repositories match your filters."}
+                    ? t("noMatchSearch")
+                    : t("noMatchFilters")}
             </p>
             {repos.length === 0 && emptyAction}
           </div>
@@ -488,6 +495,7 @@ function SelectedRepoCard({
   branch: React.ReactNode;
   onBrowse?: () => void;
 }) {
+  const t = useTranslations("newApp.repos");
   return (
     <div className="rounded-lg border border-border bg-surface">
       <div className="flex items-center gap-3 p-3">
@@ -504,7 +512,7 @@ function SelectedRepoCard({
           onClick={onBrowse}
           disabled={!onBrowse}
         >
-          Change
+          {t("change")}
         </Button>
       </div>
 
@@ -512,10 +520,10 @@ function SelectedRepoCard({
         <FieldLabel
           htmlFor={branchFieldId}
           className="text-xs font-medium text-muted-foreground"
-          info="The branch Deplo clones and deploys. New pushes to it can trigger a redeploy."
+          info={t("branchInfo")}
           docs="deploy.fromGit"
         >
-          Branch
+          {t("branch")}
         </FieldLabel>
         {branch}
       </div>

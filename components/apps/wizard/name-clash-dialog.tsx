@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -33,15 +34,19 @@ export function NameClashDialog({
   onRename: () => void;
   pending: boolean;
 }) {
+  const t = useTranslations("newApp.nameClash");
+  const tc = useTranslations("common");
   const owners = [...new Set(clashes.map((c) => c.owner))];
   return (
     <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Names already in use</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            <strong>{owners.join(", ")}</strong> already answers to these names
-            here, and one network cannot answer to a name twice.
+            {t.rich("description", {
+              owners: owners.join(", "),
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         <ul className="divide-y divide-border rounded-lg border border-border text-sm">
@@ -51,15 +56,15 @@ export function NameClashDialog({
               className="flex items-center justify-between gap-3 px-3 py-2"
             >
               <code className="font-mono">{c.name}</code>
-              <span className="text-xs text-muted-foreground">becomes</span>
+              <span className="text-xs text-muted-foreground">
+                {t("becomes")}
+              </span>
               <code className="font-mono text-foreground">{c.renamedTo}</code>
             </li>
           ))}
         </ul>
         <p className="text-xs text-muted-foreground">
-          Everything in the stack that used a renamed service follows it. Prefer
-          your own names? Cancel and edit the stack under Advanced.{" "}
-          <DocsLink topic="network.isolationClash" />
+          {t("hint")} <DocsLink topic="network.isolationClash" />
         </p>
         <DialogFooter>
           <Button
@@ -68,11 +73,11 @@ export function NameClashDialog({
             disabled={pending}
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {tc("cancel")}
           </Button>
           <Button type="button" disabled={pending} onClick={onRename}>
             {pending && <Loader2 className="size-4 animate-spin" />}
-            Rename and deploy
+            {t("rename")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Building2, Loader2, User } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { VariantProps } from "class-variance-authority";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -25,6 +26,7 @@ import { GitHubIcon, GitProviderMark } from "@/components/shared/brand-icons";
 import { gqlAction } from "@/lib/graphql-client";
 
 export function useGithubConnect() {
+  const t = useTranslations("newApp.github");
   const [pending, startTransition] = React.useTransition();
 
   const connect = React.useCallback(
@@ -49,7 +51,7 @@ export function useGithubConnect() {
           (d) => d.startGithubConnect,
         );
         if (!res.ok || !res.data) {
-          toast.error(res.ok ? "Could not start GitHub connect" : res.error);
+          toast.error(res.ok ? t("connectFailed") : res.error);
           return;
         }
         const { actionUrl, manifest, state } = res.data;
@@ -70,13 +72,14 @@ export function useGithubConnect() {
         form.submit();
       });
     },
-    [startTransition],
+    [startTransition, t],
   );
 
   return { connect, pending };
 }
 
 export function useGithubOwnerConnect() {
+  const t = useTranslations("newApp.github");
   const { connect, pending } = useGithubConnect();
   const [orgOpen, setOrgOpen] = React.useState(false);
 
@@ -84,11 +87,11 @@ export function useGithubOwnerConnect() {
     <>
       <DropdownMenuItem onSelect={() => connect()}>
         <User className="size-4" />
-        Personal account
+        {t("personal")}
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => setOrgOpen(true)}>
         <Building2 className="size-4" />
-        Organization
+        {t("organization")}
       </DropdownMenuItem>
     </>
   );
@@ -110,6 +113,8 @@ function GithubOrgDialog({
   onClose: () => void;
   onConnect: (org: string) => void;
 }) {
+  const t = useTranslations("newApp.github");
+  const tc = useTranslations("common");
   const [org, setOrg] = React.useState("");
 
   return (
@@ -118,11 +123,9 @@ function GithubOrgDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2.5">
             <GitProviderMark provider="github" className="size-7" />
-            Connect an organization
+            {t("orgTitle")}
           </DialogTitle>
-          <DialogDescription>
-            GitHub asks you to create the App inside the organization you name.
-          </DialogDescription>
+          <DialogDescription>{t("orgDescription")}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-4"
@@ -135,26 +138,26 @@ function GithubOrgDialog({
           <div className="space-y-2">
             <FieldLabel
               htmlFor="github-org"
-              info="The name in the organization's address on github.com, like github.com/acme."
+              info={t("orgInfo")}
               docs="git.github"
             >
-              Organization
+              {t("organization")}
             </FieldLabel>
             <Input
               id="github-org"
               value={org}
               onChange={(e) => setOrg(e.target.value)}
-              placeholder="acme"
+              placeholder={t("orgPlaceholder")}
               autoFocus
               autoComplete="off"
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={onClose}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!org.trim()}>
-              Continue
+              {tc("continue")}
             </Button>
           </DialogFooter>
         </form>
@@ -164,7 +167,7 @@ function GithubOrgDialog({
 }
 
 export function GithubConnectButton({
-  label = "Connect GitHub",
+  label,
   variant = "default",
   size,
   className,
@@ -174,6 +177,7 @@ export function GithubConnectButton({
   size?: VariantProps<typeof buttonVariants>["size"];
   className?: string;
 }) {
+  const t = useTranslations("newApp.github");
   const { items, dialog, pending } = useGithubOwnerConnect();
 
   return (
@@ -192,7 +196,7 @@ export function GithubConnectButton({
             ) : (
               <GitHubIcon className="size-4" />
             )}
-            {label}
+            {label ?? t("connect")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center" className="w-52">

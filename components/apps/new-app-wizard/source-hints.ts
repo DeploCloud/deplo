@@ -1,6 +1,4 @@
-import { SOURCE_TABS } from "@/components/apps/source-tabs";
 import { archiveExt } from "@/lib/deploy/upload-shared";
-import type { DeploySource } from "@/lib/types/app";
 
 import type { WizardTemplate } from "./types";
 
@@ -63,11 +61,4 @@ export function nameFromArchive(filename: string): string {
 
 export function templateTitle(t: WizardTemplate): string {
   return t.variantName ? `${t.name} · ${t.variantName}` : t.name;
-}
-
-export function detailsDescription(source: DeploySource): string {
-  return (
-    SOURCE_TABS.find((t) => t.id === source)?.blurb ??
-    "Where your code or image comes from."
-  );
 }

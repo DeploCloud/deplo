@@ -1,5 +1,6 @@
 import Link from "@/components/ui/link";
 import { Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { TeamAvatar } from "@/components/shared/user-avatar";
@@ -16,6 +17,7 @@ export function NoTeamAccessScreen({
 }: {
   teams: { id: string; name: string; slug: string; avatarUrl: string | null }[];
 }) {
+  const t = useTranslations("teams.noAccess");
   return (
     <div className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-md">
@@ -23,11 +25,8 @@ export function NoTeamAccessScreen({
           <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-muted">
             <Lock className="size-5 text-muted-foreground" />
           </div>
-          <CardTitle>No access to this team</CardTitle>
-          <CardDescription className="mt-1">
-            This address is not one of your teams. Ask whoever administers it to
-            add you, or open one of yours.
-          </CardDescription>
+          <CardTitle>{t("title")}</CardTitle>
+          <CardDescription className="mt-1">{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">

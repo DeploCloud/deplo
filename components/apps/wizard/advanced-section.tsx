@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Collapse } from "@/components/shared/collapse";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,7 @@ export function AdvancedSection({
   summary?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("common");
   const [open, setOpen] = React.useState(false);
   return (
     <div className="rounded-lg border border-border">
@@ -23,7 +25,7 @@ export function AdvancedSection({
         aria-expanded={open}
         className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <span className="shrink-0 font-medium">Advanced</span>
+        <span className="shrink-0 font-medium">{t("advanced")}</span>
         <span className="flex min-w-0 items-center gap-2">
           {summary && !open && (
             <span className="truncate text-xs text-muted-foreground">

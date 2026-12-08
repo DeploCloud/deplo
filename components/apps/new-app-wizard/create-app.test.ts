@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
 import { DEFAULT_GIT_DEPLOY_OPTIONS } from "@/components/apps/git-deploy-options";
 import { withMethodChoice } from "@/lib/apps/build-method";
 import { buildConfigFor } from "@/lib/frameworks";
+import { messagesFor } from "@/lib/i18n/catalog";
 
 import { buildCreateAppInput } from "./create-app";
 
@@ -45,6 +47,11 @@ const repoApp = (over: Partial<Args> = {}): Args => ({
   primaryService: null,
   routeCandidates: [],
   extraRouted: [],
+  t: createTranslator({
+    locale: "en",
+    messages: messagesFor("en"),
+    namespace: "newApp",
+  }),
   ...over,
 });
 

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { GitBranch } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   FrameworkRow,
@@ -62,14 +63,15 @@ export function ConfigureStep({
   hasServers: boolean;
   advanced: React.ReactNode;
 }) {
+  const t = useTranslations("newApp");
   return (
     <WizardCard
-      title="Set up the app"
-      description="Deplo read your repository. Change anything that looks wrong."
+      title={t("configure.title")}
+      description={t("configure.description")}
       meta={meta}
       onBack={onBack}
       onNext={onNext}
-      nextLabel="Deploy"
+      nextLabel={t("deploy")}
       deploy
       nextDisabled={nextDisabled}
       pending={pending}
@@ -79,16 +81,19 @@ export function ConfigureStep({
       {detectingFramework ? (
         <FrameworkRowSkeleton />
       ) : framework ? (
-        <FrameworkRow id={framework.id} caption="Detected in your repository" />
+        <FrameworkRow
+          id={framework.id}
+          caption={t("configure.detectedCaption")}
+        />
       ) : (
         detectionPausedUntil && (
           <p className="text-xs text-muted-foreground">
-            Detection resumes at{" "}
-            {new Date(detectionPausedUntil).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
+            {t("configure.detectionPaused", {
+              time: new Date(detectionPausedUntil).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
             })}
-            , GitHub&apos;s limit is used up.
           </p>
         )
       )}
@@ -97,21 +102,21 @@ export function ConfigureStep({
         <>
           <CommandField
             id="build-command"
-            label="Build command"
-            info="Run to compile the app. Leave it empty and the builder works it out."
+            label={t("configure.buildCommand")}
+            info={t("configure.buildCommandInfo")}
             value={build.buildCommand ?? ""}
             onChange={(v) => onBuildChange({ ...build, buildCommand: v })}
             detected={prefilledBuild}
-            placeholder="Detected at build time"
+            placeholder={t("configure.detectedAtBuild")}
           />
           <CommandField
             id="start-command"
-            label="Deploy command"
-            info="Run to start your app. Leave it empty and the builder works it out."
+            label={t("configure.startCommand")}
+            info={t("configure.startCommandInfo")}
             value={build.startCommand ?? ""}
             onChange={(v) => onBuildChange({ ...build, startCommand: v })}
             detected={prefilledStart}
-            placeholder="Detected at build time"
+            placeholder={t("configure.detectedAtBuild")}
           />
         </>
       )}
@@ -120,12 +125,14 @@ export function ConfigureStep({
         <div className="flex items-center gap-2">
           <GitBranch className="size-5 text-muted-foreground" />
           <div>
-            <p className="text-sm font-medium">Automatic deployments</p>
+            <p className="text-sm font-medium">{t("configure.autoDeploy")}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Deploy on every push to{" "}
-              {(source === "github" ? ghSelection?.branch : gitValue.branch) ||
-                "main"}
-              .
+              {t("configure.autoDeployHint", {
+                branch:
+                  (source === "github"
+                    ? ghSelection?.branch
+                    : gitValue.branch) || "main",
+              })}
             </p>
           </div>
         </div>

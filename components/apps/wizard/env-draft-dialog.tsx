@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { KeyRound, Variable } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Dialog,
@@ -61,14 +62,14 @@ export function EnvDraftDialog({
   sharedVars: LinkableSharedVar[];
   onSave: (rows: DraftEnvRow[], sharedIds: string[]) => void;
 }) {
+  const t = useTranslations("newApp.env");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Environment variables</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Available to the app from its first deploy.{" "}
-            <DocsLink topic="env.overview" />
+            {t("description")} <DocsLink topic="env.overview" />
           </DialogDescription>
         </DialogHeader>
         <EnvDraftBody
@@ -99,6 +100,8 @@ function EnvDraftBody({
   onCancel: () => void;
   onSave: (rows: DraftEnvRow[], sharedIds: string[]) => void;
 }) {
+  const t = useTranslations("newApp.env");
+  const tc = useTranslations("common");
   const [tab, setTab] = React.useState<Tab>("variables");
   const [draft, setDraft] = React.useState<EnvRow[]>(
     rows.length ? rows : [{ key: "", value: "" }],
@@ -129,11 +132,11 @@ function EnvDraftBody({
           <SegmentedTabsList>
             <SegmentedTabsTrigger value="variables">
               <Variable />
-              Variables
+              {t("variables")}
             </SegmentedTabsTrigger>
             <SegmentedTabsTrigger value="shared">
               <KeyRound />
-              Shared
+              {t("shared")}
             </SegmentedTabsTrigger>
           </SegmentedTabsList>
         </Tabs>
@@ -141,16 +144,16 @@ function EnvDraftBody({
         <SlidingPanels
           panels={TABS}
           current={tab}
-          labelFor={(t) => (t === "variables" ? "Variables" : "Shared")}
-          render={(t) =>
-            t === "variables" ? (
+          labelFor={(p) => t(p)}
+          render={(p) =>
+            p === "variables" ? (
               <div className="space-y-3">
                 <EnvRowsEditor rows={draft} onChange={setDraft} notes />
                 <SecretRow secret={secret} onChange={setSecret} />
               </div>
             ) : sharedVars.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                This team has no shared variables yet.
+                {t("noShared")}
               </p>
             ) : (
               <div className="focus-safe-scroll max-h-64 space-y-1 overflow-y-auto rounded-lg border border-border p-1">
@@ -173,11 +176,11 @@ function EnvDraftBody({
                     {v.type === "secret" && (
                       <Badge variant="outline" className="gap-1">
                         <KeyRound className="size-3" />
-                        Secret
+                        {t("secret")}
                       </Badge>
                     )}
                     <span className="text-xs text-muted-foreground">
-                      {v.teamWide ? "Team-wide" : "Scoped"}
+                      {v.teamWide ? t("teamWide") : t("scoped")}
                     </span>
                   </label>
                 ))}
@@ -188,10 +191,10 @@ function EnvDraftBody({
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {tc("cancel")}
           </Button>
           <Button type="submit" disabled={invalid}>
-            Save
+            {tc("save")}
           </Button>
         </DialogFooter>
       </form>

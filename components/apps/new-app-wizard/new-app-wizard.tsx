@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { useUrlStep } from "@/lib/wizard-step";
@@ -87,7 +88,6 @@ import type {
   WizardTemplate,
 } from "./types";
 import { NewAppNoServerArt } from "@/components/art/apps";
-import { adminNamesSuffix } from "@/lib/members/admin-names";
 
 export function NewAppWizard({
   servers,
@@ -132,6 +132,9 @@ export function NewAppWizard({
   /** Where Back leads from the first step, when the wizard was opened from a list. */
   backHref?: string;
 }) {
+  const t = useTranslations("newApp");
+  const tw = useTranslations("newApp.wizard");
+  const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const isTemplate = Boolean(template);
@@ -367,6 +370,7 @@ export function NewAppWizard({
       routeCandidates,
       extraRouted,
       placement,
+      t,
     });
     if (!input) return;
 
@@ -382,7 +386,7 @@ export function NewAppWizard({
           return;
         }
       }
-      await submitCreatedApp(input, { router, source, uploadFile });
+      await submitCreatedApp(input, { router, source, uploadFile, t });
     });
   }
 
@@ -396,7 +400,7 @@ export function NewAppWizard({
           (d) => d.key === cloneTarget.destinationKey,
         );
         if (!dest) {
-          toast.error("Choose a Git account for the new repository");
+          toast.error(tw("chooseGitAccount"));
           return;
         }
         const res = await cloneProject(clone, dest, cloneTarget);
@@ -452,12 +456,14 @@ export function NewAppWizard({
         routeCandidates: [],
         extraRouted: [],
         placement,
+        t,
       });
       if (!input) return;
       await submitCreatedApp(input, {
         router,
         source: isGithub ? "github" : "git",
         uploadFile: null,
+        t,
       });
     });
   }
@@ -506,17 +512,23 @@ export function NewAppWizard({
   const noServer = servers.length === 0 && (
     <EmptyState
       graphic={<NewAppNoServerArt />}
-      title="No server connected"
+      title={tw("noServerTitle")}
       docs="servers.add"
       description={
         isInstanceAdmin
-          ? "Deplo runs your apps on a server, and none is connected yet."
-          : `Deplo runs your apps on a server, and this team has none yet. An instance admin adds one${adminNamesSuffix(adminNames)}.`
+          ? tw("noServerAdmin")
+          : adminNames.length > 0
+            ? tw("noServerMemberNamed", {
+                names: format.list(adminNames.slice(0, 3), {
+                  type: "disjunction",
+                }),
+              })
+            : tw("noServerMember")
       }
       action={
         isInstanceAdmin && (
           <Button asChild>
-            <Link href="/settings/servers">Add a server</Link>
+            <Link href="/settings/servers">{tw("addServer")}</Link>
           </Button>
         )
       }
@@ -550,9 +562,8 @@ export function NewAppWizard({
             heading={
               clone
                 ? {
-                    title: "New app",
-                    description:
-                      "Deplo copies this project into your Git account, then puts it online.",
+                    title: t("title"),
+                    description: tw("cloneDescription"),
                   }
                 : undefined
             }
@@ -653,7 +664,7 @@ export function NewAppWizard({
           startTransition(async () => {
             await submitCreatedApp(
               { ...held.input, renameClashes: true },
-              { router, source, uploadFile },
+              { router, source, uploadFile, t },
             );
             setClash(null);
           });
@@ -685,10 +696,11 @@ export function SourceStep({
   onSelect: (source: DeploySource) => void;
   templatesHref: string;
 }) {
+  const t = useTranslations("newApp");
   return (
     <WizardCard
-      title="New app"
-      description="Where does your code live? Deplo takes it from there and puts it online."
+      title={t("title")}
+      description={t("wizard.sourceDescription")}
       meta={meta}
     >
       <SourceTiles
@@ -701,9 +713,12 @@ export function SourceStep({
 }
 
 export function PlacementMeta({ label }: { label: React.ReactNode }) {
+  const t = useTranslations("newApp.wizard");
   return (
     <p className="text-xs text-muted-foreground">
-      Creating in <span className="text-foreground">{label}</span>
+      {t.rich("creatingIn", {
+        place: () => <span className="text-foreground">{label}</span>,
+      })}
     </p>
   );
 }

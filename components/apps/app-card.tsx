@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
@@ -143,7 +144,8 @@ export function AppCard({
   const dep = project.latestDeployment;
   const caps = project.capabilities;
   const can = (c: Capability) => !caps || caps.includes(c);
-  const nonGit = project.repo ? null : describeAppSource(project);
+  const sourceWords = useTranslations("newApp.appSource");
+  const nonGit = project.repo ? null : describeAppSource(project, sourceWords);
 
   const stopped = project.status === "idle";
   const transition =

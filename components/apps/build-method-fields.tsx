@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Boxes, FileCode2, RotateCcw, Wand2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -30,18 +31,10 @@ import type { BuildMethod, BuildMethodSettings } from "@/lib/types/build";
 
 // Railpack has no tab of its own: it is Automatic with the file check off (RailpackOptions).
 const METHOD_TABS = [
-  { id: "auto", name: "Automatic", icon: Wand2 },
-  { id: "dockerfile", name: "Dockerfile", icon: FileCode2 },
-  { id: "compose", name: "Compose", icon: Boxes },
+  { id: "auto", icon: Wand2 },
+  { id: "dockerfile", icon: FileCode2 },
+  { id: "compose", icon: Boxes },
 ] as const;
-
-const METHOD_LINES: Record<BuildMethodChoice, string> = {
-  auto: "Uses your Dockerfile or Compose file if you have one, otherwise builds your code directly.",
-  railpack:
-    "Builds your code directly, even when it has a Dockerfile or Compose file.",
-  dockerfile: "Builds from the Dockerfile in your code.",
-  compose: "Runs the services in your Compose file.",
-};
 
 export function BuildMethodFields({
   method,
@@ -64,6 +57,7 @@ export function BuildMethodFields({
   onFrameworkChange?: (id: string | null) => void;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("newApp.buildMethod");
   const showFramework =
     onFrameworkChange != null && supportsFrameworkDetection(method);
   const hasFields =
@@ -84,36 +78,36 @@ export function BuildMethodFields({
       {method === "dockerfile" && (
         <>
           <TextField
-            label="Dockerfile path"
-            placeholder="Dockerfile"
+            label={t("dockerfilePath")}
+            placeholder={t("dockerfilePathPlaceholder")}
             value={settings.dockerfilePath ?? ""}
             onChange={(v) => onSettingsChange({ dockerfilePath: v })}
-            help="Relative to the repository root."
+            help={t("dockerfilePathHelp")}
           />
           <TextField
-            label="Build context"
+            label={t("buildContext")}
             placeholder="."
             value={settings.dockerContextPath ?? ""}
             onChange={(v) => onSettingsChange({ dockerContextPath: v })}
-            help="The folder the build can read, relative to the repository root."
+            help={t("buildContextHelp")}
           />
           <TextField
-            label="Build stage"
-            placeholder="last stage"
+            label={t("buildStage")}
+            placeholder={t("buildStagePlaceholder")}
             value={settings.dockerBuildStage ?? ""}
             onChange={(v) => onSettingsChange({ dockerBuildStage: v })}
-            help="The stage to build in a multi-stage Dockerfile."
+            help={t("buildStageHelp")}
           />
         </>
       )}
 
       {method === "compose" && (
         <TextField
-          label="Compose file"
-          placeholder="docker-compose.yml"
+          label={t("composeFile")}
+          placeholder={t("composeFilePlaceholder")}
           value={settings.composeFile ?? ""}
           onChange={(v) => onSettingsChange({ composeFile: v })}
-          help="Path in your repository. Empty finds compose.yaml, compose.yml, docker-compose.yaml or docker-compose.yml."
+          help={t("composeFileHelp")}
           className="sm:col-span-2"
         />
       )}
@@ -129,29 +123,28 @@ export function BuildMethodFields({
           value={method === "railpack" ? "auto" : method}
           onValueChange={(v) => onMethodChange(v as BuildMethodChoice)}
         >
-          <SegmentedTabsList aria-label="Build method">
-            {METHOD_TABS.map(({ id, name, icon: Icon }) => (
+          <SegmentedTabsList aria-label={t("label")}>
+            {METHOD_TABS.map(({ id, icon: Icon }) => (
               <SegmentedTabsTrigger
                 key={id}
                 value={id}
                 className="max-sm:[&_svg]:hidden"
               >
                 <Icon />
-                {name}
+                {t(`tabs.${id}`)}
               </SegmentedTabsTrigger>
             ))}
           </SegmentedTabsList>
         </Tabs>
         <p className="text-xs text-muted-foreground">
-          {METHOD_LINES[method]}
+          {t(`lines.${method}`)}
           {method === "auto" && lastBuiltWith && (
             <>
               {" "}
-              Last deploy:{" "}
-              <span className="text-foreground">
-                {BUILD_METHOD_NAMES[lastBuiltWith]}
-              </span>
-              .
+              {t.rich("lastDeploy", {
+                method: BUILD_METHOD_NAMES[lastBuiltWith],
+                name: (c) => <span className="text-foreground">{c}</span>,
+              })}
             </>
           )}
         </p>
@@ -173,6 +166,7 @@ export function RailpackOptions({
   onMethodChange: (m: BuildMethodChoice) => void;
   onSettingsChange: (patch: Partial<BuildMethodSettings>) => void;
 }) {
+  const t = useTranslations("newApp.buildMethod");
   if (!buildsWithRailpack(method)) return null;
   return (
     <div className="space-y-3">
@@ -180,18 +174,18 @@ export function RailpackOptions({
         id="single-page-app"
         checked={settings.staticSinglePageApp ?? false}
         onChange={(v) => onSettingsChange({ staticSinglePageApp: v })}
-        info="Sends every unknown path to index.html, so client-side routing works."
+        info={t("spaInfo")}
       >
-        Single-page application
+        {t("spa")}
       </CheckField>
       <CheckField
         id="always-railpack"
         checked={method === "railpack"}
         onChange={(v) => onMethodChange(v ? "railpack" : "auto")}
-        info="Skips your Dockerfile and Compose file, even when your code has one."
+        info={t("alwaysRailpackInfo")}
         docs="build.methods"
       >
-        Always build with Railpack
+        {t("alwaysRailpack")}
       </CheckField>
     </div>
   );
@@ -228,10 +222,9 @@ function CheckField({
 
 const AUTO = "__auto";
 
-const FRAMEWORK_CHOICES = [
-  { id: AUTO, name: "Detect automatically" },
-  ...[...FRAMEWORKS].sort((a, b) => a.name.localeCompare(b.name)),
-];
+const SORTED_FRAMEWORKS = [...FRAMEWORKS].sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
 
 const frameworkMark = (id: string) =>
   id === AUTO ? (
@@ -249,6 +242,12 @@ function FrameworkField({
   detected: string | null;
   onChange: (id: string | null) => void;
 }) {
+  const t = useTranslations("newApp.buildMethod");
+  const tn = useTranslations("newApp");
+  const choices = React.useMemo(
+    () => [{ id: AUTO, name: t("detectAutomatically") }, ...SORTED_FRAMEWORKS],
+    [t],
+  );
   const detectedDef = frameworkById(detected);
   const overridden = framework != null && framework !== detected;
 
@@ -256,16 +255,16 @@ function FrameworkField({
     <div className="space-y-2">
       <FieldLabel
         htmlFor="framework"
-        info="Detected on every deploy. Pick one only if Deplo got it wrong: it also sets the port."
+        info={t("frameworkInfo")}
         docs="build.methods"
       >
-        Framework
+        {t("framework")}
       </FieldLabel>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <Combobox
             id="framework"
-            items={FRAMEWORK_CHOICES}
+            items={choices}
             value={framework ?? AUTO}
             onChange={(id) => onChange(id === AUTO ? null : id)}
             getKey={(f) => f.id}
@@ -278,9 +277,9 @@ function FrameworkField({
                 {f.name}
               </span>
             )}
-            placeholder="Detect automatically"
-            searchPlaceholder="Search frameworks"
-            emptyLabel={() => "No framework matches that"}
+            placeholder={t("detectAutomatically")}
+            searchPlaceholder={t("searchFrameworks")}
+            emptyLabel={() => t("noFramework")}
           />
         </div>
         {overridden && (
@@ -291,7 +290,9 @@ function FrameworkField({
             onClick={() => onChange(null)}
           >
             <RotateCcw className="size-3.5" />
-            {detectedDef ? `Use ${detectedDef.name}` : "Reset"}
+            {detectedDef
+              ? t("useFramework", { name: detectedDef.name })
+              : tn("reset")}
           </Button>
         )}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -19,18 +20,19 @@ export function NewRepoList({
   repos: NewRepo[];
   teamId: string;
 }) {
+  const t = useTranslations("newApp");
   const { shown } = useShownRepos(repos, teamId);
   if (!shown) return null;
   if (shown.length === 0)
     return (
       <EmptyState
         graphic={<NoNewReposArt />}
-        title="No new repositories"
-        description="Repositories created in the last week show up here."
+        title={t("newRepos.emptyTitle")}
+        description={t("newRepos.emptyDescription")}
         docs="deploy.newRepos"
         action={
           <Button asChild size="sm">
-            <Link href="/new">New app</Link>
+            <Link href="/new">{t("title")}</Link>
           </Button>
         }
       />
@@ -52,7 +54,10 @@ export function NewRepoList({
               )}
             </p>
             <p className="mt-1 truncate text-xs text-muted-foreground">
-              Created {timeAgo(repo.createdAt)} · {repo.defaultBranch}
+              {t("newRepos.created", {
+                time: timeAgo(repo.createdAt),
+                branch: repo.defaultBranch,
+              })}
             </p>
           </div>
           <Button asChild size="sm">
@@ -65,7 +70,7 @@ export function NewRepoList({
                 detected: "1",
               })}
             >
-              Import
+              {t("import")}
             </Link>
           </Button>
         </li>

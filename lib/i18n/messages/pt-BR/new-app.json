@@ -1,0 +1,353 @@
+{
+  "title": "Nova App",
+  "backToTemplates": "Voltar aos modelos",
+  "deploy": "Deploy",
+  "next": "Avançar",
+  "reset": "Redefinir",
+  "dismiss": "Dispensar",
+  "import": "Importar",
+  "automatic": "Automático",
+  "repositoryUrl": "URL do repositório",
+  "readFromPackageJson": "Lido do package.json",
+  "page": {
+    "cantCreateTitle": "Você não pode criar Apps",
+    "cantCreateDescription": "Peça a um admin da equipe permissão para criar Apps, ou escolha na visão geral uma App que você já tem.",
+    "detectedTitle": "Importar um repositório novo",
+    "detectedDescription": "Escolha um para configurar. {brand} faz o build e coloca no ar.",
+    "templateGoneTitle": "Esse modelo não está disponível",
+    "templateGoneDescription": "{brand} não conseguiu carregar esse modelo do catálogo. Escolha outro, ou crie a App a partir do Git ou de uma imagem Docker.",
+    "repoGoneTitle": "Esse repositório não está disponível",
+    "repoGoneDescription": "Este botão Deploy precisa apontar para um repositório público do GitHub ou do GitLab.",
+    "composeGoneTitle": "Esse arquivo compose não está disponível",
+    "createFromScratch": "Criar do zero",
+    "importedFrom": "De {origin}",
+    "importedWarning": "Não vem do catálogo do {brand}. Revise antes de fazer deploy."
+  },
+  "wizard": {
+    "sourceDescription": "Onde está o seu código? {brand} cuida do resto e coloca no ar.",
+    "cloneDescription": "{brand} copia este projeto para a sua conta Git e depois coloca no ar.",
+    "creatingIn": "Criando em <place></place>",
+    "folderSkeleton": "Nome da pasta",
+    "chooseGitAccount": "Escolha uma conta Git para o repositório novo",
+    "noServerTitle": "Nenhum servidor conectado",
+    "noServerAdmin": "{brand} executa suas Apps em um servidor, e nenhum está conectado ainda.",
+    "noServerMember": "{brand} executa suas Apps em um servidor, e esta equipe ainda não tem nenhum. Um administrador da instância adiciona um.",
+    "noServerMemberNamed": "{brand} executa suas Apps em um servidor, e esta equipe ainda não tem nenhum. Um administrador da instância adiciona um: {names}.",
+    "addServer": "Adicionar um servidor"
+  },
+  "create": {
+    "enterName": "Digite um nome para a App",
+    "selectServer": "Escolha um servidor para o deploy",
+    "fixCompose": "Corrija os erros do compose antes do deploy",
+    "writeCompose": "Escreva um stack docker-compose para fazer deploy",
+    "selectRepo": "Escolha um repositório para fazer deploy",
+    "enterRepoUrl": "Digite uma URL válida de repositório Git",
+    "enterImage": "Digite a referência de uma imagem Docker",
+    "uploadFailed": "App criada, mas o envio falhou ({error}). Envie o arquivo pelas configurações.",
+    "unknownError": "erro desconhecido",
+    "deploymentStarted": "Deploy iniciado",
+    "createdUploadLater": "App criada - envie um arquivo pelas configurações para fazer deploy",
+    "createdNeedsDeployer": "App criada - precisa de alguém com permissão para fazer deploy"
+  },
+  "sources": {
+    "groupLabel": "Origem",
+    "github": {
+      "label": "GitHub",
+      "blurb": "Faça deploy de um repositório a cada push."
+    },
+    "git": {
+      "label": "Git",
+      "blurb": "GitLab, Bitbucket, Gitea ou qualquer servidor git."
+    },
+    "dockerImage": {
+      "label": "Imagem Docker",
+      "blurb": "Execute uma imagem que já está pronta."
+    },
+    "compose": {
+      "label": "Compose",
+      "blurb": "Suba um stack docker-compose do jeito que está escrito."
+    },
+    "upload": {
+      "label": "Enviar arquivo",
+      "blurb": "Envie um zip ou tarball do seu código."
+    },
+    "template": {
+      "label": "Modelo",
+      "blurb": "Comece de um stack pronto."
+    }
+  },
+  "sourceFields": {
+    "imageLabel": "Imagem Docker",
+    "imageInfo": "Baixa uma imagem pronta de qualquer registry. Não há etapa de build. Comece a digitar para pesquisar."
+  },
+  "details": {
+    "deployFrom": "Deploy a partir de {source}",
+    "hostAccess": "Este stack acessa o próprio servidor, então precisa da permissão de acesso ao host.",
+    "templateIntro": "{brand} configura no seu servidor e dá um endereço a ele.",
+    "skeletonName": "Nome do modelo",
+    "skeletonDescription": "O que este modelo executa e para que as pessoas o usam, em uma linha curta de texto simples.",
+    "skeletonServer": "main-server",
+    "nameLabel": "Nome da App",
+    "nameInfo": "Aparece em todo o {brand}. Também define a URL da App, que não muda depois da criação.",
+    "namePlaceholder": "my-app"
+  },
+  "configure": {
+    "title": "Configure a App",
+    "description": "{brand} leu o seu repositório. Mude o que parecer errado.",
+    "detectedCaption": "Detectado no seu repositório",
+    "detectionPaused": "A detecção volta às {time}, o limite do GitHub acabou.",
+    "buildCommand": "Comando de build",
+    "buildCommandInfo": "Executado para compilar a App. Deixe vazio e o builder descobre.",
+    "startCommand": "Comando de deploy",
+    "startCommandInfo": "Executado para iniciar a sua App. Deixe vazio e o builder descobre.",
+    "detectedAtBuild": "Detectado no build",
+    "autoDeploy": "Deploys automáticos",
+    "autoDeployHint": "Faz deploy a cada push em {branch}."
+  },
+  "advanced": {
+    "deployTo": "Deploy em",
+    "selectServer": "Escolha um servidor",
+    "envNone": "Nenhuma ainda",
+    "envCount": "{typed} digitadas, {shared} compartilhadas",
+    "editVariables": "Editar variáveis",
+    "port": "Porta",
+    "containerPort": "Porta interna",
+    "portInfo": "A porta em que a imagem escuta internamente (o Traefik roteia para cá). Preenchida pela imagem quando ela declara uma.",
+    "buildPath": "Caminho do build",
+    "buildOn": "Build em",
+    "buildServer": "Servidor de build",
+    "git": "Git",
+    "compose": "Compose",
+    "extraFlags": "Opções extras do compose",
+    "extraFlagsPlaceholder": "--pull always"
+  },
+  "composeSummary": {
+    "noStack": "Nenhum stack ainda",
+    "services": "{count, plural, one {# serviço} other {# serviços}}",
+    "errors": "{count, plural, one {# erro para corrigir} other {# erros para corrigir}}",
+    "pastePrompt": "Cole ou escreva o seu docker-compose.yml",
+    "write": "Escrever compose",
+    "edit": "Editar compose"
+  },
+  "composeDialog": {
+    "description": "{brand} acrescenta roteamento, variáveis e volumes, e depois sobe tudo do jeito que está escrito."
+  },
+  "domains": {
+    "title": "Domínios",
+    "hint": "Cada serviço que você escolher ganha um endereço próprio.",
+    "port": "porta {port}",
+    "primary": "Principal",
+    "reserved": "Nome reservado",
+    "database": "Banco de dados"
+  },
+  "env": {
+    "title": "Variáveis de ambiente",
+    "description": "Disponíveis para a App desde o primeiro deploy.",
+    "variables": "Variáveis",
+    "shared": "Compartilhadas",
+    "noShared": "Esta equipe ainda não tem variáveis compartilhadas.",
+    "secret": "Segredo",
+    "teamWide": "Toda a equipe",
+    "scoped": "Restrita"
+  },
+  "nameClash": {
+    "title": "Nomes já em uso",
+    "description": "<strong>{owners}</strong> já responde a esses nomes aqui, e uma rede não pode responder duas vezes ao mesmo nome.",
+    "becomes": "vira",
+    "hint": "Tudo no stack que usava um serviço renomeado acompanha a mudança. Prefere seus próprios nomes? Cancele e edite o stack em Avançado.",
+    "rename": "Renomear e fazer deploy"
+  },
+  "card": {
+    "actions": "Ações de deploy",
+    "moreOptions": "Mais opções de deploy",
+    "createWithoutDeploy": "Criar sem fazer deploy"
+  },
+  "alerts": {
+    "notes": "{count, plural, one {# nota} other {# notas}}",
+    "warnings": "{count, plural, one {# aviso} other {# avisos}}"
+  },
+  "clone": {
+    "cloningFrom": "Copiando de {host}",
+    "defaultBranch": "branch padrão",
+    "signInCancelled": "O login no GitHub foi cancelado",
+    "signInFailed": "O login no GitHub não funcionou. Tente novamente.",
+    "noDestinations": "Conecte GitHub, GitLab, Bitbucket ou Gitea para que o {brand} possa criar o repositório. <link>Conectar uma conta Git</link>",
+    "intro": "{brand} cria um repositório para você, e cada push nele faz deploy de novo.",
+    "account": "Conta Git",
+    "accountInfo": "A conta ou o grupo ao qual o repositório novo pertence.",
+    "chooseAccount": "Escolha uma conta",
+    "nameInfo": "Letras, dígitos, pontos, hifens e sublinhados.",
+    "privateName": "Nome do repositório privado",
+    "name": "Nome do repositório",
+    "namePlaceholder": "my-repository",
+    "private": "Repositório privado",
+    "signInHint": "Entre no GitHub como {login} uma vez, para que o {brand} possa criar o repositório nessa conta.",
+    "signIn": "Entrar com o GitHub",
+    "outdatedApp": "A GitHub App do {brand} em {login} é mais antiga que o botão Deploy. Uma nova vem com tudo o que precisa, e suas Apps passam para ela.",
+    "recreate": "Recriar a GitHub App",
+    "unreachable": "Fora da lista, não responderam: {list}"
+  },
+  "buildConfig": {
+    "method": "Método de build",
+    "commands": "Comandos",
+    "commandsHint": "Deixe em branco para o builder descobrir pelo seu código.",
+    "buildCommand": "Comando de build",
+    "buildCommandInfo": "Substitui o comando que faz o build da sua App. Deixe em branco para o builder detectar.",
+    "startCommand": "Comando de início",
+    "startCommandInfo": "Substitui o comando que inicia a sua App.",
+    "autoDetected": "(detectado automaticamente)",
+    "runtime": "Runtime",
+    "nodeVersion": "Versão do Node.js",
+    "nodeVersionInfo": "Fixa a versão principal do Node.js, sincronizada com as versões reais do Node. Deixe em branco para ler do seu projeto.",
+    "nodeVersionPlaceholder": "Padrão (detecção automática)",
+    "containerPort": "Porta interna",
+    "portInfo": "A porta em que a sua App escuta (o Traefik roteia para cá)."
+  },
+  "buildMethod": {
+    "label": "Método de build",
+    "tabs": {
+      "auto": "Automático",
+      "dockerfile": "Dockerfile",
+      "compose": "Compose"
+    },
+    "lines": {
+      "auto": "Usa o seu Dockerfile ou arquivo Compose, se houver, senão faz o build do código diretamente.",
+      "railpack": "Faz o build do seu código diretamente, mesmo que ele tenha um Dockerfile ou arquivo Compose.",
+      "dockerfile": "Faz o build a partir do Dockerfile no seu código.",
+      "compose": "Executa os serviços do seu arquivo Compose."
+    },
+    "lastDeploy": "Último deploy: <name>{method}</name>.",
+    "dockerfilePath": "Caminho do Dockerfile",
+    "dockerfilePathPlaceholder": "Dockerfile",
+    "dockerfilePathHelp": "Relativo à raiz do repositório.",
+    "buildContext": "Contexto de build",
+    "buildContextHelp": "A pasta que o build pode ler, relativa à raiz do repositório.",
+    "buildStage": "Estágio de build",
+    "buildStagePlaceholder": "último estágio",
+    "buildStageHelp": "O estágio a construir em um Dockerfile multiestágio.",
+    "composeFile": "Arquivo Compose",
+    "composeFilePlaceholder": "docker-compose.yml",
+    "composeFileHelp": "Caminho no seu repositório. Vazio procura compose.yaml, compose.yml, docker-compose.yaml ou docker-compose.yml.",
+    "spa": "Aplicação de página única",
+    "spaInfo": "Envia todo caminho desconhecido para index.html, para o roteamento no cliente funcionar.",
+    "alwaysRailpack": "Sempre fazer build com Railpack",
+    "alwaysRailpackInfo": "Ignora o seu Dockerfile e arquivo Compose, mesmo que o código tenha um.",
+    "framework": "Framework",
+    "frameworkInfo": "Detectado a cada deploy. Escolha um só se o {brand} errou: ele também define a porta.",
+    "detectAutomatically": "Detectar automaticamente",
+    "searchFrameworks": "Pesquisar frameworks",
+    "noFramework": "Nenhum framework corresponde",
+    "useFramework": "Usar {name}"
+  },
+  "gitOptions": {
+    "trigger": "Gatilho do deploy",
+    "triggerInfo": "Com os deploys automáticos ativos, faz deploy a cada push na branch, ou a cada tag nova.",
+    "onPush": "No push para a branch",
+    "onTag": "Em tag nova",
+    "submodules": "Incluir submódulos",
+    "submodulesInfo": "Também clona os submódulos aninhados (<code>git clone --recurse-submodules</code>) do mesmo servidor git, para o código deles estar lá no build. Deixe desligado se não tiver",
+    "submodulesInfoLabel": "O que são submódulos?",
+    "submodulesHint": "Clonar os submódulos git do repositório.",
+    "watchPaths": "Caminhos observados",
+    "optional": "(opcional)",
+    "watchPathsInfo": "Só faz deploy automático quando um arquivo alterado corresponde a um destes globs (um por linha). Deixe vazio para qualquer mudança."
+  },
+  "github": {
+    "connect": "Conectar GitHub",
+    "connectFailed": "Não foi possível iniciar a conexão com o GitHub",
+    "personal": "Conta pessoal",
+    "organization": "Organização",
+    "orgTitle": "Conectar uma organização",
+    "orgDescription": "O GitHub pede que você crie a App dentro da organização que você indicar.",
+    "orgInfo": "O nome no endereço da organização em github.com, como github.com/acme.",
+    "orgPlaceholder": "acme"
+  },
+  "githubPicker": {
+    "connectTitle": "Conecte o GitHub para escolher um repo",
+    "connectBody": "{brand} cria uma GitHub App só com as permissões que ela precisa, e depois você escolhe quais repositórios ela pode acessar.",
+    "useUrl": "Usar a URL de um repositório",
+    "appLabel": "GitHub App",
+    "appInfo": "A GitHub App conectada de cujos repositórios você faz deploy. Duas Apps na mesma conta podem alcançar repositórios diferentes.",
+    "notConnected": "Não conectada - escolha uma App",
+    "noApps": "Nenhuma App conectada",
+    "connectedApps": "GitHub Apps conectadas",
+    "connectAnother": "Conectar outra GitHub App",
+    "manage": "Gerenciar Apps conectadas",
+    "openRepo": "Abrir o repositório no GitHub",
+    "noRepos": "Nenhum repositório acessível a esta App.",
+    "chooseApp": "Escolha uma GitHub App acima para ver os repositórios dela.",
+    "configureAccess": "Configurar o acesso aos repositórios no GitHub"
+  },
+  "gitPicker": {
+    "provider": "Provedor",
+    "providerInfo": "Com quais credenciais o {brand} clona. Um provedor conectado também dá deploy automático no push; URL do repositório clona um repo público.",
+    "connectedProviders": "Provedores conectados",
+    "connectProvider": "Conectar um provedor git",
+    "manageProviders": "Gerenciar provedores git",
+    "failing": "Esta conexão parou de funcionar. Substitua o token dela em Configurações → Git.",
+    "openRepo": "Abrir o repositório no {provider}",
+    "noRepos": "Nenhum repositório que este token do {provider} alcance.",
+    "urlInfo": "A URL HTTPS de clone do repositório.",
+    "urlPlaceholder": "https://git.example.com/acme/site.git",
+    "branch": "Branch de produção",
+    "branchInfo": "A branch que o {brand} clona e da qual faz deploy.",
+    "branchPlaceholder": "main",
+    "clonedWith": "Clonado com as credenciais do {provider}."
+  },
+  "repos": {
+    "label": "Repositório",
+    "info": "Pesquise os repositórios que esta credencial alcança. Não vê algum? Dê acesso a ele no seu provedor git.",
+    "private": "Privado",
+    "public": "Público",
+    "all": "Todos",
+    "openRepo": "Abrir o repositório",
+    "updatedSkeleton": "Atualizado há 2 dias",
+    "updated": "Atualizado {time}",
+    "selected": "Repositório selecionado",
+    "search": "Pesquisar repositórios",
+    "refresh": "Atualizar repositórios",
+    "filter": "Filtrar repositórios",
+    "sort": "Ordenar repositórios",
+    "recent": "Atualizados recentemente",
+    "byName": "Nome (A-Z)",
+    "unreachable": "<name>{repo}</name> não está entre os repositórios que esta credencial alcança. Dê acesso a ele, ou escolha outro repositório.",
+    "empty": "Nenhum repositório para mostrar.",
+    "noMatchSearch": "Nenhum repositório corresponde à sua pesquisa.",
+    "noMatchFilters": "Nenhum repositório corresponde aos seus filtros.",
+    "change": "Trocar",
+    "branch": "Branch",
+    "branchInfo": "A branch que o {brand} clona e da qual faz deploy. Novos pushes nela podem disparar um novo deploy."
+  },
+  "newRepos": {
+    "detected": "{count, plural, one {Repositório novo detectado} other {Repositórios novos detectados}}",
+    "hide": "{count, plural, one {Ocultar este repositório} other {Ocultar estes repositórios}}",
+    "stop": "Parar de sugerir repositórios",
+    "stopped": "Sugestões desativadas. Ative de novo em Configurações, Git.",
+    "emptyTitle": "Nenhum repositório novo",
+    "emptyDescription": "Os repositórios criados na última semana aparecem aqui.",
+    "created": "Criado {time} · {branch}"
+  },
+  "repoLink": {
+    "title": "Nenhuma GitHub App está vinculada a esta App",
+    "body": "Esta App faz deploy de <name>{repo}</name> por meio de uma GitHub App, mas nenhuma está salva - um repositório privado não vai ser clonado, e os pushes não conseguem fazer o deploy dela.",
+    "settings": "Configurações da origem do deploy"
+  },
+  "upload": {
+    "art": "Um arquivo compactado caindo em uma bandeja aberta",
+    "saved": "Arquivo salvo - clique em Salvar e fazer deploy para fazer o deploy",
+    "failed": "O envio falhou",
+    "uploaded": "{size} · enviado {time}",
+    "ready": "{size} · pronto para deploy",
+    "uploading": "Enviando {progress}%",
+    "replace": "Substituir por um arquivo novo",
+    "drop": "Solte um arquivo ou clique para procurar",
+    "formats": ".tar.gz, .tgz, .tar ou .zip · até {size}",
+    "hint": "{brand} faz o build dele do mesmo jeito que de um repositório."
+  },
+  "appSource": {
+    "compose": "Compose",
+    "dockerImage": "Imagem Docker",
+    "upload": "Envio",
+    "container": "Contêiner"
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import type { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -33,6 +34,8 @@ import type {
 } from "./types";
 import { parseRepo } from "./source-hints";
 
+type Say = ReturnType<typeof useTranslations<"newApp">>;
+
 export function buildCreateAppInput({
   name,
   serverId,
@@ -61,6 +64,7 @@ export function buildCreateAppInput({
   routeCandidates,
   extraRouted,
   placement,
+  t,
 }: {
   name: string;
   serverId: string;
@@ -89,21 +93,22 @@ export function buildCreateAppInput({
   routeCandidates: ComposeRouteCandidate[];
   extraRouted: string[];
   placement?: WizardPlacement | null;
+  t: Say;
 }): CreateAppVariables | null {
   if (!name.trim()) {
-    toast.error("Enter an app name");
+    toast.error(t("create.enterName"));
     return null;
   }
   if (!serverId) {
-    toast.error("Select a server to deploy to");
+    toast.error(t("create.selectServer"));
     return null;
   }
   if (useCompose && hasBlockingErrors(composeDiags)) {
-    toast.error("Fix the compose errors before deploying");
+    toast.error(t("create.fixCompose"));
     return null;
   }
   if (source === "compose" && !compose.trim()) {
-    toast.error("Write a docker-compose stack to deploy");
+    toast.error(t("create.writeCompose"));
     return null;
   }
   if (composeArgsProblem) {
@@ -126,7 +131,7 @@ export function buildCreateAppInput({
 
   if (source === "github") {
     if (!ghSelection) {
-      toast.error("Select a repository to deploy");
+      toast.error(t("create.selectRepo"));
       return null;
     }
     repo = {
@@ -139,7 +144,7 @@ export function buildCreateAppInput({
   } else if (source === "git") {
     const parsed = parseRepo(gitValue.url);
     if (!parsed) {
-      toast.error("Enter a valid Git repository URL");
+      toast.error(t("create.enterRepoUrl"));
       return null;
     }
     repo = {
@@ -153,7 +158,7 @@ export function buildCreateAppInput({
     };
   } else if (source === "docker-image") {
     if (!isTemplate && !dockerImage.trim()) {
-      toast.error("Enter a Docker image reference");
+      toast.error(t("create.enterImage"));
       return null;
     }
     image = isTemplate ? null : dockerImage.trim();
@@ -276,10 +281,12 @@ export async function submitCreatedApp(
     router,
     source,
     uploadFile,
+    t,
   }: {
     router: ReturnType<typeof useRouter>;
     source: DeploySource | null;
     uploadFile: File | null;
+    t: Say;
   },
 ) {
   const res = await gqlAction(
@@ -317,9 +324,9 @@ export async function submitCreatedApp(
       await uploadArchive(app.id, uploadFile);
     } catch (e) {
       toast.error(
-        `App created, but the upload failed (${
-          e instanceof Error ? e.message : "unknown error"
-        }). Upload the archive from Settings.`,
+        t("create.uploadFailed", {
+          error: e instanceof Error ? e.message : t("create.unknownError"),
+        }),
       );
       router.push(`/apps/${app.slug}/settings`);
       return;
@@ -330,7 +337,7 @@ export async function submitCreatedApp(
       (d: { redeploy: { id: string } }) => d.redeploy,
     );
     if (dep.ok && dep.data) {
-      toast.success("Deployment started");
+      toast.success(t("create.deploymentStarted"));
       router.push(`/apps/${app.slug}/deployments/${dep.data.id}`);
     } else {
       if (!dep.ok) toast.error(dep.error);
@@ -342,10 +349,10 @@ export async function submitCreatedApp(
   const firstDeploymentId = app.latestDeployment?.id;
   toast.success(
     firstDeploymentId
-      ? "Deployment started"
+      ? t("create.deploymentStarted")
       : source === "upload"
-        ? "App created - upload an archive from Settings to deploy"
-        : "App created - it needs someone with permission to deploy",
+        ? t("create.createdUploadLater")
+        : t("create.createdNeedsDeployer"),
   );
   router.push(
     firstDeploymentId

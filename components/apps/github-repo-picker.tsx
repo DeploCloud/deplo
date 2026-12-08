@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import {
   ChevronsUpDown,
@@ -89,14 +90,14 @@ function AccountAvatar({
 }
 
 function ConnectPanel({ onUsePublicUrl }: { onUsePublicUrl?: () => void }) {
+  const t = useTranslations("newApp");
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-6 text-center">
       <GitHubIcon className="size-6 text-muted-foreground" />
       <div className="space-y-1">
-        <p className="text-sm font-medium">Connect GitHub to pick a repo</p>
+        <p className="text-sm font-medium">{t("githubPicker.connectTitle")}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Deplo creates a GitHub App with only the permissions it needs, then
-          you pick which repositories it can access.
+          {t("githubPicker.connectBody")}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -104,7 +105,7 @@ function ConnectPanel({ onUsePublicUrl }: { onUsePublicUrl?: () => void }) {
         {onUsePublicUrl && (
           <Button variant="ghost" size="sm" onClick={onUsePublicUrl}>
             <GitBranch className="size-4" />
-            Use a repository URL
+            {t("githubPicker.useUrl")}
           </Button>
         )}
       </div>
@@ -129,6 +130,7 @@ export function GithubRepoPicker({
   manageHref?: string;
   onUsePublicUrl?: () => void;
 }) {
+  const t = useTranslations("newApp");
   const { items: ownerItems, dialog: ownerDialog } = useGithubOwnerConnect();
   const [installationId, setInstallationId] = React.useState(() =>
     pickerInstallationId(initial, installations),
@@ -150,10 +152,10 @@ export function GithubRepoPicker({
       <div className="space-y-1.5">
         <FieldLabel
           className="text-sm font-medium"
-          info="The connected GitHub App whose repositories you deploy from. Two Apps on one account can reach different repositories."
+          info={t("githubPicker.appInfo")}
           docs="git.githubRepos"
         >
-          GitHub App
+          {t("githubPicker.appLabel")}
         </FieldLabel>
         <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
@@ -191,8 +193,8 @@ export function GithubRepoPicker({
                       )}
                     >
                       {hasInstallations
-                        ? "Not connected - choose an App"
-                        : "No connected apps"}
+                        ? t("githubPicker.notConnected")
+                        : t("githubPicker.noApps")}
                     </span>
                   </>
                 )}
@@ -204,7 +206,7 @@ export function GithubRepoPicker({
                 <>
                   <DropdownMenuItem onSelect={onUsePublicUrl} className="gap-2">
                     <GitBranch className="size-4" />
-                    Repository URL
+                    {t("repositoryUrl")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                 </>
@@ -212,7 +214,7 @@ export function GithubRepoPicker({
               {hasInstallations && (
                 <>
                   <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Connected GitHub Apps
+                    {t("githubPicker.connectedApps")}
                   </DropdownMenuLabel>
                   {installations.map((i) => (
                     <DropdownMenuItem
@@ -234,8 +236,8 @@ export function GithubRepoPicker({
                 <DropdownMenuSubTrigger className="gap-2">
                   <Plus className="size-4" />
                   {hasInstallations
-                    ? "Connect another GitHub App"
-                    : "Connect GitHub"}
+                    ? t("githubPicker.connectAnother")
+                    : t("github.connect")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-52">
                   {ownerItems}
@@ -245,7 +247,7 @@ export function GithubRepoPicker({
                 <DropdownMenuItem asChild className="gap-2">
                   <Link href={manageHref}>
                     <SlidersHorizontal className="size-4" />
-                    Manage connected apps
+                    {t("githubPicker.manage")}
                   </Link>
                 </DropdownMenuItem>
               )}
@@ -256,7 +258,7 @@ export function GithubRepoPicker({
             <Button variant="outline" size="sm" asChild>
               <Link href={manageHref}>
                 <SlidersHorizontal className="size-4" />
-                Manage connected apps
+                {t("githubPicker.manage")}
               </Link>
             </Button>
           )}
@@ -272,11 +274,11 @@ export function GithubRepoPicker({
           onChange={handleChange}
           avatarUrl={activeInstallation?.avatarUrl ?? ""}
           avatarFallback={activeInstallation?.accountLogin}
-          repoLinkLabel="Open repository on GitHub"
+          repoLinkLabel={t("githubPicker.openRepo")}
           emptyMessage={
             installationId
-              ? "No repositories accessible to this App."
-              : "Choose a GitHub App above to list its repositories."
+              ? t("githubPicker.noRepos")
+              : t("githubPicker.chooseApp")
           }
           emptyAction={
             activeInstallation && (
@@ -286,7 +288,7 @@ export function GithubRepoPicker({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                Configure repository access on GitHub
+                {t("githubPicker.configureAccess")}
                 <ExternalLink className="size-3" />
               </a>
             )

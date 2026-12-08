@@ -1,6 +1,7 @@
 "use client";
 
 import { Server as ServerIcon, Variable } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { BuildConfigFields } from "@/components/apps/build-config-fields";
 import {
@@ -86,16 +87,17 @@ export function WizardAdvanced({
   setComposeUpArgs: (value: string) => void;
   composeArgsProblem: string | null;
 }) {
+  const t = useTranslations("newApp");
   const selectedServer = servers.find((s) => s.id === serverId);
 
   return (
     <AdvancedSection
       summary={selectedServer ? serverLabel(selectedServer) : undefined}
     >
-      <AdvancedGroup title="Deploy to">
+      <AdvancedGroup title={t("advanced.deployTo")}>
         <Select value={serverId} onValueChange={setServerId}>
           <SelectTrigger>
-            <SelectValue placeholder="Select a server" />
+            <SelectValue placeholder={t("advanced.selectServer")} />
           </SelectTrigger>
           <SelectContent>
             {servers.map((s) => (
@@ -111,28 +113,31 @@ export function WizardAdvanced({
         </Select>
       </AdvancedGroup>
 
-      <AdvancedGroup title="Environment variables">
+      <AdvancedGroup title={t("env.title")}>
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             {envRows.length + sharedIds.length === 0
-              ? "None yet"
-              : `${envRows.length} typed, ${sharedIds.length} shared`}
+              ? t("advanced.envNone")
+              : t("advanced.envCount", {
+                  typed: envRows.length,
+                  shared: sharedIds.length,
+                })}
           </p>
           <Button type="button" variant="outline" onClick={onEditEnv}>
             <Variable className="size-4" />
-            Edit variables
+            {t("advanced.editVariables")}
           </Button>
         </div>
       </AdvancedGroup>
 
       {source === "docker-image" && !useCompose && (
-        <AdvancedGroup title="Port">
+        <AdvancedGroup title={t("advanced.port")}>
           <FieldLabel
             htmlFor="image-port"
-            info="The port the image listens on inside the container (Traefik routes here). Filled in from the image when it declares one."
+            info={t("advanced.portInfo")}
             docs="build.port"
           >
-            Container port
+            {t("advanced.containerPort")}
           </FieldLabel>
           <Input
             id="image-port"
@@ -156,10 +161,10 @@ export function WizardAdvanced({
             onBuildChange={onBuildChange}
             commands={!usesGit}
           />
-          <AdvancedGroup title="Build path">
+          <AdvancedGroup title={t("advanced.buildPath")}>
             <RootDirectoryFields build={build} onBuildChange={onBuildChange} />
           </AdvancedGroup>
-          <AdvancedGroup title="Build on">
+          <AdvancedGroup title={t("advanced.buildOn")}>
             <Select
               value={buildServerId ?? AUTO_BUILD_SERVER}
               onValueChange={(v) =>
@@ -170,7 +175,9 @@ export function WizardAdvanced({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={AUTO_BUILD_SERVER}>Automatic</SelectItem>
+                <SelectItem value={AUTO_BUILD_SERVER}>
+                  {t("automatic")}
+                </SelectItem>
                 {buildServers.map((s) => (
                   <SelectItem key={s.id} value={s.id}>
                     <span className="flex items-center gap-2">
@@ -178,7 +185,9 @@ export function WizardAdvanced({
                       {s.name}
                       <ServerRoleHint isDeploHost={s.isDeploHost} />
                       {s.buildOnly && (
-                        <Badge variant="outline">Build server</Badge>
+                        <Badge variant="outline">
+                          {t("advanced.buildServer")}
+                        </Badge>
                       )}
                     </span>
                   </SelectItem>
@@ -190,13 +199,13 @@ export function WizardAdvanced({
       )}
 
       {usesGit && (
-        <AdvancedGroup title="Git">
+        <AdvancedGroup title={t("advanced.git")}>
           <GitDeployOptions value={gitOptions} onChange={setGitOptions} />
         </AdvancedGroup>
       )}
 
       {templateCompose && (
-        <AdvancedGroup title="Compose">
+        <AdvancedGroup title={t("advanced.compose")}>
           <ComposeSummary
             services={composeServices}
             diagnostics={composeDiags}
@@ -206,12 +215,12 @@ export function WizardAdvanced({
       )}
 
       {useCompose && (
-        <AdvancedGroup title="Extra compose flags">
+        <AdvancedGroup title={t("advanced.extraFlags")}>
           <Input
             id="compose-up-args"
             value={composeUpArgs}
             onChange={(e) => setComposeUpArgs(e.target.value)}
-            placeholder="--pull always"
+            placeholder={t("advanced.extraFlagsPlaceholder")}
             className="font-mono text-sm"
             aria-invalid={Boolean(composeArgsProblem)}
           />

@@ -9,6 +9,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 
 import type { WizardTemplate } from "./types";
@@ -43,6 +45,7 @@ const SEVERITY: AlertType[] = ["info", "warning", "destructive"];
 
 export function templateAlert(
   alert: WizardTemplate["alerts"][number],
+  learnMore: string,
 ): WizardAlert {
   return {
     type: alert.type,
@@ -56,7 +59,7 @@ export function templateAlert(
             rel="noreferrer"
             className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
           >
-            Learn more
+            {learnMore}
           </a>
         )}
       </>
@@ -65,6 +68,7 @@ export function templateAlert(
 }
 
 export function WizardAlerts({ alerts }: { alerts: WizardAlert[] }) {
+  const t = useTranslations("newApp.alerts");
   if (!alerts.length) return null;
 
   if (alerts.length === 1) {
@@ -99,7 +103,9 @@ export function WizardAlerts({ alerts }: { alerts: WizardAlert[] }) {
         )}
       >
         <Icon className="size-4 shrink-0" />
-        {alerts.length} {worst === "info" ? "notes" : "warnings"}
+        {worst === "info"
+          ? t("notes", { count: alerts.length })
+          : t("warnings", { count: alerts.length })}
         <ChevronDown className="ml-auto size-4 shrink-0 transition-transform group-open:rotate-180" />
       </summary>
       <div className="mt-2.5 space-y-2">

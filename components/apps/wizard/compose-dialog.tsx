@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { FileText } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Dialog,
@@ -61,6 +62,8 @@ function ComposeBody({
   onCancel: () => void;
   onSave: (compose: string, diagnostics: LintDiagnostic[]) => void;
 }) {
+  const t = useTranslations("newApp.composeDialog");
+  const tc = useTranslations("common");
   const [draft, setDraft] = React.useState(value);
   const [diagnostics, setDiagnostics] = React.useState<LintDiagnostic[]>([]);
 
@@ -72,8 +75,7 @@ function ComposeBody({
           {title}
         </DialogTitle>
         <DialogDescription>
-          Deplo folds in routing, variables and volumes, then brings this up as
-          written. <DocsLink topic="compose.overview" />
+          {t("description")} <DocsLink topic="compose.overview" />
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-2">
@@ -87,14 +89,14 @@ function ComposeBody({
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          {tc("cancel")}
         </Button>
         <Button
           type="button"
           disabled={hasBlockingErrors(diagnostics)}
           onClick={() => onSave(draft, diagnostics)}
         >
-          Save
+          {tc("save")}
         </Button>
       </DialogFooter>
     </>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -70,7 +71,8 @@ export default async function DeploymentDetailPage(
   const queuePosition = await getQueuePosition(id);
   const firstEver = await isFirstDeployment(deployment);
   const shot = await getDeploymentScreenshot(id);
-  const source = describeAppSource(project);
+  const sourceWords = await getTranslations("newApp.appSource");
+  const source = describeAppSource(project, sourceWords);
   const framework =
     (supportsFrameworkDetection(project.build.buildMethod) &&
       effectiveFramework(project)) ||

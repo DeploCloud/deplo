@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   GitSourcePicker,
   type GitSourceValue,
@@ -55,6 +57,7 @@ export function SourceFields({
   uploadFile: File | null;
   setUploadFile: (file: File | null) => void;
 }) {
+  const t = useTranslations("newApp.sourceFields");
   return (
     <>
       {source === "github" && (
@@ -88,10 +91,10 @@ export function SourceFields({
         <div className="space-y-2">
           <FieldLabel
             htmlFor="image"
-            info="Pulls a prebuilt image from any registry. No build step runs. Start typing to search."
+            info={t("imageInfo")}
             docs="deploy.dockerImage"
           >
-            Docker image
+            {t("imageLabel")}
           </FieldLabel>
           <ImageInput
             id="image"

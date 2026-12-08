@@ -9,6 +9,7 @@ import {
   Plus,
   Rocket,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Button } from "@/components/ui/button";
@@ -108,9 +109,9 @@ export function WizardCard({
   description,
   meta,
   children,
-  backLabel = "Back",
+  backLabel,
   onBack,
-  nextLabel = "Next",
+  nextLabel,
   onNext,
   nextDisabled = false,
   deploy = false,
@@ -132,6 +133,8 @@ export function WizardCard({
   onCreateWithoutDeploy?: () => void;
   pending?: boolean;
 }) {
+  const t = useTranslations("newApp");
+  const tc = useTranslations("common");
   const nextButton = onNext && (
     <Button
       type="button"
@@ -151,7 +154,7 @@ export function WizardCard({
           ) : (
             <ArrowRight className="order-last size-4" />
           )}
-          {nextLabel}
+          {nextLabel ?? t("next")}
         </span>
         {pending && (
           <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
@@ -184,7 +187,7 @@ export function WizardCard({
           {onBack ? (
             <Button type="button" variant="ghost" onClick={onBack}>
               <ArrowLeft className="size-4" />
-              {backLabel}
+              {backLabel ?? tc("back")}
             </Button>
           ) : (
             <span />
@@ -195,7 +198,7 @@ export function WizardCard({
               // split button.
               <div
                 role="group"
-                aria-label="Deployment actions"
+                aria-label={t("card.actions")}
                 className="inline-flex overflow-hidden rounded-lg shadow-sm"
               >
                 {nextButton}
@@ -204,7 +207,7 @@ export function WizardCard({
                     <Button
                       type="button"
                       size="icon"
-                      aria-label="More deployment options"
+                      aria-label={t("card.moreOptions")}
                       disabled={nextDisabled || pending}
                       className="rounded-none border-l border-primary-foreground/20 px-2 shadow-none"
                     >
@@ -214,7 +217,7 @@ export function WizardCard({
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuItem onSelect={onCreateWithoutDeploy}>
                       <Plus className="size-4" />
-                      Create without deploying
+                      {t("card.createWithoutDeploy")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

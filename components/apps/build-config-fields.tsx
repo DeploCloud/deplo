@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
 import {
@@ -26,6 +27,7 @@ export function BuildConfigFields({
   onBuildChange: (next: BuildConfig) => void;
   commands?: boolean;
 }) {
+  const t = useTranslations("newApp.buildConfig");
   function setBuild(updater: (b: BuildConfig) => BuildConfig) {
     onBuildChange(updater(build));
   }
@@ -59,7 +61,7 @@ export function BuildConfigFields({
 
   return (
     <div className="space-y-5">
-      <FieldGroup title="Build method" first>
+      <FieldGroup title={t("method")} first>
         <BuildMethodFields
           method={method}
           settings={build.methodSettings}
@@ -75,21 +77,15 @@ export function BuildConfigFields({
       </FieldGroup>
 
       {commands && railpack && (
-        <FieldGroup
-          title="Commands"
-          hint="Leave blank to let the builder work them out from your code."
-        >
+        <FieldGroup title={t("commands")} hint={t("commandsHint")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <FieldLabel
-                info="Overrides the command that builds your app. Leave blank to let the builder detect it."
-                docs="build.fields"
-              >
-                Build command
+              <FieldLabel info={t("buildCommandInfo")} docs="build.fields">
+                {t("buildCommand")}
               </FieldLabel>
               <Input
                 className="font-mono text-xs"
-                placeholder="(auto-detected)"
+                placeholder={t("autoDetected")}
                 value={build.buildCommand ?? ""}
                 onChange={(e) =>
                   setBuild((b) => ({ ...b, buildCommand: e.target.value }))
@@ -98,15 +94,12 @@ export function BuildConfigFields({
             </div>
 
             <div className="space-y-2">
-              <FieldLabel
-                info="Overrides the command that starts your app inside the container."
-                docs="build.fields"
-              >
-                Start command
+              <FieldLabel info={t("startCommandInfo")} docs="build.fields">
+                {t("startCommand")}
               </FieldLabel>
               <Input
                 className="font-mono text-xs"
-                placeholder="(auto-detected)"
+                placeholder={t("autoDetected")}
                 value={build.startCommand ?? ""}
                 onChange={(e) =>
                   setBuild((b) => ({ ...b, startCommand: e.target.value }))
@@ -118,33 +111,27 @@ export function BuildConfigFields({
       )}
 
       {(railpack || showPort) && (
-        <FieldGroup title="Runtime">
+        <FieldGroup title={t("runtime")}>
           <div className="grid gap-4 sm:grid-cols-2">
             {railpack && (
               <div className="space-y-2">
-                <FieldLabel
-                  info="Pins the Node.js major, kept in sync with the real Node releases. Leave blank to read it from your project."
-                  docs="build.fields"
-                >
-                  Node.js version
+                <FieldLabel info={t("nodeVersionInfo")} docs="build.fields">
+                  {t("nodeVersion")}
                 </FieldLabel>
                 <NodeVersionInput
                   value={build.runtimeVersion}
                   onChange={(v) =>
                     setBuild((b) => ({ ...b, runtimeVersion: v }))
                   }
-                  placeholder="Default (auto-detect)"
+                  placeholder={t("nodeVersionPlaceholder")}
                 />
               </div>
             )}
 
             {showPort && (
               <div className="space-y-2">
-                <FieldLabel
-                  info="The port your app listens on inside the container (Traefik routes here)."
-                  docs="build.port"
-                >
-                  Container port
+                <FieldLabel info={t("portInfo")} docs="build.port">
+                  {t("containerPort")}
                 </FieldLabel>
                 <Input
                   type="number"

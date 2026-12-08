@@ -2,6 +2,7 @@
 
 import Link from "@/components/ui/link";
 import { ArrowRight, LayoutTemplate } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { BetaChip } from "@/components/shared/beta-chip";
 import { veilProps } from "@/components/templates/veil";
@@ -18,10 +19,11 @@ export function SourceTiles({
   onSelect: (source: DeploySource) => void;
   templatesHref: string;
 }) {
+  const t = useTranslations("newApp.sources");
   const lead = SOURCE_TABS.slice(0, 2);
   const rest = SOURCE_TABS.slice(2);
   return (
-    <div role="radiogroup" aria-label="Source" className="space-y-2">
+    <div role="radiogroup" aria-label={t("groupLabel")} className="space-y-2">
       <div className="grid gap-2 sm:grid-cols-2">
         {lead.map((tab) => (
           <SourceTile
@@ -50,6 +52,7 @@ export function SourceTiles({
 }
 
 function TemplateTile({ href }: { href: string }) {
+  const t = useTranslations("newApp.sources");
   const veil = veilProps({ tone: "dark" }, "hover");
   return (
     <Link
@@ -63,9 +66,9 @@ function TemplateTile({ href }: { href: string }) {
         <LayoutTemplate className="size-4.5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">Template</span>
+        <span className="block text-sm font-medium">{t("template.label")}</span>
         <span className="mt-1 block text-xs leading-snug text-muted-foreground">
-          Start from a ready-made stack.
+          {t("template.blurb")}
         </span>
       </span>
       <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
@@ -105,6 +108,7 @@ function SourceTile({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const t = useTranslations("newApp.sources");
   const lg = size === "lg";
   const veil = veilProps(tab.veil, selected ? "on" : "hover");
   return (
@@ -132,11 +136,11 @@ function SourceTile({
             lg ? "text-base" : "text-sm",
           )}
         >
-          {tab.label}
+          {t(`${tab.key}.label`)}
           {tab.id === "git" && <BetaChip />}
         </span>
         <span className="mt-1 line-clamp-2 min-h-[2lh] text-xs leading-snug text-muted-foreground">
-          {tab.blurb}
+          {t(`${tab.key}.blurb`)}
         </span>
       </span>
     </button>

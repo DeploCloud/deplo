@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   ArrowUpRight,
   Clock,
@@ -72,7 +73,8 @@ export function ProductionDeploymentCard({
   canConfigure: boolean;
 }) {
   const slug = project.slug;
-  const src = describeAppSource(project);
+  const sourceWords = useTranslations("newApp.appSource");
+  const src = describeAppSource(project, sourceWords);
   const hint = productionHint(project);
   const framework =
     supportsFrameworkDetection(project.build.buildMethod) &&

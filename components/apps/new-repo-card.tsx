@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import Link from "@/components/ui/link";
@@ -67,6 +68,8 @@ export function NewRepoCard({
   teamId: string;
   view: "grid" | "list";
 }) {
+  const t = useTranslations("newApp");
+  const tc = useTranslations("common");
   const router = useRouter();
   const { view } = useOverviewView(initialView);
   const { shown, hide } = useShownRepos(repos, teamId);
@@ -77,14 +80,13 @@ export function NewRepoCard({
       `mutation { setSuggestNewRepos(enabled: false) }`,
     );
     if (!res.ok) return void toast.error(res.error);
-    toast.success("Suggestions are off. Turn them back on in Settings, Git.");
+    toast.success(t("newRepos.stopped"));
     router.refresh();
   }
 
-  const one = shown.length === 1;
   const importButton = (size: "sm" | "default", className?: string) => (
     <Button asChild size={size} className={className}>
-      <Link href={newAppHref(null, { detected: "1" })}>Import</Link>
+      <Link href={newAppHref(null, { detected: "1" })}>{t("import")}</Link>
     </Button>
   );
 
@@ -103,7 +105,7 @@ export function NewRepoCard({
   const text = (
     <div className="min-w-0 flex-1">
       <p className="truncate font-medium">
-        {one ? "New repository detected" : "New repositories detected"}
+        {t("newRepos.detected", { count: shown.length })}
       </p>
       <p className="mt-1 truncate text-sm text-muted-foreground">
         {shown.map((r) => r.name).join(", ")}
@@ -135,7 +137,7 @@ export function NewRepoCard({
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Dismiss"
+            aria-label={t("dismiss")}
             className="absolute -top-2.5 -right-2.5 size-6 rounded-full text-muted-foreground hover:text-foreground"
           >
             <X className="size-3.5" />
@@ -143,10 +145,10 @@ export function NewRepoCard({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => hide(shown)}>
-            {one ? "Hide this repository" : "Hide these repositories"}
+            {t("newRepos.hide", { count: shown.length })}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void stopSuggesting()}>
-            Stop suggesting repositories
+            {t("newRepos.stop")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
@@ -155,7 +157,7 @@ export function NewRepoCard({
               target="_blank"
               rel="noreferrer"
             >
-              Learn more
+              {tc("learnMore")}
             </a>
           </DropdownMenuItem>
         </DropdownMenuContent>

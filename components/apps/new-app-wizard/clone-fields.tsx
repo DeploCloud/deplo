@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { GitBranch, Lock, LockOpen, ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -42,10 +43,11 @@ export function cloneTargetReady(
 }
 
 export function CloneSourceCard({ clone }: { clone: WizardClone }) {
+  const t = useTranslations("newApp.clone");
   return (
     <div className="rounded-xl bg-surface p-4">
       <p className="text-sm text-muted-foreground">
-        Cloning from {clone.hostLabel}
+        {t("cloningFrom", { host: clone.hostLabel })}
       </p>
       <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
         <span className="flex min-w-0 items-center gap-2 font-medium">
@@ -54,7 +56,7 @@ export function CloneSourceCard({ clone }: { clone: WizardClone }) {
         </span>
         <span className="flex items-center gap-1.5 font-mono text-sm text-muted-foreground">
           <GitBranch className="size-4" />
-          {clone.ref ?? "default branch"}
+          {clone.ref ?? t("defaultBranch")}
         </span>
       </div>
       {clone.composeFile && (
@@ -114,16 +116,16 @@ export function CloneFields({
   onChange: (next: CloneTarget) => void;
   locked: boolean;
 }) {
+  const t = useTranslations("newApp.clone");
   const [signingIn, startSignIn] = React.useTransition();
   const { connect: recreate, pending: recreating } = useGithubConnect();
   const dest = clone.destinations.find((d) => d.key === target.destinationKey);
   const nameProblem = target.repoName ? repoNameProblem(target.repoName) : null;
 
   React.useEffect(() => {
-    if (clone.signIn === "denied") toast.error("GitHub sign-in was cancelled");
-    if (clone.signIn === "error")
-      toast.error("GitHub sign-in didn't work. Try again.");
-  }, [clone.signIn]);
+    if (clone.signIn === "denied") toast.error(t("signInCancelled"));
+    if (clone.signIn === "error") toast.error(t("signInFailed"));
+  }, [clone.signIn, t]);
 
   if (clone.destinations.length === 0)
     return (
@@ -133,15 +135,13 @@ export function CloneFields({
           alerts={[
             {
               type: "info",
-              content: (
-                <>
-                  Connect GitHub, GitLab, Bitbucket or Gitea so Deplo can create
-                  the repository.{" "}
+              content: t.rich("noDestinations", {
+                link: (c) => (
                   <Link href="/settings/git" className="underline">
-                    Connect a Git account
+                    {c}
                   </Link>
-                </>
-              ),
+                ),
+              }),
             },
           ]}
         />
@@ -152,17 +152,13 @@ export function CloneFields({
     <>
       <CloneSourceCard clone={clone} />
       <p className="text-sm text-muted-foreground">
-        Deplo creates a repository for you, so every push to it deploys again.{" "}
-        <DocsLink topic="deploy.button" />
+        {t("intro")} <DocsLink topic="deploy.button" />
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <FieldLabel
-            htmlFor="clone-scope"
-            info="The account or group the new repository belongs to."
-          >
-            Git account
+          <FieldLabel htmlFor="clone-scope" info={t("accountInfo")}>
+            {t("account")}
           </FieldLabel>
           <Select
             value={target.destinationKey}
@@ -172,7 +168,7 @@ export function CloneFields({
             disabled={locked}
           >
             <SelectTrigger id="clone-scope">
-              <SelectValue placeholder="Choose an account" />
+              <SelectValue placeholder={t("chooseAccount")} />
             </SelectTrigger>
             <SelectContent>
               {clone.destinations.map((d) => (
@@ -184,11 +180,8 @@ export function CloneFields({
           </Select>
         </div>
         <div className="space-y-2">
-          <FieldLabel
-            htmlFor="clone-name"
-            info="Letters, digits, dots, dashes and underscores."
-          >
-            {target.private ? "Private repository name" : "Repository name"}
+          <FieldLabel htmlFor="clone-name" info={t("nameInfo")}>
+            {target.private ? t("privateName") : t("name")}
           </FieldLabel>
           <div className="relative">
             <Input
@@ -197,7 +190,7 @@ export function CloneFields({
               onChange={(e) =>
                 onChange({ ...target, repoName: e.target.value })
               }
-              placeholder="my-repository"
+              placeholder={t("namePlaceholder")}
               className="pr-16"
               disabled={locked}
               aria-invalid={Boolean(nameProblem)}
@@ -211,7 +204,7 @@ export function CloneFields({
               <Switch
                 checked={target.private}
                 onCheckedChange={(on) => onChange({ ...target, private: on })}
-                aria-label="Private repository"
+                aria-label={t("private")}
                 disabled={locked}
               />
             </div>
@@ -229,10 +222,7 @@ export function CloneFields({
               type: "info",
               content: (
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>
-                    Sign in to GitHub as {dest.login} once, so Deplo can create
-                    the repository in that account.
-                  </span>
+                  <span>{t("signInHint", { login: dest.login })}</span>
                   <Button
                     size="sm"
                     disabled={signingIn}
@@ -240,7 +230,7 @@ export function CloneFields({
                       startSignIn(() => startGithubSignIn(dest.installationId!))
                     }
                   >
-                    Sign in with GitHub
+                    {t("signIn")}
                   </Button>
                 </div>
               ),
@@ -256,11 +246,7 @@ export function CloneFields({
               icon: ShieldAlert,
               content: (
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>
-                    Deplo&apos;s GitHub App on {dest.login} is older than the
-                    Deploy button. A new one comes with everything it needs, and
-                    your apps move to it.
-                  </span>
+                  <span>{t("outdatedApp", { login: dest.login })}</span>
                   <Button
                     size="sm"
                     disabled={recreating}
@@ -268,7 +254,7 @@ export function CloneFields({
                       recreate(dest.personal ? undefined : dest.login)
                     }
                   >
-                    Recreate GitHub App
+                    {t("recreate")}
                   </Button>
                 </div>
               ),
@@ -278,7 +264,7 @@ export function CloneFields({
       )}
       {clone.unreachable.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          Not listed, didn&apos;t answer: {clone.unreachable.join(", ")}
+          {t("unreachable", { list: clone.unreachable.join(", ") })}
         </p>
       )}
     </>

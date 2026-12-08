@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -21,6 +23,7 @@ export function CommandField({
   detected: string | null;
   placeholder: string;
 }) {
+  const t = useTranslations("newApp");
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -35,7 +38,7 @@ export function CommandField({
             className="h-auto px-2 py-1 text-xs"
             onClick={() => onChange("")}
           >
-            Reset
+            {t("reset")}
           </Button>
         )}
       </div>
@@ -48,7 +51,7 @@ export function CommandField({
       />
       {detected && (
         <p className="mt-1 text-xs text-muted-foreground">
-          Read from package.json
+          {t("readFromPackageJson")}
         </p>
       )}
     </div>

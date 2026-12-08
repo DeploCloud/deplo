@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { EMPTY_TEAM, TeamStep } from "@/components/auth/wizard-steps";
@@ -16,6 +17,7 @@ const CREATE_TEAM = /* GraphQL */ `
 `;
 
 export function WelcomeCreateTeam({ userName }: { userName: string }) {
+  const t = useTranslations("teams");
   const [pending, startTransition] = React.useTransition();
   const [team, setTeam] = React.useState(EMPTY_TEAM);
 
@@ -36,14 +38,13 @@ export function WelcomeCreateTeam({ userName }: { userName: string }) {
       <TeamStep
         draft={team}
         onChange={setTeam}
-        title={`Welcome, ${userName}`}
+        title={t("welcome.title", { name: userName })}
         description={
           <>
-            You are not in a team right now. Create one to keep going.{" "}
-            <DocsLink topic="team.overview" />
+            {t("welcome.description")} <DocsLink topic="team.overview" />
           </>
         }
-        submitLabel="Create team"
+        submitLabel={t("create.submit")}
         pending={pending}
         onSubmit={create}
       />

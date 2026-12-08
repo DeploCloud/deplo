@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -32,6 +33,8 @@ export function CreateTeamDialog({
   onCreated?: (teamId: string) => void;
   defaultName?: string;
 }) {
+  const t = useTranslations("teams.create");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [name, setName] = React.useState(defaultName ?? "");
@@ -49,7 +52,7 @@ export function CreateTeamDialog({
         (d) => d.createTeam,
       );
       if (res.ok) {
-        toast.success("Team created");
+        toast.success(t("created"));
         onOpenChange(false);
         setName(defaultName ?? "");
         if (redirect && res.data) router.push(`/${res.data.slug}`);
@@ -71,21 +74,20 @@ export function CreateTeamDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create a new team</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            An isolated workspace for apps, domains, databases and members.{" "}
-            <strong>You&apos;ll be its owner.</strong>{" "}
+            {t.rich("description", { strong: (c) => <strong>{c}</strong> })}{" "}
             <DocsLink topic="team.overview" />
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-2">
-            <Label htmlFor="new-team-name">Team name</Label>
+            <Label htmlFor="new-team-name">{t("nameLabel")}</Label>
             <Input
               id="new-team-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Acme Inc"
+              placeholder={t("namePlaceholder")}
               autoFocus
             />
           </div>
@@ -95,11 +97,11 @@ export function CreateTeamDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !name.trim()}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Create team
+              {t("submit")}
             </Button>
           </DialogFooter>
         </form>

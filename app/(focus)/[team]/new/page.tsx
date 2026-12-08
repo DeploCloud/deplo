@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import Link from "@/components/ui/link";
 
 import {
@@ -50,7 +52,10 @@ import {
   NewTemplateGoneArt,
 } from "@/components/art/apps";
 
-export const metadata = { title: "New app" };
+export async function generateMetadata() {
+  const t = await getTranslations("newApp");
+  return { title: t("title") };
+}
 
 const SOURCES: DeploySource[] = [
   "github",
@@ -66,6 +71,8 @@ function one(v: string | string[] | undefined): string | undefined {
 
 export default async function NewAppPage(props: PageProps<"/[team]/new">) {
   const params = await props.searchParams;
+  const t = await getTranslations("newApp");
+  const tc = await getTranslations("common");
   const placement = await resolveOverviewPlacement(
     placementFromSearchParams(params),
   );
@@ -75,12 +82,12 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
       <FocusFrame exitHref={placementHref(placement)}>
         <EmptyState
           graphic={<CantCreateAppsArt />}
-          title="You can't create apps"
+          title={t("page.cantCreateTitle")}
           docs="roles.floorCeiling"
-          description="Ask a team admin for permission to create apps, or pick an app you already have from the overview."
+          description={t("page.cantCreateDescription")}
           action={
             <Button asChild size="sm">
-              <Link href="/">Back to overview</Link>
+              <Link href="/">{tc("notFound.backToOverview")}</Link>
             </Button>
           }
         />
@@ -107,8 +114,8 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     return (
       <FocusFrame exitHref={placementHref(placement)}>
         <WizardCard
-          title="Import a new repository"
-          description="Pick one to set it up. Deplo builds it and puts it online."
+          title={t("page.detectedTitle")}
+          description={t("page.detectedDescription")}
         >
           <NewRepoList repos={repos} teamId={teamId} />
         </WizardCard>
@@ -128,11 +135,13 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
       <FocusFrame exitHref={exitHref}>
         <EmptyState
           graphic={<NewTemplateGoneArt />}
-          title="That template isn't available"
-          description="Deplo could not load this template from the catalog. Pick another one, or create the app from Git or a Docker image."
+          title={t("page.templateGoneTitle")}
+          description={t("page.templateGoneDescription")}
           action={
             <Button asChild size="sm">
-              <Link href={templatesHref(placement)}>Back to templates</Link>
+              <Link href={templatesHref(placement)}>
+                {t("backToTemplates")}
+              </Link>
             </Button>
           }
         />
@@ -149,12 +158,12 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
       <FocusFrame exitHref={exitHref}>
         <EmptyState
           graphic={<NewRepoGoneArt />}
-          title="That repository isn't available"
-          description="This Deploy button has to link to a public GitHub or GitLab repository."
+          title={t("page.repoGoneTitle")}
+          description={t("page.repoGoneDescription")}
           docs="deploy.button"
           action={
             <Button asChild size="sm">
-              <Link href="/new">Create from scratch</Link>
+              <Link href="/new">{t("page.createFromScratch")}</Link>
             </Button>
           }
         />
@@ -170,16 +179,16 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
       <FocusFrame exitHref={exitHref}>
         <EmptyState
           graphic={<NewComposeGoneArt />}
-          title="That compose file isn't available"
+          title={t("page.composeGoneTitle")}
           description={imported.error}
           docs="deploy.button"
           action={
             <div className="flex gap-2">
               <Button asChild size="sm" variant="outline">
-                <Link href={exitHref}>Back to overview</Link>
+                <Link href={exitHref}>{tc("notFound.backToOverview")}</Link>
               </Button>
               <Button asChild size="sm">
-                <Link href="/new">Create from scratch</Link>
+                <Link href="/new">{t("page.createFromScratch")}</Link>
               </Button>
             </div>
           }
@@ -287,12 +296,13 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
               ? {
                   id: imported.name,
                   name: imported.name,
-                  description: `From ${imported.origin}`,
+                  description: t("page.importedFrom", {
+                    origin: imported.origin,
+                  }),
                   alerts: [
                     {
                       type: "warning",
-                      message:
-                        "Not from the Deplo catalog. Review it before you deploy.",
+                      message: t("page.importedWarning"),
                       link: docsUrl("deploy.button"),
                     },
                   ],

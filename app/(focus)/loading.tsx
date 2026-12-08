@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useSearchParams } from "@/lib/nav";
 import { TemplateStepSkeleton } from "@/components/apps/new-app-wizard/details-step";
 import {
@@ -22,6 +24,7 @@ const UNCOMMON = ["detected", "source", "repo", "compose"];
 // Above the focus layout, which checks the team before it renders: the frame is drawn here.
 // A rarer entry keeps the frame alone rather than a card its page would swap out.
 export default function Loading() {
+  const t = useTranslations("newApp.wizard");
   const params = useSearchParams();
   const get = (key: string) => params.get(key) ?? undefined;
   const placement = placementFromSearchParams({
@@ -31,7 +34,7 @@ export default function Loading() {
   });
   const meta =
     placement.folderId || placement.projectId ? (
-      <PlacementMeta label={<Bone>Folder name</Bone>} />
+      <PlacementMeta label={<Bone>{t("folderSkeleton")}</Bone>} />
     ) : null;
   const template = get("variant") ? get("template") : undefined;
   const plain = !template && UNCOMMON.every((key) => !params.has(key));

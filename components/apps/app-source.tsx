@@ -17,10 +17,18 @@ export interface AppSourceDescriptor {
   isGit: boolean;
 }
 
-export function describeAppSource(project: AppSourceLike): AppSourceDescriptor {
+// newApp.appSource, from useTranslations or getTranslations.
+type SourceWords = (
+  key: "compose" | "dockerImage" | "upload" | "container",
+) => string;
+
+export function describeAppSource(
+  project: AppSourceLike,
+  t: SourceWords,
+): AppSourceDescriptor {
   // A repo that deploys its own compose file is still described by its repo.
   if (usesPastedCompose(project)) {
-    return { Icon: Layers, label: "Compose", isGit: false };
+    return { Icon: Layers, label: t("compose"), isGit: false };
   }
   if (project.repo) {
     const Icon = project.source === "github" ? GitHubIcon : GitBranch;
@@ -33,12 +41,12 @@ export function describeAppSource(project: AppSourceLike): AppSourceDescriptor {
   if (project.source === "docker-image") {
     return {
       Icon: Container,
-      label: project.dockerImage || "Docker image",
+      label: project.dockerImage || t("dockerImage"),
       isGit: false,
     };
   }
   if (project.source === "upload") {
-    return { Icon: Package, label: "Upload", isGit: false };
+    return { Icon: Package, label: t("upload"), isGit: false };
   }
-  return { Icon: Container, label: "Container", isGit: false };
+  return { Icon: Container, label: t("container"), isGit: false };
 }

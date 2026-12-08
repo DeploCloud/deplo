@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import {
   ChevronsUpDown,
@@ -79,6 +80,7 @@ export function GitSourcePicker({
   onChange: (value: GitSourceValue) => void;
   manageHref?: string;
 }) {
+  const t = useTranslations("newApp");
   const router = useRouter();
   const urlFieldId = React.useId();
   const branchFieldId = React.useId();
@@ -159,10 +161,10 @@ export function GitSourcePicker({
       <div className="space-y-1.5">
         <FieldLabel
           className="text-sm font-medium"
-          info="Which credentials Deplo clones with. A connected provider also gets you auto-deploy on push; Repository URL clones a public repo."
+          info={t("gitPicker.providerInfo")}
           docs="git.unlocks"
         >
-          Provider
+          {t("gitPicker.provider")}
           <BetaChip />
         </FieldLabel>
         <DropdownMenu>
@@ -194,7 +196,7 @@ export function GitSourcePicker({
                 <>
                   <GitProviderMark provider="git" className="size-5" />
                   <span className="min-w-0 flex-1 truncate">
-                    Repository URL
+                    {t("repositoryUrl")}
                   </span>
                 </>
               )}
@@ -204,7 +206,9 @@ export function GitSourcePicker({
           <DropdownMenuContent align="start" className="min-w-72">
             <DropdownMenuItem onSelect={() => pick(null)} className="gap-2">
               <GitProviderMark provider="git" className="size-5" />
-              <span className="min-w-0 flex-1 truncate">Repository URL</span>
+              <span className="min-w-0 flex-1 truncate">
+                {t("repositoryUrl")}
+              </span>
               {connectionId === null && (
                 <Check className="size-4 shrink-0 text-[var(--success)]" />
               )}
@@ -213,7 +217,7 @@ export function GitSourcePicker({
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="text-xs text-muted-foreground">
-                  Connected providers
+                  {t("gitPicker.connectedProviders")}
                 </DropdownMenuLabel>
                 {connections.map((c) => (
                   <DropdownMenuItem
@@ -240,7 +244,7 @@ export function GitSourcePicker({
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="gap-2">
                 <Plus className="size-4" />
-                Connect a git provider
+                {t("gitPicker.connectProvider")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-52">
                 {providers.map((p) => (
@@ -266,7 +270,7 @@ export function GitSourcePicker({
               }
             >
               <SlidersHorizontal className="size-4" />
-              Manage git providers
+              {t("gitPicker.manageProviders")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -275,8 +279,7 @@ export function GitSourcePicker({
       {active?.health === "failing" && (
         <p className="flex items-start gap-1.5 text-xs text-destructive">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-          {active.healthError ||
-            "This connection stopped working. Replace its token in Settings → Git."}
+          {active.healthError || t("gitPicker.failing")}
         </p>
       )}
 
@@ -291,8 +294,8 @@ export function GitSourcePicker({
           onChange={handleBrowsed}
           avatarUrl={active.avatarUrl}
           avatarFallback={active.accountLogin || active.label}
-          repoLinkLabel={`Open repository on ${active.label}`}
-          emptyMessage={`No repositories this ${active.label} token can reach.`}
+          repoLinkLabel={t("gitPicker.openRepo", { provider: active.label })}
+          emptyMessage={t("gitPicker.noRepos", { provider: active.label })}
         />
       ) : (
         <>
@@ -300,38 +303,38 @@ export function GitSourcePicker({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor={urlFieldId}
-                info="The HTTPS clone URL of the repository."
+                info={t("gitPicker.urlInfo")}
                 docs="deploy.fromGit"
               >
-                Repository URL
+                {t("repositoryUrl")}
               </FieldLabel>
               <Input
                 id={urlFieldId}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://git.example.com/acme/site.git"
+                placeholder={t("gitPicker.urlPlaceholder")}
               />
             </div>
             <div className="space-y-2">
               <FieldLabel
                 htmlFor={branchFieldId}
-                info="The branch Deplo clones and deploys."
+                info={t("gitPicker.branchInfo")}
                 docs="deploy.fromGit"
               >
-                Production branch
+                {t("gitPicker.branch")}
               </FieldLabel>
               <Input
                 id={branchFieldId}
                 value={branch}
                 onChange={(e) => setBranch(e.target.value)}
-                placeholder="main"
+                placeholder={t("gitPicker.branchPlaceholder")}
               />
             </div>
           </div>
           {active && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheck className="size-3.5 shrink-0" />
-              Cloned with the {active.label} credentials.
+              {t("gitPicker.clonedWith", { provider: active.label })}
             </p>
           )}
         </>

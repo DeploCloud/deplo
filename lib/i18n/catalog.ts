@@ -28,8 +28,10 @@ export const RAW: Record<Locale, Tree> = { en, it, es, de, fr, "pt-BR": ptBR };
 export const CLIENT_AREAS = [
   "auth",
   "common",
+  "newApp",
   "settings",
   "takeover",
+  "teams",
 ] as const satisfies readonly Area[];
 
 // ponytail: the product's own name until white-label (DEP-297) gives each instance one.

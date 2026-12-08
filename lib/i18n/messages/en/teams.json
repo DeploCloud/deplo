@@ -1,0 +1,18 @@
+{
+  "create": {
+    "title": "Create a new team",
+    "description": "An isolated workspace for apps, domains, databases and members. <strong>You'll be its owner.</strong>",
+    "nameLabel": "Team name",
+    "namePlaceholder": "Acme Inc",
+    "submit": "Create team",
+    "created": "Team created"
+  },
+  "noAccess": {
+    "title": "No access to this team",
+    "description": "This address is not one of your teams. Ask whoever administers it to add you, or open one of yours."
+  },
+  "welcome": {
+    "title": "Welcome, {name}",
+    "description": "You are not in a team right now. Create one to keep going."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "create": {
+    "title": "Crea un nuovo team",
+    "description": "Uno spazio isolato per App, domini, database e membri. <strong>Ne sarai il proprietario.</strong>",
+    "nameLabel": "Nome del team",
+    "namePlaceholder": "Acme Inc",
+    "submit": "Crea il team",
+    "created": "Team creato"
+  },
+  "noAccess": {
+    "title": "Nessun accesso a questo team",
+    "description": "Questo indirizzo non è uno dei tuoi team. Chiedi a chi lo amministra di aggiungerti, oppure apri uno dei tuoi."
+  },
+  "welcome": {
+    "title": "Benvenuto, {name}",
+    "description": "Al momento non sei in nessun team. Creane uno per continuare."
+  }
+}

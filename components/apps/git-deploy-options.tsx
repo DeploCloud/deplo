@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { GitBranch, Tag } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,17 +43,15 @@ export function GitDeployOptions({
   onChange: (next: GitDeployOptionsValue) => void;
   disabled?: boolean;
 }) {
+  const t = useTranslations("newApp.gitOptions");
   const set = (patch: Partial<GitDeployOptionsValue>) =>
     onChange({ ...value, ...patch });
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-2">
-        <FieldLabel
-          info="When automatic deployments are on, deploy on a push to the branch, or on any new tag."
-          docs="releases.trigger"
-        >
-          Deploy trigger
+        <FieldLabel info={t("triggerInfo")} docs="releases.trigger">
+          {t("trigger")}
         </FieldLabel>
         <Select
           value={value.triggerType}
@@ -66,13 +65,13 @@ export function GitDeployOptions({
             <SelectItem value="push">
               <span className="flex items-center gap-2">
                 <GitBranch className="size-4 text-muted-foreground" />
-                On push to branch
+                {t("onPush")}
               </span>
             </SelectItem>
             <SelectItem value="tag">
               <span className="flex items-center gap-2">
                 <Tag className="size-4 text-muted-foreground" />
-                On new tag
+                {t("onTag")}
               </span>
             </SelectItem>
           </SelectContent>
@@ -81,23 +80,16 @@ export function GitDeployOptions({
 
       <div className="space-y-2">
         <FieldLabel
-          info={
-            <>
-              Clones nested submodule repos too (
-              <code className="font-mono">git clone --recurse-submodules</code>)
-              from the same git server, so their code is there at build time.
-              Leave off if yours has none
-            </>
-          }
+          info={t.rich("submodulesInfo", {
+            code: (c) => <code className="font-mono">{c}</code>,
+          })}
           docs="releases.submodules"
-          infoLabel="What are submodules?"
+          infoLabel={t("submodulesInfoLabel")}
         >
-          Include submodules
+          {t("submodules")}
         </FieldLabel>
         <div className="flex items-center justify-between rounded-xl border border-border p-3">
-          <p className="text-xs text-muted-foreground">
-            Clone the repository&apos;s git submodules.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("submodulesHint")}</p>
           <Switch
             checked={value.submodules}
             onCheckedChange={(v) => set({ submodules: v })}
@@ -107,12 +99,11 @@ export function GitDeployOptions({
       </div>
 
       <div className="space-y-2 sm:col-span-2">
-        <FieldLabel
-          info="Only auto-deploy when a changed file matches one of these globs (one per line). Leave empty to deploy on any change."
-          docs="releases.watchPaths"
-        >
-          Watch paths{" "}
-          <span className="font-normal text-muted-foreground">(optional)</span>
+        <FieldLabel info={t("watchPathsInfo")} docs="releases.watchPaths">
+          {t("watchPaths")}{" "}
+          <span className="font-normal text-muted-foreground">
+            {t("optional")}
+          </span>
         </FieldLabel>
         <Textarea
           value={value.watchPaths}
