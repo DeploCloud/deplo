@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 import { ArrowUpRight, BookOpen, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import { DeploLogo } from "@/components/logo";
 import { ChannelMark } from "@/components/settings/channel-brand";
@@ -36,6 +37,7 @@ export function WelcomeCelebration({
   show: boolean;
   takeoverOf?: string | null;
 }) {
+  const t = useTranslations("shared.welcome");
   const [armed] = React.useState(show);
   const [open, setOpen] = React.useState(show);
   const [confetti, setConfetti] = React.useState(show);
@@ -52,13 +54,12 @@ export function WelcomeCelebration({
       (d) => d.welcomeSeen,
     );
     if (takeoverOf)
-      toast.success(
-        `Deplo has taken over this machine. ${takeoverOf} is gone.`,
-        { duration: 10_000 },
-      );
+      toast.success(t("takenOver", { name: takeoverOf }), {
+        duration: 10_000,
+      });
     const timer = setTimeout(() => setConfetti(false), SHOW_MS);
     return () => clearTimeout(timer);
-  }, [armed, takeoverOf]);
+  }, [armed, takeoverOf, t]);
 
   if (!armed) return null;
 
@@ -69,10 +70,9 @@ export function WelcomeCelebration({
         <DialogContent className="sm:max-w-lg">
           <DialogHeader className="items-center text-center">
             <DeploLogo className="mb-3 text-3xl" />
-            <DialogTitle>Your Deplo is ready.</DialogTitle>
+            <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription className="text-balance">
-              Your account and team are ready. Deploy your first app whenever
-              you like.
+              {t("description")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">
@@ -85,11 +85,11 @@ export function WelcomeCelebration({
               >
                 <ChannelMark channel="discord" />
                 <span className="flex items-center gap-1 text-sm font-medium">
-                  Join our Discord
+                  {t("discord")}
                   <ArrowUpRight className="size-3.5 text-muted-foreground" />
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  Get help and updates from the community.
+                  {t("discordHint")}
                 </span>
               </a>
               <Link
@@ -100,9 +100,9 @@ export function WelcomeCelebration({
                 <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
                   <ShieldCheck className="size-5 text-foreground" />
                 </span>
-                <span className="text-sm font-medium">Turn on 2FA</span>
+                <span className="text-sm font-medium">{t("twoFactor")}</span>
                 <span className="text-xs text-muted-foreground">
-                  Ask for a second step when you sign in.
+                  {t("twoFactorHint")}
                 </span>
               </Link>
             </div>
@@ -113,12 +113,12 @@ export function WelcomeCelebration({
               className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm transition-colors hover:bg-accent"
             >
               <BookOpen className="size-4 text-muted-foreground" />
-              Read the docs
+              {t("docs")}
               <ArrowUpRight className="ml-auto size-4 text-muted-foreground" />
             </a>
           </div>
           <DialogFooter>
-            <Button onClick={() => setOpen(false)}>Get started</Button>
+            <Button onClick={() => setOpen(false)}>{t("start")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

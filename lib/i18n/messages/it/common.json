@@ -62,5 +62,12 @@
     "staleBody": "Questa scheda usa ancora la versione precedente. Ricaricando prendi quella nuova.",
     "interruptedTitle": "Connessione interrotta",
     "interruptedBody": "La pagina si è fermata a metà caricamento. Ricaricando riprende."
-  }
+  },
+  "copy": "Copia",
+  "copied": "Copiato",
+  "remove": "Rimuovi",
+  "done": "Fatto",
+  "reset": "Ripristina",
+  "dismiss": "Ignora",
+  "loading": "Caricamento"
 }

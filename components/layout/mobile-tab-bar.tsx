@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useFlatPathname, useSearchParams, useTeamSlug } from "@/lib/nav";
 import { useRetapRefresh } from "./scroll-to-top";
@@ -55,6 +56,7 @@ export function MobileTabBar({
   onMore: () => void;
   onNavigate: () => void;
 }) {
+  const t = useTranslations("shell");
   const pathname = useFlatPathname();
   // The tapped tab lights up at once; the route catches up when the page has loaded.
   const [tapped, setTapped] = React.useState<MobileTabId | null>(null);
@@ -98,7 +100,7 @@ export function MobileTabBar({
   return (
     <nav
       ref={navRef}
-      aria-label="Main"
+      aria-label={t("mainNav")}
       className={cn(
         "fixed inset-x-3.5 bottom-[max(12px,env(safe-area-inset-bottom))] isolate z-40 grid h-16 grid-cols-4 gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.18)] max-[359px]:inset-x-2.5 max-[359px]:p-1 md:hidden dark:shadow-[0_12px_32px_rgb(0_0_0/0.7)]",
         keyboard && "hidden",
@@ -117,7 +119,9 @@ export function MobileTabBar({
         const body = (
           <>
             <tab.icon className="size-[22px]" />
-            <span className="max-w-full truncate">{tab.label}</span>
+            <span className="max-w-full truncate">
+              {t(`nav.label.${tab.label}`)}
+            </span>
           </>
         );
         const href = tabHref(tab, active, places);

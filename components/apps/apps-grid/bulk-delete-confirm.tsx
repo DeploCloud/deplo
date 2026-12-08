@@ -1,38 +1,35 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DeleteAppsOption } from "@/components/apps/delete-apps-option";
 import type { ActionResult } from "@/lib/result";
 
-function count(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
+type BulkWords = ReturnType<typeof useTranslations<"overview.bulkDelete">>;
 
 function describeDelete(
+  t: BulkWords,
   appCount: number,
   folderCount: number,
   projectCount: number,
   deleteApps: boolean,
 ): string {
-  const deleteParts: string[] = [];
-  if (appCount)
-    deleteParts.push(
-      `${count(appCount, "app is", "apps are")} permanently deleted, including deployments, domains and env vars.`,
-    );
+  const parts: string[] = [];
+  if (appCount) parts.push(t("apps", { count: appCount }));
   if (folderCount)
-    deleteParts.push(
-      deleteApps
-        ? `${count(folderCount, "folder is", "folders are")} removed with every app inside.`
-        : `${count(folderCount, "folder is", "folders are")} removed - the apps inside move back to the top level.`,
+    parts.push(
+      t(deleteApps ? "foldersWithApps" : "foldersKeepApps", {
+        count: folderCount,
+      }),
     );
   if (projectCount)
-    deleteParts.push(
-      deleteApps
-        ? `${count(projectCount, "project is", "projects are")} removed with every app inside.`
-        : `${count(projectCount, "project is", "projects are")} removed - the apps inside move back to the top level.`,
+    parts.push(
+      t(deleteApps ? "projectsWithApps" : "projectsKeepApps", {
+        count: projectCount,
+      }),
     );
-  deleteParts.push("This can't be undone.");
-  return deleteParts.join(" ");
+  parts.push(t("final"));
+  return parts.join(" ");
 }
 
 export function BulkDeleteConfirm({
@@ -58,19 +55,21 @@ export function BulkDeleteConfirm({
   hasNestedApps: boolean;
   onConfirm: () => Promise<ActionResult<unknown>>;
 }) {
+  const t = useTranslations("overview.bulkDelete");
   return (
     <ConfirmAction
       open={open}
       onOpenChange={onOpenChange}
-      title={`Delete ${selectionCount} item${selectionCount === 1 ? "" : "s"}?`}
+      title={t("title", { count: selectionCount })}
       description={describeDelete(
+        t,
         appCount,
         folderCount,
         projectCount,
         deleteApps,
       )}
-      confirmLabel="Delete selection"
-      successMessage="Selection deleted"
+      confirmLabel={t("confirm")}
+      successMessage={t("deleted")}
       optimistic
       extra={
         hasNestedApps ? (

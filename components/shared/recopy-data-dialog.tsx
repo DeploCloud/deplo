@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Loader2, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -105,6 +106,8 @@ export function RecopyDataDialog({
   id: string;
   name: string;
 }) {
+  const t = useTranslations("shared.recopy");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [source, setSource] = React.useState<Source | null | undefined>(
     undefined,
@@ -148,9 +151,7 @@ export function RecopyDataDialog({
           (s) => s.sourceId === source.sourceId,
         );
         if (!mine)
-          toast.error(
-            `${panel} has nothing left for ${source.sourceName}, so there is nothing to copy.`,
-          );
+          toast.error(t("nothingLeft", { panel, name: source.sourceName }));
         setPlan(mine ?? null);
       })
       .catch((e: Error) => toast.error(e.message))
@@ -180,11 +181,8 @@ export function RecopyDataDialog({
         return;
       }
       const { moved = 0, failed = 0 } = res.data ?? {};
-      if (failed > 0)
-        toast.error(
-          `${failed} volume(s) did not come across. The migration's report says which.`,
-        );
-      else toast.success(`Copied ${moved} volume(s) into ${name}`);
+      if (failed > 0) toast.error(t("failed", { count: failed }));
+      else toast.success(t("copied", { count: moved, name }));
       onOpenChange(false);
       router.refresh();
     })();
@@ -204,16 +202,14 @@ export function RecopyDataDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Copy the data again</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            {source ? (
-              <>
-                <strong>{source.sourceName}</strong> still holds this data.{" "}
-                <strong>Both sides are stopped</strong> while the copy runs.
-              </>
-            ) : (
-              "Where this was imported from."
-            )}
+            {source
+              ? t.rich("description", {
+                  name: source.sourceName,
+                  strong: (c) => <strong>{c}</strong>,
+                })
+              : t("descriptionLoading")}
           </DialogDescription>
         </DialogHeader>
 
@@ -223,15 +219,14 @@ export function RecopyDataDialog({
         >
           {source === null ? (
             <p className="text-sm text-muted-foreground">
-              {name} did not come from a migration, so there is nothing to copy
-              again.
+              {t("notMigrated", { name })}
             </p>
           ) : null}
 
           {source && !plan ? (
             <form className="grid gap-4" onSubmit={readPlan}>
               <div className="space-y-2">
-                <Label htmlFor="recopy-key">{panel} API token</Label>
+                <Label htmlFor="recopy-key">{t("token", { panel })}</Label>
                 <Input
                   id="recopy-key"
                   type="password"
@@ -240,17 +235,16 @@ export function RecopyDataDialog({
                   autoFocus
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Deplo wipes the token when a migration ends, so it needs it
-                  again to read {source.sourceUrl}.
+                  {t("tokenHint", { url: source.sourceUrl })}
                 </p>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
-                  Cancel
+                  {tc("cancel")}
                 </Button>
                 <Button type="submit" disabled={!apiKey.trim() || loading}>
                   {loading ? <Loader2 className="size-4 animate-spin" /> : null}
-                  Continue
+                  {tc("continue")}
                 </Button>
               </DialogFooter>
             </form>
@@ -261,8 +255,7 @@ export function RecopyDataDialog({
               <div className="space-y-1 text-sm">
                 {plan.volumes.length === 0 ? (
                   <p className="text-muted-foreground">
-                    {panel} says {plan.sourceName} mounts nothing, so there is
-                    nothing to copy.
+                    {t("noVolumes", { panel, name: plan.sourceName })}
                   </p>
                 ) : (
                   plan.volumes.map((v) => (
@@ -281,8 +274,7 @@ export function RecopyDataDialog({
               {!plan.sourceReachable && (
                 <p className="flex items-start gap-2 text-sm text-[var(--warning)]">
                   <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-                  Deplo cannot reach the machine this data is on, so the copy
-                  would not start. Check that server under Servers first.
+                  {t("unreachable")}
                 </p>
               )}
               {plan.notes.map((n) => (
@@ -292,7 +284,7 @@ export function RecopyDataDialog({
               ))}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setPlan(null)}>
-                  Back
+                  {tc("back")}
                 </Button>
                 <Button
                   onClick={copy}
@@ -303,7 +295,7 @@ export function RecopyDataDialog({
                   }
                 >
                   {copying ? <Loader2 className="size-4 animate-spin" /> : null}
-                  Copy
+                  {tc("copy")}
                 </Button>
               </DialogFooter>
             </div>

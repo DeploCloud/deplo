@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Bell, Download, Share, SquarePlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -44,6 +45,7 @@ export function PhoneRows({
     onClick?: () => void;
   }) => React.ReactNode;
 }) {
+  const t = useTranslations("shell.phone");
   const install = useInstallState();
   const [iosOpen, setIosOpen] = React.useState(false);
   return (
@@ -51,8 +53,8 @@ export function PhoneRows({
       {(install === "prompt" || install === "ios") && (
         <Row
           icon={Download}
-          title="Install Deplo"
-          sub="Open it from your home screen, like an app"
+          title={t("install")}
+          sub={t("installHint")}
           onClick={() =>
             install === "prompt" ? void promptInstall() : setIosOpen(true)
           }
@@ -73,6 +75,7 @@ function PushRow({
   canManageAlerts: boolean;
   Row: Parameters<typeof PhoneRows>[0]["Row"];
 }) {
+  const t = useTranslations("shell.phone");
   const storeKey = `deplo.push.${team.id}`;
   const [info, setInfo] = React.useState<{ channel: Channel; key: string }>();
   const [on, setOn] = React.useState(false);
@@ -130,7 +133,7 @@ function PushRow({
         }
         localStorage.setItem(storeKey, endpoint);
         setOn(true);
-        toast.success(`Alerts for ${team.name} will reach this phone`);
+        toast.success(t("alertsOn", { team: team.name }));
       } else {
         const reg = await navigator.serviceWorker.getRegistration();
         const sub = await reg?.pushManager.getSubscription();
@@ -149,19 +152,19 @@ function PushRow({
     }
   }
 
-  let sub = `For ${team.name}`;
+  let sub = t("forTeam", { team: team.name });
   let usable = Boolean(info) && supported;
   if (!supported) {
     sub =
       typeof window !== "undefined" && isIos() && !isInstalled()
-        ? "Install Deplo first to get alerts here"
-        : "This browser cannot show alerts";
+        ? t("installFirst")
+        : t("unsupported");
   } else if (info && info.channel !== "ON" && !on) {
     if (!canManageAlerts) {
-      sub = "Ask an admin to turn on phone alerts";
+      sub = t("askAdmin");
       usable = false;
     } else if (info.channel === "OFF") {
-      sub = "Turned off in Notifications settings";
+      sub = t("turnedOff");
       usable = false;
     }
   }
@@ -169,14 +172,14 @@ function PushRow({
   return (
     <Row
       icon={Bell}
-      title="Notifications on this phone"
+      title={t("notifications")}
       sub={sub}
       trail={
         <Switch
           checked={on}
           disabled={!usable || busy}
           onCheckedChange={(v) => void toggle(v)}
-          aria-label="Notifications on this phone"
+          aria-label={t("notifications")}
         />
       }
     />
@@ -190,30 +193,37 @@ function IosInstallDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("shell.phone");
+  const tc = useTranslations("common");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Install Deplo</DialogTitle>
+          <DialogTitle>{t("install")}</DialogTitle>
           <DialogDescription>
-            It opens full screen, and{" "}
-            <strong>alerts can reach this phone</strong>.
+            {t.rich("iosDescription", {
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         <ol className="flex flex-col gap-3 text-[15px]">
           <Step n={1}>
-            Tap <Share className="inline size-[18px] align-[-3px]" /> Share in
-            Safari&apos;s toolbar
+            {t.rich("iosShare", {
+              icon: () => <Share className="inline size-[18px] align-[-3px]" />,
+            })}
           </Step>
           <Step n={2}>
-            Tap <SquarePlus className="inline size-[18px] align-[-3px]" /> Add
-            to Home Screen
+            {t.rich("iosAdd", {
+              icon: () => (
+                <SquarePlus className="inline size-[18px] align-[-3px]" />
+              ),
+            })}
           </Step>
-          <Step n={3}>Tap Add, then open Deplo from your home screen</Step>
+          <Step n={3}>{t("iosOpen")}</Step>
         </ol>
         <DialogFooter>
           <DialogClose asChild>
-            <Button>Done</Button>
+            <Button>{tc("done")}</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

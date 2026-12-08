@@ -1,13 +1,20 @@
 import { ArrowLeft } from "lucide-react";
 import type { ComponentType } from "react";
 
+import type { Messages } from "@/lib/i18n/catalog";
 import type { DatabaseType } from "@/lib/types/database";
 
+// Keys into shell.nav: the sidebar, the phone menus and the palette translate them.
+type Words = Messages["shell"]["nav"];
+export type NavLabel = keyof Words["label"];
+export type NavTip = keyof Words["tip"];
+export type NavSectionTitle = keyof Words["section"];
+
 export interface NavItem {
-  label: string;
+  label: NavLabel;
   href: string;
   icon: ComponentType<{ className?: string }>;
-  tooltip: string;
+  tooltip: NavTip;
   exact?: boolean;
   mark?:
     | { kind: "app"; logo: string | null }
@@ -18,7 +25,7 @@ export interface NavItem {
   requires?: string;
   requiresAny?: string[];
   requiresAdmin?: boolean;
-  disabledReason?: string;
+  disabledReason?: keyof Words["disabled"];
 }
 
 export function canSee(
@@ -35,7 +42,7 @@ export function canSee(
 
 export interface NavSection {
   /** Names the group in the command palette; the sidebar draws a line instead. */
-  title?: string;
+  title?: NavSectionTitle;
   items: NavItem[];
   iconless?: boolean;
   /** A lone "Back to …" link: the section after it needs no divider. */
@@ -43,9 +50,9 @@ export interface NavSection {
 }
 
 export function backSection(
-  label: string,
+  label: NavLabel,
   href: string,
-  tooltip: string,
+  tooltip: NavTip,
   back = false,
 ): NavSection {
   return {

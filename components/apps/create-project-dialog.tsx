@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +26,8 @@ export function CreateProjectDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const t = useTranslations("overview.createProject");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [name, setName] = React.useState("");
@@ -43,7 +46,7 @@ export function CreateProjectDialog({
         { name: name.trim(), color },
       );
       if (res.ok) {
-        toast.success("Project created");
+        toast.success(t("created"));
         onOpenChange(false);
         setName("");
         setColor(null);
@@ -67,21 +70,21 @@ export function CreateProjectDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New project</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            An advanced folder: <strong>each environment</strong> holds its own
-            apps and shared variables. <DocsLink topic="projects.overview" />
+            {t.rich("description", { strong: (c) => <strong>{c}</strong> })}{" "}
+            <DocsLink topic="projects.overview" />
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="new-project-name">Project name</Label>
+              <Label htmlFor="new-project-name">{t("name")}</Label>
               <Input
                 id="new-project-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Acme Platform"
+                placeholder={t("namePlaceholder")}
                 autoFocus
               />
             </div>
@@ -97,10 +100,10 @@ export function CreateProjectDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !name.trim()}>
-              {pending ? "Creating…" : "Create project"}
+              {pending ? t("creating") : t("create")}
             </Button>
           </DialogFooter>
         </form>

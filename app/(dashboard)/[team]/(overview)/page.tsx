@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { cn } from "@/lib/utils";
 import Link from "@/components/ui/link";
@@ -120,8 +121,8 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     networkSweepFailures(),
   ]);
   const canManageOrder = isAdmin || canManageTeam;
-  const noCreateAppsNote =
-    "You don't have permission to create apps. Ask a team admin for the “Create apps” permission.";
+  const t = await getTranslations("overview.page");
+  const noCreateAppsNote = t("noCreateApps");
   const canManageAllFolders = canManageOrder;
 
   // Like a search, the security filter flattens the grid to the apps it names.
@@ -278,13 +279,13 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm lg:text-sm">
-                Recent activity
+                {t("recentActivity")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {activity.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  No recent activity.
+                  {t("noActivity")}
                 </p>
               )}
               <ActivityTimeline
@@ -305,7 +306,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                 )}
               />
               <Button variant="outline" size="sm" className="w-full" asChild>
-                <Link href="/activity">View all activity</Link>
+                <Link href="/activity">{t("viewAllActivity")}</Link>
               </Button>
             </CardContent>
           </Card>
@@ -313,7 +314,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
 
         <div className="order-1 space-y-5">
           <PageHeader
-            title="Overview"
+            title={t("title")}
             actions={
               <AddNewMenu
                 canCreateApp={canDeploy}
@@ -368,15 +369,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
             query || needsSecurity ? (
               <EmptyState
                 graphic={query ? <NoAppsMatchArt /> : <NoSecurityUpdatesArt />}
-                title={
-                  query
-                    ? "No apps match your search"
-                    : "No app needs a security update"
-                }
+                title={query ? t("noMatch") : t("noSecurityUpdate")}
                 description={
-                  query
-                    ? "Try a different search, or clear it to see everything."
-                    : "Everything Deplo checked is up to date."
+                  query ? t("noMatchHint") : t("noSecurityUpdateHint")
                 }
               />
             ) : openFolder ? (
@@ -386,11 +381,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                 </div>
                 <EmptyState
                   graphic={<FolderEmptyArt />}
-                  title="This folder is empty"
+                  title={t("folderEmpty")}
                   description={
-                    canDeploy
-                      ? "Create an app here, drag apps onto this folder from the Overview, or use an app’s “Move to folder” menu."
-                      : noCreateAppsNote
+                    canDeploy ? t("folderEmptyHint") : noCreateAppsNote
                   }
                   action={
                     <div className="flex gap-2">
@@ -398,13 +391,13 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                         <Button asChild>
                           <Link href={newAppHref(placement)}>
                             <Plus className="size-4" />
-                            New app
+                            {t("newApp")}
                           </Link>
                         </Button>
                       )}
                       <Button asChild variant="outline">
                         <Link href={view === "list" ? "/?view=list" : "/"}>
-                          Back to overview
+                          {t("backToOverview")}
                         </Link>
                       </Button>
                     </div>
@@ -419,14 +412,10 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                 <EmptyState
                   graphic={selectedEnv ? <EnvNoAppsArt /> : <ProjectEmptyArt />}
                   title={
-                    selectedEnv
-                      ? "No apps in this environment"
-                      : "This project is empty"
+                    selectedEnv ? t("environmentEmpty") : t("projectEmpty")
                   }
                   description={
-                    canDeploy
-                      ? "Create an app here, drag apps onto this project from the Overview, or use an app’s “Move to folder” menu."
-                      : noCreateAppsNote
+                    canDeploy ? t("projectEmptyHint") : noCreateAppsNote
                   }
                   action={
                     <div className="flex gap-2">
@@ -434,13 +423,13 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                         <Button asChild>
                           <Link href={newAppHref(placement)}>
                             <Plus className="size-4" />
-                            New app
+                            {t("newApp")}
                           </Link>
                         </Button>
                       )}
                       <Button asChild variant="outline">
                         <Link href={view === "list" ? "/?view=list" : "/"}>
-                          Back to overview
+                          {t("backToOverview")}
                         </Link>
                       </Button>
                     </div>
@@ -452,13 +441,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                 {newRepos(cn(gridClass(view), "empty:hidden"))}
                 <EmptyState
                   graphic={<FirstAppArt />}
-                  title="No apps yet"
+                  title={t("noApps")}
                   docs="deploy.sources"
-                  description={
-                    canDeploy
-                      ? "Import a Git repository or start from a template to deploy your first app."
-                      : noCreateAppsNote
-                  }
+                  description={canDeploy ? t("noAppsHint") : noCreateAppsNote}
                   action={
                     canDeploy || isAdmin ? (
                       <div className="flex flex-col items-center gap-4">
@@ -467,12 +452,12 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                             <Button asChild>
                               <Link href={newAppHref(placement)}>
                                 <Plus className="size-4" />
-                                New app
+                                {t("newApp")}
                               </Link>
                             </Button>
                             <Button asChild variant="outline">
                               <Link href={templatesHref(placement)}>
-                                Browse Templates
+                                {t("browseTemplates")}
                                 <ArrowUpRight className="size-4" />
                               </Link>
                             </Button>
@@ -483,7 +468,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                             href="/settings/deplo?tab=migrations"
                             className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
                           >
-                            Moving from another platform? Bring your apps here
+                            {t("migrate")}
                           </Link>
                         )}
                       </div>

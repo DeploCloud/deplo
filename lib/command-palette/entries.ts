@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { createTranslator } from "next-intl";
 import {
   Cable,
   Fingerprint,
@@ -25,6 +26,7 @@ import type {
 } from "@/components/layout/nav-config/nav-item";
 import { SETTINGS_NAV } from "@/components/layout/nav-config/settings-nav";
 import { CAPABILITY_META } from "@/lib/capabilities";
+import type { Messages } from "@/lib/i18n/catalog";
 import { foldQuery } from "@/lib/match-query";
 import { newAppHref } from "@/lib/overview-links";
 import { withTeam } from "@/lib/team-path";
@@ -40,6 +42,11 @@ export type EntryOwner =
     }
   | { kind: "database"; name: string; logo: string | null; type: DatabaseType };
 
+// shell, from useTranslations or getTranslations: nav labels and the palette's own rows.
+export type PaletteWords = ReturnType<
+  typeof createTranslator<Messages, "shell">
+>;
+
 export interface Entry {
   id: string;
   label: string;
@@ -47,6 +54,8 @@ export interface Entry {
   keywords?: string;
   icon: ComponentType<{ className?: string }>;
   group: string;
+  // Listed after the pages when an App's rows are ranked.
+  settings?: boolean;
   href: string;
   owner?: EntryOwner;
   ownerSearch?: string[];
@@ -57,6 +66,7 @@ export interface Entry {
 }
 
 function fromSections(
+  t: PaletteWords,
   sections: NavSection[],
   group: (section: NavSection) => string,
   idPrefix = "nav",
@@ -66,7 +76,7 @@ function fromSections(
     .flatMap((section) =>
       section.items
         .filter((item) => !item.back && !item.disabledReason)
-        .map((item) => toEntry(item, group(section), idPrefix)),
+        .map((item) => toEntry(t, item, group(section), idPrefix)),
     );
 }
 
@@ -113,11 +123,16 @@ function keywordsFor(href: string): string | undefined {
   return tab ? EXTRA_KEYWORDS_BY_TAB[tab[1]!] : undefined;
 }
 
-function toEntry(item: NavItem, group: string, idPrefix: string): Entry {
+function toEntry(
+  t: PaletteWords,
+  item: NavItem,
+  group: string,
+  idPrefix: string,
+): Entry {
   return {
     id: `${idPrefix}:${item.href}`,
-    label: item.label,
-    hint: item.tooltip,
+    label: t(`nav.label.${item.label}`),
+    hint: t(`nav.tip.${item.tooltip}`),
     keywords: keywordsFor(item.href),
     icon: item.icon,
     group,
@@ -128,83 +143,88 @@ function toEntry(item: NavItem, group: string, idPrefix: string): Entry {
   };
 }
 
-const SETTINGS_EXTRAS: Entry[] = [
+// The palette's own rows; their words are in shell.palette.extras.
+const SETTINGS_EXTRAS = [
   {
     id: "setting:password",
     keywords: "password credentials sign in",
-    label: "Change password",
-    hint: "Account security",
+    key: "password",
+    hint: "accountSecurity",
     icon: KeyRound,
-    group: "Settings",
     href: "/settings/security",
   },
   {
     id: "setting:2fa",
     keywords: "2fa totp otp mfa authenticator",
-    label: "Two-factor authentication",
-    hint: "Account security",
+    key: "twoFactor",
+    hint: "accountSecurity",
     icon: ShieldCheck,
-    group: "Settings",
     href: "/settings/security",
   },
   {
     id: "setting:passkeys",
     keywords: "passkey webauthn fido security key",
-    label: "Passkeys",
-    hint: "Account security",
+    key: "passkeys",
+    hint: "accountSecurity",
     icon: Fingerprint,
-    group: "Settings",
     href: "/settings/security",
   },
   {
     id: "setting:picture",
     keywords: "avatar photo profile",
-    label: "Profile picture",
-    hint: "Your account",
+    key: "picture",
+    hint: "yourAccount",
     icon: SlidersHorizontal,
-    group: "Settings",
     href: "/settings/account",
   },
   {
     id: "setting:migrations",
     keywords: "import migrate move another panel",
-    label: "Migrations",
-    hint: "Deplo",
+    key: "migrations",
+    hint: "instance",
     icon: Cable,
-    group: "Settings",
     href: "/settings/deplo?tab=migrations",
     requiresAdmin: true,
   },
   {
     id: "setting:about",
     keywords: "version commit licenses open source third party",
-    label: "About Deplo",
-    hint: "Deplo",
+    key: "about",
+    hint: "instance",
     icon: Info,
-    group: "Settings",
     href: "/settings/deplo?view=about",
     requiresAdmin: true,
   },
-];
+] as const;
 
-const NEW_APP: Entry = {
-  id: "page:new-app",
-  label: "New app",
-  keywords: "create add deploy",
-  icon: Plus,
-  group: "Navigation",
-  href: newAppHref(),
-  requires: "create_apps",
-};
-
-export function staticEntries(): Entry[] {
+export function staticEntries(t: PaletteWords): Entry[] {
+  const settings = t("nav.group.settings");
   return [
-    ...fromSections(NAV, (s) => s.title ?? "Navigation"),
-    ...fromSections(SETTINGS_NAV, (s) =>
-      s.title ? `Settings · ${s.title}` : "Settings",
+    ...fromSections(t, NAV, (s) =>
+      s.title ? t(`nav.section.${s.title}`) : t("nav.group.navigation"),
     ),
-    ...SETTINGS_EXTRAS,
-    NEW_APP,
+    ...fromSections(t, SETTINGS_NAV, (s) =>
+      s.title
+        ? t("nav.group.settingsSection", {
+            section: t(`nav.section.${s.title}`),
+          })
+        : settings,
+    ),
+    ...SETTINGS_EXTRAS.map(({ key, hint, ...row }) => ({
+      ...row,
+      label: t(`palette.extras.${key}`, { product: "Deplo" }),
+      hint: t(`palette.extras.${hint}`),
+      group: settings,
+    })),
+    {
+      id: "page:new-app",
+      label: t("palette.extras.newApp"),
+      keywords: "create add deploy",
+      icon: Plus,
+      group: t("nav.group.navigation"),
+      href: newAppHref(),
+      requires: "create_apps",
+    },
   ];
 }
 
@@ -216,17 +236,27 @@ export function teamPageEntries(
     avatarUrl?: string | null;
   }[],
   activeTeamId: string,
+  t: PaletteWords,
 ): Entry[] {
-  const team = SETTINGS_NAV.find((s) => s.title === "Team");
+  const team = SETTINGS_NAV.find((s) => s.title === "team");
   if (!team) return [];
   return teams
-    .filter((t) => t.id !== activeTeamId)
-    .flatMap((t) =>
-      fromSections([team], () => "Settings", `team:${t.id}`).map((entry) => ({
+    .filter((other) => other.id !== activeTeamId)
+    .flatMap((other) =>
+      fromSections(
+        t,
+        [team],
+        () => t("nav.group.settings"),
+        `team:${other.id}`,
+      ).map((entry) => ({
         ...entry,
-        href: withTeam(entry.href, t.slug),
-        hint: t.name,
-        team: { id: t.id, name: t.name, avatarUrl: t.avatarUrl ?? null },
+        href: withTeam(entry.href, other.slug),
+        hint: other.name,
+        team: {
+          id: other.id,
+          name: other.name,
+          avatarUrl: other.avatarUrl ?? null,
+        },
       })),
     );
 }
@@ -248,27 +278,52 @@ export const PALETTE_DB_FLAGS = {
   cronsEnabled: false,
 };
 
+const asSettings = (rows: Entry[]): Entry[] =>
+  rows.map((row) => ({ ...row, settings: true }));
+
 export function appPageEntries(
   slug: string,
+  t: PaletteWords,
   flags: AppNavFlags = PALETTE_APP_FLAGS,
 ): Entry[] {
   return byDestination([
-    ...fromSections(appNav(slug, flags), () => "Pages", `app:${slug}`),
     ...fromSections(
-      appSettingsNav(slug, flags.isGithubApp),
-      () => "Settings",
+      t,
+      appNav(slug, flags),
+      () => t("nav.group.pages"),
       `app:${slug}`,
+    ),
+    ...asSettings(
+      fromSections(
+        t,
+        appSettingsNav(slug, flags.isGithubApp),
+        () => t("nav.group.settings"),
+        `app:${slug}`,
+      ),
     ),
   ]);
 }
 
 export function dbPageEntries(
   id: string,
+  t: PaletteWords,
   flags: typeof PALETTE_DB_FLAGS = PALETTE_DB_FLAGS,
 ): Entry[] {
   return byDestination([
-    ...fromSections(databaseNav(id, flags), () => "Pages", `db:${id}`),
-    ...fromSections(databaseSettingsNav(id), () => "Settings", `db:${id}`),
+    ...fromSections(
+      t,
+      databaseNav(id, flags),
+      () => t("nav.group.pages"),
+      `db:${id}`,
+    ),
+    ...asSettings(
+      fromSections(
+        t,
+        databaseSettingsNav(id),
+        () => t("nav.group.settings"),
+        `db:${id}`,
+      ),
+    ),
   ]);
 }
 
@@ -290,6 +345,7 @@ export interface KnownDatabase {
 export function ownedPageEntries(
   apps: KnownApp[],
   databases: KnownDatabase[],
+  t: PaletteWords,
 ): Entry[] {
   const out: Entry[] = [];
   for (const app of apps) {
@@ -308,7 +364,7 @@ export function ownedPageEntries(
       consoleEnabled: app.features?.console ?? false,
     };
     const ownerSearch = [app.name, app.slug].map(foldQuery).filter(Boolean);
-    for (const page of appPageEntries(app.slug, flags)) {
+    for (const page of appPageEntries(app.slug, t, flags)) {
       out.push({
         ...page,
         id: `owned:${app.id}:${page.id}`,
@@ -325,7 +381,7 @@ export function ownedPageEntries(
       type: db.type as DatabaseType,
     };
     const ownerSearch = [foldQuery(db.name)].filter(Boolean);
-    for (const page of dbPageEntries(db.id)) {
+    for (const page of dbPageEntries(db.id, t)) {
       out.push({
         ...page,
         id: `owned:${db.id}:${page.id}`,
@@ -376,9 +432,7 @@ export function matchOwnedPages(
     if (covered && namesPage) out.push(entry);
   }
   return out
-    .sort(
-      (a, b) => Number(a.group === "Settings") - Number(b.group === "Settings"),
-    )
+    .sort((a, b) => Number(a.settings ?? false) - Number(b.settings ?? false))
     .slice(0, limit);
 }
 

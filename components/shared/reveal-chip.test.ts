@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { RevealChip } from "./reveal-chip";
 
 const render = (props: Parameters<typeof RevealChip>[0]) =>
-  renderToStaticMarkup(createElement(RevealChip, props));
+  renderToStaticMarkup(withIntl(createElement(RevealChip, props)));
 
 test("a readable value carries a Copy button at the end of its field", () => {
   const html = render({

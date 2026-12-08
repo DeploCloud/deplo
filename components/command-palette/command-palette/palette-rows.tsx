@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Box } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { CommandItem } from "@/components/ui/command";
 import { AppLogo } from "@/components/shared/project-logo";
@@ -29,6 +30,7 @@ export function EntryRow({
   entry: Entry;
   onChoose: (entry: Entry) => void | Promise<void>;
 }) {
+  const t = useTranslations("shell.nav.group");
   const { owner, team } = entry;
   return (
     <CommandItem value={entry.id} onSelect={() => void onChoose(entry)}>
@@ -44,7 +46,7 @@ export function EntryRow({
       <span className="truncate">
         {owner && (
           <span className="text-muted-foreground">
-            {owner.name} /{entry.group === "Settings" ? " Settings /" : ""}{" "}
+            {owner.name} /{entry.settings ? ` ${t("settings")} /` : ""}{" "}
           </span>
         )}
         {entry.label}

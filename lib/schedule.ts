@@ -1,4 +1,7 @@
+import type { createTranslator } from "next-intl";
+
 import { expandCronMacro, parseCron } from "./backups/cron";
+import type { Messages } from "./i18n/catalog";
 
 export { nextCronRun, parseCron } from "./backups/cron";
 
@@ -34,43 +37,76 @@ const FIXED_CRON: Record<FixedMode, string> = {
 
 export interface ScheduleOption {
   mode: Exclude<ScheduleMode, "custom">;
+  // Its copy in shared.schedule.modes; `label` stays for the backup name until storage reads them too.
+  key: keyof Messages["shared"]["schedule"]["modes"];
   label: string;
-  group: "Minutes" | "Hours" | "Days and longer";
+  group: "minutes" | "hours" | "days";
 }
 
+// shared.schedule, from useTranslations or getTranslations.
+export type ScheduleWords = ReturnType<
+  typeof createTranslator<Messages, "shared.schedule">
+>;
+
 export const SCHEDULE_OPTIONS: readonly ScheduleOption[] = [
-  { mode: "every-minute", label: "Every minute", group: "Minutes" },
-  { mode: "every-5-minutes", label: "Every 5 minutes", group: "Minutes" },
-  { mode: "every-15-minutes", label: "Every 15 minutes", group: "Minutes" },
-  { mode: "every-30-minutes", label: "Every 30 minutes", group: "Minutes" },
-  { mode: "hourly", label: "Every hour", group: "Hours" },
-  { mode: "every-2-hours", label: "Every 2 hours", group: "Hours" },
-  { mode: "every-6-hours", label: "Every 6 hours", group: "Hours" },
-  { mode: "every-12-hours", label: "Every 12 hours", group: "Hours" },
-  { mode: "daily", label: "Every day", group: "Days and longer" },
-  { mode: "weekly", label: "Every week", group: "Days and longer" },
-  { mode: "monthly", label: "Every month", group: "Days and longer" },
+  {
+    mode: "every-minute",
+    key: "everyMinute",
+    label: "Every minute",
+    group: "minutes",
+  },
+  {
+    mode: "every-5-minutes",
+    key: "every5Minutes",
+    label: "Every 5 minutes",
+    group: "minutes",
+  },
+  {
+    mode: "every-15-minutes",
+    key: "every15Minutes",
+    label: "Every 15 minutes",
+    group: "minutes",
+  },
+  {
+    mode: "every-30-minutes",
+    key: "every30Minutes",
+    label: "Every 30 minutes",
+    group: "minutes",
+  },
+  { mode: "hourly", key: "hourly", label: "Every hour", group: "hours" },
+  {
+    mode: "every-2-hours",
+    key: "every2Hours",
+    label: "Every 2 hours",
+    group: "hours",
+  },
+  {
+    mode: "every-6-hours",
+    key: "every6Hours",
+    label: "Every 6 hours",
+    group: "hours",
+  },
+  {
+    mode: "every-12-hours",
+    key: "every12Hours",
+    label: "Every 12 hours",
+    group: "hours",
+  },
+  { mode: "daily", key: "daily", label: "Every day", group: "days" },
+  { mode: "weekly", key: "weekly", label: "Every week", group: "days" },
+  { mode: "monthly", key: "monthly", label: "Every month", group: "days" },
 ];
 
-export const WEEKDAY_LABELS: readonly string[] = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
-
-const WEEKDAY_SHORT: readonly string[] = [
-  "Sun",
-  "Mon",
-  "Tue",
-  "Wed",
-  "Thu",
-  "Fri",
-  "Sat",
-];
+// Sunday first, as cron counts them; the names are in shared.schedule.weekdays.
+export const WEEKDAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+] as const;
 
 export const MAX_MONTH_DAY = 28;
 
@@ -166,25 +202,11 @@ export function partsFromCron(cron: string): ScheduleParts | null {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function ordinal(day: number): string {
-  const rest = day % 100;
-  if (rest >= 11 && rest <= 13) return `${day}th`;
-  switch (day % 10) {
-    case 1:
-      return `${day}st`;
-    case 2:
-      return `${day}nd`;
-    case 3:
-      return `${day}rd`;
-    default:
-      return `${day}th`;
-  }
-}
-
-const FIXED_LABELS = new Map(SCHEDULE_OPTIONS.map((o) => [o.mode, o.label]));
+const FIXED_KEYS = new Map(SCHEDULE_OPTIONS.map((o) => [o.mode, o.key]));
 
 export function describeCron(
   cron: string,
+  t: ScheduleWords,
   opts?: { compact?: boolean; timeZone?: string },
 ): string | null {
   const parts = partsFromCron(cron);
@@ -193,19 +215,24 @@ export function describeCron(
   const compact = opts?.compact === true;
   switch (parts.mode) {
     case "daily":
-      return compact ? `Daily, ${at}` : `Every day at ${at}`;
-    case "weekly":
+      return t(compact ? "phrase.dailyCompact" : "phrase.daily", { at });
+    case "weekly": {
+      const day = WEEKDAYS[parts.weekday];
       return compact
-        ? `Weekly, ${WEEKDAY_SHORT[parts.weekday]} ${at}`
-        : `Every week on ${WEEKDAY_LABELS[parts.weekday]} at ${at}`;
+        ? t("phrase.weeklyCompact", { at, weekday: t(`weekdaysShort.${day}`) })
+        : t("phrase.weekly", { at, weekday: t(`weekdays.${day}`) });
+    }
     case "monthly":
-      return compact
-        ? `Monthly, ${ordinal(parts.day)} ${at}`
-        : `Every month on the ${ordinal(parts.day)} at ${at}`;
+      return t(compact ? "phrase.monthlyCompact" : "phrase.monthly", {
+        at,
+        day: parts.day,
+      });
     case "custom":
       return null;
-    default:
-      return FIXED_LABELS.get(parts.mode) ?? null;
+    default: {
+      const key = FIXED_KEYS.get(parts.mode);
+      return key ? t(`modes.${key}`) : null;
+    }
   }
 }
 

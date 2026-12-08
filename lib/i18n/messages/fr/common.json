@@ -62,5 +62,12 @@
     "staleBody": "Cet onglet utilise encore la version précédente. Rechargez pour obtenir la nouvelle.",
     "interruptedTitle": "Connexion interrompue",
     "interruptedBody": "Le chargement de la page s'est arrêté en cours de route. Rechargez pour le reprendre."
-  }
+  },
+  "copy": "Copier",
+  "copied": "Copié",
+  "remove": "Retirer",
+  "done": "Terminé",
+  "reset": "Réinitialiser",
+  "dismiss": "Masquer",
+  "loading": "Chargement"
 }

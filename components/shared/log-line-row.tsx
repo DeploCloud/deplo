@@ -1,4 +1,5 @@
 import { FileSearch } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { parseAnsi } from "@/lib/ansi";
 import {
@@ -109,12 +110,11 @@ export function LogLines({
 
 // Covers the pane, so the message sits in its middle at any pane height.
 export function LogLinesNoMatch() {
+  const t = useTranslations("shared");
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
       <FileSearch className="size-5 text-zinc-500" />
-      <p className="text-[11px] text-zinc-500">
-        No log lines match your filters.
-      </p>
+      <p className="text-[11px] text-zinc-500">{t("noLogMatch")}</p>
     </div>
   );
 }

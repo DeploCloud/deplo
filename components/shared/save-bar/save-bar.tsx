@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Check, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
@@ -48,6 +49,7 @@ const ApiContext = React.createContext<Api | null>(null);
 const StateContext = React.createContext<State | null>(null);
 
 export function SaveBarProvider({ children }: { children: React.ReactNode }) {
+  const tc = useTranslations("common");
   const router = useRouter();
   const fns = React.useRef(new Map<string, SectionFns>());
   const [flags, setFlags] = React.useState<Record<string, SectionFlags>>({});
@@ -82,7 +84,7 @@ export function SaveBarProvider({ children }: { children: React.ReactNode }) {
     const sections = dirtyIds.flatMap((id) => fns.current.get(id) ?? []);
     setPhase("saving");
     void saveSections(sections, (e) =>
-      toast.error(e instanceof Error ? e.message : "Something went wrong"),
+      toast.error(e instanceof Error ? e.message : tc("pageError.title")),
     ).then(({ saved, failed }) => {
       if (saved > 0) startTransition(() => router.refresh());
       setPhase(failed > 0 ? "idle" : "saved");
@@ -246,11 +248,12 @@ export function useConfirmGate() {
 }
 
 export function ChangedDot({ show }: { show: boolean }) {
+  const t = useTranslations("shared.saveBar");
   if (!show) return null;
   return (
     <span
       role="img"
-      aria-label="Unsaved"
+      aria-label={t("unsaved")}
       className="inline-block size-2 shrink-0 rounded-full bg-warning"
     />
   );
@@ -262,6 +265,8 @@ const notMac = () => false;
 
 /** The pill itself, mounted once by the shell under the page. */
 export function SaveBar() {
+  const t = useTranslations("shared.saveBar");
+  const tc = useTranslations("common");
   const s = React.useContext(StateContext);
   const mac = React.useSyncExternalStore(noSubscription, readIsMac, notMac);
   const visible = !!s && (s.count > 0 || s.phase !== "idle");
@@ -300,7 +305,7 @@ export function SaveBar() {
       <div
         key={s.shake}
         role="toolbar"
-        aria-label="Unsaved changes"
+        aria-label={t("toolbar")}
         className={cn(
           "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-4 shadow-lg",
           s.shake > 0
@@ -315,7 +320,7 @@ export function SaveBar() {
             className="flex h-8 items-center gap-2 text-sm font-medium whitespace-nowrap max-md:h-11"
           >
             <Check className="size-4 text-success" />
-            Saved
+            {t("saved")}
           </span>
         ) : (
           <>
@@ -326,9 +331,7 @@ export function SaveBar() {
                 className="flex cursor-pointer items-center gap-2 text-sm font-medium whitespace-nowrap text-destructive"
               >
                 <span className="size-2 rounded-full bg-destructive" />
-                {s.problems === 1
-                  ? "1 field needs fixing"
-                  : `${s.problems} fields need fixing`}
+                {t("problems", { count: s.problems })}
               </button>
             ) : (
               <span
@@ -336,9 +339,7 @@ export function SaveBar() {
                 className="flex items-center gap-2 text-sm font-medium whitespace-nowrap"
               >
                 <span className="size-2 rounded-full bg-warning" />
-                {s.count === 1
-                  ? "1 unsaved change"
-                  : `${s.count} unsaved changes`}
+                {t("changes", { count: s.count })}
               </span>
             )}
             <span className="mx-1.5 h-5 w-px bg-border" />
@@ -349,7 +350,7 @@ export function SaveBar() {
               disabled={saving}
               onClick={s.discardAll}
             >
-              Discard
+              {t("discard")}
             </Button>
             <Button
               size="sm"
@@ -359,7 +360,7 @@ export function SaveBar() {
               aria-keyshortcuts="Meta+S Control+S"
             >
               {saving && <Loader2 className="animate-spin" />}
-              {saving ? "Saving" : "Save"}
+              {saving ? t("saving") : tc("save")}
               <kbd className="font-sans text-[11px] opacity-60 max-md:hidden">
                 {mac ? "⌘S" : "Ctrl S"}
               </kbd>

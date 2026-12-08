@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
@@ -101,6 +102,9 @@ export function FolderCard({
   onDeleted?: () => void;
   onRestored?: () => void;
 }) {
+  const t = useTranslations("overview.folderCard");
+  const tc = useTranslations("common");
+  const tk = useTranslations("overview.card");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -111,7 +115,7 @@ export function FolderCard({
     folder.id,
     folder.name,
     `mutation($id: ID!, $name: String!) { renameFolder(id: $id, name: $name) }`,
-    "Folder renamed",
+    t("renamed"),
   );
   const [shownColor, applyColor] = useOptimisticValue<string | null>(
     folder.color ?? null,
@@ -129,10 +133,9 @@ export function FolderCard({
   const count = folder.appCount;
   const subCount = folder.subfolderCount ?? 0;
   const countLabel =
-    `${count} ${count === 1 ? "app" : "apps"}` +
-    (subCount > 0
-      ? ` · ${subCount} ${subCount === 1 ? "folder" : "folders"}`
-      : "");
+    subCount > 0
+      ? t("countWithFolders", { count, folders: subCount })
+      : t("count", { count });
 
   const bulk = useBulkAppActions({
     scope: { folderId: folder.id },
@@ -167,7 +170,7 @@ export function FolderCard({
           `mutation($id: ID!, $color: String) { setFolderColor(id: $id, color: $color) }`,
           { id: folder.id, color: picked },
         ),
-      { success: "Folder colour updated" },
+      { success: t("colourUpdated") },
     );
   }
 
@@ -178,7 +181,7 @@ export function FolderCard({
         { id: folder.id, parentId },
       );
       if (res.ok) {
-        toast.success(parentId ? "Folder moved" : "Moved to top level");
+        toast.success(parentId ? t("moved") : t("movedToTop"));
         router.refresh();
       } else toast.error(res.error);
     });
@@ -186,24 +189,24 @@ export function FolderCard({
 
   const menu = (K: MenuKit) => (
     <>
-      <SimpleTooltip content="Open this folder" side="left">
+      <SimpleTooltip content={t("openTip")} side="left">
         <K.Item asChild>
           <Link href={href} className="cursor-pointer">
             <FolderOpen className="size-4" />
-            Open
+            {tk("open")}
           </Link>
         </K.Item>
       </SimpleTooltip>
       {bulk.items(K)}
       {canManageThisFolder && (
         <>
-          <SimpleTooltip content="Rename this folder" side="left">
+          <SimpleTooltip content={t("renameTip")} side="left">
             <K.Item onSelect={rename.start}>
               <Pencil className="size-4" />
-              Rename
+              {tk("rename")}
             </K.Item>
           </SimpleTooltip>
-          <SimpleTooltip content="Change this folder's colour" side="left">
+          <SimpleTooltip content={t("colourTip")} side="left">
             <K.Item
               onSelect={() => {
                 setDraftColor(folder.color ?? null);
@@ -211,7 +214,7 @@ export function FolderCard({
               }}
             >
               <Palette className="size-4" />
-              Change colour
+              {tk("changeColour")}
             </K.Item>
           </SimpleTooltip>
           {folders &&
@@ -221,20 +224,20 @@ export function FolderCard({
                 Sub={K.Sub}
                 SubTrigger={K.SubTrigger}
                 SubContent={K.SubContent}
-                content="Nest this folder inside another folder, or move it back to the top level"
+                content={t("moveTip")}
                 subContentClassName="max-h-72 overflow-y-auto"
                 trigger={
                   <>
                     <FolderInput className="size-4" />
-                    Move to folder
+                    {t("moveToFolder")}
                   </>
                 }
               >
                 {folder.parentId != null && (
                   <>
-                    <SimpleTooltip content="Move to the top level" side="left">
+                    <SimpleTooltip content={t("topLevelTip")} side="left">
                       <K.Item onSelect={() => moveTo(null)} disabled={pending}>
-                        Top level
+                        {t("topLevel")}
                       </K.Item>
                     </SimpleTooltip>
                     {folders.some((f) => f.id !== folder.id) && <K.Separator />}
@@ -245,7 +248,7 @@ export function FolderCard({
                   .map((f) => (
                     <SimpleTooltip
                       key={f.id}
-                      content={`Move into ${f.name}`}
+                      content={t("moveInto", { name: f.name })}
                       side="left"
                     >
                       <K.Item
@@ -259,13 +262,10 @@ export function FolderCard({
               </MenuSubTooltip>
             )}
           <K.Separator />
-          <SimpleTooltip
-            content="Delete the folder - its apps move back to the top level"
-            side="left"
-          >
+          <SimpleTooltip content={t("deleteTip")} side="left">
             <K.Item variant="destructive" onSelect={() => setDeleteOpen(true)}>
               <Trash2 className="size-4" />
-              Delete
+              {tk("delete")}
             </K.Item>
           </SimpleTooltip>
         </>
@@ -273,13 +273,10 @@ export function FolderCard({
       {canShare && (
         <>
           {canManageThisFolder && <K.Separator />}
-          <SimpleTooltip
-            content="Share this folder with other members"
-            side="left"
-          >
+          <SimpleTooltip content={t("shareTip")} side="left">
             <K.Item onSelect={() => setShareOpen(true)}>
               <Share2 className="size-4" />
-              Share folder…
+              {t("share")}
             </K.Item>
           </SimpleTooltip>
         </>
@@ -299,7 +296,7 @@ export function FolderCard({
         >
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Folder menu">
+              <Button variant="ghost" size="icon-sm" aria-label={t("menu")}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -314,7 +311,7 @@ export function FolderCard({
   const overlayLink = (
     <Link
       href={href}
-      aria-label={`Open folder ${rename.name}`}
+      aria-label={t("openNamed", { name: rename.name })}
       tabIndex={dragActive ? -1 : undefined}
       aria-hidden={dragActive || undefined}
       className={cn(
@@ -325,7 +322,7 @@ export function FolderCard({
   );
 
   const title = rename.editing ? (
-    <RenameInput rename={rename} label="Folder name" />
+    <RenameInput rename={rename} label={t("nameLabel")} />
   ) : (
     <span className="block truncate font-medium">{rename.name}</span>
   );
@@ -344,7 +341,7 @@ export function FolderCard({
             >
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Folder colour</DialogTitle>
+                  <DialogTitle>{t("colourTitle")}</DialogTitle>
                 </DialogHeader>
                 <form className="grid gap-4" onSubmit={onColorSubmit}>
                   <FolderColorPicker
@@ -357,9 +354,9 @@ export function FolderCard({
                       variant="outline"
                       onClick={() => setColorOpen(false)}
                     >
-                      Cancel
+                      {tc("cancel")}
                     </Button>
-                    <Button type="submit">Save</Button>
+                    <Button type="submit">{tc("save")}</Button>
                   </DialogFooter>
                 </form>
               </DialogContent>
@@ -371,27 +368,17 @@ export function FolderCard({
                 setDeleteOpen(o);
                 if (!o) setDeleteApps(false);
               }}
-              title="Delete folder?"
-              description={
-                deleteApps ? (
-                  <>
-                    <strong>{folder.name}</strong> and every app in it are
-                    deleted.
-                  </>
-                ) : (
-                  <>
-                    <strong>{folder.name}</strong> is removed, but its apps are
-                    kept - they move back to the top level.
-                  </>
-                )
-              }
-              consequence={
-                deleteApps
-                  ? "Their containers and volumes go with them. This cannot be undone."
-                  : undefined
-              }
-              confirmLabel="Delete folder"
-              successMessage="Folder deleted"
+              title={t("deleteTitle")}
+              description={t.rich(
+                deleteApps ? "deleteWithApps" : "deleteKeepApps",
+                {
+                  name: folder.name,
+                  strong: (c) => <strong>{c}</strong>,
+                },
+              )}
+              consequence={deleteApps ? tk("deleteConsequence") : undefined}
+              confirmLabel={t("deleteConfirm")}
+              successMessage={t("deleted")}
               optimistic
               extra={
                 count > 0 && canDeleteApps ? (
@@ -447,7 +434,7 @@ export function FolderCard({
             ·
           </span>
           <CircleAlert className="size-3.5" />
-          {failing} failing
+          {t("failing", { count: failing })}
         </span>
       )}
     </p>

@@ -18,7 +18,7 @@ for (const [file, start] of MENUS) {
       /<(?:K\.Item|DropdownMenuItem)[\s\S]*?<\/(?:K\.Item|DropdownMenuItem)>/,
     );
     assert.ok(first, "no menu item found");
-    assert.match(first[0], /\bRename\b/);
+    assert.match(first[0], /\bRename\b|\("rename"\)/);
     // It turns the title into its field, never a dialog.
     assert.match(first[0], /onSelect=\{(?:rename\.start|onRename)\}/);
   });

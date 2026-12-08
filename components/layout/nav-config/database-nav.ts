@@ -32,11 +32,11 @@ export function databaseNav(
   const on = (seg: string) => onSubRoute(f.pathname, base, seg);
   const onConsole = on("/console");
   return [
-    backSection("Back to storage", "/storage", "Return to storage", true),
+    backSection("backToStorage", "/storage", "toStorage", true),
     {
       items: [
         {
-          label: "Overview",
+          label: "overview",
           href: base,
           icon: LayoutDashboard,
           ...(f.type
@@ -48,54 +48,54 @@ export function databaseNav(
                 },
               }
             : {}),
-          tooltip: "Database overview",
+          tooltip: "dbOverview",
           exact: true,
         },
         {
-          label: "Logs",
+          label: "logs",
           href: `${base}/logs`,
           icon: Logs,
-          tooltip: "Runtime logs",
+          tooltip: "runtimeLogs",
         },
         {
-          label: "Monitoring",
+          label: "monitoring",
           href: `${base}/monitoring`,
           icon: Activity,
-          tooltip: "Live resource usage",
+          tooltip: "liveUsage",
         },
         ...itemIf(f.consoleAcknowledged || onConsole, {
-          label: "Console",
+          label: "console",
           href: `${base}/console`,
           icon: SquareTerminal,
-          tooltip: "Console",
+          tooltip: "console",
           requires: "open_database_console",
         }),
         ...itemIf(f.cronsEnabled || on("/cron-jobs"), {
-          label: "Cron jobs",
+          label: "cronJobs",
           href: `${base}/cron-jobs`,
           icon: Timer,
-          tooltip: "Scheduled commands and their run history",
+          tooltip: "cronJobs",
           requires: "manage_crons",
         }),
         {
-          label: "Backups",
+          label: "backups",
           href: `${base}/backups`,
           icon: Archive,
-          tooltip: "Backups & restore",
+          tooltip: "backups",
           requires: "manage_backups",
         },
         {
-          label: "Activity",
+          label: "activity",
           href: `${base}/activity`,
           icon: History,
-          tooltip: "Who changed what, and when",
+          tooltip: "whoChanged",
           requires: "view_activity",
         },
         {
-          label: "Settings",
+          label: "settings",
           href: `${base}/settings`,
           icon: Settings,
-          tooltip: "Database settings",
+          tooltip: "dbSettings",
           submenu: true,
         },
       ],
@@ -106,38 +106,34 @@ export function databaseNav(
 export function databaseSettingsNav(id: string): NavSection[] {
   const base = `/storage/databases/${id}/settings`;
   return [
-    backSection(
-      "Back to database",
-      `/storage/databases/${id}`,
-      "Return to the database overview",
-    ),
+    backSection("backToDatabase", `/storage/databases/${id}`, "toDbOverview"),
     {
       iconless: true,
       items: [
         {
-          label: "General",
+          label: "general",
           href: base,
           icon: Settings2,
-          tooltip: "Name & logo",
+          tooltip: "nameLogo",
           exact: true,
         },
         {
-          label: "Connection",
+          label: "connection",
           href: `${base}/connection`,
           icon: Network,
-          tooltip: "Exposure, server & password",
+          tooltip: "connection",
         },
         {
-          label: "Resources",
+          label: "resources",
           href: `${base}/resources`,
           icon: Cpu,
-          tooltip: "RAM, CPU & other limits",
+          tooltip: "limits",
         },
         {
-          label: "Advanced",
+          label: "advanced",
           href: `${base}/advanced`,
           icon: SlidersHorizontal,
-          tooltip: "Console, cron jobs, image & danger zone",
+          tooltip: "dbAdvanced",
         },
       ],
     },

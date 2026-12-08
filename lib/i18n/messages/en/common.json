@@ -62,5 +62,12 @@
     "staleBody": "This tab is still running the previous version. Reloading picks up the new one.",
     "interruptedTitle": "Connection interrupted",
     "interruptedBody": "The page stopped loading halfway. Reloading picks it up again."
-  }
+  },
+  "copy": "Copy",
+  "copied": "Copied",
+  "remove": "Remove",
+  "done": "Done",
+  "reset": "Reset",
+  "dismiss": "Dismiss",
+  "loading": "Loading"
 }

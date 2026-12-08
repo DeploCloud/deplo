@@ -1,0 +1,277 @@
+{
+  "addNew": {
+    "button": "Add new",
+    "noPermission": "You don't have permission to create anything in this team",
+    "app": "App",
+    "database": "Database",
+    "folder": "Folder",
+    "subfolder": "Subfolder",
+    "project": "Project",
+    "subfolderDescription": "This folder will be created inside “{name}”. Apps are moved into it afterward from the grid."
+  },
+  "beta": "Beta",
+  "copyToClipboard": "Copy to clipboard",
+  "download": "Download",
+  "avatar": {
+    "change": "Change picture",
+    "updated": "Picture updated",
+    "removed": "Picture removed",
+    "saveFailed": "Could not save the picture",
+    "unsupported": "Unsupported image - use PNG, JPEG or WebP",
+    "tooLarge": "That image is too large",
+    "teamTitle": "Team picture",
+    "profileTitle": "Profile picture",
+    "teamDescription": "Stands before the team's name everywhere it appears. Pick one, or upload your own.",
+    "profileDescription": "Stands next to your name everywhere in {brand}. Pick one, or upload your own.",
+    "upload": "Upload a picture",
+    "credit": "Pictures by DiceBear.",
+    "remix": "{style} is a remix of <source>{sourceName}</source> by {creator}, <license>{licenseName}</license>."
+  },
+  "selection": {
+    "bulkActions": "Bulk actions",
+    "selected": "{count, plural, other {# selected}}",
+    "selectAll": "Select all",
+    "clear": "Clear selection"
+  },
+  "confirm": {
+    "confirm": "Confirm",
+    "typePrefix": "Type",
+    "typeSuffix": "to confirm"
+  },
+  "dataCopy": {
+    "titleMigration": "{name}'s data did not come across from the migration",
+    "titleMove": "{name}'s data did not come across from its previous server",
+    "bodyMove": "Its storage is empty, so it is kept stopped: redeploy to copy the data again, or accept starting without it.",
+    "recopy": "Copy the data again",
+    "app": {
+      "body": "Its storage is empty, so deploy is held until the data is copied again or you accept starting without it.",
+      "anyway": "Deploy anyway",
+      "confirmTitle": "Deploy {name} without its data?",
+      "confirmBody": "<strong>{name}</strong> will start on empty storage.",
+      "consequence": "Anything it kept in those volumes is not coming back.",
+      "success": "Deploying {name}"
+    },
+    "database": {
+      "body": "Its storage is empty, so start is held until the data is copied again or you accept starting without it.",
+      "anyway": "Start anyway",
+      "confirmTitle": "Start {name} without its data?",
+      "confirmBody": "<strong>{name}</strong> will initialise a brand new, empty database on that volume.",
+      "consequence": "The data that was meant to be there is not coming back.",
+      "success": "{name} can be started again"
+    }
+  },
+  "filters": {
+    "label": "Filters",
+    "activeHint": "<strong>{count, plural, one {# filter on} other {# filters on}}</strong>, the list updates as you pick.",
+    "hint": "The list updates as you pick.",
+    "clearAll": "Clear all"
+  },
+  "crop": {
+    "unreadable": "Could not read that image",
+    "title": "Crop image",
+    "description": "Drag to move, scroll to zoom.",
+    "area": "Crop area",
+    "zoom": "Zoom"
+  },
+  "live": {
+    "progress": "Progress",
+    "left": "{time} left",
+    "anyMoment": "any moment"
+  },
+  "noLogMatch": "No log lines match your filters.",
+  "logsDisplay": {
+    "display": "Display",
+    "menu": "Log display",
+    "textSize": "Text size",
+    "decrease": "Decrease text size",
+    "increase": "Increase text size",
+    "lineSpacing": "Line spacing",
+    "leading": {
+      "tight": "Tight",
+      "normal": "Normal",
+      "loose": "Loose"
+    }
+  },
+  "networkSweep": {
+    "title": "{count, plural, one {# app or database is still on the old shared network} other {# apps and databases are still on the old shared network}}",
+    "retrying": "Moving the remaining stacks",
+    "body": "Nothing is down: they keep running, and each one moves on its next deploy. Activity says which ones and why."
+  },
+  "outsideAccess": {
+    "title": "Outside your access",
+    "description": "Your role reaches part of this team. {what} belongs to the whole of it."
+  },
+  "recopy": {
+    "nothingLeft": "{panel} has nothing left for {name}, so there is nothing to copy.",
+    "failed": "{count, plural, other {# volume(s) did not come across. The migration's report says which.}}",
+    "copied": "{count, plural, other {Copied # volume(s) into {name}}}",
+    "title": "Copy the data again",
+    "description": "<strong>{name}</strong> still holds this data. <strong>Both sides are stopped</strong> while the copy runs.",
+    "descriptionLoading": "Where this was imported from.",
+    "notMigrated": "{name} did not come from a migration, so there is nothing to copy again.",
+    "token": "{panel} API token",
+    "tokenHint": "{brand} wipes the token when a migration ends, so it needs it again to read {url}.",
+    "noVolumes": "{panel} says {name} mounts nothing, so there is nothing to copy.",
+    "unreachable": "{brand} cannot reach the machine this data is on, so the copy would not start. Check that server under Servers first."
+  },
+  "reveal": {
+    "lockedHint": "Secret - hidden, and can never be read back.",
+    "hidden": "Secret value, hidden",
+    "reveal": "Reveal value",
+    "hide": "Hide value",
+    "clickToReveal": "Click to reveal"
+  },
+  "saveBar": {
+    "unsaved": "Unsaved",
+    "toolbar": "Unsaved changes",
+    "saved": "Saved",
+    "problems": "{count, plural, one {# field needs fixing} other {# fields need fixing}}",
+    "changes": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+    "discard": "Discard",
+    "saving": "Saving"
+  },
+  "schedule": {
+    "label": "Schedule",
+    "info": "How often this runs. Pick a frequency - the details it needs appear next to it. Writing a cron expression by hand is the last option in the list.",
+    "day": "Day",
+    "dayInfo": "Which day of the week it runs on.",
+    "dayOfMonth": "Day of month",
+    "dayOfMonthInfo": "Which day of the month it runs on. Stops at {max} on purpose - a later day would silently skip the months that don't have it.",
+    "custom": "Custom cron expression",
+    "cronLabel": "Cron expression",
+    "time": "Time ({timezone})",
+    "timeInfo": "The time of day it runs, in {timezone}. The line below shows when that lands in your own timezone.",
+    "customSchedule": "Custom schedule",
+    "nextRun": "· next run <at>{when}</at> your time",
+    "invalid": "Not a valid cron expression. Use 5 fields - minute hour day month weekday.",
+    "groups": {
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days and longer"
+    },
+    "modes": {
+      "everyMinute": "Every minute",
+      "every5Minutes": "Every 5 minutes",
+      "every15Minutes": "Every 15 minutes",
+      "every30Minutes": "Every 30 minutes",
+      "hourly": "Every hour",
+      "every2Hours": "Every 2 hours",
+      "every6Hours": "Every 6 hours",
+      "every12Hours": "Every 12 hours",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month"
+    },
+    "phrase": {
+      "daily": "Every day at {at}",
+      "dailyCompact": "Daily, {at}",
+      "weekly": "Every week on {weekday} at {at}",
+      "weeklyCompact": "Weekly, {weekday} {at}",
+      "monthly": "Every month on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} at {at}",
+      "monthlyCompact": "Monthly, {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} {at}"
+    },
+    "weekdays": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    },
+    "weekdaysShort": {
+      "sunday": "Sun",
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat"
+    }
+  },
+  "serverMove": {
+    "appMoved": "Moving {name}",
+    "databaseMoved": "Database moved",
+    "currentFallback": "its current server",
+    "serverInfo": "Moving copies its data to the new server.",
+    "server": "Server",
+    "move": "Move",
+    "title": "Move {name} to another server?",
+    "redeployDescription": "Redeploys it on the server you pick and <strong>copies its data across</strong>.",
+    "restartDescription": "Restarts it on the server you pick and <strong>copies its data across</strong>.",
+    "consequence": "{name} is offline during the copy. If the copy fails, it stays on {server}.",
+    "moveTo": "Move to",
+    "pick": "Pick a server",
+    "neighbours": "Stops reaching {names} by name: {count, plural, one {it stays} other {they stay}} on {server}."
+  },
+  "serverRole": {
+    "host": "{brand} host",
+    "remote": "Remote"
+  },
+  "view": {
+    "label": "View",
+    "grid": "Grid view",
+    "list": "List view",
+    "layout": "Layout"
+  },
+  "welcome": {
+    "takenOver": "{brand} has taken over this machine. {name} is gone.",
+    "title": "Your {brand} is ready.",
+    "description": "Your account and team are ready. Deploy your first app whenever you like.",
+    "discord": "Join our Discord",
+    "discordHint": "Get help and updates from the community.",
+    "twoFactor": "Turn on 2FA",
+    "twoFactorHint": "Ask for a second step when you sign in.",
+    "docs": "Read the docs",
+    "start": "Get started"
+  },
+  "status": {
+    "ready": "Ready",
+    "running": "Running",
+    "online": "Online",
+    "valid": "Valid",
+    "connected": "Connected",
+    "active": "Running",
+    "success": "Success",
+    "building": "Building",
+    "queued": "Queued",
+    "starting": "Starting",
+    "stopping": "Stopping",
+    "restoring": "Restoring",
+    "provisioning": "Provisioning",
+    "pending": "Pending",
+    "unverified": "Unverified",
+    "blocked": "Needs approval",
+    "evicted": "Over the limit",
+    "cloudflare": "Proxied",
+    "restarting": "Restarting",
+    "unhealthy": "Unhealthy",
+    "unresponsive": "Not answering · restarts paused",
+    "warning": "Warning",
+    "never": "Never",
+    "error": "Error",
+    "failed": "Failed",
+    "misconfigured": "Misconfigured",
+    "offline": "Offline",
+    "down": "Offline",
+    "unreachable": "Offline",
+    "idle": "Stopped",
+    "stopped": "Stopped",
+    "canceled": "Canceled",
+    "notDeployed": "Not deployed"
+  },
+  "appStatus": {
+    "unreachable": "The server this app runs on is not answering {brand}, so the app counts as offline. The Servers page shows why.",
+    "crashing": "Your app keeps crashing: it starts, stops, and starts again. The Logs tab shows why.",
+    "crashingCount": "Your app keeps crashing: it starts, stops, and starts again. It has restarted {count, plural, other {# times}}. The Logs tab shows why.",
+    "nothingRunning": "This app is deployed, but nothing of it is running on its server.",
+    "notRunning": "This app is deployed, but it is not running on its server. The Logs tab shows its last output.",
+    "unhealthy": "Everything is running, but {names} is failing its health check - up, but not working.",
+    "aPartOfIt": "a part of it",
+    "restartsPaused": "{brand} restarted this app several times and it still does not answer, so it stopped restarting it. The app is still running. The Logs tab shows why.",
+    "restoring": "{brand} is putting a backup back in place. The app is down while it is written, and comes back up on its own."
+  },
+  "open": "Open {name}",
+  "advancedSettings": "Advanced settings",
+  "actionsFor": "Actions for {name}"
+}

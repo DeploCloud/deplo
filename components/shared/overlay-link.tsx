@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 
@@ -13,10 +14,11 @@ export function OverlayLink({
   label: string;
   inert?: boolean;
 }) {
+  const t = useTranslations("shared");
   return (
     <Link
       href={href}
-      aria-label={`Open ${label}`}
+      aria-label={t("open", { name: label })}
       tabIndex={inert ? -1 : undefined}
       aria-hidden={inert || undefined}
       className={cn(

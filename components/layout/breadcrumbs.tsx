@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Boxes,
   Check,
@@ -30,9 +31,33 @@ import {
   type DropItem,
 } from "@/lib/breadcrumb-model";
 import { afterPaint } from "@/lib/after-paint";
+import type { NavLabel } from "./nav-config/nav-item";
 import { cn } from "@/lib/utils";
 
 const MAX_FOLDER_CRUMBS = 3;
+
+type ShellWords = ReturnType<typeof useTranslations<"shell">>;
+
+// The model names sections, groups and the fixed crumbs by key; user-named crumbs pass through.
+function localize(segments: BreadcrumbSegment[], t: ShellWords) {
+  const word = (key: string) =>
+    t.has(`nav.label.${key as NavLabel}`)
+      ? t(`nav.label.${key as NavLabel}`)
+      : key;
+  const fixed = new Set(["overview", "storage", "section"]);
+  return segments.map((seg) => ({
+    ...seg,
+    name: fixed.has(seg.kind) ? word(seg.name) : seg.name,
+    items: seg.items.map((it) => ({
+      ...it,
+      label: it.kind === "section" ? word(it.label) : it.label,
+      group:
+        it.group &&
+        t(`nav.group.${it.group as "folders" | "projects" | "apps"}`),
+    })),
+  }));
+}
+
 const SLIDE_MS = 200;
 
 export function Breadcrumbs({
@@ -46,6 +71,7 @@ export function Breadcrumbs({
   capabilities: string[];
   fallback: string;
 }) {
+  const t = useTranslations("shell");
   const params = useSearchParams();
   const searching = Boolean(params.get("q"));
   const openFolderId = searching ? null : params.get("folder");
@@ -86,14 +112,15 @@ export function Breadcrumbs({
     );
   }
 
-  return <CrumbTrail display={collapseFolders(segments)} />;
+  return <CrumbTrail display={collapseFolders(localize(segments, t))} />;
 }
 
 function CrumbTrail({ display }: { display: BreadcrumbSegment[] }) {
+  const t = useTranslations("shell.crumbs");
   const { items, fresh } = useCrumbPresence(display);
   return (
     <nav
-      aria-label="Breadcrumb"
+      aria-label={t("label")}
       className="hidden min-w-0 items-center text-sm sm:flex"
     >
       {items.map(({ seg, leaving }, i) => (
@@ -312,6 +339,7 @@ function SiblingMenu({
   segment: BreadcrumbSegment;
   label?: string;
 }) {
+  const t = useTranslations("shell.crumbs");
   const groups: { name?: string; items: DropItem[] }[] = [];
   for (const it of segment.items) {
     const g = groups.find((x) => x.name === it.group);
@@ -323,7 +351,7 @@ function SiblingMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Switch ${segment.name}`}
+          aria-label={t("switch", { name: segment.name })}
           className={cn(
             "flex shrink-0 items-center rounded-md text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground",
             label ? "px-1 py-0.5 text-muted-foreground" : "p-0.5",
@@ -398,6 +426,7 @@ function KindIcon({
 }
 
 function MenuRow({ item }: { item: DropItem }) {
+  const t = useTranslations("shell.crumbs");
   const icon = (
     <KindIcon kind={item.kind} logo={item.logo} dbType={item.dbType} />
   );
@@ -410,7 +439,7 @@ function MenuRow({ item }: { item: DropItem }) {
       >
         {icon}
         <span className="truncate">{item.label}</span>
-        <span className="sr-only">(current)</span>
+        <span className="sr-only">{t("current")}</span>
         <Check className="ml-auto size-4 text-muted-foreground" />
       </DropdownMenuItem>
     );

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ export function DownloadButton({
   size?: "icon" | "icon-sm" | "sm";
   label?: string;
 }) {
+  const t = useTranslations("shared");
   function download() {
     const text = typeof value === "function" ? value() : value;
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
@@ -53,7 +55,7 @@ export function DownloadButton({
       size={size}
       onClick={download}
       className={cn("text-muted-foreground hover:text-foreground", className)}
-      aria-label="Download"
+      aria-label={t("download")}
     >
       <Download />
     </Button>

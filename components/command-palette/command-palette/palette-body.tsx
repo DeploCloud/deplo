@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { BookOpen, ChevronDown, History, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Command,
@@ -36,6 +37,7 @@ export function PaletteBody({
   capabilities,
   isAdmin,
 }: CommandPaletteProps) {
+  const t = useTranslations("shell");
   const router = useRouter();
   const [query, setQuery] = React.useState("");
   const { recents, remember } = useRecents(userId, team.id);
@@ -154,7 +156,7 @@ export function PaletteBody({
               userMoved.current = true;
             }
           }}
-          placeholder="Search"
+          placeholder={t("search")}
           className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
         />
       </div>
@@ -171,15 +173,15 @@ export function PaletteBody({
         {nothing && !loading && (
           <div className="flex flex-col items-center py-8 text-center">
             <PaletteEmptyArt className="mb-3" />
-            <p className="text-sm">No results</p>
+            <p className="text-sm">{t("palette.noResults")}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Try an app name, a page, or a command.
+              {t("palette.noResultsHint")}
             </p>
           </div>
         )}
 
         {showRecents && (
-          <CommandGroup heading="Recent">
+          <CommandGroup heading={t("palette.recent")}>
             {recents.map((r) => (
               <CommandItem
                 key={r.id}
@@ -210,7 +212,7 @@ export function PaletteBody({
         ))}
 
         {ownedMatched.length > 0 && (
-          <CommandGroup heading="Pages">
+          <CommandGroup heading={t("nav.group.pages")}>
             {ownedMatched.map((entry) => (
               <EntryRow key={entry.id} entry={entry} onChoose={runEntry} />
             ))}
@@ -221,7 +223,7 @@ export function PaletteBody({
               >
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
                 <span className="truncate text-muted-foreground">
-                  Show {hiddenPages} more
+                  {t("palette.showMore", { count: hiddenPages })}
                 </span>
               </CommandItem>
             )}
@@ -229,7 +231,7 @@ export function PaletteBody({
         )}
 
         {(elsewhere.length > 0 || otherTeamPages.length > 0) && (
-          <CommandGroup heading="Other teams">
+          <CommandGroup heading={t("palette.otherTeams")}>
             {elsewhere.map((hit) => (
               <HitRow key={hit.id} hit={hit} onChoose={openHit} showTeam />
             ))}
@@ -240,7 +242,7 @@ export function PaletteBody({
         )}
 
         {loading && result === null && (
-          <CommandGroup heading="Resources">
+          <CommandGroup heading={t("palette.resources")}>
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="mx-1 my-1 h-9 rounded-md" />
             ))}
@@ -249,12 +251,12 @@ export function PaletteBody({
 
         {failed && (
           <p className="px-3 py-3 text-xs text-muted-foreground">
-            Couldn&rsquo;t search right now.
+            {t("palette.failed")}
           </p>
         )}
 
         {showDocs && (
-          <CommandGroup heading="Documentation">
+          <CommandGroup heading={t("palette.docs")}>
             <CommandItem
               value={DOCS_ROW}
               onSelect={() => {
@@ -263,7 +265,7 @@ export function PaletteBody({
               }}
             >
               <BookOpen className="size-4 shrink-0 text-muted-foreground" />
-              <span className="truncate">Search the documentation</span>
+              <span className="truncate">{t("palette.searchDocs")}</span>
             </CommandItem>
           </CommandGroup>
         )}
@@ -273,10 +275,10 @@ export function PaletteBody({
         aria-hidden
         className="flex h-11 shrink-0 items-center gap-4 border-t border-border bg-surface px-4 text-xs text-muted-foreground max-md:hidden"
       >
-        <Hint chord="↵" label="Select" />
+        <Hint chord="↵" label={t("palette.select")} />
         <span className="ml-auto flex items-center gap-1.5">
           <PaletteKbd />
-          Close
+          {t("palette.close")}
         </span>
       </div>
     </Command>

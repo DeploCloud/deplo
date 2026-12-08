@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { canSee } from "@/components/layout/nav-config/nav-item";
 import {
@@ -36,11 +37,12 @@ export function useEntryMatches({
   capabilities: string[];
   isAdmin: boolean;
 }) {
+  const t = useTranslations("shell");
   const caps = React.useMemo(() => new Set(capabilities), [capabilities]);
 
   const catalogue = React.useMemo(
-    () => staticEntries().filter((e) => canSee(e, caps, isAdmin)),
-    [caps, isAdmin],
+    () => staticEntries(t).filter((e) => canSee(e, caps, isAdmin)),
+    [t, caps, isAdmin],
   );
 
   const matched = React.useMemo(
@@ -51,8 +53,8 @@ export function useEntryMatches({
   const typing = Boolean(foldQuery(query));
   const owned = React.useMemo(
     () =>
-      typing ? ownedPageEntries(breadcrumb.apps, breadcrumb.databases) : [],
-    [breadcrumb, typing],
+      typing ? ownedPageEntries(breadcrumb.apps, breadcrumb.databases, t) : [],
+    [breadcrumb, typing, t],
   );
   const visibleOwned = React.useMemo(
     () => owned.filter((e) => canSee(e, caps, isAdmin)),
@@ -79,13 +81,13 @@ export function useEntryMatches({
     () =>
       typing
         ? matchEntries(
-            teamPageEntries(teams, teamId).filter((e) =>
+            teamPageEntries(teams, teamId, t).filter((e) =>
               canSee(e, caps, isAdmin),
             ),
             query,
           )
         : [],
-    [typing, query, teams, teamId, caps, isAdmin],
+    [typing, query, teams, teamId, caps, isAdmin, t],
   );
 
   return {

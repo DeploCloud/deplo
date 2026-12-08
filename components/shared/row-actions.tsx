@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { MoreHorizontal, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,6 +53,7 @@ export function RowKebab({
   title: string;
   actions: RowAction[];
 }) {
+  const t = useTranslations("shared");
   const safe = actions.filter((a) => !a.destructive);
   const danger = actions.filter((a) => a.destructive);
   return (
@@ -60,7 +62,7 @@ export function RowKebab({
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Actions for ${title}`}
+          aria-label={t("actionsFor", { name: title })}
         >
           <MoreHorizontal className="size-4" />
         </Button>

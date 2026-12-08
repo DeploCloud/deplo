@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { CircleFadingArrowUp, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,11 +11,11 @@ import { useAutoUpdatesActive, useUpstreamUpdate } from "./update-state";
 
 export interface SidebarTip {
   id: string;
+  // Its title, description and cta in shell.tips.
+  key: "twoFactor" | "automaticUpdates";
   icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  description: string;
   tone?: SidebarTipTone;
-  cta?: { label: string; href: string };
+  href?: string;
   when: (ctx: SidebarTipContext) => boolean;
 }
 
@@ -45,23 +46,16 @@ export interface SidebarTipContext {
 export const SIDEBAR_TIPS: SidebarTip[] = [
   {
     id: "two-factor",
+    key: "twoFactor",
     icon: ShieldCheck,
-    title: "Turn on two-factor",
-    description:
-      "A code from your phone on top of your password, so a stolen one is not enough.",
-    cta: { label: "Set it up", href: "/settings/security" },
+    href: "/settings/security",
     when: (ctx) => !ctx.hasSecondFactor,
   },
   {
     id: "automatic-updates",
+    key: "automaticUpdates",
     icon: CircleFadingArrowUp,
-    title: "Deplo updates itself now",
-    description:
-      "New stable versions install at night, when nothing is running. You pick when, or turn it off.",
-    cta: {
-      label: "See when",
-      href: "/settings/deplo?tab=general#update-prefs",
-    },
+    href: "/settings/deplo?tab=general#update-prefs",
     when: (ctx) => ctx.autoUpdates === true,
   },
 ];
@@ -89,6 +83,7 @@ function readDismissed(): string[] {
 }
 
 export function SidebarTips(ctx: SidebarTipContext) {
+  const t = useTranslations("shell.tips");
   const update = useUpstreamUpdate();
   const autoUpdates = useAutoUpdatesActive();
   const [dismissed, setDismissed] = React.useState<string[] | null>(null);
@@ -104,9 +99,16 @@ export function SidebarTips(ctx: SidebarTipContext) {
       <TipCard
         icon={ShieldAlert}
         tone="destructive"
-        title="Deplo security fix"
-        description={`Deplo ${update.securityFix} fixes a security flaw. You are on v${update.current}.`}
-        cta={{ label: "Update now", href: "/settings/deplo?tab=updates" }}
+        title={t("securityFix.title", { product: "Deplo" })}
+        description={t("securityFix.description", {
+          product: "Deplo",
+          version: update.securityFix,
+          current: update.current,
+        })}
+        cta={{
+          label: t("securityFix.cta"),
+          href: "/settings/deplo?tab=updates",
+        }}
       />
     );
 
@@ -122,7 +124,18 @@ export function SidebarTips(ctx: SidebarTipContext) {
     setDismissed(next);
   }
 
-  return <TipCard {...tip} onDismiss={() => dismiss(tip.id)} />;
+  return (
+    <TipCard
+      icon={tip.icon}
+      tone={tip.tone}
+      title={t(`${tip.key}.title`, { product: "Deplo" })}
+      description={t(`${tip.key}.description`)}
+      cta={
+        tip.href ? { label: t(`${tip.key}.cta`), href: tip.href } : undefined
+      }
+      onDismiss={() => dismiss(tip.id)}
+    />
+  );
 }
 
 function TipCard({
@@ -132,7 +145,13 @@ function TipCard({
   tone = "default",
   cta,
   onDismiss,
-}: Omit<SidebarTip, "id" | "when"> & { onDismiss?: () => void }) {
+}: Pick<SidebarTip, "icon" | "tone"> & {
+  title: string;
+  description: string;
+  cta?: { label: string; href: string };
+  onDismiss?: () => void;
+}) {
+  const tc = useTranslations("common");
   const style = TONE[tone];
   return (
     <div className={cn("relative rounded-xl border p-3", style.card)}>
@@ -140,7 +159,7 @@ function TipCard({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss"
+          aria-label={tc("dismiss")}
           className="absolute top-2 right-2 cursor-pointer text-muted-foreground hover:text-foreground"
         >
           <X className="size-3.5" />

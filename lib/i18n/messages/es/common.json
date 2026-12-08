@@ -62,5 +62,12 @@
     "staleBody": "Esta pestaña sigue en la versión anterior. Al recargar se carga la nueva.",
     "interruptedTitle": "Conexión interrumpida",
     "interruptedBody": "La página dejó de cargarse a medias. Al recargar se vuelve a cargar."
-  }
+  },
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "remove": "Quitar",
+  "done": "Listo",
+  "reset": "Restablecer",
+  "dismiss": "Descartar",
+  "loading": "Cargando"
 }

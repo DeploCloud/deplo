@@ -5,6 +5,7 @@ import Link from "@/components/ui/link";
 
 import { useFlatPathname } from "@/lib/nav";
 import { PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { DeploLogo, DeploMark } from "@/components/logo";
 import { sidebarMenuFor } from "@/components/layout/nav-config/active-route";
 import { NavLabel, SidebarNav, SubmenuChevron } from "./sidebar-nav";
@@ -67,6 +68,7 @@ export function Sidebar({
     startResize,
     resetWidth,
   } = useSidebar();
+  const t = useTranslations("shell");
   const rail = mode === "rail";
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const mask = useScrollFade(scrollRef);
@@ -99,7 +101,7 @@ export function Sidebar({
           <Link
             href="/"
             className="relative cursor-pointer"
-            aria-label="Deplo home"
+            aria-label={t("home")}
           >
             <DeploLogo className={cn(FADE, rail && "opacity-0")} />
             {/* Centred in the rail, 2px left of the wordmark's edge. */}
@@ -119,7 +121,7 @@ export function Sidebar({
               <SearchTrigger compact={rail} />
             </TooltipTrigger>
             <TooltipContent side="right">
-              Search
+              {t("search")}
               <PaletteKbd className="ml-1.5" />
             </TooltipContent>
           </Tooltip>
@@ -166,15 +168,17 @@ export function Sidebar({
               <TooltipTrigger asChild>
                 <Link
                   href="/settings"
-                  aria-label="Settings"
+                  aria-label={t("nav.label.settings")}
                   className={FOOTER_LINK}
                 >
                   <Settings className="size-4 shrink-0 group-hover:text-foreground" />
-                  <NavLabel hidden={rail}>Settings</NavLabel>
+                  <NavLabel hidden={rail}>{t("nav.label.settings")}</NavLabel>
                   <SubmenuChevron hidden={rail} />
                 </Link>
               </TooltipTrigger>
-              <TooltipContent side="right">Settings</TooltipContent>
+              <TooltipContent side="right">
+                {t("nav.label.settings")}
+              </TooltipContent>
             </Tooltip>
           )}
           <Tooltip delayDuration={tipDelay}>
@@ -182,7 +186,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={toggle}
-                aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
+                aria-label={rail ? t("expand") : t("collapse")}
                 className={FOOTER_LINK}
               >
                 {rail ? (
@@ -190,7 +194,7 @@ export function Sidebar({
                 ) : (
                   <PanelLeftClose className="size-4 shrink-0 group-hover:text-foreground" />
                 )}
-                <NavLabel hidden={rail}>Collapse</NavLabel>
+                <NavLabel hidden={rail}>{t("collapseShort")}</NavLabel>
                 <kbd
                   className={cn(
                     "ml-auto font-sans text-xs text-muted-foreground/70",
@@ -203,7 +207,7 @@ export function Sidebar({
               </button>
             </TooltipTrigger>
             <TooltipContent side="right">
-              {rail ? "Expand sidebar" : "Collapse sidebar"}
+              {rail ? t("expand") : t("collapse")}
               <kbd className="ml-1.5 font-sans text-xs text-muted-foreground/70">
                 [
               </kbd>
@@ -215,10 +219,10 @@ export function Sidebar({
       <div
         onPointerDown={startResize}
         onDoubleClick={resetWidth}
-        title="Double-click to reset the width"
+        title={t("resetWidth")}
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize sidebar"
+        aria-label={t("resize")}
         className={cn(
           "absolute top-0 right-0 z-20 h-full w-1.5 cursor-col-resize touch-none transition-colors hover:bg-border",
           dragging && "bg-ring",

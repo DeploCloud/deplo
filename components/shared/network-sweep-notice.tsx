@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { DocsLink } from "@/components/ui/docs-link";
@@ -22,6 +23,8 @@ const DISMISS = /* GraphQL */ `
 `;
 
 export function NetworkSweepNotice({ failed }: { failed: number }) {
+  const t = useTranslations("shared.networkSweep");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, start] = React.useTransition();
   if (failed <= 0) return null;
@@ -43,28 +46,22 @@ export function NetworkSweepNotice({ failed }: { failed: number }) {
 
   return (
     <WarningNotice
-      title={
-        failed === 1
-          ? "1 app or database is still on the old shared network"
-          : `${failed} apps and databases are still on the old shared network`
-      }
+      title={t("title", { count: failed })}
       actions={
         <>
           <Button
             size="sm"
             variant="outline"
             disabled={pending}
-            onClick={() =>
-              run(RETRY, "retryNetworkIsolation", "Moving the remaining stacks")
-            }
+            onClick={() => run(RETRY, "retryNetworkIsolation", t("retrying"))}
           >
-            Try again
+            {tc("tryAgain")}
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Dismiss"
+            aria-label={tc("dismiss")}
             disabled={pending}
             onClick={() => run(DISMISS, "dismissNetworkIsolationNotice")}
           >
@@ -73,9 +70,7 @@ export function NetworkSweepNotice({ failed }: { failed: number }) {
         </>
       }
     >
-      Nothing is down: they keep running, and each one moves on its next deploy.
-      Activity says which ones and why.{" "}
-      <DocsLink topic="network.isolationSweep" />
+      {t("body")} <DocsLink topic="network.isolationSweep" />
     </WarningNotice>
   );
 }

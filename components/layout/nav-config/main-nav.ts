@@ -15,23 +15,23 @@ export const NAV: NavSection[] = [
   {
     items: [
       {
-        label: "Overview",
+        label: "overview",
         href: "/",
         icon: LayoutGrid,
-        tooltip: "Projects, folders & apps overview",
+        tooltip: "overview",
         exact: true,
       },
       {
-        label: "Deployments",
+        label: "deployments",
         href: "/deployments",
         icon: Rocket,
-        tooltip: "All deployments across apps",
+        tooltip: "deployments",
       },
       {
-        label: "Logs",
+        label: "logs",
         href: "/logs",
         icon: Logs,
-        tooltip: "Runtime and build logs",
+        tooltip: "logs",
         requires: "view_logs",
       },
     ],
@@ -39,40 +39,40 @@ export const NAV: NavSection[] = [
   {
     items: [
       {
-        label: "Storage",
+        label: "storage",
         href: "/storage",
         icon: Database,
-        tooltip: "Databases, backup destinations & backups",
+        tooltip: "storage",
       },
       {
-        label: "Variables",
+        label: "variables",
         href: "/variables",
         icon: Braces,
-        tooltip: "App, shared & global environment variables",
+        tooltip: "variables",
         requires: "manage_env",
       },
       {
-        label: "Templates",
+        label: "templates",
         href: "/templates",
         icon: LayoutTemplate,
-        tooltip: "One-click deploy templates",
+        tooltip: "templates",
       },
     ],
   },
   {
     items: [
       {
-        label: "Activity",
+        label: "activity",
         href: "/activity",
         icon: History,
-        tooltip: "Audit log of workspace events",
+        tooltip: "activity",
         requires: "view_activity",
       },
       {
-        label: "Monitoring",
+        label: "monitoring",
         href: "/monitoring",
         icon: Activity,
-        tooltip: "Real-time server metrics",
+        tooltip: "monitoring",
         requires: "view_metrics",
       },
     ],

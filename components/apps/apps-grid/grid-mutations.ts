@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { reorderBlock } from "@/lib/reorder-block";
 import { gqlAction } from "@/lib/graphql-client";
 import type { GridArrangement } from "./grid-arrangement";
@@ -40,6 +41,7 @@ export function useGridMutations({
   onDeleted: (ids: string[]) => void;
   onRestored: (ids: string[]) => void;
 }) {
+  const t = useTranslations("overview.moves");
   const router = useRouter();
   const [, startTransition] = React.useTransition();
   const {
@@ -60,7 +62,7 @@ export function useGridMutations({
     startTransition(async () => {
       const res = await gqlAction(BULK_MOVE, { ids, folderId });
       if (res.ok) {
-        toast.success(`Moved ${ids.length} app${ids.length === 1 ? "" : "s"}`);
+        toast.success(t("apps", { count: ids.length }));
         clearSelection();
         router.refresh();
       } else toast.error(res.error);
@@ -111,7 +113,7 @@ export function useGridMutations({
     startTransition(async () => {
       const res = await gqlAction(MOVE_TO_FOLDER, { appId, folderId });
       if (res.ok) {
-        toast.success(folderId ? "Moved to folder" : "Moved out of folder");
+        toast.success(folderId ? t("toFolder") : t("outOfFolder"));
         router.refresh();
       } else {
         toast.error(res.error);
@@ -140,8 +142,8 @@ export function useGridMutations({
       if (!failed) {
         toast.success(
           ids.length === 1
-            ? "Moved out of folder"
-            : `Moved ${ids.length} folders out`,
+            ? t("outOfFolder")
+            : t("foldersOut", { count: ids.length }),
         );
         if (ids.length > 1) clearSelection();
       } else {
@@ -164,9 +166,7 @@ export function useGridMutations({
         projectId,
       });
       if (res.ok) {
-        toast.success(
-          projectId ? "Moved into project" : "Moved out of project",
-        );
+        toast.success(projectId ? t("intoProject") : t("outOfProject"));
         router.refresh();
       } else {
         toast.error(res.error);
@@ -194,7 +194,7 @@ export function useGridMutations({
       );
       const failed = results.find((r) => !r.ok);
       if (!failed) {
-        toast.success(`Moved ${ids.length} app${ids.length === 1 ? "" : "s"}`);
+        toast.success(t("apps", { count: ids.length }));
         clearSelection();
       } else {
         toast.error(failed.error);

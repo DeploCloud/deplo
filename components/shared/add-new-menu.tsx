@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import {
   Plus,
@@ -41,6 +42,7 @@ export function AddNewMenu({
   parentFolder?: { id: string; name: string } | null;
   placement?: OverviewPlacement | null;
 }) {
+  const t = useTranslations("shared.addNew");
   const [folderOpen, setFolderOpen] = React.useState(false);
   const [projectOpen, setProjectOpen] = React.useState(false);
 
@@ -56,14 +58,12 @@ export function AddNewMenu({
           <span tabIndex={0}>
             <Button size="sm" disabled>
               <Plus className="size-4" />
-              Add new
+              {t("button")}
               <ChevronDown className="size-3.5 opacity-70" />
             </Button>
           </span>
         </TooltipTrigger>
-        <TooltipContent>
-          You don&apos;t have permission to create anything in this team
-        </TooltipContent>
+        <TooltipContent>{t("noPermission")}</TooltipContent>
       </Tooltip>
     );
 
@@ -73,7 +73,7 @@ export function AddNewMenu({
         <DropdownMenuTrigger asChild>
           <Button size="sm">
             <Plus className="size-4" />
-            Add new
+            {t("button")}
             <ChevronDown className="size-3.5 opacity-70" />
           </Button>
         </DropdownMenuTrigger>
@@ -82,7 +82,7 @@ export function AddNewMenu({
             <DropdownMenuItem asChild>
               <Link href={newAppHref(placement)} className="cursor-pointer">
                 <Rocket className="size-4" />
-                App
+                {t("app")}
               </Link>
             </DropdownMenuItem>
           )}
@@ -90,7 +90,7 @@ export function AddNewMenu({
             <DropdownMenuItem asChild>
               <Link href="/storage?new=database" className="cursor-pointer">
                 <Database className="size-4" />
-                Database
+                {t("database")}
               </Link>
             </DropdownMenuItem>
           )}
@@ -100,7 +100,7 @@ export function AddNewMenu({
               onSelect={() => setFolderOpen(true)}
             >
               <FolderPlus className="size-4" />
-              {parentFolder ? "Subfolder" : "Folder"}
+              {parentFolder ? t("subfolder") : t("folder")}
             </DropdownMenuItem>
           )}
           {canCreateProject && (
@@ -109,7 +109,7 @@ export function AddNewMenu({
               onSelect={() => setProjectOpen(true)}
             >
               <Boxes className="size-4" />
-              Project
+              {t("project")}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -122,7 +122,7 @@ export function AddNewMenu({
           parentId={parentFolder?.id ?? null}
           description={
             parentFolder
-              ? `This folder will be created inside “${parentFolder.name}”. Apps are moved into it afterward from the grid.`
+              ? t("subfolderDescription", { name: parentFolder.name })
               : undefined
           }
         />

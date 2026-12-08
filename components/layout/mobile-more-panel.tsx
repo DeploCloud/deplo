@@ -9,6 +9,7 @@ import {
   Plus,
   SlidersHorizontal,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
@@ -54,6 +55,8 @@ export function MobileMorePanel({
   hasSecondFactor: boolean;
   onClose: () => void;
 }) {
+  const t = useTranslations("shell.more");
+  const nav = useTranslations("shell.nav");
   const pathname = useFlatPathname();
   const router = useRouter();
   const [createOpen, setCreateOpen] = React.useState(false);
@@ -82,21 +85,25 @@ export function MobileMorePanel({
     (i) => !IN_PILL.has(i.href) && canSee(i, caps, isAdmin),
   );
   const settings = SETTINGS_NAV.filter(
-    (s) => !s.backLink && s.title !== "Account",
+    (s) => !s.backLink && s.title !== "account",
   )
     .map((s) => ({
-      title: s.title === "Team" ? "Team settings" : s.title,
+      key: s.title,
+      title:
+        s.title === "team"
+          ? t("teamSettings")
+          : s.title && nav(`section.${s.title}`),
       items: s.items.filter((i) => canSee(i, caps, isAdmin)),
     }))
     .filter((s) => s.items.length > 0);
 
   return (
     <nav
-      aria-label="More"
+      aria-label={nav("label.more")}
       className="fixed inset-x-0 top-14 bottom-0 z-[35] overflow-y-auto overscroll-contain bg-background px-4 pb-[calc(max(12px,env(safe-area-inset-bottom))+96px)] md:hidden"
     >
       <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-tight">
-        More
+        {nav("label.more")}
       </h1>
 
       <Card className="mt-4">
@@ -112,27 +119,29 @@ export function MobileMorePanel({
         {caps.has("manage_mcp") && (
           <Row href="/settings/agents" onClick={onClose}>
             <RowIcon icon={Bot} />
-            <Text title="AI agents" />
+            <Text title={nav("label.aiAgents")} />
           </Row>
         )}
         <Row href="/settings/security" onClick={onClose}>
           <RowIcon icon={Fingerprint} />
-          <Text title="Security" />
-          {!hasSecondFactor && <Badge variant="warning">2FA off</Badge>}
+          <Text title={nav("label.security")} />
+          {!hasSecondFactor && (
+            <Badge variant="warning">{t("twoFactorOff")}</Badge>
+          )}
         </Row>
         <Row href="/settings/tokens" onClick={onClose}>
           <RowIcon icon={KeyRound} />
-          <Text title="API tokens" />
+          <Text title={nav("label.apiTokens")} />
         </Row>
         <Row href="/settings/preferences" onClick={onClose}>
           <RowIcon icon={SlidersHorizontal} />
-          <Text title="Preferences" />
+          <Text title={nav("label.preferences")} />
         </Row>
       </Card>
 
       {inService && (
         <>
-          <Label>{here.appSlug ? "This app" : "This database"}</Label>
+          <Label>{here.appSlug ? t("thisApp") : t("thisDatabase")}</Label>
           <Card>
             {here.sections
               .filter((sec) => !sec.backLink)
@@ -144,27 +153,31 @@ export function MobileMorePanel({
         </>
       )}
 
-      <Label>Team</Label>
+      <Label>{nav("section.team")}</Label>
       <Card>
-        {teams.map((t) => (
-          <Row key={t.id} onClick={() => switchTo(t)}>
-            <TeamAvatar name={t.name} avatarUrl={t.avatarUrl} size="lg" />
-            <Text
-              title={t.name}
-              sub={`${t.memberCount} ${t.memberCount === 1 ? "member" : "members"}`}
+        {teams.map((other) => (
+          <Row key={other.id} onClick={() => switchTo(other)}>
+            <TeamAvatar
+              name={other.name}
+              avatarUrl={other.avatarUrl}
+              size="lg"
             />
-            {t.id === team.id && <Check className="size-5 shrink-0" />}
+            <Text
+              title={other.name}
+              sub={t("members", { count: other.memberCount })}
+            />
+            {other.id === team.id && <Check className="size-5 shrink-0" />}
           </Row>
         ))}
         <Row onClick={() => setCreateOpen(true)}>
           <RowIcon icon={Plus} />
-          <Text title="Create team" />
+          <Text title={t("createTeam")} />
         </Row>
       </Card>
 
       {workspace.length > 0 && (
         <>
-          <Label>Workspace</Label>
+          <Label>{t("workspace")}</Label>
           <div className="grid grid-cols-2 gap-2.5">
             {workspace.map((i) => (
               <Link
@@ -174,7 +187,7 @@ export function MobileMorePanel({
                 className="flex h-14 items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 font-medium"
               >
                 <i.icon className="size-[19px] shrink-0 text-muted-foreground" />
-                <span className="truncate">{i.label}</span>
+                <span className="truncate">{nav(`label.${i.label}`)}</span>
               </Link>
             ))}
           </div>
@@ -182,7 +195,7 @@ export function MobileMorePanel({
       )}
 
       {settings.map((s) => (
-        <React.Fragment key={s.title}>
+        <React.Fragment key={s.key}>
           <Label>{s.title}</Label>
           <Card>
             {s.items.map((i) => (
@@ -192,7 +205,7 @@ export function MobileMorePanel({
         </React.Fragment>
       ))}
 
-      <Label>This phone</Label>
+      <Label>{t("thisPhone")}</Label>
       <Card>
         <PhoneRows
           team={team}

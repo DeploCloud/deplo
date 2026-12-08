@@ -8,7 +8,7 @@ test("only the Team section is about the active team", () => {
   for (const section of SETTINGS_NAV) {
     if (section.items.some((i) => i.back)) continue;
     for (const { href } of section.items) {
-      assert.equal(isNonTeamSettings(href), section.title !== "Team", href);
+      assert.equal(isNonTeamSettings(href), section.title !== "team", href);
     }
   }
 });

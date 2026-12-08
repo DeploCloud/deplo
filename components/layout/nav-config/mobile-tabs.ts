@@ -12,15 +12,15 @@ export interface MobileTab extends Pick<NavItem, "label" | "icon"> {
 
 // Four equal slots, the same for every member: nothing here is Capability-gated.
 export const MOBILE_TABS: MobileTab[] = [
-  { id: "home", label: "Overview", href: "/", icon: House },
+  { id: "home", label: "overview", href: "/", icon: House },
   {
     id: "deployments",
-    label: "Deployments",
+    label: "deployments",
     href: "/deployments",
     icon: Rocket,
   },
-  { id: "storage", label: "Storage", href: "/storage", icon: Database },
-  { id: "more", label: "More", icon: Menu },
+  { id: "storage", label: "storage", href: "/storage", icon: Database },
+  { id: "more", label: "more", icon: Menu },
 ];
 
 const MORE_SECTIONS =

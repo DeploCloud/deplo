@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Camera, Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -71,7 +72,7 @@ export function AvatarPicker({
   onSave,
   disabled,
   quiet = false,
-  label = "Change picture",
+  label,
   children,
   sources,
   controlled,
@@ -88,6 +89,8 @@ export function AvatarPicker({
   controlled?: { open: boolean; onOpenChange: (open: boolean) => void };
   preload?: boolean;
 }) {
+  const t = useTranslations("shared.avatar");
+  const tc = useTranslations("common");
   const router = useRouter();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [pending, startTransition] = React.useTransition();
@@ -114,10 +117,10 @@ export function AvatarPicker({
       const res = await onSave(image);
       if (res.ok) {
         if (quiet) return;
-        toast.success(image ? "Picture updated" : "Picture removed");
+        toast.success(image ? t("updated") : t("removed"));
         router.refresh();
       } else {
-        toast.error(res.error ?? "Could not save the picture");
+        toast.error(res.error ?? t("saveFailed"));
       }
     });
   }
@@ -129,7 +132,7 @@ export function AvatarPicker({
         file.type as (typeof AVATAR_IMAGE_TYPES)[number],
       )
     ) {
-      toast.error("Unsupported image - use PNG, JPEG or WebP");
+      toast.error(t("unsupported"));
       return;
     }
     setPicked(file);
@@ -169,7 +172,7 @@ export function AvatarPicker({
           setPicked(null);
           setChoosing(false);
           if (dataUri.length > MAX_AVATAR_STRING_LEN) {
-            toast.error("That image is too large");
+            toast.error(t("tooLarge"));
             return;
           }
           commit(dataUri);
@@ -214,7 +217,7 @@ export function AvatarPicker({
           setDragging(false);
           pick(e.dataTransfer.files?.[0]);
         }}
-        aria-label={label}
+        aria-label={label ?? t("change")}
         className={cn(
           "group relative col-start-1 row-start-1 cursor-pointer rounded-full transition outline-none",
           "focus-visible:ring-2 focus-visible:ring-ring",
@@ -241,7 +244,7 @@ export function AvatarPicker({
           disabled={busy}
           onClick={() => commit(null)}
         >
-          Remove
+          {tc("remove")}
         </Button>
       )}
       {children ? (
@@ -375,6 +378,7 @@ function AvatarSourceDialog({
   onDragLeave: () => void;
   onDrop: (e: React.DragEvent) => void;
 }) {
+  const t = useTranslations("shared.avatar");
   const { choice, letters } = sources;
   const seed = previewSeed(letters, sources.team);
   const worn = choice.kind === "generated" ? choice : null;
@@ -393,12 +397,10 @@ function AvatarSourceDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {sources.team ? "Team picture" : "Profile picture"}
+            {sources.team ? t("teamTitle") : t("profileTitle")}
           </DialogTitle>
           <DialogDescription>
-            {sources.team
-              ? "Stands before the team's name everywhere it appears. Pick one, or upload your own."
-              : "Stands next to your name everywhere in Deplo. Pick one, or upload your own."}
+            {sources.team ? t("teamDescription") : t("profileDescription")}
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-4 gap-2">
@@ -462,37 +464,42 @@ function AvatarSourceDialog({
                 <Upload className="size-3.5" />
               )
             }
-            label="Upload a picture"
+            label={t("upload")}
             selected={choice.kind === "uploaded"}
             disabled={busy}
             onClick={onUpload}
           />
         </div>
         <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
-          Pictures by DiceBear.{" "}
-          {packs.some((p) => p.style === "glyphs") ? (
-            <>
-              {AVATAR_ATTRIBUTION.style} is a remix of{" "}
-              <a
-                href={AVATAR_ATTRIBUTION.sourceUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                {AVATAR_ATTRIBUTION.source}
-              </a>{" "}
-              by {AVATAR_ATTRIBUTION.creator},{" "}
-              <a
-                href={AVATAR_ATTRIBUTION.licenseUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                {AVATAR_ATTRIBUTION.license}
-              </a>
-              .
-            </>
-          ) : null}
+          {t("credit")}{" "}
+          {packs.some((p) => p.style === "glyphs")
+            ? t.rich("remix", {
+                style: AVATAR_ATTRIBUTION.style,
+                creator: AVATAR_ATTRIBUTION.creator,
+                sourceName: AVATAR_ATTRIBUTION.source,
+                licenseName: AVATAR_ATTRIBUTION.license,
+                source: (c) => (
+                  <a
+                    href={AVATAR_ATTRIBUTION.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  >
+                    {c}
+                  </a>
+                ),
+                license: (c) => (
+                  <a
+                    href={AVATAR_ATTRIBUTION.licenseUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  >
+                    {c}
+                  </a>
+                ),
+              })
+            : null}
         </p>
       </DialogContent>
     </Dialog>

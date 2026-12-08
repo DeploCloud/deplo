@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,8 @@ export function CopyButton({
   size?: "icon" | "icon-sm" | "sm";
   label?: string;
 }) {
+  const t = useTranslations("shared");
+  const tc = useTranslations("common");
   const [copied, setCopied] = React.useState(false);
 
   async function copy() {
@@ -36,7 +39,7 @@ export function CopyButton({
         className={className}
       >
         {copied ? <Check className="text-[var(--success)]" /> : <Copy />}
-        {copied ? "Copied" : label}
+        {copied ? tc("copied") : label}
       </Button>
     );
   }
@@ -48,7 +51,7 @@ export function CopyButton({
       size={size}
       onClick={copy}
       className={cn("text-muted-foreground hover:text-foreground", className)}
-      aria-label="Copy to clipboard"
+      aria-label={t("copyToClipboard")}
     >
       {copied ? <Check className="text-[var(--success)]" /> : <Copy />}
     </Button>

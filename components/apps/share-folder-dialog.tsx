@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Search, Check, Loader2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -83,6 +84,8 @@ export function ShareFolderDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const t = useTranslations("overview.share");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
 
@@ -116,11 +119,11 @@ export function ShareFolderDialog({
       setGrants(g.folderAccess);
       setGrantable(cap.shareableFolderCapabilities as Capability[]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to load access");
+      toast.error(e instanceof Error ? e.message : t("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [folderId]);
+  }, [folderId, t]);
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- `reload` flips the loading flag before its first await; the fetch is the external system this effect exists to sync with
@@ -221,7 +224,7 @@ export function ShareFolderDialog({
         (d) => d.setFolderAccess,
       );
       if (res.ok) {
-        toast.success(`Shared with @${chosen.username}`);
+        toast.success(t("shared", { username: chosen.username }));
         if (res.data) setGrants(res.data);
         reload();
         router.refresh();
@@ -256,7 +259,7 @@ export function ShareFolderDialog({
         (d) => d.removeFolderAccess,
       );
       if (res.ok) {
-        toast.success(`Removed @${g.username}`);
+        toast.success(t("removed", { username: g.username }));
         if (res.data) setGrants(res.data);
         reload();
         router.refresh();
@@ -271,7 +274,7 @@ export function ShareFolderDialog({
     const labels = ALL_CAPABILITIES.filter(
       (c) => c !== "view" && capabilities.includes(c),
     ).map((c) => CAPABILITY_META[c].label);
-    return labels.length ? labels.join(", ") : "View only";
+    return labels.length ? labels.join(", ") : t("viewOnly");
   }
 
   return (
@@ -284,17 +287,15 @@ export function ShareFolderDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Share “{folderName}”</DialogTitle>
-          <DialogDescription>
-            Give other members access to this folder and the apps inside it.
-          </DialogDescription>
+          <DialogTitle>{t("title", { name: folderName })}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <AnimatedHeight
           className="grid grid-cols-[minmax(0,1fr)] gap-4"
           scroll={false}
         >
           <div className="space-y-2">
-            <Label>People with access</Label>
+            <Label>{t("withAccess")}</Label>
             {loading ? (
               <div className="space-y-1" aria-hidden>
                 {[0, 1].map((i) => (
@@ -328,19 +329,21 @@ export function ShareFolderDialog({
                         @{g.username}
                         {g.isOwner && (
                           <span className="ml-2 text-xs font-normal text-muted-foreground">
-                            Owner
+                            {t("owner")}
                           </span>
                         )}
                       </p>
                       <p className="mt-1 truncate text-xs text-muted-foreground">
-                        {g.isOwner ? "Full access" : capSummary(g.capabilities)}
+                        {g.isOwner
+                          ? t("fullAccess")
+                          : capSummary(g.capabilities)}
                       </p>
                     </div>
                     {!g.isOwner && (
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Remove @${g.username}`}
+                        aria-label={t("remove", { username: g.username })}
                         disabled={pending}
                         onClick={() => removeGrant(g)}
                       >
@@ -357,13 +360,13 @@ export function ShareFolderDialog({
             <div className="space-y-3 border-t border-border pt-4">
               {!picked ? (
                 <>
-                  <Label>Add someone</Label>
+                  <Label>{t("add")}</Label>
                   <div className="relative">
                     <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search by username"
+                      placeholder={t("search")}
                       className="pl-9"
                     />
                   </div>
@@ -386,9 +389,7 @@ export function ShareFolderDialog({
                     )}
                     {!searching && candidates.length === 0 && (
                       <p className="px-1 py-2 text-sm text-muted-foreground">
-                        {query.trim()
-                          ? "No matching members."
-                          : "No members left to add."}
+                        {query.trim() ? t("noMatch") : t("noneLeft")}
                       </p>
                     )}
                     {candidates.map((c) => (
@@ -444,16 +445,13 @@ export function ShareFolderDialog({
                       size="sm"
                       onClick={() => setPicked(null)}
                     >
-                      Change
+                      {t("change")}
                     </Button>
                   </div>
 
                   <div className="space-y-2">
-                    <FieldLabel
-                      info="You can only grant permissions you hold yourself on this folder. View access is always included and can't be removed."
-                      docs="roles.folderGrant"
-                    >
-                      What can they do?
+                    <FieldLabel info={t("grantInfo")} docs="roles.folderGrant">
+                      {t("grantLabel")}
                     </FieldLabel>
                     <div className="flex items-start gap-3 rounded-xl px-1 py-1.5 opacity-70">
                       <input
@@ -508,7 +506,7 @@ export function ShareFolderDialog({
                 onClick={() => onOpenChange(false)}
                 disabled={pending}
               >
-                Close
+                {tc("close")}
               </Button>
               <Button type="submit" disabled={pending || !picked}>
                 <span className="grid place-items-center">
@@ -519,7 +517,7 @@ export function ShareFolderDialog({
                     )}
                   >
                     <Check className="size-4" />
-                    Share
+                    {t("share")}
                   </span>
                   {pending && (
                     <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />

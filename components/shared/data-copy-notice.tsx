@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gqlAction } from "@/lib/graphql-client";
@@ -41,11 +42,10 @@ export function DataCopyNotice({
   canAccept: boolean;
   move?: boolean;
 }) {
+  const t = useTranslations("shared.dataCopy");
   const router = useRouter();
   const [recopyOpen, setRecopyOpen] = React.useState(false);
   if (!error) return null;
-
-  const verb = kind === "app" ? "Deploy" : "Start";
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/5 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
@@ -53,13 +53,10 @@ export function DataCopyNotice({
         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--warning)]" />
         <div className="space-y-1">
           <p className="font-medium">
-            {name}&apos;s data did not come across from{" "}
-            {move ? "its previous server" : "the migration"}
+            {move ? t("titleMove", { name }) : t("titleMigration", { name })}
           </p>
           <p className="text-muted-foreground">
-            {move
-              ? "Its storage is empty, so it is kept stopped: redeploy to copy the data again, or accept starting without it."
-              : `Its storage is empty, so ${verb.toLowerCase()} is held until the data is copied again or you accept starting without it.`}
+            {move ? t("bodyMove") : t(`${kind}.body`)}
           </p>
           <p className="rounded bg-muted px-2 py-1 font-mono text-xs break-words text-muted-foreground">
             {error}
@@ -73,40 +70,24 @@ export function DataCopyNotice({
             variant="outline"
             onClick={() => setRecopyOpen(true)}
           >
-            Copy the data again
+            {t("recopy")}
           </Button>
         )}
         {canAccept && (
           <ConfirmAction
             trigger={
               <Button size="sm" variant="outline">
-                {verb} anyway
+                {t(`${kind}.anyway`)}
               </Button>
             }
-            title={`${verb} ${name} without its data?`}
-            description={
-              kind === "app" ? (
-                <>
-                  <strong>{name}</strong> will start on empty storage.
-                </>
-              ) : (
-                <>
-                  <strong>{name}</strong> will initialise a brand new, empty
-                  database on that volume.
-                </>
-              )
-            }
-            consequence={
-              kind === "app"
-                ? "Anything it kept in those volumes is not coming back."
-                : "The data that was meant to be there is not coming back."
-            }
-            confirmLabel={`${verb} anyway`}
-            successMessage={
-              kind === "app"
-                ? `Deploying ${name}`
-                : `${name} can be started again`
-            }
+            title={t(`${kind}.confirmTitle`, { name })}
+            description={t.rich(`${kind}.confirmBody`, {
+              name,
+              strong: (c) => <strong>{c}</strong>,
+            })}
+            consequence={t(`${kind}.consequence`)}
+            confirmLabel={t(`${kind}.anyway`)}
+            successMessage={t(`${kind}.success`, { name })}
             onConfirm={async () => {
               const res = await gqlAction(
                 kind === "app" ? ACCEPT_APP : ACCEPT_DATABASE,

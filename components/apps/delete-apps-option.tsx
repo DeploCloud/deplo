@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export function DeleteAppsOption({
@@ -11,12 +12,7 @@ export function DeleteAppsOption({
   onChange: (v: boolean) => void;
   count?: number;
 }) {
-  const what =
-    count === undefined
-      ? "every app inside"
-      : count === 1
-        ? "the app inside"
-        : `all ${count} apps inside`;
+  const t = useTranslations("overview.deleteApps");
   return (
     <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive-wash p-3 text-sm">
       <Checkbox
@@ -25,10 +21,9 @@ export function DeleteAppsOption({
         className="mt-0.5"
       />
       <span>
-        <span className="font-medium">Delete all apps</span>
+        <span className="font-medium">{t("title")}</span>
         <span className="mt-1 block text-xs text-muted-foreground">
-          Stops and permanently deletes {what}, with their deployments, domains
-          and env vars.
+          {count === undefined ? t("bodyAny") : t("body", { count })}
         </span>
       </span>
     </label>

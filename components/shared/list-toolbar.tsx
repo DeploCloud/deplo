@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import {
   ViewChoice,
@@ -41,8 +42,8 @@ export function ListToolbar({
   sort,
   view,
   onView,
-  gridLabel = "Grid view",
-  listLabel = "List view",
+  gridLabel,
+  listLabel,
   action,
   className,
 }: {
@@ -60,6 +61,7 @@ export function ListToolbar({
   action?: React.ReactNode;
   className?: string;
 }) {
+  const t = useTranslations("shared");
   const shown = facets.filter(
     (f) => f.options.length >= 2 || f.persistent || f.values.length > 0,
   );
@@ -115,7 +117,7 @@ export function ListToolbar({
           <FilterSheet
             active={active}
             onClear={hasFacets ? clear : undefined}
-            label={hasFacets ? "Filters" : "View"}
+            label={hasFacets ? t("filters.label") : t("view.label")}
           >
             {sections}
             {sort}

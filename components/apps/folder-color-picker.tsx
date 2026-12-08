@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Folder, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -11,7 +12,10 @@ import {
   readableTextColor,
 } from "@/lib/utils";
 import { FOLDER_COLORS } from "@/lib/folder-colors";
+import type { Messages } from "@/lib/i18n/catalog";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+
+type ColourKey = keyof Messages["overview"]["colourPicker"]["colours"];
 
 export function FolderColorPicker({
   value,
@@ -22,9 +26,12 @@ export function FolderColorPicker({
   onChange: (value: string | null) => void;
   idPrefix?: string;
 }) {
+  const t = useTranslations("overview.colourPicker");
   const [hex, setHex] = React.useState(value ?? "");
 
   const current = (value ?? "").toLowerCase();
+  const colourName = (name: string) =>
+    t(`colours.${name.toLowerCase() as ColourKey}`);
   const invalid = hex.trim() !== "" && !isHexColor(hex);
 
   function pick(next: string | null) {
@@ -45,11 +52,11 @@ export function FolderColorPicker({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <SimpleTooltip content="Default (no colour)">
+        <SimpleTooltip content={t("default")}>
           <button
             type="button"
             onClick={() => pick(null)}
-            aria-label="Default (no colour)"
+            aria-label={t("default")}
             aria-pressed={value == null}
             className={cn(
               "flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground transition",
@@ -64,11 +71,11 @@ export function FolderColorPicker({
         {FOLDER_COLORS.map((c) => {
           const active = current === c.value;
           return (
-            <SimpleTooltip key={c.value} content={c.name}>
+            <SimpleTooltip key={c.value} content={colourName(c.name)}>
               <button
                 type="button"
                 onClick={() => pick(c.value)}
-                aria-label={c.name}
+                aria-label={colourName(c.name)}
                 aria-pressed={active}
                 style={{
                   backgroundColor: c.value,
@@ -89,11 +96,11 @@ export function FolderColorPicker({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-hex`}>Custom colour</Label>
+        <Label htmlFor={`${idPrefix}-hex`}>{t("custom")}</Label>
         <div className="flex items-center gap-2">
           <input
             type="color"
-            aria-label="Pick a custom colour"
+            aria-label={t("pick")}
             value={
               value && isHexColor(value) ? normalizeHexColor(value) : "#3b82f6"
             }
@@ -122,9 +129,7 @@ export function FolderColorPicker({
           </div>
         </div>
         {invalid ? (
-          <p className="text-xs text-destructive">
-            Enter a valid hex colour, e.g. #3b82f6.
-          </p>
+          <p className="text-xs text-destructive">{t("invalid")}</p>
         ) : null}
       </div>
     </div>

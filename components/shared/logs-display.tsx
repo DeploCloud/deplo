@@ -4,6 +4,7 @@ import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 
 import * as React from "react";
 import { Minus, Plus, Type } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -45,6 +46,8 @@ export function LogsDisplayVars() {
 }
 
 export function LogsDisplayMenu({ className }: { className?: string }) {
+  const t = useTranslations("shared.logsDisplay");
+  const tc = useTranslations("common");
   const [display, setDisplay] = React.useState<LogsDisplay>(DEFAULTS);
 
   function update(next: LogsDisplay) {
@@ -60,11 +63,11 @@ export function LogsDisplayMenu({ className }: { className?: string }) {
 
   return (
     <Popover onOpenChange={(open) => open && setDisplay(read())}>
-      <SimpleTooltip content="Display">
+      <SimpleTooltip content={t("display")}>
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            aria-label="Display"
+            aria-label={t("display")}
             className={cn("size-9", className)}
           >
             <Type className="size-3.5" />
@@ -72,17 +75,17 @@ export function LogsDisplayMenu({ className }: { className?: string }) {
         </PopoverTrigger>
       </SimpleTooltip>
 
-      <PopoverContent align="end" aria-label="Log display" className="w-56 p-3">
+      <PopoverContent align="end" aria-label={t("menu")} className="w-56 p-3">
         <div className="grid gap-3">
           <div className="grid gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">
-              Text size
+              {t("textSize")}
             </span>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="Decrease text size"
+                aria-label={t("decrease")}
                 disabled={display.size <= MIN_LOG_SIZE}
                 onClick={() =>
                   update({ ...display, size: clampLogSize(display.size - 1) })
@@ -94,12 +97,12 @@ export function LogsDisplayMenu({ className }: { className?: string }) {
                 aria-live="polite"
                 className="flex-1 text-center font-mono text-sm tabular-nums"
               >
-                {display.size}px
+                {`${display.size}px`}
               </span>
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="Increase text size"
+                aria-label={t("increase")}
                 disabled={display.size >= MAX_LOG_SIZE}
                 onClick={() =>
                   update({ ...display, size: clampLogSize(display.size + 1) })
@@ -112,11 +115,11 @@ export function LogsDisplayMenu({ className }: { className?: string }) {
 
           <div className="grid gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">
-              Line spacing
+              {t("lineSpacing")}
             </span>
             <SlidingButtonGroup
               className="grid grid-cols-3 gap-1 border-0 p-0"
-              aria-label="Line spacing"
+              aria-label={t("lineSpacing")}
             >
               {LOG_LEADINGS.map((l) => (
                 <Button
@@ -126,7 +129,7 @@ export function LogsDisplayMenu({ className }: { className?: string }) {
                   aria-pressed={display.leading === l.value}
                   onClick={() => update({ ...display, leading: l.value })}
                 >
-                  {l.label}
+                  {t(`leading.${l.key}`)}
                 </Button>
               ))}
             </SlidingButtonGroup>
@@ -139,7 +142,7 @@ export function LogsDisplayMenu({ className }: { className?: string }) {
             className="text-muted-foreground"
             onClick={() => update(DEFAULTS)}
           >
-            Reset
+            {tc("reset")}
           </Button>
         </div>
       </PopoverContent>

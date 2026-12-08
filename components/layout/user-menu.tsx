@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "@/components/ui/link";
 import {
   LogOut,
@@ -24,25 +26,32 @@ import { gqlAction } from "@/lib/graphql-client";
 import { DISCORD_URL, GITHUB_URL } from "@/lib/links";
 import { docsUrl } from "@/lib/docs";
 import type { PublicUser } from "@/lib/types/identity";
+import type { NavLabel } from "./nav-config/nav-item";
 
-const ACCOUNT_LINKS = [
-  { href: "/settings/account", icon: UserIcon, label: "Account" },
-  { href: "/settings/security", icon: Fingerprint, label: "Security" },
-  { href: "/settings/tokens", icon: KeyRound, label: "API tokens" },
+const ACCOUNT_LINKS: {
+  href: string;
+  icon: typeof UserIcon;
+  label: NavLabel;
+}[] = [
+  { href: "/settings/account", icon: UserIcon, label: "account" },
+  { href: "/settings/security", icon: Fingerprint, label: "security" },
+  { href: "/settings/tokens", icon: KeyRound, label: "apiTokens" },
   {
     href: "/settings/preferences",
     icon: SlidersHorizontal,
-    label: "Preferences",
+    label: "preferences",
   },
 ];
 
 const EXTERNAL_LINKS = [
-  { href: docsUrl("docs.home"), icon: BookOpen, label: "Documentation" },
-  { href: DISCORD_URL, icon: DiscordIcon, label: "Discord" },
-  { href: GITHUB_URL, icon: GitHubIcon, label: "GitHub" },
-];
+  { href: docsUrl("docs.home"), icon: BookOpen, label: "docs" },
+  { href: DISCORD_URL, icon: DiscordIcon, label: "discord" },
+  { href: GITHUB_URL, icon: GitHubIcon, label: "github" },
+] as const;
 
 export function UserMenu({ user }: { user: PublicUser }) {
+  const t = useTranslations("shell.userMenu");
+  const nav = useTranslations("shell.nav");
   async function handleLogout() {
     await gqlAction(`mutation { logout }`);
     window.location.assign("/login");
@@ -54,7 +63,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
         <button
           type="button"
           className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:grid max-md:size-11 max-md:place-items-center"
-          aria-label="Account menu"
+          aria-label={t("label")}
         >
           <UserAvatar
             name={user.name}
@@ -88,7 +97,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
           <DropdownMenuItem key={href} asChild>
             <Link href={href} className="cursor-pointer">
               <Icon className="size-4" />
-              {label}
+              {nav(`label.${label}`)}
             </Link>
           </DropdownMenuItem>
         ))}
@@ -102,7 +111,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
               className="cursor-pointer"
             >
               <Icon className="size-4" />
-              {label}
+              {t(label)}
               <ExternalLink className="ml-auto size-4 text-muted-foreground" />
             </a>
           </DropdownMenuItem>
@@ -111,7 +120,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
           <DropdownMenuItem asChild>
             <Link href="/settings/deplo?view=about" className="cursor-pointer">
               <Info className="size-4" />
-              About Deplo
+              {t("about", { product: "Deplo" })}
             </Link>
           </DropdownMenuItem>
         )}
@@ -125,7 +134,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
           }}
         >
           <LogOut className="size-4" />
-          Log out
+          {t("logOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

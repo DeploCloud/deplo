@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { LayoutGrid, List } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
@@ -15,8 +16,8 @@ export type ListView = "grid" | "list";
 export function ViewToggle({
   view,
   onView,
-  gridLabel = "Grid view",
-  listLabel = "List view",
+  gridLabel,
+  listLabel,
   className,
 }: {
   view: ListView;
@@ -25,6 +26,7 @@ export function ViewToggle({
   listLabel?: string;
   className?: string;
 }) {
+  const t = useTranslations("shared.view");
   const ref = React.useRef<HTMLDivElement | null>(null);
   const rect = useSlidingRect(
     ref,
@@ -34,8 +36,8 @@ export function ViewToggle({
   );
 
   const options = [
-    ["grid", gridLabel, LayoutGrid],
-    ["list", listLabel, List],
+    ["grid", gridLabel ?? t("grid"), LayoutGrid],
+    ["list", listLabel ?? t("list"), List],
   ] as const;
 
   return (
@@ -78,22 +80,27 @@ export function ViewToggle({
 export function ViewChoice({
   view,
   onView,
-  gridLabel = "Grid view",
-  listLabel = "List view",
+  gridLabel,
+  listLabel,
 }: {
   view: ListView;
   onView: (v: ListView) => void;
   gridLabel?: string;
   listLabel?: string;
 }) {
+  const t = useTranslations("shared.view");
   const options = [
-    ["grid", gridLabel, LayoutGrid],
-    ["list", listLabel, List],
+    ["grid", gridLabel ?? t("grid"), LayoutGrid],
+    ["list", listLabel ?? t("list"), List],
   ] as const;
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium">Layout</p>
-      <div role="group" aria-label="Layout" className="grid grid-cols-2 gap-2">
+      <p className="text-sm font-medium">{t("layout")}</p>
+      <div
+        role="group"
+        aria-label={t("layout")}
+        className="grid grid-cols-2 gap-2"
+      >
         {options.map(([value, label, Icon]) => (
           <Button
             key={value}

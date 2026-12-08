@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { AppPreviewDTO } from "@/lib/data/previews";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { PreviewStatus, RedeployPreviewLabel } from "./previews-table";
 
 const preview = (status: AppPreviewDTO["status"]): AppPreviewDTO => ({
@@ -30,10 +31,12 @@ const preview = (status: AppPreviewDTO["status"]): AppPreviewDTO => ({
 
 const text = (status: AppPreviewDTO["status"]) =>
   renderToStaticMarkup(
-    createElement(PreviewStatus, {
-      preview: preview(status),
-      maxActive: 3,
-    }),
+    withIntl(
+      createElement(PreviewStatus, {
+        preview: preview(status),
+        maxActive: 3,
+      }),
+    ),
   ).replace(/<[^>]+>/g, "");
 
 test("a preview whose server stopped reads Offline: its server stopped, never Running", () => {

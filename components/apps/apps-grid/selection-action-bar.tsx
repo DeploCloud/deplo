@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { FLOATING_BAR } from "@/components/shared/floating-bar";
 import {
   ChevronDown,
@@ -40,12 +41,14 @@ export function SelectionActionBar({
   canCreateFolder: boolean;
   canMoveApps: boolean;
 }) {
+  const t = useTranslations("overview.selection");
+  const ts = useTranslations("shared.selection");
   if (selection.count === 0) return null;
   return (
     <div data-selection-bar="" className={FLOATING_BAR}>
       <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80">
         <span className="text-sm font-medium whitespace-nowrap">
-          {selection.count} selected
+          {ts("selected", { count: selection.count })}
         </span>
         <span className="mx-1.5 h-5 w-px bg-border" />
         {canCreateFolder && selection.appCount > 0 && (
@@ -55,7 +58,7 @@ export function SelectionActionBar({
             onClick={selection.onNewFolderWithSelection}
           >
             <FolderPlus className="size-4" />
-            New folder
+            {t("newFolder")}
           </Button>
         )}
         {canMoveApps && selection.appCount > 0 && (
@@ -63,7 +66,7 @@ export function SelectionActionBar({
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm">
                 <FolderInput className="size-4" />
-                Move to
+                {t("moveTo")}
                 <ChevronDown className="size-3.5 opacity-70" />
               </Button>
             </DropdownMenuTrigger>
@@ -73,7 +76,7 @@ export function SelectionActionBar({
               className="max-h-72 w-52 overflow-y-auto"
             >
               <DropdownMenuItem onSelect={() => selection.onMoveTo(null)}>
-                Ungrouped
+                {t("ungrouped")}
               </DropdownMenuItem>
               {selection.moveTargets.length > 0 && <DropdownMenuSeparator />}
               {selection.moveTargets.map((f) => (
@@ -95,19 +98,19 @@ export function SelectionActionBar({
             onClick={selection.onDelete}
           >
             <Trash2 className="size-4" />
-            Delete
+            {t("delete")}
           </Button>
         )}
         <span className="mx-1.5 h-5 w-px bg-border" />
         <Button variant="ghost" size="sm" onClick={selection.onSelectAll}>
           <MousePointerSquareDashed className="size-4" />
-          Select all
+          {ts("selectAll")}
         </Button>
         <Button
           variant="ghost"
           className="rounded-full!"
           size="icon-sm"
-          aria-label="Clear selection"
+          aria-label={ts("clear")}
           onClick={selection.onClear}
         >
           <X className="size-4" />

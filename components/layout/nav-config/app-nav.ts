@@ -39,154 +39,146 @@ export function appNav(slug: string, f: AppNavFlags): NavSection[] {
 
   const items: NavItem[] = [
     {
-      label: "Overview",
+      label: "overview",
       href: base,
       icon: LayoutDashboard,
       ...(f.logo !== undefined
         ? { mark: { kind: "app" as const, logo: f.logo } }
         : {}),
-      tooltip: "App overview",
+      tooltip: "appOverview",
       exact: true,
     },
     {
-      label: "Deployments",
+      label: "deployments",
       href: `${base}/deployments`,
       icon: Rocket,
-      tooltip: "Deployment history",
+      tooltip: "deploymentHistory",
     },
     ...itemIf((f.isGithubApp && f.previewsEnabled) || on("/pull-requests"), {
-      label: "Pull requests",
+      label: "pullRequests",
       href: `${base}/pull-requests`,
       icon: GitPullRequest,
-      tooltip: "Preview deploys for open pull requests",
+      tooltip: "previews",
       requires: "manage_previews",
     }),
     ...itemIf(f.cronsEnabled || on("/cron-jobs"), {
-      label: "Cron jobs",
+      label: "cronJobs",
       href: `${base}/cron-jobs`,
       icon: Timer,
-      tooltip: "Scheduled commands and their run history",
+      tooltip: "cronJobs",
       requires: "manage_crons",
     }),
     {
-      label: "Domains",
+      label: "domains",
       href: `${base}/domains`,
       icon: Globe,
-      tooltip: "Custom domains & routing",
+      tooltip: "domains",
     },
     ...itemIf(f.canManageEnv, {
-      label: "Environment",
+      label: "environment",
       href: `${base}/environment`,
       icon: Braces,
-      tooltip: "Environment variables",
+      tooltip: "environment",
     }),
     ...itemIf(f.consoleEnabled && (f.running || on("/console")), {
-      label: "Console",
+      label: "console",
       href: `${base}/console`,
       icon: SquareTerminal,
-      tooltip: "Console",
+      tooltip: "console",
       requires: "open_app_console",
     }),
     {
-      label: "Logs",
+      label: "logs",
       href: `${base}/logs`,
       icon: Logs,
-      tooltip: "Runtime & build logs",
+      tooltip: "appLogs",
       requires: "view_logs",
     },
     {
-      label: "Monitoring",
+      label: "monitoring",
       href: `${base}/monitoring`,
       icon: Activity,
-      tooltip: "Live resource usage",
+      tooltip: "liveUsage",
       requires: "view_metrics",
     },
     ...itemIf(f.canBackup || on("/backups"), {
-      label: "Backups",
+      label: "backups",
       href: `${base}/backups`,
       icon: Archive,
-      tooltip: "Backups & restore",
+      tooltip: "backups",
     }),
     {
-      label: "Activity",
+      label: "activity",
       href: `${base}/activity`,
       icon: History,
-      tooltip: "Who changed what, and when",
+      tooltip: "whoChanged",
       requires: "view_activity",
     },
     {
-      label: "Settings",
+      label: "settings",
       href: `${base}/settings`,
       icon: Settings,
-      tooltip: "App settings",
+      tooltip: "appSettings",
       submenu: true,
     },
   ];
 
-  return [
-    backSection("Back to overview", "/", "Return to all apps", true),
-    { items },
-  ];
+  return [backSection("backToOverview", "/", "toAllApps", true), { items }];
 }
 
 export function appSettingsNav(slug: string, isGithubApp = true): NavSection[] {
   const base = `/apps/${slug}/settings`;
   return [
-    backSection("Back to app", `/apps/${slug}`, "Return to the app overview"),
+    backSection("backToApp", `/apps/${slug}`, "toAppOverview"),
     {
       iconless: true,
       items: [
         {
-          label: "General",
+          label: "general",
           href: base,
           icon: Settings2,
-          tooltip: "Name & logo",
+          tooltip: "nameLogo",
           exact: true,
         },
         {
-          label: "Deployments",
+          label: "deployments",
           href: `${base}/deployments`,
           icon: Rocket,
-          tooltip: "Deploy source, build & auto-deploy",
+          tooltip: "deploySource",
         },
         {
-          label: "Pull requests",
+          label: "pullRequests",
           href: `${base}/pull-requests`,
           icon: GitPullRequest,
-          tooltip: "Preview deploys, and everything that shapes them",
+          tooltip: "previewSettings",
           requires: "manage_previews",
-          ...(isGithubApp
-            ? {}
-            : {
-                disabledReason:
-                  "Pull request previews need an app that deploys from GitHub. Change the deploy source under Deployments.",
-              }),
+          ...(isGithubApp ? {} : { disabledReason: "previewsNeedGithub" }),
         },
         {
-          label: "Storage",
+          label: "storage",
           href: `${base}/storage`,
           icon: HardDrive,
-          tooltip: "Persistent volumes",
+          tooltip: "volumes",
         },
         {
-          label: "Resources",
+          label: "resources",
           href: `${base}/resources`,
           icon: Cpu,
-          tooltip: "RAM, CPU & other limits",
+          tooltip: "limits",
         },
         {
-          label: "Access",
+          label: "access",
           href: `${base}/access`,
           icon: ShieldCheck,
-          tooltip: "HTTP basic auth",
+          tooltip: "basicAuth",
           // Basic auth has its own Capability, holdable on this app alone (ADR-0016).
           requires: "manage_basic_auth",
         },
         {
-          label: "Advanced",
+          label: "advanced",
           href: `${base}/advanced`,
           icon: SlidersHorizontal,
-          tooltip: "Console, cron jobs & danger zone",
+          tooltip: "appAdvanced",
         },
       ],
     },

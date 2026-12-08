@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Bone } from "@/components/ui/skeleton";
@@ -28,6 +29,7 @@ const RECENT = placeholderActivity([
 ]);
 
 export default function Loading() {
+  const t = useTranslations("overview.page");
   const params = useSearchParams();
   const view = params.get("view") === "list" ? "list" : "grid";
   const drilled = Boolean(params.get("folder") || params.get("project"));
@@ -40,7 +42,7 @@ export default function Loading() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm lg:text-sm">
-              Recent activity
+              {t("recentActivity")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -51,7 +53,7 @@ export default function Loading() {
               items={RECENT}
             />
             <Button variant="outline" size="sm" className="w-full" disabled>
-              View all activity
+              {t("viewAllActivity")}
             </Button>
           </CardContent>
         </Card>
@@ -59,7 +61,7 @@ export default function Loading() {
 
       <div className="order-1 space-y-5" inert>
         <PageHeader
-          title="Overview"
+          title={t("title")}
           actions={
             <Bone box>
               <AddNewMenu

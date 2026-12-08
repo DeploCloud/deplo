@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Check,
   ChevronDown,
@@ -57,6 +58,8 @@ export function EnvironmentSwitcher({
   selectedId: string;
   canManage?: boolean;
 }) {
+  const t = useTranslations("overview.environments");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [addOpen, setAddOpen] = React.useState(false);
@@ -101,7 +104,7 @@ export function EnvironmentSwitcher({
         `mutation($projectId: ID!, $name: String!) { createEnvironment(projectId: $projectId, name: $name) { id } }`,
         { projectId, name: typed },
       );
-      if (res.ok) toast.success("Environment added");
+      if (res.ok) toast.success(t("added"));
       else {
         setAddName(typed);
         setAddOpen(true);
@@ -126,7 +129,7 @@ export function EnvironmentSwitcher({
         `mutation($id: ID!, $name: String!) { renameEnvironment(id: $id, name: $name) }`,
         { id: target.id, name: next },
       );
-      if (res.ok) toast.success("Environment renamed");
+      if (res.ok) toast.success(t("renamed"));
       else {
         setRenameName(next);
         setRenameFor(target);
@@ -143,7 +146,7 @@ export function EnvironmentSwitcher({
         { id: env.id },
       );
       if (res.ok) {
-        toast.success(`${env.name} is now the default`);
+        toast.success(t("nowDefault", { name: env.name }));
         router.refresh();
       } else toast.error(res.error);
     });
@@ -156,7 +159,7 @@ export function EnvironmentSwitcher({
           <Button variant="outline" size="sm" className="h-9 gap-2">
             <Boxes className="size-4 text-muted-foreground" />
             <span className="max-w-32 truncate">
-              {selected?.name ?? "Environment"}
+              {selected?.name ?? t("environment")}
             </span>
             <ChevronDown className="size-3.5 opacity-70" />
           </Button>
@@ -179,7 +182,7 @@ export function EnvironmentSwitcher({
                   <span className="flex-1 truncate">{e.name}</span>
                   {e.isDefault && (
                     <span className="text-xs text-muted-foreground">
-                      default
+                      {t("default")}
                     </span>
                   )}
                 </DropdownMenuItem>
@@ -188,7 +191,7 @@ export function EnvironmentSwitcher({
                     <DropdownMenuPrimitive.SubTrigger asChild>
                       <button
                         type="button"
-                        aria-label={`Manage ${e.name}`}
+                        aria-label={t("manage", { name: e.name })}
                         className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus:bg-accent data-[state=open]:bg-accent"
                       >
                         <MoreHorizontal className="size-4" />
@@ -203,7 +206,7 @@ export function EnvironmentSwitcher({
                         }}
                       >
                         <Pencil className="size-4" />
-                        Rename
+                        {t("rename")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="cursor-pointer"
@@ -211,7 +214,7 @@ export function EnvironmentSwitcher({
                         onSelect={() => makeDefault(e)}
                       >
                         <Star className="size-4" />
-                        Make default
+                        {t("makeDefault")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -221,7 +224,7 @@ export function EnvironmentSwitcher({
                         onSelect={() => setDeleteFor(e)}
                       >
                         <Trash2 className="size-4" />
-                        Delete
+                        {t("delete")}
                       </DropdownMenuItem>
                     </DropdownMenuSubContent>
                   </DropdownMenuSub>
@@ -237,7 +240,7 @@ export function EnvironmentSwitcher({
                 onSelect={() => setAddOpen(true)}
               >
                 <Plus className="size-4" />
-                New environment
+                {t("new")}
               </DropdownMenuItem>
             </>
           )}
@@ -253,16 +256,16 @@ export function EnvironmentSwitcher({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New environment</DialogTitle>
+            <DialogTitle>{t("new")}</DialogTitle>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={onAddSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="add-env-name">Environment name</Label>
+              <Label htmlFor="add-env-name">{t("name")}</Label>
               <Input
                 id="add-env-name"
                 value={addName}
                 onChange={(e) => setAddName(e.target.value)}
-                placeholder="e.g. Staging"
+                placeholder={t("namePlaceholder")}
                 autoFocus
               />
             </div>
@@ -272,10 +275,10 @@ export function EnvironmentSwitcher({
                 onClick={() => setAddOpen(false)}
                 disabled={pending}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button type="submit" disabled={pending || !addName.trim()}>
-                {pending ? "Adding…" : "Add"}
+                {pending ? t("adding") : t("add")}
               </Button>
             </DialogFooter>
           </form>
@@ -288,11 +291,11 @@ export function EnvironmentSwitcher({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rename environment</DialogTitle>
+            <DialogTitle>{t("renameTitle")}</DialogTitle>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={onRenameSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="rename-env-name">Environment name</Label>
+              <Label htmlFor="rename-env-name">{t("name")}</Label>
               <Input
                 id="rename-env-name"
                 value={renameName}
@@ -306,10 +309,10 @@ export function EnvironmentSwitcher({
                 onClick={() => setRenameFor(null)}
                 disabled={pending}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button type="submit" disabled={pending || !renameName.trim()}>
-                {pending ? "Saving…" : "Save"}
+                {pending ? t("saving") : tc("save")}
               </Button>
             </DialogFooter>
           </form>
@@ -319,10 +322,12 @@ export function EnvironmentSwitcher({
       <ConfirmAction
         open={deleteFor != null}
         onOpenChange={(o) => !o && setDeleteFor(null)}
-        title="Delete environment?"
-        description={`Deleting ${deleteFor?.name ?? "this environment"} takes its variables and its isolated deploy target with it. This cannot be undone.`}
-        confirmLabel="Delete environment"
-        successMessage="Environment deleted"
+        title={t("deleteTitle")}
+        description={t("deleteBody", {
+          name: deleteFor?.name ?? t("thisEnvironment"),
+        })}
+        confirmLabel={t("deleteConfirm")}
+        successMessage={t("deleted")}
         optimistic
         onConfirm={async () => {
           const id = deleteFor!.id;

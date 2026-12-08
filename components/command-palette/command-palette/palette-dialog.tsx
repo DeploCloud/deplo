@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import {
   Dialog,
@@ -35,6 +36,7 @@ export interface CommandPaletteProps {
 }
 
 export function CommandPalette(props: CommandPaletteProps) {
+  const t = useTranslations("shell");
   const open = usePaletteOpen();
   const generation = usePaletteGeneration();
 
@@ -73,9 +75,9 @@ export function CommandPalette(props: CommandPaletteProps) {
           "max-md:h-[calc(100dvh-var(--sheet-top-gap))] max-md:pt-6",
         )}
       >
-        <DialogTitle className="sr-only">Search</DialogTitle>
+        <DialogTitle className="sr-only">{t("search")}</DialogTitle>
         <DialogDescription className="sr-only">
-          Search apps, pages, settings and actions
+          {t("palette.description")}
         </DialogDescription>
         <PaletteBody key={generation} {...props} />
       </DialogContent>

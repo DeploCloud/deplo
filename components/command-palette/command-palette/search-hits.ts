@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { createTranslator } from "next-intl";
 import {
   Braces,
   Clock,
@@ -16,6 +17,7 @@ import {
   projectHref,
   templateHref,
 } from "@/lib/overview-links";
+import type { Messages } from "@/lib/i18n/catalog";
 import { withTeam } from "@/lib/team-path";
 import type { DatabaseType } from "@/lib/types/database";
 
@@ -104,14 +106,18 @@ export interface HitContext {
 // A hit's href names its own team: another team's app is never a path in the active one.
 const at = (team: HitTeam, path: string) => withTeam(path, team.slug);
 
-export function toHits(data: SearchData, ctx: HitContext): Hit[] {
+export type HitWords = ReturnType<
+  typeof createTranslator<Messages, "shell.palette.hits">
+>;
+
+export function toHits(data: SearchData, ctx: HitContext, t: HitWords): Hit[] {
   const s = data.search;
   return [
     ...s.apps.map((a) => ({
       id: `app:${a.id}`,
       label: a.name,
       hint: a.slug,
-      group: "Apps",
+      group: t("apps"),
       href: at(a.team, `/apps/${a.slug}`),
       team: a.team,
       logo: { kind: "app" as const, logo: a.logo },
@@ -120,7 +126,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
       id: `db:${d.id}`,
       label: d.name,
       hint: d.type,
-      group: "Databases",
+      group: t("databases"),
       href: at(d.team, `/storage/databases/${d.id}`),
       team: d.team,
       logo: { kind: "database" as const, logo: d.logo, type: d.type },
@@ -129,7 +135,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
       id: `server:${v.id}`,
       label: v.name,
       hint: v.host,
-      group: "Servers",
+      group: t("servers"),
       href: `/settings/servers/${v.id}`,
       team: null,
       icon: Server,
@@ -137,7 +143,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
     ...s.projects.map((p) => ({
       id: `project:${p.id}`,
       label: p.name,
-      group: "Projects",
+      group: t("projects"),
       href: at(p.team, projectHref(p.id)),
       team: p.team,
       icon: Layers,
@@ -146,7 +152,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
       id: `env:${e.id}`,
       label: e.name,
       hint: e.projectName,
-      group: "Environments",
+      group: t("environments"),
       href: at(
         e.team,
         placementHref({ projectId: e.projectId, environmentId: e.id }),
@@ -157,7 +163,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
     ...s.folders.map((f) => ({
       id: `folder:${f.id}`,
       label: f.name,
-      group: "Folders",
+      group: t("folders"),
       href: at(f.team, folderHref(f.id)),
       team: f.team,
       icon: FolderTree,
@@ -166,7 +172,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
       id: `domain:${d.id}`,
       label: d.name,
       hint: d.appName,
-      group: "Domains",
+      group: t("domains"),
       href: at(d.team, `/apps/${d.appSlug}/domains`),
       team: d.team,
       icon: Globe,
@@ -175,7 +181,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
       id: `member:${m.team.id}:${m.userId}`,
       label: m.name,
       hint: m.username,
-      group: "Members",
+      group: t("members"),
       href: at(
         m.team,
         ctx.canManageMembers && m.team.id === ctx.teamId
@@ -192,8 +198,8 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
     ...s.roles.map((r) => ({
       id: `role:${r.id}`,
       label: r.name,
-      hint: `${r.memberCount} ${r.memberCount === 1 ? "member" : "members"}`,
-      group: "Roles",
+      hint: t("memberCount", { count: r.memberCount }),
+      group: t("roles"),
       href: at(r.team, `/settings/roles/${r.id}`),
       team: r.team,
       icon: ShieldCheck,
@@ -202,7 +208,7 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
       id: `cron:${c.id}`,
       label: c.name,
       hint: c.targetName,
-      group: "Cron jobs",
+      group: t("cronJobs"),
       href: at(
         c.team,
         c.targetKind === "database"
@@ -212,11 +218,11 @@ export function toHits(data: SearchData, ctx: HitContext): Hit[] {
       team: c.team,
       icon: Clock,
     })),
-    ...s.templates.map((t) => ({
-      id: `template:${t.slug}`,
-      label: t.name,
-      group: "Templates",
-      href: templateHref(t.slug),
+    ...s.templates.map((tpl) => ({
+      id: `template:${tpl.slug}`,
+      label: tpl.name,
+      group: t("templates"),
+      href: templateHref(tpl.slug),
       team: null,
       icon: LayoutTemplate,
     })),

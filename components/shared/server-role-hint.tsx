@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 
 export function ServerRoleHint({
@@ -7,9 +9,10 @@ export function ServerRoleHint({
   isDeploHost?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("shared.serverRole");
   return (
     <span data-hint className={cn("text-xs text-muted-foreground", className)}>
-      {isDeploHost ? "Deplo host" : "Remote"}
+      {isDeploHost ? t("host") : t("remote")}
     </span>
   );
 }

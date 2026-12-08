@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useFlatPathname, useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { ChevronDown, GripVertical, Plus, Settings } from "lucide-react";
 import {
   DndContext,
@@ -34,6 +35,7 @@ import { teamSwitchDestination } from "@/lib/team-switch";
 import { withTeam } from "@/lib/team-path";
 import { afterPaint } from "@/lib/after-paint";
 import { cn } from "@/lib/utils";
+import type { Role } from "@/lib/types/identity";
 import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
 
 export function TeamSwitcher({
@@ -43,6 +45,7 @@ export function TeamSwitcher({
   team: TeamIdentity;
   teams: TeamSummary[];
 }) {
+  const t = useTranslations("shell.teams");
   const router = useRouter();
   const pathname = useFlatPathname();
   const [open, setOpen] = React.useState(false);
@@ -105,7 +108,7 @@ export function TeamSwitcher({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
-          <DropdownMenuLabel>Teams</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("title")}</DropdownMenuLabel>
           <DndContext
             id="dnd-team-switcher"
             sensors={sensors}
@@ -137,7 +140,7 @@ export function TeamSwitcher({
             onSelect={() => setCreateOpen(true)}
           >
             <Plus className="size-4" />
-            Create team
+            {t("create")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -160,6 +163,7 @@ function TeamRow({
   onSelect: () => void;
   onEdit: () => void;
 }) {
+  const t = useTranslations("shell.teams");
   const {
     attributes,
     listeners,
@@ -185,8 +189,12 @@ function TeamRow({
         <span className="flex min-w-0 flex-col">
           <span className="truncate">{team.name}</span>
           <span className="text-xs text-muted-foreground capitalize">
-            {team.role} · {team.memberCount} member
-            {team.memberCount === 1 ? "" : "s"}
+            {t("summary", {
+              role: t.has(`role.${team.role as Role}`)
+                ? t(`role.${team.role as Role}`)
+                : team.role,
+              count: team.memberCount,
+            })}
           </span>
         </span>
         <span className="ml-auto flex items-center gap-1">
@@ -195,7 +203,7 @@ function TeamRow({
               {...attributes}
               {...listeners}
               onClick={(e) => e.stopPropagation()}
-              aria-label={`Reorder ${team.name}`}
+              aria-label={t("reorder", { name: team.name })}
               className="cursor-grab text-muted-foreground opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 active:cursor-grabbing"
             >
               <GripVertical className="size-3.5" />
@@ -208,7 +216,7 @@ function TeamRow({
                 e.stopPropagation();
                 onEdit();
               }}
-              aria-label={`Settings for ${team.name}`}
+              aria-label={t("settingsFor", { name: team.name })}
               className={cn(
                 "cursor-pointer rounded-md p-0.5 text-muted-foreground transition-opacity hover:text-foreground",
                 !active &&

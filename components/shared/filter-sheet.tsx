@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +19,7 @@ import {
 export function FilterSheet({
   active,
   onClear,
-  label = "Filters",
+  label: labelProp,
   children,
 }: {
   active: number;
@@ -26,6 +27,9 @@ export function FilterSheet({
   label?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("shared.filters");
+  const tc = useTranslations("common");
+  const label = labelProp ?? t("label");
   const [open, setOpen] = React.useState(false);
   return (
     <>
@@ -50,16 +54,12 @@ export function FilterSheet({
           <DialogHeader>
             <DialogTitle>{label}</DialogTitle>
             <DialogDescription>
-              {active > 0 ? (
-                <>
-                  <strong>
-                    {active} {active === 1 ? "filter" : "filters"} on
-                  </strong>
-                  , the list updates as you pick.
-                </>
-              ) : (
-                "The list updates as you pick."
-              )}
+              {active > 0
+                ? t.rich("activeHint", {
+                    count: active,
+                    strong: (c) => <strong>{c}</strong>,
+                  })
+                : t("hint")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 [&_[role=combobox]]:w-full [&>*]:w-full [&>*]:max-w-none [&>*]:flex-none">
@@ -72,11 +72,11 @@ export function FilterSheet({
                 disabled={active === 0}
                 onClick={onClear}
               >
-                Clear all
+                {t("clearAll")}
               </Button>
             )}
             <DialogClose asChild>
-              <Button>Done</Button>
+              <Button>{tc("done")}</Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>

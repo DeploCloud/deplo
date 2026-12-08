@@ -11,10 +11,10 @@ export interface LogsDisplay {
 export const LOGS_DISPLAY_DEFAULTS: LogsDisplay = { size: 13, leading: 1.625 };
 
 export const LOG_LEADINGS = [
-  { value: 1.35, label: "Tight" },
-  { value: 1.625, label: "Normal" },
-  { value: 2, label: "Loose" },
-];
+  { value: 1.35, key: "tight" },
+  { value: 1.625, key: "normal" },
+  { value: 2, key: "loose" },
+] as const;
 
 export const clampLogSize = (n: number) =>
   Math.min(MAX_LOG_SIZE, Math.max(MIN_LOG_SIZE, Math.round(n)));

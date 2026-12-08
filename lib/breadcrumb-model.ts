@@ -85,12 +85,13 @@ export interface BreadcrumbFlags {
   slugMatches: boolean;
 }
 
+// Section labels, groups and the fixed crumb names are shell.nav keys: Breadcrumbs translates them.
 const DATABASE_SECTIONS: { seg: string; label: string }[] = [
-  { seg: "", label: "Overview" },
-  { seg: "logs", label: "Logs" },
-  { seg: "monitoring", label: "Monitoring" },
-  { seg: "backups", label: "Backups" },
-  { seg: "settings", label: "Settings" },
+  { seg: "", label: "overview" },
+  { seg: "logs", label: "logs" },
+  { seg: "monitoring", label: "monitoring" },
+  { seg: "backups", label: "backups" },
+  { seg: "settings", label: "settings" },
 ];
 
 const MAIN_SECTIONS: {
@@ -99,14 +100,14 @@ const MAIN_SECTIONS: {
   requires?: keyof BreadcrumbCaps;
   flag?: "running";
 }[] = [
-  { seg: "", label: "Overview" },
-  { seg: "deployments", label: "Deployments" },
-  { seg: "environment", label: "Environment", requires: "manageEnv" },
-  { seg: "domains", label: "Domains" },
-  { seg: "console", label: "Console", flag: "running" },
-  { seg: "logs", label: "Logs" },
-  { seg: "backups", label: "Backups", requires: "manageBackups" },
-  { seg: "settings", label: "Settings" },
+  { seg: "", label: "overview" },
+  { seg: "deployments", label: "deployments" },
+  { seg: "environment", label: "environment", requires: "manageEnv" },
+  { seg: "domains", label: "domains" },
+  { seg: "console", label: "console", flag: "running" },
+  { seg: "logs", label: "logs" },
+  { seg: "backups", label: "backups", requires: "manageBackups" },
+  { seg: "settings", label: "settings" },
 ];
 
 const SETTINGS_SUBS: {
@@ -114,14 +115,14 @@ const SETTINGS_SUBS: {
   label: string;
   requires?: keyof BreadcrumbCaps;
 }[] = [
-  { seg: "", label: "General" },
-  { seg: "deployments", label: "Deployments" },
-  { seg: "pull-requests", label: "Pull requests", requires: "managePreviews" },
-  { seg: "storage", label: "Storage" },
-  { seg: "resources", label: "Resources" },
-  { seg: "access", label: "Access", requires: "manageBasicAuth" },
-  { seg: "activity", label: "Activity" },
-  { seg: "advanced", label: "Advanced" },
+  { seg: "", label: "general" },
+  { seg: "deployments", label: "deployments" },
+  { seg: "pull-requests", label: "pullRequests", requires: "managePreviews" },
+  { seg: "storage", label: "storage" },
+  { seg: "resources", label: "resources" },
+  { seg: "access", label: "access", requires: "manageBasicAuth" },
+  { seg: "activity", label: "activity" },
+  { seg: "advanced", label: "advanced" },
 ];
 
 const byNameThenId = (
@@ -233,7 +234,7 @@ export function buildBreadcrumb(
         href: folderUrl(f.id, view),
         kind: "folder" as const,
         current: f.id === rootFolderId,
-        group: "Folders",
+        group: "folders",
       }))
       .sort(byNameThenId),
     ...projects
@@ -243,7 +244,7 @@ export function buildBreadcrumb(
         href: projectUrl(p.id, view),
         kind: "project" as const,
         current: p.id === rootProjectId,
-        group: "Projects",
+        group: "projects",
       }))
       .sort(byNameThenId),
     ...apps
@@ -255,13 +256,13 @@ export function buildBreadcrumb(
         kind: "app" as const,
         logo: s.logo ?? null,
         current: s.id === rootAppId,
-        group: "Apps",
+        group: "apps",
       }))
       .sort(byNameThenId),
   ];
   segments.push({
     key: "overview",
-    name: "Overview",
+    name: "overview",
     href: overviewUrl(view),
     kind: "overview",
     items: rootItems,
@@ -278,7 +279,7 @@ export function buildBreadcrumb(
         href: folderUrl(f.id, view),
         kind: "folder" as const,
         current: f.id === nextFolderId,
-        group: "Folders",
+        group: "folders",
       }))
       .sort(byNameThenId);
     const childApps: DropItem[] = apps
@@ -290,7 +291,7 @@ export function buildBreadcrumb(
         kind: "app" as const,
         logo: s.logo ?? null,
         current: isLeaf && service != null && s.id === service.id,
-        group: "Apps",
+        group: "apps",
       }))
       .sort(byNameThenId);
     segments.push({
@@ -440,7 +441,7 @@ function buildDatabaseTrail(
   const segments: BreadcrumbSegment[] = [
     {
       key: "storage",
-      name: "Storage",
+      name: "storage",
       href: "/storage",
       kind: "storage",
       items: dbItems,

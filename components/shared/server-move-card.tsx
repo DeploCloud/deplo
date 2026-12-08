@@ -4,6 +4,7 @@ import { LoadingText } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { ArrowRightLeft, Server as ServerIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -37,6 +38,7 @@ export function AppServerCard({
   servers: MoveServer[];
   neighbours: string[];
 }) {
+  const t = useTranslations("shared.serverMove");
   return (
     <ServerMoveCard
       name={name}
@@ -45,7 +47,7 @@ export function AppServerCard({
       neighbours={neighbours}
       verb="Redeploys"
       docs="storage.move"
-      successMessage={`Moving ${name}`}
+      successMessage={t("appMoved", { name })}
       move={(to) =>
         gqlAction(
           `mutation($id: ID!, $serverId: ID!) { moveAppToServer(id: $id, serverId: $serverId) { id } }`,
@@ -65,6 +67,7 @@ export function DatabaseServerCard({
   servers: MoveServer[];
   disabled: boolean;
 }) {
+  const t = useTranslations("shared.serverMove");
   return (
     <ServerMoveCard
       disabled={disabled}
@@ -73,7 +76,7 @@ export function DatabaseServerCard({
       servers={servers}
       verb="Restarts"
       docs="databases.move"
-      successMessage="Database moved"
+      successMessage={t("databaseMoved")}
       move={(to) =>
         gqlAction(
           `mutation($id: ID!, $input: UpdateDatabaseInput!) { updateDatabase(id: $id, input: $input) { id } }`,
@@ -112,12 +115,13 @@ function ServerMoveCard({
   successMessage: string;
   move: (serverId: string) => Promise<ActionResult<unknown>>;
 }) {
+  const t = useTranslations("shared.serverMove");
   const router = useRouter();
   const selectId = React.useId();
   const targets = servers.filter((s) => s.id !== serverId);
   const [target, setTarget] = React.useState("");
   const current = servers.find((s) => s.id === serverId);
-  const currentName = current?.name ?? "its current server";
+  const currentName = current?.name ?? t("currentFallback");
 
   if (targets.length === 0) return null;
 
@@ -125,11 +129,8 @@ function ServerMoveCard({
     <Card>
       <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
         <div className="min-w-56 flex-1 space-y-1">
-          <FieldLabel
-            info="Moving copies its data to the new server."
-            docs={docs}
-          >
-            Server
+          <FieldLabel info={t("serverInfo")} docs={docs}>
+            {t("server")}
           </FieldLabel>
           <p className="flex items-center gap-2 text-sm">
             <ServerIcon className="size-4 text-muted-foreground" />
@@ -143,30 +144,28 @@ function ServerMoveCard({
           trigger={
             <Button variant="outline" size="sm" disabled={disabled}>
               <ArrowRightLeft className="size-4" />
-              Move
+              {t("move")}
             </Button>
           }
           onOpenChange={(open) =>
             setTarget(open && targets.length === 1 ? targets[0].id : "")
           }
-          title={`Move ${name} to another server?`}
-          description={
-            <>
-              {verb} it on the server you pick and{" "}
-              <strong>copies its data across</strong>.
-            </>
-          }
-          consequence={`${name} is offline during the copy. If the copy fails, it stays on ${currentName}.`}
+          title={t("title", { name })}
+          description={t.rich(
+            verb === "Redeploys" ? "redeployDescription" : "restartDescription",
+            { strong: (c) => <strong>{c}</strong> },
+          )}
+          consequence={t("consequence", { name, server: currentName })}
           variant="default"
-          confirmLabel="Move"
+          confirmLabel={t("move")}
           confirmDisabled={!target}
           successMessage={successMessage}
           extra={
             <div className="space-y-2">
-              <FieldLabel htmlFor={selectId}>Move to</FieldLabel>
+              <FieldLabel htmlFor={selectId}>{t("moveTo")}</FieldLabel>
               <Select value={target} onValueChange={setTarget}>
                 <SelectTrigger id={selectId} className="w-full">
-                  <SelectValue placeholder="Pick a server" />
+                  <SelectValue placeholder={t("pick")} />
                 </SelectTrigger>
                 <SelectContent>
                   {targets.map((s) => (
@@ -182,9 +181,11 @@ function ServerMoveCard({
               </Select>
               {neighbours.length > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Stops reaching {joinNames(neighbours)} by name:{" "}
-                  {neighbours.length === 1 ? "it stays" : "they stay"} on{" "}
-                  {currentName}.
+                  {t("neighbours", {
+                    names: joinNames(neighbours),
+                    count: neighbours.length,
+                    server: currentName,
+                  })}
                 </p>
               )}
             </div>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useDroppable } from "@dnd-kit/core";
 import { folderHref } from "../folder-card";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ export function FolderTrail({
   path: TrailSeg[];
   view: "grid" | "list";
 }) {
+  const t = useTranslations("overview.trail");
   return (
     <div
       data-folder-trail
@@ -31,7 +33,7 @@ export function FolderTrail({
         className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="size-4" />
-        Overview
+        {t("overview")}
       </Link>
       {path.map((seg, i) => {
         const last = i === path.length - 1;
@@ -64,6 +66,7 @@ export function DroppableBreadcrumb({
   view: "grid" | "list";
   dragging: boolean;
 }) {
+  const t = useTranslations("overview.trail");
   const { setNodeRef, isOver } = useDroppable({ id: UNGROUP_DROP_ID });
   return (
     <div
@@ -77,7 +80,7 @@ export function DroppableBreadcrumb({
       <FolderTrail path={path} view={view} />
       {dragging && (
         <span className="ml-1 text-xs text-muted-foreground">
-          {isOver ? "Release to move out a level" : "drop here to move out"}
+          {isOver ? t("release") : t("dropHere")}
         </span>
       )}
     </div>

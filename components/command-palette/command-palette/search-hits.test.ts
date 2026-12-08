@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
+
+import { messagesFor } from "@/lib/i18n/catalog";
 
 import { toHits, type HitContext, type SearchData } from "./search-hits";
 
@@ -66,13 +69,18 @@ const data: SearchData = {
   },
 };
 
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "shell.palette.hits",
+});
 const ctx: HitContext = {
   teamId: alpha.id,
   canManageMembers: true,
   isAdmin: true,
 };
 const hrefs = (c: HitContext = ctx) =>
-  Object.fromEntries(toHits(data, c).map((h) => [h.id, h.href]));
+  Object.fromEntries(toHits(data, c, t).map((h) => [h.id, h.href]));
 
 test("another team's hit links into that team, never the active one", () => {
   const got = hrefs();

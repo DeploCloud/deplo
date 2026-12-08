@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -76,13 +77,14 @@ export function LiveSteps({
   steps: LiveStep[];
   className?: string;
 }) {
+  const t = useTranslations("shared.live");
   return (
     <ol
       className={cn(
         "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs",
         className,
       )}
-      aria-label="Progress"
+      aria-label={t("progress")}
     >
       {steps.map((s) => (
         <li
@@ -148,6 +150,7 @@ export function Countdown({
   total: number;
   label: string;
 }) {
+  const t = useTranslations("shared.live");
   const end = typeof until === "number" ? until : Date.parse(until);
   const now = useNow(Number.isFinite(end));
   const left = Math.max(0, end - now);
@@ -156,7 +159,7 @@ export function Countdown({
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">{label}</span>
         <span className="tabular-nums" aria-live="polite">
-          {left > 0 ? `${clock(left)} left` : "any moment"}
+          {left > 0 ? t("left", { time: clock(left) }) : t("anyMoment")}
         </span>
       </div>
       <Progress

@@ -1,0 +1,277 @@
+{
+  "addNew": {
+    "button": "Ajouter",
+    "noPermission": "Vous n'avez pas l'autorisation de créer quoi que ce soit dans cette équipe",
+    "app": "App",
+    "database": "Base de données",
+    "folder": "Dossier",
+    "subfolder": "Sous-dossier",
+    "project": "Project",
+    "subfolderDescription": "Ce dossier sera créé dans « {name} ». Les Apps y sont ensuite déplacées depuis la grille."
+  },
+  "beta": "Bêta",
+  "copyToClipboard": "Copier dans le presse-papiers",
+  "download": "Télécharger",
+  "avatar": {
+    "change": "Changer l'image",
+    "updated": "Image mise à jour",
+    "removed": "Image supprimée",
+    "saveFailed": "Impossible d'enregistrer l'image",
+    "unsupported": "Image non prise en charge - utilisez PNG, JPEG ou WebP",
+    "tooLarge": "Cette image est trop lourde",
+    "teamTitle": "Image de l'équipe",
+    "profileTitle": "Photo de profil",
+    "teamDescription": "Apparaît devant le nom de l'équipe partout où il s'affiche. Choisissez-en une, ou téléversez la vôtre.",
+    "profileDescription": "Apparaît à côté de votre nom partout dans {brand}. Choisissez-en une, ou téléversez la vôtre.",
+    "upload": "Téléverser une image",
+    "credit": "Images par DiceBear.",
+    "remix": "{style} est un remix de <source>{sourceName}</source> par {creator}, <license>{licenseName}</license>."
+  },
+  "selection": {
+    "bulkActions": "Actions groupées",
+    "selected": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+    "selectAll": "Tout sélectionner",
+    "clear": "Effacer la sélection"
+  },
+  "confirm": {
+    "confirm": "Confirmer",
+    "typePrefix": "Saisissez",
+    "typeSuffix": "pour confirmer"
+  },
+  "dataCopy": {
+    "titleMigration": "Les données de {name} n'ont pas suivi la migration",
+    "titleMove": "Les données de {name} ne sont pas arrivées de son ancien serveur",
+    "bodyMove": "Son stockage est vide, elle reste donc arrêtée : refaites le deploy pour copier à nouveau les données, ou acceptez de démarrer sans elles.",
+    "recopy": "Copier à nouveau les données",
+    "app": {
+      "body": "Son stockage est vide : le deploy attend que les données soient recopiées ou que vous acceptiez de démarrer sans elles.",
+      "anyway": "Faire le deploy quand même",
+      "confirmTitle": "Faire le deploy de {name} sans ses données ?",
+      "confirmBody": "<strong>{name}</strong> démarrera sur un stockage vide.",
+      "consequence": "Tout ce qu'elle gardait dans ces volumes est perdu pour de bon.",
+      "success": "Lancement du deploy de {name}"
+    },
+    "database": {
+      "body": "Son stockage est vide : le démarrage attend que les données soient recopiées ou que vous acceptiez de démarrer sans elles.",
+      "anyway": "Démarrer quand même",
+      "confirmTitle": "Démarrer {name} sans ses données ?",
+      "confirmBody": "<strong>{name}</strong> initialisera une toute nouvelle base de données vide sur ce volume.",
+      "consequence": "Les données qui devaient s'y trouver sont perdues pour de bon.",
+      "success": "{name} peut de nouveau démarrer"
+    }
+  },
+  "filters": {
+    "label": "Filtres",
+    "activeHint": "<strong>{count, plural, one {# filtre actif} other {# filtres actifs}}</strong>, la liste se met à jour au fil de vos choix.",
+    "hint": "La liste se met à jour au fil de vos choix.",
+    "clearAll": "Tout effacer"
+  },
+  "crop": {
+    "unreadable": "Impossible de lire cette image",
+    "title": "Recadrer l'image",
+    "description": "Faites glisser pour déplacer, défilez pour zoomer.",
+    "area": "Zone de recadrage",
+    "zoom": "Zoom"
+  },
+  "live": {
+    "progress": "Progression",
+    "left": "Encore {time}",
+    "anyMoment": "d'un instant à l'autre"
+  },
+  "noLogMatch": "Aucune ligne de log ne correspond à vos filtres.",
+  "logsDisplay": {
+    "display": "Affichage",
+    "menu": "Affichage des logs",
+    "textSize": "Taille du texte",
+    "decrease": "Réduire la taille du texte",
+    "increase": "Augmenter la taille du texte",
+    "lineSpacing": "Interligne",
+    "leading": {
+      "tight": "Serré",
+      "normal": "Normal",
+      "loose": "Aéré"
+    }
+  },
+  "networkSweep": {
+    "title": "{count, plural, one {# App ou base de données est encore sur l'ancien réseau partagé} other {# Apps et bases de données sont encore sur l'ancien réseau partagé}}",
+    "retrying": "Déplacement des stacks restants",
+    "body": "Rien n'est en panne : tout continue de tourner, et chacun se déplace à son prochain deploy. La page Activité indique lesquels et pourquoi."
+  },
+  "outsideAccess": {
+    "title": "Hors de votre accès",
+    "description": "Votre rôle couvre une partie de cette équipe. {what} concerne l'équipe entière."
+  },
+  "recopy": {
+    "nothingLeft": "{panel} n'a plus rien pour {name}, il n'y a donc rien à copier.",
+    "failed": "{count, plural, one {# volume n'a pas été copié. Le rapport de la migration indique lequel.} other {# volumes n'ont pas été copiés. Le rapport de la migration indique lesquels.}}",
+    "copied": "{count, plural, one {# volume copié dans {name}} other {# volumes copiés dans {name}}}",
+    "title": "Copier à nouveau les données",
+    "description": "<strong>{name}</strong> détient encore ces données. <strong>Les deux côtés sont arrêtés</strong> pendant la copie.",
+    "descriptionLoading": "D'où ceci a été importé.",
+    "notMigrated": "{name} ne vient pas d'une migration, il n'y a donc rien à recopier.",
+    "token": "Jeton d'API {panel}",
+    "tokenHint": "{brand} efface le jeton à la fin d'une migration, il en a donc de nouveau besoin pour lire {url}.",
+    "noVolumes": "{panel} indique que {name} n'a aucun volume, il n'y a donc rien à copier.",
+    "unreachable": "{brand} ne peut pas joindre la machine où se trouvent ces données, la copie ne démarrerait donc pas. Vérifiez d'abord ce serveur dans Serveurs."
+  },
+  "reveal": {
+    "lockedHint": "Secret - masqué, et impossible à relire.",
+    "hidden": "Valeur secrète, masquée",
+    "reveal": "Afficher la valeur",
+    "hide": "Masquer la valeur",
+    "clickToReveal": "Cliquez pour afficher"
+  },
+  "saveBar": {
+    "unsaved": "Non enregistré",
+    "toolbar": "Modifications non enregistrées",
+    "saved": "Enregistré",
+    "problems": "{count, plural, one {# champ à corriger} other {# champs à corriger}}",
+    "changes": "{count, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}",
+    "discard": "Abandonner",
+    "saving": "Enregistrement"
+  },
+  "schedule": {
+    "label": "Planification",
+    "info": "La fréquence d'exécution. Choisissez une fréquence : les détails nécessaires apparaissent à côté. Écrire une expression cron à la main est la dernière option de la liste.",
+    "day": "Jour",
+    "dayInfo": "Le jour de la semaine de l'exécution.",
+    "dayOfMonth": "Jour du mois",
+    "dayOfMonthInfo": "Le jour du mois de l'exécution. S'arrête à {max} exprès : un jour plus tardif sauterait sans prévenir les mois qui ne l'ont pas.",
+    "custom": "Expression cron personnalisée",
+    "cronLabel": "Expression cron",
+    "time": "Heure ({timezone})",
+    "timeInfo": "L'heure d'exécution, en {timezone}. La ligne ci-dessous indique à quelle heure cela tombe dans votre fuseau horaire.",
+    "customSchedule": "Planification personnalisée",
+    "nextRun": "· prochaine exécution <at>{when}</at>, heure locale",
+    "invalid": "Expression cron invalide. Utilisez 5 champs - minute heure jour mois jour-de-la-semaine.",
+    "groups": {
+      "minutes": "Minutes",
+      "hours": "Heures",
+      "days": "Jours et plus"
+    },
+    "modes": {
+      "everyMinute": "Toutes les minutes",
+      "every5Minutes": "Toutes les 5 minutes",
+      "every15Minutes": "Toutes les 15 minutes",
+      "every30Minutes": "Toutes les 30 minutes",
+      "hourly": "Toutes les heures",
+      "every2Hours": "Toutes les 2 heures",
+      "every6Hours": "Toutes les 6 heures",
+      "every12Hours": "Toutes les 12 heures",
+      "daily": "Tous les jours",
+      "weekly": "Toutes les semaines",
+      "monthly": "Tous les mois"
+    },
+    "phrase": {
+      "daily": "Tous les jours à {at}",
+      "dailyCompact": "Quotidien, {at}",
+      "weekly": "Chaque semaine le {weekday} à {at}",
+      "weeklyCompact": "Hebdomadaire, {weekday} {at}",
+      "monthly": "Chaque mois le {day, selectordinal, one {#er} other {#}} à {at}",
+      "monthlyCompact": "Mensuel, le {day, selectordinal, one {#er} other {#}} à {at}"
+    },
+    "weekdays": {
+      "sunday": "dimanche",
+      "monday": "lundi",
+      "tuesday": "mardi",
+      "wednesday": "mercredi",
+      "thursday": "jeudi",
+      "friday": "vendredi",
+      "saturday": "samedi"
+    },
+    "weekdaysShort": {
+      "sunday": "dim.",
+      "monday": "lun.",
+      "tuesday": "mar.",
+      "wednesday": "mer.",
+      "thursday": "jeu.",
+      "friday": "ven.",
+      "saturday": "sam."
+    }
+  },
+  "serverMove": {
+    "appMoved": "Déplacement de {name}",
+    "databaseMoved": "Base de données déplacée",
+    "currentFallback": "son serveur actuel",
+    "serverInfo": "Le déplacement copie ses données vers le nouveau serveur.",
+    "server": "Serveur",
+    "move": "Déplacer",
+    "title": "Déplacer {name} vers un autre serveur ?",
+    "redeployDescription": "Refait son deploy sur le serveur choisi et <strong>y copie ses données</strong>.",
+    "restartDescription": "Redémarre sur le serveur choisi et <strong>y copie ses données</strong>.",
+    "consequence": "{name} est hors ligne pendant la copie. Si la copie échoue, {name} reste sur {server}.",
+    "moveTo": "Déplacer vers",
+    "pick": "Choisir un serveur",
+    "neighbours": "N'atteint plus {names} par nom : {count, plural, one {il reste} other {ils restent}} sur {server}."
+  },
+  "serverRole": {
+    "host": "Hôte {brand}",
+    "remote": "Distant"
+  },
+  "view": {
+    "label": "Affichage",
+    "grid": "Vue en grille",
+    "list": "Vue en liste",
+    "layout": "Disposition"
+  },
+  "welcome": {
+    "takenOver": "{brand} a pris le relais sur cette machine. {name} n'est plus là.",
+    "title": "Votre {brand} est prêt.",
+    "description": "Votre compte et votre équipe sont prêts. Faites le deploy de votre première App quand vous voulez.",
+    "discord": "Rejoindre notre Discord",
+    "discordHint": "Aide et nouveautés de la communauté.",
+    "twoFactor": "Activer la 2FA",
+    "twoFactorHint": "Demander une deuxième étape à la connexion.",
+    "docs": "Lire la documentation",
+    "start": "Commencer"
+  },
+  "status": {
+    "ready": "Prête",
+    "running": "En cours d'exécution",
+    "online": "En ligne",
+    "valid": "Valide",
+    "connected": "Connecté",
+    "active": "En cours d'exécution",
+    "success": "Réussi",
+    "building": "Build en cours",
+    "queued": "En file d'attente",
+    "starting": "Démarrage",
+    "stopping": "Arrêt",
+    "restoring": "Restauration",
+    "provisioning": "Préparation",
+    "pending": "En attente",
+    "unverified": "Non vérifié",
+    "blocked": "Approbation requise",
+    "evicted": "Limite dépassée",
+    "cloudflare": "Proxifié",
+    "restarting": "Redémarrage",
+    "unhealthy": "En erreur",
+    "unresponsive": "Ne répond pas · redémarrages en pause",
+    "warning": "Avertissement",
+    "never": "Jamais",
+    "error": "Erreur",
+    "failed": "Échec",
+    "misconfigured": "Mal configuré",
+    "offline": "Hors ligne",
+    "down": "Hors ligne",
+    "unreachable": "Hors ligne",
+    "idle": "Arrêtée",
+    "stopped": "Arrêtée",
+    "canceled": "Annulé",
+    "notDeployed": "Aucun deploy"
+  },
+  "appStatus": {
+    "unreachable": "Le serveur de cette App ne répond pas à {brand}, elle est donc considérée hors ligne. La page Serveurs indique pourquoi.",
+    "crashing": "Votre App plante sans cesse : elle démarre, s'arrête et redémarre. L'onglet Logs indique pourquoi.",
+    "crashingCount": "Votre App plante sans cesse : elle démarre, s'arrête et redémarre. Elle a redémarré {count, plural, one {# fois} other {# fois}}. L'onglet Logs indique pourquoi.",
+    "nothingRunning": "Le deploy de cette App est fait, mais rien ne tourne sur son serveur.",
+    "notRunning": "Le deploy de cette App est fait, mais elle ne tourne pas sur son serveur. L'onglet Logs montre sa dernière sortie.",
+    "unhealthy": "Tout tourne, mais {names} échoue au contrôle d'état - démarré, mais hors service.",
+    "aPartOfIt": "une partie de l'App",
+    "restartsPaused": "{brand} a redémarré cette App plusieurs fois et elle ne répond toujours pas, il a donc cessé de la redémarrer. L'App tourne encore. L'onglet Logs indique pourquoi.",
+    "restoring": "{brand} remet une sauvegarde en place. L'App est arrêtée pendant l'écriture, et redémarre d'elle-même."
+  },
+  "open": "Ouvrir {name}",
+  "advancedSettings": "Paramètres avancés",
+  "actionsFor": "Actions pour {name}"
+}

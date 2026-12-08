@@ -62,5 +62,12 @@
     "staleBody": "Dieser Tab läuft noch mit der vorherigen Version. Neu laden holt die neue.",
     "interruptedTitle": "Verbindung unterbrochen",
     "interruptedBody": "Die Seite hat mitten im Laden aufgehört. Neu laden lädt sie weiter."
-  }
+  },
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "remove": "Entfernen",
+  "done": "Fertig",
+  "reset": "Zurücksetzen",
+  "dismiss": "Ausblenden",
+  "loading": "Wird geladen"
 }

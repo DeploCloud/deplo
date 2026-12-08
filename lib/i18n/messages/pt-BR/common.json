@@ -62,5 +62,12 @@
     "staleBody": "Esta aba ainda está na versão anterior. Recarregue para usar a nova.",
     "interruptedTitle": "Conexão interrompida",
     "interruptedBody": "A página parou de carregar no meio. Recarregue para continuar."
-  }
+  },
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "remove": "Remover",
+  "done": "Concluído",
+  "reset": "Redefinir",
+  "dismiss": "Dispensar",
+  "loading": "Carregando"
 }

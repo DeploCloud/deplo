@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./nav-config/nav-item";
@@ -65,6 +66,8 @@ export function NavRow({
   item: NavItem;
   onClick?: () => void;
 }) {
+  const t = useTranslations("shell.nav");
+  const label = t(`label.${item.label}`);
   if (item.disabledReason)
     return (
       <div
@@ -72,13 +75,13 @@ export function NavRow({
         className={cn(ROW, "cursor-default text-muted-foreground")}
       >
         <RowIcon icon={item.icon} />
-        <Text title={item.label} sub={item.disabledReason} />
+        <Text title={label} sub={t(`disabled.${item.disabledReason}`)} />
       </div>
     );
   return (
     <Row href={item.href} onClick={onClick}>
       <RowIcon icon={item.icon} />
-      <Text title={item.label} />
+      <Text title={label} />
     </Row>
   );
 }

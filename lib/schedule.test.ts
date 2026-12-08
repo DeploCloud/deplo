@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { createTranslator } from "next-intl";
+
+import { messagesFor } from "@/lib/i18n/catalog";
+
 import {
   DEFAULT_SCHEDULE,
   spreadDailySchedule,
@@ -14,6 +18,12 @@ import {
   partsFromCron,
   type ScheduleParts,
 } from "./schedule";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "shared.schedule",
+});
 
 const parts = (over: Partial<ScheduleParts>): ScheduleParts => ({
   mode: "daily",
@@ -139,41 +149,44 @@ test("expressions outside the picker's vocabulary stay custom, not broken", () =
     "0-30/10 * * * *",
   ]) {
     assert.equal(partsFromCron(cron), null, `${cron} should be custom`);
-    assert.equal(describeCron(cron), null, `${cron} should have no phrase`);
+    assert.equal(describeCron(cron, t), null, `${cron} should have no phrase`);
     assert.ok(isValidSchedule(cron), `${cron} should still be a valid cron`);
   }
 });
 
 test("describeCron says what the schedule does", () => {
-  assert.equal(describeCron("* * * * *"), "Every minute");
-  assert.equal(describeCron("*/15 * * * *"), "Every 15 minutes");
-  assert.equal(describeCron("0 */6 * * *"), "Every 6 hours");
-  assert.equal(describeCron("0 3 * * *"), "Every day at 03:00 UTC");
-  assert.equal(describeCron("30 9 * * 5"), "Every week on Friday at 09:30 UTC");
+  assert.equal(describeCron("* * * * *", t), "Every minute");
+  assert.equal(describeCron("*/15 * * * *", t), "Every 15 minutes");
+  assert.equal(describeCron("0 */6 * * *", t), "Every 6 hours");
+  assert.equal(describeCron("0 3 * * *", t), "Every day at 03:00 UTC");
   assert.equal(
-    describeCron("15 4 12 * *"),
+    describeCron("30 9 * * 5", t),
+    "Every week on Friday at 09:30 UTC",
+  );
+  assert.equal(
+    describeCron("15 4 12 * *", t),
     "Every month on the 12th at 04:15 UTC",
   );
 });
 
 test("the compact description keeps the facts and drops the filler", () => {
   assert.equal(
-    describeCron("0 3 * * *", { compact: true }),
+    describeCron("0 3 * * *", t, { compact: true }),
     "Daily, 03:00 UTC",
   );
   assert.equal(
-    describeCron("30 9 * * 5", { compact: true }),
+    describeCron("30 9 * * 5", t, { compact: true }),
     "Weekly, Fri 09:30 UTC",
   );
   assert.equal(
-    describeCron("15 4 12 * *", { compact: true }),
+    describeCron("15 4 12 * *", t, { compact: true }),
     "Monthly, 12th 04:15 UTC",
   );
-  assert.equal(describeCron("0 * * * *", { compact: true }), "Every hour");
+  assert.equal(describeCron("0 * * * *", t, { compact: true }), "Every hour");
 });
 
 test("ordinals read naturally across the offered days", () => {
-  const day = (d: number) => describeCron(`0 0 ${d} * *`);
+  const day = (d: number) => describeCron(`0 0 ${d} * *`, t);
   assert.equal(day(1), "Every month on the 1st at 00:00 UTC");
   assert.equal(day(2), "Every month on the 2nd at 00:00 UTC");
   assert.equal(day(3), "Every month on the 3rd at 00:00 UTC");
@@ -205,16 +218,16 @@ test("isValidSchedule rejects what the scheduler would silently never run", () =
 });
 
 test("a macro reads back as the schedule it stands for", () => {
-  assert.equal(describeCron("@daily"), "Every day at 00:00 UTC");
+  assert.equal(describeCron("@daily", t), "Every day at 00:00 UTC");
   assert.equal(
-    describeCron("@weekly", { compact: true }),
+    describeCron("@weekly", t, { compact: true }),
     "Weekly, Sun 00:00 UTC",
   );
-  assert.equal(describeCron("@hourly"), "Every hour");
+  assert.equal(describeCron("@hourly", t), "Every hour");
   assert.equal(partsFromCron("@monthly")?.mode, "monthly");
   assert.ok(isValidSchedule("@daily"));
   assert.ok(!isValidSchedule("@reboot"));
-  assert.equal(describeCron("0 9 * * MON-FRI"), null);
+  assert.equal(describeCron("0 9 * * MON-FRI", t), null);
   assert.ok(isValidSchedule("0 9 * * MON-FRI"));
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useFullBleedRoute } from "@/components/layout/shell-frame";
 import { useFlatPathname } from "@/lib/nav";
@@ -128,15 +129,13 @@ function MobileSections({
 }
 
 function MigrationNotice() {
+  const t = useTranslations("shell.migrationNotice");
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-sm">
       <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground" />
       <div>
-        <p className="font-medium">Still being brought over by a migration</p>
-        <p className="mt-1 text-muted-foreground">
-          Nothing here can be changed until the run finishes, in Settings →
-          Deplo → Migrations.
-        </p>
+        <p className="font-medium">{t("title")}</p>
+        <p className="mt-1 text-muted-foreground">{t("description")}</p>
       </div>
     </div>
   );

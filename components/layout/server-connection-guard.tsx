@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -140,18 +141,15 @@ function useAutoReconnect(): {
 const NAV_BLOCK_TOAST_ID = "deplo-nav-paused";
 
 function useBlockNavigationWhileDisconnected(active: boolean): void {
+  const t = useTranslations("shell.connection");
   React.useEffect(() => {
     if (!active) return;
 
     const notePaused = () =>
-      toast(
-        "Navigation and actions are paused while the server is unreachable.",
-        {
-          id: NAV_BLOCK_TOAST_ID,
-          description:
-            "You can stay on this page - it reloads itself once the server is back.",
-        },
-      );
+      toast(t("paused"), {
+        id: NAV_BLOCK_TOAST_ID,
+        description: t("pausedHint"),
+      });
 
     const isInternalNavClick = (e: MouseEvent): boolean => {
       if ((e.button !== 0 && e.button !== 1) || e.defaultPrevented)
@@ -203,10 +201,11 @@ function useBlockNavigationWhileDisconnected(active: boolean): void {
       document.removeEventListener("auxclick", onClickCapture, true);
       window.removeEventListener("popstate", onPopState);
     };
-  }, [active]);
+  }, [active, t]);
 }
 
 function DisconnectedNotification() {
+  const t = useTranslations("shell.connection");
   const { phase, checking, cycleKey, cycleMs, retryNow } = useAutoReconnect();
   const restored = phase === "restored";
 
@@ -229,10 +228,10 @@ function DisconnectedNotification() {
           id="server-connection-lost-title"
           className="ml-1.5 text-sm font-medium whitespace-nowrap"
         >
-          {restored ? "Back online" : "Connection lost"}
+          {restored ? t("restored") : t("lost")}
         </span>
         <span className="hidden text-sm whitespace-nowrap text-muted-foreground sm:inline">
-          {restored ? "· reloading" : "· actions paused"}
+          {restored ? t("reloadingNote") : t("pausedNote")}
         </span>
         <span className="mx-1.5 h-5 w-px bg-border" />
         <Button
@@ -255,17 +254,17 @@ function DisconnectedNotification() {
             {restored ? (
               <>
                 <Loader2 className="animate-spin" />
-                Reloading
+                {t("reloading")}
               </>
             ) : checking ? (
               <>
                 <Loader2 className="animate-spin" />
-                Checking
+                {t("checking")}
               </>
             ) : (
               <>
                 <RefreshCw />
-                Retry now
+                {t("retry")}
               </>
             )}
           </span>

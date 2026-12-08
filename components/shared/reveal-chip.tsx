@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Copy, Eye, EyeOff, Loader2, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
@@ -20,14 +21,14 @@ export function RevealChip({
   revealed = false,
   onToggle,
   onCopy,
-  copyLabel = "Copy",
+  copyLabel,
   placeholder = REVEAL_MASK,
   placeholderClassName,
   pending = false,
   locked = false,
-  lockedHint = "Secret - hidden, and can never be read back.",
+  lockedHint,
   readOnly = false,
-  labels = { reveal: "Reveal value", hide: "Hide value" },
+  labels,
   className,
   style,
 }: {
@@ -47,6 +48,8 @@ export function RevealChip({
   className?: string;
   style?: React.CSSProperties;
 }) {
+  const t = useTranslations("shared.reveal");
+  const tc = useTranslations("common");
   function handleClick() {
     if (revealed && (window.getSelection()?.toString().length ?? 0) > 0) return;
     onToggle?.();
@@ -55,7 +58,7 @@ export function RevealChip({
   if (locked || readOnly) {
     return (
       <span
-        title={locked ? lockedHint : placeholder}
+        title={locked ? (lockedHint ?? t("lockedHint")) : placeholder}
         style={style}
         className={cn(OUTER, "bg-surface ring-border/50", className)}
       >
@@ -75,7 +78,7 @@ export function RevealChip({
             />
           )}
         </span>
-        {locked && <span className="sr-only">Secret value, hidden</span>}
+        {locked && <span className="sr-only">{t("hidden")}</span>}
       </span>
     );
   }
@@ -120,8 +123,10 @@ export function RevealChip({
     onClick: handleClick,
     disabled: pending,
     "aria-pressed": revealed,
-    "aria-label": revealed ? labels.hide : labels.reveal,
-    title: revealed && value !== null ? value : "Click to reveal",
+    "aria-label": revealed
+      ? (labels?.hide ?? t("hide"))
+      : (labels?.reveal ?? t("reveal")),
+    title: revealed && value !== null ? value : t("clickToReveal"),
   };
   const tone = revealed ? "ring-border/40" : "bg-surface ring-border/50";
 
@@ -161,7 +166,7 @@ export function RevealChip({
         {face}
       </button>
       <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
-      <CopySlot onCopy={onCopy} label={copyLabel} />
+      <CopySlot onCopy={onCopy} label={copyLabel ?? tc("copy")} />
     </span>
   );
 }
@@ -176,6 +181,7 @@ function CopySlot({
   onCopy: () => string | null | Promise<string | null>;
   label: string;
 }) {
+  const tc = useTranslations("common");
   const [phase, setPhase] = React.useState<CopyPhase>("idle");
   const [busy, setBusy] = React.useState(false);
   const timer = React.useRef<number | undefined>(undefined);
@@ -227,7 +233,7 @@ function CopySlot({
         )}
       </span>
       <span className="sr-only" aria-live="polite">
-        {phase === "copied" ? "Copied" : ""}
+        {phase === "copied" ? tc("copied") : ""}
       </span>
     </button>
   );

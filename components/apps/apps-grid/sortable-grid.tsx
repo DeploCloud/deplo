@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   DndContext,
   DragOverlay,
@@ -59,6 +60,7 @@ export function SortableGrid({
   onRestored,
   leading,
 }: GridProps) {
+  const t = useTranslations("overview.createFolder");
   const arrangement = useGridArrangement({
     services,
     allAppIds,
@@ -533,7 +535,7 @@ export function SortableGrid({
         onCreated={folderTakesSelection ? moveSelectionInto : undefined}
         description={
           folderTakesSelection
-            ? `Create a folder and move the ${selectedAppIds.length} selected app(s) into it.`
+            ? t("withSelection", { count: selectedAppIds.length })
             : undefined
         }
       />

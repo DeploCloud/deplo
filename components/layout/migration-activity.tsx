@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { gqlSubscribe } from "@/lib/graphql-client";
 import { MIGRATION_HEARTBEAT_STALE_MS } from "@/lib/types/migration";
@@ -114,6 +115,7 @@ export function useActiveMigration(): ActiveMigration | null {
 }
 
 export function MigrationChip({ canOpen }: { canOpen: boolean }) {
+  const t = useTranslations("shell.migration");
   const run = useActiveMigration();
   if (!run) return null;
   if (run.status !== "running")
@@ -125,10 +127,13 @@ export function MigrationChip({ canOpen }: { canOpen: boolean }) {
       : 0;
   const counted = run.totalSteps > 0;
   const label = !isDriven(run)
-    ? "Migration waiting"
+    ? t("waiting")
     : counted
-      ? `Migration ${Math.min(run.doneSteps + 1, run.totalSteps)}/${run.totalSteps}`
-      : "Migration in progress";
+      ? t("step", {
+          step: Math.min(run.doneSteps + 1, run.totalSteps),
+          total: run.totalSteps,
+        })
+      : t("running");
   const body = (
     <>
       <span
@@ -168,10 +173,12 @@ export function MigrationChip({ canOpen }: { canOpen: boolean }) {
       </TooltipTrigger>
       <TooltipContent side="bottom">
         {!isDriven(run)
-          ? "No control plane has picked this migration up yet. It starts on its own within a minute or two."
+          ? t("notPicked")
           : run.stepLabel
-            ? `${run.phase === "data" ? "Copying data" : "Importing"}: ${run.stepLabel}`
-            : `${run.actor} is bringing a platform into this team.`}
+            ? t(run.phase === "data" ? "copying" : "importing", {
+                step: run.stepLabel,
+              })
+            : t("bringing", { actor: run.actor })}
       </TooltipContent>
     </Tooltip>
   );
@@ -184,7 +191,8 @@ function FinishedChip({
   run: ActiveMigration;
   canOpen: boolean;
 }) {
-  const label = "Migration finished";
+  const t = useTranslations("shell.migration");
+  const label = t("finished");
   const body = (
     <span className="flex items-center gap-1.5">
       <StatusDot status="success" />
@@ -210,9 +218,7 @@ function FinishedChip({
         )}
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        {canOpen
-          ? `${counts} Open the report; closing it clears this.`
-          : counts}
+        {canOpen ? t("openReport", { counts }) : counts}
       </TooltipContent>
     </Tooltip>
   );

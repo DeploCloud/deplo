@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import {
@@ -82,6 +83,9 @@ export function ProjectContainerCard({
   onDeleted?: () => void;
   onRestored?: () => void;
 }) {
+  const t = useTranslations("overview.projectCard");
+  const tk = useTranslations("overview.card");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [colorOpen, setColorOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -90,7 +94,7 @@ export function ProjectContainerCard({
     project.id,
     project.name,
     `mutation($id: ID!, $name: String!) { renameProject(id: $id, name: $name) }`,
-    "Project renamed",
+    t("renamed"),
   );
   const [shownColor, applyColor] = useOptimisticValue<string | null>(
     project.color ?? null,
@@ -112,7 +116,7 @@ export function ProjectContainerCard({
     canDeploy: caps.includes("deploy_apps"),
   });
   const canDeleteApps = caps.includes("delete_apps");
-  const countLabel = `${s} ${s === 1 ? "app" : "apps"} · ${e} ${e === 1 ? "environment" : "environments"}`;
+  const countLabel = t("count", { count: s, environments: e });
 
   const tileStyle = shownColor
     ? { backgroundColor: shownColor, color: readableTextColor(shownColor) }
@@ -134,7 +138,7 @@ export function ProjectContainerCard({
           `mutation($id: ID!, $color: String) { setProjectColor(id: $id, color: $color) }`,
           { id: project.id, color: picked },
         ),
-      { success: "Project colour updated" },
+      { success: t("colourUpdated") },
     );
   }
 
@@ -143,7 +147,7 @@ export function ProjectContainerCard({
       <K.Item asChild>
         <Link href={href} className="cursor-pointer">
           <FolderOpen className="size-4" />
-          Open
+          {tk("open")}
         </Link>
       </K.Item>
       {bulk.items(K)}
@@ -151,7 +155,7 @@ export function ProjectContainerCard({
         <>
           <K.Item onSelect={rename.start}>
             <Pencil className="size-4" />
-            Rename
+            {tk("rename")}
           </K.Item>
           <K.Item
             onSelect={() => {
@@ -160,12 +164,12 @@ export function ProjectContainerCard({
             }}
           >
             <Palette className="size-4" />
-            Change colour
+            {tk("changeColour")}
           </K.Item>
           <K.Separator />
           <K.Item variant="destructive" onSelect={() => setDeleteOpen(true)}>
             <Trash2 className="size-4" />
-            Delete
+            {tk("delete")}
           </K.Item>
         </>
       )}
@@ -183,7 +187,7 @@ export function ProjectContainerCard({
           onTouchStart={(e) => e.stopPropagation()}
         >
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Project menu">
+            <Button variant="ghost" size="icon-sm" aria-label={t("menu")}>
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -204,7 +208,7 @@ export function ProjectContainerCard({
   const overlayLink = (
     <Link
       href={href}
-      aria-label={`Open project ${rename.name}`}
+      aria-label={t("openNamed", { name: rename.name })}
       tabIndex={dragActive ? -1 : undefined}
       aria-hidden={dragActive || undefined}
       className={cn(
@@ -227,7 +231,7 @@ export function ProjectContainerCard({
   );
 
   const title = rename.editing ? (
-    <RenameInput rename={rename} label="Project name" />
+    <RenameInput rename={rename} label={t("nameLabel")} />
   ) : (
     <span className="block truncate font-medium">{rename.name}</span>
   );
@@ -243,7 +247,7 @@ export function ProjectContainerCard({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Project colour</DialogTitle>
+            <DialogTitle>{t("colourTitle")}</DialogTitle>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={onColorSubmit}>
             <FolderColorPicker
@@ -253,9 +257,9 @@ export function ProjectContainerCard({
             />
             <DialogFooter>
               <Button variant="outline" onClick={() => setColorOpen(false)}>
-                Cancel
+                {tc("cancel")}
               </Button>
-              <Button type="submit">Save</Button>
+              <Button type="submit">{tc("save")}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -267,26 +271,14 @@ export function ProjectContainerCard({
           setDeleteOpen(o);
           if (!o) setDeleteApps(false);
         }}
-        title="Delete project?"
-        description={
-          deleteApps ? (
-            <>
-              <strong>{project.name}</strong> and every app in it are deleted.
-            </>
-          ) : (
-            <>
-              <strong>{project.name}</strong> is removed, but its apps are kept
-              - they move back to the Overview top level.
-            </>
-          )
-        }
-        consequence={
-          deleteApps
-            ? "Their containers and volumes go with them. This cannot be undone."
-            : undefined
-        }
-        confirmLabel="Delete project"
-        successMessage="Project deleted"
+        title={t("deleteTitle")}
+        description={t.rich(deleteApps ? "deleteWithApps" : "deleteKeepApps", {
+          name: project.name,
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={deleteApps ? tk("deleteConsequence") : undefined}
+        confirmLabel={t("deleteConfirm")}
+        successMessage={t("deleted")}
         optimistic
         extra={
           s > 0 && canDeleteApps ? (
@@ -359,7 +351,7 @@ export function ProjectContainerCard({
       <div
         inert
         aria-busy
-        title="This is still being brought over by a migration"
+        title={t("migrating")}
         className="pointer-events-none animate-pulse opacity-70 select-none"
       >
         {card}
@@ -382,6 +374,7 @@ export function ContainerCardSkeleton({
   view?: "grid" | "list";
   count?: string;
 }) {
+  const t = useTranslations("overview.projectCard");
   const tile = <Skeleton className="size-9 shrink-0 rounded-lg" />;
   const text = (
     <>
@@ -396,12 +389,7 @@ export function ContainerCardSkeleton({
   const actions = (
     <div className="pointer-events-auto relative z-10 flex items-center gap-1 self-center">
       <div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Project menu"
-          disabled
-        >
+        <Button variant="ghost" size="icon-sm" aria-label={t("menu")} disabled>
           <MoreHorizontal className="size-4" />
         </Button>
       </div>

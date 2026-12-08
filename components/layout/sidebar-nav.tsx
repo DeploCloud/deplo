@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link, { useLinkStatus } from "@/components/ui/link";
 import { ChevronRight, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { NavItem } from "./nav-config/nav-item";
 import { useNavSections } from "./use-nav-sections";
 import { backOutOf } from "./navigation-history";
@@ -35,6 +36,8 @@ export function SidebarNav({
   capabilities?: string[];
   isAdmin?: boolean;
 }) {
+  const t = useTranslations("shell.nav");
+  const tu = useTranslations("shell.update");
   const {
     pathname,
     menu,
@@ -124,20 +127,23 @@ export function SidebarNav({
           )}
           {section.title && (
             <p className="px-3 pt-1 pb-1 text-xs whitespace-nowrap text-muted-foreground">
-              <NavLabel hidden={collapsed}>{section.title}</NavLabel>
+              <NavLabel hidden={collapsed}>
+                {t(`section.${section.title}`)}
+              </NavLabel>
             </p>
           )}
           {section.items.map((item) => {
             const active = isActive(item.href, item.exact);
             const Icon = item.icon;
             const iconless = !!section.iconless && !collapsed;
+            const label = t(`label.${item.label}`);
             if (item.disabledReason) {
               return (
                 <Tooltip key={item.href} delayDuration={collapsed ? 0 : 400}>
                   <TooltipTrigger asChild>
                     <span
                       aria-disabled="true"
-                      aria-label={item.label}
+                      aria-label={label}
                       className={cn(
                         "group relative z-10 flex h-10 cursor-default items-center gap-2.5 overflow-hidden rounded-lg px-3 text-sm whitespace-nowrap text-muted-foreground/50",
                       )}
@@ -145,22 +151,25 @@ export function SidebarNav({
                       <IconSlot hidden={iconless}>
                         <Icon className="size-4 shrink-0" />
                       </IconSlot>
-                      <NavLabel hidden={collapsed}>{item.label}</NavLabel>
+                      <NavLabel hidden={collapsed}>{label}</NavLabel>
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="right">
-                    {item.disabledReason}
+                    {t(`disabled.${item.disabledReason}`)}
                   </TooltipContent>
                 </Tooltip>
               );
             }
             const deployingTip =
               item.href === "/deployments" && deploying > 0
-                ? `${deploying} deployment${deploying === 1 ? "" : "s"} in progress`
+                ? t("deploying", { count: deploying })
                 : null;
             const updateTip =
               upstream?.target && item.href === "/settings/deplo"
-                ? `Deplo ${upstream.target} is available`
+                ? tu("available", {
+                    product: "Deplo",
+                    version: upstream.target,
+                  })
                 : null;
             return (
               <Tooltip key={item.href} delayDuration={collapsed ? 0 : 400}>
@@ -169,9 +178,7 @@ export function SidebarNav({
                     href={item.href}
                     onClick={(e) => handleNavClick(item, e)}
                     aria-label={
-                      deployingTip
-                        ? `${item.label}, ${deployingTip}`
-                        : item.label
+                      deployingTip ? `${label}, ${deployingTip}` : label
                     }
                     data-active={active ? "true" : undefined}
                     className={cn(
@@ -184,7 +191,7 @@ export function SidebarNav({
                     <IconSlot hidden={iconless}>
                       <NavIcon item={item} active={active} />
                     </IconSlot>
-                    <NavLabel hidden={collapsed}>{item.label}</NavLabel>
+                    <NavLabel hidden={collapsed}>{label}</NavLabel>
                     {item.submenu && <SubmenuChevron hidden={collapsed} />}
                     {iconless && <NavPending />}
                     {updateTip &&
@@ -212,7 +219,9 @@ export function SidebarNav({
                 </TooltipTrigger>
                 <TooltipContent side="right">
                   {deployingTip ??
-                    (collapsed ? item.label : (updateTip ?? item.tooltip))}
+                    (collapsed
+                      ? label
+                      : (updateTip ?? t(`tip.${item.tooltip}`)))}
                 </TooltipContent>
               </Tooltip>
             );

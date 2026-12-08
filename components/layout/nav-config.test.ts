@@ -30,19 +30,19 @@ const labels = (f: AppNavFlags) =>
 const settingsItem = (isGithubApp: boolean) =>
   appSettingsNav("blog", isGithubApp)
     .flatMap((s) => s.items)
-    .find((i) => i.label === "Pull requests");
+    .find((i) => i.label === "pullRequests");
 
 test("the app menu offers Pull requests only when previews are actually on", () => {
-  assert.ok(labels(flags()).includes("Pull requests"));
+  assert.ok(labels(flags()).includes("pullRequests"));
 
   assert.ok(
-    !labels(flags({ previewsEnabled: false })).includes("Pull requests"),
+    !labels(flags({ previewsEnabled: false })).includes("pullRequests"),
   );
 
-  assert.ok(!labels(flags({ isGithubApp: false })).includes("Pull requests"));
+  assert.ok(!labels(flags({ isGithubApp: false })).includes("pullRequests"));
   assert.ok(
     !labels(flags({ isGithubApp: false, previewsEnabled: true })).includes(
-      "Pull requests",
+      "pullRequests",
     ),
   );
 });
@@ -51,7 +51,7 @@ test("the entry survives while you are standing on the page", () => {
   assert.ok(
     labels(
       flags({ previewsEnabled: false, pathname: "/apps/blog/pull-requests" }),
-    ).includes("Pull requests"),
+    ).includes("pullRequests"),
   );
 });
 
@@ -63,38 +63,36 @@ test("the SETTINGS entry is always there, disabled when the app cannot use it", 
 
   const other = settingsItem(false);
   assert.ok(other, "a non-GitHub app must still SEE that the feature exists");
-  assert.match(other!.disabledReason ?? "", /GitHub/);
+  assert.equal(other!.disabledReason, "previewsNeedGithub");
 });
 
 test("the app menu offers Cron jobs only when they are switched on", () => {
-  assert.ok(labels(flags()).includes("Cron jobs"));
-  assert.ok(!labels(flags({ cronsEnabled: false })).includes("Cron jobs"));
+  assert.ok(labels(flags()).includes("cronJobs"));
+  assert.ok(!labels(flags({ cronsEnabled: false })).includes("cronJobs"));
 });
 
 test("Cron jobs does not need a GitHub app, unlike Pull requests", () => {
   const f = flags({ isGithubApp: false });
-  assert.ok(labels(f).includes("Cron jobs"));
-  assert.ok(!labels(f).includes("Pull requests"));
+  assert.ok(labels(f).includes("cronJobs"));
+  assert.ok(!labels(f).includes("pullRequests"));
 });
 
 test("the Cron jobs entry survives while you are standing on it", () => {
   const f = flags({ cronsEnabled: false, pathname: "/apps/blog/cron-jobs" });
-  assert.ok(labels(f).includes("Cron jobs"));
+  assert.ok(labels(f).includes("cronJobs"));
 });
 
 test("the Cron jobs entry is gated on manage_crons", () => {
   const operational = appNav("blog", flags())
     .flatMap((s) => s.items)
-    .find((i) => i.label === "Cron jobs");
+    .find((i) => i.label === "cronJobs");
   assert.equal(operational?.requires, "manage_crons");
 });
 
 test("Cron jobs has no settings entry of its own - the switch is under Advanced", () => {
   for (const nav of [appSettingsNav("blog"), databaseSettingsNav("db_1")]) {
-    assert.ok(
-      !nav.flatMap((s) => s.items).some((i) => i.label === "Cron jobs"),
-    );
-    assert.ok(nav.flatMap((s) => s.items).some((i) => i.label === "Advanced"));
+    assert.ok(!nav.flatMap((s) => s.items).some((i) => i.label === "cronJobs"));
+    assert.ok(nav.flatMap((s) => s.items).some((i) => i.label === "advanced"));
   }
 });
 
@@ -110,12 +108,12 @@ test("Activity sits just before Settings, never in a settings menu", () => {
   for (const nav of menus) {
     const items = nav.flatMap((s) => s.items);
     const activity = items.at(-2);
-    assert.equal(activity?.label, "Activity");
+    assert.equal(activity?.label, "activity");
     assert.equal(activity?.requires, "view_activity");
-    assert.equal(items.at(-1)?.label, "Settings");
+    assert.equal(items.at(-1)?.label, "settings");
   }
   for (const nav of [appSettingsNav("blog"), databaseSettingsNav("db_1")]) {
-    assert.ok(!nav.flatMap((s) => s.items).some((i) => i.label === "Activity"));
+    assert.ok(!nav.flatMap((s) => s.items).some((i) => i.label === "activity"));
   }
 });
 
@@ -128,22 +126,22 @@ test("a database gets Cron jobs on the same rule", () => {
       .flatMap((s) => s.items)
       .map((i) => i.label);
 
-  assert.ok(dbLabels(true).includes("Cron jobs"));
-  assert.ok(!dbLabels(false).includes("Cron jobs"));
+  assert.ok(dbLabels(true).includes("cronJobs"));
+  assert.ok(!dbLabels(false).includes("cronJobs"));
   assert.ok(
-    dbLabels(false, "/storage/databases/db_1/cron-jobs").includes("Cron jobs"),
+    dbLabels(false, "/storage/databases/db_1/cron-jobs").includes("cronJobs"),
   );
 });
 
 test("AI agents is personal: it follows Account, and the team keeps only its switch", () => {
-  const section = (title: string) =>
+  const section = (title: "team" | "account" | "system") =>
     SETTINGS_NAV.find((s) => s.title === title)?.items.map((i) => i.href) ?? [];
-  assert.deepEqual(section("Account").slice(0, 3), [
+  assert.deepEqual(section("account").slice(0, 3), [
     "/settings/account",
     "/settings/preferences",
     "/settings/agents",
   ]);
-  const team = section("Team");
+  const team = section("team");
   for (const gone of ["/settings/mcp", "/settings/dns"])
     assert.ok(!team.includes(gone), `${gone} lives in General now`);
   const agents = SETTINGS_NAV.flatMap((s) => s.items).find(
@@ -153,9 +151,9 @@ test("AI agents is personal: it follows Account, and the team keeps only its swi
 });
 
 test("the Console chip follows the app's own switch, not just a running container", () => {
-  assert.ok(labels(flags()).includes("Console"));
-  assert.ok(!labels(flags({ consoleEnabled: false })).includes("Console"));
-  assert.ok(!labels(flags({ running: false })).includes("Console"));
+  assert.ok(labels(flags()).includes("console"));
+  assert.ok(!labels(flags({ consoleEnabled: false })).includes("console"));
+  assert.ok(!labels(flags({ running: false })).includes("console"));
 });
 
 test("the sidebar swaps to a sub-menu only where there is one", () => {
@@ -178,7 +176,7 @@ test("the sidebar swaps to a sub-menu only where there is one", () => {
 });
 
 test("System closes on Deplo, wearing the mark", () => {
-  const system = SETTINGS_NAV.find((s) => s.title === "System");
+  const system = SETTINGS_NAV.find((s) => s.title === "system");
   assert.ok(system, "the System group disappeared");
   assert.deepEqual(
     system.items.map((i) => i.href),

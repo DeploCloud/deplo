@@ -4,13 +4,16 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Pencil, Trash2 } from "lucide-react";
 
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { RowActions } from "./row-actions";
 
 const edit = { label: "Edit", icon: Pencil, onSelect: () => {} };
 const del = { label: "Delete", icon: Trash2, destructive: true };
 const render = (actions: Parameters<typeof RowActions>[0]["actions"]) =>
   renderToStaticMarkup(
-    createElement(RowActions, { title: "API_KEY", actions }, "INLINE"),
+    withIntl(
+      createElement(RowActions, { title: "API_KEY", actions }, "INLINE"),
+    ),
   );
 
 test("a row with one action keeps its button, on a phone too", () => {

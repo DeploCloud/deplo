@@ -1,5 +1,7 @@
 "use client";
 
+import type { createTranslator } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   StatusBadge,
   StatusDot,
@@ -10,26 +12,33 @@ import { displayStatus, type DisplayStatus } from "@/lib/apps/display-status";
 import type { AppStatus } from "@/lib/types/app";
 import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
 import type { OverviewRuntimeView } from "../apps-grid/overview-state";
+import type { Messages } from "@/lib/i18n/catalog";
 
 type StatusRuntime = AppRuntimeView | OverviewRuntimeView;
 
-export function detailFor(runtime: StatusRuntime | null): string | null {
-  if (runtime?.unreachable)
-    return "The server this app runs on is not answering Deplo, so the app counts as offline. The Servers page shows why.";
+// shared.appStatus, from useTranslations or getTranslations.
+export type AppStatusWords = ReturnType<
+  typeof createTranslator<Messages, "shared.appStatus">
+>;
+
+export function detailFor(
+  runtime: StatusRuntime | null,
+  t: AppStatusWords,
+): string | null {
+  if (runtime?.unreachable) return t("unreachable");
   if (!runtime) return null;
 
   if (runtime.restarting > 0) {
     const restarts = maxRestartCount(runtime);
-    const times = restarts > 0 ? ` It has restarted ${restarts} times.` : "";
-    return `Your app keeps crashing: it starts, stops, and starts again.${times} The Logs tab shows why.`;
+    return restarts > 0
+      ? t("crashingCount", { count: restarts })
+      : t("crashing");
   }
-  if (runtime.total === 0)
-    return "This app is deployed, but nothing of it is running on its server.";
-  if (runtime.running === 0)
-    return "This app is deployed, but it is not running on its server. The Logs tab shows its last output.";
+  if (runtime.total === 0) return t("nothingRunning");
+  if (runtime.running === 0) return t("notRunning");
   if (runtime.unhealthy > 0) {
     const sick = unhealthyContainerNames(runtime);
-    return `Everything is running, but ${sick.join(", ") || "a part of it"} is failing its health check - up, but not working.`;
+    return t("unhealthy", { names: sick.join(", ") || t("aPartOfIt") });
   }
   return null;
 }
@@ -60,7 +69,11 @@ export function StatusIndicator({
   /** Replaces the status's own word: "Moving to eu-2 · 34 s", "Offline: no up-to-date copy". */
   label?: string | null;
 }) {
-  const labels = { active: "Online", ...(label ? { [status]: label } : {}) };
+  const t = useTranslations("shared.status");
+  const labels = {
+    active: t("online"),
+    ...(label ? { [status]: label } : {}),
+  };
   if (badge) {
     const chip = <StatusBadge status={status} labels={labels} />;
     return detail ? (
@@ -71,7 +84,7 @@ export function StatusIndicator({
       chip
     );
   }
-  const word = statusLabel(status, labels);
+  const word = statusLabel(status, t, labels);
   return (
     <SimpleTooltip content={detail ? `${word} · ${detail}` : word}>
       <span role="img" aria-label={word} className="inline-flex">
@@ -92,13 +105,14 @@ export function AppStatusIndicator({
   neverDeployed?: boolean;
   restartsPaused?: boolean;
 }) {
+  const t = useTranslations("shared.appStatus");
   return (
     <StatusIndicator
       status={displayStatus(status, runtime, neverDeployed, restartsPaused)}
       detail={
         restartsPaused && status === "active"
-          ? "Deplo restarted this app several times and it still does not answer, so it stopped restarting it. The app is still running. The Logs tab shows why."
-          : detailFor(runtime)
+          ? t("restartsPaused")
+          : detailFor(runtime, t)
       }
       badge={false}
     />

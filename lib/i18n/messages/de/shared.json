@@ -1,0 +1,277 @@
+{
+  "addNew": {
+    "button": "Neu hinzufügen",
+    "noPermission": "Du hast keine Berechtigung, in diesem Team etwas zu erstellen",
+    "app": "App",
+    "database": "Datenbank",
+    "folder": "Ordner",
+    "subfolder": "Unterordner",
+    "project": "Project",
+    "subfolderDescription": "Dieser Ordner wird in „{name}“ erstellt. Apps verschiebst du danach über das Raster hinein."
+  },
+  "beta": "Beta",
+  "copyToClipboard": "In die Zwischenablage kopieren",
+  "download": "Herunterladen",
+  "avatar": {
+    "change": "Bild ändern",
+    "updated": "Bild aktualisiert",
+    "removed": "Bild entfernt",
+    "saveFailed": "Das Bild konnte nicht gespeichert werden",
+    "unsupported": "Bildformat nicht unterstützt - nutze PNG, JPEG oder WebP",
+    "tooLarge": "Das Bild ist zu groß",
+    "teamTitle": "Teambild",
+    "profileTitle": "Profilbild",
+    "teamDescription": "Steht überall vor dem Namen des Teams. Wähle eines aus oder lade dein eigenes hoch.",
+    "profileDescription": "Steht überall in {brand} neben deinem Namen. Wähle eines aus oder lade dein eigenes hoch.",
+    "upload": "Bild hochladen",
+    "credit": "Bilder von DiceBear.",
+    "remix": "{style} ist ein Remix von <source>{sourceName}</source> von {creator}, <license>{licenseName}</license>."
+  },
+  "selection": {
+    "bulkActions": "Sammelaktionen",
+    "selected": "{count, plural, other {# ausgewählt}}",
+    "selectAll": "Alle auswählen",
+    "clear": "Auswahl aufheben"
+  },
+  "confirm": {
+    "confirm": "Bestätigen",
+    "typePrefix": "Gib",
+    "typeSuffix": "ein, um zu bestätigen"
+  },
+  "dataCopy": {
+    "titleMigration": "Die Daten von {name} sind bei der Migration nicht angekommen",
+    "titleMove": "Die Daten von {name} sind von ihrem vorherigen Server nicht angekommen",
+    "bodyMove": "Ihr Speicher ist leer, daher bleibt sie gestoppt: Deploye erneut, um die Daten noch einmal zu kopieren, oder starte bewusst ohne sie.",
+    "recopy": "Daten erneut kopieren",
+    "app": {
+      "body": "Ihr Speicher ist leer, daher wartet das Deployment, bis die Daten erneut kopiert sind oder du den Start ohne sie akzeptierst.",
+      "anyway": "Trotzdem deployen",
+      "confirmTitle": "{name} ohne ihre Daten deployen?",
+      "confirmBody": "<strong>{name}</strong> startet mit leerem Speicher.",
+      "consequence": "Was sie in diesen Volumes gespeichert hatte, kommt nicht zurück.",
+      "success": "{name} wird deployt"
+    },
+    "database": {
+      "body": "Ihr Speicher ist leer, daher wartet der Start, bis die Daten erneut kopiert sind oder du den Start ohne sie akzeptierst.",
+      "anyway": "Trotzdem starten",
+      "confirmTitle": "{name} ohne ihre Daten starten?",
+      "confirmBody": "<strong>{name}</strong> legt auf diesem Volume eine brandneue, leere Datenbank an.",
+      "consequence": "Die Daten, die dort sein sollten, kommen nicht zurück.",
+      "success": "{name} kann wieder gestartet werden"
+    }
+  },
+  "filters": {
+    "label": "Filter",
+    "activeHint": "<strong>{count, plural, other {# Filter aktiv}}</strong>, die Liste aktualisiert sich bei jeder Auswahl.",
+    "hint": "Die Liste aktualisiert sich bei jeder Auswahl.",
+    "clearAll": "Alle entfernen"
+  },
+  "crop": {
+    "unreadable": "Das Bild konnte nicht gelesen werden",
+    "title": "Bild zuschneiden",
+    "description": "Ziehen zum Verschieben, scrollen zum Zoomen.",
+    "area": "Zuschneidebereich",
+    "zoom": "Zoom"
+  },
+  "live": {
+    "progress": "Fortschritt",
+    "left": "noch {time}",
+    "anyMoment": "jeden Moment"
+  },
+  "noLogMatch": "Keine Logzeilen passen zu deinen Filtern.",
+  "logsDisplay": {
+    "display": "Anzeige",
+    "menu": "Log-Anzeige",
+    "textSize": "Textgröße",
+    "decrease": "Text verkleinern",
+    "increase": "Text vergrößern",
+    "lineSpacing": "Zeilenabstand",
+    "leading": {
+      "tight": "Eng",
+      "normal": "Normal",
+      "loose": "Weit"
+    }
+  },
+  "networkSweep": {
+    "title": "{count, plural, one {# App oder Datenbank ist noch im alten gemeinsamen Netzwerk} other {# Apps und Datenbanken sind noch im alten gemeinsamen Netzwerk}}",
+    "retrying": "Die übrigen Stacks werden verschoben",
+    "body": "Nichts ist ausgefallen: Sie laufen weiter, und jede zieht beim nächsten Deployment um. Unter Aktivität steht, welche und warum."
+  },
+  "outsideAccess": {
+    "title": "Außerhalb deines Zugriffs",
+    "description": "Deine Rolle reicht nur für einen Teil dieses Teams. {what} gehört zum ganzen Team."
+  },
+  "recopy": {
+    "nothingLeft": "{panel} hat für {name} nichts mehr, also gibt es nichts zu kopieren.",
+    "failed": "{count, plural, one {# Volume ist nicht angekommen. Der Bericht der Migration sagt, welches.} other {# Volumes sind nicht angekommen. Der Bericht der Migration sagt, welche.}}",
+    "copied": "{count, plural, one {# Volume in {name} kopiert} other {# Volumes in {name} kopiert}}",
+    "title": "Daten erneut kopieren",
+    "description": "<strong>{name}</strong> hat diese Daten noch. <strong>Beide Seiten sind gestoppt</strong>, solange die Kopie läuft.",
+    "descriptionLoading": "Woher das importiert wurde.",
+    "notMigrated": "{name} stammt nicht aus einer Migration, also gibt es nichts erneut zu kopieren.",
+    "token": "{panel}-API-Token",
+    "tokenHint": "{brand} löscht das Token am Ende einer Migration und braucht es daher erneut, um {url} zu lesen.",
+    "noVolumes": "Laut {panel} bindet {name} nichts ein, also gibt es nichts zu kopieren.",
+    "unreachable": "{brand} erreicht die Maschine mit diesen Daten nicht, daher würde die Kopie nicht starten. Prüfe zuerst diesen Server unter Server."
+  },
+  "reveal": {
+    "lockedHint": "Secret - verborgen und nie wieder lesbar.",
+    "hidden": "Secret-Wert, verborgen",
+    "reveal": "Wert anzeigen",
+    "hide": "Wert verbergen",
+    "clickToReveal": "Zum Anzeigen klicken"
+  },
+  "saveBar": {
+    "unsaved": "Nicht gespeichert",
+    "toolbar": "Ungespeicherte Änderungen",
+    "saved": "Gespeichert",
+    "problems": "{count, plural, one {# Feld muss korrigiert werden} other {# Felder müssen korrigiert werden}}",
+    "changes": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}",
+    "discard": "Verwerfen",
+    "saving": "Wird gespeichert"
+  },
+  "schedule": {
+    "label": "Zeitplan",
+    "info": "Wie oft das läuft. Wähle eine Häufigkeit - die nötigen Details erscheinen daneben. Ein Cron-Ausdruck von Hand ist die letzte Option der Liste.",
+    "day": "Tag",
+    "dayInfo": "An welchem Wochentag es läuft.",
+    "dayOfMonth": "Tag des Monats",
+    "dayOfMonthInfo": "An welchem Tag des Monats es läuft. Endet absichtlich bei {max} - ein späterer Tag würde Monate ohne diesen Tag stillschweigend überspringen.",
+    "custom": "Eigener Cron-Ausdruck",
+    "cronLabel": "Cron-Ausdruck",
+    "time": "Uhrzeit ({timezone})",
+    "timeInfo": "Die Uhrzeit, zu der es läuft, in {timezone}. Die Zeile darunter zeigt, wann das in deiner eigenen Zeitzone ist.",
+    "customSchedule": "Eigener Zeitplan",
+    "nextRun": "· nächster Lauf <at>{when}</at> in deiner Zeitzone",
+    "invalid": "Kein gültiger Cron-Ausdruck. Nutze 5 Felder - Minute Stunde Tag Monat Wochentag.",
+    "groups": {
+      "minutes": "Minuten",
+      "hours": "Stunden",
+      "days": "Tage und länger"
+    },
+    "modes": {
+      "everyMinute": "Jede Minute",
+      "every5Minutes": "Alle 5 Minuten",
+      "every15Minutes": "Alle 15 Minuten",
+      "every30Minutes": "Alle 30 Minuten",
+      "hourly": "Jede Stunde",
+      "every2Hours": "Alle 2 Stunden",
+      "every6Hours": "Alle 6 Stunden",
+      "every12Hours": "Alle 12 Stunden",
+      "daily": "Jeden Tag",
+      "weekly": "Jede Woche",
+      "monthly": "Jeden Monat"
+    },
+    "phrase": {
+      "daily": "Jeden Tag um {at}",
+      "dailyCompact": "Täglich, {at}",
+      "weekly": "Jede Woche am {weekday} um {at}",
+      "weeklyCompact": "Wöchentlich, {weekday} {at}",
+      "monthly": "Jeden Monat am {day, selectordinal, other {#.}} um {at}",
+      "monthlyCompact": "Monatlich, {day, selectordinal, other {#.}} {at}"
+    },
+    "weekdays": {
+      "sunday": "Sonntag",
+      "monday": "Montag",
+      "tuesday": "Dienstag",
+      "wednesday": "Mittwoch",
+      "thursday": "Donnerstag",
+      "friday": "Freitag",
+      "saturday": "Samstag"
+    },
+    "weekdaysShort": {
+      "sunday": "So",
+      "monday": "Mo",
+      "tuesday": "Di",
+      "wednesday": "Mi",
+      "thursday": "Do",
+      "friday": "Fr",
+      "saturday": "Sa"
+    }
+  },
+  "serverMove": {
+    "appMoved": "{name} wird verschoben",
+    "databaseMoved": "Datenbank verschoben",
+    "currentFallback": "ihrem aktuellen Server",
+    "serverInfo": "Verschieben kopiert die Daten auf den neuen Server.",
+    "server": "Server",
+    "move": "Verschieben",
+    "title": "{name} auf einen anderen Server verschieben?",
+    "redeployDescription": "Deployt sie erneut auf dem gewählten Server und <strong>kopiert ihre Daten mit</strong>.",
+    "restartDescription": "Startet sie auf dem gewählten Server neu und <strong>kopiert ihre Daten mit</strong>.",
+    "consequence": "{name} ist während der Kopie offline. Schlägt die Kopie fehl, bleibt sie auf {server}.",
+    "moveTo": "Verschieben auf",
+    "pick": "Server wählen",
+    "neighbours": "Erreicht {names} nicht mehr über den Namen: {count, plural, one {sie bleibt} other {sie bleiben}} auf {server}."
+  },
+  "serverRole": {
+    "host": "{brand}-Host",
+    "remote": "Remote"
+  },
+  "view": {
+    "label": "Ansicht",
+    "grid": "Rasteransicht",
+    "list": "Listenansicht",
+    "layout": "Layout"
+  },
+  "welcome": {
+    "takenOver": "{brand} hat diese Maschine übernommen. {name} ist weg.",
+    "title": "Dein {brand} ist bereit.",
+    "description": "Dein Konto und dein Team sind bereit. Deploye deine erste App, wann immer du willst.",
+    "discord": "Tritt unserem Discord bei",
+    "discordHint": "Hilfe und Neuigkeiten aus der Community.",
+    "twoFactor": "2FA einschalten",
+    "twoFactorHint": "Beim Anmelden einen zweiten Schritt verlangen.",
+    "docs": "Dokumentation lesen",
+    "start": "Loslegen"
+  },
+  "status": {
+    "ready": "Bereit",
+    "running": "Läuft",
+    "online": "Online",
+    "valid": "Gültig",
+    "connected": "Verbunden",
+    "active": "Läuft",
+    "success": "Erfolgreich",
+    "building": "Build läuft",
+    "queued": "In der Warteschlange",
+    "starting": "Startet",
+    "stopping": "Stoppt",
+    "restoring": "Wird wiederhergestellt",
+    "provisioning": "Wird eingerichtet",
+    "pending": "Ausstehend",
+    "unverified": "Nicht verifiziert",
+    "blocked": "Freigabe nötig",
+    "evicted": "Über dem Limit",
+    "cloudflare": "Über Cloudflare",
+    "restarting": "Startet neu",
+    "unhealthy": "Fehlerhaft",
+    "unresponsive": "Antwortet nicht · Neustarts pausiert",
+    "warning": "Warnung",
+    "never": "Nie",
+    "error": "Fehler",
+    "failed": "Fehlgeschlagen",
+    "misconfigured": "Falsch konfiguriert",
+    "offline": "Offline",
+    "down": "Offline",
+    "unreachable": "Offline",
+    "idle": "Gestoppt",
+    "stopped": "Gestoppt",
+    "canceled": "Abgebrochen",
+    "notDeployed": "Nicht deployt"
+  },
+  "appStatus": {
+    "unreachable": "Der Server dieser App antwortet {brand} nicht, daher gilt die App als offline. Die Seite Server zeigt, warum.",
+    "crashing": "Deine App stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Der Tab Logs zeigt, warum.",
+    "crashingCount": "Deine App stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Sie wurde {count, plural, other {# Mal}} neu gestartet. Der Tab Logs zeigt, warum.",
+    "nothingRunning": "Diese App ist deployt, aber nichts davon läuft auf ihrem Server.",
+    "notRunning": "Diese App ist deployt, läuft aber nicht auf ihrem Server. Der Tab Logs zeigt ihre letzte Ausgabe.",
+    "unhealthy": "Alles läuft, aber {names} besteht die Zustandsprüfung nicht - gestartet, aber nicht funktionsfähig.",
+    "aPartOfIt": "ein Teil davon",
+    "restartsPaused": "{brand} hat diese App mehrmals neu gestartet und sie antwortet immer noch nicht, daher gibt es keine weiteren Neustarts. Die App läuft weiter. Der Tab Logs zeigt, warum.",
+    "restoring": "{brand} spielt ein Backup ein. Die App ist offline, solange es geschrieben wird, und startet danach von selbst wieder."
+  },
+  "open": "{name} öffnen",
+  "advancedSettings": "Erweiterte Einstellungen",
+  "actionsFor": "Aktionen für {name}"
+}

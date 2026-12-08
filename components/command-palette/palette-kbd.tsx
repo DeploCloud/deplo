@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Command, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { describeUserAgent } from "@/lib/user-agent";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ const readIsMac = () =>
 const notMac = () => false;
 
 export function PaletteKbd({ className }: { className?: string }) {
+  const t = useTranslations("shell.palette");
   const mac = React.useSyncExternalStore(noSubscription, readIsMac, notMac);
 
   return (
@@ -26,7 +28,7 @@ export function PaletteKbd({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="sr-only">{mac ? "Command K" : "Control K"}</span>
+      <span className="sr-only">{mac ? t("commandK") : t("controlK")}</span>
       <span aria-hidden className="inline-flex items-center gap-0.5">
         {mac ? <Command className="size-3" /> : "⌃"}K
       </span>
@@ -40,6 +42,7 @@ export function SearchTrigger({
   onClick,
   ...props
 }: { compact?: boolean } & React.ComponentProps<"button">) {
+  const t = useTranslations("shell");
   return (
     <button
       type="button"
@@ -49,11 +52,11 @@ export function SearchTrigger({
         openPalette();
       }}
       aria-keyshortcuts="Meta+K Control+K"
-      aria-label="Search"
+      aria-label={t("search")}
       className="relative flex h-10 w-full cursor-pointer items-center gap-1.5 overflow-hidden rounded-lg border border-sidebar-border bg-card pl-[11px] text-left text-sm whitespace-nowrap text-muted-foreground shadow-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:outline-none"
     >
       <Search className="pointer-events-none size-4 shrink-0" />
-      <span className={cn(FADE, compact && "opacity-0")}>Search</span>
+      <span className={cn(FADE, compact && "opacity-0")}>{t("search")}</span>
       <PaletteKbd
         className={cn(
           "pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 lg:inline-flex",

@@ -29,7 +29,10 @@ export const CLIENT_AREAS = [
   "auth",
   "common",
   "newApp",
+  "overview",
   "settings",
+  "shared",
+  "shell",
   "takeover",
   "teams",
 ] as const satisfies readonly Area[];

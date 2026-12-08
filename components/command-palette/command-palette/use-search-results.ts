@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { gql } from "@/lib/graphql-client";
 import { SEARCH_QUERY } from "@/lib/command-palette/search-query";
@@ -11,6 +12,7 @@ export function useSearchResults(
   typing: boolean,
   { teamId, canManageMembers, isAdmin }: HitContext,
 ) {
+  const t = useTranslations("shell.palette.hits");
   const [result, setResult] = React.useState<{
     q: string;
     data: SearchData;
@@ -48,13 +50,13 @@ export function useSearchResults(
   const [here, elsewhere] = React.useMemo(() => {
     const rows =
       typing && result
-        ? toHits(result.data, { teamId, canManageMembers, isAdmin })
+        ? toHits(result.data, { teamId, canManageMembers, isAdmin }, t)
         : [];
     return [
       rows.filter((h) => !h.team || h.team.id === teamId),
       rows.filter((h) => h.team && h.team.id !== teamId),
     ];
-  }, [result, typing, teamId, canManageMembers, isAdmin]);
+  }, [result, typing, teamId, canManageMembers, isAdmin, t]);
 
   return { result, here, elsewhere, loading, failed };
 }

@@ -3,6 +3,7 @@
 import { FLOATING_BAR } from "@/components/shared/floating-bar";
 import * as React from "react";
 import { MousePointerSquareDashed, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { CardSelection } from "@/components/shared/use-card-selection";
@@ -99,12 +100,13 @@ export function SelectionBar({
   onClear: () => void;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("shared.selection");
   if (count === 0) return null;
   return (
     <div
       data-selection-bar=""
       role="toolbar"
-      aria-label="Bulk actions"
+      aria-label={t("bulkActions")}
       aria-busy={disabled}
       className={FLOATING_BAR}
     >
@@ -113,7 +115,7 @@ export function SelectionBar({
           className="text-sm font-medium whitespace-nowrap"
           aria-live="polite"
         >
-          {count} selected
+          {t("selected", { count })}
         </span>
         <span className="mx-1.5 h-5 w-px bg-border" />
         {children}
@@ -125,13 +127,13 @@ export function SelectionBar({
           onClick={onSelectAll}
         >
           <MousePointerSquareDashed className="size-4" />
-          Select all
+          {t("selectAll")}
         </Button>
         <Button
           variant="ghost"
           size="icon-sm"
           disabled={disabled}
-          aria-label="Clear selection"
+          aria-label={t("clear")}
           onClick={onClear}
         >
           <X className="size-4" />

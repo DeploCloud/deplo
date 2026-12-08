@@ -2,7 +2,10 @@ import auth from "./auth.json";
 import common from "./common.json";
 import errors from "./errors.json";
 import newApp from "./new-app.json";
+import overview from "./overview.json";
 import settings from "./settings.json";
+import shared from "./shared.json";
+import shell from "./shell.json";
 import takeover from "./takeover.json";
 import teams from "./teams.json";
 
@@ -11,7 +14,10 @@ const messages = {
   common,
   errors,
   newApp,
+  overview,
   settings,
+  shared,
+  shell,
   takeover,
   teams,
 };

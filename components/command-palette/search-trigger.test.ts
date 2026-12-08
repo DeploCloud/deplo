@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { SearchTrigger } from "./palette-kbd";
 
 const buttonClass = (html: string) =>
@@ -10,9 +11,9 @@ const buttonClass = (html: string) =>
 
 test("the rail's search is the same 40px-tall box, only its label fades", () => {
   const rail = renderToStaticMarkup(
-    createElement(SearchTrigger, { compact: true }),
+    withIntl(createElement(SearchTrigger, { compact: true })),
   );
-  const open = renderToStaticMarkup(createElement(SearchTrigger));
+  const open = renderToStaticMarkup(withIntl(createElement(SearchTrigger)));
   assert.equal(buttonClass(rail), buttonClass(open), "one box, so it morphs");
   assert.match(
     buttonClass(open) ?? "",

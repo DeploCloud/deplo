@@ -136,13 +136,13 @@ test("unknown app slug / unknown folder returns null", () => {
 test("every trail is rooted at an Overview crumb", () => {
   assert.equal(svc("/apps/web")![0].kind, "overview");
   assert.equal(overview("B")![0].kind, "overview");
-  assert.equal(overview()![0].name, "Overview");
+  assert.equal(overview()![0].name, "overview");
 });
 
 test("nested folder app: Overview → folder → folder → app", () => {
   const segs = svc("/apps/web")!;
   assert.deepEqual(shape(segs), [
-    ["overview", "Overview"],
+    ["overview", "overview"],
     ["folder", "Alpha"],
     ["folder", "Beta"],
     ["app", "Web"],
@@ -220,7 +220,7 @@ test("app entries carry the app's logo, wherever they are listed", () => {
 test("ungrouped app: Overview → app; Overview marks it current", () => {
   const segs = svc("/apps/loose")!;
   assert.deepEqual(shape(segs), [
-    ["overview", "Overview"],
+    ["overview", "overview"],
     ["app", "Loose"],
   ]);
   assert.equal(segs[0].items.find((i) => i.label === "Loose")!.current, true);
@@ -233,7 +233,7 @@ test("ungrouped app: Overview → app; Overview marks it current", () => {
 test("project app: Overview → project → app, env-scoped siblings", () => {
   const segs = svc("/apps/shop")!;
   assert.deepEqual(shape(segs), [
-    ["overview", "Overview"],
+    ["overview", "overview"],
     ["project", "Store"],
     ["app", "Shop"],
   ]);
@@ -248,10 +248,10 @@ test("section crumb appended for a sub-page, current flagged", () => {
   const segs = svc("/apps/web/deployments")!;
   const section = last(segs);
   assert.equal(section.kind, "section");
-  assert.equal(section.name, "Deployments");
-  assert.equal(section.items.find((i) => i.current)!.label, "Deployments");
+  assert.equal(section.name, "deployments");
+  assert.equal(section.items.find((i) => i.current)!.label, "deployments");
   assert.equal(
-    section.items.find((i) => i.label === "Overview")!.href,
+    section.items.find((i) => i.label === "overview")!.href,
     "/apps/web",
   );
 });
@@ -259,13 +259,13 @@ test("section crumb appended for a sub-page, current flagged", () => {
 test("app settings: Settings crumb + subsection crumb", () => {
   const segs = svc("/apps/web/settings/deployments")!;
   assert.deepEqual(shape(segs).slice(-2), [
-    ["section", "Settings"],
-    ["section", "Deployments"],
+    ["section", "settings"],
+    ["section", "deployments"],
   ]);
   const sub = last(segs);
-  assert.equal(sub.items.find((i) => i.current)!.label, "Deployments");
+  assert.equal(sub.items.find((i) => i.current)!.label, "deployments");
   assert.equal(
-    sub.items.find((i) => i.label === "General")!.href,
+    sub.items.find((i) => i.label === "general")!.href,
     "/apps/web/settings",
   );
 });
@@ -273,13 +273,13 @@ test("app settings: Settings crumb + subsection crumb", () => {
 test("bare /settings shows a General subsection crumb with the subsection menu", () => {
   const segs = svc("/apps/web/settings")!;
   assert.deepEqual(shape(segs).slice(-2), [
-    ["section", "Settings"],
-    ["section", "General"],
+    ["section", "settings"],
+    ["section", "general"],
   ]);
   const general = last(segs);
-  assert.equal(general.items.find((i) => i.current)!.label, "General");
+  assert.equal(general.items.find((i) => i.current)!.label, "general");
   assert.equal(
-    general.items.find((i) => i.label === "Storage")!.href,
+    general.items.find((i) => i.label === "storage")!.href,
     "/apps/web/settings/storage",
   );
 });
@@ -293,12 +293,12 @@ test("capability gates hide Environment/Backups/Access", () => {
   };
   const main = svc("/apps/web/deployments", graph(), caps)!;
   const labels = last(main).items.map((i) => i.label);
-  assert.ok(!labels.includes("Environment") && !labels.includes("Backups"));
+  assert.ok(!labels.includes("environment") && !labels.includes("backups"));
   const sub = svc("/apps/web/settings/storage", graph(), caps)!;
   assert.ok(
     !last(sub)
       .items.map((i) => i.label)
-      .includes("Access"),
+      .includes("access"),
   );
 });
 
@@ -307,13 +307,13 @@ test("flag-gated sections hidden until the store confirms; current always shown"
   assert.ok(
     last(onConsole)
       .items.map((i) => i.label)
-      .includes("Console"),
+      .includes("console"),
   );
   const onLogs = svc("/apps/web/logs")!;
   assert.ok(
     !last(onLogs)
       .items.map((i) => i.label)
-      .includes("Console"),
+      .includes("console"),
   );
   const live: BreadcrumbFlags = {
     running: true,
@@ -323,7 +323,7 @@ test("flag-gated sections hidden until the store confirms; current always shown"
   assert.ok(
     last(onLogsLive)
       .items.map((i) => i.label)
-      .includes("Console"),
+      .includes("console"),
   );
 });
 
@@ -368,7 +368,7 @@ test("a runtime section (Console) is NOT preserved on siblings", () => {
 test("browsing a subfolder: Overview → Alpha → Beta (leaf is current page)", () => {
   const segs = overview("B")!;
   assert.deepEqual(shape(segs), [
-    ["overview", "Overview"],
+    ["overview", "overview"],
     ["folder", "Alpha"],
     ["folder", "Beta"],
   ]);
@@ -387,7 +387,7 @@ test("browsing a subfolder: Overview → Alpha → Beta (leaf is current page)",
 test("browsing a top-level folder: Overview → Alpha", () => {
   const segs = overview("A")!;
   assert.deepEqual(shape(segs), [
-    ["overview", "Overview"],
+    ["overview", "overview"],
     ["folder", "Alpha"],
   ]);
 });
@@ -395,7 +395,7 @@ test("browsing a top-level folder: Overview → Alpha", () => {
 test("browsing a project: Overview → project, dropdown lists all its apps", () => {
   const segs = overview(null, "P")!;
   assert.deepEqual(shape(segs), [
-    ["overview", "Overview"],
+    ["overview", "overview"],
     ["project", "Store"],
   ]);
   assert.deepEqual(
@@ -406,7 +406,7 @@ test("browsing a project: Overview → project, dropdown lists all its apps", ()
 
 test("plain Overview root: a single current Overview crumb with the top level", () => {
   const segs = overview()!;
-  assert.deepEqual(shape(segs), [["overview", "Overview"]]);
+  assert.deepEqual(shape(segs), [["overview", "overview"]]);
   const ov = segs[0];
   assert.ok(ov.items.some((i) => i.label === "Alpha" && i.kind === "folder"));
   assert.ok(ov.items.some((i) => i.label === "Store" && i.kind === "project"));
@@ -454,7 +454,7 @@ test("a database reads as Storage / <name>, and the name carries its engine", ()
   assert.deepEqual(
     segs.map((s) => [s.kind, s.name]),
     [
-      ["storage", "Storage"],
+      ["storage", "storage"],
       ["database", "Primary"],
     ],
   );
@@ -471,17 +471,17 @@ test("a database section adds a third crumb that can pivot", () => {
   assert.ok(segs);
   assert.deepEqual(
     segs.map((s) => s.name),
-    ["Storage", "Primary", "Logs"],
+    ["storage", "Primary", "logs"],
   );
   const sections = segs[2]!.items.map((i) => i.label);
   assert.deepEqual(sections, [
-    "Overview",
-    "Logs",
-    "Monitoring",
-    "Backups",
-    "Settings",
+    "overview",
+    "logs",
+    "monitoring",
+    "backups",
+    "settings",
   ]);
-  assert.equal(segs[2]!.items.find((i) => i.current)?.label, "Logs");
+  assert.equal(segs[2]!.items.find((i) => i.current)?.label, "logs");
 });
 
 test("switching database keeps the section you are on", () => {

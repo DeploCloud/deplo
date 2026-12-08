@@ -1,5 +1,9 @@
+import type { createTranslator } from "next-intl";
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import type { Messages } from "@/lib/i18n/catalog";
 import type { DestinationStatus } from "@/lib/types/backup";
 import type { DatabaseStatus } from "@/lib/types/database";
 import type { DeploymentStatus } from "@/lib/types/deployment";
@@ -141,28 +145,32 @@ export function StatusDot({
   );
 }
 
-const LABELS: Record<string, string> = {
-  idle: "Stopped",
-  not_deployed: "Not deployed",
-  unresponsive: "Not answering · restarts paused",
-  blocked: "Needs approval",
-  evicted: "Over the limit",
-  active: "Running",
-  down: "Offline",
-  unreachable: "Offline",
-  cloudflare: "Proxied",
+type StatusKey = keyof Messages["shared"]["status"];
+
+// shared.status, from useTranslations or getTranslations.
+export type StatusWords = ReturnType<
+  typeof createTranslator<Messages, "shared.status">
+>;
+
+const KEYS: Record<string, StatusKey> = {
+  not_deployed: "notDeployed",
 };
 
 export function statusVariant(status: string) {
   return VARIANTS[status] ?? "muted";
 }
 
-export function statusLabel(status: string, labels?: Record<string, string>) {
-  return (
-    labels?.[status] ??
-    LABELS[status] ??
-    status.replace(/^\w/, (c) => c.toUpperCase())
-  );
+export function statusLabel(
+  status: string,
+  t: StatusWords,
+  labels?: Record<string, string>,
+) {
+  const own = labels?.[status];
+  if (own != null) return own;
+  const key = KEYS[status] ?? status;
+  return t.has(key as StatusKey)
+    ? t(key as StatusKey)
+    : status.replace(/^\w/, (c) => c.toUpperCase());
 }
 
 export function StatusBadge({
@@ -172,6 +180,7 @@ export function StatusBadge({
   status: AnyStatus;
   labels?: Record<string, string>;
 }) {
+  const t = useTranslations("shared.status");
   const key = String(status);
   return (
     <Badge
@@ -179,7 +188,7 @@ export function StatusBadge({
       className={cn("gap-1.5 capitalize", PULSE.has(key) && "animate-pulse")}
     >
       <StatusDot status={status} />
-      {statusLabel(key, labels)}
+      {statusLabel(key, t, labels)}
     </Badge>
   );
 }

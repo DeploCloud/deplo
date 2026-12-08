@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { GripVertical } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { scopeListenersToSubtree } from "@/lib/portal-event-scope";
@@ -39,6 +40,7 @@ export function SortableItem({
     isOver: boolean;
   }) => React.ReactNode;
 }) {
+  const t = useTranslations("overview.selection");
   const {
     setNodeRef,
     setActivatorNodeRef,
@@ -113,7 +115,7 @@ export function SortableItem({
     <button
       ref={setActivatorNodeRef}
       type="button"
-      aria-label="Drag to move or reorder"
+      aria-label={t("drag")}
       className="cursor-grab rounded-md p-1 text-muted-foreground/60 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing"
       onClick={(e) => e.preventDefault()}
       onKeyDown={keyboardListener as React.KeyboardEventHandler}

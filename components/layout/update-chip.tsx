@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, ShieldAlert, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,7 @@ import {
 const UPDATES = "/settings/deplo?tab=updates";
 
 export function UpdateChip() {
+  const t = useTranslations("shell.update");
   const update = useUpstreamUpdate();
   const { running } = useRunningUpdate();
   if (running && !running.stalled)
@@ -25,8 +27,8 @@ export function UpdateChip() {
   if (!update) return null;
   const fix = update.securityFix;
   const label = fix
-    ? `Deplo ${fix} fixes a security flaw`
-    : `Deplo ${update.target} is available`;
+    ? t("fixes", { product: "Deplo", version: fix })
+    : t("available", { product: "Deplo", version: update.target ?? "" });
   const Icon = fix ? ShieldAlert : Sparkles;
   return (
     <Tooltip delayDuration={200}>
@@ -39,13 +41,13 @@ export function UpdateChip() {
           <Link href={UPDATES} aria-label={label}>
             <Icon className="size-3.5" />
             <span className="hidden sm:inline">
-              {fix ? "Security fix" : update.target}
+              {fix ? t("securityFix") : update.target}
             </span>
           </Link>
         </Badge>
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        {label} - you have v{update.current}
+        {t("youHave", { label, current: update.current })}
       </TooltipContent>
     </Tooltip>
   );
@@ -53,9 +55,10 @@ export function UpdateChip() {
 
 // Only for the admin who clicked Update; it goes away once the update ends.
 function RunningChip({ running }: { running: RunningUpdate }) {
+  const t = useTranslations("shell.update");
   const label = running.commit
-    ? `Building commit ${running.commit}`
-    : `Updating to v${running.version}`;
+    ? t("buildingCommit", { commit: running.commit })
+    : t("updatingTo", { version: running.version });
   return (
     <Tooltip delayDuration={200}>
       <TooltipTrigger asChild>
@@ -67,8 +70,7 @@ function RunningChip({ running }: { running: RunningUpdate }) {
         </Badge>
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        Deployed apps keep running. The dashboard is unreachable while Deplo
-        restarts.
+        {t("restarting", { product: "Deplo" })}
       </TooltipContent>
     </Tooltip>
   );

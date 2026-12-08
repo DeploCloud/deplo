@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { ZoomIn, ZoomOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Dialog,
@@ -65,6 +66,8 @@ export function ImageCropDialog({
 }) {
   const mode = variant === "avatar" ? "cover" : "fit";
   const edge = variant === "avatar" ? AVATAR_EDGE_PX : LOGO_EDGE_PX;
+  const t = useTranslations("shared.crop");
+  const tc = useTranslations("common");
   const zoomId = React.useId();
 
   const surfaceRef = React.useRef<HTMLDivElement>(null);
@@ -130,7 +133,7 @@ export function ImageCropDialog({
         apply(initialView(s));
       } catch {
         if (cancelled) return;
-        toast.error("Could not read that image");
+        toast.error(t("unreadable"));
         onClose();
       }
     })();
@@ -269,7 +272,7 @@ export function ImageCropDialog({
       ctx.drawImage(bmp, sx, sy, size, size, 0, 0, edge, edge);
       onCropped(canvas.toDataURL("image/webp", 0.85));
     } catch {
-      toast.error("Could not read that image");
+      toast.error(t("unreadable"));
     }
   }
 
@@ -284,8 +287,8 @@ export function ImageCropDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crop image</DialogTitle>
-          <DialogDescription>Drag to move, scroll to zoom.</DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={submit}>
           <div className="mx-auto w-full max-w-80">
@@ -293,7 +296,7 @@ export function ImageCropDialog({
               ref={surfaceRef}
               role="group"
               tabIndex={0}
-              aria-label="Crop area"
+              aria-label={t("area")}
               onPointerDown={onPointerDown}
               onKeyDown={onKeyDown}
               className="relative aspect-square w-full cursor-move touch-none overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -316,7 +319,7 @@ export function ImageCropDialog({
           </div>
           <div className="mx-auto flex w-full max-w-80 items-center gap-3">
             <Label htmlFor={zoomId} className="sr-only">
-              Zoom
+              {t("zoom")}
             </Label>
             <ZoomOut className="size-4 shrink-0 text-muted-foreground" />
             <input
@@ -343,14 +346,14 @@ export function ImageCropDialog({
               disabled={!src}
               onClick={() => src && apply(initialView(src))}
             >
-              Reset
+              {tc("reset")}
             </Button>
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
               <Button variant="outline" onClick={onClose}>
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button type="submit" disabled={!src}>
-                Save
+                {tc("save")}
               </Button>
             </div>
           </DialogFooter>

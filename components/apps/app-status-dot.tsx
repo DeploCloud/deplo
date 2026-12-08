@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   useLiveApp,
   useLiveStatus,
@@ -15,6 +17,7 @@ function useDisplayStatus(fallback: AppStatus): {
   status: DisplayStatus;
   detail: string | null;
 } {
+  const t = useTranslations("shared.appStatus");
   const live = useLiveApp();
   const status = useLiveStatus(fallback);
   const neverDeployed = useNeverDeployed();
@@ -26,12 +29,11 @@ function useDisplayStatus(fallback: AppStatus): {
   if (status === "restoring")
     return {
       status,
-      detail:
-        "Deplo is putting a backup back in place. The app is down while it is written, and comes back up on its own.",
+      detail: t("restoring"),
     };
   return {
     status: displayStatus(status, runtime, neverDeployed, restartsPaused),
-    detail: detailFor(runtime),
+    detail: detailFor(runtime, t),
   };
 }
 

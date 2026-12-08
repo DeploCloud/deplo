@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
 import {
@@ -20,7 +21,7 @@ import {
   DEFAULT_PARTS,
   MAX_MONTH_DAY,
   SCHEDULE_OPTIONS,
-  WEEKDAY_LABELS,
+  WEEKDAYS,
   cronFromParts,
   describeCron,
   isValidSchedule,
@@ -35,18 +36,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 const GROUPS = [...new Set(SCHEDULE_OPTIONS.map((o) => o.group))];
 
-const DEFAULT_INFO =
-  "How often this runs. Pick a frequency - the details it needs appear next to it. " +
-  "Writing a cron expression by hand is the last option in the list.";
-
 export function SchedulePicker({
   value,
   onChange,
   trailing,
   disabled,
   id = "schedule",
-  label = "Schedule",
-  info = DEFAULT_INFO,
+  label,
+  info,
   docs,
   timezone = "UTC",
   summary = true,
@@ -64,6 +61,8 @@ export function SchedulePicker({
   summary?: boolean;
   omitModes?: readonly ScheduleMode[];
 }) {
+  const t = useTranslations("shared.schedule");
+  const tc = useTranslations("common");
   const [parts, setParts] = React.useState<ScheduleParts>(
     () => partsFromCron(value) ?? DEFAULT_PARTS,
   );
@@ -77,7 +76,7 @@ export function SchedulePicker({
     : SCHEDULE_OPTIONS;
   const groups = GROUPS.filter((g) => options.some((o) => o.group === g));
   const valid = isValidSchedule(value);
-  const description = describeCron(value, { timeZone: timezone });
+  const description = describeCron(value, t, { timeZone: timezone });
 
   const hydrated = useHydrated();
   const nextRun = hydrated
@@ -111,11 +110,8 @@ export function SchedulePicker({
   const dayField =
     mode === "weekly" ? (
       <div className="space-y-2">
-        <FieldLabel
-          htmlFor={`${id}-weekday`}
-          info="Which day of the week it runs on."
-        >
-          Day
+        <FieldLabel htmlFor={`${id}-weekday`} info={t("dayInfo")}>
+          {t("day")}
         </FieldLabel>
         <Select
           value={String(parts.weekday)}
@@ -126,9 +122,9 @@ export function SchedulePicker({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {WEEKDAY_LABELS.map((label, i) => (
-              <SelectItem key={label} value={String(i)}>
-                {label}
+            {WEEKDAYS.map((day, i) => (
+              <SelectItem key={day} value={String(i)}>
+                {t(`weekdays.${day}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -138,9 +134,9 @@ export function SchedulePicker({
       <div className="space-y-2">
         <FieldLabel
           htmlFor={`${id}-day`}
-          info={`Which day of the month it runs on. Stops at ${MAX_MONTH_DAY} on purpose - a later day would silently skip the months that don't have it.`}
+          info={t("dayOfMonthInfo", { max: MAX_MONTH_DAY })}
         >
-          Day of month
+          {t("dayOfMonth")}
         </FieldLabel>
         <Select
           value={String(parts.day)}
@@ -165,8 +161,8 @@ export function SchedulePicker({
     <div className="grid gap-4">
       <div className={dayField ? "grid gap-4 sm:grid-cols-2" : "grid gap-4"}>
         <div className="space-y-2">
-          <FieldLabel htmlFor={id} info={info} docs={docs}>
-            {label}
+          <FieldLabel htmlFor={id} info={info ?? t("info")} docs={docs}>
+            {label ?? t("label")}
           </FieldLabel>
           <Select value={mode} onValueChange={pickMode} disabled={disabled}>
             <SelectTrigger id={id}>
@@ -175,26 +171,26 @@ export function SchedulePicker({
             <SelectContent>
               {groups.map((group) => (
                 <SelectGroup key={group}>
-                  <SelectLabel>{group}</SelectLabel>
+                  <SelectLabel>{t(`groups.${group}`)}</SelectLabel>
                   {options
                     .filter((o) => o.group === group)
                     .map((o) => (
                       <SelectItem key={o.mode} value={o.mode}>
-                        {o.label}
+                        {t(`modes.${o.key}`)}
                       </SelectItem>
                     ))}
                 </SelectGroup>
               ))}
               <SelectSeparator />
               <SelectGroup>
-                <SelectLabel>Advanced</SelectLabel>
-                <SelectItem value="custom">Custom cron expression</SelectItem>
+                <SelectLabel>{tc("advanced")}</SelectLabel>
+                <SelectItem value="custom">{t("custom")}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
           {custom && (
             <Input
-              aria-label="Cron expression"
+              aria-label={t("cronLabel")}
               value={value}
               onChange={(e) => onChange(e.target.value)}
               className="font-mono text-xs"
@@ -215,9 +211,9 @@ export function SchedulePicker({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor={`${id}-time`}
-                  info={`The time of day it runs, in ${timezone}. The line below shows when that lands in your own timezone.`}
+                  info={t("timeInfo", { timezone })}
                 >
-                  Time ({timezone})
+                  {t("time", { timezone })}
                 </FieldLabel>
                 <Input
                   id={`${id}-time`}
@@ -236,23 +232,20 @@ export function SchedulePicker({
         {valid ? (
           summary && (
             <p className="text-xs text-muted-foreground">
-              {description ?? "Custom schedule"}
+              {description ?? t("customSchedule")}
               {nextRun && (
                 <>
-                  {" · next run "}
-                  <span className="text-foreground">
-                    {formatLocal(nextRun)}
-                  </span>
-                  {" your time"}
+                  {" "}
+                  {t.rich("nextRun", {
+                    when: formatLocal(nextRun),
+                    at: (c) => <span className="text-foreground">{c}</span>,
+                  })}
                 </>
               )}
             </p>
           )
         ) : (
-          <p className="text-xs text-destructive">
-            Not a valid cron expression. Use 5 fields - minute hour day month
-            weekday.
-          </p>
+          <p className="text-xs text-destructive">{t("invalid")}</p>
         )}
       </div>
     </div>
@@ -266,7 +259,11 @@ export function ScheduleLabel({
   cron: string;
   timezone?: string;
 }) {
-  const compact = describeCron(cron, { compact: true, timeZone: timezone });
+  const t = useTranslations("shared.schedule");
+  const compact = describeCron(cron, t, {
+    compact: true,
+    timeZone: timezone,
+  });
   if (!compact) return <code className="font-mono text-xs">{cron}</code>;
   return (
     <SimpleTooltip content={<code className="font-mono">{cron}</code>}>

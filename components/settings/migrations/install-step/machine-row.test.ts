@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { HEALTH_MESSAGES } from "@/lib/infra/server-health";
 import type { PlanServer } from "../types";
 import { MachineRow } from "./machine-row";
@@ -45,14 +46,16 @@ function offline(message: string, m: Partial<PlanServer> = {}): string {
     registerManually: noop,
   };
   return renderToStaticMarkup(
-    createElement(
-      TooltipProvider,
-      null,
-      createElement(MachineRow, {
-        m: { ...machine, ...m },
-        canAddServers: true,
-        install,
-      }),
+    withIntl(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(MachineRow, {
+          m: { ...machine, ...m },
+          canAddServers: true,
+          install,
+        }),
+      ),
     ),
   );
 }

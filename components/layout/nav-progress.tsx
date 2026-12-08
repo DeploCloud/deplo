@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useSearchParams } from "@/lib/nav";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { BACKGROUND_REFRESH_EVENT } from "./team-pulse";
 
@@ -35,6 +36,7 @@ function navigates(e: MouseEvent): boolean {
 }
 
 export function NavProgress() {
+  const t = useTranslations("common");
   const pathname = usePathname();
   const query = useSearchParams().toString();
   const [phase, setPhase] = React.useState<Phase>("idle");
@@ -90,7 +92,7 @@ export function NavProgress() {
   return (
     <div
       role="progressbar"
-      aria-label="Loading"
+      aria-label={t("loading")}
       className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5"
     >
       <div

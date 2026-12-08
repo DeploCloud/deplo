@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,8 @@ export function CreateFolderDialog({
   description?: React.ReactNode;
   parentId?: string | null;
 }) {
+  const t = useTranslations("overview.createFolder");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [name, setName] = React.useState("");
   const [color, setColor] = React.useState<string | null>(null);
@@ -60,7 +63,7 @@ export function CreateFolderDialog({
       );
       if (res.ok) {
         if (onCreated && res.data) await onCreated(res.data.id);
-        toast.success("Folder created");
+        toast.success(t("created"));
       } else {
         setName(typed.name);
         setColor(typed.color);
@@ -81,26 +84,25 @@ export function CreateFolderDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create a folder</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            {description ??
-              "Folders group apps on the Overview. Drag an app onto a folder, or use a card's menu, to move it in."}
+            {description ?? t("description")}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="new-folder-name">Folder name</Label>
+              <Label htmlFor="new-folder-name">{t("name")}</Label>
               <Input
                 id="new-folder-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Production, Clients, Internal"
+                placeholder={t("namePlaceholder")}
                 autoFocus
               />
             </div>
             <div className="space-y-2">
-              <Label>Colour</Label>
+              <Label>{t("colour")}</Label>
               <FolderColorPicker
                 value={color}
                 onChange={setColor}
@@ -110,10 +112,10 @@ export function CreateFolderDialog({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!name.trim()}>
-              Create folder
+              {t("create")}
             </Button>
           </DialogFooter>
         </form>

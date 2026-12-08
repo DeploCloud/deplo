@@ -48,7 +48,7 @@ import {
 import { RENAME_APP } from "@/components/apps/app-title";
 import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
 import {
-  appTypeLabel,
+  usesComposeStack,
   cn,
   repoCredentialMissing,
   timeAgoShort,
@@ -82,16 +82,17 @@ function LiveCardStatusDot({
   project: AppSummary;
   liveState?: OverviewAppStateView;
 }) {
+  const t = useTranslations("shared.status");
   const status = liveState?.status ?? project.status;
   const neverDeployed =
     liveState?.neverDeployed ??
     (project.status === "idle" && project.latestDeployment == null);
   const statusLabel = neverDeployed
-    ? "Not deployed"
+    ? t("notDeployed")
     : status === "idle"
-      ? "Stopped"
+      ? t("idle")
       : status === "active"
-        ? "Running"
+        ? t("active")
         : status.charAt(0).toUpperCase() + status.slice(1);
   return (
     <span title={statusLabel} className="inline-flex items-center">
@@ -132,6 +133,7 @@ export function AppCard({
   onMoved?: () => void;
   onMoveFailed?: () => void;
 }) {
+  const t = useTranslations("overview.appCard");
   const router = useRouter();
   const [pending, startAction] = useAction();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -139,12 +141,13 @@ export function AppCard({
     project.id,
     project.name,
     RENAME_APP,
-    "App renamed",
+    t("renamed"),
   );
   const dep = project.latestDeployment;
   const caps = project.capabilities;
   const can = (c: Capability) => !caps || caps.includes(c);
   const sourceWords = useTranslations("newApp.appSource");
+  const ts = useTranslations("shared");
   const nonGit = project.repo ? null : describeAppSource(project, sourceWords);
 
   const stopped = project.status === "idle";
@@ -169,7 +172,9 @@ export function AppCard({
       );
       if (res.ok) {
         toast.success(
-          `${neverDeployed ? "Deploying" : "Redeploying"} ${project.name}`,
+          t(neverDeployed ? "deploying" : "redeploying", {
+            name: project.name,
+          }),
         );
         if (res.data?.id) {
           router.push(`/apps/${project.slug}/deployments/${res.data.id}`);
@@ -203,10 +208,10 @@ export function AppCard({
       }
       toast.success(
         res.data === "rerouted"
-          ? "Routing reloaded"
+          ? t("reloaded")
           : res.data === "unchanged"
-            ? "Already up to date"
-            : "Saved - applies on the next deploy",
+            ? t("upToDate")
+            : t("savedForNextDeploy"),
       );
       router.refresh();
     });
@@ -220,7 +225,7 @@ export function AppCard({
         { appId: project.id, folderId },
       );
       if (res.ok)
-        toast.success(folderId ? "Moved to folder" : "Moved out of folder");
+        toast.success(folderId ? t("movedToFolder") : t("movedOutOfFolder"));
       else {
         onMoveFailed?.();
         toast.error(res.error);
@@ -243,7 +248,7 @@ export function AppCard({
           );
       if (res.ok) {
         toast.success(
-          environmentId ? "Moved to environment" : "Moved out of project",
+          environmentId ? t("movedToEnvironment") : t("movedOutOfProject"),
         );
       } else {
         onMoveFailed?.();
@@ -255,78 +260,68 @@ export function AppCard({
 
   const menu = (K: MenuKit) => (
     <>
-      <SimpleTooltip content="Change this app's name" side="left">
+      <SimpleTooltip content={t("renameTip")} side="left">
         <K.Item onSelect={rename.start} disabled={!can("configure_apps")}>
           <Pencil className="size-4" />
-          Rename
+          {t("rename")}
         </K.Item>
       </SimpleTooltip>
       <K.Separator />
       {neverDeployed ? null : restoring ? (
-        <SimpleTooltip
-          content="A backup is being restored into this app"
-          side="left"
-        >
+        <SimpleTooltip content={t("restoringTip")} side="left">
           <K.Item disabled>
             <Loader2 className="size-4 animate-spin" />
-            Restoring
+            {t("restoring")}
           </K.Item>
         </SimpleTooltip>
       ) : transition ? (
-        <SimpleTooltip content={`The app is ${transition}`} side="left">
+        <SimpleTooltip content={t(`${transition}Tip`)} side="left">
           <K.Item disabled>
             <Loader2 className="size-4 animate-spin" />
-            {transition === "starting" ? "Starting" : "Stopping"}
+            {t(transition)}
           </K.Item>
         </SimpleTooltip>
       ) : stopped ? (
-        <SimpleTooltip content="Start this app" side="left">
+        <SimpleTooltip content={t("startTip")} side="left">
           <K.Item
             onSelect={() =>
               act(
                 `mutation($id: ID!) { startApp(id: $id) { id } }`,
-                "App started",
+                t("started"),
               )
             }
             disabled={!can("control_apps")}
           >
             <Play className="size-4" />
-            Start
+            {t("start")}
           </K.Item>
         </SimpleTooltip>
       ) : (
-        <SimpleTooltip content="Stop this app" side="left">
+        <SimpleTooltip content={t("stopTip")} side="left">
           <K.Item
             onSelect={() =>
               act(
                 `mutation($id: ID!) { stopApp(id: $id) { id } }`,
-                "App stopped",
+                t("stopped"),
               )
             }
             disabled={!can("control_apps")}
           >
             <Square className="size-4" />
-            Stop
+            {t("stop")}
           </K.Item>
         </SimpleTooltip>
       )}
       {!neverDeployed && (
-        <SimpleTooltip
-          content="Re-apply domains and basic auth to the running app, no rebuild"
-          side="left"
-        >
+        <SimpleTooltip content={t("reloadTip")} side="left">
           <K.Item onSelect={reload} disabled={!can("control_apps")}>
             <RefreshCw className="size-4" />
-            Reload
+            {t("reload")}
           </K.Item>
         </SimpleTooltip>
       )}
       <SimpleTooltip
-        content={
-          neverDeployed
-            ? "Build and start this app for the first time"
-            : "Redeploy the latest successful build"
-        }
+        content={neverDeployed ? t("deployTip") : t("redeployTip")}
         side="left"
       >
         <K.Item onSelect={redeploy} disabled={pending || !can("deploy_apps")}>
@@ -335,26 +330,23 @@ export function AppCard({
           ) : (
             <RotateCw className="size-4" />
           )}
-          {neverDeployed ? "Deploy" : "Redeploy"}
+          {neverDeployed ? t("deploy") : t("redeploy")}
         </K.Item>
       </SimpleTooltip>
       <K.Separator />
-      <SimpleTooltip
-        content="Open this app's overview and deployments"
-        side="left"
-      >
+      <SimpleTooltip content={t("viewDeploymentsTip")} side="left">
         <K.Item asChild>
           <Link href={href} className="cursor-pointer">
             <Activity className="size-4" />
-            View deployments
+            {t("viewDeployments")}
           </Link>
         </K.Item>
       </SimpleTooltip>
-      <SimpleTooltip content="Open this app's settings" side="left">
+      <SimpleTooltip content={t("settingsTip")} side="left">
         <K.Item asChild>
           <Link href={`${href}/settings`} className="cursor-pointer">
             <Settings className="size-4" />
-            Settings
+            {t("settings")}
           </Link>
         </K.Item>
       </SimpleTooltip>
@@ -363,26 +355,23 @@ export function AppCard({
           Sub={K.Sub}
           SubTrigger={K.SubTrigger}
           SubContent={K.SubContent}
-          content="Move this app into a folder"
+          content={t("moveToFolderTip")}
           subContentClassName="max-h-72 overflow-y-auto"
           trigger={
             <>
               <FolderInput className="size-4" />
-              Move to folder
+              {t("moveToFolder")}
             </>
           }
         >
           {project.folderId && (
             <>
-              <SimpleTooltip
-                content="Move back to the top level (ungrouped)"
-                side="left"
-              >
+              <SimpleTooltip content={t("ungroupedTip")} side="left">
                 <K.Item
                   onSelect={() => moveTo(null)}
                   disabled={!can("move_apps")}
                 >
-                  Ungrouped
+                  {t("ungrouped")}
                 </K.Item>
               </SimpleTooltip>
               <K.Separator />
@@ -391,7 +380,7 @@ export function AppCard({
           {folders.map((f) => (
             <SimpleTooltip
               key={f.id}
-              content={`Move into ${f.name}`}
+              content={t("moveInto", { name: f.name })}
               side="left"
             >
               <K.Item
@@ -409,17 +398,21 @@ export function AppCard({
           Sub={K.Sub}
           SubTrigger={K.SubTrigger}
           SubContent={K.SubContent}
-          content="Move this app to another environment of this project"
+          content={t("moveToEnvironmentTip")}
           subContentClassName="max-h-72 overflow-y-auto"
           trigger={
             <>
               <Boxes className="size-4" />
-              Move to environment
+              {t("moveToEnvironment")}
             </>
           }
         >
           {environments.map((e) => (
-            <SimpleTooltip key={e.id} content={`Move to ${e.name}`} side="left">
+            <SimpleTooltip
+              key={e.id}
+              content={t("moveTo", { name: e.name })}
+              side="left"
+            >
               <K.Item
                 onSelect={() => moveToEnvironment(e.id)}
                 disabled={!can("move_apps") || e.id === project.environmentId}
@@ -431,15 +424,12 @@ export function AppCard({
           {project.projectId && (
             <>
               <K.Separator />
-              <SimpleTooltip
-                content="Move back to the Overview top level, out of this project"
-                side="left"
-              >
+              <SimpleTooltip content={t("outOfProjectTip")} side="left">
                 <K.Item
                   onSelect={() => moveToEnvironment(null)}
                   disabled={!can("move_apps")}
                 >
-                  Out of project
+                  {t("outOfProject")}
                 </K.Item>
               </SimpleTooltip>
             </>
@@ -447,17 +437,14 @@ export function AppCard({
         </MenuSubTooltip>
       )}
       <K.Separator />
-      <SimpleTooltip
-        content="Permanently delete this app and its deployments"
-        side="left"
-      >
+      <SimpleTooltip content={t("deleteTip")} side="left">
         <K.Item
           variant="destructive"
           onSelect={() => setConfirmOpen(true)}
           disabled={!can("delete_apps")}
         >
           <Trash2 className="size-4" />
-          Delete
+          {t("delete")}
         </K.Item>
       </SimpleTooltip>
     </>
@@ -480,7 +467,7 @@ export function AppCard({
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="App menu">
+            <Button variant="ghost" size="icon-sm" aria-label={t("menu")}>
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -498,15 +485,14 @@ export function AppCard({
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         targetName={project.name}
-        title="Delete app?"
-        description={
-          <>
-            Deleting <strong>{project.name}</strong> removes it for good.
-          </>
-        }
-        consequence="Its data, every copy a server set aside of it, deployments, domains, variables and every backup it has stored go with it."
-        confirmLabel="Delete app"
-        successMessage="App deleted"
+        title={t("deleteTitle")}
+        description={t.rich("deleteBody", {
+          name: project.name,
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={t("deleteConsequence")}
+        confirmLabel={t("deleteConfirm")}
+        successMessage={t("deleted")}
         deleteMutation={() =>
           gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
             id: project.id,
@@ -521,7 +507,7 @@ export function AppCard({
   );
 
   const title = rename.editing ? (
-    <RenameInput rename={rename} label="App name" />
+    <RenameInput rename={rename} label={t("nameLabel")} />
   ) : (
     <span className="block truncate font-medium">{rename.name}</span>
   );
@@ -529,7 +515,7 @@ export function AppCard({
   const overlayLink = (
     <Link
       href={href}
-      aria-label={`Open ${rename.name}`}
+      aria-label={ts("open", { name: rename.name })}
       tabIndex={dragActive ? -1 : undefined}
       aria-hidden={dragActive || undefined}
       className={cn(
@@ -554,7 +540,7 @@ export function AppCard({
     </a>
   ) : (
     <p className="mt-1 truncate text-xs text-muted-foreground">
-      {appTypeLabel(project)}
+      {usesComposeStack(project) ? t("composeApp") : t("application")}
     </p>
   );
 
@@ -563,7 +549,7 @@ export function AppCard({
       <GitHubIcon className="size-3.5 shrink-0" />
       <span className="min-w-0 truncate">{project.repo.repo}</span>
       {repoCredentialMissing(project) && (
-        <SimpleTooltip content="No GitHub App is linked - a private repository will not clone">
+        <SimpleTooltip content={t("noGithubApp")}>
           <TriangleAlert className="pointer-events-auto size-3.5 shrink-0 text-[var(--warning)]" />
         </SimpleTooltip>
       )}
@@ -593,7 +579,7 @@ export function AppCard({
               </span>
               {project.repo && (
                 <>
-                  <span className="text-muted-foreground/40">on</span>
+                  <span className="text-muted-foreground/40">{t("on")}</span>
                   <GitBranch className="size-3 shrink-0" />
                   <span className="max-w-32 truncate">{dep.branch}</span>
                 </>
@@ -601,7 +587,7 @@ export function AppCard({
             </div>
           ) : (
             <span className="hidden text-xs whitespace-nowrap text-muted-foreground md:inline">
-              No deployments yet
+              {t("noDeployments")}
             </span>
           )}
 
@@ -649,7 +635,7 @@ export function AppCard({
                 {project.repo ? (
                   <>
                     <span className="shrink-0 text-muted-foreground/40">
-                      on
+                      {t("on")}
                     </span>
                     <GitBranch className="size-3 shrink-0" />
                     <span className="min-w-0 truncate">{dep.branch}</span>
@@ -670,7 +656,7 @@ export function AppCard({
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
-              No deployments yet
+              {t("noDeployments")}
               {identity && (
                 <div className="mt-2 flex items-center gap-1.5">{identity}</div>
               )}
@@ -687,7 +673,7 @@ export function AppCard({
       <div
         inert
         aria-busy
-        title="This is still being brought over by a migration"
+        title={t("migrating")}
         className="pointer-events-none animate-pulse opacity-70 select-none"
       >
         {cardInner}
@@ -699,6 +685,7 @@ export function AppCard({
 
 /** One app card while the Overview loads, on the card's own frame. */
 export function AppCardSkeleton({ view = "grid" }: { view?: "grid" | "list" }) {
+  const t = useTranslations("overview.appCard");
   const logo = (
     <Bone box className="shrink-0">
       <AppLogo logo={null} size={36} />
@@ -722,7 +709,7 @@ export function AppCardSkeleton({ view = "grid" }: { view?: "grid" | "list" }) {
         </Bone>
       </span>
       <div>
-        <Button variant="ghost" size="icon-sm" aria-label="App menu" disabled>
+        <Button variant="ghost" size="icon-sm" aria-label={t("menu")} disabled>
           <MoreHorizontal className="size-4" />
         </Button>
       </div>

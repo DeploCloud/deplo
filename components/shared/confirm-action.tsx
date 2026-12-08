@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +27,7 @@ export function ConfirmAction({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirm",
+  confirmLabel: confirmLabelProp,
   variant = "destructive",
   consequence,
   successMessage,
@@ -51,6 +52,9 @@ export function ConfirmAction({
   extra?: React.ReactNode;
   onConfirm: () => Promise<ActionResult<unknown>>;
 }) {
+  const t = useTranslations("shared.confirm");
+  const tc = useTranslations("common");
+  const confirmLabel = confirmLabelProp ?? t("confirm");
   const [internalOpen, setInternalOpen] = React.useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
@@ -116,7 +120,7 @@ export function ConfirmAction({
                   htmlFor={confirmInputId}
                   className="inline-flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground"
                 >
-                  Type
+                  {t("typePrefix")}
                   <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs break-all text-foreground">
                     {confirmText}
                   </code>
@@ -126,7 +130,7 @@ export function ConfirmAction({
                   htmlFor={confirmInputId}
                   className="text-xs text-muted-foreground"
                 >
-                  to confirm
+                  {t("typeSuffix")}
                 </Label>
               </div>
               <Input
@@ -144,7 +148,7 @@ export function ConfirmAction({
               onClick={() => setOpen(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"

@@ -1,0 +1,277 @@
+{
+  "addNew": {
+    "button": "Añadir nuevo",
+    "noPermission": "No tienes permiso para crear nada en este equipo",
+    "app": "App",
+    "database": "Base de datos",
+    "folder": "Carpeta",
+    "subfolder": "Subcarpeta",
+    "project": "Project",
+    "subfolderDescription": "Esta carpeta se creará dentro de “{name}”. Después mueves las Apps a ella desde la cuadrícula."
+  },
+  "beta": "Beta",
+  "copyToClipboard": "Copiar al portapapeles",
+  "download": "Descargar",
+  "avatar": {
+    "change": "Cambiar imagen",
+    "updated": "Imagen actualizada",
+    "removed": "Imagen eliminada",
+    "saveFailed": "No se pudo guardar la imagen",
+    "unsupported": "Imagen no compatible - usa PNG, JPEG o WebP",
+    "tooLarge": "Esa imagen es demasiado grande",
+    "teamTitle": "Imagen del equipo",
+    "profileTitle": "Imagen de perfil",
+    "teamDescription": "Aparece delante del nombre del equipo allí donde se muestre. Elige una o sube la tuya.",
+    "profileDescription": "Aparece junto a tu nombre en todo {brand}. Elige una o sube la tuya.",
+    "upload": "Subir una imagen",
+    "credit": "Imágenes de DiceBear.",
+    "remix": "{style} es una remezcla de <source>{sourceName}</source> de {creator}, <license>{licenseName}</license>."
+  },
+  "selection": {
+    "bulkActions": "Acciones en bloque",
+    "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+    "selectAll": "Seleccionar todo",
+    "clear": "Quitar la selección"
+  },
+  "confirm": {
+    "confirm": "Confirmar",
+    "typePrefix": "Escribe",
+    "typeSuffix": "para confirmar"
+  },
+  "dataCopy": {
+    "titleMigration": "Los datos de {name} no llegaron con la migración",
+    "titleMove": "Los datos de {name} no llegaron desde su servidor anterior",
+    "bodyMove": "Su almacenamiento está vacío, así que sigue sin iniciarse: vuelve a hacer deploy para copiar los datos otra vez, o acepta empezar sin ellos.",
+    "recopy": "Copiar los datos otra vez",
+    "app": {
+      "body": "Su almacenamiento está vacío, así que el deploy queda en espera hasta que se vuelvan a copiar los datos o aceptes empezar sin ellos.",
+      "anyway": "Hacer deploy igualmente",
+      "confirmTitle": "¿Hacer deploy de {name} sin sus datos?",
+      "confirmBody": "<strong>{name}</strong> se iniciará con el almacenamiento vacío.",
+      "consequence": "Lo que guardaba en esos volúmenes no va a volver.",
+      "success": "Haciendo deploy de {name}"
+    },
+    "database": {
+      "body": "Su almacenamiento está vacío, así que el inicio queda en espera hasta que se vuelvan a copiar los datos o aceptes empezar sin ellos.",
+      "anyway": "Iniciar igualmente",
+      "confirmTitle": "¿Iniciar {name} sin sus datos?",
+      "confirmBody": "<strong>{name}</strong> creará una base de datos nueva y vacía en ese volumen.",
+      "consequence": "Los datos que debían estar ahí no van a volver.",
+      "success": "{name} ya se puede volver a iniciar"
+    }
+  },
+  "filters": {
+    "label": "Filtros",
+    "activeHint": "<strong>{count, plural, one {# filtro activo} other {# filtros activos}}</strong>, la lista se actualiza mientras eliges.",
+    "hint": "La lista se actualiza mientras eliges.",
+    "clearAll": "Quitar todos"
+  },
+  "crop": {
+    "unreadable": "No se pudo leer esa imagen",
+    "title": "Recortar imagen",
+    "description": "Arrastra para mover y desplázate para hacer zoom.",
+    "area": "Área de recorte",
+    "zoom": "Zoom"
+  },
+  "live": {
+    "progress": "Progreso",
+    "left": "Quedan {time}",
+    "anyMoment": "en cualquier momento"
+  },
+  "noLogMatch": "Ninguna línea de los logs coincide con tus filtros.",
+  "logsDisplay": {
+    "display": "Visualización",
+    "menu": "Visualización de los logs",
+    "textSize": "Tamaño del texto",
+    "decrease": "Reducir el tamaño del texto",
+    "increase": "Aumentar el tamaño del texto",
+    "lineSpacing": "Interlineado",
+    "leading": {
+      "tight": "Compacto",
+      "normal": "Normal",
+      "loose": "Amplio"
+    }
+  },
+  "networkSweep": {
+    "title": "{count, plural, one {# App o base de datos sigue en la antigua red compartida} other {# Apps y bases de datos siguen en la antigua red compartida}}",
+    "retrying": "Moviendo los stacks restantes",
+    "body": "No hay nada caído: siguen funcionando, y cada una se mueve en su próximo deploy. Actividad indica cuáles y por qué."
+  },
+  "outsideAccess": {
+    "title": "Fuera de tu acceso",
+    "description": "Tu rol solo alcanza una parte de este equipo. {what} pertenece al equipo entero."
+  },
+  "recopy": {
+    "nothingLeft": "{panel} ya no tiene nada de {name}, así que no hay nada que copiar.",
+    "failed": "{count, plural, one {# volumen no llegó. El informe de la migración indica cuál.} other {# volúmenes no llegaron. El informe de la migración indica cuáles.}}",
+    "copied": "{count, plural, one {Se copió # volumen en {name}} other {Se copiaron # volúmenes en {name}}}",
+    "title": "Copiar los datos otra vez",
+    "description": "<strong>{name}</strong> todavía tiene estos datos. <strong>Ambos lados se detienen</strong> mientras dura la copia.",
+    "descriptionLoading": "De dónde se importó esto.",
+    "notMigrated": "{name} no vino de una migración, así que no hay nada que volver a copiar.",
+    "token": "Token de API de {panel}",
+    "tokenHint": "{brand} borra el token al terminar una migración, así que lo necesita otra vez para leer {url}.",
+    "noVolumes": "{panel} dice que {name} no usa ningún volumen, así que no hay nada que copiar.",
+    "unreachable": "{brand} no llega a la máquina donde están estos datos, así que la copia no empezaría. Revisa antes ese servidor en Servidores."
+  },
+  "reveal": {
+    "lockedHint": "Secreto - oculto, y nunca se puede volver a leer.",
+    "hidden": "Valor secreto, oculto",
+    "reveal": "Mostrar valor",
+    "hide": "Ocultar valor",
+    "clickToReveal": "Haz clic para mostrar"
+  },
+  "saveBar": {
+    "unsaved": "Sin guardar",
+    "toolbar": "Cambios sin guardar",
+    "saved": "Guardado",
+    "problems": "{count, plural, one {# campo por corregir} other {# campos por corregir}}",
+    "changes": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}",
+    "discard": "Descartar",
+    "saving": "Guardando"
+  },
+  "schedule": {
+    "label": "Programación",
+    "info": "Con qué frecuencia se ejecuta. Elige una frecuencia - los detalles que necesita aparecen al lado. Escribir una expresión cron a mano es la última opción de la lista.",
+    "day": "Día",
+    "dayInfo": "Qué día de la semana se ejecuta.",
+    "dayOfMonth": "Día del mes",
+    "dayOfMonthInfo": "Qué día del mes se ejecuta. Llega hasta el {max} a propósito - un día posterior se saltaría sin avisar los meses que no lo tienen.",
+    "custom": "Expresión cron personalizada",
+    "cronLabel": "Expresión cron",
+    "time": "Hora ({timezone})",
+    "timeInfo": "La hora del día a la que se ejecuta, en {timezone}. La línea de abajo muestra qué hora es en tu propia zona horaria.",
+    "customSchedule": "Programación personalizada",
+    "nextRun": "· próxima ejecución <at>{when}</at>, hora local",
+    "invalid": "No es una expresión cron válida. Usa 5 campos - minuto, hora, día, mes y día de la semana.",
+    "groups": {
+      "minutes": "Minutos",
+      "hours": "Horas",
+      "days": "Días o más"
+    },
+    "modes": {
+      "everyMinute": "Cada minuto",
+      "every5Minutes": "Cada 5 minutos",
+      "every15Minutes": "Cada 15 minutos",
+      "every30Minutes": "Cada 30 minutos",
+      "hourly": "Cada hora",
+      "every2Hours": "Cada 2 horas",
+      "every6Hours": "Cada 6 horas",
+      "every12Hours": "Cada 12 horas",
+      "daily": "Cada día",
+      "weekly": "Cada semana",
+      "monthly": "Cada mes"
+    },
+    "phrase": {
+      "daily": "Cada día a las {at}",
+      "dailyCompact": "Diario, {at}",
+      "weekly": "Cada semana el {weekday} a las {at}",
+      "weeklyCompact": "Semanal, {weekday} {at}",
+      "monthly": "Cada mes el día {day, selectordinal, other {#}} a las {at}",
+      "monthlyCompact": "Mensual, día {day, selectordinal, other {#}}, {at}"
+    },
+    "weekdays": {
+      "sunday": "domingo",
+      "monday": "lunes",
+      "tuesday": "martes",
+      "wednesday": "miércoles",
+      "thursday": "jueves",
+      "friday": "viernes",
+      "saturday": "sábado"
+    },
+    "weekdaysShort": {
+      "sunday": "dom",
+      "monday": "lun",
+      "tuesday": "mar",
+      "wednesday": "mié",
+      "thursday": "jue",
+      "friday": "vie",
+      "saturday": "sáb"
+    }
+  },
+  "serverMove": {
+    "appMoved": "Moviendo {name}",
+    "databaseMoved": "Base de datos movida",
+    "currentFallback": "su servidor actual",
+    "serverInfo": "Al moverla, sus datos se copian al servidor nuevo.",
+    "server": "Servidor",
+    "move": "Mover",
+    "title": "¿Mover {name} a otro servidor?",
+    "redeployDescription": "Vuelve a hacer deploy en el servidor que elijas y <strong>copia sus datos allí</strong>.",
+    "restartDescription": "Se reinicia en el servidor que elijas y <strong>copia sus datos allí</strong>.",
+    "consequence": "{name} no estará disponible durante la copia. Si la copia falla, se queda en {server}.",
+    "moveTo": "Mover a",
+    "pick": "Elige un servidor",
+    "neighbours": "Deja de llegar a {names} por nombre: {count, plural, one {se queda} other {se quedan}} en {server}."
+  },
+  "serverRole": {
+    "host": "Servidor de {brand}",
+    "remote": "Remoto"
+  },
+  "view": {
+    "label": "Vista",
+    "grid": "Vista de cuadrícula",
+    "list": "Vista de lista",
+    "layout": "Diseño"
+  },
+  "welcome": {
+    "takenOver": "{brand} ha tomado el control de esta máquina. {name} ya no está.",
+    "title": "Tu {brand} está listo.",
+    "description": "Tu cuenta y tu equipo están listos. Haz deploy de tu primera App cuando quieras.",
+    "discord": "Únete a nuestro Discord",
+    "discordHint": "Recibe ayuda y novedades de la comunidad.",
+    "twoFactor": "Activar la 2FA",
+    "twoFactorHint": "Pide un segundo paso al iniciar sesión.",
+    "docs": "Leer la documentación",
+    "start": "Empezar"
+  },
+  "status": {
+    "ready": "Lista",
+    "running": "En ejecución",
+    "online": "En línea",
+    "valid": "Válido",
+    "connected": "Conectado",
+    "active": "En ejecución",
+    "success": "Correcto",
+    "building": "Compilando",
+    "queued": "En cola",
+    "starting": "Iniciando",
+    "stopping": "Deteniendo",
+    "restoring": "Restaurando",
+    "provisioning": "Preparando",
+    "pending": "Pendiente",
+    "unverified": "Sin verificar",
+    "blocked": "Requiere aprobación",
+    "evicted": "Límite superado",
+    "cloudflare": "Con proxy",
+    "restarting": "Reiniciando",
+    "unhealthy": "Con problemas",
+    "unresponsive": "No responde · reinicios en pausa",
+    "warning": "Advertencia",
+    "never": "Nunca",
+    "error": "Error",
+    "failed": "Fallido",
+    "misconfigured": "Mal configurado",
+    "offline": "Sin conexión",
+    "down": "Sin conexión",
+    "unreachable": "Sin conexión",
+    "idle": "Detenida",
+    "stopped": "Detenida",
+    "canceled": "Cancelado",
+    "notDeployed": "Sin deploy"
+  },
+  "appStatus": {
+    "unreachable": "El servidor de esta App no responde a {brand}, así que la App cuenta como sin conexión. La página Servidores muestra por qué.",
+    "crashing": "Tu App se cae una y otra vez: se inicia, se detiene y vuelve a iniciarse. La pestaña Logs muestra por qué.",
+    "crashingCount": "Tu App se cae una y otra vez: se inicia, se detiene y vuelve a iniciarse. Se ha reiniciado {count, plural, one {# vez} other {# veces}}. La pestaña Logs muestra por qué.",
+    "nothingRunning": "Esta App tiene un deploy, pero nada de ella se está ejecutando en su servidor.",
+    "notRunning": "Esta App tiene un deploy, pero no se está ejecutando en su servidor. La pestaña Logs muestra su última salida.",
+    "unhealthy": "Todo está en ejecución, pero {names} no pasa la comprobación de estado - en marcha, pero sin funcionar.",
+    "aPartOfIt": "una parte de ella",
+    "restartsPaused": "{brand} reinició esta App varias veces y sigue sin responder, así que dejó de reiniciarla. La App sigue en ejecución. La pestaña Logs muestra por qué.",
+    "restoring": "{brand} está restaurando una copia de seguridad. La App no está disponible mientras se escribe y vuelve a funcionar sola."
+  },
+  "open": "Abrir {name}",
+  "advancedSettings": "Configuración avanzada",
+  "actionsFor": "Acciones de {name}"
+}
