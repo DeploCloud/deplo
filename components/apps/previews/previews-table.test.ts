@@ -46,7 +46,7 @@ test("a preview whose server stopped reads Offline: its server stopped, never Ru
 
 test("the menu item that brings a preview back reads Redeploy preview", () => {
   assert.equal(
-    renderToStaticMarkup(createElement(RedeployPreviewLabel)).replace(
+    renderToStaticMarkup(withIntl(createElement(RedeployPreviewLabel))).replace(
       /<[^>]+>/g,
       "",
     ),

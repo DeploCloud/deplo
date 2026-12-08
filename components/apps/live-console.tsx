@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
@@ -57,6 +58,7 @@ export function LiveConsole({
   initialInfo: ConsoleInfo | null;
   initialRunning: boolean;
 }) {
+  const t = useTranslations("app.console");
   const running = useLiveRunning(initialRunning);
   const [info, setInfo] = React.useState<ConsoleInfo | null>(
     initialRunning ? initialInfo : null,
@@ -114,8 +116,8 @@ export function LiveConsole({
       {loading ? (
         <EmptyState
           graphic={<ConsoleConnectingArt />}
-          title="Connecting to the console"
-          description="The app just started, attaching now."
+          title={t("connectingTitle")}
+          description={t("connectingDescription")}
         />
       ) : (
         <NotRunning />
@@ -125,12 +127,13 @@ export function LiveConsole({
 }
 
 function NotRunning() {
+  const t = useTranslations("app.console");
   return (
     <EmptyState
       graphic={<ConsoleNotRunningArt />}
-      title="App is not running"
+      title={t("notRunningTitle")}
       docs="console.overview"
-      description="Deploy this app, then come back to open a console in it."
+      description={t("notRunningDescription")}
     />
   );
 }
@@ -139,8 +142,9 @@ function NotRunning() {
 // Wrapped like the page wraps LiveConsole.
 export function LiveConsoleSkeleton({ slug }: { slug: string }) {
   const running = useLiveRunning(true);
+  const t = useTranslations("overview.appCard");
   const title = {
-    label: "App name",
+    label: t("nameLabel"),
     href: `/apps/${slug}`,
     settingsHref: `/apps/${slug}/settings/advanced`,
   };

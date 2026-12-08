@@ -3,6 +3,7 @@
 import { CAPABILITY_META } from "@/lib/capabilities";
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { FolderOpen, RotateCw, ShieldAlert, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,13 +32,11 @@ export function StorageFileEditor({
   onChange: (text: string) => void;
   onRetry: () => void;
 }) {
+  const t = useTranslations("app.volumes.file");
+  const tc = useTranslations("common");
   const label = (
-    <FieldLabel
-      className="text-xs"
-      info="What Deplo writes into the file. The app sees the new contents on its next deploy."
-      docs="storage.source"
-    >
-      What&apos;s in the file
+    <FieldLabel className="text-xs" info={t("info")} docs="storage.source">
+      {t("label")}
     </FieldLabel>
   );
 
@@ -45,10 +44,9 @@ export function StorageFileEditor({
     return (
       <Section label={label}>
         <Note icon={ShieldAlert} tone="warning">
-          Writing this file needs the &quot;
-          {CAPABILITY_META.configure_apps.label}&quot; permission, which your
-          account doesn&apos;t have. Ask a team admin for it. You can still say
-          where the file goes.
+          {t("noPermission", {
+            permission: CAPABILITY_META.configure_apps.label,
+          })}
         </Note>
       </Section>
     );
@@ -69,7 +67,7 @@ export function StorageFileEditor({
             onClick={onRetry}
           >
             <RotateCw className="size-3.5" />
-            Try again
+            {tc("tryAgain")}
           </Button>
         </Note>
       </Section>
@@ -91,10 +89,10 @@ export function StorageFileEditor({
         badge={
           !path ? null : current.exists ? (
             current.draft !== current.saved ? (
-              <Badge variant="secondary">Unsaved edit</Badge>
+              <Badge variant="secondary">{t("unsaved")}</Badge>
             ) : null
           ) : (
-            <Badge variant="outline">Deplo creates this file</Badge>
+            <Badge variant="outline">{t("creates")}</Badge>
           )
         }
       >

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +38,7 @@ export function DeploymentCover({
   darkUrl: string | null;
   canRetake: boolean;
 }) {
+  const t = useTranslations("deployments.cover");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const site = href.replace(/^https?:\/\//, "");
@@ -48,7 +50,7 @@ export function DeploymentCover({
         toast.error(res.error);
         return;
       }
-      toast.success("Screenshot retaken");
+      toast.success(t("retaken"));
       router.refresh();
     });
   }
@@ -65,7 +67,7 @@ export function DeploymentCover({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={lightUrl}
-          alt={`Screenshot of ${site}`}
+          alt={t("alt", { site })}
           width={960}
           height={600}
           loading="lazy"
@@ -75,7 +77,7 @@ export function DeploymentCover({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={darkUrl}
-            alt={`Screenshot of ${site}`}
+            alt={t("alt", { site })}
             width={960}
             height={600}
             loading="lazy"
@@ -89,7 +91,7 @@ export function DeploymentCover({
             <Button
               size="icon-sm"
               variant="secondary"
-              aria-label="Retake screenshot"
+              aria-label={t("retake")}
               disabled={pending}
               onClick={retake}
               className={cn(
@@ -100,7 +102,7 @@ export function DeploymentCover({
               <RefreshCw className={cn("size-4", pending && "animate-spin")} />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Retake screenshot</TooltipContent>
+          <TooltipContent>{t("retake")}</TooltipContent>
         </Tooltip>
       )}
     </div>

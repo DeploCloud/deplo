@@ -26,8 +26,10 @@ export const RAW: Record<Locale, Tree> = { en, it, es, de, fr, "pt-BR": ptBR };
 // Areas a client component reads; the rest never leaves the server. tests guard the list.
 // ponytail: one list for the whole panel, a per-route pick if the payload grows.
 export const CLIENT_AREAS = [
+  "app",
   "auth",
   "common",
+  "deployments",
   "newApp",
   "overview",
   "settings",

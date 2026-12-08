@@ -80,7 +80,8 @@
     "noGithubApp": "No GitHub App is linked - a private repository will not clone",
     "on": "on",
     "noDeployments": "No deployments yet",
-    "migrating": "This is still being brought over by a migration"
+    "migrating": "This is still being brought over by a migration",
+    "skeletonCommit": "Redeploy of the latest commit"
   },
   "folderCard": {
     "renamed": "Folder renamed",
@@ -131,7 +132,8 @@
     "deleteKeepApps": "<strong>{name}</strong> is removed, but its apps are kept - they move back to the Overview top level.",
     "deleteConfirm": "Delete project",
     "deleted": "Project deleted",
-    "migrating": "This is still being brought over by a migration"
+    "migrating": "This is still being brought over by a migration",
+    "skeletonName": "Project name"
   },
   "createProject": {
     "created": "Project created",
@@ -253,5 +255,49 @@
     "foldersOut": "{count, plural, other {Moved # folders out}}",
     "intoProject": "Moved into project",
     "outOfProject": "Moved out of project"
+  },
+  "search": {
+    "placeholder": "Search apps"
+  },
+  "dropZone": {
+    "title": "Drop to deploy",
+    "formats": ".tar.gz, .tgz, .tar or .zip"
+  },
+  "bulkActions": {
+    "actions": "Actions",
+    "menuTip": "Run one action on all {count, plural, one {# app} other {# apps}} inside",
+    "noneYours": "None of these apps are yours to act on.",
+    "start": {
+      "label": "Start",
+      "title": "Start all apps?",
+      "confirm": "Start apps",
+      "description": "Starts all {count, plural, one {# app} other {# apps}} in {name}. Ones already running stay as they are.",
+      "done": "Started {count, plural, one {# app} other {# apps}}",
+      "partial": "Started {ok} of {count, plural, one {# app} other {# apps}} - {error}"
+    },
+    "stop": {
+      "label": "Stop",
+      "title": "Stop all apps?",
+      "confirm": "Stop apps",
+      "description": "Stops all {count, plural, one {# app} other {# apps}} in {name}. Their sites go offline until you start them again.",
+      "done": "Stopped {count, plural, one {# app} other {# apps}}",
+      "partial": "Stopped {ok} of {count, plural, one {# app} other {# apps}} - {error}"
+    },
+    "restart": {
+      "label": "Restart",
+      "title": "Restart all apps?",
+      "confirm": "Restart apps",
+      "description": "Stops and starts all {count, plural, one {# app} other {# apps}} in {name}. Their sites are offline for a moment.",
+      "done": "Restarted {count, plural, one {# app} other {# apps}}",
+      "partial": "Restarted {ok} of {count, plural, one {# app} other {# apps}} - {error}"
+    },
+    "redeploy": {
+      "label": "Redeploy",
+      "title": "Redeploy all apps?",
+      "confirm": "Redeploy apps",
+      "description": "Redeploys all {count, plural, one {# app} other {# apps}} in {name}. Each one deploys again from its own source.",
+      "done": "Redeploying {count, plural, one {# app} other {# apps}}",
+      "partial": "Redeploying {ok} of {count, plural, one {# app} other {# apps}} - {error}"
+    }
   }
 }

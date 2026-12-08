@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { XtermView, type XtermApi } from "@/components/apps/xterm-lazy";
@@ -23,6 +24,7 @@ export function ContainerAttach({
   onStatus?: (status: AttachStatus) => void;
   onControls?: (controls: ConsoleControls) => void;
 }) {
+  const t = useTranslations("app.console.attach");
   const [status, setStatus] = React.useState<AttachStatus>("connecting");
   const [ready, setReady] = React.useState(false);
   const term = React.useRef<XtermApi | null>(null);
@@ -135,11 +137,7 @@ export function ContainerAttach({
       {status === "live" && !openStdin ? (
         <div className="flex items-center gap-2 border-b border-[var(--warning)]/30 bg-[var(--warning)]/10 px-3 py-2">
           <TriangleAlert className="size-4 shrink-0 text-[var(--warning)]" />
-          <p className="text-xs">
-            This container was started without stdin open, so it won&apos;t read
-            input - attach is streaming its live output only. Use the shell to
-            run commands.
-          </p>
+          <p className="text-xs">{t("noStdin")}</p>
         </div>
       ) : null}
 
@@ -156,9 +154,7 @@ export function ContainerAttach({
       {status === "ended" || status === "error" ? (
         <div className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2">
           <span className="text-[11px] text-muted-foreground">
-            {status === "error"
-              ? "Couldn't attach to this container."
-              : "Detached from the container."}
+            {status === "error" ? t("failed") : t("detached")}
           </span>
           <Button
             size="sm"
@@ -167,7 +163,7 @@ export function ContainerAttach({
             className="ml-auto"
           >
             <RotateCcw className="size-4" />
-            Reattach
+            {t("reattach")}
           </Button>
         </div>
       ) : null}

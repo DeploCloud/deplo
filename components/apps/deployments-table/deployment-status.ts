@@ -16,14 +16,6 @@ export const STATUS_ORDER: DeploymentStatus[] = [
   "canceled",
 ];
 
-export const STATUS_LABELS: Record<DeploymentStatus, string> = {
-  queued: "Queued",
-  building: "Building",
-  ready: "Ready",
-  error: "Error",
-  canceled: "Canceled",
-};
-
 const DEPLOYMENT_STATUS_SUB = /* GraphQL */ `
   subscription DeploymentRowStatus($slugs: [String!]!) {
     appsStatus(slugs: $slugs) {

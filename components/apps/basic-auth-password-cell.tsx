@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -20,6 +21,7 @@ export function BasicAuthPasswordCell({
   id: string;
   username: string;
 }) {
+  const t = useTranslations("app.basicAuth.password");
   const [value, setValue] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState(false);
   const revealed = value !== null;
@@ -50,11 +52,9 @@ export function BasicAuthPasswordCell({
         aria-pressed={revealed}
         aria-busy={pending}
         aria-label={
-          revealed
-            ? `Hide ${username}'s password`
-            : `Reveal ${username}'s password`
+          revealed ? t("hide", { username }) : t("reveal", { username })
         }
-        title={revealed ? "Click to hide" : "Click to reveal"}
+        title={revealed ? t("clickToHide") : t("clickToReveal")}
         className={cn(
           OUTER,
           "group cursor-pointer text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",

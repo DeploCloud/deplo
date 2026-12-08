@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { GitBranch, GitFork, Loader2, Plus } from "lucide-react";
@@ -39,6 +40,8 @@ export function DeployPullRequestDialog({
   appId: string;
   repoBranch: string;
 }) {
+  const t = useTranslations("deployments.previews");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -93,7 +96,7 @@ export function DeployPullRequestDialog({
     );
     setBusy(null);
     if (res.ok) {
-      toast.success("Building the preview");
+      toast.success(t("building"));
       setOpen(false);
       router.refresh();
     } else toast.error(res.error);
@@ -104,7 +107,7 @@ export function DeployPullRequestDialog({
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Plus className="size-4" />
-          New preview
+          {t("newPreview")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
@@ -117,18 +120,15 @@ export function DeployPullRequestDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>Deploy a pull request</DialogTitle>
-            <DialogDescription>
-              Pick an open pull request and Deplo builds it a preview with its
-              own URL.
-            </DialogDescription>
+            <DialogTitle>{t("dialog.title")}</DialogTitle>
+            <DialogDescription>{t("dialog.description")}</DialogDescription>
           </DialogHeader>
 
           <Input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search open pull requests"
+            placeholder={t("dialog.search")}
           />
 
           <div className="max-h-72 overflow-y-auto rounded-md border border-border">
@@ -141,8 +141,8 @@ export function DeployPullRequestDialog({
                 {wait
                   ? githubWaitLine(wait)
                   : rows && rows.length === 0
-                    ? "No open pull requests on this repository"
-                    : "Nothing matches that search"}
+                    ? t("dialog.none")
+                    : t("dialog.noMatch")}
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -162,7 +162,7 @@ export function DeployPullRequestDialog({
                         <span className="flex items-center gap-1">
                           <GitBranch className="size-3" />
                           <span className="font-mono">{p.headRef}</span>
-                          <span aria-hidden>to</span>
+                          <span aria-hidden>{t("dialog.to")}</span>
                           <span className="font-mono">{p.baseRef}</span>
                         </span>
                         {p.authorLogin && (
@@ -173,15 +173,17 @@ export function DeployPullRequestDialog({
                             size="xs"
                           />
                         )}
-                        {p.draft && <Badge variant="secondary">Draft</Badge>}
+                        {p.draft && (
+                          <Badge variant="secondary">{t("dialog.draft")}</Badge>
+                        )}
                         {p.fromFork && (
                           <Badge variant="secondary" className="gap-1">
                             <GitFork className="size-3" />
-                            Fork
+                            {t("dialog.fork")}
                           </Badge>
                         )}
                         {p.baseRef !== repoBranch && (
-                          <span>not the branch this app tracks</span>
+                          <span>{t("dialog.otherBase")}</span>
                         )}
                       </p>
                     </div>
@@ -195,7 +197,7 @@ export function DeployPullRequestDialog({
                       {busy === p.number ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        "Deploy"
+                        t("dialog.deploy")
                       )}
                     </Button>
                   </li>
@@ -210,7 +212,7 @@ export function DeployPullRequestDialog({
               variant="ghost"
               onClick={() => setOpen(false)}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
           </DialogFooter>
         </form>

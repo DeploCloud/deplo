@@ -252,8 +252,8 @@ export function appTypeLabel(app: {
   compose: string | null;
   repo: unknown | null;
   dockerImage: string | null;
-}): string {
-  return usesComposeStack(app) ? "Compose app" : "Application";
+}): "composeApp" | "application" {
+  return usesComposeStack(app) ? "composeApp" : "application";
 }
 
 export function pickerInstallationId(

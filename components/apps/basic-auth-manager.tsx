@@ -3,6 +3,7 @@
 import { Bone } from "@/components/ui/skeleton";
 import { useSettingsLoading } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
@@ -65,6 +66,7 @@ export function BasicAuthManager({
   appId: string;
   users: BasicAuthUserDTO[];
 }) {
+  const t = useTranslations("app.basicAuth");
   const [editing, setEditing] = React.useState<BasicAuthUserDTO | null>(null);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState<BasicAuthUserDTO | null>(null);
@@ -110,7 +112,7 @@ export function BasicAuthManager({
       }}
     >
       <Plus className="size-4" />
-      Add credential
+      {t("add")}
     </Button>
   );
 
@@ -119,13 +121,11 @@ export function BasicAuthManager({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="flex w-fit items-center gap-2 text-sm font-medium">
-            HTTP Basic Auth
-            <InfoTip content="A browser login in front of every domain of this app. Changes take effect within seconds, with no redeploy." />
+            {t("title")}
+            <InfoTip content={t("titleTip")} />
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Anyone who reaches this app has to sign in with one of these
-            credentials first. Passwords are encrypted at rest and revealed one
-            at a time.
+            {t("description")}
           </p>
         </div>
         {!hasUsers && pending.length === 0 && (
@@ -143,7 +143,7 @@ export function BasicAuthManager({
           counts={counts}
           actions={addButton("default")}
           noun="credentials"
-          keySortLabel="Username (A-Z)"
+          keySortLabel={t("sortByUsername")}
         />
       )}
 
@@ -151,15 +151,15 @@ export function BasicAuthManager({
         <Bone box loading={loading} className="w-full rounded-xl">
           <EmptyState
             graphic={<NoBasicAuthArt />}
-            title="No login required"
-            description="Add a credential to put a username and password in front of every domain of this app."
+            title={t("empty.title")}
+            description={t("empty.description")}
           />
         </Bone>
       ) : !hasMatches && pending.length === 0 ? (
         <EmptyState
           graphic={<NoMatchingCredentialsArt />}
-          title="No matching credentials"
-          description="No credential matches the current search and filters."
+          title={t("noMatch.title")}
+          description={t("noMatch.description")}
         />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -188,28 +188,19 @@ export function BasicAuthManager({
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(v) => !v && setDeleting(null)}
-        title="Delete login?"
-        description={
-          rows.length === 1 ? (
-            <>
-              <strong>{deleting?.username ?? "This login"}</strong> is the last
-              credential.
-            </>
-          ) : (
-            <>
-              <strong>{deleting?.username ?? "This login"}</strong> stops
-              working within seconds. The app&apos;s other credentials keep
-              working.
-            </>
-          )
-        }
+        title={t("delete.title")}
+        description={t.rich(
+          rows.length === 1 ? "delete.last" : "delete.description",
+          {
+            name: deleting?.username ?? t("delete.thisLogin"),
+            strong: (c) => <strong>{c}</strong>,
+          },
+        )}
         consequence={
-          rows.length === 1
-            ? "The login prompt goes entirely, and every domain of this app becomes reachable by anyone within seconds."
-            : undefined
+          rows.length === 1 ? t("delete.lastConsequence") : undefined
         }
-        confirmLabel="Delete"
-        successMessage="Credential deleted - that login no longer works"
+        confirmLabel={t("delete.confirm")}
+        successMessage={t("delete.done")}
         optimistic
         onConfirm={async () => {
           const id = deleting!.id;
@@ -236,6 +227,7 @@ function CredentialCard({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("app.basicAuth");
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
@@ -255,23 +247,25 @@ function CredentialCard({
                 {user.username}
               </p>
               {user.imported ? (
-                <SimpleTooltip content="Carried over from another platform, so it never went through Deplo's password rules. Change it when the migration is done.">
+                <SimpleTooltip content={t("weakTip")}>
                   <Badge variant="warning" className="shrink-0">
                     <TriangleAlert className="size-3" />
-                    Weak
+                    {t("weak")}
                   </Badge>
                 </SimpleTooltip>
               ) : null}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Username</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("username")}
+            </p>
           </div>
         </div>
         <RowActions
           title={user.username}
           actions={[
-            { label: "Change password", icon: Pencil, onSelect: onEdit },
+            { label: t("changePassword"), icon: Pencil, onSelect: onEdit },
             {
-              label: "Delete",
+              label: t("delete.confirm"),
               icon: Trash2,
               destructive: true,
               onSelect: onDelete,
@@ -279,23 +273,23 @@ function CredentialCard({
           ]}
         >
           <div className="flex shrink-0 items-center gap-1">
-            <SimpleTooltip content="Change password">
+            <SimpleTooltip content={t("changePassword")}>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={onEdit}
-                aria-label={`Change ${user.username}'s password`}
+                aria-label={t("changePasswordOf", { username: user.username })}
               >
                 <Pencil className="size-4" />
               </Button>
             </SimpleTooltip>
-            <SimpleTooltip content="Delete">
+            <SimpleTooltip content={t("delete.confirm")}>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 className="text-muted-foreground hover:text-destructive"
                 onClick={onDelete}
-                aria-label={`Delete ${user.username}`}
+                aria-label={t("deleteUser", { username: user.username })}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -305,14 +299,20 @@ function CredentialCard({
       </div>
 
       <div>
-        <p className="mb-1 text-xs text-muted-foreground">Password</p>
+        <p className="mb-1 text-xs text-muted-foreground">
+          {t("passwordLabel")}
+        </p>
         <BasicAuthPasswordCell id={user.id} username={user.username} />
       </div>
 
       <div className="mt-auto space-y-1.5 border-t border-border pt-3">
-        <MetaRow label="Added" author={user.createdBy} at={user.createdAt} />
         <MetaRow
-          label="Last change"
+          label={t("added")}
+          author={user.createdBy}
+          at={user.createdAt}
+        />
+        <MetaRow
+          label={t("lastChange")}
           author={user.updatedBy ?? user.createdBy}
           at={user.updatedAt}
         />
@@ -356,6 +356,8 @@ function BasicAuthDialog({
   appId: string;
   editing: BasicAuthUserDTO | null;
 }) {
+  const t = useTranslations("app.basicAuth");
+  const tc = useTranslations("common");
   const [username, setUsername] = React.useState(editing?.username ?? "");
   const [password, setPassword] = React.useState("");
   const [visible, setVisible] = React.useState(false);
@@ -380,7 +382,7 @@ function BasicAuthDialog({
           { id: editing.id, password },
         );
         if (res.ok) {
-          toast.success("Password updated - live on every domain");
+          toast.success(t("dialog.updated"));
           onOpenChange(false);
         } else {
           toast.error(res.error);
@@ -396,7 +398,7 @@ function BasicAuthDialog({
     setPassword("");
     setVisible(false);
     create(
-      { label: typed.username, note: "Adding credential…" },
+      { label: typed.username, note: t("dialog.adding") },
       () =>
         gqlAction<{ addBasicAuthUser: { id: string } }>(
           `mutation($appId: ID!, $username: String!, $password: String!) {
@@ -405,7 +407,7 @@ function BasicAuthDialog({
           { appId, username: typed.username, password: typed.password },
         ),
       {
-        success: "Credential added - every domain now asks for this login",
+        success: t("dialog.added"),
         onError: () => {
           setUsername(typed.username);
           setPassword(typed.password);
@@ -421,19 +423,19 @@ function BasicAuthDialog({
         <DialogHeader>
           <DialogTitle>
             {editing
-              ? `Change password - ${editing.username}`
-              : "Add basic-auth credential"}
+              ? t("dialog.changeTitle", { username: editing.username })
+              : t("dialog.addTitle")}
           </DialogTitle>
           <DialogDescription>
             {editing
-              ? "Set a new password for this user. The username can't be changed, and the old password stops working within seconds."
-              : "This login will be required on every domain of the app, within seconds of saving."}
+              ? t("dialog.changeDescription")
+              : t("dialog.addDescription")}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="basic-auth-username">Username</Label>
+              <Label htmlFor="basic-auth-username">{t("username")}</Label>
               <Input
                 id="basic-auth-username"
                 value={username}
@@ -445,7 +447,7 @@ function BasicAuthDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="basic-auth-password">Password</Label>
+              <Label htmlFor="basic-auth-password">{t("passwordLabel")}</Label>
               <div className="flex items-center gap-2">
                 <div className="relative min-w-0 flex-1">
                   <Input
@@ -453,14 +455,18 @@ function BasicAuthDialog({
                     type={visible ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={editing ? "Enter a new password" : "Password"}
+                    placeholder={
+                      editing ? t("dialog.newPassword") : t("passwordLabel")
+                    }
                     className="pr-9 font-mono text-sm"
                     autoComplete="new-password"
                   />
                   <button
                     type="button"
                     onClick={() => setVisible((v) => !v)}
-                    aria-label={visible ? "Hide password" : "Show password"}
+                    aria-label={
+                      visible ? tc("password.hide") : tc("password.show")
+                    }
                     className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {visible ? (
@@ -470,13 +476,13 @@ function BasicAuthDialog({
                     )}
                   </button>
                 </div>
-                <SimpleTooltip content="Generate a strong password">
+                <SimpleTooltip content={t("dialog.generate")}>
                   <Button
                     type="button"
                     variant="outline"
                     size="icon"
                     className="shrink-0"
-                    aria-label="Generate a strong password"
+                    aria-label={t("dialog.generate")}
                     onClick={() => {
                       setPassword(generatePassword());
                       setVisible(true);
@@ -494,7 +500,7 @@ function BasicAuthDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"
@@ -502,7 +508,7 @@ function BasicAuthDialog({
                 pending || !password.trim() || (!editing && !username.trim())
               }
             >
-              {pending ? "Saving…" : "Save"}
+              {pending ? t("dialog.saving") : tc("save")}
             </Button>
           </DialogFooter>
         </form>

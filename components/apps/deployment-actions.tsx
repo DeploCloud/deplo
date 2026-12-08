@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
@@ -67,6 +68,7 @@ export function DeploymentActions({
   onRemoved?: () => void;
   onRestored?: () => void;
 }) {
+  const t = useTranslations("deployments.actions");
   const router = useRouter();
   const [pending, startAction] = useAction();
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -96,7 +98,7 @@ export function DeploymentActions({
             (d) => d.redeploy?.id ?? null,
           );
       if (res.ok) {
-        toast.success("Redeploy started");
+        toast.success(t("redeployStarted"));
         if (res.data) {
           router.push(`/apps/${appSlug}/deployments/${res.data}`);
         } else {
@@ -115,8 +117,8 @@ export function DeploymentActions({
       );
       if (res.ok) {
         if (res.data)
-          toast.success(isBuilding ? "Build stopped" : "Deployment canceled");
-        else toast.info("This deployment already finished");
+          toast.success(isBuilding ? t("buildStopped") : t("canceled"));
+        else toast.info(t("alreadyFinished"));
         router.refresh();
       } else toast.error(res.error);
     });
@@ -138,21 +140,21 @@ export function DeploymentActions({
   return (
     <>
       <div className="flex items-center justify-end gap-0.5">
-        <SimpleTooltip content="Open this deployment - build logs & details">
+        <SimpleTooltip content={t("openTip")}>
           <Button
             variant="ghost"
             size="icon-sm"
             asChild
             className="max-md:hidden"
           >
-            <Link href={detailHref} aria-label="Open deployment">
+            <Link href={detailHref} aria-label={t("open")}>
               <Logs className="size-4" />
             </Link>
           </Button>
         </SimpleTooltip>
 
         {url && (
-          <SimpleTooltip content="Open the live app in a new tab">
+          <SimpleTooltip content={t("visitTip")}>
             <Button
               variant="ghost"
               size="icon-sm"
@@ -163,7 +165,7 @@ export function DeploymentActions({
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Visit live app"
+                aria-label={t("visit")}
               >
                 <ExternalLink className="size-4" />
               </a>
@@ -176,7 +178,7 @@ export function DeploymentActions({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Deployment actions"
+              aria-label={t("menu")}
               disabled={pending}
             >
               <MoreHorizontal className="size-4" />
@@ -187,7 +189,7 @@ export function DeploymentActions({
             <RowActionItem
               className="md:hidden"
               action={{
-                label: "Open deployment",
+                label: t("open"),
                 icon: Logs,
                 href: detailHref,
               }}
@@ -196,7 +198,7 @@ export function DeploymentActions({
               <RowActionItem
                 className="md:hidden"
                 action={{
-                  label: "Visit live app",
+                  label: t("visit"),
                   icon: ExternalLink,
                   external: url,
                 }}
@@ -209,7 +211,7 @@ export function DeploymentActions({
                 disabled={pending || !canDeploy}
               >
                 <RotateCw className="size-4" />
-                Redeploy
+                {t("redeploy")}
               </DropdownMenuItem>
             )}
             {canRollback && (
@@ -218,14 +220,14 @@ export function DeploymentActions({
                 disabled={pending || !canRollbackApps}
               >
                 <RotateCcwClock className="size-4" />
-                Rollback
+                {t("rollback")}
               </DropdownMenuItem>
             )}
             {pullRequestUrl && (
               <DropdownMenuItem asChild>
                 <a href={pullRequestUrl} target="_blank" rel="noreferrer">
                   <GitPullRequest className="size-4" />
-                  Open pull request
+                  {t("openPullRequest")}
                 </a>
               </DropdownMenuItem>
             )}
@@ -238,7 +240,7 @@ export function DeploymentActions({
                   disabled={pending || !canDeploy}
                 >
                   <Ban className="size-4" />
-                  {isBuilding ? "Stop build" : "Cancel deploy"}
+                  {isBuilding ? t("stopBuild") : t("cancel")}
                 </DropdownMenuItem>
               </>
             )}
@@ -251,7 +253,7 @@ export function DeploymentActions({
                   disabled={pending}
                 >
                   <Trash2 className="size-4" />
-                  Delete
+                  {t("delete")}
                 </DropdownMenuItem>
               </>
             )}
@@ -270,10 +272,10 @@ export function DeploymentActions({
       <ConfirmAction
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title="Delete this deployment?"
-        description="This removes the deployment and its build logs. The running app is unaffected, but this can't be undone."
-        confirmLabel="Delete deployment"
-        successMessage="Deployment deleted"
+        title={t("deleteTitle")}
+        description={t("deleteDescription")}
+        confirmLabel={t("deleteConfirm")}
+        successMessage={t("deleted")}
         optimistic
         onConfirm={deleteThis}
       />

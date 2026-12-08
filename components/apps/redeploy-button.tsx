@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { RotateCw, Rocket, Loader2 } from "lucide-react";
@@ -31,11 +32,12 @@ export function RedeployButton({
   // Fetch the Dockerfile's base images again: a Rebuild for a fixed base image.
   pullBase?: boolean;
 }) {
+  const t = useTranslations("app.redeploy");
   const [pending, startTransition] = React.useTransition();
   const router = useRouter();
   const can = useAppCan("deploy_apps");
   const first = useNeverDeployed();
-  const label = first ? "Deploy" : (asked ?? "Redeploy");
+  const label = first ? t("deploy") : (asked ?? t("redeploy"));
   const Icon = first ? Rocket : RotateCw;
 
   function redeploy() {
@@ -49,7 +51,7 @@ export function RedeployButton({
         (d) => d.redeploy,
       );
       if (res.ok) {
-        toast.success(first ? "Deploy started" : "Redeploy started");
+        toast.success(first ? t("deployStarted") : t("redeployStarted"));
         if (res.data?.id) {
           router.push(`/apps/${slug}/deployments/${res.data.id}`);
         } else {
@@ -72,11 +74,7 @@ export function RedeployButton({
 
   return (
     <SimpleTooltip
-      content={
-        first
-          ? "Build and start this app for the first time"
-          : (hint ?? "Deploy the latest version of this app again")
-      }
+      content={first ? t("deployTip") : (hint ?? t("redeployTip"))}
     >
       <Button
         data-primary-action=""
@@ -92,8 +90,8 @@ export function RedeployButton({
         )}
         {pending
           ? first
-            ? "Deploying"
-            : (pendingLabel ?? "Redeploying")
+            ? t("deploying")
+            : (pendingLabel ?? t("redeploying"))
           : label}
       </Button>
     </SimpleTooltip>

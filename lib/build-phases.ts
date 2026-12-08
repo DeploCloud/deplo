@@ -3,19 +3,9 @@ import type { LogLine } from "./types/deployment";
 export type BuildPhaseKey =
   "initialize" | "clone" | "extract" | "pull" | "prepare" | "build" | "deploy";
 
-const LABEL: Record<BuildPhaseKey, string> = {
-  initialize: "Initialize",
-  clone: "Clone",
-  extract: "Extract",
-  pull: "Pull",
-  prepare: "Prepare",
-  build: "Build",
-  deploy: "Deploy",
-};
-
+// `key` names the phase under deployments.phases.
 export interface BuildPhase {
   key: BuildPhaseKey;
-  label: string;
   startMs: number;
   ms: number;
 }
@@ -67,7 +57,6 @@ export function buildPhases(opts: {
 
   return opened.map((phase, i) => ({
     key: phase.key,
-    label: LABEL[phase.key],
     startMs: phase.at,
     ms: (opened[i + 1]?.at ?? end) - phase.at,
   }));

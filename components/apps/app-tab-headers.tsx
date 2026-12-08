@@ -1,25 +1,28 @@
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/shared/page-header";
 
 // Tab headings the page and its loading state both draw.
 export function AppMonitoringHeader({ actions }: { actions: React.ReactNode }) {
+  const t = useTranslations("app.monitoring");
   return (
     <PageHeader
       level="section"
       docs="monitoring.overview"
-      title="Monitoring"
-      description="Real-time CPU, memory, disk and network for this app."
+      title={t("title")}
+      description={t("description")}
       actions={actions}
     />
   );
 }
 
 export function AppActivityHeader() {
+  const t = useTranslations("app.activity");
   return (
     <PageHeader
       level="section"
-      title="Activity"
+      title={t("title")}
       docs="team.activity"
-      description="Everything that happened to this app, newest first."
+      description={t("description")}
     />
   );
 }

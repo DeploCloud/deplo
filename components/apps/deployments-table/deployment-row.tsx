@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter, useTeamSlug } from "@/lib/nav";
 import { withTeam } from "@/lib/team-path";
@@ -103,6 +104,7 @@ export function DeploymentTableRow({
   onRestored: () => void;
   loading?: boolean;
 }) {
+  const t = useTranslations("deployments.row");
   const inProgress = IN_PROGRESS.has(d.status);
   return (
     <TableRow
@@ -119,10 +121,10 @@ export function DeploymentTableRow({
           <SimpleTooltip
             content={
               d.appMigrating
-                ? "This app is still being brought over by a migration"
+                ? t("migrating")
                 : inProgress
-                  ? "Cancel this build before it can be deleted"
-                  : "Select for deletion"
+                  ? t("cancelFirst")
+                  : t("select")
             }
           >
             <span className="inline-flex">
@@ -131,7 +133,7 @@ export function DeploymentTableRow({
                   checked={checked}
                   disabled={inProgress || d.appMigrating}
                   onCheckedChange={(v) => onToggle(v === true)}
-                  aria-label={`Select deployment ${d.commitSha}`}
+                  aria-label={t("selectLabel", { sha: d.commitSha })}
                 />
               </Bone>
             </span>
@@ -165,7 +167,7 @@ export function DeploymentTableRow({
 
       {showApp && (
         <TableCell className="max-md:order-3 max-md:min-w-0 max-md:flex-1 max-md:basis-[40%] max-md:text-sm">
-          <SimpleTooltip content="Open this deployment's build logs">
+          <SimpleTooltip content={t("openLogs")}>
             <Link
               href={`/apps/${d.appSlug}/deployments/${d.id}`}
               className="flex cursor-pointer items-center gap-2 font-medium text-foreground hover:underline"
@@ -187,8 +189,8 @@ export function DeploymentTableRow({
             <SimpleTooltip
               content={
                 d.buildServerName
-                  ? `Built on ${d.buildServerName}, then released here`
-                  : `Built and released on ${d.serverName}`
+                  ? t("builtOn", { server: d.buildServerName })
+                  : t("builtHere", { server: d.serverName })
               }
             >
               <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -224,7 +226,7 @@ export function DeploymentTableRow({
           <Bone loading={loading}>{timeAgo(d.createdAt)}</Bone>
         </p>
         <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground max-md:hidden">
-          <span>by</span>
+          <span>{t("by")}</span>
           <Bone box loading={loading}>
             <DeploymentCreator
               creator={d.creator}

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Activity,
   ArrowLeft,
@@ -37,14 +38,6 @@ import { cn, timeAgoShort } from "@/lib/utils";
 
 const row = "flex min-w-0 items-center gap-1.5";
 const icon = "size-3.5 shrink-0 text-muted-foreground";
-
-const STATUS_LABEL: Record<Deployment["status"], string> = {
-  ready: "Ready",
-  building: "Building",
-  queued: "Queued",
-  error: "Error",
-  canceled: "Canceled",
-};
 
 export type DeploymentDomain = {
   host: string;
@@ -97,6 +90,8 @@ export function DeploymentDetailsCard({
   domains: DeploymentDomain[];
   canRollbackApps: boolean;
 }) {
+  const t = useTranslations("deployments.details");
+  const ts = useTranslations("shared.status");
   const [first, ...more] = domains;
   return (
     <DetailsFrame
@@ -115,7 +110,7 @@ export function DeploymentDetailsCard({
           <Button variant="outline" size="sm" asChild>
             <a href={d.url} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="size-4" />
-              <CompactLabel>Visit</CompactLabel>
+              <CompactLabel>{t("visit")}</CompactLabel>
             </a>
           </Button>
         </>
@@ -123,7 +118,7 @@ export function DeploymentDetailsCard({
     >
       <WithCover cover={cover}>
         <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
-          <Cell label="Created">
+          <Cell label={t("created")}>
             <span className={row}>
               <DeploymentCreator
                 creator={d.creator}
@@ -137,20 +132,20 @@ export function DeploymentDetailsCard({
               </span>
             </span>
           </Cell>
-          <Cell label="Status">
+          <Cell label={t("status")}>
             <span className={row}>
               <StatusDot status={d.status} />
-              <span className="font-medium">{STATUS_LABEL[d.status]}</span>
+              <span className="font-medium">{ts(d.status)}</span>
               {d.status === "error" && (
                 <DocsLink
                   topic="troubleshooting.deploys"
-                  label="What to do"
+                  label={t("whatToDo")}
                   className="ml-2"
                 />
               )}
             </span>
           </Cell>
-          <Cell label="Duration">
+          <Cell label={t("duration")}>
             <span className={row}>
               <Clock className={icon} />
               <BuildDuration
@@ -161,16 +156,18 @@ export function DeploymentDetailsCard({
               />
             </span>
           </Cell>
-          <Cell label="Environment">
+          <Cell label={t("environment")}>
             <span className={row}>
               <Rocket className={icon} />
               <span className="font-medium">
-                {d.environment === "production" ? "Production" : "Preview"}
+                {d.environment === "production"
+                  ? t("production")
+                  : t("preview")}
               </span>
             </span>
           </Cell>
           {first && (
-            <Cell label="Domains" wide>
+            <Cell label={t("domains")} wide>
               <a
                 href={first.url}
                 target="_blank"
@@ -191,7 +188,7 @@ export function DeploymentDetailsCard({
               </a>
             </Cell>
           )}
-          <Cell label="Source" wide>
+          <Cell label={t("source")} wide>
             <div className="space-y-1.5">
               {source.isGit ? (
                 <p className={row}>
@@ -245,6 +242,7 @@ export function DeploymentDetailsCard({
 
 // Below md the frame's own back link stands in for it.
 export function BackToDeployments({ slug }: { slug: string }) {
+  const t = useTranslations("deployments.details");
   return (
     <Button
       variant="ghost"
@@ -254,7 +252,7 @@ export function BackToDeployments({ slug }: { slug: string }) {
     >
       <Link href={`/apps/${slug}/deployments`}>
         <ArrowLeft className="size-4" />
-        Back to deployments
+        {t("back")}
       </Link>
     </Button>
   );
@@ -267,10 +265,11 @@ function DetailsFrame({
   actions: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("deployments.details");
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-        <p className="text-sm font-semibold">Deployment details</p>
+        <p className="text-sm font-semibold">{t("title")}</p>
         <div className="flex items-center gap-2">{actions}</div>
       </div>
       <div className="p-5">{children}</div>
@@ -280,47 +279,49 @@ function DetailsFrame({
 
 // Shaped like a git App's live production deployment.
 export function DeploymentDetailsCardSkeleton() {
+  const t = useTranslations("deployments.details");
+  const ts = useTranslations("shared.status");
   return (
     <DetailsFrame
       actions={
         <Bone box>
           <Button variant="outline" size="sm" disabled>
             <ExternalLink className="size-4" />
-            <CompactLabel>Visit</CompactLabel>
+            <CompactLabel>{t("visit")}</CompactLabel>
           </Button>
         </Bone>
       }
     >
       <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
-        <Cell label="Created">
+        <Cell label={t("created")}>
           <span className={row}>
-            <Bone>Someone 2d ago</Bone>
+            <Bone>{t("skeletonCreated")}</Bone>
           </span>
         </Cell>
-        <Cell label="Status">
+        <Cell label={t("status")}>
           <span className={row}>
-            <Bone>Ready</Bone>
+            <Bone>{ts("ready")}</Bone>
           </span>
         </Cell>
-        <Cell label="Duration">
+        <Cell label={t("duration")}>
           <span className={row}>
             <Clock className={icon} />
             <Bone>1m 30s</Bone>
           </span>
         </Cell>
-        <Cell label="Environment">
+        <Cell label={t("environment")}>
           <span className={row}>
             <Rocket className={icon} />
-            <Bone>Production</Bone>
+            <Bone>{t("production")}</Bone>
           </span>
         </Cell>
-        <Cell label="Domains" wide>
+        <Cell label={t("domains")} wide>
           <span className={`${row} w-fit max-w-full font-medium`}>
             <Globe className={icon} />
             <Bone>web-app.example.com</Bone>
           </span>
         </Cell>
-        <Cell label="Source" wide>
+        <Cell label={t("source")} wide>
           <div className="space-y-1.5">
             <p className={row}>
               <GitBranch className={icon} />
@@ -328,7 +329,7 @@ export function DeploymentDetailsCardSkeleton() {
             </p>
             <p className={row}>
               <GitCommitHorizontal className={icon} />
-              <Bone>a1b2c3d Commit message of the build</Bone>
+              <Bone>{t("skeletonCommit")}</Bone>
             </p>
           </div>
         </Cell>
@@ -348,21 +349,22 @@ export function DeploymentSummary({
   serverName: string | null;
   buildServerName: string | null;
 }) {
+  const t = useTranslations("deployments.details");
   return (
     <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
       {framework && (
-        <Cell label="Framework">
+        <Cell label={t("framework")}>
           <FrameworkBadge id={framework} className="font-medium" />
         </Cell>
       )}
-      <Cell label="Built with">
+      <Cell label={t("builtWith")}>
         <span className={row}>
           <Hammer className={icon} />
           <span className="font-medium">{method}</span>
         </span>
       </Cell>
       {serverName && (
-        <Cell label="Runs on">
+        <Cell label={t("runsOn")}>
           <span className={row}>
             <Server className={icon} />
             <span className="truncate font-medium">{serverName}</span>
@@ -370,7 +372,7 @@ export function DeploymentSummary({
         </Cell>
       )}
       {buildServerName && (
-        <Cell label="Built on">
+        <Cell label={t("builtOn")}>
           <span className={row}>
             <Server className={icon} />
             <span className="truncate font-medium">{buildServerName}</span>
@@ -380,12 +382,6 @@ export function DeploymentSummary({
     </div>
   );
 }
-
-// The same words the Domains page uses for a domain that does not answer yet.
-const DOMAIN_HINT: Partial<Record<DomainStatus, string>> = {
-  pending: "This domain doesn’t resolve yet.",
-  misconfigured: "This domain’s DNS doesn’t point here.",
-};
 
 function DomainAlert({ status }: { status: DomainStatus | null }) {
   return (
@@ -403,12 +399,13 @@ export function DeploymentDomainsMeta({
 }: {
   domains: DeploymentDomain[];
 }) {
+  const t = useTranslations("deployments.details");
   const broken = domains.filter((d) => !domainServes(d.status));
   if (broken.length === 0)
     return (
       <>
         <span className="text-muted-foreground">
-          {domains.length === 1 ? "1 domain" : `${domains.length} domains`}
+          {t("domainCount", { count: domains.length })}
         </span>
         <CircleCheck className="size-5 shrink-0 fill-[var(--info)] text-background" />
       </>
@@ -417,9 +414,7 @@ export function DeploymentDomainsMeta({
   return (
     <>
       <span className="text-muted-foreground">
-        {broken.length === 1
-          ? "1 needs attention"
-          : `${broken.length} need attention`}
+        {t("needAttention", { count: broken.length })}
       </span>
       <DomainAlert status={worst.status} />
     </>
@@ -435,11 +430,15 @@ export function DeploymentDomainList({
   domains: DeploymentDomain[];
   manageHref: string;
 }) {
+  const t = useTranslations("deployments.details");
   return (
     <ul className="divide-y divide-border">
       {domains.map((x) => {
         const ok = domainServes(x.status);
-        const hint = x.status && DOMAIN_HINT[x.status];
+        const hint =
+          x.status === "pending" || x.status === "misconfigured"
+            ? t(`domainHint.${x.status}`)
+            : null;
         return (
           <li
             key={x.host}
@@ -469,7 +468,7 @@ export function DeploymentDomainList({
                 href={`/apps/${slug}${manageHref}`}
                 className="text-muted-foreground hover:text-foreground"
               >
-                Manage
+                {t("manage")}
               </Link>
             </span>
           </li>
@@ -480,30 +479,10 @@ export function DeploymentDomainList({
 }
 
 const SHORTCUTS = [
-  {
-    key: "logs",
-    title: "Runtime logs",
-    line: "See what the app prints while it runs",
-    Icon: Logs,
-  },
-  {
-    key: "monitoring",
-    title: "Monitoring",
-    line: "Live CPU and memory use",
-    Icon: Activity,
-  },
-  {
-    key: "console",
-    title: "Console",
-    line: "Run a command inside the live app",
-    Icon: SquareTerminal,
-  },
-  {
-    key: "environment",
-    title: "Environment variables",
-    line: "The values this app runs with",
-    Icon: Braces,
-  },
+  { key: "logs", Icon: Logs },
+  { key: "monitoring", Icon: Activity },
+  { key: "console", Icon: SquareTerminal },
+  { key: "environment", Icon: Braces },
 ] as const;
 
 export type ShortcutKey = (typeof SHORTCUTS)[number]["key"];
@@ -515,6 +494,7 @@ export function DeploymentShortcuts({
   slug: string;
   show: Record<ShortcutKey, boolean>;
 }) {
+  const t = useTranslations("deployments.shortcuts");
   const items = SHORTCUTS.filter((s) => show[s.key]);
   if (items.length === 0) return null;
   return (
@@ -527,9 +507,11 @@ export function DeploymentShortcuts({
         >
           <s.Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
           <span className="min-w-0">
-            <span className="block text-sm font-medium">{s.title}</span>
+            <span className="block text-sm font-medium">
+              {t(`${s.key}.title`)}
+            </span>
             <span className="mt-1 block truncate text-xs text-muted-foreground">
-              {s.line}
+              {t(`${s.key}.line`)}
             </span>
           </span>
         </Link>

@@ -273,5 +273,10 @@
   },
   "open": "Abrir {name}",
   "advancedSettings": "Configurações avançadas",
-  "actionsFor": "Ações de {name}"
+  "actionsFor": "Ações de {name}",
+  "unsavedGuard": {
+    "title": "Descartar as alterações não salvas?",
+    "description": "Você tem alterações não salvas nesta página. Se sair agora, elas serão perdidas.",
+    "confirm": "Descartar e sair"
+  }
 }

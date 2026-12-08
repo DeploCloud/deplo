@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   switchKind,
   volumeProblem,
@@ -37,6 +38,7 @@ export function VolumeFields({
   fileContent?: (mount: VolumeMount) => React.ReactNode;
   onChange: (next: VolumeMount[]) => void;
 }) {
+  const t = useTranslations("app.volumes");
   const pickService =
     composeServices.length > 1 ||
     (composeServices.length > 0 &&
@@ -76,7 +78,7 @@ export function VolumeFields({
     <div className="space-y-3">
       {composeMounts.length > 0 && <ComposeMountList mounts={composeMounts} />}
       {volumes.length > 0 && (
-        <ul className="space-y-2" aria-label="Storage this app keeps">
+        <ul className="space-y-2" aria-label={t("list")}>
           {volumes.map((v) => {
             const problem =
               revealProblems || touched.has(v.id)

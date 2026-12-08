@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { isInstanceAdmin } from "@/lib/membership";
@@ -11,7 +12,10 @@ import { DeploymentsTable } from "@/components/apps/deployments-table/deployment
 import { DeploymentHistoryHeader } from "@/components/apps/deployment-history-header";
 import { AppNoDeploymentsArt } from "@/components/art/apps";
 
-export const metadata = { title: "Deployments" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("deployments") };
+}
 
 const IN_PROGRESS = new Set(["building", "queued"]);
 
@@ -21,6 +25,8 @@ export default async function AppDeploymentsPage(
   const { slug } = await props.params;
   const project = await getAppBySlug(slug);
   if (!project) notFound();
+  const t = await getTranslations("deployments.empty");
+  const ta = await getTranslations("app.shortcuts");
 
   const [deployments, canDeploy, canRollback, isAdmin, missing] =
     await Promise.all([
@@ -40,7 +46,7 @@ export default async function AppDeploymentsPage(
   const gear = (
     <SettingsShortcut
       href={`/apps/${slug}/settings/deployments`}
-      label="Deployment settings"
+      label={ta("deployments")}
     />
   );
 
@@ -55,9 +61,9 @@ export default async function AppDeploymentsPage(
           </div>
           <EmptyState
             graphic={<AppNoDeploymentsArt />}
-            title="No deployments yet"
+            title={t("title")}
             docs="deploy.trace"
-            description="Deploy this app and every build lands here, with its logs."
+            description={t("app")}
           />
         </>
       ) : (

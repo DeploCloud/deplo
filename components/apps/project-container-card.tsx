@@ -379,7 +379,7 @@ export function ContainerCardSkeleton({
   const text = (
     <>
       <span className="block truncate font-medium">
-        <Bone>Project name</Bone>
+        <Bone>{t("skeletonName")}</Bone>
       </span>
       <p className="mt-1 text-xs text-muted-foreground">
         <Bone>{count}</Bone>

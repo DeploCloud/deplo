@@ -1,5 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
+import { messagesFor } from "../i18n/catalog";
 import {
   containerRows,
   containersSummary,
@@ -22,8 +24,23 @@ const app = (over: Partial<Parameters<typeof productionHint>[0]> = {}) => ({
   autoDeploy: true,
   ...over,
 });
+// What the English screen reads, so the assertions stay in words.
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "app",
+});
 const text = (h: ReturnType<typeof productionHint>) =>
-  h?.parts.map((p) => (typeof p === "string" ? p : `\`${p.code}\``)).join("");
+  h &&
+  t.markup(`production.hint.${h.kind}`, {
+    branch: h.branch ?? "",
+    image: h.image ?? "",
+    code: (c: string) => `\`${c}\``,
+  });
+const summary = (r: RuntimeLike) => {
+  const s = containersSummary(r);
+  return { dot: s.dot, text: t(`containers.summary.${s.text}`, s) };
+};
 
 const ctr = (
   over: Partial<RuntimeContainerLike> = {},
@@ -112,7 +129,7 @@ describe("production-summary", () => {
       ),
     );
     assert.deepEqual(
-      rows.map((r) => [r.label, r.state]),
+      rows.map((r) => [r.label, t(`containers.state.${r.state}`)]),
       [
         ["cache", "Restarting"],
         ["db", "Unhealthy"],
@@ -127,23 +144,20 @@ describe("production-summary", () => {
     const twelve = Array.from({ length: 12 }, (_, n) =>
       ctr({ name: `s${n}`, service: `s${n}` }),
     );
-    assert.equal(containersSummary(runtime(twelve)).text, "12 running");
+    assert.equal(summary(runtime(twelve)).text, "12 running");
     twelve[3] = ctr({
       name: "s3",
       service: "s3",
       state: "restarting",
       running: false,
     });
-    assert.deepEqual(containersSummary(runtime(twelve)), {
+    assert.deepEqual(summary(runtime(twelve)), {
       dot: "unhealthy",
       text: "11 of 12 running",
     });
+    assert.equal(summary(runtime([ctr()], ["worker"])).text, "1 of 2 running");
     assert.equal(
-      containersSummary(runtime([ctr()], ["worker"])).text,
-      "1 of 2 running",
-    );
-    assert.equal(
-      containersSummary({ ...runtime([ctr()]), unreachable: true }).text,
+      summary({ ...runtime([ctr()]), unreachable: true }).text,
       "Unreachable",
     );
   });

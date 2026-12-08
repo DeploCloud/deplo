@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { FileText, FolderSymlink, HardDrive, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,8 @@ export function KindCard({
   canMountHostVolumes: boolean;
   onSelect: () => void;
 }) {
+  const t = useTranslations("app.volumes");
+  const tc = useTranslations("common");
   const meta = VOLUME_KINDS[kind];
   const Icon = KIND_ICON[kind];
   return (
@@ -63,10 +66,12 @@ export function KindCard({
       <span className="min-w-0 space-y-1">
         <span className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium">{meta.label}</span>
-          {kind === "named" && <Badge variant="secondary">Most apps</Badge>}
+          {kind === "named" && (
+            <Badge variant="secondary">{t("mostApps")}</Badge>
+          )}
           {kind === "host" && (
             <Badge variant={canMountHostVolumes ? "muted" : "warning"}>
-              {canMountHostVolumes ? "Advanced" : "Needs permission"}
+              {canMountHostVolumes ? tc("advanced") : t("needsPermission")}
             </Badge>
           )}
         </span>
@@ -85,16 +90,17 @@ export function EmptyPicker({
   onAdd: (kind: VolumeKind) => void;
   canMountHostVolumes: boolean;
 }) {
+  const t = useTranslations("app.volumes");
+  const tc = useTranslations("common");
   return (
     <div className="rounded-xl border border-dashed border-border p-6">
       <div className="mb-5 flex flex-col items-center gap-2 text-center">
         <span className="flex size-10 items-center justify-center rounded-lg border border-border bg-secondary">
           <HardDrive className="size-5 text-muted-foreground" />
         </span>
-        <p className="text-sm font-medium">No storage yet</p>
+        <p className="text-sm font-medium">{t("empty.title")}</p>
         <p className="max-w-md text-xs text-muted-foreground">
-          Everything this app writes is thrown away when it redeploys, unless
-          you keep it here. Pick where the data should live:
+          {t("empty.description")}
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -113,7 +119,7 @@ export function EmptyPicker({
                 <span className="text-sm font-medium">{meta.label}</span>
                 {kind === "named" && (
                   <Badge variant="secondary" className="ml-auto">
-                    Most apps
+                    {t("mostApps")}
                   </Badge>
                 )}
               </span>
@@ -138,7 +144,7 @@ export function EmptyPicker({
           {VOLUME_KINDS.host.summary}
         </span>
         <Badge variant="muted" className="shrink-0">
-          {canMountHostVolumes ? "Advanced" : "Needs permission"}
+          {canMountHostVolumes ? tc("advanced") : t("needsPermission")}
         </Badge>
       </button>
     </div>
@@ -152,12 +158,13 @@ export function AddMenu({
   onAdd: (kind: VolumeKind) => void;
   canMountHostVolumes: boolean;
 }) {
+  const t = useTranslations("app.volumes");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" size="sm">
           <Plus className="size-4" />
-          Add storage
+          {t("add")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-80">
@@ -175,7 +182,7 @@ export function AddMenu({
                 <span className="flex items-center gap-2 text-sm font-medium">
                   {meta.label}
                   {meta.needsPermission && !canMountHostVolumes && (
-                    <Badge variant="warning">Permission</Badge>
+                    <Badge variant="warning">{t("permission")}</Badge>
                   )}
                 </span>
                 <span className="block text-xs leading-relaxed whitespace-normal text-muted-foreground">

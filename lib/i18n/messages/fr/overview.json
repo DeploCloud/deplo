@@ -80,7 +80,8 @@
     "noGithubApp": "Aucune GitHub App n'est liée - un dépôt privé ne sera pas cloné",
     "on": "sur",
     "noDeployments": "Aucun deploy pour l'instant",
-    "migrating": "Encore en cours d'import par une migration"
+    "migrating": "Encore en cours d'import par une migration",
+    "skeletonCommit": "Nouveau deploy du dernier commit"
   },
   "folderCard": {
     "renamed": "Dossier renommé",
@@ -131,7 +132,8 @@
     "deleteKeepApps": "<strong>{name}</strong> est retiré, mais ses Apps sont conservées - elles reviennent au niveau supérieur de la vue d'ensemble.",
     "deleteConfirm": "Supprimer le Project",
     "deleted": "Project supprimé",
-    "migrating": "Encore en cours d'import par une migration"
+    "migrating": "Encore en cours d'import par une migration",
+    "skeletonName": "Nom du Project"
   },
   "createProject": {
     "created": "Project créé",
@@ -253,5 +255,49 @@
     "foldersOut": "{count, plural, one {# dossier sorti} other {# dossiers sortis}}",
     "intoProject": "Déplacé dans le Project",
     "outOfProject": "Sorti du Project"
+  },
+  "search": {
+    "placeholder": "Rechercher des Apps"
+  },
+  "dropZone": {
+    "title": "Déposez pour faire le deploy",
+    "formats": ".tar.gz, .tgz, .tar ou .zip"
+  },
+  "bulkActions": {
+    "actions": "Actions",
+    "menuTip": "Lancer une action sur {count, plural, one {l'App} other {les # Apps}} à l'intérieur",
+    "noneYours": "Aucune de ces Apps ne relève de vous.",
+    "start": {
+      "label": "Démarrer",
+      "title": "Démarrer toutes les Apps ?",
+      "confirm": "Démarrer les Apps",
+      "description": "Démarre {count, plural, one {l'App} other {les # Apps}} de {name}. Celles déjà en cours restent telles quelles.",
+      "done": "{count, plural, one {# App démarrée} other {# Apps démarrées}}",
+      "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} démarrées - {error}"
+    },
+    "stop": {
+      "label": "Arrêter",
+      "title": "Arrêter toutes les Apps ?",
+      "confirm": "Arrêter les Apps",
+      "description": "Arrête {count, plural, one {l'App} other {les # Apps}} de {name}. Leurs sites restent hors ligne jusqu'à leur redémarrage.",
+      "done": "{count, plural, one {# App arrêtée} other {# Apps arrêtées}}",
+      "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} arrêtées - {error}"
+    },
+    "restart": {
+      "label": "Redémarrer",
+      "title": "Redémarrer toutes les Apps ?",
+      "confirm": "Redémarrer les Apps",
+      "description": "Arrête et redémarre {count, plural, one {l'App} other {les # Apps}} de {name}. Leurs sites sont hors ligne un instant.",
+      "done": "{count, plural, one {# App redémarrée} other {# Apps redémarrées}}",
+      "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} redémarrées - {error}"
+    },
+    "redeploy": {
+      "label": "Refaire le deploy",
+      "title": "Refaire le deploy de toutes les Apps ?",
+      "confirm": "Refaire le deploy des Apps",
+      "description": "Refait le deploy de {count, plural, one {l'App} other {les # Apps}} de {name}. Chacune repart de sa propre source.",
+      "done": "Nouveau deploy de {count, plural, one {# App} other {# Apps}}",
+      "partial": "Nouveau deploy de {ok} sur {count, plural, one {# App} other {# Apps}} - {error}"
+    }
   }
 }

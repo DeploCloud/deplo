@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +16,7 @@ export function ArchiveDropZone({
   href?: string;
   onFile?: (file: File) => void;
 }) {
+  const t = useTranslations("overview.dropZone");
   const router = useRouter();
   const [over, setOver] = React.useState(false);
   const depth = React.useRef(0);
@@ -77,10 +79,8 @@ export function ArchiveDropZone({
       <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-primary px-16 py-14 text-center">
         <Upload className="size-10 text-primary" />
         <div>
-          <p className="text-lg font-semibold">Drop to deploy</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            .tar.gz, .tgz, .tar or .zip
-          </p>
+          <p className="text-lg font-semibold">{t("title")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("formats")}</p>
         </div>
       </div>
     </div>

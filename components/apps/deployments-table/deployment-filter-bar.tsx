@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   AppWindow,
   ArrowUpDown,
@@ -17,7 +18,6 @@ import {
 } from "@/components/ui/select";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { AppLogo } from "@/components/shared/project-logo";
-import { STATUS_LABELS } from "./deployment-status";
 import type { DeploymentFilters } from "./use-deployment-filters";
 
 export function DeploymentFilterBar({
@@ -27,17 +27,19 @@ export function DeploymentFilterBar({
   filters: DeploymentFilters;
   action?: React.ReactNode;
 }) {
+  const t = useTranslations("deployments.filters");
+  const ts = useTranslations("shared.status");
   const { picked, counts, applyFacet } = filters;
   return (
     <ListToolbar
       query={filters.query}
       onQuery={filters.applyQuery}
-      placeholder="Search deployments"
+      placeholder={t("search")}
       onClear={filters.clearFacets}
       facets={[
         {
           id: "server",
-          label: "Server",
+          label: t("server"),
           icon: Server,
           options: filters.serverOptions.map((s) => ({
             value: s.id,
@@ -50,7 +52,7 @@ export function DeploymentFilterBar({
         },
         {
           id: "app",
-          label: "App",
+          label: t("app"),
           icon: AppWindow,
           options: filters.appOptions.map((a) => ({
             value: a.id,
@@ -64,11 +66,11 @@ export function DeploymentFilterBar({
         },
         {
           id: "status",
-          label: "Status",
+          label: t("status"),
           icon: CircleDot,
           options: filters.statusOptions.map((s) => ({
             value: s,
-            label: STATUS_LABELS[s],
+            label: ts(s),
           })),
           values: picked.status,
           counts: counts.status,
@@ -76,7 +78,7 @@ export function DeploymentFilterBar({
         },
         {
           id: "date",
-          label: "Created",
+          label: t("created"),
           icon: CalendarClock,
           options: filters.dateOptions,
           values: picked.date,
@@ -86,18 +88,15 @@ export function DeploymentFilterBar({
       ]}
       sort={
         <Select value={filters.sortDir} onValueChange={filters.applySort}>
-          <SelectTrigger
-            className="w-[150px] shrink-0"
-            aria-label="Sort by created date"
-          >
+          <SelectTrigger className="w-[150px] shrink-0" aria-label={t("sort")}>
             <span className="flex! items-center gap-2">
               <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" />
               <SelectValue />
             </span>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="newest">Newest first</SelectItem>
-            <SelectItem value="oldest">Oldest first</SelectItem>
+            <SelectItem value="newest">{t("newest")}</SelectItem>
+            <SelectItem value="oldest">{t("oldest")}</SelectItem>
           </SelectContent>
         </Select>
       }

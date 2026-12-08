@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { ArrowRight, GitBranch } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -25,10 +26,11 @@ function Section({
   seeAll: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("deployments.recent");
   return (
     <div id="deployments" className="space-y-3">
       <div className="flex flex-row items-center justify-between">
-        <h2 className={titleClass.section}>Deployments</h2>
+        <h2 className={titleClass.section}>{t("title")}</h2>
         {seeAll}
       </div>
       {children}
@@ -46,6 +48,7 @@ export function RecentDeployments({
   deployments: DeploymentRow[];
   currentId?: string;
 }) {
+  const t = useTranslations("deployments");
   const recent = withRedeployMessages(deployments)
     .filter((d) => d.status !== "canceled")
     .slice(0, 4);
@@ -60,7 +63,7 @@ export function RecentDeployments({
             className="-mr-2 text-muted-foreground hover:text-foreground"
           >
             <Link href={`/apps/${slug}/deployments`}>
-              See all
+              {t("recent.seeAll")}
               <ArrowRight className="size-4" />
             </Link>
           </Button>
@@ -70,9 +73,9 @@ export function RecentDeployments({
       {deployments.length === 0 ? (
         <EmptyState
           graphic={<RecentNoDeploymentsArt />}
-          title="No deployments yet"
+          title={t("empty.title")}
           docs="deploy.trace"
-          description="Deploy this app and every build lands here, with its logs."
+          description={t("empty.app")}
         />
       ) : (
         recent.length > 0 && (
@@ -103,7 +106,7 @@ export function RecentDeployments({
                     />
                     {d.id === currentId && (
                       <Badge variant="outline" className="px-1.5 py-0 text-xs">
-                        Current
+                        {t("recent.current")}
                       </Badge>
                     )}
                   </p>
@@ -127,12 +130,13 @@ export function RecentDeployments({
 }
 
 export function RecentDeploymentsSkeleton() {
+  const t = useTranslations("deployments.recent");
   return (
     <Section
       seeAll={
         <Bone box className="-mr-2">
           <Button variant="ghost" size="sm" disabled>
-            See all
+            {t("seeAll")}
             <ArrowRight className="size-4" />
           </Button>
         </Bone>
@@ -143,7 +147,7 @@ export function RecentDeploymentsSkeleton() {
           <div key={i} className={ROW}>
             <div className="min-w-0 flex-1">
               <p className="line-clamp-1 text-sm font-medium">
-                <Bone>Commit message of the build</Bone>
+                <Bone>{t("skeletonCommit")}</Bone>
               </p>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Bone>a1b2c3d main</Bone>

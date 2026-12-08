@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Container, Check, X, Loader2, Star, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { MENU_MOTION, MENU_SURFACE } from "@/components/ui/menu-styles";
@@ -67,6 +68,7 @@ export function ImageInput({
   id,
   className,
 }: ImageInputProps) {
+  const t = useTranslations("app.image");
   const [open, setOpen] = React.useState(false);
   const [suggestions, setSuggestions] = React.useState<Suggestion[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -235,14 +237,12 @@ export function ImageInput({
             {loading && (
               <div className="flex items-center gap-2 px-3.5 py-3 text-xs text-muted-foreground">
                 <Loader2 className="size-3.5 animate-spin" />
-                Searching {mode === "tag" ? "tags" : "registry"}
+                {mode === "tag" ? t("searchingTags") : t("searchingRegistry")}
               </div>
             )}
             {!loading && suggestions.length === 0 && (
               <div className="px-3.5 py-3 text-xs text-muted-foreground">
-                {mode === "tag"
-                  ? "No matching tags found."
-                  : "No matches on Docker Hub. For other registries, type the full image (e.g. ghcr.io/owner/app) then add a “:” for tags."}
+                {mode === "tag" ? t("noTags") : t("noMatches")}
               </div>
             )}
             {suggestions.length > 0 && (
@@ -269,7 +269,7 @@ export function ImageInput({
                         </span>
                         {s.kind === "name" && s.data.official && (
                           <span className="shrink-0 rounded-sm bg-primary-wash-strong px-1.5 text-[10px] font-medium text-primary">
-                            official
+                            {t("official")}
                           </span>
                         )}
                       </span>

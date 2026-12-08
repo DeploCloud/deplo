@@ -1,22 +1,18 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { VOLUME_KINDS } from "@/lib/apps/volume-model";
 import type { ComposeMount } from "@/lib/apps/compose-storage";
 import { KIND_ICON } from "./kind-picker";
 
 export function ComposeMountList({ mounts }: { mounts: ComposeMount[] }) {
+  const t = useTranslations("app.volumes.compose");
   return (
     <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-sm font-medium">From docker-compose.yml</p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        This app&apos;s compose file mounts these itself. Edit it under
-        Deployments to change them.
-      </p>
-      <ul
-        className="mt-3 space-y-2"
-        aria-label="Storage the compose file mounts"
-      >
+      <p className="text-sm font-medium">{t("title")}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{t("description")}</p>
+      <ul className="mt-3 space-y-2" aria-label={t("list")}>
         {mounts.map((m) => {
           const Icon = KIND_ICON[m.kind];
           return (

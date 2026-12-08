@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { CircleCheck, CircleX } from "lucide-react";
 
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -22,6 +23,7 @@ export function BuildPhaseBar({
   startedAt: string | null;
   buildDurationMs: number | null;
 }) {
+  const t = useTranslations("deployments.phases");
   const running =
     buildDurationMs == null && startedAt != null && isDeploymentLive(status);
 
@@ -46,7 +48,7 @@ export function BuildPhaseBar({
     <div className="overflow-x-auto">
       <div
         className="flex gap-1.5 [--phase-min:4.625rem]"
-        aria-label="Build phases"
+        aria-label={t("label")}
       >
         {phases.map((phase, i) => {
           const last = i === phases.length - 1;
@@ -56,6 +58,7 @@ export function BuildPhaseBar({
             new Date(phase.startMs).toISOString(),
             true,
           );
+          const label = t(phase.key);
           return (
             <div
               key={i}
@@ -72,11 +75,9 @@ export function BuildPhaseBar({
                   last && running ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                {phase.label}
+                {label}
               </span>
-              <SimpleTooltip
-                content={`${phase.label} · ${time} · started ${clock}`}
-              >
+              <SimpleTooltip content={t("tip", { label, time, clock })}>
                 <div className="flex h-6 items-center justify-end gap-1.5 rounded-md border border-border bg-secondary px-1.5">
                   <span className="truncate text-[11px] tabular-nums">
                     {time}
@@ -104,9 +105,14 @@ function PhaseOutcome({
   status: DeploymentStatus;
   running: boolean;
 }) {
+  const t = useTranslations("shared.status");
+  const tc = useTranslations("common");
   if (last && running) {
     return (
-      <span className="relative flex size-2.5 shrink-0" aria-label="Running">
+      <span
+        className="relative flex size-2.5 shrink-0"
+        aria-label={t("running")}
+      >
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--warning)] opacity-60" />
         <span className="relative inline-flex size-2.5 rounded-full bg-[var(--warning)]" />
       </span>
@@ -116,7 +122,7 @@ function PhaseOutcome({
     return (
       <CircleX
         className="size-3.5 shrink-0 text-destructive"
-        aria-label="Failed"
+        aria-label={t("failed")}
       />
     );
   }
@@ -124,14 +130,14 @@ function PhaseOutcome({
     return (
       <span
         className="size-2.5 shrink-0 rounded-full bg-muted-foreground"
-        aria-label="Canceled"
+        aria-label={t("canceled")}
       />
     );
   }
   return (
     <CircleCheck
       className="size-3.5 shrink-0 text-[var(--success)]"
-      aria-label="Done"
+      aria-label={tc("done")}
     />
   );
 }

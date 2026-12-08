@@ -1,0 +1,364 @@
+{
+  "monitoring": {
+    "title": "Monitoramento",
+    "description": "CPU, memória, disco e rede desta App em tempo real."
+  },
+  "activity": {
+    "title": "Atividade",
+    "description": "Tudo o que aconteceu com esta App, do mais recente ao mais antigo."
+  },
+  "missingValues": {
+    "title": "{count, plural, one {# variável ainda precisa de um valor} other {# variáveis ainda precisam de um valor}}",
+    "description": "O .env.example da App lista essas variáveis. Ela pode não iniciar sem elas.",
+    "fill": "Preencher"
+  },
+  "pendingChanges": {
+    "title": "Alterações ainda sem deploy",
+    "deploy": "Faça deploy da App para aplicá-las.",
+    "nextDeploy": "Elas valem no próximo deploy desta App."
+  },
+  "header": {
+    "loading": "Carregando a App"
+  },
+  "capability": {
+    "needs": "Precisa da permissão “{permission}”",
+    "readOnly": "Somente leitura. Precisa da permissão “{permission}”."
+  },
+  "composeLint": {
+    "none": "Nenhum problema encontrado.",
+    "error": "{count, plural, one {# erro} other {# erros}}",
+    "warning": "{count, plural, one {# aviso} other {# avisos}}",
+    "info": "{count, plural, one {# dica} other {# dicas}}",
+    "line": "L{line}"
+  },
+  "logs": {
+    "art": "Um painel de logs vazio se enchendo de linhas de saída, uma após a outra",
+    "failure": {
+      "unreachable": "Este servidor está offline. Verifique se a máquina está ligada e conectada à internet.",
+      "notFound": "Essa parte da App não existe mais no servidor dela.",
+      "denied": "Esse log não pertence a esta App.",
+      "forbidden": "Você não tem mais acesso a esses logs.",
+      "failed": "O stream de logs falhou."
+    },
+    "stream": {
+      "connecting": "conectando",
+      "live": "ao vivo",
+      "reattaching": "reconectando",
+      "ended": "encerrado",
+      "error": "falhou"
+    },
+    "pause": "Pausar a rolagem automática",
+    "resume": "Retomar a rolagem automática",
+    "clear": "Limpar",
+    "reconnect": "Reconectar",
+    "connecting": "Conectando ao stream de logs",
+    "reattaching": "A App parou - aguardando ela iniciar de novo para retomar o stream.",
+    "noOutput": "Ainda sem saída - novas linhas de log aparecem aqui conforme a App as escreve.",
+    "couldNotOpen": "Não foi possível abrir o stream de logs. A App pode não existir mais, ou o servidor dela está inacessível. Use Reconectar para tentar de novo.",
+    "appTag": "app"
+  },
+  "fullCompose": {
+    "failed": "Não foi possível gerar o stack compose",
+    "open": "Ver o compose completo",
+    "title": "Compose completo",
+    "description": "Seu compose com roteamento, rede e caminhos de montagem incluídos. <strong>Somente leitura</strong>, gerado de novo a cada deploy.",
+    "rendering": "Gerando…",
+    "empty": "Nada para mostrar ainda - faça deploy desta App uma vez para gerar o stack dela."
+  },
+  "rollback": {
+    "title": "Voltar para este deploy?",
+    "rebuild": "Este build não está mais no servidor, então o commit <commit></commit> <strong>é compilado de novo primeiro - leva alguns minutos</strong>. Só o código volta.",
+    "instant": "A App volta para a imagem que este deploy criou<commit></commit>. <strong>Só o código volta</strong>, e nada é compilado de novo.",
+    "button": "Rollback",
+    "started": "Rollback iniciado",
+    "nothingKept": "Nenhum build anterior está guardado no servidor para voltar",
+    "restoreInstead": "Nenhum build anterior para voltar - restaure esta App a partir de um backup",
+    "restore": "Restaurar de um backup"
+  },
+  "redeploy": {
+    "deploy": "Fazer deploy",
+    "redeploy": "Fazer deploy de novo",
+    "deployStarted": "Deploy iniciado",
+    "redeployStarted": "Novo deploy iniciado",
+    "deployTip": "Fazer o build e iniciar esta App pela primeira vez",
+    "redeployTip": "Fazer deploy de novo da versão mais recente desta App",
+    "deploying": "Fazendo deploy",
+    "redeploying": "Fazendo deploy de novo"
+  },
+  "versions": {
+    "loading": "Carregando versões"
+  },
+  "console": {
+    "sessionClosed": "Sessão encerrada.",
+    "execClosed": "A sessão exec foi encerrada.",
+    "newSession": "Nova sessão",
+    "attach": {
+      "noStdin": "Este contêiner foi iniciado sem stdin aberto, então não lê entrada: o attach só mostra a saída ao vivo. Use o shell para executar comandos.",
+      "failed": "Não foi possível se conectar a este contêiner.",
+      "detached": "Desconectado do contêiner.",
+      "reattach": "Reconectar"
+    },
+    "connectingTitle": "Conectando ao console",
+    "connectingDescription": "A App acabou de iniciar, conectando agora.",
+    "notRunningTitle": "A App não está em execução",
+    "notRunningDescription": "Faça deploy desta App e volte para abrir um console nela."
+  },
+  "image": {
+    "searchingTags": "Buscando tags",
+    "searchingRegistry": "Buscando no registry",
+    "noTags": "Nenhuma tag encontrada.",
+    "noMatches": "Nenhum resultado no Docker Hub. Para outros registries, digite a imagem completa (ex.: ghcr.io/owner/app) e depois um “:” para ver as tags.",
+    "official": "oficial"
+  },
+  "containers": {
+    "title": "Contêineres",
+    "liveFrom": "Ao vivo de {server}.",
+    "liveFromAppServer": "Ao vivo do servidor da App.",
+    "unreachable": "Não foi possível acessar {server} agora.",
+    "unreachableServer": "Não foi possível acessar o servidor agora.",
+    "empty": "Esta App ainda não tem contêineres.",
+    "hasDomain": "Tem um domínio",
+    "stateUp": "{state} · ativo há {time}",
+    "restarts": "{count, plural, one {# reinício} other {# reinícios}}",
+    "logs": "Logs",
+    "state": {
+      "restarting": "Reiniciando",
+      "stopped": "Parado",
+      "unhealthy": "Com problemas",
+      "starting": "Iniciando",
+      "running": "Em execução",
+      "notCreated": "Não criado"
+    },
+    "count": {
+      "restarting": "{count, plural, other {# reiniciando}}",
+      "stopped": "{count, plural, one {# parado} other {# parados}}",
+      "unhealthy": "{count, plural, other {# com problemas}}",
+      "starting": "{count, plural, other {# iniciando}}",
+      "running": "{count, plural, other {# em execução}}",
+      "notCreated": "{count, plural, one {# não criado} other {# não criados}}"
+    },
+    "summary": {
+      "unreachable": "Inacessível",
+      "none": "Nenhum",
+      "stopped": "Parados",
+      "running": "{total} em execução",
+      "partial": "{running} de {total} em execução"
+    }
+  },
+  "production": {
+    "title": "Deploy de produção",
+    "buildLogs": "Logs do build",
+    "visit": "Visitar",
+    "source": "Origem",
+    "framework": "Framework",
+    "buildTime": "Tempo de build",
+    "server": "Servidor",
+    "containers": "Contêineres",
+    "domain": "Domínio",
+    "status": "Status",
+    "created": "Criado",
+    "createdBy": "{time} por",
+    "none": "Nenhum deploy de produção ainda.",
+    "skeletonCreated": "há 2 d por alguém",
+    "skeletonCommit": "a1b2c3d Mensagem do commit do build",
+    "hint": {
+      "pastedCompose": "As mudanças no compose chegam à produção no próximo deploy.",
+      "autoOffTags": "O deploy automático está desligado. Novas tags esperam um novo deploy.",
+      "autoOffBranch": "O deploy automático está desligado. Pushes para <code>{branch}</code> esperam um novo deploy.",
+      "tags": "Cada nova tag faz deploy em produção.",
+      "watchPaths": "Pushes para <code>{branch}</code> que mexem nos caminhos observados fazem deploy em produção.",
+      "branch": "Cada push para <code>{branch}</code> faz deploy em produção.",
+      "image": "Faça deploy de novo para baixar a <code>{image}</code> mais recente.",
+      "upload": "Envie um novo arquivo compactado para atualizar a produção."
+    }
+  },
+  "liveLogs": {
+    "emptyTitle": "Nenhum log ainda",
+    "unreachable": "Não foi possível acessar o servidor onde esta App roda, então não há nada para mostrar.",
+    "notOnServer": "Esta App ainda não está no servidor dela, então não há nada para mostrar.",
+    "buildLogs": "Ver logs do build"
+  },
+  "runtimeNotice": {
+    "loopShort": "Parada",
+    "loopTitle": "{brand} parou esta App após {count} reinícios",
+    "loopBody": "Ela travou {count} vezes em meia hora, então {brand} parou de tentar de novo. O erro que a derruba está na saída abaixo.",
+    "missingShort": "Ausente",
+    "missingTitle": "{names} está faltando no servidor",
+    "missingBody": "O resto do stack está no ar, mas este serviço nunca foi criado (ou foi removido), então não tem logs próprios. Faça deploy da App de novo para trazê-lo de volta.",
+    "restartsShort": "{count, plural, one {# reinício} other {# reinícios}}",
+    "restartLoopShort": "Reinícios em loop",
+    "crashingTitleCount": "Esta App continua travando ({count, plural, one {# reinício} other {# reinícios}})",
+    "crashingTitle": "Esta App continua travando",
+    "crashingBody": "Ela inicia, para e inicia de novo. A saída abaixo é o log ao vivo dela ao longo desses reinícios: o erro que a faz parar está ali.",
+    "unhealthyShort": "Com problemas",
+    "unhealthyTitle": "Esta App está em execução, mas falha na verificação de saúde",
+    "unhealthyBody": "A App está no ar e a verificação de saúde diz que ela não funciona. A saída abaixo é ao vivo, então o motivo da falha deve estar nela.",
+    "notRunningShort": "Fora de execução",
+    "notRunningTitle": "Esta App não está em execução",
+    "notRunningBody": "A App tem deploy, mas nada está no ar no servidor dela. Abaixo está a saída que ela produziu antes de parar.",
+    "partialShort": "{running}/{total} no ar",
+    "partialTitle": "Só {running} de {total} partes estão em execução",
+    "partialBody": "Parte deste stack está fora do ar. Troque pelo seletor na barra para ler a que parou."
+  },
+  "shortcuts": {
+    "deployments": "Configurações de deploy",
+    "pullRequests": "Configurações de pull requests",
+    "resources": "Limites de recursos"
+  },
+  "skeleton": {
+    "addDomain": "Adicionar domínio"
+  },
+  "volumes": {
+    "edit": "Editar este {kind}",
+    "fromImage": "Declarado pela imagem",
+    "unnamedInCompose": "Sem nome no arquivo compose",
+    "readOnly": "Somente leitura",
+    "needsPermission": "Precisa de permissão",
+    "removeTip": "Deixa de montar isto. Os dados nunca são excluídos.",
+    "remove": "Remover este armazenamento",
+    "where": "Onde esses dados devem ficar?",
+    "bindBlocked": "Sua conta não pode salvar um Bind. Um administrador libera isso com \"Bind server folders\" em Configurações → Usuários. Volume e File não precisam de permissão extra.",
+    "path": {
+      "label": "Caminho dentro da App",
+      "fileWorkdir": "Onde o arquivo aparece dentro da App. Vazio, ele vai para {workdir}, a pasta onde seu código roda.",
+      "storageWorkdir": "Onde a App encontra este armazenamento. Vazio, ele vai para {workdir}, a pasta onde seu código roda.",
+      "file": "Onde o arquivo aparece dentro da App, com o nome do arquivo, como /etc/nginx/nginx.conf.",
+      "storage": "Onde a App encontra este armazenamento, como um caminho absoluto tipo /data."
+    },
+    "service": {
+      "info": "Esta App roda vários serviços a partir do arquivo compose. Só o serviço escolhido vê esses dados - os outros não são afetados.",
+      "label": "Qual serviço usa esses dados?",
+      "automaticNamed": "Automático - {service}",
+      "automatic": "Automático - o serviço principal"
+    },
+    "propagation": {
+      "info": "Quando outra coisa monta um disco ou uma pasta dentro desta, por padrão a App não percebe.",
+      "label": "E se algo for montado dentro desta pasta?",
+      "rprivate": "Só o que já está lá (rprivate)",
+      "rslave": "Acompanhar o servidor (rslave)",
+      "rshared": "Acompanhar e deixar o servidor ver os da App (rshared)"
+    },
+    "readOnlyInfo": "A App pode ler esses dados, mas nunca escrever neles. Útil para um arquivo de configuração que deve ficar exatamente como você escreveu.",
+    "readOnlyLabel": "Deixar a App ler, mas não alterar (ro)",
+    "nameFromPath": "(nome tirado do caminho)",
+    "nameInfo": "O nome que {brand} dá a este armazenamento no servidor. Ele pertence só a esta App e vai junto nos backups dela.",
+    "mostApps": "A maioria das Apps",
+    "empty": {
+      "title": "Nenhum armazenamento ainda",
+      "description": "Tudo o que esta App escreve é descartado a cada novo deploy, a menos que você guarde aqui. Escolha onde os dados devem ficar:"
+    },
+    "add": "Adicionar armazenamento",
+    "permission": "Permissão",
+    "optional": "(opcional)",
+    "list": "Armazenamento desta App",
+    "compose": {
+      "title": "Do docker-compose.yml",
+      "description": "O arquivo compose desta App monta esses itens por conta própria. Edite-o em Deploys para mudá-los.",
+      "list": "Armazenamento montado pelo arquivo compose"
+    },
+    "file": {
+      "info": "O que {brand} escreve no arquivo. A App vê o novo conteúdo no próximo deploy.",
+      "label": "O que há no arquivo",
+      "noPermission": "Escrever este arquivo exige a permissão \"{permission}\", que sua conta não tem. Peça a um administrador da equipe. Você ainda pode dizer onde o arquivo fica.",
+      "unsaved": "Edição não salva",
+      "creates": "{brand} cria este arquivo"
+    }
+  },
+  "basicAuth": {
+    "add": "Adicionar credencial",
+    "title": "HTTP Basic Auth",
+    "titleTip": "Um login do navegador na frente de cada domínio desta App. As mudanças valem em segundos, sem novo deploy.",
+    "description": "Quem chegar a esta App precisa entrar primeiro com uma destas credenciais. As senhas ficam criptografadas e são mostradas uma de cada vez.",
+    "sortByUsername": "Usuário (A-Z)",
+    "empty": {
+      "title": "Nenhum login exigido",
+      "description": "Adicione uma credencial para colocar um usuário e uma senha na frente de cada domínio desta App."
+    },
+    "noMatch": {
+      "title": "Nenhuma credencial correspondente",
+      "description": "Nenhuma credencial corresponde à busca e aos filtros atuais."
+    },
+    "delete": {
+      "title": "Excluir o login?",
+      "last": "<strong>{name}</strong> é a última credencial.",
+      "description": "<strong>{name}</strong> para de funcionar em segundos. As outras credenciais da App continuam funcionando.",
+      "thisLogin": "Este login",
+      "lastConsequence": "O pedido de login some por completo, e cada domínio desta App fica acessível para qualquer pessoa em segundos.",
+      "confirm": "Excluir",
+      "done": "Credencial excluída - esse login não funciona mais"
+    },
+    "weakTip": "Veio de outra plataforma, então nunca passou pelas regras de senha de {brand}. Troque-a quando a migração terminar.",
+    "weak": "Fraca",
+    "username": "Usuário",
+    "passwordLabel": "Senha",
+    "password": {
+      "hide": "Ocultar a senha de {username}",
+      "reveal": "Mostrar a senha de {username}",
+      "clickToHide": "Clique para ocultar",
+      "clickToReveal": "Clique para mostrar"
+    },
+    "changePassword": "Trocar senha",
+    "changePasswordOf": "Trocar a senha de {username}",
+    "deleteUser": "Excluir {username}",
+    "added": "Adicionada",
+    "lastChange": "Última alteração",
+    "dialog": {
+      "updated": "Senha atualizada - ativa em cada domínio",
+      "adding": "Adicionando credencial…",
+      "added": "Credencial adicionada - cada domínio agora pede este login",
+      "changeTitle": "Trocar senha - {username}",
+      "addTitle": "Adicionar credencial basic-auth",
+      "changeDescription": "Defina uma nova senha para este usuário. O usuário não pode ser alterado, e a senha antiga para de funcionar em segundos.",
+      "addDescription": "Este login será exigido em cada domínio da App, segundos depois de salvar.",
+      "newPassword": "Digite uma nova senha",
+      "generate": "Gerar uma senha forte",
+      "saving": "Salvando…"
+    }
+  },
+  "controls": {
+    "menu": "Ações da App",
+    "visit": "Visitar",
+    "visitTip": "Abrir a App no ar em uma nova aba",
+    "repo": "Abrir repositório",
+    "repoTip": "Abrir o repositório de onde esta App faz deploy",
+    "security": "Atualizações de segurança",
+    "securityTip": "Falhas de segurança conhecidas no que esta App executa",
+    "transfer": "Transferir para outra equipe",
+    "transferTip": "Passar esta App, com tudo o que ela tem, para outra equipe"
+  },
+  "layout": {
+    "fallbackTitle": "App",
+    "overview": "Visão geral",
+    "generalSettings": "Configurações gerais"
+  },
+  "pages": {
+    "logs": {
+      "lockedTitle": "Sem acesso aos logs",
+      "lockedDescription": "Você não tem permissão para ler os logs desta App. Peça a um administrador da equipe a permissão “View logs”."
+    },
+    "monitoring": {
+      "lockedTitle": "Sem acesso ao monitoramento",
+      "lockedDescription": "Você não tem permissão para ver o uso de recursos desta App. Peça a um administrador da equipe a permissão “View metrics”."
+    },
+    "console": {
+      "offTitle": "O console está desligado para esta App",
+      "offDescription": "Um administrador o liga nas configurações Avançadas desta App.",
+      "openAdvanced": "Abrir as configurações Avançadas"
+    },
+    "activity": {
+      "emptyDescription": "Cada mudança feita aqui aparece nesta lista."
+    },
+    "pullRequests": {
+      "lockedTitle": "Sem acesso às pull requests",
+      "lockedDescription": "Você não tem permissão para ver as prévias de pull requests desta App. Peça a um administrador da equipe a permissão “Manage pull request previews”.",
+      "noInstallationTitle": "Esta App não está conectada a uma GitHub App",
+      "noInstallationDescription": "{brand} precisa de uma GitHub App conectada para receber os eventos de pull requests deste repositório.",
+      "gitSettings": "Configurações do Git",
+      "missingAccess": "Falta um acesso de {brand} no GitHub",
+      "missingAccessNote": "Enquanto isso, você ainda pode fazer deploy de uma pull request manualmente por esta página.",
+      "updateOnGithub": "Atualizar no GitHub",
+      "emptyTitle": "Nenhuma prévia de pull request ainda",
+      "emptyDescription": "Abra uma pull request para o branch de deploy desta App e {brand} cria uma prévia com URL própria, depois publica o link na pull request."
+    }
+  }
+}

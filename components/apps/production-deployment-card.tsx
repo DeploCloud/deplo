@@ -73,6 +73,7 @@ export function ProductionDeploymentCard({
   canConfigure: boolean;
 }) {
   const slug = project.slug;
+  const t = useTranslations("app.production");
   const sourceWords = useTranslations("newApp.appSource");
   const src = describeAppSource(project, sourceWords);
   const hint = productionHint(project);
@@ -86,7 +87,7 @@ export function ProductionDeploymentCard({
     ? []
     : [
         {
-          label: "Source",
+          label: t("source"),
           node: src.isGit ? (
             <>
               <p className={row}>
@@ -114,10 +115,10 @@ export function ProductionDeploymentCard({
           ),
         },
         ...(framework
-          ? [{ label: "Framework", node: <FrameworkBadge id={framework} /> }]
+          ? [{ label: t("framework"), node: <FrameworkBadge id={framework} /> }]
           : []),
         {
-          label: "Build time",
+          label: t("buildTime"),
           node: (
             <p className={row}>
               <Clock className="size-3.5 shrink-0" />
@@ -131,7 +132,7 @@ export function ProductionDeploymentCard({
               ...(serverName
                 ? [
                     {
-                      label: "Server",
+                      label: t("server"),
                       node: (
                         <p className={row}>
                           <Server className="size-3.5 shrink-0" />
@@ -142,7 +143,7 @@ export function ProductionDeploymentCard({
                   ]
                 : []),
               {
-                label: "Containers",
+                label: t("containers"),
                 node: (
                   <AppContainers
                     appId={project.id}
@@ -162,7 +163,7 @@ export function ProductionDeploymentCard({
             <Button size="sm" variant="outline" asChild>
               <Link href={`/apps/${slug}/deployments/${prod.id}`}>
                 <ScrollText className="size-4" />
-                <CompactLabel>Build logs</CompactLabel>
+                <CompactLabel>{t("buildLogs")}</CompactLabel>
               </Link>
             </Button>
           )}
@@ -174,7 +175,7 @@ export function ProductionDeploymentCard({
                 rel="noopener noreferrer"
               >
                 <ExternalLink className="size-4" />
-                <CompactLabel>Visit</CompactLabel>
+                <CompactLabel>{t("visit")}</CompactLabel>
               </a>
             </Button>
           )}
@@ -183,9 +184,11 @@ export function ProductionDeploymentCard({
       footer={
         hint && (
           <HintBar auto={hint.auto}>
-            {hint.parts.map((p, i) =>
-              typeof p === "string" ? p : <HintCode key={i}>{p.code}</HintCode>,
-            )}
+            {t.rich(`hint.${hint.kind}`, {
+              branch: hint.branch ?? "",
+              image: hint.image ?? "",
+              code: (c) => <HintCode>{c}</HintCode>,
+            })}
           </HintBar>
         )
       }
@@ -206,7 +209,7 @@ export function ProductionDeploymentCard({
         >
           <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2">
             {project.productionUrl && (
-              <Field label="Domain" wide>
+              <Field label={t("domain")} wide>
                 <a
                   href={project.productionUrl}
                   target="_blank"
@@ -220,12 +223,12 @@ export function ProductionDeploymentCard({
                 </a>
               </Field>
             )}
-            <Field label="Status">
+            <Field label={t("status")}>
               <StatusBadge status={prod.status} />
             </Field>
-            <Field label="Created">
+            <Field label={t("created")}>
               <p className={row}>
-                {timeAgoShort(prod.createdAt)} by
+                {t("createdBy", { time: timeAgoShort(prod.createdAt) })}
                 <DeploymentCreator
                   creator={prod.creator}
                   creatorUser={prod.creatorUser}
@@ -251,10 +254,8 @@ export function ProductionDeploymentCard({
         </WithCover>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">
-            No production deployment yet.
-          </p>
-          <Field label="Source">
+          <p className="text-sm text-muted-foreground">{t("none")}</p>
+          <Field label={t("source")}>
             <p className={row}>
               <src.Icon className="size-3.5 shrink-0" />
               <span className="truncate">{src.label}</span>
@@ -275,10 +276,11 @@ function ProdCard({
   footer: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("app.production");
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex-row flex-nowrap items-center justify-between gap-3 space-y-0 border-b border-border px-6 py-3">
-        <CardTitle className="text-base">Production deployment</CardTitle>
+        <CardTitle className="text-base">{t("title")}</CardTitle>
         <div className="flex items-center gap-2">{actions}</div>
       </CardHeader>
       <CardContent className="pt-6">{children}</CardContent>
@@ -316,6 +318,7 @@ function HintBar({
 
 // Shaped like the common case: a git App with a detected framework and a domain.
 export function ProductionDeploymentCardSkeleton() {
+  const t = useTranslations("app.production");
   return (
     <ProdCard
       actions={
@@ -323,13 +326,13 @@ export function ProductionDeploymentCardSkeleton() {
           <Bone box>
             <Button size="sm" variant="outline" disabled>
               <ScrollText className="size-4" />
-              <CompactLabel>Build logs</CompactLabel>
+              <CompactLabel>{t("buildLogs")}</CompactLabel>
             </Button>
           </Bone>
           <Bone box>
             <Button size="sm" variant="outline" disabled>
               <ExternalLink className="size-4" />
-              <CompactLabel>Visit</CompactLabel>
+              <CompactLabel>{t("visit")}</CompactLabel>
             </Button>
           </Bone>
         </>
@@ -337,43 +340,46 @@ export function ProductionDeploymentCardSkeleton() {
       footer={
         <HintBar auto>
           <Bone>
-            Every push to <HintCode>main</HintCode> deploys to production.
+            {t.rich("hint.branch", {
+              branch: "main",
+              code: (c) => <HintCode>{c}</HintCode>,
+            })}
           </Bone>
         </HintBar>
       }
     >
       <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2">
-        <Field label="Domain" wide>
+        <Field label={t("domain")} wide>
           <span className={`${row} w-fit max-w-full font-medium`}>
             <Bone>web-app.example.com</Bone>
             <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" />
           </span>
         </Field>
-        <Field label="Status">
+        <Field label={t("status")}>
           <Bone box>
             <StatusBadge status="ready" />
           </Bone>
         </Field>
-        <Field label="Created">
+        <Field label={t("created")}>
           <p className={row}>
-            <Bone>2d ago by someone</Bone>
+            <Bone>{t("skeletonCreated")}</Bone>
           </p>
         </Field>
-        <Field label="Source" wide>
+        <Field label={t("source")} wide>
           <p className={row}>
             <Bone>main</Bone>
           </p>
           <p className={`${row} mt-1.5`}>
-            <Bone>a1b2c3d Commit message of the build</Bone>
+            <Bone>{t("skeletonCommit")}</Bone>
           </p>
         </Field>
-        <Field label="Framework">
+        <Field label={t("framework")}>
           <span className="inline-flex items-center gap-1.5">
             <Skeleton className="size-3.5 shrink-0" />
             <Bone>Vite</Bone>
           </span>
         </Field>
-        <Field label="Build time">
+        <Field label={t("buildTime")}>
           <p className={row}>
             <Bone>1m 30s</Bone>
           </p>

@@ -2,6 +2,7 @@
 
 import { FLOATING_BAR } from "@/components/shared/floating-bar";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useFlatPathname, useRouter, useSearchParams } from "@/lib/nav";
 import { toast } from "sonner";
 import { Trash2, CircleStop, X, MoreHorizontal } from "lucide-react";
@@ -28,11 +29,7 @@ import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
 import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
-import {
-  IN_PROGRESS,
-  STATUS_LABELS,
-  useLiveDeploymentStatuses,
-} from "./deployment-status";
+import { IN_PROGRESS, useLiveDeploymentStatuses } from "./deployment-status";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import {
   DeploymentTableRow,
@@ -51,7 +48,8 @@ const DEPLOYMENT_SORT = {
   deployment: (d: DeploymentRow) => d.commitMessage,
   app: (d: DeploymentRow) => d.serviceName,
   server: (d: DeploymentRow) => d.serverName ?? null,
-  status: (d: DeploymentRow) => STATUS_LABELS[d.status] ?? d.status,
+  // The status ids sort in the same order as their English names.
+  status: (d: DeploymentRow) => d.status,
   branch: (d: DeploymentRow) => d.branch || null,
   created: (d: DeploymentRow) => Date.parse(d.createdAt),
 };
@@ -79,6 +77,8 @@ export function DeploymentsTable({
   loading?: boolean;
   complete?: boolean;
 }) {
+  const t = useTranslations("deployments.table");
+  const tsel = useTranslations("shared.selection");
   const deployments = React.useMemo(() => withRedeployMessages(rows), [rows]);
   const router = useRouter();
   const path = useFlatPathname();
@@ -175,9 +175,7 @@ export function DeploymentsTable({
       (d) => d.deleteDeployments,
     );
     if (res.ok) {
-      toast.success(
-        `Deleted ${res.data} deployment${res.data === 1 ? "" : "s"}`,
-      );
+      toast.success(t("deleted", { count: res.data ?? 0 }));
     } else {
       ids.forEach(restore);
     }
@@ -205,9 +203,7 @@ export function DeploymentsTable({
           (d) => d.deleteAllDeployments,
         );
     if (res.ok) {
-      toast.success(
-        `Deleted ${res.data} deployment${res.data === 1 ? "" : "s"}`,
-      );
+      toast.success(t("deleted", { count: res.data ?? 0 }));
     } else {
       swept.forEach(restore);
     }
@@ -232,7 +228,7 @@ export function DeploymentsTable({
       const failed = results.find((r) => !r.ok);
       if (failed) return failed;
       const stopped = results.filter((r) => r.ok && r.data).length;
-      toast.success(`Stopped ${stopped} build${stopped === 1 ? "" : "s"}`);
+      toast.success(t("stopped", { count: stopped }));
       router.refresh();
       return { ok: true as const, data: stopped };
     }
@@ -246,7 +242,7 @@ export function DeploymentsTable({
       (d) => d.cancelAllDeployments,
     );
     if (res.ok) {
-      toast.success(`Stopped ${res.data} build${res.data === 1 ? "" : "s"}`);
+      toast.success(t("stopped", { count: res.data ?? 0 }));
       router.refresh();
     }
     return res;
@@ -293,7 +289,7 @@ export function DeploymentsTable({
                     onClick={() => setCancelAllOpen(true)}
                   >
                     <CircleStop />
-                    Stop all builds
+                    {t("stopAll")}
                     <span className="grid h-5 min-w-5 place-items-center rounded-full bg-warning-wash-strong px-1.5 text-xs text-warning tabular-nums">
                       {inProgressCount}
                     </span>
@@ -305,7 +301,7 @@ export function DeploymentsTable({
                       <Button
                         variant="outline"
                         size="icon"
-                        aria-label="More actions"
+                        aria-label={t("moreActions")}
                       >
                         <MoreHorizontal />
                       </Button>
@@ -317,7 +313,7 @@ export function DeploymentsTable({
                         onSelect={() => setDeleteAllOpen(true)}
                       >
                         <Trash2 className="size-4" />
-                        Delete all finished
+                        {t("deleteFinished")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -337,10 +333,10 @@ export function DeploymentsTable({
                   <SimpleTooltip
                     content={
                       selectableIds.length === 0
-                        ? "No finished deployments to select"
+                        ? t("selectNone")
                         : allSelected
-                          ? "Deselect all"
-                          : "Select all finished deployments"
+                          ? t("deselectAll")
+                          : t("selectFinished")
                     }
                   >
                     <Checkbox
@@ -353,7 +349,7 @@ export function DeploymentsTable({
                       }
                       disabled={selectableIds.length === 0}
                       onCheckedChange={(v) => toggleAll(v === true)}
-                      aria-label="Select all deployments"
+                      aria-label={t("selectAll")}
                     />
                   </SimpleTooltip>
                 </TableHead>
@@ -363,7 +359,7 @@ export function DeploymentsTable({
                 sort={columnSort.sort}
                 onSort={columnSort.toggle}
               >
-                Deployment
+                {t("columns.deployment")}
               </SortableHead>
               {showApp && (
                 <SortableHead
@@ -371,7 +367,7 @@ export function DeploymentsTable({
                   sort={columnSort.sort}
                   onSort={columnSort.toggle}
                 >
-                  App
+                  {t("columns.app")}
                 </SortableHead>
               )}
               {showServer && (
@@ -380,7 +376,7 @@ export function DeploymentsTable({
                   sort={columnSort.sort}
                   onSort={columnSort.toggle}
                 >
-                  Server
+                  {t("columns.server")}
                 </SortableHead>
               )}
               <SortableHead
@@ -388,23 +384,25 @@ export function DeploymentsTable({
                 sort={columnSort.sort}
                 onSort={columnSort.toggle}
               >
-                Status
+                {t("columns.status")}
               </SortableHead>
               <SortableHead
                 column="branch"
                 sort={columnSort.sort}
                 onSort={columnSort.toggle}
               >
-                Branch
+                {t("columns.branch")}
               </SortableHead>
               <SortableHead
                 column="created"
                 sort={columnSort.sort}
                 onSort={columnSort.toggle}
               >
-                Created
+                {t("columns.created")}
               </SortableHead>
-              <TableHead className="w-28 text-right">Actions</TableHead>
+              <TableHead className="w-28 text-right">
+                {t("columns.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="max-md:block">
@@ -414,9 +412,7 @@ export function DeploymentsTable({
                   colSpan={colSpan}
                   className="py-8 text-center text-sm text-muted-foreground"
                 >
-                  {hasFilter
-                    ? "No deployments match the filters."
-                    : "No deployments."}
+                  {hasFilter ? t("noMatch") : t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -448,7 +444,7 @@ export function DeploymentsTable({
           <span className="text-sm text-muted-foreground">
             <Bone loading={loading}>
               {complete ? (
-                `Showing ${paged.length} of ${visible.length}`
+                t("showing", { shown: paged.length, total: visible.length })
               ) : (
                 <Button
                   variant="outline"
@@ -456,7 +452,7 @@ export function DeploymentsTable({
                   disabled={loadingAll}
                   onClick={loadAll}
                 >
-                  {loadingAll ? "Loading more" : "Load more"}
+                  {loadingAll ? t("loadingMore") : t("loadMore")}
                 </Button>
               )}
             </Bone>
@@ -468,7 +464,7 @@ export function DeploymentsTable({
         <div className={FLOATING_BAR}>
           <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80">
             <span className="text-sm font-medium whitespace-nowrap">
-              {selectedCount} selected
+              {tsel("selected", { count: selectedCount })}
             </span>
             <span className="mx-1.5 h-5 w-px bg-border" />
             <Button
@@ -478,7 +474,7 @@ export function DeploymentsTable({
               onClick={() => setDeleteSelectedOpen(true)}
             >
               <Trash2 className="size-4" />
-              Delete {selectedCount} deployment{selectedCount === 1 ? "" : "s"}
+              {t("deleteSelected", { count: selectedCount })}
             </Button>
             <Button
               variant="ghost"
@@ -486,7 +482,7 @@ export function DeploymentsTable({
               onClick={() => setSelected(new Set())}
             >
               <X className="size-4" />
-              Clear
+              {t("clear")}
             </Button>
           </div>
         </div>
@@ -495,25 +491,23 @@ export function DeploymentsTable({
       <ConfirmAction
         open={deleteSelectedOpen}
         onOpenChange={setDeleteSelectedOpen}
-        title={`Delete ${selectedCount} deployment${selectedCount === 1 ? "" : "s"}?`}
-        description="The selected deployments and their build logs are removed."
-        consequence="Running apps are unaffected, but this can't be undone."
-        confirmLabel="Delete"
+        title={t("deleteSelectedTitle", { count: selectedCount })}
+        description={t("deleteSelectedDescription")}
+        consequence={t("consequence")}
+        confirmLabel={t("delete")}
         optimistic
         onConfirm={deleteSelected}
       />
       <ConfirmAction
         open={deleteAllOpen}
         onOpenChange={setDeleteAllOpen}
-        title={`Delete ${selectableIds.length} finished deployment${selectableIds.length === 1 ? "" : "s"}?`}
-        description={
-          <>
-            Every finished deployment for <strong>{scopeText}</strong> is
-            removed, with its build logs. In-progress builds are left.
-          </>
-        }
-        consequence="Running apps are unaffected, but this can't be undone."
-        confirmLabel="Delete all"
+        title={t("deleteAllTitle", { count: selectableIds.length })}
+        description={t.rich("deleteAllDescription", {
+          scope: scopeText,
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={t("consequence")}
+        confirmLabel={t("deleteAll")}
         optimistic
         onConfirm={deleteAll}
       />
@@ -521,15 +515,13 @@ export function DeploymentsTable({
         open={cancelAllOpen}
         onOpenChange={setCancelAllOpen}
         variant="default"
-        title={`Stop ${inProgressCount} running build${inProgressCount === 1 ? "" : "s"}?`}
-        description={
-          <>
-            Every queued or building deployment for <strong>{scopeText}</strong>{" "}
-            is canceled.
-          </>
-        }
-        consequence="A build already running on its host may finish in the background, but its result won't be deployed."
-        confirmLabel="Stop all builds"
+        title={t("stopAllTitle", { count: inProgressCount })}
+        description={t.rich("stopAllDescription", {
+          scope: scopeText,
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={t("stopAllConsequence")}
+        confirmLabel={t("stopAll")}
         onConfirm={cancelAll}
       />
     </div>

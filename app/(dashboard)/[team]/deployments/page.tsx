@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { hasCapability, isInstanceAdmin } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -5,7 +6,10 @@ import { DeploymentsTable } from "@/components/apps/deployments-table/deployment
 import { DeploymentsHeader } from "./header";
 import { TeamNoDeploymentsArt } from "@/components/art/apps";
 
-export const metadata = { title: "Deployments" };
+export async function generateMetadata() {
+  const t = await getTranslations("deployments.page");
+  return { title: t("title") };
+}
 
 const FIRST_PAGE = 25;
 
@@ -25,6 +29,7 @@ export default async function DeploymentsPage(
   const canManage = canDeploy || isAdmin;
 
   const header = <DeploymentsHeader />;
+  const t = await getTranslations("deployments.empty");
 
   return (
     <div className="space-y-6">
@@ -33,9 +38,9 @@ export default async function DeploymentsPage(
           {header}
           <EmptyState
             graphic={<TeamNoDeploymentsArt />}
-            title="No deployments yet"
+            title={t("title")}
             docs="deploy.trace"
-            description="Once you deploy an app, every build will show up here."
+            description={t("team")}
           />
         </>
       ) : (

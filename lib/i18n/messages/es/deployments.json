@@ -1,0 +1,285 @@
+{
+  "history": {
+    "title": "Historial de deploys",
+    "inProgress": "{count} en curso"
+  },
+  "tags": {
+    "pullRequestTip": "Build para la pull request #{number}",
+    "rollbackTip": "Este deploy devolvió la App a un build anterior",
+    "rollback": "Rollback",
+    "redeployTip": "Compilado de nuevo desde el mismo commit",
+    "redeploy": "Nuevo deploy"
+  },
+  "previews": {
+    "needGithub": {
+      "title": "Las vistas previas de pull requests necesitan un repositorio de GitHub",
+      "description": "Esta App no hace deploy desde un repositorio de GitHub conectado, así que {brand} nunca recibe sus pull requests.",
+      "action": "Configuración del origen del deploy"
+    },
+    "off": {
+      "title": "Las vistas previas de pull requests están desactivadas para esta App",
+      "description": "Actívalas y cada pull request abierta tendrá su propio deploy con su propia URL.",
+      "action": "Configuración de deploys"
+    },
+    "newPreview": "Nueva vista previa",
+    "building": "Compilando la vista previa",
+    "dialog": {
+      "title": "Hacer deploy de una pull request",
+      "description": "Elige una pull request abierta y {brand} le crea una vista previa con su propia URL.",
+      "search": "Buscar pull requests abiertas",
+      "none": "No hay pull requests abiertas en este repositorio",
+      "noMatch": "Nada coincide con esa búsqueda",
+      "to": "hacia",
+      "draft": "Borrador",
+      "fork": "Fork",
+      "otherBase": "no es la rama que sigue esta App",
+      "deploy": "Hacer deploy"
+    },
+    "redeploy": "Volver a hacer deploy de la vista previa",
+    "needsApproval": "Requiere aprobación",
+    "evicted": "Con el límite de {max} vistas previas, esta era la menos usada últimamente. Un nuevo deploy la recupera en la misma dirección.",
+    "offline": "Sin conexión: su servidor se detuvo",
+    "review": "Revisar y hacer deploy",
+    "open": "Abrir vista previa",
+    "buildLogs": "Logs del build",
+    "fork": "fork",
+    "offlineHint": "Vuelve a hacer deploy para ejecutarla en otro servidor",
+    "evictedHint": "Vuelve a hacer deploy para recuperar esta dirección",
+    "notDeployed": "Sin deploy",
+    "approve": {
+      "title": "¿Hacer deploy del código de este fork?",
+      "description": "La pull request #{number} viene de <strong>{repo}</strong>, un repositorio que no controlas.",
+      "aFork": "un fork",
+      "consequence": "Al aprobar, ese código se ejecuta en tu servidor y los nuevos commits hacen deploy solos. Las variables secretas nunca se dan a la vista previa de un fork.",
+      "confirm": "Aprobar y hacer deploy"
+    },
+    "openTip": "Abre esta vista previa en una pestaña nueva",
+    "logsTip": "Abre los logs del build de esta vista previa",
+    "redeployStarted": "Nuevo deploy iniciado",
+    "openPullRequest": "Abrir pull request",
+    "destroyed": "Vista previa destruida",
+    "destroy": "Destruir vista previa",
+    "atLimit": "En el límite de {max} vistas previas activas. La próxima pull request también tendrá una: se detiene la vista previa menos usada últimamente para hacer sitio.",
+    "columns": {
+      "pr": "Pull request",
+      "status": "Estado",
+      "preview": "Vista previa",
+      "updated": "Actualizada",
+      "actions": "Acciones"
+    },
+    "skeletonTitle": "#12 Título de la pull request",
+    "intro": {
+      "title": "Vistas previas de pull requests",
+      "description": "Cada pull request abierta contra <branch></branch> tiene su propio deploy y su propia URL."
+    }
+  },
+  "commit": {
+    "view": "Ver el commit {sha} en GitHub",
+    "verified": "Commit verificado",
+    "unverified": "Commit sin verificar",
+    "unverifiedHint": "GitHub no pudo verificar su firma.",
+    "readMore": "Leer más",
+    "messageTitle": "Mensaje del commit",
+    "messageOf": "El mensaje completo del commit {sha}.",
+    "messageOfBuild": "El mensaje completo del commit de este build."
+  },
+  "cover": {
+    "retaken": "Captura rehecha",
+    "alt": "Captura de {site}",
+    "retake": "Rehacer la captura"
+  },
+  "phases": {
+    "label": "Fases del build",
+    "tip": "{label} · {time} · empezó a las {clock}",
+    "initialize": "Inicializar",
+    "clone": "Clonar",
+    "extract": "Extraer",
+    "pull": "Descargar",
+    "prepare": "Preparar",
+    "build": "Build",
+    "deploy": "Deploy"
+  },
+  "buildLog": {
+    "stopped": "Build detenido",
+    "alreadyFinished": "Este build ya terminó",
+    "lines": "{count, plural, one {# línea} other {# líneas}}",
+    "live": "En vivo",
+    "stop": "Detener el build",
+    "copy": "Copiar logs",
+    "queue": {
+      "title": "Este deploy está en cola",
+      "noPosition": "Esperando un hueco libre para el build en su servidor.",
+      "next": "Es el siguiente. El build empieza en cuanto se libere un hueco.",
+      "ahead": "{count, plural, one {Empieza cuando termine el build que tiene delante.} other {Empieza cuando terminen los # builds que tiene delante.}}",
+      "position": "#{position} en la cola"
+    },
+    "waiting": {
+      "title": "Esperando a GitHub",
+      "reason": "GitHub está reteniendo este deploy.",
+      "line": "{reason} Este deploy empieza solo.",
+      "startsIn": "Empieza en {time}",
+      "starting": "Iniciando"
+    }
+  },
+  "details": {
+    "title": "Detalles del deploy",
+    "visit": "Visitar",
+    "created": "Creado",
+    "status": "Estado",
+    "whatToDo": "Qué hacer",
+    "duration": "Duración",
+    "environment": "Environment",
+    "production": "Producción",
+    "preview": "Vista previa",
+    "domains": "Dominios",
+    "source": "Origen",
+    "back": "Volver a los deploys",
+    "framework": "Framework",
+    "builtWith": "Compilado con",
+    "runsOn": "Corre en",
+    "builtOn": "Compilado en",
+    "domainCount": "{count, plural, one {# dominio} other {# dominios}}",
+    "needAttention": "{count, plural, one {# requiere atención} other {# requieren atención}}",
+    "manage": "Gestionar",
+    "skeletonCreated": "Alguien hace 2 d",
+    "skeletonCommit": "a1b2c3d Mensaje del commit del build",
+    "domainHint": {
+      "pending": "Este dominio todavía no resuelve.",
+      "misconfigured": "El DNS de este dominio no apunta aquí."
+    },
+    "metaTitle": "Deploy"
+  },
+  "shortcuts": {
+    "logs": {
+      "title": "Logs de ejecución",
+      "line": "Mira lo que imprime la App mientras corre"
+    },
+    "monitoring": {
+      "title": "Monitoreo",
+      "line": "Uso de CPU y memoria en vivo"
+    },
+    "console": {
+      "title": "Consola",
+      "line": "Ejecuta un comando dentro de la App en vivo"
+    },
+    "environment": {
+      "title": "Variables de entorno",
+      "line": "Los valores con los que corre esta App"
+    }
+  },
+  "sections": {
+    "buildLogs": "Logs del build",
+    "showIssues": "Mostrar advertencias y errores",
+    "summary": "Resumen del deploy",
+    "domains": "Dominios"
+  },
+  "recent": {
+    "title": "Deploys",
+    "seeAll": "Ver todos",
+    "current": "Actual",
+    "skeletonCommit": "Mensaje del commit del build"
+  },
+  "empty": {
+    "title": "Todavía no hay deploys",
+    "app": "Haz deploy de esta App y cada build aparecerá aquí, con sus logs.",
+    "team": "Cuando hagas deploy de una App, cada build aparecerá aquí."
+  },
+  "actions": {
+    "redeployStarted": "Nuevo deploy iniciado",
+    "buildStopped": "Build detenido",
+    "canceled": "Deploy cancelado",
+    "alreadyFinished": "Este deploy ya terminó",
+    "openTip": "Abre este deploy - logs del build y detalles",
+    "open": "Abrir deploy",
+    "visitTip": "Abre la App en vivo en una pestaña nueva",
+    "visit": "Visitar la App en vivo",
+    "menu": "Acciones del deploy",
+    "redeploy": "Volver a hacer deploy",
+    "rollback": "Rollback",
+    "openPullRequest": "Abrir pull request",
+    "stopBuild": "Detener el build",
+    "cancel": "Cancelar el deploy",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar este deploy?",
+    "deleteDescription": "Esto quita el deploy y sus logs del build. La App en ejecución no cambia, pero no se puede deshacer.",
+    "deleteConfirm": "Eliminar deploy",
+    "deleted": "Deploy eliminado"
+  },
+  "filters": {
+    "search": "Buscar deploys",
+    "server": "Servidor",
+    "app": "App",
+    "status": "Estado",
+    "created": "Creado",
+    "sort": "Ordenar por fecha de creación",
+    "newest": "Más recientes primero",
+    "oldest": "Más antiguos primero",
+    "dates": {
+      "last24h": "Últimas 24 horas",
+      "last7d": "Últimos 7 días",
+      "last30d": "Últimos 30 días",
+      "older": "Hace más de 30 días"
+    },
+    "scope": {
+      "or": "o",
+      "apps": "{count, plural, one {la App} other {las Apps}} {names}",
+      "servers": "{count, plural, one {el servidor} other {los servidores}} {names}",
+      "appsOnServers": "{apps} en {servers}",
+      "thisApp": "esta App",
+      "allApps": "todas tus Apps",
+      "matching": "que coinciden con \"{query}\"",
+      "qualified": "{who} ({qualifiers})"
+    }
+  },
+  "table": {
+    "deleted": "{count, plural, one {# deploy eliminado} other {# deploys eliminados}}",
+    "stopped": "{count, plural, one {# build detenido} other {# builds detenidos}}",
+    "stopAll": "Detener todos los builds",
+    "moreActions": "Más acciones",
+    "deleteFinished": "Eliminar todos los terminados",
+    "selectNone": "No hay deploys terminados que seleccionar",
+    "deselectAll": "Deseleccionar todo",
+    "selectFinished": "Seleccionar todos los deploys terminados",
+    "selectAll": "Seleccionar todos los deploys",
+    "columns": {
+      "deployment": "Deploy",
+      "app": "App",
+      "server": "Servidor",
+      "status": "Estado",
+      "branch": "Rama",
+      "created": "Creado",
+      "actions": "Acciones"
+    },
+    "noMatch": "Ningún deploy coincide con los filtros.",
+    "empty": "No hay deploys.",
+    "showing": "Mostrando {shown} de {total}",
+    "loadingMore": "Cargando más",
+    "loadMore": "Cargar más",
+    "deleteSelected": "{count, plural, one {Eliminar # deploy} other {Eliminar # deploys}}",
+    "clear": "Limpiar",
+    "deleteSelectedTitle": "{count, plural, one {¿Eliminar # deploy?} other {¿Eliminar # deploys?}}",
+    "deleteSelectedDescription": "Se quitan los deploys seleccionados y sus logs del build.",
+    "consequence": "Las Apps en ejecución no cambian, pero no se puede deshacer.",
+    "delete": "Eliminar",
+    "deleteAllTitle": "{count, plural, one {¿Eliminar # deploy terminado?} other {¿Eliminar # deploys terminados?}}",
+    "deleteAllDescription": "Se quita cada deploy terminado de <strong>{scope}</strong>, con sus logs del build. Los builds en curso se quedan.",
+    "deleteAll": "Eliminar todos",
+    "stopAllTitle": "{count, plural, one {¿Detener # build en curso?} other {¿Detener # builds en curso?}}",
+    "stopAllDescription": "Se cancela cada deploy en cola o compilando de <strong>{scope}</strong>.",
+    "stopAllConsequence": "Un build que ya corre en su servidor puede terminar en segundo plano, pero su resultado no llegará a producción."
+  },
+  "row": {
+    "migrating": "Esta App todavía está llegando con una migración",
+    "cancelFirst": "Cancela este build antes de poder eliminarlo",
+    "select": "Seleccionar para eliminar",
+    "selectLabel": "Seleccionar el deploy {sha}",
+    "openLogs": "Abre los logs del build de este deploy",
+    "builtOn": "Compilado en {server} y publicado aquí",
+    "builtHere": "Compilado y publicado en {server}",
+    "by": "por"
+  },
+  "page": {
+    "title": "Deploys",
+    "description": "Todos los deploys de todas tus Apps y servidores, los más recientes primero."
+  }
+}

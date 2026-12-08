@@ -273,5 +273,10 @@
   },
   "open": "Open {name}",
   "advancedSettings": "Advanced settings",
-  "actionsFor": "Actions for {name}"
+  "actionsFor": "Actions for {name}",
+  "unsavedGuard": {
+    "title": "Discard unsaved changes?",
+    "description": "You have unsaved changes on this page. If you leave now they'll be lost.",
+    "confirm": "Discard & leave"
+  }
 }

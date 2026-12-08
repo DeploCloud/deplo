@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import {
@@ -37,7 +38,10 @@ import {
   type RollbackTarget,
 } from "@/components/apps/rollback-deployment";
 import { useAppRename } from "@/components/apps/app-title";
-import { needsCapability, useAppCan } from "@/components/apps/app-capabilities";
+import {
+  useAppCan,
+  useNeedsCapability,
+} from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
 import type { Capability } from "@/lib/types/identity";
 
@@ -61,6 +65,9 @@ export function AppControls({
   // Set for an App the header rolls back; the menu carries it below md.
   rollback?: RollbackTarget;
 }) {
+  const t = useTranslations("app.controls");
+  const ta = useTranslations("overview.appCard");
+  const needsCapability = useNeedsCapability();
   const router = useRouter();
   const [rollbackOpen, setRollbackOpen] = React.useState(false);
   // The header's Start, Stop and Reload hide below md, so the menu takes them there.
@@ -88,7 +95,7 @@ export function AppControls({
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="App actions"
+            aria-label={t("menu")}
             disabled={pending}
           >
             <MoreHorizontal className="size-4" />
@@ -106,41 +113,39 @@ export function AppControls({
             </>
           )}
           <SimpleTooltip
-            content={tip(
-              "configure_apps",
-              canConfigure,
-              "Change this app's name",
-            )}
+            content={tip("configure_apps", canConfigure, ta("renameTip"))}
             side="left"
           >
             <DropdownMenuItem onSelect={rename.start} disabled={!canConfigure}>
               <Pencil className="size-4" />
-              Rename
+              {ta("rename")}
             </DropdownMenuItem>
           </SimpleTooltip>
           <DropdownMenuSeparator />
           {state === "never-deployed" ? null : (
             <>
               {state === "restoring" ? (
+                <SimpleTooltip content={ta("restoringTip")} side="left">
+                  <DropdownMenuItem className={phoneOnly} disabled>
+                    <Loader2 className="size-4 animate-spin" />
+                    {ta("restoring")}
+                  </DropdownMenuItem>
+                </SimpleTooltip>
+              ) : state === "starting" || state === "stopping" ? (
                 <SimpleTooltip
-                  content="A backup is being restored into this app"
+                  content={ta(
+                    state === "starting" ? "startingTip" : "stoppingTip",
+                  )}
                   side="left"
                 >
                   <DropdownMenuItem className={phoneOnly} disabled>
                     <Loader2 className="size-4 animate-spin" />
-                    Restoring
-                  </DropdownMenuItem>
-                </SimpleTooltip>
-              ) : state === "starting" || state === "stopping" ? (
-                <SimpleTooltip content={`The app is ${state}`} side="left">
-                  <DropdownMenuItem className={phoneOnly} disabled>
-                    <Loader2 className="size-4 animate-spin" />
-                    {state === "starting" ? "Starting" : "Stopping"}
+                    {ta(state === "starting" ? "starting" : "stopping")}
                   </DropdownMenuItem>
                 </SimpleTooltip>
               ) : state === "stopped" ? (
                 <SimpleTooltip
-                  content={tip("control_apps", canControl, "Start this app")}
+                  content={tip("control_apps", canControl, ta("startTip"))}
                   side="left"
                 >
                   <DropdownMenuItem
@@ -149,12 +154,12 @@ export function AppControls({
                     disabled={!canControl}
                   >
                     <Play className="size-4" />
-                    Start
+                    {ta("start")}
                   </DropdownMenuItem>
                 </SimpleTooltip>
               ) : (
                 <SimpleTooltip
-                  content={tip("control_apps", canControl, "Stop this app")}
+                  content={tip("control_apps", canControl, ta("stopTip"))}
                   side="left"
                 >
                   <DropdownMenuItem
@@ -163,16 +168,12 @@ export function AppControls({
                     disabled={!canControl}
                   >
                     <Square className="size-4" />
-                    Stop
+                    {ta("stop")}
                   </DropdownMenuItem>
                 </SimpleTooltip>
               )}
               <SimpleTooltip
-                content={tip(
-                  "control_apps",
-                  canControl,
-                  "Re-apply domains and basic auth to the running app, no rebuild",
-                )}
+                content={tip("control_apps", canControl, ta("reloadTip"))}
                 side="left"
               >
                 <DropdownMenuItem
@@ -181,7 +182,7 @@ export function AppControls({
                   disabled={!canControl || state === "restoring"}
                 >
                   <RefreshCw className="size-4" />
-                  Reload
+                  {ta("reload")}
                 </DropdownMenuItem>
               </SimpleTooltip>
               <DropdownMenuSeparator className={phoneOnly} />
@@ -189,43 +190,33 @@ export function AppControls({
           )}
 
           {productionUrl && (
-            <SimpleTooltip content="Open the live app in a new tab" side="left">
+            <SimpleTooltip content={t("visitTip")} side="left">
               <DropdownMenuItem asChild>
                 <a href={productionUrl} target="_blank" rel="noreferrer">
                   <ExternalLink className="size-4" />
-                  Visit
+                  {t("visit")}
                 </a>
               </DropdownMenuItem>
             </SimpleTooltip>
           )}
           {repoUrl && (
-            <SimpleTooltip
-              content="Open the repository this app deploys from"
-              side="left"
-            >
+            <SimpleTooltip content={t("repoTip")} side="left">
               <DropdownMenuItem asChild>
                 <a href={repoUrl} target="_blank" rel="noreferrer">
                   <GitBranch className="size-4" />
-                  Open repository
+                  {t("repo")}
                 </a>
               </DropdownMenuItem>
             </SimpleTooltip>
           )}
-          <SimpleTooltip
-            content="Known security flaws in what this app runs"
-            side="left"
-          >
+          <SimpleTooltip content={t("securityTip")} side="left">
             <DropdownMenuItem onSelect={() => setSecurityOpen(true)}>
               <ShieldCheck className="size-4" />
-              Security updates
+              {t("security")}
             </DropdownMenuItem>
           </SimpleTooltip>
           <SimpleTooltip
-            content={tip(
-              "move_apps",
-              canMove,
-              "Hand this app, and everything it owns, to another team",
-            )}
+            content={tip("move_apps", canMove, t("transferTip"))}
             side="left"
           >
             <DropdownMenuItem
@@ -233,25 +224,21 @@ export function AppControls({
               disabled={!canMove}
             >
               <ArrowLeftRight className="size-4" />
-              Transfer to another team
+              {t("transfer")}
             </DropdownMenuItem>
           </SimpleTooltip>
 
-          <SimpleTooltip content="Open this app's settings" side="left">
+          <SimpleTooltip content={ta("settingsTip")} side="left">
             <DropdownMenuItem asChild>
               <Link href={`/apps/${slug}/settings`} className="cursor-pointer">
                 <Settings className="size-4" />
-                Settings
+                {ta("settings")}
               </Link>
             </DropdownMenuItem>
           </SimpleTooltip>
           <DropdownMenuSeparator />
           <SimpleTooltip
-            content={tip(
-              "delete_apps",
-              canDelete,
-              "Permanently delete this app and its deployments",
-            )}
+            content={tip("delete_apps", canDelete, ta("deleteTip"))}
             side="left"
           >
             <DropdownMenuItem
@@ -260,7 +247,7 @@ export function AppControls({
               disabled={!canDelete}
             >
               <Trash2 className="size-4" />
-              Delete app
+              {ta("deleteConfirm")}
             </DropdownMenuItem>
           </SimpleTooltip>
         </DropdownMenuContent>
@@ -294,15 +281,14 @@ export function AppControls({
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         targetName={name}
-        title="Delete app?"
-        description={
-          <>
-            Deleting <strong>{name}</strong> removes it for good.
-          </>
-        }
-        consequence="Its data, every copy a server set aside of it, deployments, domains, variables and every backup it has stored go with it."
-        confirmLabel="Delete app"
-        successMessage="App deleted"
+        title={ta("deleteTitle")}
+        description={ta.rich("deleteBody", {
+          name,
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={ta("deleteConsequence")}
+        confirmLabel={ta("deleteConfirm")}
+        successMessage={ta("deleted")}
         deleteMutation={() =>
           gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
             id: appId,

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
@@ -8,7 +9,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ConsoleOffArt } from "@/components/art/data";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Console" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("console") };
+}
 
 export default async function AppConsolePage(
   props: PageProps<"/[team]/apps/[slug]/console">,
@@ -18,17 +22,18 @@ export default async function AppConsolePage(
   if (!project) notFound();
   if (!project.consoleEnabled) {
     const canTurnOn = await hasAppCapability(project.id, "configure_apps");
+    const t = await getTranslations("app.pages.console");
     return (
       <EmptyState
         graphic={<ConsoleOffArt />}
-        title="The console is off for this app"
-        description="An admin turns it on in this app's Advanced settings."
+        title={t("offTitle")}
+        description={t("offDescription")}
         docs="console.overview"
         action={
           canTurnOn && (
             <Button asChild variant="outline" size="sm">
               <Link href={`/apps/${project.slug}/settings/advanced#console`}>
-                Open Advanced settings
+                {t("openAdvanced")}
               </Link>
             </Button>
           )

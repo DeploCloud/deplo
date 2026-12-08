@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Boxes, ChevronRight, Globe, Logs } from "lucide-react";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ import {
   containerRows,
   containersSummary,
 } from "@/lib/apps/production-summary";
-import { plural, sinceShort } from "@/lib/utils";
+import { sinceShort } from "@/lib/utils";
 
 export function AppContainers({
   appId,
@@ -35,6 +36,7 @@ export function AppContainers({
   slug: string;
   serverName: string | null;
 }) {
+  const t = useTranslations("app.containers");
   const runtime = useAppRuntime(appId);
   const canViewLogs = useAppCan("view_logs");
   const [open, setOpen] = React.useState(false);
@@ -44,7 +46,7 @@ export function AppContainers({
   const summary = containersSummary(runtime);
   const rows = containerRows(runtime);
   const counts = new Map<
-    string,
+    (typeof rows)[number]["state"],
     { dot: (typeof rows)[number]["dot"]; n: number }
   >();
   for (const r of rows) {
@@ -62,7 +64,9 @@ export function AppContainers({
       >
         <Boxes className="size-3.5 shrink-0" />
         <StatusDot status={summary.dot} className="size-2" />
-        <span className="truncate">{summary.text}</span>
+        <span className="truncate">
+          {t(`summary.${summary.text}`, summary)}
+        </span>
         <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
       </button>
 
@@ -72,9 +76,11 @@ export function AppContainers({
           className="flex w-full flex-col gap-0 md:w-md md:max-w-[90vw]"
         >
           <div className="space-y-1 border-b border-border p-4 pr-12">
-            <SheetTitle>Containers</SheetTitle>
+            <SheetTitle>{t("title")}</SheetTitle>
             <SheetDescription>
-              {`Live from ${serverName ?? "the app's server"}.`}
+              {serverName
+                ? t("liveFrom", { server: serverName })
+                : t("liveFromAppServer")}
             </SheetDescription>
             {!runtime.unreachable && counts.size > 0 && (
               <div className="flex flex-wrap gap-2 pt-2">
@@ -85,7 +91,7 @@ export function AppContainers({
                     className="gap-1.5"
                   >
                     <StatusDot status={dot} className="size-2" />
-                    {n} {state.toLowerCase()}
+                    {t(`count.${state}`, { count: n })}
                   </Badge>
                 ))}
               </div>
@@ -94,12 +100,12 @@ export function AppContainers({
 
           {runtime.unreachable ? (
             <p className="p-4 text-sm text-muted-foreground">
-              Can&apos;t reach {serverName ?? "the server"} right now.
+              {serverName
+                ? t("unreachable", { server: serverName })
+                : t("unreachableServer")}
             </p>
           ) : rows.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">
-              This app has no containers yet.
-            </p>
+            <p className="p-4 text-sm text-muted-foreground">{t("empty")}</p>
           ) : (
             <ul className="flex-1 overflow-y-auto">
               {rows.map((r) => (
@@ -114,19 +120,22 @@ export function AppContainers({
                       {r.exposed && (
                         <Globe
                           className="size-3.5 shrink-0 text-muted-foreground"
-                          aria-label="Has a domain"
+                          aria-label={t("hasDomain")}
                         />
                       )}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {r.state}
-                      {r.startedAtUnix > 0 &&
-                        ` · up ${sinceShort(r.startedAtUnix * 1000)}`}
+                      {r.startedAtUnix > 0
+                        ? t("stateUp", {
+                            state: t(`state.${r.state}`),
+                            time: sinceShort(r.startedAtUnix * 1000),
+                          })
+                        : t(`state.${r.state}`)}
                     </p>
                   </div>
                   {r.restarts > 0 && (
                     <Badge variant="warning">
-                      {plural(r.restarts, "restart", "restarts")}
+                      {t("restarts", { count: r.restarts })}
                     </Badge>
                   )}
                   {canViewLogs && r.container && (
@@ -135,7 +144,7 @@ export function AppContainers({
                         <Button
                           size="icon-sm"
                           variant="ghost"
-                          aria-label="Logs"
+                          aria-label={t("logs")}
                           asChild
                         >
                           <Link
@@ -145,7 +154,7 @@ export function AppContainers({
                           </Link>
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Logs</TooltipContent>
+                      <TooltipContent>{t("logs")}</TooltipContent>
                     </Tooltip>
                   )}
                 </li>

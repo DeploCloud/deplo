@@ -1,4 +1,5 @@
 import { TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 
@@ -10,25 +11,19 @@ export function MissingValuesNotice({
   slug: string;
   count: number;
 }) {
+  const t = useTranslations("app.missingValues");
   if (count === 0) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning-wash-strong px-3.5 py-2.5 text-sm">
       <div className="flex items-start gap-2.5">
         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
         <div>
-          <p className="font-medium text-warning">
-            {count === 1
-              ? "1 variable still needs a value"
-              : `${count} variables still need a value`}
-          </p>
-          <p className="mt-1 text-muted-foreground">
-            The app&apos;s .env.example lists them. It may not start without
-            them.
-          </p>
+          <p className="font-medium text-warning">{t("title", { count })}</p>
+          <p className="mt-1 text-muted-foreground">{t("description")}</p>
         </div>
       </div>
       <Button asChild variant="outline" size="sm">
-        <Link href={`/apps/${slug}/environment`}>Fill them in</Link>
+        <Link href={`/apps/${slug}/environment`}>{t("fill")}</Link>
       </Button>
     </div>
   );

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { getAppMetricsHistory } from "@/lib/data/container-metrics";
 import { hasAppCapability } from "@/lib/data/node-access";
@@ -13,7 +14,10 @@ import { HostChip } from "@/components/monitoring/host-chip";
 import { CleanupNowButton } from "@/components/monitoring/cleanup-now-button";
 import { AppMonitoringLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Monitoring" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("monitoring") };
+}
 
 export default async function AppMonitoringPage(
   props: PageProps<"/[team]/apps/[slug]/monitoring">,
@@ -21,14 +25,15 @@ export default async function AppMonitoringPage(
   const { slug } = await props.params;
   const project = await getAppBySlug(slug);
   if (!project) notFound();
+  const t = await getTranslations("app");
 
   if (!(await hasAppCapability(project.id, "view_metrics"))) {
     return (
       <EmptyState
         graphic={<AppMonitoringLockedArt />}
-        title="No access to monitoring"
+        title={t("pages.monitoring.lockedTitle")}
         docs="roles.floorCeiling"
-        description="You don't have permission to see this app's resource usage. Ask a team admin for the “View metrics” permission."
+        description={t("pages.monitoring.lockedDescription")}
       />
     );
   }
@@ -54,7 +59,7 @@ export default async function AppMonitoringPage(
             )}
             <SettingsShortcut
               href={`/apps/${slug}/settings/resources`}
-              label="Resource limits"
+              label={t("shortcuts.resources")}
             />
           </div>
         }

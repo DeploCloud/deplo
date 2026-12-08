@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { RotateCcwClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export function RollbackDialog({
   commitMessage?: string;
   rebuild?: boolean;
 }) {
+  const t = useTranslations("app.rollback");
   const router = useRouter();
   const commit = commitSha ? (
     <>
@@ -59,31 +61,28 @@ export function RollbackDialog({
     <ConfirmAction
       open={open}
       onOpenChange={onOpenChange}
-      title="Roll back to this deployment?"
+      title={t("title")}
       description={
         rebuild ? (
           <>
-            This build is no longer kept on the server, so commit {commit} is{" "}
-            <strong>rebuilt first - this takes a few minutes</strong>. Only the
-            code goes back. <DocsLink topic="releases.rollbacks" />
+            {t.rich("rebuild", {
+              commit: () => commit,
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
+            <DocsLink topic="releases.rollbacks" />
           </>
         ) : (
           <>
-            The app goes back to the image this deployment built
-            {commit && (
-              <>
-                {" ("}
-                {commit}
-                {")"}
-              </>
-            )}
-            . <strong>Only the code goes back</strong>, and nothing is rebuilt.{" "}
+            {t.rich("instant", {
+              commit: () => commit && <> ({commit})</>,
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="releases.rollbacks" />
           </>
         )
       }
-      confirmLabel="Rollback"
-      successMessage="Rollback started"
+      confirmLabel={t("button")}
+      successMessage={t("started")}
       onConfirm={rollback}
     />
   );
@@ -106,6 +105,7 @@ export function RollbackButton({
   rebuild?: boolean;
   size?: "sm" | "default";
 }) {
+  const t = useTranslations("app.rollback");
   const [open, setOpen] = React.useState(false);
 
   if (!can) {
@@ -113,7 +113,7 @@ export function RollbackButton({
       <CapabilityTip cap="rollback_apps">
         <Button variant="outline" size={size} disabled>
           <RotateCcwClock className="size-4" />
-          <CompactLabel>Rollback</CompactLabel>
+          <CompactLabel>{t("button")}</CompactLabel>
         </Button>
       </CapabilityTip>
     );
@@ -123,7 +123,7 @@ export function RollbackButton({
     <>
       <Button variant="outline" size={size} onClick={() => setOpen(true)}>
         <RotateCcwClock className="size-4" />
-        <CompactLabel>Rollback</CompactLabel>
+        <CompactLabel>{t("button")}</CompactLabel>
       </Button>
       <RollbackDialog
         open={open}
@@ -152,6 +152,7 @@ export function AppRollbackButton({
   slug: string;
   target: RollbackTarget;
 }) {
+  const t = useTranslations("app.rollback");
   const canRollback = useAppCan("rollback_apps");
   const canBackups = useAppCan("manage_backups");
 
@@ -171,19 +172,19 @@ export function AppRollbackButton({
   const label = (
     <>
       <RotateCcwClock className="size-4" />
-      <CompactLabel>Rollback</CompactLabel>
+      <CompactLabel>{t("button")}</CompactLabel>
     </>
   );
   if (!canBackups)
     return (
-      <DisabledTip content="No earlier build is kept on the server to go back to">
+      <DisabledTip content={t("nothingKept")}>
         <Button variant="outline" size="sm" disabled>
           {label}
         </Button>
       </DisabledTip>
     );
   return (
-    <SimpleTooltip content="No earlier build to go back to - restore this app from a backup instead">
+    <SimpleTooltip content={t("restoreInstead")}>
       <Button variant="outline" size="sm" asChild>
         <Link href={`/apps/${slug}/backups`}>{label}</Link>
       </Button>
@@ -201,6 +202,7 @@ export function AppRollbackMenuItem({
   target: RollbackTarget;
   onOpen: () => void;
 }) {
+  const t = useTranslations("app.rollback");
   const canRollback = useAppCan("rollback_apps");
   const canBackups = useAppCan("manage_backups");
   const icon = <RotateCcwClock className="size-4" />;
@@ -209,7 +211,7 @@ export function AppRollbackMenuItem({
     return (
       <DropdownMenuItem className="md:hidden" onSelect={onOpen}>
         {icon}
-        Rollback
+        {t("button")}
       </DropdownMenuItem>
     );
   if (!target && canBackups)
@@ -217,14 +219,14 @@ export function AppRollbackMenuItem({
       <DropdownMenuItem className="md:hidden" asChild>
         <Link href={`/apps/${slug}/backups`}>
           {icon}
-          Restore from a backup
+          {t("restore")}
         </Link>
       </DropdownMenuItem>
     );
   return (
     <DropdownMenuItem className="md:hidden" disabled>
       {icon}
-      Rollback
+      {t("button")}
     </DropdownMenuItem>
   );
 }

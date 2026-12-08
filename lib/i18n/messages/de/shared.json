@@ -273,5 +273,10 @@
   },
   "open": "{name} öffnen",
   "advancedSettings": "Erweiterte Einstellungen",
-  "actionsFor": "Aktionen für {name}"
+  "actionsFor": "Aktionen für {name}",
+  "unsavedGuard": {
+    "title": "Ungespeicherte Änderungen verwerfen?",
+    "description": "Du hast auf dieser Seite ungespeicherte Änderungen. Wenn du jetzt gehst, sind sie weg.",
+    "confirm": "Verwerfen und gehen"
+  }
 }

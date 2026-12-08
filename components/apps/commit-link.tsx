@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { BadgeAlert, BadgeCheck } from "lucide-react";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import type { CommitSignature } from "@/lib/types/deployment";
@@ -19,6 +20,7 @@ export function CommitLink({
   className?: string;
   length?: number;
 }) {
+  const t = useTranslations("deployments.commit");
   const short = (sha ?? "").slice(0, length);
   const badge = short && signature ? <SignatureBadge of={signature} /> : null;
   if (!url || !short) {
@@ -41,7 +43,7 @@ export function CommitLink({
       <code
         role="link"
         tabIndex={0}
-        title={`View commit ${short} on GitHub`}
+        title={t("view", { sha: short })}
         onClick={open}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") open(e);
@@ -59,9 +61,10 @@ export function CommitLink({
 }
 
 function SignatureBadge({ of }: { of: CommitSignature }) {
+  const t = useTranslations("deployments.commit");
   const verified = of === "verified";
   const Icon = verified ? BadgeCheck : BadgeAlert;
-  const label = verified ? "Verified commit" : "Unverified commit";
+  const label = verified ? t("verified") : t("unverified");
   return (
     <SimpleTooltip
       content={
@@ -70,7 +73,7 @@ function SignatureBadge({ of }: { of: CommitSignature }) {
         ) : (
           <>
             <p className="font-medium">{label}</p>
-            <p>GitHub could not verify its signature.</p>
+            <p>{t("unverifiedHint")}</p>
           </>
         )
       }

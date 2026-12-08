@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
@@ -56,6 +57,7 @@ export function AppOverviewSkeleton() {
 }
 
 export function DeploymentsSkeleton() {
+  const t = useTranslations("app.shortcuts");
   const slug = useSlug();
   return (
     <div aria-busy className="space-y-4">
@@ -64,7 +66,7 @@ export function DeploymentsSkeleton() {
         actions={
           <SettingsShortcut
             href={`/apps/${slug}/settings/deployments`}
-            label="Deployment settings"
+            label={t("deployments")}
           />
         }
         scopeAppId="loading"
@@ -94,6 +96,7 @@ export function DeploymentDetailSkeleton() {
 }
 
 export function DomainsSkeleton() {
+  const t = useTranslations("app.skeleton");
   return (
     <div aria-busy className="space-y-4">
       <DomainsIntro
@@ -101,7 +104,7 @@ export function DomainsSkeleton() {
           <Bone box>
             <Button size="sm" disabled>
               <Plus className="size-4" />
-              Add domain
+              {t("addDomain")}
             </Button>
           </Bone>
         }
@@ -132,6 +135,8 @@ export function EnvironmentSkeleton() {
 }
 
 export function PullRequestsSkeleton() {
+  const t = useTranslations("app.shortcuts");
+  const tp = useTranslations("deployments.previews");
   const slug = useSlug();
   const nav = useAppNav();
   // The layout already told the nav store whether this App can have previews at all.
@@ -146,13 +151,13 @@ export function PullRequestsSkeleton() {
           <>
             <SettingsShortcut
               href={`/apps/${slug}/settings/pull-requests`}
-              label="Pull request settings"
+              label={t("pullRequests")}
             />
             {github && canDeploy && (
               <Bone box>
                 <Button variant="outline" size="sm" disabled>
                   <Plus className="size-4" />
-                  New preview
+                  {tp("newPreview")}
                 </Button>
               </Bone>
             )}
@@ -171,6 +176,7 @@ export function PullRequestsSkeleton() {
 }
 
 export function MonitoringSkeleton() {
+  const t = useTranslations("app.shortcuts");
   const slug = useSlug();
   return (
     <div aria-busy className="space-y-5">
@@ -182,7 +188,7 @@ export function MonitoringSkeleton() {
             </Bone>
             <SettingsShortcut
               href={`/apps/${slug}/settings/resources`}
-              label="Resource limits"
+              label={t("resources")}
             />
           </div>
         }
@@ -203,11 +209,12 @@ export function ActivitySkeleton() {
 
 // Wrapped like the page wraps LiveLogs.
 export function LogsSkeleton() {
+  const t = useTranslations("overview.appCard");
   const slug = useSlug();
   return (
     <div aria-busy className="flex min-h-0 flex-1 flex-col">
       <ContainerLogsSkeleton
-        title={{ label: "App name", href: `/apps/${slug}` }}
+        title={{ label: t("nameLabel"), href: `/apps/${slug}` }}
       />
     </div>
   );

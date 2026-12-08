@@ -1,5 +1,7 @@
+import app from "./app.json";
 import auth from "./auth.json";
 import common from "./common.json";
+import deployments from "./deployments.json";
 import errors from "./errors.json";
 import newApp from "./new-app.json";
 import overview from "./overview.json";
@@ -10,8 +12,10 @@ import takeover from "./takeover.json";
 import teams from "./teams.json";
 
 const messages = {
+  app,
   auth,
   common,
+  deployments,
   errors,
   newApp,
   overview,

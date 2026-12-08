@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,6 +33,7 @@ export function VersionCombobox({
   id,
   className,
 }: VersionComboboxProps) {
+  const t = useTranslations("app.versions");
   const [open, setOpen] = React.useState(false);
   const [items, setItems] = React.useState<VersionItem[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -128,7 +130,7 @@ export function VersionCombobox({
         {loading && filtered.length === 0 && (
           <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin" />
-            Loading versions
+            {t("loading")}
           </div>
         )}
         {filtered.length > 0 && (

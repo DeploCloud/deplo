@@ -1,58 +1,42 @@
 import type { App } from "@/lib/types/app";
 import { usesPastedCompose } from "@/lib/utils";
 
-export type HintPart = string | { code: string };
-
+// A key under app.production.hint; `branch` or `image` fills its <code>.
 export interface ProductionHint {
   auto: boolean;
-  parts: HintPart[];
+  kind:
+    | "pastedCompose"
+    | "autoOffTags"
+    | "autoOffBranch"
+    | "tags"
+    | "watchPaths"
+    | "branch"
+    | "image"
+    | "upload";
+  branch?: string;
+  image?: string;
 }
 
 // The footer states what ships production, so it reads every switch a push goes through.
 export function productionHint(
   app: Pick<App, "source" | "repo" | "compose" | "dockerImage" | "autoDeploy">,
 ): ProductionHint | null {
-  if (usesPastedCompose(app))
-    return {
-      auto: false,
-      parts: ["Compose changes reach production on the next redeploy."],
-    };
+  if (usesPastedCompose(app)) return { auto: false, kind: "pastedCompose" };
   if (app.repo) {
-    const branch = { code: app.repo.branch };
+    const branch = app.repo.branch;
     const tags = app.repo.triggerType === "tag";
     if (!app.autoDeploy)
-      return {
-        auto: false,
-        parts: tags
-          ? ["Auto-deploy is off. New tags wait for a redeploy."]
-          : ["Auto-deploy is off. Pushes to ", branch, " wait for a redeploy."],
-      };
-    if (tags)
-      return { auto: true, parts: ["Every new tag deploys to production."] };
+      return tags
+        ? { auto: false, kind: "autoOffTags" }
+        : { auto: false, kind: "autoOffBranch", branch };
+    if (tags) return { auto: true, kind: "tags" };
     if (app.repo.watchPaths?.length)
-      return {
-        auto: true,
-        parts: [
-          "Pushes to ",
-          branch,
-          " that touch the watched paths deploy to production.",
-        ],
-      };
-    return {
-      auto: true,
-      parts: ["Every push to ", branch, " deploys to production."],
-    };
+      return { auto: true, kind: "watchPaths", branch };
+    return { auto: true, kind: "branch", branch };
   }
   if (app.source === "docker-image" && app.dockerImage)
-    return {
-      auto: false,
-      parts: ["Redeploy to pull the latest ", { code: app.dockerImage }, "."],
-    };
-  if (app.source === "upload")
-    return {
-      auto: false,
-      parts: ["Upload a new archive to update production."],
-    };
+    return { auto: false, kind: "image", image: app.dockerImage };
+  if (app.source === "upload") return { auto: false, kind: "upload" };
   return null;
 }
 
@@ -77,11 +61,17 @@ export interface RuntimeLike {
   containers: RuntimeContainerLike[];
 }
 
-// `dot` is a StatusDot status; `rank` puts what needs a look first.
+// `dot` is a StatusDot status; `rank` puts what needs a look first; `state` is a key under app.containers.state.
 export interface ContainerRow {
   key: string;
   label: string;
-  state: string;
+  state:
+    | "restarting"
+    | "stopped"
+    | "unhealthy"
+    | "starting"
+    | "running"
+    | "notCreated";
   dot: "running" | "restarting" | "unhealthy" | "stopped";
   rank: number;
   restarts: number;
@@ -100,20 +90,20 @@ function rowFor(c: RuntimeContainerLike): ContainerRow {
     container: c.name,
   };
   if (c.state === "restarting")
-    return { ...base, state: "Restarting", dot: "restarting", rank: 0 };
-  if (!c.running) return { ...base, state: "Stopped", dot: "stopped", rank: 1 };
+    return { ...base, state: "restarting", dot: "restarting", rank: 0 };
+  if (!c.running) return { ...base, state: "stopped", dot: "stopped", rank: 1 };
   if (c.health === "unhealthy")
-    return { ...base, state: "Unhealthy", dot: "unhealthy", rank: 0 };
+    return { ...base, state: "unhealthy", dot: "unhealthy", rank: 0 };
   if (c.health === "starting")
-    return { ...base, state: "Starting", dot: "unhealthy", rank: 0 };
-  return { ...base, state: "Running", dot: "running", rank: 2 };
+    return { ...base, state: "starting", dot: "unhealthy", rank: 0 };
+  return { ...base, state: "running", dot: "running", rank: 2 };
 }
 
 export function containerRows(runtime: RuntimeLike): ContainerRow[] {
   const missing: ContainerRow[] = runtime.missing.map((service) => ({
     key: `missing:${service}`,
     label: service,
-    state: "Not created",
+    state: "notCreated",
     dot: "stopped",
     rank: 1,
     restarts: 0,
@@ -126,16 +116,22 @@ export function containerRows(runtime: RuntimeLike): ContainerRow[] {
   );
 }
 
+// `text` is a key under app.containers.summary, read with `running` and `total`.
 export function containersSummary(runtime: RuntimeLike): {
   dot: "running" | "unhealthy" | "stopped";
-  text: string;
+  text: "unreachable" | "none" | "stopped" | "running" | "partial";
+  running: number;
+  total: number;
 } {
-  if (runtime.unreachable) return { dot: "stopped", text: "Unreachable" };
   const total = runtime.total + runtime.missing.length;
-  if (total === 0) return { dot: "stopped", text: "None" };
-  if (runtime.running === 0) return { dot: "stopped", text: "Stopped" };
+  const counts = { running: runtime.running, total };
+  if (runtime.unreachable)
+    return { dot: "stopped", text: "unreachable", ...counts };
+  if (total === 0) return { dot: "stopped", text: "none", ...counts };
+  if (runtime.running === 0)
+    return { dot: "stopped", text: "stopped", ...counts };
   const rows = containerRows(runtime);
   if (rows.every((r) => r.dot === "running"))
-    return { dot: "running", text: `${total} running` };
-  return { dot: "unhealthy", text: `${runtime.running} of ${total} running` };
+    return { dot: "running", text: "running", ...counts };
+  return { dot: "unhealthy", text: "partial", ...counts };
 }

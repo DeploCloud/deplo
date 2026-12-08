@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   ChevronDown,
   CornerDownRight,
@@ -109,6 +110,7 @@ export function MountRow({
   onKindChange: (kind: VolumeKind) => void;
   onRemove: () => void;
 }) {
+  const t = useTranslations("app.volumes");
   const kind = kindOf(mount);
   const meta = metaOf(mount);
   const Icon = KIND_ICON[kind];
@@ -148,7 +150,7 @@ export function MountRow({
           type="button"
           onClick={onToggle}
           aria-expanded={expanded}
-          aria-label={`Edit this ${meta.label}`}
+          aria-label={t("edit", { kind: meta.label })}
           className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
         >
           <Badge variant={meta.chip} className="shrink-0 gap-1.5">
@@ -160,12 +162,14 @@ export function MountRow({
             {mount.origin && (
               <Badge variant="muted">
                 {mount.origin === "image"
-                  ? "Declared by the image"
-                  : "Unnamed in the compose file"}
+                  ? t("fromImage")
+                  : t("unnamedInCompose")}
               </Badge>
             )}
-            {mount.readOnly && <Badge variant="muted">Read-only</Badge>}
-            {blockedBind && <Badge variant="warning">Needs permission</Badge>}
+            {mount.readOnly && <Badge variant="muted">{t("readOnly")}</Badge>}
+            {blockedBind && (
+              <Badge variant="warning">{t("needsPermission")}</Badge>
+            )}
             <ChevronDown
               className={cn(
                 "size-4 text-muted-foreground transition-transform",
@@ -174,15 +178,12 @@ export function MountRow({
             />
           </span>
         </button>
-        <SimpleTooltip
-          content="Stop mounting this. The data itself is never deleted."
-          side="left"
-        >
+        <SimpleTooltip content={t("removeTip")} side="left">
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Remove this storage"
+            aria-label={t("remove")}
             className="shrink-0 text-muted-foreground"
             onClick={onRemove}
           >
@@ -210,7 +211,7 @@ export function MountRow({
               }
               docs="storage.overview"
             >
-              Where should this data live?
+              {t("where")}
             </FieldLabel>
             <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
               {VOLUME_KIND_ORDER.map((k) => (
@@ -229,10 +230,7 @@ export function MountRow({
             {blockedBind && (
               <p className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-wash-strong px-3 py-2 text-xs text-warning sm:col-span-2">
                 <ShieldAlert className="mt-px size-3.5 shrink-0" />
-                Your account can&apos;t save a Bind. An admin turns it on with
-                &quot;Bind server folders&quot; in Settings → Users. Volume and
-                File need no extra permission.{" "}
-                <DocsLink topic="hostAccess.grant" />
+                {t("bindBlocked")} <DocsLink topic="hostAccess.grant" />
               </p>
             )}
             <Field
@@ -247,16 +245,16 @@ export function MountRow({
               invalid={problem?.field === "source"}
             />
             <Field
-              label="Path inside the app"
+              label={t("path.label")}
               optional={derived !== ""}
               info={
                 containerWorkdir
                   ? kind === "app"
-                    ? `Where the file appears inside the app. Empty puts it in ${containerWorkdir}, the folder your code runs in.`
-                    : `Where the app finds this storage. Empty puts it in ${containerWorkdir}, the folder your code runs in.`
+                    ? t("path.fileWorkdir", { workdir: containerWorkdir })
+                    : t("path.storageWorkdir", { workdir: containerWorkdir })
                   : kind === "app"
-                    ? "Where the file appears inside the app, file name included, like /etc/nginx/nginx.conf."
-                    : "Where the app finds this storage, as an absolute path like /data."
+                    ? t("path.file")
+                    : t("path.storage")
               }
               docs="storage.mountPath"
               value={mount.mountPath}
@@ -289,10 +287,10 @@ export function MountRow({
               <div className="space-y-1.5 sm:col-span-2">
                 <FieldLabel
                   className="text-xs"
-                  info="This app runs several services from its compose file. Only the service you pick can see this data - the other services are untouched."
+                  info={t("service.info")}
                   docs="storage.container"
                 >
-                  Which service uses this data?
+                  {t("service.label")}
                 </FieldLabel>
                 <Select
                   value={(mount.service ?? "") || SERVICE_AUTO}
@@ -306,8 +304,10 @@ export function MountRow({
                   <SelectContent>
                     <SelectItem value={SERVICE_AUTO}>
                       {defaultComposeService
-                        ? `Automatic - ${defaultComposeService}`
-                        : "Automatic - the main service"}
+                        ? t("service.automaticNamed", {
+                            service: defaultComposeService,
+                          })
+                        : t("service.automatic")}
                     </SelectItem>
                     {composeServices.map((s) => (
                       <SelectItem key={s} value={s} className="font-mono">
@@ -323,10 +323,10 @@ export function MountRow({
               <div className="space-y-1.5 sm:col-span-2">
                 <FieldLabel
                   className="text-xs"
-                  info="When something else mounts a disk or a folder inside this one, this app never notices it by default."
+                  info={t("propagation.info")}
                   docs="storage.overview"
                 >
-                  What if something is mounted inside this folder?
+                  {t("propagation.label")}
                 </FieldLabel>
                 <Select
                   value={mount.propagation ?? PROPAGATION_NONE}
@@ -344,14 +344,13 @@ export function MountRow({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={PROPAGATION_NONE}>
-                      Only what is already there (rprivate)
+                      {t("propagation.rprivate")}
                     </SelectItem>
                     <SelectItem value="rslave">
-                      Keep up with the server (rslave)
+                      {t("propagation.rslave")}
                     </SelectItem>
                     <SelectItem value="rshared">
-                      Keep up, and let the server see this app&apos;s own
-                      (rshared)
+                      {t("propagation.rshared")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -362,10 +361,10 @@ export function MountRow({
               <FieldLabel
                 htmlFor={readOnlyId}
                 className="cursor-pointer text-xs font-normal"
-                info="The app can read this data but never write to it. Handy for a config file you want to stay exactly as you wrote it."
+                info={t("readOnlyInfo")}
                 docs="storage.overview"
               >
-                Let the app read but not change it (ro)
+                {t("readOnlyLabel")}
               </FieldLabel>
               <Switch
                 id={readOnlyId}
@@ -394,13 +393,8 @@ export function MountRow({
                       {target}
                     </code>
                     <CopyButton value={target} />
-                    {!mount.name.trim() && (
-                      <span>(name taken from the path)</span>
-                    )}
-                    <InfoTip
-                      content="The name Deplo gives this storage on the server. It belongs to this app alone, and rides its backups."
-                      docs="storage.source"
-                    />
+                    {!mount.name.trim() && <span>{t("nameFromPath")}</span>}
+                    <InfoTip content={t("nameInfo")} docs="storage.source" />
                   </p>
                 )}
               </>

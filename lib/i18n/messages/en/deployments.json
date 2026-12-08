@@ -1,0 +1,285 @@
+{
+  "history": {
+    "title": "Deployment history",
+    "inProgress": "{count} in progress"
+  },
+  "tags": {
+    "pullRequestTip": "Built for pull request #{number}",
+    "rollbackTip": "This deployment put the app back on an earlier build",
+    "rollback": "Rollback",
+    "redeployTip": "Built again from the same commit",
+    "redeploy": "Redeploy"
+  },
+  "previews": {
+    "needGithub": {
+      "title": "Pull request previews need a GitHub repository",
+      "description": "This app does not deploy from a connected GitHub repository, so {brand} never receives its pull requests.",
+      "action": "Deploy source settings"
+    },
+    "off": {
+      "title": "Pull request previews are off for this app",
+      "description": "Turn them on and every open pull request gets its own deploy with its own URL.",
+      "action": "Deployment settings"
+    },
+    "newPreview": "New preview",
+    "building": "Building the preview",
+    "dialog": {
+      "title": "Deploy a pull request",
+      "description": "Pick an open pull request and {brand} builds it a preview with its own URL.",
+      "search": "Search open pull requests",
+      "none": "No open pull requests on this repository",
+      "noMatch": "Nothing matches that search",
+      "to": "to",
+      "draft": "Draft",
+      "fork": "Fork",
+      "otherBase": "not the branch this app tracks",
+      "deploy": "Deploy"
+    },
+    "redeploy": "Redeploy preview",
+    "needsApproval": "Needs approval",
+    "evicted": "At the limit of {max} previews, this was the least recently touched. Redeploy brings it back on the same address.",
+    "offline": "Offline: its server stopped",
+    "review": "Review and deploy",
+    "open": "Open preview",
+    "buildLogs": "Build logs",
+    "fork": "fork",
+    "offlineHint": "Redeploy to run it on another server",
+    "evictedHint": "Redeploy to bring this address back",
+    "notDeployed": "Not deployed",
+    "approve": {
+      "title": "Deploy this fork's code?",
+      "description": "Pull request #{number} comes from <strong>{repo}</strong>, a repository you don't control.",
+      "aFork": "a fork",
+      "consequence": "Approving runs that code on your server, and new commits deploy automatically. Secret variables are never given to a fork preview.",
+      "confirm": "Approve and deploy"
+    },
+    "openTip": "Open this preview in a new tab",
+    "logsTip": "Open the build logs for this preview",
+    "redeployStarted": "Redeploy started",
+    "openPullRequest": "Open pull request",
+    "destroyed": "Preview destroyed",
+    "destroy": "Destroy preview",
+    "atLimit": "At the limit of {max} live previews. The next pull request still gets one: the least recently touched preview is stopped to make room.",
+    "columns": {
+      "pr": "Pull request",
+      "status": "Status",
+      "preview": "Preview",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "skeletonTitle": "#12 Pull request title",
+    "intro": {
+      "title": "Pull request previews",
+      "description": "Every open pull request against <branch></branch> gets its own deploy and its own URL."
+    }
+  },
+  "commit": {
+    "view": "View commit {sha} on GitHub",
+    "verified": "Verified commit",
+    "unverified": "Unverified commit",
+    "unverifiedHint": "GitHub could not verify its signature.",
+    "readMore": "Read more",
+    "messageTitle": "Commit message",
+    "messageOf": "The full message of commit {sha}.",
+    "messageOfBuild": "The full commit message for this build."
+  },
+  "cover": {
+    "retaken": "Screenshot retaken",
+    "alt": "Screenshot of {site}",
+    "retake": "Retake screenshot"
+  },
+  "phases": {
+    "label": "Build phases",
+    "tip": "{label} · {time} · started {clock}",
+    "initialize": "Initialize",
+    "clone": "Clone",
+    "extract": "Extract",
+    "pull": "Pull",
+    "prepare": "Prepare",
+    "build": "Build",
+    "deploy": "Deploy"
+  },
+  "buildLog": {
+    "stopped": "Build stopped",
+    "alreadyFinished": "This build already finished",
+    "lines": "{count, plural, one {# line} other {# lines}}",
+    "live": "Live",
+    "stop": "Stop build",
+    "copy": "Copy logs",
+    "queue": {
+      "title": "This deployment is queued",
+      "noPosition": "Waiting for a free build slot on its server.",
+      "next": "Next in line. The build starts as soon as a slot frees up.",
+      "ahead": "{count, plural, one {It starts once the build ahead of it finishes.} other {It starts once the # builds ahead of it finish.}}",
+      "position": "#{position} in queue"
+    },
+    "waiting": {
+      "title": "Waiting for GitHub",
+      "reason": "GitHub is holding this deployment up.",
+      "line": "{reason} This deployment starts by itself.",
+      "startsIn": "Starts in {time}",
+      "starting": "Starting"
+    }
+  },
+  "details": {
+    "title": "Deployment details",
+    "visit": "Visit",
+    "created": "Created",
+    "status": "Status",
+    "whatToDo": "What to do",
+    "duration": "Duration",
+    "environment": "Environment",
+    "production": "Production",
+    "preview": "Preview",
+    "domains": "Domains",
+    "source": "Source",
+    "back": "Back to deployments",
+    "framework": "Framework",
+    "builtWith": "Built with",
+    "runsOn": "Runs on",
+    "builtOn": "Built on",
+    "domainCount": "{count, plural, one {# domain} other {# domains}}",
+    "needAttention": "{count, plural, one {# needs attention} other {# need attention}}",
+    "manage": "Manage",
+    "skeletonCreated": "Someone 2d ago",
+    "skeletonCommit": "a1b2c3d Commit message of the build",
+    "domainHint": {
+      "pending": "This domain doesn’t resolve yet.",
+      "misconfigured": "This domain’s DNS doesn’t point here."
+    },
+    "metaTitle": "Deployment"
+  },
+  "shortcuts": {
+    "logs": {
+      "title": "Runtime logs",
+      "line": "See what the app prints while it runs"
+    },
+    "monitoring": {
+      "title": "Monitoring",
+      "line": "Live CPU and memory use"
+    },
+    "console": {
+      "title": "Console",
+      "line": "Run a command inside the live app"
+    },
+    "environment": {
+      "title": "Environment variables",
+      "line": "The values this app runs with"
+    }
+  },
+  "sections": {
+    "buildLogs": "Build logs",
+    "showIssues": "Show warnings and errors",
+    "summary": "Deployment summary",
+    "domains": "Domains"
+  },
+  "recent": {
+    "title": "Deployments",
+    "seeAll": "See all",
+    "current": "Current",
+    "skeletonCommit": "Commit message of the build"
+  },
+  "empty": {
+    "title": "No deployments yet",
+    "app": "Deploy this app and every build lands here, with its logs.",
+    "team": "Once you deploy an app, every build will show up here."
+  },
+  "actions": {
+    "redeployStarted": "Redeploy started",
+    "buildStopped": "Build stopped",
+    "canceled": "Deployment canceled",
+    "alreadyFinished": "This deployment already finished",
+    "openTip": "Open this deployment - build logs & details",
+    "open": "Open deployment",
+    "visitTip": "Open the live app in a new tab",
+    "visit": "Visit live app",
+    "menu": "Deployment actions",
+    "redeploy": "Redeploy",
+    "rollback": "Rollback",
+    "openPullRequest": "Open pull request",
+    "stopBuild": "Stop build",
+    "cancel": "Cancel deploy",
+    "delete": "Delete",
+    "deleteTitle": "Delete this deployment?",
+    "deleteDescription": "This removes the deployment and its build logs. The running app is unaffected, but this can't be undone.",
+    "deleteConfirm": "Delete deployment",
+    "deleted": "Deployment deleted"
+  },
+  "filters": {
+    "search": "Search deployments",
+    "server": "Server",
+    "app": "App",
+    "status": "Status",
+    "created": "Created",
+    "sort": "Sort by created date",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "dates": {
+      "last24h": "Last 24 hours",
+      "last7d": "Last 7 days",
+      "last30d": "Last 30 days",
+      "older": "More than 30 days ago"
+    },
+    "scope": {
+      "or": "or",
+      "apps": "{count, plural, one {app} other {apps}} {names}",
+      "servers": "{count, plural, one {server} other {servers}} {names}",
+      "appsOnServers": "{apps} on {servers}",
+      "thisApp": "this app",
+      "allApps": "all your apps",
+      "matching": "matching \"{query}\"",
+      "qualified": "{who} ({qualifiers})"
+    }
+  },
+  "table": {
+    "deleted": "{count, plural, one {Deleted # deployment} other {Deleted # deployments}}",
+    "stopped": "{count, plural, one {Stopped # build} other {Stopped # builds}}",
+    "stopAll": "Stop all builds",
+    "moreActions": "More actions",
+    "deleteFinished": "Delete all finished",
+    "selectNone": "No finished deployments to select",
+    "deselectAll": "Deselect all",
+    "selectFinished": "Select all finished deployments",
+    "selectAll": "Select all deployments",
+    "columns": {
+      "deployment": "Deployment",
+      "app": "App",
+      "server": "Server",
+      "status": "Status",
+      "branch": "Branch",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "noMatch": "No deployments match the filters.",
+    "empty": "No deployments.",
+    "showing": "Showing {shown} of {total}",
+    "loadingMore": "Loading more",
+    "loadMore": "Load more",
+    "deleteSelected": "{count, plural, one {Delete # deployment} other {Delete # deployments}}",
+    "clear": "Clear",
+    "deleteSelectedTitle": "{count, plural, one {Delete # deployment?} other {Delete # deployments?}}",
+    "deleteSelectedDescription": "The selected deployments and their build logs are removed.",
+    "consequence": "Running apps are unaffected, but this can't be undone.",
+    "delete": "Delete",
+    "deleteAllTitle": "{count, plural, one {Delete # finished deployment?} other {Delete # finished deployments?}}",
+    "deleteAllDescription": "Every finished deployment for <strong>{scope}</strong> is removed, with its build logs. In-progress builds are left.",
+    "deleteAll": "Delete all",
+    "stopAllTitle": "{count, plural, one {Stop # running build?} other {Stop # running builds?}}",
+    "stopAllDescription": "Every queued or building deployment for <strong>{scope}</strong> is canceled.",
+    "stopAllConsequence": "A build already running on its host may finish in the background, but its result won't be deployed."
+  },
+  "row": {
+    "migrating": "This app is still being brought over by a migration",
+    "cancelFirst": "Cancel this build before it can be deleted",
+    "select": "Select for deletion",
+    "selectLabel": "Select deployment {sha}",
+    "openLogs": "Open this deployment's build logs",
+    "builtOn": "Built on {server}, then released here",
+    "builtHere": "Built and released on {server}",
+    "by": "by"
+  },
+  "page": {
+    "title": "Deployments",
+    "description": "Every deployment across all of your apps and servers, newest first."
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { FileText, Loader2 } from "lucide-react";
 import {
@@ -27,6 +28,7 @@ const TextEditor = dynamic(
 );
 
 export function FullComposeDialog({ appId }: { appId: string }) {
+  const t = useTranslations("app.fullCompose");
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [yaml, setYaml] = React.useState<string | null>(null);
@@ -45,7 +47,7 @@ export function FullComposeDialog({ appId }: { appId: string }) {
         if (res.ok) setYaml(res.data ?? null);
         else setError(res.error);
       })
-      .catch(() => setError("Could not render the compose stack"))
+      .catch(() => setError(t("failed")))
       .finally(() => setLoading(false));
   }
 
@@ -54,15 +56,16 @@ export function FullComposeDialog({ appId }: { appId: string }) {
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm">
           <FileText className="size-4" />
-          View full compose
+          {t("open")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Full compose</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Your compose with routing, network and mount paths folded in.{" "}
-            <strong>Read-only</strong>, regenerated on every deploy.{" "}
+            {t.rich("description", {
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="compose.differences" />
           </DialogDescription>
         </DialogHeader>
@@ -70,7 +73,7 @@ export function FullComposeDialog({ appId }: { appId: string }) {
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            Rendering…
+            {t("rendering")}
           </div>
         ) : error ? (
           <p className="py-8 text-center text-sm text-destructive">{error}</p>
@@ -87,7 +90,7 @@ export function FullComposeDialog({ appId }: { appId: string }) {
           </div>
         ) : (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Nothing to show yet - deploy this app once to generate its stack.
+            {t("empty")}
           </p>
         )}
       </DialogContent>

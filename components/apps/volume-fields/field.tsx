@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
 import type { DocsTopic } from "@/lib/docs";
@@ -27,6 +28,7 @@ export function Field({
   prefix?: string;
   invalid?: boolean;
 }) {
+  const t = useTranslations("app.volumes");
   const id = React.useId();
   return (
     <div className="space-y-1.5">
@@ -34,7 +36,7 @@ export function Field({
         {label}
         {optional && (
           <span className="text-xs font-normal text-muted-foreground">
-            (optional)
+            {t("optional")}
           </span>
         )}
       </FieldLabel>

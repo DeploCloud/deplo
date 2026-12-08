@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +19,7 @@ export function CommitMessage({
   message: string;
   sha?: string;
 }) {
+  const t = useTranslations("deployments.commit");
   const ref = React.useRef<HTMLParagraphElement>(null);
   const [clamped, setClamped] = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -48,18 +50,18 @@ export function CommitMessage({
           className="h-auto p-0 text-xs"
           onClick={() => setOpen(true)}
         >
-          Read more
+          {t("readMore")}
         </Button>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Commit message</DialogTitle>
+            <DialogTitle>{t("messageTitle")}</DialogTitle>
             <DialogDescription>
               {sha
-                ? `The full message of commit ${sha.slice(0, 7)}.`
-                : "The full commit message for this build."}
+                ? t("messageOf", { sha: sha.slice(0, 7) })
+                : t("messageOfBuild")}
             </DialogDescription>
           </DialogHeader>
           <div className="relative">

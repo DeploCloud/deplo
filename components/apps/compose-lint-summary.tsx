@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { CircleX, TriangleAlert, Info, CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
@@ -13,16 +14,14 @@ const META: Record<
   {
     icon: React.ComponentType<{ className?: string }>;
     tone: string;
-    label: string;
   }
 > = {
-  error: { icon: CircleX, tone: "text-destructive", label: "error" },
+  error: { icon: CircleX, tone: "text-destructive" },
   warning: {
     icon: TriangleAlert,
     tone: "text-[var(--warning,#d97706)]",
-    label: "warning",
   },
-  info: { icon: Info, tone: "text-muted-foreground", label: "hint" },
+  info: { icon: Info, tone: "text-muted-foreground" },
 };
 
 export function ComposeLintSummary({
@@ -30,6 +29,7 @@ export function ComposeLintSummary({
 }: {
   diagnostics: LintDiagnostic[];
 }) {
+  const t = useTranslations("app.composeLint");
   const counts = React.useMemo(() => {
     const c: Record<LintSeverity, number> = { error: 0, warning: 0, info: 0 };
     for (const d of diagnostics) c[d.severity]++;
@@ -40,7 +40,7 @@ export function ComposeLintSummary({
     return (
       <div className="flex items-center gap-1.5 text-xs text-[var(--success)]">
         <CircleCheck className="size-3.5" />
-        No problems detected.
+        {t("none")}
       </div>
     );
   }
@@ -55,8 +55,7 @@ export function ComposeLintSummary({
               className={cn("flex items-center gap-1", META[sev].tone)}
             >
               {React.createElement(META[sev].icon, { className: "size-3.5" })}
-              {counts[sev]} {META[sev].label}
-              {counts[sev] > 1 ? "s" : ""}
+              {t(sev, { count: counts[sev] })}
             </span>
           ) : null,
         )}
@@ -74,7 +73,7 @@ export function ComposeLintSummary({
               />
               <span>
                 <span className="font-mono text-[10px] text-muted-foreground/70">
-                  L{d.line}
+                  {t("line", { line: d.line })}
                 </span>{" "}
                 <span className="whitespace-pre-wrap">{d.message}</span>
               </span>

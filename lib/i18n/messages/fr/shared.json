@@ -273,5 +273,10 @@
   },
   "open": "Ouvrir {name}",
   "advancedSettings": "Paramètres avancés",
-  "actionsFor": "Actions pour {name}"
+  "actionsFor": "Actions pour {name}",
+  "unsavedGuard": {
+    "title": "Abandonner les modifications non enregistrées ?",
+    "description": "Vous avez des modifications non enregistrées sur cette page. Si vous partez maintenant, elles seront perdues.",
+    "confirm": "Abandonner et quitter"
+  }
 }

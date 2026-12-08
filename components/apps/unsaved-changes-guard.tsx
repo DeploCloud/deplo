@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import {
   Dialog,
@@ -14,10 +15,10 @@ import { Button } from "@/components/ui/button";
 
 export function UnsavedChangesGuard({
   when,
-  title = "Discard unsaved changes?",
-  description = "You have unsaved changes on this page. If you leave now they'll be lost.",
-  confirmLabel = "Discard & leave",
-  cancelLabel = "Keep editing",
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
   onBlocked,
 }: {
   when: boolean;
@@ -27,6 +28,8 @@ export function UnsavedChangesGuard({
   confirmLabel?: string;
   cancelLabel?: string;
 }) {
+  const t = useTranslations("shared.unsavedGuard");
+  const tp = useTranslations("common.discardPrompt");
   const router = useRouter();
   const [pendingHref, setHref] = React.useState<string | null>(null);
   const blockedRef = React.useRef(onBlocked);
@@ -90,12 +93,14 @@ export function UnsavedChangesGuard({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{title ?? t("title")}</DialogTitle>
+          <DialogDescription>
+            {description ?? t("description")}
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => setPendingHref(null)}>
-            {cancelLabel}
+            {cancelLabel ?? tp("keepEditing")}
           </Button>
           <Button
             variant="destructive"
@@ -105,7 +110,7 @@ export function UnsavedChangesGuard({
               if (href) router.push(href);
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? t("confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

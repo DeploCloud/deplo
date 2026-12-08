@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/result";
@@ -29,6 +30,7 @@ export function ExecTerminal({
   ) => Promise<ActionResult<{ output: string; detach?: boolean }>>;
   onControls?: (controls: ConsoleControls) => void;
 }) {
+  const t = useTranslations("app.console");
   const term = React.useRef<XtermApi | null>(null);
   const editor = React.useRef<LineEditor | null>(null);
   const busy = React.useRef(false);
@@ -110,7 +112,7 @@ export function ExecTerminal({
     }
     if (out.output) writeOutput(toCrlf(out.output));
     if (out.detach) {
-      writeOutput(CYAN("Session closed."));
+      writeOutput(CYAN(t("sessionClosed")));
       open.current = false;
       setClosed(true);
       return;
@@ -147,7 +149,7 @@ export function ExecTerminal({
       {closed ? (
         <div className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2">
           <span className="text-[11px] text-muted-foreground">
-            The exec session was closed.
+            {t("execClosed")}
           </span>
           <Button
             size="sm"
@@ -156,7 +158,7 @@ export function ExecTerminal({
             className="ml-auto"
           >
             <RotateCcw className="size-4" />
-            New session
+            {t("newSession")}
           </Button>
         </div>
       ) : null}

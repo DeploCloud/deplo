@@ -1,4 +1,5 @@
 import { GitPullRequest, RotateCcwClock, RotateCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 
@@ -33,11 +34,12 @@ export function DeploymentTags({
   rollbackOf?: string | null;
   redeploy?: boolean;
 }) {
+  const t = useTranslations("deployments.tags");
   return (
     <>
       {prNumber ? (
         <Tag
-          tip={`Built for pull request #${prNumber}`}
+          tip={t("pullRequestTip", { number: prNumber })}
           icon={<GitPullRequest className="size-3" />}
         >
           {prNumber}
@@ -45,18 +47,15 @@ export function DeploymentTags({
       ) : null}
       {rollbackOf ? (
         <Tag
-          tip="This deployment put the app back on an earlier build"
+          tip={t("rollbackTip")}
           icon={<RotateCcwClock className="size-3" />}
         >
-          Rollback
+          {t("rollback")}
         </Tag>
       ) : null}
       {redeploy ? (
-        <Tag
-          tip="Built again from the same commit"
-          icon={<RotateCw className="size-3" />}
-        >
-          Redeploy
+        <Tag tip={t("redeployTip")} icon={<RotateCw className="size-3" />}>
+          {t("redeploy")}
         </Tag>
       ) : null}
     </>

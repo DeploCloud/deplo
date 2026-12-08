@@ -57,16 +57,16 @@ test("appTypeLabel names the App kind, tracking usesComposeStack", () => {
     repo: null,
     dockerImage: null,
   };
-  assert.equal(appTypeLabel(base), "Application");
-  assert.equal(appTypeLabel({ ...base, source: "git" }), "Application");
+  assert.equal(appTypeLabel(base), "application");
+  assert.equal(appTypeLabel({ ...base, source: "git" }), "application");
   assert.equal(
     appTypeLabel({ ...base, source: "docker-image", dockerImage: "nginx" }),
-    "Application",
+    "application",
   );
   // An upload or a repository whose last deploy ran its own compose file is a stack.
   assert.equal(
     appTypeLabel({ ...base, source: "upload", compose: "services: {}" }),
-    "Compose app",
+    "composeApp",
   );
   assert.equal(
     appTypeLabel({
@@ -75,12 +75,12 @@ test("appTypeLabel names the App kind, tracking usesComposeStack", () => {
       repo: {},
       compose: "services: {}",
     }),
-    "Compose app",
+    "composeApp",
   );
-  assert.equal(appTypeLabel({ ...base, source: "compose" }), "Compose app");
+  assert.equal(appTypeLabel({ ...base, source: "compose" }), "composeApp");
   assert.equal(
     appTypeLabel({ ...base, source: "git", compose: "services: {}" }),
-    "Compose app",
+    "composeApp",
   );
 });
 

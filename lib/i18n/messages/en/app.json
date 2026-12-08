@@ -1,0 +1,364 @@
+{
+  "monitoring": {
+    "title": "Monitoring",
+    "description": "Real-time CPU, memory, disk and network for this app."
+  },
+  "activity": {
+    "title": "Activity",
+    "description": "Everything that happened to this app, newest first."
+  },
+  "missingValues": {
+    "title": "{count, plural, one {# variable still needs a value} other {# variables still need a value}}",
+    "description": "The app's .env.example lists them. It may not start without them.",
+    "fill": "Fill them in"
+  },
+  "pendingChanges": {
+    "title": "Changes not deployed yet",
+    "deploy": "Deploy the app to apply them.",
+    "nextDeploy": "They apply on this app's next deploy."
+  },
+  "header": {
+    "loading": "Loading app"
+  },
+  "capability": {
+    "needs": "Needs the “{permission}” permission",
+    "readOnly": "Read only. Needs the “{permission}” permission."
+  },
+  "composeLint": {
+    "none": "No problems detected.",
+    "error": "{count, plural, one {# error} other {# errors}}",
+    "warning": "{count, plural, one {# warning} other {# warnings}}",
+    "info": "{count, plural, one {# hint} other {# hints}}",
+    "line": "L{line}"
+  },
+  "logs": {
+    "art": "An empty log pane filling with lines of output, one after another",
+    "failure": {
+      "unreachable": "This server is offline. Check that the machine is on and connected to the internet.",
+      "notFound": "That part of the app no longer exists on its server.",
+      "denied": "That log does not belong to this app.",
+      "forbidden": "You no longer have access to these logs.",
+      "failed": "The log stream failed."
+    },
+    "stream": {
+      "connecting": "connecting",
+      "live": "streaming",
+      "reattaching": "reattaching",
+      "ended": "ended",
+      "error": "failed"
+    },
+    "pause": "Pause auto-scroll",
+    "resume": "Resume auto-scroll",
+    "clear": "Clear",
+    "reconnect": "Reconnect",
+    "connecting": "Connecting to the log stream",
+    "reattaching": "The app stopped - waiting for it to start again, then picking the stream back up.",
+    "noOutput": "No output yet - new log lines will appear here as the app writes them.",
+    "couldNotOpen": "The log stream could not be opened. The app may be gone, or its server unreachable. Use Reconnect to try again.",
+    "appTag": "app"
+  },
+  "fullCompose": {
+    "failed": "Could not render the compose stack",
+    "open": "View full compose",
+    "title": "Full compose",
+    "description": "Your compose with routing, network and mount paths folded in. <strong>Read-only</strong>, regenerated on every deploy.",
+    "rendering": "Rendering…",
+    "empty": "Nothing to show yet - deploy this app once to generate its stack."
+  },
+  "rollback": {
+    "title": "Roll back to this deployment?",
+    "rebuild": "This build is no longer on the server, so commit <commit></commit> is <strong>rebuilt first - this takes a few minutes</strong>. Only the code goes back.",
+    "instant": "The app goes back to the image this deployment built<commit></commit>. <strong>Only the code goes back</strong>, and nothing is rebuilt.",
+    "button": "Rollback",
+    "started": "Rollback started",
+    "nothingKept": "No earlier build is kept on the server to go back to",
+    "restoreInstead": "No earlier build to go back to - restore this app from a backup instead",
+    "restore": "Restore from a backup"
+  },
+  "redeploy": {
+    "deploy": "Deploy",
+    "redeploy": "Redeploy",
+    "deployStarted": "Deploy started",
+    "redeployStarted": "Redeploy started",
+    "deployTip": "Build and start this app for the first time",
+    "redeployTip": "Deploy the latest version of this app again",
+    "deploying": "Deploying",
+    "redeploying": "Redeploying"
+  },
+  "versions": {
+    "loading": "Loading versions"
+  },
+  "console": {
+    "sessionClosed": "Session closed.",
+    "execClosed": "The exec session was closed.",
+    "newSession": "New session",
+    "attach": {
+      "noStdin": "This container was started without stdin open, so it won't read input - attach is streaming its live output only. Use the shell to run commands.",
+      "failed": "Couldn't attach to this container.",
+      "detached": "Detached from the container.",
+      "reattach": "Reattach"
+    },
+    "connectingTitle": "Connecting to the console",
+    "connectingDescription": "The app just started, attaching now.",
+    "notRunningTitle": "App is not running",
+    "notRunningDescription": "Deploy this app, then come back to open a console in it."
+  },
+  "image": {
+    "searchingTags": "Searching tags",
+    "searchingRegistry": "Searching registry",
+    "noTags": "No matching tags found.",
+    "noMatches": "No matches on Docker Hub. For other registries, type the full image (e.g. ghcr.io/owner/app) then add a “:” for tags.",
+    "official": "official"
+  },
+  "containers": {
+    "title": "Containers",
+    "liveFrom": "Live from {server}.",
+    "liveFromAppServer": "Live from the app's server.",
+    "unreachable": "Can't reach {server} right now.",
+    "unreachableServer": "Can't reach the server right now.",
+    "empty": "This app has no containers yet.",
+    "hasDomain": "Has a domain",
+    "stateUp": "{state} · up {time}",
+    "restarts": "{count, plural, one {# restart} other {# restarts}}",
+    "logs": "Logs",
+    "state": {
+      "restarting": "Restarting",
+      "stopped": "Stopped",
+      "unhealthy": "Unhealthy",
+      "starting": "Starting",
+      "running": "Running",
+      "notCreated": "Not created"
+    },
+    "count": {
+      "restarting": "{count, plural, other {# restarting}}",
+      "stopped": "{count, plural, other {# stopped}}",
+      "unhealthy": "{count, plural, other {# unhealthy}}",
+      "starting": "{count, plural, other {# starting}}",
+      "running": "{count, plural, other {# running}}",
+      "notCreated": "{count, plural, other {# not created}}"
+    },
+    "summary": {
+      "unreachable": "Unreachable",
+      "none": "None",
+      "stopped": "Stopped",
+      "running": "{total} running",
+      "partial": "{running} of {total} running"
+    }
+  },
+  "production": {
+    "title": "Production deployment",
+    "buildLogs": "Build logs",
+    "visit": "Visit",
+    "source": "Source",
+    "framework": "Framework",
+    "buildTime": "Build time",
+    "server": "Server",
+    "containers": "Containers",
+    "domain": "Domain",
+    "status": "Status",
+    "created": "Created",
+    "createdBy": "{time} by",
+    "none": "No production deployment yet.",
+    "skeletonCreated": "2d ago by someone",
+    "skeletonCommit": "a1b2c3d Commit message of the build",
+    "hint": {
+      "pastedCompose": "Compose changes reach production on the next redeploy.",
+      "autoOffTags": "Auto-deploy is off. New tags wait for a redeploy.",
+      "autoOffBranch": "Auto-deploy is off. Pushes to <code>{branch}</code> wait for a redeploy.",
+      "tags": "Every new tag deploys to production.",
+      "watchPaths": "Pushes to <code>{branch}</code> that touch the watched paths deploy to production.",
+      "branch": "Every push to <code>{branch}</code> deploys to production.",
+      "image": "Redeploy to pull the latest <code>{image}</code>.",
+      "upload": "Upload a new archive to update production."
+    }
+  },
+  "liveLogs": {
+    "emptyTitle": "No logs yet",
+    "unreachable": "Can't reach the server this app runs on, so there's nothing to stream.",
+    "notOnServer": "This app is not on its server yet, so there's nothing to stream.",
+    "buildLogs": "View build logs"
+  },
+  "runtimeNotice": {
+    "loopShort": "Stopped",
+    "loopTitle": "{brand} stopped this app after {count} restarts",
+    "loopBody": "It crashed {count} times in half an hour, so {brand} stopped retrying. The error that kills it is in the output below.",
+    "missingShort": "Missing",
+    "missingTitle": "{names} is missing from the server",
+    "missingBody": "The rest of the stack is up, but this service was never created (or was removed), so it has no logs of its own. Redeploy the app to bring it back.",
+    "restartsShort": "{count, plural, other {# restarts}}",
+    "restartLoopShort": "Restart loop",
+    "crashingTitleCount": "This app keeps crashing ({count, plural, other {# restarts}})",
+    "crashingTitle": "This app keeps crashing",
+    "crashingBody": "It starts, stops, and starts again. The output below is its live log across those restarts: the error that stops it is in there.",
+    "unhealthyShort": "Unhealthy",
+    "unhealthyTitle": "This app is running but failing its health check",
+    "unhealthyBody": "The app is up and its health check says it is not working. The output below is live, so whatever the check is failing on should be in it.",
+    "notRunningShort": "Not running",
+    "notRunningTitle": "This app is not running",
+    "notRunningBody": "The app is deployed but nothing is up on its server. Below is the output it produced before it stopped.",
+    "partialShort": "{running}/{total} up",
+    "partialTitle": "Only {running} of {total} parts are running",
+    "partialBody": "Part of this stack is down. Switch with the picker in the toolbar to read the one that stopped."
+  },
+  "shortcuts": {
+    "deployments": "Deployment settings",
+    "pullRequests": "Pull request settings",
+    "resources": "Resource limits"
+  },
+  "skeleton": {
+    "addDomain": "Add domain"
+  },
+  "volumes": {
+    "edit": "Edit this {kind}",
+    "fromImage": "Declared by the image",
+    "unnamedInCompose": "Unnamed in the compose file",
+    "readOnly": "Read-only",
+    "needsPermission": "Needs permission",
+    "removeTip": "Stop mounting this. The data itself is never deleted.",
+    "remove": "Remove this storage",
+    "where": "Where should this data live?",
+    "bindBlocked": "Your account can't save a Bind. An admin turns it on with \"Bind server folders\" in Settings → Users. Volume and File need no extra permission.",
+    "path": {
+      "label": "Path inside the app",
+      "fileWorkdir": "Where the file appears inside the app. Empty puts it in {workdir}, the folder your code runs in.",
+      "storageWorkdir": "Where the app finds this storage. Empty puts it in {workdir}, the folder your code runs in.",
+      "file": "Where the file appears inside the app, file name included, like /etc/nginx/nginx.conf.",
+      "storage": "Where the app finds this storage, as an absolute path like /data."
+    },
+    "service": {
+      "info": "This app runs several services from its compose file. Only the service you pick can see this data - the other services are untouched.",
+      "label": "Which service uses this data?",
+      "automaticNamed": "Automatic - {service}",
+      "automatic": "Automatic - the main service"
+    },
+    "propagation": {
+      "info": "When something else mounts a disk or a folder inside this one, this app never notices it by default.",
+      "label": "What if something is mounted inside this folder?",
+      "rprivate": "Only what is already there (rprivate)",
+      "rslave": "Keep up with the server (rslave)",
+      "rshared": "Keep up, and let the server see this app's own (rshared)"
+    },
+    "readOnlyInfo": "The app can read this data but never write to it. Handy for a config file you want to stay exactly as you wrote it.",
+    "readOnlyLabel": "Let the app read but not change it (ro)",
+    "nameFromPath": "(name taken from the path)",
+    "nameInfo": "The name {brand} gives this storage on the server. It belongs to this app alone, and rides its backups.",
+    "mostApps": "Most apps",
+    "empty": {
+      "title": "No storage yet",
+      "description": "Everything this app writes is thrown away when it redeploys, unless you keep it here. Pick where the data should live:"
+    },
+    "add": "Add storage",
+    "permission": "Permission",
+    "optional": "(optional)",
+    "list": "Storage this app keeps",
+    "compose": {
+      "title": "From docker-compose.yml",
+      "description": "This app's compose file mounts these itself. Edit it under Deployments to change them.",
+      "list": "Storage the compose file mounts"
+    },
+    "file": {
+      "info": "What {brand} writes into the file. The app sees the new contents on its next deploy.",
+      "label": "What's in the file",
+      "noPermission": "Writing this file needs the \"{permission}\" permission, which your account doesn't have. Ask a team admin for it. You can still say where the file goes.",
+      "unsaved": "Unsaved edit",
+      "creates": "{brand} creates this file"
+    }
+  },
+  "basicAuth": {
+    "add": "Add credential",
+    "title": "HTTP Basic Auth",
+    "titleTip": "A browser login in front of every domain of this app. Changes take effect within seconds, with no redeploy.",
+    "description": "Anyone who reaches this app has to sign in with one of these credentials first. Passwords are encrypted at rest and revealed one at a time.",
+    "sortByUsername": "Username (A-Z)",
+    "empty": {
+      "title": "No login required",
+      "description": "Add a credential to put a username and password in front of every domain of this app."
+    },
+    "noMatch": {
+      "title": "No matching credentials",
+      "description": "No credential matches the current search and filters."
+    },
+    "delete": {
+      "title": "Delete login?",
+      "last": "<strong>{name}</strong> is the last credential.",
+      "description": "<strong>{name}</strong> stops working within seconds. The app's other credentials keep working.",
+      "thisLogin": "This login",
+      "lastConsequence": "The login prompt goes entirely, and every domain of this app becomes reachable by anyone within seconds.",
+      "confirm": "Delete",
+      "done": "Credential deleted - that login no longer works"
+    },
+    "weakTip": "Carried over from another platform, so it never went through {brand}'s password rules. Change it when the migration is done.",
+    "weak": "Weak",
+    "username": "Username",
+    "passwordLabel": "Password",
+    "password": {
+      "hide": "Hide {username}'s password",
+      "reveal": "Reveal {username}'s password",
+      "clickToHide": "Click to hide",
+      "clickToReveal": "Click to reveal"
+    },
+    "changePassword": "Change password",
+    "changePasswordOf": "Change {username}'s password",
+    "deleteUser": "Delete {username}",
+    "added": "Added",
+    "lastChange": "Last change",
+    "dialog": {
+      "updated": "Password updated - live on every domain",
+      "adding": "Adding credential…",
+      "added": "Credential added - every domain now asks for this login",
+      "changeTitle": "Change password - {username}",
+      "addTitle": "Add basic-auth credential",
+      "changeDescription": "Set a new password for this user. The username can't be changed, and the old password stops working within seconds.",
+      "addDescription": "This login will be required on every domain of the app, within seconds of saving.",
+      "newPassword": "Enter a new password",
+      "generate": "Generate a strong password",
+      "saving": "Saving…"
+    }
+  },
+  "controls": {
+    "menu": "App actions",
+    "visit": "Visit",
+    "visitTip": "Open the live app in a new tab",
+    "repo": "Open repository",
+    "repoTip": "Open the repository this app deploys from",
+    "security": "Security updates",
+    "securityTip": "Known security flaws in what this app runs",
+    "transfer": "Transfer to another team",
+    "transferTip": "Hand this app, and everything it owns, to another team"
+  },
+  "layout": {
+    "fallbackTitle": "App",
+    "overview": "Overview",
+    "generalSettings": "General settings"
+  },
+  "pages": {
+    "logs": {
+      "lockedTitle": "No access to logs",
+      "lockedDescription": "You don't have permission to read this app's logs. Ask a team admin for the “View logs” permission."
+    },
+    "monitoring": {
+      "lockedTitle": "No access to monitoring",
+      "lockedDescription": "You don't have permission to see this app's resource usage. Ask a team admin for the “View metrics” permission."
+    },
+    "console": {
+      "offTitle": "The console is off for this app",
+      "offDescription": "An admin turns it on in this app's Advanced settings.",
+      "openAdvanced": "Open Advanced settings"
+    },
+    "activity": {
+      "emptyDescription": "Every change made here shows up in this list."
+    },
+    "pullRequests": {
+      "lockedTitle": "No access to pull requests",
+      "lockedDescription": "You don't have permission to see this app's pull request previews. Ask a team admin for the “Manage pull request previews” permission.",
+      "noInstallationTitle": "This app is not connected to a GitHub App",
+      "noInstallationDescription": "{brand} needs a connected GitHub App to receive pull request events for this repository.",
+      "gitSettings": "Git settings",
+      "missingAccess": "{brand} is missing access on GitHub",
+      "missingAccessNote": "You can still deploy a pull request by hand from this page in the meantime.",
+      "updateOnGithub": "Update on GitHub",
+      "emptyTitle": "No pull request previews yet",
+      "emptyDescription": "Open a pull request against this app's deploy branch and {brand} builds it a preview with its own URL, then posts the link on the pull request."
+    }
+  }
+}

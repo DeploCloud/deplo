@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -28,10 +29,11 @@ export function LogsGraphic({
   grid?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("app.logs");
   return (
     <KeepTime>
       <IsoArt
-        label="An empty log pane filling with lines of output, one after another"
+        label={t("art")}
         view={fit([FLOOR, PANE])}
         className={cn("size-32", className)}
       >

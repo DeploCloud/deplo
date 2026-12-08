@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { CircleAlert, Logs, Play, RotateCw } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +21,8 @@ import { PaneTitleLink, type PaneTitle } from "@/components/shared/pane-title";
 import type { ConsoleInstance } from "@/lib/data/console";
 import { useAction } from "@/lib/use-graphql";
 import { LiveNoLogsArt } from "@/components/art/apps";
+
+type NoticeWords = ReturnType<typeof useTranslations<"app.runtimeNotice">>;
 
 const LOGS_INFO_QUERY = /* GraphQL */ `
   query LogsInfo($appId: ID!) {
@@ -79,6 +82,8 @@ export function LiveLogs({
   toolbar?: React.ReactNode;
   initialContainer?: string;
 }) {
+  const t = useTranslations("app.liveLogs");
+  const noticeWords = useTranslations("app.runtimeNotice");
   const live = useLiveApp();
   const [instances, setInstances] =
     React.useState<ConsoleInstance[]>(initialInstances);
@@ -124,18 +129,14 @@ export function LiveLogs({
           <EmptyState
             graphic={<LiveNoLogsArt />}
             className="border-0"
-            title="No logs yet"
+            title={t("emptyTitle")}
             docs="logs.overview"
-            description={
-              unreachable
-                ? "Can't reach the server this app runs on, so there's nothing to stream."
-                : "This app is not on its server yet, so there's nothing to stream."
-            }
+            description={unreachable ? t("unreachable") : t("notOnServer")}
             action={
               depId ? (
                 <Button asChild>
                   <Link href={`${deploymentsHref}/${depId}`}>
-                    View build logs
+                    {t("buildLogs")}
                   </Link>
                 </Button>
               ) : null
@@ -151,10 +152,14 @@ export function LiveLogs({
       appId={appId}
       instances={instances}
       runtime={runtime}
-      notice={runtimeNotice(runtime, {
-        stoppedAt: live?.restartLoopStoppedAt,
-        action: <StartAfterLoopButton appId={appId} />,
-      })}
+      notice={runtimeNotice(
+        runtime,
+        {
+          stoppedAt: live?.restartLoopStoppedAt,
+          action: <StartAfterLoopButton appId={appId} />,
+        },
+        noticeWords,
+      )}
       title={title}
       toolbar={toolbar}
       supportsTimeline={supportsTimeline}
@@ -165,6 +170,7 @@ export function LiveLogs({
 }
 
 function StartAfterLoopButton({ appId }: { appId: string }) {
+  const t = useTranslations("overview.appCard");
   const router = useRouter();
   const [pending, startAction] = useAction();
   return (
@@ -185,21 +191,22 @@ function StartAfterLoopButton({ appId }: { appId: string }) {
             { id: appId },
           );
           if (res.ok) {
-            toast.success("App started");
+            toast.success(t("started"));
             router.refresh();
           } else toast.error(res.error);
         })
       }
     >
       <Play className="size-4" />
-      Start
+      {t("start")}
     </Button>
   );
 }
 
 export function runtimeNotice(
   runtime: AppRuntimeView | null,
-  guard?: { stoppedAt?: string | null; action?: React.ReactNode },
+  guard: { stoppedAt?: string | null; action?: React.ReactNode } | undefined,
+  t: NoticeWords,
 ): LogNotice | null {
   if (!runtime || runtime.unreachable || runtime.total === 0) return null;
 
@@ -208,9 +215,9 @@ export function runtimeNotice(
     return {
       tone: "error",
       icon: RotateCw,
-      short: "Stopped",
-      title: `Deplo stopped this app after ${RESTART_LOOP_THRESHOLD} restarts`,
-      body: `It crashed ${RESTART_LOOP_THRESHOLD} times in half an hour, so Deplo stopped retrying. The error that kills it is in the output below.`,
+      short: t("loopShort"),
+      title: t("loopTitle", { count: RESTART_LOOP_THRESHOLD }),
+      body: t("loopBody", { count: RESTART_LOOP_THRESHOLD }),
       action: guard.action,
     };
   }
@@ -219,9 +226,9 @@ export function runtimeNotice(
     return {
       tone: "error",
       icon: CircleAlert,
-      short: "Missing",
-      title: `${runtime.missing.join(", ")} is missing from the server`,
-      body: "The rest of the stack is up, but this service was never created (or was removed), so it has no logs of its own. Redeploy the app to bring it back.",
+      short: t("missingShort"),
+      title: t("missingTitle", { names: runtime.missing.join(", ") }),
+      body: t("missingBody"),
     };
   }
   if (runtime.restarting > 0) {
@@ -233,39 +240,48 @@ export function runtimeNotice(
       tone: "warn",
       icon: RotateCw,
       iconClass: "animate-spin [animation-duration:3s]",
-      short: restarts > 0 ? `${restarts} restarts` : "Restart loop",
+      short:
+        restarts > 0
+          ? t("restartsShort", { count: restarts })
+          : t("restartLoopShort"),
       title:
         restarts > 0
-          ? `This app keeps crashing (${restarts} restarts)`
-          : "This app keeps crashing",
-      body: "It starts, stops, and starts again. The output below is its live log across those restarts: the error that stops it is in there.",
+          ? t("crashingTitleCount", { count: restarts })
+          : t("crashingTitle"),
+      body: t("crashingBody"),
     };
   }
   if (runtime.unhealthy > 0) {
     return {
       tone: "warn",
       icon: CircleAlert,
-      short: "Unhealthy",
-      title: "This app is running but failing its health check",
-      body: "The app is up and its health check says it is not working. The output below is live, so whatever the check is failing on should be in it.",
+      short: t("unhealthyShort"),
+      title: t("unhealthyTitle"),
+      body: t("unhealthyBody"),
     };
   }
   if (runtime.running === 0) {
     return {
       tone: "error",
       icon: CircleAlert,
-      short: "Not running",
-      title: "This app is not running",
-      body: "The app is deployed but nothing is up on its server. Below is the output it produced before it stopped.",
+      short: t("notRunningShort"),
+      title: t("notRunningTitle"),
+      body: t("notRunningBody"),
     };
   }
   if (runtime.running < runtime.total) {
     return {
       tone: "warn",
       icon: CircleAlert,
-      short: `${runtime.running}/${runtime.total} up`,
-      title: `Only ${runtime.running} of ${runtime.total} parts are running`,
-      body: "Part of this stack is down. Switch with the picker in the toolbar to read the one that stopped.",
+      short: t("partialShort", {
+        running: runtime.running,
+        total: runtime.total,
+      }),
+      title: t("partialTitle", {
+        running: runtime.running,
+        total: runtime.total,
+      }),
+      body: t("partialBody"),
     };
   }
   return null;

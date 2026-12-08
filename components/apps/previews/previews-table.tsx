@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
@@ -62,10 +63,11 @@ import { SecurityShield } from "@/components/security-updates/security-shield";
 /** What a preview's row says it is doing; `offline` is one whose server stopped. */
 // What brings an offline preview back besides the next push.
 export function RedeployPreviewLabel() {
+  const t = useTranslations("deployments.previews");
   return (
     <>
       <RotateCw className="size-4" />
-      Redeploy preview
+      {t("redeploy")}
     </>
   );
 }
@@ -77,29 +79,23 @@ export function PreviewStatus({
   preview: AppPreviewDTO;
   maxActive: number;
 }) {
+  const t = useTranslations("deployments.previews");
   if (p.isFork && !p.approved)
     return (
       <Badge variant="outline" className="gap-1.5">
         <ShieldAlert className="size-3.5 text-[var(--warning)]" />
-        Needs approval
+        {t("needsApproval")}
       </Badge>
     );
   if (p.status === "evicted")
     return (
-      <SimpleTooltip
-        content={`At the limit of ${maxActive} previews, this was the least recently touched. Redeploy brings it back on the same address.`}
-      >
+      <SimpleTooltip content={t("evicted", { max: maxActive })}>
         <span className="inline-flex">
           <StatusBadge status={p.status} />
         </span>
       </SimpleTooltip>
     );
-  return (
-    <StatusBadge
-      status={p.status}
-      labels={{ offline: "Offline: its server stopped" }}
-    />
-  );
+  return <StatusBadge status={p.status} labels={{ offline: t("offline") }} />;
 }
 
 const PREVIEW_SORT = {
@@ -121,6 +117,7 @@ export function PreviewsTable({
   canDeploy: boolean;
   maxActive: number;
 }) {
+  const t = useTranslations("deployments.previews");
   const router = useRouter();
   const [, startTransition] = React.useTransition();
   const [reviewing, setReviewing] = React.useState<string | null>(null);
@@ -183,19 +180,19 @@ export function PreviewsTable({
           const folded: RowAction[] = [];
           if (review)
             folded.push({
-              label: "Review and deploy",
+              label: t("review"),
               icon: ShieldCheck,
               onSelect: () => setReviewing(p.id),
             });
           if (openUrl)
             folded.push({
-              label: "Open preview",
+              label: t("open"),
               icon: ExternalLink,
               external: openUrl,
             });
           if (logsHref)
             folded.push({
-              label: "Build logs",
+              label: t("buildLogs"),
               icon: Logs,
               href: logsHref,
             });
@@ -224,7 +221,7 @@ export function PreviewsTable({
                   <span className="flex items-center gap-1">
                     <GitBranch className="size-3" />
                     <span className="font-mono">{p.headBranch}</span>
-                    <span aria-hidden>to</span>
+                    <span aria-hidden>{t("dialog.to")}</span>
                     <span className="font-mono">{p.baseBranch}</span>
                   </span>
                   {p.author && (
@@ -238,7 +235,7 @@ export function PreviewsTable({
                   {p.isFork && (
                     <Badge variant="secondary" className="gap-1">
                       <GitFork className="size-3" />
-                      {p.headRepo || "fork"}
+                      {p.headRepo || t("fork")}
                     </Badge>
                   )}
                 </p>
@@ -268,15 +265,15 @@ export function PreviewsTable({
                     className="font-mono text-xs text-muted-foreground"
                     title={
                       p.status === "offline"
-                        ? "Redeploy to run it on another server"
-                        : "Redeploy to bring this address back"
+                        ? t("offlineHint")
+                        : t("evictedHint")
                     }
                   >
                     {p.host}
                   </span>
                 ) : (
                   <span className="text-xs text-muted-foreground">
-                    Not deployed
+                    {t("notDeployed")}
                   </span>
                 )}
               </TableCell>
@@ -298,21 +295,23 @@ export function PreviewsTable({
                           variant="outline"
                           className={hideOnPhone}
                         >
-                          Review and deploy
+                          {t("review")}
                         </Button>
                       }
-                      title="Deploy this fork's code?"
+                      title={t("approve.title")}
                       description={
                         <>
-                          Pull request #{p.prNumber} comes from{" "}
-                          <strong>{p.headRepo || "a fork"}</strong>, a
-                          repository you don&apos;t control.{" "}
+                          {t.rich("approve.description", {
+                            number: p.prNumber,
+                            repo: p.headRepo || t("approve.aFork"),
+                            strong: (c) => <strong>{c}</strong>,
+                          })}{" "}
                           <DocsLink topic="previews.forksAndSecrets" />
                         </>
                       }
-                      consequence="Approving runs that code on your server, and new commits deploy automatically. Secret variables are never given to a fork preview."
-                      confirmLabel="Approve and deploy"
-                      successMessage="Building the preview"
+                      consequence={t("approve.consequence")}
+                      confirmLabel={t("approve.confirm")}
+                      successMessage={t("building")}
                       optimistic
                       onConfirm={async () => {
                         const res = await gqlAction(
@@ -325,7 +324,7 @@ export function PreviewsTable({
                     />
                   ) : (
                     openUrl && (
-                      <SimpleTooltip content="Open this preview in a new tab">
+                      <SimpleTooltip content={t("openTip")}>
                         <Button
                           asChild
                           size="icon"
@@ -340,7 +339,7 @@ export function PreviewsTable({
                     )
                   )}
                   {logsHref && (
-                    <SimpleTooltip content="Open the build logs for this preview">
+                    <SimpleTooltip content={t("logsTip")}>
                       <Button
                         asChild
                         size="icon"
@@ -374,7 +373,7 @@ export function PreviewsTable({
                             run(
                               `mutation ($id: ID!) { redeployPreview(id: $id) { id } }`,
                               { id: p.id },
-                              "Redeploy started",
+                              t("redeployStarted"),
                             )
                           }
                         >
@@ -387,7 +386,7 @@ export function PreviewsTable({
                             rel="noreferrer"
                           >
                             <GitPullRequest className="size-4" />
-                            Open pull request
+                            {t("openPullRequest")}
                           </a>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
@@ -398,13 +397,13 @@ export function PreviewsTable({
                             run(
                               `mutation ($id: ID!) { destroyPreview(id: $id) }`,
                               { id: p.id },
-                              "Preview destroyed",
+                              t("destroyed"),
                               () => restore(p.id),
                             );
                           }}
                         >
                           <Trash2 className="size-4" />
-                          Destroy preview
+                          {t("destroy")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -426,9 +425,7 @@ export function PreviewsTable({
 
       {liveCount >= maxActive && (
         <p className="text-xs text-muted-foreground">
-          At the limit of {maxActive} live previews. The next pull request still
-          gets one: the least recently touched preview is stopped to make room.{" "}
-          <DocsLink topic="previews.limit" />
+          {t("atLimit", { max: maxActive })} <DocsLink topic="previews.limit" />
         </p>
       )}
     </div>
@@ -444,6 +441,7 @@ function PreviewsTableFrame({
   onSort?: (column: PreviewColumn) => void;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("deployments.previews.columns");
   const head = (column: PreviewColumn, label: string, className?: string) =>
     onSort ? (
       <SortableHead
@@ -462,11 +460,13 @@ function PreviewsTableFrame({
       <Table>
         <TableHeader>
           <TableRow>
-            {head("pr", "Pull request")}
-            {head("status", "Status", "w-[140px]")}
-            {head("preview", "Preview")}
-            {head("updated", "Updated", "w-[120px]")}
-            <TableHead className="w-[120px] text-right">Actions</TableHead>
+            {head("pr", t("pr"))}
+            {head("status", t("status"), "w-[140px]")}
+            {head("preview", t("preview"))}
+            {head("updated", t("updated"), "w-[120px]")}
+            <TableHead className="w-[120px] text-right">
+              {t("actions")}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>{children}</TableBody>
@@ -477,6 +477,7 @@ function PreviewsTableFrame({
 
 // Two open pull requests, their values boned, for the tab's loading state.
 export function PreviewsTableSkeleton() {
+  const t = useTranslations("deployments.previews");
   return (
     <div className="space-y-3">
       <PreviewsTableFrame>
@@ -484,7 +485,7 @@ export function PreviewsTableSkeleton() {
           <TableRow key={i}>
             <TableCell>
               <span className="flex items-center gap-1.5 text-sm font-medium">
-                <Bone>#12 Pull request title</Bone>
+                <Bone>{t("skeletonTitle")}</Bone>
               </span>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                 <Bone>feature-branch to main</Bone>
@@ -529,13 +530,13 @@ export function PullRequestsIntro({
   branch: React.ReactNode;
   actions: React.ReactNode;
 }) {
+  const t = useTranslations("deployments.previews.intro");
   return (
     <div className="flex items-center justify-between gap-3">
       <div>
-        <h3 className="text-sm font-medium">Pull request previews</h3>
+        <h3 className="text-sm font-medium">{t("title")}</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every open pull request against {branch} gets its own deploy and its
-          own URL.
+          {t.rich("description", { branch: () => branch })}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">{actions}</div>

@@ -1,19 +1,21 @@
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PreviewsNeedRepoArt, PreviewsOffArt } from "@/components/art/apps";
 
 export function PreviewsNeedGithub({ slug }: { slug: string }) {
+  const t = useTranslations("deployments.previews.needGithub");
   return (
     <EmptyState
       graphic={<PreviewsNeedRepoArt />}
-      title="Pull request previews need a GitHub repository"
+      title={t("title")}
       docs="previews.overview"
-      description="This app does not deploy from a connected GitHub repository, so Deplo never receives its pull requests."
+      description={t("description")}
       action={
         <Button asChild variant="outline" size="sm">
           <Link href={`/apps/${slug}/settings/pull-requests`}>
-            Deploy source settings
+            {t("action")}
           </Link>
         </Button>
       }
@@ -22,16 +24,17 @@ export function PreviewsNeedGithub({ slug }: { slug: string }) {
 }
 
 export function PreviewsOff({ slug }: { slug: string }) {
+  const t = useTranslations("deployments.previews.off");
   return (
     <EmptyState
       graphic={<PreviewsOffArt />}
-      title="Pull request previews are off for this app"
+      title={t("title")}
       docs="previews.turnOn"
-      description="Turn them on and every open pull request gets its own deploy with its own URL."
+      description={t("description")}
       action={
         <Button asChild variant="outline" size="sm">
           <Link href={`/apps/${slug}/settings/pull-requests`}>
-            Deployment settings
+            {t("action")}
           </Link>
         </Button>
       }

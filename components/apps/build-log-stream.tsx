@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Ban, Clock } from "lucide-react";
@@ -89,6 +90,8 @@ export function BuildLogStream({
   // A new object sets the Level filter from outside, e.g. a warnings badge.
   levelFilter?: { levels: LogLevel[] };
 }) {
+  const t = useTranslations("deployments.buildLog");
+  const ts = useTranslations("shared");
   const [logs, setLogs] = React.useState<LogLine[]>([]);
   const [status, setStatus] = React.useState<DeploymentStatus>(initialStatus);
   const [queuePosition, setQueuePosition] = React.useState<number | null>(
@@ -118,8 +121,8 @@ export function BuildLogStream({
         (d) => d.cancelDeployment,
       );
       if (res.ok) {
-        if (res.data) toast.success("Build stopped");
-        else toast.info("This build already finished");
+        if (res.data) toast.success(t("stopped"));
+        else toast.info(t("alreadyFinished"));
         router.refresh();
       } else toast.error(res.error);
     });
@@ -237,14 +240,14 @@ export function BuildLogStream({
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-terminal">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
           <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            {logs.length === 1 ? "1 line" : `${logs.length} lines`}
+            {t("lines", { count: logs.length })}
             {live && (
               <span className="flex items-center gap-1.5 text-[var(--warning)]">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--warning)] opacity-60" />
                   <span className="relative inline-flex size-2 rounded-full bg-[var(--warning)]" />
                 </span>
-                {status === "queued" ? "Queued" : "Live"}
+                {status === "queued" ? ts("status.queued") : t("live")}
               </span>
             )}
           </span>
@@ -271,14 +274,14 @@ export function BuildLogStream({
                 className="h-9 border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive"
               >
                 <Ban />
-                {stopping ? "Stopping" : "Stop build"}
+                {stopping ? ts("status.stopping") : t("stop")}
               </Button>
             )}
-            <CopyButton value={logText} label="Copy logs" className="h-9" />
+            <CopyButton value={logText} label={t("copy")} className="h-9" />
             <DownloadButton
               value={logText}
               filename={`build-${deploymentId}.log`}
-              label="Download"
+              label={ts("download")}
               className="h-9"
             />
           </div>
@@ -333,34 +336,34 @@ function QueueBanner({
 }
 
 function QueuedBanner({ position }: { position: number | null }) {
+  const t = useTranslations("deployments.buildLog.queue");
   const ahead = position == null ? 0 : position - 1;
   return (
     <QueueBanner
-      title="This deployment is queued"
+      title={t("title")}
       line={
         position == null
-          ? "Waiting for a free build slot on its server."
+          ? t("noPosition")
           : ahead === 0
-            ? "Next in line. The build starts as soon as a slot frees up."
-            : ahead === 1
-              ? "It starts once the build ahead of it finishes."
-              : `It starts once the ${ahead} builds ahead of it finish.`
+            ? t("next")
+            : t("ahead", { count: ahead })
       }
-      chip={position == null ? null : `#${position} in queue`}
+      chip={position == null ? null : t("position", { position })}
     />
   );
 }
 
 // GitHub held it up: the queue starts it again by itself, and Stop build drops it.
 function WaitingBanner({ wait }: { wait: DeployWait }) {
+  const t = useTranslations("deployments.buildLog.waiting");
   const left = useCooldown(wait.until);
   return (
     <QueueBanner
-      title="Waiting for GitHub"
-      line={`${wait.reason ?? "GitHub is holding this deployment up."} This deployment starts by itself.`}
+      title={t("title")}
+      line={t("line", { reason: wait.reason ?? t("reason") })}
       chip={
         <span suppressHydrationWarning>
-          {left ? `Starts in ${left}` : "Starting"}
+          {left ? t("startsIn", { time: left }) : t("starting")}
         </span>
       }
     />

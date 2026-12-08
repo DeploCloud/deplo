@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { X } from "lucide-react";
@@ -21,6 +22,8 @@ export function PendingChangesNotice({
   pendingChangesAt: string | null;
   neverDeployed: boolean;
 }) {
+  const t = useTranslations("app.pendingChanges");
+  const tc = useTranslations("common");
   const router = useRouter();
   const canDeploy = useAppCan("deploy_apps");
   const canDismiss = useAppCan("manage_env");
@@ -40,7 +43,7 @@ export function PendingChangesNotice({
 
   return (
     <WarningNotice
-      title="Changes not deployed yet"
+      title={t("title")}
       actions={
         <>
           {canDeploy && <RedeployButton appId={appId} slug={slug} />}
@@ -49,7 +52,7 @@ export function PendingChangesNotice({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Dismiss"
+              aria-label={tc("dismiss")}
               disabled={pending}
               onClick={dismiss}
             >
@@ -59,9 +62,7 @@ export function PendingChangesNotice({
         </>
       }
     >
-      {canDeploy
-        ? "Deploy the app to apply them."
-        : "They apply on this app's next deploy."}
+      {canDeploy ? t("deploy") : t("nextDeploy")}
     </WarningNotice>
   );
 }

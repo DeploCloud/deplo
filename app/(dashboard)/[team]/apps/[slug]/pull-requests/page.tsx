@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 
 import { getAppBySlug } from "@/lib/data/apps/listing";
@@ -22,7 +23,10 @@ import { previewSecurityCounts } from "@/lib/data/security-updates/read";
 import { NoPreviewsArt, PrNoGithubAppArt } from "@/components/art/apps";
 import { AppPreviewsLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Pull requests" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("pullRequests") };
+}
 
 export default async function AppPullRequestsPage(
   props: PageProps<"/[team]/apps/[slug]/pull-requests">,
@@ -30,13 +34,15 @@ export default async function AppPullRequestsPage(
   const { slug } = await props.params;
   const app = await getAppBySlug(slug);
   if (!app) notFound();
+  const t = await getTranslations("app.pages.pullRequests");
+  const ta = await getTranslations("app.shortcuts");
   if (!(await hasAppCapability(app.id, "manage_previews"))) {
     return (
       <EmptyState
         graphic={<AppPreviewsLockedArt />}
-        title="No access to pull requests"
+        title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description="You don't have permission to see this app's pull request previews. Ask a team admin for the “Manage pull request previews” permission."
+        description={t("lockedDescription")}
       />
     );
   }
@@ -62,7 +68,7 @@ export default async function AppPullRequestsPage(
           <>
             <SettingsShortcut
               href={`/apps/${slug}/settings/pull-requests`}
-              label="Pull request settings"
+              label={ta("pullRequests")}
             />
             {deployButton}
           </>
@@ -74,12 +80,12 @@ export default async function AppPullRequestsPage(
       {view.unavailable === "no-installation" && (
         <EmptyState
           graphic={<PrNoGithubAppArt />}
-          title="This app is not connected to a GitHub App"
+          title={t("noInstallationTitle")}
           docs="git.github"
-          description="Deplo needs a connected GitHub App to receive pull request events for this repository."
+          description={t("noInstallationDescription")}
           action={
             <Button asChild variant="outline" size="sm">
-              <Link href="/settings/git">Git settings</Link>
+              <Link href="/settings/git">{t("gitSettings")}</Link>
             </Button>
           }
         />
@@ -87,12 +93,12 @@ export default async function AppPullRequestsPage(
 
       {view.unavailable === "app-needs-update" && (
         <GitAccessNotice
-          heading="Deplo is missing access on GitHub"
+          heading={t("missingAccess")}
           items={view.githubMissingAccess}
-          note="You can still deploy a pull request by hand from this page in the meantime."
+          note={t("missingAccessNote")}
           fix={
             canManageGit && view.githubSettingsUrl
-              ? { href: view.githubSettingsUrl, label: "Update on GitHub" }
+              ? { href: view.githubSettingsUrl, label: t("updateOnGithub") }
               : null
           }
         />
@@ -104,9 +110,9 @@ export default async function AppPullRequestsPage(
         (view.previews.length === 0 ? (
           <EmptyState
             graphic={<NoPreviewsArt />}
-            title="No pull request previews yet"
+            title={t("emptyTitle")}
             docs="previews.overview"
-            description="Open a pull request against this app's deploy branch and Deplo builds it a preview with its own URL, then posts the link on the pull request."
+            description={t("emptyDescription")}
           />
         ) : (
           <PreviewsTable

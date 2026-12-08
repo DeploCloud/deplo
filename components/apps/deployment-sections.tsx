@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   Ban,
@@ -70,6 +71,7 @@ export function DeploymentSections({
   domains: React.ReactNode;
   domainsMeta: React.ReactNode;
 }) {
+  const t = useTranslations("deployments.sections");
   const [open, setOpen] = React.useState<string[]>(() =>
     isDeploymentLive(status) ? ["logs"] : [],
   );
@@ -90,7 +92,7 @@ export function DeploymentSections({
       <DetailRows value={open} onValueChange={setOpen}>
         <DetailRow
           value="logs"
-          title="Build logs"
+          title={t("buildLogs")}
           className="p-4"
           meta={
             <>
@@ -98,7 +100,7 @@ export function DeploymentSections({
                 <button
                   type="button"
                   onClick={showIssues}
-                  aria-label="Show warnings and errors"
+                  aria-label={t("showIssues")}
                   className="-my-px flex cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-medium hover:bg-surface-strong"
                 >
                   <AlertTriangle
@@ -136,14 +138,14 @@ export function DeploymentSections({
         </DetailRow>
         <DetailRow
           value="summary"
-          title="Deployment summary"
+          title={t("summary")}
           meta={summaryMeta}
           className="px-5 py-4"
         >
           {summary}
         </DetailRow>
         {domains && (
-          <DetailRow value="domains" title="Domains" meta={domainsMeta}>
+          <DetailRow value="domains" title={t("domains")} meta={domainsMeta}>
             {domains}
           </DetailRow>
         )}
@@ -156,6 +158,8 @@ const NO_ROWS: string[] = [];
 
 // The sections closed, as a finished deployment opens; nothing mounts a log stream.
 export function DeploymentSectionsSkeleton() {
+  const t = useTranslations("deployments.sections");
+  const td = useTranslations("deployments.details");
   const done = (
     <Skeleton className="size-5 shrink-0 rounded-full" aria-hidden />
   );
@@ -164,7 +168,7 @@ export function DeploymentSectionsSkeleton() {
       <DetailRows value={NO_ROWS}>
         <DetailRow
           value="logs"
-          title="Build logs"
+          title={t("buildLogs")}
           className="p-4"
           meta={
             <>
@@ -179,7 +183,7 @@ export function DeploymentSectionsSkeleton() {
         </DetailRow>
         <DetailRow
           value="summary"
-          title="Deployment summary"
+          title={t("summary")}
           meta={
             <span className="inline-flex items-center gap-1.5">
               <Skeleton className="size-3.5 shrink-0" />
@@ -192,11 +196,11 @@ export function DeploymentSectionsSkeleton() {
         </DetailRow>
         <DetailRow
           value="domains"
-          title="Domains"
+          title={t("domains")}
           meta={
             <>
               <span className="text-muted-foreground">
-                <Bone>1 domain</Bone>
+                <Bone>{td("domainCount", { count: 1 })}</Bone>
               </span>
               {done}
             </>

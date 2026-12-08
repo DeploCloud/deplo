@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Logs,
   Boxes,
@@ -43,7 +44,7 @@ import {
 } from "@/components/logs/timeline-menu";
 import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
 import type { ConsoleInstance } from "@/lib/data/console";
-import { LINK_OFFLINE_MESSAGE } from "@/lib/agent-reachability";
+
 import { stripAnsi } from "@/lib/ansi";
 import { mergeLogBurst } from "@/lib/logs/merge";
 import { splitTimestamp } from "@/lib/logs/window";
@@ -59,13 +60,15 @@ import { cn } from "@/lib/utils";
 
 type Status = "connecting" | "live" | "reattaching" | "ended" | "error";
 
-const FAILURE_TEXT: Record<string, string> = {
-  unreachable: `This server is offline. ${LINK_OFFLINE_MESSAGE}`,
-  "not-found": "That part of the app no longer exists on its server.",
-  denied: "That log does not belong to this app.",
-  forbidden: "You no longer have access to these logs.",
-  failed: "The log stream failed.",
-};
+// A failure reason from the stream, to its key under app.logs.failure.
+const FAILURE_KEY = {
+  unreachable: "unreachable",
+  "not-found": "notFound",
+  denied: "denied",
+  forbidden: "forbidden",
+  failed: "failed",
+} as const;
+type FailureKey = (typeof FAILURE_KEY)[keyof typeof FAILURE_KEY];
 
 const REATTACH_MS = [1_000, 2_000, 4_000, 8_000, 10_000];
 const MAX_REATTACHES = 60;
@@ -90,15 +93,8 @@ interface ParsedLine {
   ts: string | null;
 }
 
-const STATUS_LABEL: Record<Status, string> = {
-  connecting: "connecting",
-  live: "streaming",
-  reattaching: "reattaching",
-  ended: "ended",
-  error: "failed",
-};
-
 function StreamStatus({ status }: { status: Status }) {
+  const t = useTranslations("app.logs.stream");
   return (
     <span
       className={cn(
@@ -124,7 +120,7 @@ function StreamStatus({ status }: { status: Status }) {
                 : "bg-ring",
         )}
       />
-      {STATUS_LABEL[status]}
+      {t(status)}
     </span>
   );
 }
@@ -133,6 +129,7 @@ const NO_OP = () => {};
 
 /** The pane before its page has loaded: the toolbar idle, the stream still connecting. */
 export function ContainerLogsSkeleton({ title }: { title: PaneTitle }) {
+  const t = useTranslations("app.logs");
   const filters = useLogFilters([], RUNTIME_LEVELS);
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -164,7 +161,7 @@ export function ContainerLogsSkeleton({ title }: { title: PaneTitle }) {
           <Button
             variant="ghost"
             disabled
-            aria-label="Pause auto-scroll"
+            aria-label={t("pause")}
             className="size-9"
           >
             <Pause className="size-3.5" />
@@ -172,7 +169,7 @@ export function ContainerLogsSkeleton({ title }: { title: PaneTitle }) {
           <Button
             variant="ghost"
             disabled
-            aria-label="Clear"
+            aria-label={t("clear")}
             className="size-9"
           >
             <Trash2 className="size-3.5" />
@@ -183,9 +180,7 @@ export function ContainerLogsSkeleton({ title }: { title: PaneTitle }) {
         </div>
       </div>
       <LogLines className="min-h-0 flex-1">
-        <p className="text-[11px] text-zinc-500">
-          Connecting to the log stream
-        </p>
+        <p className="text-[11px] text-zinc-500">{t("connecting")}</p>
       </LogLines>
     </div>
   );
@@ -214,6 +209,7 @@ export function ContainerLogs({
   apiBase?: string;
   initialContainer?: string;
 }) {
+  const t = useTranslations("app.logs");
   const [active, setActive] = React.useState<ConsoleInstance>(
     () => instances.find((i) => i.name === initialContainer) ?? instances[0],
   );
@@ -221,7 +217,7 @@ export function ContainerLogs({
   const [timeline, setTimeline] = React.useState<LogTimeline>(() =>
     defaultTimeline(logMaxDays),
   );
-  const [failure, setFailure] = React.useState<string | null>(null);
+  const [failure, setFailure] = React.useState<FailureKey | null>(null);
   const [output, setOutput] = React.useState("");
   const [lines, setLines] = React.useState<ParsedLine[]>([]);
   const [follow, setFollow] = React.useState(true);
@@ -344,7 +340,9 @@ export function ContainerLogs({
 
     es.addEventListener("failure", (e) => {
       const reason = JSON.parse((e as MessageEvent).data) as string;
-      setFailure(FAILURE_TEXT[reason] ?? FAILURE_TEXT.failed);
+      setFailure(
+        FAILURE_KEY[reason as keyof typeof FAILURE_KEY] ?? FAILURE_KEY.failed,
+      );
       setStatus("error");
       es.close();
     });
@@ -513,7 +511,7 @@ export function ContainerLogs({
                       {inst.replica ?? inst.service}
                       {inst.exposed ? (
                         <span className="text-[10px] text-muted-foreground">
-                          app
+                          {t("appTag")}
                         </span>
                       ) : null}
                     </span>
@@ -549,13 +547,11 @@ export function ContainerLogs({
         />
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <SimpleTooltip
-            content={follow ? "Pause auto-scroll" : "Resume auto-scroll"}
-          >
+          <SimpleTooltip content={follow ? t("pause") : t("resume")}>
             <Button
               variant="ghost"
               onClick={() => (follow ? setFollow(false) : resumeFollow())}
-              aria-label={follow ? "Pause auto-scroll" : "Resume auto-scroll"}
+              aria-label={follow ? t("pause") : t("resume")}
               className="size-9"
             >
               {follow ? (
@@ -565,11 +561,11 @@ export function ContainerLogs({
               )}
             </Button>
           </SimpleTooltip>
-          <SimpleTooltip content="Clear">
+          <SimpleTooltip content={t("clear")}>
             <Button
               variant="ghost"
               onClick={clear}
-              aria-label="Clear"
+              aria-label={t("clear")}
               className="size-9"
             >
               <Trash2 className="size-3.5" />
@@ -583,11 +579,11 @@ export function ContainerLogs({
             className="size-9"
           />
           {status === "ended" || status === "error" ? (
-            <SimpleTooltip content="Reconnect">
+            <SimpleTooltip content={t("reconnect")}>
               <Button
                 variant="ghost"
                 onClick={reconnect}
-                aria-label="Reconnect"
+                aria-label={t("reconnect")}
                 className="size-9"
               >
                 <RotateCcw className="size-3.5" />
@@ -620,27 +616,23 @@ export function ContainerLogs({
         ) : null}
 
         {status === "connecting" && !output ? (
-          <p className="text-[11px] text-zinc-500">
-            Connecting to the log stream
-          </p>
+          <p className="text-[11px] text-zinc-500">{t("connecting")}</p>
         ) : null}
 
         {status === "reattaching" ? (
           <p className="mt-1 text-[11px] text-[var(--warning)]">
-            The app stopped - waiting for it to start again, then picking the
-            stream back up.
+            {t("reattaching")}
           </p>
         ) : null}
 
         {(status === "live" || busy) && output === "" && !failure ? (
-          <p className="mt-1 text-[11px] text-zinc-500">
-            No output yet - new log lines will appear here as the app writes
-            them.
-          </p>
+          <p className="mt-1 text-[11px] text-zinc-500">{t("noOutput")}</p>
         ) : null}
 
         {failure ? (
-          <p className="mt-1 text-[11px] text-destructive">{failure}</p>
+          <p className="mt-1 text-[11px] text-destructive">
+            {t(`failure.${failure}`)}
+          </p>
         ) : null}
 
         {(status === "error" || status === "ended") &&
@@ -649,8 +641,7 @@ export function ContainerLogs({
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
             <PlugZap className="size-5 text-zinc-500" />
             <p className="max-w-100 text-[11px] text-zinc-500">
-              The log stream could not be opened. The app may be gone, or its
-              server unreachable. Use Reconnect to try again.
+              {t("couldNotOpen")}
             </p>
           </div>
         ) : null}

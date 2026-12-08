@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ export function AppSearch({
   initialNeeds?: string;
   environmentSwitcher?: React.ReactNode;
 }) {
+  const t = useTranslations("overview.search");
   const router = useRouter();
   const [q, setQ] = React.useState(initialQuery);
   const { view, setView } = useOverviewView(initialView);
@@ -73,7 +75,7 @@ export function AppSearch({
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search apps"
+          placeholder={t("placeholder")}
           className="h-9 pl-9"
         />
       </div>

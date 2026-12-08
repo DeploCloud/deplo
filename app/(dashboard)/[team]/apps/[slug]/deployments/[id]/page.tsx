@@ -41,7 +41,10 @@ import { BUILD_METHOD_NAMES } from "@/lib/apps/build-method";
 import { waitOf } from "@/lib/deployment-status";
 import { DeploymentLogsLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Deployment" };
+export async function generateMetadata() {
+  const t = await getTranslations("deployments.details");
+  return { title: t("metaTitle") };
+}
 
 export default async function DeploymentDetailPage(
   props: PageProps<"/[team]/apps/[slug]/deployments/[id]">,
@@ -72,6 +75,7 @@ export default async function DeploymentDetailPage(
   const firstEver = await isFirstDeployment(deployment);
   const shot = await getDeploymentScreenshot(id);
   const sourceWords = await getTranslations("newApp.appSource");
+  const tl = await getTranslations("app.pages.logs");
   const source = describeAppSource(project, sourceWords);
   const framework =
     (supportsFrameworkDetection(project.build.buildMethod) &&
@@ -147,9 +151,9 @@ export default async function DeploymentDetailPage(
           canReadLogs ? null : (
             <EmptyState
               graphic={<DeploymentLogsLockedArt />}
-              title="No access to logs"
+              title={tl("lockedTitle")}
               docs="roles.floorCeiling"
-              description="You don't have permission to read this app's logs. Ask a team admin for the “View logs” permission."
+              description={tl("lockedDescription")}
             />
           )
         }

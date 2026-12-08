@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Layers, Play, RefreshCw, RotateCw, Square } from "lucide-react";
@@ -21,51 +22,16 @@ type MenuKit = {
 const COPY: Record<
   BulkAction,
   {
-    label: string;
     icon: LucideIcon;
-    does: string;
-    then: string;
-    done: string;
     destructive: boolean;
     deploys?: boolean;
   }
 > = {
-  start: {
-    label: "Start",
-    icon: Play,
-    does: "Starts",
-    then: "Ones already running stay as they are.",
-    done: "Started",
-    destructive: false,
-  },
-  stop: {
-    label: "Stop",
-    icon: Square,
-    does: "Stops",
-    then: "Their sites go offline until you start them again.",
-    done: "Stopped",
-    destructive: true,
-  },
-  restart: {
-    label: "Restart",
-    icon: RefreshCw,
-    does: "Stops and starts",
-    then: "Their sites are offline for a moment.",
-    done: "Restarted",
-    destructive: true,
-  },
-  redeploy: {
-    label: "Redeploy",
-    icon: RotateCw,
-    does: "Redeploys",
-    then: "Each one deploys again from its own source.",
-    done: "Redeploying",
-    destructive: false,
-    deploys: true,
-  },
+  start: { icon: Play, destructive: false },
+  stop: { icon: Square, destructive: true },
+  restart: { icon: RefreshCw, destructive: true },
+  redeploy: { icon: RotateCw, destructive: false, deploys: true },
 };
-
-const plural = (n: number) => `${n} app${n === 1 ? "" : "s"}`;
 
 export function useBulkAppActions({
   scope,
@@ -84,6 +50,7 @@ export function useBulkAppActions({
   items: (K: MenuKit) => React.ReactNode;
   dialog: React.ReactNode;
 } {
+  const t = useTranslations("overview.bulkActions");
   const router = useRouter();
   const [confirming, setConfirming] = React.useState<BulkAction | null>(null);
 
@@ -118,17 +85,21 @@ export function useBulkAppActions({
     if (ok === 0) {
       return {
         ok: false as const,
-        error: error ?? "None of these apps are yours to act on.",
+        error: error ?? t("noneYours"),
       };
     }
     router.refresh();
     if (failed > 0) {
       toast.error(
-        `${COPY[action].done} ${ok} of ${plural(ok + failed)} - ${error}`,
+        t(`${action}.partial`, {
+          ok,
+          count: ok + failed,
+          error: String(error),
+        }),
       );
       return { ok: true as const };
     }
-    toast.success(`${COPY[action].done} ${plural(ok)}`);
+    toast.success(t(`${action}.done`, { count: ok }));
     return { ok: true as const };
   }
 
@@ -137,25 +108,25 @@ export function useBulkAppActions({
       Sub={K.Sub}
       SubTrigger={K.SubTrigger}
       SubContent={K.SubContent}
-      content={`Run one action on all ${plural(appCount)} inside`}
+      content={t("menuTip", { count: appCount })}
       trigger={
         <>
           <Layers className="size-4" />
-          Actions
+          {t("actions")}
         </>
       }
     >
       {offered.map((action) => {
-        const { label, icon: Icon, does, then } = COPY[action];
+        const { icon: Icon } = COPY[action];
         return (
           <SimpleTooltip
             key={action}
-            content={`${does} all ${plural(appCount)} in ${name}. ${then}`}
+            content={t(`${action}.description`, { count: appCount, name })}
             side="left"
           >
             <K.Item onSelect={() => setConfirming(action)}>
               <Icon className="size-4" />
-              {label}
+              {t(`${action}.label`)}
             </K.Item>
           </SimpleTooltip>
         );
@@ -170,9 +141,9 @@ export function useBulkAppActions({
       onOpenChange={(o) => {
         if (!o) setConfirming(null);
       }}
-      title={`${COPY[action].label} all apps?`}
-      description={`${COPY[action].does} all ${plural(appCount)} in ${name}. ${COPY[action].then}`}
-      confirmLabel={`${COPY[action].label} apps`}
+      title={t(`${action}.title`)}
+      description={t(`${action}.description`, { count: appCount, name })}
+      confirmLabel={t(`${action}.confirm`)}
       variant={COPY[action].destructive ? "destructive" : "default"}
       onConfirm={() => run(action)}
     />

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Play, Square, RefreshCw, Loader2 } from "lucide-react";
@@ -25,6 +26,7 @@ export type AppLifecycleState =
 
 // One state and one set of mutations for both presentations: the header buttons and the kebab.
 export function useAppLifecycle(appId: string, serverStatus: AppStatus) {
+  const t = useTranslations("overview.appCard");
   const router = useRouter();
   const [pending, startAction] = useAction();
   const status = useLiveStatus(serverStatus);
@@ -66,10 +68,10 @@ export function useAppLifecycle(appId: string, serverStatus: AppStatus) {
       }
       toast.success(
         res.data === "rerouted"
-          ? "Routing reloaded"
+          ? t("reloaded")
           : res.data === "unchanged"
-            ? "Already up to date"
-            : "Saved - applies on the next deploy",
+            ? t("upToDate")
+            : t("savedForNextDeploy"),
       );
       router.refresh();
     });
@@ -80,9 +82,9 @@ export function useAppLifecycle(appId: string, serverStatus: AppStatus) {
     pending,
     canControl,
     start: () =>
-      act(`mutation($id: ID!) { startApp(id: $id) { id } }`, "App started"),
+      act(`mutation($id: ID!) { startApp(id: $id) { id } }`, t("started")),
     stop: () =>
-      act(`mutation($id: ID!) { stopApp(id: $id) { id } }`, "App stopped"),
+      act(`mutation($id: ID!) { stopApp(id: $id) { id } }`, t("stopped")),
     reload,
   };
 }
@@ -106,6 +108,7 @@ export function AppLifecycleButtons({
   appId: string;
   status: AppStatus;
 }) {
+  const t = useTranslations("overview.appCard");
   const { state, pending, canControl, start, stop, reload } = useAppLifecycle(
     appId,
     status,
@@ -116,14 +119,11 @@ export function AppLifecycleButtons({
   const Icon = pending ? Loader2 : stopped ? Play : Square;
   const power =
     state === "restoring" ? (
-      <BusyButton
-        label="Restoring"
-        tip="A backup is being restored into this app"
-      />
+      <BusyButton label={t("restoring")} tip={t("restoringTip")} />
     ) : state === "starting" ? (
-      <BusyButton label="Starting" tip="The app is starting" />
+      <BusyButton label={t("starting")} tip={t("startingTip")} />
     ) : state === "stopping" ? (
-      <BusyButton label="Stopping" tip="The app is stopping" />
+      <BusyButton label={t("stopping")} tip={t("stoppingTip")} />
     ) : !canControl ? (
       <CapabilityTip cap="control_apps">
         <Button variant="outline" size="sm" disabled>
@@ -132,11 +132,11 @@ export function AppLifecycleButtons({
           ) : (
             <Square className="size-4" />
           )}
-          {stopped ? "Start" : "Stop"}
+          {stopped ? t("start") : t("stop")}
         </Button>
       </CapabilityTip>
     ) : (
-      <SimpleTooltip content={stopped ? "Start this app" : "Stop this app"}>
+      <SimpleTooltip content={stopped ? t("startTip") : t("stopTip")}>
         <Button
           variant="outline"
           size="sm"
@@ -144,7 +144,7 @@ export function AppLifecycleButtons({
           disabled={pending}
         >
           <Icon className={pending ? "size-4 animate-spin" : "size-4"} />
-          {stopped ? "Start" : "Stop"}
+          {stopped ? t("start") : t("stop")}
         </Button>
       </SimpleTooltip>
     );
@@ -153,7 +153,7 @@ export function AppLifecycleButtons({
     <>
       {power}
       {canControl ? (
-        <SimpleTooltip content="Re-apply domains and basic auth to the running app, no rebuild">
+        <SimpleTooltip content={t("reloadTip")}>
           <Button
             variant="outline"
             size="sm"
@@ -161,14 +161,14 @@ export function AppLifecycleButtons({
             disabled={pending || state === "restoring"}
           >
             <RefreshCw className={pending ? "size-4 animate-spin" : "size-4"} />
-            Reload
+            {t("reload")}
           </Button>
         </SimpleTooltip>
       ) : (
         <CapabilityTip cap="control_apps">
           <Button variant="outline" size="sm" disabled>
             <RefreshCw className="size-4" />
-            Reload
+            {t("reload")}
           </Button>
         </CapabilityTip>
       )}

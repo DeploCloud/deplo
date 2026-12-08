@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   RenameInput,
   useInlineRename,
@@ -21,7 +22,8 @@ export function AppRenameProvider({
   name: string;
   children: React.ReactNode;
 }) {
-  const rename = useInlineRename(appId, name, RENAME_APP, "App renamed");
+  const t = useTranslations("overview.appCard");
+  const rename = useInlineRename(appId, name, RENAME_APP, t("renamed"));
   return <AppRenameContext value={rename}>{children}</AppRenameContext>;
 }
 
@@ -33,8 +35,9 @@ export function useAppRename(): InlineRename {
 
 export function AppTitle() {
   const rename = useAppRename();
+  const t = useTranslations("overview.appCard");
   return rename.editing ? (
-    <RenameInput rename={rename} label="App name" />
+    <RenameInput rename={rename} label={t("nameLabel")} />
   ) : (
     rename.name
   );

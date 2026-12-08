@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { STATUS_ORDER, STATUS_LABELS } from "./deployment-status";
+import { useTranslations } from "next-intl";
+import { STATUS_ORDER } from "./deployment-status";
 import type { DeploymentRow } from "./deployment-row";
 import type { DeploymentStatus } from "@/lib/types/deployment";
 
@@ -10,15 +11,16 @@ export const ALL = "__all__";
 export const PAGE_SIZE = 25;
 
 const DAY = 86_400_000;
-const DATE_WINDOWS: { value: string; label: string; within: number }[] = [
-  { value: "24h", label: "Last 24 hours", within: DAY },
-  { value: "7d", label: "Last 7 days", within: 7 * DAY },
-  { value: "30d", label: "Last 30 days", within: 30 * DAY },
-];
+// `key` names the window under deployments.filters.dates.
+const DATE_WINDOWS = [
+  { value: "24h", key: "last24h", within: DAY },
+  { value: "7d", key: "last7d", within: 7 * DAY },
+  { value: "30d", key: "last30d", within: 30 * DAY },
+] as const;
 const OLDER = "older";
 const DATE_OPTIONS = [
-  ...DATE_WINDOWS.map((w) => ({ value: w.value, label: w.label })),
-  { value: OLDER, label: "More than 30 days ago" },
+  ...DATE_WINDOWS.map((w) => ({ value: w.value as string, key: w.key })),
+  { value: OLDER, key: "older" as const },
 ];
 
 export function matchesDateWindow(
@@ -83,8 +85,6 @@ export function serverSweep(
   };
 }
 
-const plural = (n: number, noun: string) => (n === 1 ? noun : `${noun}s`);
-
 export type DeploymentFilters = ReturnType<typeof useDeploymentFilters>;
 
 export function useDeploymentFilters({
@@ -103,6 +103,8 @@ export function useDeploymentFilters({
   complete?: boolean;
   onNeedAll?: () => void;
 }) {
+  const t = useTranslations("deployments.filters");
+  const ts = useTranslations("shared.status");
   const [picked, setPicked] = React.useState<Picked>(NONE);
   const [now] = React.useState(() => Date.now());
   const [query, setQuery] = React.useState("");
@@ -223,33 +225,38 @@ export function useDeploymentFilters({
     opts.find((o) => o.id === id)?.name ?? id;
   const appNames = effective.app.map((id) => nameOf(appOptions, id));
   const serverNames = effective.server.map((id) => nameOf(serverOptions, id));
+  const or = ` ${t("scope.or")} `;
   const appPart = appNames.length
-    ? `${plural(appNames.length, "app")} ${appNames.join(", ")}`
+    ? t("scope.apps", { count: appNames.length, names: appNames.join(", ") })
     : null;
   const serverPart = serverNames.length
-    ? `${plural(serverNames.length, "server")} ${serverNames.join(", ")}`
+    ? t("scope.servers", {
+        count: serverNames.length,
+        names: serverNames.join(", "),
+      })
     : null;
   const scopeWho = scopeAppId
-    ? "this app"
+    ? t("scope.thisApp")
     : appPart && serverPart
-      ? `${appPart} on ${serverPart}`
-      : (appPart ?? serverPart ?? "all your apps");
+      ? t("scope.appsOnServers", { apps: appPart, servers: serverPart })
+      : (appPart ?? serverPart ?? t("scope.allApps"));
+  const dateLabel = (v: string) => {
+    const o = DATE_OPTIONS.find((x) => x.value === v);
+    return o ? t(`dates.${o.key}`) : v;
+  };
   const scopeQualifiers = [
     effective.status.length
-      ? effective.status
-          .map((s) => STATUS_LABELS[s as DeploymentStatus])
-          .join(" or ")
+      ? effective.status.map((s) => ts(s as DeploymentStatus)).join(or)
       : null,
-    effective.date.length
-      ? effective.date
-          .map((v) => DATE_OPTIONS.find((o) => o.value === v)?.label ?? v)
-          .join(" or ")
-      : null,
-    terms.length > 0 ? `matching "${query.trim()}"` : null,
+    effective.date.length ? effective.date.map(dateLabel).join(or) : null,
+    terms.length > 0 ? t("scope.matching", { query: query.trim() }) : null,
   ].filter(Boolean);
   const scopeText =
     scopeQualifiers.length > 0
-      ? `${scopeWho} (${scopeQualifiers.join(", ")})`
+      ? t("scope.qualified", {
+          who: scopeWho,
+          qualifiers: scopeQualifiers.join(", "),
+        })
       : scopeWho;
 
   function applyFacet(key: DeploymentFacet, values: string[]) {
@@ -276,7 +283,10 @@ export function useDeploymentFilters({
     query,
     sortDir,
     statusOptions: STATUS_ORDER,
-    dateOptions: DATE_OPTIONS,
+    dateOptions: DATE_OPTIONS.map((o) => ({
+      value: o.value,
+      label: t(`dates.${o.key}`),
+    })),
     serverOptions: showServer ? serverOptions : [],
     appOptions: showServer ? appOptions : [],
     counts,

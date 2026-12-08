@@ -752,7 +752,7 @@ export function AppCardSkeleton({ view = "grid" }: { view?: "grid" | "list" }) {
               <Bone>0000000</Bone>
             </code>
             <span className="min-w-0 flex-1 truncate">
-              <Bone>Redeploy of the latest commit</Bone>
+              <Bone>{t("skeletonCommit")}</Bone>
             </span>
           </div>
           <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">

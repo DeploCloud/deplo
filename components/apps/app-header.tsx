@@ -1,4 +1,5 @@
 import { MoreHorizontal, RotateCcwClock, RotateCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { StatusDot } from "@/components/shared/status-badge";
@@ -42,6 +43,7 @@ export function AppHeader({
 }
 
 export function AppHeaderSkeleton() {
+  const t = useTranslations("app");
   return (
     <AppHeader
       logo={
@@ -49,7 +51,7 @@ export function AppHeaderSkeleton() {
           <Skeleton className="size-11 rounded-md" />
         </span>
       }
-      name={<Bone>Loading app</Bone>}
+      name={<Bone>{t("header.loading")}</Bone>}
       status={
         <Bone box className="rounded-full">
           <StatusDot status="active" />
@@ -65,13 +67,13 @@ export function AppHeaderSkeleton() {
           <Bone box className="max-md:hidden">
             <Button variant="outline" size="sm" disabled>
               <RotateCcwClock className="size-4" />
-              Rollback
+              {t("rollback.button")}
             </Button>
           </Bone>
           <Bone box>
             <Button size="sm" disabled data-primary-action="">
               <RotateCw className="size-4" />
-              Redeploy
+              {t("redeploy.redeploy")}
             </Button>
           </Bone>
           <Bone box>

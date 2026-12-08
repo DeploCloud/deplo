@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { logoSrc } from "@/lib/apps/logo-src";
 import { notFound } from "next/navigation";
 import { getAppBySlug } from "@/lib/data/apps/listing";
@@ -44,13 +45,14 @@ export async function generateMetadata(
   props: LayoutProps<"/[team]/apps/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
+  const t = await getTranslations("app.layout");
   const project = await getAppBySlug(slug).catch(() => null);
-  if (!project) return { title: "App" };
+  if (!project) return { title: t("fallbackTitle") };
   const name = truncate(project.name, PROJECT_TITLE_MAX);
   return {
     title: {
       template: `${name} - %s - Deplo`,
-      default: `${name} - Overview - Deplo`,
+      default: `${name} - ${t("overview")} - Deplo`,
     },
   };
 }
@@ -59,6 +61,8 @@ export default async function AppLayout(
   props: LayoutProps<"/[team]/apps/[slug]">,
 ) {
   const { slug } = await props.params;
+  const t = await getTranslations("app.layout");
+  const tc = await getTranslations("overview.appCard");
   const project = await getAppBySlug(slug);
   if (!project || project.deletingAt) notFound();
   const buildsOwnImage = appBuildsItsOwnImage(project);
@@ -96,7 +100,7 @@ export default async function AppLayout(
           mobile={{
             root: `/apps/${slug}`,
             name: project.name,
-            parent: { href: "/", label: "Overview" },
+            parent: { href: "/", label: t("overview") },
             nav: {
               slug,
               logo,
@@ -114,7 +118,7 @@ export default async function AppLayout(
                 logo={
                   <LogoEditLink
                     href={`/apps/${slug}/settings`}
-                    label="General settings"
+                    label={t("generalSettings")}
                   >
                     <AppLogo logo={logo} tone={project.logoTone} size={44} />
                   </LogoEditLink>
@@ -133,7 +137,7 @@ export default async function AppLayout(
                     </a>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      {appTypeLabel(project)}
+                      {tc(appTypeLabel(project))}
                     </p>
                   )
                 }

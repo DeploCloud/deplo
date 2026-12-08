@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { getLogsInfo } from "@/lib/data/console";
 import { hasAppCapability } from "@/lib/data/node-access";
@@ -7,7 +8,10 @@ import { LiveLogs } from "@/components/apps/live-logs";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 import { AppLogsLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Logs" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("logs") };
+}
 
 export default async function AppLogsPage(
   props: PageProps<"/[team]/apps/[slug]/logs">,
@@ -18,12 +22,13 @@ export default async function AppLogsPage(
   if (!project) notFound();
 
   if (!(await hasAppCapability(project.id, "view_logs"))) {
+    const t = await getTranslations("app.pages.logs");
     return (
       <EmptyState
         graphic={<AppLogsLockedArt />}
-        title="No access to logs"
+        title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description="You don't have permission to read this app's logs. Ask a team admin for the “View logs” permission."
+        description={t("lockedDescription")}
       />
     );
   }
