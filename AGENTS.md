@@ -613,6 +613,23 @@ language - reconsider, or note the gap.
 "self-hosted", "self-hosting", "a Docker manager" or "a control panel". It is a deploy platform that
 runs on a machine you choose. See "Product principles" for why the words are the product.
 
+## Languages
+
+**The panel speaks six languages (ADR-0054): `en`, `it`, `es`, `de`, `fr`, `pt-BR`.** next-intl with
+no URL prefix; copy lives in `lib/i18n/messages/<locale>/<area>.json`, and English is the source.
+
+- **Whoever adds or changes a message writes it in all six, in the same commit**, after reading
+  `lib/i18n/glossary/<locale>.md`. No pipeline, no translation job.
+- **App, Environment, Project and deploy stay English** in every language, and a message names the
+  product `{brand}`, never "Deplo" (white-label renames it).
+- **A new server error a person reads is `userError("key", params)`**: English for API tokens and
+  MCP, the session's language in the panel. Plurals are ICU; dates and numbers go through next-intl,
+  never a hard-coded `en-US`.
+- **New classes are logical** (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`).
+  `tests/logical-classes.test.ts` and `tests/copy-in-messages.test.ts` are ratchets: they only go down.
+- A language joins `PUBLISHED` (`lib/i18n/locales.ts`) at 95% of the keys; from then
+  `lib/i18n/catalog.test.ts` holds it at 100%.
+
 ## Working rules
 
 - **New behaviour ships with its tests, in the same commit.** A feature or a fix that changes
