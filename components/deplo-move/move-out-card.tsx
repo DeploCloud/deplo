@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { CopyButton } from "@/components/shared/copy-button";
+import { usePoll } from "@/components/shared/use-poll";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
@@ -62,19 +63,21 @@ export function MoveOutCard({
   const [creating, startCreating] = React.useTransition();
   const state = status?.state ?? null;
 
-  const refetch = React.useCallback(async () => {
+  const refetch = React.useCallback(async (signal?: AbortSignal) => {
     const res = await gqlAction<{ sourceMove: SourceMoveStatus | null }>(
       SOURCE_MOVE,
+      undefined,
+      undefined,
+      { signal },
     );
     if (res.ok) setStatus(res.data?.sourceMove ?? null);
   }, []);
 
   // Nothing here pauses for a copy, so only this card follows it.
-  React.useEffect(() => {
-    if (!state || state === "done") return;
-    const timer = setInterval(refetch, POLL_MS);
-    return () => clearInterval(timer);
-  }, [state, refetch]);
+  usePoll(refetch, POLL_MS, {
+    enabled: Boolean(state) && state !== "done",
+    immediate: false,
+  });
 
   function create() {
     startCreating(async () => {

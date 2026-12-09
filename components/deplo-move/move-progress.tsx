@@ -17,6 +17,7 @@ import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { DocsLink } from "@/components/ui/docs-link";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { usePoll } from "@/components/shared/use-poll";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
 import type {
@@ -117,18 +118,20 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
   const { id, state } = status;
   const live = state !== "done" && state !== "cancelled";
 
-  React.useEffect(() => {
-    if (!live) return;
-    const timer = setInterval(async () => {
+  usePoll(
+    async (signal) => {
       const res = await gqlAction<{ deploMoveStatus: MoveView | null }>(
         DEPLO_MOVE_STATUS,
         { id },
+        undefined,
+        { signal },
       );
       if (res.ok && res.data?.deploMoveStatus)
         setStatus(res.data.deploMoveStatus);
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [live, id]);
+    },
+    POLL_MS,
+    { enabled: live, immediate: false, key: id },
+  );
 
   function retry() {
     startRetry(async () => {
