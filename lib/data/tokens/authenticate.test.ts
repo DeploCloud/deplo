@@ -2,10 +2,11 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { apiTokens } from "../../db/schema/control-plane/api-tokens";
+import { membershipCapabilities } from "../../db/schema/control-plane/access-control";
 import {
   teams as teamsTable,
   users as usersTable,
@@ -153,4 +154,37 @@ test("a Deplo copied to another machine keeps accepting its own tokens", async (
     await db.delete(deploMoves);
     invalidateFrozen();
   }
+});
+
+test("an MCP connection's token stops resolving where its owner may no longer connect agents", async () => {
+  const t = await asUser1(() =>
+    createToken({ name: "claude", capabilities: ["view"] }),
+  );
+  await db.insert(oauthClient).values({
+    id: "oac_claude",
+    clientId: "cli_claude",
+    name: "Claude",
+    redirectUris: [],
+  });
+  await db
+    .update(apiTokens)
+    .set({ oauthClientId: "cli_claude" })
+    .where(eq(apiTokens.id, t.token.id));
+  const live = await authenticateToken(t.raw);
+  assert.equal(live?.token?.mcp, true, "it carries the MCP rules everywhere");
+  await db
+    .delete(membershipCapabilities)
+    .where(
+      and(
+        eq(membershipCapabilities.membershipId, `mem_${USER_1}`),
+        eq(membershipCapabilities.capability, "manage_mcp"),
+      ),
+    );
+  assert.equal(await authenticateToken(t.raw), null);
+  const plain = await asUser1(() =>
+    createToken({ name: "ci", capabilities: ["view"] }),
+  );
+  const ci = await authenticateToken(plain.raw);
+  assert.ok(ci, "a plain API token does not need manage_mcp");
+  assert.equal(ci.token?.mcp, undefined);
 });

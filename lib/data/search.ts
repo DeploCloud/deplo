@@ -25,6 +25,7 @@ import { listProjects } from "./projects/read";
 import { listRoles } from "./roles/role-list";
 import { listAllServers, listServers } from "./servers/roster";
 import { listMyTeams } from "./teams";
+import { listMcpTeams } from "./mcp-clients";
 
 export interface SearchTeam {
   id: ID;
@@ -252,7 +253,11 @@ export async function search(
   const identity = currentIdentity();
   const user = await assertUser();
   const activeTeamId = await getActiveTeamId();
-  const teams = await listMyTeams();
+  const mcp = identity?.token?.mcp ? await listMcpTeams() : null;
+  const teams = (await listMyTeams()).filter(
+    (t) =>
+      !mcp || mcp.some((m) => m.id === t.id && m.mcpEnabled && m.canConnect),
+  );
 
   const found = await Promise.all(
     teams.map(async (t) => {

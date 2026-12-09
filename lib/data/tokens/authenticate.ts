@@ -15,7 +15,11 @@ import {
 import { oauthAccessToken, oauthClient } from "../../db/schema/auth";
 import { OAUTH_ACCESS_TOKEN_PREFIX } from "../../auth/oauth-metadata";
 import { nowIso } from "../../ids";
-import { membershipFor, teamsForUser } from "../../membership";
+import {
+  membershipFor,
+  teamsForUser,
+  teamsWhereUserHolds,
+} from "../../membership";
 import { TeamUnavailableError } from "../../team-path";
 import { sha256Hex } from "../../crypto";
 import { sweepStale } from "../../stale-sweep";
@@ -135,25 +139,27 @@ async function identityForTokenRow(
   let reachable = scope
     ? mine.filter((t) => scope.teamIds.includes(t.id))
     : mine;
-  // A team's MCP switch kills the credentials minted through it on every door, not only /api/mcp.
+  // A team's MCP switch and its owner's manage_mcp bind the credentials minted through it on every door, not only /api/mcp.
   if (match.oauthClientId && reachable.length > 0) {
-    const off = new Set(
-      (
-        await getDb()
-          .select({ id: teamsTable.id })
-          .from(teamsTable)
-          .where(
-            and(
-              inArray(
-                teamsTable.id,
-                reachable.map((t) => t.id),
-              ),
-              eq(teamsTable.mcpEnabled, false),
+    const [offRows, connectable] = await Promise.all([
+      getDb()
+        .select({ id: teamsTable.id })
+        .from(teamsTable)
+        .where(
+          and(
+            inArray(
+              teamsTable.id,
+              reachable.map((t) => t.id),
             ),
-          )
-      ).map((r) => r.id),
+            eq(teamsTable.mcpEnabled, false),
+          ),
+        ),
+      teamsWhereUserHolds(match.userId, "manage_mcp"),
+    ]);
+    const off = new Set(offRows.map((r) => r.id));
+    reachable = reachable.filter(
+      (t) => !off.has(t.id) && connectable.has(t.id),
     );
-    reachable = reachable.filter((t) => !off.has(t.id));
   }
   if (reachable.length === 0) return null;
   const named = (t: { id: string; slug: string }) =>
@@ -162,7 +168,7 @@ async function identityForTokenRow(
   if (!picked)
     throw new TeamUnavailableError(
       (await teamsForUser(match.userId)).some(named)
-        ? `This token cannot act in team "${teamHint}": it was not given that team, its user cannot manage API tokens there, or the team turned AI agents off.`
+        ? `This token cannot act in team "${teamHint}": it was not given that team, its user cannot manage API tokens or connect AI agents there, or the team turned AI agents off.`
         : `This token's user is not a member of team "${teamHint}". Ask an admin of that team to add them, or leave the team out to act in the token's own team.`,
     );
 
@@ -194,6 +200,7 @@ async function identityForTokenRow(
       capabilities: inCatalogOrder(caps.map((c) => c.capability as Capability)),
       scope,
       instanceAdmin: match.instanceAdmin && !match.scoped,
+      ...(match.oauthClientId && { mcp: true }),
     },
   };
 }

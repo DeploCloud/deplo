@@ -80,15 +80,23 @@ async function clientAgent(request: Request): Promise<McpAgentId | null> {
   }
 }
 
-type GrantedTeam = { id: string; slug: string; name: string };
+// Every credential on this door acts under the MCP rules, so a fan-out across teams (find) skips the ones with MCP off.
+async function authenticateMcp(raw: string, team?: string | null) {
+  const identity = await authenticateToken(raw, team);
+  return identity?.token
+    ? { ...identity, token: { ...identity.token, mcp: true } }
+    : identity;
+}
+
+type McpTeams = Awaited<ReturnType<typeof listMcpTeams>>;
 
 function refusalFor(
   team: string,
-  known: Awaited<ReturnType<typeof listMcpTeams>>,
+  known: McpTeams,
+  unknown = `This connection has no access to the team "${team}". Run list_teams to see the teams it can act in.`,
 ): string | null {
   const t = known.find((k) => k.id === team || k.slug === team);
-  if (!t)
-    return `This connection has no access to the team "${team}". Run list_teams to see the teams it can act in.`;
+  if (!t) return unknown;
   if (!t.mcpEnabled)
     return `The team "${t.name}" has turned off MCP access. An admin can switch it back on under Settings → General.`;
   if (!t.canConnect)
@@ -98,7 +106,7 @@ function refusalFor(
 
 async function contextForTeam(
   raw: string,
-  teams: GrantedTeam[],
+  teams: McpTeams,
   team: string,
 ): Promise<GraphQLContext> {
   const match = teams.find((t) => t.id === team || t.slug === team);
@@ -107,11 +115,12 @@ async function contextForTeam(
   );
   if (!match) throw refusal;
 
-  const identity = await authenticateToken(raw, match.id).catch((e) => {
+  const identity = await authenticateMcp(raw, match.id).catch((e) => {
     if (e instanceof TeamUnavailableError) return null;
     throw e;
   });
-  if (!identity || identity.teamId !== match.id) throw refusal;
+  if (!identity || identity.teamId !== match.id)
+    throw new Error(refusalFor(match.id, teams) ?? refusal.message);
 
   return runWithIdentity(identity, async () => {
     // Re-read: the door checked the INITIAL team, so a team argument must not keep working where MCP was turned off since.
@@ -138,15 +147,20 @@ export async function POST(request: Request) {
 
   const hint = request.headers.get(TEAM_HEADER);
   let first;
+  let shut: string | null = null;
   try {
-    first = await authenticateToken(raw, hint);
+    first = await authenticateMcp(raw, hint);
   } catch (e) {
-    if (e instanceof TeamUnavailableError)
+    if (!(e instanceof TeamUnavailableError))
+      return refuse(request, e instanceof Error ? e.message : "Not authorized");
+    // The MCP rules shut the named team before the route could say why: answer from a team still open.
+    first = await authenticateMcp(raw).catch(() => null);
+    if (!first)
       return Response.json(
         { error: e.message },
         { status: 403, headers: OAUTH_CORS_HEADERS },
       );
-    return refuse(request, e instanceof Error ? e.message : "Not authorized");
+    shut = e.message;
   }
   if (!first) return refuse(request, "That API token is not valid.");
   const identity = first;
@@ -161,9 +175,12 @@ export async function POST(request: Request) {
       let active = identity;
       const known = await listMcpTeams();
       const usable = known.filter((t) => t.mcpEnabled && t.canConnect);
-      let why = refusalFor(active.teamId, known);
+      let why =
+        shut === null
+          ? refusalFor(active.teamId, known)
+          : (refusalFor(hint!, known, shut) ?? shut);
       if (why && !hint && usable.length > 0) {
-        const moved = await authenticateToken(raw, usable[0].id);
+        const moved = await authenticateMcp(raw, usable[0].id);
         if (moved) {
           active = moved;
           why = null;
@@ -179,11 +196,6 @@ export async function POST(request: Request) {
       const limited = await rateLimit(`mcp:${active.token!.id}`, RATE);
       if (!limited.ok) return { limited };
 
-      const teams = known.map((t) => ({
-        id: t.id,
-        slug: t.slug,
-        name: t.name,
-      }));
       const resolved = active;
       return runWithIdentity(resolved, async () => {
         const [viewer, teamId, capabilities, settings] = await Promise.all([
@@ -203,7 +215,7 @@ export async function POST(request: Request) {
           settings,
           capabilities: new Set(capabilities),
           instanceAdmin: resolved.token?.instanceAdmin === true,
-          forTeam: (team) => contextForTeam(raw, teams, team),
+          forTeam: (team) => contextForTeam(raw, known, team),
         };
         return { principal };
       });

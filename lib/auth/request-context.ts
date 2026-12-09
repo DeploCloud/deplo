@@ -16,6 +16,8 @@ export interface TokenGrant {
   capabilities: Capability[];
   scope: TokenScope | null;
   instanceAdmin: boolean;
+  // Minted through MCP or arrived on /api/mcp: only teams with MCP on, where the owner holds manage_mcp.
+  mcp?: boolean;
 }
 
 export interface TokenScope {

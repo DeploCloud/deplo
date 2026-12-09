@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import { seedApp, seedServer } from "./app-graph-test-helpers";
 import { seedDatabase } from "./backup-test-helpers";
@@ -285,4 +286,47 @@ test("an instance admin finds every server, and nobody finds an import machine",
     USER_1,
   ]);
   assert.deepEqual(await ids(), [], "granted to none of the caller's teams");
+});
+
+test("an MCP connection finds nothing in a team that turned MCP off or where it may not connect", async () => {
+  const grant: TokenGrant = {
+    id: "tok_mcp",
+    capabilities: [...ALL_CAPABILITIES],
+    scope: null,
+    instanceAdmin: false,
+    mcp: true,
+  };
+  const asAgent = () =>
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A, token: grant }, () =>
+      search("quotedb", ["app"]),
+    );
+  assert.deepEqual(
+    (await asAgent()).apps.map((a) => a.id),
+    ["prj_b1"],
+  );
+
+  await db
+    .update(teamsTable)
+    .set({ mcpEnabled: false })
+    .where(eq(teamsTable.id, TEAM_B));
+  assert.deepEqual((await asAgent()).apps, [], "the team's kill switch");
+
+  await db
+    .update(teamsTable)
+    .set({ mcpEnabled: true })
+    .where(eq(teamsTable.id, TEAM_B));
+  await pg.query(
+    `delete from membership_capabilities where membership_id = 'mem_user_1_b' and capability = 'manage_mcp'`,
+  );
+  assert.deepEqual((await asAgent()).apps, [], "the owner's manage_mcp");
+
+  const plain = await runWithIdentity(
+    { userId: USER_1, teamId: TEAM_A, token: { ...grant, mcp: undefined } },
+    () => search("quotedb", ["app"]),
+  );
+  assert.deepEqual(
+    plain.apps.map((a) => a.id),
+    ["prj_b1"],
+    "an API token off the MCP door is not held to MCP rules",
+  );
 });
