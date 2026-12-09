@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { cn } from "@/lib/utils";
 import Link from "@/components/ui/link";
@@ -8,7 +8,7 @@ import { listApps } from "@/lib/data/apps/listing";
 import { listFolders } from "@/lib/data/folders";
 import { listProjects } from "@/lib/data/projects/read";
 import { listEnvironmentsForProject } from "@/lib/data/environments";
-import { listActivity } from "@/lib/data/activity";
+import { listActivity, localizeActivity } from "@/lib/data/activity";
 import { listDatabases } from "@/lib/data/databases/rows";
 import {
   isInstanceAdmin,
@@ -121,6 +121,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     networkSweepFailures(),
   ]);
   const canManageOrder = isAdmin || canManageTeam;
+  const locale = await getLocale();
   const t = await getTranslations("overview.page");
   const tp = await getTranslations("permissions.caps");
   const noCreateAppsNote = t("noCreateApps", {
@@ -294,7 +295,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
               <ActivityTimeline
                 variant="compact"
                 showMark={false}
-                items={activity.map(toActivityItem)}
+                items={activity.map((a) =>
+                  toActivityItem(localizeActivity(a, locale)),
+                )}
                 appLinks={Object.fromEntries(
                   services.map((s) => [
                     s.id,

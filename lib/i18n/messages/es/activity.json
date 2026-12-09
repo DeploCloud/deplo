@@ -1,0 +1,5 @@
+{
+  "instance": {
+    "dropped": "{count, plural, one {No se pudo registrar # entrada de actividad en esta instancia} other {No se pudieron registrar # entradas de actividad en esta instancia}}"
+  }
+}

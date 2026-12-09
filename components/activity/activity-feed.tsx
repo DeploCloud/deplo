@@ -35,6 +35,7 @@ const PAGE = /* GraphQL */ `
       id
       type
       message
+      mentionAt
       actor
       actorProvider
       createdAt

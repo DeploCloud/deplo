@@ -40,6 +40,15 @@ type Activity {
   cursor: String
   databaseId: ID
   id: ID!
+
+  """
+  Experimental: where the App or database name starts in `message`, or null.
+  """
+  mentionAt: Int
+
+  """
+  What happened, in the panel's language for a session and in English for an API token.
+  """
   message: String
   teamId: ID
   type: ActivityType

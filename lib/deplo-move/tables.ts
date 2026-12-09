@@ -34,6 +34,7 @@ const BA: MoveKey = "better-auth";
 export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   account: COPY,
   activities: COPY,
+  activity_params: COPY,
   api_token_apps: COPY,
   api_token_capabilities: COPY,
   api_token_folders: COPY,

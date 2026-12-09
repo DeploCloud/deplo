@@ -17,7 +17,10 @@ import {
 } from "drizzle-orm";
 
 import { getDb } from "../db/client";
-import { activities as activitiesTable } from "../db/schema/control-plane/activity";
+import {
+  activities as activitiesTable,
+  activityParams as activityParamsTable,
+} from "../db/schema/control-plane/activity";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { teams } from "../db/schema/control-plane/identity";
@@ -27,6 +30,18 @@ import { getCurrentUser } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
 import {
+  ActivityText,
+  activityText,
+  localizeActivityText,
+  translateActivity,
+} from "../i18n/activity-text";
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
+import {
+  decodeActivityParams,
+  encodeActivityParams,
+  type ActivityParamRow,
+} from "./activity-params";
+import {
   currentMemberScope,
   hasCapability,
   requireActiveTeamId,
@@ -34,7 +49,7 @@ import {
 import { appScopeWhere } from "./app-graph-load";
 import { narrowedScope } from "../auth/request-context";
 import { dispatchAlert } from "../notify/dispatch";
-import { localized } from "../notify/text";
+import { notifyText } from "../notify/text";
 import type { Activity, ActivityType } from "../types/activity";
 import type { VarAuthor } from "../types/identity";
 import type { AlertKey } from "../types/notification";
@@ -150,11 +165,39 @@ async function queryActivity(
     )
     .orderBy(desc(activitiesTable.createdAt), desc(activitiesTable.seq))
     .limit(limit);
-  const authors = await loadUserIdentities(rows.map((r) => r.actorUserId));
+  const [authors, params] = await Promise.all([
+    loadUserIdentities(rows.map((r) => r.actorUserId)),
+    loadActivityParams(rows.filter((r) => r.messageKey).map((r) => r.id)),
+  ]);
   return rows.map((row) => ({
     ...assembleActivity(row),
+    params: decodeActivityParams(params.get(row.id) ?? []),
     actorUser: authorOf(row.actorUserId, authors),
   }));
+}
+
+async function loadActivityParams(
+  ids: string[],
+): Promise<Map<string, ActivityParamRow[]>> {
+  const byId = new Map<string, ActivityParamRow[]>();
+  if (ids.length === 0) return byId;
+  const rows = await getDb()
+    .select()
+    .from(activityParamsTable)
+    .where(inArray(activityParamsTable.activityId, ids));
+  for (const r of rows) {
+    const list = byId.get(r.activityId) ?? [];
+    list.push(r);
+    byId.set(r.activityId, list);
+  }
+  return byId;
+}
+
+/** The entry in `locale`; one with no key, or a key this release dropped, stays as written. */
+export function localizeActivity(a: Activity, locale: Locale): Activity {
+  const text =
+    a.messageKey && localizeActivityText(locale, a.messageKey, a.params);
+  return text ? { ...a, ...text } : a;
 }
 
 async function scopedActivityWhere(): Promise<SQL | undefined> {
@@ -289,7 +332,7 @@ function activityTime(): string {
 
 export async function recordActivity(
   type: ActivityType,
-  message: string,
+  text: string | ActivityText,
   actor: ActivityActor,
   appId: string | null = null,
   teamId: string | null = null,
@@ -298,6 +341,7 @@ export async function recordActivity(
   // Set when the entry says its App or database changed servers: the charts mark it from this, never from the wording.
   opts: { serverChange?: boolean } = {},
 ): Promise<void> {
+  const message = typeof text === "string" ? text : text.english;
   const name = typeof actor === "string" ? actor : actor.name;
   const provider = typeof actor === "string" ? null : actor.provider;
   let written = false;
@@ -322,6 +366,9 @@ export async function recordActivity(
       teamId: resolved,
       type,
       message,
+      messageKey: typeof text === "string" ? null : text.key,
+      params: typeof text === "string" ? {} : text.params,
+      mentionAt: null,
       actor: name,
       actorUserId: provider ? null : await resolveActorUserId(name),
       actorUser: null,
@@ -338,16 +385,24 @@ export async function recordActivity(
       dispatchAlert({
         teamId: resolved,
         key: alert,
-        ...localized((t) => ({
-          title: message,
-          body: t("activity.by", { name }),
-        })),
+        ...alertCopy(text, name),
         path: "/activity",
       });
   } catch (e) {
     if (!written) droppedEntries += 1;
     console.error("[deplo] recordActivity failed:", e);
   }
+}
+
+function alertCopy(text: string | ActivityText, name: string) {
+  const copy = (locale: Locale) => ({
+    title:
+      typeof text === "string"
+        ? text
+        : translateActivity(locale, text.key, text.params),
+    body: notifyText(locale, "activity.by", { name }),
+  });
+  return { ...copy(DEFAULT_LOCALE), text: copy };
 }
 
 let droppedEntries = 0;
@@ -357,40 +412,46 @@ async function insertActivityRow(
   serverChange = false,
 ): Promise<void> {
   const row = { ...activityToRow(activity), serverChange };
+  const params = encodeActivityParams(activity.params).map((p) => ({
+    ...p,
+    activityId: activity.id,
+  }));
+  const insert = () =>
+    getDb().transaction(async (tx) => {
+      await tx.insert(activitiesTable).values(row);
+      if (params.length) await tx.insert(activityParamsTable).values(params);
+    });
   try {
-    await getDb().insert(activitiesTable).values(row);
+    await insert();
     return;
   } catch (e) {
     console.warn("[deplo] recordActivity insert failed, retrying once:", e);
   }
   await new Promise((r) => setTimeout(r, 150));
-  await getDb().insert(activitiesTable).values(row);
+  await insert();
 }
 
 async function flushDroppedMarker(teamId: string): Promise<void> {
   if (droppedEntries === 0) return;
   const n = droppedEntries;
   try {
-    await getDb()
-      .insert(activitiesTable)
-      .values(
-        activityToRow({
-          id: newId("act"),
-          teamId,
-          actorUser: null,
-          type: "instance",
-          message:
-            n === 1
-              ? "1 activity entry could not be recorded on this instance"
-              : `${n} activity entries could not be recorded on this instance`,
-          actor: "Deplo",
-          actorUserId: null,
-          actorProvider: null,
-          appId: null,
-          databaseId: null,
-          createdAt: nowIso(),
-        }),
-      );
+    const text = activityText("instance.dropped", { count: n });
+    await insertActivityRow({
+      id: newId("act"),
+      teamId,
+      actorUser: null,
+      type: "instance",
+      message: text.english,
+      messageKey: text.key,
+      params: text.params,
+      mentionAt: null,
+      actor: "Deplo",
+      actorUserId: null,
+      actorProvider: null,
+      appId: null,
+      databaseId: null,
+      createdAt: nowIso(),
+    });
     droppedEntries -= n;
   } catch (e) {
     console.error("[deplo] could not record the dropped-activity marker:", e);

@@ -20,6 +20,7 @@ export interface ActivityItem {
   id: string;
   type: ActivityType;
   message: string;
+  mentionAt?: number | null;
   actor: string;
   actorUser: VarAuthor | null;
   actorProvider: string | null;
@@ -65,6 +66,7 @@ export function toActivityItem(a: Activity): ActivityItem {
     id: a.id,
     type: a.type,
     message: a.message,
+    mentionAt: a.mentionAt,
     actor: a.actor,
     actorUser: a.actorUser,
     actorProvider: a.actorProvider,
@@ -80,6 +82,14 @@ export function mentionAt(message: string, name: string): number {
   for (let i = message.indexOf(name); i >= 0; i = message.indexOf(name, i + 1))
     if (edge(message[i - 1]) && edge(message[i + name.length])) return i;
   return -1;
+}
+
+// A keyed entry knows where its name landed; trust it only while the name is still there.
+function keyedMention(item: ActivityItem, name: string): number | null {
+  const at = item.mentionAt;
+  if (at == null || item.message.slice(at, at + name.length) !== name)
+    return null;
+  return at;
 }
 
 function mentioned(
@@ -112,7 +122,8 @@ function messageWithLink(
 ): React.ReactNode {
   const target = mentioned(item, appLinks, databaseLinks);
   if (!target) return item.message;
-  const at = mentionAt(item.message, target.name);
+  const at =
+    keyedMention(item, target.name) ?? mentionAt(item.message, target.name);
   if (at < 0) return item.message;
   return (
     <>

@@ -1,0 +1,87 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
+import { runWithIdentity } from "../auth/request-context";
+import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
+import { TRUNCATE_INFRA } from "./infra-test-helpers";
+import { activityText } from "../i18n/activity-text";
+import { listActivity, localizeActivity, recordActivity } from "./activity";
+import { decodeActivityParams, encodeActivityParams } from "./activity-params";
+
+let db: TestDb;
+let pg: PGlite;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await pg.exec(`${TRUNCATE_INFRA}
+    truncate table users, teams restart identity cascade;`);
+  await seedIdentity(db, {
+    users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
+  });
+});
+
+const asUser1 = <T>(fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+
+test("a keyed entry keeps English as written and reads in the reader's language", async () => {
+  await recordActivity(
+    "instance",
+    activityText("instance.dropped", { count: 2 }),
+    "Deplo",
+    null,
+    TEAM_A,
+  );
+  const [row] = await asUser1(() => listActivity(5));
+  assert.equal(
+    row.message,
+    "2 activity entries could not be recorded on this instance",
+  );
+  assert.equal(row.messageKey, "instance.dropped");
+  assert.deepEqual(row.params, { count: 2 });
+  assert.equal(
+    localizeActivity(row, "it").message,
+    "2 voci di attività non sono state registrate su questa istanza",
+  );
+  assert.equal(localizeActivity(row, "en").message, row.message);
+});
+
+test("a sentence with no key, or a key this release dropped, stays as written", async () => {
+  await recordActivity("app", "Updated published ports", "Ada", null, TEAM_A);
+  const [row] = await asUser1(() => listActivity(5));
+  assert.equal(localizeActivity(row, "de").message, "Updated published ports");
+  const gone = { ...row, messageKey: "apps.noSuchKey" };
+  assert.equal(localizeActivity(gone, "de").message, "Updated published ports");
+});
+
+test("params round-trip, a quoted error with its own params included", () => {
+  const at = new Date("2026-12-09T10:00:00.000Z");
+  const params = {
+    app: "web",
+    count: 3,
+    at,
+    why: { error: "apps.notFound", params: { name: "web", n: 2 } },
+  };
+  const rows = encodeActivityParams(params);
+  assert.deepEqual(rows.map((r) => `${r.name}:${r.kind}`).sort(), [
+    "app:s",
+    "at:d",
+    "count:n",
+    "why.n:n",
+    "why.name:s",
+    "why:e",
+  ]);
+  assert.deepEqual(decodeActivityParams(rows), params);
+});

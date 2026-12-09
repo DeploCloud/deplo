@@ -1,4 +1,5 @@
 import account from "./account.json";
+import activity from "./activity.json";
 import app from "./app.json";
 import appSettings from "./app-settings.json";
 import art from "./art.json";
@@ -62,6 +63,7 @@ import tokens from "./tokens.json";
 
 const messages = {
   account,
+  activity,
   app,
   appSettings,
   art,

@@ -1,7 +1,8 @@
 import { builder } from "../builder";
 import { GitProviderKindEnum } from "./enums";
 import { VarAuthorRef } from "./env";
-import { listActivity } from "@/lib/data/activity";
+import { listActivity, localizeActivity } from "@/lib/data/activity";
+import { currentLocale } from "@/lib/i18n/request-locale";
 import type { Activity, ActivityType } from "@/lib/types/activity";
 
 const ActivityTypeEnum = builder.enumType("ActivityType", {
@@ -33,7 +34,15 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
     id: t.exposeID("id", { nullable: false }),
     teamId: t.exposeID("teamId"),
     type: t.field({ type: ActivityTypeEnum, resolve: (a) => a.type }),
-    message: t.exposeString("message"),
+    message: t.exposeString("message", {
+      description:
+        "What happened, in the panel's language for a session and in English for an API token.",
+    }),
+    mentionAt: t.exposeInt("mentionAt", {
+      nullable: true,
+      description:
+        "Experimental: where the App or database name starts in `message`, or null.",
+    }),
     actor: t.exposeString("actor"),
     actorUserId: t.exposeID("actorUserId", { nullable: true }),
     actorUser: t.field({
@@ -101,14 +110,17 @@ builder.queryFields((t) => ({
           "Only rows about these apps or databases, or the apps in these folders or projects.",
       }),
     },
-    resolve: (_r, a) =>
-      listActivity(a.limit ?? undefined, {
+    resolve: async (_r, a) => {
+      const rows = await listActivity(a.limit ?? undefined, {
         actorUserIds: a.actorUserIds?.map(String),
         types: a.types as ActivityType[] | undefined,
         from: a.from ?? undefined,
         to: a.to ?? undefined,
         resourceIds: a.resourceIds?.map(String),
         cursor: parseCursor(a.cursor),
-      }),
+      });
+      const locale = currentLocale();
+      return rows.map((r) => localizeActivity(r, locale));
+    },
   }),
 }));

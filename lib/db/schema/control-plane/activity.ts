@@ -1,4 +1,11 @@
-import { pgTable, text, bigint, boolean, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  bigint,
+  boolean,
+  index,
+  primaryKey,
+} from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
 import { apps } from "./apps";
@@ -15,6 +22,8 @@ export const activities = pgTable(
       .references(() => teams.id, { onDelete: "cascade" }),
     type: text("type").notNull(),
     message: text("message").notNull(),
+    // The sentence's key in the `activity` messages; NULL for a sentence written before it had one.
+    messageKey: text("message_key"),
     actor: text("actor").notNull(),
     actorUserId: text("actor_user_id"),
     actorProvider: text("actor_provider"),
@@ -38,4 +47,18 @@ export const activities = pgTable(
     index("activities_database_idx").on(t.databaseId),
     index("activities_actor_created_idx").on(t.actorUserId, t.createdAt.desc()),
   ],
+);
+
+// One value of a keyed sentence. `kind`: s(tring), n(umber), d(ate), e(rror key, its own params as `name.param`).
+export const activityParams = pgTable(
+  "activity_params",
+  {
+    activityId: text("activity_id")
+      .notNull()
+      .references(() => activities.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    value: text("value").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.activityId, t.name] })],
 );

@@ -1,9 +1,10 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
   activityCountsByActor,
   activityCountsByType,
   listActivity,
   listActivityActors,
+  localizeActivity,
 } from "@/lib/data/activity";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
@@ -64,6 +65,7 @@ export async function ScopedActivity({
   appLinks?: AppLinks;
   databaseLinks?: DatabaseLinks;
 }) {
+  const locale = await getLocale();
   const t = await getTranslations("monitoring.activity");
   const format = await getFormatter();
   const params = parseActivityParams(searchParams);
@@ -167,7 +169,9 @@ export async function ScopedActivity({
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <ActivityFeed
           key={activityHref(params, base)}
-          initialItems={activities.map(toActivityItem)}
+          initialItems={activities.map((a) =>
+            toActivityItem(localizeActivity(a, locale)),
+          )}
           appLinks={appLinks ?? {}}
           databaseLinks={databaseLinks ?? {}}
           showActor={!pinnedActor}

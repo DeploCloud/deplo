@@ -25,12 +25,24 @@ export type ActivityType =
   | "monitoring"
   | "mcp";
 
+export type ActivityParamValue =
+  | string
+  | number
+  | Date
+  | { error: string; params: Record<string, string | number | Date> };
+export type StoredActivityParams = Record<string, ActivityParamValue>;
+
 export interface Activity {
   id: ID;
   seq: number;
   teamId: ID;
   type: ActivityType;
+  // English as written, or the reader's language once localizeActivity has run.
   message: string;
+  messageKey: string | null;
+  params: StoredActivityParams;
+  // Where the App or database name starts in `message`, for its link.
+  mentionAt: number | null;
   actor: string;
   actorUserId: ID | null;
   actorUser: VarAuthor | null;

@@ -1,4 +1,4 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import {
@@ -6,6 +6,7 @@ import {
   activityCountsByType,
   listActivity,
   listActivityActors,
+  localizeActivity,
 } from "@/lib/data/activity";
 import { listApps } from "@/lib/data/apps/listing";
 import { listDatabases } from "@/lib/data/databases/rows";
@@ -45,6 +46,7 @@ export async function generateMetadata() {
 export default async function ActivityPage(
   props: PageProps<"/[team]/activity">,
 ) {
+  const locale = await getLocale();
   const t = await getTranslations("monitoring.activity");
   const format = await getFormatter();
   const params = parseActivityParams(await props.searchParams);
@@ -152,7 +154,9 @@ export default async function ActivityPage(
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <ActivityFeed
           key={activityHref(params)}
-          initialItems={activities.map(toActivityItem)}
+          initialItems={activities.map((a) =>
+            toActivityItem(localizeActivity(a, locale)),
+          )}
           appLinks={toAppLinks(apps)}
           databaseLinks={toDatabaseLinks(databases)}
           variables={{
