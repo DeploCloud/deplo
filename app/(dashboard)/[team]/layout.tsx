@@ -21,9 +21,11 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
   const { team: addressed } = await props.params;
   const children = props.children;
   const user = await requireUser();
-  if (await takeoverBlocksDashboard()) redirect("/takeover");
-
-  const teams = await listMyTeams();
+  const [takeover, teams] = await Promise.all([
+    takeoverBlocksDashboard(),
+    listMyTeams(),
+  ]);
+  if (takeover) redirect("/takeover");
   if (teams.length === 0) redirect("/welcome");
   if (!teams.some((t) => t.slug === addressed)) {
     const byId = teams.find((t) => t.id === addressed);
@@ -31,13 +33,14 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     return <NoTeamAccessScreen teams={teams} />;
   }
 
-  let team, capabilities, isAdmin, breadcrumb;
+  let team, capabilities, isAdmin, breadcrumb, hasPasskey;
   try {
-    team = await getTeamIdentity();
-    [capabilities, isAdmin, breadcrumb] = await Promise.all([
+    [team, capabilities, isAdmin, breadcrumb, hasPasskey] = await Promise.all([
+      getTeamIdentity(),
       reachableCapabilities(),
       isInstanceAdmin(),
       getBreadcrumbGraph(),
+      userHasPasskey(user.id),
     ]);
   } catch (e) {
     if (e instanceof PasswordChangeRequiredError)
@@ -68,7 +71,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       breadcrumb={breadcrumb}
       capabilities={capabilities}
       isAdmin={isAdmin}
-      hasPasskey={await userHasPasskey(user.id)}
+      hasPasskey={hasPasskey}
       banner={
         <>
           <MoveBanner />

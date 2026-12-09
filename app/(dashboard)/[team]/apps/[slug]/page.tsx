@@ -20,16 +20,16 @@ export default async function AppOverview(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
 
-  const deployments = await listDeployments({ appId: project.id });
-  const canDeploy = await hasAppCapability(project.id, "deploy_apps");
+  const [deployments, canDeploy, shot, canConfigure] = await Promise.all([
+    listDeployments({ appId: project.id }),
+    hasAppCapability(project.id, "deploy_apps"),
+    project.latestDeployment ? getAppCoverScreenshot(project.id) : null,
+    hasAppCapability(project.id, "configure_apps"),
+  ]);
   const prod =
     withRedeployMessages(deployments).find(
       (d) => d.id === project.latestDeployment?.id,
     ) ?? project.latestDeployment;
-  const [shot, canConfigure] = await Promise.all([
-    prod ? getAppCoverScreenshot(project.id) : null,
-    hasAppCapability(project.id, "configure_apps"),
-  ]);
 
   return (
     <div className="space-y-6">

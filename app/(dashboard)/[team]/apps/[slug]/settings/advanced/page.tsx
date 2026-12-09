@@ -48,25 +48,24 @@ export default async function AppAdvancedSettingsPage(
   const { slug } = await props.params;
   const project = await getAppBySlug(slug);
   if (!project) notFound();
-  const [canConsole, canCron, mayExposePorts, buildServerChoices] =
-    await Promise.all([
-      hasAppCapability(project.id, "open_app_console"),
-      hasAppCapability(project.id, "manage_crons"),
-      canExposePorts(),
-      listBuildServerChoices(),
-    ]);
-  const mayConfigureTraefik =
-    (await canConfigureTraefik()) &&
-    (await hasAppCapability(project.id, "configure_apps"));
-  const traefikLabels =
-    mayConfigureTraefik && !usesComposeStack(project)
-      ? await getAppTraefikLabels(project.id)
-      : null;
-  const restartNeedsNewerAgent = await serverLacks(
-    project.serverId,
-    RESTART_CAPABILITY,
-  );
-  const cron = canCron ? await listAppCronJobs(project.id) : null;
+  const [
+    canConsole,
+    canCron,
+    mayExposePorts,
+    buildServerChoices,
+    traefikAllowed,
+    canConfigure,
+    restartNeedsNewerAgent,
+  ] = await Promise.all([
+    hasAppCapability(project.id, "open_app_console"),
+    hasAppCapability(project.id, "manage_crons"),
+    canExposePorts(),
+    listBuildServerChoices(),
+    canConfigureTraefik(),
+    hasAppCapability(project.id, "configure_apps"),
+    serverLacks(project.serverId, RESTART_CAPABILITY),
+  ]);
+  const mayConfigureTraefik = traefikAllowed && canConfigure;
 
   const isComposeStack = usesComposeStack(project);
   const buildsOwnImage = appBuildsItsOwnImage(project);
@@ -74,9 +73,13 @@ export default async function AppAdvancedSettingsPage(
     project.source === "github" ||
     (Boolean(project.repo?.connectionId) &&
       providerFor(project.repo?.provider ?? "git").api != null);
-  const hookUrl = providerTriggers
-    ? null
-    : await deployHookUrlMasked(project.id);
+  const [traefikLabels, cron, hookUrl] = await Promise.all([
+    mayConfigureTraefik && !isComposeStack
+      ? getAppTraefikLabels(project.id)
+      : null,
+    canCron ? listAppCronJobs(project.id) : null,
+    providerTriggers ? null : deployHookUrlMasked(project.id),
+  ]);
   const t = await getTranslations("appSettings");
   const tn = await getTranslations("shell.nav.label");
 

@@ -105,6 +105,8 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     canManageBackups,
     canRestoreBackups,
     mayUseCustomPath,
+    serverChoices,
+    environments,
   ] = await Promise.all([
     listDatabases().then((rows) => withLogoSrc("database", rows)),
     listDestinations(),
@@ -121,17 +123,20 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     hasCapability("manage_backups"),
     hasCapability("restore_backups"),
     isInstanceAdmin(),
+    listServerChoices(),
+    listAllEnvironmentsForTeam(),
   ]);
-  const dbSecurity = await databaseSecurityCounts(databases.map((d) => d.id));
 
   const provisioned = new Set(
     servers.filter((s) => s.agent?.certFingerprint).map((s) => s.id),
   );
-  const dbServers = (await listServerChoices())
+  const dbServers = serverChoices
     .filter((c) => provisioned.has(c.id))
     .map((c) => ({ id: c.id, name: c.name, isDeploHost: c.isDeploHost }));
-  const admins =
-    mayUseCustomPath || dbServers.length > 0 ? [] : await instanceAdminNames();
+  const [dbSecurity, admins] = await Promise.all([
+    databaseSecurityCounts(databases.map((d) => d.id)),
+    mayUseCustomPath || dbServers.length > 0 ? [] : instanceAdminNames(),
+  ]);
   const format = await getFormatter();
   const tc = await getTranslations("databases.create");
   const tp = await getTranslations("permissions.caps");
@@ -142,7 +147,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
           names: format.list(admins.slice(0, 3), { type: "disjunction" }),
         })
       : t("askAdmin");
-  const dbEnvironments = (await listAllEnvironmentsForTeam()).map((e) => ({
+  const dbEnvironments = environments.map((e) => ({
     id: e.id,
     name: e.name,
     projectId: e.projectId,

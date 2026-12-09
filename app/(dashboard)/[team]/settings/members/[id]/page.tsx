@@ -108,14 +108,13 @@ async function MemberActivity({
   username: string;
   searchParams: Record<string, string | string[] | undefined>;
 }) {
-  const [apps, folders, projects, teamWide] = await Promise.all([
+  const [apps, folders, projects, databases, t] = await Promise.all([
     listApps(),
     listFolders(),
     listProjects(),
-    reachesWholeTeam(),
+    reachesWholeTeam().then((whole) => (whole ? listDatabases() : [])),
+    getTranslations("members.detail"),
   ]);
-  const databases = teamWide ? await listDatabases() : [];
-  const t = await getTranslations("members.detail");
 
   return (
     <ScopedActivity
