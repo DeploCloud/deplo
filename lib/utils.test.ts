@@ -185,6 +185,12 @@ test("safeReturnPath keeps in-app paths and refuses anything that leaves the app
     "/\\evil.example.com",
     "javascript:alert(1)",
     "/api/github/setup",
+    "/\t/evil.example.com",
+    "/\n/evil.example.com",
+    "/\r\n/evil.example.com",
+    "/apps\\..\\..\\evil.example.com",
+    "/./api/github/setup",
+    "/apps/../api/github/setup",
   ]) {
     assert.equal(safeReturnPath(bad), null, `expected ${bad} to be refused`);
   }

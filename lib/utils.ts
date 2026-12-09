@@ -306,8 +306,11 @@ export function shortId(length = 8): string {
 
 export function safeReturnPath(raw: string | null | undefined): string | null {
   const p = raw?.trim();
-  if (!p || !p.startsWith("/")) return null;
-  if (p.startsWith("//") || p.startsWith("/\\")) return null;
-  if (p.startsWith("/api/")) return null;
-  return p;
+  // A browser drops tabs and newlines and reads a backslash as a slash: "/\t/evil.com" is "//evil.com".
+  if (!p || !p.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(p))
+    return null;
+  const base = "http://deplo.invalid";
+  const url = new URL(p, base);
+  if (url.origin !== base || url.pathname.startsWith("/api/")) return null;
+  return url.pathname + url.search + url.hash;
 }
