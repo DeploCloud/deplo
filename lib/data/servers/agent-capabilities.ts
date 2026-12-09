@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -103,24 +103,6 @@ async function recordDowngrade(
     `${name}'s server agent ${moved}${what}`,
     "Deplo",
   );
-}
-
-/** The servers among `ids` whose agent last reported the capability. */
-export async function serversReporting(
-  ids: string[],
-  capability: string,
-): Promise<Set<string>> {
-  if (ids.length === 0) return new Set();
-  const rows = await getDb()
-    .select({ serverId: serverAgentCapabilities.serverId })
-    .from(serverAgentCapabilities)
-    .where(
-      and(
-        inArray(serverAgentCapabilities.serverId, ids),
-        eq(serverAgentCapabilities.capability, capability),
-      ),
-    );
-  return new Set(rows.map((r) => r.serverId));
 }
 
 /** Test seam: forget which Hellos were already stored. */

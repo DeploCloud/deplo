@@ -188,12 +188,3 @@ export async function serverAddresses(
   if (loopback || isDeploHostServer(server)) addInstance();
   return { v4: [...v4], v6: [...v6], v6Known };
 }
-
-/** Where its link comes from when that is none of its own addresses: it is behind a router (ADR-0050). */
-export function connectsFromElsewhere(
-  server: Pick<Server, "connectedFrom" | "behindRouter" | "deploHost">,
-): string | null {
-  return server.behindRouter && !server.deploHost
-    ? (server.connectedFrom ?? null)
-    : null;
-}

@@ -24,7 +24,6 @@ import {
   __setCopyAlertForTest,
   recordLinkOrigin,
 } from "../../data/servers/agent-identity";
-import { connectsFromElsewhere } from "../../data/servers/addresses";
 import { addServer } from "../../data/servers/enrollment";
 import { getServerById } from "../../data/servers/roster";
 import { runWithIdentity } from "../../auth/request-context";
@@ -316,21 +315,19 @@ test("behind a router is decided with the agent's own addresses, so a dual-stack
   ]);
   let row = (await getServerById("srv_dual"))!;
   assert.equal(row.connectedFrom, "2001:db8::5");
-  assert.equal(connectsFromElsewhere(row), null);
+  assert.equal(!!row.behindRouter, false);
 
   // A virtual machine with only a private address, reached through its router's.
   await recordLinkOrigin("srv_dual", "198.51.100.20", []);
   row = (await getServerById("srv_dual"))!;
-  assert.equal(connectsFromElsewhere(row), "198.51.100.20");
+  assert.equal(!!row.behindRouter, true);
+  assert.equal(row.connectedFrom, "198.51.100.20");
 
   await seedServerRow(db, { id: "srv_lan", ip: "", host: "" });
   await recordLinkOrigin("srv_lan", "198.51.100.20", []);
-  assert.equal(
-    connectsFromElsewhere((await getServerById("srv_lan"))!),
-    "198.51.100.20",
-  );
+  assert.equal(!!(await getServerById("srv_lan"))!.behindRouter, true);
   await recordLinkOrigin("srv_lan", "127.0.0.1", []);
-  assert.equal(connectsFromElsewhere((await getServerById("srv_lan"))!), null);
+  assert.equal(!!(await getServerById("srv_lan"))!.behindRouter, false);
 });
 
 // A certificate whose key is a rotation old or more: linking with it rotates the key at once.

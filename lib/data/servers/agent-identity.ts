@@ -152,13 +152,6 @@ export async function promoteNextCert(
   });
 }
 
-/** Forgets every key a server held: a new enrollment starts a new identity (ADR-0011). */
-export async function forgetRetiredCerts(serverId: string): Promise<void> {
-  await getDb()
-    .delete(serverRetiredCerts)
-    .where(eq(serverRetiredCerts.serverId, serverId));
-}
-
 export type CopySign = "both-answer" | "missed-rotation";
 
 let sendAlert = dispatchServerAlert;
