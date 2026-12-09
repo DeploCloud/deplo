@@ -184,6 +184,12 @@ export async function listMyTeams(): Promise<
   const counts = await db
     .select({ teamId: membershipsTable.teamId, n: count() })
     .from(membershipsTable)
+    .where(
+      inArray(
+        membershipsTable.teamId,
+        teams.map((t) => t.id),
+      ),
+    )
     .groupBy(membershipsTable.teamId);
   const countByTeam = new Map(counts.map((c) => [c.teamId, Number(c.n)]));
 
