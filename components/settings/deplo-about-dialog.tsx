@@ -150,7 +150,7 @@ export function DeploAboutDialog({
             </dl>
           </div>
 
-          <div className="focus-safe-scroll min-h-0 space-y-3 overflow-y-auto p-4 sm:p-6">
+          <div className="min-h-0 space-y-3 overflow-y-auto p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <SettingsSection icon={Scale} title={t("licenses")} />

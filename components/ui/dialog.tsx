@@ -111,7 +111,12 @@ const DialogContent = React.forwardRef<
             shown
           ) : (
             // A modal never jumps: content that appears or loads grows it smoothly.
-            <div className="focus-safe-scroll grid min-h-0 grid-cols-[minmax(0,1fr)] overflow-y-auto">
+            <div
+              className={cn(
+                "grid min-h-0 grid-cols-[minmax(0,1fr)] overflow-y-auto",
+                !flush && "focus-safe-scroll",
+              )}
+            >
               <AnimatedHeight
                 scroll={false}
                 className="grid grid-cols-[minmax(0,1fr)] gap-4"

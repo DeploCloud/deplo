@@ -156,7 +156,7 @@ function EnvDraftBody({
                 {t("noShared")}
               </p>
             ) : (
-              <div className="focus-safe-scroll max-h-64 space-y-1 overflow-y-auto rounded-lg border border-border p-1">
+              <div className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-border p-1">
                 {sharedVars.map((v) => (
                   <label
                     key={v.id}

@@ -29,3 +29,16 @@ test("a modal scrim sits below the modal content", () => {
   }
   assert.deepEqual(offenders, []);
 });
+
+// focus-safe-scroll bleeds 0.25rem past its box: on a padded or bordered one the scrolled rows paint
+// over the neighbour (a dialog header's border, a field beside it). Padding already makes room for rings.
+const SAFE_SCROLL = /"[^"]*\bfocus-safe-scroll\b[^"]*"/g;
+const OWN_ROOM = /(^|[\s"])(p[xytbse]?-\d|border\b)/;
+
+test("focus-safe-scroll only goes on a box without padding or a border", () => {
+  const offenders: string[] = [];
+  for (const file of [...walk("app"), ...walk("components")])
+    for (const [cls] of readFileSync(file, "utf8").matchAll(SAFE_SCROLL))
+      if (OWN_ROOM.test(cls)) offenders.push(`${file}: ${cls}`);
+  assert.deepEqual(offenders, []);
+});
