@@ -34,7 +34,7 @@ export async function POST(
 
   const secret = decryptSecret(conn.webhookSecretEnc);
   const verdict = secret ? api.verify(secret, request.headers, raw) : "bad";
-  if (verdict === "bad") {
+  if (verdict !== "ok") {
     console.warn(
       `[git-webhook] 401 invalid signature for ${conn.provider} connection ${conn.id}` +
         (secret

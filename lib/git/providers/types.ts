@@ -39,7 +39,7 @@ export interface ParsedPush {
   author: string;
 }
 
-export type VerifyResult = "ok" | "bad" | "unsigned";
+export type VerifyResult = "ok" | "bad";
 
 export interface GitProviderApi {
   whoami(c: GitCredential): Promise<GitAccount>;
