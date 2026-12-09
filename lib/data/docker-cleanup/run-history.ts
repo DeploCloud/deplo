@@ -66,6 +66,21 @@ export async function pruneCleanupRunHistory(): Promise<number> {
   return removed.length;
 }
 
+export async function failCleanupRunIfOpen(
+  runId: string,
+  error: string,
+): Promise<void> {
+  await getDb()
+    .update(dockerCleanupRuns)
+    .set({ status: "failed", error, finishedAt: nowIso() })
+    .where(
+      and(
+        eq(dockerCleanupRuns.id, runId),
+        eq(dockerCleanupRuns.status, "running"),
+      ),
+    );
+}
+
 export async function reconcileInFlightCleanupRuns(): Promise<number> {
   const cutoffIso = new Date(
     Date.now() - CLEANUP_ORPHAN_AFTER_MS,

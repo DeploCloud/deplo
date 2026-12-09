@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { dockerCleanupRuns as runsTable } from "../db/schema/control-plane/docker-cleanup";
+import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import {
@@ -32,7 +33,11 @@ import {
   pruneCleanupRunHistory,
   reconcileInFlightCleanupRuns,
 } from "./docker-cleanup/run-history";
-import { __settleCleanupSweeps, runCleanupNow } from "./docker-cleanup/sweep";
+import {
+  __settleCleanupSweeps,
+  runCleanupNow,
+  runScheduledCleanup,
+} from "./docker-cleanup/sweep";
 import { afterDeployReady } from "../deploy/build/deployment-state";
 
 let db: TestDb;
@@ -144,6 +149,47 @@ test("a second sweep is refused while one is already running on that host", asyn
     await assert.rejects(() => runCleanupNow(SERVER_1), /already running/);
   });
   assert.equal((await allRuns()).length, 1, "no second run row was written");
+});
+
+test("the scheduler does not start a sweep beside one already running", async () => {
+  await db
+    .update(serversTable)
+    .set({ agentCertFingerprint: "fp" })
+    .where(eq(serversTable.id, SERVER_1));
+  await seedCleanupRun(db, {
+    id: "dcr_live",
+    status: "running",
+    startedAt: new Date().toISOString(),
+  });
+
+  await runScheduledCleanup(SERVER_1, SERVER_1);
+  assert.equal((await allRuns()).length, 1, "no second run row was written");
+});
+
+test("a run whose result cannot be written is still closed", async () => {
+  let failNext = true;
+  const flaky = new Proxy(db, {
+    get(target, prop, receiver) {
+      if (prop === "update" && failNext) {
+        failNext = false;
+        return () => {
+          throw new Error("connection reset");
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  __setTestDb(flaky);
+  try {
+    await asOwner(() => runCleanupNow(SERVER_1));
+    await __settleCleanupSweeps();
+  } finally {
+    __setTestDb(db);
+  }
+  const [run] = await allRuns();
+  assert.equal(run!.status, "failed");
+  assert.equal(run!.error, "connection reset");
+  assert.ok(run!.finishedAt);
 });
 
 test("reconcileInFlightCleanupRuns fails a stranded run and leaves a fresh one alone", async () => {

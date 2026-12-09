@@ -1,9 +1,10 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { dockerCleanupRuns } from "../../db/schema/control-plane/docker-cleanup";
+import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { getCurrentUser } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
@@ -21,7 +22,7 @@ import {
 } from "./live-inventory";
 import { CLEANUP_POLICY } from "./policy";
 import {
-  listServersWithCleanupRunning,
+  failCleanupRunIfOpen,
   pruneCleanupRunHistory,
   type CleanupRunDTO,
 } from "./run-history";
@@ -73,6 +74,24 @@ async function beginCleanupRun(args: {
   const runId = newId("dcr");
 
   await getDb().transaction(async (tx) => {
+    // Under the server row lock, so a manual run and the scheduler cannot both start one.
+    await tx
+      .select({ id: serversTable.id })
+      .from(serversTable)
+      .where(eq(serversTable.id, serverId))
+      .for("update");
+    const running = await tx
+      .select({ id: dockerCleanupRuns.id })
+      .from(dockerCleanupRuns)
+      .where(
+        and(
+          eq(dockerCleanupRuns.serverId, serverId),
+          eq(dockerCleanupRuns.status, "running"),
+        ),
+      )
+      .limit(1);
+    if (running.length > 0)
+      throw userError("servers.cleanup.running", { server: serverName });
     await tx.insert(dockerCleanupRuns).values({
       id: runId,
       serverId,
@@ -101,13 +120,27 @@ async function beginCleanupRun(args: {
   };
 }
 
-async function finishCleanupRun(args: {
+interface FinishArgs {
   runId: string;
   serverId: string;
   serverName: string;
   actor: string;
   teamId: string | null;
-}): Promise<CleanupRunDTO> {
+}
+
+async function finishCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
+  try {
+    return await settleCleanupRun(args);
+  } catch (e) {
+    await failCleanupRunIfOpen(
+      args.runId,
+      e instanceof Error ? e.message : String(e),
+    ).catch(() => {});
+    throw e;
+  }
+}
+
+async function settleCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
   const { runId, serverId, serverName, actor, teamId } = args;
 
   let failure: string | null = null;
@@ -223,10 +256,6 @@ export async function runCleanupNow(serverId: string): Promise<CleanupRunDTO> {
   if (!server) throw userError("apps.server.notFound");
   if (server.importOnly)
     throw userError("servers.cleanup.migrationSource", { server: server.name });
-
-  if ((await listServersWithCleanupRunning()).includes(serverId)) {
-    throw userError("servers.cleanup.running", { server: server.name });
-  }
 
   const run = await beginCleanupRun({
     serverId,
