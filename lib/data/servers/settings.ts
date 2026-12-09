@@ -3,8 +3,6 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
-import { getCurrentUser } from "../../auth/current-user";
-import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import {
   assertNotMigrationSource,
@@ -29,12 +27,8 @@ export function cleanServerName(name: string): string {
 }
 
 export async function renameServer(id: string, name: string): Promise<Server> {
-  await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const { teamId, user, server } = await requireAdminServer(id);
   const clean = cleanServerName(name);
-  const server = await getServerById(id);
-  if (!server) throw userError("apps.server.notFound");
   const updated = await getDb()
     .update(serversTable)
     .set({ name: clean })
@@ -55,13 +49,9 @@ export async function setServerRole(
   id: string,
   role: ServerRole,
 ): Promise<Server> {
-  await requireInstanceAdmin();
+  const { teamId, user, server } = await requireAdminServer(id);
   if (!SERVER_ROLES.includes(role))
     throw userError("servers.role.unknown", { role });
-  const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  const server = await getServerById(id);
-  if (!server) throw userError("apps.server.notFound");
 
   const current = serverRole(server);
   if (role === current) return server;

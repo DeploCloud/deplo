@@ -5,13 +5,11 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { dockerCleanupRuns } from "../../db/schema/control-plane/docker-cleanup";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
-import { getCurrentUser } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
-import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { dispatchAlert, dispatchServerAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
-import { getServerById } from "../servers/roster";
+import { getServerById, requireAdminServer } from "../servers/roster";
 import { runAgentCleanup } from "../../infra/agent-client/docker-cleanup";
 import { unreachableMessage } from "../../infra/server-health";
 import { formatBytes } from "../../utils";
@@ -249,11 +247,7 @@ export async function __settleCleanupSweeps(): Promise<void> {
 }
 
 export async function runCleanupNow(serverId: string): Promise<CleanupRunDTO> {
-  await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  const server = await getServerById(serverId);
-  if (!server) throw userError("apps.server.notFound");
+  const { teamId, user, server } = await requireAdminServer(serverId);
   if (server.importOnly)
     throw userError("servers.cleanup.migrationSource", { server: server.name });
 

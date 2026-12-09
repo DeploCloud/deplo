@@ -8,12 +8,10 @@ import type { AppStatus } from "../types/app";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
-import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
-import { getCurrentUser } from "../auth/current-user";
 import { isDeploHostServer } from "../deploy/domains";
 import { recordActivity } from "./activity";
 import { isPausedForMove } from "./deplo-move/source-guard";
-import { assertNotMigrationSource, getServerById } from "./servers/roster";
+import { assertNotMigrationSource, requireAdminServer } from "./servers/roster";
 import { stopStackOn, startStackOn } from "./volume-migration";
 import { userError } from "../i18n/user-error";
 
@@ -50,10 +48,7 @@ export type ServerRestartReport = {
 };
 
 export async function serverHostInfo(id: string): Promise<ServerHostInfo> {
-  await requireInstanceAdmin();
-  await requireActiveTeamId();
-  const server = await getServerById(id);
-  if (!server) throw userError("apps.server.notFound");
+  await requireAdminServer(id);
 
   const { fetchHostInfo } = await import("../infra/agent-client/host-ops");
   const info = await fetchHostInfo(id, {
@@ -66,11 +61,7 @@ export async function setServerTimezone(
   id: string,
   timezone: string,
 ): Promise<ServerHostInfo> {
-  await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  const server = await getServerById(id);
-  if (!server) throw userError("apps.server.notFound");
+  const { teamId, user, server } = await requireAdminServer(id);
 
   const tz = canonicalTimezone(timezone);
   if (!tz)
@@ -109,11 +100,7 @@ export function canonicalTimezone(input: string): string | null {
 export async function restartServerWorkloads(
   id: string,
 ): Promise<ServerRestartReport> {
-  await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  const server = await getServerById(id);
-  if (!server) throw userError("apps.server.notFound");
+  const { teamId, user, server } = await requireAdminServer(id);
   assertNotMigrationSource(server);
 
   const db = getDb();
@@ -219,11 +206,7 @@ const reason = (e: unknown): string =>
   e instanceof Error ? e.message : String(e);
 
 export async function restartServerTraefik(id: string): Promise<void> {
-  await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  const server = await getServerById(id);
-  if (!server) throw userError("apps.server.notFound");
+  const { teamId, user, server } = await requireAdminServer(id);
   assertNotMigrationSource(server);
 
   const { applyTraefikConfig } = await import("../infra/agent-client/host-ops");
@@ -242,11 +225,7 @@ export async function restartServerTraefik(id: string): Promise<void> {
 }
 
 export async function restartDeploPanel(id: string): Promise<void> {
-  await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  const server = await getServerById(id);
-  if (!server) throw userError("apps.server.notFound");
+  const { teamId, user, server } = await requireAdminServer(id);
   if (!isDeploHostServer(server))
     throw userError("servers.panelRestart.notDeploHost", {
       server: server.name,
