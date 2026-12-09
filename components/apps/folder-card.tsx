@@ -36,11 +36,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip, MenuSubTooltip } from "@/components/ui/tooltip";
-import { ConfirmAction } from "@/components/shared/confirm-action";
 import { FolderColorPicker } from "@/components/apps/folder-color-picker";
 import { ShareFolderDialog } from "@/components/apps/share-folder-dialog";
 import { useBulkAppActions } from "@/components/apps/bulk-app-actions";
-import { DeleteAppsOption } from "@/components/apps/delete-apps-option";
+import { DeleteGroupDialog } from "@/components/apps/delete-group-dialog";
 import { cn, readableTextColor, tintedCardStyle } from "@/lib/utils";
 import { useOptimisticValue } from "@/components/shared/use-optimistic-value";
 import {
@@ -108,7 +107,6 @@ export function FolderCard({
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [deleteOpen, setDeleteOpen] = React.useState(false);
-  const [deleteApps, setDeleteApps] = React.useState(false);
   const [colorOpen, setColorOpen] = React.useState(false);
   const [shareOpen, setShareOpen] = React.useState(false);
   const rename = useInlineRename(
@@ -362,43 +360,16 @@ export function FolderCard({
               </DialogContent>
             </Dialog>
 
-            <ConfirmAction
+            <DeleteGroupDialog
+              kind="folder"
+              id={folder.id}
+              name={folder.name}
+              appCount={count}
+              canDeleteApps={canDeleteApps}
               open={deleteOpen}
-              onOpenChange={(o) => {
-                setDeleteOpen(o);
-                if (!o) setDeleteApps(false);
-              }}
-              title={t("deleteTitle")}
-              description={t.rich(
-                deleteApps ? "deleteWithApps" : "deleteKeepApps",
-                {
-                  name: folder.name,
-                  strong: (c) => <strong>{c}</strong>,
-                },
-              )}
-              consequence={deleteApps ? tk("deleteConsequence") : undefined}
-              confirmLabel={t("deleteConfirm")}
-              successMessage={t("deleted")}
-              optimistic
-              extra={
-                count > 0 && canDeleteApps ? (
-                  <DeleteAppsOption
-                    checked={deleteApps}
-                    onChange={setDeleteApps}
-                    count={count}
-                  />
-                ) : undefined
-              }
-              onConfirm={async () => {
-                onDeleted?.();
-                const res = await gqlAction(
-                  `mutation($id: ID!, $deleteApps: Boolean) { deleteFolder(id: $id, deleteApps: $deleteApps) }`,
-                  { id: folder.id, deleteApps },
-                );
-                if (!res.ok) onRestored?.();
-                router.refresh();
-                return res;
-              }}
+              onOpenChange={setDeleteOpen}
+              onDeleted={onDeleted}
+              onRestored={onRestored}
             />
           </>
         )}
