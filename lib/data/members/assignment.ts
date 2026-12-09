@@ -9,7 +9,7 @@ import {
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { avatarUrlFor } from "../../avatar";
-import { membershipFor, requireCapability } from "../../membership";
+import { requireCapability } from "../../membership";
 import {
   NODE_GRANTABLE_CAPABILITIES,
   cleanCapabilities,
@@ -20,6 +20,7 @@ import { boundedBy, withView } from "../folder-access";
 import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
 import { teamFounderUserId, type MemberDTO } from "./roster";
+import { assertNotInstanceOwnerOf } from "../instance-owner";
 import type { Capability, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
 
@@ -91,11 +92,10 @@ export async function addExistingMember(input: {
     .limit(1);
   const target = targetRows[0];
   if (!target) throw userError("account.userNotFound");
-  if (await membershipFor(target.id, teamId))
-    throw userError("members.alreadyMember");
 
   const now = nowIso();
   const membershipId = newId("mbr");
+  // Not membershipFor: it applies the target's own sign-in gates, which would answer with their 2FA error.
   await db.transaction(async (tx) => {
     const inserted = await tx
       .insert(membershipsTable)
@@ -109,11 +109,10 @@ export async function addExistingMember(input: {
       })
       .onConflictDoNothing()
       .returning({ id: membershipsTable.id });
-    if (inserted.length > 0) {
-      await tx
-        .insert(membershipCapabilitiesTable)
-        .values(caps.map((c) => ({ membershipId, capability: c })));
-    }
+    if (inserted.length === 0) throw userError("members.alreadyMember");
+    await tx
+      .insert(membershipCapabilitiesTable)
+      .values(caps.map((c) => ({ membershipId, capability: c })));
   });
   await recordActivity(
     "member",
@@ -220,6 +219,7 @@ export async function updateMember(input: {
     if (input.userId === founderId) {
       throw userError("members.primaryOwner");
     }
+    await assertNotInstanceOwnerOf(tx, input.userId, actingUserId);
     if (m.role === "owner" && !actorIsOwner) {
       throw userError("members.ownerChangesOwner");
     }

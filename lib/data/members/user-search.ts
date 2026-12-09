@@ -1,6 +1,15 @@
 import "server-only";
 
-import { desc, eq, inArray, notInArray } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
 import {
@@ -25,6 +34,8 @@ export interface UserSearchResult {
   teamAvatarUrl: string | null;
 }
 
+const MAX_RESULTS = 50;
+
 export async function searchUsers(query: string): Promise<UserSearchResult[]> {
   const teamId = await requireActiveTeamId();
   await requireCapability("manage_members");
@@ -36,7 +47,24 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
     .select({ userId: membershipsTable.userId })
     .from(membershipsTable)
     .where(eq(membershipsTable.teamId, teamId));
-  const candidates = await db
+  // A stranger is offered only by exact username; colleagues are everyone sharing a team with the actor.
+  let reachable: SQL | undefined;
+  if (!admin) {
+    const me = await assertUser();
+    const myTeams = db
+      .select({ teamId: membershipsTable.teamId })
+      .from(membershipsTable)
+      .where(eq(membershipsTable.userId, me.id));
+    const colleagues = db
+      .selectDistinct({ userId: membershipsTable.userId })
+      .from(membershipsTable)
+      .where(inArray(membershipsTable.teamId, myTeams));
+    reachable = or(
+      inArray(usersTable.id, colleagues),
+      q ? eq(sql`lower(${usersTable.username})`, q) : undefined,
+    );
+  }
+  const filtered = await db
     .select({
       id: usersTable.id,
       username: usersTable.username,
@@ -46,35 +74,20 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
       email: usersTable.email,
     })
     .from(usersTable)
-    .where(notInArray(usersTable.id, inTeam))
-    .orderBy(desc(usersTable.createdAt));
-
-  let known: Set<string> | null = null;
-  if (!admin) {
-    const me = await assertUser();
-    const myTeams = db
-      .select({ teamId: membershipsTable.teamId })
-      .from(membershipsTable)
-      .where(eq(membershipsTable.userId, me.id));
-    known = new Set(
-      (
-        await db
-          .selectDistinct({ userId: membershipsTable.userId })
-          .from(membershipsTable)
-          .where(inArray(membershipsTable.teamId, myTeams))
-      ).map((r) => r.userId),
-    );
-  }
-
-  const filtered = candidates.filter(
-    (u) =>
-      (known === null ||
-        known.has(u.id) ||
-        (q !== "" && u.username.toLowerCase() === q)) &&
-      (!q ||
-        u.username.toLowerCase().includes(q) ||
-        u.name.toLowerCase().includes(q)),
-  );
+    .where(
+      and(
+        notInArray(usersTable.id, inTeam),
+        reachable,
+        q
+          ? or(
+              sql`strpos(lower(${usersTable.username}), ${q}) > 0`,
+              sql`strpos(lower(${usersTable.name}), ${q}) > 0`,
+            )
+          : undefined,
+      ),
+    )
+    .orderBy(desc(usersTable.createdAt))
+    .limit(MAX_RESULTS);
   if (filtered.length === 0) return [];
 
   const candidateIds = filtered.map((u) => u.id);

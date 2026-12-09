@@ -12,8 +12,10 @@ import {
 } from "../db/schema/control-plane/access-control";
 import {
   registrationLinks as registrationLinksTable,
+  teams as teamsTable,
   users as usersTable,
 } from "../db/schema/control-plane/identity";
+import { instanceSettings as instanceSettingsTable } from "../db/schema/control-plane/instance";
 import { sha256Hex, decryptSecret } from "../crypto";
 import { runWithIdentity } from "../auth/request-context";
 import {
@@ -680,4 +682,82 @@ test("searchUsers offers colleagues, and a stranger only by exact username", asy
     ["u_stranger"],
     "naming an account exactly is still how you add somebody you know of",
   );
+});
+
+test("only the instance owner changes or removes the instance owner in a team", async () => {
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: "boss", teamId: TEAM_A, role: "owner" },
+    ],
+  });
+  await db.insert(instanceSettingsTable).values({
+    id: "default",
+    ownerUserId: "boss",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  });
+  await asOwner(async () => {
+    await assert.rejects(
+      () =>
+        updateMember({
+          userId: "boss",
+          role: "member",
+          capabilities: ["view"],
+        }),
+      /owns the instance/,
+    );
+    await assert.rejects(() => removeMember("boss"), /owns the instance/);
+  });
+  assert.equal((await asOwner(() => listMembers())).length, 2);
+});
+
+test("adding someone already in the team says so, whatever their own sign-in gates", async () => {
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: "bob", teamId: TEAM_A, role: "member" },
+    ],
+  });
+  await db
+    .update(teamsTable)
+    .set({ requireTwoFactor: true })
+    .where(eq(teamsTable.id, TEAM_A));
+  await db
+    .update(usersTable)
+    .set({ twoFactorEnabled: true })
+    .where(eq(usersTable.id, USER_1));
+  await asOwner(() =>
+    assert.rejects(
+      () => addExistingMember({ userId: "bob", role: "member" }),
+      /already a member/,
+      "bob's missing second factor is his to fix, not the answer to this",
+    ),
+  );
+});
+
+test("searchUsers stops at fifty", async () => {
+  await seedIdentity(db, {
+    teams: [
+      { id: TEAM_A, slug: "alpha" },
+      { id: TEAM_B, slug: "beta" },
+    ],
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+      ...Array.from({ length: 55 }, (_, i) => ({
+        id: `u_${String(i).padStart(2, "0")}`,
+        teamId: TEAM_B,
+        role: "member" as const,
+        isInstanceAdmin: false,
+      })),
+    ],
+  });
+  await db.insert(membershipsTable).values({
+    id: "mem_user_1_b",
+    userId: USER_1,
+    teamId: TEAM_B,
+    role: "member",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  const found = await asOwner(() => searchUsers("u_"));
+  assert.equal(found.length, 50);
 });

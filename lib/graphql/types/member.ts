@@ -371,7 +371,7 @@ builder.queryFields((t) => ({
   }),
   searchUsers: t.field({
     type: [UserSearchResultRef],
-    authScopes: { loggedIn: true },
+    authScopes: { capability: "manage_members" },
     description:
       "Search registered users (by username/display name) to add to the team.",
     args: { query: t.arg.string({ required: true }) },

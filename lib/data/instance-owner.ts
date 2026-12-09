@@ -34,6 +34,17 @@ export async function isInstanceOwner(
   return owner !== null && owner === userId;
 }
 
+// Only the instance owner changes the instance owner's access, in any team.
+export async function assertNotInstanceOwnerOf(
+  tx: DbTx,
+  targetUserId: string,
+  actingUserId: string,
+): Promise<void> {
+  const owner = await instanceOwnerUserId(tx);
+  if (owner && targetUserId === owner && actingUserId !== owner)
+    throw userError("teams.access.instanceOwner");
+}
+
 export async function viewerIsInstanceOwner(): Promise<boolean> {
   const user = await getCurrentUser();
   if (!user) return false;

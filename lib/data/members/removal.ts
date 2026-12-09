@@ -15,6 +15,7 @@ import { deleteMemberPushSubscriptions } from "../../notify/web-push";
 import { actorName } from "./activity-actor";
 import { assertAdminCoverage } from "./assignment";
 import { teamFounderUserId } from "./roster";
+import { assertNotInstanceOwnerOf } from "../instance-owner";
 import { userError } from "../../i18n/user-error";
 
 export async function removeMember(userId: string): Promise<void> {
@@ -44,6 +45,7 @@ export async function removeMember(userId: string): Promise<void> {
     if (userId === founderId) {
       throw userError("members.primaryOwnerRemoved");
     }
+    await assertNotInstanceOwnerOf(tx, userId, actingUserId);
     if (m.role === "owner" && !actorIsOwner) {
       throw userError("members.ownerRemovesOwner");
     }

@@ -37,7 +37,7 @@ import {
 import { recordActivity } from "./activity";
 import { assertAdminCoverage } from "./members/assignment";
 import { teamFounderUserId } from "./members/roster";
-import { instanceOwnerUserId } from "./instance-owner";
+import { assertNotInstanceOwnerOf } from "./instance-owner";
 import { ensureTeamRoles } from "./roles/builtin-roles";
 import { roleAssignment } from "./roles/role-assignment";
 import { nodeCapabilitiesFor, withView } from "./node-access";
@@ -458,9 +458,7 @@ async function requireEditableMembership(
   if (userId === actingUserId) throw userError("teams.access.changeYourself");
   if (userId === (await teamFounderUserId(tx, teamId)))
     throw userError("teams.access.primaryOwner");
-  const owner = await instanceOwnerUserId(tx);
-  if (owner && userId === owner && actingUserId !== owner)
-    throw userError("teams.access.instanceOwner");
+  await assertNotInstanceOwnerOf(tx, userId, actingUserId);
   const rows = await tx
     .select({ id: membershipsTable.id, granular: membershipsTable.granular })
     .from(membershipsTable)
