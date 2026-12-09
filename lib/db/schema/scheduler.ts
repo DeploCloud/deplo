@@ -1,12 +1,15 @@
-import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { pgTable, text } from "drizzle-orm/pg-core";
+
+import { isoTimestamptz } from "./columns";
 
 export const schedulerLease = pgTable("scheduler_lease", {
   name: text("name").primaryKey(),
   owner: text("owner").notNull(),
-  heartbeatAt: timestamp("heartbeat_at", { withTimezone: true })
+  heartbeatAt: isoTimestamptz("heartbeat_at")
     .notNull()
-    .defaultNow(),
-  acquiredAt: timestamp("acquired_at", { withTimezone: true })
+    .default(sql`now()`),
+  acquiredAt: isoTimestamptz("acquired_at")
     .notNull()
-    .defaultNow(),
+    .default(sql`now()`),
 });
