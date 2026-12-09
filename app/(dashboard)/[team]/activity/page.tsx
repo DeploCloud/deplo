@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import {
   activityCountsByActor,
@@ -35,11 +37,15 @@ import { reachesWholeTeam } from "@/lib/membership";
 import type { FacetOption } from "@/components/env/env-filters/types";
 import { ActivityNoMatchArt, ActivityNoneArt } from "@/components/art/team";
 
-export const metadata = { title: "Activity" };
+export async function generateMetadata() {
+  const t = await getTranslations("monitoring.activity");
+  return { title: t("title") };
+}
 
 export default async function ActivityPage(
   props: PageProps<"/[team]/activity">,
 ) {
+  const t = await getTranslations("monitoring.activity");
   const params = parseActivityParams(await props.searchParams);
   const filter = {
     actorUserIds: params.actorUserIds,
@@ -92,7 +98,7 @@ export default async function ActivityPage(
         byActor,
       )}
       typeCounts={zeroed(
-        ACTIVITY_TYPES.map((t) => t.value),
+        ACTIVITY_TYPES.map((type) => type.value),
         byType,
       )}
       layout={layout}
@@ -106,21 +112,20 @@ export default async function ActivityPage(
         <EmptyState
           graphic={filtered ? <ActivityNoMatchArt /> : <ActivityNoneArt />}
           docs="team.activity"
-          title={filtered ? "No matching activity" : "No activity yet"}
-          description={
-            filtered
-              ? "No one did any of that in this window. Widen the filters to see more."
-              : "As you deploy apps, manage databases and invite members, everything will show up here."
-          }
+          title={filtered ? t("noMatchTitle") : t("noneTitle")}
+          description={filtered ? t("noMatch") : t("none")}
         />
       </>
     );
 
-  const events: SummaryCount[] = typeCounts.map((c) => ({
-    value: c.type,
-    label: ACTIVITY_TYPES.find((t) => t.value === c.type)?.label ?? c.type,
-    count: c.count,
-  }));
+  const events: SummaryCount[] = typeCounts.map((c) => {
+    const type = ACTIVITY_TYPES.find((x) => x.value === c.type);
+    return {
+      value: c.type,
+      label: type ? t(`types.${type.key}`) : c.type,
+      count: c.count,
+    };
+  });
   const people: SummaryCount[] = actorCounts.map((c) => ({
     value: c.actorUserId,
     label: actorById.get(c.actorUserId)?.label ?? c.actorUserId,
@@ -130,7 +135,7 @@ export default async function ActivityPage(
   const summary = (className: string) => (
     <ActivitySummary
       className={className}
-      label={activityCountWindowLabel(params)}
+      label={activityCountWindowLabel(t, params)}
       params={params}
       events={events}
       people={people}

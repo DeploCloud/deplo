@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { withIntl } from "@/lib/i18n/render-test-helpers";
+
 import {
   ActivityRow,
   clock,
@@ -149,7 +151,9 @@ test("clock reads the time of day straight off the ISO string", () => {
 
 test("the Activity page puts the time beside the name, not at the far edge", () => {
   const html = renderToStaticMarkup(
-    createElement(ActivityRow, { item: row({ id: "a" }), size: "lg" }),
+    withIntl(
+      createElement(ActivityRow, { item: row({ id: "a" }), size: "lg" }),
+    ),
   );
   const header =
     /<p class="[^"]*min-h-8[^"]*">(.*?)<\/p>/.exec(html)?.[1] ?? "";
@@ -160,7 +164,7 @@ test("the Activity page puts the time beside the name, not at the far edge", () 
 
 function headerClass(item: ActivityItem, repeats?: string[]): string {
   const html = renderToStaticMarkup(
-    createElement(ActivityRow, { item, repeats }),
+    withIntl(createElement(ActivityRow, { item, repeats })),
   );
   return /<(?:summary|p) class="([^"]*)"/.exec(html)?.[1] ?? "";
 }
@@ -180,7 +184,9 @@ test("the header line is the same height folded, unfolded or alone", () => {
 
 test("the compact row rides its own smaller marker", () => {
   const compact = renderToStaticMarkup(
-    createElement(ActivityRow, { item: row({ id: "a" }), size: "md" }),
+    withIntl(
+      createElement(ActivityRow, { item: row({ id: "a" }), size: "md" }),
+    ),
   );
   assert.match(compact, /min-h-6/, "the Overview card's marker is size-6");
   assert.doesNotMatch(compact, /min-h-8/);
@@ -190,7 +196,7 @@ test("the compact row keeps a long message to six lines, with the whole of it on
   const message = `Docker cleanup on eu-main-1 failed: ${"sha256:ce25e092f752 ".repeat(40)}`;
   const item = row({ id: "a", message, appId: null });
   const compact = renderToStaticMarkup(
-    createElement(ActivityRow, { item, size: "md" }),
+    withIntl(createElement(ActivityRow, { item, size: "md" })),
   );
   assert.match(compact, /line-clamp-6/);
   assert.ok(
@@ -198,7 +204,7 @@ test("the compact row keeps a long message to six lines, with the whole of it on
     "the full text is on hover",
   );
   const full = renderToStaticMarkup(
-    createElement(ActivityRow, { item, size: "lg" }),
+    withIntl(createElement(ActivityRow, { item, size: "lg" })),
   );
   assert.doesNotMatch(full, /line-clamp/, "the Activity page shows it all");
 });

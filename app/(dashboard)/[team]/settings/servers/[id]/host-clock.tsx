@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -34,12 +35,13 @@ export function HostClock({ reading }: { reading: Reading }) {
 }
 
 function SkewChip({ skewMs }: { skewMs: number }) {
+  const t = useTranslations("servers.clock");
   const abs = Math.abs(skewMs);
   if (abs < 5_000)
     return (
       <Badge variant="muted" className="gap-1">
         <Check className="size-3" />
-        In sync
+        {t("inSync")}
       </Badge>
     );
   const amount =
@@ -48,9 +50,9 @@ function SkewChip({ skewMs }: { skewMs: number }) {
       : abs < 5_400_000
         ? `${Math.round(abs / 60_000)}m`
         : `${Math.round(abs / 3_600_000)}h`;
-  const label = `${amount} ${skewMs > 0 ? "ahead of" : "behind"} Deplo`;
+  const label = skewMs > 0 ? t("ahead", { amount }) : t("behind", { amount });
   return abs >= 60_000 ? (
-    <SimpleTooltip content="A clock this far out breaks certificate renewal and two-factor codes. Check this server's time sync.">
+    <SimpleTooltip content={t("skewTip")}>
       <span className="inline-flex">
         <Badge variant="destructive" className="gap-1">
           <TriangleAlert className="size-3" />

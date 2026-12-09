@@ -1,3 +1,11 @@
+import type { createTranslator } from "next-intl";
+
+import type { Messages } from "@/lib/i18n/catalog";
+
+type DiskWords = ReturnType<
+  typeof createTranslator<Messages, "monitoring.disk">
+>;
+
 export interface DiskWorkloadRow {
   id: string;
   kind: string;
@@ -28,7 +36,9 @@ export function diskSlices({
   cleanable,
   used,
   total,
+  t,
 }: {
+  t: DiskWords;
   workloads: DiskWorkloadRow[];
   cleanable: number | null;
   used: number;
@@ -49,10 +59,7 @@ export function diskSlices({
   if (rest.length > 0)
     slices.push({
       key: "others",
-      label:
-        rest.length === 1
-          ? "1 other app or database"
-          : `${rest.length} other apps and databases`,
+      label: t("others", { count: rest.length }),
       bytes: sum(rest),
       color: "var(--chart-5)",
       kind: "others",
@@ -60,7 +67,7 @@ export function diskSlices({
   if (clean > 0)
     slices.push({
       key: "cleanable",
-      label: "Can be cleaned up",
+      label: t("cleanable"),
       bytes: clean,
       color: "var(--chart-1)",
       kind: "cleanable",
@@ -68,14 +75,14 @@ export function diskSlices({
   slices.push(
     {
       key: "system",
-      label: "System and images in use",
+      label: t("system"),
       bytes: Math.max(0, used - apps - clean),
       color: "var(--ring)",
       kind: "system",
     },
     {
       key: "free",
-      label: "Free",
+      label: t("free"),
       bytes: Math.max(0, total - used),
       color: "var(--secondary)",
       kind: "free",

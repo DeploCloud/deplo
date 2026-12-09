@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { RotateCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function AgentUpdateStatus({
     from: AgentUpdateDTO | null;
     value: AgentUpdateDTO | null;
   } | null>(null);
+  const t = useTranslations("servers.agentUpdate");
   const [pending, startTransition] = React.useTransition();
   const current = live && live.from === update ? live.value : update;
   const settled = React.useEffectEvent(() => onSettled?.());
@@ -79,7 +81,7 @@ export function AgentUpdateStatus({
     });
   }
 
-  const text = agentUpdateText(current, reach);
+  const text = agentUpdateText(t, current, reach);
   if (!text) return null;
   const line = (
     <span
@@ -109,7 +111,7 @@ export function AgentUpdateStatus({
           <RotateCw
             className={current.running ? "size-4 animate-spin" : "size-4"}
           />
-          Retry now
+          {t("retry")}
         </Button>
       )}
     </div>

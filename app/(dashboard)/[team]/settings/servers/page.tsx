@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { AddServer } from "@/components/servers/add-server";
@@ -34,7 +35,10 @@ import { displayPositions } from "@/lib/data/servers/display-order";
 import { inDisplayOrder } from "@/components/servers/display-order";
 import { NoServersArt } from "@/components/art/team";
 
-export const metadata = { title: "Servers" };
+export async function generateMetadata() {
+  const t = await getTranslations("servers.list");
+  return { title: t("title") };
+}
 
 const first = (v: string | string[] | undefined) =>
   Array.isArray(v) ? v[0] : v;
@@ -51,6 +55,7 @@ export default async function ServersPage(
   props: PageProps<"/[team]/settings/servers">,
 ) {
   if (!(await isInstanceAdmin())) notFound();
+  const t = await getTranslations("servers");
 
   const params = await props.searchParams;
   const autoOpenServer = first(params.new) === "1";
@@ -113,8 +118,8 @@ export default async function ServersPage(
           }),
       isDeploHost: isDeploHostServer(server),
       accessLabel: server.allTeams
-        ? "All teams"
-        : `${accessTeamIds.length} team${accessTeamIds.length === 1 ? "" : "s"}`,
+        ? t("teamAccess.allTeams")
+        : t("list.teamCount", { count: accessTeamIds.length }),
       agentVersion: reportedAgentVersion(server),
       expected: AGENT_VERSION,
       reach: reachOf(server),
@@ -154,9 +159,9 @@ export default async function ServersPage(
         {servers.length === 0 ? (
           <EmptyState
             graphic={<NoServersArt />}
-            title="No servers connected"
+            title={t("list.emptyTitle")}
             docs="servers.add"
-            description="Use Add above to register your first Linux host, then run the one-time install command it gives you on the box."
+            description={t("list.emptyDescription")}
           />
         ) : (
           <ServersGrid servers={cards} view={view} />

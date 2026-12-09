@@ -1,14 +1,22 @@
+import type { createTranslator } from "next-intl";
+
+import type { Messages } from "./i18n/catalog";
 import type { ActivityType } from "./types/activity";
 
 export const ACTIVITY_PAGE_SIZE = 40;
 
-export const ACTIVITY_RANGES: { value: string; label: string; days: number }[] =
-  [
-    { value: "1d", label: "Last 24 hours", days: 1 },
-    { value: "3d", label: "Last 3 days", days: 3 },
-    { value: "7d", label: "Last 7 days", days: 7 },
-    { value: "30d", label: "Last 30 days", days: 30 },
-  ];
+// monitoring.activity, from useTranslations or getTranslations.
+export type ActivityWords = ReturnType<
+  typeof createTranslator<Messages, "monitoring.activity">
+>;
+
+// Labels: monitoring.activity.range with `days`.
+export const ACTIVITY_RANGES: { value: string; days: number }[] = [
+  { value: "1d", days: 1 },
+  { value: "3d", days: 3 },
+  { value: "7d", days: 7 },
+  { value: "30d", days: 30 },
+];
 
 export interface ActivityParams {
   actorUserIds: string[];
@@ -148,13 +156,16 @@ export function scopedActivityFilter(
   };
 }
 
-export function activityCountWindowLabel(p: ActivityParams): string {
+export function activityCountWindowLabel(
+  t: ActivityWords,
+  p: ActivityParams,
+): string {
   const preset = ACTIVITY_RANGES.find((r) => r.value === p.range);
-  if (preset) return preset.label;
-  if (p.from && p.to) return `${day(p.from)} - ${day(p.to)}`;
-  if (p.from) return `Since ${day(p.from)}`;
-  if (p.to) return `Until ${day(p.to)}`;
-  return DEFAULT_COUNT_RANGE.label;
+  if (preset) return t("range", { days: preset.days });
+  if (p.from && p.to) return t("between", { from: day(p.from), to: day(p.to) });
+  if (p.from) return t("since", { date: day(p.from) });
+  if (p.to) return t("until", { date: day(p.to) });
+  return t("range", { days: DEFAULT_COUNT_RANGE.days });
 }
 
 function day(iso: string): string {

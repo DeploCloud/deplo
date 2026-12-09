@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DB_LOGOS } from "@/components/storage/db-engines";
@@ -42,14 +43,7 @@ type Usage = {
 };
 
 const POLL_MS = 60_000;
-const SUB: Partial<Record<DiskSlice["kind"], React.ReactNode>> = {
-  cleanable: (
-    <>
-      Old images and build cache. <DocsLink topic="servers.cleanup" />
-    </>
-  ),
-  system: "Deplo, the operating system and what apps run on",
-};
+type DiskWords = ReturnType<typeof useTranslations<"monitoring.disk">>;
 
 // What takes the disk, as a ring: the apps, what a cleanup frees, the system and what is left.
 export function DiskBreakdown({
@@ -65,6 +59,7 @@ export function DiskBreakdown({
   total: number;
   pct: number;
 }) {
+  const t = useTranslations("monitoring.disk");
   const data = useKeptQuery<{ serverDiskUsage: Usage | null }>(
     QUERY,
     { serverId },
@@ -75,6 +70,7 @@ export function DiskBreakdown({
     data === undefined
       ? []
       : diskSlices({
+          t,
           workloads: data?.workloads ?? [],
           cleanable: data?.cleanableBytes ?? null,
           used,
@@ -111,18 +107,18 @@ export function DiskBreakdown({
       </div>
       <p className="text-xs text-muted-foreground">
         {data === undefined
-          ? "Measuring what uses the disk."
+          ? t("measuring")
           : data === null
-            ? "This server cannot say yet what uses its disk."
-            : measuredLine(data.measuredAt)}
+            ? t("unknown")
+            : measuredLine(t, data.measuredAt)}
       </p>
     </div>
   );
 }
 
-function measuredLine(at: string): string {
+function measuredLine(t: DiskWords, at: string): string {
   const min = Math.round((Date.now() - Date.parse(at)) / 60_000);
-  return min < 1 ? "Measured just now." : `Measured ${min} min ago.`;
+  return min < 1 ? t("measuredNow") : t("measuredAgo", { min });
 }
 
 const R = 96;
@@ -138,6 +134,7 @@ function Ring({
   total: number;
   pct: number;
 }) {
+  const t = useTranslations("monitoring.disk");
   const c = 2 * Math.PI * R;
   const lens = slices.map((s) => (total > 0 ? (s.bytes / total) * c : 0));
   const starts = lens.map((_, i) =>
@@ -182,7 +179,7 @@ function Ring({
           <p className="text-[34px] leading-none font-semibold tracking-tight tabular-nums">
             {Math.round(pct)}%
           </p>
-          <p className="mt-1.5 text-xs text-muted-foreground">used</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">{t("used")}</p>
         </div>
       </div>
     </div>
@@ -198,6 +195,15 @@ function Row({
   total: number;
   action?: React.ReactNode;
 }) {
+  const t = useTranslations("monitoring.disk");
+  const sub =
+    s.kind === "cleanable" ? (
+      <>
+        {t("cleanableSub")} <DocsLink topic="servers.cleanup" />
+      </>
+    ) : s.kind === "system" ? (
+      t("systemSub")
+    ) : null;
   const w = s.workload;
   const share = total > 0 ? (s.bytes / total) * 100 : 0;
   const name = (
@@ -234,9 +240,9 @@ function Row({
           ) : (
             name
           )}
-          {SUB[s.kind] && (
+          {sub && (
             <span className="block truncate text-xs text-muted-foreground">
-              {SUB[s.kind]}
+              {sub}
             </span>
           )}
         </span>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Brush,
   KeyRound,
@@ -49,31 +50,33 @@ type RestartReport = {
   failures: Array<{ kind: string; name: string; error: string | null }>;
 };
 
-const RESTARTS: Record<
-  Restart,
-  { label: string; mutation: string; done: string }
-> = {
+type ActionWords = ReturnType<typeof useTranslations<"servers.actions">>;
+
+const RESTARTS: Record<Restart, { mutation: string }> = {
   workloads: {
-    label: "Restart all",
     mutation: `mutation RestartServerWorkloads($id: ID!) {
       restartServerWorkloads(id: $id) { restarted skipped failures { kind name error } }
     }`,
-    done: "",
   },
   traefik: {
-    label: "Restart routing",
     mutation: `mutation RestartServerTraefik($id: ID!) { restartServerTraefik(id: $id) }`,
-    done: "Routing restarted",
   },
   panel: {
-    label: "Restart Deplo",
     mutation: `mutation RestartDeploPanel($id: ID!) { restartDeploPanel(id: $id) }`,
-    done: "Deplo is restarting - this page will be briefly unavailable",
   },
 };
 
+const RESTART_LABEL = {
+  workloads: "restartAll",
+  traefik: "restartRouting",
+  panel: "restartPanel",
+} as const;
+
 /** Check readiness, and everything done TO the server in one menu. */
 export function ServerActions({ server }: { server: ServerSummary }) {
+  const t = useTranslations("servers.actions");
+  const tm = useTranslations("servers.menu");
+  const tc = useTranslations("common");
   const router = useRouter();
   const { checkOne, isChecking } = useServerHealth();
   const [pending, startTransition] = React.useTransition();
@@ -101,8 +104,9 @@ export function ServerActions({ server }: { server: ServerSummary }) {
       }
       setConfirmOpen(false);
       const report = res.data?.restartServerWorkloads;
-      if (kind !== "workloads") toast.success(RESTARTS[kind].done);
-      else if (report) toastReport(report);
+      if (kind === "traefik") toast.success(t("routingRestarted"));
+      else if (kind === "panel") toast.success(t("panelRestarting"));
+      else if (report) toastReport(t, report);
       router.refresh();
     });
   }
@@ -119,9 +123,7 @@ export function ServerActions({ server }: { server: ServerSummary }) {
         toast.error(res.error);
         return;
       }
-      toast.success(
-        `Cleaning up ${server.name} in the background. Activity shows what it freed.`,
-      );
+      toast.success(t("cleanupStarted", { name: server.name }));
     });
   }
 
@@ -129,18 +131,18 @@ export function ServerActions({ server }: { server: ServerSummary }) {
     <>
       <Button variant="outline" onClick={() => setReadiness(true)}>
         <ListChecks className="size-4" />
-        <span className="max-sm:sr-only">Check readiness</span>
+        <span className="max-sm:sr-only">{t("checkReadiness")}</span>
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" aria-label="Server actions">
+          <Button variant="outline" size="icon" aria-label={t("menuLabel")}>
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuItem onSelect={rename.start}>
             <Pencil className="size-4" />
-            Rename
+            {t("rename")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -148,7 +150,7 @@ export function ServerActions({ server }: { server: ServerSummary }) {
             disabled={isChecking(server.id)}
           >
             <RefreshCw className="size-4" />
-            Check status
+            {tm("checkStatus")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -156,31 +158,29 @@ export function ServerActions({ server }: { server: ServerSummary }) {
             disabled={pending}
           >
             <RotateCcw className="size-4" />
-            Restart apps and databases
+            {t("restartWorkloads")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => ask("traefik")} disabled={pending}>
             <Route className="size-4" />
-            Restart routing
+            {t("restartRouting")}
           </DropdownMenuItem>
           {server.isDeploHost && (
             <DropdownMenuItem onSelect={() => ask("panel")} disabled={pending}>
               <DeploMark size={16} className="text-current" />
-              Restart Deplo
+              {t("restartPanel")}
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={cleanUp} disabled={pending}>
             <Brush className="size-4" />
-            Free up disk space
+            {t("freeDisk")}
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={install.reissue}
             disabled={install.pending}
           >
             <KeyRound className="size-4" />
-            {server.provisioning
-              ? "Show install command"
-              : "Reinstall server agent"}
+            {server.provisioning ? t("showInstall") : t("reinstall")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -189,7 +189,7 @@ export function ServerActions({ server }: { server: ServerSummary }) {
             disabled={server.isDeploHost}
           >
             <Trash2 className="size-4" />
-            Remove server
+            {t("remove")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -197,27 +197,23 @@ export function ServerActions({ server }: { server: ServerSummary }) {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{confirmTitle(confirm, server.name)}</DialogTitle>
+            <DialogTitle>{confirmTitle(t, confirm, server.name)}</DialogTitle>
             <DialogDescription>
               {confirm === "workloads" ? (
                 <>
-                  Every app and database on this server is stopped and started
-                  again, one at a time.{" "}
-                  <strong>Each is briefly unreachable.</strong>{" "}
+                  {t.rich("confirm.workloads", {
+                    strong: (c) => <strong>{c}</strong>,
+                  })}{" "}
                   <DocsLink topic="servers.maintenance" />
                 </>
               ) : confirm === "traefik" ? (
-                <>
-                  <strong>Every site on this server is unreachable</strong> for
-                  the few seconds Traefik takes to come back. The containers
-                  keep running.
-                </>
+                t.rich("confirm.traefik", {
+                  strong: (c) => <strong>{c}</strong>,
+                })
               ) : (
-                <>
-                  This dashboard goes away for a few seconds and comes back on
-                  its own.{" "}
-                  <strong>Your apps and databases keep serving traffic.</strong>
-                </>
+                t.rich("confirm.panel", {
+                  strong: (c) => <strong>{c}</strong>,
+                })
               )}
             </DialogDescription>
           </DialogHeader>
@@ -227,10 +223,10 @@ export function ServerActions({ server }: { server: ServerSummary }) {
               onClick={() => setConfirmOpen(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button onClick={() => restart(confirm)} disabled={pending}>
-              {pending ? "Restarting" : RESTARTS[confirm].label}
+              {pending ? t("restarting") : t(RESTART_LABEL[confirm])}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -252,27 +248,32 @@ export function ServerActions({ server }: { server: ServerSummary }) {
   );
 }
 
-function confirmTitle(kind: Restart, name: string) {
-  if (kind === "panel") return "Restart Deplo?";
-  if (kind === "traefik") return `Restart routing on ${name}?`;
-  return `Restart everything on ${name}?`;
+function confirmTitle(t: ActionWords, kind: Restart, name: string) {
+  if (kind === "panel") return t("confirm.panelTitle");
+  if (kind === "traefik") return t("confirm.traefikTitle", { name });
+  return t("confirm.workloadsTitle", { name });
 }
 
-function toastReport(report: RestartReport) {
+function toastReport(t: ActionWords, report: RestartReport) {
   if (report.failures.length > 0)
     toast.warning(
-      `Restarted ${report.restarted}; ${report.failures.length} failed: ` +
-        report.failures.map((f) => `${f.name} (${f.error})`).join(", "),
+      t("report.failed", {
+        restarted: report.restarted,
+        failed: report.failures.length,
+        list: report.failures.map((f) => `${f.name} (${f.error})`).join(", "),
+      }),
     );
   else if (report.restarted === 0)
     toast.info(
       report.skipped > 0
-        ? `Nothing to restart, ${report.skipped} left alone`
-        : "Nothing is running on this server",
+        ? t("report.nothingSkipped", { skipped: report.skipped })
+        : t("report.nothingRunning"),
     );
   else
     toast.success(
-      `Restarted ${report.restarted} workload${report.restarted === 1 ? "" : "s"}` +
-        (report.skipped > 0 ? `, left ${report.skipped} alone` : ""),
+      t("report.restarted", {
+        count: report.restarted,
+        skipped: report.skipped,
+      }),
     );
 }

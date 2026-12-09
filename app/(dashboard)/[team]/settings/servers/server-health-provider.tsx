@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import { gqlAction } from "@/lib/graphql-client";
 import type { ServerStatus } from "@/lib/types/server";
@@ -90,6 +91,7 @@ export function ServerHealthProvider({
   seed: Record<string, ServerHealthState>;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("servers.health.toasts");
   const [health, setHealth] = React.useState(seed);
   const [checking, setChecking] = React.useState<Record<string, boolean>>({});
   const [sweeping, setSweeping] = React.useState(true);
@@ -185,16 +187,18 @@ export function ServerHealthProvider({
         const row = res.data.checkServerHealth;
         merge([row]);
         if (row.statusCheckedAt && row.statusCheckedAt === before) {
-          toast.info("Checked a moment ago - status is up to date");
+          toast.info(t("upToDate"));
           return;
         }
-        if (row.status === "online") toast.success("Server is online");
-        else if (row.status === "provisioning")
-          toast.info("Server is still provisioning");
-        else toast.warning(row.statusMessage ?? `Server is ${row.status}`);
+        if (row.status === "online") toast.success(t("online"));
+        else if (row.status === "provisioning") toast.info(t("provisioning"));
+        else
+          toast.warning(
+            row.statusMessage ?? t("status", { status: row.status }),
+          );
       })();
     },
-    [health, merge],
+    [health, merge, t],
   );
 
   const checkAll = React.useCallback(() => {
@@ -219,11 +223,11 @@ export function ServerHealthProvider({
       );
       toast.success(
         bad.length === 0
-          ? "All servers are online"
-          : `${bad.length} of ${rows.length} servers need attention`,
+          ? t("allOnline")
+          : t("needAttention", { bad: bad.length, total: rows.length }),
       );
     })();
-  }, [merge]);
+  }, [merge, t]);
 
   const value = React.useMemo<HealthContext>(
     () => ({

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Card } from "@/components/ui/card";
 import {
@@ -38,6 +39,8 @@ export function RemoveServerFlow({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("servers.remove");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [uninstall, setUninstall] = React.useState<string | null>(null);
@@ -58,7 +61,7 @@ export function RemoveServerFlow({
       }
       if (!res.data) return;
       onOpenChange(false);
-      toast.success(`${server.name} removed - now clean up the host`);
+      toast.success(t("removed", { name: server.name }));
       if (res.data.removeServer.warning)
         toast.warning(res.data.removeServer.warning);
       setUninstall(res.data.removeServer.uninstallCommand);
@@ -89,21 +92,23 @@ export function RemoveServerFlow({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Finish the cleanup on {server.name}</DialogTitle>
+            <DialogTitle>{t("finishTitle", { name: server.name })}</DialogTitle>
             <DialogDescription>
-              Deplo no longer trusts this server, but{" "}
-              <strong>its server agent is still running there</strong>. Run this
-              on the host, as root.
+              {t.rich("finishDescription", {
+                strong: (c) => <strong>{c}</strong>,
+              })}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label>Uninstall command</Label>
+            <Label>{t("uninstallLabel")}</Label>
             {uninstall ? <CommandLine command={uninstall} /> : null}
             <p className="mt-1 text-xs text-muted-foreground">
-              Removes the server agent, its certificates, the{" "}
-              <code>deplo-traefik</code> container and the Deplo network.{" "}
-              <strong className="text-foreground">Your data survives</strong> -
-              add <code>--purge-data</code> to delete it too, irreversibly.{" "}
+              {t.rich("uninstallNote", {
+                proxy: "deplo-traefik",
+                flag: "--purge-data",
+                code: (c) => <code>{c}</code>,
+                strong: (c) => <strong className="text-foreground">{c}</strong>,
+              })}{" "}
               <DocsLink topic="servers.remove" />
             </p>
           </div>
@@ -114,7 +119,7 @@ export function RemoveServerFlow({
                 router.push("/settings/servers");
               }}
             >
-              Done
+              {tc("done")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -125,16 +130,15 @@ export function RemoveServerFlow({
 
 /** The last row of Settings. */
 export function RemoveServerRow({ server }: { server: ServerSummary }) {
+  const t = useTranslations("servers");
   const [open, setOpen] = React.useState(false);
   return (
     <Card className="border-destructive-wash-strong">
       <SettingItem
         icon={Trash2}
-        title="Remove server"
+        title={t("actions.remove")}
         description={
-          server.isDeploHost
-            ? "The server running Deplo cannot be removed."
-            : "Deplo forgets this server. You get the command to clean up the host."
+          server.isDeploHost ? t("remove.rowHost") : t("remove.rowOther")
         }
         control={
           <Button
@@ -142,7 +146,7 @@ export function RemoveServerRow({ server }: { server: ServerSummary }) {
             onClick={() => setOpen(true)}
             disabled={server.isDeploHost}
           >
-            Remove server
+            {t("actions.remove")}
           </Button>
         }
       />
@@ -163,22 +167,29 @@ function RemoveServerBody({
   onCancel: () => void;
   onRemove: () => void;
 }) {
+  const t = useTranslations("servers");
+  const tc = useTranslations("common");
   const { blockers, error, refresh } = useRemovalBlockers(server.id);
   const clear = blockers !== null && isClear(blockers);
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Remove {server.name}?</DialogTitle>
+        <DialogTitle>
+          {t("remove.confirmTitle", { name: server.name })}
+        </DialogTitle>
         <DialogDescription>
           {blockers && !clear ? (
             <>
-              These still use it. <strong>Move or remove each one</strong>{" "}
-              first. <DocsLink topic="servers.remove" />
+              {t.rich("remove.blocked", {
+                strong: (c) => <strong>{c}</strong>,
+              })}{" "}
+              <DocsLink topic="servers.remove" />
             </>
           ) : (
             <>
-              This revokes the server agent&rsquo;s trust and{" "}
-              <strong>forgets the server</strong>.{" "}
+              {t.rich("remove.clear", {
+                strong: (c) => <strong>{c}</strong>,
+              })}{" "}
               <DocsLink topic="servers.remove" />
             </>
           )}
@@ -192,23 +203,20 @@ function RemoveServerBody({
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            Checking what still runs here
+            {t("remove.checking")}
           </p>
         )
       ) : clear ? (
         <div className="grid gap-3">
           {blockers.copying.length > 0 && (
             <ConsequenceNote>
-              {blockers.copying.join(", ")} still{" "}
-              {blockers.copying.length === 1 ? "copies its" : "copy their"} data
-              off this server. Removing it now leaves that data behind.
+              {t("remove.copying", {
+                names: blockers.copying.join(", "),
+                count: blockers.copying.length,
+              })}
             </ConsequenceNote>
           )}
-          <ConsequenceNote>
-            Nothing on the host is uninstalled: the server agent, Traefik and
-            the Deplo network keep running. The command to remove them comes
-            next.
-          </ConsequenceNote>
+          <ConsequenceNote>{t("remove.nothingUninstalled")}</ConsequenceNote>
         </div>
       ) : (
         <RemovalBlockerList
@@ -219,14 +227,14 @@ function RemoveServerBody({
       )}
       <DialogFooter>
         <Button variant="outline" onClick={onCancel} disabled={pending}>
-          Cancel
+          {tc("cancel")}
         </Button>
         <Button
           variant="destructive"
           onClick={onRemove}
           disabled={pending || !clear}
         >
-          {pending ? "Removing" : "Remove server"}
+          {pending ? t("remove.removing") : t("actions.remove")}
         </Button>
       </DialogFooter>
     </>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DB_LOGOS } from "@/components/storage/db-engines";
@@ -41,6 +42,7 @@ export function TopApps({
   serverId: string;
   metric: "cpu" | "memory";
 }) {
+  const t = useTranslations("monitoring.topApps");
   const all =
     useKeptQuery<{ serverWorkloads: Row[] }>(QUERY, { id: serverId }, POLL_MS)
       ?.serverWorkloads ?? [];
@@ -55,14 +57,12 @@ export function TopApps({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium">
-          Using the most {metric === "cpu" ? "CPU" : "memory"}
-        </h2>
+        <h2 className="text-sm font-medium">{t("title", { metric })}</h2>
         <Link
           href={`/settings/servers/${serverId}?tab=apps`}
           className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          All {all.length} apps
+          {t("all", { count: all.length })}
           <ChevronRight className="size-3.5" />
         </Link>
       </div>

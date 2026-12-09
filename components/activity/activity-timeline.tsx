@@ -2,6 +2,7 @@ import * as React from "react";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import Link from "@/components/ui/link";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { GitAccount } from "@/components/shared/git-account";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -247,6 +248,7 @@ export function ActivityRow({
   databaseLinks?: DatabaseLinks;
   loading?: boolean;
 }) {
+  const t = useTranslations("monitoring.activity");
   const times = repeats ?? [item.createdAt];
   const many = times.length > 1;
   const sentence = messageWithLink(item, appLinks, databaseLinks, showMark);
@@ -288,7 +290,7 @@ export function ActivityRow({
         <Bone loading={loading}>
           ·{" "}
           {many
-            ? `${times.length} times`
+            ? t("times", { count: times.length })
             : full
               ? clock(item.createdAt)
               : stamp(item.createdAt)}

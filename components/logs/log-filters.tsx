@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FacetMenu } from "@/components/env/env-filters/facet-menu";
 import type { EnvFacet } from "@/components/env/env-filters/types";
 import { stripAnsi } from "@/lib/ansi";
-import { LEVEL_MENU_CLASS, LEVEL_MENU_LABEL } from "@/lib/log-levels";
+import { LEVEL_MENU_CLASS } from "@/lib/log-levels";
 import { cn } from "@/lib/utils";
 import type { LogLevel } from "@/lib/types/deployment";
 
@@ -39,15 +40,18 @@ export const BUILD_LEVELS: LogLevel[] = [
   "command",
 ];
 
-function levelFacet(levels: LogLevel[]): EnvFacet<FilterableLogLine> {
+function levelFacet(
+  t: ReturnType<typeof useTranslations<"monitoring.logs">>,
+  levels: LogLevel[],
+): EnvFacet<FilterableLogLine> {
   return {
     id: "level",
-    label: "Level",
-    allLabel: "All levels",
+    label: t("level"),
+    allLabel: t("allLevels"),
     icon: SlidersHorizontal,
     options: levels.map((value) => ({
       value,
-      label: LEVEL_MENU_LABEL[value] ?? value,
+      label: t(`levels.${value}`),
       labelClassName: LEVEL_MENU_CLASS[value],
     })),
     match: (row, value) => row.level === value,
@@ -65,8 +69,9 @@ export function useLogFilters<T extends FilterableLogLine>(
   rows: T[],
   levels: LogLevel[] = RUNTIME_LEVELS,
 ) {
+  const t = useTranslations("monitoring.logs");
   const [state, setState] = React.useState<LogFilterState>(EMPTY_LOG_FILTERS);
-  const facet = React.useMemo(() => levelFacet(levels), [levels]);
+  const facet = React.useMemo(() => levelFacet(t, levels), [t, levels]);
 
   const needle = state.q.trim().toLowerCase();
   const picked = state.levels;
@@ -113,14 +118,15 @@ export function LogSearch({
   onChange: (value: string) => void;
   className?: string;
 }) {
+  const t = useTranslations("monitoring.logs");
   return (
     <div className={cn("relative min-w-0 flex-1", className)}>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search logs"
-        aria-label="Search logs"
+        placeholder={t("search")}
+        aria-label={t("search")}
         className="h-9 pl-9"
       />
     </div>

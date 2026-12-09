@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { withTeam } from "@/lib/team-path";
 import { cookies } from "next/headers";
@@ -30,7 +31,10 @@ import {
 } from "@/components/logs/log-target";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 
-export const metadata = { title: "Logs" };
+export async function generateMetadata() {
+  const t = await getTranslations("monitoring.logs");
+  return { title: t("title") };
+}
 
 export default async function LogsPage(props: PageProps<"/[team]/logs">) {
   const { team } = await props.params;
@@ -87,7 +91,13 @@ export default async function LogsPage(props: PageProps<"/[team]/logs">) {
   if (!target && !pick && targets.length === 1)
     redirect(withTeam(logTargetHref(targets[0]!.key), team));
 
-  const rows = buildLogTree(targets, { projects, environments, folders });
+  const t = await getTranslations("monitoring.logs");
+  const rows = buildLogTree(targets, {
+    projects,
+    environments,
+    folders,
+    databases: t("databases"),
+  });
 
   if (!target) return <LogChooser rows={rows} />;
 

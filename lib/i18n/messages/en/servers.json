@@ -1,0 +1,432 @@
+{
+  "agentUpdate": {
+    "reinstall": "Unusable - reinstall its server agent",
+    "unlinked": "Unusable - it hasn't connected to {brand} yet",
+    "unusable": "Unusable - {state}",
+    "updating": "{brand} is updating it",
+    "running": "Updating the server agent",
+    "noReturn": "Update stopped: the new server agent did not stay up",
+    "gaveUp": "Update failed (gave up after 24 h)",
+    "retryingNow": "retrying now",
+    "retryingIn": "retrying in {minutes} min",
+    "busy": "Waiting for a deploy to finish, {when}",
+    "failed": "Update failed, {when}",
+    "retry": "Retry now",
+    "banner": {
+      "one": {
+        "updatable": "{name} is unusable until its server agent updates.",
+        "reinstall": "{name} is unusable until its server agent is reinstalled.",
+        "unlinked": "{name} hasn't connected to {brand} yet."
+      },
+      "manyUnlinked": "{count} servers haven't connected to {brand} yet.",
+      "many": "{count} servers are unusable until their server agents {until, select, u {update} r {are reinstalled} ur {update or are reinstalled} un {update or connect to {brand}} rn {are reinstalled or connect to {brand}} other {update, are reinstalled or connect to {brand}}}.",
+      "openUpdates": "Open Updates",
+      "openServer": "Open server",
+      "openServers": "Open Servers"
+    }
+  },
+  "uses": {
+    "everything": {
+      "label": "Everything",
+      "title": "Runs your deployments and builds them."
+    },
+    "build": {
+      "label": "Build only",
+      "title": "This server only builds images, for apps that run on your other servers. Nothing is deployed here and it has no proxy."
+    },
+    "storage": {
+      "label": "Backups only",
+      "title": "This server only holds backup files. It has no Docker and nothing is deployed here."
+    },
+    "import": {
+      "label": "Migration source",
+      "title": "Another platform's host. {brand} installed its server agent there to read the data being imported, and removes it when the migration is done."
+    }
+  },
+  "roles": {
+    "everything": {
+      "title": "Everything",
+      "description": "Runs apps and builds them"
+    },
+    "build": {
+      "title": "Build",
+      "description": "Builds for other servers"
+    },
+    "storage": {
+      "title": "Backups",
+      "description": "Holds backup files"
+    }
+  },
+  "toolbar": {
+    "search": "Search servers",
+    "team": "Team",
+    "usedFor": "Used for"
+  },
+  "bulk": {
+    "copied": "{count, plural, one {Copied # address} other {Copied # addresses}}",
+    "checkStatus": "Check status",
+    "copyAddresses": "Copy addresses"
+  },
+  "workloads": {
+    "loadFailed": "Could not load apps",
+    "emptyTitle": "Nothing on this server",
+    "emptyDescription": "Apps and databases placed here show up with their live status.",
+    "search": "Search apps or teams",
+    "facets": {
+      "team": "Team",
+      "status": "Status",
+      "type": "Type"
+    },
+    "statuses": {
+      "running": "Running",
+      "stopped": "Stopped",
+      "failing": "Failing"
+    },
+    "kinds": {
+      "app": "Apps",
+      "database": "Databases"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "team": "Team",
+      "project": "Project",
+      "status": "Status",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "restarts": "Restarts"
+    },
+    "noMatch": "Nothing matches these filters.",
+    "loading": "Loading apps",
+    "hideContainers": "Hide containers",
+    "showContainers": "Show containers",
+    "app": "App"
+  },
+  "usage": {
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Disk",
+    "cpuOfCores": "{pct}% of {cores, plural, one {# core} other {# cores}}",
+    "usedOf": "{used} of {total}"
+  },
+  "timezone": {
+    "pick": "Pick a timezone",
+    "search": "Search a city or region",
+    "noMatch": "No timezone matches that",
+    "more": "{hidden} more, keep typing to narrow it down"
+  },
+  "teamAccess": {
+    "label": "Team access",
+    "info": "Which teams are allowed to deploy to this server.",
+    "allTeams": "All teams",
+    "allDescription": "Every team can deploy here",
+    "specificTeams": "Specific teams",
+    "specificDescription": "Only the teams you pick",
+    "selected": "{count, plural, one {# team selected.} other {# teams selected.}}",
+    "noTeams": "No teams to choose from."
+  },
+  "add": {
+    "trigger": "Add",
+    "title": "Add a server",
+    "commandDescription": "Run this once on the server. The server agent installs itself and calls home.",
+    "description": "Name it, then run the install command on it. It connects to {brand} by itself, so there is no address to type.",
+    "commandLabel": "Install command (shown once)",
+    "commandNote": "The command embeds a single-use token that expires in about an hour. It is shown only now; if you lose it, re-mint one from the server’s menu.",
+    "httpWarning": "This panel is on an http address, so the installer is downloaded over an unencrypted connection. Give {brand} a domain with HTTPS before adding servers over an untrusted network.",
+    "nameLabel": "Display name",
+    "roleInfo": "Changes what the install command sets up on the host. Most servers should do everything.",
+    "roleLabel": "What this server is for",
+    "unencryptedLabel": "I understand this server installs over an unencrypted connection",
+    "unencryptedHint": "This {brand} is on an http address, so anyone between the server and {brand} can swap the installer or take its token. On a network you do not trust, give {brand} a domain with HTTPS first.",
+    "submit": "Add server",
+    "registered": "{name} registered - run the install command on it"
+  },
+  "readiness": {
+    "verdicts": {
+      "ready": "Ready to deploy",
+      "degraded": "Deployable, with warnings",
+      "notReady": "Not ready to deploy",
+      "provisioning": "Still provisioning"
+    },
+    "counts": {
+      "fail": "{count, plural, other {# failed}}",
+      "warn": "{count, plural, one {# warning} other {# warnings}}",
+      "skip": "{count, plural, other {# skipped}}",
+      "pass": "{count, plural, other {# passed}}"
+    },
+    "groups": {
+      "agent": "Agent",
+      "docker": "Docker",
+      "routing": "Routing",
+      "capacity": "Host capacity",
+      "build": "Build methods",
+      "config": "{brand} configuration"
+    },
+    "groupInfo": {
+      "routing": "{brand} looks for a running container whose image or name contains \"traefik\", and bind-tests ports 80 and 443 on the host. It cannot tell whether that container is the one it installed.",
+      "capacity": "Measured on the host's root filesystem - the one the server agent runs from. If Docker's images live on a separate volume, this does not describe it.",
+      "build": "Supported means this server's agent knows how to run the build method. The images and binaries it needs are fetched on the first build that uses it - {brand} cannot check from here that they are already on the host."
+    },
+    "title": "Deploy readiness for {serverName}",
+    "description": "What this server can actually do, asked live. <strong>Nothing is stored</strong> - re-run it whenever you like.",
+    "checkingServer": "Checking {serverName}…",
+    "checking": "Checking…",
+    "runAgain": "Run again"
+  },
+  "list": {
+    "title": "Servers",
+    "info": "The machine running {brand} is already here. For another Linux server, <strong>Add server</strong> gives you one command to run on it once. No SSH access needed.",
+    "description": "The servers your apps and databases run on.",
+    "add": "Add",
+    "teamCount": "{count, plural, one {# team} other {# teams}}",
+    "emptyTitle": "No servers connected",
+    "emptyDescription": "Use Add above to register your first Linux host, then run the one-time install command it gives you on the box.",
+    "refreshTip": "Re-check every server",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing",
+    "noMatchTitle": "No matching servers",
+    "noMatchDescription": "No server matches the current search and filter."
+  },
+  "menu": {
+    "label": "Server menu",
+    "checkStatus": "Check status",
+    "manage": "Manage",
+    "copyAddress": "Copy address"
+  },
+  "agent": {
+    "tooOld": "Agent too old",
+    "version": "agent v{version}",
+    "updateTip": "This {brand} runs agent v{expected}. {brand} updates this server on its own.",
+    "noVersion": "No agent version reported yet.",
+    "unknown": "agent -"
+  },
+  "health": {
+    "labels": {
+      "online": "Online",
+      "warning": "Degraded",
+      "error": "Error",
+      "offline": "Offline",
+      "provisioning": "Provisioning"
+    },
+    "checked": "Checked {ago}",
+    "provisioningTip": "Waiting for this server's agent to call home. Run the install command on the host.",
+    "checkingTip": "Checking this server's agent…",
+    "staleTip": "Last checked {ago}. Its status may have changed since.",
+    "neverTip": "This server hasn't been checked yet.",
+    "checking": "Checking…",
+    "unknown": "Unknown",
+    "toasts": {
+      "upToDate": "Checked a moment ago - status is up to date",
+      "online": "Server is online",
+      "provisioning": "Server is still provisioning",
+      "status": "Server is {status, select, warning {warning} error {error} offline {offline} other {{status}}}",
+      "allOnline": "All servers are online",
+      "needAttention": "{bad} of {total} servers need attention"
+    }
+  },
+  "card": {
+    "hostTitle": "This server also runs {brand} itself. Removing it takes {brand} down.",
+    "accessTitle": "Which teams can deploy to this server",
+    "notInstalled": "Not installed yet",
+    "lastAnswered": "Last answered {ago}",
+    "notChecked": "Not checked yet",
+    "manage": "Manage {name}",
+    "connectedFrom": "Connected from <mono>{address}</mono>",
+    "removing": "{brand} is removing its server agent from this machine.",
+    "removeFailed": "{brand} could not remove its agent: {error}"
+  },
+  "detail": {
+    "pageTitle": "{name} · Servers",
+    "fallbackTitle": "Server",
+    "diskAlmostFull": "Disk almost full",
+    "leftBehind": {
+      "setAside": "Set aside what another {brand} left on this machine.",
+      "containers": "{count, plural, one {# container} other {# containers}}",
+      "volumes": "{count, plural, one {# volume} other {# volumes}}",
+      "both": "{containers} and {volumes}",
+      "untouched": "Its Apps' {what} are untouched, for you to decide:"
+    }
+  },
+  "rename": {
+    "done": "Server renamed",
+    "label": "Server name"
+  },
+  "install": {
+    "title": "Install command for {name}",
+    "description": "Run this once on the server. It installs the server agent, which <strong>connects to {brand} on its own</strong>.",
+    "note": "The command embeds a single-use token that expires in about an hour. If you lose it, get another one from this server's menu."
+  },
+  "clock": {
+    "inSync": "In sync",
+    "ahead": "{amount} ahead of {brand}",
+    "behind": "{amount} behind {brand}",
+    "skewTip": "A clock this far out breaks certificate renewal and two-factor codes. Check this server's time sync."
+  },
+  "tabs": {
+    "overview": "Overview",
+    "apps": "Apps",
+    "settings": "Settings",
+    "noTeam": "No team"
+  },
+  "actions": {
+    "checkReadiness": "Check readiness",
+    "menuLabel": "Server actions",
+    "rename": "Rename",
+    "restartWorkloads": "Restart apps and databases",
+    "restartRouting": "Restart routing",
+    "restartPanel": "Restart {brand}",
+    "freeDisk": "Free up disk space",
+    "showInstall": "Show install command",
+    "reinstall": "Reinstall server agent",
+    "remove": "Remove server",
+    "restartAll": "Restart all",
+    "restarting": "Restarting",
+    "routingRestarted": "Routing restarted",
+    "panelRestarting": "{brand} is restarting - this page will be briefly unavailable",
+    "cleanupStarted": "Cleaning up {name} in the background. Activity shows what it freed.",
+    "confirm": {
+      "workloadsTitle": "Restart everything on {name}?",
+      "traefikTitle": "Restart routing on {name}?",
+      "panelTitle": "Restart {brand}?",
+      "workloads": "Every app and database on this server is stopped and started again, one at a time. <strong>Each is briefly unreachable.</strong>",
+      "traefik": "<strong>Every site on this server is unreachable</strong> for the few seconds Traefik takes to come back. The containers keep running.",
+      "panel": "This dashboard goes away for a few seconds and comes back on its own. <strong>Your apps and databases keep serving traffic.</strong>"
+    },
+    "report": {
+      "failed": "Restarted {restarted}; {failed} failed: {list}",
+      "nothingSkipped": "Nothing to restart, {skipped} left alone",
+      "nothingRunning": "Nothing is running on this server",
+      "restarted": "{count, plural, one {Restarted # workload} other {Restarted # workloads}}{skipped, plural, =0 {} other {, left # alone}}"
+    }
+  },
+  "remove": {
+    "removed": "{name} removed - now clean up the host",
+    "finishTitle": "Finish the cleanup on {name}",
+    "finishDescription": "{brand} no longer trusts this server, but <strong>its server agent is still running there</strong>. Run this on the host, as root.",
+    "uninstallLabel": "Uninstall command",
+    "uninstallNote": "Removes the server agent, its certificates, the <code>{proxy}</code> container and the {brand} network. <strong>Your data survives</strong> - add <code>{flag}</code> to delete it too, irreversibly.",
+    "rowHost": "The server running {brand} cannot be removed.",
+    "rowOther": "{brand} forgets this server. You get the command to clean up the host.",
+    "confirmTitle": "Remove {name}?",
+    "blocked": "These still use it. <strong>Move or remove each one</strong> first.",
+    "clear": "This revokes the server agent’s trust and <strong>forgets the server</strong>.",
+    "checking": "Checking what still runs here",
+    "copying": "{names} still {count, plural, one {copies its} other {copy their}} data off this server. Removing it now leaves that data behind.",
+    "nothingUninstalled": "Nothing on the host is uninstalled: the server agent, Traefik and the {brand} network keep running. The command to remove them comes next.",
+    "removing": "Removing"
+  },
+  "blockers": {
+    "moving": "Moving {item} to {to}",
+    "apps": "Apps",
+    "databases": "Databases",
+    "destinations": "Backup destinations",
+    "noTarget": "No other server its team can use",
+    "remove": "Remove",
+    "movingLabel": "Moving",
+    "moveTo": "Move to",
+    "destination": {
+      "title": "Remove destination?",
+      "description": "Removing <strong>{name}</strong> of {team} deletes {count, plural, one {# backup schedule} other {# backup schedules}} too.",
+      "filesDeleted": "The backup files are deleted too, and nothing can be restored from them afterwards.",
+      "filesStay": "The backup files stay on the server, and nothing in {brand} can open them again.",
+      "offline": "The server is offline, so its backup files stay there and nothing in {brand} can open them again.",
+      "alsoDelete": "Also delete the {count, plural, one {# backup file} other {# backup files}}",
+      "confirm": "Remove destination",
+      "removed": "Destination removed"
+    }
+  },
+  "settings": {
+    "problems": {
+      "noName": "The server needs a name",
+      "noConcurrency": "Pick how many deploys run at once",
+      "noTeam": "Pick at least one team that can deploy here",
+      "noAddress": "Enter the address free domains point at"
+    },
+    "sections": {
+      "general": "General",
+      "deploys": "Deploys",
+      "domainsAndTime": "Domains and time",
+      "time": "Time"
+    },
+    "name": {
+      "title": "Name",
+      "info": "Only the name shown in {brand}. The machine keeps its own."
+    },
+    "access": {
+      "title": "Who can deploy"
+    },
+    "role": {
+      "title": "What this server is for",
+      "info": "A server that only builds compiles for apps on your other servers, so those can stay small."
+    },
+    "concurrency": {
+      "title": "Deploys at once",
+      "info": "Extra deploys wait in a queue. Other servers are not affected."
+    },
+    "buildFallback": {
+      "title": "Build for other servers",
+      "description": "When their own build server is down",
+      "info": "Only for apps whose server has the same kind of processor as this one."
+    },
+    "address": {
+      "title": "Free domains point at",
+      "info": "Pick IPv6 when visitors reach this server over IPv6 only, or type the address when it sits behind a router.",
+      "automatic": "Automatic {family}",
+      "notFound": "not found",
+      "checking": "checking",
+      "manual": "Manual",
+      "label": "IP address",
+      "moves": "Every free {domain} domain of its apps moves to the new address when you save.",
+      "placeholder": "{v4} or {v6}"
+    },
+    "timezone": {
+      "title": "Timezone",
+      "info": "The zone this machine reports its own time in. Nothing in {brand} moves with it: backups and cleanup run on UTC.",
+      "fromAgent": "Read from the server agent"
+    },
+    "warnings": {
+      "noDocker": "This server was installed without Docker, so it can only hold backups. Re-run the install command on the host to change that.",
+      "moveFirst": "Apps and databases have to be moved off this server first.",
+      "noProxy": "This server has no proxy, so its apps run but stay unreachable on their domains. Re-run the install command on the host to add one."
+    }
+  },
+  "overview": {
+    "waitingTitle": "Waiting for the server agent",
+    "waitingDescription": "Run the install command on the server to finish setting it up.",
+    "ofCores": "of {count, plural, one {# core} other {# cores}}",
+    "of": "of {total}",
+    "kindApp": "App",
+    "kindDatabase": "Database",
+    "runsHere": "Runs here",
+    "nothingYet": "Nothing yet",
+    "summary": "{apps, plural, one {# app} other {# apps}} and {databases, plural, one {# database} other {# databases}} from {teams, plural, one {# team} other {# teams}}",
+    "seeAll": "See all",
+    "empty": "Apps and databases placed on this server show up here.",
+    "upToDate": "Up to date",
+    "details": "Details",
+    "role": "What it's for",
+    "access": "Who can deploy",
+    "agent": "Server agent",
+    "system": "System",
+    "processor": "Processor",
+    "processorValue": "{count, plural, one {# core} other {# cores}} · {arch}",
+    "uptime": "Uptime",
+    "hostUnavailable": "Host details unavailable",
+    "moreDetails": "More details",
+    "machine": {
+      "title": "About {name}",
+      "description": "What this machine is running, read from the server just now.",
+      "cores": "Cores",
+      "coresThreads": "{cores, plural, one {# core} other {# cores}}, {threads, plural, one {# thread} other {# threads}}",
+      "coresOnly": "{cores, plural, one {# core} other {# cores}}",
+      "memory": "Memory",
+      "disk": "Disk",
+      "diskUsed": "{used} of {total} used",
+      "kernel": "Kernel",
+      "docker": "Docker",
+      "dockerData": "Docker data",
+      "dockerDataTip": "Where images and volumes are stored. On a server with a separate data disk this is not the main filesystem.",
+      "clock": "Clock"
+    }
+  }
+}

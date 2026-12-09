@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { DeploMark } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +36,12 @@ export async function generateMetadata(
 ) {
   const { id } = await props.params;
   const server = await getServerById(id).catch(() => null);
-  return { title: server ? `${serverLabel(server)} · Servers` : "Server" };
+  const t = await getTranslations("servers.detail");
+  return {
+    title: server
+      ? t("pageTitle", { name: serverLabel(server) })
+      : t("fallbackTitle"),
+  };
 }
 
 export default async function ServerDetailPage(
@@ -47,6 +53,8 @@ export default async function ServerDetailPage(
   const server = await getServerById(id);
   if (!server) notFound();
   if (server.importOnly) notFound();
+  const t = await getTranslations("servers.detail");
+  const tr = await getTranslations("shared.serverRole");
 
   const leftByAnother = leftByAnotherDeplo(id);
   const expectedAgentVersion = AGENT_VERSION;
@@ -147,14 +155,14 @@ export default async function ServerDetailPage(
                       className="shrink-0 gap-1 whitespace-nowrap"
                     >
                       <TriangleAlert className="size-3" />
-                      Disk almost full
+                      {t("diskAlmostFull")}
                     </Badge>
                   </SimpleTooltip>
                 )}
                 {isDeploHost && (
                   <Badge className="shrink-0 gap-1 whitespace-nowrap">
                     <DeploMark size={12} className="text-current" />
-                    Deplo host
+                    {tr("host")}
                   </Badge>
                 )}
               </>

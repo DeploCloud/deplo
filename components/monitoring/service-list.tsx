@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { METRICS } from "@/components/monitoring/metric-panel";
 import { pct } from "@/components/monitoring/container-readings";
 import { cn, friendlyBytes } from "@/lib/utils";
@@ -18,28 +20,35 @@ export interface ServiceInstance {
 }
 
 // How a service is doing, in words only when it is not simply up.
-function stateOf(c: ServiceInstance): {
+function stateOf(
+  t: ReturnType<typeof useTranslations<"monitoring.services">>,
+  c: ServiceInstance,
+): {
   dot: string;
   note: string | null;
   warn?: boolean;
 } {
   if (c.health === "unhealthy")
-    return { dot: "bg-destructive", note: "unhealthy", warn: true };
+    return { dot: "bg-destructive", note: t("states.unhealthy"), warn: true };
   if (c.health === "starting")
-    return { dot: "bg-[var(--warning)]", note: "starting" };
+    return { dot: "bg-[var(--warning)]", note: t("states.starting") };
   switch (c.state) {
     case "running":
       return { dot: "bg-[var(--success)]", note: null };
     case "restarting":
-      return { dot: "bg-[var(--warning)]", note: "restarting", warn: true };
+      return {
+        dot: "bg-[var(--warning)]",
+        note: t("states.restarting"),
+        warn: true,
+      };
     case "dead":
-      return { dot: "bg-destructive", note: "crashed", warn: true };
+      return { dot: "bg-destructive", note: t("states.crashed"), warn: true };
     case "":
       return c.running
         ? { dot: "bg-[var(--success)]", note: null }
-        : { dot: "bg-muted-foreground", note: "stopped" };
+        : { dot: "bg-muted-foreground", note: t("states.stopped") };
     case "exited":
-      return { dot: "bg-muted-foreground", note: "stopped" };
+      return { dot: "bg-muted-foreground", note: t("states.stopped") };
     default:
       return { dot: "bg-muted-foreground", note: c.state };
   }
@@ -55,6 +64,7 @@ export function ServiceList({
   metric: "cpu" | "memory";
   coresEach: number;
 }) {
+  const t = useTranslations("monitoring.services");
   const value = (c: ServiceInstance) =>
     !c.running
       ? 0
@@ -68,16 +78,14 @@ export function ServiceList({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-medium">
-        Services using the most {metric === "cpu" ? "CPU" : "memory"}
-      </h2>
+      <h2 className="text-sm font-medium">{t("title", { metric })}</h2>
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
         {rows.map((c) => {
-          const st = stateOf(c);
+          const st = stateOf(t, c);
           const note = [
             st.note,
             c.restartCount > 0
-              ? `restarted ${c.restartCount} time${c.restartCount === 1 ? "" : "s"}`
+              ? t("restarted", { count: c.restartCount })
               : null,
           ]
             .filter(Boolean)

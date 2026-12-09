@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronLeft, ChevronsUpDown, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { TimeSeriesChart } from "@/components/monitoring/time-series-chart";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FleetList, type FleetRow } from "@/components/monitoring/fleet-list";
@@ -17,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   METRIC_SERIES,
-  METRICS,
   MetricDetail,
   MetricTabs,
   serverHeadline,
@@ -78,6 +78,9 @@ export function MonitoringDashboard({
   initialHistory: ServerMetrics[];
   initialFleet: FleetRow[];
 }) {
+  const t = useTranslations("monitoring");
+  const tr = useTranslations("monitoring.readings");
+  const ts = useTranslations("servers.toolbar");
   useKeep(
     "dashboard",
     React.useMemo(
@@ -218,8 +221,8 @@ export function MonitoringDashboard({
     return (
       <EmptyState
         graphic={<MonitoringNoServersArt />}
-        title="No servers yet"
-        description="Add a server to start seeing live CPU, memory, disk and network."
+        title={t("dashboard.noServersTitle")}
+        description={t("dashboard.noServers")}
       />
     );
   }
@@ -254,8 +257,8 @@ export function MonitoringDashboard({
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search servers"
-                aria-label="Search servers"
+                placeholder={ts("search")}
+                aria-label={ts("search")}
                 className="pl-9"
               />
             </div>
@@ -295,7 +298,7 @@ export function MonitoringDashboard({
               {cur && <LiveStatusLine stale={stale} asOf={cur.ts} />}
               {cur && cur.uptimeSec > 0 && (
                 <span className="text-xs text-muted-foreground">
-                  {upFor(cur.uptimeSec)}
+                  {upFor(t, cur.uptimeSec)}
                 </span>
               )}
             </div>
@@ -307,12 +310,12 @@ export function MonitoringDashboard({
           {!online || !cur ? (
             <EmptyState
               graphic={<NoLiveMetricsArt />}
-              title="No live metrics"
+              title={t("dashboard.noLiveTitle")}
               docs="monitoring.overview"
               description={
                 selected.status === "provisioning"
-                  ? "This server is still provisioning. Metrics appear once its server agent is online."
-                  : "Nothing has arrived from this server yet. Metrics appear as soon as it starts reporting."
+                  ? t("dashboard.provisioning")
+                  : t("dashboard.nothingYet")
               }
             />
           ) : (
@@ -324,8 +327,8 @@ export function MonitoringDashboard({
               />
               <MetricDetail
                 metric={metric}
-                headline={serverHeadline(metric, cur)}
-                stats={serverStats(metric, inWindow)}
+                headline={serverHeadline(tr, metric, cur)}
+                stats={serverStats(tr, metric, inWindow)}
                 showStats={!diskRing}
                 chart={
                   diskRing ? (
@@ -343,8 +346,13 @@ export function MonitoringDashboard({
                       unit={metric === "network" ? "bytesPerSec" : "percent"}
                       windowMs={windowMs}
                       points={points}
-                      series={METRIC_SERIES[metric]}
-                      ariaLabel={`${METRICS[metric].label} over time`}
+                      series={METRIC_SERIES[metric].map((s) => ({
+                        ...s,
+                        label: t(`metrics.${s.label}`),
+                      }))}
+                      ariaLabel={t("metrics.overTime", {
+                        label: t(`metrics.${metric}`),
+                      })}
                     />
                   )
                 }
@@ -373,12 +381,15 @@ export function MonitoringDashboard({
   );
 }
 
-function upFor(sec: number): string {
+function upFor(
+  t: ReturnType<typeof useTranslations<"monitoring">>,
+  sec: number,
+): string {
   const days = Math.floor(sec / 86400);
   const hours = Math.floor(sec / 3600);
-  if (days) return `Up for ${days} day${days === 1 ? "" : "s"}`;
-  if (hours) return `Up for ${hours} hour${hours === 1 ? "" : "s"}`;
-  return `Up for ${Math.max(1, Math.floor(sec / 60))} min`;
+  if (days) return t("dashboard.upDays", { count: days });
+  if (hours) return t("dashboard.upHours", { count: hours });
+  return t("dashboard.upMinutes", { count: Math.max(1, Math.floor(sec / 60)) });
 }
 
 /** A reporting server's dashboard, before its numbers arrive. */

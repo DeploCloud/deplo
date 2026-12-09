@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Copy, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { SelectionBar } from "@/components/shared/card-selection";
@@ -28,14 +29,11 @@ export function ServerSelectionBar({
   onCheck: (ids: string[]) => void;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("servers.bulk");
   function copy() {
     void navigator.clipboard
       .writeText(picked.map((s) => s.ip).join("\n"))
-      .then(() =>
-        toast.success(
-          `Copied ${picked.length} address${picked.length === 1 ? "" : "es"}`,
-        ),
-      );
+      .then(() => toast.success(t("copied", { count: picked.length })));
   }
   return (
     <SelectionBar
@@ -49,11 +47,11 @@ export function ServerSelectionBar({
         onClick={() => onCheck(picked.map((s) => s.id))}
       >
         <RefreshCw className="size-4" />
-        Check status
+        {t("checkStatus")}
       </Button>
       <Button variant="ghost" size="sm" onClick={copy}>
         <Copy className="size-4" />
-        Copy addresses
+        {t("copyAddresses")}
       </Button>
       {children}
     </SelectionBar>

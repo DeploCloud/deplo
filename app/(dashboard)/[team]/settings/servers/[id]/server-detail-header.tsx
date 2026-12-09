@@ -5,6 +5,7 @@ import {
   MoreHorizontal,
   Server as ServerIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
@@ -29,6 +30,7 @@ export function ServerDetailHeader({
   /** Where its link comes from: information, never its identity (ADR-0050). */
   connectedFrom?: string | null;
 }) {
+  const t = useTranslations("servers");
   return (
     <div className="space-y-3">
       <Button
@@ -39,7 +41,7 @@ export function ServerDetailHeader({
       >
         <Link href="/settings/servers">
           <ArrowLeft className="size-4" />
-          Servers
+          {t("list.title")}
         </Link>
       </Button>
       <div className="flex items-center gap-3">
@@ -60,8 +62,11 @@ export function ServerDetailHeader({
             <span className="font-mono">{ip}</span>
             {connectedFrom && connectedFrom !== ip && (
               <>
-                {ip ? " · " : ""}Connected from{" "}
-                <span className="font-mono">{connectedFrom}</span>
+                {ip ? " · " : ""}
+                {t.rich("card.connectedFrom", {
+                  address: connectedFrom,
+                  mono: (c) => <span className="font-mono">{c}</span>,
+                })}
               </>
             )}
           </p>
@@ -73,6 +78,7 @@ export function ServerDetailHeader({
 }
 
 export function ServerDetailHeaderSkeleton() {
+  const t = useTranslations("servers.actions");
   return (
     <ServerDetailHeader
       icon={<ServerIcon className="size-4.5" />}
@@ -88,7 +94,7 @@ export function ServerDetailHeaderSkeleton() {
         <>
           <Button variant="outline" disabled aria-hidden>
             <ListChecks className="size-4" />
-            <span className="max-sm:sr-only">Check readiness</span>
+            <span className="max-sm:sr-only">{t("checkReadiness")}</span>
           </Button>
           <Button variant="outline" size="icon" disabled aria-hidden>
             <MoreHorizontal className="size-4" />

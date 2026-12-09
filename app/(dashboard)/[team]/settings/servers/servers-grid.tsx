@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   DndContext,
   DragOverlay,
@@ -71,6 +72,7 @@ export function ServersGrid({
   servers: ServerCardData[];
   view: ListView;
 }) {
+  const t = useTranslations("servers.list");
   const router = useRouter();
   const [query, setQuery] = React.useState("");
   const [picked, setPicked] = useUrlFacets(SERVER_FACETS);
@@ -207,8 +209,8 @@ export function ServersGrid({
           ) : (
             <EmptyState
               graphic={<NoMatchingServersArt />}
-              title="No matching servers"
-              description="No server matches the current search and filter."
+              title={t("noMatchTitle")}
+              description={t("noMatchDescription")}
             />
           )}
         </SelectionCanvas>

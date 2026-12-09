@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import {
   Dialog,
@@ -20,6 +21,8 @@ import type { ServerSummary } from "./server-detail-tabs";
 
 /** Mints a one-time install command; render `dialog` wherever `reissue` is called from. */
 export function useInstallCommand(server: Pick<ServerSummary, "id" | "name">) {
+  const t = useTranslations("servers");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [command, setCommand] = React.useState<string | null>(null);
@@ -51,22 +54,22 @@ export function useInstallCommand(server: Pick<ServerSummary, "id" | "name">) {
     <Dialog open={command !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Install command for {server.name}</DialogTitle>
+          <DialogTitle>{t("install.title", { name: server.name })}</DialogTitle>
           <DialogDescription>
-            Run this once on the server. It installs the server agent, which{" "}
-            <strong>connects to Deplo on its own</strong>.
+            {t.rich("install.description", {
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
-          <Label>Install command (shown once)</Label>
+          <Label>{t("add.commandLabel")}</Label>
           {command ? <CommandLine command={command} /> : null}
           <p className="mt-1 text-xs text-muted-foreground">
-            The command embeds a single-use token that expires in about an hour.
-            If you lose it, get another one from this server&apos;s menu.
+            {t("install.note")}
           </p>
         </div>
         <DialogFooter>
-          <Button onClick={close}>Done</Button>
+          <Button onClick={close}>{tc("done")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

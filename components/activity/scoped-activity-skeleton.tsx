@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { ActivityFilters } from "@/components/activity/activity-filters";
 import {
   ActivityTimeline,
@@ -35,11 +37,12 @@ export function ScopedActivitySkeleton({
 }: {
   pinnedActor?: boolean;
 }) {
+  const t = useTranslations("monitoring.activity");
   const summary = (className: string) => (
     <ActivitySummary
       loading
       className={className}
-      label={activityCountWindowLabel(PARAMS)}
+      label={activityCountWindowLabel(t, PARAMS)}
       params={PARAMS}
       events={EVENTS}
       people={pinnedActor ? [] : PEOPLE}

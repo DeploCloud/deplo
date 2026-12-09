@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/shared/page-header";
 import {
   SaveMetricsMenu,
@@ -11,12 +12,13 @@ import { hasCapability } from "@/lib/membership";
 export default function MonitoringLayout(
   props: LayoutProps<"/[team]/monitoring">,
 ) {
+  const t = useTranslations("monitoring.page");
   return (
     <div className="space-y-6">
       <PageHeader
         docs="monitoring.overview"
-        title="Monitoring"
-        description="Real-time CPU, memory, disk and network across your servers."
+        title={t("title")}
+        description={t("description")}
         actions={
           <Suspense fallback={<SaveMetricsMenuSkeleton />}>
             <SaveMetrics />

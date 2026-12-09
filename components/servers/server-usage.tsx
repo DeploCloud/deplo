@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Cpu, HardDrive, MemoryStick } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Progress } from "@/components/ui/progress";
 import { cn, formatBytes } from "@/lib/utils";
@@ -47,30 +48,41 @@ export function UsageMeters({
   usage: ServerUsage | null;
   className?: string;
 }) {
+  const t = useTranslations("servers.usage");
   return (
     <div className={cn("space-y-3", className)}>
       <UsageMeter
         icon={Cpu}
-        label="CPU"
-        value={usage ? `${round(usage.cpu)}% of ${usage.cores} cores` : "-"}
+        label={t("cpu")}
+        value={
+          usage
+            ? t("cpuOfCores", { pct: round(usage.cpu), cores: usage.cores })
+            : "-"
+        }
         percent={usage?.cpu ?? 0}
       />
       <UsageMeter
         icon={MemoryStick}
-        label="Memory"
+        label={t("memory")}
         value={
           usage
-            ? `${formatBytes(usage.memUsed)} of ${formatBytes(usage.memTotal)}`
+            ? t("usedOf", {
+                used: formatBytes(usage.memUsed),
+                total: formatBytes(usage.memTotal),
+              })
             : "-"
         }
         percent={usage ? pct(usage.memUsed, usage.memTotal) : 0}
       />
       <UsageMeter
         icon={HardDrive}
-        label="Disk"
+        label={t("disk")}
         value={
           usage
-            ? `${formatBytes(usage.diskUsed)} of ${formatBytes(usage.diskTotal)}`
+            ? t("usedOf", {
+                used: formatBytes(usage.diskUsed),
+                total: formatBytes(usage.diskTotal),
+              })
             : "-"
         }
         percent={usage ? pct(usage.diskUsed, usage.diskTotal) : 0}

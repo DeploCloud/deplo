@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Globe, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -28,10 +29,10 @@ export function ServerTeamAccess({
   teams,
   onChange,
   disabled,
-  label = "Team access",
-  info = "Which teams are allowed to deploy to this server.",
+  label,
+  info,
   docs = "servers.teams",
-  allDescription = "Every team can deploy here",
+  allDescription,
 }: {
   label?: React.ReactNode;
   allDescription?: string;
@@ -42,28 +43,30 @@ export function ServerTeamAccess({
   onChange: (next: ServerAccess) => void;
   disabled?: boolean;
 }) {
+  const t = useTranslations("servers.teamAccess");
   const count = value.teamIds.length;
+  const shownLabel = label === undefined ? t("label") : label;
 
   return (
     <div className="space-y-2">
-      {label && (
-        <FieldLabel info={info} docs={docs}>
-          {label}
+      {shownLabel && (
+        <FieldLabel info={info ?? t("info")} docs={docs}>
+          {shownLabel}
         </FieldLabel>
       )}
       <div className="grid grid-cols-2 gap-2">
         <AccessOption
           icon={Globe}
-          title="All teams"
-          description={allDescription}
+          title={t("allTeams")}
+          description={allDescription ?? t("allDescription")}
           selected={value.allTeams}
           disabled={disabled}
           onSelect={() => onChange({ allTeams: true, teamIds: [] })}
         />
         <AccessOption
           icon={Users}
-          title="Specific teams"
-          description="Only the teams you pick"
+          title={t("specificTeams")}
+          description={t("specificDescription")}
           selected={!value.allTeams}
           disabled={disabled}
           onSelect={() => onChange({ allTeams: false, teamIds: value.teamIds })}
@@ -81,7 +84,7 @@ export function ServerTeamAccess({
       )}
       {!value.allTeams && count > 0 && (
         <p className="text-xs text-muted-foreground">
-          {`${count} team${count === 1 ? "" : "s"} selected.`}
+          {t("selected", { count })}
         </p>
       )}
     </div>
@@ -101,6 +104,7 @@ export function TeamChecklist({
   disabled?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("servers.teamAccess");
   const selected = new Set(value);
 
   function toggleTeam(id: string, on: boolean) {
@@ -114,7 +118,7 @@ export function TeamChecklist({
     <div className={cn("max-h-48 space-y-1 overflow-y-auto", className)}>
       {teams.length === 0 ? (
         <p className="px-1 py-2 text-xs text-muted-foreground">
-          No teams to choose from.
+          {t("noTeams")}
         </p>
       ) : (
         teams.map((team) => (

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { Boxes, UserRound, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { FacetCombobox } from "@/components/env/env-filters/facet-combobox";
@@ -21,13 +22,6 @@ import { FilterSheet } from "@/components/shared/filter-sheet";
 import type { ActivityType } from "@/lib/types/activity";
 import type { DatabaseType } from "@/lib/types/database";
 import { DateRangeFilter } from "./date-range-filter";
-
-const EVENT_OPTIONS: FacetOption[] = ACTIVITY_TYPES.map((t) => ({
-  value: t.value,
-  label: t.label,
-  hint: t.hint,
-  group: t.group,
-}));
 
 export interface ResourceOption {
   id: string;
@@ -65,35 +59,43 @@ export function ActivityFilters({
   layout?: "bar" | "rail";
   base?: string;
 }) {
+  const t = useTranslations("monitoring.activity");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
+
+  const eventOptions: FacetOption[] = ACTIVITY_TYPES.map((type) => ({
+    value: type.value,
+    label: t(`types.${type.key}`),
+    hint: type.hint,
+    group: t(`groups.${type.group}`),
+  }));
 
   const resources: FacetOption[] = React.useMemo(
     () => [
       ...(apps ?? []).map((a) => ({
         value: a.id,
         label: a.name,
-        group: "Apps",
+        group: t("resourceGroups.apps"),
         leading: <AppLogo logo={a.logo ?? null} size={16} />,
       })),
       ...(folders ?? []).map((f) => ({
         value: f.id,
         label: f.name,
-        group: "Folders",
+        group: t("resourceGroups.folders"),
       })),
       ...(projects ?? []).map((p) => ({
         value: p.id,
         label: p.name,
-        group: "Projects",
+        group: t("resourceGroups.projects"),
       })),
       ...(databases ?? []).map((d) => ({
         value: d.id,
         label: d.name,
-        group: "Databases",
+        group: t("resourceGroups.databases"),
         leading: <DatabaseLogo type={d.type} logo={d.logo} size={16} />,
       })),
     ],
-    [apps, folders, projects, databases],
+    [apps, folders, projects, databases, t],
   );
 
   function go(next: Partial<ActivityParams>) {
@@ -126,7 +128,13 @@ export function ActivityFilters({
         {actors && (
           <div className="flex min-w-0 flex-1">
             <FacetCombobox
-              facet={facet("actor", "User", "Anyone", UserRound, actors)}
+              facet={facet(
+                "actor",
+                t("facets.user"),
+                t("facets.anyone"),
+                UserRound,
+                actors,
+              )}
               counts={actorCounts}
               values={params.actorUserIds}
               onChange={(actorUserIds) => go({ actorUserIds })}
@@ -136,7 +144,13 @@ export function ActivityFilters({
         <DateRangeFilter params={params} onChange={go} />
         <div className="flex min-w-0 flex-1">
           <FacetCombobox
-            facet={facet("event", "Event", "Any event", Zap, EVENT_OPTIONS)}
+            facet={facet(
+              "event",
+              t("facets.event"),
+              t("facets.anyEvent"),
+              Zap,
+              eventOptions,
+            )}
             counts={typeCounts}
             values={params.types}
             onChange={(types) => go({ types: types as ActivityType[] })}
@@ -147,8 +161,8 @@ export function ActivityFilters({
             <FacetCombobox
               facet={facet(
                 "resource",
-                "Resource",
-                "Anything",
+                t("facets.resource"),
+                t("facets.anything"),
                 Boxes,
                 resources,
               )}
@@ -162,7 +176,13 @@ export function ActivityFilters({
         {actors && (
           <div className="flex min-w-0 flex-1">
             <FacetCombobox
-              facet={facet("actor", "User", "Anyone", UserRound, actors)}
+              facet={facet(
+                "actor",
+                t("facets.user"),
+                t("facets.anyone"),
+                UserRound,
+                actors,
+              )}
               counts={actorCounts}
               values={params.actorUserIds}
               onChange={(actorUserIds) => go({ actorUserIds })}
@@ -172,7 +192,13 @@ export function ActivityFilters({
         <DateRangeFilter params={params} onChange={go} />
         <div className="flex min-w-0 flex-1">
           <FacetCombobox
-            facet={facet("event", "Event", "Any event", Zap, EVENT_OPTIONS)}
+            facet={facet(
+              "event",
+              t("facets.event"),
+              t("facets.anyEvent"),
+              Zap,
+              eventOptions,
+            )}
             counts={typeCounts}
             values={params.types}
             onChange={(types) => go({ types: types as ActivityType[] })}
@@ -183,8 +209,8 @@ export function ActivityFilters({
             <FacetCombobox
               facet={facet(
                 "resource",
-                "Resource",
-                "Anything",
+                t("facets.resource"),
+                t("facets.anything"),
                 Boxes,
                 resources,
               )}
@@ -199,7 +225,7 @@ export function ActivityFilters({
             onClick={() => router.replace(base)}
             className={cn("shrink-0", layout === "rail" && "lg:justify-start")}
           >
-            Clear filters
+            {t("clearFilters")}
           </Button>
         )}
       </div>

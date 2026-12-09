@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,6 +67,7 @@ export function ActivityFeed({
   pageSize: number;
   showActor?: boolean;
 }) {
+  const t = useTranslations("monitoring.activity");
   const [items, setItems] = React.useState(initialItems);
   const [done, setDone] = React.useState(initialItems.length < pageSize);
   const [error, setError] = React.useState("");
@@ -125,7 +127,7 @@ export function ActivityFeed({
                 size="sm"
                 onClick={() => void loadMore()}
               >
-                Load more
+                {t("loadMore")}
               </Button>
             </p>
           ) : (

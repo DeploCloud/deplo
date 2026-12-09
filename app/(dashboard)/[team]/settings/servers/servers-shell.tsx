@@ -1,4 +1,5 @@
 import { RefreshCw, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
@@ -7,31 +8,28 @@ import { RefreshLabel } from "./check-status-button";
 
 // The parts of the Servers page its loading state draws too.
 export function ServersHeader({ actions }: { actions: React.ReactNode }) {
+  const t = useTranslations("servers.list");
   return (
     <PageHeader
       docs="servers.overview"
       title={
         <span className="flex items-center gap-2">
-          Servers
+          {t("title")}
           <InfoTip
-            content={
-              <>
-                The machine running Deplo is already here. To add another Linux
-                server, <strong>Add server</strong> gives you one command to run
-                on it once; the server then connects to Deplo on its own, and
-                Deplo never needs SSH access to it.
-              </>
-            }
+            content={t.rich("info", {
+              strong: (c) => <strong>{c}</strong>,
+            })}
           />
         </span>
       }
-      description="The servers your apps and databases run on."
+      description={t("description")}
       actions={actions}
     />
   );
 }
 
 export function ServersHeaderActionsSkeleton() {
+  const t = useTranslations("servers.list");
   return (
     <>
       {/* The page re-checks every server as it opens, so it starts on Refreshing. */}
@@ -41,7 +39,7 @@ export function ServersHeaderActionsSkeleton() {
       </Button>
       <Button size="sm" disabled>
         <Plus className="size-4" />
-        Add
+        {t("add")}
       </Button>
     </>
   );

@@ -1,0 +1,277 @@
+{
+  "disk": {
+    "others": "{count, plural, one {# altra App o database} other {# altre App e database}}",
+    "cleanable": "Si può liberare",
+    "system": "Sistema e immagini in uso",
+    "free": "Libero",
+    "cleanableSub": "Immagini vecchie e cache di build.",
+    "systemSub": "{brand}, il sistema operativo e ciò su cui girano le App",
+    "measuring": "Misurazione di cosa usa il disco.",
+    "unknown": "Questo server non sa ancora dire cosa usa il suo disco.",
+    "measuredNow": "Misurato proprio ora.",
+    "measuredAgo": "Misurato {min} min fa.",
+    "used": "usati"
+  },
+  "cleanup": {
+    "tip": "{brand} lo fa ogni notte e quando il disco si riempie. Rimuove ogni immagine e cache di build inutilizzata su questo server, di {brand} o no.",
+    "button": "Pulisci"
+  },
+  "noData": "Nessun dato",
+  "saveMetrics": {
+    "label": "Salva le metriche sul server",
+    "options": "Opzioni di monitoraggio",
+    "hint": "I grafici sopravvivono a un ricaricamento. Se è spento, ripartono vuoti ogni volta.",
+    "requires": "Richiede il permesso {permission}"
+  },
+  "picker": {
+    "label": "Server",
+    "empty": "Nessun server trovato"
+  },
+  "topApps": {
+    "title": "Che usano più {metric, select, cpu {CPU} other {memoria}}",
+    "all": "{count, plural, one {L'unica App} other {Tutte le # App}}"
+  },
+  "services": {
+    "title": "Servizi che usano più {metric, select, cpu {CPU} other {memoria}}",
+    "states": {
+      "unhealthy": "non in salute",
+      "starting": "in avvio",
+      "restarting": "in riavvio",
+      "crashed": "andato in crash",
+      "stopped": "fermo"
+    },
+    "restarted": "{count, plural, one {riavviato # volta} other {riavviato # volte}}"
+  },
+  "readings": {
+    "cores": "{count, plural, one {# core} other {# core}}",
+    "ofOneCore": "di un core",
+    "cpuLimit": "del suo limite, {used} di {cores}",
+    "cpuServer": "del server, {used} di {cores}",
+    "memoryLimit": "usati del suo limite di {of}",
+    "memoryServer": "usati su {of}",
+    "diskRate": "letti · {rate} scritti",
+    "networkRate": "in entrata · {rate} in uscita",
+    "stats": {
+      "average": "Media",
+      "highest": "Massimo",
+      "limit": "Limite",
+      "used": "Usato",
+      "read": "Letti",
+      "written": "Scritti",
+      "received": "Ricevuti",
+      "sent": "Inviati",
+      "none": "Nessuno",
+      "cores": "Core",
+      "free": "Libero",
+      "total": "Totale"
+    },
+    "busyAcross": "occupato su {count, plural, one {# core} other {# core}}"
+  },
+  "metrics": {
+    "cpu": "CPU",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "network": "Rete",
+    "received": "Ricevuti",
+    "sent": "Inviati",
+    "tabs": "Metrica",
+    "trend": "Andamento di {label}",
+    "overTime": "{label} nel tempo"
+  },
+  "live": {
+    "window": "Intervallo di tempo del grafico",
+    "last": "Ultimi {window}",
+    "stale": "Non risponde - dati fino alle {time}",
+    "streaming": "Live · in streaming"
+  },
+  "chart": {
+    "noSample": "nessun campione registrato qui",
+    "collecting": "Raccolta delle metriche",
+    "show": "Mostra {label}",
+    "hide": "Nascondi {label}"
+  },
+  "fleet": {
+    "server": "Server",
+    "agentOutdated": "Agente non aggiornato",
+    "dockerStatsTip": "Questo server campiona tramite docker stats, che gli costa più CPU. Di solito il prossimo aggiornamento di {brand} lo riporta indietro.",
+    "dockerStatsLabel": "Campionamento tramite docker stats, la via più lenta",
+    "cpuTrend": "Andamento CPU di {name}"
+  },
+  "container": {
+    "liveUsage": "Uso in tempo reale",
+    "unsupportedTitle": "In attesa di un aggiornamento del server",
+    "unsupported": "Il server di {kind, select, app {questa App} other {questo database}} usa una versione vecchia che non riporta l'uso. {brand} lo aggiorna da solo, e questa scheda si riempie appena fatto.",
+    "noMetricsTitle": "Ancora nessuna metrica",
+    "noMetrics": "Non è arrivato niente per {kind, select, app {questa App} other {questo database}}. Le metriche compaiono appena il suo server inizia a inviarle - se dura, controlla quel server nella pagina Server.",
+    "collectingTitle": "Raccolta",
+    "collecting": "In attesa della prima misurazione da questo server.",
+    "notRunningTitle": "Non in esecuzione",
+    "notRunning": "{kind, select, app {Questa App non è in esecuzione} other {Questo database non è in esecuzione}}, quindi non c'è niente da misurare. {kind, select, app {Avviala} other {Avvialo}} per vedere qui l'uso delle risorse in tempo reale.",
+    "unavailable": "Nessuna lettura da {names} adesso, quindi i totali {count, plural, one {lo escludono} other {li escludono}}."
+  },
+  "status": {
+    "help": {
+      "offline": "La macchina è spenta o ha perso internet. Accendila o ricollegala: torna da sola.",
+      "disk": "Un admin apre il server, sceglie <strong>Disco</strong> e clicca <strong>Pulisci</strong>. Ancora pieno? Rimuovi i dati che non ti servono più, o ingrandisci il disco.",
+      "memory": "Apri il server e scegli <strong>Memoria</strong> per trovare l'App. Dalle un limite di memoria, spostala su un altro server o aggiungi memoria.",
+      "cpu": "Una build lo tiene occupato per un minuto. Se dura, apri il server e scegli <strong>CPU</strong> per trovare l'App, poi limitala o spostala."
+    },
+    "problems": {
+      "offline": "{name} è offline",
+      "disk": "{name} ha il disco quasi pieno",
+      "memory": "{name} ha poca memoria",
+      "cpu": "{name} è molto occupato"
+    },
+    "allFine": "Tutti i server stanno bene",
+    "oneFine": "Il tuo server sta bene",
+    "attention": "{count, plural, one {# server richiede attenzione} other {# server richiedono attenzione}}",
+    "seeAll": "Vedi tutti i server",
+    "allQuiet": "{count} server, niente richiede il tuo intervento ora.",
+    "quiet": "Niente richiede il tuo intervento ora.",
+    "more": "Altri {count}"
+  },
+  "page": {
+    "title": "Monitoraggio",
+    "description": "CPU, memoria, disco e rete in tempo reale su tutti i tuoi server.",
+    "outsideDescription": "Il tuo ruolo arriva a una parte di questo team. Gli host appartengono a tutto il team."
+  },
+  "dashboard": {
+    "noServersTitle": "Ancora nessun server",
+    "noServers": "Aggiungi un server per vedere CPU, memoria, disco e rete in tempo reale.",
+    "noLiveTitle": "Nessuna metrica in tempo reale",
+    "provisioning": "Questo server è ancora in preparazione. Le metriche compaiono quando il suo agente del server è online.",
+    "nothingYet": "Da questo server non è ancora arrivato niente. Le metriche compaiono appena inizia a inviarle.",
+    "upDays": "{count, plural, one {Attivo da # giorno} other {Attivo da # giorni}}",
+    "upHours": "{count, plural, one {Attivo da # ora} other {Attivo da # ore}}",
+    "upMinutes": "Attivo da {count} min"
+  },
+  "logs": {
+    "loading": "Caricamento dei log",
+    "search": "Cerca nei log",
+    "level": "Livello",
+    "allLevels": "Tutti i livelli",
+    "levels": {
+      "command": "Comando",
+      "info": "Info",
+      "warn": "Avviso",
+      "error": "Errore",
+      "debug": "Debug",
+      "success": "Riuscito"
+    },
+    "timeline": {
+      "last30Minutes": "Ultimi 30 minuti",
+      "lastHour": "Ultima ora",
+      "lastDay": "Ultimo giorno",
+      "lastDays": "{count, plural, one {Ultimo giorno} other {Ultimi # giorni}}",
+      "range": "Intervallo di tempo",
+      "needsUpdate": "Il filtro dei log per intervallo di tempo arriva con il prossimo aggiornamento di questo server, che {brand} installa da solo",
+      "showTimestamps": "Mostra gli orari",
+      "format": "Formato",
+      "formatLabel": "Formato dell'orario",
+      "absolute": "assoluto",
+      "relative": "relativo"
+    },
+    "title": "Log",
+    "databases": "Database",
+    "searchTargets": "Cerca App e database",
+    "noTarget": "Nessuna App o database con quel nome",
+    "openInTab": "Apri {name} in una nuova scheda",
+    "chooserTitle": "Quali log vuoi vedere?",
+    "chooserDescription": "Scegli un'App o un database per seguirne l'output in tempo reale.",
+    "emptyTitle": "Ancora nessun log da leggere",
+    "emptyDescription": "Fai il deploy di un'App o crea un database, e i suoi log compaiono qui."
+  },
+  "console": {
+    "distroless": "! Nessuna shell in questo container. I comandi girano come exec diretto: la prima parola è il binario, il resto sono argomenti letterali - niente pipe, glob, redirect o builtin.",
+    "attach": {
+      "connecting": "connessione",
+      "live": "collegato",
+      "ended": "scollegato",
+      "error": "collegamento non riuscito"
+    },
+    "running": "in esecuzione",
+    "stopped": "fermo",
+    "instanceTip": "{name} · cartella di lavoro {workdir} · {image}",
+    "appTag": "app",
+    "clear": "Pulisci",
+    "connected": "Collegato a {name} ({image})",
+    "hint": "Scrivi un comando, o 'exit' per chiudere la sessione.",
+    "shellTip": "Esegue ogni riga in una shell, così pipe, redirect e builtin funzionano. 'auto' la esegue diretta: la prima parola è il binario.",
+    "shell": "Shell",
+    "attachMode": "Attach",
+    "attachTip": "Segui il processo principale (PID 1) dal vivo e scrivi sul suo stdin. Ctrl-C arriva all'App; scollegarsi non ferma mai il container.",
+    "attachDisabled": "Il container non è in esecuzione, quindi non c'è nessun processo a cui collegarsi.",
+    "gate": {
+      "title": "Aprire la console del container?",
+      "description": "Un terminale dal vivo dentro il container in esecuzione. <strong>I comandi hanno effetto davvero.</strong>",
+      "leave": "Esci dalla pagina",
+      "understand": "Ho capito"
+    }
+  },
+  "activity": {
+    "range": "{days, plural, =1 {Ultime 24 ore} other {Ultimi # giorni}}",
+    "between": "{from} - {to}",
+    "since": "Dal {date}",
+    "until": "Fino al {date}",
+    "allTime": "Sempre",
+    "dateBetween": "Dal {from} al {to}",
+    "filterByDate": "Filtra per data",
+    "dateTitle": "Data: {summary}",
+    "loadMore": "Carica altri",
+    "summary": {
+      "empty": "Non è successo niente in questo intervallo.",
+      "events": "Eventi",
+      "people": "Persone",
+      "showLess": "Mostra meno",
+      "showMore": "Mostra altri {count}"
+    },
+    "title": "Attività",
+    "description": "Un registro di tutto quello che succede nel tuo workspace.",
+    "noMatchTitle": "Nessuna attività corrispondente",
+    "noneTitle": "Ancora nessuna attività",
+    "noMatch": "Nessuno ha fatto niente del genere in questo intervallo. Allarga i filtri per vedere di più.",
+    "none": "Mentre fai il deploy delle App, gestisci i database e inviti membri, tutto comparirà qui.",
+    "types": {
+      "deployment": "Deploy",
+      "app": "App",
+      "securityUpdate": "Aggiornamenti di sicurezza",
+      "project": "Project",
+      "domain": "Domini",
+      "env": "Variabili",
+      "database": "Database",
+      "backup": "Backup",
+      "s3": "Destinazioni dei backup",
+      "cron": "Cron job",
+      "member": "Membri e ruoli",
+      "security": "Token e 2FA",
+      "server": "Server",
+      "integration": "Integrazioni",
+      "instance": "Impostazioni dell'istanza",
+      "cleanup": "Pulizia di Docker",
+      "monitoring": "Monitoraggio",
+      "mcp": "Accesso MCP"
+    },
+    "groups": {
+      "apps": "App",
+      "data": "Dati",
+      "team": "Team",
+      "platform": "Piattaforma"
+    },
+    "resourceGroups": {
+      "apps": "App",
+      "folders": "Cartelle",
+      "projects": "Project",
+      "databases": "Database"
+    },
+    "facets": {
+      "user": "Utente",
+      "anyone": "Chiunque",
+      "event": "Evento",
+      "anyEvent": "Qualsiasi evento",
+      "resource": "Risorsa",
+      "anything": "Qualsiasi cosa"
+    },
+    "clearFilters": "Cancella filtri",
+    "times": "{count, plural, one {# volta} other {# volte}}"
+  }
+}

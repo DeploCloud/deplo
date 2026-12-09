@@ -5,6 +5,7 @@ import { ManageServerButton } from "@/components/monitoring/host-chip";
 import { Badge } from "@/components/ui/badge";
 import { Info } from "lucide-react";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { useTranslations } from "next-intl";
 import { StatusDot } from "@/components/shared/status-badge";
 import { Sparkline } from "@/components/monitoring/sparkline";
 import type { ServerStatus } from "@/lib/types/server";
@@ -80,6 +81,9 @@ export function FleetList({
   onSelect: (id: string) => void;
   canManageServers: boolean;
 }) {
+  const t = useTranslations("monitoring");
+  const tm = useTranslations("monitoring.metrics");
+  const ta = useTranslations("servers.agent");
   const ordered = React.useMemo(
     () => [...servers].sort(worstFirst(rows)),
     [servers, rows],
@@ -89,11 +93,11 @@ export function FleetList({
     <div className="border-y border-border">
       <div className="flex items-center gap-3 border-b px-4 py-2 text-xs text-muted-foreground">
         <span className="size-2.5 shrink-0" aria-hidden />
-        <span className="flex-1">Server</span>
+        <span className="flex-1">{t("fleet.server")}</span>
         <span className="hidden w-[72px] sm:block" aria-hidden />
-        <span className="w-14 text-right">CPU</span>
-        <span className="w-16 text-right">Memory</span>
-        <span className="hidden w-14 text-right sm:block">Disk</span>
+        <span className="w-14 text-right">{tm("cpu")}</span>
+        <span className="w-16 text-right">{tm("memory")}</span>
+        <span className="hidden w-14 text-right sm:block">{tm("disk")}</span>
         {canManageServers && <span className="w-[5.25rem]" aria-hidden />}
       </div>
       <ul className="divide-y divide-border">
@@ -142,22 +146,19 @@ export function FleetList({
                       variant="destructive"
                       className="hidden sm:inline-flex"
                     >
-                      Agent too old
+                      {ta("tooOld")}
                     </Badge>
                   </SimpleTooltip>
                 ) : (
                   outdated && (
                     <Badge variant="outline" className="hidden sm:inline-flex">
-                      Agent outdated
+                      {t("fleet.agentOutdated")}
                     </Badge>
                   )
                 )}
                 {row?.source === "docker-stats" && (
-                  <SimpleTooltip content="This server samples through docker stats, which costs it more CPU. Deplo's next update of it usually switches that back.">
-                    <span
-                      role="img"
-                      aria-label="Sampling through docker stats, the slower path"
-                    >
+                  <SimpleTooltip content={t("fleet.dockerStatsTip")}>
+                    <span role="img" aria-label={t("fleet.dockerStatsLabel")}>
                       <Info className="size-3.5 text-muted-foreground" />
                     </span>
                   </SimpleTooltip>
@@ -167,7 +168,7 @@ export function FleetList({
                   <>
                     <Sparkline
                       values={row.spark.map((p) => p.cpu)}
-                      ariaLabel={`${s.name} CPU trend`}
+                      ariaLabel={t("fleet.cpuTrend", { name: s.name })}
                       className="hidden sm:block"
                     />
                     <Pct value={row.cpu} />
@@ -175,7 +176,9 @@ export function FleetList({
                     <Pct value={row.diskPct} className="hidden sm:block" />
                   </>
                 ) : (
-                  <span className="text-xs text-muted-foreground">No data</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t("noData")}
+                  </span>
                 )}
               </button>
               {canManageServers && <ManageServerButton id={s.id} />}

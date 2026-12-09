@@ -1,7 +1,6 @@
-import type { LeftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
+import { useTranslations } from "next-intl";
 
-const counted = (n: number, word: string) =>
-  n === 0 ? null : `${n} ${word}${n === 1 ? "" : "s"}`;
+import type { LeftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 
 // What another Deplo left here (ADR-0050): said once it is set aside, and its Apps listed while they remain.
 export function LeftByAnotherDeploNote({
@@ -9,24 +8,27 @@ export function LeftByAnotherDeploNote({
 }: {
   state: LeftByAnotherDeplo;
 }) {
+  const t = useTranslations("servers.detail.leftBehind");
   const apps = [...new Set(state.left.map((l) => l.app))].sort();
-  const what = [
-    counted(
-      state.left.filter((l) => l.kind === "container").length,
-      "container",
-    ),
-    counted(state.left.filter((l) => l.kind === "volume").length, "volume"),
-  ]
-    .filter(Boolean)
-    .join(" and ");
+  const count = (kind: string) =>
+    state.left.filter((l) => l.kind === kind).length;
+  const containers = count("container");
+  const volumes = count("volume");
+  const what =
+    containers && volumes
+      ? t("both", {
+          containers: t("containers", { count: containers }),
+          volumes: t("volumes", { count: volumes }),
+        })
+      : containers
+        ? t("containers", { count: containers })
+        : t("volumes", { count: volumes });
   return (
     <div className="max-w-2xl space-y-1 text-sm">
-      <p className="text-muted-foreground">
-        Set aside what another Deplo left on this machine.
-      </p>
+      <p className="text-muted-foreground">{t("setAside")}</p>
       {apps.length > 0 && (
         <p className="text-muted-foreground">
-          Its Apps&apos; {what} are untouched, for you to decide:{" "}
+          {t("untouched", { what })}{" "}
           <span className="text-foreground">{apps.join(", ")}</span>
         </p>
       )}

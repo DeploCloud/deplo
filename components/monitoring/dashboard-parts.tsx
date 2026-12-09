@@ -2,6 +2,7 @@
 
 import { Bone } from "@/components/ui/skeleton";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -158,8 +159,9 @@ export function WindowSelector({
   windowMs: number;
   onChange: (ms: number) => void;
 }) {
+  const t = useTranslations("monitoring.live");
   return (
-    <SlidingButtonGroup aria-label="Chart time window">
+    <SlidingButtonGroup aria-label={t("window")}>
       {WINDOWS.map((w) => (
         <button
           key={w.label}
@@ -173,7 +175,7 @@ export function WindowSelector({
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          Last {w.label}
+          {t("last", { window: w.label })}
         </button>
       ))}
     </SlidingButtonGroup>
@@ -187,11 +189,12 @@ export function LiveStatusLine({
   stale: boolean;
   asOf: number;
 }) {
+  const t = useTranslations("monitoring.live");
   if (stale) {
     return (
       <div className="flex items-center gap-2 text-xs text-[var(--warning)]">
         <span className="inline-flex size-2 rounded-full bg-[var(--warning)]" />
-        Not answering - showing data up to {fmtClock(asOf)}
+        {t("stale", { time: fmtClock(asOf) })}
       </div>
     );
   }
@@ -201,7 +204,7 @@ export function LiveStatusLine({
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--success)] opacity-75" />
         <span className="relative inline-flex size-2 rounded-full bg-[var(--success)]" />
       </span>
-      Live · streaming
+      {t("streaming")}
     </div>
   );
 }

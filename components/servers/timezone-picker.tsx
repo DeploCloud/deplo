@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronDown, Globe, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,7 @@ export function TimezonePicker({
   disabled?: boolean;
   now: number;
 }) {
+  const t = useTranslations("servers.timezone");
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
@@ -116,7 +118,7 @@ export function TimezonePicker({
         >
           <span className="flex min-w-0 items-center gap-2">
             <Globe className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">{value || "Pick a timezone"}</span>
+            <span className="truncate">{value || t("pick")}</span>
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </Button>
@@ -135,14 +137,14 @@ export function TimezonePicker({
               setQuery(e.target.value);
               setActive(0);
             }}
-            placeholder="Search a city or region"
+            placeholder={t("search")}
             className="h-10 border-0 px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
           />
         </div>
         <div ref={listRef} className="max-h-72 overflow-y-auto p-1">
           {matches.length === 0 ? (
             <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-              No timezone matches that
+              {t("noMatch")}
             </p>
           ) : (
             matches.map((zone, i) => (
@@ -174,7 +176,7 @@ export function TimezonePicker({
           )}
           {hidden > 0 ? (
             <p className="px-2 py-2 text-center text-xs text-muted-foreground">
-              {hidden} more, keep typing to narrow it down
+              {t("more", { hidden })}
             </p>
           ) : null}
         </div>

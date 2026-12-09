@@ -1,15 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
 import { healthTip } from "@/app/(dashboard)/[team]/settings/servers/server-health-chip";
+import { messagesFor } from "@/lib/i18n/catalog";
 import { HEALTH_MESSAGES } from "@/lib/infra/server-health";
 import {
   AGENT_REINSTALL_MESSAGE,
   cantReachDeploMessage,
 } from "@/lib/agent-reachability";
 
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "servers.health",
+});
+
 test("an offline server that links in is told to check the machine, and nothing about ports", () => {
-  const tip = healthTip({
+  const tip = healthTip(t, {
     status: "offline",
     message: HEALTH_MESSAGES.offline,
     checkedAt: new Date().toISOString(),
@@ -27,6 +35,7 @@ test("an offline server only a reinstall or a connection brings back is told so"
     cantReachDeploMessage("panel.example.com"),
   ]) {
     const tip = healthTip(
+      t,
       {
         status: "offline",
         message: "The agent did not answer (connection refused).",
@@ -47,7 +56,7 @@ test("an offline server's tip is only what to check, whatever an older check sto
     "The agent did not answer within the health-check deadline.",
     null,
   ]) {
-    const tip = healthTip({
+    const tip = healthTip(t, {
       status: "offline",
       message,
       checkedAt: new Date().toISOString(),

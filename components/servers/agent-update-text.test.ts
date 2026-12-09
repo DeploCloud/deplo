@@ -1,8 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
+import { messagesFor } from "@/lib/i18n/catalog";
 import { agentUpdateText, unusableAgentsMessage } from "./agent-update-text";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "servers.agentUpdate",
+});
 
 const NOW = Date.parse("2026-10-20T10:00:00Z");
 const failed = (patch: Partial<AgentUpdateDTO> = {}): AgentUpdateDTO => ({
@@ -18,24 +26,25 @@ const failed = (patch: Partial<AgentUpdateDTO> = {}): AgentUpdateDTO => ({
 });
 
 test("a usable server with nothing in flight says nothing", () => {
-  assert.equal(agentUpdateText(null, "usable", NOW), null);
+  assert.equal(agentUpdateText(t, null, "usable", NOW), null);
 });
 
 test("each state reads as one line, unusable first", () => {
   assert.equal(
-    agentUpdateText(null, "updatable", NOW),
+    agentUpdateText(t, null, "updatable", NOW),
     "Unusable - Deplo is updating it",
   );
   assert.equal(
-    agentUpdateText(failed(), "usable", NOW),
+    agentUpdateText(t, failed(), "usable", NOW),
     "Update failed, retrying in 4 min",
   );
   assert.equal(
-    agentUpdateText(failed({ failure: "busy" }), "usable", NOW),
+    agentUpdateText(t, failed({ failure: "busy" }), "usable", NOW),
     "Waiting for a deploy to finish, retrying in 4 min",
   );
   assert.equal(
     agentUpdateText(
+      t,
       failed({ gaveUp: true, nextRetryAt: null }),
       "updatable",
       NOW,
@@ -43,12 +52,13 @@ test("each state reads as one line, unusable first", () => {
     "Unusable - Update failed (gave up after 24 h)",
   );
   assert.equal(
-    agentUpdateText(failed({ running: true }), "usable", NOW),
+    agentUpdateText(t, failed({ running: true }), "usable", NOW),
     "Updating the server agent",
   );
   // A release that broke it is never retried on its own (ADR-0043).
   assert.equal(
     agentUpdateText(
+      t,
       failed({ failure: "no_return", gaveUp: true, nextRetryAt: null }),
       "usable",
       NOW,
@@ -57,6 +67,7 @@ test("each state reads as one line, unusable first", () => {
   );
   assert.equal(
     agentUpdateText(
+      t,
       failed({ nextRetryAt: new Date(NOW - 1).toISOString() }),
       "usable",
       NOW,
@@ -69,7 +80,7 @@ test("each state reads as one line, unusable first", () => {
 test("a server only a reinstall brings back is told so, whatever its update did", () => {
   for (const update of [null, failed(), failed({ running: true })])
     assert.equal(
-      agentUpdateText(update, "reinstall", NOW),
+      agentUpdateText(t, update, "reinstall", NOW),
       "Unusable - reinstall its server agent",
     );
 });
@@ -78,7 +89,7 @@ test("a server only a reinstall brings back is told so, whatever its update did"
 test("a server that hasn't connected to Deplo yet is told so, whatever its update did", () => {
   for (const update of [null, failed(), failed({ running: true })])
     assert.equal(
-      agentUpdateText(update, "unlinked", NOW),
+      agentUpdateText(t, update, "unlinked", NOW),
       "Unusable - it hasn't connected to Deplo yet",
     );
 });
@@ -88,19 +99,19 @@ test("the banner names a server that hasn't connected to Deplo yet as such", () 
   const stuck = { name: "eu-2", reach: "reinstall" as const };
   const blocked = { name: "eu-5", reach: "unlinked" as const };
   assert.equal(
-    unusableAgentsMessage([blocked]),
+    unusableAgentsMessage(t, [blocked]),
     "eu-5 hasn't connected to Deplo yet.",
   );
   assert.equal(
-    unusableAgentsMessage([blocked, { ...blocked, name: "eu-6" }]),
+    unusableAgentsMessage(t, [blocked, { ...blocked, name: "eu-6" }]),
     "2 servers haven't connected to Deplo yet.",
   );
   assert.equal(
-    unusableAgentsMessage([ready, blocked]),
+    unusableAgentsMessage(t, [ready, blocked]),
     "2 servers are unusable until their server agents update or connect to Deplo.",
   );
   assert.equal(
-    unusableAgentsMessage([blocked, stuck, ready]),
+    unusableAgentsMessage(t, [blocked, stuck, ready]),
     "3 servers are unusable until their server agents update, are reinstalled or connect to Deplo.",
   );
 });
@@ -109,23 +120,23 @@ test("the banner waits for an update only where one can come", () => {
   const ready = { name: "eu-1", reach: "updatable" as const };
   const stuck = { name: "eu-2", reach: "reinstall" as const };
   assert.equal(
-    unusableAgentsMessage([ready]),
+    unusableAgentsMessage(t, [ready]),
     "eu-1 is unusable until its server agent updates.",
   );
   assert.equal(
-    unusableAgentsMessage([stuck]),
+    unusableAgentsMessage(t, [stuck]),
     "eu-2 is unusable until its server agent is reinstalled.",
   );
   assert.equal(
-    unusableAgentsMessage([ready, { ...ready, name: "eu-3" }]),
+    unusableAgentsMessage(t, [ready, { ...ready, name: "eu-3" }]),
     "2 servers are unusable until their server agents update.",
   );
   assert.equal(
-    unusableAgentsMessage([ready, stuck]),
+    unusableAgentsMessage(t, [ready, stuck]),
     "2 servers are unusable until their server agents update or are reinstalled.",
   );
   assert.equal(
-    unusableAgentsMessage([stuck, { ...stuck, name: "eu-4" }]),
+    unusableAgentsMessage(t, [stuck, { ...stuck, name: "eu-4" }]),
     "2 servers are unusable until their server agents are reinstalled.",
   );
 });

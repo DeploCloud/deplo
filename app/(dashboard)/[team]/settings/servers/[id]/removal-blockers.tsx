@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   ArrowRightLeft,
   ChevronDown,
@@ -24,7 +25,6 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { DB_LOGOS } from "@/components/storage/db-engines";
 import type { DatabaseType } from "@/lib/types/database";
 import { gqlAction } from "@/lib/graphql-client";
-import { plural } from "@/lib/utils";
 
 type Target = { id: string; name: string };
 type Item = {
@@ -160,6 +160,7 @@ export function RemovalBlockerList({
   blockers: RemovalBlockers;
   refresh: () => Promise<void>;
 }) {
+  const t = useTranslations("servers.blockers");
   const [busy, setBusy] = React.useState<string | null>(null);
   const [removing, setRemoving] = React.useState<Destination | null>(null);
 
@@ -186,33 +187,37 @@ export function RemovalBlockerList({
           id: item.id,
           toServerId: to.id,
         }),
-      `Moving ${item.name} to ${to.name}`,
+      t("moving", { item: item.name, to: to.name }),
     );
 
   return (
     <div className="space-y-4">
-      <Section title="Apps" items={blockers.apps} icon={workloadIcon}>
+      <Section title={t("apps")} items={blockers.apps} icon={workloadIcon}>
         {(item) => (
           <MoveMenu
             item={item}
             busy={busy}
             onMove={workload("app")}
-            none="No other server its team can use"
+            none={t("noTarget")}
           />
         )}
       </Section>
-      <Section title="Databases" items={blockers.databases} icon={workloadIcon}>
+      <Section
+        title={t("databases")}
+        items={blockers.databases}
+        icon={workloadIcon}
+      >
         {(item) => (
           <MoveMenu
             item={item}
             busy={busy}
             onMove={workload("database")}
-            none="No other server its team can use"
+            none={t("noTarget")}
           />
         )}
       </Section>
       <Section
-        title="Backup destinations"
+        title={t("destinations")}
         items={blockers.destinations}
         icon={() => <GlyphIcon icon={Server} />}
       >
@@ -224,7 +229,7 @@ export function RemovalBlockerList({
             onClick={() => setRemoving(d)}
           >
             <Trash2 className="size-4" />
-            Remove
+            {t("remove")}
           </Button>
         )}
       </Section>
@@ -327,6 +332,7 @@ function MoveMenu({
   none: string;
   onMove: (item: Item, to: Target) => void;
 }) {
+  const t = useTranslations("servers.blockers");
   if (item.note || item.moveTo.length === 0)
     return (
       <span className="text-xs text-muted-foreground">{item.note || none}</span>
@@ -340,7 +346,7 @@ function MoveMenu({
           ) : (
             <ArrowRightLeft className="size-4" />
           )}
-          {busy === item.id ? "Moving" : "Move to"}
+          {busy === item.id ? t("movingLabel") : t("moveTo")}
           <ChevronDown className="size-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -368,6 +374,7 @@ function RemoveDestinationConfirm({
   onClose: () => void;
   onRemoved: () => Promise<void>;
 }) {
+  const t = useTranslations("servers.blockers.destination");
   const [alsoFiles, setAlsoFiles] = React.useState(true);
   // An offline server cannot delete anything, so its files can only stay.
   const canDelete = online && d.artifacts > 0;
@@ -376,21 +383,21 @@ function RemoveDestinationConfirm({
     <ConfirmAction
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Remove destination?"
-      description={
-        <>
-          Removing <strong>{d.name}</strong> of {d.teamName} deletes{" "}
-          {plural(d.schedules, "backup schedule", "backup schedules")} too.
-        </>
-      }
+      title={t("title")}
+      description={t.rich("description", {
+        name: d.name,
+        team: d.teamName,
+        count: d.schedules,
+        strong: (c) => <strong>{c}</strong>,
+      })}
       consequence={
         d.artifacts === 0
           ? undefined
           : deleting
-            ? "The backup files are deleted too, and nothing can be restored from them afterwards."
+            ? t("filesDeleted")
             : online
-              ? "The backup files stay on the server, and nothing in Deplo can open them again."
-              : "The server is offline, so its backup files stay there and nothing in Deplo can open them again."
+              ? t("filesStay")
+              : t("offline")
       }
       extra={
         canDelete ? (
@@ -401,15 +408,14 @@ function RemoveDestinationConfirm({
               className="mt-0.5"
             />
             <span className="font-medium">
-              Also delete the{" "}
-              {plural(d.artifacts, "backup file", "backup files")}
+              {t("alsoDelete", { count: d.artifacts })}
             </span>
           </label>
         ) : undefined
       }
       confirmText={d.name}
-      confirmLabel="Remove destination"
-      successMessage="Destination removed"
+      confirmLabel={t("confirm")}
+      successMessage={t("removed")}
       onConfirm={async () => {
         const res = await gqlAction(REMOVE_DESTINATION, {
           serverId,

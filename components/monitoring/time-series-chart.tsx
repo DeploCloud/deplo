@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn, friendlyBytes } from "@/lib/utils";
 import { GAP_MS, isInGap, visibleGapSpans } from "@/lib/monitoring/chart-gaps";
 import {
@@ -138,6 +139,7 @@ export function TimeSeriesChart({
   ariaLabel: string;
   markers?: ChartMarker[];
 }) {
+  const t = useTranslations("monitoring");
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const [width, setWidth] = React.useState(0);
   const [hoverTs, setHoverTs] = React.useState<number | null>(null);
@@ -388,7 +390,7 @@ export function TimeSeriesChart({
                         textAnchor="middle"
                         className="fill-muted-foreground text-[10px]"
                       >
-                        No data
+                        {t("noData")}
                       </text>
                     )}
                   </g>
@@ -519,7 +521,7 @@ export function TimeSeriesChart({
           style={{ height }}
           className="flex items-center justify-center rounded-lg bg-surface text-xs text-muted-foreground"
         >
-          Collecting metrics
+          {t("chart.collecting")}
         </div>
       )}
 
@@ -538,9 +540,9 @@ export function TimeSeriesChart({
           <p className="mb-0.5 text-muted-foreground tabular-nums">
             {fmtTime(hoverTs, true)}
           </p>
-          <p className="font-medium text-popover-foreground">No data</p>
+          <p className="font-medium text-popover-foreground">{t("noData")}</p>
           <p className="mt-1 whitespace-nowrap text-muted-foreground">
-            no sample recorded here
+            {t("chart.noSample")}
           </p>
         </div>
       )}
@@ -595,7 +597,11 @@ export function TimeSeriesChart({
                 type="button"
                 onClick={() => toggleSeries(s.key)}
                 aria-pressed={!isHidden}
-                title={isHidden ? `Show ${s.label}` : `Hide ${s.label}`}
+                title={
+                  isHidden
+                    ? t("chart.show", { label: s.label })
+                    : t("chart.hide", { label: s.label })
+                }
                 className={cn(
                   "flex items-center gap-1.5 text-xs transition-opacity",
                   isHidden && "opacity-40",

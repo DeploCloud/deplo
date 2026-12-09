@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Command as CommandPrimitive } from "cmdk";
 import { Button } from "@/components/ui/button";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
@@ -35,6 +36,8 @@ export function ServerPicker({
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
+  const t = useTranslations("monitoring");
+  const ts = useTranslations("servers.toolbar");
   const [open, setOpen] = React.useState(false);
   const selected = servers.find((s) => s.id === selectedId);
   if (!selected) return null;
@@ -47,7 +50,7 @@ export function ServerPicker({
           size="sm"
           role="combobox"
           aria-expanded={open}
-          aria-label="Server"
+          aria-label={t("picker.label")}
           className="max-w-full gap-2"
         >
           <StatusDot status={selected.status} />
@@ -60,13 +63,13 @@ export function ServerPicker({
           <div className="flex items-center gap-2 border-b border-border px-3">
             <Search className="size-4 shrink-0 text-muted-foreground" />
             <CommandPrimitive.Input
-              placeholder="Search servers"
+              placeholder={ts("search")}
               className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
           </div>
           <CommandList className="max-h-72 p-1">
             <CommandPrimitive.Empty className="py-6 text-center text-sm text-muted-foreground">
-              No server found
+              {t("picker.empty")}
             </CommandPrimitive.Empty>
             {servers.map((s) => {
               const row = rows[s.id];
@@ -87,7 +90,7 @@ export function ServerPicker({
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     {measured
                       ? `${row.cpu.toFixed(0)}% · ${row.memPct.toFixed(0)}%`
-                      : "No data"}
+                      : t("noData")}
                   </span>
                   <Check
                     className={cn(

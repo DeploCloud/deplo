@@ -1,8 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
 import { fleetProblems } from "./fleet-status";
 import type { FleetRow } from "./fleet-list";
+import { messagesFor } from "@/lib/i18n/catalog";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "monitoring.status",
+});
 
 const row = (cpu: number, memPct: number, diskPct: number): FleetRow => ({
   serverId: "",
@@ -31,7 +39,7 @@ test("offline comes first, then the fullest; a busy moment below 90% is not a pr
     b: row(10, 91, 95),
     d: row(97, 20, 30),
   };
-  assert.deepEqual(fleetProblems(servers, rows), [
+  assert.deepEqual(fleetProblems(t, servers, rows), [
     { id: "c", kind: "offline", text: "eu-3 is offline" },
     { id: "d", kind: "cpu", text: "eu-4 is very busy" },
     { id: "b", kind: "disk", text: "eu-2 is almost out of disk" },
@@ -41,8 +49,8 @@ test("offline comes first, then the fullest; a busy moment below 90% is not a pr
 test("a server that has not reported yet is not a problem", () => {
   const servers = [{ id: "a", name: "eu-1", status: "online" as const }];
   assert.deepEqual(
-    fleetProblems(servers, { a: { ...row(99, 99, 99), ts: 0 } }),
+    fleetProblems(t, servers, { a: { ...row(99, 99, 99), ts: 0 } }),
     [],
   );
-  assert.deepEqual(fleetProblems(servers, {}), []);
+  assert.deepEqual(fleetProblems(t, servers, {}), []);
 });

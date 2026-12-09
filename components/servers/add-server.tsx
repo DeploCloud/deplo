@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Loader2, Plus, ServerCog } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -47,6 +48,8 @@ export function AddServer({
   onOpenChange?: (open: boolean) => void;
   trigger?: boolean;
 } = {}) {
+  const t = useTranslations("servers.add");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [ownOpen, setOwnOpen] = React.useState(autoOpen);
   const open = controlledOpen ?? ownOpen;
@@ -112,9 +115,7 @@ export function AddServer({
         return;
       }
       if (!res.data) return;
-      toast.success(
-        `${name.trim()} registered - run the install command on it`,
-      );
+      toast.success(t("registered", { name: name.trim() }));
       setCommand(res.data.addServer.installCommand);
       router.refresh();
     });
@@ -132,7 +133,7 @@ export function AddServer({
         <DialogTrigger asChild>
           <Button size="sm">
             <Plus className="size-4" />
-            Add
+            {t("trigger")}
           </Button>
         </DialogTrigger>
       )}
@@ -140,12 +141,10 @@ export function AddServer({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ServerCog className="size-4" />
-            Add a server
+            {t("title")}
           </DialogTitle>
           <DialogDescription>
-            {command
-              ? "Run this once on the server. The server agent installs itself and calls home."
-              : "Name it, then run the install command on it. It connects to Deplo by itself, so there is no address to type."}
+            {command ? t("commandDescription") : t("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -153,26 +152,19 @@ export function AddServer({
           <AnimatedHeight className="grid gap-4" scroll={false}>
             {command ? (
               <div className="space-y-2">
-                <Label>Install command (shown once)</Label>
+                <Label>{t("commandLabel")}</Label>
                 <CommandLine command={command} />
                 <p className="text-xs text-muted-foreground">
-                  The command embeds a single-use token that expires in about an
-                  hour. It is shown only now; if you lose it, re-mint one from
-                  the server&rsquo;s menu.
+                  {t("commandNote")}
                 </p>
                 {command.includes("http://") ? (
-                  <p className="text-xs text-warning">
-                    This panel is on an http address, so the installer is
-                    downloaded over an unencrypted connection. Give Deplo a
-                    domain with HTTPS before adding servers over an untrusted
-                    network.
-                  </p>
+                  <p className="text-xs text-warning">{t("httpWarning")}</p>
                 ) : null}
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="srv-name">Display name</Label>
+                  <Label htmlFor="srv-name">{t("nameLabel")}</Label>
                   <Input
                     id="srv-name"
                     value={name}
@@ -187,11 +179,8 @@ export function AddServer({
                   disabled={pending}
                 />
                 <div className="space-y-2">
-                  <FieldLabel
-                    info="Changes what the install command sets up on the host. Most servers should do everything."
-                    docs="servers.role"
-                  >
-                    What this server is for
+                  <FieldLabel info={t("roleInfo")} docs="servers.role">
+                    {t("roleLabel")}
                   </FieldLabel>
                   <ServerRoleOptions
                     value={role}
@@ -209,15 +198,10 @@ export function AddServer({
                     />
                     <span>
                       <span className="font-medium">
-                        I understand this server installs over an unencrypted
-                        connection
+                        {t("unencryptedLabel")}
                       </span>
                       <span className="mt-1 block text-xs text-muted-foreground">
-                        This Deplo is on an http address, so anyone between the
-                        server and Deplo can swap the installer or take its
-                        token. On a network you do not trust, give Deplo a
-                        domain with HTTPS first.{" "}
-                        <DocsLink topic="servers.add" />
+                        {t("unencryptedHint")} <DocsLink topic="servers.add" />
                       </span>
                     </span>
                   </label>
@@ -227,7 +211,7 @@ export function AddServer({
           </AnimatedHeight>
           {command ? (
             <DialogFooter>
-              <Button onClick={() => setOpen(false)}>Done</Button>
+              <Button onClick={() => setOpen(false)}>{tc("done")}</Button>
             </DialogFooter>
           ) : (
             <DialogFooter>
@@ -236,7 +220,7 @@ export function AddServer({
                 onClick={() => setOpen(false)}
                 disabled={pending}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button
                 type="submit"
@@ -254,7 +238,7 @@ export function AddServer({
                       pending && "invisible",
                     )}
                   >
-                    Add server
+                    {t("submit")}
                   </span>
                   {pending && (
                     <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />

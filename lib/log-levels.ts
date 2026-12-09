@@ -45,15 +45,6 @@ export const LEVEL_TEXT_CLASS: Record<LogLevel, string> = {
   success: "text-[var(--success)]",
 };
 
-export const LEVEL_MENU_LABEL: Record<LogLevel, string> = {
-  command: "Command",
-  info: "Info",
-  warn: "Warning",
-  error: "Error",
-  debug: "Debug",
-  success: "Success",
-};
-
 export const LEVEL_MENU_CLASS: Record<LogLevel, string> = {
   command: "text-foreground",
   info: "text-foreground",

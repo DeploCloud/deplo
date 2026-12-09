@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Skeleton } from "@/components/ui/skeleton";
 
 const LINES: [string, string][] = [
@@ -25,12 +27,13 @@ const LINES: [string, string][] = [
 const ROWS = Array.from({ length: 64 }, (_, i) => LINES[i % LINES.length]);
 
 export function LogPaneSkeleton() {
+  const t = useTranslations("monitoring.logs");
   return (
     <div
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
       role="status"
       aria-busy
-      aria-label="Loading logs"
+      aria-label={t("loading")}
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
         <Skeleton className="size-4" />

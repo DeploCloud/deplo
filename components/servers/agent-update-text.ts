@@ -1,57 +1,64 @@
+import type { createTranslator } from "next-intl";
+
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
+import type { Messages } from "@/lib/i18n/catalog";
 import type { AgentReach } from "@/lib/version";
+
+// servers.agentUpdate, from useTranslations or getTranslations.
+export type AgentUpdateWords = ReturnType<
+  typeof createTranslator<Messages, "servers.agentUpdate">
+>;
 
 /** One line for where a server's agent update stands; null when there is nothing to say. */
 export function agentUpdateText(
+  t: AgentUpdateWords,
   update: AgentUpdateDTO | null,
   reach: AgentReach,
   now: number = Date.now(),
 ): string | null {
   // It never reaches this Deplo (ADR-0041): nothing Deplo does updates it.
-  if (reach === "reinstall") return "Unusable - reinstall its server agent";
-  if (reach === "unlinked")
-    return "Unusable - it hasn't connected to Deplo yet";
-  const prefix = reach === "usable" ? "" : "Unusable - ";
-  if (!update) return prefix ? `${prefix}Deplo is updating it` : null;
-  if (update.running) return `${prefix}Updating the server agent`;
-  if (update.failure === "no_return")
-    return `${prefix}Update stopped: the new server agent did not stay up`;
-  if (update.gaveUp) return `${prefix}Update failed (gave up after 24 h)`;
+  if (reach === "reinstall") return t("reinstall");
+  if (reach === "unlinked") return t("unlinked");
+  const line = (state: string) =>
+    reach === "usable" ? state : t("unusable", { state });
+  if (!update) return reach === "usable" ? null : line(t("updating"));
+  if (update.running) return line(t("running"));
+  if (update.failure === "no_return") return line(t("noReturn"));
+  if (update.gaveUp) return line(t("gaveUp"));
   const left = update.nextRetryAt ? Date.parse(update.nextRetryAt) - now : 0;
   const when =
-    left <= 0 ? "retrying now" : `retrying in ${Math.ceil(left / 60_000)} min`;
-  return update.failure === "busy"
-    ? `${prefix}Waiting for a deploy to finish, ${when}`
-    : `${prefix}Update failed, ${when}`;
+    left <= 0
+      ? t("retryingNow")
+      : t("retryingIn", { minutes: Math.ceil(left / 60_000) });
+  return line(
+    update.failure === "busy" ? t("busy", { when }) : t("failed", { when }),
+  );
 }
 
 type Unusable = Exclude<AgentReach, "usable">;
 
 const UNTIL: Record<Unusable, string> = {
-  updatable: "update",
-  reinstall: "are reinstalled",
-  unlinked: "connect to Deplo",
+  updatable: "u",
+  reinstall: "r",
+  unlinked: "n",
 };
 
 /** The admin banner's line for the servers this Deplo refuses. */
 export function unusableAgentsMessage(
+  t: AgentUpdateWords,
   servers: { name: string; reach: Unusable }[],
 ): string {
   if (servers.length === 1) {
     const [s] = servers;
-    return {
-      updatable: `${s.name} is unusable until its server agent updates.`,
-      reinstall: `${s.name} is unusable until its server agent is reinstalled.`,
-      unlinked: `${s.name} hasn't connected to Deplo yet.`,
-    }[s.reach];
+    return t(`banner.one.${s.reach}`, { name: s.name });
   }
   const reaches = (["updatable", "reinstall", "unlinked"] as const).filter(
     (r) => servers.some((s) => s.reach === r),
   );
   if (reaches.length === 1 && reaches[0] === "unlinked")
-    return `${servers.length} servers haven't connected to Deplo yet.`;
-  const until = reaches.map((r) => UNTIL[r]);
-  const last = until.pop()!;
-  const joined = until.length ? `${until.join(", ")} or ${last}` : last;
-  return `${servers.length} servers are unusable until their server agents ${joined}.`;
+    return t("banner.manyUnlinked", { count: servers.length });
+  return t("banner.many", {
+    count: servers.length,
+    until: reaches.map((r) => UNTIL[r]).join(""),
+  });
 }

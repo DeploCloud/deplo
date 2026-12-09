@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Clock,
   Gauge,
@@ -95,6 +96,7 @@ export function SettingsTab({
   reading: Reading | null;
   onReading: (reading: Reading) => void;
 }) {
+  const t = useTranslations("servers");
   const pending = useSaveBarSaving();
   const saved = React.useMemo(
     () => savedSettings(server, accessTeamIds, reading?.info.timezone ?? ""),
@@ -175,16 +177,16 @@ export function SettingsTab({
 
   const problem =
     draft.name.trim() === ""
-      ? "The server needs a name"
+      ? t("settings.problems.noName")
       : concurrencyValue(draft.concurrency) === null
-        ? "Pick how many deploys run at once"
+        ? t("settings.problems.noConcurrency")
         : !accessIsComplete({
               allTeams: draft.allTeams,
               teamIds: draft.teamIds,
             })
-          ? "Pick at least one team that can deploy here"
+          ? t("settings.problems.noTeam")
           : draft.addressMode === "manual" && draft.manualAddress.trim() === ""
-            ? "Enter the address free domains point at"
+            ? t("settings.problems.noAddress")
             : null;
 
   useSaveBarSection({
@@ -206,13 +208,13 @@ export function SettingsTab({
 
   return (
     <div id="server-settings" className="space-y-6">
-      <Section title="General">
+      <Section title={t("settings.sections.general")}>
         <SettingItem
           changed={changes.includes("name")}
           icon={Tag}
-          title="Name"
+          title={t("settings.name.title")}
           htmlFor="server-name"
-          info="Only the name shown in Deplo. The machine keeps its own."
+          info={t("settings.name.info")}
           control={
             <Input
               id="server-name"
@@ -226,16 +228,16 @@ export function SettingsTab({
         <SettingItem
           changed={changes.includes("access")}
           icon={Users}
-          title="Who can deploy"
+          title={t("settings.access.title")}
           docs="servers.teams"
           control={
-            <SlidingButtonGroup aria-label="Who can deploy">
+            <SlidingButtonGroup aria-label={t("settings.access.title")}>
               {[
-                { all: true, label: "All teams" },
-                { all: false, label: "Specific teams" },
+                { all: true, label: t("teamAccess.allTeams") },
+                { all: false, label: t("teamAccess.specificTeams") },
               ].map((o) => (
                 <button
-                  key={o.label}
+                  key={String(o.all)}
                   type="button"
                   aria-pressed={draft.allTeams === o.all}
                   disabled={pending}
@@ -265,8 +267,8 @@ export function SettingsTab({
         <SettingItem
           changed={changes.includes("role")}
           icon={Hammer}
-          title="What this server is for"
-          info="A server that only builds compiles for apps on your other servers, so those can stay small."
+          title={t("settings.role.title")}
+          info={t("settings.role.info")}
           docs="build.serversHowItWorks"
           control={
             <Select
@@ -276,7 +278,7 @@ export function SettingsTab({
             >
               <SelectTrigger
                 className="w-56"
-                aria-label="What this server is for"
+                aria-label={t("settings.role.title")}
               >
                 <SelectValue />
               </SelectTrigger>
@@ -287,7 +289,7 @@ export function SettingsTab({
                     value={role.id}
                     disabled={stuckOnStorage && role.id !== "storage"}
                   >
-                    {role.title}
+                    {t(`roles.${role.id}.title`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -302,13 +304,13 @@ export function SettingsTab({
         </SettingItem>
       </Section>
 
-      <Section title="Deploys">
+      <Section title={t("settings.sections.deploys")}>
         <SettingItem
           changed={changes.includes("concurrency")}
           icon={Gauge}
-          title="Deploys at once"
+          title={t("settings.concurrency.title")}
           htmlFor="deploy-concurrency"
-          info="Extra deploys wait in a queue. Other servers are not affected."
+          info={t("settings.concurrency.info")}
           docs="deploy.queue"
           control={
             <Input
@@ -327,16 +329,16 @@ export function SettingsTab({
           <SettingItem
             changed={changes.includes("buildFallback")}
             icon={RefreshCw}
-            title="Build for other servers"
-            description="When their own build server is down"
-            info="Only for apps whose server has the same kind of processor as this one."
+            title={t("settings.buildFallback.title")}
+            description={t("settings.buildFallback.description")}
+            info={t("settings.buildFallback.info")}
             docs="build.serversHowItWorks"
             control={
               <Switch
                 checked={draft.buildFallback}
                 onCheckedChange={(on) => set("buildFallback", on)}
                 disabled={pending}
-                aria-label="Build for other servers"
+                aria-label={t("settings.buildFallback.title")}
               />
             }
           />
@@ -344,14 +346,18 @@ export function SettingsTab({
       </Section>
 
       <Section
-        title={server.role === "everything" ? "Domains and time" : "Time"}
+        title={
+          server.role === "everything"
+            ? t("settings.sections.domainsAndTime")
+            : t("settings.sections.time")
+        }
       >
         {server.role === "everything" && (
           <SettingItem
             changed={changes.includes("address")}
             icon={Globe}
-            title="Free domains point at"
-            info="Pick IPv6 when visitors reach this server over IPv6 only, or type the address when it sits behind a router."
+            title={t("settings.address.title")}
+            info={t("settings.address.info")}
             docs="servers.generatedAddresses"
             control={
               <Select
@@ -361,7 +367,7 @@ export function SettingsTab({
               >
                 <SelectTrigger
                   className="w-auto max-w-full min-w-72"
-                  aria-label="Free domains point at"
+                  aria-label={t("settings.address.title")}
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -372,13 +378,19 @@ export function SettingsTab({
                       value={kind}
                       disabled={!choices?.[kind]}
                     >
-                      Automatic {kind === "ipv4" ? "IPv4" : "IPv6"}
+                      {t("settings.address.automatic", {
+                        family: kind === "ipv4" ? "IPv4" : "IPv6",
+                      })}
                       <span className="ml-2 font-mono text-muted-foreground">
-                        {choices ? (choices[kind] ?? "not found") : "checking"}
+                        {choices
+                          ? (choices[kind] ?? t("settings.address.notFound"))
+                          : t("settings.address.checking")}
                       </span>
                     </SelectItem>
                   ))}
-                  <SelectItem value="manual">Manual</SelectItem>
+                  <SelectItem value="manual">
+                    {t("settings.address.manual")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             }
@@ -387,16 +399,18 @@ export function SettingsTab({
               <Input
                 value={draft.manualAddress}
                 onChange={(e) => set("manualAddress", e.target.value)}
-                placeholder="203.0.113.7 or 2001:db8::1"
-                aria-label="IP address"
+                placeholder={t("settings.address.placeholder", {
+                  v4: "203.0.113.7",
+                  v6: "2001:db8::1",
+                })}
+                aria-label={t("settings.address.label")}
                 disabled={pending}
                 className="font-mono sm:ml-auto sm:w-72"
               />
             )}
             {changes.includes("address") && (
               <p className="text-sm text-muted-foreground">
-                Every free *.deplo.site domain of its apps moves to the new
-                address when you save.
+                {t("settings.address.moves", { domain: "*.deplo.site" })}
               </p>
             )}
           </SettingItem>
@@ -404,9 +418,9 @@ export function SettingsTab({
         <SettingItem
           changed={changes.includes("timezone")}
           icon={Clock}
-          title="Timezone"
+          title={t("settings.timezone.title")}
           htmlFor="server-timezone"
-          info="The zone this machine reports its own time in. Nothing in Deplo moves with it: backups and cleanup run on UTC."
+          info={t("settings.timezone.info")}
           docs="servers.advanced"
           control={
             <div className="w-72">
@@ -420,7 +434,7 @@ export function SettingsTab({
                 />
               ) : (
                 <span className="text-sm text-muted-foreground">
-                  Read from the server agent
+                  {t("settings.timezone.fromAgent")}
                 </span>
               )}
             </div>
@@ -457,12 +471,13 @@ function RoleWarnings({
   role: ServerRole;
   stuck: boolean;
 }) {
+  const t = useTranslations("servers.settings.warnings");
   const warning = stuck
-    ? "This server was installed without Docker, so it can only hold backups. Re-run the install command on the host to change that."
+    ? t("noDocker")
     : role !== "everything" && server.role === "everything"
-      ? "Apps and databases have to be moved off this server first."
+      ? t("moveFirst")
       : role === "everything" && server.role === "build"
-        ? "This server has no proxy, so its apps run but stay unreachable on their domains. Re-run the install command on the host to add one."
+        ? t("noProxy")
         : null;
   return warning ? <Badge variant="warning">{warning}</Badge> : null;
 }

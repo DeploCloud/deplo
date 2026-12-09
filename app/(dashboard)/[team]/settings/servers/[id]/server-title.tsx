@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import {
   RenameInput,
@@ -22,12 +23,8 @@ export function ServerRenameProvider({
   name: string;
   children: React.ReactNode;
 }) {
-  const rename = useInlineRename(
-    serverId,
-    name,
-    RENAME_SERVER,
-    "Server renamed",
-  );
+  const t = useTranslations("servers.rename");
+  const rename = useInlineRename(serverId, name, RENAME_SERVER, t("done"));
   return <ServerRenameContext value={rename}>{children}</ServerRenameContext>;
 }
 
@@ -38,9 +35,10 @@ export function useServerRename(): InlineRename {
 }
 
 export function ServerTitle() {
+  const t = useTranslations("servers.rename");
   const rename = useServerRename();
   return rename.editing ? (
-    <RenameInput rename={rename} label="Server name" />
+    <RenameInput rename={rename} label={t("label")} />
   ) : (
     rename.name
   );

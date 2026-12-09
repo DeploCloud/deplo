@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { useTranslations, type createTranslator } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
 import { WhatCanIDo } from "@/components/ui/what-can-i-do";
@@ -11,6 +12,7 @@ import {
 } from "@/components/monitoring/status-mark";
 import type { FleetRow } from "@/components/monitoring/fleet-list";
 import type { DocsTopic } from "@/lib/docs";
+import type { Messages } from "@/lib/i18n/catalog";
 import type { ServerStatus } from "@/lib/types/server";
 import { serverLabel } from "@/lib/utils";
 
@@ -26,45 +28,19 @@ export interface FleetProblem {
   text: string;
 }
 
-const HELP: Record<ProblemKind, { docs: DocsTopic; tip: React.ReactNode }> = {
-  offline: {
-    docs: "troubleshooting.serverOffline",
-    tip: "The machine is off or lost its internet. Start or reconnect it: it comes back on its own.",
-  },
-  disk: {
-    docs: "troubleshooting.serverDisk",
-    tip: (
-      <>
-        An admin opens the server, picks <strong>Disk</strong> and clicks{" "}
-        <strong>Clean up</strong>. Still full? Remove data you no longer need,
-        or grow the disk.
-      </>
-    ),
-  },
-  memory: {
-    docs: "troubleshooting.serverMemory",
-    tip: (
-      <>
-        Open the server and pick <strong>Memory</strong> to find the app. Give
-        it a memory limit, move it to another server, or add memory.
-      </>
-    ),
-  },
-  cpu: {
-    docs: "troubleshooting.serverBusy",
-    tip: (
-      <>
-        A build keeps it busy for a minute. If it lasts, open the server and
-        pick <strong>CPU</strong> to find the app, then limit or move it.
-      </>
-    ),
-  },
+// Tips in monitoring.status.help.
+const HELP_DOCS: Record<ProblemKind, DocsTopic> = {
+  offline: "troubleshooting.serverOffline",
+  disk: "troubleshooting.serverDisk",
+  memory: "troubleshooting.serverMemory",
+  cpu: "troubleshooting.serverBusy",
 };
 
 type StatusServer = { id: string; name: string; status: ServerStatus };
 
 // Offline first, then whatever is closest to full.
 export function fleetProblems(
+  t: ReturnType<typeof createTranslator<Messages, "monitoring.status">>,
   servers: StatusServer[],
   rows: Record<string, FleetRow>,
 ): FleetProblem[] {
@@ -75,7 +51,7 @@ export function fleetProblems(
       found.push({
         id: s.id,
         kind: "offline",
-        text: `${name} is offline`,
+        text: t("problems.offline", { name }),
         rank: Infinity,
       });
       continue;
@@ -84,9 +60,9 @@ export function fleetProblems(
     if (!row || row.ts <= 0) continue;
     const worst = (
       [
-        { v: row.diskPct, kind: "disk", text: "is almost out of disk" },
-        { v: row.memPct, kind: "memory", text: "is low on memory" },
-        { v: row.cpu, kind: "cpu", text: "is very busy" },
+        { v: row.diskPct, kind: "disk" },
+        { v: row.memPct, kind: "memory" },
+        { v: row.cpu, kind: "cpu" },
       ] as const
     )
       .filter((x) => x.v >= ATTENTION_PCT)
@@ -95,7 +71,7 @@ export function fleetProblems(
       found.push({
         id: s.id,
         kind: worst.kind,
-        text: `${name} ${worst.text}`,
+        text: t(`problems.${worst.kind}`, { name }),
         rank: worst.v,
       });
   }
@@ -118,7 +94,8 @@ export function FleetStatus({
   onOpen: (id: string) => void;
   onSeeAll?: () => void;
 }) {
-  const problems = fleetProblems(servers, rows);
+  const t = useTranslations("monitoring.status");
+  const problems = fleetProblems(t, servers, rows);
   const many = servers.length > 1;
   const more = problems.length - SHOWN;
   const shown = problems.slice(0, SHOWN);
@@ -130,17 +107,15 @@ export function FleetStatus({
       title={
         problems.length === 0
           ? many
-            ? "All servers are fine"
-            : "Your server is fine"
-          : problems.length === 1
-            ? "1 server needs attention"
-            : `${problems.length} servers need attention`
+            ? t("allFine")
+            : t("oneFine")
+          : t("attention", { count: problems.length })
       }
       action={
         many &&
         onSeeAll && (
           <Button variant="outline" size="sm" onClick={onSeeAll}>
-            See all servers
+            {t("seeAll")}
             <ChevronRight className="size-4" />
           </Button>
         )
@@ -148,16 +123,18 @@ export function FleetStatus({
     >
       {problems.length === 0
         ? many
-          ? `${servers.length} servers, nothing needs you right now.`
-          : "Nothing needs you right now."
+          ? t("allQuiet", { count: servers.length })
+          : t("quiet")
         : shown.map((p, i) => (
             <React.Fragment key={p.id}>
               {i > 0 && <span className="mx-2">·</span>}
               <ProblemLink onClick={() => onOpen(p.id)}>{p.text}</ProblemLink>
               {shown.findIndex((q) => q.kind === p.kind) === i && (
                 <span className="ml-2">
-                  <WhatCanIDo docs={HELP[p.kind].docs}>
-                    {HELP[p.kind].tip}
+                  <WhatCanIDo docs={HELP_DOCS[p.kind]}>
+                    {t.rich(`help.${p.kind}`, {
+                      strong: (c) => <strong>{c}</strong>,
+                    })}
                   </WhatCanIDo>
                 </span>
               )}
@@ -166,7 +143,9 @@ export function FleetStatus({
       {more > 0 && onSeeAll && (
         <>
           <span className="mx-2">·</span>
-          <ProblemLink onClick={onSeeAll}>{more} more</ProblemLink>
+          <ProblemLink onClick={onSeeAll}>
+            {t("more", { count: more })}
+          </ProblemLink>
         </>
       )}
     </FleetStatusFrame>
@@ -238,9 +217,10 @@ function FleetStatusFrame({
 }
 
 export function FleetStatusSkeleton() {
+  const t = useTranslations("monitoring.status");
   return (
-    <FleetStatusFrame loading tone="ok" title="All servers are fine">
-      4 servers, nothing needs you right now.
+    <FleetStatusFrame loading tone="ok" title={t("allFine")}>
+      {t("allQuiet", { count: 4 })}
     </FleetStatusFrame>
   );
 }

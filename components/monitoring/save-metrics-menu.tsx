@@ -1,8 +1,8 @@
 "use client";
 
-import { CAPABILITY_META } from "@/lib/capabilities";
 import * as React from "react";
 import { MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -22,6 +22,8 @@ export function SaveMetricsMenu({
   initialSaveMetrics: boolean;
   canManage: boolean;
 }) {
+  const t = useTranslations("monitoring.saveMetrics");
+  const tp = useTranslations("permissions.caps");
   const [saveMetrics, setSaveMetrics] = React.useState(initialSaveMetrics);
   const [saving, setSaving] = React.useState(false);
 
@@ -55,7 +57,7 @@ export function SaveMetricsMenu({
       checked={saveMetrics}
       onCheckedChange={toggle}
       disabled={!canManage || saving}
-      aria-label="Save metrics on server"
+      aria-label={t("label")}
       className="mt-0.5"
     />
   );
@@ -63,16 +65,16 @@ export function SaveMetricsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" aria-label="Monitoring options">
+        <Button variant="outline" size="icon" aria-label={t("options")}>
           <MoreHorizontal className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 p-3">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-sm font-medium">Save metrics on server</p>
+            <p className="text-sm font-medium">{t("label")}</p>
             <p className="text-xs text-muted-foreground">
-              Charts survive a reload. Off, they start empty every time.
+              {t("hint")}
               <DocsLink topic="monitoring.saveMetrics" className="ml-1.5" />
             </p>
           </div>
@@ -80,7 +82,9 @@ export function SaveMetricsMenu({
             control
           ) : (
             <SimpleTooltip
-              content={`Requires the ${CAPABILITY_META.manage_monitoring.label} permission`}
+              content={t("requires", {
+                permission: tp("manage_monitoring.label"),
+              })}
             >
               <span className="mt-0.5 inline-flex">{control}</span>
             </SimpleTooltip>
@@ -93,13 +97,9 @@ export function SaveMetricsMenu({
 
 /** The trigger alone, while the setting loads. */
 export function SaveMetricsMenuSkeleton() {
+  const t = useTranslations("monitoring.saveMetrics");
   return (
-    <Button
-      variant="outline"
-      size="icon"
-      aria-label="Monitoring options"
-      disabled
-    >
+    <Button variant="outline" size="icon" aria-label={t("options")} disabled>
       <MoreHorizontal className="size-4" />
     </Button>
   );

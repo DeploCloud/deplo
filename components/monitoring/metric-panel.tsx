@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   ArrowDownUp,
   Cpu,
@@ -13,33 +14,38 @@ import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { Bone } from "@/components/ui/skeleton";
 import type { ServerMetrics } from "@/lib/data/monitoring";
 import { cn, friendlyBytes } from "@/lib/utils";
+import type { ReadingWords } from "./container-readings";
 
 export type Metric = "cpu" | "memory" | "disk" | "network";
 
-export const METRICS: Record<
-  Metric,
-  { label: string; icon: LucideIcon; color: string }
-> = {
-  cpu: { label: "CPU", icon: Cpu, color: "var(--chart-1)" },
-  memory: { label: "Memory", icon: MemoryStick, color: "var(--violet)" },
-  disk: { label: "Disk", icon: HardDrive, color: "var(--chart-4)" },
-  network: { label: "Network", icon: ArrowDownUp, color: "var(--chart-5)" },
+// Labels in monitoring.metrics.
+export const METRICS: Record<Metric, { icon: LucideIcon; color: string }> = {
+  cpu: { icon: Cpu, color: "var(--chart-1)" },
+  memory: { icon: MemoryStick, color: "var(--violet)" },
+  disk: { icon: HardDrive, color: "var(--chart-4)" },
+  network: { icon: ArrowDownUp, color: "var(--chart-5)" },
 };
 
 const ORDER = Object.keys(METRICS) as Metric[];
 
+// `label` is a key of monitoring.metrics.
 export const METRIC_SERIES: Record<
   Metric,
-  { key: string; label: string; color: string; fill?: boolean }[]
+  {
+    key: string;
+    label: "cpu" | "memory" | "disk" | "received" | "sent";
+    color: string;
+    fill?: boolean;
+  }[]
 > = {
-  cpu: [{ key: "cpu", label: "CPU", color: METRICS.cpu.color, fill: true }],
+  cpu: [{ key: "cpu", label: "cpu", color: METRICS.cpu.color, fill: true }],
   memory: [
-    { key: "mem", label: "Memory", color: METRICS.memory.color, fill: true },
+    { key: "mem", label: "memory", color: METRICS.memory.color, fill: true },
   ],
-  disk: [{ key: "disk", label: "Disk", color: METRICS.disk.color, fill: true }],
+  disk: [{ key: "disk", label: "disk", color: METRICS.disk.color, fill: true }],
   network: [
-    { key: "rx", label: "Received", color: METRICS.network.color },
-    { key: "tx", label: "Sent", color: "var(--chart-1)" },
+    { key: "rx", label: "received", color: METRICS.network.color },
+    { key: "tx", label: "sent", color: "var(--chart-1)" },
   ],
 };
 
@@ -107,10 +113,11 @@ export function MetricTabs({
   onSelect: (m: Metric) => void;
   readings: Readings | null;
 }) {
+  const t = useTranslations("monitoring.metrics");
   const loading = readings === null;
   return (
     <SlidingButtonGroup
-      aria-label="Metric"
+      aria-label={t("tabs")}
       className="grid grid-cols-2 gap-1 rounded-xl p-1 lg:grid-cols-4"
       indicatorClassName="bg-[color-mix(in_srgb,var(--secondary)_50%,var(--background))]"
     >
@@ -124,7 +131,7 @@ export function MetricTabs({
         >
           <span className="flex items-center gap-2.5 text-sm font-medium">
             <MetricIcon metric={m} />
-            {METRICS[m].label}
+            {t(m)}
           </span>
           <span className="flex items-end justify-between gap-3">
             <Bone loading={loading}>
@@ -138,7 +145,7 @@ export function MetricTabs({
                 width={96}
                 height={28}
                 color={METRICS[m].color}
-                ariaLabel={`${METRICS[m].label} trend`}
+                ariaLabel={t("trend", { label: t(m) })}
                 className="hidden sm:block"
               />
             )}
@@ -150,24 +157,27 @@ export function MetricTabs({
 }
 
 export function serverHeadline(
+  t: ReadingWords,
   m: Metric,
   cur: ServerMetrics,
 ): [string, string] {
-  if (m === "cpu") return [pct(cur.cpu), `busy across ${cur.cpuCores} cores`];
+  if (m === "cpu")
+    return [pct(cur.cpu), t("busyAcross", { count: cur.cpuCores })];
   if (m === "memory")
     return [
       friendlyBytes(cur.memUsed),
-      `used of ${friendlyBytes(cur.memTotal)}`,
+      t("memoryServer", { of: friendlyBytes(cur.memTotal) }),
     ];
   if (m === "disk")
     return [
       friendlyBytes(cur.diskUsed),
-      `used of ${friendlyBytes(cur.diskTotal)}`,
+      t("memoryServer", { of: friendlyBytes(cur.diskTotal) }),
     ];
-  return [rate(cur.netRx), `in · ${rate(cur.netTx)} out`];
+  return [rate(cur.netRx), t("networkRate", { rate: rate(cur.netTx) })];
 }
 
 export function serverStats(
+  t: ReadingWords,
   m: Metric,
   window: ServerMetrics[],
 ): [string, string][] {
@@ -178,27 +188,27 @@ export function serverStats(
     const cpu = of((s) => s.cpu);
     const avg = cpu.reduce((a, b) => a + b, 0) / cpu.length;
     return [
-      ["Average", pct(avg)],
-      ["Highest", pct(peak(cpu))],
-      ["Cores", String(cur.cpuCores)],
+      [t("stats.average"), pct(avg)],
+      [t("stats.highest"), pct(peak(cpu))],
+      [t("stats.cores"), String(cur.cpuCores)],
     ];
   }
   if (m === "memory")
     return [
-      ["Used", friendlyBytes(cur.memUsed)],
-      ["Free", friendlyBytes(cur.memTotal - cur.memUsed)],
-      ["Highest", pct(peak(of((s) => s.memPct)))],
+      [t("stats.used"), friendlyBytes(cur.memUsed)],
+      [t("stats.free"), friendlyBytes(cur.memTotal - cur.memUsed)],
+      [t("stats.highest"), pct(peak(of((s) => s.memPct)))],
     ];
   if (m === "disk")
     return [
-      ["Used", friendlyBytes(cur.diskUsed)],
-      ["Free", friendlyBytes(cur.diskTotal - cur.diskUsed)],
-      ["Total", friendlyBytes(cur.diskTotal)],
+      [t("stats.used"), friendlyBytes(cur.diskUsed)],
+      [t("stats.free"), friendlyBytes(cur.diskTotal - cur.diskUsed)],
+      [t("stats.total"), friendlyBytes(cur.diskTotal)],
     ];
   return [
-    ["Received", rate(cur.netRx)],
-    ["Sent", rate(cur.netTx)],
-    ["Highest", rate(peak(of((s) => s.netRx + s.netTx)))],
+    [t("stats.received"), rate(cur.netRx)],
+    [t("stats.sent"), rate(cur.netTx)],
+    [t("stats.highest"), rate(peak(of((s) => s.netRx + s.netTx)))],
   ];
 }
 

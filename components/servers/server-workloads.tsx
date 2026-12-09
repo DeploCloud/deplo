@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronRight, CircleDot, Shapes, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -93,6 +94,7 @@ export function ServerWorkloads({
   serverId: string;
   initial?: ServerWorkload[];
 }) {
+  const t = useTranslations("servers.workloads");
   const [rows, setRows] = React.useState(initial ?? null);
   const [error, setError] = React.useState<string | null>(null);
   const [query, setQuery] = React.useState("");
@@ -145,7 +147,7 @@ export function ServerWorkloads({
       <div role="alert">
         <EmptyState
           graphic={<WorkloadsErrorArt />}
-          title="Could not load apps"
+          title={t("loadFailed")}
           description={error}
         />
       </div>
@@ -159,8 +161,8 @@ export function ServerWorkloads({
     return (
       <EmptyState
         graphic={<WorkloadsEmptyArt />}
-        title="Nothing on this server"
-        description="Apps and databases placed here show up with their live status."
+        title={t("emptyTitle")}
+        description={t("emptyDescription")}
       />
     );
 
@@ -193,11 +195,11 @@ export function ServerWorkloads({
       <ListToolbar
         query={query}
         onQuery={setQuery}
-        placeholder="Search apps or teams"
+        placeholder={t("search")}
         facets={[
           {
             id: "team",
-            label: "Team",
+            label: t("facets.team"),
             icon: Users,
             options: teams.options,
             counts: teams.counts,
@@ -207,18 +209,24 @@ export function ServerWorkloads({
           },
           {
             id: "status",
-            label: "Status",
+            label: t("facets.status"),
             icon: CircleDot,
-            options: STATUS_OPTIONS,
+            options: STATUS_OPTIONS.map((value) => ({
+              value,
+              label: t(`statuses.${value}`),
+            })),
             counts: countBy(list, (w) => statusGroup(w) ?? ""),
             values: picked.status,
             onChange: (v) => setPicked("status", v),
           },
           {
             id: "type",
-            label: "Type",
+            label: t("facets.type"),
             icon: Shapes,
-            options: KIND_OPTIONS,
+            options: KIND_OPTIONS.map((value) => ({
+              value,
+              label: t(`kinds.${value}`),
+            })),
             counts: countBy(list, (w) => w.kind),
             values: picked.type,
             onChange: (v) => setPicked("type", v),
@@ -236,7 +244,7 @@ export function ServerWorkloads({
                 sort={sorted.sort}
                 onSort={sorted.toggle}
               >
-                Name
+                {t("columns.name")}
               </SortableHead>
               <SortableHead
                 column="type"
@@ -244,7 +252,7 @@ export function ServerWorkloads({
                 onSort={sorted.toggle}
                 className="hidden w-28 sm:table-cell"
               >
-                Type
+                {t("columns.type")}
               </SortableHead>
               <SortableHead
                 column="team"
@@ -252,7 +260,7 @@ export function ServerWorkloads({
                 onSort={sorted.toggle}
                 className="hidden sm:table-cell"
               >
-                Team
+                {t("columns.team")}
               </SortableHead>
               <SortableHead
                 column="project"
@@ -260,7 +268,7 @@ export function ServerWorkloads({
                 onSort={sorted.toggle}
                 className={WIDE}
               >
-                Project
+                {t("columns.project")}
               </SortableHead>
               <SortableHead
                 column="status"
@@ -268,7 +276,7 @@ export function ServerWorkloads({
                 onSort={sorted.toggle}
                 className="w-32"
               >
-                Status
+                {t("columns.status")}
               </SortableHead>
               <SortableHead
                 column="cpu"
@@ -277,7 +285,7 @@ export function ServerWorkloads({
                 align="right"
                 className={cn(WIDE, "w-16")}
               >
-                CPU
+                {t("columns.cpu")}
               </SortableHead>
               <SortableHead
                 column="memory"
@@ -286,7 +294,7 @@ export function ServerWorkloads({
                 align="right"
                 className={cn(WIDE, "w-20")}
               >
-                Memory
+                {t("columns.memory")}
               </SortableHead>
               <SortableHead
                 column="restarts"
@@ -295,7 +303,7 @@ export function ServerWorkloads({
                 align="right"
                 className={cn(WIDE, "w-20")}
               >
-                Restarts
+                {t("columns.restarts")}
               </SortableHead>
             </TableRow>
           </TableHeader>
@@ -306,7 +314,7 @@ export function ServerWorkloads({
                   colSpan={9}
                   className="py-8 text-center text-muted-foreground"
                 >
-                  Nothing matches these filters.
+                  {t("noMatch")}
                 </TableCell>
               </TableRow>
             )}
@@ -323,7 +331,7 @@ export function ServerWorkloads({
         </Table>
         {loading && (
           <span role="status" className="sr-only">
-            Loading apps
+            {t("loading")}
           </span>
         )}
       </div>
@@ -342,6 +350,7 @@ function WorkloadRows({
   onToggle: () => void;
   loading?: boolean;
 }) {
+  const t = useTranslations("servers.workloads");
   const engine = w.engine as DatabaseType | null;
   const logo = w.logo ?? (engine ? DB_LOGOS[engine] : null);
   const name = (
@@ -363,7 +372,7 @@ function WorkloadRows({
               type="button"
               onClick={onToggle}
               aria-expanded={open}
-              aria-label={open ? "Hide containers" : "Show containers"}
+              aria-label={open ? t("hideContainers") : t("showContainers")}
               className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-surface-strong hover:text-foreground"
             >
               <ChevronRight
@@ -386,7 +395,7 @@ function WorkloadRows({
         </TableCell>
         <TableCell className="hidden text-muted-foreground sm:table-cell">
           <Bone loading={loading}>
-            {engine ? (DB_NAMES[engine] ?? engine) : "App"}
+            {engine ? (DB_NAMES[engine] ?? engine) : t("app")}
           </Bone>
         </TableCell>
         <TableCell className="hidden sm:table-cell">

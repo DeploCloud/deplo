@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { ActivityFilters } from "@/components/activity/activity-filters";
 import {
   ActivityTimeline,
@@ -45,11 +47,12 @@ const PEOPLE = ["System", "Someone", "Another"].map((label, i) =>
 const RESOURCES = [{ id: "app", name: "app", logo: null }];
 
 function Summary({ className }: { className: string }) {
+  const t = useTranslations("monitoring.activity");
   return (
     <ActivitySummary
       loading
       className={className}
-      label={activityCountWindowLabel(PARAMS)}
+      label={activityCountWindowLabel(t, PARAMS)}
       params={PARAMS}
       events={EVENTS}
       people={PEOPLE}

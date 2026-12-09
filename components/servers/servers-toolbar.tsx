@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Server as ServerIcon, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { ListToolbar, type ListView } from "@/components/shared/list-toolbar";
 import {
@@ -26,10 +27,7 @@ export type ServerFilterFields = {
 export const SERVER_FACETS = ["team", "use"] as const;
 export type ServerFacet = (typeof SERVER_FACETS)[number];
 
-const USE_OPTIONS = SERVER_USE_IDS.filter((id) => id !== "import").map((id) => {
-  const { label, icon: Icon } = SERVER_USES[id];
-  return { value: id, label, leading: <Icon className="size-4" /> };
-});
+const USES = SERVER_USE_IDS.filter((id) => id !== "import");
 
 export function filterServers<T extends ServerFilterFields>(
   items: T[],
@@ -72,17 +70,26 @@ export function ServersToolbar({
   picked: Record<ServerFacet, string[]>;
   onPick: (key: ServerFacet, values: string[]) => void;
 }) {
+  const t = useTranslations("servers");
+  const useOptions = USES.map((id) => {
+    const { icon: Icon } = SERVER_USES[id];
+    return {
+      value: id,
+      label: t(`uses.${id}.label`),
+      leading: <Icon className="size-4" />,
+    };
+  });
   return (
     <ListToolbar
       query={query}
       onQuery={onQuery}
-      placeholder="Search servers"
+      placeholder={t("toolbar.search")}
       view={view}
       onView={onView}
       facets={[
         {
           id: "team",
-          label: "Team",
+          label: t("toolbar.team"),
           icon: Users,
           options: teams.options,
           counts: teams.counts,
@@ -92,9 +99,9 @@ export function ServersToolbar({
         },
         {
           id: "use",
-          label: "Used for",
+          label: t("toolbar.usedFor"),
           icon: ServerIcon,
-          options: USE_OPTIONS,
+          options: useOptions,
           counts: useCounts,
           values: picked.use,
           onChange: (v) => onPick("use", v),

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { ChevronDown, ChevronUp, Cog } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { ACTIVITY_ICON, UNKNOWN_ACTIVITY_ICON } from "@/lib/activity-types";
@@ -45,18 +46,17 @@ export function ActivitySummary({
   className?: string;
   loading?: boolean;
 }) {
+  const t = useTranslations("monitoring.activity.summary");
   const empty = events.length === 0 && people.length === 0;
   return (
     <div className={cn("space-y-3", className)} inert={loading || undefined}>
       <h2 className={titleClass.group}>{label}</h2>
       {empty ? (
-        <p className="text-sm text-muted-foreground">
-          Nothing happened in this window.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
         <>
           <Block
-            title="Events"
+            title={t("events")}
             loading={loading}
             rows={events}
             picked={params.types}
@@ -77,7 +77,7 @@ export function ActivitySummary({
             }}
           />
           <Block
-            title="People"
+            title={t("people")}
             loading={loading}
             rows={people}
             picked={params.actorUserIds}
@@ -127,6 +127,7 @@ function Block({
   mark: (row: SummaryCount) => React.ReactNode;
   loading: boolean;
 }) {
+  const t = useTranslations("monitoring.activity.summary");
   const [all, setAll] = React.useState(false);
   if (rows.length === 0) return null;
   const shown = all ? rows : rows.slice(0, SHOWN);
@@ -177,7 +178,7 @@ function Block({
             <ChevronDown className="size-4 shrink-0" />
           )}
           <Bone loading={loading}>
-            {all ? "Show less" : `Show ${hidden} more`}
+            {all ? t("showLess") : t("showMore", { count: hidden })}
           </Bone>
         </button>
       )}

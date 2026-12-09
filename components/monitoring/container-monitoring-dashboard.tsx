@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import {
   TimeSeriesChart,
@@ -59,23 +60,39 @@ const LIVE_FIELDS = `${SAMPLE_FIELDS} unsupported unavailable instances { name s
 // The total keeps the metric's colour; each server takes the next one.
 const MEMBER_COLORS = [2, 3, 4, 5].map((n) => `var(--chart-${n})`);
 
-function seriesFor(m: Metric, servers: string[]): ChartSeriesDef[] {
+function seriesFor(
+  t: ReturnType<typeof useTranslations<"monitoring">>,
+  m: Metric,
+  servers: string[],
+): ChartSeriesDef[] {
   if (m === "disk")
     return [
-      { key: "bread", label: "Read", color: METRICS.disk.color },
-      { key: "bwrite", label: "Written", color: "var(--chart-1)" },
+      {
+        key: "bread",
+        label: t("readings.stats.read"),
+        color: METRICS.disk.color,
+      },
+      {
+        key: "bwrite",
+        label: t("readings.stats.written"),
+        color: "var(--chart-1)",
+      },
     ];
   if (m === "network")
     return [
-      { key: "rx", label: "Received", color: METRICS.network.color },
-      { key: "tx", label: "Sent", color: "var(--chart-1)" },
+      {
+        key: "rx",
+        label: t("metrics.received"),
+        color: METRICS.network.color,
+      },
+      { key: "tx", label: t("metrics.sent"), color: "var(--chart-1)" },
     ];
   const key = m === "cpu" ? "cpu" : "mem";
   const split = servers.length > 1;
   return [
     {
       key,
-      label: split ? "Total" : METRICS[m].label,
+      label: split ? t("readings.stats.total") : t(`metrics.${m}`),
       color: METRICS[m].color,
       fill: true,
     },
@@ -103,7 +120,9 @@ export function ContainerMonitoringDashboard({
   diskAction?: React.ReactNode;
   limitsHref?: string;
 }) {
-  const noun = kind === "app" ? "app" : "database";
+  const t = useTranslations("monitoring");
+  const tr = useTranslations("monitoring.readings");
+  const tc = useTranslations("common");
   const metricsField = kind === "app" ? "appMetrics" : "databaseMetrics";
   const historyField =
     kind === "app" ? "appMetricsHistory" : "databaseMetricsHistory";
@@ -271,7 +290,9 @@ export function ContainerMonitoringDashboard({
       {cur ? (
         <LiveStatusLine stale={stale} asOf={cur.ts} />
       ) : (
-        <span className="text-xs text-muted-foreground">Live usage</span>
+        <span className="text-xs text-muted-foreground">
+          {t("container.liveUsage")}
+        </span>
       )}
       {cur && <WindowSelector windowMs={windowMs} onChange={setWindowMs} />}
     </div>
@@ -282,8 +303,8 @@ export function ContainerMonitoringDashboard({
     body = (
       <EmptyState
         graphic={<UpdateAgentArt />}
-        title="Waiting for a server update"
-        description={`This ${noun}'s server runs an older version that does not report usage. Deplo updates it on its own, and this tab fills in once it has.`}
+        title={t("container.unsupportedTitle")}
+        description={t("container.unsupported", { kind })}
       />
     );
   } else if (!cur || !reading) {
@@ -291,39 +312,41 @@ export function ContainerMonitoringDashboard({
       body = (
         <EmptyState
           graphic={<NoMetricsYetArt />}
-          title="No metrics yet"
+          title={t("container.noMetricsTitle")}
           docs="monitoring.overview"
-          description={`Nothing has arrived for this ${noun}. Metrics appear as soon as its server starts reporting - check that server on the Servers page if this persists.`}
+          description={t("container.noMetrics", { kind })}
         />
       );
     } else if (last && last.running === 0) {
-      body = <NotRunning noun={noun} />;
+      body = <NotRunning kind={kind} />;
     } else {
       body = (
         <EmptyState
           graphic={<CollectingArt />}
-          title="Collecting"
-          description="Waiting for the first measurement to arrive from this server."
+          title={t("container.collectingTitle")}
+          description={t("container.collecting")}
         />
       );
     }
   } else if (nothingRunning) {
-    body = <NotRunning noun={noun} />;
+    body = <NotRunning kind={kind} />;
   } else {
     const services = last?.instances ?? [];
     body = (
       <>
         {(last?.unavailable?.length ?? 0) > 0 && (
           <p className="text-xs text-[var(--warning)]">
-            No readings from {last!.unavailable!.join(", ")} right now, so the
-            totals leave {last!.unavailable!.length === 1 ? "it" : "them"} out.
+            {t("container.unavailable", {
+              names: last!.unavailable!.join(", "),
+              count: last!.unavailable!.length,
+            })}
           </p>
         )}
         <MetricTabs active={metric} onSelect={setMetric} readings={tabs} />
         <MetricDetail
           metric={metric}
-          headline={containerHeadline(metric, cur, reading, limits)}
-          stats={containerStats(metric, inWindow, cur, limits).map((s) => [
+          headline={containerHeadline(tr, metric, cur, reading, limits)}
+          stats={containerStats(tr, metric, inWindow, cur, limits).map((s) => [
             s.label,
             s.limit && limitsHref ? (
               <>
@@ -332,7 +355,7 @@ export function ContainerMonitoringDashboard({
                   href={limitsHref}
                   className="ml-2 align-middle text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
                 >
-                  Change
+                  {tc("change")}
                 </Link>
               </>
             ) : (
@@ -351,9 +374,11 @@ export function ContainerMonitoringDashboard({
               }
               windowMs={windowMs}
               points={points}
-              series={seriesFor(metric, servers)}
+              series={seriesFor(t, metric, servers)}
               markers={markers}
-              ariaLabel={`${METRICS[metric].label} over time`}
+              ariaLabel={t("metrics.overTime", {
+                label: t(`metrics.${metric}`),
+              })}
             />
           }
         >
@@ -391,12 +416,13 @@ export function ContainerMonitoringDashboard({
   );
 }
 
-function NotRunning({ noun }: { noun: string }) {
+function NotRunning({ kind }: { kind: "app" | "database" }) {
+  const t = useTranslations("monitoring.container");
   return (
     <EmptyState
       graphic={<MetricsNotRunningArt />}
-      title="Not running"
-      description={`This ${noun} isn't running, so there's nothing to measure. Start it to see live resource usage here.`}
+      title={t("notRunningTitle")}
+      description={t("notRunning", { kind })}
     />
   );
 }

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CalendarDays, Check, ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { DateRange } from "react-day-picker";
 
 import { Calendar } from "@/components/ui/calendar";
@@ -10,10 +11,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ACTIVITY_RANGES, type ActivityParams } from "@/lib/activity-filter";
+import {
+  ACTIVITY_RANGES,
+  type ActivityParams,
+  type ActivityWords,
+} from "@/lib/activity-filter";
 import { cn } from "@/lib/utils";
-
-const ALL_TIME = "All time";
 
 function toDay(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -23,13 +26,14 @@ function fromDay(day: string): Date | undefined {
   return day ? new Date(`${day}T00:00:00.000Z`) : undefined;
 }
 
-function summary(params: ActivityParams): string {
+function summary(t: ActivityWords, params: ActivityParams): string {
   const preset = ACTIVITY_RANGES.find((r) => r.value === params.range);
-  if (preset) return preset.label;
-  if (params.from && params.to) return `${params.from} to ${params.to}`;
-  if (params.from) return `Since ${params.from}`;
-  if (params.to) return `Until ${params.to}`;
-  return ALL_TIME;
+  if (preset) return t("range", { days: preset.days });
+  if (params.from && params.to)
+    return t("dateBetween", { from: params.from, to: params.to });
+  if (params.from) return t("since", { date: params.from });
+  if (params.to) return t("until", { date: params.to });
+  return t("allTime");
 }
 
 export function DateRangeFilter({
@@ -39,6 +43,7 @@ export function DateRangeFilter({
   params: ActivityParams;
   onChange: (next: Partial<ActivityParams>) => void;
 }) {
+  const t = useTranslations("monitoring.activity");
   const on = params.range !== "" || params.from !== "" || params.to !== "";
   const selected: DateRange | undefined =
     params.from || params.to
@@ -50,8 +55,8 @@ export function DateRangeFilter({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Filter by date"
-          title={`Date: ${summary(params)}`}
+          aria-label={t("filterByDate")}
+          title={t("dateTitle", { summary: summary(t, params) })}
           className={cn(
             "flex h-9 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-transparent bg-field px-3 text-sm transition-colors max-md:h-11 max-md:text-[15px]",
             "focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:ring-offset-background focus:outline-none",
@@ -61,13 +66,19 @@ export function DateRangeFilter({
           )}
         >
           <CalendarDays className="size-3.5 shrink-0" />
-          <span className="truncate">{summary(params)}</span>
+          <span className="truncate">{summary(t, params)}</span>
           <ChevronDown className="ml-auto size-4 shrink-0 opacity-50" />
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-auto gap-1 p-1">
         <div className="w-40 shrink-0 space-y-0.5 border-r border-border pr-1">
-          {[{ value: "", label: ALL_TIME }, ...ACTIVITY_RANGES].map((r) => (
+          {[
+            { value: "", label: t("allTime") },
+            ...ACTIVITY_RANGES.map((r) => ({
+              value: r.value,
+              label: t("range", { days: r.days }),
+            })),
+          ].map((r) => (
             <button
               key={r.value}
               type="button"

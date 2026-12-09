@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { messagesFor } from "@/lib/i18n/catalog";
+
 import {
   LOG_CHOOSER_HREF,
   buildLogTree,
@@ -110,6 +112,7 @@ const TREE_CTX = {
     { id: "fld_sub", name: "Landing pages", parentId: "fld_mkt" },
     { id: "fld_infra", name: "Infra", projectId: "prc_a" },
   ],
+  databases: messagesFor("en").monitoring.logs.databases,
 };
 
 const TREE_TARGETS = [

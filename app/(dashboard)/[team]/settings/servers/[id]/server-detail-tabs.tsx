@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
 
 import {
@@ -69,6 +70,7 @@ export function ServerDetailTabs({
   workloads: ServerWorkload[];
   usage: ServerUsage | null;
 }) {
+  const t = useTranslations("servers");
   const params = useSearchParams();
   const active = tabOf(params.get("tab"));
   const [host, setReading] = useHostInfo(server.id);
@@ -96,7 +98,7 @@ export function ServerDetailTabs({
           server={server}
           usage={usage}
           workloads={workloads}
-          access={accessLabel(server, teams, accessTeamIds)}
+          access={accessLabel(t, server, teams, accessTeamIds)}
           host={host}
           onSeeAll={() => selectTab("apps")}
         />
@@ -131,15 +133,16 @@ function tabOf(requested: string | null): TabId {
 }
 
 function accessLabel(
+  t: ReturnType<typeof useTranslations<"servers">>,
   server: ServerSummary,
   teams: TeamOption[],
   ids: string[],
 ): string {
-  if (server.allTeams) return "All teams";
-  const names = teams.filter((t) => ids.includes(t.id)).map((t) => t.name);
+  if (server.allTeams) return t("teamAccess.allTeams");
+  const names = teams.filter((x) => ids.includes(x.id)).map((x) => x.name);
   return names.length <= 2
-    ? names.join(", ") || "No team"
-    : `${names.length} teams`;
+    ? names.join(", ") || t("tabs.noTeam")
+    : t("list.teamCount", { count: names.length });
 }
 
 /** What the machine is, read live from its agent once per visit. */
@@ -176,16 +179,21 @@ function useHostInfo(serverId: string): [HostReading, (r: Reading) => void] {
 }
 
 function TabBar({ apps }: { apps?: number }) {
+  const t = useTranslations("servers.tabs");
   return (
     <UnderlineTabsList>
-      <UnderlineTabsTrigger value="overview">Overview</UnderlineTabsTrigger>
+      <UnderlineTabsTrigger value="overview">
+        {t("overview")}
+      </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="apps">
-        Apps
+        {t("apps")}
         {apps !== undefined && (
           <span className="text-muted-foreground tabular-nums">{apps}</span>
         )}
       </UnderlineTabsTrigger>
-      <UnderlineTabsTrigger value="settings">Settings</UnderlineTabsTrigger>
+      <UnderlineTabsTrigger value="settings">
+        {t("settings")}
+      </UnderlineTabsTrigger>
     </UnderlineTabsList>
   );
 }
@@ -223,6 +231,7 @@ const LOADING_HOST: HostReading = {
 
 // The Overview is drawn with bones; other tabs show only their bar.
 export function ServerDetailTabsSkeleton() {
+  const t = useTranslations("servers.teamAccess");
   const active = tabOf(useSearchParams().get("tab"));
   return (
     <Tabs value={active} className="space-y-3">
@@ -232,7 +241,7 @@ export function ServerDetailTabsSkeleton() {
           server={PLACEHOLDER}
           usage={null}
           workloads={[]}
-          access="All teams"
+          access={t("allTeams")}
           host={LOADING_HOST}
           onSeeAll={() => {}}
           loading

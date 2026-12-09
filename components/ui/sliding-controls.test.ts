@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { withIntl } from "@/lib/i18n/render-test-helpers";
+
 import {
   WindowSelector,
   WINDOWS,
@@ -18,10 +20,12 @@ import {
 test("every chart window remains selectable with exactly one pressed option", () => {
   for (const selected of WINDOWS) {
     const html = renderToStaticMarkup(
-      createElement(WindowSelector, {
-        windowMs: selected.ms,
-        onChange() {},
-      }),
+      withIntl(
+        createElement(WindowSelector, {
+          windowMs: selected.ms,
+          onChange() {},
+        }),
+      ),
     );
     const weights = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map(
       ([, classes]) =>

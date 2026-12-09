@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import {
   Boxes,
@@ -56,22 +57,12 @@ const SHELLS: { value: Shell; label: string }[] = [
   { value: "bash", label: "/bin/bash" },
 ];
 
-const DISTROLESS_NOTE =
-  "! No shell in this container. Commands run as raw exec: the first word is the binary, the rest are literal arguments - no pipes, globbing, redirects or builtins.";
-
 const CONTROL_WORDS = new Set(["exit", "logout", "clear"]);
 
 function wrapForShell(line: string, shell: Shell): string {
   if (shell === "auto" || CONTROL_WORDS.has(line.trim())) return line;
   return `${shell} -lc '${line.replace(/'/g, "'\\''")}'`;
 }
-
-const ATTACH_LABEL: Record<AttachStatus, string> = {
-  connecting: "connecting",
-  live: "attached",
-  ended: "detached",
-  error: "attach failed",
-};
 
 export function ConsolePane({
   id,
@@ -93,6 +84,7 @@ export function ConsolePane({
   ) => Promise<ActionResult<{ output: string; detach?: boolean }>>;
   probeShell: (containerName: string) => Promise<string | null>;
 }) {
+  const t = useTranslations("monitoring.console");
   const [active, setActive] = React.useState(
     () => instances.find((i) => i.name === initialName) ?? instances[0],
   );
@@ -151,7 +143,7 @@ export function ConsolePane({
 
   const note =
     shell === "auto" && shellLabel === "raw exec (no shell)"
-      ? DISTROLESS_NOTE
+      ? t("distroless")
       : null;
 
   const attachable = active.running;
@@ -167,7 +159,11 @@ export function ConsolePane({
         <PaneTitleLink title={title} />
 
         <SimpleTooltip
-          content={`${active.name} · workdir ${active.workdir} · ${active.image}`}
+          content={t("instanceTip", {
+            name: active.name,
+            workdir: active.workdir,
+            image: active.image,
+          })}
         >
           {instances.length > 1 ? (
             <Select value={active.name} onValueChange={switchInstance}>
@@ -192,7 +188,7 @@ export function ConsolePane({
                       {inst.replica ?? inst.service}
                       {inst.exposed ? (
                         <span className="text-[10px] text-muted-foreground">
-                          app
+                          {t("appTag")}
                         </span>
                       ) : null}
                     </span>
@@ -210,10 +206,10 @@ export function ConsolePane({
         <ConsoleStatus
           label={
             mode === "attach"
-              ? ATTACH_LABEL[attachStatus]
+              ? t(`attach.${attachStatus}`)
               : active.running
-                ? "running"
-                : "stopped"
+                ? t("running")
+                : t("stopped")
           }
           tone={
             mode === "attach"
@@ -236,12 +232,12 @@ export function ConsolePane({
         <ModeTabs attachable={attachable} />
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <SimpleTooltip content="Clear">
+          <SimpleTooltip content={t("clear")}>
             <Button
               variant="ghost"
               onClick={() => controls?.clear()}
               disabled={!controls}
-              aria-label="Clear"
+              aria-label={t("clear")}
               className="size-9"
             >
               <Eraser className="size-3.5" />
@@ -271,8 +267,8 @@ export function ConsolePane({
           key={`${active.name}:${shell}`}
           prompt={prompt}
           banner={[
-            `Connected to ${active.name} (${active.image})`,
-            "Type a command, or 'exit' to close the session.",
+            t("connected", { name: active.name, image: active.image }),
+            t("hint"),
           ]}
           note={note}
           exec={runLine}
@@ -305,8 +301,9 @@ function ShellPicker({
   value: Shell;
   onChange: (shell: Shell) => void;
 }) {
+  const t = useTranslations("monitoring.console");
   return (
-    <SimpleTooltip content="Run each line through a shell so pipes, redirects and builtins work. 'auto' runs it raw - the first word is the binary.">
+    <SimpleTooltip content={t("shellTip")}>
       <Select value={value} onValueChange={(v) => onChange(v as Shell)}>
         <SelectTrigger className="h-9 w-auto gap-2 px-3 font-mono text-xs">
           <SelectValue />
@@ -328,18 +325,15 @@ function ShellPicker({
 }
 
 function ModeTabs({ attachable }: { attachable: boolean }) {
+  const t = useTranslations("monitoring.console");
   return (
     <TabsList className="h-9 gap-0 rounded-lg border border-border bg-background/60 p-1">
       <TabsTrigger value="exec" className="px-2.5 py-1 text-xs">
         <SquareTerminal />
-        Shell
+        {t("shell")}
       </TabsTrigger>
       <SimpleTooltip
-        content={
-          attachable
-            ? "Watch the main process (PID 1) live and type to its stdin. Ctrl-C reaches the app; detaching never stops the container."
-            : "The container isn't running, so there's no process to attach to."
-        }
+        content={attachable ? t("attachTip") : t("attachDisabled")}
       >
         <span className="inline-flex">
           <TabsTrigger
@@ -348,7 +342,7 @@ function ModeTabs({ attachable }: { attachable: boolean }) {
             className="px-2.5 py-1 text-xs"
           >
             <Plug />
-            Attach
+            {t("attachMode")}
           </TabsTrigger>
         </span>
       </SimpleTooltip>
@@ -360,6 +354,7 @@ const NO_OP = () => {};
 
 /** The pane before its page has loaded: the toolbar idle over an empty terminal. */
 export function ConsolePaneSkeleton({ title }: { title: PaneTitle }) {
+  const t = useTranslations("monitoring.console");
   return (
     <Tabs value="exec" className="flex min-h-0 flex-1 flex-col">
       <div
@@ -372,7 +367,7 @@ export function ConsolePaneSkeleton({ title }: { title: PaneTitle }) {
           <Bone>db-database</Bone>
         </span>
         <Bone box>
-          <ConsoleStatus label="running" tone="good" />
+          <ConsoleStatus label={t("running")} tone="good" />
         </Bone>
         <ShellPicker value="auto" onChange={NO_OP} />
         <ModeTabs attachable />
@@ -380,7 +375,7 @@ export function ConsolePaneSkeleton({ title }: { title: PaneTitle }) {
           <Button
             variant="ghost"
             disabled
-            aria-label="Clear"
+            aria-label={t("clear")}
             className="size-9"
           >
             <Eraser className="size-3.5" />
@@ -465,6 +460,7 @@ function ConsoleStatus({
 }
 
 function ConsoleWarningGate({ href }: { href: string }) {
+  const t = useTranslations("monitoring.console.gate");
   const acknowledged = useConsoleAck();
   const router = useRouter();
   if (acknowledged !== false) return null;
@@ -480,19 +476,20 @@ function ConsoleWarningGate({ href }: { href: string }) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlert className="size-5 text-[var(--warning)]" />
-            Open the container console?
+            {t("title")}
           </DialogTitle>
           <DialogDescription>
-            A live terminal inside the running container.{" "}
-            <strong>Commands take effect for real.</strong>{" "}
+            {t.rich("description", {
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="console.overview" />
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => router.push(href)}>
-            Leave page
+            {t("leave")}
           </Button>
-          <Button onClick={acknowledgeConsole}>I understand</Button>
+          <Button onClick={acknowledgeConsole}>{t("understand")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

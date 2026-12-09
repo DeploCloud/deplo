@@ -1,7 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
+import { messagesFor } from "@/lib/i18n/catalog";
 import { diskSlices, type DiskWorkloadRow } from "./disk-slices";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "monitoring.disk",
+});
 
 const w = (id: string, bytes: number): DiskWorkloadRow => ({
   id,
@@ -16,6 +24,7 @@ const w = (id: string, bytes: number): DiskWorkloadRow => ({
 
 test("the three biggest by name, the rest together, then cleanup, system and free", () => {
   const slices = diskSlices({
+    t,
     workloads: [w("a", 40), w("b", 20), w("c", 10), w("d", 5), w("e", 5)],
     cleanable: 30,
     used: 200,
@@ -41,6 +50,7 @@ test("the three biggest by name, the rest together, then cleanup, system and fre
 
 test("cleanup never claims more than the disk holds beyond the apps, and unknown shows nothing", () => {
   const over = diskSlices({
+    t,
     workloads: [w("a", 80)],
     cleanable: 500,
     used: 100,
@@ -56,6 +66,7 @@ test("cleanup never claims more than the disk holds beyond the apps, and unknown
     ],
   );
   const unknown = diskSlices({
+    t,
     workloads: [],
     cleanable: null,
     used: 50,
@@ -69,6 +80,7 @@ test("cleanup never claims more than the disk holds beyond the apps, and unknown
 
 test("a single leftover is named in the singular", () => {
   const slices = diskSlices({
+    t,
     workloads: [w("a", 4), w("b", 3), w("c", 2), w("d", 1)],
     cleanable: 0,
     used: 10,

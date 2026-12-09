@@ -5,17 +5,10 @@ import { inAny } from "@/components/shared/facet-filtering";
 
 export type StatusFilter = "running" | "stopped" | "failing";
 
-export const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: "running", label: "Running" },
-  { value: "stopped", label: "Stopped" },
-  { value: "failing", label: "Failing" },
-];
+// Copy in servers.workloads.statuses and .kinds.
+export const STATUS_OPTIONS: StatusFilter[] = ["running", "stopped", "failing"];
 
-export const KIND_OPTIONS: { value: ServerWorkload["kind"]; label: string }[] =
-  [
-    { value: "app", label: "Apps" },
-    { value: "database", label: "Databases" },
-  ];
+export const KIND_OPTIONS: ServerWorkload["kind"][] = ["app", "database"];
 
 const GROUP: Partial<Record<DisplayStatus, StatusFilter>> = {
   active: "running",

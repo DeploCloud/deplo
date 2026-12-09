@@ -2,6 +2,7 @@
 
 import { Bone } from "@/components/ui/skeleton";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import {
@@ -94,6 +95,7 @@ export function LogTreePicker({
   autoFocus?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("monitoring.logs");
   return (
     <div className={className}>
       <Combobox<LogTreeRow>
@@ -112,16 +114,17 @@ export function LogTreePicker({
         renderTrailing={(r) =>
           r.key === value && value ? <OpenTargetLink row={r} /> : null
         }
-        placeholder="Search apps and databases"
-        searchPlaceholder="Search apps and databases"
-        emptyLabel={() => "No app or database goes by that name"}
+        placeholder={t("searchTargets")}
+        searchPlaceholder={t("searchTargets")}
+        emptyLabel={() => t("noTarget")}
       />
     </div>
   );
 }
 
 function OpenTargetLink({ row }: { row: LogTreeRow }) {
-  const label = `Open ${row.name} in a new tab`;
+  const t = useTranslations("monitoring.logs");
+  const label = t("openInTab", { name: row.name });
   return (
     <Link
       href={logTargetOverviewHref(row.key)}
@@ -144,6 +147,7 @@ export function LogChooser({
   rows: LogTreeRow[];
   loading?: boolean;
 }) {
+  const t = useTranslations("monitoring.logs");
   const router = useRouter();
   const hasTargets = loading || rows.some((r) => r.target);
 
@@ -160,11 +164,9 @@ export function LogChooser({
         <div className="w-full max-w-md">
           <div className="flex flex-col items-center text-center">
             <LogsGraphic grid className="size-auto w-72" />
-            <h1 className={cn("mt-8", titleClass.page)}>
-              Which logs do you want to see?
-            </h1>
+            <h1 className={cn("mt-8", titleClass.page)}>{t("chooserTitle")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Pick an app or a database to watch its output live.
+              {t("chooserDescription")}
             </p>
           </div>
           {loading ? (
@@ -189,9 +191,9 @@ export function LogChooser({
       ) : (
         <EmptyState
           graphic={<LogSourcesEmptyArt />}
-          title="No logs to read yet"
+          title={t("emptyTitle")}
           docs="logs.where"
-          description="Deploy an app or create a database, and its logs show up here."
+          description={t("emptyDescription")}
         />
       )}
     </div>

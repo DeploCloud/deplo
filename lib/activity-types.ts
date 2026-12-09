@@ -21,68 +21,72 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { Messages } from "./i18n/catalog";
 import type { ActivityType } from "./types/activity";
 
+type Words = Messages["monitoring"]["activity"];
+
+// Copy in monitoring.activity.types.<key> and .groups.<group>.
 export const ACTIVITY_TYPES: {
   value: ActivityType;
-  label: string;
-  group: string;
+  key: keyof Words["types"];
+  group: keyof Words["groups"];
   hint?: string;
   icon: LucideIcon;
 }[] = [
-  { value: "deployment", label: "Deployments", group: "Apps", icon: Rocket },
-  { value: "app", label: "Apps", group: "Apps", icon: Box },
+  { value: "deployment", key: "deployment", group: "apps", icon: Rocket },
+  { value: "app", key: "app", group: "apps", icon: Box },
   {
     value: "security_update",
-    label: "Security updates",
-    group: "Apps",
+    key: "securityUpdate",
+    group: "apps",
     hint: "vulnerabilities cve",
     icon: ShieldAlert,
   },
-  { value: "project", label: "Projects", group: "Apps", icon: Boxes },
-  { value: "domain", label: "Domains", group: "Apps", icon: Globe },
+  { value: "project", key: "project", group: "apps", icon: Boxes },
+  { value: "domain", key: "domain", group: "apps", icon: Globe },
   {
     value: "env",
-    label: "Variables",
-    group: "Apps",
+    key: "env",
+    group: "apps",
     hint: "env",
     icon: KeyRound,
   },
-  { value: "database", label: "Databases", group: "Data", icon: Database },
-  { value: "backup", label: "Backups", group: "Data", icon: Archive },
+  { value: "database", key: "database", group: "data", icon: Database },
+  { value: "backup", key: "backup", group: "data", icon: Archive },
   {
     value: "s3",
-    label: "Backup destinations",
-    group: "Data",
+    key: "s3",
+    group: "data",
     hint: "S3",
     icon: HardDrive,
   },
-  { value: "cron", label: "Cron jobs", group: "Data", icon: Timer },
-  { value: "member", label: "Members & roles", group: "Team", icon: Users },
+  { value: "cron", key: "cron", group: "data", icon: Timer },
+  { value: "member", key: "member", group: "team", icon: Users },
   {
     value: "security",
-    label: "Tokens & 2FA",
-    group: "Team",
+    key: "security",
+    group: "team",
     hint: "passkeys",
     icon: ShieldCheck,
   },
-  { value: "server", label: "Servers", group: "Platform", icon: Server },
+  { value: "server", key: "server", group: "platform", icon: Server },
   {
     value: "integration",
-    label: "Integrations",
-    group: "Platform",
+    key: "integration",
+    group: "platform",
     hint: "git registries",
     icon: Plug,
   },
   {
     value: "instance",
-    label: "Instance settings",
-    group: "Platform",
+    key: "instance",
+    group: "platform",
     icon: Settings,
   },
-  { value: "cleanup", label: "Docker cleanup", group: "Platform", icon: Brush },
-  { value: "monitoring", label: "Monitoring", group: "Platform", icon: Gauge },
-  { value: "mcp", label: "MCP access", group: "Platform", icon: Bot },
+  { value: "cleanup", key: "cleanup", group: "platform", icon: Brush },
+  { value: "monitoring", key: "monitoring", group: "platform", icon: Gauge },
+  { value: "mcp", key: "mcp", group: "platform", icon: Bot },
 ];
 
 export const ACTIVITY_ICON: Record<string, LucideIcon> = Object.fromEntries(

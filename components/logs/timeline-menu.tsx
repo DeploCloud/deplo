@@ -4,6 +4,7 @@ import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 
 import * as React from "react";
 import { Check, Clock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Popover,
   PopoverContent,
@@ -24,11 +25,21 @@ const MINUTES_PER_DAY = 60 * 24;
 const WEEK_MINUTES = 7 * MINUTES_PER_DAY;
 
 const BASE_RANGES = [
-  { minutes: 30, label: "Last 30 minutes" },
-  { minutes: 60, label: "Last hour" },
-  { minutes: MINUTES_PER_DAY, label: "Last day" },
-  { minutes: WEEK_MINUTES, label: "Last 7 days" },
+  { minutes: 30 },
+  { minutes: 60 },
+  { minutes: MINUTES_PER_DAY },
+  { minutes: WEEK_MINUTES },
 ];
+
+function rangeLabel(
+  t: ReturnType<typeof useTranslations<"monitoring.logs.timeline">>,
+  minutes: number,
+): string {
+  if (minutes === 30) return t("last30Minutes");
+  if (minutes === 60) return t("lastHour");
+  if (minutes === MINUTES_PER_DAY) return t("lastDay");
+  return t("lastDays", { count: minutes / MINUTES_PER_DAY });
+}
 
 export function defaultTimeline(maxDays: number): LogTimeline {
   const ranges = rangesFor(maxDays).filter((r) => r.minutes <= WEEK_MINUTES);
@@ -39,16 +50,14 @@ export function defaultTimeline(maxDays: number): LogTimeline {
   };
 }
 
-export function rangesFor(
-  maxDays: number,
-): { minutes: number; label: string }[] {
+export function rangesFor(maxDays: number): { minutes: number }[] {
   const capped = BASE_RANGES.filter(
     (r) => r.minutes <= maxDays * MINUTES_PER_DAY,
   );
   const ranges = capped.length > 0 ? capped : [BASE_RANGES[0]!];
   const ceiling = maxDays * MINUTES_PER_DAY;
   if (maxDays > 1 && !ranges.some((r) => r.minutes === ceiling)) {
-    ranges.push({ minutes: ceiling, label: `Last ${maxDays} days` });
+    ranges.push({ minutes: ceiling });
   }
   return ranges;
 }
@@ -85,6 +94,7 @@ export function TimelineMenu({
   disabled?: boolean;
   disabledReason?: string;
 }) {
+  const t = useTranslations("monitoring.logs.timeline");
   const ranges = rangesFor(maxDays);
   const current =
     ranges.find((r) => r.minutes === value.sinceMinutes) ?? ranges[0]!;
@@ -93,7 +103,7 @@ export function TimelineMenu({
     <button
       type="button"
       disabled={disabled}
-      aria-label="Time range"
+      aria-label={t("range")}
       className={cn(
         "flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-transparent bg-field px-3 text-sm transition-colors",
         "focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:ring-offset-background focus:outline-none",
@@ -102,18 +112,13 @@ export function TimelineMenu({
       )}
     >
       <Clock className="size-3.5 shrink-0" />
-      <span className="truncate">{current.label}</span>
+      <span className="truncate">{rangeLabel(t, current.minutes)}</span>
     </button>
   );
 
   if (disabled) {
     return (
-      <SimpleTooltip
-        content={
-          disabledReason ??
-          "Filtering logs by time range comes with this server's next update, which Deplo installs on its own"
-        }
-      >
+      <SimpleTooltip content={disabledReason ?? t("needsUpdate")}>
         <span className="inline-flex">{trigger}</span>
       </SimpleTooltip>
     );
@@ -137,7 +142,7 @@ export function TimelineMenu({
               <span className="flex size-4 shrink-0 items-center justify-center">
                 {on && <Check className="size-3.5" />}
               </span>
-              {range.label}
+              {rangeLabel(t, range.minutes)}
             </button>
           );
         })}
@@ -145,18 +150,18 @@ export function TimelineMenu({
         <div className="-mx-1 my-1 h-px bg-border" />
 
         <div className="flex items-center justify-between gap-2 px-2.5 py-2 text-sm">
-          <span>Show timestamps</span>
+          <span>{t("showTimestamps")}</span>
           <Switch
             checked={value.timestamps}
             onCheckedChange={(timestamps) => onChange({ ...value, timestamps })}
-            aria-label="Show timestamps"
+            aria-label={t("showTimestamps")}
           />
         </div>
 
         {value.timestamps && (
           <div className="flex items-center justify-between gap-2 px-2.5 pb-1.5 text-sm">
-            <span className="text-muted-foreground">Format</span>
-            <SlidingButtonGroup aria-label="Timestamp format">
+            <span className="text-muted-foreground">{t("format")}</span>
+            <SlidingButtonGroup aria-label={t("formatLabel")}>
               {(["absolute", "relative"] as const).map((format) => (
                 <button
                   key={format}
@@ -170,7 +175,7 @@ export function TimelineMenu({
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {format}
+                  {t(format)}
                 </button>
               ))}
             </SlidingButtonGroup>

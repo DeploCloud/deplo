@@ -13,6 +13,7 @@ import {
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Dialog,
@@ -77,32 +78,32 @@ const VERDICT_META: Record<
   ReadinessVerdict,
   {
     icon: React.ComponentType<{ className?: string }>;
-    label: string;
+    key: "ready" | "degraded" | "notReady" | "provisioning";
     box: string;
     tone: string;
   }
 > = {
   ready: {
     icon: CircleCheck,
-    label: "Ready to deploy",
+    key: "ready",
     box: "border-[var(--success)]/30 bg-[var(--success)]/10",
     tone: "text-[var(--success)]",
   },
   degraded: {
     icon: TriangleAlert,
-    label: "Deployable, with warnings",
+    key: "degraded",
     box: "border-[var(--warning)]/30 bg-[var(--warning)]/10",
     tone: "text-[var(--warning)]",
   },
   not_ready: {
     icon: CircleX,
-    label: "Not ready to deploy",
+    key: "notReady",
     box: "border-destructive/30 bg-destructive-wash-strong",
     tone: "text-destructive",
   },
   provisioning: {
     icon: Hourglass,
-    label: "Still provisioning",
+    key: "provisioning",
     box: "border-border bg-surface",
     tone: "text-muted-foreground",
   },
@@ -120,32 +121,27 @@ const SEVERITY_META: Record<
 };
 
 const COUNTS: readonly {
-  severity: ReadinessSeverity;
-  label: string;
+  severity: Exclude<ReadinessSeverity, "info">;
   icon: React.ComponentType<{ className?: string }>;
   tone: string;
 }[] = [
   {
     severity: "fail",
-    label: "failed",
     icon: CircleX,
     tone: "text-destructive",
   },
   {
     severity: "warn",
-    label: "warnings",
     icon: TriangleAlert,
     tone: "text-[var(--warning)]",
   },
   {
     severity: "skip",
-    label: "skipped",
     icon: CircleHelp,
     tone: "text-muted-foreground",
   },
   {
     severity: "pass",
-    label: "passed",
     icon: CircleCheck,
     tone: "text-[var(--success)]",
   },
@@ -159,24 +155,6 @@ const GROUP_ORDER: readonly ReadinessGroup[] = [
   "build",
   "config",
 ];
-
-const GROUP_LABELS: Record<ReadinessGroup, string> = {
-  agent: "Agent",
-  docker: "Docker",
-  routing: "Routing",
-  capacity: "Host capacity",
-  build: "Build methods",
-  config: "Deplo configuration",
-};
-
-const GROUP_INFO: Partial<Record<ReadinessGroup, string>> = {
-  routing:
-    'Deplo looks for a running container whose image or name contains "traefik", and bind-tests ports 80 and 443 on the host. It cannot tell whether that container is the one it installed.',
-  capacity:
-    "Measured on the host's root filesystem - the one the server agent runs from. If Docker's images live on a separate volume, this does not describe it.",
-  build:
-    "Supported means this server's agent knows how to run the build method. The images and binaries it needs are fetched on the first build that uses it - Deplo cannot check from here that they are already on the host.",
-};
 
 const GROUP_DOCS: Partial<Record<ReadinessGroup, DocsTopic>> = {
   routing: "servers.requirements",
@@ -195,6 +173,8 @@ export function ServerReadinessDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("servers.readiness");
+  const tc = useTranslations("common");
   const runId = React.useRef(0);
   const [loading, setLoading] = React.useState(false);
   const [report, setReport] = React.useState<ReadinessReportRow | null>(null);
@@ -239,11 +219,12 @@ export function ServerReadinessDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ListChecks className="size-4" />
-            Deploy readiness for {serverName}
+            {t("title", { serverName })}
           </DialogTitle>
           <DialogDescription>
-            What this server can actually do, asked live.{" "}
-            <strong>Nothing is stored</strong> - re-run it whenever you like.{" "}
+            {t.rich("description", {
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="servers.readiness" />
           </DialogDescription>
         </DialogHeader>
@@ -255,7 +236,7 @@ export function ServerReadinessDialog({
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Checking {serverName}…
+              {t("checkingServer", { serverName })}
             </div>
           ) : null}
 
@@ -277,7 +258,7 @@ export function ServerReadinessDialog({
                 />
                 <div className="min-w-0">
                   <p className={cn("text-sm font-medium", verdict.tone)}>
-                    {verdict.label}
+                    {t(`verdicts.${verdict.key}`)}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {report.summary}
@@ -286,7 +267,7 @@ export function ServerReadinessDialog({
               </div>
 
               <div className="flex items-center gap-3">
-                {COUNTS.map(({ severity, label, icon: Icon, tone }) => {
+                {COUNTS.map(({ severity, icon: Icon, tone }) => {
                   const n = report.checks.filter(
                     (c) => c.severity === severity,
                   ).length;
@@ -300,7 +281,7 @@ export function ServerReadinessDialog({
                       )}
                     >
                       <Icon className="size-3.5" aria-hidden />
-                      {n} {label}
+                      {t(`counts.${severity}`, { count: n })}
                     </span>
                   );
                 })}
@@ -310,12 +291,15 @@ export function ServerReadinessDialog({
                 {GROUP_ORDER.map((g) => {
                   const rows = report.checks.filter((c) => c.group === g);
                   if (rows.length === 0) return null;
-                  const info = GROUP_INFO[g];
+                  const info =
+                    g === "routing" || g === "capacity" || g === "build"
+                      ? t(`groupInfo.${g}`)
+                      : null;
                   return (
                     <div key={g} className="space-y-1.5">
                       <div className="flex items-center gap-1.5">
                         <h4 className="text-xs font-medium text-muted-foreground">
-                          {GROUP_LABELS[g]}
+                          {t(`groups.${g}`)}
                         </h4>
                         {info ? (
                           <InfoTip content={info} docs={GROUP_DOCS[g]} />
@@ -361,9 +345,9 @@ export function ServerReadinessDialog({
         <DialogFooter>
           <Button variant="outline" onClick={() => run()} disabled={loading}>
             <RefreshCw className={loading ? "size-4 animate-spin" : "size-4"} />
-            {loading ? "Checking…" : "Run again"}
+            {loading ? t("checking") : t("runAgain")}
           </Button>
-          <Button onClick={() => onOpenChange(false)}>Done</Button>
+          <Button onClick={() => onOpenChange(false)}>{tc("done")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

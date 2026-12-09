@@ -15,11 +15,13 @@ import integrations from "./integrations.json";
 import mcp from "./mcp.json";
 import members from "./members.json";
 import migrations from "./migrations.json";
+import monitoring from "./monitoring.json";
 import newApp from "./new-app.json";
 import overview from "./overview.json";
 import permissions from "./permissions.json";
 import platform from "./platform.json";
 import security from "./security.json";
+import servers from "./servers.json";
 import settings from "./settings.json";
 import shared from "./shared.json";
 import shell from "./shell.json";
@@ -45,11 +47,13 @@ const messages = {
   mcp,
   members,
   migrations,
+  monitoring,
   newApp,
   overview,
   permissions,
   platform,
   security,
+  servers,
   settings,
   shared,
   shell,

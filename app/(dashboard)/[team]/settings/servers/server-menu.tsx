@@ -3,6 +3,7 @@
 import Link from "@/components/ui/link";
 import { toast } from "sonner";
 import { Copy, MoreHorizontal, RefreshCw, Settings2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,8 @@ import type { ServerCardData } from "./server-card";
 
 /** A server's own menu on its card. */
 export function ServerMenu({ server }: { server: ServerCardData }) {
+  const t = useTranslations("servers.menu");
+  const tc = useTranslations("common");
   const { checkOne, isChecking } = useServerHealth();
   const href = `/settings/servers/${server.id}`;
 
@@ -28,7 +31,7 @@ export function ServerMenu({ server }: { server: ServerCardData }) {
     >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Server menu">
+          <Button variant="ghost" size="icon-sm" aria-label={t("label")}>
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -38,23 +41,23 @@ export function ServerMenu({ server }: { server: ServerCardData }) {
             disabled={isChecking(server.id)}
           >
             <RefreshCw className="size-4" />
-            Check status
+            {t("checkStatus")}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href={href} className="cursor-pointer">
               <Settings2 className="size-4" />
-              Manage
+              {t("manage")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>
               void navigator.clipboard
                 .writeText(server.ip)
-                .then(() => toast.success("Copied"))
+                .then(() => toast.success(tc("copied")))
             }
           >
             <Copy className="size-4" />
-            Copy address
+            {t("copyAddress")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

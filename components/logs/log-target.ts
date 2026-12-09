@@ -104,6 +104,8 @@ export function buildLogTree(
     projects: { id: string; name: string; color?: string | null }[];
     environments: { id: string; name: string; projectId: string }[];
     folders: TreeFolder[];
+    // The section name, from monitoring.logs.databases.
+    databases: string;
   },
 ): LogTreeRow[] {
   const projectIds = new Set(ctx.projects.map((p) => p.id));
@@ -214,7 +216,7 @@ export function buildLogTree(
         {
           key: "grp:section:databases",
           kind: "section",
-          name: "Databases",
+          name: ctx.databases,
           depth: 0,
           trail: "",
         },

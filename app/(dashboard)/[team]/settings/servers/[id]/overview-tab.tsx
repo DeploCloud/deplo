@@ -10,6 +10,7 @@ import {
   MemoryStick,
   RefreshCw,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -30,10 +31,6 @@ import { StatusDot } from "@/components/shared/status-badge";
 import { HostUnavailable } from "@/components/servers/host-unavailable";
 import { AgentUpdateStatus } from "@/components/servers/agent-update-status";
 import { DB_NAMES } from "@/components/storage/db-engines";
-import {
-  SERVER_ROLES,
-  type ServerRole,
-} from "@/components/servers/server-role-options";
 import { useRouter } from "@/lib/nav";
 import { cn, formatBytes } from "@/lib/utils";
 import type { ServerUsage } from "@/lib/types/server";
@@ -44,9 +41,6 @@ import { HostClock } from "./host-clock";
 import { useInstallCommand } from "./install-command";
 import type { Reading } from "./host-info";
 import type { HostReading, ServerSummary } from "./server-detail-tabs";
-
-export const roleTitle = (role: ServerRole) =>
-  SERVER_ROLES.find((r) => r.id === role)?.title ?? role;
 
 export function OverviewTab({
   server,
@@ -83,19 +77,20 @@ export function OverviewTab({
 }
 
 function WaitingForAgent({ server }: { server: ServerSummary }) {
+  const t = useTranslations("servers");
   const install = useInstallCommand(server);
   return (
     <Card>
       <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-sm font-medium">Waiting for the server agent</h2>
+          <h2 className="text-sm font-medium">{t("overview.waitingTitle")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Run the install command on the server to finish setting it up.
+            {t("overview.waitingDescription")}
           </p>
         </div>
         <Button onClick={install.reissue} disabled={install.pending}>
           <KeyRound className="size-4" />
-          Show install command
+          {t("actions.showInstall")}
         </Button>
       </CardContent>
       {install.dialog}
@@ -113,46 +108,49 @@ function UsageTiles({
   usage: ServerUsage | null;
   loading: boolean;
 }) {
+  const t = useTranslations("servers");
   const tiles = [
     {
       icon: Cpu,
-      label: "CPU",
+      label: t("usage.cpu"),
       value: usage ? `${Math.round(usage.cpu)}%` : "-",
-      of: usage ? `of ${usage.cores} core${usage.cores === 1 ? "" : "s"}` : "",
+      of: usage ? t("overview.ofCores", { count: usage.cores }) : "",
       percent: usage?.cpu ?? 0,
     },
     {
       icon: MemoryStick,
-      label: "Memory",
+      label: t("usage.memory"),
       value: usage ? formatBytes(usage.memUsed) : "-",
-      of: usage ? `of ${formatBytes(usage.memTotal)}` : "",
+      of: usage ? t("overview.of", { total: formatBytes(usage.memTotal) }) : "",
       percent: usage ? pct(usage.memUsed, usage.memTotal) : 0,
     },
     {
       icon: HardDrive,
-      label: "Disk",
+      label: t("usage.disk"),
       value: usage ? formatBytes(usage.diskUsed) : "-",
-      of: usage ? `of ${formatBytes(usage.diskTotal)}` : "",
+      of: usage
+        ? t("overview.of", { total: formatBytes(usage.diskTotal) })
+        : "",
       percent: usage ? pct(usage.diskUsed, usage.diskTotal) : 0,
     },
   ];
   return (
     <Card className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-      {tiles.map((t) => (
-        <div key={t.label} className="space-y-3 p-5">
+      {tiles.map((tile) => (
+        <div key={tile.label} className="space-y-3 p-5">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <t.icon className="size-3.5" />
-            {t.label}
+            <tile.icon className="size-3.5" />
+            {tile.label}
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-semibold tabular-nums">
-              <Bone loading={loading}>{t.value}</Bone>
+              <Bone loading={loading}>{tile.value}</Bone>
             </span>
-            <span className="text-xs text-muted-foreground">{t.of}</span>
+            <span className="text-xs text-muted-foreground">{tile.of}</span>
           </div>
           <Progress
-            value={usage ? Math.max(t.percent, 1) : 0}
-            aria-label={t.label}
+            value={usage ? Math.max(tile.percent, 1) : 0}
+            aria-label={tile.label}
             className="h-1.5"
           />
         </div>
@@ -161,9 +159,12 @@ function UsageTiles({
   );
 }
 
-function kindLabel(w: ServerWorkload) {
-  if (w.kind === "app") return "App";
-  return DB_NAMES[w.engine as DatabaseType] ?? "Database";
+function kindLabel(
+  t: ReturnType<typeof useTranslations<"servers.overview">>,
+  w: ServerWorkload,
+) {
+  if (w.kind === "app") return t("kindApp");
+  return DB_NAMES[w.engine as DatabaseType] ?? t("kindDatabase");
 }
 
 /** Running first, heaviest first: what a look at a busy server is for. */
@@ -189,24 +190,24 @@ function RunsHere({
   const apps = workloads.filter((w) => w.kind === "app").length;
   const databases = workloads.length - apps;
   const teams = new Set(workloads.map((w) => w.teamSlug)).size;
-  const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  const t = useTranslations("servers.overview");
 
   return (
     <Card className="flex h-full flex-col">
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 pb-3">
         <div className="min-w-0">
-          <CardTitle className="text-base">Runs here</CardTitle>
+          <CardTitle className="text-base">{t("runsHere")}</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
             <Bone loading={loading}>
               {workloads.length === 0
-                ? "Nothing yet"
-                : `${plural(apps, "app")} and ${plural(databases, "database")} from ${plural(teams, "team")}`}
+                ? t("nothingYet")
+                : t("summary", { apps, databases, teams })}
             </Bone>
           </p>
         </div>
         {workloads.length > 0 && (
           <Button variant="ghost" size="sm" onClick={onSeeAll}>
-            See all
+            {t("seeAll")}
             <ArrowRight className="size-4" />
           </Button>
         )}
@@ -229,7 +230,7 @@ function RunsHere({
         </div>
       ) : workloads.length === 0 ? (
         <p className="flex flex-1 items-center justify-center border-t border-border p-6 text-center text-sm text-muted-foreground">
-          Apps and databases placed on this server show up here.
+          {t("empty")}
         </p>
       ) : (
         <div className="flex-1 divide-y divide-border border-t border-border">
@@ -243,13 +244,14 @@ function RunsHere({
 }
 
 function WorkloadRow({ w }: { w: ServerWorkload }) {
+  const t = useTranslations("servers.overview");
   const body = (
     <>
       <AppLogo logo={w.logo} tone={w.logoTone} size={20} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{w.name}</div>
         <div className="mt-1 truncate text-xs text-muted-foreground">
-          {w.teamName} · {kindLabel(w)}
+          {w.teamName} · {kindLabel(t, w)}
         </div>
       </div>
       <span className="w-14 text-right text-xs text-muted-foreground tabular-nums max-sm:hidden">
@@ -287,8 +289,11 @@ function Fact({
 }
 
 function AgentFact({ server }: { server: ServerSummary }) {
+  const t = useTranslations("servers");
+  const ta = useTranslations("servers.agent");
   const badge = server.agentVersion
     ? agentBadge(
+        ta,
         server.agentVersion,
         server.expectedAgentVersion,
         server.agentReach,
@@ -305,7 +310,7 @@ function AgentFact({ server }: { server: ServerSummary }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span className="font-mono">v{server.agentVersion}</span>
-      <span className="text-[var(--success)]">Up to date</span>
+      <span className="text-[var(--success)]">{t("overview.upToDate")}</span>
     </span>
   );
 }
@@ -331,6 +336,8 @@ function Details({
   host: HostReading;
   loading: boolean;
 }) {
+  const t = useTranslations("servers");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [more, setMore] = React.useState(false);
   const info = host.reading?.info ?? null;
@@ -339,34 +346,37 @@ function Details({
   return (
     <Card className="flex h-full flex-col">
       <CardHeader className="pb-1">
-        <CardTitle className="text-base">Details</CardTitle>
+        <CardTitle className="text-base">{t("overview.details")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
         <dl className="divide-y divide-border">
-          <Fact label="What it's for">
-            <Bone loading={loading}>{roleTitle(server.role)}</Bone>
+          <Fact label={t("overview.role")}>
+            <Bone loading={loading}>{t(`roles.${server.role}.title`)}</Bone>
           </Fact>
-          <Fact label="Who can deploy">
+          <Fact label={t("overview.access")}>
             <Bone loading={loading}>{access}</Bone>
           </Fact>
-          <Fact label="Server agent">
+          <Fact label={t("overview.agent")}>
             <Bone box loading={loading}>
               <AgentFact server={server} />
             </Bone>
           </Fact>
           {!host.error && (
             <>
-              <Fact label="System">
+              <Fact label={t("overview.system")}>
                 <Bone loading={!reading}>{info?.osPretty || "-"}</Bone>
               </Fact>
-              <Fact label="Processor">
+              <Fact label={t("overview.processor")}>
                 <Bone loading={!reading}>
                   {info
-                    ? `${info.cpuCores} core${info.cpuCores === 1 ? "" : "s"} · ${info.arch || "-"}`
+                    ? t("overview.processorValue", {
+                        count: info.cpuCores,
+                        arch: info.arch || "-",
+                      })
                     : "8 cores · x86_64"}
                 </Bone>
               </Fact>
-              <Fact label="Uptime">
+              <Fact label={t("overview.uptime")}>
                 <Bone loading={!reading}>
                   {info ? formatUptime(info.uptimeSec) : "1d 4h"}
                 </Bone>
@@ -375,7 +385,10 @@ function Details({
           )}
         </dl>
         {host.error && (
-          <HostUnavailable what="Host details" reason={host.error} />
+          <HostUnavailable
+            title={t("overview.hostUnavailable")}
+            reason={host.error}
+          />
         )}
         {!loading && (
           <div className="mt-2 empty:hidden">
@@ -396,7 +409,7 @@ function Details({
               onClick={() => setMore(true)}
             >
               <Info className="size-4" />
-              More details
+              {t("overview.moreDetails")}
             </Button>
           )}
           {host.error && (
@@ -410,7 +423,7 @@ function Details({
               <RefreshCw
                 className={cn("size-4", host.loading && "animate-spin")}
               />
-              Try again
+              {tc("tryAgain")}
             </Button>
           )}
         </div>
@@ -442,39 +455,49 @@ function MachineDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("servers");
+  const tc = useTranslations("common");
   const { info } = reading;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>About {name}</DialogTitle>
+          <DialogTitle>{t("overview.machine.title", { name })}</DialogTitle>
           <DialogDescription>
-            What this machine is running, read from the server just now.
+            {t("overview.machine.description")}
           </DialogDescription>
         </DialogHeader>
         <dl className="divide-y divide-border">
-          <Fact label="Processor">{info.cpuModel || "-"}</Fact>
-          <Fact label="Cores">
+          <Fact label={t("overview.processor")}>{info.cpuModel || "-"}</Fact>
+          <Fact label={t("overview.machine.cores")}>
             {info.cpuThreads > 0
-              ? `${info.cpuCores} cores, ${info.cpuThreads} threads`
-              : `${info.cpuCores} cores`}
+              ? t("overview.machine.coresThreads", {
+                  cores: info.cpuCores,
+                  threads: info.cpuThreads,
+                })
+              : t("overview.machine.coresOnly", { cores: info.cpuCores })}
           </Fact>
-          <Fact label="Memory">{formatBytes(info.memTotalBytes)}</Fact>
-          <Fact label="Disk">
-            {`${formatBytes(info.diskUsedBytes)} of ${formatBytes(info.diskTotalBytes)} used`}
+          <Fact label={t("overview.machine.memory")}>
+            {formatBytes(info.memTotalBytes)}
           </Fact>
-          <Fact label="Kernel">
+          <Fact label={t("overview.machine.disk")}>
+            {t("overview.machine.diskUsed", {
+              used: formatBytes(info.diskUsedBytes),
+              total: formatBytes(info.diskTotalBytes),
+            })}
+          </Fact>
+          <Fact label={t("overview.machine.kernel")}>
             <span className="font-mono">{info.kernel || "-"}</span>
           </Fact>
-          <Fact label="Docker">
+          <Fact label={t("overview.machine.docker")}>
             <span className="font-mono">{info.dockerVersion || "-"}</span>
           </Fact>
           <Fact
             label={
               <span className="flex items-center gap-1">
-                Docker data
+                {t("overview.machine.dockerData")}
                 <InfoTip
-                  content="Where images and volumes are stored. On a server with a separate data disk this is not the main filesystem."
+                  content={t("overview.machine.dockerDataTip")}
                   docs="servers.advanced"
                 />
               </span>
@@ -482,7 +505,7 @@ function MachineDialog({
           >
             <span className="font-mono">{info.dockerRootDir || "-"}</span>
           </Fact>
-          <Fact label="Clock">
+          <Fact label={t("overview.machine.clock")}>
             <HostClock reading={reading} />
           </Fact>
         </dl>
@@ -495,9 +518,9 @@ function MachineDialog({
             <RefreshCw
               className={cn("size-4", host.loading && "animate-spin")}
             />
-            Refresh
+            {t("list.refresh")}
           </Button>
-          <Button onClick={() => onOpenChange(false)}>Done</Button>
+          <Button onClick={() => onOpenChange(false)}>{tc("done")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

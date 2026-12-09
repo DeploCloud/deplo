@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Brush, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
@@ -15,6 +16,8 @@ export function CleanupNowButton({
   serverId: string;
   serverName: string;
 }) {
+  const t = useTranslations("monitoring.cleanup");
+  const ts = useTranslations("servers.actions");
   const [pending, start] = React.useTransition();
 
   function run() {
@@ -33,14 +36,12 @@ export function CleanupNowButton({
         toast.error(res.error);
         return;
       }
-      toast.success(
-        `Cleaning up ${serverName} in the background. Activity shows what it freed.`,
-      );
+      toast.success(ts("cleanupStarted", { name: serverName }));
     });
   }
 
   return (
-    <SimpleTooltip content="Deplo does this every night and when the disk fills up. It removes every unused image and build cache on this server, Deplo's or not.">
+    <SimpleTooltip content={t("tip")}>
       <button
         type="button"
         onClick={run}
@@ -52,7 +53,7 @@ export function CleanupNowButton({
         ) : (
           <Brush className="size-3" />
         )}
-        Clean up
+        {t("button")}
       </button>
     </SimpleTooltip>
   );

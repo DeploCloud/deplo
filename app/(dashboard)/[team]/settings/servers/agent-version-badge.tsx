@@ -1,6 +1,7 @@
 "use client";
 
 import { Package } from "lucide-react";
+import { useTranslations, type createTranslator } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -12,6 +13,11 @@ import {
   agentUsable,
   type AgentReach,
 } from "@/lib/version";
+import type { Messages } from "@/lib/i18n/catalog";
+
+type AgentWords = ReturnType<
+  typeof createTranslator<Messages, "servers.agent">
+>;
 
 type AgentBadge = {
   label: string;
@@ -21,6 +27,7 @@ type AgentBadge = {
 
 /** What a server's agent badge says, by what can bring the server up to date (ADR-0041). */
 export function agentBadge(
+  t: AgentWords,
   version: string,
   expected: string | undefined,
   reach: AgentReach,
@@ -30,19 +37,17 @@ export function agentBadge(
   const stuck = stuckAgentMessage(reach);
   if (!agentUsable(version, min))
     return {
-      label: "Agent too old",
+      label: t("tooOld"),
       variant: "destructive",
       tip: stuck ?? AGENT_TOO_OLD_MESSAGE,
     };
   if (expected && agentUpdateAvailable(version, expected))
     return {
-      label: `agent v${version}`,
+      label: t("version", { version }),
       variant: "warning",
-      tip:
-        stuck ??
-        `This Deplo runs agent v${expected}. Deplo updates this server on its own.`,
+      tip: stuck ?? t("updateTip", { expected }),
     };
-  return { label: `agent v${version}`, variant: "muted", tip: stuck };
+  return { label: t("version", { version }), variant: "muted", tip: stuck };
 }
 
 export function AgentVersionBadge({
@@ -54,18 +59,19 @@ export function AgentVersionBadge({
   expected?: string;
   reach: AgentReach;
 }) {
+  const t = useTranslations("servers.agent");
   if (!version) {
     return (
-      <SimpleTooltip content="No agent version reported yet.">
+      <SimpleTooltip content={t("noVersion")}>
         <Badge variant="muted">
           <Package className="size-3" />
-          agent -
+          {t("unknown")}
         </Badge>
       </SimpleTooltip>
     );
   }
 
-  const badge = agentBadge(version, expected, reach);
+  const badge = agentBadge(t, version, expected, reach);
   const chip = (
     <Badge variant={badge.variant}>
       <Package className="size-3" />

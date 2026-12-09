@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import {
   activityCountsByActor,
   activityCountsByType,
@@ -63,6 +64,7 @@ export async function ScopedActivity({
   appLinks?: AppLinks;
   databaseLinks?: DatabaseLinks;
 }) {
+  const t = await getTranslations("monitoring.activity");
   const params = parseActivityParams(searchParams);
   const pinnedActor = scope.kind === "actor";
   const filter = scopedActivityFilter(params, scope);
@@ -106,7 +108,7 @@ export async function ScopedActivity({
         byActor,
       )}
       typeCounts={zeroed(
-        ACTIVITY_TYPES.map((t) => t.value),
+        ACTIVITY_TYPES.map((type) => type.value),
         byType,
       )}
       layout={layout}
@@ -124,21 +126,20 @@ export async function ScopedActivity({
             narrowed ? <ScopedActivityNoMatchArt /> : <ScopedActivityNoneArt />
           }
           docs="team.activity"
-          title={narrowed ? "No matching activity" : "No activity yet"}
-          description={
-            narrowed
-              ? "No one did any of that in this window. Widen the filters to see more."
-              : emptyDescription
-          }
+          title={narrowed ? t("noMatchTitle") : t("noneTitle")}
+          description={narrowed ? t("noMatch") : emptyDescription}
         />
       </>
     );
 
-  const events: SummaryCount[] = typeCounts.map((c) => ({
-    value: c.type,
-    label: ACTIVITY_TYPES.find((t) => t.value === c.type)?.label ?? c.type,
-    count: c.count,
-  }));
+  const events: SummaryCount[] = typeCounts.map((c) => {
+    const type = ACTIVITY_TYPES.find((x) => x.value === c.type);
+    return {
+      value: c.type,
+      label: type ? t(`types.${type.key}`) : c.type,
+      count: c.count,
+    };
+  });
   const people: SummaryCount[] = actorCounts.map((c) => ({
     value: c.actorUserId,
     label: actorById.get(c.actorUserId)?.label ?? c.actorUserId,
@@ -148,7 +149,7 @@ export async function ScopedActivity({
   const summary = (className: string) => (
     <ActivitySummary
       className={className}
-      label={activityCountWindowLabel(params)}
+      label={activityCountWindowLabel(t, params)}
       params={params}
       base={base}
       events={events}

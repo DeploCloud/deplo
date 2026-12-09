@@ -7,6 +7,7 @@ import {
   Server as ServerIcon,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,11 +63,14 @@ export function ServerStatus({ server }: { server: ServerCardData }) {
 }
 
 /** The card's badges, problems first: on one row, whatever does not fit folds into +N. */
-function serverBadgeItems(server: ServerCardData): RowItem[] {
+function useServerBadgeItems(server: ServerCardData): RowItem[] {
+  const t = useTranslations("servers");
+  const ta = useTranslations("servers.agent");
+  const tr = useTranslations("shared.serverRole");
   const agentUrgent =
     server.agentVersion !== null &&
-    agentBadge(server.agentVersion, server.expected, server.reach).variant !==
-      "muted";
+    agentBadge(ta, server.agentVersion, server.expected, server.reach)
+      .variant !== "muted";
   const items: (RowItem & { urgent?: boolean })[] = [];
   const agent = {
     key: "agent",
@@ -83,12 +87,9 @@ function serverBadgeItems(server: ServerCardData): RowItem[] {
     items.push({
       key: "host",
       node: (
-        <Badge
-          className="gap-1"
-          title="This server also runs Deplo itself. Removing it takes Deplo down."
-        >
+        <Badge className="gap-1" title={t("card.hostTitle")}>
           <DeploMark size={12} className="text-current" />
-          Deplo host
+          {tr("host")}
         </Badge>
       ),
     });
@@ -96,7 +97,7 @@ function serverBadgeItems(server: ServerCardData): RowItem[] {
   items.push({
     key: "access",
     node: (
-      <Badge variant="muted" title="Which teams can deploy to this server">
+      <Badge variant="muted" title={t("card.accessTitle")}>
         {server.accessLabel}
       </Badge>
     ),
@@ -118,6 +119,7 @@ function StatusLine({
   server: ServerCardData;
   notes: Note[];
 }) {
+  const t = useTranslations("servers");
   const { health } = useServerHealth();
   const h = health(server.id) ?? server.health;
   const note = notes.find((n) => n.error) ?? notes[0];
@@ -135,12 +137,12 @@ function StatusLine({
     );
   const line =
     h.status === "provisioning"
-      ? "Not installed yet"
+      ? t("card.notInstalled")
       : h.status === "offline" && h.lastReachedAt
-        ? `Last answered ${timeAgo(h.lastReachedAt)}`
+        ? t("card.lastAnswered", { ago: timeAgo(h.lastReachedAt) })
         : h.checkedAt
-          ? `Checked ${timeAgo(h.checkedAt)}`
-          : "Not checked yet";
+          ? t("health.checked", { ago: timeAgo(h.checkedAt) })
+          : t("card.notChecked");
   return (
     <p
       className="truncate text-xs text-muted-foreground"
@@ -162,6 +164,7 @@ export function ServerCard({
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
 }) {
+  const t = useTranslations("servers.card");
   const href = `/settings/servers/${server.id}`;
 
   const actions = (
@@ -179,7 +182,7 @@ export function ServerCard({
   const overlayLink = (
     <Link
       href={href}
-      aria-label={`Manage ${server.name}`}
+      aria-label={t("manage", { name: server.name })}
       tabIndex={dragActive ? -1 : undefined}
       aria-hidden={dragActive || undefined}
       className={cn(
@@ -216,10 +219,10 @@ export function ServerCard({
         {server.ip ? (
           <span className="font-mono">{server.ip}</span>
         ) : server.connectedFrom ? (
-          <>
-            Connected from{" "}
-            <span className="font-mono">{server.connectedFrom}</span>
-          </>
+          t.rich("connectedFrom", {
+            address: server.connectedFrom,
+            mono: (c) => <span className="font-mono">{c}</span>,
+          })
         ) : null}
       </p>
     </div>
@@ -228,16 +231,16 @@ export function ServerCard({
   const notes = (
     [
       server.uninstallPending && {
-        text: "Deplo is removing its server agent from this machine.",
+        text: t("removing"),
         error: false,
       },
       server.uninstallError && {
-        text: `Deplo could not remove its agent: ${server.uninstallError}`,
+        text: t("removeFailed", { error: server.uninstallError }),
         error: true,
       },
     ] as (Note | false | null | undefined | "")[]
   ).filter((n): n is Note => Boolean(n));
-  const badges = serverBadgeItems(server);
+  const badges = useServerBadgeItems(server);
 
   const card =
     view === "list" ? (
@@ -277,6 +280,7 @@ export function ServerCard({
 
 /** One server card while the Servers page loads, on the card's own frame. */
 export function ServerCardSkeleton() {
+  const t = useTranslations("servers.teamAccess");
   return (
     <Card className="group relative flex flex-col gap-4 p-5">
       <div className="flex flex-1 flex-col gap-4">
@@ -310,7 +314,7 @@ export function ServerCardSkeleton() {
               <ServerUseBadge use="everything" />
             </Bone>
             <Bone box>
-              <Badge variant="muted">All teams</Badge>
+              <Badge variant="muted">{t("allTeams")}</Badge>
             </Bone>
             <Bone box>
               <AgentVersionBadge
