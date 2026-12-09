@@ -294,6 +294,15 @@ export async function mapLimit<T>(
   );
 }
 
+/** Rejects once `ms` pass without `p` settling; `p` itself keeps running. */
+export function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms);
+  });
+  return Promise.race([p.finally(() => clearTimeout(timer)), timeout]);
+}
+
 // 32 letters, masked not moduloed: 256 is a whole number of alphabets, so no
 // character comes up more often than another.
 export function shortId(length = 8): string {

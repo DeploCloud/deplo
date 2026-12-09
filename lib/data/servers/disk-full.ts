@@ -12,6 +12,7 @@ import { loadAppGraph } from "../app-graph-load";
 import { appOwnVolumeNames } from "../project-backup-descriptor";
 import { recordActivity } from "../activity";
 import { nowIso } from "../../ids";
+import { withDeadline } from "../../utils";
 
 // A disk past 90% used, whatever filled it, is said on its server's row and page and once in Activity.
 export const DISK_FULL_PCT = 90;
@@ -24,35 +25,44 @@ interface Holder {
   teamId: string;
 }
 
-/** What the volumes hold together on that server; 0 when it cannot say. */
-async function volumeBytes(serverId: string, names: string[]): Promise<number> {
-  const conn = await connectAgent(serverId);
-  try {
-    const hello = await conn.hello();
-    if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return 0;
-    return (await conn.volumeSizes(names)).bytes;
-  } finally {
-    conn.close();
-  }
+// The servers page waits on this, so a server agent slow to answer costs at most this.
+let biggestDeadlineMs = 3_000;
+
+export function __setBiggestDeadlineForTest(ms: number): void {
+  biggestDeadlineMs = ms;
 }
 
-/** What takes a server's disk, biggest first: its Apps' volumes. */
+/** What takes a server's disk, biggest first: its Apps' volumes, asked over one connection. */
 async function biggestOn(serverId: string): Promise<Holder[]> {
-  const out: Holder[] = [];
-  const db = getDb();
-  const running = await db
+  const running = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
     .where(eq(appsTable.serverId, serverId));
-  for (const { id } of running) {
-    const app = await loadAppGraph(id);
-    if (!app) continue;
-    const names = appOwnVolumeNames(app);
-    if (names.length === 0) continue;
-    const bytes = await volumeBytes(serverId, names).catch(() => 0);
-    if (bytes > 0) out.push({ name: app.name, bytes, teamId: app.teamId });
+  const apps = (
+    await Promise.all(running.map(({ id }) => loadAppGraph(id)))
+  ).flatMap((app) => {
+    const names = app ? appOwnVolumeNames(app) : [];
+    return app && names.length > 0 ? [{ app, names }] : [];
+  });
+  if (apps.length === 0) return [];
+  const conn = await connectAgent(serverId);
+  try {
+    const hello = await conn.hello();
+    if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return [];
+    const sized = await Promise.all(
+      apps.map(async (a) => ({
+        name: a.app.name,
+        teamId: a.app.teamId,
+        bytes: await conn.volumeSizes(a.names).then(
+          (r) => r.bytes,
+          () => 0,
+        ),
+      })),
+    );
+    return sized.filter((h) => h.bytes > 0).sort((a, b) => b.bytes - a.bytes);
+  } finally {
+    conn.close();
   }
-  return out.sort((a, b) => b.bytes - a.bytes);
 }
 
 /** The sentence a full disk shows: how full, and the three biggest things on it. */
@@ -77,15 +87,18 @@ export async function diskWarnings(
   servers: { id: string; name: string }[],
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>();
-  for (const s of servers) {
-    const last = getMetricsHistory(s.id).at(-1);
-    if (!last || Date.now() - last.ts > 120_000) continue;
-    if (!(last.diskPct > DISK_FULL_PCT)) continue;
-    out.set(
-      s.id,
-      diskFullSentence(s.name, last.diskPct, await biggestOn(s.id)),
-    );
-  }
+  await Promise.all(
+    servers.map(async (s) => {
+      const last = getMetricsHistory(s.id).at(-1);
+      if (!last || Date.now() - last.ts > 120_000) return;
+      if (!(last.diskPct > DISK_FULL_PCT)) return;
+      const biggest = await withDeadline(
+        biggestOn(s.id),
+        biggestDeadlineMs,
+      ).catch(() => []);
+      out.set(s.id, diskFullSentence(s.name, last.diskPct, biggest));
+    }),
+  );
   return out;
 }
 
@@ -115,7 +128,7 @@ export async function noteDiskUse(
     .where(and(eq(serversTable.id, serverId), isNull(serversTable.diskFullAt)))
     .returning({ id: serversTable.id });
   if (claimed.length === 0) return;
-  const biggest = await biggestOn(serverId);
+  const biggest = await biggestOn(serverId).catch(() => []);
   const teamId = biggest[0]?.teamId ?? null;
   await recordActivity(
     "server",
