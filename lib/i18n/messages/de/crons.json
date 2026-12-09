@@ -23,7 +23,7 @@
     "lockedDescription": "Bitte einen Admin um die Berechtigung „{permission}“ für diese App."
   },
   "list": {
-    "description": "Jeder Job führt einen Befehl in diesem Container aus, nach eigenem Zeitplan und in eigener Zeitzone.",
+    "description": "Jeder Job führt einen Befehl nach eigenem Zeitplan und in eigener Zeitzone aus.",
     "inFlight": "Ein Lauf ist im Gange",
     "neverRun": "Nie gelaufen",
     "lastRun": "Letzter Lauf",
@@ -39,12 +39,12 @@
     "deleteTitle": "Cronjob löschen?",
     "deleteDescription": "{name} verschwindet samt Verlauf. Ein laufender Lauf wird gestoppt.",
     "offTitle": "Cronjobs sind aus",
-    "offDescription": "Schalte sie unter Einstellungen → Erweitert ein, um einen Befehl in diesem Container zu planen.",
+    "offDescription": "Schalte sie unter Einstellungen → Erweitert ein, um einen Befehl nach Zeitplan auszuführen.",
     "openAdvanced": "Erweiterte Einstellungen öffnen",
     "newJob": "Neuer Cronjob",
     "settings": "Cronjob-Einstellungen",
     "emptyTitle": "Noch keine Cronjobs",
-    "emptyDescription": "Plane einen Befehl, der in diesem Container läuft: ein nächtliches Aufräumen, eine Warteschlange, ein Bericht.",
+    "emptyDescription": "Plane einen Befehl: ein nächtliches Aufräumen, eine Warteschlange, ein Bericht.",
     "skeletonName": "Nächtliches Aufräumen",
     "skeletonSchedule": "Täglich, 03:00 Europe/Rome",
     "skeletonNext": "· nächster in 14 Stunden",
@@ -69,12 +69,12 @@
     "created": "Cronjob erstellt",
     "editTitle": "Cronjob bearbeiten",
     "newTitle": "Neuer Cronjob",
-    "description": "Läuft im Container, als dessen eigener Benutzer.",
+    "description": "Läuft in der laufenden App oder Datenbank, als deren eigener Benutzer.",
     "name": "Name",
     "nameInfo": "Wofür dieser Job da ist, in wenigen Worten.",
     "namePlaceholder": "Nächtliche Rechnungen",
-    "container": "Container",
-    "containerInfo": "In welchem Container des Stacks der Befehl läuft. Der Service, nicht der Containername: Ein erneutes Deployment benennt diese um.",
+    "container": "Dienst",
+    "containerInfo": "In welchem Dienst des Stacks der Befehl läuft.",
     "appsOwn": "Der der App",
     "appsOwnNamed": "Der der App ({service})",
     "timezone": "Zeitzone",
@@ -87,7 +87,7 @@
     "descriptionInfo": "Eine Notiz für den Nächsten, der diese Liste liest.",
     "descriptionPlaceholder": "Verschickt die Rechnungen von gestern",
     "shell": "Shell",
-    "shellInfo": "Ein Container ohne die gewählte Shell lässt den Lauf scheitern, statt still die andere zu nehmen: Sie unterscheiden sich bei pipefail und [[.",
+    "shellInfo": "Fehlt die gewählte Shell, scheitert der Lauf, statt still die andere zu nehmen: Sie unterscheiden sich bei pipefail und [[.",
     "overlap": "Wenn er noch läuft",
     "overlapInfo": "Was passiert, wenn der vorige Lauf noch nicht fertig ist.",
     "skip": "Diesen Lauf überspringen",
@@ -105,7 +105,7 @@
     "budget": "{attempts} Versuche zu {timeout, plural, one {{timeout} Minute} other {{timeout} Minuten}} können bis zu {hours, plural, one {# Stunde} other {# Stunden}} dauern.",
     "overBudget": "Senke den Timeout oder die Versuche, damit es in 24 passt.",
     "variables": "Variablen",
-    "variablesInfo": "Nur für diesen Job, zusätzlich zu denen des Containers. Werte lassen sich nur schreiben: ersetzen ja, wieder auslesen nie.",
+    "variablesInfo": "Nur für diesen Job, zusätzlich zu den bereits gesetzten. Werte lassen sich nur schreiben: ersetzen ja, wieder auslesen nie.",
     "unchanged": "Unverändert",
     "value": "Wert",
     "removeVariable": "Variable entfernen",
@@ -115,7 +115,7 @@
     "create": "Erstellen"
   },
   "settings": {
-    "description": "Führe nach Zeitplan einen Befehl im Container {kind, select, app {dieser App} other {dieser Datenbank}} aus, als dessen eigener Benutzer und ohne Sandbox.",
+    "description": "Führe nach Zeitplan einen Befehl in {kind, select, app {dieser App} other {dieser Datenbank}} aus, als deren eigener Benutzer und ohne Sandbox.",
     "kept": "{count, plural, one {# Job bleibt erhalten und läuft erst wieder, wenn das hier an ist.} other {# Jobs bleiben erhalten und laufen erst wieder, wenn das hier an ist.}}"
   }
 }

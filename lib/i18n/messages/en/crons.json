@@ -23,7 +23,7 @@
     "lockedDescription": "Ask an admin for the \"{permission}\" permission on this app."
   },
   "list": {
-    "description": "Every job runs a command inside this container, on its own schedule and in its own timezone.",
+    "description": "Every job runs a command on its own schedule and in its own timezone.",
     "inFlight": "A run is in flight",
     "neverRun": "Never run",
     "lastRun": "Last run",
@@ -39,12 +39,12 @@
     "deleteTitle": "Delete cron job?",
     "deleteDescription": "{name} goes with its run history. A run in flight is stopped.",
     "offTitle": "Cron jobs are off",
-    "offDescription": "Turn them on under Settings → Advanced to schedule a command inside this container.",
+    "offDescription": "Turn them on under Settings → Advanced to run a command on a schedule.",
     "openAdvanced": "Open Advanced settings",
     "newJob": "New cron job",
     "settings": "Cron job settings",
     "emptyTitle": "No cron jobs yet",
-    "emptyDescription": "Schedule a command to run inside this container - a nightly cleanup, a queue worker, a report.",
+    "emptyDescription": "Schedule a command: a nightly cleanup, a queue worker, a report.",
     "skeletonName": "Nightly cleanup",
     "skeletonSchedule": "Daily, 03:00 Europe/Rome",
     "skeletonNext": "· next in 14 hours",
@@ -69,12 +69,12 @@
     "created": "Cron job created",
     "editTitle": "Edit cron job",
     "newTitle": "New cron job",
-    "description": "Runs inside the container, as the container's own user.",
+    "description": "Runs inside the running app or database, as its own user.",
     "name": "Name",
     "nameInfo": "What this job is for, in a few words.",
     "namePlaceholder": "Nightly invoices",
-    "container": "Container",
-    "containerInfo": "Which container of the stack the command runs in. The service, not the container name - a redeploy renames those.",
+    "container": "Service",
+    "containerInfo": "Which service of the stack the command runs in.",
     "appsOwn": "The app's own",
     "appsOwnNamed": "The app's own ({service})",
     "timezone": "Timezone",
@@ -87,7 +87,7 @@
     "descriptionInfo": "A note for whoever reads this list next.",
     "descriptionPlaceholder": "Sends yesterday's invoices",
     "shell": "Shell",
-    "shellInfo": "A container without the shell you pick fails the run rather than quietly using the other one - they disagree about pipefail and [[.",
+    "shellInfo": "If the shell you pick is missing, the run fails rather than quietly using the other one: they disagree about pipefail and [[.",
     "overlap": "If it is still running",
     "overlapInfo": "What happens when the previous run has not finished yet.",
     "skip": "Skip this run",
@@ -105,7 +105,7 @@
     "budget": "{attempts} attempts of {timeout, plural, one {{timeout} minute} other {{timeout} minutes}} could take up to {hours, plural, one {# hour} other {# hours}}.",
     "overBudget": "Lower the timeout or the attempts to fit in 24.",
     "variables": "Variables",
-    "variablesInfo": "Set only for this job, on top of the container's own. Values are write-only - they can be replaced, never read back.",
+    "variablesInfo": "Set only for this job, on top of the ones already set. Values are write-only: they can be replaced, never read back.",
     "unchanged": "Unchanged",
     "value": "value",
     "removeVariable": "Remove variable",
@@ -115,7 +115,7 @@
     "create": "Create"
   },
   "settings": {
-    "description": "Run a command inside {kind, select, app {this app} other {this database}}'s container on a schedule, as the container's own user and with no sandbox.",
+    "description": "Run a command inside {kind, select, app {this app} other {this database}} on a schedule, as its own user and with no sandbox.",
     "kept": "{count, plural, one {# job is kept and will not run until this is back on.} other {# jobs are kept and will not run until this is back on.}}"
   }
 }

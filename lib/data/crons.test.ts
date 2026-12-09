@@ -552,7 +552,7 @@ test("editing a job onto a container the stack does not have is refused", async 
   );
   await assert.rejects(
     asOwner(() => crons.updateCronJob(job.id, { service: "ghost" })),
-    /No container named "ghost"/,
+    /No service named "ghost"/,
   );
   const view = await asOwner(() => crons.listAppCronJobs("prj_stack"));
   assert.equal(view.primaryService, "web");
@@ -564,7 +564,7 @@ test("a database job cannot name a container", async () => {
     asOwner(() =>
       crons.createCronJob("database", "db_1", { ...validJob, service: "web" }),
     ),
-    /one container/,
+    /no services to pick from/,
   );
   const view = await asOwner(() => crons.listDatabaseCronJobs("db_1"));
   assert.equal(view.primaryService, null);

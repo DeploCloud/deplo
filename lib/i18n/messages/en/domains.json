@@ -11,7 +11,7 @@
     "title": "Domains",
     "description": "Custom domains routed to this app with automatic TLS.",
     "domain": "Domain",
-    "container": "Container",
+    "container": "Service",
     "status": "Status",
     "actions": "Actions"
   },
@@ -43,7 +43,7 @@
       "custom": "Your own certificate"
     },
     "errors": {
-      "selectContainer": "Select the container this domain routes to",
+      "selectContainer": "Select the service this domain routes to",
       "portRequired": "Application port is required",
       "portRange": "Port must be between 1 and 65535",
       "pathSlash": "Internal path must start with /",
@@ -71,12 +71,12 @@
       "redirect": "Redirect",
       "routing": "Request routing"
     },
-    "container": "Container",
-    "containerInfo": "Which container of this app's compose stack serves this domain.",
-    "selectContainer": "Select a container",
+    "container": "Service",
+    "containerInfo": "Which service of this app's compose stack serves this domain.",
+    "selectContainer": "Select a service",
     "port": "Application port",
-    "portInfo": "The port your app listens on inside its container. Defaults to the app's port.",
-    "portInfoCompose": "The port the selected container listens on.",
+    "portInfo": "The port your app listens on. Defaults to the app's port.",
+    "portInfoCompose": "The port the selected service listens on.",
     "portPlaceholder": "e.g. 8080",
     "tunnelNote": "Cloudflare serves this domain through a tunnel, HTTPS included: it needs no certificate of its own.",
     "certificate": "Certificate",
@@ -131,7 +131,7 @@
     "orBehindProxy": "Or turn on <b>Behind a proxy</b> if a CDN or another proxy answers for it.",
     "notSet": "Not set",
     "composeService": "Compose service “{service}” in the stack deplo-{slug}",
-    "singleContainer": "This app runs a single container",
+    "singleContainer": "This app runs a single service",
     "checkAgain": "Check this domain's DNS again",
     "verifyAria": "Verify {name}",
     "edit": "Edit",
@@ -152,9 +152,9 @@
     "skeletonTitle": "Domain"
   },
   "routing": {
-    "noContainer": "This domain doesn't name a container, so nothing serves it. Edit the domain to pick one.",
-    "reserved": "“{service}” is a name {brand}'s own network uses, so nothing serves this domain. Rename the container in the compose file, or point this domain at another one.",
-    "missing": "This app's compose file has no container “{service}” any more, so nothing serves this domain. Edit the domain to pick one."
+    "noContainer": "This domain doesn't name a service, so nothing serves it. Edit the domain to pick one.",
+    "reserved": "“{service}” is a name {brand}'s own network uses, so nothing serves this domain. Rename the service in the compose file, or point this domain at another one.",
+    "missing": "This app's compose file has no service “{service}” any more, so nothing serves this domain. Edit the domain to pick one."
   },
   "badges": {
     "primary": "Primary",

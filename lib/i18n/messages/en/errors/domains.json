@@ -6,9 +6,9 @@
   "dnsMisconfigured": "This domain’s DNS is misconfigured - fix its DNS and re-verify before setting it as primary.",
   "redirectsElsewhere": "{name} redirects to {target}, so it can't be the canonical host - flip the redirect from {target} instead.",
   "route": {
-    "containerRequired": "Select the container this domain routes to",
-    "containerUnsupported": "Picking a container is only available for compose stacks - a single-image app has exactly one, so use the container port field.",
-    "containerMissing": "No container named \"{service}\" in the compose file",
+    "containerRequired": "Select the service this domain routes to",
+    "containerUnsupported": "Picking a service is only available for compose stacks - a single-image app has exactly one, so use the Application port field.",
+    "containerMissing": "No service named \"{service}\" in the compose file",
     "middlewareInvalid": "Invalid middleware name: {name}",
     "originInvalid": "\"{origin}\" is not an origin - write it as https://app.acme.com, with no path.",
     "originsTooMany": "At most {max} allowed origins per domain."

@@ -326,7 +326,7 @@ test("a multi-container app refuses a domain that names no container", async () 
     port: 3002,
   });
   assert.equal(res.error, true, "a container-less add must be refused");
-  assert.match(res.text, /container this domain routes to/);
+  assert.match(res.text, /service this domain routes to/);
   assert.deepEqual(await domainRows(), [], "a refused add must leave no row");
 });
 
@@ -351,7 +351,7 @@ test("a container that is not in the compose file is refused by name", async () 
     port: 3002,
   });
   assert.equal(res.error, true);
-  assert.match(res.text, /No container named "frontend"/);
+  assert.match(res.text, /No service named "frontend"/);
   assert.deepEqual(await domainRows(), []);
 });
 
@@ -482,7 +482,7 @@ test("an argument the tool does not take is refused, not silently dropped", asyn
   assert.equal(res.error, true, res.text);
   assert.match(res.text, /takes no argument "container"/);
   assert.match(res.text, /service/, "the refusal must list the real arguments");
-  assert.doesNotMatch(res.text, /Select the container this domain routes to/);
+  assert.doesNotMatch(res.text, /Select the service this domain routes to/);
   assert.deepEqual(await domainRows(), []);
 });
 
@@ -636,7 +636,7 @@ test("a cron job cannot name a container the stack does not have", async () => {
     service: "worker",
   });
   assert.equal(res.error, true, "a stored typo only shows up at 3am");
-  assert.match(res.text, /No container named "worker"/);
+  assert.match(res.text, /No service named "worker"/);
 });
 
 test("logs can be asked for by compose service name", async () => {

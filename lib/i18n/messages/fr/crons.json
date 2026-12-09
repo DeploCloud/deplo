@@ -23,7 +23,7 @@
     "lockedDescription": "Demandez à un admin l'autorisation « {permission} » sur cette App."
   },
   "list": {
-    "description": "Chaque tâche exécute une commande dans ce conteneur, selon sa propre planification et son propre fuseau horaire.",
+    "description": "Chaque tâche exécute une commande selon sa propre planification et son propre fuseau horaire.",
     "inFlight": "Une exécution est en cours",
     "neverRun": "Jamais exécutée",
     "lastRun": "Dernière exécution",
@@ -39,12 +39,12 @@
     "deleteTitle": "Supprimer la tâche cron ?",
     "deleteDescription": "{name} part avec son historique. Une exécution en cours est arrêtée.",
     "offTitle": "Les tâches cron sont désactivées",
-    "offDescription": "Activez-les dans Paramètres → Avancé pour planifier une commande dans ce conteneur.",
+    "offDescription": "Activez-les dans Paramètres → Avancé pour exécuter une commande selon une planification.",
     "openAdvanced": "Ouvrir les paramètres avancés",
     "newJob": "Nouvelle tâche cron",
     "settings": "Paramètres des tâches cron",
     "emptyTitle": "Aucune tâche cron pour l'instant",
-    "emptyDescription": "Planifiez une commande à exécuter dans ce conteneur : un nettoyage nocturne, une file de travaux, un rapport.",
+    "emptyDescription": "Planifiez une commande : un nettoyage nocturne, une file de travaux, un rapport.",
     "skeletonName": "Nettoyage nocturne",
     "skeletonSchedule": "Chaque jour, 03:00 Europe/Rome",
     "skeletonNext": "· prochaine dans 14 heures",
@@ -69,12 +69,12 @@
     "created": "Tâche cron créée",
     "editTitle": "Modifier la tâche cron",
     "newTitle": "Nouvelle tâche cron",
-    "description": "S'exécute dans le conteneur, avec l'utilisateur du conteneur lui-même.",
+    "description": "S'exécute dans l'App ou la base de données en cours d'exécution, avec son propre utilisateur.",
     "name": "Nom",
     "nameInfo": "À quoi sert cette tâche, en quelques mots.",
     "namePlaceholder": "Factures nocturnes",
-    "container": "Conteneur",
-    "containerInfo": "Dans quel conteneur de la stack la commande s'exécute. Le service, pas le nom du conteneur : un nouveau deploy les renomme.",
+    "container": "Service",
+    "containerInfo": "Dans quel service de la stack la commande s'exécute.",
     "appsOwn": "Celui de l'App",
     "appsOwnNamed": "Celui de l'App ({service})",
     "timezone": "Fuseau horaire",
@@ -87,7 +87,7 @@
     "descriptionInfo": "Une note pour la prochaine personne qui lit cette liste.",
     "descriptionPlaceholder": "Envoie les factures d'hier",
     "shell": "Shell",
-    "shellInfo": "Un conteneur sans le shell choisi fait échouer l'exécution au lieu d'utiliser l'autre en silence : ils diffèrent sur pipefail et [[.",
+    "shellInfo": "Si le shell choisi manque, l'exécution échoue au lieu d'utiliser l'autre en silence : ils diffèrent sur pipefail et [[.",
     "overlap": "Si elle tourne encore",
     "overlapInfo": "Ce qui se passe quand l'exécution précédente n'est pas encore finie.",
     "skip": "Ignorer cette exécution",
@@ -105,7 +105,7 @@
     "budget": "{attempts} tentatives de {timeout, plural, one {{timeout} minute} other {{timeout} minutes}} peuvent durer jusqu'à {hours, plural, one {# heure} other {# heures}}.",
     "overBudget": "Baissez le délai ou les tentatives pour tenir en 24.",
     "variables": "Variables",
-    "variablesInfo": "Uniquement pour cette tâche, en plus de celles du conteneur. Les valeurs sont en écriture seule : on peut les remplacer, jamais les relire.",
+    "variablesInfo": "Uniquement pour cette tâche, en plus de celles déjà définies. Les valeurs sont en écriture seule : on peut les remplacer, jamais les relire.",
     "unchanged": "Inchangé",
     "value": "valeur",
     "removeVariable": "Retirer la variable",
@@ -115,7 +115,7 @@
     "create": "Créer"
   },
   "settings": {
-    "description": "Exécutez une commande dans le conteneur de {kind, select, app {cette App} other {cette base de données}} selon une planification, avec l'utilisateur du conteneur et sans sandbox.",
+    "description": "Exécutez une commande dans {kind, select, app {cette App} other {cette base de données}} selon une planification, avec son propre utilisateur et sans sandbox.",
     "kept": "{count, plural, one {# tâche est gardée et ne s'exécutera pas tant que ceci n'est pas réactivé.} other {# tâches sont gardées et ne s'exécuteront pas tant que ceci n'est pas réactivé.}}"
   }
 }

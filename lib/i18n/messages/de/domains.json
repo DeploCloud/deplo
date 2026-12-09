@@ -11,7 +11,7 @@
     "title": "Domains",
     "description": "Eigene Domains, die zu dieser App führen, mit automatischem TLS.",
     "domain": "Domain",
-    "container": "Container",
+    "container": "Dienst",
     "status": "Status",
     "actions": "Aktionen"
   },
@@ -43,7 +43,7 @@
       "custom": "Dein eigenes Zertifikat"
     },
     "errors": {
-      "selectContainer": "Wähle den Container, zu dem diese Domain führt",
+      "selectContainer": "Wähle den Dienst, zu dem diese Domain führt",
       "portRequired": "Der App-Port ist erforderlich",
       "portRange": "Der Port muss zwischen 1 und 65535 liegen",
       "pathSlash": "Der interne Pfad muss mit / beginnen",
@@ -71,12 +71,12 @@
       "redirect": "Weiterleitung",
       "routing": "Routing der Anfragen"
     },
-    "container": "Container",
-    "containerInfo": "Welcher Container im Compose-Stack dieser App diese Domain ausliefert.",
-    "selectContainer": "Container wählen",
+    "container": "Dienst",
+    "containerInfo": "Welcher Dienst im Compose-Stack dieser App diese Domain ausliefert.",
+    "selectContainer": "Dienst wählen",
     "port": "App-Port",
     "portInfo": "Der Port, auf dem deine App intern lauscht. Standardmäßig der Port der App.",
-    "portInfoCompose": "Der Port, auf dem der gewählte Container lauscht.",
+    "portInfoCompose": "Der Port, auf dem der gewählte Dienst lauscht.",
     "portPlaceholder": "z. B. 8080",
     "tunnelNote": "Cloudflare liefert diese Domain über einen Tunnel aus, HTTPS inklusive: Sie braucht kein eigenes Zertifikat.",
     "certificate": "Zertifikat",
@@ -131,7 +131,7 @@
     "orBehindProxy": "Oder schalte <b>Hinter einem Proxy</b> ein, wenn ein CDN oder ein anderer Proxy für sie antwortet.",
     "notSet": "Nicht gesetzt",
     "composeService": "Compose-Service „{service}“ im Stack deplo-{slug}",
-    "singleContainer": "Diese App läuft in einem einzigen Container",
+    "singleContainer": "Diese App hat einen einzigen Dienst",
     "checkAgain": "DNS dieser Domain erneut prüfen",
     "verifyAria": "{name} prüfen",
     "edit": "Bearbeiten",
@@ -152,9 +152,9 @@
     "skeletonTitle": "Domain"
   },
   "routing": {
-    "noContainer": "Diese Domain nennt keinen Container, also liefert sie niemand aus. Bearbeite die Domain, um einen zu wählen.",
-    "reserved": "„{service}“ ist ein Name, den das Netzwerk von {brand} nutzt, also liefert diese Domain niemand aus. Benenne den Container im Compose um oder richte die Domain auf einen anderen.",
-    "missing": "Das Compose dieser App hat keinen Container „{service}“ mehr, also liefert diese Domain niemand aus. Bearbeite die Domain, um einen zu wählen."
+    "noContainer": "Diese Domain nennt keinen Dienst, also liefert sie niemand aus. Bearbeite die Domain, um einen zu wählen.",
+    "reserved": "„{service}“ ist ein Name, den das Netzwerk von {brand} nutzt, also liefert diese Domain niemand aus. Benenne den Dienst im Compose um oder richte die Domain auf einen anderen.",
+    "missing": "Das Compose dieser App hat keinen Dienst „{service}“ mehr, also liefert diese Domain niemand aus. Bearbeite die Domain, um einen zu wählen."
   },
   "badges": {
     "primary": "Primär",

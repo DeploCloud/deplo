@@ -11,7 +11,7 @@
     "title": "Domini",
     "description": "Domini personalizzati che puntano a questa App, con TLS automatico.",
     "domain": "Dominio",
-    "container": "Container",
+    "container": "Servizio",
     "status": "Stato",
     "actions": "Azioni"
   },
@@ -43,7 +43,7 @@
       "custom": "Il tuo certificato"
     },
     "errors": {
-      "selectContainer": "Scegli il container a cui punta questo dominio",
+      "selectContainer": "Scegli il servizio a cui punta questo dominio",
       "portRequired": "La porta dell'App è obbligatoria",
       "portRange": "La porta deve essere tra 1 e 65535",
       "pathSlash": "Il percorso interno deve iniziare con /",
@@ -71,12 +71,12 @@
       "redirect": "Reindirizzamento",
       "routing": "Instradamento delle richieste"
     },
-    "container": "Container",
-    "containerInfo": "Quale container dello stack compose di questa App serve questo dominio.",
-    "selectContainer": "Scegli un container",
+    "container": "Servizio",
+    "containerInfo": "Quale servizio dello stack compose di questa App serve questo dominio.",
+    "selectContainer": "Scegli un servizio",
     "port": "Porta dell'App",
     "portInfo": "La porta su cui la tua App resta in ascolto al suo interno. Di base è la porta dell'App.",
-    "portInfoCompose": "La porta su cui resta in ascolto il container scelto.",
+    "portInfoCompose": "La porta su cui resta in ascolto il servizio scelto.",
     "portPlaceholder": "es. 8080",
     "tunnelNote": "Cloudflare serve questo dominio tramite un tunnel, HTTPS incluso: non serve un certificato suo.",
     "certificate": "Certificato",
@@ -131,7 +131,7 @@
     "orBehindProxy": "Oppure attiva <b>Dietro un proxy</b> se una CDN o un altro proxy risponde per lui.",
     "notSet": "Non impostato",
     "composeService": "Servizio compose “{service}” nello stack deplo-{slug}",
-    "singleContainer": "Questa App gira in un solo container",
+    "singleContainer": "Questa App ha un solo servizio",
     "checkAgain": "Ricontrolla il DNS di questo dominio",
     "verifyAria": "Verifica {name}",
     "edit": "Modifica",
@@ -152,9 +152,9 @@
     "skeletonTitle": "Dominio"
   },
   "routing": {
-    "noContainer": "Questo dominio non indica un container, quindi nessuno lo serve. Modifica il dominio per sceglierne uno.",
-    "reserved": "“{service}” è un nome che usa la rete di {brand}, quindi nessuno serve questo dominio. Rinomina il container nel compose, o punta il dominio su un altro.",
-    "missing": "Il compose di questa App non ha più il container “{service}”, quindi nessuno serve questo dominio. Modifica il dominio per sceglierne uno."
+    "noContainer": "Questo dominio non indica un servizio, quindi nessuno lo serve. Modifica il dominio per sceglierne uno.",
+    "reserved": "“{service}” è un nome che usa la rete di {brand}, quindi nessuno serve questo dominio. Rinomina il servizio nel compose, o punta il dominio su un altro.",
+    "missing": "Il compose di questa App non ha più il servizio “{service}”, quindi nessuno serve questo dominio. Modifica il dominio per sceglierne uno."
   },
   "badges": {
     "primary": "Principale",

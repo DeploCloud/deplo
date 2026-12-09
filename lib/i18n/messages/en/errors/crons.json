@@ -23,7 +23,7 @@
   "shell": "The shell must be sh or bash",
   "overlap": "Overlap must be skip or allow",
   "keepRuns": "Keep between {min} and {max} runs of history",
-  "workdir": "The working directory must be an absolute path inside the container",
+  "workdir": "The working directory must be an absolute path",
   "runAs": "Run as must be a user or uid, optionally with :group",
   "timeout": "Keep the timeout between 1 second and 24 hours",
   "attempts": "Allow between 1 and {max} attempts",
@@ -37,7 +37,7 @@
     "valueMissing": "Give \"{key}\" a value"
   },
   "service": {
-    "database": "A database has one container - leave the container empty",
-    "unknown": "No container named \"{service}\" in this app"
+    "database": "A database has no services to pick from - leave the field empty",
+    "unknown": "No service named \"{service}\" in this app"
   }
 }

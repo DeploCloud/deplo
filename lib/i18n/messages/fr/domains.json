@@ -11,7 +11,7 @@
     "title": "Domaines",
     "description": "Domaines personnalisés qui mènent à cette App, avec TLS automatique.",
     "domain": "Domaine",
-    "container": "Conteneur",
+    "container": "Service",
     "status": "Statut",
     "actions": "Actions"
   },
@@ -43,7 +43,7 @@
       "custom": "Votre propre certificat"
     },
     "errors": {
-      "selectContainer": "Choisissez le conteneur vers lequel ce domaine mène",
+      "selectContainer": "Choisissez le service vers lequel ce domaine mène",
       "portRequired": "Le port de l'App est obligatoire",
       "portRange": "Le port doit être entre 1 et 65535",
       "pathSlash": "Le chemin interne doit commencer par /",
@@ -71,12 +71,12 @@
       "redirect": "Redirection",
       "routing": "Routage des requêtes"
     },
-    "container": "Conteneur",
-    "containerInfo": "Quel conteneur de la stack compose de cette App sert ce domaine.",
-    "selectContainer": "Choisir un conteneur",
+    "container": "Service",
+    "containerInfo": "Quel service de la stack compose de cette App sert ce domaine.",
+    "selectContainer": "Choisir un service",
     "port": "Port de l'App",
     "portInfo": "Le port sur lequel votre App écoute en interne. Par défaut, le port de l'App.",
-    "portInfoCompose": "Le port sur lequel écoute le conteneur choisi.",
+    "portInfoCompose": "Le port sur lequel écoute le service choisi.",
     "portPlaceholder": "p. ex. 8080",
     "tunnelNote": "Cloudflare sert ce domaine via un tunnel, HTTPS compris : il n'a pas besoin de son propre certificat.",
     "certificate": "Certificat",
@@ -131,7 +131,7 @@
     "orBehindProxy": "Ou activez <b>Derrière un proxy</b> si un CDN ou un autre proxy répond pour lui.",
     "notSet": "Non défini",
     "composeService": "Service compose « {service} » dans la stack deplo-{slug}",
-    "singleContainer": "Cette App tourne dans un seul conteneur",
+    "singleContainer": "Cette App n'a qu'un seul service",
     "checkAgain": "Revérifier le DNS de ce domaine",
     "verifyAria": "Vérifier {name}",
     "edit": "Modifier",
@@ -152,9 +152,9 @@
     "skeletonTitle": "Domaine"
   },
   "routing": {
-    "noContainer": "Ce domaine n'indique aucun conteneur, donc rien ne le sert. Modifiez le domaine pour en choisir un.",
-    "reserved": "« {service} » est un nom utilisé par le réseau de {brand}, donc rien ne sert ce domaine. Renommez le conteneur dans le compose, ou dirigez ce domaine vers un autre.",
-    "missing": "Le compose de cette App n'a plus de conteneur « {service} », donc rien ne sert ce domaine. Modifiez le domaine pour en choisir un."
+    "noContainer": "Ce domaine n'indique aucun service, donc rien ne le sert. Modifiez le domaine pour en choisir un.",
+    "reserved": "« {service} » est un nom utilisé par le réseau de {brand}, donc rien ne sert ce domaine. Renommez le service dans le compose, ou dirigez ce domaine vers un autre.",
+    "missing": "Le compose de cette App n'a plus de service « {service} », donc rien ne sert ce domaine. Modifiez le domaine pour en choisir un."
   },
   "badges": {
     "primary": "Principal",

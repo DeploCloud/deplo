@@ -23,7 +23,7 @@
     "lockedDescription": "Peça a um administrador a permissão “{permission}” nesta App."
   },
   "list": {
-    "description": "Cada job executa um comando dentro deste contêiner, no próprio agendamento e no próprio fuso horário.",
+    "description": "Cada job executa um comando no próprio agendamento e no próprio fuso horário.",
     "inFlight": "Há uma execução em andamento",
     "neverRun": "Nunca executado",
     "lastRun": "Última execução",
@@ -39,12 +39,12 @@
     "deleteTitle": "Excluir o cron job?",
     "deleteDescription": "{name} vai junto com o histórico de execuções. Uma execução em andamento é parada.",
     "offTitle": "Os cron jobs estão desligados",
-    "offDescription": "Ative em Configurações → Avançado para agendar um comando dentro deste contêiner.",
+    "offDescription": "Ative em Configurações → Avançado para executar um comando em um agendamento.",
     "openAdvanced": "Abrir configurações avançadas",
     "newJob": "Novo cron job",
     "settings": "Configurações de cron jobs",
     "emptyTitle": "Nenhum cron job ainda",
-    "emptyDescription": "Agende um comando para rodar dentro deste contêiner: uma limpeza noturna, uma fila de tarefas, um relatório.",
+    "emptyDescription": "Agende um comando: uma limpeza noturna, uma fila de tarefas, um relatório.",
     "skeletonName": "Limpeza noturna",
     "skeletonSchedule": "Todo dia, 03:00 Europe/Rome",
     "skeletonNext": "· próxima em 14 horas",
@@ -69,12 +69,12 @@
     "created": "Cron job criado",
     "editTitle": "Editar cron job",
     "newTitle": "Novo cron job",
-    "description": "Roda dentro do contêiner, com o usuário do próprio contêiner.",
+    "description": "Roda dentro da App ou do banco de dados em execução, com o próprio usuário.",
     "name": "Nome",
     "nameInfo": "Para que serve este job, em poucas palavras.",
     "namePlaceholder": "Faturas noturnas",
-    "container": "Contêiner",
-    "containerInfo": "Em qual contêiner do stack o comando roda. O serviço, não o nome do contêiner: um novo deploy os renomeia.",
+    "container": "Serviço",
+    "containerInfo": "Em qual serviço do stack o comando roda.",
     "appsOwn": "O da App",
     "appsOwnNamed": "O da App ({service})",
     "timezone": "Fuso horário",
@@ -87,7 +87,7 @@
     "descriptionInfo": "Uma nota para quem ler esta lista depois.",
     "descriptionPlaceholder": "Envia as faturas de ontem",
     "shell": "Shell",
-    "shellInfo": "Um contêiner sem o shell escolhido faz a execução falhar em vez de usar o outro em silêncio: eles divergem em pipefail e [[.",
+    "shellInfo": "Se o shell escolhido não existir, a execução falha em vez de usar o outro em silêncio: eles divergem em pipefail e [[.",
     "overlap": "Se ainda estiver rodando",
     "overlapInfo": "O que acontece quando a execução anterior ainda não terminou.",
     "skip": "Pular esta execução",
@@ -105,7 +105,7 @@
     "budget": "{attempts} tentativas de {timeout, plural, one {{timeout} minuto} other {{timeout} minutos}} podem levar até {hours, plural, one {# hora} other {# horas}}.",
     "overBudget": "Reduza o tempo limite ou as tentativas para caber em 24.",
     "variables": "Variáveis",
-    "variablesInfo": "Só para este job, além das do contêiner. Os valores são só de escrita: podem ser substituídos, nunca lidos de volta.",
+    "variablesInfo": "Só para este job, além das que já existem. Os valores são só de escrita: podem ser substituídos, nunca lidos de volta.",
     "unchanged": "Sem alteração",
     "value": "valor",
     "removeVariable": "Remover variável",
@@ -115,7 +115,7 @@
     "create": "Criar"
   },
   "settings": {
-    "description": "Execute um comando no contêiner {kind, select, app {desta App} other {deste banco de dados}} em um agendamento, com o usuário do contêiner e sem sandbox.",
+    "description": "Execute um comando dentro {kind, select, app {desta App} other {deste banco de dados}} em um agendamento, com o próprio usuário e sem sandbox.",
     "kept": "{count, plural, one {# job é mantido e não roda até isto ser religado.} other {# jobs são mantidos e não rodam até isto ser religado.}}"
   }
 }

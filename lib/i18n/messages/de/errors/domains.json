@@ -6,9 +6,9 @@
   "dnsMisconfigured": "Das DNS dieser Domain ist falsch eingerichtet - korrigiere das DNS und prüfe es erneut, bevor du sie zur primären machst.",
   "redirectsElsewhere": "{name} leitet auf {target} weiter und kann daher nicht der kanonische Host sein - dreh stattdessen die Weiterleitung von {target} um.",
   "route": {
-    "containerRequired": "Wähle den Container, zu dem diese Domain führt",
-    "containerUnsupported": "Einen Container wählen geht nur bei Compose-Stacks - eine App mit einem einzigen Image hat genau einen, nutze also das Feld für den Container-Port.",
-    "containerMissing": "Kein Container namens \"{service}\" in der Compose-Datei",
+    "containerRequired": "Wähle den Dienst, zu dem diese Domain führt",
+    "containerUnsupported": "Einen Dienst wählen geht nur bei Compose-Stacks - eine App mit einem einzigen Image hat genau einen, nutze also das Feld App-Port.",
+    "containerMissing": "Kein Dienst namens \"{service}\" in der Compose-Datei",
     "middlewareInvalid": "Ungültiger Middleware-Name: {name}",
     "originInvalid": "\"{origin}\" ist kein Origin - schreib es als https://app.acme.com, ohne Pfad.",
     "originsTooMany": "Höchstens {max} erlaubte Origins pro Domain."

@@ -6,9 +6,9 @@
   "dnsMisconfigured": "O DNS deste domínio está mal configurado - corrija o DNS e verifique de novo antes de torná-lo principal.",
   "redirectsElsewhere": "{name} redireciona para {target}, então não pode ser o host canônico - inverta o redirecionamento a partir de {target}.",
   "route": {
-    "containerRequired": "Escolha o contêiner para onde este domínio leva",
-    "containerUnsupported": "Escolher um contêiner só é possível em stacks compose - uma App de imagem única tem exatamente um, então use o campo da porta do contêiner.",
-    "containerMissing": "Nenhum contêiner chamado \"{service}\" no arquivo compose",
+    "containerRequired": "Escolha o serviço para onde este domínio leva",
+    "containerUnsupported": "Escolher um serviço só é possível em stacks compose - uma App de imagem única tem exatamente um, então use o campo Porta da App.",
+    "containerMissing": "Nenhum serviço chamado \"{service}\" no arquivo compose",
     "middlewareInvalid": "Nome de middleware inválido: {name}",
     "originInvalid": "\"{origin}\" não é uma origem - escreva como https://app.acme.com, sem caminho.",
     "originsTooMany": "No máximo {max} origens permitidas por domínio."

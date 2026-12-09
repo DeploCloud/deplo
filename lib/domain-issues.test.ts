@@ -21,12 +21,12 @@ test("valid DNS still warns when a Compose domain has no usable service", () => 
   assert.equal(domainRoutingWarning({}, false, []), null);
 });
 
-test("each warning says which container and why nothing serves the domain", () => {
+test("each warning says which service and why nothing serves the domain", () => {
   const say = (service: string | undefined) => {
     const w = domainRoutingWarning({ service }, true, ["web"])!;
     return t(w.key, { service: w.service });
   };
-  assert.match(say(""), /doesn't name a container/);
+  assert.match(say(""), /doesn't name a service/);
   assert.match(say("deplo"), /“deplo” is a name Deplo's own network uses/);
-  assert.match(say("removed"), /no container “removed” any more/);
+  assert.match(say("removed"), /no service “removed” any more/);
 });

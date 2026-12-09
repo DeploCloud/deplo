@@ -23,7 +23,7 @@
     "lockedDescription": "Chiedi a un amministratore il permesso \"{permission}\" su questa App."
   },
   "list": {
-    "description": "Ogni job esegue un comando dentro questo container, con la sua pianificazione e il suo fuso orario.",
+    "description": "Ogni job esegue un comando con la sua pianificazione e il suo fuso orario.",
     "inFlight": "Un'esecuzione è in corso",
     "neverRun": "Mai eseguito",
     "lastRun": "Ultima esecuzione",
@@ -39,12 +39,12 @@
     "deleteTitle": "Eliminare il cron job?",
     "deleteDescription": "{name} se ne va con il suo storico. Un'esecuzione in corso viene fermata.",
     "offTitle": "I cron job sono spenti",
-    "offDescription": "Attivali in Impostazioni → Avanzate per pianificare un comando dentro questo container.",
+    "offDescription": "Attivali in Impostazioni → Avanzate per eseguire un comando con una pianificazione.",
     "openAdvanced": "Apri le impostazioni avanzate",
     "newJob": "Nuovo cron job",
     "settings": "Impostazioni dei cron job",
     "emptyTitle": "Ancora nessun cron job",
-    "emptyDescription": "Pianifica un comando da eseguire dentro questo container: una pulizia notturna, una coda di lavori, un report.",
+    "emptyDescription": "Pianifica un comando: una pulizia notturna, una coda di lavori, un report.",
     "skeletonName": "Pulizia notturna",
     "skeletonSchedule": "Ogni giorno, 03:00 Europe/Rome",
     "skeletonNext": "· prossimo tra 14 ore",
@@ -69,12 +69,12 @@
     "created": "Cron job creato",
     "editTitle": "Modifica cron job",
     "newTitle": "Nuovo cron job",
-    "description": "Gira dentro il container, con l'utente del container stesso.",
+    "description": "Gira dentro l'App o il database in esecuzione, con il suo utente.",
     "name": "Nome",
     "nameInfo": "A cosa serve questo job, in poche parole.",
     "namePlaceholder": "Fatture notturne",
-    "container": "Container",
-    "containerInfo": "In quale container dello stack gira il comando. Il servizio, non il nome del container: un redeploy li rinomina.",
+    "container": "Servizio",
+    "containerInfo": "In quale servizio dello stack gira il comando.",
     "appsOwn": "Quello dell'App",
     "appsOwnNamed": "Quello dell'App ({service})",
     "timezone": "Fuso orario",
@@ -87,7 +87,7 @@
     "descriptionInfo": "Una nota per chi legge questo elenco dopo di te.",
     "descriptionPlaceholder": "Invia le fatture di ieri",
     "shell": "Shell",
-    "shellInfo": "Un container senza la shell scelta fa fallire l'esecuzione invece di usare l'altra: non sono d'accordo su pipefail e [[.",
+    "shellInfo": "Se la shell scelta manca, l'esecuzione fallisce invece di usare l'altra: non sono d'accordo su pipefail e [[.",
     "overlap": "Se è ancora in esecuzione",
     "overlapInfo": "Cosa succede quando l'esecuzione precedente non è ancora finita.",
     "skip": "Salta questa esecuzione",
@@ -105,7 +105,7 @@
     "budget": "{attempts} tentativi da {timeout, plural, one {{timeout} minuto} other {{timeout} minuti}} possono durare fino a {hours, plural, one {# ora} other {# ore}}.",
     "overBudget": "Abbassa il timeout o i tentativi per stare nelle 24.",
     "variables": "Variabili",
-    "variablesInfo": "Valgono solo per questo job, in aggiunta a quelle del container. I valori si scrivono e basta: si possono sostituire, mai rileggere.",
+    "variablesInfo": "Valgono solo per questo job, in aggiunta a quelle già impostate. I valori si scrivono e basta: si possono sostituire, mai rileggere.",
     "unchanged": "Invariato",
     "value": "valore",
     "removeVariable": "Rimuovi variabile",
@@ -115,7 +115,7 @@
     "create": "Crea"
   },
   "settings": {
-    "description": "Esegui un comando nel container di {kind, select, app {questa App} other {questo database}} con una pianificazione, con l'utente del container e senza sandbox.",
+    "description": "Esegui un comando dentro {kind, select, app {questa App} other {questo database}} con una pianificazione, con il suo utente e senza sandbox.",
     "kept": "{count, plural, one {# job viene tenuto e non parte finché non lo riattivi.} other {# job vengono tenuti e non partono finché non lo riattivi.}}"
   }
 }

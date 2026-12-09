@@ -23,7 +23,7 @@
     "lockedDescription": "Pide a un administrador el permiso \"{permission}\" en esta App."
   },
   "list": {
-    "description": "Cada job ejecuta un comando dentro de este contenedor, con su propia programación y su propia zona horaria.",
+    "description": "Cada job ejecuta un comando con su propia programación y su propia zona horaria.",
     "inFlight": "Hay una ejecución en curso",
     "neverRun": "Nunca ejecutado",
     "lastRun": "Última ejecución",
@@ -39,12 +39,12 @@
     "deleteTitle": "¿Eliminar el cron job?",
     "deleteDescription": "{name} se va con su historial de ejecuciones. Una ejecución en curso se detiene.",
     "offTitle": "Los cron jobs están desactivados",
-    "offDescription": "Actívalos en Configuración → Avanzado para programar un comando dentro de este contenedor.",
+    "offDescription": "Actívalos en Configuración → Avanzado para ejecutar un comando de forma programada.",
     "openAdvanced": "Abrir la configuración avanzada",
     "newJob": "Nuevo cron job",
     "settings": "Configuración de cron jobs",
     "emptyTitle": "Aún no hay cron jobs",
-    "emptyDescription": "Programa un comando para que se ejecute dentro de este contenedor: una limpieza nocturna, una cola de tareas, un informe.",
+    "emptyDescription": "Programa un comando: una limpieza nocturna, una cola de tareas, un informe.",
     "skeletonName": "Limpieza nocturna",
     "skeletonSchedule": "Cada día, 03:00 Europe/Rome",
     "skeletonNext": "· siguiente en 14 horas",
@@ -69,12 +69,12 @@
     "created": "Cron job creado",
     "editTitle": "Editar cron job",
     "newTitle": "Nuevo cron job",
-    "description": "Se ejecuta dentro del contenedor, con el usuario del propio contenedor.",
+    "description": "Se ejecuta dentro de la App o la base de datos en marcha, con su propio usuario.",
     "name": "Nombre",
     "nameInfo": "Para qué sirve este job, en pocas palabras.",
     "namePlaceholder": "Facturas nocturnas",
-    "container": "Contenedor",
-    "containerInfo": "En qué contenedor del stack se ejecuta el comando. El servicio, no el nombre del contenedor: un redeploy los renombra.",
+    "container": "Servicio",
+    "containerInfo": "En qué servicio del stack se ejecuta el comando.",
     "appsOwn": "El de la App",
     "appsOwnNamed": "El de la App ({service})",
     "timezone": "Zona horaria",
@@ -87,7 +87,7 @@
     "descriptionInfo": "Una nota para quien lea esta lista después.",
     "descriptionPlaceholder": "Envía las facturas de ayer",
     "shell": "Shell",
-    "shellInfo": "Un contenedor sin la shell que elijas hace fallar la ejecución en vez de usar la otra en silencio: no coinciden en pipefail ni en [[.",
+    "shellInfo": "Si falta la shell que elijas, la ejecución falla en vez de usar la otra en silencio: no coinciden en pipefail ni en [[.",
     "overlap": "Si aún se está ejecutando",
     "overlapInfo": "Qué pasa cuando la ejecución anterior aún no ha terminado.",
     "skip": "Omitir esta ejecución",
@@ -105,7 +105,7 @@
     "budget": "{attempts} intentos de {timeout, plural, one {{timeout} minuto} other {{timeout} minutos}} pueden durar hasta {hours, plural, one {# hora} other {# horas}}.",
     "overBudget": "Baja el tiempo límite o los intentos para que quepa en 24.",
     "variables": "Variables",
-    "variablesInfo": "Solo para este job, además de las del contenedor. Los valores son de solo escritura: se pueden reemplazar, nunca volver a leer.",
+    "variablesInfo": "Solo para este job, además de las que ya hay. Los valores son de solo escritura: se pueden reemplazar, nunca volver a leer.",
     "unchanged": "Sin cambios",
     "value": "valor",
     "removeVariable": "Quitar variable",
@@ -115,7 +115,7 @@
     "create": "Crear"
   },
   "settings": {
-    "description": "Ejecuta un comando en el contenedor de {kind, select, app {esta App} other {esta base de datos}} con una programación, con el usuario del contenedor y sin sandbox.",
+    "description": "Ejecuta un comando dentro de {kind, select, app {esta App} other {esta base de datos}} con una programación, con su propio usuario y sin sandbox.",
     "kept": "{count, plural, one {Se conserva # job, que no se ejecutará hasta que vuelvas a activar esto.} other {Se conservan # jobs, que no se ejecutarán hasta que vuelvas a activar esto.}}"
   }
 }
