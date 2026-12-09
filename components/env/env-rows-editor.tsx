@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Info, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +17,6 @@ export type EnvRow = {
   note?: string;
   noteLoose?: boolean;
 };
-
-export const NOTE_VISIBLE =
-  "Notes are visible to anyone who can see the variable, so never put a secret in one.";
 
 const GRID =
   "grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_2rem] items-center gap-2";
@@ -50,6 +48,8 @@ export function EnvRowsEditor({
   valueReadOnly?: boolean;
   notes?: boolean;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
   const invalid = invalidRows(rows);
   const [cut, setCut] = React.useState(0);
 
@@ -91,8 +91,8 @@ export function EnvRowsEditor({
             "bg-surface px-2 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase",
           )}
         >
-          <span className="px-1.5">Key</span>
-          <span className="px-1.5">Value</span>
+          <span className="px-1.5">{t("fields.key")}</span>
+          <span className="px-1.5">{t("fields.value")}</span>
           {!singleRow && <span aria-hidden />}
         </div>
 
@@ -123,7 +123,7 @@ export function EnvRowsEditor({
               <Input
                 value={r.value}
                 onChange={(e) => setRow(i, { value: e.target.value })}
-                placeholder="value"
+                placeholder={t("rowsEditor.valuePlaceholder")}
                 readOnly={valueReadOnly}
                 autoFocus={i === 0 && keyDisabled && !valueReadOnly}
                 className={cn(
@@ -141,7 +141,7 @@ export function EnvRowsEditor({
                   )}
                   onClick={() => removeRow(i)}
                   disabled={rows.length === 1}
-                  aria-label="Remove row"
+                  aria-label={t("rowsEditor.removeRow")}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -154,7 +154,7 @@ export function EnvRowsEditor({
                     className="col-span-2 flex items-center gap-1 justify-self-start rounded px-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     <Plus className="size-3" />
-                    Add note
+                    {t("fields.addNote")}
                   </button>
                 ) : (
                   <div className="col-span-2 space-y-1">
@@ -163,8 +163,12 @@ export function EnvRowsEditor({
                       onChange={(e) =>
                         setRow(i, { note: e.target.value, noteLoose: false })
                       }
-                      placeholder="What is this variable for?"
-                      aria-label={`Note for ${r.key.trim() || "this variable"}`}
+                      placeholder={t("fields.notePlaceholder")}
+                      aria-label={
+                        r.key.trim()
+                          ? t("fields.noteFor", { key: r.key.trim() })
+                          : t("fields.noteForThis")
+                      }
                       maxLength={NOTE_MAX}
                       autoFocus={r.note === ""}
                       rows={Math.min(4, Math.max(1, r.note.split("\n").length))}
@@ -172,8 +176,8 @@ export function EnvRowsEditor({
                     />
                     {r.noteLoose && (
                       <p className="flex items-center gap-1.5 px-1.5 text-[11px] text-warning">
-                        <TriangleAlert className="size-3 shrink-0" />A blank
-                        line separated this comment from the variable.
+                        <TriangleAlert className="size-3 shrink-0" />
+                        {t("fields.looseNote")}
                         <button
                           type="button"
                           onClick={() =>
@@ -181,7 +185,7 @@ export function EnvRowsEditor({
                           }
                           className="cursor-pointer text-foreground underline underline-offset-2"
                         >
-                          Remove
+                          {tc("remove")}
                         </button>
                       </p>
                     )}
@@ -200,7 +204,7 @@ export function EnvRowsEditor({
               className="h-8 flex-1 justify-start px-2 text-muted-foreground hover:text-foreground"
             >
               <Plus className="size-4" />
-              Add another
+              {t("rowsEditor.addAnother")}
             </Button>
             {rows.length > 1 && !keyDisabled && !valueReadOnly && (
               <Button
@@ -210,7 +214,7 @@ export function EnvRowsEditor({
                 className="text-muted-foreground hover:text-destructive"
               >
                 <Trash2 className="size-4" />
-                Clear all
+                {t("rowsEditor.clearAll")}
               </Button>
             )}
           </div>
@@ -222,8 +226,8 @@ export function EnvRowsEditor({
           <Info className="mt-px size-3.5 shrink-0" />
           <span>
             {cut > 0 &&
-              `${cut === 1 ? "A pasted note was" : `${cut} pasted notes were`} longer than ${NOTE_MAX} characters and ${cut === 1 ? "was" : "were"} shortened. `}
-            {NOTE_VISIBLE}
+              `${t("rowsEditor.cut", { count: cut, max: NOTE_MAX })} `}
+            {t("fields.noteVisible")}
           </span>
         </p>
       )}
@@ -232,11 +236,11 @@ export function EnvRowsEditor({
         <p className="flex items-start gap-2 text-xs text-destructive">
           <TriangleAlert className="mt-px size-3.5 shrink-0" />
           <span>
-            {invalid.length === 1
-              ? `“${invalid[0].key.trim()}” isn't a valid variable name.`
-              : `${invalid.length} keys aren't valid variable names.`}{" "}
-            Names must start with a letter or underscore and contain only
-            letters, digits and underscores.
+            {t("rowsEditor.invalid", {
+              count: invalid.length,
+              key: invalid[0].key.trim(),
+            })}{" "}
+            {t("fields.invalidName")}
           </span>
         </p>
       )}

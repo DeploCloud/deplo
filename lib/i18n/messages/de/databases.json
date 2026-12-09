@@ -220,7 +220,12 @@
     "variableName": "Variablenname",
     "variableInfo": "Deine App liest den Verbindungs-String aus dieser Variable. Nur in Produktion.",
     "connect": "Verbinden",
-    "connectedAs": "Verbunden als {keys}"
+    "connectedAs": "Verbunden als {keys}",
+    "connectedToast": {
+      "description": "Das wirkt ab dem nächsten Deploy.",
+      "redeploy": "Erneut deployen",
+      "started": "Erneutes Deployment gestartet"
+    }
   },
   "configFiles": {
     "problem": {

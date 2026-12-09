@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,8 @@ export function SharedVarWizardBody({
   nested?: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
   const [step, setStep] = React.useState<StepId>(
     editing ? "scope" : "variable",
   );
@@ -184,19 +187,19 @@ export function SharedVarWizardBody({
         reset();
         toast.success(
           editing
-            ? "Shared variable updated"
-            : batch.length === 1
-              ? "Shared variable created"
-              : `${batch.length} shared variables created`,
+            ? t("fields.sharedUpdated")
+            : t("wizard.created", { count: batch.length }),
         );
       } else {
         const first = results.find((r) => !r.ok);
         const done = batch.length - failed.length;
-        const why = first && !first.ok ? first.error : "Something went wrong";
+        const why = first && !first.ok ? first.error : t("wizard.failed");
         setRows(failed);
         setStep("variable");
         toast.error(
-          done > 0 ? `${done} created, ${failed.length} failed. ${why}` : why,
+          done > 0
+            ? t("wizard.partial", { done, failed: failed.length, why })
+            : why,
         );
       }
       router.refresh();
@@ -204,10 +207,12 @@ export function SharedVarWizardBody({
   }
 
   const stepLabel: Record<StepId, string> = {
-    variable: editing ? "Variable" : "Variables",
-    scope: "Shared with",
-    details: "Details",
-    review: "Review",
+    variable: editing
+      ? t("wizard.steps.variable")
+      : t("wizard.steps.variables"),
+    scope: t("wizard.steps.scope"),
+    details: t("wizard.steps.details"),
+    review: t("wizard.steps.review"),
   };
 
   return (
@@ -301,7 +306,7 @@ export function SharedVarWizardBody({
           className={cn(index === 0 && "invisible")}
         >
           <ChevronLeft className="size-4" />
-          Back
+          {tc("back")}
         </Button>
         <div className="flex gap-2">
           <Button
@@ -309,20 +314,18 @@ export function SharedVarWizardBody({
             onClick={() => onOpenChange(false)}
             disabled={pending}
           >
-            Cancel
+            {tc("cancel")}
           </Button>
           {last ? (
             <Button type="submit" disabled={pending || !canSave}>
               {pending && <Loader2 className="size-4 animate-spin" />}
               {editing
-                ? "Save"
-                : filled.length > 1
-                  ? `Create ${filled.length}`
-                  : "Create"}
+                ? tc("save")
+                : t("wizard.create", { count: filled.length })}
             </Button>
           ) : (
             <Button type="submit" disabled={!canGoOn}>
-              Next
+              {t("wizard.next")}
               <ChevronRight className="size-4" />
             </Button>
           )}

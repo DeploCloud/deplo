@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Boxes } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn, readableTextColor } from "@/lib/utils";
 import type { TeamEnvironment } from "@/lib/data/environments";
@@ -19,6 +20,7 @@ export function ProjectsSection({
   scopes: Record<string, ProjectScope>;
   onChange: (next: Record<string, ProjectScope>) => void;
 }) {
+  const t = useTranslations("env");
   const [q, setQ] = React.useState("");
   const shown = React.useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -52,24 +54,21 @@ export function ProjectsSection({
   return (
     <section className="space-y-2">
       <div>
-        <h4 className="text-sm font-medium">Projects</h4>
+        <h4 className="text-sm font-medium">{t("fields.projects")}</h4>
         <p className="mt-1 text-xs text-muted-foreground">
-          Pick the projects whose apps should see this variable suggested -
-          narrow a project to single environments if you like. Each app still
-          adds it itself. {count > 0 && `${count} selected.`}
+          {t("wizard.projects.hint")}{" "}
+          {count > 0 && t("wizard.selected", { count })}
         </p>
       </div>
       <PickerSearch
         value={q}
         onChange={setQ}
-        placeholder="Search projects"
-        label="Search projects"
+        placeholder={t("wizard.projects.search")}
+        label={t("wizard.projects.search")}
       />
       {shown.length === 0 && (
         <p className="text-xs text-muted-foreground">
-          {q.trim()
-            ? "No project matches your search."
-            : "This team has no projects yet."}
+          {q.trim() ? t("wizard.projects.noMatch") : t("wizard.projects.none")}
         </p>
       )}
       <div className="space-y-2">
@@ -95,8 +94,10 @@ export function ProjectsSection({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{p.name}</span>
                   <span className="mt-1 block truncate text-xs text-muted-foreground">
-                    {p.appCount} app{p.appCount === 1 ? "" : "s"} ·{" "}
-                    {envs.length} environment{envs.length === 1 ? "" : "s"}
+                    {t("wizard.projects.counts", {
+                      apps: p.appCount,
+                      environments: envs.length,
+                    })}
                   </span>
                 </span>
               </label>
@@ -105,26 +106,28 @@ export function ProjectsSection({
                 <div className="space-y-2 border-t border-border/60 px-3 py-2">
                   {envs.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      Suggested to every app in this project.
+                      {t("wizard.projects.everyApp")}
                     </p>
                   ) : (
                     <>
                       <div
                         role="radiogroup"
-                        aria-label={`${p.name} scope`}
+                        aria-label={t("wizard.projects.scope", {
+                          name: p.name,
+                        })}
                         className="flex flex-wrap gap-1"
                       >
                         <ModeButton
                           selected={scope.mode === "all"}
                           onSelect={() => setMode(p.id, "all")}
                         >
-                          All environments
+                          {t("wizard.projects.all")}
                         </ModeButton>
                         <ModeButton
                           selected={scope.mode === "some"}
                           onSelect={() => setMode(p.id, "some")}
                         >
-                          Some environments
+                          {t("wizard.projects.some")}
                         </ModeButton>
                       </div>
                       {scope.mode === "some" && (
@@ -145,8 +148,7 @@ export function ProjectsSection({
                       )}
                       {scope.mode === "some" && scope.envIds.length === 0 && (
                         <p className="text-xs text-muted-foreground">
-                          Pick at least one environment, or share with all of
-                          them.
+                          {t("wizard.projects.pickEnvironment")}
                         </p>
                       )}
                     </>
@@ -159,7 +161,7 @@ export function ProjectsSection({
       </div>
       {count === 0 && (
         <p className="text-xs text-muted-foreground">
-          Pick at least one project.
+          {t("wizard.projects.pickProject")}
         </p>
       )}
     </section>

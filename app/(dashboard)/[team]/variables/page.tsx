@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { logoSrc, withLogoSrc } from "@/lib/apps/logo-src";
 import { listAllAppEnv } from "@/lib/data/env";
 import { listAppliedSharedVarsByApp } from "@/lib/data/shared-vars/app-view";
@@ -12,7 +13,10 @@ import { AllAppsEnvManager } from "@/components/env/all-apps-env-manager";
 import { SharedVarsManager } from "@/components/env/shared-vars-manager";
 import { VariablesLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Environment variables" };
+export async function generateMetadata() {
+  const t = await getTranslations("env.page");
+  return { title: t("title") };
+}
 
 export default async function VariablesPage(
   props: PageProps<"/[team]/variables">,
@@ -22,12 +26,13 @@ export default async function VariablesPage(
   const wholeTeam = await reachesWholeTeam();
 
   if (!(await hasCapability("manage_env"))) {
+    const t = await getTranslations("env.page");
     return (
       <EmptyState
         graphic={<VariablesLockedArt />}
-        title="No access to variables"
+        title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description="You don't have permission to view environment variables. Ask a team admin for the “Manage env vars” permission."
+        description={t("lockedDescription")}
       />
     );
   }

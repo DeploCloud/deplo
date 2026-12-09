@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   ChevronDown,
   GitPullRequest,
@@ -73,6 +74,8 @@ export function PreviewOverrides({
   appId: string;
   overrides: PreviewOverride[];
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [open, setOpen] = React.useState(overrides.length > 0);
   const {
@@ -124,16 +127,14 @@ export function PreviewOverrides({
       const failed = results.filter((r) => !r.ok);
       const saved = results.length - failed.length;
       if (saved > 0) {
-        toast.success(
-          saved === 1 ? "Preview override saved" : `Saved ${saved} overrides`,
-        );
+        toast.success(t("preview.saved", { count: saved }));
         router.refresh();
       }
       if (failed.length > 0) {
         setRows(typed.rows);
         setSecret(typed.secret);
         setAddOpen(true);
-        toast.error(failed[0].ok ? "Could not save" : failed[0].error);
+        toast.error(failed[0].ok ? t("preview.saveFailed") : failed[0].error);
       }
     });
   }
@@ -147,7 +148,7 @@ export function PreviewOverrides({
         }`,
         { appId, key: k },
       );
-      if (res.ok) toast.success("Preview override removed");
+      if (res.ok) toast.success(t("preview.removed"));
       else {
         restoreOverride(k);
         toast.error(res.error);
@@ -159,7 +160,7 @@ export function PreviewOverrides({
   const addButton = (
     <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
       <Plus className="size-4" />
-      Add override
+      {t("preview.add")}
     </Button>
   );
 
@@ -180,7 +181,7 @@ export function PreviewOverrides({
               )}
             />
             <h3 className="flex items-center gap-2 text-sm font-medium">
-              Preview overrides
+              {t("preview.title")}
               {visibleOverrides.length > 0 && (
                 <Badge variant="muted" className="text-[10px] font-normal">
                   {visibleOverrides.length}
@@ -188,14 +189,10 @@ export function PreviewOverrides({
               )}
             </h3>
           </button>
-          <InfoTip
-            content="Replaces a variable in previews only, usually to point them at a scratch database. It outranks the app's own value and any shared one."
-            docs="env.previewOverrides"
-          />
+          <InfoTip content={t("preview.info")} docs="env.previewOverrides" />
         </div>
         <p className="mt-1 pl-6 text-sm text-muted-foreground">
-          Values used only by pull request previews, from their next deploy.
-          Production is untouched.
+          {t("preview.description")}
         </p>
       </div>
 
@@ -203,7 +200,7 @@ export function PreviewOverrides({
         (visibleOverrides.length === 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border px-4 py-3">
             <p className="text-sm text-muted-foreground">
-              Previews use the variables above exactly as they are.
+              {t("preview.empty")}
             </p>
             {addButton}
           </div>
@@ -222,7 +219,7 @@ export function PreviewOverrides({
                   ),
               }))}
               onRemoved={(ids) => ids.forEach(hideOverride)}
-              removeConsequence="Future previews fall back to the app or shared values. Production is unchanged."
+              removeConsequence={t("preview.removeConsequence")}
             >
               <div className="rounded-xl border border-border">
                 <Table className="max-md:[&_td]:px-2 max-md:[&_td>div]:flex-wrap max-md:[&_th]:px-2">
@@ -235,10 +232,10 @@ export function PreviewOverrides({
                         onSort={sorted.toggle}
                         className="whitespace-nowrap max-md:w-full"
                       >
-                        Key
+                        {t("fields.key")}
                       </SortableHead>
                       <TableHead className="w-full max-md:hidden">
-                        Value
+                        {t("fields.value")}
                       </TableHead>
                       <SortableHead
                         column="modified"
@@ -246,10 +243,10 @@ export function PreviewOverrides({
                         onSort={sorted.toggle}
                         className="whitespace-nowrap max-md:hidden"
                       >
-                        Last modified
+                        {t("fields.lastModified")}
                       </SortableHead>
                       <TableHead className="text-right whitespace-nowrap">
-                        Actions
+                        {t("fields.actions")}
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -265,7 +262,7 @@ export function PreviewOverrides({
                               className="gap-1 text-[10px] font-normal whitespace-nowrap"
                             >
                               <GitPullRequest className="size-3" />
-                              Preview
+                              {t("preview.badge")}
                             </Badge>
                           </div>
                           <EnvValueUnderKey value="" masked />
@@ -284,7 +281,7 @@ export function PreviewOverrides({
                               className="text-muted-foreground hover:text-destructive"
                               disabled={pending}
                               onClick={() => remove(o.key)}
-                              aria-label={`Delete the preview override ${o.key}`}
+                              aria-label={t("preview.delete", { key: o.key })}
                             >
                               <Trash2 className="size-4" />
                             </Button>
@@ -303,10 +300,9 @@ export function PreviewOverrides({
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Add preview override</DialogTitle>
+            <DialogTitle>{t("preview.dialogTitle")}</DialogTitle>
             <DialogDescription>
-              These values replace the app&apos;s own in pull request previews.
-              Production is untouched.
+              {t("preview.dialogDescription")}
             </DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={submit}>
@@ -316,10 +312,7 @@ export function PreviewOverrides({
               {filled.length > 1 ? (
                 <p className="flex items-start gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs text-muted-foreground">
                   <Info className="mt-px size-3.5 shrink-0" />
-                  <span>
-                    Pasted overrides are added as plain. Add a secret one at a
-                    time - a secret cannot be edited afterwards.
-                  </span>
+                  <span>{t("preview.pastedPlain")}</span>
                 </p>
               ) : (
                 <SecretRow secret={secret} onChange={setSecret} />
@@ -332,14 +325,14 @@ export function PreviewOverrides({
                 onClick={() => setAddOpen(false)}
                 disabled={pending}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={pending || filled.length === 0 || invalid.length > 0}
               >
                 {pending && <Loader2 className="size-4 animate-spin" />}
-                {filled.length > 1 ? `Save ${filled.length}` : "Save"}
+                {t("preview.saveCount", { count: filled.length })}
               </Button>
             </DialogFooter>
           </form>

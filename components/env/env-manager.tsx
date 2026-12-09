@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
@@ -37,7 +38,7 @@ import {
   type KnownVar,
 } from "@/components/env/env-drafts-model";
 import {
-  savedToast,
+  useSavedToast,
   type AutoLinked,
 } from "@/components/env/env-var-edit-form";
 import { EnvFilters } from "@/components/env/env-filters/env-filters-toolbar";
@@ -85,6 +86,8 @@ export function EnvManager({
   composeKeys?: string[];
   loading?: boolean;
 }) {
+  const t = useTranslations("env");
+  const savedToast = useSavedToast();
   const [editing, setEditing] = React.useState<EnvVarDTO | null>(null);
   const [addOpen, setAddOpen] = React.useState(false);
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
@@ -169,10 +172,8 @@ export function EnvManager({
     if (skippedSecrets > 0 || autoLinked.length > 0)
       savedToast(
         skippedSecrets > 0
-          ? `Added ${added} variable(s), ${skippedSecrets} secret(s) skipped`
-          : added === 1
-            ? "Variable added"
-            : `Added ${added} variables`,
+          ? t("manager.addedSkipped", { added, skipped: skippedSecrets })
+          : t("manager.added", { count: added }),
         autoLinked,
       );
     router.refresh();
@@ -215,12 +216,12 @@ export function EnvManager({
   const facets = React.useMemo(() => {
     const from = loading ? PLACEHOLDER_FACET_ROWS : rows;
     return [
-      sourceFacet(from),
-      typeFacet(from),
-      editorFacet(from),
-      updatedFacet<EnvRow>(),
+      sourceFacet(from, t),
+      typeFacet(from, t),
+      editorFacet(from, t),
+      updatedFacet<EnvRow>(t),
     ];
-  }, [rows, loading]);
+  }, [rows, loading, t]);
   const {
     state: filters,
     setState: setFilters,
@@ -290,9 +291,9 @@ export function EnvManager({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium">Environment variables</h3>
+          <h3 className="text-sm font-medium">{t("page.title")}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Secret values are encrypted at rest and never shown again.
+            {t("manager.description")}
           </p>
         </div>
         {!hasVars && addButton("sm")}
@@ -323,20 +324,20 @@ export function EnvManager({
             if (row) remove(id);
           }
         }}
-        removeConsequence="App variables are deleted. Shared variables are only unlinked here. .env.example names leave the list."
+        removeConsequence={t("manager.removeConsequence")}
       >
         {!hasVars ? (
           <EmptyState
             graphic={<NoEnvVarsArt />}
-            title="No environment variables"
+            title={t("manager.emptyTitle")}
             docs="env.overview"
-            description="Add variables to configure your app - available during builds and at runtime."
+            description={t("manager.emptyDescription")}
           />
         ) : !hasMatches ? (
           <EmptyState
             graphic={<NoMatchingEnvVarsArt />}
-            title="No matching variables"
-            description="No variable matches the current search and filters."
+            title={t("fields.noMatchTitle")}
+            description={t("manager.noMatchDescription")}
           />
         ) : (
           <EnvList select={<EnvSelectAll />}>
@@ -412,10 +413,10 @@ export function EnvManager({
       <ConfirmAction
         open={deleteId !== null}
         onOpenChange={(v) => !v && setDeleteId(null)}
-        title="Delete variable?"
-        description="This removes the variable. It will no longer be available to new deployments."
-        confirmLabel="Delete"
-        successMessage="Variable deleted"
+        title={t("fields.deleteTitle")}
+        description={t("fields.deleteDescription")}
+        confirmLabel={t("fields.delete")}
+        successMessage={t("fields.deleted")}
         optimistic
         onConfirm={async () => {
           const id = deleteId!;

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Boxes, Layers, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { AppLogo } from "@/components/shared/project-logo";
@@ -22,8 +23,11 @@ export function SharedWithChips({
   v: SharedVarDTO;
   limit?: number;
 }) {
+  const t = useTranslations("env");
   const groups: Chip[][] = [
-    v.teamWide ? [{ key: "team", name: "This team", icon: glyph(Users) }] : [],
+    v.teamWide
+      ? [{ key: "team", name: t("fields.thisTeam"), icon: glyph(Users) }]
+      : [],
     v.projects.map((p) => ({ key: p.id, name: p.name, icon: glyph(Boxes) })),
     v.environments.map((e) => ({
       key: e.id,
@@ -40,7 +44,7 @@ export function SharedWithChips({
   if (groups.length === 0)
     return (
       <span className="text-xs text-muted-foreground">
-        Not shared with anything
+        {t("chips.notShared")}
       </span>
     );
 

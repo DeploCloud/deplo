@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { ArrowUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Select,
   SelectContent,
@@ -20,7 +21,7 @@ export function EnvFilters<T extends FilterableVar>({
   actions,
   className,
   noun = "variables",
-  keySortLabel = "Key (A-Z)",
+  keySortLabel,
 }: {
   state: EnvFilterState;
   onChange: (next: EnvFilterState) => void;
@@ -28,14 +29,15 @@ export function EnvFilters<T extends FilterableVar>({
   counts?: Record<string, Record<string, number>>;
   actions?: React.ReactNode;
   className?: string;
-  noun?: string;
+  noun?: "variables" | "credentials";
   keySortLabel?: string;
 }) {
+  const t = useTranslations("env.filters");
   return (
     <ListToolbar
       query={state.q}
       onQuery={(q) => onChange({ ...state, q })}
-      placeholder={`Search ${noun}`}
+      placeholder={t("search", { noun })}
       facets={facets.map((f) => ({
         ...f,
         values: state.facets[f.id] ?? [],
@@ -51,7 +53,7 @@ export function EnvFilters<T extends FilterableVar>({
         >
           <SelectTrigger
             className="w-[11.5rem] shrink-0"
-            aria-label={`Sort ${noun}`}
+            aria-label={t("sort", { noun })}
           >
             <span className="flex! items-center gap-2">
               <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -59,9 +61,9 @@ export function EnvFilters<T extends FilterableVar>({
             </span>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="recent">Recently modified</SelectItem>
-            <SelectItem value="oldest">Oldest first</SelectItem>
-            <SelectItem value="key">{keySortLabel}</SelectItem>
+            <SelectItem value="recent">{t("recent")}</SelectItem>
+            <SelectItem value="oldest">{t("oldest")}</SelectItem>
+            <SelectItem value="key">{keySortLabel ?? t("byKey")}</SelectItem>
           </SelectContent>
         </Select>
       }

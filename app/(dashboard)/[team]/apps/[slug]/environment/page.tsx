@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listEnv, listEnvManageableApps } from "@/lib/data/env";
@@ -18,7 +19,10 @@ import { PreviewOverrides } from "@/components/env/preview-overrides";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AppEnvLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Environment variables" };
+export async function generateMetadata() {
+  const t = await getTranslations("env.page");
+  return { title: t("title") };
+}
 
 export default async function AppEnvPage(
   props: PageProps<"/[team]/apps/[slug]/environment">,
@@ -31,12 +35,13 @@ export default async function AppEnvPage(
     (await hasCapability("manage_env")) && (await reachesWholeTeam());
 
   if (!(await hasAppCapability(project.id, "manage_env"))) {
+    const t = await getTranslations("env.page");
     return (
       <EmptyState
         graphic={<AppEnvLockedArt />}
-        title="No access to environment variables"
+        title={t("appLockedTitle")}
         docs="roles.floorCeiling"
-        description="You don't have permission to view this app's environment variables. Ask a team admin for the “Manage env vars” permission."
+        description={t("appLockedDescription")}
       />
     );
   }

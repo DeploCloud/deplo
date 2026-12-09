@@ -220,7 +220,12 @@
     "variableName": "Nombre de la variable",
     "variableInfo": "Tu App lee la cadena de conexión de esta variable. Solo en producción.",
     "connect": "Conectar",
-    "connectedAs": "Conectada como {keys}"
+    "connectedAs": "Conectada como {keys}",
+    "connectedToast": {
+      "description": "Se aplica en el próximo deploy.",
+      "redeploy": "Volver a hacer deploy",
+      "started": "Nuevo deploy iniciado"
+    }
   },
   "configFiles": {
     "problem": {

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Plus,
   Trash2,
@@ -46,7 +47,7 @@ import { SecretRow } from "@/components/env/secret-row";
 import {
   EnvVarEditForm,
   linkedOf,
-  savedToast,
+  useSavedToast,
   type AutoLinked,
   type SavedVar,
 } from "@/components/env/env-var-edit-form";
@@ -129,12 +130,12 @@ type AddTab = (typeof ADD_TABS)[number];
 const ADD_PANELS = [...ADD_TABS, "new-shared"] as const;
 type AddPanel = (typeof ADD_PANELS)[number];
 
-const PANEL_LABEL: Record<AddPanel, string> = {
-  standalone: "Standalone",
-  shared: "Shared",
-  database: "Database",
-  "new-shared": "New shared variable",
-};
+const PANEL_LABEL = {
+  standalone: "fields.standalone",
+  shared: "fields.shared",
+  database: "fields.database",
+  "new-shared": "fields.newShared",
+} as const satisfies Record<AddPanel, string>;
 
 function AddDialog({
   open,
@@ -161,6 +162,7 @@ function AddDialog({
   environments: TeamEnvironment[];
   tab?: "shared" | "database";
 }) {
+  const t = useTranslations("env");
   const [tab, setTab] = React.useState<AddTab>(firstTab ?? "standalone");
   const [creating, setCreating] = React.useState(false);
   const panel: AddPanel = creating ? "new-shared" : tab;
@@ -172,11 +174,9 @@ function AddDialog({
         className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <DialogHeader className="px-6 pt-6 pb-4">
-          <DialogTitle>Add environment variables</DialogTitle>
+          <DialogTitle>{t("dialog.title")}</DialogTitle>
           <DialogDescription>
-            {firstTab
-              ? "Link a shared variable or connect a database to this app."
-              : "Add variables to this app, link shared ones, or connect a database."}
+            {firstTab ? t("dialog.linkDescription") : t("dialog.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -194,23 +194,23 @@ function AddDialog({
                 onClick={() => setCreating(false)}
               >
                 <ChevronLeft className="size-4" />
-                Shared variables
+                {t("dialog.sharedVariables")}
               </Button>
             ) : (
               <SegmentedTabsList>
                 {!firstTab && (
                   <SegmentedTabsTrigger value="standalone">
                     <Plus />
-                    Standalone
+                    {t("fields.standalone")}
                   </SegmentedTabsTrigger>
                 )}
                 <SegmentedTabsTrigger value="shared">
                   <Share2 />
-                  Shared
+                  {t("fields.shared")}
                 </SegmentedTabsTrigger>
                 <SegmentedTabsTrigger value="database">
                   <Database />
-                  Database
+                  {t("fields.database")}
                 </SegmentedTabsTrigger>
               </SegmentedTabsList>
             )}
@@ -219,7 +219,7 @@ function AddDialog({
           <SlidingPanels
             panels={ADD_PANELS}
             current={panel}
-            labelFor={(p) => PANEL_LABEL[p]}
+            labelFor={(p) => t(PANEL_LABEL[p])}
             render={(p) =>
               p === "standalone" ? (
                 <StandaloneTab
@@ -273,6 +273,9 @@ function StandaloneTab({
   existingKeys: string[];
   onDone: () => void;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
+  const savedToast = useSavedToast();
   const [rows, setRows] = React.useState<EnvRow[]>([{ key: "", value: "" }]);
   const [clashes, setClashes] = React.useState<string[]>([]);
   const [secret, setSecret] = React.useState(false);
@@ -313,7 +316,8 @@ function StandaloneTab({
             },
           },
         );
-        if (res.ok) savedToast("Variable added", linkedOf(res.data?.upsertEnv));
+        if (res.ok)
+          savedToast(t("fields.variableAdded"), linkedOf(res.data?.upsertEnv));
         else toast.error(res.error);
         router.refresh();
         return;
@@ -343,8 +347,8 @@ function StandaloneTab({
         const { added, skippedSecrets, autoLinked } = res.data;
         savedToast(
           skippedSecrets > 0
-            ? `Added ${added} variable(s), ${skippedSecrets} secret(s) skipped`
-            : `Added ${added} variable(s)`,
+            ? t("manager.addedSkipped", { added, skipped: skippedSecrets })
+            : t("dialog.added", { added }),
           autoLinked,
         );
       } else if (!res.ok) {
@@ -366,8 +370,7 @@ function StandaloneTab({
             <p className="flex items-start gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs text-muted-foreground">
               <Info className="mt-px size-3.5 shrink-0" />
               <span>
-                “{filled[0].key.trim()}” reads like a credential. Turn on Secret
-                below to store it write-only.
+                {t("dialog.looksSecret", { key: filled[0].key.trim() })}
               </span>
             </p>
           )}
@@ -375,10 +378,7 @@ function StandaloneTab({
           {filled.length > 1 ? (
             <p className="flex items-start gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs text-muted-foreground">
               <Info className="mt-px size-3.5 shrink-0" />
-              <span>
-                Pasted variables are added as plain - flip individual ones to
-                secret from the table.
-              </span>
+              <span>{t("dialog.pastedPlain")}</span>
             </p>
           ) : (
             <SecretRow secret={secret} onChange={setSecret} />
@@ -387,17 +387,17 @@ function StandaloneTab({
 
         <DialogFooter className="items-center border-t border-border px-6 py-4 sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            or paste .env contents in the Key field
+            {t("dialog.pasteHint")}
           </p>
           <div className="flex gap-2">
             <Button variant="outline" onClick={onDone}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"
               disabled={filled.length === 0 || invalid.length > 0}
             >
-              {filled.length > 1 ? `Add ${filled.length}` : "Add"}
+              {t("dialog.addCount", { count: filled.length })}
             </Button>
           </div>
         </DialogFooter>
@@ -427,6 +427,8 @@ function SharedTab({
   onCreate: () => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
   const [fetched, setFetched] = React.useState<LinkableSharedVar[] | null>(
     null,
   );
@@ -469,9 +471,9 @@ function SharedTab({
         ) : vars.length === 0 ? (
           <EmptyState
             graphic={<NoSharedVarsDialogArt />}
-            title="No shared variables"
+            title={t("dialog.noSharedTitle")}
             docs="env.shared"
-            description="One value, reused by as many apps as you like."
+            description={t("dialog.noSharedDescription")}
             className="py-10"
           />
         ) : (
@@ -481,18 +483,18 @@ function SharedTab({
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search shared variables"
+                placeholder={t("dialog.searchShared")}
                 className="h-9 pl-8"
               />
             </div>
             {filtered && filtered.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No shared variables match “{query.trim()}”.
+                {t("dialog.noSharedMatch", { query: query.trim() })}
               </p>
             ) : (
               <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
                 <div className="flex items-center justify-between bg-surface px-3 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                  <span>Shared variable</span>
+                  <span>{t("dialog.sharedVariable")}</span>
                   <span aria-hidden />
                 </div>
                 {filtered!.map((v) => (
@@ -508,20 +510,14 @@ function SharedTab({
         {canCreate && (
           <Button variant="outline" onClick={onCreate}>
             <Plus className="size-4" />
-            New shared variable
+            {t("fields.newShared")}
           </Button>
         )}
-        <Button onClick={onClose}>Done</Button>
+        <Button onClick={onClose}>{tc("done")}</Button>
       </DialogFooter>
     </>
   );
 }
-
-const SCOPE_HINT: Record<string, string> = {
-  teamWide: "Shared with your team",
-  project: "Shared with this app's project",
-  environment: "Shared with this app's environment",
-};
 
 function SharedVarLinkRow({
   appId,
@@ -530,6 +526,7 @@ function SharedVarLinkRow({
   appId: string;
   sharedVar: LinkableSharedVar;
 }) {
+  const t = useTranslations("env");
   const router = useRouter();
   const [linked, setLinked] = React.useState(sharedVar.linked);
   const [pending, startTransition] = React.useTransition();
@@ -544,7 +541,9 @@ function SharedVarLinkRow({
         { varId: sharedVar.id, appId, linked: next },
       );
       if (res.ok) {
-        toast.success(next ? "Added to this app" : "Removed from this app");
+        toast.success(
+          next ? t("dialog.addedToApp") : t("dialog.removedFromApp"),
+        );
         router.refresh();
       } else {
         setLinked(!next);
@@ -553,7 +552,7 @@ function SharedVarLinkRow({
     });
   }
 
-  const hint = sharedVar.scope ? SCOPE_HINT[sharedVar.scope] : null;
+  const hint = sharedVar.scope ? t(`dialog.scope.${sharedVar.scope}`) : null;
 
   return (
     <div className="flex items-center justify-between gap-3 px-3 py-2.5 transition-colors hover:bg-surface">
@@ -565,11 +564,12 @@ function SharedVarLinkRow({
           {linked && (
             <Badge variant="muted" className="gap-1 text-[10px] font-normal">
               <Check className="size-3" />
-              Added
+              {t("dialog.addedBadge")}
             </Badge>
           )}
           <span className="text-[10px] text-muted-foreground">
-            {hint ?? (linked ? "Added directly to this app" : "Not added")}
+            {hint ??
+              (linked ? t("dialog.addedDirectly") : t("dialog.notAdded"))}
           </span>
         </div>
       </div>
@@ -579,7 +579,7 @@ function SharedVarLinkRow({
           size="icon-sm"
           onClick={() => toggle(false)}
           disabled={pending}
-          aria-label="Remove from this app"
+          aria-label={t("fields.removeFromApp")}
           className="shrink-0 text-muted-foreground hover:text-destructive"
         >
           <Trash2 className="size-4" />
@@ -590,7 +590,7 @@ function SharedVarLinkRow({
           size="icon-sm"
           onClick={() => toggle(true)}
           disabled={pending}
-          aria-label="Add to this app"
+          aria-label={t("dialog.addToApp")}
           className="shrink-0"
         >
           <Plus className="size-4" />

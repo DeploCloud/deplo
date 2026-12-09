@@ -1,8 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { NOTE_VISIBLE } from "@/components/env/env-rows-editor";
 import { NOTE_MAX } from "@/lib/env-file";
 
 export function NoteField({
@@ -14,24 +14,25 @@ export function NoteField({
   onChange: (v: string) => void;
   autoFocus?: boolean;
 }) {
+  const t = useTranslations("env");
   return (
     <div className="space-y-2">
       <FieldLabel
-        info={`At most ${NOTE_MAX} characters. A note is never deployed, so changing it needs no redeploy.`}
+        info={t("noteField.info", { max: NOTE_MAX })}
         docs="env.notes"
       >
-        Note
+        {t("fields.note")}
       </FieldLabel>
       <Textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="What is this variable for?"
+        placeholder={t("fields.notePlaceholder")}
         maxLength={NOTE_MAX}
         autoFocus={autoFocus}
         rows={3}
         className="min-h-0 font-sans"
       />
-      <p className="text-xs text-muted-foreground">{NOTE_VISIBLE}</p>
+      <p className="text-xs text-muted-foreground">{t("fields.noteVisible")}</p>
     </div>
   );
 }

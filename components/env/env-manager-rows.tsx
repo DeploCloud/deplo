@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   FileCode2,
   MessageSquareText,
@@ -32,7 +33,7 @@ import { EnvEditButton } from "@/components/env/env-edit-button";
 import { EnvListRow, EnvNotePanel } from "@/components/env/env-list";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import {
-  savedToast,
+  useSavedToast,
   type AutoLinked,
 } from "@/components/env/env-var-edit-form";
 import { gqlAction } from "@/lib/graphql-client";
@@ -46,11 +47,14 @@ export type EnvRow =
 
 export const rowKey = (row: EnvRow) => `${row.kind}:${row.id}`;
 
+type EnvWords = ReturnType<typeof useTranslations<"env">>;
+
 function NoteMark({ note, open }: { note?: string | null; open: boolean }) {
+  const t = useTranslations("env.rows");
   if (!note || open) return null;
   return (
     <MessageSquareText
-      aria-label="Has a note"
+      aria-label={t("hasNote")}
       className="size-3.5 shrink-0 text-muted-foreground"
     />
   );
@@ -69,12 +73,13 @@ export function StandaloneRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("env");
   const router = useRouter();
   const editLabel = row.connected
-    ? "Rename"
+    ? t("fields.rename")
     : row.type === "secret"
-      ? "Edit note"
-      : "Edit";
+      ? t("fields.editNote")
+      : t("fields.edit");
   return (
     <EnvListRow
       select={<EnvSelectBox id={rowKey(row)} />}
@@ -94,7 +99,7 @@ export function StandaloneRow({
                   variant="outline"
                   className="text-[10px] font-normal whitespace-nowrap text-destructive"
                 >
-                  Unreachable
+                  {t("rows.unreachable")}
                 </Badge>
               </SimpleTooltip>
             )}
@@ -110,16 +115,19 @@ export function StandaloneRow({
           title={row.key}
           actions={[
             row.connected && {
-              label: "Unlink",
+              label: t("fields.unlink"),
               icon: Unlink,
               onSelect: () =>
-                void unlinkVariable(row.id, row.key, row.database?.name).then(
-                  (ok) => ok && router.refresh(),
-                ),
+                void unlinkVariable(
+                  row.id,
+                  row.key,
+                  row.database?.name,
+                  t,
+                ).then((ok) => ok && router.refresh()),
             },
             { label: editLabel, icon: Pencil, onSelect: onEdit },
             {
-              label: "Delete",
+              label: t("fields.delete"),
               icon: Trash2,
               destructive: true,
               onSelect: onDelete,
@@ -136,7 +144,7 @@ export function StandaloneRow({
             )}
             <EnvEditButton
               secret={row.type === "secret" && !row.connected}
-              label={row.connected ? "Rename" : "Edit"}
+              label={row.connected ? t("fields.rename") : t("fields.edit")}
               onClick={onEdit}
             />
             <Button
@@ -144,7 +152,7 @@ export function StandaloneRow({
               size="icon-sm"
               className="text-muted-foreground hover:text-destructive"
               onClick={onDelete}
-              aria-label="Delete"
+              aria-label={t("fields.delete")}
             >
               <Trash2 className="size-4" />
             </Button>
@@ -163,7 +171,7 @@ export function StandaloneRow({
                 onClick={onEdit}
               >
                 <Pencil className="size-3.5" />
-                {row.note ? "Edit note" : "Add note"}
+                {row.note ? t("fields.editNote") : t("fields.addNote")}
               </Button>
             )
           }
@@ -172,9 +180,6 @@ export function StandaloneRow({
     />
   );
 }
-
-const NEEDS_VALUE =
-  "Needs a value: .env.example lists it, but nothing is set yet. The app may not start without it.";
 
 // A name the app's .env.example asks for: its note guides, its example waits in the field.
 export function PendingRow({
@@ -190,6 +195,9 @@ export function PendingRow({
   onToggle: () => void;
   onDismiss: () => void;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
+  const savedToast = useSavedToast();
   const selectId = `pending:${item.id}`;
   const router = useRouter();
   const [value, setValue] = React.useState(item.example ?? "");
@@ -223,7 +231,7 @@ export function PendingRow({
         toast.error(res.error);
         return;
       }
-      savedToast("Variable added", res.data?.autoLinked ?? []);
+      savedToast(t("fields.variableAdded"), res.data?.autoLinked ?? []);
       router.refresh();
     });
   }
@@ -240,9 +248,9 @@ export function PendingRow({
           <NoteMark note={item.note} open={open} />
           <InfoTip
             tone="warning"
-            label="Needs a value"
+            label={t("rows.needsValue")}
             className="size-4"
-            content={NEEDS_VALUE}
+            content={t("rows.needsValueInfo")}
             docs="env.example"
           />
         </div>
@@ -256,12 +264,12 @@ export function PendingRow({
         </span>
       }
       actions={
-        <SimpleTooltip content="Remove from the list. It comes back only if .env.example drops it and lists it again.">
+        <SimpleTooltip content={t("rows.dismissTip")}>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={onDismiss}
-            aria-label="Remove"
+            aria-label={tc("remove")}
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="size-4" />
@@ -272,22 +280,24 @@ export function PendingRow({
         <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <EnvNotePanel note={item.note} />
           <form onSubmit={save} className="space-y-2">
-            <p className="text-xs font-medium">Value</p>
+            <p className="text-xs font-medium">{t("fields.value")}</p>
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={secret ? "Paste the secret" : "Paste the value"}
-              aria-label={`Value for ${item.key}`}
+              placeholder={
+                secret ? t("rows.pasteSecret") : t("rows.pasteValue")
+              }
+              aria-label={t("rows.valueFor", { key: item.key })}
               autoFocus
               className="h-8 font-mono text-xs"
             />
             <div className="flex items-center justify-between gap-2">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
                 <Switch checked={secret} onCheckedChange={setSecret} />
-                Secret
+                {t("fields.secret")}
               </label>
               <Button type="submit" size="sm" disabled={saving}>
-                Save
+                {tc("save")}
               </Button>
             </div>
           </form>
@@ -316,6 +326,7 @@ export function SharedRow({
   onRemoved: () => void;
   onRestored: () => void;
 }) {
+  const t = useTranslations("env");
   return (
     <EnvListRow
       select={<EnvSelectBox id={rowKey(row)} />}
@@ -331,15 +342,15 @@ export function SharedRow({
               className="gap-1 text-[10px] font-normal whitespace-nowrap"
             >
               <Share2 className="size-3" />
-              Shared
+              {t("fields.shared")}
             </Badge>
             {composeSetsIt && (
-              <SimpleTooltip content="This app's compose file sets this variable itself, so the compose value is what the container gets.">
+              <SimpleTooltip content={t("rows.composeTip")}>
                 <Badge
                   variant="outline"
                   className="text-[10px] font-normal whitespace-nowrap"
                 >
-                  Set in the compose file
+                  {t("rows.inCompose")}
                 </Badge>
               </SimpleTooltip>
             )}
@@ -380,6 +391,7 @@ function SharedRowActions({
   onRemoved: () => void;
   onRestored: () => void;
 }) {
+  const t = useTranslations("env");
   const router = useRouter();
 
   function removeFromApp() {
@@ -392,7 +404,7 @@ function SharedRowActions({
         { varId: row.id, appId, linked: false },
       );
       if (res.ok) {
-        toast.success(`Removed ${row.key} from this app`);
+        toast.success(t("rows.removedFromApp", { key: row.key }));
         router.refresh();
       } else {
         onRestored();
@@ -406,12 +418,12 @@ function SharedRowActions({
       title={row.key}
       actions={[
         manageable && {
-          label: "Manage",
+          label: t("rows.manage"),
           icon: Settings,
           href: `/variables?tab=shared&edit=${row.id}`,
         },
         {
-          label: "Remove from this app",
+          label: t("fields.removeFromApp"),
           icon: Unlink,
           destructive: true,
           onSelect: removeFromApp,
@@ -420,20 +432,25 @@ function SharedRowActions({
     >
       <div className="flex justify-end gap-1">
         {manageable && (
-          <SimpleTooltip content="Manage this shared variable">
-            <Button variant="ghost" size="icon-sm" asChild aria-label="Manage">
+          <SimpleTooltip content={t("rows.manageTip")}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              asChild
+              aria-label={t("rows.manage")}
+            >
               <Link href={`/variables?tab=shared&edit=${row.id}`}>
                 <Settings className="size-4" />
               </Link>
             </Button>
           </SimpleTooltip>
         )}
-        <SimpleTooltip content="Remove from this app. Every other app keeps it.">
+        <SimpleTooltip content={t("rows.removeFromAppTip")}>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={removeFromApp}
-            aria-label="Remove from this app"
+            aria-label={t("fields.removeFromApp")}
             className="text-muted-foreground hover:text-destructive"
           >
             <Unlink className="size-4" />
@@ -446,11 +463,16 @@ function SharedRowActions({
 
 // The logo and the name both open the database a value comes from.
 function VariableKey({ row }: { row: EnvVarDTO }) {
+  const t = useTranslations("env.rows");
   const db = row.database ?? row.detectedDatabase;
   if (!db) return <>{row.key}</>;
   return (
     <SimpleTooltip
-      content={row.database ? `Comes from ${db.name}` : `Points at ${db.name}`}
+      content={
+        row.database
+          ? t("comesFrom", { name: db.name })
+          : t("pointsAt", { name: db.name })
+      }
     >
       <Link
         href={`/storage/databases/${db.id}`}
@@ -467,7 +489,8 @@ function VariableKey({ row }: { row: EnvVarDTO }) {
 async function unlinkVariable(
   id: string,
   envKey: string,
-  database?: string,
+  database: string | undefined,
+  t: EnvWords,
 ): Promise<boolean> {
   const res = await gqlAction(
     /* GraphQL */ `
@@ -483,9 +506,12 @@ async function unlinkVariable(
     toast.error(res.error);
     return false;
   }
-  toast.success(`${envKey} no longer follows ${database ?? "its database"}`, {
-    description: "It keeps its current value.",
-  });
+  toast.success(
+    database
+      ? t("rows.unlinked", { key: envKey, database })
+      : t("rows.unlinkedOwn", { key: envKey }),
+    { description: t("rows.unlinkedDescription") },
+  );
   return true;
 }
 
@@ -498,18 +524,19 @@ function UnlinkButton({
   envKey: string;
   database?: string;
 }) {
+  const t = useTranslations("env");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   return (
-    <SimpleTooltip content="Unlink">
+    <SimpleTooltip content={t("fields.unlink")}>
       <Button
         variant="ghost"
         size="icon-sm"
         disabled={pending}
-        aria-label="Unlink"
+        aria-label={t("fields.unlink")}
         onClick={() =>
           startTransition(async () => {
-            if (await unlinkVariable(id, envKey, database)) router.refresh();
+            if (await unlinkVariable(id, envKey, database, t)) router.refresh();
           })
         }
       >
@@ -520,12 +547,13 @@ function UnlinkButton({
 }
 
 function LooksLikeSecretBadge() {
+  const t = useTranslations("env.rows");
   return (
     <InfoTip
       tone="warning"
-      label="This name usually holds a credential"
+      label={t("credential")}
       className="size-4"
-      content="This name usually holds a credential. Edit it and turn on Secret: the value is then write-only and nothing shows it again."
+      content={t("credentialTip")}
     />
   );
 }
@@ -550,13 +578,18 @@ export const PLACEHOLDER_FACET_ROWS = (["plain", "secret"] as const).map(
     }) as unknown as EnvRow,
 );
 
-const PLACEHOLDER_ACTIONS = [
-  { label: "Edit", icon: Pencil, disabled: true },
-  { label: "Delete", icon: Trash2, destructive: true, disabled: true },
-];
-
 // A variable's row while the tab loads: its real cells, the values boned.
 export function EnvRowSkeleton({ envKey }: { envKey: string }) {
+  const t = useTranslations("env");
+  const placeholderActions = [
+    { label: t("fields.edit"), icon: Pencil, disabled: true },
+    {
+      label: t("fields.delete"),
+      icon: Trash2,
+      destructive: true,
+      disabled: true,
+    },
+  ];
   return (
     <EnvListRow
       select={<EnvSelectBox id={envKey} />}
@@ -575,14 +608,14 @@ export function EnvRowSkeleton({ envKey }: { envKey: string }) {
           <EnvValueCell value="" masked />
         </Bone>
       }
-      modified={<Bone>2 months ago</Bone>}
+      modified={<Bone>{t("rows.skeletonAge")}</Bone>}
       author={
         <Bone box>
           <EnvAuthorCell author={PLACEHOLDER_AUTHOR} />
         </Bone>
       }
       actions={
-        <RowActions title={envKey} actions={PLACEHOLDER_ACTIONS}>
+        <RowActions title={envKey} actions={placeholderActions}>
           <div className="flex justify-end gap-1">
             {[Pencil, Trash2].map((Icon, i) => (
               <Bone box key={i}>

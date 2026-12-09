@@ -16,7 +16,7 @@ test("on a phone a variable's value rides under its key, never in a column of it
     assert.equal(src.match(/<EnvValueUnderKey/g)?.length, cells.length, name);
     assert.match(
       src,
-      /<(?:TableHead|SortableHead)\b[^>]*className="[^"]*max-md:hidden[^"]*"[^>]*>\s*Value\s*</,
+      /<(?:TableHead|SortableHead)\b[^>]*className="[^"]*max-md:hidden[^"]*"[^>]*>\s*\{t\("(?:fields\.)?value"\)\}\s*</,
       name,
     );
   }
@@ -26,7 +26,10 @@ test("on a phone a variable's value rides under its key, never in a column of it
 test("in the app's variable list the value column hides below md and rides under the key", () => {
   const list = readFileSync("components/env/env-list.tsx", "utf8");
   assert.match(list, /<div className="min-w-0 max-md:hidden">\{value\}<\/div>/);
-  assert.match(list, /<span className="max-md:hidden">Value<\/span>/);
+  assert.match(
+    list,
+    /<span className="max-md:hidden">\{t\("value"\)\}<\/span>/,
+  );
   const rows = readFileSync("components/env/env-manager-rows.tsx", "utf8");
   const values =
     rows.match(/value=\{\s*(?:<Bone[^>]*>\s*)?<EnvValueCell/g) ?? [];

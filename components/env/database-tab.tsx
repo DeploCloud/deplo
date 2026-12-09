@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PANEL_BODY_MAX } from "@/components/shared/sliding-panels";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import {
-  connectedToast,
   DatabaseLinkForm,
+  useConnectedToast,
   type LinkTarget,
 } from "@/components/storage/database-link-form";
 import { gql, gqlAction } from "@/lib/graphql-client";
@@ -44,6 +45,8 @@ export function DatabaseTab({
   active: boolean;
   onDone: () => void;
 }) {
+  const t = useTranslations("env.databaseTab");
+  const connectedToast = useConnectedToast();
   const router = useRouter();
   const [options, setOptions] = React.useState<Option[] | null>(null);
   const [create, setCreate] = React.useState<AppNewDatabase | null>(null);
@@ -121,15 +124,15 @@ export function DatabaseTab({
         create ? (
           <EmptyState
             graphic={<EnvNoDatabasesArt />}
-            title="No databases yet"
-            description={`Create one for ${create.appName} and it is connected at once.`}
+            title={t("emptyTitle")}
+            description={t("emptyDescription", { app: create.appName })}
             className="py-10"
           />
         ) : (
           <EmptyState
             graphic={<FilteredNoDatabasesArt />}
-            title="No databases"
-            description="Create a database in Storage, then connect it here."
+            title={t("noneTitle")}
+            description={t("noneDescription")}
             className="py-10"
           />
         )
@@ -147,7 +150,9 @@ export function DatabaseTab({
         if (res.ok) {
           onDone();
           connectedToast(
-            `Connected ${options?.find((o) => o.id === databaseId)?.name}`,
+            t("connected", {
+              name: options?.find((o) => o.id === databaseId)?.name ?? "",
+            }),
             appId,
           );
           router.refresh();

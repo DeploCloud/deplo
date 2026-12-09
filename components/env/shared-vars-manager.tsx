@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import {
   Plus,
@@ -104,6 +105,7 @@ export function SharedVarsManager({
   environments: TeamEnvironment[];
   openEditId?: string;
 }) {
+  const t = useTranslations("env");
   const [wizard, setWizard] = React.useState<{
     editing: SharedVarDTO | null;
   } | null>(null);
@@ -138,25 +140,25 @@ export function SharedVarsManager({
 
     const sharingFacet: EnvFacet<SharedVarDTO> = {
       id: "sharing",
-      label: "Shared with",
-      allLabel: "Anyone it reaches",
+      label: t("fields.sharedWith"),
+      allLabel: t("sharedManager.anyoneItReaches"),
       icon: Share2,
-      info: "How the variable is shared. A variable can use several modes at once - it then shows under each.",
+      info: t("sharedManager.sharingInfo"),
       options: [
-        { value: "team", label: "This team" },
-        { value: "project", label: "Projects" },
-        { value: "environment", label: "Environments" },
-        { value: "app", label: "Specific apps" },
+        { value: "team", label: t("fields.thisTeam") },
+        { value: "project", label: t("fields.projects") },
+        { value: "environment", label: t("fields.environments") },
+        { value: "app", label: t("fields.specificApps") },
       ].filter((o) => rows.some((v) => matchSharing(v, o.value))),
       match: matchSharing,
     };
 
     const projectFacet: EnvFacet<SharedVarDTO> = {
       id: "project",
-      label: "Project",
-      allLabel: "All projects",
+      label: t("fields.project"),
+      allLabel: t("fields.allProjects"),
       icon: Boxes,
-      info: "Variables scoped to this project - as a whole, or through one of its environments. Team-wide variables reach it too: find those under “Shared with”.",
+      info: t("sharedManager.projectInfo"),
       options: projects
         .filter((p) => rows.some((v) => reachesProject(v, p.id)))
         .map((p) => ({ value: p.id, label: p.name })),
@@ -165,10 +167,10 @@ export function SharedVarsManager({
 
     const environmentFacet: EnvFacet<SharedVarDTO> = {
       id: "environment",
-      label: "Environment",
-      allLabel: "All environments",
+      label: t("fields.environment"),
+      allLabel: t("fields.allEnvironments"),
       icon: Layers,
-      info: "Variables that reach this environment - picked directly, or through a scope on its whole project.",
+      info: t("sharedManager.environmentInfo"),
       options: environments
         .filter((e) => rows.some((v) => reachesEnvironment(v, e.id)))
         .map((e) => ({ value: e.id, label: e.name, hint: e.projectName })),
@@ -177,10 +179,10 @@ export function SharedVarsManager({
 
     const appFacet: EnvFacet<SharedVarDTO> = {
       id: "app",
-      label: "App",
-      allLabel: "All apps",
+      label: t("fields.app"),
+      allLabel: t("fields.allApps"),
       icon: AppWindow,
-      info: "Variables linked directly to this app, wherever it lives.",
+      info: t("sharedManager.appInfo"),
       options: apps
         .filter((a) => rows.some((v) => v.appIds.includes(a.id)))
         .map((a) => ({ value: a.id, label: a.name })),
@@ -192,11 +194,11 @@ export function SharedVarsManager({
       projectFacet,
       environmentFacet,
       appFacet,
-      typeFacet(rows),
-      editorFacet(rows),
-      updatedFacet<SharedVarDTO>(),
+      typeFacet(rows, t),
+      editorFacet(rows, t),
+      updatedFacet<SharedVarDTO>(t),
     ];
-  }, [rows, projects, environments, apps, projectOfEnv]);
+  }, [rows, projects, environments, apps, projectOfEnv, t]);
 
   const {
     state: filters,
@@ -216,16 +218,14 @@ export function SharedVarsManager({
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium">Shared variables</h3>
+          <h3 className="text-sm font-medium">{t("sharedManager.title")}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Define a variable once and make it available to every app in the
-            team, in a project, or add it to single apps. Apps opt in - a shared
-            variable is never added to an app automatically.
+            {t("sharedManager.description")}
           </p>
         </div>
         <Button size="sm" onClick={() => setWizard({ editing: null })}>
           <Plus className="size-4" />
-          New shared variable
+          {t("fields.newShared")}
         </Button>
       </div>
 
@@ -241,20 +241,20 @@ export function SharedVarsManager({
       <EnvBulkSelection
         items={shown.map((row) => sharedBulkItem(row))}
         onRemoved={(ids) => ids.forEach(remove)}
-        removeConsequence="These shared variables are deleted from every app that receives them, starting with its next deployment."
+        removeConsequence={t("sharedManager.removeConsequence")}
       >
         {rows.length === 0 ? (
           <EmptyState
             graphic={<NoSharedVarsArt />}
-            title="No shared variables yet"
+            title={t("sharedManager.emptyTitle")}
             docs="env.shared"
-            description="Create a shared variable to reuse it across projects, apps, or the whole team."
+            description={t("sharedManager.emptyDescription")}
           />
         ) : shown.length === 0 ? (
           <EmptyState
             graphic={<NoMatchingSharedVarsArt />}
-            title="No matching variables"
-            description="No shared variable matches the current search and filters."
+            title={t("fields.noMatchTitle")}
+            description={t("sharedManager.noMatchDescription")}
           />
         ) : (
           <div className="rounded-xl border border-border">
@@ -268,7 +268,7 @@ export function SharedVarsManager({
                     onSort={sorted.toggle}
                     className="whitespace-nowrap max-md:w-full"
                   >
-                    Key
+                    {t("fields.key")}
                   </SortableHead>
                   <SortableHead
                     column="value"
@@ -276,7 +276,7 @@ export function SharedVarsManager({
                     onSort={sorted.toggle}
                     className="w-full max-md:hidden"
                   >
-                    Value
+                    {t("fields.value")}
                   </SortableHead>
                   <SortableHead
                     column="sharedWith"
@@ -284,7 +284,7 @@ export function SharedVarsManager({
                     onSort={sorted.toggle}
                     className="whitespace-nowrap max-md:hidden"
                   >
-                    Shared with
+                    {t("fields.sharedWith")}
                   </SortableHead>
                   <SortableHead
                     column="modified"
@@ -292,7 +292,7 @@ export function SharedVarsManager({
                     onSort={sorted.toggle}
                     className="whitespace-nowrap max-md:hidden"
                   >
-                    Last modified
+                    {t("fields.lastModified")}
                   </SortableHead>
                   <SortableHead
                     column="author"
@@ -300,10 +300,12 @@ export function SharedVarsManager({
                     onSort={sorted.toggle}
                     className="whitespace-nowrap max-md:hidden"
                   >
-                    Modified by
+                    {t("fields.modifiedBy")}
                   </SortableHead>
                   <TableHead className="text-right whitespace-nowrap">
-                    <span className="max-md:sr-only">Actions</span>
+                    <span className="max-md:sr-only">
+                      {t("fields.actions")}
+                    </span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -340,17 +342,19 @@ export function SharedVarsManager({
                         actions={[
                           {
                             label:
-                              v.type === "secret" ? "Edit note" : "Edit value",
+                              v.type === "secret"
+                                ? t("fields.editNote")
+                                : t("sharedManager.editValue"),
                             icon: Pencil,
                             onSelect: () => setEditing(v),
                           },
                           {
-                            label: "Change sharing",
+                            label: t("fields.changeSharing"),
                             icon: Share2,
                             onSelect: () => setWizard({ editing: v }),
                           },
                           {
-                            label: "Delete",
+                            label: t("fields.delete"),
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleteId(v.id),
@@ -360,16 +364,16 @@ export function SharedVarsManager({
                         <div className="flex justify-end gap-1">
                           <EnvEditButton
                             secret={v.type === "secret"}
-                            label="Edit value"
-                            tooltip="Edit value"
+                            label={t("sharedManager.editValue")}
+                            tooltip={t("sharedManager.editValue")}
                             onClick={() => setEditing(v)}
                           />
-                          <SimpleTooltip content="Change sharing">
+                          <SimpleTooltip content={t("fields.changeSharing")}>
                             <Button
                               variant="ghost"
                               size="icon-sm"
                               onClick={() => setWizard({ editing: v })}
-                              aria-label="Change sharing"
+                              aria-label={t("fields.changeSharing")}
                             >
                               <Share2 className="size-4" />
                             </Button>
@@ -379,7 +383,7 @@ export function SharedVarsManager({
                             size="icon-sm"
                             className="text-muted-foreground hover:text-destructive"
                             onClick={() => setDeleteId(v.id)}
-                            aria-label="Delete"
+                            aria-label={t("fields.delete")}
                           >
                             <Trash2 className="size-4" />
                           </Button>
@@ -420,10 +424,10 @@ export function SharedVarsManager({
       <ConfirmAction
         open={deleteId !== null}
         onOpenChange={(v) => !v && setDeleteId(null)}
-        title="Delete shared variable?"
-        description="This removes the variable from every app it reaches. New deployments will no longer receive it."
-        confirmLabel="Delete"
-        successMessage="Shared variable deleted"
+        title={t("sharedManager.deleteTitle")}
+        description={t("sharedManager.deleteDescription")}
+        confirmLabel={t("fields.delete")}
+        successMessage={t("sharedManager.deleted")}
         optimistic
         onConfirm={async () => {
           const id = deleteId!;

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AppLogo } from "@/components/shared/project-logo";
 import { CheckMark } from "@/components/shared/choice-card";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ export function AppsSection({
   selected: string[];
   onChange: (next: string[]) => void;
 }) {
+  const t = useTranslations("env");
   const [q, setQ] = React.useState("");
   const shown = React.useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -38,26 +40,29 @@ export function AppsSection({
   return (
     <section className="space-y-2">
       <div>
-        <h4 className="text-sm font-medium">Apps</h4>
+        <h4 className="text-sm font-medium">{t("fields.apps")}</h4>
         <p className="mt-1 text-xs text-muted-foreground">
-          Pick the apps to add this variable to - it reaches them on their next
-          deploy. {selected.length > 0 && `${selected.length} selected.`}
+          {t("wizard.apps.hint")}{" "}
+          {selected.length > 0 &&
+            t("wizard.selected", { count: selected.length })}
         </p>
       </div>
       <PickerSearch
         value={q}
         onChange={setQ}
-        placeholder="Search apps by name or domain"
-        label="Search apps"
+        placeholder={t("wizard.apps.searchPlaceholder")}
+        label={t("wizard.apps.search")}
       />
       {shown.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          {q.trim()
-            ? "No app matches your search."
-            : "This team has no apps yet."}
+          {q.trim() ? t("wizard.apps.noMatch") : t("wizard.apps.none")}
         </p>
       ) : (
-        <div role="group" aria-label="Apps" className="grid grid-cols-1 gap-2">
+        <div
+          role="group"
+          aria-label={t("fields.apps")}
+          className="grid grid-cols-1 gap-2"
+        >
           {shown.map((a) => {
             const on = selected.includes(a.id);
             return (
@@ -81,7 +86,8 @@ export function AppsSection({
                     {a.name}
                   </span>
                   <span className="mt-1 block truncate text-xs text-muted-foreground">
-                    {a.primaryDomain ?? `${a.slug} · no domain yet`}
+                    {a.primaryDomain ??
+                      t("wizard.apps.noDomain", { slug: a.slug })}
                   </span>
                 </span>
                 <CheckMark selected={on} />
@@ -91,7 +97,9 @@ export function AppsSection({
         </div>
       )}
       {selected.length === 0 && (
-        <p className="text-xs text-muted-foreground">Pick at least one app.</p>
+        <p className="text-xs text-muted-foreground">
+          {t("wizard.apps.pickApp")}
+        </p>
       )}
     </section>
   );

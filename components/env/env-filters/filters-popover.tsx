@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -36,6 +37,7 @@ export function FacetSection({
   counts?: Record<string, number>;
   onChange: (values: string[]) => void;
 }) {
+  const t = useTranslations("env.filters");
   const [q, setQ] = React.useState("");
   const people = facet.options.some((o) => o.author);
   const searchable = facet.searchable && facet.options.length >= SEARCH_FROM;
@@ -49,7 +51,7 @@ export function FacetSection({
     ...shown.filter((o) => !values.includes(o.value)),
   ];
   const Icon = facet.icon;
-  const noun = people ? "people" : `${facet.label.toLowerCase()}s`;
+  const label = facet.label.toLowerCase();
   return (
     <div className="px-1 pt-1 pb-2">
       <p className="flex items-center gap-2 px-2.5 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
@@ -62,8 +64,12 @@ export function FacetSection({
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={`Search ${facet.options.length} ${noun}`}
-            aria-label={`Search ${facet.label.toLowerCase()}`}
+            placeholder={
+              people
+                ? t("searchPeople", { count: facet.options.length })
+                : t("searchOptions", { count: facet.options.length, label })
+            }
+            aria-label={t("searchLabel", { label })}
             className="h-8 pl-8 text-sm"
           />
         </div>
@@ -78,7 +84,7 @@ export function FacetSection({
         empty={
           ordered.length === 0 && (
             <p className="px-2.5 py-2 text-sm text-muted-foreground">
-              {people ? "No one matches." : "Nothing matches."}
+              {people ? t("noOne") : t("nothing")}
             </p>
           )
         }
@@ -97,6 +103,7 @@ export function FiltersPopover({
   onClear: () => void;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("shared.filters");
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -105,7 +112,7 @@ export function FiltersPopover({
           className="shrink-0 data-[state=open]:bg-accent"
         >
           <SlidersHorizontal />
-          Filters
+          {t("label")}
           {active > 0 && (
             <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums">
               {active}
@@ -125,7 +132,7 @@ export function FiltersPopover({
             disabled={active === 0}
             onClick={onClear}
           >
-            Clear all
+            {t("clearAll")}
           </Button>
         </div>
       </PopoverContent>

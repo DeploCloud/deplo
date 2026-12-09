@@ -9,6 +9,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -28,27 +29,27 @@ import {
   type KnownVar,
 } from "@/components/env/env-drafts-model";
 
-const TAG: Record<
-  Exclude<DraftTag, null>,
-  { label: string; className: string }
-> = {
+const TAG = {
   fills: {
-    label: "Fills a missing value",
+    label: "fills",
     className: "bg-success-wash text-[var(--success)]",
   },
   replaces: {
-    label: "Replaces the current value",
+    label: "replaces",
     className: "bg-warning-wash-strong text-warning",
   },
   "secret-taken": {
-    label: "A secret has this name",
+    label: "secretTaken",
     className: "bg-destructive-wash-strong text-destructive",
   },
   loose: {
-    label: "Check this note",
+    label: "loose",
     className: "bg-warning-wash-strong text-warning",
   },
-};
+} as const satisfies Record<
+  Exclude<DraftTag, null>,
+  { label: string; className: string }
+>;
 
 export function EnvDraftRows({
   drafts,
@@ -61,17 +62,14 @@ export function EnvDraftRows({
   known: KnownVar[];
   onSave: (drafts: Draft[]) => Promise<boolean>;
 }) {
+  const t = useTranslations("env.drafts");
   const single = drafts.length === 1;
   const savable = savableDrafts(drafts);
   const invalid = drafts.some(invalidDraft);
   const blocked = invalid || savable.length === 0;
   useSaveBarSection({
     dirty: drafts.some(hasContent),
-    problem: invalid
-      ? "A name can use letters, digits and _ and can't start with a digit"
-      : savable.length === 0
-        ? "Give the variable a name"
-        : null,
+    problem: invalid ? t("badName") : savable.length === 0 ? t("noName") : null,
     anchor: "env-drafts",
     save: () => onSave(savable),
     discard: () => onChange([]),
@@ -129,6 +127,8 @@ function DraftRow({
   onPaste: (text: string) => Draft[] | null;
   onPasted: (drafts: Draft[]) => void;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
   const bad = invalidDraft(d);
   const lines = d.note ? d.note.split("\n").length : 0;
   return (
@@ -149,7 +149,7 @@ function DraftRow({
           type="button"
           onClick={() => onSet({ open: !d.open })}
           aria-expanded={d.open}
-          aria-label={d.open ? "Hide note" : "Show note"}
+          aria-label={d.open ? t("drafts.hideNote") : t("drafts.showNote")}
           className="flex h-8 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <ChevronRight
@@ -166,7 +166,7 @@ function DraftRow({
             onPasted(next);
           }}
           placeholder="KEY"
-          aria-label="Key"
+          aria-label={t("fields.key")}
           aria-invalid={bad}
           autoFocus={first && !d.key && !d.value}
           className={cn(
@@ -177,8 +177,8 @@ function DraftRow({
         <Input
           value={d.value}
           onChange={(e) => onSet({ value: e.target.value })}
-          placeholder="value"
-          aria-label="Value"
+          placeholder={t("rowsEditor.valuePlaceholder")}
+          aria-label={t("fields.value")}
           className="h-8 min-w-0 basis-full font-mono text-xs md:basis-auto"
         />
         <div className="flex min-w-0 flex-1 items-center gap-3 md:col-span-2">
@@ -187,7 +187,7 @@ function DraftRow({
               checked={d.secret}
               onCheckedChange={(secret) => onSet({ secret })}
             />
-            Secret
+            {t("fields.secret")}
           </label>
           {tag ? (
             <span
@@ -197,14 +197,14 @@ function DraftRow({
               )}
             >
               {tag === "loose" && <MessageSquareText className="size-3" />}
-              {TAG[tag].label}
+              {t(`drafts.${TAG[tag].label}`)}
             </span>
           ) : (
             lines > 0 &&
             !d.open && (
               <span className="flex items-center gap-1 truncate rounded-xl bg-surface-strong px-1.5 py-0.5 text-[11px] whitespace-nowrap text-muted-foreground">
                 <MessageSquareText className="size-3" />
-                {lines === 1 ? "Note, 1 line" : `Note, ${lines} lines`}
+                {t("drafts.noteLines", { count: lines })}
               </span>
             )
           )}
@@ -215,7 +215,7 @@ function DraftRow({
             variant="ghost"
             size="icon-sm"
             onClick={onDrop}
-            aria-label={single ? "Cancel" : "Remove"}
+            aria-label={single ? tc("cancel") : tc("remove")}
             className="text-muted-foreground hover:text-destructive"
           >
             {single ? <X className="size-4" /> : <Trash2 className="size-4" />}
@@ -224,8 +224,8 @@ function DraftRow({
       </div>
       {bad && (
         <p className="flex items-center gap-1.5 px-3 pb-2 text-xs text-destructive md:pl-[4.25rem]">
-          <TriangleAlert className="size-3.5 shrink-0" />A name starts with a
-          letter or underscore and holds only letters, digits and underscores.
+          <TriangleAlert className="size-3.5 shrink-0" />
+          {t("drafts.invalid")}
         </p>
       )}
       {d.open && (
@@ -233,22 +233,26 @@ function DraftRow({
           <Textarea
             value={d.note ?? ""}
             onChange={(e) => onSet({ note: e.target.value, noteLoose: false })}
-            placeholder="Note: what is this variable for? Optional, and visible to your team."
-            aria-label={`Note for ${d.key.trim() || "this variable"}`}
+            placeholder={t("drafts.notePlaceholder")}
+            aria-label={
+              d.key.trim()
+                ? t("fields.noteFor", { key: d.key.trim() })
+                : t("fields.noteForThis")
+            }
             maxLength={NOTE_MAX}
             rows={Math.min(5, Math.max(2, lines))}
             className="min-h-0 font-sans text-xs leading-relaxed"
           />
           {d.noteLoose && d.note && (
             <p className="flex items-center gap-1.5 text-xs text-warning">
-              <TriangleAlert className="size-3.5 shrink-0" />A blank line
-              separated this comment from the variable.
+              <TriangleAlert className="size-3.5 shrink-0" />
+              {t("fields.looseNote")}
               <button
                 type="button"
                 onClick={() => onSet({ note: undefined, noteLoose: false })}
                 className="cursor-pointer text-foreground underline underline-offset-2"
               >
-                Remove
+                {tc("remove")}
               </button>
             </p>
           )}
@@ -256,7 +260,7 @@ function DraftRow({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Info className="size-3.5 shrink-0" />
-                Paste a whole .env file into Key to add several at once.
+                {t("drafts.pasteHint")}
               </p>
               <Button
                 type="button"
@@ -264,7 +268,7 @@ function DraftRow({
                 size="sm"
                 onClick={onDrop}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
             </div>
           )}
@@ -272,7 +276,7 @@ function DraftRow({
       )}
       {!d.open && single && (
         <button type="submit" className="sr-only" tabIndex={-1}>
-          Save
+          {tc("save")}
         </button>
       )}
     </div>

@@ -22,8 +22,8 @@ import { AppLogo } from "@/components/shared/project-logo";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
-  connectedToast,
   DatabaseLinkForm,
+  useConnectedToast,
 } from "@/components/storage/database-link-form";
 import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_LINK_KEY, reachable } from "@/lib/databases/link";
@@ -45,6 +45,7 @@ export function DatabaseConnectedApps({
   apps: AppLinkOption[];
 }) {
   const t = useTranslations("databases.connectedApps");
+  const connectedToast = useConnectedToast();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [unlinking, startUnlink] = React.useTransition();

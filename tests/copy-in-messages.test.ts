@@ -4,7 +4,7 @@ import { globSync, readFileSync } from "node:fs";
 import ts from "typescript";
 
 // Copy lives in lib/i18n/messages (ADR-0054). Text still written in JSX only goes down.
-const TEXT_IN_JSX = 2085;
+const TEXT_IN_JSX = 1862;
 
 const VISIBLE_PROPS = new Set([
   "alt",

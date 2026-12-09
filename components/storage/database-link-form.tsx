@@ -243,18 +243,21 @@ function TargetRow({
   );
 }
 
-export function connectedToast(message: string, appId: string): void {
-  toast.success(message, {
-    description: "It takes effect on the next deploy.",
-    action: {
-      label: "Redeploy",
-      onClick: () =>
-        void gqlAction(
-          `mutation($appId: ID!) { redeploy(id: $appId) { id } }`,
-          { appId },
-        ).then((r) =>
-          r.ok ? toast.success("Redeploy started") : toast.error(r.error),
-        ),
-    },
-  });
+export function useConnectedToast() {
+  const t = useTranslations("databases.linkForm.connectedToast");
+  return (message: string, appId: string): void => {
+    toast.success(message, {
+      description: t("description"),
+      action: {
+        label: t("redeploy"),
+        onClick: () =>
+          void gqlAction(
+            `mutation($appId: ID!) { redeploy(id: $appId) { id } }`,
+            { appId },
+          ).then((r) =>
+            r.ok ? toast.success(t("started")) : toast.error(r.error),
+          ),
+      },
+    });
+  };
 }

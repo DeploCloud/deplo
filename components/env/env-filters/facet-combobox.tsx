@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -24,6 +25,7 @@ export function FacetCombobox<T>({
   counts?: Record<string, number>;
   onChange: (values: string[]) => void;
 }) {
+  const t = useTranslations("env.filters");
   const Icon = facet.icon;
   const baseId = React.useId();
   const anchorRef = React.useRef<HTMLDivElement>(null);
@@ -120,11 +122,11 @@ export function FacetCombobox<T>({
             aria-controls={`${baseId}-listbox`}
             aria-autocomplete="list"
             aria-activedescendant={open ? optionId(activeIndex) : undefined}
-            aria-label={`Filter by ${facet.label.toLowerCase()}`}
-            title={facetTitle(facet, values)}
+            aria-label={t("filterBy", { label: facet.label.toLowerCase() })}
+            title={facetTitle(facet, values, t)}
             disabled={empty}
             value={query}
-            placeholder={facetSummary(facet, values)}
+            placeholder={facetSummary(facet, values, t)}
             onChange={(e) => {
               setQuery(e.target.value);
               setActive(0);
@@ -186,7 +188,7 @@ export function FacetCombobox<T>({
             empty={
               shownOptions.length === 0 && (
                 <p className="px-2.5 py-2 text-xs text-muted-foreground">
-                  No match for “{query.trim()}”.
+                  {t("noMatch", { query: query.trim() })}
                 </p>
               )
             }

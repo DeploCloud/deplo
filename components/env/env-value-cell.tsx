@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { RevealChip } from "@/components/shared/reveal-chip";
 
 export function EnvValueCell({
@@ -10,6 +11,7 @@ export function EnvValueCell({
   value: string;
   masked: boolean;
 }) {
+  const t = useTranslations("env");
   const [revealed, setRevealed] = React.useState(false);
 
   if (masked)
@@ -21,7 +23,7 @@ export function EnvValueCell({
       revealed={revealed}
       onToggle={() => setRevealed((r) => !r)}
       onCopy={() => value}
-      copyLabel="Copy value"
+      copyLabel={t("valueCell.copy")}
       placeholderClassName="tracking-wider"
     />
   );

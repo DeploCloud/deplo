@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ function FacetGroupHeader({
   values: string[];
   onChange: (values: string[]) => void;
 }) {
+  const t = useTranslations("env.filters");
   const all = options.every((o) => values.includes(o.value));
   const mine = new Set(options.map((o) => o.value));
   return (
@@ -61,7 +63,7 @@ function FacetGroupHeader({
         }
         className="ml-auto cursor-pointer text-xs text-muted-foreground hover:text-foreground"
       >
-        {all ? "Unselect all" : "Select all"}
+        {all ? t("unselectAll") : t("selectAll")}
       </button>
     </div>
   );

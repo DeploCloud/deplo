@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Layers, Lock, Plus, Server as ServerIcon } from "lucide-react";
 import {
   Dialog,
@@ -18,7 +19,7 @@ import { FieldLabel } from "@/components/ui/info-tip";
 import { Label } from "@/components/ui/label";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { AppLogo } from "@/components/shared/project-logo";
-import { connectedToast } from "@/components/storage/database-link-form";
+import { useConnectedToast } from "@/components/storage/database-link-form";
 import {
   DatabaseAdvanced,
   DatabaseNameAndEngine,
@@ -57,6 +58,10 @@ export function CreateDatabaseForApp({
   takenKeys: string[];
   onCreated: () => void;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
+  const tl = useTranslations("databases.linkForm");
+  const connectedToast = useConnectedToast();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
@@ -93,7 +98,10 @@ export function CreateDatabaseForApp({
       }
       setOpen(false);
       onCreated();
-      connectedToast(`Created ${input.name} and connected it as ${key}`, appId);
+      connectedToast(
+        t("createDatabase.created", { name: input.name, key }),
+        appId,
+      );
       router.refresh();
     });
   }
@@ -103,21 +111,20 @@ export function CreateDatabaseForApp({
       <DialogTrigger asChild>
         <Button type="button" variant="outline" className="h-9 shrink-0">
           <Plus className="size-4" />
-          New database
+          {t("createDatabase.button")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create database</DialogTitle>
+          <DialogTitle>{t("createDatabase.title")}</DialogTitle>
           <DialogDescription>
-            A managed database for {target.appName}, connected to it as soon as
-            it is created.
+            {t("createDatabase.description", { app: target.appName })}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <AnimatedHeight className="space-y-4" scroll={false}>
             <div className="grid grid-cols-2 gap-3">
-              <Fixed label="App">
+              <Fixed label={t("fields.app")}>
                 <AppLogo logo={target.appLogo} size={18} />
                 <span className="truncate text-foreground">
                   {target.appName}
@@ -126,10 +133,10 @@ export function CreateDatabaseForApp({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor="db-var"
-                  info="Your app reads the connection string from this variable. Production only."
+                  info={tl("variableInfo")}
                   docs="databases.connect"
                 >
-                  Variable
+                  {t("createDatabase.variable")}
                 </FieldLabel>
                 <Input
                   id="db-var"
@@ -143,19 +150,19 @@ export function CreateDatabaseForApp({
             </div>
             {replaces && (
               <p className="text-xs text-warning">
-                {target.appName} already has {key}: connecting replaces it.
+                {t("createDatabase.replaces", { app: target.appName, key })}
               </p>
             )}
             <DatabaseNameAndEngine f={f} />
             <div className="grid grid-cols-2 gap-3">
-              <Fixed label="Server">
+              <Fixed label={t("createDatabase.server")}>
                 <ServerIcon className="size-4 shrink-0" />
                 <span className="truncate text-foreground">{target.place}</span>
               </Fixed>
-              <Fixed label="Environment">
+              <Fixed label={t("fields.environment")}>
                 <Layers className="size-4 shrink-0" />
                 <span className="truncate text-foreground">
-                  {target.environment ?? "None"}
+                  {target.environment ?? t("createDatabase.none")}
                 </span>
               </Fixed>
             </div>
@@ -171,13 +178,13 @@ export function CreateDatabaseForApp({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"
               disabled={pending || !f.name.trim() || !keyValid || !exposeReady}
             >
-              Create and connect
+              {t("createDatabase.submit")}
             </Button>
           </DialogFooter>
         </form>
@@ -194,6 +201,7 @@ function Fixed({
   label: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("env.createDatabase");
   return (
     <div className="min-w-0 space-y-2">
       <Label>{label}</Label>
@@ -201,7 +209,7 @@ function Fixed({
         {children}
         <Lock
           className="ml-auto size-3.5 shrink-0"
-          aria-label="Follows the app"
+          aria-label={t("followsApp")}
         />
       </div>
     </div>

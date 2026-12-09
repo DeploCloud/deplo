@@ -5,6 +5,7 @@ import backups from "./backups.json";
 import common from "./common.json";
 import databases from "./databases.json";
 import deployments from "./deployments.json";
+import env from "./env.json";
 import errors from "./errors.json";
 import newApp from "./new-app.json";
 import overview from "./overview.json";
@@ -22,6 +23,7 @@ const messages = {
   common,
   databases,
   deployments,
+  env,
   errors,
   newApp,
   overview,

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Loader2, Share2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +37,8 @@ export function SharedVarEditDialog({
   editing: SharedVarDTO;
   onChangeSharing?: () => void;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
   const [key, setKey] = React.useState(editing.key);
   const [value, setValue] = React.useState(editing.value);
   const [secret, setSecret] = React.useState(editing.type === "secret");
@@ -91,7 +94,9 @@ export function SharedVarEditDialog({
         return;
       }
       if (res.ok) {
-        toast.success(varChanged ? "Shared variable updated" : "Note saved");
+        toast.success(
+          varChanged ? t("fields.sharedUpdated") : t("fields.noteSaved"),
+        );
       } else {
         onOpenChange(true);
         toast.error(res.error);
@@ -105,20 +110,15 @@ export function SharedVarEditDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {noteOnly ? "Edit note" : "Edit shared variable"}
+            {noteOnly ? t("fields.editNote") : t("fields.editShared")}
           </DialogTitle>
           <DialogDescription>
-            {noteOnly ? (
-              <>
-                Say what <strong>{editing.key}</strong> is for. A secret&apos;s
-                value can&apos;t be changed.
-              </>
-            ) : (
-              <>
-                Update this variable&apos;s name, value or note. Who receives it
-                doesn&apos;t change.
-              </>
-            )}
+            {noteOnly
+              ? t.rich("fields.noteOnlyDescription", {
+                  key: editing.key,
+                  strong: (c) => <strong>{c}</strong>,
+                })
+              : t("editShared.description")}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
@@ -128,10 +128,10 @@ export function SharedVarEditDialog({
                 <>
                   <div className="space-y-2">
                     <FieldLabel
-                      info="The variable's name, exposed to every app it reaches. Renaming it takes effect on their next deploy."
+                      info={t("editShared.keyInfo")}
                       docs="env.shared"
                     >
-                      Key
+                      {t("fields.key")}
                     </FieldLabel>
                     <Input
                       value={key}
@@ -147,8 +147,7 @@ export function SharedVarEditDialog({
                     />
                     {trimmedKey !== "" && !keyValid && (
                       <p className="text-xs text-destructive">
-                        Names must start with a letter or underscore and contain
-                        only letters, digits and underscores.
+                        {t("fields.invalidName")}
                       </p>
                     )}
                   </div>
@@ -156,17 +155,17 @@ export function SharedVarEditDialog({
                     <FieldLabel
                       info={
                         editing.masked
-                          ? "This value is a secret, so it is only ever shown masked. Leave the mask as it is to keep the stored value; type over it to replace it."
-                          : "The value every app this variable reaches receives during builds and at runtime."
+                          ? t("editShared.valueInfoMasked")
+                          : t("editShared.valueInfo")
                       }
                       docs="env.types"
                     >
-                      Value
+                      {t("fields.value")}
                     </FieldLabel>
                     <Textarea
                       value={value}
                       onChange={(e) => setValue(e.target.value)}
-                      placeholder="Enter a new value"
+                      placeholder={t("fields.newValue")}
                       rows={3}
                       autoFocus
                     />
@@ -178,7 +177,9 @@ export function SharedVarEditDialog({
 
               <div className="space-y-2 rounded-xl border border-border p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium">Shared with</p>
+                  <p className="text-sm font-medium">
+                    {t("fields.sharedWith")}
+                  </p>
                   {onChangeSharing && (
                     <Button
                       variant="outline"
@@ -187,7 +188,7 @@ export function SharedVarEditDialog({
                       disabled={pending}
                     >
                       <Share2 className="size-4" />
-                      Change sharing
+                      {t("fields.changeSharing")}
                     </Button>
                   )}
                 </div>
@@ -201,11 +202,11 @@ export function SharedVarEditDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !keyValid}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Save
+              {tc("save")}
             </Button>
           </DialogFooter>
         </form>

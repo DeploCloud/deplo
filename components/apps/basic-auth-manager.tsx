@@ -67,6 +67,7 @@ export function BasicAuthManager({
   users: BasicAuthUserDTO[];
 }) {
   const t = useTranslations("app.basicAuth");
+  const te = useTranslations("env");
   const [editing, setEditing] = React.useState<BasicAuthUserDTO | null>(null);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState<BasicAuthUserDTO | null>(null);
@@ -87,11 +88,11 @@ export function BasicAuthManager({
 
   const facets = React.useMemo(
     () => [
-      creatorFacet(rows, "credential"),
-      editorFacet(rows, "credential"),
-      updatedFacet<CredentialRow>(),
+      creatorFacet(rows, te, "credential"),
+      editorFacet(rows, te, "credential"),
+      updatedFacet<CredentialRow>(te),
     ],
-    [rows],
+    [rows, te],
   );
   const {
     state: filters,

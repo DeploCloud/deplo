@@ -1,7 +1,14 @@
+import type { useTranslations } from "next-intl";
 import type { EnvFacet } from "./types";
 
-export function facetSummary<T>(facet: EnvFacet<T>, values: string[]): string {
-  if (facet.options.length === 0) return `${facet.label}, none`;
+type FilterWords = ReturnType<typeof useTranslations<"env.filters">>;
+
+export function facetSummary<T>(
+  facet: EnvFacet<T>,
+  values: string[],
+  t: FilterWords,
+): string {
+  if (facet.options.length === 0) return t("none", { label: facet.label });
   if (values.length === 0) return facet.label;
   if (values.length === 1)
     return (
@@ -10,11 +17,18 @@ export function facetSummary<T>(facet: EnvFacet<T>, values: string[]): string {
   return `${facet.label} · ${values.length}`;
 }
 
-export function facetTitle<T>(facet: EnvFacet<T>, values: string[]): string {
+export function facetTitle<T>(
+  facet: EnvFacet<T>,
+  values: string[],
+  t: FilterWords,
+): string {
   return values.length > 0
-    ? `${facet.label}: ${facet.options
-        .filter((o) => values.includes(o.value))
-        .map((o) => o.label)
-        .join(", ")}`
-    : `Filter by ${facet.label.toLowerCase()}`;
+    ? t("picked", {
+        label: facet.label,
+        values: facet.options
+          .filter((o) => values.includes(o.value))
+          .map((o) => o.label)
+          .join(", "),
+      })
+    : t("filterBy", { label: facet.label.toLowerCase() });
 }

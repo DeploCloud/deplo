@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Copy, LockKeyhole, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,6 +44,8 @@ export function EnvBulkSelection({
   removeConsequence: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("env.bulk");
+  const tc = useTranslations("common");
   const router = useRouter();
   const selectionId = React.useId();
   const available = items.filter(selectable);
@@ -135,13 +138,18 @@ export function EnvBulkSelection({
       if (result.succeeded.length) {
         toast.success(
           confirmation.action === "remove"
-            ? `Removed ${result.succeeded.length} variables`
-            : `Made ${result.succeeded.length} variables Secret`,
+            ? t("removed", { count: result.succeeded.length })
+            : t("madeSecret", { count: result.succeeded.length }),
         );
         router.refresh();
       }
       if (result.errors.length) {
-        toast.error(`${result.failed.length} failed. ${result.errors[0]}`);
+        toast.error(
+          t("failed", {
+            count: result.failed.length,
+            error: result.errors[0],
+          }),
+        );
       }
       return { ok: true as const };
     } finally {
@@ -153,11 +161,9 @@ export function EnvBulkSelection({
   async function copy() {
     try {
       await navigator.clipboard.writeText(copyEnvItems(readable));
-      toast.success(`Copied ${readable.length} Plain variables`);
+      toast.success(t("copied", { count: readable.length }));
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not copy variables",
-      );
+      toast.error(error instanceof Error ? error.message : t("copyFailed"));
     }
   }
 
@@ -179,7 +185,7 @@ export function EnvBulkSelection({
         {readable.length > 0 && (
           <Button size="sm" variant="ghost" disabled={pending} onClick={copy}>
             <Copy className="size-4" />
-            Copy Plain ({readable.length})
+            {t("copyPlain", { count: readable.length })}
           </Button>
         )}
         {convertible.length > 0 && (
@@ -192,7 +198,7 @@ export function EnvBulkSelection({
             }
           >
             <LockKeyhole className="size-4" />
-            Make Secret ({convertible.length})
+            {t("makeSecret", { count: convertible.length })}
           </Button>
         )}
         {removable.length > 0 && (
@@ -206,7 +212,7 @@ export function EnvBulkSelection({
             }
           >
             <Trash2 className="size-4" />
-            Remove ({removable.length})
+            {t("remove", { count: removable.length })}
           </Button>
         )}
       </SelectionBar>
@@ -218,21 +224,23 @@ export function EnvBulkSelection({
         }}
         title={
           confirmation?.action === "remove"
-            ? `Remove ${confirmation.items.length} variables?`
-            : `Make ${confirmation?.items.length ?? 0} variables Secret?`
+            ? t("removeTitle", { count: confirmation.items.length })
+            : t("makeSecretTitle", { count: confirmation?.items.length ?? 0 })
         }
         description={
           confirmation?.action === "remove"
-            ? "Remove the selected variables from their current scope."
-            : "Convert the selected Plain variables to write-only secrets."
+            ? t("removeDescription")
+            : t("makeSecretDescription")
         }
         consequence={
           confirmation?.action === "remove"
             ? removeConsequence
-            : "Values can never be read or edited again. Shared variables change for every app that receives them."
+            : t("makeSecretConsequence")
         }
         confirmLabel={
-          confirmation?.action === "remove" ? "Remove" : "Make Secret"
+          confirmation?.action === "remove"
+            ? tc("remove")
+            : t("makeSecretConfirm")
         }
         variant={confirmation?.action === "remove" ? "destructive" : "default"}
         confirmDisabled={pending}
@@ -252,9 +260,10 @@ export function EnvSelectAll({ ids }: { ids?: string[] }) {
   const { items, selected, pending, toggle } = useSelection();
   const visible = items.filter((item) => !ids || ids.includes(item.id));
   const count = visible.filter((item) => selected.has(item.id)).length;
+  const t = useTranslations("env.bulk");
   return (
     <Checkbox
-      aria-label="Select all variables"
+      aria-label={t("selectAll")}
       disabled={pending || visible.length === 0}
       checked={
         count === 0 ? false : count === visible.length ? true : "indeterminate"
@@ -272,9 +281,10 @@ export function EnvSelectAll({ ids }: { ids?: string[] }) {
 export function EnvSelectBox({ id }: { id: string }) {
   const { items, selected, pending, toggle } = useSelection();
   const item = items.find((row) => row.id === id);
+  const t = useTranslations("env.bulk");
   return (
     <Checkbox
-      aria-label={`Select ${item?.key ?? "variable"}`}
+      aria-label={item ? t("select", { key: item.key }) : t("selectVariable")}
       checked={selected.has(id)}
       disabled={pending || !item}
       onCheckedChange={(checked) => toggle([id], checked === true)}

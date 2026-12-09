@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +36,9 @@ export function EnvVarEditForm({
   appId: string;
   editing: EnvVarDTO;
 }) {
+  const t = useTranslations("env");
+  const tc = useTranslations("common");
+  const savedToast = useSavedToast();
   const [key, setKey] = React.useState(editing.key);
   const [value, setValue] = React.useState(editing.value);
   const [secret, setSecret] = React.useState(editing.type === "secret");
@@ -92,7 +96,9 @@ export function EnvVarEditForm({
       }
       if (!valueChanged) {
         if (renamed || noteChanged)
-          toast.success(renamed ? "Variable renamed" : "Note saved");
+          toast.success(
+            renamed ? t("editForm.renamed") : t("fields.noteSaved"),
+          );
         router.refresh();
         return;
       }
@@ -111,7 +117,8 @@ export function EnvVarEditForm({
           },
         },
       );
-      if (res.ok) savedToast("Variable updated", linkedOf(res.data?.upsertEnv));
+      if (res.ok)
+        savedToast(t("editForm.updated"), linkedOf(res.data?.upsertEnv));
       else {
         onOpenChange(true);
         toast.error(res.error);
@@ -126,33 +133,28 @@ export function EnvVarEditForm({
         <DialogHeader>
           <DialogTitle>
             {noteOnly
-              ? "Edit note"
+              ? t("fields.editNote")
               : editing.connected
-                ? "Rename variable"
-                : "Edit variable"}
+                ? t("editForm.renameTitle")
+                : t("editForm.editTitle")}
           </DialogTitle>
           <DialogDescription>
-            {noteOnly ? (
-              <>
-                Say what <strong>{editing.key}</strong> is for. A secret&apos;s
-                value can&apos;t be changed.
-              </>
-            ) : editing.connected ? (
-              "Its value comes from the connected database."
-            ) : (
-              "Update this variable's name, value or note."
-            )}
+            {noteOnly
+              ? t.rich("fields.noteOnlyDescription", {
+                  key: editing.key,
+                  strong: (c) => <strong>{c}</strong>,
+                })
+              : editing.connected
+                ? t("editForm.connected")
+                : t("editForm.description")}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             {!noteOnly && (
               <div className="space-y-2">
-                <FieldLabel
-                  info="The variable's name, exposed to your app during builds and at runtime. Renaming it takes effect on the next deploy."
-                  docs="env.overview"
-                >
-                  Key
+                <FieldLabel info={t("editForm.keyInfo")} docs="env.overview">
+                  {t("fields.key")}
                 </FieldLabel>
                 <Input
                   value={key}
@@ -168,8 +170,7 @@ export function EnvVarEditForm({
                 />
                 {trimmedKey !== "" && !keyValid && (
                   <p className="text-xs text-destructive">
-                    Names must start with a letter or underscore and contain
-                    only letters, digits and underscores.
+                    {t("fields.invalidName")}
                   </p>
                 )}
               </div>
@@ -177,11 +178,11 @@ export function EnvVarEditForm({
             {!editing.connected && !noteOnly && (
               <>
                 <div className="space-y-2">
-                  <Label>Value</Label>
+                  <Label>{t("fields.value")}</Label>
                   <Textarea
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
-                    placeholder="Enter a new value"
+                    placeholder={t("fields.newValue")}
                     rows={3}
                     autoFocus
                   />
@@ -197,11 +198,11 @@ export function EnvVarEditForm({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !keyValid}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Save
+              {tc("save")}
             </Button>
           </DialogFooter>
         </form>
@@ -210,7 +211,7 @@ export function EnvVarEditForm({
   );
 }
 
-export type AutoLinked = { key: string; database: string };
+export type AutoLinked = { key: string; database: string | null };
 export type SavedVar = {
   key: string;
   connected: boolean;
@@ -218,20 +219,24 @@ export type SavedVar = {
 };
 
 export const linkedOf = (v?: SavedVar): AutoLinked[] =>
-  v?.connected
-    ? [{ key: v.key, database: v.database?.name ?? "its database" }]
-    : [];
+  v?.connected ? [{ key: v.key, database: v.database?.name ?? null }] : [];
 
 // A value that is a database's connection string is connected on save: say so.
-export function savedToast(done: string, linked: AutoLinked[]) {
-  toast.success(
-    done,
-    linked.length > 0
-      ? {
-          description: linked
-            .map((l) => `${l.key} now follows ${l.database}`)
-            .join(", "),
-        }
-      : undefined,
-  );
+export function useSavedToast() {
+  const t = useTranslations("env.editForm");
+  return (done: string, linked: AutoLinked[]) =>
+    toast.success(
+      done,
+      linked.length > 0
+        ? {
+            description: linked
+              .map((l) =>
+                l.database
+                  ? t("follows", { key: l.key, database: l.database })
+                  : t("followsOwn", { key: l.key }),
+              )
+              .join(", "),
+          }
+        : undefined,
+    );
 }

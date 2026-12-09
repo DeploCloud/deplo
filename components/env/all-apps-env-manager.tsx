@@ -2,6 +2,7 @@
 
 import { Bone } from "@/components/ui/skeleton";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import {
@@ -53,7 +54,6 @@ import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
 import type { TeamEnvironment } from "@/lib/data/environments";
 import {
   AppVarsCard,
-  plural,
   rowKey,
   type EnvRow,
 } from "@/components/env/app-vars-card";
@@ -124,6 +124,7 @@ export function AllAppsEnvManager({
   environments: TeamEnvironment[];
   loading?: boolean;
 }) {
+  const t = useTranslations("env");
   const [dialog, setDialog] = React.useState<{
     appId: string;
     editing: EnvVarDTO | null;
@@ -196,16 +197,22 @@ export function AllAppsEnvManager({
 
     const projectFacet: EnvFacet<EnvRow> = {
       id: "project",
-      label: "Project",
-      allLabel: "All projects",
+      label: t("fields.project"),
+      allLabel: t("fields.allProjects"),
       icon: Boxes,
-      info: "The project container the variable's app lives in.",
+      info: t("allApps.projectInfo"),
       options: [
         ...projects
           .filter((p) => projectIds.has(p.id))
           .map((p) => ({ value: p.id, label: p.name })),
         ...(loose
-          ? [{ value: FACET_NONE, label: "No project", hint: "standalone" }]
+          ? [
+              {
+                value: FACET_NONE,
+                label: t("allApps.noProject"),
+                hint: t("allApps.standaloneHint"),
+              },
+            ]
           : []),
       ],
       match: (row, value) =>
@@ -216,10 +223,10 @@ export function AllAppsEnvManager({
 
     const environmentFacet: EnvFacet<EnvRow> = {
       id: "environment",
-      label: "Environment",
-      allLabel: "All environments",
+      label: t("fields.environment"),
+      allLabel: t("fields.allEnvironments"),
       icon: Layers,
-      info: "The environment of its project the app lives in. Apps outside a project have none.",
+      info: t("allApps.environmentInfo"),
       options: environments
         .filter((e) => environmentIds.has(e.id))
         .map((e) => ({ value: e.id, label: e.name, hint: e.projectName })),
@@ -229,12 +236,12 @@ export function AllAppsEnvManager({
     return [
       projectFacet,
       environmentFacet,
-      sourceFacet(rows),
-      typeFacet(rows),
-      editorFacet(rows),
-      updatedFacet<EnvRow>(),
+      sourceFacet(rows, t),
+      typeFacet(rows, t),
+      editorFacet(rows, t),
+      updatedFacet<EnvRow>(t),
     ];
-  }, [rows, projects, environments]);
+  }, [rows, projects, environments, t]);
 
   const {
     state: filters,
@@ -290,9 +297,9 @@ export function AllAppsEnvManager({
     return (
       <EmptyState
         graphic={<NoAppsForVarsArt />}
-        title="No apps yet"
+        title={t("allApps.noAppsTitle")}
         docs="deploy.sources"
-        description="Create an app to start adding environment variables."
+        description={t("allApps.noAppsDescription")}
       />
     );
   }
@@ -301,13 +308,13 @@ export function AllAppsEnvManager({
     return (
       <EmptyState
         graphic={<NoAppVarsArt />}
-        title="No variables yet"
+        title={t("allApps.noVarsTitle")}
         docs="env.allApps"
-        description="None of your apps has an environment variable. Open an app to add its first one, or create a shared variable."
+        description={t("allApps.noVarsDescription")}
         action={
           <Button variant="outline" asChild>
             <Link href="/">
-              Browse apps
+              {t("allApps.browse")}
               <ArrowUpRight className="size-4" />
             </Link>
           </Button>
@@ -337,12 +344,12 @@ export function AllAppsEnvManager({
               {openSections > 0 ? (
                 <>
                   <ChevronsDownUp className="size-4" />
-                  Collapse all
+                  {t("allApps.collapseAll")}
                 </>
               ) : (
                 <>
                   <ChevronsUpDown className="size-4" />
-                  Expand all
+                  {t("allApps.expandAll")}
                 </>
               )}
             </Button>
@@ -353,16 +360,16 @@ export function AllAppsEnvManager({
       <EnvBulkSelection
         items={bulkItems}
         onRemoved={(ids) => ids.forEach(remove)}
-        removeConsequence="App variables are deleted. Shared variables are only unlinked from the selected apps."
+        removeConsequence={t("allApps.removeConsequence")}
       >
         {sections.length === 0 && (
           <EmptyState
             graphic={<NoMatchingAppVarsArt />}
-            title="No matching variables"
-            description="No variable on this page matches the current search and filters."
+            title={t("fields.noMatchTitle")}
+            description={t("allApps.noMatchDescription")}
             action={
               <Button variant="outline" size="sm" onClick={clear}>
-                Clear filters
+                {t("allApps.clearFilters")}
               </Button>
             }
           />
@@ -455,10 +462,10 @@ export function AllAppsEnvManager({
       <ConfirmAction
         open={deleteId !== null}
         onOpenChange={(v) => !v && setDeleteId(null)}
-        title="Delete variable?"
-        description="This removes the variable. It will no longer be available to new deployments."
-        confirmLabel="Delete"
-        successMessage="Variable deleted"
+        title={t("fields.deleteTitle")}
+        description={t("fields.deleteDescription")}
+        confirmLabel={t("fields.delete")}
+        successMessage={t("fields.deleted")}
         optimistic
         onConfirm={async () => {
           const id = deleteId!;
@@ -488,6 +495,7 @@ function ProjectSectionHeader({
   onToggle: () => void;
   loading: boolean;
 }) {
+  const t = useTranslations("env");
   const top = section.id === TOP_LEVEL;
   const color = section.color;
   const headerStyle = color
@@ -536,12 +544,16 @@ function ProjectSectionHeader({
         </Bone>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">
-            <Bone loading={loading}>{section.name}</Bone>
+            <Bone loading={loading}>
+              {top ? t("allApps.standaloneSection") : section.name}
+            </Bone>
           </span>
           <span className="mt-1 block truncate text-xs text-muted-foreground">
             <Bone loading={loading}>
-              {plural(section.apps.length, "app")} ·{" "}
-              {plural(section.rowCount, "variable")}
+              {t("allApps.sectionCount", {
+                apps: section.apps.length,
+                vars: section.rowCount,
+              })}
             </Bone>
           </span>
         </span>

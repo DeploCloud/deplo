@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Tabs,
   TabsContent,
@@ -23,6 +24,7 @@ export function VariablesTabs({
   all: React.ReactNode;
   shared: React.ReactNode;
 }) {
+  const t = useTranslations("env");
   const params = useSearchParams();
   const raw = params.get("tab");
   const requested = raw ? (LEGACY[raw] ?? raw) : "app";
@@ -43,8 +45,10 @@ export function VariablesTabs({
   return (
     <Tabs value={active} onValueChange={selectTab}>
       <UnderlineTabsList>
-        <UnderlineTabsTrigger value="app">All</UnderlineTabsTrigger>
-        <UnderlineTabsTrigger value="shared">Shared</UnderlineTabsTrigger>
+        <UnderlineTabsTrigger value="app">{t("page.all")}</UnderlineTabsTrigger>
+        <UnderlineTabsTrigger value="shared">
+          {t("fields.shared")}
+        </UnderlineTabsTrigger>
       </UnderlineTabsList>
 
       <TabsContent value="app" className="space-y-4">

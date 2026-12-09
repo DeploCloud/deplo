@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,7 @@ export function SharedVarDialog({
   projects: ProjectRef[];
   environments: TeamEnvironment[];
 }) {
+  const t = useTranslations("env");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -35,12 +37,10 @@ export function SharedVarDialog({
       >
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>
-            {editing ? "Edit shared variable" : "New shared variables"}
+            {editing ? t("fields.editShared") : t("wizard.newTitle")}
           </DialogTitle>
           <DialogDescription>
-            {editing
-              ? "Change who can use it - the key stays as it is."
-              : "Write them once, then choose who can use them."}
+            {editing ? t("wizard.editDescription") : t("wizard.newDescription")}
           </DialogDescription>
         </DialogHeader>
         <SharedVarWizardBody

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Bone } from "@/components/ui/skeleton";
 import Link from "@/components/ui/link";
 import {
@@ -80,9 +81,6 @@ function appSubtitle(
     .join(" · ");
 }
 
-export const plural = (n: number, one: string) =>
-  `${n} ${one}${n === 1 ? "" : "s"}`;
-
 export function AppVarsCard({
   card,
   open,
@@ -104,6 +102,7 @@ export function AppVarsCard({
   onEditShared: (id: string) => void;
   loading?: boolean;
 }) {
+  const t = useTranslations("env");
   const { app } = card;
   const { rows, sort, toggle } = useTableSort(card.rows, APP_VARS_SORT);
   const subtitle = appSubtitle(app, environmentName);
@@ -138,9 +137,13 @@ export function AppVarsCard({
             </span>
             <span className="mt-1 block truncate text-xs text-muted-foreground max-md:wrap-anywhere max-md:whitespace-normal">
               <Bone loading={loading}>
-                {[subtitle, open ? null : plural(rows.length, "variable")]
+                {[
+                  subtitle,
+                  open ? null : t("appCard.variables", { count: rows.length }),
+                ]
                   .filter(Boolean)
-                  .join(" · ") || plural(rows.length, "variable")}
+                  .join(" · ") ||
+                  t("appCard.variables", { count: rows.length })}
               </Bone>
             </span>
           </span>
@@ -148,9 +151,9 @@ export function AppVarsCard({
         <RowActions
           title={app.name}
           actions={[
-            { label: "Add variable", icon: Plus, onSelect: onAdd },
+            { label: t("appCard.addVariable"), icon: Plus, onSelect: onAdd },
             {
-              label: "Open app",
+              label: t("appCard.openApp"),
               icon: ArrowUpRight,
               href: `/apps/${app.slug}/environment`,
             },
@@ -159,11 +162,11 @@ export function AppVarsCard({
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" onClick={onAdd}>
               <Plus className="size-4" />
-              Add
+              {t("fields.add")}
             </Button>
             <Button variant="outline" size="sm" asChild>
               <Link href={`/apps/${app.slug}/environment`}>
-                Open
+                {t("appCard.open")}
                 <ArrowUpRight className="size-4" />
               </Link>
             </Button>
@@ -183,7 +186,7 @@ export function AppVarsCard({
                     onSort={toggle}
                     className="whitespace-nowrap max-md:w-full"
                   >
-                    Key
+                    {t("fields.key")}
                   </SortableHead>
                   <SortableHead
                     column="value"
@@ -191,7 +194,7 @@ export function AppVarsCard({
                     onSort={toggle}
                     className="w-full max-md:hidden"
                   >
-                    Value
+                    {t("fields.value")}
                   </SortableHead>
                   <SortableHead
                     column="modified"
@@ -199,7 +202,7 @@ export function AppVarsCard({
                     onSort={toggle}
                     className="whitespace-nowrap max-md:hidden"
                   >
-                    Last modified
+                    {t("fields.lastModified")}
                   </SortableHead>
                   <SortableHead
                     column="author"
@@ -207,10 +210,12 @@ export function AppVarsCard({
                     onSort={toggle}
                     className="whitespace-nowrap max-md:hidden"
                   >
-                    Modified by
+                    {t("fields.modifiedBy")}
                   </SortableHead>
                   <TableHead className="text-right whitespace-nowrap">
-                    <span className="max-md:sr-only">Actions</span>
+                    <span className="max-md:sr-only">
+                      {t("fields.actions")}
+                    </span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -256,12 +261,14 @@ export function AppVarsCard({
                           actions={[
                             {
                               label:
-                                row.type === "secret" ? "Edit note" : "Edit",
+                                row.type === "secret"
+                                  ? t("fields.editNote")
+                                  : t("fields.edit"),
                               icon: Pencil,
                               onSelect: () => onEdit(row),
                             },
                             {
-                              label: "Delete",
+                              label: t("fields.delete"),
                               icon: Trash2,
                               destructive: true,
                               onSelect: () => onDelete(row.id),
@@ -278,7 +285,7 @@ export function AppVarsCard({
                               size="icon-sm"
                               className="text-muted-foreground hover:text-destructive"
                               onClick={() => onDelete(row.id)}
-                              aria-label="Delete"
+                              aria-label={t("fields.delete")}
                             >
                               <Trash2 className="size-4" />
                             </Button>
@@ -297,7 +304,7 @@ export function AppVarsCard({
                             className="gap-1 text-[10px] font-normal whitespace-nowrap"
                           >
                             <Share2 className="size-3" />
-                            Shared
+                            {t("fields.shared")}
                           </Badge>
                         </div>
                         {!loading && <EnvNoteUnderKey note={row.note} />}
@@ -331,7 +338,7 @@ export function AppVarsCard({
                         <div className="flex justify-end gap-1">
                           <EnvEditButton
                             secret={row.type === "secret"}
-                            label="Edit shared variable"
+                            label={t("fields.editShared")}
                             onClick={() => onEditShared(row.id)}
                           />
                         </div>

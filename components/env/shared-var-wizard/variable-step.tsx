@@ -1,8 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { EnvRowsEditor, type EnvRow } from "@/components/env/env-rows-editor";
 import { SecretRow } from "@/components/env/secret-row";
-import { SECRET_EDIT_BLOCKED } from "@/components/env/env-edit-button";
 
 export function VariableStep({
   rows,
@@ -19,6 +19,7 @@ export function VariableStep({
   secret: boolean;
   onSecretChange: (v: boolean) => void;
 }) {
+  const t = useTranslations("env");
   return (
     <>
       <EnvRowsEditor
@@ -32,7 +33,7 @@ export function VariableStep({
       />
       {frozen ? (
         <p className="text-xs text-muted-foreground">
-          {SECRET_EDIT_BLOCKED} You can still change who it is shared with.
+          {t("editButton.blocked")} {t("wizard.stillShare")}
         </p>
       ) : (
         <SecretRow secret={secret} onChange={onSecretChange} />

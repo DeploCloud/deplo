@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { Clock, KeyRound, Share2, UserRound } from "lucide-react";
+import type { useTranslations } from "next-intl";
 import type { VarAuthor } from "@/lib/types/identity";
 import { timestamp } from "./filtering";
 import {
@@ -11,6 +12,8 @@ import {
   type TypedVar,
 } from "./types";
 
+type EnvWords = ReturnType<typeof useTranslations<"env">>;
+
 function authorLabel(author: VarAuthor): string {
   return author.name.trim() || author.username;
 }
@@ -19,18 +22,21 @@ export function lastEditor(row: FilterableVar): VarAuthor | null {
   return row.updatedBy ?? row.createdBy ?? null;
 }
 
-export function typeFacet<T extends TypedVar>(rows: T[]): EnvFacet<T> {
+export function typeFacet<T extends TypedVar>(
+  rows: T[],
+  t: EnvWords,
+): EnvFacet<T> {
   const seen = new Set(rows.map((r) => r.type));
   return {
     id: "type",
-    label: "Type",
-    allLabel: "All types",
+    label: t("facets.type"),
+    allLabel: t("facets.allTypes"),
     icon: KeyRound,
-    info: "Secret values are encrypted at rest and never shown again; plain values are readable.",
+    info: t("facets.typeInfo"),
     docs: "env.types",
     options: (["plain", "secret"] as const)
-      .filter((t) => seen.has(t))
-      .map((t) => ({ value: t, label: t === "plain" ? "Plain" : "Secret" })),
+      .filter((type) => seen.has(type))
+      .map((type) => ({ value: type, label: t(`fields.${type}`) })),
     match: (row, value) => row.type === value,
   };
 }
@@ -42,6 +48,7 @@ function authorFacet<T extends FilterableVar>(spec: {
   info: React.ReactNode;
   pick: (row: T) => VarAuthor | null;
   persistent?: boolean;
+  t: EnvWords;
 }): EnvFacet<T> {
   const { rows, pick } = spec;
   const byId = new Map<string, VarAuthor>();
@@ -63,12 +70,14 @@ function authorFacet<T extends FilterableVar>(spec: {
         hint: a.name.trim() ? `@${a.username}` : undefined,
         author: a,
       })),
-    ...(anonymous ? [{ value: FACET_NONE, label: "Unknown" }] : []),
+    ...(anonymous
+      ? [{ value: FACET_NONE, label: spec.t("facets.unknown") }]
+      : []),
   ];
   return {
     id: spec.id,
     label: spec.label,
-    allLabel: "Anyone",
+    allLabel: spec.t("facets.anyone"),
     icon: UserRound,
     persistent: spec.persistent ?? true,
     searchable: true,
@@ -79,50 +88,61 @@ function authorFacet<T extends FilterableVar>(spec: {
   };
 }
 
+type AuthorNoun = "variable" | "credential";
+
 export function editorFacet<T extends FilterableVar>(
   rows: T[],
-  noun = "variable",
+  t: EnvWords,
+  noun: AuthorNoun = "variable",
 ): EnvFacet<T> {
   return authorFacet({
     rows,
     id: "editor",
-    label: "Modified by",
+    label: t("facets.modifiedBy"),
     pick: lastEditor,
-    info: `Who last changed the ${noun} - the user in the “Modified by” column. Type a name straight into the box to narrow the list; pick more than one to see everything any of them touched.`,
+    info: t("facets.editorInfo", { noun }),
+    t,
   });
 }
 
 export function creatorFacet<T extends FilterableVar>(
   rows: T[],
-  noun = "variable",
+  t: EnvWords,
+  noun: AuthorNoun = "variable",
 ): EnvFacet<T> {
   return authorFacet({
     rows,
     id: "creator",
-    label: "Added by",
+    label: t("facets.addedBy"),
     pick: (row) => row.createdBy ?? null,
-    info: `Who originally added the ${noun}, even if someone else has changed it since. Type a name straight into the box to narrow the list.`,
+    info: t("facets.creatorInfo", { noun }),
     persistent: false,
+    t,
   });
 }
 
 const DAY = 86_400_000;
-const WINDOWS: { value: string; label: string; within: number }[] = [
-  { value: "24h", label: "Last 24 hours", within: DAY },
-  { value: "7d", label: "Last 7 days", within: 7 * DAY },
-  { value: "30d", label: "Last 30 days", within: 30 * DAY },
-];
+const WINDOWS = [
+  { value: "24h", label: "last24h", within: DAY },
+  { value: "7d", label: "last7d", within: 7 * DAY },
+  { value: "30d", label: "last30d", within: 30 * DAY },
+] as const;
 
-export function updatedFacet<T extends FilterableVar>(): EnvFacet<T> {
+export function updatedFacet<T extends FilterableVar>(
+  t: EnvWords,
+): EnvFacet<T> {
   const now = Date.now();
   return {
     id: "updated",
-    label: "Updated",
-    allLabel: "Any time",
+    label: t("facets.updated"),
+    allLabel: t("facets.anyTime"),
     icon: Clock,
     options: [
-      ...WINDOWS.map((w) => ({ value: w.value, label: w.label })),
-      { value: "older", label: "More than 30 days ago" },
+      ...WINDOWS.map((w) => ({
+        value: w.value,
+        label: t(`facets.${w.label}`),
+      })),
+      { value: "older", label: t("facets.older") },
     ],
     match: (row, value) => {
       const age = now - timestamp(row.updatedAt);
@@ -134,21 +154,22 @@ export function updatedFacet<T extends FilterableVar>(): EnvFacet<T> {
 
 export function sourceFacet<T extends FilterableVar & SourceRow>(
   rows: T[],
+  t: EnvWords,
 ): EnvFacet<T> {
   const options: FacetOption[] = [
     ...(rows.some((r) => r.kind === "standalone")
-      ? [{ value: "standalone", label: "Standalone" }]
+      ? [{ value: "standalone", label: t("fields.standalone") }]
       : []),
     ...(rows.some((r) => r.kind === "shared")
-      ? [{ value: "shared", label: "Shared" }]
+      ? [{ value: "shared", label: t("fields.shared") }]
       : []),
   ];
   return {
     id: "source",
-    label: "Source",
-    allLabel: "All sources",
+    label: t("facets.source"),
+    allLabel: t("facets.allSources"),
     icon: Share2,
-    info: "Where the variable comes from: written on the app itself, or a shared variable the app opted into.",
+    info: t("facets.sourceInfo"),
     docs: "env.shared",
     options,
     match: (row, value) => row.kind === value,

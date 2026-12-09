@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 // Select, chevron, key, value, last modified, modified by, actions. Below md a row stacks.
@@ -15,6 +16,7 @@ export function EnvList({
   select: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("env.fields");
   return (
     <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
       <div
@@ -25,11 +27,11 @@ export function EnvList({
       >
         {select}
         <span />
-        <span>Key</span>
-        <span className="max-md:hidden">Value</span>
-        <span>Last modified</span>
-        <span>Modified by</span>
-        <span className="text-right">Actions</span>
+        <span>{t("key")}</span>
+        <span className="max-md:hidden">{t("value")}</span>
+        <span>{t("lastModified")}</span>
+        <span>{t("modifiedBy")}</span>
+        <span className="text-right">{t("actions")}</span>
       </div>
       {children}
     </div>
@@ -61,6 +63,7 @@ export function EnvListRow({
   panel: React.ReactNode;
   tone?: EnvRowTone;
 }) {
+  const t = useTranslations("env.list");
   return (
     <div
       className={cn(
@@ -75,7 +78,7 @@ export function EnvListRow({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-label={open ? "Hide details" : "Show details"}
+          aria-label={open ? t("hideDetails") : t("showDetails")}
           className="flex h-5 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <ChevronRight
@@ -105,15 +108,16 @@ export function EnvNotePanel({
   note: string | null | undefined;
   action?: React.ReactNode;
 }) {
+  const t = useTranslations("env");
   return (
     <div className="max-w-2xl space-y-2">
-      <p className="text-xs font-medium">Note</p>
+      <p className="text-xs font-medium">{t("fields.note")}</p>
       {note ? (
         <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
           {note}
         </p>
       ) : (
-        <p className="text-sm text-muted-foreground">No note yet.</p>
+        <p className="text-sm text-muted-foreground">{t("list.noNote")}</p>
       )}
       {action}
     </div>

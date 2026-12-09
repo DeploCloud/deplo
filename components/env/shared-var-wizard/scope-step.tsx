@@ -2,36 +2,30 @@
 
 import * as React from "react";
 import { AppWindow, Folders, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ChoiceCard } from "@/components/shared/choice-card";
 import type { AppRef, ProjectRef, ScopeId } from "./types";
 
-const SCOPES: {
-  id: ScopeId;
-  title: string;
-  blurb: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  {
-    id: "team",
-    title: "This team",
-    blurb:
-      "Suggested to every app in this team - each app still adds it explicitly.",
-    icon: Users,
-  },
+const SCOPES = [
+  { id: "team", title: "thisTeam", blurb: "teamBlurb", icon: Users },
   {
     id: "projects",
-    title: "Projects",
-    blurb:
-      "Suggested to the apps of the projects you pick (narrowable to single environments) - each app still adds it explicitly.",
+    title: "projects",
+    blurb: "projectsBlurb",
     icon: Folders,
   },
   {
     id: "apps",
-    title: "Specific apps",
-    blurb: "Added to the apps you pick right away, wherever they live.",
+    title: "specificApps",
+    blurb: "appsBlurb",
     icon: AppWindow,
   },
-];
+] as const satisfies readonly {
+  id: ScopeId;
+  title: string;
+  blurb: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[];
 
 export function ScopeStep({
   scopes,
@@ -44,18 +38,21 @@ export function ScopeStep({
   apps: AppRef[];
   onToggle: (id: ScopeId) => void;
 }) {
+  const t = useTranslations("env");
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        Pick one or more. Only “Specific apps” adds it somewhere right away.
-      </p>
-      <div role="group" aria-label="Shared with" className="space-y-2">
+      <p className="text-sm text-muted-foreground">{t("wizard.scope.intro")}</p>
+      <div
+        role="group"
+        aria-label={t("fields.sharedWith")}
+        className="space-y-2"
+      >
         {SCOPES.map((sc) => (
           <ChoiceCard
             multi
             key={sc.id}
-            title={sc.title}
-            blurb={sc.blurb}
+            title={t(`fields.${sc.title}`)}
+            blurb={t(`wizard.scope.${sc.blurb}`)}
             icon={sc.icon}
             selected={scopes.includes(sc.id)}
             disabled={
@@ -63,7 +60,9 @@ export function ScopeStep({
               (sc.id === "apps" && apps.length === 0)
             }
             disabledNote={
-              sc.id === "projects" ? "No projects yet." : "No apps yet."
+              sc.id === "projects"
+                ? t("wizard.scope.noProjects")
+                : t("wizard.scope.noApps")
             }
             onSelect={() => onToggle(sc.id)}
           />
