@@ -5,7 +5,8 @@ import { Agent as HttpsAgent } from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import { domainToASCII } from "node:url";
 
-import { Agent, buildConnector } from "undici";
+import { Agent, buildConnector, fetch as undiciFetch } from "undici";
+import undiciPackage from "undici/package.json";
 
 import { userError } from "./i18n/user-error";
 let dnsLookup: (host: string) => Promise<{ address: string }[]> = (host) =>
@@ -129,11 +130,19 @@ export const publicOnlyDispatcher = new Agent({
 /** The same rule for a client that takes a node:https agent. */
 export const publicOnlyHttpsAgent = new HttpsAgent({ lookup: publicLookup });
 
+// Node's own fetch takes an Agent only from the undici major it bundles; otherwise use the package's.
+const nodeFetchTakesAgent =
+  process.versions.undici?.split(".")[0] ===
+  undiciPackage.version.split(".")[0];
+
 export function fetchPublic(
   input: string | URL,
   init: RequestInit = {},
 ): Promise<Response> {
-  return fetch(input, {
+  const dial = nodeFetchTakesAgent
+    ? fetch
+    : (undiciFetch as unknown as typeof fetch);
+  return dial(input, {
     ...init,
     dispatcher: publicOnlyDispatcher,
   } as RequestInit);
