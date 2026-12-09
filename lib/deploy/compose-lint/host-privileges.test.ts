@@ -174,6 +174,9 @@ test("composeBuildReachesHost: absolute/ssh/privileged build reaches the host; a
     `build:\n      context: ./app\n      additional_contexts:\n        - h=/root`,
     `build:\n      context: ./app\n      ssh:\n        - default`,
     `build:\n      context: ./app\n      privileged: true`,
+    `build:\n      context: ./app\n      cache_from:\n        - type=local,src=/var/lib/docker`,
+    `build:\n      context: ./app\n      cache_to: ["dest=/etc/cron.d, type = LOCAL"]`,
+    `build:\n      context: ./app\n      cache_to: ["\${CACHE}"]`,
   ]) {
     assert.equal(
       composeBuildReachesHost(`services:\n  a:\n    ${b}`),
@@ -190,6 +193,13 @@ test("composeBuildReachesHost: absolute/ssh/privileged build reaches the host; a
       `services:\n  a:\n    build:\n      context: ./app\n      dockerfile: Dockerfile`,
     ),
     false,
+  );
+  assert.equal(
+    composeBuildReachesHost(
+      `services:\n  a:\n    build:\n      context: ./app\n      cache_from: [acme/app:cache, "type=registry,ref=acme/app:cache"]\n      cache_to: ["type=inline"]`,
+    ),
+    false,
+    "a registry or inline cache stays off the server's disk",
   );
 });
 

@@ -254,6 +254,8 @@ export function composeBuildReachesHost(composeYaml: string): boolean {
       return true;
     if (composeTruthy(rec.privileged) || isInterpolated(rec.privileged))
       return true;
+    if (localBuildCache(rec.cache_from) || localBuildCache(rec.cache_to))
+      return true;
     const ent = rec.entitlements;
     if (ent != null && (Array.isArray(ent) ? ent.length > 0 : true))
       return true;
@@ -264,6 +266,18 @@ export function composeBuildReachesHost(composeYaml: string): boolean {
       return true;
   }
   return false;
+}
+
+// `type=local` imports or exports the build cache at a path on the server.
+function localBuildCache(raw: unknown): boolean {
+  const entries = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+  return entries.some(
+    (e) =>
+      interpolates(String(e)) ||
+      String(e)
+        .split(",")
+        .some((kv) => /^type=local$/i.test(kv.replace(/[\s"']/g, ""))),
+  );
 }
 
 export function composeUsesExternalMerge(composeYaml: string): string | null {

@@ -10,7 +10,12 @@ import {
   composeUsesExternalMerge,
 } from "../compose-lint/host-privileges";
 import { stackSourceDir } from "../deploy-key";
-import { deploImageClaim, deploImageMessage } from "../deplo-image";
+import {
+  deploImageMessage,
+  nameBuiltImages,
+  serviceDeploImage,
+  sourceBuiltImage,
+} from "../deplo-image";
 
 type Rec = Record<string, unknown>;
 
@@ -66,7 +71,15 @@ export function prepareSourceCompose(
       `\`${merged}\` reads another file when the stack starts, which Deplo does not follow. Put that content in this file.`,
     );
 
-  const reach = composeHostReach(raw);
+  // A local cache import or export is a path on the server: dropped, not refused.
+  for (const svc of Object.values(doc.services as Rec))
+    if (isRec(svc) && isRec(svc.build)) {
+      delete svc.build.cache_from;
+      delete svc.build.cache_to;
+    }
+  const reach = composeHostReach(
+    yaml.dump(doc, { lineWidth: -1, noRefs: true }),
+  );
   if (reach.length > 0)
     refuse(
       `it reaches outside its containers (${reach.join("; ")}). A compose file read from a repository never may: ` +
@@ -77,6 +90,15 @@ export function prepareSourceCompose(
 
   const notes: string[] = [];
   const services = doc.services as Rec;
+  const named = serviceDeploImage(services);
+  if (named)
+    refuse(
+      deploImageMessage(
+        named.image,
+        named.claim,
+        `service \`${named.service}\``,
+      ),
+    );
   for (const [name, svc] of Object.entries(services)) {
     if (!isRec(svc)) continue;
     if (dropTraefikLabels(svc))
@@ -88,12 +110,7 @@ export function prepareSourceCompose(
       refuse(
         `service \`${name}\` extends another file, which Deplo does not follow.`,
       );
-    if (svc.build != null) prepareBuild(name, svc, opts, notes);
-    else if (typeof svc.image === "string") {
-      const claim = deploImageClaim(svc.image);
-      if (claim)
-        refuse(deploImageMessage(svc.image, claim, `service \`${name}\``));
-    }
+    if (svc.build != null) prepareBuild(name, svc);
     if (svc.ports != null) {
       const exposed = containerPorts(svc.ports);
       delete svc.ports;
@@ -111,6 +128,14 @@ export function prepareSourceCompose(
     if (svc.env_file != null)
       svc.env_file = optionalEnvFiles(name, svc.env_file);
   }
+  const built = nameBuiltImages(services, (service) =>
+    sourceBuiltImage(opts.deployKey, service, opts.tag),
+  );
+  for (const { service, from, to } of built)
+    if (from && from !== to)
+      notes.push(
+        `Service ${service}: built as ${to}, not ${from}, so its build can never stand in for an image another app pulls.`,
+      );
   for (const key of ["secrets", "configs"]) {
     const top = doc[key];
     if (!isRec(top)) continue;
@@ -160,22 +185,29 @@ export function writableSourceBinds(
   for (const [service, svc] of Object.entries(services)) {
     if (!isRec(svc) || !Array.isArray(svc.volumes)) continue;
     for (const v of svc.volumes) {
-      let source: string | null = null;
-      let readOnly = false;
-      if (typeof v === "string") {
-        const parts = v.split(":");
-        if (parts.length < 2) continue;
-        source = parts[0];
-        readOnly = parts.slice(2).join(":").split(",").includes("ro");
-      } else if (isRec(v) && typeof v.source === "string") {
-        source = v.source;
-        readOnly = v.read_only === true;
-      }
-      if (!source || readOnly || !/^\.(\/|$)/.test(source)) continue;
-      out.push({ service, folder: checkoutRel(source) });
+      const source = writableCheckoutBind(v);
+      if (source !== null) out.push({ service, folder: checkoutRel(source) });
     }
   }
   return out;
+}
+
+// compose reads a short source starting with `.` as a path, and a long one as a path unless it names a volume.
+function writableCheckoutBind(v: unknown): string | null {
+  if (typeof v === "string") {
+    const parts = v.split(":");
+    const mode = parts.slice(2).join(":").split(",");
+    // compose applies `ro` and `rw` in order, so `ro,rw` is writable.
+    const readOnly = mode.lastIndexOf("ro") > mode.lastIndexOf("rw");
+    return parts.length >= 2 && parts[0].trim().startsWith(".") && !readOnly
+      ? parts[0]
+      : null;
+  }
+  if (!isRec(v) || typeof v.source !== "string") return null;
+  const source = v.source.trim();
+  const bind = v.type === "bind" || v.type == null;
+  const readOnly = v.read_only === true || v.read_only === "true";
+  return bind && source && !/^[/~]/.test(source) && !readOnly ? source : null;
 }
 
 const checkoutRel = (p: string) => {
@@ -205,12 +237,7 @@ function refuseSwappableEnvFiles(services: Rec): void {
   }
 }
 
-function prepareBuild(
-  name: string,
-  svc: Rec,
-  opts: { deployKey: string; tag: string },
-  notes: string[],
-): void {
+function prepareBuild(name: string, svc: Rec): void {
   const build: Rec = isRec(svc.build)
     ? svc.build
     : { context: String(svc.build) };
@@ -236,16 +263,7 @@ function prepareBuild(
       refuse(
         `service \`${name}\` adds a build context outside the repository.`,
       );
-  // A local cache import or export is a path on the server.
-  delete build.cache_from;
-  delete build.cache_to;
   svc.build = build;
-  const image = `deplo/${opts.deployKey}-${imageSafe(name)}:${opts.tag}`;
-  if (typeof svc.image === "string" && svc.image.trim() && svc.image !== image)
-    notes.push(
-      `Service ${name}: built as ${image}, not ${svc.image}, so its build can never stand in for an image another app pulls.`,
-    );
-  svc.image = image;
 }
 
 // Compose takes a map or a `name=path` list.
@@ -253,15 +271,6 @@ function contextValues(raw: unknown): string[] {
   if (Array.isArray(raw))
     return raw.map((e) => String(e).split("=").slice(1).join("="));
   return isRec(raw) ? Object.values(raw).map(String) : [];
-}
-
-function imageSafe(name: string): string {
-  return (
-    name
-      .toLowerCase()
-      .replace(/[^a-z0-9._-]+/g, "-")
-      .replace(/^[^a-z0-9]+/, "") || "service"
-  );
 }
 
 function containerPorts(raw: unknown): string[] {

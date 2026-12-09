@@ -11,7 +11,12 @@ import "server-only";
 import yaml from "../../yaml";
 
 import { keepAuthoredEnvText } from "../compose-lint/document";
-import { serviceDeploImage } from "../deplo-image";
+import {
+  builtServiceImage,
+  isSourceBuiltImage,
+  nameBuiltImages,
+  serviceDeploImage,
+} from "../deplo-image";
 import { mergeLogLimit, mergeResourceLimits } from "../resources";
 import {
   probeEverySecondWhileStarting,
@@ -84,7 +89,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     doc.services,
   );
   doc.services = services;
-  const named = serviceDeploImage(services, `deplo/${deployKey}-`);
+  const named = serviceDeploImage(services);
   if (named)
     throw userError(
       named.claim === "deplo"
@@ -92,6 +97,12 @@ export function buildComposeStack(input: ComposeStackInput): string {
         : "apps.compose.deploVariable",
       { service: named.service, image: named.image },
     );
+  // A build tags no name another App or database could run.
+  nameBuiltImages(services, (service, image) =>
+    isSourceBuiltImage(image, deployKey, service)
+      ? image
+      : builtServiceImage(deployKey, service, image),
+  );
 
   // Stamped on EVERY service, or sidecars are invisible to the container count, console and teardown.
   const tracking = [

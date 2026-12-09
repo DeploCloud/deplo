@@ -8,6 +8,7 @@ import {
   composeBuildsFromSource,
   prepareSourceCompose,
   sourceComposeDir,
+  writableSourceBinds,
 } from "./source-compose";
 
 type Rec = Record<string, Record<string, Record<string, unknown>>>;
@@ -36,8 +37,8 @@ test("a built service is tagged with Deplo's own name, never one another stack c
   assert.equal(doc.services.api.image, "deplo/shop-api:abc123");
   assert.equal(
     doc.services.db.image,
-    "postgres:16",
-    "a pulled image is left alone",
+    "deplo/shop-web:abc123",
+    "compose runs the build wherever its name is written, so the name follows it",
   );
   assert.ok(out.notes.some((n) => /not postgres:16/.test(n)));
 });
@@ -179,6 +180,38 @@ test("an env_file inside a folder another service writes is refused, unless that
       `services:\n  web:\n    image: x\n    volumes: ["./config:/etc/app:ro", { type: bind, source: ./data, target: /d }]\n    env_file: config/web.env\n`,
       opts,
     ),
+  );
+});
+
+test("every spelling of a writable checkout folder counts, a read-only one or a volume does not", () => {
+  const folders = (volumes: unknown[]) =>
+    writableSourceBinds({ web: { volumes } }).map((b) => b.folder);
+  assert.deepEqual(
+    folders([
+      ".:/app",
+      ".env.d:/e",
+      "./a/../b:/b",
+      "./c:/c:ro,rw",
+      { type: "bind", source: "config", target: "/c" },
+      { type: "bind", source: ".", target: "/d", read_only: false },
+      { source: "./logs/", target: "/l" },
+    ]),
+    ["", ".env.d", "b", "c", "config", "", "logs"],
+  );
+  assert.deepEqual(
+    folders([
+      "./ro:/r:ro",
+      "./z:/z:z,ro",
+      "data:/data",
+      { type: "bind", source: "./x", target: "/x", read_only: true },
+      { type: "volume", source: "data", target: "/d" },
+      { type: "tmpfs", target: "/t" },
+    ]),
+    [],
+  );
+  refused(
+    `services:\n  web:\n    image: x\n    volumes: [{ type: bind, source: config, target: /c }]\n    env_file: config/web.env\n`,
+    /from `.\/config`, which service `web` mounts writable/,
   );
 });
 

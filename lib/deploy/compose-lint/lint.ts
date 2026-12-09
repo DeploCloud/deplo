@@ -6,7 +6,11 @@ import {
   composeReplicasConflicts,
   oneCopyServiceReason,
 } from "../replicas";
-import { deploImageClaim, deploImageMessage } from "../deplo-image";
+import {
+  deploImageClaim,
+  deploImageMessage,
+  stackBuilds,
+} from "../deplo-image";
 import { interpolates } from "./document";
 import { isValidPortMapping, unboundDnsPort } from "./host-ports";
 import {
@@ -211,6 +215,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
     return sortDiags(diags);
   }
 
+  const builds = stackBuilds(services as Record<string, unknown>);
   for (const [name, raw] of appEntries) {
     const svcLine = lineOfAppKey(lines, name);
 
@@ -259,7 +264,9 @@ export function lintCompose(source: string): LintDiagnostic[] {
 
     if (hasImage) {
       const image = (svc.image as string).trim();
-      const claim = deploImageClaim(image);
+      // A build, and whatever runs its image, is renamed at deploy.
+      const ownBuild = builds.services.has(name) || builds.images.has(image);
+      const claim = ownBuild ? null : deploImageClaim(image);
       if (claim)
         diags.push({
           severity: "error",
