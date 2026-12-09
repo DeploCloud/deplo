@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { RevealInput } from "@/components/ui/password-field";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { CopyButton } from "@/components/shared/copy-button";
 import {
@@ -104,6 +104,7 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [custom, setCustom] = React.useState("");
+  const passwordId = React.useId();
   const [newConn, setNewConn] = React.useState<string | null>(null);
   const running = db.status === "running";
 
@@ -134,14 +135,20 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-1.5">
-          <FieldLabel info={t("newPasswordInfo")} docs="databases.password">
+          <FieldLabel
+            htmlFor={passwordId}
+            info={t("newPasswordInfo")}
+            docs="databases.password"
+          >
             {t("newPassword")}
           </FieldLabel>
-          <Input
-            type="text"
+          <RevealInput
+            id={passwordId}
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             placeholder={t("newPasswordPlaceholder")}
+            autoComplete="new-password"
+            className="font-mono"
             disabled={!running || pending}
           />
         </div>
