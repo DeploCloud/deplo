@@ -8,7 +8,8 @@
 # binary to ship here; the dashboard's agent badge surfaces version drift.
 
 # Base images are pinned by digest (supply chain); dependabot bumps them weekly.
-ARG DEPLO_DEV_BUILD=""
+# A bare `=`: Scorecard pastes `""` into `FROM go-dev${...}` literally and calls the stage unpinned.
+ARG DEPLO_DEV_BUILD=
 FROM oven/bun:1.4@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
@@ -45,7 +46,7 @@ ENV DEPLO_SECRET=build-time-placeholder-not-a-real-secret
 # No .git in the context, so the workflow names the commit the About dialog shows.
 ARG DEPLO_COMMIT=""
 # Developer mode builds on the host itself under a 5 GB cap: fewer threads, a smaller heap.
-ARG DEPLO_DEV_BUILD=""
+ARG DEPLO_DEV_BUILD=
 RUN node scripts/third-party-notices.mjs && \
     if [ -n "$DEPLO_DEV_BUILD" ]; then \
       export NODE_OPTIONS=--max-old-space-size=2048 TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2; \
