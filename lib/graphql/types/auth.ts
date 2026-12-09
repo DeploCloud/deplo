@@ -284,7 +284,7 @@ builder.mutationFields((t) => ({
       const parsed = setupSchema.safeParse(args);
       if (!parsed.success) throw invalidInput(parsed.error);
       const limited = await checkLimits([
-        { key: "setup:global", limit: 10, windowMs: 60_000 },
+        { key: await clientKey("setup"), limit: 10, windowMs: 60_000 },
       ]);
       if (limited) throw limited;
       const res = await completeSetup(parsed.data);
@@ -312,7 +312,7 @@ builder.mutationFields((t) => ({
       const parsed = finishSetupSchema.safeParse(args);
       if (!parsed.success) throw invalidInput(parsed.error);
       const limited = await checkLimits([
-        { key: "setup:global", limit: 10, windowMs: 60_000 },
+        { key: await clientKey("setup"), limit: 10, windowMs: 60_000 },
       ]);
       if (limited) throw limited;
       const res = await finishSetup(parsed.data);
