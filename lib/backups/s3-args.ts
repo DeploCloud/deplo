@@ -49,7 +49,7 @@ export function s3ArgsIssue(raw: string): S3ArgsIssue | null {
     const name = token.slice(0, eq);
     const value = token.slice(eq + 1);
     // An allowlist: a real flag the agent has no mapping for must be refused, never accepted and silently dropped.
-    if (!(name in S3_ARGS_ALLOWED))
+    if (!Object.hasOwn(S3_ARGS_ALLOWED, name))
       return { id: "unknown", name, allowed: allowedList() };
     if (value !== "true" && value !== "false")
       return { id: "notBoolean", name, value };

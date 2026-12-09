@@ -36,6 +36,11 @@ test("a flag Deplo cannot apply is refused BY NAME, with the list", () => {
   assert.match(msg ?? "", /--s3-sign-accept-encoding/);
 });
 
+test("a name every object inherits is no flag Deplo knows", () => {
+  for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty"])
+    assert.equal(s3ArgsIssue(`${name}=true`)?.id, "unknown", name);
+});
+
 test("a flag without a value says what the value should look like", () => {
   assert.match(
     validateS3Args("--s3-force-path-style") ?? "",
