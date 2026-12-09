@@ -26,9 +26,15 @@ export interface ServerDiskUsage {
   measuredAt: string;
 }
 
-// Measuring walks every volume on the disk, so one answer serves every viewer for a while.
+interface Measured {
+  bytes: Map<string, number>;
+  cleanableBytes: number | null;
+  measuredAt: string;
+}
+
+// Measuring walks every volume on the disk, so one answer serves every viewer for a while; links stay each viewer's.
 const TTL_MS = 5 * 60_000;
-const cache = new Map<string, Promise<ServerDiskUsage | null>>();
+const cache = new Map<string, Promise<Measured | null>>();
 const cachedAt = new Map<string, number>();
 
 /** Bytes each workload keeps on disk: the sum of its volumes that exist. */
@@ -77,7 +83,7 @@ async function cleanableBytes(serverId: string): Promise<number | null> {
   }
 }
 
-async function measure(serverId: string): Promise<ServerDiskUsage | null> {
+async function measure(serverId: string): Promise<Measured | null> {
   const workloads = await listServerWorkloads(serverId);
   const volumes = await volumeNamesOf(workloads);
   const conn = await connectAgent(serverId);
@@ -89,21 +95,8 @@ async function measure(serverId: string): Promise<ServerDiskUsage | null> {
   } finally {
     conn.close();
   }
-  const bytes = bytesByWorkload(volumes, usage);
   return {
-    workloads: workloads
-      .map((w) => ({
-        id: w.id,
-        kind: w.kind,
-        name: w.name,
-        logo: w.logo,
-        logoTone: w.logoTone,
-        engine: w.engine,
-        href: w.href,
-        bytes: bytes.get(w.id) ?? 0,
-      }))
-      .filter((w) => w.bytes > 0)
-      .sort((a, b) => b.bytes - a.bytes),
+    bytes: bytesByWorkload(volumes, usage),
     cleanableBytes: await cleanableBytes(serverId),
     measuredAt: new Date().toISOString(),
   };
@@ -124,5 +117,23 @@ export async function getServerDiskUsage(
       if (r === null) cache.delete(serverId);
     });
   }
-  return pending;
+  const measured = await pending;
+  if (!measured) return null;
+  return {
+    workloads: (await listServerWorkloads(serverId))
+      .map((w) => ({
+        id: w.id,
+        kind: w.kind,
+        name: w.name,
+        logo: w.logo,
+        logoTone: w.logoTone,
+        engine: w.engine,
+        href: w.href,
+        bytes: measured.bytes.get(w.id) ?? 0,
+      }))
+      .filter((w) => w.bytes > 0)
+      .sort((a, b) => b.bytes - a.bytes),
+    cleanableBytes: measured.cleanableBytes,
+    measuredAt: measured.measuredAt,
+  };
 }
