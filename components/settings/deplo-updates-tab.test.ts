@@ -6,11 +6,8 @@ import { createTranslator } from "next-intl";
 
 import { messagesFor } from "@/lib/i18n/catalog";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
-import {
-  checkDue,
-  heroState as hero,
-  RefusedUpdateNotice,
-} from "./deplo-updates-tab";
+import { checkDue, heroState as hero } from "./deplo-updates-state";
+import { RefusedUpdateNotice } from "./deplo-updates-tab";
 import type { FleetSummary } from "./fleet-agents";
 
 const t = createTranslator({

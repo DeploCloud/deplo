@@ -9,7 +9,7 @@ import {
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
-import { useTranslations, type createTranslator } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,73 +23,24 @@ import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
-import { shownVersion } from "./deplo-about-dialog";
-import { DEPLO_COMMIT } from "@/lib/version";
 import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
 import { UpdateLogDialog } from "./update-log-dialog";
-import {
-  useRunningUpdate,
-  type RunningUpdate,
-} from "@/components/layout/update-state";
+import { useRunningUpdate } from "@/components/layout/update-state";
 import { UpdateGraphic } from "@/components/settings/update-graphic";
-import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import { DocsLink } from "@/components/ui/docs-link";
-import type { DocsTopic } from "@/lib/docs";
-import type { Messages } from "@/lib/i18n/catalog";
 import { useFormats } from "@/lib/i18n/format";
-
-// Updates keep the product's own name, never the white-label one.
-const PRODUCT = "Deplo";
-
-type HeroWords = ReturnType<
-  typeof createTranslator<Messages, "platform.updates.hero">
->;
+import {
+  checkDue,
+  heroState,
+  PRODUCT,
+  type HeroTone,
+  type RefusedUpdate,
+  type UpdateInfo,
+} from "./deplo-updates-state";
 
 export type { FleetSummary };
-
-type UpdateInfo = {
-  current: string;
-  latest: string | null;
-  updateAvailable: boolean;
-  next: string | null;
-  nextIsStop: boolean;
-  stop: UpdateStop | null;
-  manualUpdate?: string | null;
-  automatic?: Pick<
-    AutoUpdateStatus,
-    "enabled" | "blockedBy" | "timezone"
-  > | null;
-  publishedAt: string | null;
-  checkedAt?: string | null;
-  retryAt?: string | null;
-  canary: boolean;
-  error?: string | null;
-  strandedServers?: { id: string; name: string; version: string | null }[];
-  lastRefusedUpdate?: RefusedUpdate | null;
-  dev?: DevUpdate | null;
-  devBranch?: string | null;
-  devNewest?: string | null;
-};
-
-type DevUpdate = {
-  sha: string;
-  title: string;
-  blocked: string | null;
-};
-
-type UpdateStop = {
-  version: string;
-  reason: string;
-  waiting: boolean;
-};
-
-type RefusedUpdate = {
-  version: string | null;
-  reason: string;
-  at: string | null;
-};
 
 const UPDATES_QUERY = /* GraphQL */ `
   query DeploUpdates {
@@ -458,9 +409,6 @@ function PrefsLine({
   );
 }
 
-export const checkDue = (info: UpdateInfo | null, now = Date.now()) =>
-  info !== null && !(Date.parse(info.retryAt ?? "") > now);
-
 // GitHub answers Deplo a limited number of times an hour: a check is a minute apart, or waits for its reset.
 function CheckNowButton({
   checking,
@@ -541,8 +489,6 @@ const STATUS_ROW =
 const STATUS_TITLE =
   "flex items-center gap-2.5 text-2xl font-semibold tracking-tight";
 
-type HeroTone = "ok" | "new" | "busy" | "warn";
-
 const HERO_ICON: Record<HeroTone, React.ReactNode> = {
   ok: <CheckCircle2 className="size-6 shrink-0 text-success" />,
   new: <CircleFadingArrowUp className="size-6 shrink-0 text-info" />,
@@ -551,139 +497,6 @@ const HERO_ICON: Record<HeroTone, React.ReactNode> = {
   ),
   warn: <TriangleAlert className="size-6 shrink-0 text-warning" />,
 };
-
-// The panel and the fleet read as one answer: the first thing that needs a look wins.
-export function heroState(
-  t: HeroWords,
-  {
-    info,
-    version,
-    updating,
-    stalled,
-    manual,
-    fleet,
-    error,
-    commit = DEPLO_COMMIT,
-  }: {
-    info: UpdateInfo | null;
-    version: string;
-    commit?: string;
-    updating: RunningUpdate | null;
-    stalled: boolean;
-    manual: string | null;
-    fleet: FleetSummary;
-    error: string | null;
-  },
-): { tone: HeroTone; title: string; line: string; docs?: DocsTopic } {
-  const product = PRODUCT;
-  const shown = shownVersion(version);
-  if (updating && stalled)
-    return {
-      tone: "warn",
-      title: t("stalled"),
-      docs: "upgrade.recovery",
-      line: updating.logPath
-        ? t("stillOnLog", { product, version: shown, log: updating.logPath })
-        : t("stillOn", { product, version: shown }),
-    };
-  if (updating) {
-    const who = updating.mine
-      ? ""
-      : updating.actor
-        ? `${t("startedBy", { actor: updating.actor })} `
-        : `${t("automatic")} `;
-    return {
-      tone: "busy",
-      title: updating.commit
-        ? t("building", { commit: updating.commit.slice(0, 7) })
-        : t("updatingTo", { version: updating.version }),
-      line: `${who}${t("reloads", { product })}`,
-    };
-  }
-  if (manual)
-    return {
-      tone: "warn",
-      title: t("couldNotUpdate", { product }),
-      line: manual,
-    };
-  if (!info || info.error)
-    return {
-      tone: "warn",
-      title: t("couldNotCheck"),
-      line: info?.error ?? error ?? t("historyFailed"),
-    };
-  if (info.dev && !info.dev.blocked)
-    return {
-      tone: "new",
-      title: t("commitAvailable", { sha: info.dev.sha.slice(0, 7) }),
-      line: info.dev.title,
-    };
-  if (info.updateAvailable && info.next)
-    return {
-      tone: "new",
-      title: t("available", { product, version: info.next }),
-      line:
-        info.nextIsStop && info.stop
-          ? info.stop.reason
-          : t("youreOn", { version: shown }),
-    };
-  if (info.dev?.blocked)
-    return {
-      tone: "warn",
-      title: t("commitBlocked", { sha: info.dev.sha.slice(0, 7) }),
-      line: info.dev.blocked,
-    };
-  if (info.stop)
-    return info.stop.waiting
-      ? {
-          tone: "busy",
-          title: t("gettingReady"),
-          line: info.stop.reason,
-        }
-      : {
-          tone: "warn",
-          title: t("cantInstall", { product, version: String(info.latest) }),
-          line: info.stop.reason,
-        };
-  if (fleet.behind.length > 0) {
-    const stuck =
-      fleet.pausedBy !== null || fleet.behind.some((s) => s.update?.failed);
-    return {
-      tone: stuck ? "warn" : "busy",
-      title: stuck ? t("needsAttention") : t("updatingServers"),
-      line: t("serversOn", {
-        done: fleet.total - fleet.behind.length,
-        total: fleet.total,
-      }),
-    };
-  }
-  if (!info.canary && version.includes("-"))
-    return {
-      tone: "ok",
-      title: t("onCanary"),
-      line: t("onCanaryLine", { version }),
-    };
-  return {
-    tone: "ok",
-    title: t("upToDate", { product }),
-    line: info.devBranch
-      ? devLine(t, info.devBranch, info.devNewest ?? null, shown, commit)
-      : t("youreOn", { version: shown }),
-  };
-}
-
-// Says what developer mode found on its branch, so "up to date" is not a silent answer.
-function devLine(
-  t: HeroWords,
-  branch: string,
-  newest: string | null,
-  version: string,
-  commit: string,
-) {
-  if (!newest) return t("devNone", { version, branch });
-  if (newest === commit) return t("devNewest", { version, branch });
-  return t("devNewer", { version, branch });
-}
 
 export function UpdatesSkeleton() {
   const t = useTranslations("platform.updates");
