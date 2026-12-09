@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { gqlAction } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 
 // What Update installs (a release, an update stop or developer mode's commit), and a security fix this instance lacks.
 export interface UpstreamUpdate {
@@ -48,11 +49,13 @@ const RUNNING_QUERY = /* GraphQL */ `
 const RUNNING_POLL_MS = 5000;
 
 // Undefined when the read failed: Deplo is unreachable while it restarts, so the last answer stands.
-async function readRunning(): Promise<RunningUpdate | null | undefined> {
+async function readRunning(
+  signal?: AbortSignal,
+): Promise<RunningUpdate | null | undefined> {
   const res = await gqlAction<
     { runningDeploUpdate: RunningUpdate | null },
     RunningUpdate | null
-  >(RUNNING_QUERY, undefined, (d) => d.runningDeploUpdate);
+  >(RUNNING_QUERY, undefined, (d) => d.runningDeploUpdate, { signal });
   return res.ok ? (res.data ?? null) : undefined;
 }
 
@@ -117,11 +120,10 @@ export function UpdateProvider({
   }, [enabled]);
 
   const busy = running !== null && !running.stalled;
-  React.useEffect(() => {
-    if (!busy) return;
-    const timer = setInterval(() => void refresh(), RUNNING_POLL_MS);
-    return () => clearInterval(timer);
-  }, [busy, refresh]);
+  usePoll(async (signal) => keep(await readRunning(signal)), RUNNING_POLL_MS, {
+    enabled: busy,
+    immediate: false,
+  });
 
   const runningValue = React.useMemo(
     () => ({ running, refresh }),

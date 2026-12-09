@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Loader2, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePoll } from "@/components/shared/use-poll";
 import {
   checkServerConnection,
   getServerConnectionSnapshot,
@@ -23,23 +24,16 @@ export function ServerConnectionGuard() {
   );
   const disconnected = state === "disconnected";
 
+  // A phone cuts the network of an app in the background; coming back re-checks at once.
+  usePoll(() => checkServerConnection(), HEARTBEAT_INTERVAL_MS, {
+    enabled: !disconnected,
+    immediate: false,
+  });
   React.useEffect(() => {
     if (disconnected) return;
-    // A phone cuts the network of an app in the background; coming back re-checks at once.
-    const interval = window.setInterval(() => {
-      if (!document.hidden) void checkServerConnection();
-    }, HEARTBEAT_INTERVAL_MS);
     const onOffline = () => void checkServerConnection();
-    const onVisibilityChange = () => {
-      if (!document.hidden) void checkServerConnection();
-    };
     window.addEventListener("offline", onOffline);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      window.clearInterval(interval);
-      window.removeEventListener("offline", onOffline);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
+    return () => window.removeEventListener("offline", onOffline);
   }, [disconnected]);
 
   if (!disconnected) return null;
