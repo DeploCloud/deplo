@@ -60,11 +60,13 @@ const nextConfig: NextConfig = {
     "web-push",
     "ws",
     "@grpc/grpc-js",
+    "undici",
   ],
   outputFileTracingIncludes: {
+    // Either arch's musl build: the image is built for amd64 and arm64, each on its own runner.
     "/[team]/templates": [
-      "./node_modules/@img/sharp-linuxmusl-x64/**",
-      "./node_modules/@img/sharp-libvips-linuxmusl-x64/lib/*.so*",
+      "./node_modules/@img/sharp-linuxmusl-*/**",
+      "./node_modules/@img/sharp-libvips-linuxmusl-*/lib/*.so*",
     ],
   },
   async headers() {
