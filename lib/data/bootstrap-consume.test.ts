@@ -9,7 +9,12 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { POST as bootstrapRoute } from "@/app/api/agent/bootstrap/route";
-import { mintBootstrap, verifyResponse } from "../agent/bootstrap";
+import {
+  bootstrapProof,
+  mintBootstrap,
+  verifyResponse,
+} from "../agent/bootstrap";
+import { sha256Hex } from "../crypto";
 import { __setRunsInContainerForTest } from "../deploy/domains";
 import { serverToRow } from "./infra-rows";
 import { completeBootstrap } from "./servers/agent-handshake";
@@ -224,4 +229,46 @@ test("a panel in a container with no link port on the host never sends loopback"
   process.env.DEPLO_PUBLIC_URL = "https://deplo.example.com";
   delete process.env.DEPLO_LINK_PORT;
   assert.equal((await callHome(SELF)).linkUrl, "https://deplo.example.com");
+});
+
+async function proveHome(
+  csrPem: string,
+  proof: string,
+): Promise<{ res: Response; raw: string }> {
+  const res = await bootstrapRoute(
+    new Request("http://127.0.0.1:3000/api/agent/bootstrap", {
+      method: "POST",
+      body: JSON.stringify({ proof, csrPem }),
+    }),
+  );
+  return { res, raw: await res.text() };
+}
+
+// Over http the token crossed in clear and was the key that signed the answer: whoever read it could answer instead.
+test("a server agent that proves its token enrolls without sending it, answered under the key it holds", async () => {
+  process.env.DEPLO_PUBLIC_URL = "https://deplo.example.com";
+  const { rawToken, stored } = mintBootstrap();
+  await seedProvisioning(stored.tokenHash, stored.expiresAt);
+  const csrPem = await makeCsr();
+
+  const { res, raw } = await proveHome(
+    csrPem,
+    bootstrapProof(sha256Hex(rawToken), csrPem),
+  );
+  assert.equal(res.status, 200);
+  const mac = res.headers.get("x-deplo-bootstrap-mac")!;
+  assert.ok(verifyResponse(stored.tokenHash, raw, mac));
+  assert.equal(verifyResponse(rawToken, raw, mac), false);
+  assert.ok((await getServerById("srv_p"))!.agent?.certFingerprint, "pinned");
+});
+
+test("a proof is bound to its CSR: sent with another one it proves nothing", async () => {
+  const { stored } = mintBootstrap();
+  await seedProvisioning(stored.tokenHash, stored.expiresAt);
+  const seen = bootstrapProof(stored.tokenHash, await makeCsr());
+
+  const { res, raw } = await proveHome(await makeCsr(), seen);
+  assert.equal(res.status, 401);
+  assert.equal(JSON.parse(raw).error, "unknown-token");
+  assert.equal((await getServerById("srv_p"))!.bootstrap?.usedAt, null);
 });

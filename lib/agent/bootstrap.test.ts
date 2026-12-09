@@ -8,6 +8,8 @@ import {
   installCommand,
   uninstallCommand,
   findServerForToken,
+  findServerForProof,
+  bootstrapProof,
   signResponse,
   verifyResponse,
   assertPinnableFingerprint,
@@ -264,6 +266,36 @@ test("findServerForToken: matches by hash and validates state", () => {
   assert.throws(
     () => findServerForToken([expired], rawToken),
     (e: unknown) => e instanceof BootstrapError && e.reason === "expired-token",
+  );
+});
+
+test("findServerForProof: the token's hash proves the CSR, and the same state checks hold", () => {
+  const { rawToken, stored } = mintBootstrap();
+  const server = provisioningServer({ bootstrap: stored });
+  const proof = bootstrapProof(stored.tokenHash, "CSR");
+  assert.equal(findServerForProof([server], "CSR", proof).id, server.id);
+  assert.throws(
+    () => findServerForProof([server], "OTHER CSR", proof),
+    (e: unknown) => e instanceof BootstrapError && e.reason === "unknown-token",
+  );
+  assert.throws(
+    () => findServerForProof([server], "CSR", bootstrapProof(rawToken, "CSR")),
+    (e: unknown) => e instanceof BootstrapError && e.reason === "unknown-token",
+  );
+  const used = provisioningServer({
+    bootstrap: { ...stored, usedAt: new Date().toISOString() },
+  });
+  assert.throws(
+    () => findServerForProof([used], "CSR", proof),
+    (e: unknown) => e instanceof BootstrapError && e.reason === "already-used",
+  );
+});
+
+// The same vector is in the server agent's bootstrap_test.go: the two sides compute one proof.
+test("bootstrapProof matches the server agent's", () => {
+  assert.equal(
+    bootstrapProof(sha256Hex("t0k3n"), "CSR"),
+    "31c7657f557f13e9c8b1824cc53de9d37a6868cd09f7d107266bc8d7145aec8c",
   );
 });
 

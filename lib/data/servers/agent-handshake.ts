@@ -8,7 +8,11 @@ import {
   servers as serversTable,
 } from "../../db/schema/control-plane/servers";
 import { nowIso } from "../../ids";
-import { findServerForToken, signBootstrapCsr } from "../../agent/bootstrap";
+import {
+  findServerForProof,
+  findServerForToken,
+  signBootstrapCsr,
+} from "../../agent/bootstrap";
 import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
 import { AGENT_VERSION, agentUpdateAvailable } from "../../version";
 import { recordActivity } from "../activity";
@@ -16,25 +20,36 @@ import { agentSeen } from "./agent-update-state";
 import { agentLinkUrl } from "./panel-address";
 import { listAllServers } from "./roster";
 
-export interface BootstrapCallHome {
-  token: string;
+export type BootstrapCallHome = {
   csrPem: string;
   advertisedHost?: string;
   /** Where the call came from, as the panel's proxy saw it (ADR-0050). */
   connectedFrom?: string | null;
-}
+} & (
+  | { token: string }
+  /** A server agent that never sends its token proves it instead (bootstrapProof). */
+  | { proof: string }
+);
 
 export interface BootstrapCompletion {
   certPem: string;
   caPem: string;
   /** The agent's primary link address: the control plane chooses it (ADR-0040). */
   linkUrl: string;
+  /** What the response is signed with: the key the agent holds. */
+  responseKey: string;
 }
 
 export async function completeBootstrap(
   call: BootstrapCallHome,
 ): Promise<BootstrapCompletion> {
-  const server = findServerForToken(await listAllServers(), call.token);
+  const servers = await listAllServers();
+  const server =
+    "proof" in call
+      ? findServerForProof(servers, call.csrPem, call.proof)
+      : findServerForToken(servers, call.token);
+  const responseKey =
+    "proof" in call ? (server.bootstrap?.tokenHash ?? "") : call.token;
   const dialHosts = [server.ip, server.host].filter(Boolean);
   const signed = await signBootstrapCsr(call.csrPem, dialHosts);
   // Before the token is spent: an answer the agent never gets would leave it nothing to retry with.
@@ -77,7 +92,12 @@ export async function completeBootstrap(
   }
   // A new agent identity: whatever held the old certificate is cut off.
   dropAgentChannel(server.id);
-  return { certPem: signed.certPem, caPem: signed.caPem, linkUrl };
+  return {
+    certPem: signed.certPem,
+    caPem: signed.caPem,
+    linkUrl,
+    responseKey,
+  };
 }
 
 /** Its first verified link, kept for good; a Deplo move never inserts servers, so the freeze does not apply. */

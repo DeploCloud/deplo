@@ -182,7 +182,30 @@ export function findServerForToken(
   rawToken: string,
 ): Server {
   const hash = sha256Hex(rawToken);
-  const server = servers.find((s) => s.bootstrap?.tokenHash === hash);
+  return unspentBootstrap(servers.find((s) => s.bootstrap?.tokenHash === hash));
+}
+
+/** What an agent sends in place of its token: an HMAC of its CSR keyed by the token's hash, the only form stored here. */
+export function bootstrapProof(tokenHash: string, csrPem: string): string {
+  return signResponse(tokenHash, `deplo-bootstrap-csr\n${csrPem}`);
+}
+
+/** The server whose token proved this CSR: the token itself never crossed the wire. */
+export function findServerForProof(
+  servers: Server[],
+  csrPem: string,
+  proof: string,
+): Server {
+  return unspentBootstrap(
+    servers.find(
+      (s) =>
+        !!s.bootstrap?.tokenHash &&
+        macMatches(bootstrapProof(s.bootstrap.tokenHash, csrPem), proof),
+    ),
+  );
+}
+
+function unspentBootstrap(server: Server | undefined): Server {
   if (!server || !server.bootstrap) {
     throw new BootstrapError(
       "unknown-token",
@@ -215,16 +238,20 @@ export async function signBootstrapCsr(
   }
 }
 
-export function signResponse(rawToken: string, body: string): string {
-  return createHmac("sha256", rawToken).update(body).digest("hex");
+/** key is what the agent holds: the token's hash for one that proved it, the token for one that sent it. */
+export function signResponse(key: string, body: string): string {
+  return createHmac("sha256", key).update(body).digest("hex");
 }
 
 export function verifyResponse(
-  rawToken: string,
+  key: string,
   body: string,
   mac: string,
 ): boolean {
-  const expected = signResponse(rawToken, body);
+  return macMatches(signResponse(key, body), mac);
+}
+
+function macMatches(expected: string, mac: string): boolean {
   const a = Buffer.from(expected);
   const b = Buffer.from(mac);
   return a.length === b.length && timingSafeEqual(a, b);
