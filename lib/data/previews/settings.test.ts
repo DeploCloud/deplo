@@ -11,6 +11,7 @@ import { seedServer } from "../app-graph-test-helpers";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { loadAppGraph } from "../app-graph-load";
 import { setAppPreviewSettings } from "../previews";
+import { withRevokeBeforeTransaction } from "../servers/revoke-test-helpers";
 import { updateAppSource } from "../apps/source";
 import {
   PR,
@@ -97,4 +98,18 @@ test("turning previews off closes every row, so none is listed as live", async (
   assert.equal(row.state, "closed");
   assert.equal(row.status, "idle");
   assert.ok(row.closedAt);
+});
+
+test("a revoke that lands after the roster read keeps previews off that server", async () => {
+  await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
+  await seedServer(h.db, "srv_other");
+  await assert.rejects(
+    withRevokeBeforeTransaction(h.db, "srv_other", () =>
+      runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+        setAppPreviewSettings("prj_1", { serverId: "srv_other" }),
+      ),
+    ),
+    /isn't available to this team/,
+  );
+  assert.notEqual((await previewSettings("prj_1"))!.serverId, "srv_other");
 });

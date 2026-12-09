@@ -38,6 +38,7 @@ import { activityText } from "../i18n/activity-text";
 import { loadAppGraph } from "./app-graph-load";
 import { assertPreviewBaseNotAnotherTeams } from "./domains/hostname-claim";
 import { canHostWorkloads, listServersForTeam } from "./servers/roster";
+import { assertServerAccessibleTx } from "./servers/team-access";
 import { requireAppCapability, requireNodeCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
 
@@ -435,13 +436,22 @@ export async function writeAppPreviewSettings(
     patch.previewRequiredLabels = labels.length ? labels.join("\n") : null;
   }
 
-  const rows = await getDb()
-    .update(appsTable)
-    .set(patch)
-    .where(
-      and(eq(appsTable.id, appId), eq(appsTable.teamId, membership.teamId)),
-    )
-    .returning({ id: appsTable.id });
+  const rows = await getDb().transaction(async (tx) => {
+    // The roster read above is not the gate: a revoke that landed since must win.
+    if (patch.previewServerId)
+      await assertServerAccessibleTx(
+        tx,
+        patch.previewServerId,
+        membership.teamId,
+      );
+    return tx
+      .update(appsTable)
+      .set(patch)
+      .where(
+        and(eq(appsTable.id, appId), eq(appsTable.teamId, membership.teamId)),
+      )
+      .returning({ id: appsTable.id });
+  });
   if (rows.length === 0) throw userError("apps.notFound");
   if (input.enabled === false) await destroyPreviewsForApp(appId);
   if (input.enabled !== undefined) {

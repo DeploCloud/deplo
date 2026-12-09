@@ -21,6 +21,7 @@ const SERVER_2 = "srv_2";
 
 // The old server: its copy can fail and its restart be refused; its teardown always is. Its volume is empty.
 const old = { copyFails: false, starts: true };
+let midMove: (() => Promise<unknown>) | null = null;
 
 function fakeAgent(id: string): AgentConnection {
   const isOld = id === SERVER_1;
@@ -38,6 +39,11 @@ function fakeAgent(id: string): AgentConnection {
         return async () => ({ ok: !isOld || old.starts, error: "no room" });
       if (m === "destroyStack")
         return async () => ({ ok: !isOld, error: "disk busy" });
+      if (m === "reroute")
+        return async () => {
+          await midMove?.();
+          return { ok: true, error: "" };
+        };
       if (m === "listInstances")
         return async () => (isOld ? [{ name: "db-main" }] : []);
       return async () => ({ ok: true, error: "" });
@@ -67,6 +73,7 @@ beforeEach(async () => {
   await seedServer(db, SERVER_2, { provisioned: true });
   await seedDatabase(db, { id: "db_main", name: "main", serverId: SERVER_1 });
   Object.assign(old, { copyFails: false, starts: true });
+  midMove = null;
   __setAgentConnectorForTest(async (id) => fakeAgent(id));
 });
 
@@ -90,4 +97,14 @@ test("the old copy is queued for removal when its server refuses it", async () =
   assert.deepEqual(JSON.parse(rows[0].reclaimVolumes), [
     dbVolumeHostName("db-main"),
   ]);
+});
+
+test("a revoke that lands mid-move wins, and the database stays where it was", async () => {
+  midMove = () =>
+    pg.query(`update servers set all_teams = false where id = $1`, [SERVER_2]);
+  await assert.rejects(move(), /isn't available to this team/);
+  const [row] = (
+    await pg.query(`select server_id from databases where id = 'db_main'`)
+  ).rows as { server_id: string }[];
+  assert.equal(row!.server_id, SERVER_1);
 });

@@ -33,6 +33,8 @@ import type { AgentConnection } from "../infra/agent-client/connection";
 import { AgentUnreachableError } from "../infra/agent-client/errors";
 import { deleteApp } from "./apps/delete";
 import { moveAppToServer, updateAppSource } from "./apps/source";
+import { setAppBuildServer } from "./apps/build-settings";
+import { withRevokeBeforeTransaction } from "./servers/revoke-test-helpers";
 import { completePendingAppMigration } from "./app-migration";
 import { acceptDataCopyLoss } from "./data-copy";
 import { startDeployment } from "../deploy/build/deploy-start";
@@ -696,4 +698,25 @@ test("moveAppToServer on an upload app with no archive moves without deploying",
     .from(deploymentsTable)
     .where(eq(deploymentsTable.appId, APP));
   assert.equal(deps.length, 0);
+});
+
+test("a revoke that lands after the roster read still stops the move", async () => {
+  await seedMovable();
+  fleet({ [SRV_A]: host(), [SRV_B]: host() });
+  await assert.rejects(
+    withRevokeBeforeTransaction(db, SRV_B, () => move(SRV_B)),
+    /isn't available to this team/,
+  );
+  assert.equal((await row()).serverId, SRV_A);
+});
+
+test("a revoke that lands after the roster read keeps builds off that server", async () => {
+  await seedMovable();
+  await assert.rejects(
+    withRevokeBeforeTransaction(db, SRV_B, () =>
+      asOwner(() => setAppBuildServer(APP, { buildServerId: SRV_B })),
+    ),
+    /isn't available to this team/,
+  );
+  assert.notEqual((await row()).buildServerId, SRV_B);
 });

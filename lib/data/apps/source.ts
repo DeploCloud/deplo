@@ -13,6 +13,7 @@ import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
+import { assertServerAccessibleTx } from "../servers/team-access";
 import { hostPortClaimed } from "../host-ports";
 import {
   CLASH_SUBJECT,
@@ -240,6 +241,9 @@ async function applyAppSource(
           serverId = input.serverId;
         }
         const isMove = serverId !== oldServerId;
+        // Re-read under the server row lock: a revoke that landed after the roster read must win.
+        if (isMove)
+          await assertServerAccessibleTx(tx, serverId, membership.teamId);
 
         const pending = p.migrateFromServerId ?? null;
         let migrateFromServerId = pending;

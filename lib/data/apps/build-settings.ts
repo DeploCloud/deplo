@@ -12,6 +12,7 @@ import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { getServerById, listServersForTeam } from "../servers/roster";
+import { assertServerAccessibleTx } from "../servers/team-access";
 import { loadAppGraph } from "../app-graph-load";
 import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { requireAppCapability } from "../node-access";
@@ -127,16 +128,23 @@ export async function setAppBuildServer(
     if (picked.importOnly) throw userError("apps.server.migrationSource");
     buildServerId = picked.id;
   }
-  await getDb()
-    .update(appsTable)
-    .set({
-      buildServerId,
-      ...(input.buildFallback === undefined
-        ? {}
-        : { buildFallback: input.buildFallback }),
-      updatedAt: nowIso(),
-    })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
+  await getDb().transaction(async (tx) => {
+    // The roster read above is not the gate: a revoke that landed since must win.
+    if (input.buildServerId && buildServerId)
+      await assertServerAccessibleTx(tx, buildServerId, membership.teamId);
+    await tx
+      .update(appsTable)
+      .set({
+        buildServerId,
+        ...(input.buildFallback === undefined
+          ? {}
+          : { buildFallback: input.buildFallback }),
+        updatedAt: nowIso(),
+      })
+      .where(
+        and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)),
+      );
+  });
 
   const text =
     buildServerId === null

@@ -38,6 +38,7 @@ import {
   rerouteRequest,
 } from "./stack";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
+import { assertServerAccessibleTx } from "../servers/team-access";
 import { errorParam, translateError, userError } from "../../i18n/user-error";
 
 interface UpdateDatabaseInput {
@@ -155,6 +156,23 @@ async function applyDatabasePlacement(
       },
       password,
     );
+    // Re-read under the server row lock: a revoke that landed during the move must win.
+    const writeRow = () =>
+      getDb().transaction(async (tx) => {
+        if (movingFrom)
+          await assertServerAccessibleTx(tx, targetServer.id, teamId);
+        await tx
+          .update(databasesTable)
+          .set({
+            serverId: targetServer.id,
+            exposedPublicly: exposed,
+            exposedPort: newExposedPort,
+            connectionStringEnc: connEnc,
+          })
+          .where(
+            and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
+          );
+      });
     const agent = await connectAgent(targetServer.id);
     try {
       const res = await agent.reroute(rerouteRequest(cur, yaml));
@@ -194,6 +212,13 @@ async function applyDatabasePlacement(
         );
       }
       try {
+        await writeRow();
+      } catch (e) {
+        await destroyStackOn(targetServer.id, cur.host).catch(() => {});
+        await startStackOn(movingFrom, cur.host).catch(() => {});
+        throw e;
+      }
+      try {
         await startStackOn(targetServer.id, cur.host);
       } catch (e) {
         moveWarning =
@@ -215,17 +240,9 @@ async function applyDatabasePlacement(
         moveWarning =
           `Moved ${cur.name} to ${targetServer.name}, but its old server did not ` +
           `remove the old copy yet; Deplo keeps retrying there.`;
+    } else {
+      await writeRow();
     }
-
-    await getDb()
-      .update(databasesTable)
-      .set({
-        serverId: targetServer.id,
-        exposedPublicly: exposed,
-        exposedPort: newExposedPort,
-        connectionStringEnc: connEnc,
-      })
-      .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)));
     publishDatabaseChanged(id);
   });
   if (moveWarning) console.warn(`[databases] ${moveWarning}`);
