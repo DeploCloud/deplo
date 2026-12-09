@@ -7,6 +7,7 @@ import { activityText, type ActivityText } from "../i18n/activity-text";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { appNetwork } from "../deploy/network";
+import { stackName } from "../deploy/deploy-key";
 import { usesAsHost } from "../deploy/cross-network";
 import { appEnv } from "../deploy/build/deploy-env";
 import type { Placement } from "./name-clash";
@@ -87,7 +88,9 @@ export async function neighboursLostByMove(
     if (appNetwork(n) !== from || appNetwork(n) === after) continue;
     const { composeNamesOnNetwork } =
       await import("../deploy/compose-stack/compose-read");
-    const claimed = n.compose?.trim() ? composeNamesOnNetwork(n.compose) : [];
+    const claimed = n.compose?.trim()
+      ? composeNamesOnNetwork(n.compose)
+      : [stackName(n.slug)];
     for (const name of claimed)
       if (names(name)) out.push({ name, kind: "app" });
   }
