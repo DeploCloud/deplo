@@ -270,7 +270,8 @@
     "unhealthy": "Todo está en ejecución, pero {names} no pasa la comprobación de estado - en marcha, pero sin funcionar.",
     "aPartOfIt": "una parte de ella",
     "restartsPaused": "{brand} reinició esta App varias veces y sigue sin responder, así que dejó de reiniciarla. La App sigue en ejecución. La pestaña Logs muestra por qué.",
-    "restoring": "{brand} está restaurando una copia de seguridad. La App no está disponible mientras se escribe y vuelve a funcionar sola."
+    "restoring": "{brand} está restaurando una copia de seguridad. La App no está disponible mientras se escribe y vuelve a funcionar sola.",
+    "unread": "{brand} no pudo comprobar esta App ahora mismo y lo sigue intentando."
   },
   "open": "Abrir {name}",
   "advancedSettings": "Configuración avanzada",

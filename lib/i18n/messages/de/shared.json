@@ -270,7 +270,8 @@
     "unhealthy": "Alles läuft, aber {names} besteht die Zustandsprüfung nicht - gestartet, aber nicht funktionsfähig.",
     "aPartOfIt": "ein Teil davon",
     "restartsPaused": "{brand} hat diese App mehrmals neu gestartet und sie antwortet immer noch nicht, daher gibt es keine weiteren Neustarts. Die App läuft weiter. Der Tab Logs zeigt, warum.",
-    "restoring": "{brand} spielt ein Backup ein. Die App ist offline, solange es geschrieben wird, und startet danach von selbst wieder."
+    "restoring": "{brand} spielt ein Backup ein. Die App ist offline, solange es geschrieben wird, und startet danach von selbst wieder.",
+    "unread": "{brand} konnte diese App gerade nicht prüfen und versucht es weiter."
   },
   "open": "{name} öffnen",
   "advancedSettings": "Erweiterte Einstellungen",

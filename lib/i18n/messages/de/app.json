@@ -142,7 +142,8 @@
       "none": "Keine",
       "stopped": "Gestoppt",
       "running": "{total} laufen",
-      "partial": "{running} von {total} laufen"
+      "partial": "{running} von {total} laufen",
+      "unread": "Gerade nicht prüfbar, neuer Versuch läuft"
     }
   },
   "production": {

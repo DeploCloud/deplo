@@ -270,7 +270,8 @@
     "unhealthy": "È tutto in esecuzione, ma {names} non supera il controllo di stato - gira, ma non funziona.",
     "aPartOfIt": "una sua parte",
     "restartsPaused": "{brand} ha riavviato questa App più volte e ancora non risponde, quindi ha smesso di riavviarla. L'App è ancora in esecuzione. La scheda Log spiega perché.",
-    "restoring": "{brand} sta ripristinando un backup. L'App è ferma durante la scrittura, e torna su da sola."
+    "restoring": "{brand} sta ripristinando un backup. L'App è ferma durante la scrittura, e torna su da sola.",
+    "unread": "{brand} non è riuscito a controllare questa App proprio ora e continua a riprovare."
   },
   "open": "Apri {name}",
   "advancedSettings": "Impostazioni avanzate",

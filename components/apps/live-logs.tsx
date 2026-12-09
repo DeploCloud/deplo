@@ -94,7 +94,7 @@ export function LiveLogs({
   );
   const [logMaxDays, setLogMaxDays] = React.useState(initialLogMaxDays);
 
-  const runtime = useAppRuntime(appId);
+  const { runtime } = useAppRuntime(appId);
 
   const liveStatus = live?.status;
   React.useEffect(() => {

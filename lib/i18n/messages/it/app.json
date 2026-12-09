@@ -142,7 +142,8 @@
       "none": "Nessuno",
       "stopped": "Fermi",
       "running": "{total} in esecuzione",
-      "partial": "{running} di {total} in esecuzione"
+      "partial": "{running} di {total} in esecuzione",
+      "unread": "Controllo non riuscito ora, riprovo"
     }
   },
   "production": {

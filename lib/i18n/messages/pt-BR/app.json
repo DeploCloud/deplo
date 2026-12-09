@@ -142,7 +142,8 @@
       "none": "Nenhum",
       "stopped": "Parados",
       "running": "{total} em execução",
-      "partial": "{running} de {total} em execução"
+      "partial": "{running} de {total} em execução",
+      "unread": "Não foi possível verificar agora, tentando de novo"
     }
   },
   "production": {

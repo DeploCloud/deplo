@@ -270,7 +270,8 @@
     "unhealthy": "Tout tourne, mais {names} échoue au contrôle d'état - démarré, mais hors service.",
     "aPartOfIt": "une partie de l'App",
     "restartsPaused": "{brand} a redémarré cette App plusieurs fois et elle ne répond toujours pas, il a donc cessé de la redémarrer. L'App tourne encore. L'onglet Logs indique pourquoi.",
-    "restoring": "{brand} remet une sauvegarde en place. L'App est arrêtée pendant l'écriture, et redémarre d'elle-même."
+    "restoring": "{brand} remet une sauvegarde en place. L'App est arrêtée pendant l'écriture, et redémarre d'elle-même.",
+    "unread": "{brand} n'a pas pu vérifier cette App à l'instant et continue d'essayer."
   },
   "open": "Ouvrir {name}",
   "advancedSettings": "Paramètres avancés",

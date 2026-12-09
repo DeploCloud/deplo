@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Boxes, ChevronRight, Globe, Logs } from "lucide-react";
+import { Boxes, ChevronRight, CircleAlert, Globe, Logs } from "lucide-react";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,10 +38,20 @@ export function AppContainers({
 }) {
   const t = useTranslations("app.containers");
   const f = useFormats();
-  const runtime = useAppRuntime(appId);
+  const { runtime, failed } = useAppRuntime(appId);
   const canViewLogs = useAppCan("view_logs");
   const [open, setOpen] = React.useState(false);
 
+  if (failed)
+    return (
+      <p
+        role="status"
+        className="flex items-start gap-1.5 text-sm text-balance text-muted-foreground"
+      >
+        <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
+        {t("summary.unread")}
+      </p>
+    );
   if (!runtime) return <Skeleton className="h-6 w-28" />;
 
   const summary = containersSummary(runtime);

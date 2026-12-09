@@ -142,7 +142,8 @@
       "none": "None",
       "stopped": "Stopped",
       "running": "{total} running",
-      "partial": "{running} of {total} running"
+      "partial": "{running} of {total} running",
+      "unread": "Could not check just now, retrying"
     }
   },
   "production": {

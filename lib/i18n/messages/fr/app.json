@@ -142,7 +142,8 @@
       "none": "Aucun",
       "stopped": "Arrêtés",
       "running": "{total} en cours",
-      "partial": "{running} sur {total} en cours"
+      "partial": "{running} sur {total} en cours",
+      "unread": "Vérification impossible pour l'instant, nouvel essai"
     }
   },
   "production": {

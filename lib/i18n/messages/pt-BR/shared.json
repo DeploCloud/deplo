@@ -270,7 +270,8 @@
     "unhealthy": "Tudo está rodando, mas {names} está falhando na verificação de saúde - no ar, mas sem funcionar.",
     "aPartOfIt": "uma parte dela",
     "restartsPaused": "{brand} reiniciou esta App várias vezes e ela ainda não responde, então parou de reiniciá-la. A App continua rodando. A aba Logs mostra o motivo.",
-    "restoring": "{brand} está colocando um backup de volta no lugar. A App fica fora do ar enquanto ele é gravado, e volta sozinha."
+    "restoring": "{brand} está colocando um backup de volta no lugar. A App fica fora do ar enquanto ele é gravado, e volta sozinha.",
+    "unread": "O {brand} não conseguiu verificar esta App agora e continua tentando."
   },
   "open": "Abrir {name}",
   "advancedSettings": "Configurações avançadas",

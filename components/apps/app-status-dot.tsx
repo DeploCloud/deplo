@@ -23,7 +23,7 @@ function useDisplayStatus(fallback: AppStatus): {
   const neverDeployed = useNeverDeployed();
   const restartsPaused = useRestartsPaused();
   const appId = live?.id ?? "";
-  const runtime = useAppRuntime(appId, {
+  const { runtime, failed } = useAppRuntime(appId, {
     enabled: !!appId && status === "active",
   });
   if (status === "restoring")
@@ -33,7 +33,7 @@ function useDisplayStatus(fallback: AppStatus): {
     };
   return {
     status: displayStatus(status, runtime, neverDeployed, restartsPaused),
-    detail: detailFor(runtime, t),
+    detail: failed ? t("unread") : detailFor(runtime, t),
   };
 }
 

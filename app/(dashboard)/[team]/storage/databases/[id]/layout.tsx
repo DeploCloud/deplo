@@ -8,6 +8,7 @@ import {
   DatabaseLiveStatusProvider,
   type LiveDatabase,
 } from "@/components/storage/database-live-status";
+import { DatabaseRuntimeShare } from "@/components/storage/use-database-runtime";
 import { hasCapability } from "@/lib/membership";
 import { DbNavSync } from "@/components/storage/db-nav-store";
 import { DetailFrame } from "@/components/layout/detail-frame";
@@ -56,36 +57,38 @@ export default async function DatabaseLayout(
 
   return (
     <DatabaseLiveStatusProvider key={db.id} initial={initialLive}>
-      <DbNavSync
-        id={db.id}
-        cronsEnabled={db.cronEnabled}
-        logo={logo}
-        type={db.type}
-      />
-      <DetailFrame
-        locked={Boolean(db.migrationRunId)}
-        mobile={{
-          root: `/storage/databases/${db.id}`,
-          name: db.name,
-          parent: { href: "/storage", label: tn("storage") },
-        }}
-        header={
-          <DatabaseHeader
-            db={{
-              id: db.id,
-              name: db.name,
-              type: db.type,
-              logo,
-              version: db.version,
-              status: db.status,
-            }}
-            canConfigure={canConfigure}
-            canDelete={canDelete}
-          />
-        }
-      >
-        {props.children}
-      </DetailFrame>
+      <DatabaseRuntimeShare databaseId={db.id}>
+        <DbNavSync
+          id={db.id}
+          cronsEnabled={db.cronEnabled}
+          logo={logo}
+          type={db.type}
+        />
+        <DetailFrame
+          locked={Boolean(db.migrationRunId)}
+          mobile={{
+            root: `/storage/databases/${db.id}`,
+            name: db.name,
+            parent: { href: "/storage", label: tn("storage") },
+          }}
+          header={
+            <DatabaseHeader
+              db={{
+                id: db.id,
+                name: db.name,
+                type: db.type,
+                logo,
+                version: db.version,
+                status: db.status,
+              }}
+              canConfigure={canConfigure}
+              canDelete={canDelete}
+            />
+          }
+        >
+          {props.children}
+        </DetailFrame>
+      </DatabaseRuntimeShare>
     </DatabaseLiveStatusProvider>
   );
 }

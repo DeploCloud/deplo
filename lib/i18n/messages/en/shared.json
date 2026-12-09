@@ -270,7 +270,8 @@
     "unhealthy": "Everything is running, but {names} is failing its health check - up, but not working.",
     "aPartOfIt": "a part of it",
     "restartsPaused": "{brand} restarted this app several times and it still does not answer, so it stopped restarting it. The app is still running. The Logs tab shows why.",
-    "restoring": "{brand} is putting a backup back in place. The app is down while it is written, and comes back up on its own."
+    "restoring": "{brand} is putting a backup back in place. The app is down while it is written, and comes back up on its own.",
+    "unread": "{brand} could not check on this app just now and keeps trying."
   },
   "open": "Open {name}",
   "advancedSettings": "Advanced settings",

@@ -142,7 +142,8 @@
       "none": "Ninguno",
       "stopped": "Detenidos",
       "running": "{total} en ejecución",
-      "partial": "{running} de {total} en ejecución"
+      "partial": "{running} de {total} en ejecución",
+      "unread": "No se pudo comprobar ahora, reintentando"
     }
   },
   "production": {
