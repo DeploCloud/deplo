@@ -114,6 +114,9 @@ const requireJsonPost: Plugin = {
   },
 };
 
+// The MCP passthrough validates against these too (lib/mcp/execute.ts).
+export const QUERY_LIMITS = { depth: 12, aliases: 30, cost: 5000 } as const;
+
 export const yoga = createYoga({
   schema,
   graphqlEndpoint: "/api/graphql",
@@ -125,9 +128,9 @@ export const yoga = createYoga({
     identityPlugin,
     localePlugin,
     uncachedWrites,
-    maxDepthPlugin({ n: 12 }),
-    maxAliasesPlugin({ n: 30 }),
-    costLimitPlugin({ maxCost: 5000 }),
+    maxDepthPlugin({ n: QUERY_LIMITS.depth }),
+    maxAliasesPlugin({ n: QUERY_LIMITS.aliases }),
+    costLimitPlugin({ maxCost: QUERY_LIMITS.cost }),
   ],
   maskedErrors: { maskError },
   fetchAPI: { Response },

@@ -20,6 +20,7 @@ import { maxAliasesRule } from "@escape.tech/graphql-armor-max-aliases";
 import { costLimitRule } from "@escape.tech/graphql-armor-cost-limit";
 import { schema } from "../graphql/schema";
 import { safeMessage } from "../graphql/mask-error";
+import { QUERY_LIMITS } from "../graphql/yoga";
 import { runWithIdentity } from "../auth/request-context";
 import type { GraphQLContext } from "../graphql/context";
 
@@ -122,9 +123,9 @@ export function deniedRootFields(): Set<string> {
 
 const PASSTHROUGH_RULES = [
   ...specifiedRules,
-  maxDepthRule({ n: 12 }),
-  maxAliasesRule({ n: 30 }),
-  costLimitRule({ maxCost: 5000 }),
+  maxDepthRule({ n: QUERY_LIMITS.depth }),
+  maxAliasesRule({ n: QUERY_LIMITS.aliases }),
+  costLimitRule({ maxCost: QUERY_LIMITS.cost }),
 ];
 
 export function admitPassthrough(
