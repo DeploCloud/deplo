@@ -55,7 +55,9 @@ export async function adoptMigrationSources(
     if (r.teamId === teamId) continue;
     const at = [r.ip, r.host].map((a) => a?.trim().toLowerCase() ?? "");
     if (!at.some((a) => a && addresses.has(a))) continue;
+    // A machine no team holds has nobody to consent, and the address is the panel's word.
     if (r.teamId === null) {
+      if (!admin) continue;
       await getDb()
         .insert(serverTeamsTable)
         .values({ serverId: r.id, teamId })

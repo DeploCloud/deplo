@@ -393,3 +393,33 @@ test("a source whose team was deleted is adopted by the next migration from that
     "the orphan is this team's source again",
   );
 });
+
+test("an orphaned source is not adopted on a panel's word by someone who is not an admin", async () => {
+  const { serverTeams } = await import("../../db/schema/control-plane/servers");
+  const added = await asOwner(() =>
+    addServer({
+      name: "coolify-host",
+      host: "203.0.113.99",
+      importOnly: true,
+    }),
+  );
+  await db.delete(serverTeams).where(eq(serverTeams.serverId, added.server.id));
+  await db.execute(
+    `update users set is_instance_admin = false where id = '${USER_1}'`,
+  );
+  await asOwner(() =>
+    rememberMigrationMachineAddress(URL_BASE, "", "203.0.113.99"),
+  );
+  const plan = await asOwner(() => scanMigrationSource(CONNECT));
+  assert.equal(
+    plan.servers.find((s) => s.sourceId === "")?.deploServerId,
+    null,
+  );
+  assert.deepEqual(
+    await db
+      .select()
+      .from(serverTeams)
+      .where(eq(serverTeams.serverId, added.server.id)),
+    [],
+  );
+});
