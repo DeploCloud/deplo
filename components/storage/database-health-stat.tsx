@@ -20,7 +20,7 @@ export function DatabaseRelabelNotice({
 }) {
   const t = useTranslations("databases.health");
   const live = useLiveDatabaseStatus(status);
-  const runtime = useDatabaseRuntime(id, { enabled: live === "running" });
+  const { runtime } = useDatabaseRuntime(id, { enabled: live === "running" });
   if (!runtime || runtime.unreachable || runtime.total > 0) return null;
 
   return (
@@ -51,13 +51,15 @@ export function DatabaseHealthStat({
   const ts = useTranslations("shared.status");
   const f = useFormats();
   const live = useLiveDatabaseStatus(status);
-  const runtime = useDatabaseRuntime(id, { enabled: live === "running" });
+  const { runtime, failed } = useDatabaseRuntime(id, {
+    enabled: live === "running",
+  });
   const shown = databaseDisplayStatus(live, runtime);
   const container = runtime?.containers?.[0];
 
   const health = container?.health;
   const value =
-    live !== "running" || runtime?.unreachable
+    live !== "running" || failed || runtime?.unreachable
       ? "-"
       : health === "healthy"
         ? t("healthy")
@@ -82,16 +84,20 @@ export function DatabaseHealthStat({
         </span>
       }
       sub={
-        <>
-          {startedAt > 0 && live === "running" && (
-            <p>{t("up", { time: f.since(startedAt * 1000) })}</p>
-          )}
-          <p className={startedAt > 0 && live === "running" ? "mt-1" : ""}>
-            {restarts === 0
-              ? t("noRestarts")
-              : t("restarted", { count: restarts })}
-          </p>
-        </>
+        failed ? (
+          <p>{t("unread")}</p>
+        ) : (
+          <>
+            {startedAt > 0 && live === "running" && (
+              <p>{t("up", { time: f.since(startedAt * 1000) })}</p>
+            )}
+            <p className={startedAt > 0 && live === "running" ? "mt-1" : ""}>
+              {restarts === 0
+                ? t("noRestarts")
+                : t("restarted", { count: restarts })}
+            </p>
+          </>
+        )
       }
     />
   );

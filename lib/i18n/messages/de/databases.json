@@ -141,7 +141,8 @@
     "crashingCount": "Deine Datenbank stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Sie wurde {count, plural, other {# Mal}} neu gestartet. Der Tab Logs zeigt, warum.",
     "missing": "Diese Datenbank sollte laufen, fehlt aber auf ihrem Server. Deploye sie erneut, um sie neu zu erstellen.",
     "notRunning": "Diese Datenbank sollte laufen, tut es aber nicht. Der Tab Logs zeigt ihre letzte Ausgabe.",
-    "unhealthy": "Die Datenbank ist gestartet, besteht aber die Zustandsprüfung nicht - sie läuft, aber die Engine antwortet nicht."
+    "unhealthy": "Die Datenbank ist gestartet, besteht aber die Zustandsprüfung nicht - sie läuft, aber die Engine antwortet nicht.",
+    "unread": "{brand} konnte diese Datenbank gerade nicht prüfen und versucht es weiter."
   },
   "health": {
     "relabelTitle": "Erneut deployen, um Live-Werkzeuge zu aktivieren",
@@ -151,7 +152,8 @@
     "noHealthcheck": "Keine Zustandsprüfung",
     "up": "Läuft seit {time}",
     "noRestarts": "Keine Neustarts",
-    "restarted": "{count, plural, other {# Mal neu gestartet}}"
+    "restarted": "{count, plural, other {# Mal neu gestartet}}",
+    "unread": "Gerade nicht prüfbar, neuer Versuch läuft"
   },
   "stats": {
     "data": "Daten",

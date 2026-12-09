@@ -35,7 +35,7 @@ export function DatabaseLogs({
   const live = useLiveDatabase();
   const status = live?.status ?? serverStatus;
   // A stopped loop still has a container, and its notice is the reason to keep reading it.
-  const runtime = useDatabaseRuntime(id, {
+  const { runtime } = useDatabaseRuntime(id, {
     enabled: status === "running" || Boolean(live?.restartLoopStoppedAt),
   });
 

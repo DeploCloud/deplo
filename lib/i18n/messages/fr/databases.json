@@ -141,7 +141,8 @@
     "crashingCount": "Votre base de données plante en boucle : elle démarre, s'arrête et redémarre. Elle a redémarré {count, plural, one {# fois} other {# fois}}. L'onglet Logs indique pourquoi.",
     "missing": "Cette base de données devrait tourner, mais elle est absente de son serveur. Refaites le deploy pour la recréer.",
     "notRunning": "Cette base de données devrait tourner, mais ce n'est pas le cas. L'onglet Logs montre sa dernière sortie.",
-    "unhealthy": "La base de données a démarré mais échoue à son contrôle de santé - elle tourne, mais le moteur ne répond pas."
+    "unhealthy": "La base de données a démarré mais échoue à son contrôle de santé - elle tourne, mais le moteur ne répond pas.",
+    "unread": "{brand} n'a pas pu vérifier cette base de données à l'instant et continue d'essayer."
   },
   "health": {
     "relabelTitle": "Refaites le deploy pour activer les outils en direct",
@@ -151,7 +152,8 @@
     "noHealthcheck": "Aucun contrôle de santé",
     "up": "En marche depuis {time}",
     "noRestarts": "Aucun redémarrage",
-    "restarted": "{count, plural, one {Redémarrée # fois} other {Redémarrée # fois}}"
+    "restarted": "{count, plural, one {Redémarrée # fois} other {Redémarrée # fois}}",
+    "unread": "Vérification impossible pour l'instant, nouvel essai"
   },
   "stats": {
     "data": "Données",

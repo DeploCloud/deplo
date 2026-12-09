@@ -141,7 +141,8 @@
     "crashingCount": "Your database keeps crashing: it starts, stops, and starts again. It has restarted {count, plural, other {# times}}. The Logs tab shows why.",
     "missing": "This database should be running, but it is missing from its server. Redeploy to recreate it.",
     "notRunning": "This database is meant to be running, but it is not. The Logs tab shows its last output.",
-    "unhealthy": "The database is up but failing its health check - running, but the engine isn't answering."
+    "unhealthy": "The database is up but failing its health check - running, but the engine isn't answering.",
+    "unread": "{brand} could not check on this database just now and keeps trying."
   },
   "health": {
     "relabelTitle": "Redeploy to enable live tools",
@@ -151,7 +152,8 @@
     "noHealthcheck": "No healthcheck",
     "up": "Up {time}",
     "noRestarts": "No restarts",
-    "restarted": "{count, plural, other {Restarted # times}}"
+    "restarted": "{count, plural, other {Restarted # times}}",
+    "unread": "Could not check just now, retrying"
   },
   "stats": {
     "data": "Data",

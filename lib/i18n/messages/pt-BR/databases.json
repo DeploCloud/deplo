@@ -141,7 +141,8 @@
     "crashingCount": "Seu banco de dados continua travando: ele inicia, para e inicia de novo. Ele reiniciou {count, plural, one {# vez} other {# vezes}}. A aba Logs mostra o motivo.",
     "missing": "Este banco de dados deveria estar em execução, mas não está no servidor. Faça deploy de novo para recriá-lo.",
     "notRunning": "Este banco de dados deveria estar em execução, mas não está. A aba Logs mostra a última saída dele.",
-    "unhealthy": "O banco de dados subiu, mas falha na verificação de saúde - está rodando, mas o motor não responde."
+    "unhealthy": "O banco de dados subiu, mas falha na verificação de saúde - está rodando, mas o motor não responde.",
+    "unread": "O {brand} não conseguiu verificar este banco de dados agora e continua tentando."
   },
   "health": {
     "relabelTitle": "Faça deploy de novo para ativar as ferramentas ao vivo",
@@ -151,7 +152,8 @@
     "noHealthcheck": "Sem verificação de saúde",
     "up": "No ar há {time}",
     "noRestarts": "Nenhuma reinicialização",
-    "restarted": "{count, plural, one {Reiniciou # vez} other {Reiniciou # vezes}}"
+    "restarted": "{count, plural, one {Reiniciou # vez} other {Reiniciou # vezes}}",
+    "unread": "Não foi possível verificar agora, tentando de novo"
   },
   "stats": {
     "data": "Dados",

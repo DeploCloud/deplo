@@ -141,7 +141,8 @@
     "crashingCount": "Il tuo database continua ad andare in crash: si avvia, si ferma e riparte. Si è riavviato {count, plural, one {# volta} other {# volte}}. La scheda Log spiega perché.",
     "missing": "Questo database dovrebbe essere in esecuzione, ma manca dal suo server. Rifai il deploy per ricrearlo.",
     "notRunning": "Questo database dovrebbe essere in esecuzione, ma non lo è. La scheda Log mostra il suo ultimo output.",
-    "unhealthy": "Il database è attivo ma non supera il controllo di stato - gira, ma il motore non risponde."
+    "unhealthy": "Il database è attivo ma non supera il controllo di stato - gira, ma il motore non risponde.",
+    "unread": "{brand} non è riuscito a controllare questo database proprio ora e continua a riprovare."
   },
   "health": {
     "relabelTitle": "Rifai il deploy per attivare gli strumenti in tempo reale",
@@ -151,7 +152,8 @@
     "noHealthcheck": "Nessun controllo di stato",
     "up": "Attivo da {time}",
     "noRestarts": "Nessun riavvio",
-    "restarted": "{count, plural, one {Riavviato # volta} other {Riavviato # volte}}"
+    "restarted": "{count, plural, one {Riavviato # volta} other {Riavviato # volte}}",
+    "unread": "Controllo non riuscito ora, riprovo"
   },
   "stats": {
     "data": "Dati",

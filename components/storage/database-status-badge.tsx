@@ -21,13 +21,13 @@ function useDisplayStatus(
 ): { status: DatabaseDisplayStatus; detail: string | null } {
   const t = useTranslations("databases.status");
   const status = useLiveDatabaseStatus(fallback);
-  const runtime = useDatabaseRuntime(id, {
+  const { runtime, failed } = useDatabaseRuntime(id, {
     enabled: !!id && status === "running",
     pollMs,
   });
   return {
     status: databaseDisplayStatus(status, runtime),
-    detail: detailFor(runtime, t),
+    detail: failed ? t("unread") : detailFor(runtime, t),
   };
 }
 

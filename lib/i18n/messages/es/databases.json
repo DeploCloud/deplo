@@ -141,7 +141,8 @@
     "crashingCount": "Tu base de datos se cae una y otra vez: se inicia, se detiene y vuelve a iniciarse. Se ha reiniciado {count, plural, one {# vez} other {# veces}}. La pestaña Logs muestra por qué.",
     "missing": "Esta base de datos debería estar en ejecución, pero falta en su servidor. Vuelve a hacer deploy para recrearla.",
     "notRunning": "Esta base de datos debería estar en ejecución, pero no lo está. La pestaña Logs muestra su última salida.",
-    "unhealthy": "La base de datos está en marcha pero no pasa la comprobación de estado - funciona, pero el motor no responde."
+    "unhealthy": "La base de datos está en marcha pero no pasa la comprobación de estado - funciona, pero el motor no responde.",
+    "unread": "{brand} no pudo comprobar esta base de datos ahora mismo y lo sigue intentando."
   },
   "health": {
     "relabelTitle": "Vuelve a hacer deploy para activar las herramientas en vivo",
@@ -151,7 +152,8 @@
     "noHealthcheck": "Sin comprobación de estado",
     "up": "En marcha desde hace {time}",
     "noRestarts": "Sin reinicios",
-    "restarted": "{count, plural, one {Reiniciada # vez} other {Reiniciada # veces}}"
+    "restarted": "{count, plural, one {Reiniciada # vez} other {Reiniciada # veces}}",
+    "unread": "No se pudo comprobar ahora, reintentando"
   },
   "stats": {
     "data": "Datos",
