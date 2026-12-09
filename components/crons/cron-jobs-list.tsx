@@ -34,6 +34,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { DocsLink } from "@/components/ui/docs-link";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
+import { useNow } from "@/components/shared/live-state";
 import {
   OptimisticList,
   useOptimisticRow,
@@ -101,9 +102,22 @@ function LastStatus({ job }: { job: CronJobDTO }) {
   );
 }
 
+// Owns the ticking clock, so a second passing re-renders this line and not the list.
+function NextRun({ job }: { job: CronJobDTO }) {
+  const t = useTranslations("crons");
+  const f = useFormats();
+  const now = useNow();
+  const at = nextCronRunInZone(job.schedule, new Date(now), job.timezone);
+  if (!at) return null;
+  return (
+    <span suppressHydrationWarning>
+      {t("list.next", { time: f.timeAgo(at.getTime()) })}
+    </span>
+  );
+}
+
 function CronJobRow({
   job,
-  nextRunAt,
   targetKind,
   targetId,
   services,
@@ -111,7 +125,6 @@ function CronJobRow({
   canManage,
 }: {
   job: CronJobDTO;
-  nextRunAt: number | null;
   targetKind: "app" | "database";
   targetId: string;
   services: string[];
@@ -120,7 +133,6 @@ function CronJobRow({
 }) {
   const t = useTranslations("crons");
   const tCommon = useTranslations("common");
-  const f = useFormats();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
@@ -191,11 +203,7 @@ function CronJobRow({
               </div>
               <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                 <ScheduleLabel cron={job.schedule} timezone={job.timezone} />
-                {nextRunAt !== null && (
-                  <span suppressHydrationWarning>
-                    {t("list.next", { time: f.timeAgo(nextRunAt) })}
-                  </span>
-                )}
+                {job.enabled && <NextRun job={job} />}
                 {job.service && (
                   <span className="font-mono">· {job.service}</span>
                 )}
@@ -342,19 +350,6 @@ export function CronJobsList({
   const t = useTranslations("crons.list");
   const [creating, setCreating] = React.useState(false);
 
-  const [now, setNow] = React.useState(() => Date.now());
-  React.useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const nextRuns = jobs.map((j) =>
-    j.enabled
-      ? (nextCronRunInZone(j.schedule, new Date(now), j.timezone)?.getTime() ??
-        null)
-      : null,
-  );
-
   if (!enabled) {
     return (
       <EmptyState
@@ -396,11 +391,10 @@ export function CronJobsList({
         <Card>
           <CardContent className="space-y-2 pt-6">
             <OptimisticList>
-              {jobs.map((job, i) => (
+              {jobs.map((job) => (
                 <CronJobRow
                   key={job.id}
                   job={job}
-                  nextRunAt={nextRuns[i]}
                   targetKind={targetKind}
                   targetId={targetId}
                   services={services}
