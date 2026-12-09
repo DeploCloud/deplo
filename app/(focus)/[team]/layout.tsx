@@ -3,13 +3,9 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/current-user";
 import { getTeamIdentity, listMyTeams } from "@/lib/data/teams";
 import {
-  PasswordChangeRequiredError,
-  TwoFactorRequiredError,
-} from "@/lib/membership";
-import { userHasPasskey } from "@/lib/passkey-policy";
-import { FinishSetupScreen } from "@/components/auth/finish-setup-screen";
-import { TwoFactorLockScreen } from "@/components/settings/security/two-factor-lock-screen";
-import { NoTeamAccessScreen } from "@/components/teams/no-team-access";
+  lockedTeamScreen,
+  wrongTeamScreen,
+} from "@/components/teams/team-gate";
 import { NavigationHistoryTracker } from "@/components/layout/navigation-history";
 import { FocusBackdrop } from "@/components/apps/new-app-wizard/focus-frame";
 
@@ -19,33 +15,13 @@ export default async function FocusLayout(props: LayoutProps<"/[team]">) {
   const user = await requireUser();
   const teams = await listMyTeams();
   if (teams.length === 0) redirect("/welcome");
-  if (!teams.some((t) => t.slug === addressed)) {
-    const byId = teams.find((t) => t.id === addressed);
-    if (byId) redirect(`/${byId.slug}/new`);
-    return <NoTeamAccessScreen teams={teams} />;
-  }
+  const wrongTeam = wrongTeamScreen(teams, addressed, "/new");
+  if (wrongTeam) return wrongTeam;
 
   try {
     await getTeamIdentity();
   } catch (e) {
-    if (e instanceof PasswordChangeRequiredError)
-      return <FinishSetupScreen email={user.email} />;
-    if (e instanceof TwoFactorRequiredError)
-      return (
-        <TwoFactorLockScreen
-          reason={e.reason}
-          hasPasskey={await userHasPasskey(user.id)}
-          otherTeams={teams
-            .filter((t) => t.id !== e.teamId)
-            .map((t) => ({
-              id: t.id,
-              name: t.name,
-              slug: t.slug,
-              avatarUrl: t.avatarUrl,
-            }))}
-        />
-      );
-    throw e;
+    return lockedTeamScreen(e, user, teams);
   }
 
   return (
