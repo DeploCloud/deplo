@@ -4,6 +4,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { openUploadRestore } from "../backup-transport";
@@ -106,10 +107,17 @@ export async function prepareUploadRestore(input: {
     dispatchAlert({
       teamId,
       key: problem ? "restore_failed" : "restore_succeeded",
-      title: problem
-        ? `Restore of ${resolved.label} failed`
-        : `Restored ${resolved.label}`,
-      body: problem ?? "The data is back in place.",
+      ...localized((t) =>
+        problem
+          ? {
+              title: t("backups.restoreFailed", { label: resolved.label }),
+              body: problem,
+            }
+          : {
+              title: t("backups.restored.title", { label: resolved.label }),
+              body: t("backups.restored.body"),
+            },
+      ),
       path: "/storage",
       appId: resolved.appId,
     });

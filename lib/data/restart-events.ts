@@ -15,6 +15,7 @@ import { composeServiceReplicas } from "../deploy/replicas";
 import { nowIso } from "../ids";
 import { publishAppChanged } from "../graphql/pubsub";
 import { dispatchAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { recordActivity } from "./activity";
 import { RestartEvent_Kind, type RestartEvent } from "../agent/gen/agent";
 
@@ -155,8 +156,10 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
       dispatchAlert({
         teamId: app.teamId,
         key: "app_unresponsive",
-        title: `${app.name} stopped answering`,
-        body: `It was up but did not answer for ${e.unansweredS} s, so Deplo restarted it.`,
+        ...localized((t) => ({
+          title: t("apps.unresponsive.title", { name: app.name }),
+          body: t("apps.unresponsive.body", { seconds: e.unansweredS }),
+        })),
         path,
         appId: app.id,
       });
@@ -181,8 +184,10 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
       dispatchAlert({
         teamId: app.teamId,
         key: "app_restarts_paused",
-        title: `${app.name} is still not answering`,
-        body: "Deplo restarted it several times and it did not help, so it stopped restarting it. The app is still running. The logs have why.",
+        ...localized((t) => ({
+          title: t("apps.restartsPaused.title", { name: app.name }),
+          body: t("apps.restartsPaused.body"),
+        })),
         path,
         appId: app.id,
       });
@@ -208,8 +213,10 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
       dispatchAlert({
         teamId: app.teamId,
         key: "app_unresponsive",
-        title: `${app.name} is running again`,
-        body: "It answers again.",
+        ...localized((t) => ({
+          title: t("apps.answering.title", { name: app.name }),
+          body: t("apps.answering.body"),
+        })),
         path,
         appId: app.id,
       });

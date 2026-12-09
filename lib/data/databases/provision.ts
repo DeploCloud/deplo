@@ -11,6 +11,7 @@ import { newId, nowIso } from "../../ids";
 import { requireCapability, canExposePorts } from "../../membership";
 import { recordActivity } from "../activity";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { encryptSecret, randomToken } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { buildConnectionString } from "../../deploy/database-compose";
@@ -226,8 +227,10 @@ export async function createDatabase(
     dispatchAlert({
       teamId,
       key: "database_failed",
-      title: `Database ${name} could not be set up`,
-      body: `It was created but never finished provisioning on its server: ${why}`,
+      ...localized((t) => ({
+        title: t("databases.failed.title", { name }),
+        body: t("databases.failed.body", { reason: why }),
+      })),
       path: "/storage",
     });
   });
@@ -258,8 +261,10 @@ async function provisionDatabase(
     dispatchAlert({
       teamId: db.teamId,
       key: "database_ready",
-      title: `Database ${db.name} is ready`,
-      body: "It finished setting up and is accepting connections.",
+      ...localized((t) => ({
+        title: t("databases.ready.title", { name: db.name }),
+        body: t("databases.ready.body"),
+      })),
       path: "/storage",
     });
   });

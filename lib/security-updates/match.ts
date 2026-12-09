@@ -16,6 +16,7 @@ import {
 } from "../db/schema/control-plane/security-updates";
 import { recordActivity } from "../data/activity";
 import { dispatchAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { plural } from "../utils";
 import {
   isDistroEcosystem,
@@ -716,10 +717,10 @@ async function alertNewFindings(now: Date): Promise<void> {
       dispatchAlert({
         teamId: e.teamId,
         key: "security_update_available",
-        title: `Security ${count === 1 ? "update" : "updates"} for ${n.name}`,
-        body:
-          `${plural(count, "security update", "security updates")} to apply` +
-          (exploited ? `, ${exploited} already used in attacks.` : "."),
+        ...localized((t) => ({
+          title: t("security.updates.title", { count, name: n.name }),
+          body: t("security.updates.body", { count, exploited }),
+        })),
         path: n.path,
         appId: e.kind === "app" ? e.id : null,
       });

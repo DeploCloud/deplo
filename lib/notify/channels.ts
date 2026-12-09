@@ -1,11 +1,20 @@
 import "server-only";
 
-import { ALERT_CATEGORIES, ALERT_META } from "../alerts";
+import { ALERT_CATEGORIES } from "../alerts";
 import { assertSafeOutboundUrl } from "../outbound-url";
 import { sendEmail, type EmailConfig } from "./email";
 import { sendWebPushTo } from "./web-push";
 import type { AlertKey } from "../types/notification";
 import { userError } from "../i18n/user-error";
+import { messagesFor } from "../i18n/catalog";
+import type { Locale } from "../i18n/locales";
+import {
+  emailLocale,
+  inLocale,
+  instanceLocale,
+  notifyText,
+  type Localized,
+} from "./text";
 
 export type AlertChannel =
   | { kind: "discord"; webhookUrl: string }
@@ -18,10 +27,8 @@ export type AlertChannel =
 
 export const CHANNEL_TIMEOUT_MS = 5_000;
 
-export interface AlertMessage {
+export interface AlertMessage extends Localized {
   key: AlertKey;
-  title: string;
-  body: string;
   url: string | null;
   ts: string;
   appId?: string | null;
@@ -29,15 +36,23 @@ export interface AlertMessage {
 
 export async function sendToChannel(
   channel: AlertChannel,
-  msg: AlertMessage,
+  sent: AlertMessage,
   signal?: AbortSignal,
 ): Promise<void> {
+  // Push picks each subscriber's own language.
+  if (channel.kind === "push")
+    return sendWebPushTo(channel.teamId, channel.userId ?? null, sent);
+  const locale =
+    channel.kind === "email"
+      ? await emailLocale(channel.to)
+      : await instanceLocale();
+  const msg = inLocale(sent, locale);
   switch (channel.kind) {
     case "discord":
       await postJson(
         channel.webhookUrl,
         "Discord webhook URL",
-        discordPayload(msg),
+        discordPayload(msg, locale),
         signal,
       );
       return;
@@ -97,10 +112,6 @@ export async function sendToChannel(
       );
       return;
 
-    case "push":
-      await sendWebPushTo(channel.teamId, channel.userId ?? null, msg);
-      return;
-
     case "msteams":
       await postJson(
         channel.webhookUrl,
@@ -121,28 +132,34 @@ function linkLine(msg: AlertMessage): string {
   return msg.url ? `\n${msg.url}` : "";
 }
 
-function discordPayload(msg: AlertMessage) {
+function discordPayload(msg: AlertMessage, locale: Locale) {
+  const alerts = messagesFor(locale).integrations.alerts;
+  const category = ALERT_CATEGORIES.find((c) => c.alerts.includes(msg.key));
   return {
     embeds: [
       {
-        author: { name: `Deplo · ${categoryLabel(msg.key)}` },
+        author: {
+          name: notifyText(locale, "channel.author", {
+            category: category
+              ? alerts.categories[category.key].label
+              : notifyText(locale, "channel.alerts"),
+          }),
+        },
         title: msg.title,
         ...(msg.url ? { url: msg.url } : {}),
         description: msg.body,
         color: embedColor(msg.key),
         fields: [
-          { name: "Event", value: ALERT_META[msg.key].label, inline: true },
+          {
+            name: notifyText(locale, "channel.event"),
+            value: alerts.catalog[msg.key].label,
+            inline: true,
+          },
         ],
         timestamp: msg.ts,
       },
     ],
   };
-}
-
-function categoryLabel(key: AlertKey): string {
-  return (
-    ALERT_CATEGORIES.find((c) => c.alerts.includes(key))?.label ?? "Alerts"
-  );
 }
 
 const DANGER = new Set<AlertKey>([

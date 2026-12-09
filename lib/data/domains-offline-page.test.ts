@@ -10,6 +10,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { nowIso } from "../ids";
+import { PUBLISHED, type Locale } from "../i18n/locales";
 import { seedIdentity, TEAM_A } from "./identity-test-helpers";
 import {
   seedApp,
@@ -74,4 +75,26 @@ test("an address nothing here claims still answers 404, and says so", async () =
   const res = await answer("stranger.example.com");
   assert.equal(res.status, 404);
   assert.match(await res.text(), /Nothing is served here/i);
+});
+
+test("a visitor reads the page in their browser's language, English when it is not published", async () => {
+  const visit = () =>
+    GET(
+      new Request("http://deplo:3000/api/offline", {
+        headers: { host: "web.acme.com", "accept-language": "it-IT,it;q=0.9" },
+      }),
+    ).then((r) => r.text());
+  assert.match(
+    await visit(),
+    /<html lang="en">[\s\S]*This site is not running/,
+  );
+  (PUBLISHED as Locale[]).push("it");
+  try {
+    assert.match(
+      await visit(),
+      /<html lang="it">[\s\S]*Questo sito non è attivo/,
+    );
+  } finally {
+    (PUBLISHED as Locale[]).pop();
+  }
 });

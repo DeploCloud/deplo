@@ -30,6 +30,7 @@ import {
 } from "../infra/server-health";
 import { requireInstanceAdmin } from "../membership";
 import { dispatchServerAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
 import { instanceFrozen } from "./deplo-move/freeze";
@@ -161,33 +162,24 @@ function alertServerHealth(
 ): void {
   if (health.status === "provisioning") return;
   const dedupe = { id: `server:${id}`, state: health.status };
-  const alert = {
-    online: {
-      key: "server_online" as const,
-      title: `${name} is back online`,
-      body: "Deplo can reach it again.",
-    },
-    warning: {
-      key: "server_unmanageable" as const,
-      title: `${name} cannot run apps`,
-      body:
-        health.message ||
-        "Deplo reached the server but not its container runtime.",
-    },
-    offline: {
-      key: "server_offline" as const,
-      title: `${name} is offline`,
-      body: health.message || "The server stopped answering.",
-    },
-    error: {
-      key: "server_trust_changed" as const,
-      title: `${name} was refused`,
-      body:
-        health.message ||
-        "The server did not present the identity Deplo trusts.",
-    },
-  }[health.status];
-  dispatchServerAlert(id, { ...alert, dedupe, path: "/settings/servers" });
+  const [key, copy] = (
+    {
+      online: ["server_online", "servers.online"],
+      warning: ["server_unmanageable", "servers.unmanageable"],
+      offline: ["server_offline", "servers.offline"],
+      error: ["server_trust_changed", "servers.refused"],
+    } as const
+  )[health.status];
+  dispatchServerAlert(id, {
+    key,
+    ...localized((t) => ({
+      title: t(`${copy}.title`, { name }),
+      // The server's own words win; online has none worth repeating.
+      body: (health.status !== "online" && health.message) || t(`${copy}.body`),
+    })),
+    dedupe,
+    path: "/settings/servers",
+  });
 }
 
 // Never a dial: no link past the grace is offline, and a Hello over the link says the rest (ADR-0040).

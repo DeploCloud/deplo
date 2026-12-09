@@ -6,7 +6,7 @@ import es from "./messages/es";
 import fr from "./messages/fr";
 import it from "./messages/it";
 import ptBR from "./messages/pt-BR";
-import type { Locale } from "./locales";
+import { BRAND, type Locale } from "./locales";
 
 export type Messages = typeof en;
 export type Area = keyof Messages;
@@ -59,9 +59,6 @@ export const CLIENT_AREAS = [
   "teams",
   "tokens",
 ] as const satisfies readonly Area[];
-
-// ponytail: the product's own name until white-label (DEP-297) gives each instance one.
-const BRAND = "Deplo";
 
 function fill(base: Tree, over: Tree | undefined): Tree {
   const out: Tree = {};

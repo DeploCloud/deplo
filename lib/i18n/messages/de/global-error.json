@@ -1,0 +1,16 @@
+{
+  "updated": {
+    "title": "{brand} wurde aktualisiert",
+    "body": "Dieser Tab läuft noch mit der vorherigen Version. Neu laden holt die neue."
+  },
+  "interrupted": {
+    "title": "Verbindung unterbrochen",
+    "body": "Die Seite ist mitten im Laden stehen geblieben. Neu laden holt sie wieder."
+  },
+  "failed": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Ein unerwarteter Fehler ist aufgetreten."
+  },
+  "reload": "Neu laden",
+  "tryAgain": "Erneut versuchen"
+}

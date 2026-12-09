@@ -7,6 +7,7 @@ import { memberships as membershipsTable } from "../db/schema/control-plane/acce
 import { users as usersTable } from "../db/schema/control-plane/identity";
 import { rateLimit } from "../security";
 import { dispatchToTeams } from "./dispatch";
+import { localized } from "./text";
 
 const BURST_LIMIT = 5;
 const BURST_WINDOW_MS = 10 * 60_000;
@@ -24,8 +25,10 @@ export async function noteFailedLogin(subject: string): Promise<void> {
     await dispatchToTeams(teams, {
       key: "failed_logins",
       dedupe: { id: `login:${subject}`, state: "burst" },
-      title: "Repeated failed sign-in attempts",
-      body: `Several sign-ins for ${subject} were rejected in the last ten minutes.`,
+      ...localized((t) => ({
+        title: t("security.failedLogins.title"),
+        body: t("security.failedLogins.body", { subject }),
+      })),
       path: "/activity",
     });
   } catch (e) {

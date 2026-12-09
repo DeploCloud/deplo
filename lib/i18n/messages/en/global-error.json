@@ -1,0 +1,16 @@
+{
+  "updated": {
+    "title": "{brand} was updated",
+    "body": "This tab is still running the previous version. Reloading picks up the new one."
+  },
+  "interrupted": {
+    "title": "Connection interrupted",
+    "body": "The page stopped loading halfway. Reloading picks it up again."
+  },
+  "failed": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred."
+  },
+  "reload": "Reload",
+  "tryAgain": "Try again"
+}

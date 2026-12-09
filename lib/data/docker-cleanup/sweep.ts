@@ -9,6 +9,7 @@ import { newId, nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { dispatchAlert, dispatchServerAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { getServerById } from "../servers/roster";
 import { runAgentCleanup } from "../../infra/agent-client/docker-cleanup";
 import { unreachableMessage } from "../../infra/server-health";
@@ -172,8 +173,10 @@ async function finishCleanupRun(args: {
   if (failure) {
     const alert = {
       key: "cleanup_failed" as const,
-      title: `Cleanup failed on ${serverName}`,
-      body: failure,
+      ...localized((t) => ({
+        title: t("servers.cleanupFailed", { name: serverName }),
+        body: failure,
+      })),
       path: "/settings/servers",
       dedupe: { id: `cleanup:${serverId}`, state: "failed" },
     };

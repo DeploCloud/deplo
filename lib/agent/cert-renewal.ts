@@ -9,6 +9,7 @@ import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { connectAgent } from "../infra/agent-client/connect";
 import { repinAgentLink } from "../infra/agent-link/registry";
 import { dispatchServerAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { signAgentCsr } from "./pki";
 import {
   dropNextCert,
@@ -153,8 +154,10 @@ export async function sweepExpiringAgentCerts(): Promise<void> {
       dispatchServerAlert(s.id, {
         key: "agent_certificate_failed",
         dedupe: { id: `certrenew:${s.id}`, state: "failed" },
-        title: `Could not renew the agent's key on ${s.name}`,
-        body: `${why} The server keeps working, and Deplo tries again in 12 hours.`,
+        ...localized((t) => ({
+          title: t("servers.keyNotRenewed.title", { name: s.name }),
+          body: t("servers.keyNotRenewed.body", { reason: why }),
+        })),
         path: "/settings/servers",
       });
     }

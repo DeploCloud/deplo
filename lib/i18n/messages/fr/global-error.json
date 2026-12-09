@@ -1,0 +1,16 @@
+{
+  "updated": {
+    "title": "{brand} a été mis à jour",
+    "body": "Cet onglet utilise encore la version précédente. Rechargez-le pour obtenir la nouvelle."
+  },
+  "interrupted": {
+    "title": "Connexion interrompue",
+    "body": "La page s'est arrêtée en plein chargement. Rechargez-la pour la reprendre."
+  },
+  "failed": {
+    "title": "Une erreur s'est produite",
+    "body": "Une erreur inattendue s'est produite."
+  },
+  "reload": "Recharger",
+  "tryAgain": "Réessayer"
+}

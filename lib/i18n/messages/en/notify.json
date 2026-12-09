@@ -1,0 +1,223 @@
+{
+  "channel": {
+    "author": "{brand} · {category}",
+    "event": "Event",
+    "alerts": "Alerts",
+    "test": {
+      "title": "{brand} test alert",
+      "body": "This channel is wired up correctly."
+    }
+  },
+  "activity": {
+    "by": "By {name}."
+  },
+  "apps": {
+    "crashLoop": {
+      "title": "{name} keeps restarting",
+      "body": "Its container starts, exits and starts again. The logs have why."
+    },
+    "crashRecovered": {
+      "title": "{name} is running again",
+      "body": "It stopped restarting and is up."
+    },
+    "outOfMemory": {
+      "title": "{name} ran out of memory",
+      "body": "It used all the memory it may use and was killed. Give it more under Resources, or look for a leak in the logs."
+    },
+    "unresponsive": {
+      "title": "{name} stopped answering",
+      "body": "It was up but did not answer for {seconds} s, so {brand} restarted it."
+    },
+    "restartsPaused": {
+      "title": "{name} is still not answering",
+      "body": "{brand} restarted it several times and it did not help, so it stopped restarting it. The app is still running. The logs have why."
+    },
+    "answering": {
+      "title": "{name} is running again",
+      "body": "It answers again."
+    },
+    "loopStopped": {
+      "title": "{name} was stopped",
+      "body": "It restarted {count} times in half an hour, so {brand} stopped it. The logs have why."
+    }
+  },
+  "deployments": {
+    "deployed": {
+      "title": "{name} deployed",
+      "body": "The new version is live."
+    },
+    "rolledBack": {
+      "title": "{name} rolled back",
+      "body": "An earlier version is live again."
+    },
+    "failed": {
+      "title": "{name} failed to deploy",
+      "body": "The build log has the error that stopped it."
+    },
+    "interrupted": {
+      "title": "{count, plural, one {# deployment was interrupted} other {# deployments were interrupted}}",
+      "body": "{brand} restarted while they were building. Redeploy when ready."
+    }
+  },
+  "crons": {
+    "lost": {
+      "title": "Cron job \"{name}\" was lost: its server stopped",
+      "body": "{reason} The command may be half done. {brand} does not run it again on its own: use Run now if it should run.",
+      "reason": "Its server stopped while this run was in flight."
+    },
+    "finished": {
+      "title": "Cron job \"{name}\" finished",
+      "body": "The command completed successfully{attempts, plural, =1 {} other { after # attempts}}."
+    },
+    "unknown": {
+      "title": "Cron job \"{name}\": outcome unknown",
+      "body": "{reason} The command may or may not have completed.",
+      "reason": "{brand} lost track of this run."
+    },
+    "failed": {
+      "title": "Cron job \"{name}\" failed",
+      "body": "{reason}{attempts, plural, =1 {} other { after # attempts}}.",
+      "exitCode": "The command exited with code {code}",
+      "timedOut": "The command was still running after {seconds} seconds and was stopped{attempts, plural, =1 {} other { after # attempts}}."
+    }
+  },
+  "databases": {
+    "failed": {
+      "title": "Database {name} could not be set up",
+      "body": "It was created but never finished provisioning on its server: {reason}"
+    },
+    "ready": {
+      "title": "Database {name} is ready",
+      "body": "It finished setting up and is accepting connections."
+    }
+  },
+  "backups": {
+    "failed": "Backup of {label} failed",
+    "done": {
+      "title": "Backed up {label}",
+      "body": "{size} uploaded."
+    },
+    "interrupted": {
+      "title": "{count, plural, one {# backup run was interrupted} other {# backup runs were interrupted}}",
+      "body": "{brand} restarted while they were running. They are marked failed."
+    },
+    "restoreFailed": "Restore of {label} failed",
+    "restored": {
+      "title": "Restored {label}",
+      "body": "The data is back in place."
+    },
+    "leftover": {
+      "title": "Leftover backups",
+      "body": "Could not remove a deleted team's backups from {destination}: {error}. Delete what is left under {prefix} there by hand."
+    }
+  },
+  "servers": {
+    "online": {
+      "title": "{name} is back online",
+      "body": "{brand} can reach it again."
+    },
+    "unmanageable": {
+      "title": "{name} cannot run apps",
+      "body": "{brand} reached the server but not its container runtime."
+    },
+    "offline": {
+      "title": "{name} is offline",
+      "body": "The server stopped answering."
+    },
+    "refused": {
+      "title": "{name} was refused",
+      "body": "The server did not present the identity {brand} trusts."
+    },
+    "agentTooOld": {
+      "title": "{name} is unusable until its server agent updates",
+      "body": "Its server agent is too old for this version of {brand}, and the update failed: {error}"
+    },
+    "keyNotRenewed": {
+      "title": "Could not renew the agent's key on {name}",
+      "body": "{reason} The server keeps working, and {brand} tries again in 12 hours."
+    },
+    "high": {
+      "title": "{server}: {metric, select, cpu {CPU} mem {memory} other {disk}} at {value}%",
+      "disk": "{used} of {total} used. Deploys start failing when it fills.",
+      "body": "Above {limit}% for the last five minutes."
+    },
+    "normal": {
+      "title": "{server}: {metric, select, cpu {CPU} mem {memory} other {disk}} back to normal",
+      "body": "Now at {value}%."
+    },
+    "cleanupFailed": "Cleanup failed on {name}",
+    "leftovers": "Leftover containers"
+  },
+  "domains": {
+    "drift": {
+      "title": "{name} no longer points here",
+      "pending": "It stopped resolving. Traffic and certificate renewals will fail.",
+      "stray": "Its {type} record now points at {address}, not {app}'s server.",
+      "elsewhere": "Its DNS now answers with an address that is not {app}'s server."
+    },
+    "certificate": {
+      "expired": "The certificate for {subject} has expired",
+      "expiring": "The certificate for {subject} expires in {days, plural, one {# day} other {# days}}",
+      "body": "Nothing renews your own certificate automatically. Upload the renewed one and it replaces this one."
+    }
+  },
+  "git": {
+    "failing": {
+      "title": "The {label} git connection stopped working",
+      "body": "{reason} Deploys from it will fail until the token is replaced.",
+      "reason": "The provider rejected the stored token."
+    },
+    "expiring": {
+      "title": "The {label} git connection expires soon",
+      "body": "Its token expires on {date}. Replace it in Settings → Git."
+    },
+    "missing": {
+      "connection": "The {label} git connection is missing access",
+      "githubApp": "The {name} GitHub App is missing access",
+      "body": "{brand} cannot {unlocks}. Allow {permissions} and it will work again."
+    }
+  },
+  "security": {
+    "failedLogins": {
+      "title": "Repeated failed sign-in attempts",
+      "body": "Several sign-ins for {subject} were rejected in the last ten minutes."
+    },
+    "updates": {
+      "title": "{count, plural, one {Security update} other {Security updates}} for {name}",
+      "body": "{count, plural, one {# security update} other {# security updates}} to apply{exploited, plural, =0 {.} other {, # already used in attacks.}}"
+    }
+  },
+  "updates": {
+    "securityFix": {
+      "title": "{product} {version} fixes a security flaw",
+      "body": "This instance is on {current}. Update it to close the flaw."
+    },
+    "available": {
+      "title": "{product} {version} is available",
+      "body": "This instance is on {current}."
+    },
+    "updated": {
+      "title": "{product} updated itself to {version}",
+      "body": "It was on {previous}."
+    },
+    "held": {
+      "title": "{product} {version} has to be installed by hand",
+      "body": "Open the Updates tab to install it."
+    },
+    "didNotTake": {
+      "title": "The automatic update to {version} did not take",
+      "body": "{reason} {product} tries again the next night.",
+      "reason": "The new version did not start."
+    }
+  },
+  "offlinePage": {
+    "stopped": {
+      "title": "This site is not running",
+      "body": "The app behind this address is not running right now. If it is yours, open {brand} and look at its latest deployment."
+    },
+    "unknown": {
+      "title": "Nothing is served here",
+      "body": "No app on this {brand} answers for this address. If it is yours, add it as a domain to your app."
+    }
+  }
+}

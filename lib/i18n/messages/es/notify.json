@@ -1,0 +1,223 @@
+{
+  "channel": {
+    "author": "{brand} · {category}",
+    "event": "Evento",
+    "alerts": "Alertas",
+    "test": {
+      "title": "Alerta de prueba de {brand}",
+      "body": "Este canal está bien configurado."
+    }
+  },
+  "activity": {
+    "by": "Por {name}."
+  },
+  "apps": {
+    "crashLoop": {
+      "title": "{name} se reinicia una y otra vez",
+      "body": "Arranca, se cierra y vuelve a arrancar. Los logs dicen por qué."
+    },
+    "crashRecovered": {
+      "title": "{name} vuelve a estar en ejecución",
+      "body": "Dejó de reiniciarse y está activa."
+    },
+    "outOfMemory": {
+      "title": "{name} se quedó sin memoria",
+      "body": "Usó toda la memoria que tiene asignada y se detuvo a la fuerza. Dale más en Recursos o busca una fuga en los logs."
+    },
+    "unresponsive": {
+      "title": "{name} dejó de responder",
+      "body": "Estaba activa pero no respondió durante {seconds} s, así que {brand} la reinició."
+    },
+    "restartsPaused": {
+      "title": "{name} sigue sin responder",
+      "body": "{brand} la reinició varias veces sin éxito, así que dejó de reiniciarla. La App sigue en ejecución. Los logs dicen por qué."
+    },
+    "answering": {
+      "title": "{name} vuelve a estar en ejecución",
+      "body": "Vuelve a responder."
+    },
+    "loopStopped": {
+      "title": "{name} se detuvo",
+      "body": "Se reinició {count} veces en media hora, así que {brand} la detuvo. Los logs dicen por qué."
+    }
+  },
+  "deployments": {
+    "deployed": {
+      "title": "Deploy de {name} completado",
+      "body": "La nueva versión está en línea."
+    },
+    "rolledBack": {
+      "title": "Rollback de {name} completado",
+      "body": "Una versión anterior vuelve a estar en línea."
+    },
+    "failed": {
+      "title": "Falló el deploy de {name}",
+      "body": "El log del build tiene el error que lo detuvo."
+    },
+    "interrupted": {
+      "title": "{count, plural, one {# deploy interrumpido} other {# deploys interrumpidos}}",
+      "body": "{brand} se reinició mientras se compilaban. Vuelve a hacer deploy cuando quieras."
+    }
+  },
+  "crons": {
+    "lost": {
+      "title": "Cron job “{name}” perdido: su servidor se detuvo",
+      "body": "{reason} El comando puede haber quedado a medias. {brand} no lo vuelve a ejecutar por su cuenta: usa Ejecutar ahora si debe ejecutarse.",
+      "reason": "Su servidor se detuvo mientras esta ejecución estaba en curso."
+    },
+    "finished": {
+      "title": "Cron job “{name}” terminado",
+      "body": "El comando terminó correctamente{attempts, plural, =1 {} other { tras # intentos}}."
+    },
+    "unknown": {
+      "title": "Cron job “{name}”: resultado desconocido",
+      "body": "{reason} Puede que el comando haya terminado o no.",
+      "reason": "{brand} perdió el rastro de esta ejecución."
+    },
+    "failed": {
+      "title": "Falló el cron job “{name}”",
+      "body": "{reason}{attempts, plural, =1 {} other { tras # intentos}}.",
+      "exitCode": "El comando terminó con el código {code}",
+      "timedOut": "El comando seguía en ejecución tras {seconds} segundos y se detuvo{attempts, plural, =1 {} other { tras # intentos}}."
+    }
+  },
+  "databases": {
+    "failed": {
+      "title": "No se pudo preparar la base de datos {name}",
+      "body": "Se creó, pero nunca terminó de prepararse en su servidor: {reason}"
+    },
+    "ready": {
+      "title": "La base de datos {name} está lista",
+      "body": "Terminó de prepararse y acepta conexiones."
+    }
+  },
+  "backups": {
+    "failed": "Falló la copia de seguridad de {label}",
+    "done": {
+      "title": "Copia de seguridad de {label} completada",
+      "body": "{size} subidos."
+    },
+    "interrupted": {
+      "title": "{count, plural, one {# copia de seguridad interrumpida} other {# copias de seguridad interrumpidas}}",
+      "body": "{brand} se reinició mientras se ejecutaban. Están marcadas como fallidas."
+    },
+    "restoreFailed": "Falló la restauración de {label}",
+    "restored": {
+      "title": "Restauración de {label} completada",
+      "body": "Los datos vuelven a estar en su sitio."
+    },
+    "leftover": {
+      "title": "Copias de seguridad sobrantes",
+      "body": "No se pudieron quitar de {destination} las copias de seguridad de un equipo eliminado: {error}. Borra a mano lo que queda en {prefix}."
+    }
+  },
+  "servers": {
+    "online": {
+      "title": "{name} vuelve a estar en línea",
+      "body": "{brand} puede volver a alcanzarlo."
+    },
+    "unmanageable": {
+      "title": "{name} no puede ejecutar Apps",
+      "body": "{brand} alcanzó el servidor, pero no la parte que ejecuta las Apps."
+    },
+    "offline": {
+      "title": "{name} está sin conexión",
+      "body": "El servidor dejó de responder."
+    },
+    "refused": {
+      "title": "{name} fue rechazado",
+      "body": "El servidor no presentó la identidad en la que confía {brand}."
+    },
+    "agentTooOld": {
+      "title": "{name} no se puede usar hasta que su agente del servidor se actualice",
+      "body": "Su agente del servidor es demasiado antiguo para esta versión de {brand} y la actualización falló: {error}"
+    },
+    "keyNotRenewed": {
+      "title": "No se pudo renovar la clave del agente del servidor en {name}",
+      "body": "{reason} El servidor sigue funcionando y {brand} lo vuelve a intentar en 12 horas."
+    },
+    "high": {
+      "title": "{server}: {metric, select, cpu {CPU} mem {memoria} other {disco}} al {value}%",
+      "disk": "{used} de {total} usados. Los deploys empiezan a fallar cuando se llena.",
+      "body": "Por encima del {limit}% en los últimos cinco minutos."
+    },
+    "normal": {
+      "title": "{server}: {metric, select, cpu {CPU} mem {memoria} other {disco}} vuelve a la normalidad",
+      "body": "Ahora al {value}%."
+    },
+    "cleanupFailed": "Falló la limpieza en {name}",
+    "leftovers": "Restos tras una eliminación"
+  },
+  "domains": {
+    "drift": {
+      "title": "{name} ya no apunta aquí",
+      "pending": "Dejó de resolverse. El tráfico y las renovaciones de certificados fallarán.",
+      "stray": "Su registro {type} ahora apunta a {address}, no al servidor de {app}.",
+      "elsewhere": "Su DNS ahora responde con una dirección que no es el servidor de {app}."
+    },
+    "certificate": {
+      "expired": "El certificado de {subject} caducó",
+      "expiring": "El certificado de {subject} caduca en {days, plural, one {# día} other {# días}}",
+      "body": "Nada renueva tu propio certificado automáticamente. Sube el renovado y reemplazará a este."
+    }
+  },
+  "git": {
+    "failing": {
+      "title": "La conexión de Git {label} dejó de funcionar",
+      "body": "{reason} Los deploys desde ella fallarán hasta que reemplaces el token.",
+      "reason": "El proveedor rechazó el token guardado."
+    },
+    "expiring": {
+      "title": "La conexión de Git {label} caduca pronto",
+      "body": "Su token caduca el {date}. Reemplázalo en Configuración → Git."
+    },
+    "missing": {
+      "connection": "A la conexión de Git {label} le falta acceso",
+      "githubApp": "A la GitHub App {name} le falta acceso",
+      "body": "Lo que {brand} no puede hacer: {unlocks}. Permite {permissions} y volverá a funcionar."
+    }
+  },
+  "security": {
+    "failedLogins": {
+      "title": "Intentos fallidos de inicio de sesión repetidos",
+      "body": "Se rechazaron varios inicios de sesión de {subject} en los últimos diez minutos."
+    },
+    "updates": {
+      "title": "{count, plural, one {Actualización de seguridad} other {Actualizaciones de seguridad}} para {name}",
+      "body": "{count, plural, one {# actualización de seguridad} other {# actualizaciones de seguridad}} por aplicar{exploited, plural, =0 {.} one {, # ya usada en ataques.} other {, # ya usadas en ataques.}}"
+    }
+  },
+  "updates": {
+    "securityFix": {
+      "title": "{product} {version} corrige un fallo de seguridad",
+      "body": "Esta instancia está en la {current}. Actualízala para cerrar el fallo."
+    },
+    "available": {
+      "title": "{product} {version} está disponible",
+      "body": "Esta instancia está en la {current}."
+    },
+    "updated": {
+      "title": "{product} se actualizó a la {version}",
+      "body": "Estaba en la {previous}."
+    },
+    "held": {
+      "title": "{product} {version} hay que instalarlo a mano",
+      "body": "Abre la pestaña Actualizaciones para instalarlo."
+    },
+    "didNotTake": {
+      "title": "La actualización automática a la {version} no funcionó",
+      "body": "{reason} {product} lo vuelve a intentar la noche siguiente.",
+      "reason": "La nueva versión no arrancó."
+    }
+  },
+  "offlinePage": {
+    "stopped": {
+      "title": "Este sitio no está en funcionamiento",
+      "body": "La App detrás de esta dirección no está en ejecución ahora mismo. Si es tuya, abre {brand} y mira su último deploy."
+    },
+    "unknown": {
+      "title": "Aquí no se sirve nada",
+      "body": "Ninguna App de este {brand} responde a esta dirección. Si es tuya, añádela como dominio a tu App."
+    }
+  }
+}

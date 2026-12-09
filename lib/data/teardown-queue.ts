@@ -9,6 +9,7 @@ import { newId, nowIso } from "../ids";
 import { connectAgent } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { dispatchServerAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { mapLimit } from "../utils";
 import { recordActivity } from "./activity";
 
@@ -230,8 +231,7 @@ async function announce(
   if (alert)
     dispatchServerAlert(entry.serverId, {
       key: alert,
-      title: "Leftover containers",
-      body: message,
+      ...localized((t) => ({ title: t("servers.leftovers"), body: message })),
       path: "/activity",
     });
 }

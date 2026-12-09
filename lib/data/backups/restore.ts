@@ -10,6 +10,7 @@ import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
@@ -108,10 +109,17 @@ export async function restoreBackup(runId: string): Promise<void> {
   dispatchAlert({
     teamId,
     key: failure ? "restore_failed" : "restore_succeeded",
-    title: failure
-      ? `Restore of ${target.label} failed`
-      : `Restored ${target.label}`,
-    body: failure ?? "The data is back in place.",
+    ...localized((t) =>
+      failure
+        ? {
+            title: t("backups.restoreFailed", { label: target.label }),
+            body: failure,
+          }
+        : {
+            title: t("backups.restored.title", { label: target.label }),
+            body: t("backups.restored.body"),
+          },
+    ),
     path: "/storage",
     appId: target.appId,
   });

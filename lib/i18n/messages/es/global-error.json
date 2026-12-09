@@ -1,0 +1,16 @@
+{
+  "updated": {
+    "title": "{brand} se actualizó",
+    "body": "Esta pestaña sigue usando la versión anterior. Al recargarla tendrás la nueva."
+  },
+  "interrupted": {
+    "title": "Conexión interrumpida",
+    "body": "La página dejó de cargarse a medias. Al recargarla vuelve a cargarse."
+  },
+  "failed": {
+    "title": "Algo salió mal",
+    "body": "Se produjo un error inesperado."
+  },
+  "reload": "Recargar",
+  "tryAgain": "Reintentar"
+}

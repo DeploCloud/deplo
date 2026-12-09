@@ -9,6 +9,7 @@ import {
 } from "../../db/schema/control-plane/crons";
 import { shouldFire } from "../../notify/cooldown";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import type { CronRunStatus } from "../../types/cron";
 import { RETRY_BACKOFF_MS } from "./deadlines";
 import type { InFlightRun } from "./targets";
@@ -88,8 +89,12 @@ function raiseAlert(
     dispatchAlert({
       teamId: r.run.teamId,
       key: "cron_run_lost",
-      title: `Cron job "${r.job.name}" was lost: its server stopped`,
-      body: `${fields.error ?? "Its server stopped while this run was in flight."} The command may be half done. Deplo does not run it again on its own: use Run now if it should run.`,
+      ...localized((t) => ({
+        title: t("crons.lost.title", { name: r.job.name }),
+        body: t("crons.lost.body", {
+          reason: fields.error ?? t("crons.lost.reason"),
+        }),
+      })),
       path: r.target.path,
       appId: r.job.appId,
       dedupe: { id: `cronrun:${r.run.id}`, state: "lost" },
@@ -99,34 +104,50 @@ function raiseAlert(
 
   const dedupeId = `cron:${r.job.id}`;
   const attempts = r.run.attempt + 1;
-  const tried = attempts > 1 ? ` after ${attempts} attempts` : "";
   if (status === "succeeded") {
     shouldFire("cron_job_failed", dedupeId, "ok");
     dispatchAlert({
       teamId: r.run.teamId,
       key: "cron_job_succeeded",
-      title: `Cron job "${r.job.name}" finished`,
-      body: `The command completed successfully${tried}.`,
+      ...localized((t) => ({
+        title: t("crons.finished.title", { name: r.job.name }),
+        body: t("crons.finished.body", { attempts }),
+      })),
       path: r.target.path,
       appId: r.job.appId,
       dedupe: { id: dedupeId, state: "ok" },
     });
     return;
   }
-  const body =
-    status === "lost"
-      ? `${fields.error ?? "Deplo lost track of this run."} The command may or may not have completed.`
-      : status === "timedout"
-        ? `The command was still running after ${r.run.timeoutSeconds} seconds and was stopped${tried}.`
-        : `${fields.error ?? `The command exited with code ${fields.exitCode ?? "?"}`}${tried}.`;
   dispatchAlert({
     teamId: r.run.teamId,
     key: "cron_job_failed",
-    title:
+    ...localized((t) =>
       status === "lost"
-        ? `Cron job "${r.job.name}": outcome unknown`
-        : `Cron job "${r.job.name}" failed`,
-    body,
+        ? {
+            title: t("crons.unknown.title", { name: r.job.name }),
+            body: t("crons.unknown.body", {
+              reason: fields.error ?? t("crons.unknown.reason"),
+            }),
+          }
+        : {
+            title: t("crons.failed.title", { name: r.job.name }),
+            body:
+              status === "timedout"
+                ? t("crons.failed.timedOut", {
+                    seconds: r.run.timeoutSeconds,
+                    attempts,
+                  })
+                : t("crons.failed.body", {
+                    reason:
+                      fields.error ??
+                      t("crons.failed.exitCode", {
+                        code: fields.exitCode ?? "?",
+                      }),
+                    attempts,
+                  }),
+          },
+    ),
     path: r.target.path,
     appId: r.job.appId,
     dedupe: { id: dedupeId, state: status },

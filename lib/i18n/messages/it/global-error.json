@@ -1,0 +1,16 @@
+{
+  "updated": {
+    "title": "{brand} è stato aggiornato",
+    "body": "Questa scheda usa ancora la versione precedente. Ricaricandola prendi quella nuova."
+  },
+  "interrupted": {
+    "title": "Connessione interrotta",
+    "body": "La pagina si è fermata a metà caricamento. Ricaricandola riparte."
+  },
+  "failed": {
+    "title": "Qualcosa è andato storto",
+    "body": "Si è verificato un errore imprevisto."
+  },
+  "reload": "Ricarica",
+  "tryAgain": "Riprova"
+}

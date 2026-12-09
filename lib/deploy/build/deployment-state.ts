@@ -13,6 +13,7 @@ import {
 import { publishAppChanged, publishTeamChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import type { Deployment, LogLine } from "../../types/deployment";
 import { formatBytes } from "../../utils";
 import { syncPreviewComment } from "../preview-comment";
@@ -282,12 +283,17 @@ export async function commitOutcome(
   dispatchAlert({
     teamId: target.teamId,
     key: ok ? "deployment_succeeded" : "deployment_failed",
-    title: `${what} ${ok ? (opts.rollback ? "rolled back" : "deployed") : "failed to deploy"}`,
-    body: ok
-      ? opts.rollback
-        ? "An earlier version is live again."
-        : "The new version is live."
-      : "The build log has the error that stopped it.",
+    ...localized((t) => {
+      const copy = ok
+        ? opts.rollback
+          ? "deployments.rolledBack"
+          : "deployments.deployed"
+        : "deployments.failed";
+      return {
+        title: t(`${copy}.title`, { name: what }),
+        body: t(`${copy}.body`),
+      };
+    }),
     path:
       target.kind === "preview"
         ? `/apps/${target.slug}/pull-requests`
@@ -383,8 +389,10 @@ export async function reconcileInFlightDeployments(): Promise<number> {
       dispatchAlert({
         teamId,
         key: "deployment_interrupted",
-        title: `${n} deployment${n > 1 ? "s were" : " was"} interrupted`,
-        body: "Deplo restarted while they were building. Redeploy when ready.",
+        ...localized((t) => ({
+          title: t("deployments.interrupted.title", { count: n }),
+          body: t("deployments.interrupted.body"),
+        })),
         path: "/deployments",
       });
     console.warn(

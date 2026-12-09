@@ -17,6 +17,7 @@ import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import { heldLabel } from "../../backup-hold";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { backupServerOffline } from "./offline";
@@ -389,8 +390,16 @@ export async function executeBackup(
   dispatchAlert({
     teamId,
     key: failure ? "backup_failed" : "backup_succeeded",
-    title: failure ? `Backup of ${label} failed` : `Backed up ${label}`,
-    body: failure ?? `${formatBytes(finished.sizeBytes)} uploaded.`,
+    ...localized((t) =>
+      failure
+        ? { title: t("backups.failed", { label }), body: failure }
+        : {
+            title: t("backups.done.title", { label }),
+            body: t("backups.done.body", {
+              size: formatBytes(finished.sizeBytes),
+            }),
+          },
+    ),
     path: "/storage",
     appId: activityAppId,
   });

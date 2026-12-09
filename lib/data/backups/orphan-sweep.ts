@@ -11,6 +11,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { nowIso } from "../../ids";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
 import { deleteManyFromDestination } from "../backup-transport";
@@ -190,8 +191,10 @@ export async function reconcileInFlightBackupRuns(): Promise<number> {
       dispatchAlert({
         teamId,
         key: "backup_failed",
-        title: `${n} backup run${n > 1 ? "s were" : " was"} interrupted`,
-        body: "Deplo restarted while they were running. They are marked failed.",
+        ...localized((t) => ({
+          title: t("backups.interrupted.title", { count: n }),
+          body: t("backups.interrupted.body"),
+        })),
         path: "/storage",
       });
     console.warn(

@@ -1,7 +1,27 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
+import {
+  BRAND,
+  DEFAULT_LOCALE,
+  negotiateLocale,
+  type Locale,
+} from "@/lib/i18n/locales";
+import de from "@/lib/i18n/messages/de/global-error.json";
+import en from "@/lib/i18n/messages/en/global-error.json";
+import es from "@/lib/i18n/messages/es/global-error.json";
+import fr from "@/lib/i18n/messages/fr/global-error.json";
+import it from "@/lib/i18n/messages/it/global-error.json";
+import ptBR from "@/lib/i18n/messages/pt-BR/global-error.json";
+
+// Outside the root layout there is no provider: the page's language, else the browser's.
+const COPY: Record<Locale, typeof en> = { en, it, es, de, fr, "pt-BR": ptBR };
+const pageLocale = () =>
+  negotiateLocale(document.documentElement.lang) ??
+  negotiateLocale(navigator.language) ??
+  DEFAULT_LOCALE;
+const noChange = () => () => {};
 
 export default function GlobalError({
   error,
@@ -12,12 +32,23 @@ export default function GlobalError({
 }) {
   const recoverable = recoverableError(error);
   const stale = recoverable === "stale";
+  const locale = useSyncExternalStore(
+    noChange,
+    pageLocale,
+    () => DEFAULT_LOCALE,
+  );
+  const copy = COPY[locale];
+  const text = stale
+    ? copy.updated
+    : recoverable
+      ? copy.interrupted
+      : copy.failed;
   useEffect(() => {
     if (recoverable) return reloadWhenBack();
   }, [recoverable]);
 
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body
         style={{
           margin: 0,
@@ -42,11 +73,7 @@ export default function GlobalError({
             }}
           />
           <h1 style={{ fontSize: "1.25rem", fontWeight: 600, margin: 0 }}>
-            {stale
-              ? "Deplo was updated"
-              : recoverable
-                ? "Connection interrupted"
-                : "Something went wrong"}
+            {text.title.replace("{brand}", BRAND)}
           </h1>
           <p
             style={{
@@ -55,11 +82,7 @@ export default function GlobalError({
               fontSize: "0.875rem",
             }}
           >
-            {stale
-              ? "This tab is still running the previous version. Reloading picks up the new one."
-              : recoverable
-                ? "The page stopped loading halfway. Reloading picks it up again."
-                : "An unexpected error occurred."}
+            {text.body}
           </p>
           <button
             type="button"
@@ -78,7 +101,7 @@ export default function GlobalError({
               fontWeight: 500,
             }}
           >
-            {recoverable ? "Reload" : "Try again"}
+            {recoverable ? copy.reload : copy.tryAgain}
           </button>
         </div>
       </body>

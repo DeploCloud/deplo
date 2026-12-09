@@ -1,5 +1,7 @@
 import { hostnameIsServedHere } from "@/lib/data/domains/hostname-claim";
 import { OFFLINE_PAGE_HEADER } from "@/lib/deploy/cloudflare";
+import { negotiateLocale, type Locale } from "@/lib/i18n/locales";
+import { instanceLocale, notifyText } from "@/lib/notify/text";
 
 // The proxy's last-resort route: every address Deplo holds lands here when no app's
 // own router is up. https://deplo.build/docs/guides/networking/domains-and-https
@@ -7,7 +9,11 @@ export async function GET(request: Request) {
   const served = await hostnameIsServedHere(
     request.headers.get("host") ?? "",
   ).catch(() => true);
-  return new Response(page(served), {
+  // A visitor of the address, not a member: their browser's language, else the instance's.
+  const locale =
+    negotiateLocale(request.headers.get("accept-language")) ??
+    (await instanceLocale());
+  return new Response(page(served, locale), {
     status: served ? 503 : 404,
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -21,13 +27,12 @@ export async function GET(request: Request) {
 
 export { GET as POST, GET as PUT, GET as PATCH, GET as DELETE };
 
-function page(served: boolean): string {
-  const title = served ? "This site is not running" : "Nothing is served here";
-  const body = served
-    ? "The app behind this address is not running right now. If it is yours, open Deplo and look at its latest deployment."
-    : "No app on this Deplo answers for this address. If it is yours, add it as a domain to your app.";
+function page(served: boolean, locale: Locale): string {
+  const copy = served ? "offlinePage.stopped" : "offlinePage.unknown";
+  const title = notifyText(locale, `${copy}.title`);
+  const body = notifyText(locale, `${copy}.body`);
   return `<!doctype html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

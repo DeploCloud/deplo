@@ -34,6 +34,7 @@ import {
 import { appScopeWhere } from "./app-graph-load";
 import { narrowedScope } from "../auth/request-context";
 import { dispatchAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import type { Activity, ActivityType } from "../types/activity";
 import type { VarAuthor } from "../types/identity";
 import type { AlertKey } from "../types/notification";
@@ -337,8 +338,10 @@ export async function recordActivity(
       dispatchAlert({
         teamId: resolved,
         key: alert,
-        title: message,
-        body: `By ${name}.`,
+        ...localized((t) => ({
+          title: message,
+          body: t("activity.by", { name }),
+        })),
         path: "/activity",
       });
   } catch (e) {

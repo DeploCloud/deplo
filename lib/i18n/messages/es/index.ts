@@ -36,6 +36,7 @@ import errorsServers from "./errors/servers.json";
 import errorsTakeover from "./errors/takeover.json";
 import errorsTeams from "./errors/teams.json";
 import errorsTokens from "./errors/tokens.json";
+import globalError from "./global-error.json";
 import integrations from "./integrations.json";
 import mcp from "./mcp.json";
 import members from "./members.json";
@@ -43,6 +44,7 @@ import migrations from "./migrations.json";
 import monitoring from "./monitoring.json";
 import move from "./move.json";
 import newApp from "./new-app.json";
+import notify from "./notify.json";
 import oauth from "./oauth.json";
 import overview from "./overview.json";
 import permissions from "./permissions.json";
@@ -98,6 +100,7 @@ const messages = {
     teams: errorsTeams,
     tokens: errorsTokens,
   },
+  globalError,
   integrations,
   mcp,
   members,
@@ -105,6 +108,7 @@ const messages = {
   monitoring,
   move,
   newApp,
+  notify,
   oauth,
   overview,
   permissions,

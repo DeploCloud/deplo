@@ -37,6 +37,7 @@ import { sweepOldMigrationRuns } from "../data/migration-import/run-retention";
 import { autoLinkAllEnv } from "../data/database-autolink";
 import { sendUsageReport } from "../usage-report/send";
 import { dispatchAlert, dispatchToTeams } from "./dispatch";
+import { localized, type NotifyKey } from "./text";
 import { allTeamIds } from "./server-teams";
 import type { GitProviderId } from "../types/git";
 import { instanceFrozen } from "../data/deplo-move/freeze";
@@ -97,25 +98,33 @@ async function settle(what: string, fn: () => Promise<void>): Promise<void> {
 
 /** Names what Update installs, which is an update stop when the newest release needs one first. */
 export function deploUpdateAlert(info: UpdateInfo, installsItself = false) {
+  const { securityFix: fix, next, current, stop } = info;
   // Sent even while a stop waits: the admin has something to fix before the flaw is gone.
-  if (info.securityFix)
+  if (fix)
     return {
       key: "deplo_security_fix" as const,
-      dedupe: { id: "deplo-security-fix", state: info.securityFix },
-      title: `Deplo ${info.securityFix} fixes a security flaw`,
-      body: `This instance is on ${info.current}. Update it to close the flaw.`,
+      dedupe: { id: "deplo-security-fix", state: fix },
+      ...localized((t) => ({
+        title: t("updates.securityFix.title", {
+          product: "Deplo",
+          version: fix,
+        }),
+        body: t("updates.securityFix.body", { current }),
+      })),
       path: "/settings/deplo?tab=updates",
     };
   // The automatic updates announce what they install once it is in.
-  if (!info.next || installsItself) return null;
+  if (!next || installsItself) return null;
   return {
     key: "deplo_update_available" as const,
-    dedupe: { id: "deplo-update", state: info.next },
-    title: `Deplo ${info.next} is available`,
-    body:
-      info.nextIsStop && info.stop
-        ? info.stop.reason
-        : `This instance is on ${info.current}.`,
+    dedupe: { id: "deplo-update", state: next },
+    ...localized((t) => ({
+      title: t("updates.available.title", { product: "Deplo", version: next }),
+      body:
+        info.nextIsStop && stop
+          ? stop.reason
+          : t("updates.available.body", { current }),
+    })),
     path: "/settings/deplo?tab=updates",
   };
 }
@@ -154,7 +163,7 @@ async function checkGitConnections(): Promise<void> {
     raiseMissingAccess(
       row.teamId,
       `gitconn:${row.id}`,
-      `The ${row.label} git connection is missing access`,
+      (t) => t("git.missing.connection", { label: row.label }),
       missingAccess(
         row.provider as GitProviderId,
         grantedFromScopes(
@@ -178,14 +187,21 @@ async function checkGitConnections(): Promise<void> {
         id: `gitconn:${row.id}`,
         state: patch.health === "failing" ? "failing" : "expiring",
       },
-      title:
+      ...localized((t) =>
         patch.health === "failing"
-          ? `The ${row.label} git connection stopped working`
-          : `The ${row.label} git connection expires soon`,
-      body:
-        patch.health === "failing"
-          ? `${patch.healthError || "The provider rejected the stored token."} Deploys from it will fail until the token is replaced.`
-          : `Its token expires on ${(patch.tokenExpiresAt ?? "").slice(0, 10)}. Replace it in Settings → Git.`,
+          ? {
+              title: t("git.failing.title", { label: row.label }),
+              body: t("git.failing.body", {
+                reason: patch.healthError || t("git.failing.reason"),
+              }),
+            }
+          : {
+              title: t("git.expiring.title", { label: row.label }),
+              body: t("git.expiring.body", {
+                date: (patch.tokenExpiresAt ?? "").slice(0, 10),
+              }),
+            },
+      ),
       path: "/settings/git",
     });
   }
@@ -215,7 +231,7 @@ async function checkGithubAppAccess(): Promise<void> {
     raiseMissingAccess(
       app.teamId,
       `ghapp:${app.id}`,
-      `The ${app.name} GitHub App is missing access`,
+      (t) => t("git.missing.githubApp", { name: app.name }),
       [
         ...access.missingCore,
         ...(previewTeams.has(app.teamId) ? access.missingPreviews : []),
@@ -227,7 +243,9 @@ async function checkGithubAppAccess(): Promise<void> {
 function raiseMissingAccess(
   teamId: string,
   dedupeId: string,
-  title: string,
+  title: (
+    t: (key: NotifyKey, values?: Record<string, string>) => string,
+  ) => string,
   missing: AccessRequirement[],
 ): void {
   if (missing.length === 0) return;
@@ -241,10 +259,13 @@ function raiseMissingAccess(
         .sort()
         .join(","),
     },
-    title,
-    body: `Deplo cannot ${missing.map((r) => r.unlocks).join(", ")}. Allow ${missing
-      .map((r) => r.label)
-      .join(", ")} and it will work again.`,
+    ...localized((t) => ({
+      title: title(t),
+      body: t("git.missing.body", {
+        unlocks: missing.map((r) => r.unlocks).join(", "),
+        permissions: missing.map((r) => r.label).join(", "),
+      }),
+    })),
     path: "/settings/git",
   });
 }

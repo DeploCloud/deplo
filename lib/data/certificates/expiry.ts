@@ -6,6 +6,7 @@ import { getDb } from "../../db/client";
 import { memberships } from "../../db/schema/control-plane/access-control";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import type { Alert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { loadCertificates } from "./uses";
 
 export const CERT_WARN_DAYS = 21;
@@ -26,10 +27,15 @@ export async function certificateExpiryAlerts(): Promise<{
       return {
         key: "certificate_expiring",
         dedupe: { id: `cert:${c.id}`, state: expired ? "expired" : "expiring" },
-        title: expired
-          ? `The certificate for ${subject} has expired`
-          : `The certificate for ${subject} expires in ${expiresInDays} days`,
-        body: "Nothing renews your own certificate automatically. Upload the renewed one and it replaces this one.",
+        ...localized((t) => ({
+          title: expired
+            ? t("domains.certificate.expired", { subject })
+            : t("domains.certificate.expiring", {
+                subject,
+                days: expiresInDays,
+              }),
+          body: t("domains.certificate.body"),
+        })),
         path: "/settings/certificates",
       };
     }),

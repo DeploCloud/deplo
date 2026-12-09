@@ -14,6 +14,7 @@ import { openAgent } from "../../infra/agent-client/connect";
 import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { dispatchServerAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import {
   AGENT_MIN_VERSION,
   AGENT_VERSION,
@@ -325,8 +326,10 @@ async function failAttempt(
       );
       dispatchServerAlert(server.id, {
         key: "agent_incompatible",
-        title: `${server.name} is unusable until its server agent updates`,
-        body: `Its server agent is too old for this version of Deplo, and the update failed: ${error}`,
+        ...localized((t) => ({
+          title: t("servers.agentTooOld.title", { name: server.name }),
+          body: t("servers.agentTooOld.body", { error }),
+        })),
         dedupe: { id: `agent:${server.id}`, state: AGENT_VERSION },
         path: `/settings/servers/${server.id}`,
       });

@@ -23,6 +23,7 @@ import {
   sendToChannel,
   type AlertChannel,
 } from "../notify/channels";
+import { localized } from "../notify/text";
 import {
   deletePushSubscription,
   ensureVapidKeys,
@@ -417,8 +418,10 @@ export async function sendTestNotification(channelId: string): Promise<void> {
       target,
       {
         key: "deployment_succeeded",
-        title: "Deplo test alert",
-        body: "This channel is wired up correctly.",
+        ...localized((t) => ({
+          title: t("channel.test.title"),
+          body: t("channel.test.body"),
+        })),
         url: null,
         ts: new Date().toISOString(),
       },

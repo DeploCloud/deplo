@@ -7,6 +7,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { userError } from "../../i18n/user-error";
 import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import {
   classifyDnsRecords,
   isRoutableDomain,
@@ -183,13 +184,19 @@ export async function sweepDomainDns(): Promise<void> {
         teamId: row.teamId,
         key: "domain_dns_drift",
         dedupe: { id: `dns:${row.id}`, state: status },
-        title: `${row.name} no longer points here`,
-        body:
-          status === "pending"
-            ? "It stopped resolving. Traffic and certificate renewals will fail."
-            : stray
-              ? `Its ${stray.type} record now points at ${stray.address}, not ${row.appName}'s server.`
-              : `Its DNS now answers with an address that is not ${row.appName}'s server.`,
+        ...localized((t) => ({
+          title: t("domains.drift.title", { name: row.name }),
+          body:
+            status === "pending"
+              ? t("domains.drift.pending")
+              : stray
+                ? t("domains.drift.stray", {
+                    type: stray.type,
+                    address: stray.address,
+                    app: row.appName,
+                  })
+                : t("domains.drift.elsewhere", { app: row.appName }),
+        })),
         path: `/apps/${row.slug}`,
         appId: row.appId,
       });

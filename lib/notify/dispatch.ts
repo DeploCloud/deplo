@@ -9,13 +9,12 @@ import { CHANNEL_TIMEOUT_MS, sendToChannel } from "./channels";
 import { shouldFire } from "./cooldown";
 import { teamsForServerAlerts } from "./server-teams";
 import type { AlertKey } from "../types/notification";
+import type { Localized } from "./text";
 
-export interface Alert {
+export interface Alert extends Localized {
   // Passed in, never read from AsyncLocalStorage: the dispatcher runs detached, where it would answer null.
   teamId: string;
   key: AlertKey;
-  title: string;
-  body: string;
   path?: string;
   // The app it is about, so push can still reach a member whose role covers only part of the team.
   appId?: string | null;
@@ -59,6 +58,7 @@ export async function dispatchAlertNow(alert: Alert): Promise<void> {
       key: alert.key,
       title: alert.title,
       body: alert.body,
+      text: alert.text,
       url: alert.path && base ? `${base}${withTeam(alert.path, slug)}` : null,
       ts: new Date().toISOString(),
       appId: alert.appId,

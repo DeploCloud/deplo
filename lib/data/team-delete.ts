@@ -13,6 +13,7 @@ import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/depl
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { dispatchServerAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { currentIdentity } from "../auth/request-context";
 import {
   isInstanceAdmin,
@@ -186,14 +187,18 @@ async function relayServerFor(teamId: string): Promise<string> {
 }
 
 function announceLeftoverBackups(tag: string, left: BackupLeftover): void {
-  const message =
-    `Could not remove a deleted team's backups from ${left.destination}: ${left.error}. ` +
-    `Delete what is left under ${left.prefix} there by hand.`;
-  console.warn(`[${tag}] ${message}`);
+  const copy = localized((t) => ({
+    title: t("backups.leftover.title"),
+    body: t("backups.leftover.body", {
+      destination: left.destination,
+      error: left.error,
+      prefix: left.prefix,
+    }),
+  }));
+  console.warn(`[${tag}] ${copy.body}`);
   dispatchServerAlert(left.viaServerId, {
     key: "teardown_abandoned",
-    title: "Leftover backups",
-    body: message,
+    ...copy,
     path: "/activity",
   });
 }

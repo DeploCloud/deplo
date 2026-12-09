@@ -28,7 +28,15 @@ import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { serverTeams } from "../db/schema/control-plane/servers";
 import { seedServerRow } from "../data/infra-test-helpers";
 import { invalidateFrozen } from "../data/deplo-move/freeze";
-import type { AlertKey, NotificationChannel } from "../types/notification";
+import type {
+  AlertKey,
+  NotificationChannel,
+  NotificationChannelInput,
+} from "../types/notification";
+import { eq } from "drizzle-orm";
+import { users } from "../db/schema/control-plane/identity";
+import { PUBLISHED, type Locale } from "../i18n/locales";
+import { localized } from "./text";
 
 let db: TestDb;
 let pg: PGlite;
@@ -381,4 +389,55 @@ test("a Deplo frozen while a copy lands in it sends no server alert, and one tha
     4,
     "the silence did not use up the dedupe",
   );
+});
+
+test("a person reads an alert in their own language, a team channel in the instance's", async () => {
+  await db.update(users).set({ locale: "it" }).where(eq(users.id, USER_1));
+  const channel: Omit<NotificationChannelInput, "kind"> = {
+    name: "",
+    enabled: true,
+    url: "",
+    target: "",
+    emailFrom: "",
+    emailProvider: "resend",
+    smtpHost: "",
+    smtpPort: 587,
+    smtpUser: "",
+    alerts: ["database_ready"],
+  };
+  await asUser1(async () => {
+    await saveNotificationChannel(null, {
+      ...channel,
+      kind: "email",
+      target: "user_1@example.io",
+      secrets: { secret2: "re_test" },
+    });
+    await saveNotificationChannel(null, {
+      ...channel,
+      kind: "slack",
+      url: "https://slack/hook",
+    });
+  });
+  capture = captureFetch();
+  (PUBLISHED as Locale[]).push("it");
+  try {
+    await dispatchAlertNow({
+      teamId: TEAM_A,
+      key: "database_ready",
+      ...localized((t) => ({
+        title: t("databases.ready.title", { name: "orders" }),
+        body: t("databases.ready.body"),
+      })),
+    });
+  } finally {
+    (PUBLISHED as Locale[]).pop();
+  }
+  const email = capture.calls.find((c) => c.url.includes("resend"))!.body;
+  assert.equal(
+    (email as { subject: string }).subject,
+    "Il database orders è pronto",
+  );
+  assert.deepEqual(capture.calls.find((c) => c.url.includes("slack"))!.body, {
+    text: "*Database orders is ready*\nIt finished setting up and is accepting connections.",
+  });
 });

@@ -30,6 +30,7 @@ import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { eq } from "drizzle-orm";
 import { readFile } from "node:fs/promises";
+import notify from "../i18n/messages/en/notify.json";
 
 let db: TestDb;
 let pg: PGlite;
@@ -419,9 +420,11 @@ test("the alert for a rollback does not announce a new version", async () => {
       ),
     )
   ).join("\n");
-  assert.match(src, /rolled back/);
-  assert.match(src, /An earlier version is live again\./);
+  assert.match(src, /"deployments\.rolledBack"/);
   assert.match(src, /\{ rollback: Boolean\(dep\.rollbackOf\) \}/);
+  const alert = notify.deployments.rolledBack;
+  assert.match(alert.title, /rolled back/);
+  assert.equal(alert.body, "An earlier version is live again.");
 });
 
 const sha = (n: number) => String(n).repeat(40).slice(0, 40);

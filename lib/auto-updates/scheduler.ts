@@ -33,6 +33,7 @@ import {
   startDeploUpdate,
 } from "../data/updates";
 import { dispatchToTeams } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { allTeamIds } from "../notify/server-teams";
 import { decideAutoUpdate, type AutoUpdateStep } from "./decide";
 import { currentSlot } from "./window";
@@ -138,21 +139,36 @@ function announcement(e: UpdateLogEntry) {
   if (e.outcome === "updated")
     return {
       key: "deplo_auto_updated" as const,
-      title: `Deplo updated itself to ${e.toVersion}`,
-      body: `It was on ${e.fromVersion}.`,
+      ...localized((t) => ({
+        title: t("updates.updated.title", {
+          product: "Deplo",
+          version: e.toVersion,
+        }),
+        body: t("updates.updated.body", { previous: e.fromVersion }),
+      })),
       path,
     };
   if (e.outcome === "held")
     return {
       key: "deplo_auto_update_stopped" as const,
-      title: `Deplo ${e.toVersion} has to be installed by hand`,
-      body: e.reason ?? "Open the Updates tab to install it.",
+      ...localized((t) => ({
+        title: t("updates.held.title", {
+          product: "Deplo",
+          version: e.toVersion,
+        }),
+        body: e.reason ?? t("updates.held.body"),
+      })),
       path: "/settings/deplo?tab=updates",
     };
   return {
     key: "deplo_auto_update_stopped" as const,
-    title: `The automatic update to ${e.toVersion} did not take`,
-    body: `${e.reason ?? "The new version did not start."} Deplo tries again the next night.`,
+    ...localized((t) => ({
+      title: t("updates.didNotTake.title", { version: e.toVersion }),
+      body: t("updates.didNotTake.body", {
+        reason: e.reason ?? t("updates.didNotTake.reason"),
+        product: "Deplo",
+      }),
+    })),
     path,
   };
 }

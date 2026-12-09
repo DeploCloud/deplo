@@ -6,6 +6,7 @@ import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { dispatchAlert } from "./dispatch";
+import { localized } from "./text";
 import { shouldFire } from "./cooldown";
 import { newOomKills } from "../monitoring/oom";
 import type { ContainerStat } from "../agent/gen/agent";
@@ -58,8 +59,10 @@ export async function reportAppHealth(
         teamId: app.teamId,
         key: "app_crash_loop",
         dedupe: { id: `app:${id}`, state: "crashloop" },
-        title: `${app.name} keeps restarting`,
-        body: "Its container starts, exits and starts again. The logs have why.",
+        ...localized((t) => ({
+          title: t("apps.crashLoop.title", { name: app.name }),
+          body: t("apps.crashLoop.body"),
+        })),
         path: `/apps/${app.slug}`,
         appId: app.id,
       });
@@ -70,8 +73,10 @@ export async function reportAppHealth(
       dispatchAlert({
         teamId: app.teamId,
         key: "app_crash_loop",
-        title: `${app.name} is running again`,
-        body: "It stopped restarting and is up.",
+        ...localized((t) => ({
+          title: t("apps.crashRecovered.title", { name: app.name }),
+          body: t("apps.crashRecovered.body"),
+        })),
         path: `/apps/${app.slug}`,
         appId: app.id,
       });
@@ -97,8 +102,10 @@ export async function reportOutOfMemory(
       teamId: app.teamId,
       key: "app_out_of_memory",
       dedupe: { id: `app:${app.id}`, state: "oom" },
-      title: `${app.name} ran out of memory`,
-      body: "It used all the memory it may use and was killed. Give it more under Resources, or look for a leak in the logs.",
+      ...localized((t) => ({
+        title: t("apps.outOfMemory.title", { name: app.name }),
+        body: t("apps.outOfMemory.body"),
+      })),
       path: `/apps/${app.slug}`,
       appId: app.id,
     });

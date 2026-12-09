@@ -1,0 +1,16 @@
+{
+  "updated": {
+    "title": "O {brand} foi atualizado",
+    "body": "Esta aba ainda está rodando a versão anterior. Recarregue para pegar a nova."
+  },
+  "interrupted": {
+    "title": "Conexão interrompida",
+    "body": "A página parou de carregar no meio. Recarregue para continuar."
+  },
+  "failed": {
+    "title": "Algo deu errado",
+    "body": "Ocorreu um erro inesperado."
+  },
+  "reload": "Recarregar",
+  "tryAgain": "Tentar novamente"
+}

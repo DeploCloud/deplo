@@ -12,6 +12,7 @@ import { memberHoldsTeamWide, membershipFor } from "../membership";
 import { memberHoldsAppCapability } from "../data/node-access";
 import type { AlertMessage } from "./channels";
 import { userError } from "../i18n/user-error";
+import { inLocale, userLocales } from "./text";
 
 const SETTINGS_ID = "default";
 
@@ -186,11 +187,11 @@ export async function sendWebPushTo(
   const webpush = await import("web-push");
   webpush.setVapidDetails("mailto:alerts@deplo.build", publicKey, privateKey);
 
-  const payload = JSON.stringify({
-    title: msg.title,
-    body: msg.body,
-    url: msg.url,
-  });
+  const locales = await userLocales([...new Set(subs.map((s) => s.userId))]);
+  const payload = (userId: string) => {
+    const m = inLocale(msg, locales.get(userId)!);
+    return JSON.stringify({ title: m.title, body: m.body, url: m.url });
+  };
   const gone: string[] = [];
   const results = await Promise.allSettled(
     subs.map(async (s) => {
@@ -198,7 +199,7 @@ export async function sendWebPushTo(
       await assertSafeOutboundUrl(s.endpoint, "Push endpoint");
       return webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        payload,
+        payload(s.userId),
         { timeout: PUSH_TIMEOUT_MS },
       );
     }),

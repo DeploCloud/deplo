@@ -16,11 +16,10 @@ import {
 } from "../monitoring/restart-loop";
 import { publishAppChanged, publishDatabaseChanged } from "../graphql/pubsub";
 import { dispatchAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { recordActivity } from "./activity";
 import { nowIso } from "../ids";
 import type { ContainerStat } from "../agent/gen/agent";
-
-const STOPPED_BODY = `It restarted ${RESTART_LOOP_THRESHOLD} times in half an hour, so Deplo stopped it. The logs have why.`;
 
 /**
  * Stops what keeps crashing, so a loop cannot burn the host's CPU and disk forever.
@@ -128,8 +127,10 @@ async function stopOne(serverId: string, t: StopTarget): Promise<void> {
       teamId: t.teamId,
       key: "app_crash_loop",
       dedupe: { id: `app:${t.id}`, state: "crashloop-stopped" },
-      title: `${t.name} was stopped`,
-      body: STOPPED_BODY,
+      ...localized((tr) => ({
+        title: tr("apps.loopStopped.title", { name: t.name }),
+        body: tr("apps.loopStopped.body", { count: RESTART_LOOP_THRESHOLD }),
+      })),
       path: t.path,
       appId: t.appId,
     });

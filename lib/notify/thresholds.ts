@@ -1,6 +1,7 @@
 import "server-only";
 
 import { dispatchServerAlert } from "./dispatch";
+import { localized, type Localized } from "./text";
 import type { ServerMetrics } from "../data/monitoring";
 
 export const LIMIT_PCT = { cpu: 90, mem: 90, disk: 90 } as const;
@@ -36,11 +37,9 @@ export function checkResourceThresholds(
     dispatchServerAlert(serverId, alert);
 }
 
-export interface ThresholdAlert {
+export interface ThresholdAlert extends Localized {
   key: "server_disk_low" | "server_resources_high";
   dedupe: { id: string; state: "high" | "ok" };
-  title: string;
-  body: string;
   path: string;
 }
 
@@ -72,8 +71,20 @@ export function evaluateThresholds(
       out.push({
         key,
         dedupe: { id: slot, state: "high" },
-        title: `${serverName}: ${LABEL[metric]} at ${Math.round(value)}%`,
-        body: body(metric, m),
+        ...localized((t) => ({
+          title: t("servers.high.title", {
+            server: serverName,
+            metric,
+            value: Math.round(value),
+          }),
+          body:
+            metric === "disk"
+              ? t("servers.high.disk", {
+                  used: gb(m.diskUsed),
+                  total: gb(m.diskTotal),
+                })
+              : t("servers.high.body", { limit: LIMIT_PCT[metric] }),
+        })),
         path: "/monitoring",
       });
     } else if (value < CLEAR_PCT) {
@@ -84,25 +95,15 @@ export function evaluateThresholds(
         out.push({
           key,
           dedupe: { id: slot, state: "ok" },
-          title: `${serverName}: ${LABEL[metric]} back to normal`,
-          body: `Now at ${Math.round(value)}%.`,
+          ...localized((t) => ({
+            title: t("servers.normal.title", { server: serverName, metric }),
+            body: t("servers.normal.body", { value: Math.round(value) }),
+          })),
           path: "/monitoring",
         });
     }
   }
   return out;
-}
-
-const LABEL: Record<Metric, string> = {
-  cpu: "CPU",
-  mem: "memory",
-  disk: "disk",
-};
-
-function body(metric: Metric, m: ServerMetrics): string {
-  if (metric === "disk")
-    return `${gb(m.diskUsed)} of ${gb(m.diskTotal)} used. Deploys start failing when it fills.`;
-  return `Above ${LIMIT_PCT[metric]}% for the last five minutes.`;
 }
 
 function gb(bytes: number): string {
