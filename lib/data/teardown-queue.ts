@@ -114,7 +114,11 @@ export async function enqueueTeardowns(
         },
       });
   // Once the row it covers is gone this is the only record of the stack, so a lost write is an error.
-  await insert().catch(() => insert());
+  // A failed statement aborts a caller's transaction, so only a write of its own is tried again.
+  await insert().catch((e) => {
+    if (db !== getDb()) throw e;
+    return insert();
+  });
 }
 
 async function stackContainers(

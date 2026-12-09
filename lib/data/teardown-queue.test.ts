@@ -178,6 +178,30 @@ test("queueing the same stack twice is one row", async () => {
   assert.equal(rows[0].projectLabel, "prj_1");
 });
 
+test("inside a caller's transaction a refused queue write is not tried again, so its own error surfaces", async () => {
+  const entry = {
+    serverId: "srv_gone",
+    deployKey: "blink",
+    projectLabel: "prj_1",
+    label: "blink",
+    teamId: TEAM_A,
+  };
+  await assert.rejects(
+    db.transaction((tx) =>
+      enqueueTeardowns(
+        [entry],
+        tx as unknown as Parameters<typeof enqueueTeardowns>[1],
+      ),
+    ),
+    (e: Error & { cause?: Error }) => {
+      const said = `${e.message} ${e.cause?.message ?? ""}`;
+      assert.match(said, /foreign key/);
+      assert.doesNotMatch(said, /transaction is aborted/);
+      return true;
+    },
+  );
+});
+
 // Once the app's row is gone the queue is the only record of its stack: a lost insert must surface.
 test("a teardown that cannot be queued is an error, after one more try", async () => {
   const entry = {
