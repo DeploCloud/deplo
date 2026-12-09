@@ -1,6 +1,5 @@
 "use client";
 
-import { CAPABILITY_META } from "@/lib/capabilities";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -34,6 +33,7 @@ export function StorageFileEditor({
 }) {
   const t = useTranslations("app.volumes.file");
   const tc = useTranslations("common");
+  const tp = useTranslations("permissions.caps");
   const label = (
     <FieldLabel className="text-xs" info={t("info")} docs="storage.source">
       {t("label")}
@@ -45,7 +45,7 @@ export function StorageFileEditor({
       <Section label={label}>
         <Note icon={ShieldAlert} tone="warning">
           {t("noPermission", {
-            permission: CAPABILITY_META.configure_apps.label,
+            permission: tp("configure_apps.label"),
           })}
         </Note>
       </Section>

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -28,12 +29,15 @@ import { MemberDetailTabs } from "./member-detail-tabs";
 export async function generateMetadata(
   props: PageProps<"/[team]/settings/members/[id]">,
 ) {
+  const t = await getTranslations("shell.nav");
   if (!(await hasCapability("manage_members").catch(() => false)))
-    return { title: "Settings" };
+    return { title: t("group.settings") };
   const { id } = await props.params;
   const member = (await listMembers()).find((m) => m.userId === id);
   return {
-    title: member ? `Settings · @${member.username}` : "Settings · Members",
+    title: t("group.settingsSection", {
+      section: member ? `@${member.username}` : t("label.members"),
+    }),
   };
 }
 
@@ -54,6 +58,7 @@ export default async function MemberPage(
   const member = members.find((m) => m.userId === id);
   if (!member || !access) notFound();
 
+  const t = await getTranslations("members");
   const viewerIsOwner = members.some(
     (m) => m.role === "owner" && m.userId === viewer?.id,
   );
@@ -68,7 +73,7 @@ export default async function MemberPage(
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="size-4" />
-        Members
+        {t("list.title")}
       </Link>
       <MemberDetailTabs
         activity={
@@ -110,13 +115,14 @@ async function MemberActivity({
     reachesWholeTeam(),
   ]);
   const databases = teamWide ? await listDatabases() : [];
+  const t = await getTranslations("members.detail");
 
   return (
     <ScopedActivity
       scope={{ kind: "actor", userId }}
       base={`/settings/members/${userId}?tab=activity`}
       searchParams={searchParams}
-      emptyDescription={`@${username} hasn't done anything in this team that gets logged.`}
+      emptyDescription={t("activityEmpty", { username })}
       apps={apps}
       folders={folders}
       projects={projects}

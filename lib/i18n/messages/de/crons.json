@@ -20,7 +20,7 @@
   },
   "page": {
     "lockedTitle": "Du kannst keine Cronjobs verwalten",
-    "lockedDescription": "Bitte einen Admin um die Berechtigung „Manage cron jobs“ für diese App."
+    "lockedDescription": "Bitte einen Admin um die Berechtigung „{permission}“ für diese App."
   },
   "list": {
     "description": "Jeder Job führt einen Befehl in diesem Container aus, nach eigenem Zeitplan und in eigener Zeitzone.",

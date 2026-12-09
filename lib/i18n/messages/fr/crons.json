@@ -20,7 +20,7 @@
   },
   "page": {
     "lockedTitle": "Vous ne pouvez pas gérer les tâches cron",
-    "lockedDescription": "Demandez à un admin l'autorisation « Manage cron jobs » sur cette App."
+    "lockedDescription": "Demandez à un admin l'autorisation « {permission} » sur cette App."
   },
   "list": {
     "description": "Chaque tâche exécute une commande dans ce conteneur, selon sa propre planification et son propre fuseau horaire.",

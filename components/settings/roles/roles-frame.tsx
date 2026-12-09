@@ -1,28 +1,27 @@
+import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { PickRoleArt } from "@/components/art/settings";
 
 export function RolesIndexEmpty({ canManage }: { canManage: boolean }) {
+  const t = useTranslations("members.roles");
   return (
     <EmptyState
       graphic={<PickRoleArt />}
-      title="Pick a role to see what it grants"
+      title={t("pickTitle")}
       docs="roles.overview"
-      description={
-        canManage
-          ? "Every role is on the left. Open one to change its permissions, everyone holding it is updated, or start a new one from scratch or from a role that already exists."
-          : "Every role is on the left. Open one to see exactly what a member holding it can do."
-      }
+      description={canManage ? t("pickManage") : t("pickView")}
     />
   );
 }
 
 export function RolesHeader() {
+  const t = useTranslations("members.roles");
   return (
     <PageHeader
       docs="roles.overview"
-      title="Roles"
-      description="What a member can do in this team. Assign a role to each member on the Members page."
+      title={t("title")}
+      description={t("description")}
     />
   );
 }

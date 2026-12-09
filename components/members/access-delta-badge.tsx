@@ -1,4 +1,5 @@
 import { ShieldMinus, ShieldPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -12,21 +13,18 @@ export function AccessDeltaBadge({
   roleName: string | null;
   className?: string;
 }) {
+  const t = useTranslations("members.delta");
   if (!delta) return null;
   const less = delta === "less";
   const Icon = less ? ShieldMinus : ShieldPlus;
-  const role = roleName ?? "their role";
+  const role = roleName ?? t("theirRole");
   return (
     <SimpleTooltip
-      content={
-        less
-          ? `Someone took access away from them: they can do less than ${role} allows.`
-          : `Someone gave them extra access: they can do more than ${role} allows.`
-      }
+      content={less ? t("lessTip", { role }) : t("moreTip", { role })}
     >
       <Badge variant={less ? "warning" : "info"} className={className}>
         <Icon className="size-3" aria-hidden />
-        {less ? "Less than role" : "More than role"}
+        {less ? t("less") : t("more")}
       </Badge>
     </SimpleTooltip>
   );

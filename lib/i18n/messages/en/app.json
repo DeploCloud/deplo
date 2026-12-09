@@ -217,7 +217,7 @@
     "removeTip": "Stop mounting this. The data itself is never deleted.",
     "remove": "Remove this storage",
     "where": "Where should this data live?",
-    "bindBlocked": "Your account can't save a Bind. An admin turns it on with \"Bind server folders\" in Settings → Users. Volume and File need no extra permission.",
+    "bindBlocked": "Your account can't save a Bind. An admin turns it on with \"{permission}\" in Settings → Users. Volume and File need no extra permission.",
     "path": {
       "label": "Path inside the app",
       "fileWorkdir": "Where the file appears inside the app. Empty puts it in {workdir}, the folder your code runs in.",
@@ -268,7 +268,7 @@
         "label": "Volume",
         "summary": "Disk space {brand} creates and keeps for this app",
         "examples": "Good for uploads, a database's files, or a cache.",
-        "tooltip": "Empty disk space {brand} creates and looks after. Your app writes into it and everything is still there after the next deploy. Best for uploads, database files or a cache.",
+        "tooltip": "Disk space {brand} creates and looks after. Your app writes into it and it is still there after every deploy. Best for uploads, database files or a cache.",
         "sourceLabel": "Name",
         "sourceTooltip": "A short name for this disk, so you can recognise it later. {brand} derives one from the path if you leave it empty.",
         "targetLabel": "Stored on the server as"
@@ -277,15 +277,15 @@
         "label": "File",
         "summary": "A file you write here, put inside the app",
         "examples": "Good for a config file, like config.toml or nginx.conf.",
-        "tooltip": "Write the file's contents here and {brand} keeps it in this app's Files, then puts it inside the app. Edit it any time - the app picks it up on the next deploy. Best for config files.",
+        "tooltip": "Write the file here: {brand} keeps it in this app's Files and puts it inside the app. Edit it any time, the next deploy picks it up. Best for config files.",
         "sourceLabel": "Path in Files",
-        "sourceTooltip": "Where {brand} keeps the file under this app's Files, for example config.toml or conf/nginx.conf. Relative, never starting with a slash. {brand} creates it for you when it isn't there yet."
+        "sourceTooltip": "Where {brand} keeps the file in this app's Files, like config.toml or conf/nginx.conf. Relative, no leading slash. {brand} creates it if it isn't there."
       },
       "host": {
         "label": "Bind",
         "summary": "A folder that already exists on the server",
         "examples": "Only when the data is already on that machine, or something outside {brand} uses it too.",
-        "tooltip": "Shares a folder from the server's own filesystem, outside {brand} and visible to everything else on that machine. Only for data that is already there. Saving one needs the \"Bind server folders\" permission.",
+        "tooltip": "Shares a folder from the server itself, outside {brand} and visible to the whole machine. Only for data already there. Needs the \"{permission}\" permission.",
         "sourceLabel": "Path on the server",
         "sourceTooltip": "An absolute path on the server that runs this app, for example /srv/media. It is not managed by {brand} and is shared with everything else on the machine."
       }
@@ -391,11 +391,11 @@
   "pages": {
     "logs": {
       "lockedTitle": "No access to logs",
-      "lockedDescription": "You don't have permission to read this app's logs. Ask a team admin for the “View logs” permission."
+      "lockedDescription": "You don't have permission to read this app's logs. Ask a team admin for the “{permission}” permission."
     },
     "monitoring": {
       "lockedTitle": "No access to monitoring",
-      "lockedDescription": "You don't have permission to see this app's resource usage. Ask a team admin for the “View metrics” permission."
+      "lockedDescription": "You don't have permission to see this app's resource usage. Ask a team admin for the “{permission}” permission."
     },
     "console": {
       "offTitle": "The console is off for this app",
@@ -407,7 +407,7 @@
     },
     "pullRequests": {
       "lockedTitle": "No access to pull requests",
-      "lockedDescription": "You don't have permission to see this app's pull request previews. Ask a team admin for the “Manage pull request previews” permission.",
+      "lockedDescription": "You don't have permission to see this app's pull request previews. Ask a team admin for the “{permission}” permission.",
       "noInstallationTitle": "This app is not connected to a GitHub App",
       "noInstallationDescription": "{brand} needs a connected GitHub App to receive pull request events for this repository.",
       "gitSettings": "Git settings",

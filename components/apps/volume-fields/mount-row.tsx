@@ -112,6 +112,8 @@ export function MountRow({
   onRemove: () => void;
 }) {
   const t = useTranslations("app.volumes");
+  const tg = useTranslations("permissions.grants");
+  const bindPermission = tg("mountHostVolumes");
   const kind = kindOf(mount);
   const meta = metaOf(mount, t);
   const Icon = KIND_ICON[kind];
@@ -205,7 +207,7 @@ export function MountRow({
                       <strong className="font-medium">
                         {volumeKinds(t)[k].label}
                       </strong>{" "}
-                      {volumeKinds(t)[k].tooltip}
+                      {t(`kinds.${k}.tooltip`, { permission: bindPermission })}
                     </span>
                   ))}
                 </span>
@@ -231,7 +233,8 @@ export function MountRow({
             {blockedBind && (
               <p className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-wash-strong px-3 py-2 text-xs text-warning sm:col-span-2">
                 <ShieldAlert className="mt-px size-3.5 shrink-0" />
-                {t("bindBlocked")} <DocsLink topic="hostAccess.grant" />
+                {t("bindBlocked", { permission: bindPermission })}{" "}
+                <DocsLink topic="hostAccess.grant" />
               </p>
             )}
             <Field

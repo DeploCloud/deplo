@@ -286,8 +286,18 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
 };
 
+export type CapabilityCategoryKey =
+  | "apps"
+  | "app-config"
+  | "organization"
+  | "databases"
+  | "backups"
+  | "integrations"
+  | "observability"
+  | "team";
+
 export const CAPABILITY_CATEGORIES: {
-  key: string;
+  key: CapabilityCategoryKey;
   label: string;
   description: string;
   caps: Capability[];

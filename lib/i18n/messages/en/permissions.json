@@ -1,0 +1,289 @@
+{
+  "picker": {
+    "title": "Permissions",
+    "hint": "Every action {brand} can gate, one permission each. Tick exactly what this role should be able to do - search by what you want it to reach.",
+    "granted": "{granted} of {total} granted",
+    "clearAll": "Clear all",
+    "search": "Search permissions",
+    "clearSearch": "Clear the search",
+    "noMatch": "No permission matches your search.",
+    "selectAll": "Select all",
+    "unselectAll": "Unselect all",
+    "outOfReach": "Out of reach",
+    "sensitive": "Sensitive permission",
+    "sensitiveTip": "Sensitive: this one can destroy data or hand over access. Give it deliberately.",
+    "alwaysGranted": "Always granted",
+    "alwaysGrantedLabel": "{permission}, always granted",
+    "alwaysGrantedTip": "Always granted: every member can see the team, so this one can't be taken away.",
+    "matches": "{count, plural, one {# permission matches “{query}”.} other {# permissions match “{query}”.}}"
+  },
+  "grants": {
+    "mountHostVolumes": "Bind server folders"
+  },
+  "categories": {
+    "apps": {
+      "label": "Apps",
+      "description": "Creating, shipping and running the team's apps."
+    },
+    "app-config": {
+      "label": "App configuration",
+      "description": "What an app is reachable at, configured with and made of."
+    },
+    "organization": {
+      "label": "Folders & projects",
+      "description": "How the overview is organised."
+    },
+    "databases": {
+      "label": "Databases",
+      "description": "Managed databases on the team's servers."
+    },
+    "backups": {
+      "label": "Backups & storage",
+      "description": "Backup schedules and where they are stored."
+    },
+    "integrations": {
+      "label": "Integrations & API",
+      "description": "Everything {brand} talks to on the team's behalf."
+    },
+    "observability": {
+      "label": "Logs & monitoring",
+      "description": "Seeing what the team's workloads are doing."
+    },
+    "team": {
+      "label": "Team administration",
+      "description": "The team itself, its people and their access."
+    }
+  },
+  "caps": {
+    "view": {
+      "label": "View the team",
+      "description": "Read-only access to apps, databases, deployments and settings.",
+      "keywords": "read access dashboard"
+    },
+    "create_apps": {
+      "label": "Create apps",
+      "description": "Add a new app from a repository, image, template or upload.",
+      "keywords": "new app add deploy source template"
+    },
+    "deploy_apps": {
+      "label": "Deploy apps",
+      "description": "Deploy, redeploy and cancel a running deploy.",
+      "keywords": "redeploy build release ship"
+    },
+    "rollback_apps": {
+      "label": "Roll back apps",
+      "description": "Put an app back on a previous deployment, with no rebuild.",
+      "keywords": "rollback revert previous version undo restore"
+    },
+    "control_apps": {
+      "label": "Start & stop apps",
+      "description": "Start, stop, restart and reload a running app.",
+      "keywords": "restart reload power lifecycle"
+    },
+    "configure_apps": {
+      "label": "Configure apps",
+      "description": "Change an app's name, logo, deploy source, build settings, volumes and the config files they mount, resource limits and auto-deploy.",
+      "keywords": "settings build rename resources volumes limits auto deploy"
+    },
+    "delete_apps": {
+      "label": "Delete apps",
+      "description": "Permanently delete apps and their deployment history.",
+      "keywords": "remove destroy"
+    },
+    "move_apps": {
+      "label": "Move & reorder apps",
+      "description": "Move an app into a folder, project or another team.",
+      "keywords": "organize transfer drag"
+    },
+    "open_app_console": {
+      "label": "Open an app's console",
+      "description": "Run a shell inside a running app's container and attach to its process.",
+      "keywords": "terminal shell exec attach ssh"
+    },
+    "manage_previews": {
+      "label": "Manage pull request previews",
+      "description": "Turn pull request previews on, change their settings, and deploy, redeploy or destroy one.",
+      "keywords": "preview pull request pr branch ephemeral fork approve"
+    },
+    "manage_crons": {
+      "label": "Manage cron jobs",
+      "description": "Create, edit and run scheduled commands inside an app or database container.",
+      "keywords": "cron schedule scheduled task job timer recurring command"
+    },
+    "ignore_security_updates": {
+      "label": "Ignore security updates",
+      "description": "Hide a security update the team decided not to apply, for a while, with a reason.",
+      "keywords": "vulnerability cve dismiss snooze accept risk security"
+    },
+    "manage_domains": {
+      "label": "Manage domains",
+      "description": "Add, verify, route and remove custom domains, and pick their certificates.",
+      "keywords": "dns url https tls certificate routing"
+    },
+    "manage_basic_auth": {
+      "label": "Manage HTTP basic auth",
+      "description": "Put an app behind a username and password at the edge.",
+      "keywords": "password protect access login gate"
+    },
+    "manage_env": {
+      "label": "Manage environment variables",
+      "description": "Add, edit, import and delete an app's variables and the team's shared ones.",
+      "keywords": "env vars secrets configuration shared"
+    },
+    "reveal_secrets": {
+      "label": "Reveal secret values",
+      "description": "Read back the value of a masked variable, connection string or password.",
+      "keywords": "show unmask decrypt password connection"
+    },
+    "create_folders": {
+      "label": "Create folders",
+      "description": "Add folders to group apps on the overview.",
+      "keywords": "new folder group"
+    },
+    "organize_folders": {
+      "label": "Organize folders",
+      "description": "Rename folders, nest them and share them with members.",
+      "keywords": "rename move nest share"
+    },
+    "delete_folders": {
+      "label": "Delete folders",
+      "description": "Remove a folder (its apps move back out, they aren't deleted).",
+      "keywords": "remove"
+    },
+    "create_projects": {
+      "label": "Create projects",
+      "description": "Add a project - a folder with environments of its own.",
+      "keywords": "new project container group"
+    },
+    "organize_projects": {
+      "label": "Organize projects",
+      "description": "Rename projects and change their colour.",
+      "keywords": "rename colour color"
+    },
+    "delete_projects": {
+      "label": "Delete projects",
+      "description": "Remove a project and everything scoped to its environments.",
+      "keywords": "remove destroy"
+    },
+    "manage_environments": {
+      "label": "Manage environments",
+      "description": "Add, rename, reorder and remove a project's environments, like production and preview.",
+      "keywords": "environment branch preview production staging"
+    },
+    "create_databases": {
+      "label": "Create databases",
+      "description": "Provision a new managed database on one of the servers.",
+      "keywords": "new postgres mysql redis mongo provision"
+    },
+    "configure_databases": {
+      "label": "Configure databases",
+      "description": "Change a database's name, logo, image, exposure, resource limits and password.",
+      "keywords": "settings rename image resources password rotate port"
+    },
+    "control_databases": {
+      "label": "Start & stop databases",
+      "description": "Start, stop, restart and redeploy a database.",
+      "keywords": "restart redeploy lifecycle"
+    },
+    "delete_databases": {
+      "label": "Delete databases",
+      "description": "Permanently delete a database and its data volume.",
+      "keywords": "remove destroy drop"
+    },
+    "move_databases": {
+      "label": "Move databases",
+      "description": "Transfer a database, with its data, to another team.",
+      "keywords": "transfer team hand over"
+    },
+    "open_database_console": {
+      "label": "Open a database console",
+      "description": "Run a database shell (psql, mysql, redis-cli) on the server.",
+      "keywords": "terminal shell psql mysql query exec"
+    },
+    "manage_backups": {
+      "label": "Manage backups",
+      "description": "Create, edit, disable and run backup schedules on demand.",
+      "keywords": "schedule dump snapshot cron run"
+    },
+    "restore_backups": {
+      "label": "Restore backups",
+      "description": "Restore a backup over a live app or database, replacing its current data.",
+      "keywords": "recover rollback import overwrite"
+    },
+    "delete_backups": {
+      "label": "Delete backups",
+      "description": "Permanently delete a single backup, removing the file it was restored from.",
+      "keywords": "remove artifact purge prune erase restore point"
+    },
+    "manage_backup_destinations": {
+      "label": "Manage backup destinations",
+      "description": "Connect, test and remove the places backups are stored, and with Reveal secret values download the key that decrypts them.",
+      "keywords": "bucket s3 server disk storage remote credentials minio garage path recovery key"
+    },
+    "manage_registries": {
+      "label": "Manage container registries",
+      "description": "Connect and remove private image registries.",
+      "keywords": "docker ghcr image credentials pull"
+    },
+    "manage_git": {
+      "label": "Manage Git connections",
+      "description": "Connect and disconnect the team's GitHub apps.",
+      "keywords": "github repository connect oauth"
+    },
+    "manage_tokens": {
+      "label": "Use API tokens",
+      "description": "Let their own API tokens act in this team, from scripts, CI and other clients.",
+      "keywords": "api access token bearer cli automation"
+    },
+    "manage_mcp": {
+      "label": "Connect AI agents",
+      "description": "Let their own AI agents drive this team over MCP. Turning MCP off for the whole team is a team setting.",
+      "keywords": "mcp ai agent assistant llm claude cursor copilot chatgpt gemini"
+    },
+    "manage_notifications": {
+      "label": "Manage notifications",
+      "description": "Choose which events are announced and where they are sent.",
+      "keywords": "alerts email webhook discord slack"
+    },
+    "view_logs": {
+      "label": "View logs",
+      "description": "Read runtime and build logs for apps and databases.",
+      "keywords": "output stdout stderr build runtime tail"
+    },
+    "view_metrics": {
+      "label": "View monitoring",
+      "description": "See live and historical CPU, memory, disk and network usage.",
+      "keywords": "monitoring cpu memory disk charts stats"
+    },
+    "manage_monitoring": {
+      "label": "Change monitoring settings",
+      "description": "Turn metrics history on or off for servers, apps and databases.",
+      "keywords": "history retention save metrics settings"
+    },
+    "view_activity": {
+      "label": "View the activity log",
+      "description": "Read the audit trail of what everyone in the team has done.",
+      "keywords": "audit history events trail"
+    },
+    "manage_members": {
+      "label": "Manage members",
+      "description": "Add and remove members, and assign each of them a role.",
+      "keywords": "invite people users team add remove"
+    },
+    "manage_roles": {
+      "label": "Manage roles",
+      "description": "Create, edit, reset and delete the roles on this page - including what they grant.",
+      "keywords": "permissions roles access control"
+    },
+    "manage_team": {
+      "label": "Manage team settings",
+      "description": "Rename the team, change its settings and order the overview.",
+      "keywords": "settings rename workspace general reorder arrange sort order"
+    },
+    "delete_team": {
+      "label": "Delete the team",
+      "description": "Permanently delete the whole team and everything in it.",
+      "keywords": "remove destroy"
+    }
+  }
+}

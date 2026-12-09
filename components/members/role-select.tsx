@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import {
   Crown,
@@ -38,6 +39,7 @@ export function RoleSelect({
   canAssignOwner?: boolean;
   isCustom?: boolean;
 }) {
+  const t = useTranslations("members");
   const visible = roles.filter(
     (r) => canAssignOwner || r.builtinKey !== "owner",
   );
@@ -46,31 +48,32 @@ export function RoleSelect({
     <section className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-sm font-medium">Role</h3>
-          <InfoTip
-            content="What this member can do in the team. Roles are defined once for the whole team - editing one updates every member who holds it."
-            docs="roles.overview"
-          />
+          <h3 className="text-sm font-medium">{t("roleSelect.title")}</h3>
+          <InfoTip content={t("roleSelect.info")} docs="roles.overview" />
         </div>
         <Link
           href="/settings/roles"
           className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <Settings2 className="size-3" aria-hidden />
-          Manage roles
+          {t("roleSelect.manage")}
         </Link>
       </div>
 
-      <div role="group" aria-label="Role" className="space-y-1.5">
+      <div
+        role="group"
+        aria-label={t("roleSelect.title")}
+        className="space-y-1.5"
+      >
         {isCustom && value === null && (
           <div className="flex w-full items-center gap-3 rounded-xl border border-primary bg-primary-wash px-3 py-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-wash-strong text-primary">
               <SlidersHorizontal className="size-4" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">Custom</span>
+              <span className="block text-sm font-medium">{t("custom")}</span>
               <span className="mt-1 block text-xs leading-snug text-muted-foreground">
-                A hand-picked set of permissions. Pick a role to replace it.
+                {t("roleSelect.customDescription")}
               </span>
             </span>
             <Check className="size-4 shrink-0 text-primary" aria-hidden />
@@ -116,8 +119,8 @@ export function RoleSelect({
                   <span className="text-[11px] text-muted-foreground tabular-nums">
                     <Bone loading={loading}>
                       {optional === 0
-                        ? "View only"
-                        : `${optional} permission${optional === 1 ? "" : "s"}`}
+                        ? t("viewOnly")
+                        : t("permissionCount", { count: optional })}
                     </Bone>
                   </span>
                 </span>

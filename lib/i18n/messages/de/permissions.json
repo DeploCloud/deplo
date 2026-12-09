@@ -1,0 +1,289 @@
+{
+  "picker": {
+    "title": "Berechtigungen",
+    "hint": "Jede Aktion, die {brand} absichern kann, mit je einer Berechtigung. Hake genau an, was diese Rolle können soll - such nach dem, was sie erreichen soll.",
+    "granted": "{granted} von {total} vergeben",
+    "clearAll": "Alle entfernen",
+    "search": "Berechtigungen suchen",
+    "clearSearch": "Suche leeren",
+    "noMatch": "Keine Berechtigung passt zu deiner Suche.",
+    "selectAll": "Alle auswählen",
+    "unselectAll": "Alle abwählen",
+    "outOfReach": "Außer Reichweite",
+    "sensitive": "Sensible Berechtigung",
+    "sensitiveTip": "Sensibel: Damit lassen sich Daten zerstören oder Zugriff weitergeben. Vergib sie bewusst.",
+    "alwaysGranted": "Immer vergeben",
+    "alwaysGrantedLabel": "{permission}, immer vergeben",
+    "alwaysGrantedTip": "Immer vergeben: Jedes Mitglied sieht das Team, daher lässt sich diese nicht entziehen.",
+    "matches": "{count, plural, one {# Berechtigung passt zu „{query}“.} other {# Berechtigungen passen zu „{query}“.}}"
+  },
+  "grants": {
+    "mountHostVolumes": "Serverordner einbinden"
+  },
+  "categories": {
+    "apps": {
+      "label": "Apps",
+      "description": "Die Apps des Teams erstellen, deployen und betreiben."
+    },
+    "app-config": {
+      "label": "App-Konfiguration",
+      "description": "Unter welcher Adresse eine App erreichbar ist, wie sie konfiguriert ist und woraus sie besteht."
+    },
+    "organization": {
+      "label": "Ordner & Projects",
+      "description": "Wie die Übersicht organisiert ist."
+    },
+    "databases": {
+      "label": "Datenbanken",
+      "description": "Verwaltete Datenbanken auf den Servern des Teams."
+    },
+    "backups": {
+      "label": "Backups & Speicher",
+      "description": "Backup-Zeitpläne und wo die Backups gespeichert werden."
+    },
+    "integrations": {
+      "label": "Integrationen & API",
+      "description": "Alles, womit {brand} im Namen des Teams spricht."
+    },
+    "observability": {
+      "label": "Logs & Monitoring",
+      "description": "Sehen, was die Apps und Datenbanken des Teams gerade tun."
+    },
+    "team": {
+      "label": "Team-Verwaltung",
+      "description": "Das Team selbst, seine Mitglieder und ihr Zugriff."
+    }
+  },
+  "caps": {
+    "view": {
+      "label": "Team ansehen",
+      "description": "Nur-Lese-Zugriff auf Apps, Datenbanken, Deployments und Einstellungen.",
+      "keywords": "lesen zugriff dashboard ansehen"
+    },
+    "create_apps": {
+      "label": "Apps erstellen",
+      "description": "Eine neue App aus einem Repository, einem Image, einer Vorlage oder einem Upload hinzufügen.",
+      "keywords": "neu app hinzufügen deploy quelle vorlage"
+    },
+    "deploy_apps": {
+      "label": "Apps deployen",
+      "description": "Deployen, erneut deployen und ein laufendes Deploy abbrechen.",
+      "keywords": "redeploy build release veröffentlichen"
+    },
+    "rollback_apps": {
+      "label": "Apps zurücksetzen",
+      "description": "Eine App auf ein früheres Deployment zurücksetzen, ohne neuen Build.",
+      "keywords": "rollback zurücksetzen vorherige version rückgängig wiederherstellen"
+    },
+    "control_apps": {
+      "label": "Apps starten & stoppen",
+      "description": "Eine laufende App starten, stoppen, neu starten und neu laden.",
+      "keywords": "neustart neu laden ein aus lebenszyklus"
+    },
+    "configure_apps": {
+      "label": "Apps konfigurieren",
+      "description": "Name, Logo, Deploy-Quelle, Build-Einstellungen, Volumes und die eingebundenen Konfigurationsdateien, Ressourcenlimits und Auto-Deploy einer App ändern.",
+      "keywords": "einstellungen build umbenennen ressourcen volumes limits auto deploy"
+    },
+    "delete_apps": {
+      "label": "Apps löschen",
+      "description": "Apps und ihren Deploy-Verlauf endgültig löschen.",
+      "keywords": "entfernen zerstören löschen"
+    },
+    "move_apps": {
+      "label": "Apps verschieben & sortieren",
+      "description": "Eine App in einen Ordner, ein Project oder ein anderes Team verschieben.",
+      "keywords": "organisieren übertragen ziehen verschieben"
+    },
+    "open_app_console": {
+      "label": "Konsole einer App öffnen",
+      "description": "Eine Shell in einer laufenden App ausführen und sich mit ihrem Prozess verbinden.",
+      "keywords": "terminal shell exec attach ssh"
+    },
+    "manage_previews": {
+      "label": "Pull-Request-Vorschauen verwalten",
+      "description": "Pull-Request-Vorschauen einschalten, ihre Einstellungen ändern und eine deployen, erneut deployen oder löschen.",
+      "keywords": "vorschau pull request pr branch kurzlebig fork genehmigen"
+    },
+    "manage_crons": {
+      "label": "Cronjobs verwalten",
+      "description": "Geplante Befehle in einer App oder Datenbank erstellen, bearbeiten und ausführen.",
+      "keywords": "cron zeitplan geplant aufgabe job timer wiederkehrend befehl"
+    },
+    "ignore_security_updates": {
+      "label": "Sicherheitsupdates ignorieren",
+      "description": "Ein Sicherheitsupdate, das das Team nicht einspielen will, für eine Weile und mit Begründung ausblenden.",
+      "keywords": "schwachstelle cve verwerfen zurückstellen risiko akzeptieren sicherheit"
+    },
+    "manage_domains": {
+      "label": "Domains verwalten",
+      "description": "Eigene Domains hinzufügen, prüfen, routen und entfernen und ihre Zertifikate wählen.",
+      "keywords": "dns url https tls zertifikat routing"
+    },
+    "manage_basic_auth": {
+      "label": "HTTP-Basic-Auth verwalten",
+      "description": "Eine App hinter Benutzername und Passwort stellen, bevor die Anfrage sie erreicht.",
+      "keywords": "passwort schützen zugriff login sperre"
+    },
+    "manage_env": {
+      "label": "Umgebungsvariablen verwalten",
+      "description": "Die Variablen einer App und die gemeinsamen des Teams hinzufügen, bearbeiten, importieren und löschen.",
+      "keywords": "env variablen secrets konfiguration gemeinsam"
+    },
+    "reveal_secrets": {
+      "label": "Geheime Werte anzeigen",
+      "description": "Den Wert einer maskierten Variable, eines Verbindungsstrings oder eines Passworts wieder auslesen.",
+      "keywords": "anzeigen aufdecken entschlüsseln passwort verbindung"
+    },
+    "create_folders": {
+      "label": "Ordner erstellen",
+      "description": "Ordner hinzufügen, um Apps in der Übersicht zu gruppieren.",
+      "keywords": "neuer ordner gruppe"
+    },
+    "organize_folders": {
+      "label": "Ordner organisieren",
+      "description": "Ordner umbenennen, verschachteln und mit Mitgliedern teilen.",
+      "keywords": "umbenennen verschieben verschachteln teilen"
+    },
+    "delete_folders": {
+      "label": "Ordner löschen",
+      "description": "Einen Ordner entfernen (seine Apps wandern wieder heraus, sie werden nicht gelöscht).",
+      "keywords": "entfernen löschen"
+    },
+    "create_projects": {
+      "label": "Projects erstellen",
+      "description": "Ein Project hinzufügen - einen Ordner mit eigenen Environments.",
+      "keywords": "neues project gruppe"
+    },
+    "organize_projects": {
+      "label": "Projects organisieren",
+      "description": "Projects umbenennen und ihre Farbe ändern.",
+      "keywords": "umbenennen farbe"
+    },
+    "delete_projects": {
+      "label": "Projects löschen",
+      "description": "Ein Project entfernen und alles, was zu seinen Environments gehört.",
+      "keywords": "entfernen zerstören löschen"
+    },
+    "manage_environments": {
+      "label": "Environments verwalten",
+      "description": "Die Environments eines Projects hinzufügen, umbenennen, sortieren und entfernen, etwa production und preview.",
+      "keywords": "environment branch vorschau production staging"
+    },
+    "create_databases": {
+      "label": "Datenbanken erstellen",
+      "description": "Eine neue verwaltete Datenbank auf einem der Server anlegen.",
+      "keywords": "neu postgres mysql redis mongo anlegen"
+    },
+    "configure_databases": {
+      "label": "Datenbanken konfigurieren",
+      "description": "Name, Logo, Image, Erreichbarkeit, Ressourcenlimits und Passwort einer Datenbank ändern.",
+      "keywords": "einstellungen umbenennen image ressourcen passwort rotieren port"
+    },
+    "control_databases": {
+      "label": "Datenbanken starten & stoppen",
+      "description": "Eine Datenbank starten, stoppen, neu starten und erneut deployen.",
+      "keywords": "neustart redeploy lebenszyklus"
+    },
+    "delete_databases": {
+      "label": "Datenbanken löschen",
+      "description": "Eine Datenbank und ihr Daten-Volume endgültig löschen.",
+      "keywords": "entfernen zerstören löschen drop"
+    },
+    "move_databases": {
+      "label": "Datenbanken verschieben",
+      "description": "Eine Datenbank samt Daten an ein anderes Team übertragen.",
+      "keywords": "übertragen team übergeben"
+    },
+    "open_database_console": {
+      "label": "Datenbank-Konsole öffnen",
+      "description": "Eine Datenbank-Shell (psql, mysql, redis-cli) auf dem Server ausführen.",
+      "keywords": "terminal shell psql mysql abfrage exec"
+    },
+    "manage_backups": {
+      "label": "Backups verwalten",
+      "description": "Backup-Zeitpläne erstellen, bearbeiten, deaktivieren und bei Bedarf ausführen.",
+      "keywords": "zeitplan dump snapshot cron ausführen backup"
+    },
+    "restore_backups": {
+      "label": "Backups wiederherstellen",
+      "description": "Ein Backup über eine laufende App oder Datenbank einspielen und ihre aktuellen Daten ersetzen.",
+      "keywords": "wiederherstellen rollback importieren überschreiben"
+    },
+    "delete_backups": {
+      "label": "Backups löschen",
+      "description": "Ein einzelnes Backup endgültig löschen und damit die Datei, aus der es wiederhergestellt wurde.",
+      "keywords": "entfernen datei bereinigen löschen wiederherstellungspunkt"
+    },
+    "manage_backup_destinations": {
+      "label": "Backup-Ziele verwalten",
+      "description": "Die Orte verbinden, testen und entfernen, an denen Backups gespeichert werden, und mit Geheime Werte anzeigen den Schlüssel herunterladen, der sie entschlüsselt.",
+      "keywords": "bucket s3 server festplatte speicher remote zugangsdaten minio garage pfad wiederherstellungsschlüssel"
+    },
+    "manage_registries": {
+      "label": "Image-Registries verwalten",
+      "description": "Private Image-Registries verbinden und entfernen.",
+      "keywords": "docker ghcr image zugangsdaten pull registry"
+    },
+    "manage_git": {
+      "label": "Git-Verbindungen verwalten",
+      "description": "Die GitHub Apps des Teams verbinden und trennen.",
+      "keywords": "github repository verbinden oauth"
+    },
+    "manage_tokens": {
+      "label": "API-Tokens nutzen",
+      "description": "Die eigenen API-Tokens in diesem Team handeln lassen, aus Skripten, CI und anderen Clients.",
+      "keywords": "api zugriff token bearer cli automatisierung"
+    },
+    "manage_mcp": {
+      "label": "KI-Agenten verbinden",
+      "description": "Die eigenen KI-Agenten dieses Team über MCP steuern lassen. MCP für das ganze Team abzuschalten ist eine Team-Einstellung.",
+      "keywords": "mcp ki ai agent assistent llm claude cursor copilot chatgpt gemini"
+    },
+    "manage_notifications": {
+      "label": "Benachrichtigungen verwalten",
+      "description": "Wählen, welche Ereignisse gemeldet werden und wohin sie gehen.",
+      "keywords": "warnungen alarme email webhook discord slack"
+    },
+    "view_logs": {
+      "label": "Logs ansehen",
+      "description": "Laufzeit- und Build-Logs von Apps und Datenbanken lesen.",
+      "keywords": "ausgabe stdout stderr build laufzeit tail"
+    },
+    "view_metrics": {
+      "label": "Monitoring ansehen",
+      "description": "CPU-, Speicher-, Festplatten- und Netzwerknutzung live und im Verlauf sehen.",
+      "keywords": "monitoring cpu speicher festplatte diagramme statistiken"
+    },
+    "manage_monitoring": {
+      "label": "Monitoring-Einstellungen ändern",
+      "description": "Den Metrikverlauf für Server, Apps und Datenbanken ein- oder ausschalten.",
+      "keywords": "verlauf aufbewahrung speichern metriken einstellungen"
+    },
+    "view_activity": {
+      "label": "Aktivitätsprotokoll ansehen",
+      "description": "Nachlesen, was jede Person im Team getan hat.",
+      "keywords": "audit verlauf ereignisse protokoll aktivität"
+    },
+    "manage_members": {
+      "label": "Mitglieder verwalten",
+      "description": "Mitglieder hinzufügen und entfernen und jedem eine Rolle zuweisen.",
+      "keywords": "einladen personen benutzer team hinzufügen entfernen"
+    },
+    "manage_roles": {
+      "label": "Rollen verwalten",
+      "description": "Die Rollen auf dieser Seite erstellen, bearbeiten, zurücksetzen und löschen - auch was sie gewähren.",
+      "keywords": "berechtigungen rollen zugriffskontrolle"
+    },
+    "manage_team": {
+      "label": "Team-Einstellungen verwalten",
+      "description": "Das Team umbenennen, seine Einstellungen ändern und die Übersicht sortieren.",
+      "keywords": "einstellungen umbenennen workspace allgemein sortieren anordnen"
+    },
+    "delete_team": {
+      "label": "Team löschen",
+      "description": "Das ganze Team und alles darin endgültig löschen.",
+      "keywords": "entfernen zerstören löschen"
+    }
+  }
+}

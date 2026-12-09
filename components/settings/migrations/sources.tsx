@@ -170,6 +170,8 @@ export const SOURCE_COPY: Record<
 export function sourceCopy(
   t: SourceWords,
   kind: SourceKind | null,
+  // The permission a source token needs, named as the token editor shows it.
+  permission: string,
 ): SourceCopy {
   const k = kind ?? "unknown";
   return {
@@ -180,7 +182,7 @@ export function sourceCopy(
     urlLabel: t(`${k}.urlLabel`),
     urlInfo: t(`${k}.urlInfo`),
     tokenLabel: t(`${k}.tokenLabel`),
-    tokenInfo: t(`${k}.tokenInfo`),
+    tokenInfo: t(`${k}.tokenInfo`, { permission }),
     teamLabel: t(`${k}.teamLabel`),
     scanIdle: t(`${k}.scanIdle`),
     scanBusy: t(`${k}.scanBusy`),
@@ -188,7 +190,12 @@ export function sourceCopy(
 }
 
 export function useSourceCopy(kind: SourceKind | null): SourceCopy {
-  return sourceCopy(useTranslations("migrations.source"), kind);
+  const tp = useTranslations("permissions.caps");
+  return sourceCopy(
+    useTranslations("migrations.source"),
+    kind,
+    tp("reveal_secrets.label"),
+  );
 }
 
 export function stepDocs(

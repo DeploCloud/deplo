@@ -122,7 +122,10 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
   ]);
   const canManageOrder = isAdmin || canManageTeam;
   const t = await getTranslations("overview.page");
-  const noCreateAppsNote = t("noCreateApps");
+  const tp = await getTranslations("permissions.caps");
+  const noCreateAppsNote = t("noCreateApps", {
+    permission: tp("create_apps.label"),
+  });
   const canManageAllFolders = canManageOrder;
 
   // Like a search, the security filter flattens the grid to the apps it names.

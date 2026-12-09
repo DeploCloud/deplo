@@ -36,12 +36,15 @@ export default async function AppEnvPage(
 
   if (!(await hasAppCapability(project.id, "manage_env"))) {
     const t = await getTranslations("env.page");
+    const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
         graphic={<AppEnvLockedArt />}
         title={t("appLockedTitle")}
         docs="roles.floorCeiling"
-        description={t("appLockedDescription")}
+        description={t("appLockedDescription", {
+          permission: tp("manage_env.label"),
+        })}
       />
     );
   }

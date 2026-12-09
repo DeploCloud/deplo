@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
@@ -42,12 +43,6 @@ type Assignment = { role: Role; capabilities: Capability[] };
 type Choice = "own_team" | "existing_teams";
 type StepId = "access" | "teams" | "link";
 
-const STEP_LABEL: Record<StepId, string> = {
-  access: "Access",
-  teams: "Teams",
-  link: "Link",
-};
-
 export function RegisterUserWizard({
   open,
   onOpenChange,
@@ -57,6 +52,8 @@ export function RegisterUserWizard({
   onOpenChange: (o: boolean) => void;
   pinActiveTeam?: boolean;
 }) {
+  const t = useTranslations("members.register");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [step, setStep] = React.useState<StepId>("access");
@@ -88,7 +85,7 @@ export function RegisterUserWizard({
   React.useEffect(() => {
     if (!open || teamsLoaded) return;
     let cancelled = false;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       if (!cancelled) setLoadingTeams(true);
       const res = await gqlAction<
         { myTeams: TeamOption[]; viewerTeam: { id: string } | null },
@@ -124,7 +121,7 @@ export function RegisterUserWizard({
     }, 0);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [open, teamsLoaded, pinActiveTeam]);
 
@@ -206,7 +203,7 @@ export function RegisterUserWizard({
   async function copy() {
     if (!link) return;
     if (!(await copyText(link))) return;
-    toast.success("Registration link copied");
+    toast.success(t("copied"));
   }
 
   return (
@@ -219,12 +216,12 @@ export function RegisterUserWizard({
     >
       <DialogContent selfManaged className="sm:max-w-lg">
         <DialogHeader className="space-y-0 pr-8">
-          <DialogTitle className="sr-only">Register a new user</DialogTitle>
+          <DialogTitle className="sr-only">{t("title")}</DialogTitle>
           <DialogDescription className="sr-only">
-            Generate a single-use link. You never set their password.
+            {t("description")}
           </DialogDescription>
           <WizardStepper
-            steps={steps.map((id) => ({ id, label: STEP_LABEL[id] }))}
+            steps={steps.map((id) => ({ id, label: t(`steps.${id}`) }))}
             current={step}
             reachable={(s) =>
               link
@@ -244,31 +241,31 @@ export function RegisterUserWizard({
                     <UserPlus className="size-5 text-primary" />
                   </span>
                   <h2 className="text-base font-semibold lg:text-lg">
-                    Where does this person work?
+                    {t("accessTitle")}
                   </h2>
                   <p className="text-sm text-balance text-muted-foreground">
-                    You can change this later from their account page.
+                    {t("accessHint")}
                   </p>
                 </div>
                 <div
                   role="radiogroup"
-                  aria-label="Access"
+                  aria-label={t("access")}
                   className="space-y-2"
                 >
                   <ChoiceCard
-                    title="They get their own team"
-                    blurb="They name and own a fresh team when they open the link."
+                    title={t("ownTeam")}
+                    blurb={t("ownTeamBlurb")}
                     icon={UserPlus}
                     selected={choice === "own_team"}
                     onSelect={() => setChoice("own_team")}
                   />
                   <ChoiceCard
-                    title="They join your teams"
-                    blurb="Pick which of your teams they join, and what they can do there."
+                    title={t("joinTeams")}
+                    blurb={t("joinTeamsBlurb")}
                     icon={Users}
                     selected={choice === "existing_teams"}
                     disabled={teamsLoaded && teams.length === 0}
-                    disabledNote="You are not in any team yet."
+                    disabledNote={t("noTeams")}
                     onSelect={() => setChoice("existing_teams")}
                   />
                 </div>
@@ -282,11 +279,12 @@ export function RegisterUserWizard({
                     <Users className="size-5 text-primary" />
                   </span>
                   <h2 className="text-base font-semibold lg:text-lg">
-                    Which teams?
+                    {t("teamsTitle")}
                   </h2>
                   <p className="text-sm text-balance text-muted-foreground">
-                    They can be in more than one.
-                    {selectedCount > 0 && ` ${selectedCount} selected.`}
+                    {t("teamsHint")}
+                    {selectedCount > 0 &&
+                      ` ${t("selected", { count: selectedCount })}`}
                   </p>
                 </div>
 
@@ -295,8 +293,8 @@ export function RegisterUserWizard({
                   <Input
                     value={teamQuery}
                     onChange={(e) => setTeamQuery(e.target.value)}
-                    placeholder="Search teams"
-                    aria-label="Search teams"
+                    placeholder={t("searchTeams")}
+                    aria-label={t("searchTeams")}
                     className="h-9 pl-9"
                     onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
                   />
@@ -319,9 +317,7 @@ export function RegisterUserWizard({
 
                   {!loadingTeams && shownTeams.length === 0 && (
                     <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-                      {teamFilter
-                        ? "No team matches your search."
-                        : "You are not in any team yet."}
+                      {teamFilter ? t("noTeamMatch") : t("noTeams")}
                     </p>
                   )}
 
@@ -376,7 +372,7 @@ export function RegisterUserWizard({
                                       : "border-border text-muted-foreground hover:bg-accent",
                                   )}
                                 >
-                                  {r}
+                                  {t(`roles.${r as "member" | "viewer"}`)}
                                 </button>
                               ))}
                             </div>
@@ -395,12 +391,12 @@ export function RegisterUserWizard({
                     <Link2 className="size-5 text-primary" />
                   </span>
                   <h2 className="text-base font-semibold lg:text-lg">
-                    Share this link
+                    {t("linkTitle")}
                   </h2>
                   <p className="text-sm text-balance text-muted-foreground">
-                    It works once and expires in 24 hours
-                    {expiresAt ? ` - ${atClock(expiresAt)}` : ""}. You can copy
-                    it again from Settings &rarr; Users until then.
+                    {expiresAt
+                      ? t("linkHintAt", { at: atClock(expiresAt) })
+                      : t("linkHint")}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -410,7 +406,7 @@ export function RegisterUserWizard({
                     variant="outline"
                     size="icon"
                     onClick={copy}
-                    aria-label="Copy link"
+                    aria-label={t("copyLink")}
                   >
                     <Copy className="size-4" />
                   </Button>
@@ -428,18 +424,18 @@ export function RegisterUserWizard({
               className={cn((index === 0 || step === "link") && "invisible")}
             >
               <ChevronLeft className="size-4" />
-              Back
+              {tc("back")}
             </Button>
             <div className="flex gap-2">
               {step !== "link" && (
                 <Button type="button" variant="outline" onClick={close}>
-                  Cancel
+                  {tc("cancel")}
                 </Button>
               )}
               {step === "link" ? (
                 <Button type="submit">
                   <Check className="size-4" />
-                  Done
+                  {tc("done")}
                 </Button>
               ) : (
                 <Button
@@ -456,11 +452,11 @@ export function RegisterUserWizard({
                     >
                       {nextStep ? (
                         <>
-                          Continue
+                          {tc("continue")}
                           <ChevronRight className="size-4" />
                         </>
                       ) : (
-                        "Generate link"
+                        t("generate")
                       )}
                     </span>
                     {pending && (

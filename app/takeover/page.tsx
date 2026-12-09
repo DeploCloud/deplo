@@ -41,6 +41,7 @@ export default async function TakeoverPage() {
   const copy = sourceCopy(
     await getTranslations("migrations.source"),
     status.platform,
+    (await getTranslations("permissions.caps"))("reveal_secrets.label"),
   );
   if (status.state === "removed")
     redirect(`/?welcome=1&takeover=${encodeURIComponent(copy.name)}`);

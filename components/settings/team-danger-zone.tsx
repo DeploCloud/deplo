@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Crown, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,6 +48,7 @@ export function TeamDangerZone({
   candidates: TransferCandidate[];
   viewerTwoFactorEnabled: boolean;
 }) {
+  const t = useTranslations("members.team");
   return (
     <DangerFrame twoColumns={canDelete && canTransfer}>
       {canTransfer && (
@@ -58,11 +60,9 @@ export function TeamDangerZone({
       {canDelete && (
         <div className="flex flex-col justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-medium">Delete team</p>
+            <p className="text-sm font-medium">{t("deleteTitle")}</p>
             <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
-              {onlyTeam
-                ? "You can't delete your only team - create another team first."
-                : "Every app and database stack is torn down (data volumes included). This cannot be undone."}
+              {onlyTeam ? t("onlyTeam") : t("deleteHint")}
             </p>
           </div>
           <ConfirmAction
@@ -74,19 +74,17 @@ export function TeamDangerZone({
                 disabled={onlyTeam}
               >
                 <Trash2 className="size-4" />
-                Delete team
+                {t("deleteTitle")}
               </Button>
             }
-            title="Delete team?"
-            description={
-              <>
-                Everything in <strong>{teamName}</strong> is torn down. Cleanup
-                continues in the background.
-              </>
-            }
-            consequence={`Its apps and databases go with their data volumes, along with every folder, project, domain, variable, member and backup. This cannot be undone.`}
-            confirmLabel="Delete team"
-            successMessage="Team deleted"
+            title={t("deleteConfirmTitle")}
+            description={t.rich("deleteConfirmDescription", {
+              name: teamName,
+              strong: (c) => <strong>{c}</strong>,
+            })}
+            consequence={t("deleteConsequence")}
+            confirmLabel={t("deleteTitle")}
+            successMessage={t("deleted")}
             confirmText={teamName}
             onConfirm={async () => {
               const res = await gqlAction(
@@ -112,15 +110,13 @@ function DangerFrame({
   twoColumns: boolean;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("members.team");
   return (
     <Card className="border-destructive/40">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base text-destructive">
-          Danger zone
-          <InfoTip
-            content="Hand this team to another member, or permanently delete it with its apps, databases and members."
-            docs="team.overview"
-          />
+          {t("danger")}
+          <InfoTip content={t("dangerInfo")} docs="team.overview" />
         </CardTitle>
       </CardHeader>
       <CardContent className={cn("grid gap-6", twoColumns && "md:grid-cols-2")}>
@@ -161,18 +157,19 @@ function SectionSkeleton({
 }
 
 export function TeamDangerZoneSkeleton() {
+  const t = useTranslations("members");
   return (
     <DangerFrame twoColumns>
       <SectionSkeleton
-        title="Transfer ownership"
-        description="You're the only member of this team - invite someone first."
-        action="Transfer ownership"
+        title={t("team.transferTitle")}
+        description={t("team.alone")}
+        action={t("transfer.confirm")}
         icon={Crown}
       />
       <SectionSkeleton
-        title="Delete team"
-        description="You can't delete your only team - create another team first."
-        action="Delete team"
+        title={t("team.deleteTitle")}
+        description={t("team.onlyTeam")}
+        action={t("team.deleteTitle")}
         icon={Trash2}
       />
     </DangerFrame>
@@ -186,6 +183,7 @@ function TransferOwnership({
   candidates: TransferCandidate[];
   viewerTwoFactorEnabled: boolean;
 }) {
+  const t = useTranslations("members");
   const router = useRouter();
   const [userId, setUserId] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -196,11 +194,9 @@ function TransferOwnership({
   return (
     <div className="flex flex-col justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-sm font-medium">Transfer ownership</p>
+        <p className="text-sm font-medium">{t("team.transferTitle")}</p>
         <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
-          {alone
-            ? "You're the only member of this team - invite someone first."
-            : "Another member becomes the primary owner. You stay an owner, and only they can hand the team back."}
+          {alone ? t("team.alone") : t("team.transferHint")}
         </p>
       </div>
       <ConfirmAction
@@ -212,7 +208,7 @@ function TransferOwnership({
             disabled={alone}
           >
             <Crown className="size-4" />
-            Transfer ownership
+            {t("transfer.confirm")}
           </Button>
         }
         onOpenChange={(v) => {
@@ -222,43 +218,44 @@ function TransferOwnership({
             setCode("");
           }
         }}
-        title="Transfer ownership?"
+        title={t("team.transferConfirmTitle")}
         description={
-          target ? (
-            <>
-              <strong>@{target.username}</strong> gets the Owner role and full
-              access to this team.
-            </>
-          ) : (
-            "The member you pick gets the Owner role and full access to this team."
-          )
+          target
+            ? t.rich("transfer.description", {
+                username: target.username,
+                strong: (c) => <strong>{c}</strong>,
+              })
+            : t("team.transferPick")
         }
-        consequence="Nobody here can remove, demote or edit them. You stay an owner, but only they can hand the team back."
-        confirmLabel="Transfer ownership"
+        consequence={t("transfer.consequence")}
+        confirmLabel={t("transfer.confirm")}
         confirmText={target?.username}
         confirmDisabled={
           !target || !password || (viewerTwoFactorEnabled && !code)
         }
-        successMessage="Team ownership transferred"
+        successMessage={t("transfer.success")}
         extra={
           <div className="grid gap-4">
             <div className="space-y-2">
-              <Label htmlFor="transfer-target">New primary owner</Label>
+              <Label htmlFor="transfer-target">{t("team.newOwner")}</Label>
               <Select value={userId} onValueChange={setUserId}>
                 <SelectTrigger id="transfer-target" className="w-full">
-                  <SelectValue placeholder="Pick a member" />
+                  <SelectValue placeholder={t("team.pickMember")} />
                 </SelectTrigger>
                 <SelectContent>
                   {candidates.map((c) => (
                     <SelectItem key={c.userId} value={c.userId}>
-                      {c.name} (@{c.username})
+                      {t("team.candidate", {
+                        name: c.name,
+                        username: c.username,
+                      })}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="transfer-password">Your password</Label>
+              <Label htmlFor="transfer-password">{t("password")}</Label>
               <RevealInput
                 id="transfer-password"
                 autoComplete="current-password"
@@ -268,9 +265,7 @@ function TransferOwnership({
             </div>
             {viewerTwoFactorEnabled && (
               <div className="space-y-2">
-                <Label htmlFor="transfer-code">
-                  Code from your authenticator app
-                </Label>
+                <Label htmlFor="transfer-code">{t("code")}</Label>
                 <Input
                   id="transfer-code"
                   inputMode="numeric"

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useFlatPathname, useRouter } from "@/lib/nav";
 import { titleClass } from "@/components/shared/page-header";
@@ -46,6 +47,7 @@ export function RolesRail({
   canManage: boolean;
   loading?: boolean;
 }) {
+  const t = useTranslations("members");
   const router = useRouter();
   const pathname = useFlatPathname();
   const activeId = pathname.startsWith("/settings/roles/")
@@ -56,7 +58,7 @@ export function RolesRail({
     <div className="space-y-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
       <div className="flex items-center justify-between gap-2 px-1">
         <h2 className={titleClass.group}>
-          Roles
+          {t("roles.title")}
           <span className="ml-1.5 text-muted-foreground/70 tabular-nums">
             <Bone loading={loading}>{roles.length}</Bone>
           </span>
@@ -67,7 +69,7 @@ export function RolesRail({
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="outline">
                   <Plus className="size-4" />
-                  New role
+                  {t("roles.newTitle")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
@@ -77,15 +79,15 @@ export function RolesRail({
                 >
                   <FileText className="size-4" />
                   <span className="flex flex-col">
-                    <span>Start from scratch</span>
+                    <span>{t("roles.rail.scratch")}</span>
                     <span className="text-xs leading-relaxed text-muted-foreground">
-                      View access only, then pick what to add
+                      {t("roles.rail.scratchHint")}
                     </span>
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel>
-                  Start from an existing role
+                  {t("roles.rail.fromExisting")}
                 </DropdownMenuLabel>
                 {roles.map((r) => (
                   <DropdownMenuItem
@@ -143,15 +145,15 @@ export function RolesRail({
                   {role.locked && (
                     <Lock
                       className="size-3 shrink-0 text-muted-foreground"
-                      aria-label="Locked"
+                      aria-label={t("roles.rail.locked")}
                     />
                   )}
                   {role.requireTwoFactor && (
-                    <SimpleTooltip content="Holders must have two-factor authentication">
+                    <SimpleTooltip content={t("roles.rail.twoFactorTip")}>
                       <span className="leading-none">
                         <Fingerprint
                           className="size-3 shrink-0 text-muted-foreground"
-                          aria-label="Two-factor required"
+                          aria-label={t("roles.twoFactorRequired")}
                         />
                       </span>
                     </SimpleTooltip>
@@ -159,15 +161,17 @@ export function RolesRail({
                 </span>
                 <span className="block truncate text-xs text-muted-foreground tabular-nums">
                   <Bone loading={loading}>
-                    {granted === 0 ? "View only" : `${granted} permissions`}
+                    {granted === 0
+                      ? t("viewOnly")
+                      : t("permissionCount", { count: granted })}
                     {role.memberCount > 0 &&
-                      ` · ${role.memberCount} member${role.memberCount === 1 ? "" : "s"}`}
+                      ` · ${t("roles.rail.memberCount", { count: role.memberCount })}`}
                   </Bone>
                 </span>
               </span>
               {role.modified && !role.locked && (
                 <Badge variant="outline" className="shrink-0">
-                  Edited
+                  {t("roles.rail.edited")}
                 </Badge>
               )}
             </>
@@ -193,7 +197,7 @@ export function RolesRail({
             <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-wash-strong text-primary">
               <Plus className="size-3.5" aria-hidden />
             </span>
-            <span className="text-sm font-medium">New role</span>
+            <span className="text-sm font-medium">{t("roles.newTitle")}</span>
           </div>
         )}
       </nav>

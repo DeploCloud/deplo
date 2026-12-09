@@ -26,13 +26,13 @@
       "databasesTitle": "Noch keine Datenbanken",
       "databasesNoServer": "{brand} betreibt Datenbanken auf einem Server, und dieses Team hat noch keinen. {hint}.",
       "databasesCreate": "Erstelle eine verwaltete Datenbank, um sie mit deinen Apps zu verbinden.",
-      "databasesNoPermission": "Du darfst keine Datenbanken erstellen. Bitte einen Team-Admin um die Berechtigung „Create databases“.",
+      "databasesNoPermission": "Du darfst keine Datenbanken erstellen. Bitte einen Team-Admin um die Berechtigung „{permission}“.",
       "destinationsTitle": "Keine Backup-Ziele",
       "destinationsCreate": "Wähle einen Server für die Backups oder verbinde einen S3-Bucket.",
-      "destinationsNoPermission": "Du darfst keine Backup-Ziele hinzufügen. Bitte einen Team-Admin um die Berechtigung „Manage backup destinations“.",
+      "destinationsNoPermission": "Du darfst keine Backup-Ziele hinzufügen. Bitte einen Team-Admin um die Berechtigung „{permission}“.",
       "backupsTitle": "Keine geplanten Backups",
       "backupsCreate": "Plane automatische Backups deiner Datenbanken und Apps.",
-      "backupsNoPermission": "Du darfst keine Backups planen. Bitte einen Team-Admin um die Berechtigung „Manage backups“."
+      "backupsNoPermission": "Du darfst keine Backups planen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
     }
   },
   "layout": {
@@ -43,11 +43,11 @@
     "monitoringDescription": "CPU, Arbeitsspeicher, Festplatte und Netzwerk dieser Datenbank in Echtzeit.",
     "console": {
       "lockedTitle": "Kein Zugriff auf die Konsole",
-      "lockedDescription": "Du darfst keine Konsole in dieser Datenbank öffnen. Bitte einen Team-Admin um die Berechtigung „Open a database console“."
+      "lockedDescription": "Du darfst keine Konsole in dieser Datenbank öffnen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
     },
     "cronJobs": {
       "lockedTitle": "Du kannst hier keine Cronjobs verwalten",
-      "lockedDescription": "Ein Cronjob führt Befehle in der Datenbank aus, daher braucht er „Manage cron jobs“ und „Open a database's console“. Frag einen Team-Admin."
+      "lockedDescription": "Ein Cronjob führt Befehle in der Datenbank aus, daher braucht er „{cron}“ und „{console}“. Frag einen Team-Admin."
     },
     "advancedInfo": "Schalte erweiterte Funktionen ein, ersetze Image oder Befehl der Engine, baue die Datenbank neu auf oder lösche sie.",
     "consoleFeature": "Öffne ein Terminal in der Datenbank und führe <mono>psql</mono>, <mono>redis-cli</mono> oder einen anderen Client aus. Ohne SSH.",

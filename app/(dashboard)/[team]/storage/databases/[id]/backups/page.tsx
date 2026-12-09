@@ -24,12 +24,15 @@ export default async function DatabaseBackupsPage(
 
   if (!(await hasCapability("manage_backups"))) {
     const t = await getTranslations("backups.page");
+    const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
         graphic={<DbBackupsLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("databaseLocked")}
+        description={t("databaseLocked", {
+          permission: tp("manage_backups.label"),
+        })}
       />
     );
   }

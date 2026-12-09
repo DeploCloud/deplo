@@ -159,7 +159,7 @@
     "rotateConfirm": "Regenerar URL",
     "rotated": "Deploy hook regenerado",
     "rotate": "Regenerar URL del deploy hook",
-    "tokenHint": "Las llamadas necesitan un token de API con <strong>Deploy apps</strong>. Crea uno en <link>Tokens de API</link> - la plantilla <strong>Deploy hook & CI</strong> es justo esto."
+    "tokenHint": "Las llamadas necesitan un token de API con <strong>{permission}</strong>. Crea uno en <link>Tokens de API</link> - la plantilla <strong>Deploy hook & CI</strong> es justo esto."
   },
   "buildServer": {
     "info": "Compilar en otro servidor libera de esa carga al que ejecuta la App. Solo un servidor con la misma arquitectura de CPU puede compilar para él.",

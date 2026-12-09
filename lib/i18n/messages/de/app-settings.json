@@ -159,7 +159,7 @@
     "rotateConfirm": "URL neu erzeugen",
     "rotated": "Deploy-Hook neu erzeugt",
     "rotate": "Deploy-Hook-URL neu erzeugen",
-    "tokenHint": "Aufrufe brauchen ein API-Token mit <strong>Deploy apps</strong>. Erstelle eins unter <link>API-Tokens</link> - die Vorlage <strong>Deploy hook & CI</strong> ist genau das."
+    "tokenHint": "Aufrufe brauchen ein API-Token mit <strong>{permission}</strong>. Erstelle eins unter <link>API-Tokens</link> - die Vorlage <strong>Deploy hook & CI</strong> ist genau das."
   },
   "buildServer": {
     "info": "Auf einem anderen Server zu bauen, hält den Server, der die App ausführt, von der Last frei. Nur ein Server mit derselben CPU-Architektur kann für ihn bauen.",

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useFlatPathname, useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
@@ -55,6 +56,9 @@ export function RoleEditor({
   canManage: boolean;
   tree: ScopeTreeTeam[];
 }) {
+  const t = useTranslations("members");
+  const tc = useTranslations("common");
+  const tp = useTranslations("permissions");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -62,7 +66,9 @@ export function RoleEditor({
 
   const initial = React.useMemo(
     () => ({
-      name: role?.name ?? (basedOn ? `${basedOn.name} copy` : ""),
+      name:
+        role?.name ??
+        (basedOn ? t("roles.editor.copyName", { name: basedOn.name }) : ""),
       description: role?.description ?? basedOn?.description ?? "",
       capabilities:
         role?.capabilities ??
@@ -77,7 +83,7 @@ export function RoleEditor({
           ? toSelection(role?.scope ?? basedOn?.scope ?? null)
           : everythingSelection(tree),
     }),
-    [role, basedOn, tree, loading, mode],
+    [role, basedOn, tree, loading, mode, t],
   );
 
   const [baseline, setBaseline] = React.useState(initial);
@@ -121,7 +127,7 @@ export function RoleEditor({
 
   useSaveBarSection({
     dirty: mode === "edit" && !readOnly && dirty,
-    problem: name.trim() ? null : "The role needs a name",
+    problem: name.trim() ? null : t("roles.editor.needsName"),
     anchor: "role-name",
     discard: () => {
       setName(baseline.name);
@@ -181,7 +187,7 @@ export function RoleEditor({
         (d) => d.createRole,
       );
       if (res.ok && res.data) {
-        toast.success(`Created the ${name.trim()} role`);
+        toast.success(t("roles.editor.created", { name: name.trim() }));
         router.push(`/settings/roles/${res.data.id}`);
         router.refresh();
       } else if (!res.ok) {
@@ -200,35 +206,33 @@ export function RoleEditor({
         {locked && (
           <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-600 dark:text-amber-400">
             <Lock className="mt-0.5 size-4 shrink-0" />
-            <p>
-              The Owner role always has every permission and can&apos;t be
-              edited. A team that could edit its way out of administering itself
-              would have no way back.
-            </p>
+            <p>{t("roles.editor.ownerLocked")}</p>
           </div>
         )}
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Details</CardTitle>
+            <CardTitle className="text-base">
+              {t("roles.editor.details")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
               <FieldLabel
                 htmlFor="role-name"
-                info="Shown wherever the role is assigned - on the Members page and in the add-member dialog."
+                info={t("roles.editor.nameInfo")}
                 docs="roles.build"
               >
-                Name
+                {t("roles.editor.name")}
               </FieldLabel>
               {loading ? (
-                <InputBone value="Developer" />
+                <InputBone value={t("roles.editor.namePlaceholder")} />
               ) : (
                 <Input
                   id="role-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Developer"
+                  placeholder={t("roles.editor.namePlaceholder")}
                   maxLength={40}
                   disabled={readOnly}
                   autoFocus={mode === "create"}
@@ -238,19 +242,19 @@ export function RoleEditor({
             <div className="grid gap-2">
               <FieldLabel
                 htmlFor="role-description"
-                info="One line telling the next admin who this role is for. Optional."
+                info={t("roles.editor.descriptionInfo")}
                 docs="roles.build"
               >
-                Description
+                {t("roles.editor.description")}
               </FieldLabel>
               {loading ? (
-                <InputBone value="Ships apps, doesn't touch infrastructure" />
+                <InputBone value={t("roles.editor.descriptionPlaceholder")} />
               ) : (
                 <Input
                   id="role-description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Ships apps, doesn't touch infrastructure"
+                  placeholder={t("roles.editor.descriptionPlaceholder")}
                   maxLength={160}
                   disabled={readOnly}
                 />
@@ -260,12 +264,10 @@ export function RoleEditor({
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-sm font-medium">
                   <Fingerprint className="size-4 text-muted-foreground" />
-                  Require two-factor authentication
+                  {t("requireTwoFactor")}
                 </p>
                 <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                  Members with this role must have 2FA enrolled. Until they do,
-                  they resolve no permissions at all - in the dashboard and over
-                  the API alike.
+                  {t("roles.editor.twoFactorHint")}
                 </p>
               </div>
               <Bone box loading={loading} className="rounded-full">
@@ -273,7 +275,7 @@ export function RoleEditor({
                   checked={twoFactor}
                   disabled={readOnly}
                   onCheckedChange={setTwoFactor}
-                  aria-label="Require two-factor authentication"
+                  aria-label={t("requireTwoFactor")}
                 />
               </Bone>
             </div>
@@ -288,9 +290,9 @@ export function RoleEditor({
               onChange={setScope}
               disabled={readOnly}
               teamPickable={false}
-              info="Where this role can work. Everything is ticked to begin with - untick what its holders should not reach."
+              info={t("roles.editor.scopeInfo")}
               docs="roles.build"
-              emptyNote="This team has nothing to limit a role to yet."
+              emptyNote={t("roles.editor.scopeEmpty")}
               loading={loading}
             />
           </CardContent>
@@ -307,8 +309,7 @@ export function RoleEditor({
                 mutedCaps.length > 0
                   ? {
                       caps: mutedCaps,
-                      reason:
-                        "This role only reaches part of the team, so this one has nothing to apply to.",
+                      reason: t("roles.editor.mutedReason"),
                     }
                   : undefined
               }
@@ -321,9 +322,9 @@ export function RoleEditor({
         <Card>
           <CardHeader>
             <CardTitle className="flex w-fit items-center gap-2 text-base">
-              Summary
+              {t("roles.editor.summary")}
               <InfoTip
-                content="Exactly what a member holding this role will be able to do."
+                content={t("roles.editor.summaryInfo")}
                 docs="roles.capabilities"
               />
             </CardTitle>
@@ -331,55 +332,70 @@ export function RoleEditor({
           <CardContent className="space-y-4">
             <dl className="space-y-2.5 text-sm">
               <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">Name</dt>
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("roles.editor.name")}
+                </dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                  <Bone loading={loading}>{name.trim() || "Developer"}</Bone>
+                  <Bone loading={loading}>
+                    {name.trim() || t("roles.editor.namePlaceholder")}
+                  </Bone>
                 </dd>
               </div>
               {mode === "create" && (
                 <div className="flex items-center gap-3">
-                  <dt className="shrink-0 text-muted-foreground">Based on</dt>
+                  <dt className="shrink-0 text-muted-foreground">
+                    {t("roles.editor.basedOn")}
+                  </dt>
                   <dd className="min-w-0 flex-1 truncate text-right font-medium">
                     <Bone loading={loading}>
-                      {basedOn ? basedOn.name : "Nothing (blank)"}
+                      {basedOn ? basedOn.name : t("roles.editor.blank")}
                     </Bone>
                   </dd>
                 </div>
               )}
               {mode === "edit" && (
                 <div className="flex items-center gap-3">
-                  <dt className="shrink-0 text-muted-foreground">Members</dt>
+                  <dt className="shrink-0 text-muted-foreground">
+                    {t("roles.editor.members")}
+                  </dt>
                   <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
                     <Bone loading={loading}>{role?.memberCount ?? 0}</Bone>
                   </dd>
                 </div>
               )}
               <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">Access</dt>
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("roles.editor.access")}
+                </dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium">
                   <Bone loading={loading}>
                     {!scoped
-                      ? "Whole team"
+                      ? t("roles.editor.wholeTeam")
                       : ticked === 0
-                        ? "Nothing"
-                        : describeScope(scope)}
+                        ? t("roles.editor.nothing")
+                        : describeScope(scope, t)}
                   </Bone>
                 </dd>
               </div>
               <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">Permissions</dt>
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("roles.editor.permissions")}
+                </dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
                   <Bone loading={loading}>
-                    {granted} of {ALL_CAPABILITIES.length - 1}
+                    {t("roles.editor.grantedOf", {
+                      granted,
+                      total: ALL_CAPABILITIES.length - 1,
+                    })}
                   </Bone>
                 </dd>
               </div>
               {outOfScope > 0 && (
                 <div className="flex items-center gap-3">
                   <dt className="flex shrink-0 items-center gap-1 text-muted-foreground">
-                    Out of reach
+                    {t("roles.editor.outOfReach")}
                     <InfoTip
-                      content="These are ticked but do nothing while the role is limited. Widen its access or untick them."
+                      content={t("roles.editor.outOfReachInfo")}
                       docs="roles.sensitive"
                     />
                   </dt>
@@ -392,7 +408,7 @@ export function RoleEditor({
                 <div className="flex items-center gap-3">
                   <dt className="flex shrink-0 items-center gap-1 text-muted-foreground">
                     <ShieldAlert className="size-3.5 text-amber-500" />
-                    Sensitive
+                    {t("roles.editor.sensitive")}
                   </dt>
                   <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
                     <Bone loading={loading}>{sensitive}</Bone>
@@ -416,7 +432,7 @@ export function RoleEditor({
                           : "text-muted-foreground"
                       }
                     >
-                      {cat.label}
+                      {tp(`categories.${cat.key}.label`)}
                     </span>
                     <Bone box loading={loading}>
                       <Badge
@@ -437,7 +453,7 @@ export function RoleEditor({
                 className="w-full justify-center gap-1.5"
               >
                 <Fingerprint className="size-3" />
-                Two-factor required
+                {t("roles.twoFactorRequired")}
               </Badge>
             )}
 
@@ -454,7 +470,7 @@ export function RoleEditor({
                   ) : (
                     <Check className="size-4" />
                   )}
-                  Create role
+                  {t("roles.editor.create")}
                 </Button>
               </Bone>
             )}
@@ -471,7 +487,7 @@ export function RoleEditor({
                   onClick={() => setResetOpen(true)}
                 >
                   <RotateCcw className="size-4" />
-                  Reset to default
+                  {t("roles.editor.reset")}
                 </Button>
               )}
             {mode === "edit" && canManage && role && !role.builtinKey && (
@@ -482,7 +498,7 @@ export function RoleEditor({
                 onClick={() => setDeleteOpen(true)}
               >
                 <Trash2 className="size-4" />
-                Delete role
+                {t("roles.editor.delete")}
               </Button>
             )}
           </CardContent>
@@ -494,15 +510,13 @@ export function RoleEditor({
           <ConfirmAction
             open={resetOpen}
             onOpenChange={setResetOpen}
-            title={`Reset ${role!.name} to its default?`}
-            description={
-              role!.memberCount > 0
-                ? `Its name and permissions go back to what Deplo ships, for the ${role!.memberCount} member${role!.memberCount === 1 ? "" : "s"} who hold it too.`
-                : "Its name and permissions go back to what Deplo ships."
-            }
-            confirmLabel="Reset"
+            title={t("roles.editor.resetTitle", { name: role!.name })}
+            description={t("roles.editor.resetDescription", {
+              count: role!.memberCount,
+            })}
+            confirmLabel={tc("reset")}
             variant="default"
-            successMessage="Role reset to its default"
+            successMessage={t("roles.editor.resetDone")}
             onConfirm={async () => {
               const res = await gqlAction(
                 `mutation($id: ID!) { resetRole(id: $id) }`,
@@ -515,15 +529,18 @@ export function RoleEditor({
           <ConfirmAction
             open={deleteOpen}
             onOpenChange={setDeleteOpen}
-            title="Delete role?"
+            title={t("roles.editor.deleteTitle")}
             description={
               role!.memberCount > 0
-                ? `${role!.memberCount} member${role!.memberCount === 1 ? "" : "s"} still hold ${role!.name}. Move them to another role first.`
-                : `Nobody holds ${role!.name}, so nothing changes for your members.`
+                ? t("roles.editor.deleteHeld", {
+                    count: role!.memberCount,
+                    name: role!.name,
+                  })
+                : t("roles.editor.deleteNobody", { name: role!.name })
             }
-            confirmLabel="Delete"
+            confirmLabel={t("roles.editor.deleteConfirm")}
             confirmDisabled={role!.memberCount > 0}
-            successMessage="Role deleted"
+            successMessage={t("roles.editor.deleted")}
             onConfirm={async () => {
               const res = await gqlAction(
                 `mutation($id: ID!) { deleteRole(id: $id) }`,
@@ -579,22 +596,24 @@ function sameScope(a: ScopeSelection, b: ScopeSelection): boolean {
   );
 }
 
-function describeScope(scope: ScopeSelection): string {
-  const plural = (n: number, one: string) =>
-    `${n} ${n === 1 ? one : `${one}s`}`;
-  const envs = scope.environmentIds ?? [];
-  const parts = [
-    scope.projectIds.length > 0
-      ? plural(scope.projectIds.length, "project")
-      : null,
-    envs.length > 0 ? plural(envs.length, "environment") : null,
-    scope.folderIds.length > 0
-      ? plural(scope.folderIds.length, "folder")
-      : null,
-    scope.appIds.length > 0 ? plural(scope.appIds.length, "app") : null,
-  ].filter((p): p is string => p != null);
-  if (parts.length <= 1) return parts[0] ?? "nothing";
-  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+function describeScope(
+  scope: ScopeSelection,
+  t: ReturnType<typeof useTranslations<"members">>,
+): string {
+  const counts = [
+    ["projects", scope.projectIds.length],
+    ["environments", scope.environmentIds?.length ?? 0],
+    ["folders", scope.folderIds.length],
+    ["apps", scope.appIds.length],
+  ] as const;
+  const parts = counts
+    .filter(([, n]) => n > 0)
+    .map(([kind, n]) => t(`roles.editor.scope.${kind}`, { count: n }));
+  if (parts.length <= 1) return parts[0] ?? t("roles.editor.scope.nothing");
+  return t("roles.editor.scope.joined", {
+    first: parts.slice(0, -1).join(", "),
+    last: parts[parts.length - 1],
+  });
 }
 
 /** The pane under the roles rail while it loads, shaped like the page its address names. */

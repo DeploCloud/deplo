@@ -25,7 +25,8 @@ const t = createTranslator({
   messages: messagesFor("en"),
   namespace: "migrations.source",
 });
-const copyFor = (kind: Parameters<typeof sourceCopy>[1]) => sourceCopy(t, kind);
+const copyFor = (kind: Parameters<typeof sourceCopy>[1]) =>
+  sourceCopy(t, kind, "Reveal secret values");
 
 test("every mark is real path data, not a bad paste", () => {
   for (const [kind, art] of Object.entries(SOURCE_ART)) {

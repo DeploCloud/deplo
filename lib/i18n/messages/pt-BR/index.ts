@@ -10,9 +10,11 @@ import domains from "./domains.json";
 import env from "./env.json";
 import errors from "./errors.json";
 import mcp from "./mcp.json";
+import members from "./members.json";
 import migrations from "./migrations.json";
 import newApp from "./new-app.json";
 import overview from "./overview.json";
+import permissions from "./permissions.json";
 import platform from "./platform.json";
 import security from "./security.json";
 import settings from "./settings.json";
@@ -35,9 +37,11 @@ const messages = {
   env,
   errors,
   mcp,
+  members,
   migrations,
   newApp,
   overview,
+  permissions,
   platform,
   security,
   settings,

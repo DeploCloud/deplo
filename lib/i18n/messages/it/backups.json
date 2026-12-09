@@ -1,8 +1,8 @@
 {
   "page": {
     "lockedTitle": "Nessun accesso ai backup",
-    "appLocked": "Non hai il permesso di gestire i backup di questa App. Chiedi a un amministratore del team il permesso “Manage backups”.",
-    "databaseLocked": "Non hai il permesso di gestire i backup di questo database. Chiedi a un amministratore del team il permesso “Manage backups”."
+    "appLocked": "Non hai il permesso di gestire i backup di questa App. Chiedi a un amministratore del team il permesso “{permission}”.",
+    "databaseLocked": "Non hai il permesso di gestire i backup di questo database. Chiedi a un amministratore del team il permesso “{permission}”."
   },
   "panel": {
     "title": "Backup",

@@ -83,6 +83,7 @@ export function TokenEditor({
   const ts = useTranslations("tokens.scope");
   const tp = useTranslations("tokens.presets");
   const tr = useTranslations("tokens.revoke");
+  const tcat = useTranslations("permissions.categories");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [revokeOpen, setRevokeOpen] = React.useState(false);
@@ -470,7 +471,7 @@ export function TokenEditor({
                           : "text-muted-foreground"
                       }
                     >
-                      {cat.label}
+                      {tcat(`${cat.key}.label`)}
                     </span>
                     <Bone box loading={loading}>
                       <Badge

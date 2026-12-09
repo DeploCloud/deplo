@@ -90,7 +90,7 @@
       "urlLabel": "Indirizzo di {brand}",
       "urlInfo": "L'indirizzo su cui apri quel {brand}. I suoi dati arrivano passando da lì, quindi laggiù non si installa nulla.",
       "tokenLabel": "Token API",
-      "tokenInfo": "In quel {brand}: Impostazioni, Token API, limitato a un team, con Rivela i valori segreti. Un token legge un solo team, quindi aggiungine uno per ciascuno.",
+      "tokenInfo": "In quel {brand}: Impostazioni, Token API, limitato a un team, con {permission}. Un token legge un solo team, quindi aggiungine uno per ciascuno.",
       "teamLabel": "team",
       "scanIdle": "Controlla questo {brand}",
       "scanBusy": "Lettura di quel {brand}"

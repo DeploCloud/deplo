@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Ban, Search, Lock, ShieldAlert, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +30,7 @@ export function PermissionPicker({
   capabilities,
   onChange,
   disabled = false,
-  hint = "Every action Deplo can gate, one permission each. Tick exactly what this role should be able to do - search by what you want it to reach.",
+  hint,
   muted,
   scroll = false,
   loading = false,
@@ -42,6 +43,7 @@ export function PermissionPicker({
   scroll?: boolean;
   muted?: { caps: Capability[]; reason: string };
 }) {
+  const t = useTranslations("permissions");
   const [query, setQuery] = React.useState("");
   const enabled = React.useMemo(() => new Set(capabilities), [capabilities]);
   const mutedKey = muted?.caps.join(",") ?? "";
@@ -54,10 +56,12 @@ export function PermissionPicker({
   const matches = React.useCallback(
     (cap: Capability) => {
       if (terms.length === 0) return true;
-      const text = capabilitySearchText(cap);
-      return terms.every((t) => text.includes(t));
+      // The English words match too, so a term from the docs still finds it.
+      const text =
+        `${capabilitySearchText(cap)} ${t(`caps.${cap}.label`)} ${t(`caps.${cap}.description`)} ${t(`caps.${cap}.keywords`)}`.toLowerCase();
+      return terms.every((term) => text.includes(term));
     },
-    [terms],
+    [terms, t],
   );
 
   const sections = CAPABILITY_CATEGORIES.map((cat) => ({
@@ -96,13 +100,19 @@ export function PermissionPicker({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-sm font-medium">Permissions</h3>
-          <InfoTip content={hint} docs="capabilities.reference" />
+          <h3 className="text-sm font-medium">{t("picker.title")}</h3>
+          <InfoTip
+            content={hint ?? t("picker.hint")}
+            docs="capabilities.reference"
+          />
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="tabular-nums">
             <Bone loading={loading}>
-              {grantedCount} of {OPTIONAL.length} granted
+              {t("picker.granted", {
+                granted: grantedCount,
+                total: OPTIONAL.length,
+              })}
             </Bone>
           </span>
           {!disabled && grantedCount > 0 && (
@@ -112,7 +122,7 @@ export function PermissionPicker({
                 onClick={() => setMany(OPTIONAL, false)}
                 className="rounded font-medium transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                Clear all
+                {t("picker.clearAll")}
               </button>
             </Bone>
           )}
@@ -124,15 +134,15 @@ export function PermissionPicker({
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search permissions"
-          aria-label="Search permissions"
+          placeholder={t("picker.search")}
+          aria-label={t("picker.search")}
           className="pr-9 pl-9"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="Clear the search"
+            aria-label={t("picker.clearSearch")}
             className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-0.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <X className="size-4" />
@@ -142,7 +152,7 @@ export function PermissionPicker({
 
       {sections.length === 0 && !viewShown ? (
         <p className="rounded-xl border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
-          No permission matches your search.
+          {t("picker.noMatch")}
         </p>
       ) : (
         <div
@@ -161,7 +171,9 @@ export function PermissionPicker({
                 className="overflow-hidden rounded-lg border border-border"
               >
                 <header className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
-                  <h4 className="text-sm font-medium">{cat.label}</h4>
+                  <h4 className="text-sm font-medium">
+                    {t(`categories.${cat.key}.label`)}
+                  </h4>
                   <Bone box loading={loading}>
                     <Badge
                       variant={granted === 0 ? "muted" : "secondary"}
@@ -171,7 +183,7 @@ export function PermissionPicker({
                     </Badge>
                   </Bone>
                   <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">
-                    {cat.description}
+                    {t(`categories.${cat.key}.description`)}
                   </span>
                   {!disabled && (
                     <Bone box loading={loading} className="ml-auto shrink-0">
@@ -180,7 +192,9 @@ export function PermissionPicker({
                         onClick={() => setMany(cat.shown, !allShownOn)}
                         className="ml-auto shrink-0 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       >
-                        {allShownOn ? "Unselect all" : "Select all"}
+                        {allShownOn
+                          ? t("picker.unselectAll")
+                          : t("picker.selectAll")}
                       </button>
                     </Bone>
                   )}
@@ -222,31 +236,31 @@ export function PermissionPicker({
                                   "text-muted-foreground line-through decoration-muted-foreground/60",
                               )}
                             >
-                              {meta.label}
+                              {t(`caps.${cap}.label`)}
                             </span>
                             {silenced.has(cap) && muted && (
                               <SimpleTooltip content={muted.reason}>
                                 <span className="leading-none text-muted-foreground">
                                   <Ban
                                     className="size-3.5"
-                                    aria-label="Out of reach"
+                                    aria-label={t("picker.outOfReach")}
                                   />
                                 </span>
                               </SimpleTooltip>
                             )}
                             {meta.sensitive && (
-                              <SimpleTooltip content="Sensitive: this one can destroy data or hand over access. Give it deliberately.">
+                              <SimpleTooltip content={t("picker.sensitiveTip")}>
                                 <span className="leading-none text-amber-500">
                                   <ShieldAlert
                                     className="size-3.5"
-                                    aria-label="Sensitive permission"
+                                    aria-label={t("picker.sensitive")}
                                   />
                                 </span>
                               </SimpleTooltip>
                             )}
                           </span>
                           <span className="block text-xs leading-snug text-muted-foreground">
-                            {meta.description}
+                            {t(`caps.${cap}.description`)}
                           </span>
                         </span>
                       </label>
@@ -262,25 +276,27 @@ export function PermissionPicker({
                 <Checkbox
                   checked
                   disabled
-                  aria-label={`${CAPABILITY_META.view.label}, always granted`}
+                  aria-label={t("picker.alwaysGrantedLabel", {
+                    permission: t("caps.view.label"),
+                  })}
                   className="mt-0.5"
                 />
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-1.5">
                     <span className="text-sm leading-tight font-medium">
-                      {CAPABILITY_META.view.label}
+                      {t("caps.view.label")}
                     </span>
-                    <SimpleTooltip content="Always granted: every member can see the team, so this one can't be taken away.">
+                    <SimpleTooltip content={t("picker.alwaysGrantedTip")}>
                       <span className="leading-none text-muted-foreground">
                         <Lock
                           className="size-3.5"
-                          aria-label="Always granted"
+                          aria-label={t("picker.alwaysGranted")}
                         />
                       </span>
                     </SimpleTooltip>
                   </span>
                   <span className="block text-xs leading-snug text-muted-foreground">
-                    {CAPABILITY_META.view.description}
+                    {t("caps.view.description")}
                   </span>
                 </span>
               </div>
@@ -291,7 +307,7 @@ export function PermissionPicker({
 
       {query && shownCount > 0 && (
         <p aria-live="polite" className="text-xs text-muted-foreground">
-          {shownCount} permission{shownCount === 1 ? "" : "s"} match “{query}”.
+          {t("picker.matches", { count: shownCount, query })}
         </p>
       )}
     </div>

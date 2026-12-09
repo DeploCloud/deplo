@@ -159,7 +159,7 @@
     "rotateConfirm": "Régénérer l'URL",
     "rotated": "Deploy hook régénéré",
     "rotate": "Régénérer l'URL du deploy hook",
-    "tokenHint": "Les appels exigent un jeton d'API avec <strong>Deploy apps</strong>. Créez-en un dans <link>Jetons d'API</link> - le modèle <strong>Deploy hook & CI</strong> est exactement ça."
+    "tokenHint": "Les appels exigent un jeton d'API avec <strong>{permission}</strong>. Créez-en un dans <link>Jetons d'API</link> - le modèle <strong>Deploy hook & CI</strong> est exactement ça."
   },
   "buildServer": {
     "info": "Compiler sur un autre serveur libère de cette charge celui qui exécute l'App. Seul un serveur avec la même architecture CPU peut compiler pour lui.",

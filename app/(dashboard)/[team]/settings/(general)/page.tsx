@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import {
@@ -22,9 +23,19 @@ import { TeamDangerZone } from "@/components/settings/team-danger-zone";
 import { EmptyState } from "@/components/shared/empty-state";
 import { GeneralSettingsLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Settings · General" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.general") }),
+  };
+}
 
 export default async function SettingsGeneralPage() {
+  const [t, nav, ts] = await Promise.all([
+    getTranslations("members.team"),
+    getTranslations("shell.nav.label"),
+    getTranslations("shared.outsideAccess"),
+  ]);
   const wholeTeam = await reachesWholeTeam();
   const [team, canManageTeam, viewer] = await Promise.all([
     getTeamIdentity(),
@@ -72,8 +83,8 @@ export default async function SettingsGeneralPage() {
     <div className="space-y-6">
       <PageHeader
         docs="team.overview"
-        title="General"
-        description="Your workspace details."
+        title={nav("general")}
+        description={t("description")}
       />
 
       {settings && extras ? (
@@ -120,9 +131,9 @@ export default async function SettingsGeneralPage() {
       ) : (
         <EmptyState
           graphic={<GeneralSettingsLockedArt />}
-          title="Outside your access"
+          title={ts("title")}
           docs="roles.floorCeiling"
-          description="Your role reaches part of this team, so its settings aren't yours to see."
+          description={t("outsideDescription")}
         />
       )}
     </div>

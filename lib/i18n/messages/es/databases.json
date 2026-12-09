@@ -26,13 +26,13 @@
       "databasesTitle": "Aún no hay bases de datos",
       "databasesNoServer": "{brand} ejecuta las bases de datos en un servidor, y este equipo todavía no tiene ninguno. {hint}.",
       "databasesCreate": "Crea una base de datos gestionada para conectarla a tus Apps.",
-      "databasesNoPermission": "No tienes permiso para crear bases de datos. Pide a un administrador del equipo el permiso “Create databases”.",
+      "databasesNoPermission": "No tienes permiso para crear bases de datos. Pide a un administrador del equipo el permiso “{permission}”.",
       "destinationsTitle": "No hay destinos de copias",
       "destinationsCreate": "Elige un servidor donde guardar las copias de seguridad, o conecta un bucket S3.",
-      "destinationsNoPermission": "No tienes permiso para añadir destinos de copias. Pide a un administrador del equipo el permiso “Manage backup destinations”.",
+      "destinationsNoPermission": "No tienes permiso para añadir destinos de copias. Pide a un administrador del equipo el permiso “{permission}”.",
       "backupsTitle": "No hay copias programadas",
       "backupsCreate": "Programa copias de seguridad automáticas de tus bases de datos y tus Apps.",
-      "backupsNoPermission": "No tienes permiso para programar copias de seguridad. Pide a un administrador del equipo el permiso “Manage backups”."
+      "backupsNoPermission": "No tienes permiso para programar copias de seguridad. Pide a un administrador del equipo el permiso “{permission}”."
     }
   },
   "layout": {
@@ -43,11 +43,11 @@
     "monitoringDescription": "CPU, memoria, disco y red de esta base de datos en tiempo real.",
     "console": {
       "lockedTitle": "Sin acceso a la consola",
-      "lockedDescription": "No tienes permiso para abrir una consola en esta base de datos. Pide a un administrador del equipo el permiso “Open a database console”."
+      "lockedDescription": "No tienes permiso para abrir una consola en esta base de datos. Pide a un administrador del equipo el permiso “{permission}”."
     },
     "cronJobs": {
       "lockedTitle": "No puedes gestionar cron jobs aquí",
-      "lockedDescription": "Un cron job ejecuta comandos dentro de la base de datos, así que necesita \"Manage cron jobs\" y \"Open a database's console\". Pide ayuda a un administrador del equipo."
+      "lockedDescription": "Un cron job ejecuta comandos dentro de la base de datos, así que necesita \"{cron}\" y \"{console}\". Pide ayuda a un administrador del equipo."
     },
     "advancedInfo": "Activa las funciones avanzadas, cambia la imagen o el comando del motor, reconstruye la base de datos desde cero o elimínala.",
     "consoleFeature": "Abre una terminal en la base de datos y ejecuta <mono>psql</mono>, <mono>redis-cli</mono> o cualquier otro cliente. Sin SSH.",

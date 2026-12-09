@@ -23,12 +23,15 @@ export default async function AppCronJobsPage(
   const canManage = await hasAppCapability(app.id, "manage_crons");
   if (!canManage) {
     const t = await getTranslations("crons.page");
+    const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
         graphic={<AppCronLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("lockedDescription")}
+        description={t("lockedDescription", {
+          permission: tp("manage_crons.label"),
+        })}
       />
     );
   }

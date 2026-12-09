@@ -134,6 +134,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     mayUseCustomPath || dbServers.length > 0 ? [] : await instanceAdminNames();
   const format = await getFormatter();
   const tc = await getTranslations("databases.create");
+  const tp = await getTranslations("permissions.caps");
   const noServerHint = mayUseCustomPath
     ? tc("addServerFirst")
     : admins.length > 0
@@ -224,7 +225,9 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                       ? t("empty.databasesNoServer", { hint: noServerHint })
                       : canCreateDatabase
                         ? t("empty.databasesCreate")
-                        : t("empty.databasesNoPermission")
+                        : t("empty.databasesNoPermission", {
+                            permission: tp("create_databases.label"),
+                          })
                   }
                   action={
                     canCreateDatabase ? (
@@ -283,7 +286,9 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                   description={
                     canManageDestinations
                       ? t("empty.destinationsCreate")
-                      : t("empty.destinationsNoPermission")
+                      : t("empty.destinationsNoPermission", {
+                          permission: tp("manage_backup_destinations.label"),
+                        })
                   }
                   action={
                     canManageDestinations ? (
@@ -330,7 +335,9 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
               description={
                 canManageBackups
                   ? t("empty.backupsCreate")
-                  : t("empty.backupsNoPermission")
+                  : t("empty.backupsNoPermission", {
+                      permission: tp("manage_backups.label"),
+                    })
               }
               action={
                 canManageBackups ? (

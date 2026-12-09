@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { AlertTriangle, KeyRound, Loader2, Users } from "lucide-react";
@@ -80,6 +81,8 @@ export function DeleteUserDialog({
   onOpenChange: (v: boolean) => void;
   onDeleted?: () => void;
 }) {
+  const t = useTranslations("members.deleteUser");
+  const format = useFormatter();
   const router = useRouter();
   const [impact, setImpact] = React.useState<Impact | null>(null);
   const [failed, setFailed] = React.useState<string | null>(null);
@@ -118,27 +121,51 @@ export function DeleteUserDialog({
   const loading = !impact && !failed;
   const soloApps = sum(impact?.soloTeams ?? [], (t) => t.appCount);
   const soloDatabases = sum(impact?.soloTeams ?? [], (t) => t.databaseCount);
+  const founded = impact?.foundedTeams ?? [];
+  const foundedPeople = sum(founded, (t) => t.otherMemberCount);
+  const contentsLabel = (apps: number, databases: number) =>
+    format.list(
+      [
+        apps > 0 ? t("apps", { count: apps }) : null,
+        databases > 0 ? t("databases", { count: databases }) : null,
+      ].filter((p): p is string => p != null),
+      { type: "conjunction" },
+    );
+  const ownedLabel = (i: Impact) =>
+    format.list(
+      [
+        i.ownedFolderCount > 0
+          ? t("folders", { count: i.ownedFolderCount })
+          : null,
+        i.ownedProjectCount > 0
+          ? t("projects", { count: i.ownedProjectCount })
+          : null,
+      ].filter((p): p is string => p != null),
+      { type: "conjunction" },
+    );
+  const foundedContents = contentsLabel(
+    sum(founded, (t) => t.appCount),
+    sum(founded, (t) => t.databaseCount),
+  );
+  const highlight = (c: React.ReactNode) => (
+    <span className="font-medium text-foreground">{c}</span>
+  );
 
   return (
     <ConfirmAction
       open={open}
       onOpenChange={handleOpenChange}
-      title="Delete account?"
+      title={t("title")}
       description={
-        blocked ? (
-          blocked
-        ) : (
-          <>
-            This removes <strong>@{username}</strong>&apos;s account for good.
-          </>
-        )
-      }
-      consequence={
         blocked
-          ? undefined
-          : "It can't be undone, and the person can't be restored - a suspension is the reversible option."
+          ? blocked
+          : t.rich("description", {
+              username,
+              strong: (c) => <strong>{c}</strong>,
+            })
       }
-      confirmLabel="Delete account"
+      consequence={blocked ? undefined : t("consequence")}
+      confirmLabel={t("confirm")}
       confirmText={username}
       confirmDisabled={loading || failed !== null || blocked !== null}
       extra={
@@ -146,7 +173,7 @@ export function DeleteUserDialog({
           {loading && (
             <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Checking what this would delete
+              {t("checking")}
             </div>
           )}
           {failed && (
@@ -160,44 +187,29 @@ export function DeleteUserDialog({
                 <div className="rounded-xl border border-destructive/40 bg-destructive-wash p-3">
                   <p className="flex items-center gap-1.5 font-medium text-destructive">
                     <AlertTriangle className="size-4 shrink-0" />
-                    {impact.soloTeams.length === 1
-                      ? "1 team is deleted with this account"
-                      : `${impact.soloTeams.length} teams are deleted with this account`}
+                    {t("soloTitle", { count: impact.soloTeams.length })}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Nobody else is in{" "}
-                    {impact.soloTeams.length === 1 ? "it" : "them"}, so{" "}
-                    {impact.soloTeams.length === 1 ? "it" : "they"} would be
-                    unreachable forever.{" "}
-                    {soloApps + soloDatabases === 0 ? (
-                      <>
-                        {impact.soloTeams.length === 1 ? "It is" : "They are"}{" "}
-                        empty, so only the team{" "}
-                        {impact.soloTeams.length === 1
-                          ? "itself goes"
-                          : "rows go"}
-                        .
-                      </>
-                    ) : (
-                      <>
-                        Everything inside goes too:{" "}
-                        <span className="font-medium text-foreground">
-                          {contentsLabel(soloApps, soloDatabases)}
-                        </span>
-                        , including data volumes, domains and backup schedules.
-                      </>
-                    )}
+                    {t("soloUnreachable", { count: impact.soloTeams.length })}{" "}
+                    {soloApps + soloDatabases === 0
+                      ? t("soloEmpty", { count: impact.soloTeams.length })
+                      : t.rich("soloContents", {
+                          contents: contentsLabel(soloApps, soloDatabases),
+                          strong: highlight,
+                        })}
                   </p>
                   <ul className="mt-2 space-y-1">
-                    {impact.soloTeams.map((t) => (
+                    {impact.soloTeams.map((team) => (
                       <li
-                        key={t.teamId}
+                        key={team.teamId}
                         className="flex items-center justify-between gap-2 text-xs"
                       >
-                        <span className="truncate font-medium">{t.name}</span>
+                        <span className="truncate font-medium">
+                          {team.name}
+                        </span>
                         <span className="shrink-0 text-muted-foreground">
-                          {contentsLabel(t.appCount, t.databaseCount) ||
-                            "empty"}
+                          {contentsLabel(team.appCount, team.databaseCount) ||
+                            t("empty")}
                         </span>
                       </li>
                     ))}
@@ -209,30 +221,22 @@ export function DeleteUserDialog({
                 <Option
                   checked={deleteCreatedApps}
                   onChange={setDeleteCreatedApps}
-                  title={`Also delete the ${countLabel(
-                    impact.createdAppCount,
-                    "app",
-                  )} they created`}
-                  detail="In teams that stay. Containers, volumes, domains and deploy history go with them. Off ⇒ the apps keep running and simply lose their creator."
+                  title={t("createdApps", { count: impact.createdAppCount })}
+                  detail={t("createdAppsDetail")}
                 />
               )}
               {impact.ownedFolderCount + impact.ownedProjectCount > 0 && (
                 <Option
                   checked={deleteOwnedWorkspaces}
                   onChange={setDeleteOwnedWorkspaces}
-                  title={`Also delete the ${ownedLabel(impact)} they own`}
+                  title={t("owned", { owned: ownedLabel(impact) })}
                   detail={
                     impact.ownedAppCount > 0
-                      ? `Takes the ${countLabel(
-                          impact.ownedAppCount,
-                          "app",
-                        )} inside with them. Off ⇒ they are kept and become team-managed.`
-                      : `${
-                          impact.ownedFolderCount + impact.ownedProjectCount ===
-                          1
-                            ? "It is empty"
-                            : "They are empty"
-                        }. Off ⇒ kept, and team-managed from now on.`
+                      ? t("ownedApps", { count: impact.ownedAppCount })
+                      : t("ownedEmpty", {
+                          count:
+                            impact.ownedFolderCount + impact.ownedProjectCount,
+                        })
                   }
                 />
               )}
@@ -241,35 +245,25 @@ export function DeleteUserDialog({
                   tone="destructive"
                   checked={deleteFoundedTeams}
                   onChange={setDeleteFoundedTeams}
-                  title={`Also delete the ${countLabel(
-                    impact.foundedTeams.length,
-                    "team",
-                  )} they founded`}
-                  detail={`${countLabel(
-                    sum(impact.foundedTeams, (t) => t.otherMemberCount),
-                    "other person",
-                    "other people",
-                  )} would lose everything in there${
-                    contentsLabel(
-                      sum(impact.foundedTeams, (t) => t.appCount),
-                      sum(impact.foundedTeams, (t) => t.databaseCount),
-                    )
-                      ? `: ${contentsLabel(
-                          sum(impact.foundedTeams, (t) => t.appCount),
-                          sum(impact.foundedTeams, (t) => t.databaseCount),
-                        )}`
-                      : ""
-                  }. Off ⇒ the teams stay and are left without a founder.`}
+                  title={t("founded", { count: impact.foundedTeams.length })}
+                  detail={
+                    foundedContents
+                      ? t("foundedDetailContents", {
+                          people: foundedPeople,
+                          contents: foundedContents,
+                        })
+                      : t("foundedDetail", { people: foundedPeople })
+                  }
                 >
                   <ul className="mt-2 space-y-1">
-                    {impact.foundedTeams.map((t) => (
+                    {impact.foundedTeams.map((team) => (
                       <li
-                        key={t.teamId}
+                        key={team.teamId}
                         className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
                       >
-                        <span className="truncate">{t.name}</span>
+                        <span className="truncate">{team.name}</span>
                         <span className="shrink-0">
-                          {countLabel(t.otherMemberCount, "other member")}
+                          {t("otherMembers", { count: team.otherMemberCount })}
                         </span>
                       </li>
                     ))}
@@ -279,41 +273,32 @@ export function DeleteUserDialog({
 
               <div className="rounded-xl border border-border p-3 text-xs text-muted-foreground">
                 <p className="mb-1.5 font-medium text-foreground">
-                  Always removed with the account
+                  {t("always")}
                 </p>
                 <ul className="space-y-1">
                   <li className="flex items-start gap-1.5">
                     <Users className="mt-0.5 size-3 shrink-0" />
-                    Their membership of{" "}
-                    {countLabel(
-                      impact.keptTeams.length +
+                    {t("memberships", {
+                      count:
+                        impact.keptTeams.length +
                         impact.foundedTeams.length +
                         impact.soloTeams.length,
-                      "team",
-                    )}
-                    , and every folder or Project access grant they were given.
+                    })}
                   </li>
                   {impact.tokenCount > 0 && (
                     <li className="flex items-start gap-1.5">
                       <KeyRound className="mt-0.5 size-3 shrink-0" />
-                      {countLabel(impact.tokenCount, "API token")} they minted -
-                      revoked immediately.
+                      {t("tokens", { count: impact.tokenCount })}
                     </li>
                   )}
                 </ul>
-                <p className="mt-2">
-                  Their activity history stays: the log is append-only, so
-                  entries keep the name they were written with and stop linking
-                  to an account.
-                </p>
+                <p className="mt-2">{t("history")}</p>
                 {impact.vacatedTeams.length > 0 && (
                   <p className="mt-2">
-                    They are the last person who can manage members in{" "}
-                    <span className="font-medium text-foreground">
-                      {impact.vacatedTeams.join(", ")}
-                    </span>
-                    . The longest-standing remaining member takes that over, so
-                    the team stays manageable.
+                    {t.rich("vacated", {
+                      teams: impact.vacatedTeams.join(", "),
+                      strong: highlight,
+                    })}
                   </p>
                 )}
               </div>
@@ -360,15 +345,19 @@ export function DeleteUserDialog({
         );
         if (res.ok && res.data) {
           const removed = [
-            [res.data.teamsDeleted, "team"] as const,
-            [res.data.appsDeleted, "app"] as const,
-            [res.data.databasesDeleted, "database"] as const,
+            [res.data.teamsDeleted, "teams"] as const,
+            [res.data.appsDeleted, "apps"] as const,
+            [res.data.databasesDeleted, "databases"] as const,
           ]
             .filter(([n]) => n > 0)
-            .map(([n, noun]) => countLabel(n, noun));
+            .map(([n, noun]) => t(noun, { count: n }));
           toast.success(
-            `Deleted @${res.data.username}` +
-              (removed.length ? ` · removed ${removed.join(", ")}` : ""),
+            removed.length
+              ? t("deletedWith", {
+                  username: res.data.username,
+                  removed: removed.join(", "),
+                })
+              : t("deleted", { username: res.data.username }),
           );
           router.refresh();
           onDeleted?.();
@@ -422,24 +411,4 @@ function Option({
 
 function sum<T>(rows: T[], pick: (row: T) => number): number {
   return rows.reduce((n, r) => n + pick(r), 0);
-}
-
-function countLabel(n: number, singular: string, plural?: string): string {
-  return `${n} ${n === 1 ? singular : (plural ?? `${singular}s`)}`;
-}
-
-function contentsLabel(apps: number, databases: number): string {
-  const parts: string[] = [];
-  if (apps > 0) parts.push(countLabel(apps, "app"));
-  if (databases > 0) parts.push(countLabel(databases, "database"));
-  return parts.join(" and ");
-}
-
-function ownedLabel(impact: Impact): string {
-  const parts: string[] = [];
-  if (impact.ownedFolderCount > 0)
-    parts.push(countLabel(impact.ownedFolderCount, "folder"));
-  if (impact.ownedProjectCount > 0)
-    parts.push(countLabel(impact.ownedProjectCount, "Project"));
-  return parts.join(" and ");
 }

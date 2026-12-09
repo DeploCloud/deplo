@@ -1,8 +1,8 @@
 {
   "page": {
     "lockedTitle": "Aucun accès aux sauvegardes",
-    "appLocked": "Vous n'avez pas l'autorisation de gérer les sauvegardes de cette App. Demandez à un admin de l'équipe l'autorisation « Manage backups ».",
-    "databaseLocked": "Vous n'avez pas l'autorisation de gérer les sauvegardes de cette base de données. Demandez à un admin de l'équipe l'autorisation « Manage backups »."
+    "appLocked": "Vous n'avez pas l'autorisation de gérer les sauvegardes de cette App. Demandez à un admin de l'équipe l'autorisation « {permission} ».",
+    "databaseLocked": "Vous n'avez pas l'autorisation de gérer les sauvegardes de cette base de données. Demandez à un admin de l'équipe l'autorisation « {permission} »."
   },
   "panel": {
     "title": "Sauvegardes",

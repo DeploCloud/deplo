@@ -1,10 +1,17 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { hasCapability } from "@/lib/membership";
 import { getRole } from "@/lib/data/roles/role-list";
 import { listTeamScopeTree } from "@/lib/data/tokens/scope-tree";
 import { RoleEditor } from "@/components/settings/roles/role-editor";
 
-export const metadata = { title: "Settings · New role" };
+export async function generateMetadata() {
+  const [nav, t] = await Promise.all([
+    getTranslations("shell.nav"),
+    getTranslations("members.roles"),
+  ]);
+  return { title: nav("group.settingsSection", { section: t("newTitle") }) };
+}
 
 export default async function NewRolePage(
   props: PageProps<"/[team]/settings/roles/new">,

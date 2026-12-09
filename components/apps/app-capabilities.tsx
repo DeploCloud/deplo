@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { CAPABILITY_META } from "@/lib/capabilities";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -38,13 +37,10 @@ export function useAppCan(cap: Capability): boolean {
   return React.useContext(AppCapabilitiesContext).has(cap);
 }
 
-export function needsCapability(cap: Capability): string {
-  return `Needs the “${CAPABILITY_META[cap].label}” permission`;
-}
-
 export function useNeedsCapability(): (cap: Capability) => string {
   const t = useTranslations("app.capability");
-  return (cap) => t("needs", { permission: CAPABILITY_META[cap].label });
+  const tp = useTranslations("permissions.caps");
+  return (cap) => t("needs", { permission: tp(`${cap}.label`) });
 }
 
 export function CapabilityFieldset({
@@ -56,11 +52,12 @@ export function CapabilityFieldset({
 }) {
   const can = useAppCan(cap);
   const t = useTranslations("app.capability");
+  const tp = useTranslations("permissions.caps");
   if (can) return <>{children}</>;
   return (
     <>
       <p className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-muted-foreground">
-        {t("readOnly", { permission: CAPABILITY_META[cap].label })}
+        {t("readOnly", { permission: tp(`${cap}.label`) })}
       </p>
       <fieldset disabled className="contents">
         {children}

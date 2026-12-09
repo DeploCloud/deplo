@@ -21,13 +21,16 @@ export default async function DatabaseConsolePage(
 
   if (!(await hasCapability("open_database_console"))) {
     const t = await getTranslations("databases.pages.console");
+    const tp = await getTranslations("permissions.caps");
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center p-6">
         <EmptyState
           graphic={<DbConsoleLockedArt />}
           title={t("lockedTitle")}
           docs="roles.floorCeiling"
-          description={t("lockedDescription")}
+          description={t("lockedDescription", {
+            permission: tp("open_database_console.label"),
+          })}
         />
       </div>
     );

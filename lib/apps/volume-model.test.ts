@@ -57,7 +57,7 @@ test("no kind's copy leaks the old jargon", () => {
   const text = Object.values(KINDS)
     .map(
       (k) =>
-        `${k.label} ${k.summary} ${k.tooltip} ${k.sourceLabel} ${k.sourceTooltip}`,
+        `${k.label} ${k.summary} ${t(`kinds.${k.kind}.tooltip`, { permission: "" })} ${k.sourceLabel} ${k.sourceTooltip}`,
     )
     .join(" ")
     .toLowerCase();

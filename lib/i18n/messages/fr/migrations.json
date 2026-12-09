@@ -90,7 +90,7 @@
       "urlLabel": "Adresse de {brand}",
       "urlInfo": "L'adresse où vous ouvrez cet autre {brand}. Ses données passent par elle, rien n'est donc installé là-bas.",
       "tokenLabel": "Jeton d'API",
-      "tokenInfo": "Dans cet autre {brand} : Paramètres, Jetons d'API, limité à une équipe, avec Afficher les valeurs secrètes. Un jeton lit une seule équipe, ajoutez-en donc un par équipe.",
+      "tokenInfo": "Dans cet autre {brand} : Paramètres, Jetons d'API, limité à une équipe, avec {permission}. Un jeton lit une seule équipe, ajoutez-en donc un par équipe.",
       "teamLabel": "équipe",
       "scanIdle": "Vérifier ce {brand}",
       "scanBusy": "Lecture de cet autre {brand}"

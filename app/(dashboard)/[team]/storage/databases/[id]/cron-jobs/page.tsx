@@ -26,12 +26,16 @@ export default async function DatabaseCronJobsPage(
   ]);
   if (!canCron || !canConsole) {
     const t = await getTranslations("databases.pages.cronJobs");
+    const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
         graphic={<DbCronLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("lockedDescription")}
+        description={t("lockedDescription", {
+          cron: tp("manage_crons.label"),
+          console: tp("open_database_console.label"),
+        })}
       />
     );
   }

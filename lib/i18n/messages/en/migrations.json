@@ -90,7 +90,7 @@
       "urlLabel": "{brand} address",
       "urlInfo": "The address you open that {brand} on. Its data comes across through it, so nothing is installed over there.",
       "tokenLabel": "API token",
-      "tokenInfo": "In that {brand}: Settings, API tokens, limited to one team, with Reveal secret values. One token reads one team, so add one for each.",
+      "tokenInfo": "In that {brand}: Settings, API tokens, limited to one team, with {permission}. One token reads one team, so add one for each.",
       "teamLabel": "team",
       "scanIdle": "Check this {brand}",
       "scanBusy": "Reading that {brand}"

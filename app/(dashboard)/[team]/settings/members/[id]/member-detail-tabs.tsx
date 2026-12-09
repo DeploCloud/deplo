@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "@/lib/nav";
 import Link from "@/components/ui/link";
 import { toast } from "sonner";
@@ -80,6 +81,9 @@ export function MemberDetailTabs({
   viewerIsPrimaryOwner: boolean;
   viewerTwoFactorEnabled: boolean;
 }) {
+  const t = useTranslations("members");
+  const tc = useTranslations("common");
+  const tp = useTranslations("permissions.caps");
   const router = useRouter();
   const params = useSearchParams();
   const [confirmRemove, setConfirmRemove] = React.useState(false);
@@ -159,11 +163,11 @@ export function MemberDetailTabs({
     !sameCapabilities(caps, baseline.capabilities);
 
   const lockReason = access.isFounder
-    ? "The team's primary owner. Their access can't be changed by anyone, and ownership moves by transferring the team."
+    ? t("detail.lock.founder")
     : isSelf
-      ? "Your own membership. Another admin has to change it for you."
+      ? t("detail.lock.self")
       : member.role === "owner" && !canAssignOwner
-        ? "An owner's access can only be changed by another owner."
+        ? t("detail.lock.owner")
         : null;
   const readOnly = lockReason != null;
   const canRemove = !readOnly;
@@ -177,14 +181,16 @@ export function MemberDetailTabs({
   const blockedReason = readOnly
     ? null
     : !roleId
-      ? "Pick a role to save."
+      ? t("detail.blocked.pickRole")
       : nothingTicked
-        ? "Tick at least one place under Access."
+        ? t("detail.blocked.tickPlace")
         : !nothingAllowed
           ? null
           : reachLimited
-            ? "Their permissions only work on a whole team. Use Select all under Access, or tick one that works on a single app, like Deploy apps."
-            : "Pick at least one permission, or give them the Viewer role.";
+            ? t("detail.blocked.wholeTeamOnly", {
+                permission: tp("deploy_apps.label"),
+              })
+            : t("detail.blocked.pickPermission");
 
   useSaveBarSection({
     dirty: dirty && !readOnly,
@@ -255,13 +261,13 @@ export function MemberDetailTabs({
               {member.isPrimaryOwner && (
                 <Badge variant="secondary" className="gap-1">
                   <Crown className="size-3" />
-                  Primary owner
+                  {t("primaryOwner")}
                 </Badge>
               )}
               {member.isInstanceAdmin && (
                 <Badge variant="secondary" className="gap-1">
                   <ShieldCheck className="size-3" />
-                  Instance admin
+                  {t("instanceAdmin")}
                 </Badge>
               )}
             </div>
@@ -270,7 +276,9 @@ export function MemberDetailTabs({
                 {member.name && member.name !== member.username
                   ? `${member.name} · `
                   : ""}
-                joined {loading ? "2 months ago" : timeAgo(member.createdAt)}
+                {t("detail.joined", {
+                  time: loading ? "2 months ago" : timeAgo(member.createdAt),
+                })}
               </Bone>
             </p>
           </div>
@@ -279,7 +287,7 @@ export function MemberDetailTabs({
               <Button asChild variant="outline" size="sm" className="ml-auto">
                 <Link href={`/settings/users?user=${member.userId}`}>
                   <UserCog className="size-4" />
-                  Manage account
+                  {t("detail.manageAccount")}
                 </Link>
               </Button>
             </Bone>
@@ -290,10 +298,14 @@ export function MemberDetailTabs({
       <Tabs value={active} onValueChange={selectTab}>
         <UnderlineTabsList>
           <UnderlineTabsTrigger value="permissions">
-            Role &amp; permissions
+            {t("detail.tabs.permissions")}
           </UnderlineTabsTrigger>
-          <UnderlineTabsTrigger value="activity">Activity</UnderlineTabsTrigger>
-          <UnderlineTabsTrigger value="advanced">Advanced</UnderlineTabsTrigger>
+          <UnderlineTabsTrigger value="activity">
+            {t("detail.tabs.activity")}
+          </UnderlineTabsTrigger>
+          <UnderlineTabsTrigger value="advanced">
+            {tc("advanced")}
+          </UnderlineTabsTrigger>
         </UnderlineTabsList>
 
         <div id="member-permissions" className="space-y-6">
@@ -309,7 +321,9 @@ export function MemberDetailTabs({
                 <CardContent className="pt-6">
                   {readOnly ? (
                     <p className="text-sm text-muted-foreground">
-                      Role: {member.roleName ?? "Custom"}
+                      {t("detail.roleReadOnly", {
+                        role: member.roleName ?? t("custom"),
+                      })}
                     </p>
                   ) : (
                     <RoleSelect
@@ -335,11 +349,11 @@ export function MemberDetailTabs({
                   teamPickable={false}
                   info={
                     reachEditable
-                      ? "Everywhere their role reaches is ticked. Untick what this one person shouldn't touch. Everything under a ticked node follows it."
-                      : `Set by their role: ${role?.name} is limited to specific environments, which can only be changed on the role.`
+                      ? t("detail.reachInfo")
+                      : t("detail.reachFixed", { role: role?.name ?? "" })
                   }
                   docs="team.limitedAccess"
-                  emptyNote="This team has nothing to give access to yet."
+                  emptyNote={t("detail.reachEmpty")}
                   notice={blockedReason}
                   loading={loading}
                 />
@@ -353,15 +367,14 @@ export function MemberDetailTabs({
                   capabilities={caps}
                   onChange={setCaps}
                   disabled={readOnly}
-                  hint="Filled in from their role. Untick to take something away from this one person, tick to give them extra - the role, and everyone else holding it, stays as it is."
+                  hint={t("detail.pickerHint")}
                   muted={
                     reachLimited
                       ? {
                           caps: ALL_CAPABILITIES.filter(
                             (c) => !NODE_GRANTABLE_CAPABILITIES.includes(c),
                           ),
-                          reason:
-                            "They reach only part of the team, so this one has nothing to apply to.",
+                          reason: t("detail.mutedReason"),
                         }
                       : undefined
                   }
@@ -380,11 +393,13 @@ export function MemberDetailTabs({
             <Card className="border-destructive/40">
               <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">Transfer team ownership</p>
+                  <p className="text-sm font-medium">
+                    {t("detail.transferTitle")}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    @{member.username} gets the Owner role and becomes the
-                    team&apos;s primary owner. You stay an owner, but only they
-                    can hand it back.
+                    {t("detail.transferDescription", {
+                      username: member.username,
+                    })}
                   </p>
                 </div>
                 <Button
@@ -395,7 +410,7 @@ export function MemberDetailTabs({
                   onClick={() => setConfirmTransfer(true)}
                 >
                   <Crown className="size-4" />
-                  Transfer
+                  {t("detail.transfer")}
                 </Button>
               </CardContent>
             </Card>
@@ -405,10 +420,11 @@ export function MemberDetailTabs({
             <Card className="border-destructive/40">
               <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">Remove from team</p>
+                  <p className="text-sm font-medium">
+                    {t("detail.removeTitle")}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    They lose access to this team. Their account and other teams
-                    are untouched.
+                    {t("detail.removeDescription")}
                   </p>
                 </div>
                 <Button
@@ -419,7 +435,7 @@ export function MemberDetailTabs({
                   onClick={() => setConfirmRemove(true)}
                 >
                   <UserMinus className="size-4" />
-                  Remove
+                  {tc("remove")}
                 </Button>
               </CardContent>
             </Card>
@@ -428,13 +444,13 @@ export function MemberDetailTabs({
           {!canTransfer && !canRemove && (
             <EmptyState
               graphic={<MemberNothingToDoArt />}
-              title="Nothing to do here"
+              title={t("detail.nothingTitle")}
               description={
                 member.isPrimaryOwner
-                  ? "The team's primary owner can't be removed. To hand the team over, open the owner you want to give it to and transfer it there."
+                  ? t("detail.nothingPrimaryOwner")
                   : isSelf
-                    ? "You can't remove yourself from the team. Another owner can."
-                    : "This membership can't be removed."
+                    ? t("detail.nothingSelf")
+                    : t("detail.nothingOther")
               }
             />
           )}
@@ -451,21 +467,21 @@ export function MemberDetailTabs({
               setTransferCode("");
             }
           }}
-          title={`Make @${member.username} the primary owner?`}
-          description={
-            <>
-              <strong>@{member.username}</strong> gets the Owner role and full
-              access to this team.
-            </>
-          }
-          consequence="Nobody here can remove, demote or edit them. You stay an owner, but only they can hand the team back."
-          confirmLabel="Transfer ownership"
+          title={t("detail.transferConfirmTitle", {
+            username: member.username,
+          })}
+          description={t.rich("transfer.description", {
+            username: member.username,
+            strong: (c) => <strong>{c}</strong>,
+          })}
+          consequence={t("transfer.consequence")}
+          confirmLabel={t("transfer.confirm")}
           confirmText={member.username}
-          successMessage="Team ownership transferred"
+          successMessage={t("transfer.success")}
           extra={
             <div className="grid gap-4">
               <div className="space-y-2">
-                <Label htmlFor="transfer-password">Your password</Label>
+                <Label htmlFor="transfer-password">{t("password")}</Label>
                 <RevealInput
                   id="transfer-password"
                   autoComplete="current-password"
@@ -475,9 +491,7 @@ export function MemberDetailTabs({
               </div>
               {viewerTwoFactorEnabled && (
                 <div className="space-y-2">
-                  <Label htmlFor="transfer-code">
-                    Code from your authenticator app
-                  </Label>
+                  <Label htmlFor="transfer-code">{t("code")}</Label>
                   <Input
                     id="transfer-code"
                     inputMode="numeric"
@@ -510,15 +524,13 @@ export function MemberDetailTabs({
       <ConfirmAction
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        title="Remove member?"
-        description={
-          <>
-            <strong>@{member.username}</strong> loses access to this team&apos;s
-            apps and resources right away. Their account is untouched.
-          </>
-        }
-        confirmLabel="Remove member"
-        successMessage="Member removed"
+        title={t("detail.removeConfirmTitle")}
+        description={t.rich("detail.removeConfirmDescription", {
+          username: member.username,
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        confirmLabel={t("detail.removeConfirm")}
+        successMessage={t("detail.removed")}
         onConfirm={async () => {
           const res = await gqlAction(
             `mutation($userId: ID!) { removeMember(userId: $userId) }`,

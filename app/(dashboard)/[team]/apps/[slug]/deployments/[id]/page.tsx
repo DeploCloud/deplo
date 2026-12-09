@@ -76,6 +76,7 @@ export default async function DeploymentDetailPage(
   const shot = await getDeploymentScreenshot(id);
   const sourceWords = await getTranslations("newApp.appSource");
   const tl = await getTranslations("app.pages.logs");
+  const tp = await getTranslations("permissions.caps");
   const source = describeAppSource(project, sourceWords);
   const framework =
     (supportsFrameworkDetection(project.build.buildMethod) &&
@@ -153,7 +154,9 @@ export default async function DeploymentDetailPage(
               graphic={<DeploymentLogsLockedArt />}
               title={tl("lockedTitle")}
               docs="roles.floorCeiling"
-              description={tl("lockedDescription")}
+              description={tl("lockedDescription", {
+                permission: tp("view_logs.label"),
+              })}
             />
           )
         }

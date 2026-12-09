@@ -27,12 +27,15 @@ export default async function VariablesPage(
 
   if (!(await hasCapability("manage_env"))) {
     const t = await getTranslations("env.page");
+    const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
         graphic={<VariablesLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("lockedDescription")}
+        description={t("lockedDescription", {
+          permission: tp("manage_env.label"),
+        })}
       />
     );
   }

@@ -4,7 +4,7 @@
     "recentActivity": "Actividad reciente",
     "noActivity": "No hay actividad reciente.",
     "viewAllActivity": "Ver toda la actividad",
-    "noCreateApps": "No tienes permiso para crear Apps. Pide a un admin del equipo el permiso “Crear Apps”.",
+    "noCreateApps": "No tienes permiso para crear Apps. Pide a un admin del equipo el permiso “{permission}”.",
     "noMatch": "Ninguna App coincide con tu búsqueda",
     "noMatchHint": "Prueba con otra búsqueda, o bórrala para verlo todo.",
     "noSecurityUpdate": "Ninguna App necesita una actualización de seguridad",

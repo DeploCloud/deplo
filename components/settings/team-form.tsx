@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -29,9 +30,10 @@ export function TeamForm({
   canManage?: boolean;
   loading?: boolean;
 }) {
+  const t = useTranslations("members.team");
   const name = useSavedDraft(initialName, {
     anchor: "team-name",
-    problem: (v) => (v.trim() ? null : "The team needs a name"),
+    problem: (v) => (v.trim() ? null : t("needsName")),
     save: (v) =>
       gqlAction(
         `mutation($input: UpdateTeamInput!) { updateTeam(input: $input) { id } }`,
@@ -60,7 +62,7 @@ export function TeamForm({
         ) : canManage ? (
           <div id="team-avatar" className="relative w-fit">
             <AvatarPicker
-              label="Change the team picture"
+              label={t("changePicture")}
               hasImage={Boolean(avatar.url)}
               quiet
               sources={{
@@ -81,9 +83,7 @@ export function TeamForm({
           teamMark
         )}
         <p className="text-center text-xs text-muted-foreground">
-          {canManage
-            ? "Click or drop a PNG, JPEG or WebP."
-            : "Shown before the team's name everywhere it appears."}
+          {canManage ? t("dropHint") : t("pictureHint")}
         </p>
       </div>
       <div
@@ -91,13 +91,13 @@ export function TeamForm({
         className="space-y-2 rounded-xl border border-border p-3"
       >
         <Label htmlFor="team-name-input" className="flex items-center gap-2">
-          Team name
+          {t("name")}
           <ChangedDot show={name.dirty} />
         </Label>
         <div className="flex gap-2">
           {loading ? (
             <div className="min-w-0 flex-1">
-              <InputBone value="Team name" />
+              <InputBone value={t("name")} />
             </div>
           ) : (
             <Input
@@ -119,12 +119,13 @@ export function TeamForm({
 }
 
 export function TeamCard(props: React.ComponentProps<typeof TeamForm>) {
+  const t = useTranslations("members.team");
   return (
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Team
-          <InfoTip content="Your workspace details." docs="team.overview" />
+          {t("title")}
+          <InfoTip content={t("description")} docs="team.overview" />
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">

@@ -26,6 +26,7 @@ export function DeployHookPanel({
   maskedUrl: string;
 }) {
   const t = useTranslations("appSettings.deployHook");
+  const tp = useTranslations("permissions.caps");
   const loading = useSettingsLoading();
   const draft = useSavedDraft(initialEnabled, {
     anchor: "deploy-hook",
@@ -144,6 +145,7 @@ export function DeployHookPanel({
           <ShieldCheck className="mt-px size-3.5 shrink-0" />
           <span>
             {t.rich("tokenHint", {
+              permission: tp("deploy_apps.label"),
               strong: (c) => <strong>{c}</strong>,
               link: (c) => (
                 <Link

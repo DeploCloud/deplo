@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "@/lib/nav";
 import { toast } from "sonner";
 import {
@@ -21,8 +22,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useUrlFacets } from "@/components/shared/filter-facet";
 import { countBy, teamFacetOptions } from "@/components/shared/facet-filtering";
 import {
-  ACCESS_OPTIONS,
-  USER_STATUS_OPTIONS,
+  ACCESS_VALUES,
+  USER_STATUS_VALUES,
   accessOf,
   filterUsers,
   statusOf,
@@ -83,6 +84,7 @@ export function UsersPanel({
   links: RegistrationLinkDTO[];
   currentUserId: string;
 }) {
+  const t = useTranslations("members.users");
   const router = useRouter();
   const [registerOpen, setRegisterOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -133,8 +135,8 @@ export function UsersPanel({
       {shown.length === 0 ? (
         <EmptyState
           graphic={<NoMatchingUsersArt />}
-          title="No matching users"
-          description="No account matches the current search and filters."
+          title={t("noMatchTitle")}
+          description={t("noMatchDescription")}
         />
       ) : view === "grid" ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -157,37 +159,39 @@ export function UsersPanel({
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  User
+                  {t("columns.user")}
                 </SortableHead>
                 <SortableHead
                   column="name"
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Name
+                  {t("columns.name")}
                 </SortableHead>
                 <SortableHead
                   column="teams"
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Teams
+                  {t("columns.teams")}
                 </SortableHead>
                 <SortableHead
                   column="joined"
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Joined
+                  {t("columns.joined")}
                 </SortableHead>
                 <SortableHead
                   column="status"
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Status
+                  {t("columns.status")}
                 </SortableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-right">
+                  {t("columns.actions")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -209,9 +213,9 @@ export function UsersPanel({
         <Card>
           <CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
             <CardTitle className="flex w-fit items-center gap-2 text-base">
-              Pending registration links
+              {t("pendingLinks")}
               <InfoTip
-                content="Single-use links that haven't been used yet. Each works for 24 hours from the moment it was minted."
+                content={t("pendingLinksInfo")}
                 docs="team.registrationLink"
               />
             </CardTitle>
@@ -223,19 +227,18 @@ export function UsersPanel({
                     size="sm"
                     className="border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive"
                   >
-                    Revoke all
+                    {t("revokeAll")}
                   </Button>
                 }
-                title="Revoke all pending links?"
-                description={
-                  <>
-                    Every pending registration link is revoked{" "}
-                    <strong>at once</strong>.
-                  </>
-                }
-                consequence={`All ${pendingLinks.length} links stop working, whoever minted them. Anyone still holding one needs a new link.`}
-                confirmLabel="Revoke all"
-                successMessage="Pending links revoked"
+                title={t("revokeAllTitle")}
+                description={t.rich("revokeAllDescription", {
+                  strong: (c) => <strong>{c}</strong>,
+                })}
+                consequence={t("revokeAllConsequence", {
+                  count: pendingLinks.length,
+                })}
+                confirmLabel={t("revokeAll")}
+                successMessage={t("revoked")}
                 optimistic
                 onConfirm={async () => {
                   const ids = pendingLinks.map((l) => l.id);
@@ -275,12 +278,13 @@ function UsersHeader({
   onRegister?: () => void;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("members.users");
   return (
     <PageHeader
       docs="instance.users"
       title={
         <span className="flex items-center gap-2">
-          Users
+          {t("title")}
           <Bone box loading={count === null}>
             <Badge variant="secondary" className="tabular-nums">
               {count ?? 0}
@@ -288,12 +292,12 @@ function UsersHeader({
           </Bone>
         </span>
       }
-      description="Instance-wide user administration."
+      description={t("description")}
       actions={
         <>
           <Button size="sm" disabled={!onRegister} onClick={onRegister}>
             <UserPlus className="size-4" />
-            Register user
+            {t("register")}
           </Button>
           {children}
         </>
@@ -323,18 +327,19 @@ function UsersToolbar({
   accessCounts?: Record<string, number>;
   statusCounts?: Record<string, number>;
 }) {
+  const t = useTranslations("members");
   return (
     <ListToolbar
       query={query}
       onQuery={onQuery}
-      placeholder="Search users"
+      placeholder={t("users.search")}
       view={view}
       onView={onView}
-      listLabel="Table view"
+      listLabel={t("tableView")}
       facets={[
         {
           id: "team",
-          label: "Team",
+          label: t("users.team"),
           icon: Users,
           options: teams.options,
           counts: teams.counts,
@@ -344,18 +349,24 @@ function UsersToolbar({
         },
         {
           id: "access",
-          label: "Access",
+          label: t("users.access"),
           icon: ShieldCheck,
-          options: ACCESS_OPTIONS,
+          options: ACCESS_VALUES.map((value) => ({
+            value,
+            label: t(`users.accessOptions.${value}`),
+          })),
           counts: accessCounts,
           values: picked.access,
           onChange: (v) => onPick("access", v),
         },
         {
           id: "status",
-          label: "Status",
+          label: t("users.status"),
           icon: CircleDot,
-          options: USER_STATUS_OPTIONS,
+          options: USER_STATUS_VALUES.map((value) => ({
+            value,
+            label: t(`users.statusOptions.${value}`),
+          })),
           counts: statusCounts,
           values: picked.status,
           onChange: (v) => onPick("status", v),
@@ -371,6 +382,7 @@ const noop = () => {};
 const SKELETON_USERS = ["@username", "@user", "@longer-name", "@name"];
 
 export function UsersPanelSkeleton() {
+  const t = useTranslations("members.users");
   return (
     <div className="space-y-6" aria-busy>
       <UsersHeader count={null} />
@@ -398,7 +410,7 @@ export function UsersPanelSkeleton() {
                   </p>
                 </div>
                 <p className="truncate text-xs text-muted-foreground">
-                  <Bone>Full name · 2 teams · joined 3mo ago</Bone>
+                  <Bone>{t("skeletonMeta")}</Bone>
                 </p>
               </div>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -430,6 +442,7 @@ function UserRow({
   defaultOpen?: boolean;
   view?: ListView;
 }) {
+  const t = useTranslations("members");
   const router = useRouter();
   const [open, setOpen] = React.useState(defaultOpen);
   const [confirmSuspend, setConfirmSuspend] = React.useState(false);
@@ -456,7 +469,7 @@ function UserRow({
         },
       );
       if (res.ok) {
-        toast.success("User updated");
+        toast.success(t("users.updated"));
         router.refresh();
       } else {
         toast.error(res.error);
@@ -466,8 +479,8 @@ function UserRow({
 
   const meta = [
     user.name && user.name !== user.username ? user.name : null,
-    `${user.teamCount} team${user.teamCount === 1 ? "" : "s"}`,
-    `joined ${timeAgo(user.createdAt)}`,
+    t("users.teamCount", { count: user.teamCount }),
+    t("users.joined", { time: timeAgo(user.createdAt) }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -489,26 +502,28 @@ function UserRow({
           <p className="truncate text-sm font-medium">
             @{user.username}
             {isSelf && (
-              <span className="ml-1 text-xs text-muted-foreground">(you)</span>
+              <span className="ml-1 text-xs text-muted-foreground">
+                {t("you")}
+              </span>
             )}
           </p>
           {user.isInstanceOwner ? (
             <Badge variant="secondary" className="gap-1 px-1.5 py-0">
               <Crown className="size-3" />
-              Owner
+              {t("users.owner")}
             </Badge>
           ) : (
             user.isInstanceAdmin && (
               <Badge variant="secondary" className="gap-1 px-1.5 py-0">
                 <ShieldCheck className="size-3" />
-                Admin
+                {t("users.admin")}
               </Badge>
             )
           )}
           {user.suspended && (
             <Badge variant="destructive" className="gap-1 px-1.5 py-0">
               <Ban className="size-3" />
-              Suspended
+              {t("users.statusOptions.suspended")}
             </Badge>
           )}
         </div>
@@ -525,27 +540,22 @@ function UserRow({
           variant="ghost"
           size="icon-sm"
           className="-mr-1 shrink-0"
-          aria-label={`@${user.username} menu`}
+          aria-label={t("users.menu", { username: user.username })}
         >
           <MoreHorizontal className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <SimpleTooltip
-          content="View details and edit this user's global permissions"
-          side="left"
-        >
+        <SimpleTooltip content={t("users.manageTip")} side="left">
           <DropdownMenuItem onSelect={() => setOpen(true)}>
             <UserCog className="size-4" />
-            Manage user
+            {t("users.manage")}
           </DropdownMenuItem>
         </SimpleTooltip>
         <DropdownMenuSeparator />
         <SimpleTooltip
           content={
-            ownerLocked
-              ? "The instance owner is always an instance admin. Transfer ownership on Settings, Deplo first."
-              : "Grant or revoke instance-admin"
+            ownerLocked ? t("users.ownerAlwaysAdmin") : t("users.adminTip")
           }
           side="left"
         >
@@ -559,15 +569,13 @@ function UserRow({
               <ShieldCheck className="size-4" />
             )}
             {user.isInstanceAdmin
-              ? "Remove instance admin"
-              : "Make instance admin"}
+              ? t("users.removeAdmin")
+              : t("users.makeAdmin")}
           </DropdownMenuItem>
         </SimpleTooltip>
         <SimpleTooltip
           content={
-            ownerLocked
-              ? "The instance owner's account can't be suspended."
-              : "Suspend or reactivate this account"
+            ownerLocked ? t("users.ownerNoSuspend") : t("users.suspendTip")
           }
           side="left"
         >
@@ -587,17 +595,17 @@ function UserRow({
             ) : (
               <Ban className="size-4" />
             )}
-            {user.suspended ? "Reactivate account" : "Suspend account"}
+            {user.suspended ? t("users.reactivate") : t("users.suspend")}
           </DropdownMenuItem>
         </SimpleTooltip>
         <DropdownMenuSeparator />
         <SimpleTooltip
           content={
             isSelf
-              ? "You can't delete your own account."
+              ? t("users.noDeleteSelf")
               : ownerLocked
-                ? "The instance owner's account can't be deleted. Transfer ownership on Settings, Deplo first."
-                : "Permanently delete this account, and, optionally, what it owns"
+                ? t("users.ownerNoDelete")
+                : t("users.deleteTip")
           }
           side="left"
         >
@@ -607,7 +615,7 @@ function UserRow({
             onSelect={() => setConfirmDelete(true)}
           >
             <Trash2 className="size-4" />
-            Delete user
+            {t("users.delete")}
           </DropdownMenuItem>
         </SimpleTooltip>
       </DropdownMenuContent>
@@ -631,18 +639,20 @@ function UserRow({
               />
               <span className="truncate font-medium">@{user.username}</span>
               {isSelf && (
-                <span className="text-xs text-muted-foreground">(you)</span>
+                <span className="text-xs text-muted-foreground">
+                  {t("you")}
+                </span>
               )}
               {user.isInstanceOwner ? (
                 <Badge variant="secondary" className="gap-1 px-1.5 py-0">
                   <Crown className="size-3" />
-                  Owner
+                  {t("users.owner")}
                 </Badge>
               ) : (
                 user.isInstanceAdmin && (
                   <Badge variant="secondary" className="gap-1 px-1.5 py-0">
                     <ShieldCheck className="size-3" />
-                    Admin
+                    {t("users.admin")}
                   </Badge>
                 )
               )}
@@ -659,10 +669,12 @@ function UserRow({
             {user.suspended ? (
               <Badge variant="destructive" className="gap-1">
                 <Ban className="size-3" />
-                Suspended
+                {t("users.statusOptions.suspended")}
               </Badge>
             ) : (
-              <span className="text-muted-foreground">Active</span>
+              <span className="text-muted-foreground">
+                {t("users.statusOptions.active")}
+              </span>
             )}
           </TableCell>
           <TableCell className="text-right">{menu}</TableCell>
@@ -706,10 +718,10 @@ function UserRow({
         <ConfirmAction
           open={confirmSuspend}
           onOpenChange={setConfirmSuspend}
-          title={`Suspend @${user.username}?`}
-          description="This blocks the account from signing in. Team memberships are kept and you can reactivate at any time."
-          confirmLabel="Suspend account"
-          successMessage="Account suspended"
+          title={t("users.suspendTitle", { username: user.username })}
+          description={t("users.suspendDescription")}
+          confirmLabel={t("users.suspend")}
+          successMessage={t("users.suspended")}
           onConfirm={async () => {
             const res = await gqlAction(
               `mutation ($input: UpdateUserAdminInput!) {

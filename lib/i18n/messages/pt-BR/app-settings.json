@@ -159,7 +159,7 @@
     "rotateConfirm": "Gerar nova URL",
     "rotated": "Deploy hook renovado",
     "rotate": "Gerar nova URL do deploy hook",
-    "tokenHint": "As chamadas precisam de um token de API com <strong>Deploy apps</strong>. Crie um em <link>Tokens de API</link> - o modelo <strong>Deploy hook & CI</strong> é exatamente isso."
+    "tokenHint": "As chamadas precisam de um token de API com <strong>{permission}</strong>. Crie um em <link>Tokens de API</link> - o modelo <strong>Deploy hook & CI</strong> é exatamente isso."
   },
   "buildServer": {
     "info": "Fazer o build em outro servidor deixa livre da carga o que executa a App. Só um servidor com a mesma arquitetura de CPU pode fazer o build para ele.",

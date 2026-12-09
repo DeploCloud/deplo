@@ -25,12 +25,15 @@ export default async function AppBackupsPage(
 
   if (!(await hasAppCapability(project.id, "manage_backups"))) {
     const t = await getTranslations("backups.page");
+    const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
         graphic={<AppBackupsLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("appLocked")}
+        description={t("appLocked", {
+          permission: tp("manage_backups.label"),
+        })}
       />
     );
   }

@@ -20,7 +20,7 @@
   },
   "page": {
     "lockedTitle": "You cannot manage cron jobs",
-    "lockedDescription": "Ask an admin for the \"Manage cron jobs\" permission on this app."
+    "lockedDescription": "Ask an admin for the \"{permission}\" permission on this app."
   },
   "list": {
     "description": "Every job runs a command inside this container, on its own schedule and in its own timezone.",

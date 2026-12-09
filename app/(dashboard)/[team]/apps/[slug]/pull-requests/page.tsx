@@ -36,13 +36,16 @@ export default async function AppPullRequestsPage(
   if (!app) notFound();
   const t = await getTranslations("app.pages.pullRequests");
   const ta = await getTranslations("app.shortcuts");
+  const tp = await getTranslations("permissions.caps");
   if (!(await hasAppCapability(app.id, "manage_previews"))) {
     return (
       <EmptyState
         graphic={<AppPreviewsLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("lockedDescription")}
+        description={t("lockedDescription", {
+          permission: tp("manage_previews.label"),
+        })}
       />
     );
   }

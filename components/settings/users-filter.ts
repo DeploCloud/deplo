@@ -1,15 +1,9 @@
 import type { GlobalUserDTO } from "@/lib/data/members/instance-users";
 import { inAny } from "@/components/shared/facet-filtering";
 
-export const ACCESS_OPTIONS = [
-  { value: "admin", label: "Instance admins" },
-  { value: "member", label: "Members" },
-];
+export const ACCESS_VALUES = ["admin", "member"] as const;
 
-export const USER_STATUS_OPTIONS = [
-  { value: "active", label: "Active" },
-  { value: "suspended", label: "Suspended" },
-];
+export const USER_STATUS_VALUES = ["active", "suspended"] as const;
 
 export const accessOf = (u: GlobalUserDTO) =>
   u.isInstanceAdmin ? "admin" : "member";

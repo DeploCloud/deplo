@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Search, Check, UserPlus, ChevronRight, Loader2 } from "lucide-react";
@@ -19,7 +20,6 @@ import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RoleSelect } from "@/components/members/role-select";
 import { gqlAction } from "@/lib/graphql-client";
-import { adminNamesSuffix } from "@/lib/members/admin-names";
 import type { UserSearchResult } from "@/lib/data/members/user-search";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 
@@ -39,6 +39,9 @@ export function AddMemberDialog({
   canAssignOwner?: boolean;
   onCreateUser?: () => void;
 }) {
+  const t = useTranslations("members.add");
+  const tc = useTranslations("common");
+  const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [query, setQuery] = React.useState("");
@@ -91,7 +94,7 @@ export function AddMemberDialog({
     if (!open || picked) return;
     const q = query.trim();
     let cancelled = false;
-    const t = setTimeout(
+    const timer = setTimeout(
       async () => {
         if (!cancelled) setSearching(true);
         const res = await gqlAction<
@@ -121,7 +124,7 @@ export function AddMemberDialog({
     );
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [query, picked, open]);
 
@@ -150,7 +153,7 @@ export function AddMemberDialog({
         { input: { userId: chosen.picked.userId, roleId: chosen.roleId } },
       );
       if (res.ok) {
-        toast.success(`Added @${chosen.picked.username} to the team`);
+        toast.success(t("added", { username: chosen.picked.username }));
         reset();
       } else {
         setPicked(chosen.picked);
@@ -172,11 +175,8 @@ export function AddMemberDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add a member</DialogTitle>
-          <DialogDescription>
-            Pick a registered user to add to this team. Search by username to
-            narrow the list.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
         <form className="grid gap-4" onSubmit={onSubmit}>
@@ -188,7 +188,7 @@ export function AddMemberDialog({
                   <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search by username"
+                    placeholder={t("search")}
                     className="pl-9"
                     autoFocus
                   />
@@ -215,9 +215,7 @@ export function AddMemberDialog({
                   )}
                   {!searching && results.length === 0 && (
                     <p className="px-1 py-2 text-sm text-muted-foreground">
-                      {query.trim()
-                        ? "No matching users."
-                        : "No users available to add."}
+                      {query.trim() ? t("noMatch") : t("noUsers")}
                     </p>
                   )}
                   {results.map((u) => (
@@ -255,7 +253,7 @@ export function AddMemberDialog({
                   <div className="flex items-center gap-3">
                     <span className="h-px flex-1 bg-border" />
                     <span className="text-xs text-muted-foreground">
-                      not registered yet?
+                      {t("notRegistered")}
                     </span>
                     <span className="h-px flex-1 bg-border" />
                   </div>
@@ -274,18 +272,23 @@ export function AddMemberDialog({
                       </span>
                       <span className="flex flex-col">
                         <span className="text-sm font-medium">
-                          Create a new user
+                          {t("createUser")}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          Register someone who isn&apos;t on Deplo yet
+                          {t("createUserHint")}
                         </span>
                       </span>
                       <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
                     </button>
                   ) : (
                     <p className="px-1 text-center text-sm text-muted-foreground">
-                      An instance admin creates their account
-                      {adminNamesSuffix(adminNames)}.
+                      {adminNames.length > 0
+                        ? t("adminCreatesNamed", {
+                            names: format.list(adminNames.slice(0, 3), {
+                              type: "disjunction",
+                            }),
+                          })
+                        : t("adminCreates")}
                     </p>
                   )}
                 </div>
@@ -319,7 +322,7 @@ export function AddMemberDialog({
                     size="sm"
                     onClick={() => setPicked(null)}
                   >
-                    Change
+                    {tc("change")}
                   </Button>
                 </div>
                 <RoleSelect
@@ -340,7 +343,7 @@ export function AddMemberDialog({
               }}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !picked || !roleId}>
               {pending ? (
@@ -348,7 +351,7 @@ export function AddMemberDialog({
               ) : (
                 <Check className="size-4" />
               )}
-              Add to team
+              {t("submit")}
             </Button>
           </DialogFooter>
         </form>

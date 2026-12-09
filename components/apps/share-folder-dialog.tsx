@@ -86,6 +86,7 @@ export function ShareFolderDialog({
 }) {
   const t = useTranslations("overview.share");
   const tc = useTranslations("common");
+  const tp = useTranslations("permissions.caps");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
 
@@ -273,7 +274,7 @@ export function ShareFolderDialog({
   function capSummary(capabilities: string[]): string {
     const labels = ALL_CAPABILITIES.filter(
       (c) => c !== "view" && capabilities.includes(c),
-    ).map((c) => CAPABILITY_META[c].label);
+    ).map((c) => tp(`${c}.label`));
     return labels.length ? labels.join(", ") : t("viewOnly");
   }
 
@@ -462,10 +463,10 @@ export function ShareFolderDialog({
                       />
                       <div className="space-y-0.5">
                         <p className="text-sm leading-none font-medium">
-                          {CAPABILITY_META.view.label}
+                          {tp("view.label")}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {CAPABILITY_META.view.description}
+                          {tp("view.description")}
                         </p>
                       </div>
                     </div>
@@ -486,10 +487,10 @@ export function ShareFolderDialog({
                           />
                           <div className="space-y-0.5">
                             <p className="text-sm leading-none font-medium">
-                              {CAPABILITY_META[cap].label}
+                              {tp(`${cap}.label`)}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              {CAPABILITY_META[cap].description}
+                              {tp(`${cap}.description`)}
                             </p>
                           </div>
                         </label>

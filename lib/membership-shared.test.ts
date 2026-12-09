@@ -15,6 +15,7 @@ import {
   searchCapabilities,
 } from "./capabilities";
 import { ALL_CAPABILITIES } from "./types/identity";
+import permissions from "./i18n/messages/en/permissions.json";
 
 test("owner preset grants every capability", () => {
   assert.equal(CAPABILITY_PRESETS.owner.length, ALL_CAPABILITIES.length);
@@ -157,4 +158,17 @@ test("search finds a permission by what it does, not only by its name", () => {
   );
   assert.deepEqual(searchCapabilities(""), ALL_CAPABILITIES);
   assert.deepEqual(searchCapabilities("zzzznope"), []);
+});
+
+test("every permission has its English label and description in the permissions messages", () => {
+  const caps: Record<string, { label?: string; description?: string }> =
+    permissions.caps;
+  for (const [cap, meta] of Object.entries(CAPABILITY_META)) {
+    assert.equal(caps[cap]?.label, meta.label, `${cap} label`);
+    assert.ok(caps[cap]?.description, `${cap} has no description`);
+  }
+  const categories: Record<string, { label?: string }> = permissions.categories;
+  for (const cat of CAPABILITY_CATEGORIES) {
+    assert.ok(categories[cat.key]?.label, `${cat.key} has no label`);
+  }
 });

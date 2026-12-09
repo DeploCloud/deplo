@@ -26,13 +26,13 @@
       "databasesTitle": "Aucune base de données pour l'instant",
       "databasesNoServer": "{brand} exécute les bases de données sur un serveur, et cette équipe n'en a pas encore. {hint}.",
       "databasesCreate": "Créez une base de données gérée à connecter à vos Apps.",
-      "databasesNoPermission": "Vous n'avez pas l'autorisation de créer des bases de données. Demandez à un admin de l'équipe l'autorisation « Create databases ».",
+      "databasesNoPermission": "Vous n'avez pas l'autorisation de créer des bases de données. Demandez à un admin de l'équipe l'autorisation « {permission} ».",
       "destinationsTitle": "Aucune destination de sauvegarde",
       "destinationsCreate": "Choisissez un serveur où garder les sauvegardes, ou connectez un bucket S3.",
-      "destinationsNoPermission": "Vous n'avez pas l'autorisation d'ajouter des destinations de sauvegarde. Demandez à un admin de l'équipe l'autorisation « Manage backup destinations ».",
+      "destinationsNoPermission": "Vous n'avez pas l'autorisation d'ajouter des destinations de sauvegarde. Demandez à un admin de l'équipe l'autorisation « {permission} ».",
       "backupsTitle": "Aucune sauvegarde planifiée",
       "backupsCreate": "Planifiez des sauvegardes automatiques de vos bases de données et de vos Apps.",
-      "backupsNoPermission": "Vous n'avez pas l'autorisation de planifier des sauvegardes. Demandez à un admin de l'équipe l'autorisation « Manage backups »."
+      "backupsNoPermission": "Vous n'avez pas l'autorisation de planifier des sauvegardes. Demandez à un admin de l'équipe l'autorisation « {permission} »."
     }
   },
   "layout": {
@@ -43,11 +43,11 @@
     "monitoringDescription": "CPU, mémoire, disque et réseau de cette base de données en temps réel.",
     "console": {
       "lockedTitle": "Pas d'accès à la console",
-      "lockedDescription": "Vous n'avez pas l'autorisation d'ouvrir une console dans cette base de données. Demandez à un admin de l'équipe l'autorisation « Open a database console »."
+      "lockedDescription": "Vous n'avez pas l'autorisation d'ouvrir une console dans cette base de données. Demandez à un admin de l'équipe l'autorisation « {permission} »."
     },
     "cronJobs": {
       "lockedTitle": "Vous ne pouvez pas gérer les tâches cron ici",
-      "lockedDescription": "Une tâche cron exécute des commandes dans la base de données, elle demande donc « Manage cron jobs » et « Open a database's console ». Demandez à un admin de l'équipe."
+      "lockedDescription": "Une tâche cron exécute des commandes dans la base de données, elle demande donc « {cron} » et « {console} ». Demandez à un admin de l'équipe."
     },
     "advancedInfo": "Activez les fonctions avancées, remplacez l'image ou la commande du moteur, reconstruisez la base de données de zéro ou supprimez-la.",
     "consoleFeature": "Ouvrez un terminal dans la base de données et lancez <mono>psql</mono>, <mono>redis-cli</mono> ou tout autre client. Sans SSH.",

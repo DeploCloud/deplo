@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,7 @@ export function TeamSecurityCard({
   total: number;
   loading?: boolean;
 }) {
+  const t = useTranslations("members");
   const draft = useSavedDraft(requireTwoFactor, {
     anchor: "team-two-factor",
     save: (next) =>
@@ -41,9 +43,9 @@ export function TeamSecurityCard({
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Security
+          {t("team.security")}
           <InfoTip
-            content="Team-wide rules that apply to everyone in this team, whatever their role."
+            content={t("team.securityInfo")}
             docs="team.requireTwoFactor"
           />
         </CardTitle>
@@ -58,11 +60,11 @@ export function TeamSecurityCard({
         >
           <div className="space-y-1">
             <p className="flex items-center gap-2 text-sm font-medium">
-              Require two-factor authentication
+              {t("requireTwoFactor")}
               <ChangedDot show={draft.dirty} />
             </p>
             <p className="text-xs text-muted-foreground">
-              Members without it can&apos;t use this team.
+              {t("team.twoFactorHint")}
             </p>
           </div>
           <Bone box loading={loading} className="rounded-full">
@@ -70,7 +72,7 @@ export function TeamSecurityCard({
               checked={on}
               onCheckedChange={draft.set}
               disabled={!canManage}
-              aria-label="Require two-factor authentication"
+              aria-label={t("requireTwoFactor")}
             />
           </Bone>
         </div>
@@ -80,16 +82,15 @@ export function TeamSecurityCard({
             <div className="flex w-full items-center gap-3 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/5 p-3">
               <AlertTriangle className="size-5 shrink-0 text-[var(--warning)]" />
               <p className="text-sm">
-                {without} of {total} member{total === 1 ? "" : "s"}{" "}
                 {on
-                  ? "can't use this team until they set it up."
-                  : `${without === 1 ? "doesn't" : "don't"} have it yet.`}
+                  ? t("team.withoutOn", { without, total })
+                  : t("team.withoutOff", { without, total })}
               </p>
             </div>
           ) : (
             <div className="flex w-full items-center gap-3 rounded-xl border border-border bg-surface p-3">
               <ShieldCheck className="size-5 shrink-0 text-[var(--success)]" />
-              <p className="text-sm">Everyone in this team has it set up.</p>
+              <p className="text-sm">{t("team.allSet")}</p>
             </div>
           )}
         </Bone>

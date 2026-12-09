@@ -26,13 +26,13 @@
       "databasesTitle": "No databases yet",
       "databasesNoServer": "{brand} runs databases on a server, and this team has none yet. {hint}.",
       "databasesCreate": "Create a managed database to connect to your apps.",
-      "databasesNoPermission": "You don't have permission to create databases. Ask a team admin for the “Create databases” permission.",
+      "databasesNoPermission": "You don't have permission to create databases. Ask a team admin for the “{permission}” permission.",
       "destinationsTitle": "No backup destinations",
       "destinationsCreate": "Pick a server to keep backups on, or connect an S3 bucket.",
-      "destinationsNoPermission": "You don't have permission to add backup destinations. Ask a team admin for the “Manage backup destinations” permission.",
+      "destinationsNoPermission": "You don't have permission to add backup destinations. Ask a team admin for the “{permission}” permission.",
       "backupsTitle": "No backups scheduled",
       "backupsCreate": "Schedule automatic backups of your databases and apps.",
-      "backupsNoPermission": "You don't have permission to schedule backups. Ask a team admin for the “Manage backups” permission."
+      "backupsNoPermission": "You don't have permission to schedule backups. Ask a team admin for the “{permission}” permission."
     }
   },
   "layout": {
@@ -43,11 +43,11 @@
     "monitoringDescription": "Real-time CPU, memory, disk and network for this database.",
     "console": {
       "lockedTitle": "No access to the console",
-      "lockedDescription": "You don't have permission to open a console into this database. Ask a team admin for the “Open a database console” permission."
+      "lockedDescription": "You don't have permission to open a console into this database. Ask a team admin for the “{permission}” permission."
     },
     "cronJobs": {
       "lockedTitle": "You cannot manage cron jobs here",
-      "lockedDescription": "A cron job runs commands inside the database container, so it needs both \"Manage cron jobs\" and \"Open a database's console\". Ask a team admin."
+      "lockedDescription": "A cron job runs commands inside the database container, so it needs both \"{cron}\" and \"{console}\". Ask a team admin."
     },
     "advancedInfo": "Turn on the advanced features, override the engine image or command, rebuild the database from scratch, or delete it.",
     "consoleFeature": "Open a terminal in the database's container and run <mono>psql</mono>, <mono>redis-cli</mono> or any other client. No SSH needed.",

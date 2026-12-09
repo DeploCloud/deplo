@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import {
   hasCapability,
@@ -10,18 +11,25 @@ import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { MembersManager } from "@/components/members/members-manager";
 import { MembersLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Settings · Members" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.members") }),
+  };
+}
 
 export default async function MembersPage() {
-  if (!(await reachesWholeTeam()))
+  if (!(await reachesWholeTeam())) {
+    const t = await getTranslations("members.list");
     return (
       <OutsideYourAccess
         graphic={<MembersLockedArt />}
-        title="Members"
-        description="People who can access this team's apps and resources."
-        what="The member roster"
+        title={t("title")}
+        description={t("description")}
+        what={t("outsideWhat")}
       />
     );
+  }
 
   const [user, members, canManage, isAdmin] = await Promise.all([
     getCurrentUser(),

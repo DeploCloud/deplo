@@ -1,0 +1,289 @@
+{
+  "picker": {
+    "title": "Permisos",
+    "hint": "Cada acción que {brand} puede limitar, un permiso cada una. Marca exactamente lo que este rol debe poder hacer - busca por lo que quieres que alcance.",
+    "granted": "{granted} de {total} concedidos",
+    "clearAll": "Quitar todos",
+    "search": "Buscar permisos",
+    "clearSearch": "Borrar la búsqueda",
+    "noMatch": "Ningún permiso coincide con tu búsqueda.",
+    "selectAll": "Seleccionar todo",
+    "unselectAll": "Deseleccionar todo",
+    "outOfReach": "Fuera de alcance",
+    "sensitive": "Permiso sensible",
+    "sensitiveTip": "Sensible: puede destruir datos o ceder el acceso. Concédelo a conciencia.",
+    "alwaysGranted": "Siempre concedido",
+    "alwaysGrantedLabel": "{permission}, siempre concedido",
+    "alwaysGrantedTip": "Siempre concedido: todo miembro ve el equipo, así que no se puede quitar.",
+    "matches": "{count, plural, one {# permiso coincide con “{query}”.} other {# permisos coinciden con “{query}”.}}"
+  },
+  "grants": {
+    "mountHostVolumes": "Vincular carpetas del servidor"
+  },
+  "categories": {
+    "apps": {
+      "label": "Apps",
+      "description": "Crear, hacer deploy y ejecutar las Apps del equipo."
+    },
+    "app-config": {
+      "label": "Configuración de las Apps",
+      "description": "Dónde responde una App, cómo está configurada y de qué está hecha."
+    },
+    "organization": {
+      "label": "Carpetas y Projects",
+      "description": "Cómo está organizado el resumen."
+    },
+    "databases": {
+      "label": "Bases de datos",
+      "description": "Bases de datos gestionadas en los servidores del equipo."
+    },
+    "backups": {
+      "label": "Copias y almacenamiento",
+      "description": "Las programaciones de copias de seguridad y dónde se guardan."
+    },
+    "integrations": {
+      "label": "Integraciones y API",
+      "description": "Todo aquello con lo que {brand} habla en nombre del equipo."
+    },
+    "observability": {
+      "label": "Logs y monitoreo",
+      "description": "Ver qué están haciendo las Apps y bases de datos del equipo."
+    },
+    "team": {
+      "label": "Administración del equipo",
+      "description": "El equipo en sí, sus personas y su acceso."
+    }
+  },
+  "caps": {
+    "view": {
+      "label": "Ver el equipo",
+      "description": "Acceso de solo lectura a Apps, bases de datos, deploys y configuración.",
+      "keywords": "lectura acceso panel ver"
+    },
+    "create_apps": {
+      "label": "Crear Apps",
+      "description": "Añadir una App nueva desde un repositorio, una imagen, una plantilla o una subida.",
+      "keywords": "nueva app añadir deploy origen plantilla"
+    },
+    "deploy_apps": {
+      "label": "Hacer deploy de Apps",
+      "description": "Hacer deploy, volver a hacerlo y cancelar un deploy en curso.",
+      "keywords": "redeploy build publicar lanzar"
+    },
+    "rollback_apps": {
+      "label": "Hacer rollback de Apps",
+      "description": "Devolver una App a un deploy anterior, sin volver a compilar.",
+      "keywords": "rollback revertir versión anterior deshacer restaurar"
+    },
+    "control_apps": {
+      "label": "Iniciar y detener Apps",
+      "description": "Iniciar, detener, reiniciar y recargar una App en ejecución.",
+      "keywords": "reiniciar recargar encender apagar ciclo de vida"
+    },
+    "configure_apps": {
+      "label": "Configurar Apps",
+      "description": "Cambiar el nombre, el logo, el origen del deploy, la configuración de build, los volúmenes y los archivos de configuración que montan, los límites de recursos y el deploy automático de una App.",
+      "keywords": "configuración build renombrar recursos volúmenes límites deploy automático"
+    },
+    "delete_apps": {
+      "label": "Eliminar Apps",
+      "description": "Eliminar para siempre Apps y su historial de deploys.",
+      "keywords": "quitar destruir borrar"
+    },
+    "move_apps": {
+      "label": "Mover y reordenar Apps",
+      "description": "Mover una App a una carpeta, un Project u otro equipo.",
+      "keywords": "organizar transferir arrastrar mover"
+    },
+    "open_app_console": {
+      "label": "Abrir la consola de una App",
+      "description": "Ejecutar una shell dentro de una App en ejecución y conectarse a su proceso.",
+      "keywords": "terminal shell exec attach ssh"
+    },
+    "manage_previews": {
+      "label": "Gestionar vistas previas de pull requests",
+      "description": "Activar las vistas previas de pull requests, cambiar su configuración y hacer deploy, volver a hacerlo o eliminar una.",
+      "keywords": "vista previa pull request pr branch efímera fork aprobar"
+    },
+    "manage_crons": {
+      "label": "Gestionar cron jobs",
+      "description": "Crear, editar y ejecutar comandos programados dentro de una App o base de datos.",
+      "keywords": "cron programar programado tarea job temporizador recurrente comando"
+    },
+    "ignore_security_updates": {
+      "label": "Ignorar actualizaciones de seguridad",
+      "description": "Ocultar por un tiempo, con un motivo, una actualización de seguridad que el equipo decidió no aplicar.",
+      "keywords": "vulnerabilidad cve descartar posponer aceptar riesgo seguridad"
+    },
+    "manage_domains": {
+      "label": "Gestionar dominios",
+      "description": "Añadir, verificar, enrutar y quitar dominios propios, y elegir sus certificados.",
+      "keywords": "dns url https tls certificado enrutamiento"
+    },
+    "manage_basic_auth": {
+      "label": "Gestionar la autenticación HTTP básica",
+      "description": "Poner una App detrás de un usuario y una contraseña, antes de que la petición llegue a ella.",
+      "keywords": "contraseña proteger acceso login bloqueo"
+    },
+    "manage_env": {
+      "label": "Gestionar variables de entorno",
+      "description": "Añadir, editar, importar y eliminar las variables de una App y las compartidas del equipo.",
+      "keywords": "env variables secretos configuración compartidas"
+    },
+    "reveal_secrets": {
+      "label": "Revelar valores secretos",
+      "description": "Volver a leer el valor de una variable oculta, una cadena de conexión o una contraseña.",
+      "keywords": "mostrar revelar descifrar contraseña conexión"
+    },
+    "create_folders": {
+      "label": "Crear carpetas",
+      "description": "Añadir carpetas para agrupar Apps en el resumen.",
+      "keywords": "nueva carpeta grupo"
+    },
+    "organize_folders": {
+      "label": "Organizar carpetas",
+      "description": "Cambiar el nombre de las carpetas, anidarlas y compartirlas con miembros.",
+      "keywords": "renombrar mover anidar compartir"
+    },
+    "delete_folders": {
+      "label": "Eliminar carpetas",
+      "description": "Quitar una carpeta (sus Apps vuelven a salir, no se eliminan).",
+      "keywords": "quitar borrar"
+    },
+    "create_projects": {
+      "label": "Crear Projects",
+      "description": "Añadir un Project - una carpeta con sus propios Environments.",
+      "keywords": "nuevo project grupo"
+    },
+    "organize_projects": {
+      "label": "Organizar Projects",
+      "description": "Cambiar el nombre de los Projects y su color.",
+      "keywords": "renombrar color"
+    },
+    "delete_projects": {
+      "label": "Eliminar Projects",
+      "description": "Quitar un Project y todo lo que pertenece a sus Environments.",
+      "keywords": "quitar destruir borrar"
+    },
+    "manage_environments": {
+      "label": "Gestionar Environments",
+      "description": "Añadir, renombrar, reordenar y quitar los Environments de un Project, como production y preview.",
+      "keywords": "environment branch vista previa production staging"
+    },
+    "create_databases": {
+      "label": "Crear bases de datos",
+      "description": "Crear una base de datos gestionada nueva en uno de los servidores.",
+      "keywords": "nueva postgres mysql redis mongo crear"
+    },
+    "configure_databases": {
+      "label": "Configurar bases de datos",
+      "description": "Cambiar el nombre, el logo, la imagen, la exposición, los límites de recursos y la contraseña de una base de datos.",
+      "keywords": "configuración renombrar imagen recursos contraseña rotar puerto"
+    },
+    "control_databases": {
+      "label": "Iniciar y detener bases de datos",
+      "description": "Iniciar, detener, reiniciar y volver a hacer deploy de una base de datos.",
+      "keywords": "reiniciar redeploy ciclo de vida"
+    },
+    "delete_databases": {
+      "label": "Eliminar bases de datos",
+      "description": "Eliminar para siempre una base de datos y su volumen de datos.",
+      "keywords": "quitar destruir borrar drop"
+    },
+    "move_databases": {
+      "label": "Mover bases de datos",
+      "description": "Transferir una base de datos, con sus datos, a otro equipo.",
+      "keywords": "transferir equipo ceder"
+    },
+    "open_database_console": {
+      "label": "Abrir la consola de una base de datos",
+      "description": "Ejecutar una shell de base de datos (psql, mysql, redis-cli) en el servidor.",
+      "keywords": "terminal shell psql mysql consulta exec"
+    },
+    "manage_backups": {
+      "label": "Gestionar copias de seguridad",
+      "description": "Crear, editar, desactivar y ejecutar a demanda las programaciones de copias.",
+      "keywords": "programar dump snapshot cron ejecutar backup"
+    },
+    "restore_backups": {
+      "label": "Restaurar copias de seguridad",
+      "description": "Restaurar una copia sobre una App o base de datos activa, reemplazando sus datos actuales.",
+      "keywords": "recuperar rollback importar sobrescribir"
+    },
+    "delete_backups": {
+      "label": "Eliminar copias de seguridad",
+      "description": "Eliminar para siempre una copia concreta, quitando el archivo desde el que se restauraba.",
+      "keywords": "quitar archivo purgar borrar punto de restauración"
+    },
+    "manage_backup_destinations": {
+      "label": "Gestionar destinos de las copias",
+      "description": "Conectar, probar y quitar los lugares donde se guardan las copias y, con Revelar valores secretos, descargar la clave que las descifra.",
+      "keywords": "bucket s3 servidor disco almacenamiento remoto credenciales minio garage ruta clave de recuperación"
+    },
+    "manage_registries": {
+      "label": "Gestionar registros de imágenes",
+      "description": "Conectar y quitar registros privados de imágenes.",
+      "keywords": "docker ghcr imagen credenciales pull registro"
+    },
+    "manage_git": {
+      "label": "Gestionar conexiones Git",
+      "description": "Conectar y desconectar las GitHub Apps del equipo.",
+      "keywords": "github repositorio conectar oauth"
+    },
+    "manage_tokens": {
+      "label": "Usar tokens de API",
+      "description": "Dejar que sus propios tokens de API actúen en este equipo, desde scripts, CI y otros clientes.",
+      "keywords": "api acceso token bearer cli automatización"
+    },
+    "manage_mcp": {
+      "label": "Conectar agentes de IA",
+      "description": "Dejar que sus propios agentes de IA manejen este equipo por MCP. Apagar MCP para todo el equipo es una opción del equipo.",
+      "keywords": "mcp ia ai agente asistente llm claude cursor copilot chatgpt gemini"
+    },
+    "manage_notifications": {
+      "label": "Gestionar notificaciones",
+      "description": "Elegir qué eventos se anuncian y adónde se envían.",
+      "keywords": "alertas email webhook discord slack"
+    },
+    "view_logs": {
+      "label": "Ver logs",
+      "description": "Leer los logs de ejecución y de build de Apps y bases de datos.",
+      "keywords": "salida stdout stderr build ejecución tail"
+    },
+    "view_metrics": {
+      "label": "Ver el monitoreo",
+      "description": "Ver el uso de CPU, memoria, disco y red, en vivo e histórico.",
+      "keywords": "monitoreo cpu memoria disco gráficos estadísticas"
+    },
+    "manage_monitoring": {
+      "label": "Cambiar la configuración de monitoreo",
+      "description": "Activar o desactivar el historial de métricas de servidores, Apps y bases de datos.",
+      "keywords": "historial retención guardar métricas configuración"
+    },
+    "view_activity": {
+      "label": "Ver el registro de actividad",
+      "description": "Leer el rastro de lo que ha hecho cada persona del equipo.",
+      "keywords": "auditoría historial eventos rastro actividad"
+    },
+    "manage_members": {
+      "label": "Gestionar miembros",
+      "description": "Añadir y quitar miembros, y asignar un rol a cada uno.",
+      "keywords": "invitar personas usuarios equipo añadir quitar"
+    },
+    "manage_roles": {
+      "label": "Gestionar roles",
+      "description": "Crear, editar, restablecer y eliminar los roles de esta página - incluido lo que conceden.",
+      "keywords": "permisos roles control de acceso"
+    },
+    "manage_team": {
+      "label": "Gestionar la configuración del equipo",
+      "description": "Cambiar el nombre del equipo, su configuración y el orden del resumen.",
+      "keywords": "configuración renombrar workspace general reordenar ordenar"
+    },
+    "delete_team": {
+      "label": "Eliminar el equipo",
+      "description": "Eliminar para siempre todo el equipo y todo lo que contiene.",
+      "keywords": "quitar destruir borrar"
+    }
+  }
+}

@@ -23,12 +23,15 @@ export default async function AppLogsPage(
 
   if (!(await hasAppCapability(project.id, "view_logs"))) {
     const t = await getTranslations("app.pages.logs");
+    const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
         graphic={<AppLogsLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("lockedDescription")}
+        description={t("lockedDescription", {
+          permission: tp("view_logs.label"),
+        })}
       />
     );
   }

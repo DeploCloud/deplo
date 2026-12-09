@@ -159,7 +159,7 @@
     "rotateConfirm": "Rotate URL",
     "rotated": "Deploy hook rotated",
     "rotate": "Rotate deploy hook URL",
-    "tokenHint": "Calls need an API token that holds <strong>Deploy apps</strong>. Create one in <link>API tokens</link> - the <strong>Deploy hook & CI</strong> template is exactly this."
+    "tokenHint": "Calls need an API token that holds <strong>{permission}</strong>. Create one in <link>API tokens</link> - the <strong>Deploy hook & CI</strong> template is exactly this."
   },
   "buildServer": {
     "info": "Building on another server keeps the one that runs the app free of the load. Only a server with the same CPU architecture can build for it.",

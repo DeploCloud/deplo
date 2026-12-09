@@ -22,7 +22,6 @@ export interface VolumeKindMeta {
   label: string;
   summary: string;
   examples: string;
-  tooltip: string;
   sourceLabel: string;
   sourcePlaceholder: string;
   sourceTooltip: string;
@@ -60,7 +59,6 @@ export function volumeKinds(
     label: t(`kinds.${kind}.label`),
     summary: t(`kinds.${kind}.summary`),
     examples: t(`kinds.${kind}.examples`),
-    tooltip: t(`kinds.${kind}.tooltip`),
     sourceLabel: t(`kinds.${kind}.sourceLabel`),
     sourceTooltip: t(`kinds.${kind}.sourceTooltip`),
     ...VOLUME_KINDS[kind],

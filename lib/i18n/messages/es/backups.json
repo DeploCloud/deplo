@@ -1,8 +1,8 @@
 {
   "page": {
     "lockedTitle": "Sin acceso a las copias de seguridad",
-    "appLocked": "No tienes permiso para gestionar las copias de seguridad de esta App. Pide a un administrador del equipo el permiso “Manage backups”.",
-    "databaseLocked": "No tienes permiso para gestionar las copias de seguridad de esta base de datos. Pide a un administrador del equipo el permiso “Manage backups”."
+    "appLocked": "No tienes permiso para gestionar las copias de seguridad de esta App. Pide a un administrador del equipo el permiso “{permission}”.",
+    "databaseLocked": "No tienes permiso para gestionar las copias de seguridad de esta base de datos. Pide a un administrador del equipo el permiso “{permission}”."
   },
   "panel": {
     "title": "Copias de seguridad",

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
 import { listRoles } from "@/lib/data/roles/role-list";
 import { RolesHeader } from "@/components/settings/roles/roles-frame";
@@ -8,15 +9,17 @@ import { RolesLockedArt } from "@/components/art/access";
 export default async function RolesLayout({
   children,
 }: LayoutProps<"/[team]/settings/roles">) {
-  if (!(await reachesWholeTeam()))
+  if (!(await reachesWholeTeam())) {
+    const t = await getTranslations("members.roles");
     return (
       <OutsideYourAccess
         graphic={<RolesLockedArt />}
-        title="Roles"
-        description="What a member can do in this team. Assign a role to each member on the Members page."
-        what="The team's roles"
+        title={t("title")}
+        description={t("description")}
+        what={t("outsideWhat")}
       />
     );
+  }
 
   const [roles, canManage] = await Promise.all([
     listRoles(),

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import {
   UserPlus,
@@ -58,6 +59,7 @@ export function MembersManager({
   adminNames?: string[];
   loading?: boolean;
 }) {
+  const t = useTranslations("members");
   const [addOpen, setAddOpen] = React.useState(false);
   const [userOpen, setUserOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -68,12 +70,12 @@ export function MembersManager({
   );
 
   const roleNames = [
-    ...new Set(members.map((m) => m.roleName ?? "Custom")),
+    ...new Set(members.map((m) => m.roleName ?? t("custom"))),
   ].sort();
   const q = query.trim().toLowerCase();
   const shown = members.filter(
     (m) =>
-      inAny(roles, [m.roleName ?? "Custom"]) &&
+      inAny(roles, [m.roleName ?? t("custom")]) &&
       (!q ||
         m.username.toLowerCase().includes(q) ||
         m.name.toLowerCase().includes(q)),
@@ -86,7 +88,7 @@ export function MembersManager({
           <Button variant="outline" size="sm" asChild>
             <Link href="/settings/users">
               <UserCog className="size-4" />
-              Manage users
+              {t("list.manageUsers")}
             </Link>
           </Button>
         </Bone>
@@ -96,7 +98,7 @@ export function MembersManager({
           <Bone box loading={loading}>
             <Button size="sm" onClick={() => setAddOpen(true)}>
               <UserPlus className="size-4" />
-              Add member
+              {t("list.add")}
             </Button>
           </Bone>
           <AddMemberDialog
@@ -121,7 +123,7 @@ export function MembersManager({
         docs="team.members"
         title={
           <span className="flex items-center gap-2">
-            Members
+            {t("list.title")}
             <Bone box loading={loading}>
               <Badge variant="secondary" className="tabular-nums">
                 {members.length}
@@ -129,24 +131,24 @@ export function MembersManager({
             </Bone>
           </span>
         }
-        description="People who can access this team's apps and resources."
+        description={t("list.description")}
         actions={actions}
       />
       {members.length > 1 && (
         <ListToolbar
           query={query}
           onQuery={setQuery}
-          placeholder="Search members"
+          placeholder={t("list.search")}
           view={view}
           onView={setView}
-          listLabel="Table view"
+          listLabel={t("tableView")}
           facets={[
             {
               id: "role",
-              label: "Role",
+              label: t("list.role"),
               icon: ShieldCheck,
               options: roleNames.map((r) => ({ value: r, label: r })),
-              counts: countBy(members, (m) => m.roleName ?? "Custom"),
+              counts: countBy(members, (m) => m.roleName ?? t("custom")),
               values: roles,
               onChange: setRoles,
             },
@@ -157,8 +159,8 @@ export function MembersManager({
       {shown.length === 0 ? (
         <EmptyState
           graphic={<NoMatchingMembersArt />}
-          title="No matching members"
-          description="Nobody in this team matches the current search and filter."
+          title={t("list.noMatchTitle")}
+          description={t("list.noMatchDescription")}
         />
       ) : view === "grid" ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -182,28 +184,28 @@ export function MembersManager({
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Member
+                  {t("list.columns.member")}
                 </SortableHead>
                 <SortableHead
                   column="name"
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Name
+                  {t("list.columns.name")}
                 </SortableHead>
                 <SortableHead
                   column="role"
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Role
+                  {t("list.columns.role")}
                 </SortableHead>
                 <SortableHead
                   column="access"
                   sort={sorted.sort}
                   onSort={sorted.toggle}
                 >
-                  Access
+                  {t("list.columns.access")}
                 </SortableHead>
                 <TableHead className="text-right" />
               </TableRow>
@@ -234,6 +236,7 @@ function MemberTableRow({
   isSelf: boolean;
   canManage: boolean;
 }) {
+  const t = useTranslations("members");
   const granted = member.capabilities.filter((c) => c !== "view").length;
   const name = (
     <span className="flex min-w-0 items-center gap-2">
@@ -244,16 +247,18 @@ function MemberTableRow({
       />
       <span className="truncate font-medium">@{member.username}</span>
       {member.isPrimaryOwner && (
-        <SimpleTooltip content="Primary owner - created this team; can't be removed or demoted">
+        <SimpleTooltip content={t("list.primaryOwnerTip")}>
           <Crown className="size-3.5 shrink-0 text-amber-500" />
         </SimpleTooltip>
       )}
       {member.isInstanceAdmin && (
-        <SimpleTooltip content="Instance admin - platform-wide administrator">
+        <SimpleTooltip content={t("list.instanceAdminTip")}>
           <ShieldCheck className="size-3.5 shrink-0 text-sky-500" />
         </SimpleTooltip>
       )}
-      {isSelf && <span className="text-xs text-muted-foreground">(you)</span>}
+      {isSelf && (
+        <span className="text-xs text-muted-foreground">{t("you")}</span>
+      )}
     </span>
   );
   return (
@@ -263,7 +268,7 @@ function MemberTableRow({
           <Link
             href={`/settings/members/${member.userId}`}
             className="rounded focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            aria-label={`Manage @${member.username}`}
+            aria-label={t("list.manage", { username: member.username })}
           >
             {name}
           </Link>
@@ -278,26 +283,30 @@ function MemberTableRow({
         {member.isPrimaryOwner ? (
           <Badge className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <Crown className="size-3" />
-            Primary owner
+            {t("primaryOwner")}
           </Badge>
         ) : (
-          <Badge variant="outline">{member.roleName ?? "Custom"}</Badge>
+          <Badge variant="outline">{member.roleName ?? t("custom")}</Badge>
         )}
       </TableCell>
       <TableCell>
         <span className="flex flex-wrap items-center gap-1.5">
           <Badge variant="outline">
             {granted === 0
-              ? "View only"
-              : `${granted} permission${granted === 1 ? "" : "s"}`}
+              ? t("viewOnly")
+              : t("permissionCount", { count: granted })}
           </Badge>
           {member.roleScoped && (
             <SimpleTooltip
-              content={`Their ${member.roleName ?? "assigned"} role only reaches part of this team`}
+              content={
+                member.roleName
+                  ? t("list.limitedTip", { role: member.roleName })
+                  : t("list.limitedTipNoRole")
+              }
             >
               <Badge variant="outline" className="gap-1">
                 <FolderTree className="size-3" />
-                Limited access
+                {t("list.limitedAccess")}
               </Badge>
             </SimpleTooltip>
           )}
@@ -313,7 +322,7 @@ function MemberTableRow({
           <Button variant="ghost" size="icon-sm" asChild>
             <Link
               href={`/settings/members/${member.userId}`}
-              aria-label={`Manage @${member.username}`}
+              aria-label={t("list.manage", { username: member.username })}
             >
               <ChevronRight className="size-4" />
             </Link>
@@ -335,6 +344,7 @@ function MemberCard({
   canManage: boolean;
   loading?: boolean;
 }) {
+  const t = useTranslations("members");
   const isFounder = member.isPrimaryOwner;
   const granted = member.capabilities.filter((c) => c !== "view").length;
 
@@ -357,28 +367,28 @@ function MemberCard({
               <span className="truncate">@{member.username}</span>
             </Bone>
             {isFounder && (
-              <SimpleTooltip content="Primary owner - created this team; can't be removed or demoted">
+              <SimpleTooltip content={t("list.primaryOwnerTip")}>
                 <span className="shrink-0 leading-none">
                   <Crown
                     className="size-3.5 text-amber-500"
-                    aria-label="Primary owner"
+                    aria-label={t("primaryOwner")}
                   />
                 </span>
               </SimpleTooltip>
             )}
             {member.isInstanceAdmin && (
-              <SimpleTooltip content="Instance admin - platform-wide administrator">
+              <SimpleTooltip content={t("list.instanceAdminTip")}>
                 <span className="shrink-0 leading-none">
                   <ShieldCheck
                     className="size-3.5 text-sky-500"
-                    aria-label="Instance admin"
+                    aria-label={t("instanceAdmin")}
                   />
                 </span>
               </SimpleTooltip>
             )}
             {isSelf && (
               <span className="ml-0.5 shrink-0 text-xs text-muted-foreground">
-                (you)
+                {t("you")}
               </span>
             )}
           </p>
@@ -397,23 +407,27 @@ function MemberCard({
           {isFounder ? (
             <Badge className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Crown className="size-3" />
-              Primary owner
+              {t("primaryOwner")}
             </Badge>
           ) : (
-            <Badge variant="outline">{member.roleName ?? "Custom"}</Badge>
+            <Badge variant="outline">{member.roleName ?? t("custom")}</Badge>
           )}
           <Badge variant="outline">
             {granted === 0
-              ? "View only"
-              : `${granted} permission${granted === 1 ? "" : "s"}`}
+              ? t("viewOnly")
+              : t("permissionCount", { count: granted })}
           </Badge>
           {member.roleScoped && (
             <SimpleTooltip
-              content={`Their ${member.roleName ?? "assigned"} role only reaches part of this team`}
+              content={
+                member.roleName
+                  ? t("list.limitedTip", { role: member.roleName })
+                  : t("list.limitedTipNoRole")
+              }
             >
               <Badge variant="outline" className="gap-1">
                 <FolderTree className="size-3" />
-                Limited access
+                {t("list.limitedAccess")}
               </Badge>
             </SimpleTooltip>
           )}
@@ -433,7 +447,7 @@ function MemberCard({
     <Link
       href={`/settings/members/${member.userId}`}
       className="group block h-full rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      aria-label={`Manage @${member.username}`}
+      aria-label={t("list.manage", { username: member.username })}
     >
       {inner}
     </Link>
@@ -441,17 +455,16 @@ function MemberCard({
 }
 
 function TokenCountBadge({ member }: { member: MemberDTO }) {
+  const t = useTranslations("members.list");
   if (member.tokenCount === 0) return null;
-  const tokens = `${member.tokenCount} token${member.tokenCount === 1 ? "" : "s"}`;
-  const agents = member.agentCount
-    ? ` · ${member.agentCount} agent${member.agentCount === 1 ? "" : "s"}`
-    : "";
   return (
-    <SimpleTooltip content="Personal API tokens of theirs that can act in this team. Remove the member, or take away their API tokens or AI agents permission, to cut them off.">
+    <SimpleTooltip content={t("tokensTip")}>
       <Badge variant="outline" className="gap-1">
         <KeyRound className="size-3" />
-        {tokens}
-        {agents}
+        {t("tokens", {
+          tokens: member.tokenCount,
+          agents: member.agentCount,
+        })}
       </Badge>
     </SimpleTooltip>
   );

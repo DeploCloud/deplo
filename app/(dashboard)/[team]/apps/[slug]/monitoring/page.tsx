@@ -26,6 +26,7 @@ export default async function AppMonitoringPage(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
   const t = await getTranslations("app");
+  const tp = await getTranslations("permissions.caps");
 
   if (!(await hasAppCapability(project.id, "view_metrics"))) {
     return (
@@ -33,7 +34,9 @@ export default async function AppMonitoringPage(
         graphic={<AppMonitoringLockedArt />}
         title={t("pages.monitoring.lockedTitle")}
         docs="roles.floorCeiling"
-        description={t("pages.monitoring.lockedDescription")}
+        description={t("pages.monitoring.lockedDescription", {
+          permission: tp("view_metrics.label"),
+        })}
       />
     );
   }

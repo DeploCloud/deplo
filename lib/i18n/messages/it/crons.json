@@ -20,7 +20,7 @@
   },
   "page": {
     "lockedTitle": "Non puoi gestire i cron job",
-    "lockedDescription": "Chiedi a un amministratore il permesso \"Manage cron jobs\" su questa App."
+    "lockedDescription": "Chiedi a un amministratore il permesso \"{permission}\" su questa App."
   },
   "list": {
     "description": "Ogni job esegue un comando dentro questo container, con la sua pianificazione e il suo fuso orario.",
