@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { getDatabase } from "@/lib/data/databases/rows";
 import { hasCapability } from "@/lib/membership";
@@ -7,7 +8,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { CronJobsList } from "@/components/crons/cron-jobs-list";
 import { DbCronLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Cron jobs" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("cronJobs") };
+}
 
 export default async function DatabaseCronJobsPage(
   props: PageProps<"/[team]/storage/databases/[id]/cron-jobs">,
@@ -21,12 +25,13 @@ export default async function DatabaseCronJobsPage(
     hasCapability("open_database_console"),
   ]);
   if (!canCron || !canConsole) {
+    const t = await getTranslations("databases.pages.cronJobs");
     return (
       <EmptyState
         graphic={<DbCronLockedArt />}
-        title="You cannot manage cron jobs here"
+        title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={`A cron job runs commands inside the database container, so it needs both "Manage cron jobs" and "Open a database's console". Ask a team admin.`}
+        description={t("lockedDescription")}
       />
     );
   }

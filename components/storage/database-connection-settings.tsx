@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { KeyRound, Eye } from "lucide-react";
 import {
   Card,
@@ -55,27 +56,26 @@ function ExposureCard({
   canExposePorts: boolean;
   canConfigure: boolean;
 }) {
+  const t = useTranslations("databases.connectionSettings");
+  const te = useTranslations("databases.exposure");
   const exposure = useDatabaseExposure(db);
 
   return (
     <Card id="db-exposure">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Network
+          {t("network")}
           <ChangedDot show={exposure.dirty} />
         </CardTitle>
-        <CardDescription>
-          Publish the database on a host port. Any save re-applies the
-          database&apos;s current settings.
-        </CardDescription>
+        <CardDescription>{t("networkDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-3 rounded-xl border border-border p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium">Expose publicly</p>
+              <p className="text-sm font-medium">{te("exposePublicly")}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Publish the port to the internet. Keep off unless required.
+                {te("exposeHint")}
               </p>
             </div>
             <ExposureSwitch
@@ -100,6 +100,7 @@ function ExposureCard({
 }
 
 function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
+  const t = useTranslations("databases.connectionSettings");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [custom, setCustom] = React.useState("");
@@ -116,7 +117,7 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
       if (res.ok && res.data) {
         setNewConn(res.data);
         setCustom("");
-        toast.success("Password rotated");
+        toast.success(t("rotated"));
         router.refresh();
       } else if (!res.ok) toast.error(res.error);
     });
@@ -127,26 +128,20 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <KeyRound className="size-4 text-muted-foreground" />
-          Rotate password
+          {t("rotate")}
         </CardTitle>
-        <CardDescription>
-          Generate a new engine password (or set your own) and re-issue the
-          connection string. The database must be running.
-        </CardDescription>
+        <CardDescription>{t("rotateDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-1.5">
-          <FieldLabel
-            info="Leave empty to auto-generate a strong password. No quotes, spaces, or URL characters."
-            docs="databases.password"
-          >
-            New password (optional)
+          <FieldLabel info={t("newPasswordInfo")} docs="databases.password">
+            {t("newPassword")}
           </FieldLabel>
           <Input
             type="text"
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
-            placeholder="Leave empty to auto-generate"
+            placeholder={t("newPasswordPlaceholder")}
             disabled={!running || pending}
           />
         </div>
@@ -154,7 +149,7 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
           <div className="space-y-1.5">
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Eye className="size-3.5" />
-              New connection string - shown once, copy it now.
+              {t("newConnection")}
             </p>
             <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-1.5">
               <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap">
@@ -171,7 +166,7 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
           disabled={!running || pending}
           variant="outline"
         >
-          {pending ? "Rotating" : "Rotate password"}
+          {pending ? t("rotating") : t("rotate")}
         </Button>
       </CardFooter>
     </Card>

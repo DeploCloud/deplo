@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Boxes,
   MoreHorizontal,
@@ -78,13 +79,14 @@ export function DatabaseCard({
   pollMs?: number;
   canReveal?: boolean;
 }) {
+  const to = useTranslations("overview.appCard");
   // `inert`, not pointer-events-none, which the actions cluster opted back out of - Delete worked.
   if (db.migrationRunId)
     return (
       <div
         inert
         aria-busy
-        title="This is still being brought over by a migration"
+        title={to("migrating")}
         className="pointer-events-none animate-pulse opacity-70 select-none"
       >
         <DatabaseLiveStatusProvider
@@ -159,12 +161,14 @@ export function DatabaseCard({
 }
 
 function useDatabaseRename(db: DatabaseDTO) {
-  return useInlineRename(db.id, db.name, RENAME_DATABASE, "Database renamed");
+  const t = useTranslations("databases.card");
+  return useInlineRename(db.id, db.name, RENAME_DATABASE, t("renamed"));
 }
 
 function DatabaseTitle({ rename }: { rename: InlineRename }) {
+  const t = useTranslations("databases.card");
   return rename.editing ? (
-    <RenameInput rename={rename} label="Database name" />
+    <RenameInput rename={rename} label={t("nameLabel")} />
   ) : (
     <p className="truncate font-medium">{rename.name}</p>
   );
@@ -286,17 +290,18 @@ function DatabaseCardList({
 }
 
 function Reach({ db }: { db: DatabaseDTO }) {
+  const t = useTranslations("databases.card");
   if (!db.exposedPublicly)
     return (
       <>
         <Lock className="size-3.5 shrink-0" />
-        <span className="shrink-0">Internal</span>
+        <span className="shrink-0">{t("internal")}</span>
       </>
     );
   return (
     <span className="flex shrink-0 items-center gap-1.5 text-warning">
       <Globe className="size-3.5 shrink-0" />
-      {db.exposedPort ? `Public · ${db.exposedPort}` : "Public"}
+      {db.exposedPort ? t("publicPort", { port: db.exposedPort }) : t("public")}
     </span>
   );
 }
@@ -344,6 +349,10 @@ function CardActions({
   canMove: boolean;
   onRename: () => void;
 }) {
+  const t = useTranslations("databases.card");
+  const ta = useTranslations("databases.actions");
+  const tc = useTranslations("databases.controls");
+  const te = useTranslations("databases.environment");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -361,7 +370,7 @@ function CardActions({
       );
       if (!res.ok) toast.error(res.error);
       else {
-        toast.success(running ? "Database stopped" : "Database started");
+        toast.success(running ? tc("stopped") : tc("started"));
         router.refresh();
       }
     });
@@ -400,7 +409,7 @@ function CardActions({
       if (!res.ok) toast.error(res.error);
       else {
         toast.success(
-          environmentId ? "Moved to environment" : "Moved out of environment",
+          environmentId ? t("movedToEnvironment") : t("movedOutOfEnvironment"),
         );
         router.refresh();
       }
@@ -429,20 +438,20 @@ function CardActions({
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Database menu">
+            <Button variant="ghost" size="icon-sm" aria-label={t("menu")}>
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
             <DropdownMenuItem onSelect={onRename} disabled={!canConfigure}>
               <Pencil className="size-4" />
-              Rename
+              {ta("rename")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href={href}>
                 <ArrowUpRight className="size-4" />
-                Open
+                {ta("open")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={toggleRunning} disabled={pending}>
@@ -451,26 +460,28 @@ function CardActions({
               ) : (
                 <Play className="size-4" />
               )}
-              {running ? "Stop" : "Start"}
+              {running ? ta("stop") : ta("start")}
             </DropdownMenuItem>
             {environments.length > 0 && (
               <MenuSubTooltip
                 Sub={DropdownMenuSub}
                 SubTrigger={DropdownMenuSubTrigger}
                 SubContent={DropdownMenuSubContent}
-                content="Apps reach a database by name only from the same environment, on the same server"
+                content={t("moveToEnvironmentTip")}
                 subContentClassName="max-h-72 overflow-y-auto"
                 trigger={
                   <>
                     <Boxes className="size-4" />
-                    Move to environment
+                    {t("moveToEnvironment")}
                   </>
                 }
               >
                 {environments.map((e) => (
                   <SimpleTooltip
                     key={e.id}
-                    content={`Move to ${e.projectName} / ${e.name}`}
+                    content={t("moveTo", {
+                      name: `${e.projectName} / ${e.name}`,
+                    })}
                     side="left"
                   >
                     <DropdownMenuItem
@@ -486,15 +497,12 @@ function CardActions({
                 {db.environmentId && (
                   <>
                     <DropdownMenuSeparator />
-                    <SimpleTooltip
-                      content="Move to the team's top level, out of any environment"
-                      side="left"
-                    >
+                    <SimpleTooltip content={t("topLevelTip")} side="left">
                       <DropdownMenuItem
                         onSelect={() => moveToEnvironment(null)}
                         disabled={!canConfigure || pending}
                       >
-                        No environment
+                        {te("none")}
                       </DropdownMenuItem>
                     </SimpleTooltip>
                   </>
@@ -507,14 +515,14 @@ function CardActions({
               disabled={!canMove}
             >
               <ArrowLeftRight className="size-4" />
-              Transfer to another team
+              {ta("transfer")}
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
               onSelect={() => setConfirmOpen(true)}
             >
               <Trash2 className="size-4" />
-              Delete
+              {ta("delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -547,6 +555,7 @@ function CardActions({
 
 /** One database card while Storage loads, on the card's own frame. */
 export function DatabaseCardSkeleton() {
+  const t = useTranslations("databases.card");
   return (
     <Card className="group relative flex flex-col gap-4 p-5">
       <div className="pointer-events-none relative z-[1] flex flex-1 flex-col gap-4">
@@ -572,7 +581,7 @@ export function DatabaseCardSkeleton() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Database menu"
+                aria-label={t("menu")}
                 disabled
               >
                 <MoreHorizontal className="size-4" />
@@ -598,7 +607,7 @@ export function DatabaseCardSkeleton() {
             <span className="shrink-0 text-muted-foreground/40">·</span>
             <Lock className="size-3.5 shrink-0" />
             <span className="shrink-0">
-              <Bone>Internal</Bone>
+              <Bone>{t("internal")}</Bone>
             </span>
           </div>
         </div>

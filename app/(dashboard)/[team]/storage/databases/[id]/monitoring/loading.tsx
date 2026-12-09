@@ -1,4 +1,5 @@
 import { Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
@@ -6,13 +7,16 @@ import { ContainerMonitoringSkeleton } from "@/components/monitoring/container-m
 import { HostChip } from "@/components/monitoring/host-chip";
 
 export default function Loading() {
+  const t = useTranslations("databases.pages");
+  const tn = useTranslations("shell.nav.label");
+  const ts = useTranslations("app.shortcuts");
   return (
     <div className="space-y-5" aria-busy>
       <PageHeader
         level="section"
         docs="monitoring.overview"
-        title="Monitoring"
-        description="Real-time CPU, memory, disk and network for this database."
+        title={tn("monitoring")}
+        description={t("monitoringDescription")}
         actions={
           <div className="flex items-center gap-2">
             <Bone box>
@@ -22,7 +26,7 @@ export default function Loading() {
               variant="ghost"
               size="icon-sm"
               disabled
-              aria-label="Resource limits"
+              aria-label={ts("resources")}
             >
               <Settings className="size-4" />
             </Button>

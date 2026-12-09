@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { getDatabaseMetricsHistory } from "@/lib/data/container-metrics";
 import { listServers } from "@/lib/data/servers/roster";
@@ -9,7 +10,10 @@ import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { ContainerMonitoringDashboard } from "@/components/monitoring/container-monitoring-dashboard";
 import { HostChip } from "@/components/monitoring/host-chip";
 
-export const metadata = { title: "Monitoring" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("monitoring") };
+}
 
 export default async function DatabaseMonitoringPage(
   props: PageProps<"/[team]/storage/databases/[id]/monitoring">,
@@ -24,14 +28,17 @@ export default async function DatabaseMonitoringPage(
     isInstanceAdmin(),
   ]);
   const host = servers.find((s) => s.id === db.serverId);
+  const t = await getTranslations("databases.pages");
+  const tn = await getTranslations("shell.nav.label");
+  const ts = await getTranslations("app.shortcuts");
 
   return (
     <div className="space-y-5">
       <PageHeader
         level="section"
         docs="monitoring.overview"
-        title="Monitoring"
-        description="Real-time CPU, memory, disk and network for this database."
+        title={tn("monitoring")}
+        description={t("monitoringDescription")}
         actions={
           <div className="flex items-center gap-2">
             {host && (
@@ -43,7 +50,7 @@ export default async function DatabaseMonitoringPage(
             )}
             <SettingsShortcut
               href={`/storage/databases/${db.id}/settings/resources`}
-              label="Resource limits"
+              label={ts("resources")}
             />
           </div>
         }

@@ -1,11 +1,15 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { logoSrc } from "@/lib/apps/logo-src";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { PageHeader } from "@/components/shared/page-header";
 import { ScopedActivity } from "@/components/activity/scoped-activity";
 
-export const metadata = { title: "Activity" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("activity") };
+}
 
 export default async function DatabaseActivityPage(
   props: PageProps<"/[team]/storage/databases/[id]/activity">,
@@ -13,20 +17,23 @@ export default async function DatabaseActivityPage(
   const { id } = await props.params;
   const db = await getDatabase(id);
   if (!db) notFound();
+  const t = await getTranslations("databases.pages");
+  const tn = await getTranslations("shell.nav.label");
+  const ta = await getTranslations("app.pages.activity");
 
   return (
     <div className="space-y-5">
       <PageHeader
         level="section"
-        title="Activity"
+        title={tn("activity")}
         docs="team.activity"
-        description="Everything that happened to this database, newest first."
+        description={t("activityDescription")}
       />
       <ScopedActivity
         scope={{ kind: "resource", resourceId: db.id }}
         base={`/storage/databases/${id}/activity`}
         searchParams={await props.searchParams}
-        emptyDescription="Every change made here shows up in this list."
+        emptyDescription={ta("emptyDescription")}
         databaseLinks={{
           [db.id]: {
             name: db.name,

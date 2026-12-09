@@ -1,0 +1,341 @@
+{
+  "actions": {
+    "start": "Iniciar",
+    "stop": "Detener",
+    "restart": "Reiniciar",
+    "rename": "Cambiar nombre",
+    "open": "Abrir",
+    "delete": "Eliminar",
+    "redeploy": "Volver a hacer deploy",
+    "transfer": "Transferir a otro equipo",
+    "generate": "Generar",
+    "finding": "Buscando"
+  },
+  "storage": {
+    "description": "Bases de datos gestionadas, destinos de las copias y copias de seguridad programadas.",
+    "lockedDescription": "Bases de datos, destinos de las copias y copias de seguridad.",
+    "outsideDescription": "Tu rol solo llega a una parte de este equipo. Las bases de datos y los destinos pertenecen al equipo entero.",
+    "tabs": {
+      "databases": "Bases de datos",
+      "destinations": "Destinos",
+      "backups": "Copias de seguridad"
+    },
+    "askAdmin": "Pide a un administrador de la instancia que añada un servidor",
+    "askAdminNamed": "Pide a un administrador de la instancia que añada un servidor: {names}",
+    "empty": {
+      "databasesTitle": "Aún no hay bases de datos",
+      "databasesNoServer": "{brand} ejecuta las bases de datos en un servidor, y este equipo todavía no tiene ninguno. {hint}.",
+      "databasesCreate": "Crea una base de datos gestionada para conectarla a tus Apps.",
+      "databasesNoPermission": "No tienes permiso para crear bases de datos. Pide a un administrador del equipo el permiso “Create databases”.",
+      "destinationsTitle": "No hay destinos de copias",
+      "destinationsCreate": "Elige un servidor donde guardar las copias de seguridad, o conecta un bucket S3.",
+      "destinationsNoPermission": "No tienes permiso para añadir destinos de copias. Pide a un administrador del equipo el permiso “Manage backup destinations”.",
+      "backupsTitle": "No hay copias programadas",
+      "backupsCreate": "Programa copias de seguridad automáticas de tus bases de datos y tus Apps.",
+      "backupsNoPermission": "No tienes permiso para programar copias de seguridad. Pide a un administrador del equipo el permiso “Manage backups”."
+    }
+  },
+  "layout": {
+    "fallbackTitle": "Base de datos"
+  },
+  "pages": {
+    "activityDescription": "Todo lo que le ha pasado a esta base de datos, lo más reciente primero.",
+    "monitoringDescription": "CPU, memoria, disco y red de esta base de datos en tiempo real.",
+    "console": {
+      "lockedTitle": "Sin acceso a la consola",
+      "lockedDescription": "No tienes permiso para abrir una consola en esta base de datos. Pide a un administrador del equipo el permiso “Open a database console”."
+    },
+    "cronJobs": {
+      "lockedTitle": "No puedes gestionar cron jobs aquí",
+      "lockedDescription": "Un cron job ejecuta comandos dentro de la base de datos, así que necesita \"Manage cron jobs\" y \"Open a database's console\". Pide ayuda a un administrador del equipo."
+    },
+    "advancedInfo": "Activa las funciones avanzadas, cambia la imagen o el comando del motor, reconstruye la base de datos desde cero o elimínala.",
+    "consoleFeature": "Abre una terminal en la base de datos y ejecuta <mono>psql</mono>, <mono>redis-cli</mono> o cualquier otro cliente. Sin SSH.",
+    "connectionInfo": "Acceso público y rotación de la contraseña.",
+    "resourcesInfo": "Limita cuánta RAM, CPU, disco y procesos puede usar esta base de datos. Se aplica en el próximo deploy.",
+    "mysqlMemory": "{engine} suele necesitar al menos <strong>512 MB</strong> de memoria - un límite menor puede meter a InnoDB en un bucle de reinicios."
+  },
+  "create": {
+    "button": "Nueva base de datos",
+    "noPermission": "No tienes permiso para crear bases de datos",
+    "addServerFirst": "Primero añade un servidor",
+    "tooltip": "Crear una base de datos gestionada",
+    "title": "Crear base de datos",
+    "description": "Una base de datos que {brand} gestiona por ti, en tu servidor.",
+    "selectServer": "Selecciona un servidor",
+    "environmentInfo": "Las Apps llegan a esta base de datos por nombre solo desde el mismo Environment y el mismo servidor: una red no abarca varias máquinas.",
+    "submit": "Crear base de datos",
+    "creating": "Creando {engine}",
+    "provisioning": "La base de datos {name} se está preparando"
+  },
+  "fields": {
+    "name": "Nombre",
+    "namePlaceholder": "my-database",
+    "engine": "Motor",
+    "enginePlaceholder": "Selecciona un motor",
+    "searchEngines": "Buscar motores",
+    "noEngine": "No se encontró ningún motor",
+    "version": "Versión",
+    "versionInfo": "Sirve cualquier versión publicada: las sugerencias aparecen mientras escribes. Elige la versión para la que está hecha tu App.",
+    "customCredentials": "Credenciales propias",
+    "generatedCredentials": "Credenciales generadas",
+    "publicOnPort": "Pública en el puerto {port}",
+    "public": "Pública",
+    "private": "Privada",
+    "credentials": "Credenciales",
+    "credentialsInfo": "Opcionales. Déjalas vacías para usar las generadas. El usuario y el nombre de la base de datos se fijan una vez, al crearla; la contraseña se puede rotar después.",
+    "username": "Usuario",
+    "databaseName": "Nombre de la base de datos",
+    "passwordPlaceholder": "generada automáticamente",
+    "server": "Servidor",
+    "hostPortInfo": "El puerto del servidor al que se conectan los clientes. Usa un puerto no privilegiado (1024-65535) libre en el servidor, o haz clic en Generar."
+  },
+  "exposure": {
+    "portProblem": "Elige un puerto entre {min} y {max}, o haz clic en Generar.",
+    "noChangePermission": "No tienes permiso para cambiar esta base de datos",
+    "noPublishPermission": "No tienes permiso para publicar puertos",
+    "hostPort": "Puerto del servidor",
+    "hostPortInfo": "El puerto al que se conectan los clientes. Usa un puerto no privilegiado libre ({min}-{max}), o haz clic en Generar.",
+    "exposePublicly": "Exponer públicamente",
+    "exposeHint": "Publica el puerto en internet. Déjalo apagado si no hace falta."
+  },
+  "card": {
+    "renamed": "Base de datos renombrada",
+    "nameLabel": "Nombre de la base de datos",
+    "internal": "Interna",
+    "public": "Pública",
+    "publicPort": "Pública · {port}",
+    "menu": "Menú de la base de datos",
+    "movedToEnvironment": "Movida al Environment",
+    "movedOutOfEnvironment": "Sacada del Environment",
+    "moveToEnvironment": "Mover a otro Environment",
+    "moveToEnvironmentTip": "Las Apps llegan a una base de datos por nombre solo desde el mismo Environment, en el mismo servidor",
+    "moveTo": "Mover a {name}",
+    "topLevelTip": "Mover al nivel superior del equipo, fuera de cualquier Environment"
+  },
+  "menu": {
+    "label": "Acciones de la base de datos",
+    "renameTip": "Cambiar el nombre de esta base de datos",
+    "settingsTip": "Abrir la configuración de esta base de datos",
+    "deleteTip": "Eliminar para siempre esta base de datos y sus datos"
+  },
+  "header": {
+    "subtitle": "Base de datos {engine} · v{version}"
+  },
+  "controls": {
+    "stopTip": "Detener esta base de datos",
+    "startTip": "Iniciar esta base de datos detenida",
+    "restartTip": "Reiniciar la base de datos (detener e iniciar), sin cambiar la configuración",
+    "stopped": "Base de datos detenida",
+    "started": "Base de datos iniciada",
+    "restarted": "Base de datos reiniciada"
+  },
+  "redeploy": {
+    "done": "Deploy de la base de datos rehecho",
+    "tip": "Vuelve a aplicar la configuración recreando la base de datos - corte breve, el volumen de datos se conserva",
+    "redeploying": "Volviendo a hacer deploy"
+  },
+  "status": {
+    "unreachable": "El servidor de esta base de datos no responde a {brand}, así que la base de datos cuenta como sin conexión. La página Servidores muestra por qué.",
+    "crashing": "Tu base de datos se cae una y otra vez: se inicia, se detiene y vuelve a iniciarse. La pestaña Logs muestra por qué.",
+    "crashingCount": "Tu base de datos se cae una y otra vez: se inicia, se detiene y vuelve a iniciarse. Se ha reiniciado {count, plural, one {# vez} other {# veces}}. La pestaña Logs muestra por qué.",
+    "missing": "Esta base de datos debería estar en ejecución, pero falta en su servidor. Vuelve a hacer deploy para recrearla.",
+    "notRunning": "Esta base de datos debería estar en ejecución, pero no lo está. La pestaña Logs muestra su última salida.",
+    "unhealthy": "La base de datos está en marcha pero no pasa la comprobación de estado - funciona, pero el motor no responde."
+  },
+  "health": {
+    "relabelTitle": "Vuelve a hacer deploy para activar las herramientas en vivo",
+    "relabelBody": "Esta base de datos se creó antes de que existieran el estado en vivo, los logs y la terminal. Haz clic arriba en <strong>Volver a hacer deploy</strong> para activarlos - el volumen de datos se conserva.",
+    "label": "Estado",
+    "healthy": "En buen estado",
+    "noHealthcheck": "Sin comprobación de estado",
+    "up": "En marcha desde hace {time}",
+    "noRestarts": "Sin reinicios",
+    "restarted": "{count, plural, one {Reiniciada # vez} other {Reiniciada # veces}}"
+  },
+  "stats": {
+    "data": "Datos",
+    "onDisk": "en disco",
+    "neverRun": "Nunca ejecutada",
+    "notBackedUp": "Sin copia de seguridad",
+    "schedules": "{count, plural, one {# programación} other {# programaciones}}",
+    "noSchedule": "Sin programación"
+  },
+  "connection": {
+    "settings": "Configuración de conexión",
+    "internalIn": "Las Apps de {environment} en {server} llegan a ella por nombre. Una red vive en una sola máquina, así que otro servidor nunca llega.",
+    "internalOutside": "Las Apps fuera de cualquier Project en {server} llegan a ella por nombre. Una red vive en una sola máquina, así que otro servidor nunca llega.",
+    "unencrypted": "El tráfico no está cifrado - solo lo protege la contraseña del motor.",
+    "notPublished": "No publicada",
+    "database": "Base de datos",
+    "environmentInfo": "Solo las Apps de aquí, en {server}, llegan a la dirección interna.",
+    "created": "Creada",
+    "skeletonInternalInfo": "Las Apps de la misma red llegan a ella por nombre.",
+    "skeletonEnvironmentInfo": "Solo las Apps de aquí llegan a la dirección interna.",
+    "encryptionWarning": "Aviso de cifrado",
+    "locked": "Conectada a Apps. Desconéctalas para cambiar el Environment."
+  },
+  "connectionString": {
+    "copy": "Copiar la cadena de conexión",
+    "reveal": "Mostrar la cadena de conexión",
+    "hide": "Ocultar la cadena de conexión"
+  },
+  "connectionSettings": {
+    "network": "Red",
+    "networkDescription": "Publica la base de datos en un puerto del servidor. Cada guardado vuelve a aplicar la configuración actual de la base de datos.",
+    "rotated": "Contraseña rotada",
+    "rotate": "Rotar contraseña",
+    "rotateDescription": "Genera una nueva contraseña del motor (o pon la tuya) y vuelve a emitir la cadena de conexión. La base de datos debe estar en ejecución.",
+    "newPasswordInfo": "Déjalo vacío para generar una contraseña segura. Sin comillas, espacios ni caracteres de URL.",
+    "newPassword": "Nueva contraseña (opcional)",
+    "newPasswordPlaceholder": "Déjalo vacío para generarla automáticamente",
+    "newConnection": "Nueva cadena de conexión - solo se muestra una vez, cópiala ahora.",
+    "rotating": "Rotando"
+  },
+  "connectedApps": {
+    "title": "Apps conectadas",
+    "connect": "Conectar App",
+    "none": "Ninguna App recibe todavía de {brand} la cadena de conexión de esta base de datos.",
+    "unreachable": "Inalcanzable",
+    "unlink": "Desvincular",
+    "unlinkNamed": "Desvincular {name}",
+    "unlinked": "{app} ya no sigue a {database}",
+    "unlinkedDescription": "Sus variables conservan su valor actual.",
+    "dialogDescription": "La App recibe la cadena de conexión de <strong>{name}</strong> como variable.",
+    "noAppsTitle": "No hay Apps",
+    "noAppsDescription": "No puedes editar las variables de ninguna App de este equipo.",
+    "connected": "Conectada a {name}"
+  },
+  "linkForm": {
+    "search": "{noun, select, app {Buscar Apps} other {Buscar bases de datos}}",
+    "noMatch": "{noun, select, app {Ninguna App coincide con “{query}”.} other {Ninguna base de datos coincide con “{query}”.}}",
+    "blocked": "{reach, select, otherServer {{name} está en otro servidor.} otherTeam {{name} está en otro equipo.} other {{name} está en otro Environment.}}",
+    "reach": {
+      "internal": "Red privada",
+      "public": "Por dirección pública",
+      "otherEnvironment": "En otro Environment",
+      "otherServer": "En otro servidor",
+      "otherTeam": "En otro equipo"
+    },
+    "variableName": "Nombre de la variable",
+    "variableInfo": "Tu App lee la cadena de conexión de esta variable. Solo en producción.",
+    "connect": "Conectar",
+    "connectedAs": "Conectada como {keys}"
+  },
+  "configFiles": {
+    "problem": {
+      "noName": "Ponle un nombre al archivo.",
+      "relative": "El nombre del archivo es relativo, por ejemplo \"postgresql.conf\".",
+      "fileChars": "El nombre del archivo no puede contener espacios, \":\" ni \"$\".",
+      "absolute": "La ruta en la base de datos debe ser absoluta, como /etc/postgresql.conf.",
+      "pathChars": "La ruta en la base de datos no puede contener espacios, \":\" ni \"$\".",
+      "dataDir": "{dir} contiene los propios datos. Un archivo ahí entra en la copia con ellos y puede impedir que el motor arranque."
+    },
+    "title": "Archivos de configuración",
+    "description": "Archivos que {brand} escribe junto a la base de datos y monta dentro de ella. Al guardar se aplican: la base de datos se <strong>recrea</strong>.",
+    "empty": "No hay archivos de configuración. El motor usa sus valores por defecto.",
+    "fileName": "Nombre del archivo",
+    "fileNameInfo": "El nombre del archivo en la carpeta de archivos de esta base de datos en el servidor.",
+    "mountPath": "Ruta en la base de datos",
+    "mountPathInfo": "Donde el motor lo lee por dentro. Cualquier cosa bajo {dir} se rechaza - son los propios datos.",
+    "content": "Contenido del archivo",
+    "contentInfo": "Lo que {brand} escribe en el archivo.",
+    "add": "Añadir archivo",
+    "confirmTitle": "¿Aplicar los archivos de configuración?",
+    "confirmDescription": "{brand} escribe los archivos y recrea la base de datos.",
+    "confirmConsequence": "La base de datos se reinicia, así que las Apps conectadas pierden la conexión unos segundos.",
+    "confirm": "Guardar y reiniciar"
+  },
+  "image": {
+    "title": "Imagen y comando",
+    "description": "Cambia la imagen del motor o su comando de inicio. Los cambios se aplican al pulsar <strong>Volver a hacer deploy</strong>.",
+    "versionInfo": "Las etiquetas de Docker Hub aparecen mientras escribes. Bajar de versión principal puede dejar un volumen que el nuevo motor no sabe leer.",
+    "versionIgnored": "Hay una imagen personalizada, así que la etiqueta de versión se ignora.",
+    "customImage": "Imagen personalizada",
+    "customImageInfo": "Se ejecuta en lugar de la imagen estándar del motor, p. ej. timescale/timescaledb:2.15-pg16. Déjalo vacío para la imagen estándar.",
+    "customImagePlaceholder": "por defecto: {type} {version}",
+    "customCommand": "Comando personalizado",
+    "customCommandInfo": "Sustituye tal cual el comando de inicio de la base de datos. Déjalo vacío para usar el de la imagen.",
+    "customCommandPlaceholder": "el de la imagen",
+    "redisWarning": "Este comando sustituye al de Redis por defecto, que define <code>--requirepass</code>. Sin él, la base de datos no tiene contraseña y la cadena de conexión guardada y las copias dejarán de autenticarse. Añade <code>{flag}</code> salvo que configures la autenticación de otra forma."
+  },
+  "general": {
+    "nameRequired": "La base de datos necesita un nombre",
+    "logoInfo": "Se muestra para esta base de datos en el panel. Por defecto es el logo de {engine} - sube una imagen para usar la tuya",
+    "formats": "PNG, JPEG, WebP, GIF, SVG o ICO · hasta {size}. Quítalo para volver al logo de <engine></engine>.",
+    "name": "Nombre de la base de datos",
+    "nameHint": "Una etiqueta para el panel. La cadena de conexión sigue apuntando a <host></host> - renombrarla nunca reinicia la base de datos ni cambia cómo llegan a ella las Apps."
+  },
+  "danger": {
+    "description": "Cada acción de aquí te pide primero escribir el nombre de la base de datos.",
+    "transferDescription": "Pasa esta base de datos a otro equipo. Conserva sus datos; este equipo pierde el acceso.",
+    "rebuildTitle": "Reconstruir base de datos",
+    "rebuildDescription": "Borra el volumen de datos y prepara una base de datos nueva y vacía. Motor, versión y credenciales se mantienen, así que la cadena de conexión sigue funcionando.",
+    "rebuild": "Reconstruir",
+    "rebuildConfirmTitle": "¿Reconstruir {name}?",
+    "rebuildConfirmBody": "La base de datos y su volumen de datos se destruyen, y luego se prepara una <strong>base de datos nueva y vacía</strong> con la misma configuración.",
+    "rebuildConsequence": "Se borran todos los datos. Restaura una copia después para recuperarlos.",
+    "rebuilt": "Base de datos reconstruida desde cero",
+    "deleteDescription": "Destruye para siempre esta base de datos y todos sus datos, incluidas las copias programadas que tenga."
+  },
+  "delete": {
+    "title": "¿Eliminar la base de datos?",
+    "description": "{name} se detiene, y todos sus datos y cada copia que ha guardado se destruyen para siempre.",
+    "consequence": "{apps} también {count, plural, one {pierde su} other {pierden su}} conexión con ella.",
+    "confirm": "Eliminar base de datos",
+    "deleted": "Base de datos eliminada",
+    "forceLabel": "Eliminarla de {brand} de todos modos",
+    "forceDescription": "La base de datos desaparece ya de {brand}, y {brand} sigue intentando quitarla del servidor junto con su volumen de datos.",
+    "forceConfirm": "Eliminar de todos modos",
+    "forceDeleted": "Quitada de {brand}, el servidor se limpiará después"
+  },
+  "disconnect": {
+    "title": "Primero desconecta las Apps",
+    "description": "<strong>{name}</strong> está conectada a {apps}. Su Environment puede cambiar cuando no quede ninguna App conectada.",
+    "consequence": "{count, plural, one {Esa App deja de seguir a {name}. Sus variables conservan el valor de hoy, que deja de funcionar tras el cambio.} other {Esas Apps dejan de seguir a {name}. Sus variables conservan el valor de hoy, que deja de funcionar tras el cambio.}}",
+    "confirm": "Desconectar todas las Apps",
+    "success": "Apps desconectadas. Ya puedes cambiar el Environment."
+  },
+  "transfer": {
+    "title": "¿Transferir {name} a otro equipo?",
+    "description": "Sus datos y su cadena de conexión van con ella. <strong>Solo el nuevo equipo puede devolverla.</strong>",
+    "stopsReaching": "{names} de este equipo dejarán de llegar a ella.",
+    "confirm": "Transferir base de datos",
+    "success": "Base de datos transferida",
+    "loadFailed": "No se pudieron cargar los equipos que pueden recibir esta base de datos. Cierra esto y vuelve a intentarlo.",
+    "noTargets": "No perteneces a otro equipo que pueda recibir esta base de datos. Allí también necesitas permiso para mover bases de datos.",
+    "destinationInfo": "Solo los equipos a los que perteneces, y donde puedes mover bases de datos, pueden recibir una.",
+    "blocked": "{team} no puede usar el servidor de esta base de datos ({server}). Un administrador de la instancia da acceso a un servidor en Configuración → Servidores.",
+    "nameTaken": "{team} ya tiene una base de datos llamada {name}. Cambia el nombre de una de ellas primero.",
+    "leaves": "Sale del Environment {environment} y llega al nivel superior de {team}.",
+    "restarts": "Se reinicia un momento en la red de {team}; sus datos se quedan en {server}.",
+    "staysStopped": "Sigue detenida, en {server}, con sus datos."
+  },
+  "environment": {
+    "none": "Sin Environment",
+    "search": "Buscar Environments",
+    "noMatch": "Ningún Environment coincide",
+    "empty": "Aún no hay Environments"
+  },
+  "grid": {
+    "search": "Buscar bases de datos",
+    "status": "Estado",
+    "noMatchTitle": "Ninguna base de datos coincide",
+    "noMatchDescription": "Ninguna base de datos coincide con la búsqueda y los filtros actuales.",
+    "dragToReorder": "Arrastra para reordenar",
+    "started": "{count, plural, one {# base de datos iniciada} other {# bases de datos iniciadas}}",
+    "stopped": "{count, plural, one {# base de datos detenida} other {# bases de datos detenidas}}",
+    "restarted": "{count, plural, one {# base de datos reiniciada} other {# bases de datos reiniciadas}}",
+    "deleted": "{count, plural, one {# base de datos eliminada} other {# bases de datos eliminadas}}",
+    "deleteTitle": "¿Eliminar {count, plural, one {# base de datos} other {# bases de datos}}?",
+    "deleteDescription": "{count, plural, one {Esta base de datos se detiene} other {Estas bases de datos se detienen}}, y todos sus datos y cada copia guardada se destruyen para siempre.",
+    "deleteConfirm": "{count, plural, one {Eliminar base de datos} other {Eliminar bases de datos}}"
+  },
+  "console": {
+    "notRunningTitle": "La base de datos no está en ejecución",
+    "notRunningDescription": "Inicia la base de datos y vuelve para abrir una consola en ella."
+  },
+  "logs": {
+    "noContainer": "No hay nada en el servidor de lo que leer logs. Vuelve a hacer deploy de la base de datos para recrearla."
+  }
+}

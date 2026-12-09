@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { StatusBadge, StatusDot } from "@/components/shared/status-badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useLiveDatabaseStatus } from "@/components/storage/database-live-status";
@@ -18,6 +19,7 @@ function useDisplayStatus(
   id: string,
   pollMs?: number,
 ): { status: DatabaseDisplayStatus; detail: string | null } {
+  const t = useTranslations("databases.status");
   const status = useLiveDatabaseStatus(fallback);
   const runtime = useDatabaseRuntime(id, {
     enabled: !!id && status === "running",
@@ -25,28 +27,30 @@ function useDisplayStatus(
   });
   return {
     status: databaseDisplayStatus(status, runtime),
-    detail: detailFor(runtime),
+    detail: detailFor(runtime, t),
   };
 }
 
-function detailFor(runtime: DatabaseRuntimeView | null): string | null {
-  if (runtime?.unreachable)
-    return "The server this database runs on is not answering Deplo, so the database counts as offline. The Servers page shows why.";
+type StatusWords = ReturnType<typeof useTranslations<"databases.status">>;
+
+function detailFor(
+  runtime: DatabaseRuntimeView | null,
+  t: StatusWords,
+): string | null {
+  if (runtime?.unreachable) return t("unreachable");
   if (!runtime) return null;
   if (runtime.restarting > 0) {
     const restarts = Math.max(
       ...runtime.containers.map((c) => c.restartCount),
       0,
     );
-    const times = restarts > 0 ? ` It has restarted ${restarts} times.` : "";
-    return `Your database keeps crashing: it starts, stops, and starts again.${times} The Logs tab shows why.`;
+    return restarts > 0
+      ? t("crashingCount", { count: restarts })
+      : t("crashing");
   }
-  if (runtime.total === 0)
-    return "This database should be running, but it is missing from its server. Redeploy to recreate it.";
-  if (runtime.running === 0)
-    return "This database is meant to be running, but it is not. The Logs tab shows its last output.";
-  if (runtime.unhealthy > 0)
-    return "The database is up but failing its health check - running, but the engine isn't answering.";
+  if (runtime.total === 0) return t("missing");
+  if (runtime.running === 0) return t("notRunning");
+  if (runtime.unhealthy > 0) return t("unhealthy");
   return null;
 }
 
@@ -60,7 +64,7 @@ export function DatabaseStatusBadge({
   pollMs?: number;
 }) {
   const { status: shown, detail } = useDisplayStatus(status, id, pollMs);
-  const badge = <StatusBadge status={shown} labels={{ running: "Running" }} />;
+  const badge = <StatusBadge status={shown} />;
   return detail ? (
     <SimpleTooltip content={detail}>
       <span className="inline-flex">{badge}</span>

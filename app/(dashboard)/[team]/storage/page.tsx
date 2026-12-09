@@ -1,3 +1,4 @@
+import { getFormatter, getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { listDatabases } from "@/lib/data/databases/rows";
 import { databaseSecurityCounts } from "@/lib/data/security-updates/read";
@@ -32,7 +33,6 @@ import { StorageTabs } from "@/components/storage/storage-tabs";
 import { Badge } from "@/components/ui/badge";
 import { CreateDatabase } from "@/components/storage/create-database";
 import { instanceAdminNames } from "@/lib/data/members/instance-admins";
-import { adminNamesSuffix } from "@/lib/members/admin-names";
 import { DatabasesGrid } from "@/components/storage/databases-grid";
 import { CreateDestination } from "@/components/storage/create-destination";
 import { DestinationsView } from "@/components/storage/destinations-view";
@@ -49,7 +49,10 @@ import {
   NoDestinationsArt,
 } from "@/components/art/data";
 
-export const metadata = { title: "Storage" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("storage") };
+}
 
 export default async function StoragePage(props: PageProps<"/[team]/storage">) {
   const { new: newParam } = await props.searchParams;
@@ -62,23 +65,27 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     : newKind === "backup"
       ? "backups"
       : "databases";
+  const t = await getTranslations("databases.storage");
+  const tn = await getTranslations("shell.nav.label");
 
-  if (!(await reachesWholeTeam()))
+  if (!(await reachesWholeTeam())) {
+    const to = await getTranslations("shared.outsideAccess");
     return (
       <div className="space-y-6">
         <PageHeader
           docs="databases.overview"
-          title="Storage"
-          description="Databases, backup destinations and backups."
+          title={tn("storage")}
+          description={t("lockedDescription")}
         />
         <EmptyState
           graphic={<StorageLockedArt />}
-          title="Outside your access"
+          title={to("title")}
           docs="roles.floorCeiling"
-          description="Your role reaches part of this team. Databases and destinations belong to the whole of it."
+          description={t("outsideDescription")}
         />
       </div>
     );
+  }
 
   await ensureDefaultDestination();
 
@@ -123,9 +130,17 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
   const dbServers = (await listServerChoices())
     .filter((c) => provisioned.has(c.id))
     .map((c) => ({ id: c.id, name: c.name, isDeploHost: c.isDeploHost }));
+  const admins =
+    mayUseCustomPath || dbServers.length > 0 ? [] : await instanceAdminNames();
+  const format = await getFormatter();
+  const tc = await getTranslations("databases.create");
   const noServerHint = mayUseCustomPath
-    ? "Add a server first"
-    : `Ask an instance admin to add a server${adminNamesSuffix(dbServers.length === 0 ? await instanceAdminNames() : [])}`;
+    ? tc("addServerFirst")
+    : admins.length > 0
+      ? t("askAdminNamed", {
+          names: format.list(admins.slice(0, 3), { type: "disjunction" }),
+        })
+      : t("askAdmin");
   const dbEnvironments = (await listAllEnvironmentsForTeam()).map((e) => ({
     id: e.id,
     name: e.name,
@@ -169,26 +184,26 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     <div className="space-y-3">
       <PageHeader
         docs="databases.overview"
-        title="Storage"
-        description="Managed databases, backup destinations and scheduled backups."
+        title={tn("storage")}
+        description={t("description")}
       />
 
       <StorageTabs defaultTab={initialTab}>
         <UnderlineTabsList>
           <UnderlineTabsTrigger value="databases">
-            Databases
+            {t("tabs.databases")}
             <Badge variant="muted" className="ml-2">
               {databases.length}
             </Badge>
           </UnderlineTabsTrigger>
           <UnderlineTabsTrigger value="destinations">
-            Destinations
+            {t("tabs.destinations")}
             <Badge variant="muted" className="ml-2">
               {destinations.length}
             </Badge>
           </UnderlineTabsTrigger>
           <UnderlineTabsTrigger value="backups">
-            Backups
+            {t("tabs.backups")}
             <Badge variant="muted" className="ml-2">
               {backups.length}
             </Badge>
@@ -202,14 +217,14 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
               emptyState={
                 <EmptyState
                   graphic={<NoDatabasesArt />}
-                  title="No databases yet"
+                  title={t("empty.databasesTitle")}
                   docs="databases.overview"
                   description={
                     canCreateDatabase && dbServers.length === 0
-                      ? `Deplo runs databases on a server, and this team has none yet. ${noServerHint}.`
+                      ? t("empty.databasesNoServer", { hint: noServerHint })
                       : canCreateDatabase
-                        ? "Create a managed database to connect to your apps."
-                        : "You don't have permission to create databases. Ask a team admin for the “Create databases” permission."
+                        ? t("empty.databasesCreate")
+                        : t("empty.databasesNoPermission")
                   }
                   action={
                     canCreateDatabase ? (
@@ -263,12 +278,12 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
               emptyState={
                 <EmptyState
                   graphic={<NoDestinationsArt />}
-                  title="No backup destinations"
+                  title={t("empty.destinationsTitle")}
                   docs="backups.destinations"
                   description={
                     canManageDestinations
-                      ? "Pick a server to keep backups on, or connect an S3 bucket."
-                      : "You don't have permission to add backup destinations. Ask a team admin for the “Manage backup destinations” permission."
+                      ? t("empty.destinationsCreate")
+                      : t("empty.destinationsNoPermission")
                   }
                   action={
                     canManageDestinations ? (
@@ -310,12 +325,12 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
           {backups.length === 0 ? (
             <EmptyState
               graphic={<NoBackupsScheduledArt />}
-              title="No backups scheduled"
+              title={t("empty.backupsTitle")}
               docs="backups.schedule"
               description={
                 canManageBackups
-                  ? "Schedule automatic backups of your databases and apps."
-                  : "You don't have permission to schedule backups. Ask a team admin for the “Manage backups” permission."
+                  ? t("empty.backupsCreate")
+                  : t("empty.backupsNoPermission")
               }
               action={
                 canManageBackups ? (

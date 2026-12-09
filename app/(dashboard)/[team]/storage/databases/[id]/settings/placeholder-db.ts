@@ -30,8 +30,3 @@ export const PLACEHOLDER_DB: DatabaseDTO = {
   sizeMb: 0,
   createdAt: "",
 };
-
-export const PLACEHOLDER_SERVERS = [
-  { id: "a", name: "Server name", isDeploHost: false },
-  { id: "b", name: "Other server", isDeploHost: false },
-];

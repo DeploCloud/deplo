@@ -2,6 +2,7 @@ import app from "./app.json";
 import appSettings from "./app-settings.json";
 import auth from "./auth.json";
 import common from "./common.json";
+import databases from "./databases.json";
 import deployments from "./deployments.json";
 import errors from "./errors.json";
 import newApp from "./new-app.json";
@@ -17,6 +18,7 @@ const messages = {
   appSettings,
   auth,
   common,
+  databases,
   deployments,
   errors,
   newApp,

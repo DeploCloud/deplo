@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Lock, Server as ServerIcon, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
@@ -52,6 +53,11 @@ export function DatabaseConnectionCard({
   // Names of the apps connected to it: while there are any, the environment is locked.
   connectedApps?: string[];
 }) {
+  const t = useTranslations("databases.connection");
+  const tc = useTranslations("databases.card");
+  const tf = useTranslations("databases.fields");
+  const tn = useTranslations("shell.nav.label");
+  const te = useTranslations("databases.environment");
   const exposure = useDatabaseExposure(db);
   const creds = ENGINE_CREDS[db.type];
   const internal = `${db.host}:${db.port}`;
@@ -65,7 +71,7 @@ export function DatabaseConnectionCard({
       <ConnectionHeader changed={exposure.dirty}>
         <SettingsShortcut
           href={`/storage/databases/${db.id}/settings/connection`}
-          label="Connection settings"
+          label={t("settings")}
           className="-mt-1"
         />
       </ConnectionHeader>
@@ -79,8 +85,15 @@ export function DatabaseConnectionCard({
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="min-w-0">
             <AddressLabel
-              label="Internal"
-              info={`Apps ${environmentLabel ? `in ${environmentLabel}` : "outside any project"} on ${serverName} reach it by name. A network lives on one machine, so another server never does.`}
+              label={tc("internal")}
+              info={
+                environmentLabel
+                  ? t("internalIn", {
+                      environment: environmentLabel,
+                      server: serverName,
+                    })
+                  : t("internalOutside", { server: serverName })
+              }
             />
             <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
               <code className="truncate font-mono text-sm">{internal}</code>
@@ -92,12 +105,8 @@ export function DatabaseConnectionCard({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <AddressLabel
-                  label="Public"
-                  warning={
-                    exposure.exposed
-                      ? "Traffic is not encrypted - only the engine password protects it."
-                      : undefined
-                  }
+                  label={tc("public")}
+                  warning={exposure.exposed ? t("unencrypted") : undefined}
                 />
                 {published ? (
                   <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
@@ -108,7 +117,7 @@ export function DatabaseConnectionCard({
                   </div>
                 ) : (
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    Not published
+                    {t("notPublished")}
                   </p>
                 )}
               </div>
@@ -133,28 +142,28 @@ export function DatabaseConnectionCard({
         </div>
 
         <dl className="grid grid-cols-2 items-start gap-x-6 gap-y-4 border-t border-border pt-4 text-sm lg:grid-cols-3">
-          <Field label="Engine">
+          <Field label={tf("engine")}>
             {DB_NAMES[db.type] ?? db.type} · v{db.version}
           </Field>
           {creds.username && (
-            <Field label="Username">
+            <Field label={tf("username")}>
               <code className="font-mono text-xs">{db.username}</code>
             </Field>
           )}
           {creds.dbName && (
-            <Field label="Database">
+            <Field label={t("database")}>
               <code className="font-mono text-xs">{db.dbName}</code>
             </Field>
           )}
-          <Field label="Server">
+          <Field label={tf("server")}>
             <span className="flex items-center gap-1">
               <ServerIcon className="size-3.5 text-muted-foreground" />
               {serverName}
             </span>
           </Field>
           <Field
-            label="Environment"
-            info={`Only apps here, on ${serverName}, reach the internal address.`}
+            label={tn("environment")}
+            info={t("environmentInfo", { server: serverName })}
           >
             <EnvironmentPicker
               value={db.environmentId ?? null}
@@ -163,10 +172,10 @@ export function DatabaseConnectionCard({
               databaseId={db.id}
               databaseName={db.name}
               connectedApps={connectedApps}
-              label={environmentLabel ?? "No environment"}
+              label={environmentLabel ?? te("none")}
             />
           </Field>
-          <Field label="Created">{timeAgoShort(db.createdAt)}</Field>
+          <Field label={t("created")}>{timeAgoShort(db.createdAt)}</Field>
         </dl>
       </CardContent>
     </Card>
@@ -180,10 +189,11 @@ function ConnectionHeader({
   changed?: boolean;
   children: React.ReactNode;
 }) {
+  const tn = useTranslations("shell.nav.label");
   return (
     <CardHeader className="flex-row items-start justify-between space-y-0">
       <CardTitle className="flex w-fit items-center gap-2 text-base">
-        Connection
+        {tn("connection")}
         <ChangedDot show={changed} />
       </CardTitle>
       {children}
@@ -192,6 +202,10 @@ function ConnectionHeader({
 }
 
 export function DatabaseConnectionCardSkeleton() {
+  const t = useTranslations("databases.connection");
+  const tc = useTranslations("databases.card");
+  const tf = useTranslations("databases.fields");
+  const tn = useTranslations("shell.nav.label");
   return (
     <Card>
       <ConnectionHeader>
@@ -200,7 +214,7 @@ export function DatabaseConnectionCardSkeleton() {
           size="icon-sm"
           disabled
           className="-mt-1"
-          aria-label="Connection settings"
+          aria-label={t("settings")}
         >
           <Settings className="size-4" />
         </Button>
@@ -216,8 +230,8 @@ export function DatabaseConnectionCardSkeleton() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="min-w-0">
             <AddressLabel
-              label="Internal"
-              info="Apps on the same network reach it by name."
+              label={tc("internal")}
+              info={t("skeletonInternalInfo")}
             />
             <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
               <Bone box>
@@ -229,9 +243,9 @@ export function DatabaseConnectionCardSkeleton() {
           <div className="min-w-0">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <AddressLabel label="Public" />
+                <AddressLabel label={tc("public")} />
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  <Bone>Not published</Bone>
+                  <Bone>{t("notPublished")}</Bone>
                 </p>
               </div>
               <Bone box className="rounded-full">
@@ -241,29 +255,26 @@ export function DatabaseConnectionCardSkeleton() {
           </div>
         </div>
         <dl className="grid grid-cols-2 items-start gap-x-6 gap-y-4 border-t border-border pt-4 text-sm lg:grid-cols-3">
-          <Field label="Engine">
+          <Field label={tf("engine")}>
             <Bone>PostgreSQL · v17</Bone>
           </Field>
-          <Field label="Username">
+          <Field label={tf("username")}>
             <code className="font-mono text-xs">
               <Bone>username</Bone>
             </code>
           </Field>
-          <Field label="Database">
+          <Field label={t("database")}>
             <code className="font-mono text-xs">
               <Bone>database</Bone>
             </code>
           </Field>
-          <Field label="Server">
+          <Field label={tf("server")}>
             <span className="flex items-center gap-1">
               <ServerIcon className="size-3.5 text-muted-foreground" />
               <Bone>server-name</Bone>
             </span>
           </Field>
-          <Field
-            label="Environment"
-            info="Only apps here reach the internal address."
-          >
+          <Field label={tn("environment")} info={t("skeletonEnvironmentInfo")}>
             <div className="mt-1">
               <Bone box className="w-full">
                 <EnvironmentCombobox
@@ -275,7 +286,7 @@ export function DatabaseConnectionCardSkeleton() {
               </Bone>
             </div>
           </Field>
-          <Field label="Created">
+          <Field label={t("created")}>
             <Bone>4mo ago</Bone>
           </Field>
         </dl>
@@ -293,6 +304,7 @@ function AddressLabel({
   info?: string;
   warning?: string;
 }) {
+  const t = useTranslations("databases.connection");
   return (
     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
       {label}
@@ -301,7 +313,7 @@ function AddressLabel({
         <InfoTip
           tone="warning"
           side="right"
-          label="Encryption warning"
+          label={t("encryptionWarning")}
           content={warning}
         />
       )}
@@ -346,6 +358,7 @@ function EnvironmentPicker({
   connectedApps: string[];
   label: string;
 }) {
+  const t = useTranslations("databases.connection");
   const [lockOpen, setLockOpen] = React.useState(false);
   const { run, pending, error } = useGraphqlMutation(/* GraphQL */ `
     mutation ($id: ID!, $environmentId: ID) {
@@ -360,7 +373,7 @@ function EnvironmentPicker({
   if (connectedApps.length > 0)
     return (
       <div className="mt-1">
-        <SimpleTooltip content="Connected to apps. Disconnect them to change the environment.">
+        <SimpleTooltip content={t("locked")}>
           <Button
             variant="outline"
             className="w-full justify-start gap-2 font-normal"

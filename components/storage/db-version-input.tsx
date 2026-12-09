@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   VersionCombobox,
   type VersionItem,
@@ -20,6 +21,7 @@ export function DbVersionInput({
   id?: string;
   className?: string;
 }) {
+  const t = useTranslations("appSettings");
   const load = React.useCallback(async (): Promise<VersionItem[]> => {
     const r = await fetch(
       `/api/database-versions?engine=${encodeURIComponent(engine)}`,
@@ -42,7 +44,7 @@ export function DbVersionInput({
       value={value}
       onChange={onChange}
       load={load}
-      placeholder="e.g. 18"
+      placeholder={t("example", { value: "18" })}
       id={id}
       className={className}
     />

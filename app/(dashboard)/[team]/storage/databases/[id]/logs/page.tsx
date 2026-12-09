@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { getDatabaseLogsInfo } from "@/lib/data/database-console";
 import { DatabaseLogs } from "@/components/storage/database-logs";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 
-export const metadata = { title: "Logs" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("logs") };
+}
 
 export default async function DatabaseLogsPage(
   props: PageProps<"/[team]/storage/databases/[id]/logs">,

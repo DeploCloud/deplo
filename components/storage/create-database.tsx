@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Plus, Server as ServerIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -50,7 +51,7 @@ export function CreateDatabase({
   canExposePorts = false,
   autoOpen = false,
   size = "default",
-  noServerHint = "Add a server first",
+  noServerHint,
 }: {
   servers: {
     id: string;
@@ -64,6 +65,10 @@ export function CreateDatabase({
   size?: "sm" | "default";
   noServerHint?: string;
 }) {
+  const t = useTranslations("databases.create");
+  const tf = useTranslations("databases.fields");
+  const tc = useTranslations("common");
+  const tn = useTranslations("shell.nav.label");
   const router = useRouter();
   const [open, setOpen] = React.useState(
     autoOpen && canCreate && servers.length > 0,
@@ -81,9 +86,9 @@ export function CreateDatabase({
 
   const noServers = servers.length === 0;
   const blocked = !canCreate
-    ? "You don't have permission to create databases"
+    ? t("noPermission")
     : noServers
-      ? noServerHint
+      ? (noServerHint ?? t("addServerFirst"))
       : null;
   // A soft router.refresh() reconciles `servers` in place, so the mount-only initializer can be stale.
   const effectiveServerId =
@@ -105,7 +110,10 @@ export function CreateDatabase({
     setOpen(false);
     f.reset();
     create(
-      { label: typed.name, note: `Creating ${DB_NAMES[typed.type]}…` },
+      {
+        label: typed.name,
+        note: t("creating", { engine: DB_NAMES[typed.type] }),
+      },
       () =>
         gqlAction<{ createDatabase: { id: string } }, { id: string }>(
           `mutation($input: CreateDatabaseInput!) {
@@ -115,7 +123,7 @@ export function CreateDatabase({
           (d) => d.createDatabase,
         ),
       {
-        success: `Database ${typed.name} is provisioning`,
+        success: t("provisioning", { name: typed.name }),
         onError: () => {
           f.restore(restore);
           setOpen(true);
@@ -132,38 +140,34 @@ export function CreateDatabase({
             <span tabIndex={0}>
               <Button size={size} disabled>
                 <Plus className="size-4" />
-                New database
+                {t("button")}
               </Button>
             </span>
           ) : (
             <DialogTrigger asChild>
               <Button size={size}>
                 <Plus className="size-4" />
-                New database
+                {t("button")}
               </Button>
             </DialogTrigger>
           )}
         </TooltipTrigger>
-        <TooltipContent>
-          {blocked ?? "Create a managed database"}
-        </TooltipContent>
+        <TooltipContent>{blocked ?? t("tooltip")}</TooltipContent>
       </Tooltip>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create database</DialogTitle>
-          <DialogDescription>
-            A database Deplo runs for you, on your server.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <AnimatedHeight className="space-y-4" scroll={false}>
             <DatabaseNameAndEngine f={f} />
             {servers.length > 1 && (
               <div className="space-y-2">
-                <Label>Server</Label>
+                <Label>{tf("server")}</Label>
                 <Select value={effectiveServerId} onValueChange={setServerId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a server" />
+                    <SelectValue placeholder={t("selectServer")} />
                   </SelectTrigger>
                   <SelectContent>
                     {servers.map((s) => (
@@ -182,10 +186,10 @@ export function CreateDatabase({
             {environments.length > 0 && (
               <div className="space-y-2">
                 <FieldLabel
-                  info="Apps reach this database by name only from the same environment and the same server: a network does not span machines."
+                  info={t("environmentInfo")}
                   docs="network.isolation"
                 >
-                  Environment
+                  {tn("environment")}
                 </FieldLabel>
                 <EnvironmentCombobox
                   value={environmentId}
@@ -202,13 +206,13 @@ export function CreateDatabase({
           </AnimatedHeight>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"
               disabled={!f.name.trim() || !effectiveServerId || !exposeReady}
             >
-              Create database
+              {t("submit")}
             </Button>
           </DialogFooter>
         </form>

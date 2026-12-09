@@ -35,14 +35,6 @@ export function reachable(reach: DatabaseReach): boolean {
   return reach === "internal" || reach === "public";
 }
 
-export const REACH_LABEL: Record<DatabaseReach, string> = {
-  internal: "Private network",
-  public: "Via public address",
-  "other-environment": "In another environment",
-  "other-server": "On another server",
-  "other-team": "In another team",
-};
-
 // `place` is "Project / Environment", null outside any.
 interface Side extends Placement {
   name: string;

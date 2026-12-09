@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Activity, Archive, HardDrive } from "lucide-react";
 import { Bone } from "@/components/ui/skeleton";
 import {
@@ -92,6 +93,9 @@ function StatsRow({ children }: { children: React.ReactNode }) {
 }
 
 export function DatabaseOverviewSkeleton({ id }: { id: string }) {
+  const t = useTranslations("databases");
+  const tn = useTranslations("shell.nav.label");
+  const ts = useTranslations("shared.schedule.phrase");
   return (
     <OverviewStack>
       <DatabaseConnectionCardSkeleton />
@@ -99,30 +103,30 @@ export function DatabaseOverviewSkeleton({ id }: { id: string }) {
       <StatsRow>
         <StatCard
           icon={Activity}
-          label="Health"
+          label={t("health.label")}
           value={
             <span className="flex items-center gap-1.5">
-              <Bone>Healthy</Bone>
+              <Bone>{t("health.healthy")}</Bone>
             </span>
           }
           sub={
             <p>
-              <Bone>No restarts</Bone>
+              <Bone>{t("health.noRestarts")}</Bone>
             </p>
           }
         />
         <StatCard
           icon={HardDrive}
-          label="Data"
+          label={t("stats.data")}
           value={<Bone>120 MB</Bone>}
-          sub={<p>on disk</p>}
+          sub={<p>{t("stats.onDisk")}</p>}
           href={`/storage/databases/${id}/monitoring`}
         />
         <StatCard
           icon={Archive}
-          label="Backups"
+          label={tn("backups")}
           value={<Bone>21h ago</Bone>}
-          sub={<Bone>Daily, 03:00</Bone>}
+          sub={<Bone>{ts("dailyCompact", { at: "03:00" })}</Bone>}
           href={`/storage/databases/${id}/backups`}
         />
       </StatsRow>

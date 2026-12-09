@@ -1,4 +1,5 @@
 import { SlidersHorizontal, Sparkles, SquareTerminal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,34 +17,32 @@ import { DB_DATA_DIRS } from "@/lib/deploy/database-compose";
 import { PLACEHOLDER_DB } from "../placeholder-db";
 
 export default function Loading() {
+  const t = useTranslations("databases.pages");
+  const tn = useTranslations("shell.nav.label");
+  const ta = useTranslations("appSettings");
   return (
     <SettingsLoading className="space-y-6">
       <SettingsSection
         icon={SlidersHorizontal}
-        title="Advanced"
+        title={tn("advanced")}
         docs="databases.settings"
-        info="Turn on the advanced features, override the engine image or command, rebuild the database from scratch, or delete it."
+        info={t("advancedInfo")}
       />
       <RowsCard
         icon={Sparkles}
-        title="Features"
-        info="Powerful extras, off the everyday path until you need them."
+        title={ta("sections.features")}
+        info={ta("sections.featuresInfo")}
         docs="databases.settings"
       >
         <FeatureRow
           icon={SquareTerminal}
-          title="Console"
-          description={
-            <>
-              Open a terminal in the database&apos;s container and run{" "}
-              <span className="font-mono">psql</span>,{" "}
-              <span className="font-mono">redis-cli</span> or any other client.
-              No SSH needed.
-            </>
-          }
+          title={tn("console")}
+          description={t.rich("consoleFeature", {
+            mono: (c) => <span className="font-mono">{c}</span>,
+          })}
           control={
             <Button asChild size="sm" variant="outline">
-              <Link href="/storage">Open console</Link>
+              <Link href="/storage">{ta("console.open")}</Link>
             </Button>
           }
         />

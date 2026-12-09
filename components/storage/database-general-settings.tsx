@@ -7,6 +7,7 @@ import {
 } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Image as ImageIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,12 +35,16 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 
 export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
+  const t = useTranslations("databases.general");
+  const tg = useTranslations("appSettings.general");
+  const tc = useTranslations("common");
+  const tav = useTranslations("shared.avatar");
   const [picked, setPicked] = React.useState<File | null>(null);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
 
   const name = useSavedDraft(db.name, {
     anchor: "db-name-row",
-    problem: (v) => (v.trim() ? null : "The database needs a name"),
+    problem: (v) => (v.trim() ? null : t("nameRequired")),
     save: (v) =>
       gqlAction(
         `mutation($id: ID!, $name: String!) { renameDatabase(id: $id, name: $name) { id name } }`,
@@ -61,11 +66,11 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
     if (
       !LOGO_IMAGE_TYPES.includes(file.type as (typeof LOGO_IMAGE_TYPES)[number])
     ) {
-      toast.error("Unsupported image - use PNG, JPEG, WebP, GIF or SVG");
+      toast.error(tg("unsupported"));
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      toast.error(`Image too large (max ${formatBytes(MAX_LOGO_BYTES)})`);
+      toast.error(tg("tooLarge", { size: formatBytes(MAX_LOGO_BYTES) }));
       return;
     }
     if (await isCroppableLogo(file)) {
@@ -76,12 +81,12 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
     reader.onload = () => {
       const dataUri = typeof reader.result === "string" ? reader.result : "";
       if (!dataUri) {
-        toast.error("Could not read image");
+        toast.error(tg("unreadable"));
         return;
       }
       saveLogo(dataUri);
     };
-    reader.onerror = () => toast.error("Could not read image");
+    reader.onerror = () => toast.error(tg("unreadable"));
     reader.readAsDataURL(file);
   }
 
@@ -94,10 +99,8 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
         <CardContent className="space-y-6 pt-6">
           <div id="db-logo" className="space-y-3">
             <div className="flex items-center gap-2">
-              <FieldLabel
-                info={`Shown for this database on the dashboard. Defaults to the ${engine} logo - upload an image to use your own`}
-              >
-                Logo
+              <FieldLabel info={t("logoInfo", { engine })}>
+                {tg("logo")}
               </FieldLabel>
               <ChangedDot show={logoDraft.dirty} />
             </div>
@@ -114,7 +117,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
                   onClick={() => logoInputRef.current?.click()}
                 >
                   <ImageIcon className="size-4" />
-                  {logo ? "Replace image" : "Upload image"}
+                  {logo ? tg("replace") : tg("upload")}
                 </Button>
                 {logo && (
                   <Button
@@ -123,15 +126,16 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
                     className="text-muted-foreground"
                     onClick={() => saveLogo(null)}
                   >
-                    Remove
+                    {tc("remove")}
                   </Button>
                 )}
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              PNG, JPEG, WebP, GIF, SVG or ICO · up to{" "}
-              {formatBytes(MAX_LOGO_BYTES)}. Remove it to go back to the{" "}
-              <LoadingText>{engine}</LoadingText> logo.
+              {t.rich("formats", {
+                size: formatBytes(MAX_LOGO_BYTES),
+                engine: () => <LoadingText>{engine}</LoadingText>,
+              })}
             </p>
             <ImageCropDialog
               file={picked}
@@ -140,7 +144,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
               onCropped={(dataUri) => {
                 setPicked(null);
                 if (dataUri.length > MAX_LOGO_STRING_LEN) {
-                  toast.error("That image is too large");
+                  toast.error(tav("tooLarge"));
                   return;
                 }
                 saveLogo(dataUri);
@@ -164,7 +168,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
             className="max-w-md space-y-2 border-t border-border pt-6"
           >
             <Label htmlFor="db-name" className="flex items-center gap-2">
-              Database name
+              {t("name")}
               <ChangedDot show={name.dirty} />
             </Label>
             <Input
@@ -177,12 +181,13 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
               <p className="text-sm text-destructive">{name.problem}</p>
             )}
             <p className="text-xs text-muted-foreground">
-              A label for the dashboard. The connection string keeps pointing at{" "}
-              <code className="font-mono">
-                <LoadingText>{db.host}</LoadingText>
-              </code>{" "}
-              - renaming never restarts the database or changes how apps reach
-              it.
+              {t.rich("nameHint", {
+                host: () => (
+                  <code className="font-mono">
+                    <LoadingText>{db.host}</LoadingText>
+                  </code>
+                ),
+              })}
             </p>
           </div>
         </CardContent>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -134,20 +135,21 @@ export function useDatabaseFields(
 export type DatabaseFields = ReturnType<typeof useDatabaseFields>;
 
 export function DatabaseNameAndEngine({ f }: { f: DatabaseFields }) {
+  const t = useTranslations("databases.fields");
   return (
     <>
       <div className="space-y-2">
-        <Label htmlFor="db-name">Name</Label>
+        <Label htmlFor="db-name">{t("name")}</Label>
         <Input
           id="db-name"
           value={f.name}
           onChange={(e) => f.setName(e.target.value)}
-          placeholder="my-database"
+          placeholder={t("namePlaceholder")}
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="db-engine">Engine</Label>
+          <Label htmlFor="db-engine">{t("engine")}</Label>
           <Combobox
             id="db-engine"
             items={TYPES}
@@ -165,17 +167,14 @@ export function DatabaseNameAndEngine({ f }: { f: DatabaseFields }) {
                 {t.name}
               </span>
             )}
-            placeholder="Select an engine"
-            searchPlaceholder="Search engines"
-            emptyLabel={() => "No engine found"}
+            placeholder={t("enginePlaceholder")}
+            searchPlaceholder={t("searchEngines")}
+            emptyLabel={() => t("noEngine")}
           />
         </div>
         <div className="space-y-2">
-          <FieldLabel
-            info="Any published version works - suggestions load as you type. Pick the version your app targets."
-            docs="databases.engine"
-          >
-            Version
+          <FieldLabel info={t("versionInfo")} docs="databases.engine">
+            {t("version")}
           </FieldLabel>
           <DbVersionInput
             engine={f.type}
@@ -198,10 +197,15 @@ export function DatabaseAdvanced({
   serverId: string;
   canExposePorts: boolean;
 }) {
+  const t = useTranslations("databases.fields");
   const custom = !!(f.username.trim() || f.dbName.trim() || f.password);
   const summary = [
-    custom ? "Custom credentials" : "Generated credentials",
-    f.exposed ? (f.port ? `Public on port ${f.port}` : "Public") : "Private",
+    custom ? t("customCredentials") : t("generatedCredentials"),
+    f.exposed
+      ? f.port
+        ? t("publicOnPort", { port: f.port })
+        : t("public")
+      : t("private"),
   ].join(" · ");
   return (
     <AdvancedSection summary={summary}>
@@ -216,16 +220,19 @@ export function DatabaseAdvanced({
 }
 
 function DatabaseCredentials({ f }: { f: DatabaseFields }) {
+  const t = useTranslations("databases.fields");
+  const tc = useTranslations("common");
+  const ta = useTranslations("databases.actions");
   const { creds } = f;
   return (
     <div className="space-y-3">
       <p className="flex items-center gap-1.5 text-sm font-medium">
-        Credentials
-        <InfoTip content="Optional. Leave blank to use generated defaults. The username and database name are set once, when the database is created; the password can be rotated later." />
+        {t("credentials")}
+        <InfoTip content={t("credentialsInfo")} />
       </p>
       {creds.username && (
         <div className="space-y-1.5">
-          <Label htmlFor="db-user">Username</Label>
+          <Label htmlFor="db-user">{t("username")}</Label>
           <Input
             id="db-user"
             value={f.username}
@@ -238,12 +245,12 @@ function DatabaseCredentials({ f }: { f: DatabaseFields }) {
       )}
       {creds.dbName && (
         <div className="space-y-1.5">
-          <Label htmlFor="db-dbname">Database name</Label>
+          <Label htmlFor="db-dbname">{t("databaseName")}</Label>
           <Input
             id="db-dbname"
             value={f.dbName}
             onChange={(e) => f.setDbName(e.target.value)}
-            placeholder={`db-${f.name || "my-database"}`}
+            placeholder={`db-${f.name || t("namePlaceholder")}`}
             autoComplete="off"
             className="font-mono"
           />
@@ -251,7 +258,7 @@ function DatabaseCredentials({ f }: { f: DatabaseFields }) {
       )}
       {creds.password && (
         <div className="space-y-1.5">
-          <Label htmlFor="db-pass">Password</Label>
+          <Label htmlFor="db-pass">{tc("password.label")}</Label>
           <div className="flex gap-2">
             <div className="min-w-0 flex-1">
               <RevealInput
@@ -260,7 +267,7 @@ function DatabaseCredentials({ f }: { f: DatabaseFields }) {
                 onChange={(e) => f.setPassword(e.target.value)}
                 visible={f.showPassword}
                 onVisibleChange={f.setShowPassword}
-                placeholder="auto-generated"
+                placeholder={t("passwordPlaceholder")}
                 autoComplete="new-password"
                 className="font-mono"
               />
@@ -273,7 +280,7 @@ function DatabaseCredentials({ f }: { f: DatabaseFields }) {
                 f.setShowPassword(true);
               }}
             >
-              Generate
+              {ta("generate")}
             </Button>
           </div>
         </div>
@@ -291,6 +298,10 @@ function DatabaseExpose({
   serverId: string;
   canExposePorts: boolean;
 }) {
+  const t = useTranslations("databases.fields");
+  const te = useTranslations("databases.exposure");
+  const ta = useTranslations("databases.actions");
+  const ts = useTranslations("appSettings");
   const [generating, startGenerating] = React.useTransition();
 
   function generatePort() {
@@ -310,9 +321,9 @@ function DatabaseExpose({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium">Expose publicly</p>
+          <p className="text-sm font-medium">{te("exposePublicly")}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Publish the port to the internet. Keep off unless required.
+            {te("exposeHint")}
           </p>
         </div>
         {canExposePorts ? (
@@ -324,9 +335,7 @@ function DatabaseExpose({
                 <Switch checked={false} disabled />
               </span>
             </TooltipTrigger>
-            <TooltipContent>
-              You don&apos;t have permission to publish ports
-            </TooltipContent>
+            <TooltipContent>{te("noPublishPermission")}</TooltipContent>
           </Tooltip>
         )}
       </div>
@@ -334,10 +343,10 @@ function DatabaseExpose({
         <div className="space-y-1.5">
           <FieldLabel
             htmlFor="db-port"
-            info="The port on the server clients connect to. Use an unprivileged port (1024-65535) that is free on the host, or click Generate."
+            info={t("hostPortInfo")}
             docs="databases.hostPort"
           >
-            Host port
+            {te("hostPort")}
           </FieldLabel>
           <div className="flex gap-2">
             <Input
@@ -345,7 +354,7 @@ function DatabaseExpose({
               inputMode="numeric"
               value={f.port}
               onChange={(e) => f.setPort(e.target.value.replace(/[^0-9]/g, ""))}
-              placeholder="e.g. 25432"
+              placeholder={ts("example", { value: "25432" })}
               aria-invalid={f.port !== "" && !f.portValid}
             />
             <Button
@@ -354,7 +363,7 @@ function DatabaseExpose({
               onClick={generatePort}
               disabled={generating || !serverId}
             >
-              {generating ? "Finding…" : "Generate"}
+              {generating ? ta("finding") : ta("generate")}
             </Button>
           </div>
         </div>

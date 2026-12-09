@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { logoSrc } from "@/lib/apps/logo-src";
 import { notFound } from "next/navigation";
 import { getDatabase } from "@/lib/data/databases/rows";
@@ -19,12 +20,16 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { id } = await props.params;
   const db = await getDatabase(id).catch(() => null);
-  if (!db) return { title: "Database" };
+  if (!db) {
+    const t = await getTranslations("databases.layout");
+    return { title: t("fallbackTitle") };
+  }
+  const tn = await getTranslations("shell.nav.label");
   const name = truncate(db.name, DB_TITLE_MAX);
   return {
     title: {
       template: `${name} - %s - Deplo`,
-      default: `${name} - Overview - Deplo`,
+      default: `${name} - ${tn("overview")} - Deplo`,
     },
   };
 }
@@ -40,6 +45,7 @@ export default async function DatabaseLayout(
   ]);
   if (!db) notFound();
   const logo = logoSrc("database", db.id, db.logo);
+  const tn = await getTranslations("shell.nav.label");
 
   const initialLive: LiveDatabase = {
     id: db.id,
@@ -61,7 +67,7 @@ export default async function DatabaseLayout(
         mobile={{
           root: `/storage/databases/${db.id}`,
           name: db.name,
-          parent: { href: "/storage", label: "Storage" },
+          parent: { href: "/storage", label: tn("storage") },
         }}
         header={
           <DatabaseHeader

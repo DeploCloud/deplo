@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
@@ -20,26 +21,29 @@ export function DisconnectAppsDialog({
   databaseName: string;
   apps: string[];
 }) {
+  const t = useTranslations("databases.disconnect");
   const router = useRouter();
   return (
     <ConfirmAction
       open={open}
       onOpenChange={onOpenChange}
-      title="Disconnect apps first"
+      title={t("title")}
       description={
         <>
-          <strong>{databaseName}</strong> is connected to {joinNames(apps)}. Its
-          environment can change once no app is connected.{" "}
+          {t.rich("description", {
+            name: databaseName,
+            apps: joinNames(apps),
+            strong: (c) => <strong>{c}</strong>,
+          })}{" "}
           <DocsLink topic="databases.connect" />
         </>
       }
-      consequence={
-        apps.length === 1
-          ? `That app stops following ${databaseName}. Its variables keep today's value, which stops working once it moves.`
-          : `Those apps stop following ${databaseName}. Their variables keep today's value, which stops working once it moves.`
-      }
-      confirmLabel="Disconnect all apps"
-      successMessage="Apps disconnected. You can change the environment now."
+      consequence={t("consequence", {
+        count: apps.length,
+        name: databaseName,
+      })}
+      confirmLabel={t("confirm")}
+      successMessage={t("success")}
       onConfirm={async () => {
         const res = await gqlAction(
           /* GraphQL */ `

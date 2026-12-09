@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { gqlAction } from "@/lib/graphql-client";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConsoleEmpty, ConsolePane } from "@/components/console/console-pane";
@@ -21,6 +22,7 @@ export function DatabaseConsole({
   status: DatabaseStatus;
   instances: ConsoleInstance[];
 }) {
+  const t = useTranslations("databases.console");
   const status = useLiveDatabaseStatus(serverStatus);
   const running = status === "running";
 
@@ -51,9 +53,9 @@ export function DatabaseConsole({
       <ConsoleEmpty title={title}>
         <EmptyState
           graphic={<DbNotRunningArt />}
-          title="Database is not running"
+          title={t("notRunningTitle")}
           docs="console.overview"
-          description="Start the database, then come back to open a console in it."
+          description={t("notRunningDescription")}
         />
       </ConsoleEmpty>
     );

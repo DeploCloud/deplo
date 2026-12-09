@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   DndContext,
   DragOverlay,
@@ -64,12 +65,12 @@ import { NoMatchingDatabasesArt } from "@/components/art/data";
 
 type View = ListView;
 
-const STATUS_LABELS: Record<DatabaseStatus, string> = {
-  running: "Running",
-  stopped: "Stopped",
-  provisioning: "Provisioning",
-  error: "Error",
-};
+const STATUSES: DatabaseStatus[] = [
+  "running",
+  "stopped",
+  "provisioning",
+  "error",
+];
 
 export function DatabasesGrid({
   databases,
@@ -94,6 +95,7 @@ export function DatabasesGrid({
   canDelete: boolean;
   createButton: React.ReactNode;
 }) {
+  const t = useTranslations("databases.grid");
   const router = useRouter();
   const { pending } = usePendingCreate();
   const [query, setQuery] = React.useState("");
@@ -156,8 +158,6 @@ export function DatabasesGrid({
     }
     return failed ?? { ok: true as const, data: undefined };
   }
-
-  const selectionNoun = `${selectedIds.length} database${selectedIds.length === 1 ? "" : "s"}`;
 
   const selectionCount = selectedIds.length;
   useSelectionShortcuts({
@@ -230,8 +230,8 @@ export function DatabasesGrid({
           {filtered.length === 0 && pending.length === 0 ? (
             <EmptyState
               graphic={<NoMatchingDatabasesArt />}
-              title="No matching databases"
-              description="No database matches the current search and filters."
+              title={t("noMatchTitle")}
+              description={t("noMatchDescription")}
             />
           ) : reorderable ? (
             <DndContext
@@ -331,19 +331,19 @@ export function DatabasesGrid({
             onStart={() =>
               void bulkRun(
                 `mutation($id: ID!) { setDatabaseRunning(id: $id, running: true) { id } }`,
-                `${selectionNoun} started`,
+                t("started", { count: selectionCount }),
               )
             }
             onStop={() =>
               void bulkRun(
                 `mutation($id: ID!) { setDatabaseRunning(id: $id, running: false) { id } }`,
-                `${selectionNoun} stopped`,
+                t("stopped", { count: selectionCount }),
               )
             }
             onRestart={() =>
               void bulkRun(
                 `mutation($id: ID!) { restartDatabase(id: $id) { id } }`,
-                `${selectionNoun} restarted`,
+                t("restarted", { count: selectionCount }),
               )
             }
             onDelete={() => setBulkDeleteOpen(true)}
@@ -353,10 +353,12 @@ export function DatabasesGrid({
         <ConfirmAction
           open={bulkDeleteOpen}
           onOpenChange={setBulkDeleteOpen}
-          title={`Delete ${selectionNoun}?`}
-          description={`${selectionCount === 1 ? "This database is" : "These databases are"} stopped, and their containers, all their data and every backup they have stored are permanently destroyed.`}
-          confirmLabel={`Delete ${selectionCount === 1 ? "database" : "databases"}`}
-          onConfirm={() => bulkRun(DELETE_DATABASE, `${selectionNoun} deleted`)}
+          title={t("deleteTitle", { count: selectionCount })}
+          description={t("deleteDescription", { count: selectionCount })}
+          confirmLabel={t("deleteConfirm", { count: selectionCount })}
+          onConfirm={() =>
+            bulkRun(DELETE_DATABASE, t("deleted", { count: selectionCount }))
+          }
         />
       </div>
     </DatabaseListLiveStatusProvider>
@@ -380,21 +382,22 @@ function DatabaseBulkActions({
   onRestart: () => void;
   onDelete: () => void;
 }) {
+  const ta = useTranslations("databases.actions");
   return (
     <>
       {canControl && (
         <>
           <Button variant="ghost" size="sm" onClick={onStart}>
             <Play className="size-4" />
-            Start
+            {ta("start")}
           </Button>
           <Button variant="ghost" size="sm" onClick={onStop}>
             <Square className="size-4" />
-            Stop
+            {ta("stop")}
           </Button>
           <Button variant="ghost" size="sm" onClick={onRestart}>
             <RotateCw className="size-4" />
-            Restart
+            {ta("restart")}
           </Button>
         </>
       )}
@@ -406,7 +409,7 @@ function DatabaseBulkActions({
           onClick={onDelete}
         >
           <Trash2 className="size-4" />
-          Delete
+          {ta("delete")}
         </Button>
       )}
     </>
@@ -441,6 +444,7 @@ function SortableCard({
     dragActive: boolean;
   }) => React.ReactNode;
 }) {
+  const t = useTranslations("databases.grid");
   const {
     setNodeRef,
     setActivatorNodeRef,
@@ -504,7 +508,7 @@ function SortableCard({
     <button
       ref={setActivatorNodeRef}
       type="button"
-      aria-label="Drag to reorder"
+      aria-label={t("dragToReorder")}
       className="cursor-grab rounded-md p-1 text-muted-foreground/60 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing"
       onClick={(e) => e.preventDefault()}
       onKeyDown={keyboardListener as React.KeyboardEventHandler}
@@ -541,9 +545,6 @@ const ENGINE_OPTIONS = DB_TYPES.map((t) => ({
   label: t.name,
   leading: <DatabaseLogo type={t.id} size={16} />,
 }));
-const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as DatabaseStatus[]).map(
-  (s) => ({ value: s, label: STATUS_LABELS[s] }),
-);
 
 export function DatabasesToolbar({
   query,
@@ -568,15 +569,18 @@ export function DatabasesToolbar({
   onView: (v: View) => void;
   createButton?: React.ReactNode;
 }) {
+  const t = useTranslations("databases.grid");
+  const tf = useTranslations("databases.fields");
+  const ts = useTranslations("shared.status");
   return (
     <ListToolbar
       query={query}
       onQuery={onQuery}
-      placeholder="Search databases"
+      placeholder={t("search")}
       facets={[
         {
           id: "engine",
-          label: "Engine",
+          label: tf("engine"),
           icon: Database,
           options: ENGINE_OPTIONS,
           values: engines,
@@ -585,9 +589,9 @@ export function DatabasesToolbar({
         },
         {
           id: "status",
-          label: "Status",
+          label: t("status"),
           icon: CircleDot,
-          options: STATUS_OPTIONS,
+          options: STATUSES.map((s) => ({ value: s, label: ts(s) })),
           values: statuses,
           counts: counts?.status,
           onChange: onStatuses,

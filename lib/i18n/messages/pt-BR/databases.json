@@ -1,0 +1,341 @@
+{
+  "actions": {
+    "start": "Iniciar",
+    "stop": "Parar",
+    "restart": "Reiniciar",
+    "rename": "Renomear",
+    "open": "Abrir",
+    "delete": "Excluir",
+    "redeploy": "Fazer deploy de novo",
+    "transfer": "Transferir para outra equipe",
+    "generate": "Gerar",
+    "finding": "Procurando"
+  },
+  "storage": {
+    "description": "Bancos de dados gerenciados, destinos de backup e backups agendados.",
+    "lockedDescription": "Bancos de dados, destinos de backup e backups.",
+    "outsideDescription": "Sua função alcança parte desta equipe. Bancos de dados e destinos pertencem à equipe inteira.",
+    "tabs": {
+      "databases": "Bancos de dados",
+      "destinations": "Destinos",
+      "backups": "Backups"
+    },
+    "askAdmin": "Peça a um administrador da instância para adicionar um servidor",
+    "askAdminNamed": "Peça a um administrador da instância para adicionar um servidor: {names}",
+    "empty": {
+      "databasesTitle": "Nenhum banco de dados ainda",
+      "databasesNoServer": "O {brand} executa bancos de dados em um servidor, e esta equipe ainda não tem nenhum. {hint}.",
+      "databasesCreate": "Crie um banco de dados gerenciado para conectar às suas Apps.",
+      "databasesNoPermission": "Você não tem permissão para criar bancos de dados. Peça a um administrador da equipe a permissão “Create databases”.",
+      "destinationsTitle": "Nenhum destino de backup",
+      "destinationsCreate": "Escolha um servidor para guardar os backups ou conecte um bucket S3.",
+      "destinationsNoPermission": "Você não tem permissão para adicionar destinos de backup. Peça a um administrador da equipe a permissão “Manage backup destinations”.",
+      "backupsTitle": "Nenhum backup agendado",
+      "backupsCreate": "Agende backups automáticos dos seus bancos de dados e Apps.",
+      "backupsNoPermission": "Você não tem permissão para agendar backups. Peça a um administrador da equipe a permissão “Manage backups”."
+    }
+  },
+  "layout": {
+    "fallbackTitle": "Banco de dados"
+  },
+  "pages": {
+    "activityDescription": "Tudo o que aconteceu com este banco de dados, do mais recente ao mais antigo.",
+    "monitoringDescription": "CPU, memória, disco e rede deste banco de dados em tempo real.",
+    "console": {
+      "lockedTitle": "Sem acesso ao console",
+      "lockedDescription": "Você não tem permissão para abrir um console neste banco de dados. Peça a um administrador da equipe a permissão “Open a database console”."
+    },
+    "cronJobs": {
+      "lockedTitle": "Você não pode gerenciar cron jobs aqui",
+      "lockedDescription": "Um cron job executa comandos dentro do banco de dados, então precisa de “Manage cron jobs” e “Open a database's console”. Peça a um administrador da equipe."
+    },
+    "advancedInfo": "Ative os recursos avançados, substitua a imagem ou o comando do motor, recrie o banco de dados do zero ou exclua-o.",
+    "consoleFeature": "Abra um terminal no banco de dados e execute <mono>psql</mono>, <mono>redis-cli</mono> ou qualquer outro cliente. Sem SSH.",
+    "connectionInfo": "Exposição pública e rotação de senha.",
+    "resourcesInfo": "Limite quanta RAM, CPU, disco e processos este banco de dados pode usar. Vale a partir do próximo deploy.",
+    "mysqlMemory": "{engine} geralmente precisa de pelo menos <strong>512 MB</strong> de memória - um limite menor pode deixar o InnoDB reiniciando sem parar."
+  },
+  "create": {
+    "button": "Novo banco de dados",
+    "noPermission": "Você não tem permissão para criar bancos de dados",
+    "addServerFirst": "Adicione um servidor primeiro",
+    "tooltip": "Criar um banco de dados gerenciado",
+    "title": "Criar banco de dados",
+    "description": "Um banco de dados que o {brand} executa para você, no seu servidor.",
+    "selectServer": "Selecione um servidor",
+    "environmentInfo": "As Apps alcançam este banco de dados pelo nome só no mesmo Environment e no mesmo servidor: uma rede não atravessa máquinas.",
+    "submit": "Criar banco de dados",
+    "creating": "Criando {engine}",
+    "provisioning": "O banco de dados {name} está sendo preparado"
+  },
+  "fields": {
+    "name": "Nome",
+    "namePlaceholder": "my-database",
+    "engine": "Motor",
+    "enginePlaceholder": "Selecione um motor",
+    "searchEngines": "Buscar motores",
+    "noEngine": "Nenhum motor encontrado",
+    "version": "Versão",
+    "versionInfo": "Qualquer versão publicada serve - as sugestões carregam enquanto você digita. Escolha a versão para a qual sua App foi feita.",
+    "customCredentials": "Credenciais personalizadas",
+    "generatedCredentials": "Credenciais geradas",
+    "publicOnPort": "Público na porta {port}",
+    "public": "Público",
+    "private": "Privado",
+    "credentials": "Credenciais",
+    "credentialsInfo": "Opcional. Deixe em branco para usar valores gerados. O usuário e o nome do banco são definidos uma vez, na criação; a senha pode ser trocada depois.",
+    "username": "Usuário",
+    "databaseName": "Nome do banco de dados",
+    "passwordPlaceholder": "gerada automaticamente",
+    "server": "Servidor",
+    "hostPortInfo": "A porta do servidor à qual os clientes se conectam. Use uma porta não privilegiada (1024-65535) livre, ou clique em Gerar."
+  },
+  "exposure": {
+    "portProblem": "Escolha uma porta entre {min} e {max}, ou clique em Gerar.",
+    "noChangePermission": "Você não tem permissão para alterar este banco de dados",
+    "noPublishPermission": "Você não tem permissão para publicar portas",
+    "hostPort": "Porta do servidor",
+    "hostPortInfo": "Porta à qual os clientes se conectam. Use uma porta livre não privilegiada ({min}-{max}), ou clique em Gerar.",
+    "exposePublicly": "Expor publicamente",
+    "exposeHint": "Publica a porta na internet. Deixe desligado se não precisar."
+  },
+  "card": {
+    "renamed": "Banco de dados renomeado",
+    "nameLabel": "Nome do banco de dados",
+    "internal": "Interno",
+    "public": "Público",
+    "publicPort": "Público · {port}",
+    "menu": "Menu do banco de dados",
+    "movedToEnvironment": "Movido para o Environment",
+    "movedOutOfEnvironment": "Retirado do Environment",
+    "moveToEnvironment": "Mover para um Environment",
+    "moveToEnvironmentTip": "As Apps alcançam um banco de dados pelo nome só no mesmo Environment, no mesmo servidor",
+    "moveTo": "Mover para {name}",
+    "topLevelTip": "Mover para o nível principal da equipe, fora de qualquer Environment"
+  },
+  "menu": {
+    "label": "Ações do banco de dados",
+    "renameTip": "Mudar o nome deste banco de dados",
+    "settingsTip": "Abrir as configurações deste banco de dados",
+    "deleteTip": "Excluir permanentemente este banco de dados e seus dados"
+  },
+  "header": {
+    "subtitle": "Banco de dados {engine} · v{version}"
+  },
+  "controls": {
+    "stopTip": "Parar este banco de dados",
+    "startTip": "Iniciar este banco de dados parado",
+    "restartTip": "Reiniciar o banco de dados (parar e iniciar), sem mudar a configuração",
+    "stopped": "Banco de dados parado",
+    "started": "Banco de dados iniciado",
+    "restarted": "Banco de dados reiniciado"
+  },
+  "redeploy": {
+    "done": "Deploy do banco de dados feito de novo",
+    "tip": "Reaplica as configurações recriando o banco de dados - breve indisponibilidade, o volume de dados é preservado",
+    "redeploying": "Fazendo deploy de novo"
+  },
+  "status": {
+    "unreachable": "O servidor deste banco de dados não está respondendo ao {brand}, então ele conta como offline. A página Servidores mostra o motivo.",
+    "crashing": "Seu banco de dados continua travando: ele inicia, para e inicia de novo. A aba Logs mostra o motivo.",
+    "crashingCount": "Seu banco de dados continua travando: ele inicia, para e inicia de novo. Ele reiniciou {count, plural, one {# vez} other {# vezes}}. A aba Logs mostra o motivo.",
+    "missing": "Este banco de dados deveria estar em execução, mas não está no servidor. Faça deploy de novo para recriá-lo.",
+    "notRunning": "Este banco de dados deveria estar em execução, mas não está. A aba Logs mostra a última saída dele.",
+    "unhealthy": "O banco de dados subiu, mas falha na verificação de saúde - está rodando, mas o motor não responde."
+  },
+  "health": {
+    "relabelTitle": "Faça deploy de novo para ativar as ferramentas ao vivo",
+    "relabelBody": "Este banco de dados foi criado antes de existirem o status ao vivo, os logs e o terminal. Clique em <strong>Fazer deploy de novo</strong> acima para ativá-los - o volume de dados é preservado.",
+    "label": "Saúde",
+    "healthy": "Saudável",
+    "noHealthcheck": "Sem verificação de saúde",
+    "up": "No ar há {time}",
+    "noRestarts": "Nenhuma reinicialização",
+    "restarted": "{count, plural, one {Reiniciou # vez} other {Reiniciou # vezes}}"
+  },
+  "stats": {
+    "data": "Dados",
+    "onDisk": "em disco",
+    "neverRun": "Nunca executado",
+    "notBackedUp": "Sem backup",
+    "schedules": "{count, plural, one {# agendamento} other {# agendamentos}}",
+    "noSchedule": "Nenhum agendamento"
+  },
+  "connection": {
+    "settings": "Configurações de conexão",
+    "internalIn": "As Apps em {environment} no {server} o alcançam pelo nome. Uma rede vive em uma só máquina, então outro servidor nunca o alcança.",
+    "internalOutside": "As Apps fora de qualquer Project no {server} o alcançam pelo nome. Uma rede vive em uma só máquina, então outro servidor nunca o alcança.",
+    "unencrypted": "O tráfego não é criptografado - só a senha do motor o protege.",
+    "notPublished": "Não publicado",
+    "database": "Banco de dados",
+    "environmentInfo": "Só as Apps daqui, no {server}, alcançam o endereço interno.",
+    "created": "Criado",
+    "skeletonInternalInfo": "As Apps na mesma rede o alcançam pelo nome.",
+    "skeletonEnvironmentInfo": "Só as Apps daqui alcançam o endereço interno.",
+    "encryptionWarning": "Aviso de criptografia",
+    "locked": "Conectado a Apps. Desconecte-as para mudar o Environment."
+  },
+  "connectionString": {
+    "copy": "Copiar string de conexão",
+    "reveal": "Mostrar string de conexão",
+    "hide": "Ocultar string de conexão"
+  },
+  "connectionSettings": {
+    "network": "Rede",
+    "networkDescription": "Publica o banco de dados em uma porta do servidor. Cada salvamento reaplica as configurações atuais do banco.",
+    "rotated": "Senha trocada",
+    "rotate": "Trocar a senha",
+    "rotateDescription": "Gere uma nova senha do motor (ou defina a sua) e emita de novo a string de conexão. O banco de dados precisa estar em execução.",
+    "newPasswordInfo": "Deixe vazio para gerar uma senha forte. Sem aspas, espaços ou caracteres de URL.",
+    "newPassword": "Nova senha (opcional)",
+    "newPasswordPlaceholder": "Deixe vazio para gerar automaticamente",
+    "newConnection": "Nova string de conexão - mostrada uma única vez, copie agora.",
+    "rotating": "Trocando"
+  },
+  "connectedApps": {
+    "title": "Apps conectadas",
+    "connect": "Conectar App",
+    "none": "Nenhuma App recebe ainda a string de conexão deste banco de dados pelo {brand}.",
+    "unreachable": "Inacessível",
+    "unlink": "Desvincular",
+    "unlinkNamed": "Desvincular {name}",
+    "unlinked": "{app} não segue mais {database}",
+    "unlinkedDescription": "As variáveis dela mantêm o valor atual.",
+    "dialogDescription": "A App recebe a string de conexão de <strong>{name}</strong> como variável.",
+    "noAppsTitle": "Nenhuma App",
+    "noAppsDescription": "Você não pode editar as variáveis de nenhuma App desta equipe.",
+    "connected": "Conectada a {name}"
+  },
+  "linkForm": {
+    "search": "{noun, select, app {Buscar Apps} other {Buscar bancos de dados}}",
+    "noMatch": "{noun, select, app {Nenhuma App corresponde a “{query}”.} other {Nenhum banco de dados corresponde a “{query}”.}}",
+    "blocked": "{reach, select, otherServer {{name} está em outro servidor.} otherTeam {{name} está em outra equipe.} other {{name} está em outro Environment.}}",
+    "reach": {
+      "internal": "Rede privada",
+      "public": "Pelo endereço público",
+      "otherEnvironment": "Em outro Environment",
+      "otherServer": "Em outro servidor",
+      "otherTeam": "Em outra equipe"
+    },
+    "variableName": "Nome da variável",
+    "variableInfo": "Sua App lê a string de conexão desta variável. Só em produção.",
+    "connect": "Conectar",
+    "connectedAs": "Conectada como {keys}"
+  },
+  "configFiles": {
+    "problem": {
+      "noName": "Dê um nome ao arquivo.",
+      "relative": "O nome do arquivo é relativo, por exemplo \"postgresql.conf\".",
+      "fileChars": "Um nome de arquivo não pode conter espaços, \":\" ou \"$\".",
+      "absolute": "O caminho no banco de dados precisa ser absoluto, como /etc/postgresql.conf.",
+      "pathChars": "O caminho no banco de dados não pode conter espaços, \":\" ou \"$\".",
+      "dataDir": "{dir} guarda os próprios dados. Um arquivo ali entra no backup junto com eles e pode impedir o motor de iniciar."
+    },
+    "title": "Arquivos de configuração",
+    "description": "Arquivos que o {brand} grava ao lado do banco de dados e monta dentro dele. Salvar os aplica: o banco de dados é <strong>recriado</strong>.",
+    "empty": "Nenhum arquivo de configuração. O motor roda com os próprios padrões.",
+    "fileName": "Nome do arquivo",
+    "fileNameInfo": "O nome do arquivo na pasta de arquivos deste banco de dados no servidor.",
+    "mountPath": "Caminho no banco de dados",
+    "mountPathInfo": "Onde o motor o lê. Tudo sob {dir} é recusado - são os próprios dados.",
+    "content": "Conteúdo do arquivo",
+    "contentInfo": "O que o {brand} grava no arquivo.",
+    "add": "Adicionar arquivo",
+    "confirmTitle": "Aplicar os arquivos de configuração?",
+    "confirmDescription": "O {brand} grava os arquivos e recria o banco de dados.",
+    "confirmConsequence": "O banco de dados reinicia, então as Apps conectadas perdem a conexão por alguns segundos.",
+    "confirm": "Salvar e reiniciar"
+  },
+  "image": {
+    "title": "Imagem e comando",
+    "description": "Substitua a imagem do motor ou o comando de início. As mudanças valem no próximo <strong>Fazer deploy de novo</strong>.",
+    "versionInfo": "As tags do Docker Hub carregam enquanto você digita. Voltar para uma versão principal anterior pode deixar um volume que o novo motor não consegue ler.",
+    "versionIgnored": "Uma imagem personalizada está definida, então a tag de versão é ignorada.",
+    "customImage": "Imagem personalizada",
+    "customImageInfo": "Roda no lugar da imagem padrão do motor, por ex. timescale/timescaledb:2.15-pg16. Deixe vazio para a imagem padrão.",
+    "customImagePlaceholder": "padrão: {type} {version}",
+    "customCommand": "Comando personalizado",
+    "customCommandInfo": "Substitui literalmente o comando de início do banco de dados. Deixe vazio para usar o padrão da imagem.",
+    "customCommandPlaceholder": "padrão da imagem",
+    "redisWarning": "Este comando substitui o padrão do Redis, que define <code>--requirepass</code>. Sem ele o banco não tem senha, e a string de conexão salva e os backups deixam de autenticar. Adicione <code>{flag}</code>, a menos que você configure a autenticação de outro jeito."
+  },
+  "general": {
+    "nameRequired": "O banco de dados precisa de um nome",
+    "logoInfo": "Mostrado para este banco de dados no painel. O padrão é o logo do {engine} - envie uma imagem para usar a sua",
+    "formats": "PNG, JPEG, WebP, GIF, SVG ou ICO · até {size}. Remova-a para voltar ao logo do <engine></engine>.",
+    "name": "Nome do banco de dados",
+    "nameHint": "Um rótulo para o painel. A string de conexão continua apontando para <host></host> - renomear nunca reinicia o banco nem muda como as Apps o alcançam."
+  },
+  "danger": {
+    "description": "Cada ação aqui pede que você digite o nome do banco de dados primeiro.",
+    "transferDescription": "Entregue este banco de dados a outra equipe. Ele mantém os dados; esta equipe perde o acesso.",
+    "rebuildTitle": "Recriar banco de dados",
+    "rebuildDescription": "Apaga o volume de dados e prepara um banco novo e vazio. Motor, versão e credenciais ficam, então a string de conexão continua funcionando.",
+    "rebuild": "Recriar",
+    "rebuildConfirmTitle": "Recriar {name}?",
+    "rebuildConfirmBody": "O banco de dados e o volume de dados dele são destruídos, depois um <strong>banco novo e vazio</strong> é preparado com as mesmas configurações.",
+    "rebuildConsequence": "Todos os dados são apagados. Restaure um backup depois para recuperá-los.",
+    "rebuilt": "Banco de dados recriado do zero",
+    "deleteDescription": "Destrói permanentemente este banco de dados e todos os dados dele, incluindo os agendamentos de backup ligados a ele."
+  },
+  "delete": {
+    "title": "Excluir banco de dados?",
+    "description": "{name} é parado, e todos os dados dele e cada backup guardado são destruídos permanentemente.",
+    "consequence": "{apps} também {count, plural, one {perde a} other {perdem a}} conexão com ele.",
+    "confirm": "Excluir banco de dados",
+    "deleted": "Banco de dados excluído",
+    "forceLabel": "Excluir do {brand} mesmo assim",
+    "forceDescription": "O banco de dados some do {brand} agora, e o {brand} continua tentando removê-lo do servidor junto com o volume de dados.",
+    "forceConfirm": "Excluir mesmo assim",
+    "forceDeleted": "Removido do {brand}, o servidor ainda vai ser limpo"
+  },
+  "disconnect": {
+    "title": "Desconecte as Apps primeiro",
+    "description": "<strong>{name}</strong> está conectado a {apps}. O Environment dele pode mudar quando nenhuma App estiver conectada.",
+    "consequence": "{count, plural, one {Essa App deixa de seguir {name}. As variáveis dela mantêm o valor de hoje, que para de funcionar depois da mudança.} other {Essas Apps deixam de seguir {name}. As variáveis delas mantêm o valor de hoje, que para de funcionar depois da mudança.}}",
+    "confirm": "Desconectar todas as Apps",
+    "success": "Apps desconectadas. Agora você pode mudar o Environment."
+  },
+  "transfer": {
+    "title": "Transferir {name} para outra equipe?",
+    "description": "Os dados e a string de conexão vão junto. <strong>Só a nova equipe pode devolvê-lo.</strong>",
+    "stopsReaching": "{names} desta equipe deixarão de alcançá-lo.",
+    "confirm": "Transferir banco de dados",
+    "success": "Banco de dados transferido",
+    "loadFailed": "Não foi possível carregar as equipes que podem receber este banco de dados. Feche e tente de novo.",
+    "noTargets": "Você não pertence a outra equipe que possa receber este banco de dados. Lá você também precisa de permissão para mover bancos de dados.",
+    "destinationInfo": "Só as equipes de que você faz parte, e onde pode mover bancos de dados, podem receber um.",
+    "blocked": "{team} não pode usar o servidor deste banco de dados ({server}). Um administrador da instância dá acesso a um servidor em Configurações → Servidores.",
+    "nameTaken": "{team} já tem um banco de dados chamado {name}. Renomeie um deles primeiro.",
+    "leaves": "Sai do Environment {environment} e vai para o nível principal de {team}.",
+    "restarts": "Ele reinicia por um instante na rede de {team}; os dados ficam no {server}.",
+    "staysStopped": "Ele continua parado, no {server}, com os dados."
+  },
+  "environment": {
+    "none": "Nenhum Environment",
+    "search": "Buscar Environments",
+    "noMatch": "Nenhum Environment corresponde",
+    "empty": "Nenhum Environment ainda"
+  },
+  "grid": {
+    "search": "Buscar bancos de dados",
+    "status": "Status",
+    "noMatchTitle": "Nenhum banco de dados encontrado",
+    "noMatchDescription": "Nenhum banco de dados corresponde à busca e aos filtros atuais.",
+    "dragToReorder": "Arraste para reordenar",
+    "started": "{count, plural, one {# banco de dados iniciado} other {# bancos de dados iniciados}}",
+    "stopped": "{count, plural, one {# banco de dados parado} other {# bancos de dados parados}}",
+    "restarted": "{count, plural, one {# banco de dados reiniciado} other {# bancos de dados reiniciados}}",
+    "deleted": "{count, plural, one {# banco de dados excluído} other {# bancos de dados excluídos}}",
+    "deleteTitle": "Excluir {count, plural, one {# banco de dados} other {# bancos de dados}}?",
+    "deleteDescription": "{count, plural, one {Este banco de dados é parado} other {Estes bancos de dados são parados}}, e todos os dados e backups guardados são destruídos permanentemente.",
+    "deleteConfirm": "{count, plural, one {Excluir banco de dados} other {Excluir bancos de dados}}"
+  },
+  "console": {
+    "notRunningTitle": "O banco de dados não está em execução",
+    "notRunningDescription": "Inicie o banco de dados e volte para abrir um console nele."
+  },
+  "logs": {
+    "noContainer": "Não há nada no servidor de onde ler logs. Faça deploy de novo do banco de dados para recriá-lo."
+  }
+}

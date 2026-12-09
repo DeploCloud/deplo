@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Play, Square, RotateCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -18,6 +19,9 @@ export function DatabaseControls({
   id: string;
   status: DatabaseStatus;
 }) {
+  const t = useTranslations("databases.controls");
+  const ta = useTranslations("databases.actions");
+  const ts = useTranslations("shared.status");
   const router = useRouter();
   const [, startAction] = useAction();
   const status = useLiveDatabaseStatus(serverStatus);
@@ -38,7 +42,7 @@ export function DatabaseControls({
     return (
       <Button variant="outline" size="sm" disabled>
         <Loader2 className="size-4 animate-spin" />
-        Provisioning
+        {ts("provisioning")}
       </Button>
     );
   }
@@ -46,52 +50,52 @@ export function DatabaseControls({
   return (
     <>
       {running ? (
-        <SimpleTooltip content="Stop this database's container">
+        <SimpleTooltip content={t("stopTip")}>
           <Button
             variant="outline"
             size="sm"
             onClick={() =>
               act(
                 `mutation($id: ID!) { setDatabaseRunning(id: $id, running: false) { id } }`,
-                "Database stopped",
+                t("stopped"),
               )
             }
           >
             <Square className="size-4" />
-            Stop
+            {ta("stop")}
           </Button>
         </SimpleTooltip>
       ) : (
-        <SimpleTooltip content="Start this database's stopped container">
+        <SimpleTooltip content={t("startTip")}>
           <Button
             variant="outline"
             size="sm"
             onClick={() =>
               act(
                 `mutation($id: ID!) { setDatabaseRunning(id: $id, running: true) { id } }`,
-                "Database started",
+                t("started"),
               )
             }
           >
             <Play className="size-4" />
-            Start
+            {ta("start")}
           </Button>
         </SimpleTooltip>
       )}
-      <SimpleTooltip content="Restart the container (stop then start), no config change">
+      <SimpleTooltip content={t("restartTip")}>
         <Button
           variant="outline"
           size="sm"
           onClick={() =>
             act(
               `mutation($id: ID!) { restartDatabase(id: $id) { id } }`,
-              "Database restarted",
+              t("restarted"),
             )
           }
           disabled={!running}
         >
           <RotateCw className="size-4" />
-          Restart
+          {ta("restart")}
         </Button>
       </SimpleTooltip>
     </>

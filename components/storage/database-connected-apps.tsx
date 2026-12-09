@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Plus, Unlink } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +44,7 @@ export function DatabaseConnectedApps({
   links: DatabaseAppLink[];
   apps: AppLinkOption[];
 }) {
+  const t = useTranslations("databases.connectedApps");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [unlinking, startUnlink] = React.useTransition();
@@ -59,9 +61,10 @@ export function DatabaseConnectedApps({
         { appId: link.appId, databaseId },
       );
       if (!res.ok) return void toast.error(res.error);
-      toast.success(`${link.appName} no longer follows ${databaseName}`, {
-        description: "Its variables keep their current value.",
-      });
+      toast.success(
+        t("unlinked", { app: link.appName, database: databaseName }),
+        { description: t("unlinkedDescription") },
+      );
       router.refresh();
     });
   }
@@ -77,15 +80,13 @@ export function DatabaseConnectedApps({
         {apps.length > 0 && (
           <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
             <Plus className="size-4" />
-            Connect app
+            {t("connect")}
           </Button>
         )}
       </ConnectedAppsHeader>
       <CardContent>
         {byApp.size === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No app gets this database&apos;s connection string from Deplo yet.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("none")}</p>
         ) : (
           <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
             {[...byApp.values()].map((group) => {
@@ -115,16 +116,16 @@ export function DatabaseConnectedApps({
                         variant="outline"
                         className="text-[10px] font-normal whitespace-nowrap text-destructive"
                       >
-                        Unreachable
+                        {t("unreachable")}
                       </Badge>
                     </SimpleTooltip>
                   )}
                   {first.canManage && (
-                    <SimpleTooltip content="Unlink">
+                    <SimpleTooltip content={t("unlink")}>
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Unlink ${first.appName}`}
+                        aria-label={t("unlinkNamed", { name: first.appName })}
                         disabled={unlinking}
                         className="text-muted-foreground hover:text-foreground"
                         onClick={() => unlink(first)}
@@ -146,10 +147,12 @@ export function DatabaseConnectedApps({
           className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
         >
           <DialogHeader className="px-6 pt-6 pb-4">
-            <DialogTitle>Connect app</DialogTitle>
+            <DialogTitle>{t("connect")}</DialogTitle>
             <DialogDescription>
-              The app gets <strong>{databaseName}</strong>&apos;s connection
-              string as a variable.
+              {t.rich("dialogDescription", {
+                name: databaseName,
+                strong: (c) => <strong>{c}</strong>,
+              })}
             </DialogDescription>
           </DialogHeader>
           <AnimatedHeight scroll={false}>
@@ -170,8 +173,8 @@ export function DatabaseConnectedApps({
               empty={
                 <EmptyState
                   graphic={<DbNoAppsArt />}
-                  title="No apps"
-                  description="You can't edit the variables of any app in this team."
+                  title={t("noAppsTitle")}
+                  description={t("noAppsDescription")}
                   className="py-10"
                 />
               }
@@ -192,7 +195,9 @@ export function DatabaseConnectedApps({
                 if (res.ok) {
                   setOpen(false);
                   connectedToast(
-                    `Connected to ${apps.find((a) => a.id === appId)?.name}`,
+                    t("connected", {
+                      name: apps.find((a) => a.id === appId)?.name ?? "",
+                    }),
                     appId,
                   );
                   router.refresh();
@@ -208,22 +213,24 @@ export function DatabaseConnectedApps({
 }
 
 function ConnectedAppsHeader({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("databases.connectedApps");
   return (
     <CardHeader className="flex-row items-center justify-between space-y-0">
-      <CardTitle className="text-base">Connected apps</CardTitle>
+      <CardTitle className="text-base">{t("title")}</CardTitle>
       {children}
     </CardHeader>
   );
 }
 
 export function DatabaseConnectedAppsSkeleton() {
+  const t = useTranslations("databases.connectedApps");
   return (
     <Card>
       <ConnectedAppsHeader>
         <Bone box>
           <Button size="sm" variant="outline" disabled>
             <Plus className="size-4" />
-            Connect app
+            {t("connect")}
           </Button>
         </Bone>
       </ConnectedAppsHeader>

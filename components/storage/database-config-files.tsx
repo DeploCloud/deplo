@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { Plus, TriangleAlert, Trash2 } from "lucide-react";
 import {
   Card,
@@ -58,20 +59,21 @@ const SUGGESTION: Record<string, { filePath: string; mountPath: string }> = {
   },
 };
 
-function problemFor(row: Row, dataDir: string): string | null {
+type ProblemWords = ReturnType<
+  typeof useTranslations<"databases.configFiles.problem">
+>;
+
+function problemFor(row: Row, dataDir: string, t: ProblemWords): string | null {
   const filePath = row.filePath.trim();
   const mountPath = row.mountPath.trim().replace(/\/+$/, "");
-  if (!filePath) return "Give the file a name.";
+  if (!filePath) return t("noName");
   if (filePath.startsWith("/") || filePath.split("/").includes(".."))
-    return 'The file name is relative, for example "postgresql.conf".';
-  if (/[\s:$]/.test(filePath))
-    return 'A file name cannot contain spaces, ":" or "$".';
-  if (!mountPath.startsWith("/") || mountPath.length < 2)
-    return "The path in the container must be absolute, like /etc/postgresql.conf.";
-  if (/[\s:$]/.test(mountPath.slice(1)))
-    return 'The path in the container cannot contain spaces, ":" or "$".';
+    return t("relative");
+  if (/[\s:$]/.test(filePath)) return t("fileChars");
+  if (!mountPath.startsWith("/") || mountPath.length < 2) return t("absolute");
+  if (/[\s:$]/.test(mountPath.slice(1))) return t("pathChars");
   if (mountPath === dataDir || mountPath.startsWith(dataDir + "/"))
-    return `${dataDir} holds the data itself. A file there is backed up with it and can stop the engine from starting.`;
+    return t("dataDir", { dir: dataDir });
   return null;
 }
 
@@ -83,6 +85,9 @@ export function DatabaseConfigFiles({
   // `DB_DATA_DIRS` sits next to the compose renderer, which is server-only, so the page passes it in.
   dataDir: string;
 }) {
+  const t = useTranslations("databases.configFiles");
+  const tp = useTranslations("databases.configFiles.problem");
+  const tc = useTranslations("common");
   const mountsKey = JSON.stringify(db.mounts);
   const serverRows = React.useMemo(
     () => toRows(JSON.parse(mountsKey) as DatabaseDTO["mounts"]),
@@ -92,7 +97,7 @@ export function DatabaseConfigFiles({
   const draft = useSavedDraft(serverRows, {
     anchor: "db-config-files",
     problem: (rs) =>
-      rs.map((r) => problemFor(r, dataDir)).find(Boolean) ?? null,
+      rs.map((r) => problemFor(r, dataDir, tp)).find(Boolean) ?? null,
     save: async (rs) => {
       if (!(await restart.ask())) return null;
       return gqlAction(
@@ -117,7 +122,7 @@ export function DatabaseConfigFiles({
     mountPath: "/etc/engine.conf",
   };
 
-  const problems = rows.map((r) => problemFor(r, dataDir));
+  const problems = rows.map((r) => problemFor(r, dataDir, tp));
 
   const update = (key: string, patch: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -126,19 +131,21 @@ export function DatabaseConfigFiles({
     <Card id="db-config-files">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Config files
+          {t("title")}
           <ChangedDot show={draft.dirty} />
         </CardTitle>
         <CardDescription>
-          Files Deplo writes next to the database and mounts into its container.
-          Saving applies them: the container is{" "}
-          <strong className="font-medium text-foreground">recreated</strong>.
+          {t.rich("description", {
+            strong: (c) => (
+              <strong className="font-medium text-foreground">{c}</strong>
+            ),
+          })}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {rows.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-            No config files. The engine runs on its own defaults.
+            {t("empty")}
           </p>
         ) : (
           rows.map((row, i) => (
@@ -150,10 +157,10 @@ export function DatabaseConfigFiles({
                 <div className="space-y-1.5">
                   <FieldLabel
                     className="text-xs"
-                    info="The file's name in this database's files directory on the server."
+                    info={t("fileNameInfo")}
                     docs="databases.settings"
                   >
-                    File name
+                    {t("fileName")}
                   </FieldLabel>
                   <Input
                     value={row.filePath}
@@ -167,10 +174,10 @@ export function DatabaseConfigFiles({
                 <div className="space-y-1.5">
                   <FieldLabel
                     className="text-xs"
-                    info={`Where the engine reads it inside the container. Anything under ${dataDir} is refused - that is the data itself.`}
+                    info={t("mountPathInfo", { dir: dataDir })}
                     docs="databases.settings"
                   >
-                    Path in the container
+                    {t("mountPath")}
                   </FieldLabel>
                   <Input
                     value={row.mountPath}
@@ -186,10 +193,10 @@ export function DatabaseConfigFiles({
               <div className="space-y-1.5">
                 <FieldLabel
                   className="text-xs"
-                  info="What Deplo writes into the file."
+                  info={t("contentInfo")}
                   docs="databases.settings"
                 >
-                  What&apos;s in the file
+                  {t("content")}
                 </FieldLabel>
                 <TextEditor
                   value={row.content}
@@ -216,7 +223,7 @@ export function DatabaseConfigFiles({
                   }
                 >
                   <Trash2 className="size-3.5" />
-                  Remove
+                  {tc("remove")}
                 </Button>
               </div>
             </div>
@@ -240,15 +247,15 @@ export function DatabaseConfigFiles({
           }
         >
           <Plus className="size-3.5" />
-          Add file
+          {t("add")}
         </Button>
       </CardContent>
       <ConfirmAction
         {...restart.confirmProps}
-        title="Apply the config files?"
-        description="Deplo writes the files and recreates the database's container."
-        consequence="The database restarts, so connected apps lose their connection for a few seconds."
-        confirmLabel="Save and restart"
+        title={t("confirmTitle")}
+        description={t("confirmDescription")}
+        consequence={t("confirmConsequence")}
+        confirmLabel={t("confirm")}
         variant="default"
       />
     </Card>

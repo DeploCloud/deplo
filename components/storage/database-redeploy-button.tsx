@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -17,6 +18,8 @@ export function DatabaseRedeployButton({
   variant?: "outline" | "default" | "secondary";
   size?: "sm" | "default";
 }) {
+  const t = useTranslations("databases.redeploy");
+  const ta = useTranslations("databases.actions");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
 
@@ -27,14 +30,14 @@ export function DatabaseRedeployButton({
         { id },
       );
       if (res.ok) {
-        toast.success("Database redeployed");
+        toast.success(t("done"));
         router.refresh();
       } else toast.error(res.error);
     });
   }
 
   return (
-    <SimpleTooltip content="Re-apply settings by recreating the container - brief downtime, data volume preserved">
+    <SimpleTooltip content={t("tip")}>
       <Button
         data-primary-action=""
         variant={variant}
@@ -43,7 +46,7 @@ export function DatabaseRedeployButton({
         disabled={pending}
       >
         <RotateCcw className={pending ? "size-4 animate-spin" : "size-4"} />
-        {pending ? "Redeploying…" : "Redeploy"}
+        {pending ? t("redeploying") : ta("redeploy")}
       </Button>
     </SimpleTooltip>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Activity, TriangleAlert } from "lucide-react";
 import { StatusDot } from "@/components/shared/status-badge";
 import { StatCard } from "@/components/storage/database-stats";
@@ -17,6 +18,7 @@ export function DatabaseRelabelNotice({
   id: string;
   status: DatabaseStatus;
 }) {
+  const t = useTranslations("databases.health");
   const live = useLiveDatabaseStatus(status);
   const runtime = useDatabaseRuntime(id, { enabled: live === "running" });
   if (!runtime || runtime.unreachable || runtime.total > 0) return null;
@@ -25,12 +27,13 @@ export function DatabaseRelabelNotice({
     <div className="flex items-start gap-2 rounded-xl border border-[var(--warning)]/40 bg-[var(--warning)]/10 p-3 text-sm">
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--warning)]" />
       <div>
-        <p className="font-medium">Redeploy to enable live tools</p>
+        <p className="font-medium">{t("relabelTitle")}</p>
         <p className="mt-1 text-muted-foreground">
-          This database was created before live status, logs and the terminal
-          were available. Click{" "}
-          <strong className="font-medium text-foreground">Redeploy</strong>{" "}
-          above to enable them - the data volume is preserved.
+          {t.rich("relabelBody", {
+            strong: (c) => (
+              <strong className="font-medium text-foreground">{c}</strong>
+            ),
+          })}
         </p>
       </div>
     </div>
@@ -44,6 +47,8 @@ export function DatabaseHealthStat({
   id: string;
   status: DatabaseStatus;
 }) {
+  const t = useTranslations("databases.health");
+  const ts = useTranslations("shared.status");
   const live = useLiveDatabaseStatus(status);
   const runtime = useDatabaseRuntime(id, { enabled: live === "running" });
   const shown = databaseDisplayStatus(live, runtime);
@@ -54,12 +59,12 @@ export function DatabaseHealthStat({
     live !== "running" || runtime?.unreachable
       ? "-"
       : health === "healthy"
-        ? "Healthy"
+        ? t("healthy")
         : health === "unhealthy"
-          ? "Unhealthy"
+          ? ts("unhealthy")
           : health === "starting"
-            ? "Starting"
-            : "No healthcheck";
+            ? ts("starting")
+            : t("noHealthcheck");
 
   const restarts = container?.restartCount ?? 0;
   // 0 means never started OR an agent older than the field - either way, no uptime to claim.
@@ -68,7 +73,7 @@ export function DatabaseHealthStat({
   return (
     <StatCard
       icon={Activity}
-      label="Health"
+      label={t("label")}
       value={
         <span className="flex items-center gap-1.5">
           <StatusDot status={shown} />
@@ -78,10 +83,12 @@ export function DatabaseHealthStat({
       sub={
         <>
           {startedAt > 0 && live === "running" && (
-            <p>Up {sinceShort(startedAt * 1000)}</p>
+            <p>{t("up", { time: sinceShort(startedAt * 1000) })}</p>
           )}
           <p className={startedAt > 0 && live === "running" ? "mt-1" : ""}>
-            {restarts === 0 ? "No restarts" : `Restarted ${restarts} times`}
+            {restarts === 0
+              ? t("noRestarts")
+              : t("restarted", { count: restarts })}
           </p>
         </>
       }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
@@ -19,27 +20,26 @@ import {
 import { DatabaseCardSkeleton } from "@/components/storage/database-card";
 import { MARQUEE_BOX } from "@/components/shared/card-selection";
 
-const TABS = [
-  ["databases", "Databases"],
-  ["destinations", "Destinations"],
-  ["backups", "Backups"],
-] as const;
+const TABS = ["databases", "destinations", "backups"] as const;
 const noop = () => {};
 
 export default function Loading() {
   const slide = useSkeletonSlide();
+  const t = useTranslations("databases.storage");
+  const tn = useTranslations("shell.nav.label");
+  const tc = useTranslations("databases.create");
   return (
     <div className="space-y-3" aria-busy data-cards={slide}>
       <PageHeader
         docs="databases.overview"
-        title="Storage"
-        description="Managed databases, backup destinations and scheduled backups."
+        title={tn("storage")}
+        description={t("description")}
       />
       <StorageTabs defaultTab="databases" skeleton>
         <UnderlineTabsList>
-          {TABS.map(([value, label]) => (
+          {TABS.map((value) => (
             <UnderlineTabsTrigger key={value} value={value}>
-              {label}
+              {t(`tabs.${value}`)}
               <Bone box className="ml-2">
                 <Badge variant="muted">1</Badge>
               </Bone>
@@ -61,7 +61,7 @@ export default function Loading() {
                 <Bone box>
                   <Button>
                     <Plus className="size-4" />
-                    New database
+                    {tc("button")}
                   </Button>
                 </Bone>
               }

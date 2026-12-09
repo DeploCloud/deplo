@@ -31,6 +31,7 @@ export function DatabaseLogs({
   toolbar?: React.ReactNode;
 }) {
   const noticeWords = useTranslations("app.runtimeNotice");
+  const t = useTranslations("databases.logs");
   const live = useLiveDatabase();
   const status = live?.status ?? serverStatus;
   // A stopped loop still has a container, and its notice is the reason to keep reading it.
@@ -48,8 +49,7 @@ export function DatabaseLogs({
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center p-8">
           <p className="max-w-100 text-center text-sm text-muted-foreground">
-            No container on the host to stream logs from. Redeploy the database
-            to recreate it.
+            {t("noContainer")}
           </p>
         </div>
       </div>

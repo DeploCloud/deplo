@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Archive, HardDrive } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,6 +54,7 @@ export function DataStat({
   bytes: number | null | undefined;
   href: string;
 }) {
+  const t = useTranslations("databases.stats");
   // Docker reports the HOST's RAM as the limit when nothing caps the container, so use the stored cap.
   const capMb = db.resources?.memoryMb ?? null;
   const ram =
@@ -63,7 +65,7 @@ export function DataStat({
   return (
     <StatCard
       icon={HardDrive}
-      label="Data"
+      label={t("data")}
       value={
         bytes == null ? (
           <span className="text-muted-foreground">-</span>
@@ -73,7 +75,7 @@ export function DataStat({
       }
       sub={
         <>
-          <p>on disk</p>
+          <p>{t("onDisk")}</p>
           {ram && <p className="mt-1">{ram}</p>}
         </>
       }
@@ -89,13 +91,15 @@ export function BackupsStat({
   summary: DatabaseBackupSummary;
   href?: string;
 }) {
+  const t = useTranslations("databases.stats");
+  const tn = useTranslations("shell.nav.label");
   const { schedules, lastRunAt, lastStatus } = summary;
   const one = schedules.length === 1 ? schedules[0] : null;
 
   return (
     <StatCard
       icon={Archive}
-      label="Backups"
+      label={tn("backups")}
       value={
         lastRunAt ? (
           <span className="flex items-center gap-1.5">
@@ -103,18 +107,18 @@ export function BackupsStat({
             {timeAgoShort(lastRunAt)}
           </span>
         ) : schedules.length ? (
-          "Never run"
+          t("neverRun")
         ) : (
-          <span className="text-muted-foreground">Not backed up</span>
+          <span className="text-muted-foreground">{t("notBackedUp")}</span>
         )
       }
       sub={
         one ? (
           <ScheduleLabel cron={one.schedule} timezone={one.timezone} />
         ) : schedules.length ? (
-          `${schedules.length} schedules`
+          t("schedules", { count: schedules.length })
         ) : (
-          "No schedule"
+          t("noSchedule")
         )
       }
       href={href}

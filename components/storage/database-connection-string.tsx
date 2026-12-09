@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export function DatabaseConnectionString({
   canReveal?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("databases.connectionString");
   const [revealed, setRevealed] = React.useState(false);
   const [value, setValue] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState(false);
@@ -67,11 +69,8 @@ export function DatabaseConnectionString({
       pending={pending}
       onToggle={toggle}
       onCopy={resolve}
-      copyLabel="Copy connection string"
-      labels={{
-        reveal: "Reveal connection string",
-        hide: "Hide connection string",
-      }}
+      copyLabel={t("copy")}
+      labels={{ reveal: t("reveal"), hide: t("hide") }}
     />
   );
 }

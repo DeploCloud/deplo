@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Select,
   SelectContent,
@@ -13,7 +14,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gql, gqlAction } from "@/lib/graphql-client";
-import { joinNames, plural } from "@/lib/utils";
+import { joinNames } from "@/lib/utils";
 
 type Target = {
   id: string;
@@ -70,6 +71,8 @@ export function TransferDatabaseDialog({
   databaseName: string;
   onTransferred: () => void;
 }) {
+  const t = useTranslations("databases.transfer");
+  const ta = useTranslations("appSettings.transfer");
   const [internalOpen, setInternalOpen] = React.useState(false);
   const open = controlledOpen ?? internalOpen;
   const [info, setInfo] = React.useState<Info | null>(null);
@@ -117,22 +120,19 @@ export function TransferDatabaseDialog({
       trigger={trigger}
       open={open}
       onOpenChange={handleOpenChange}
-      title={`Transfer ${databaseName} to another team?`}
-      description={
-        <>
-          Its data and connection string go with it.{" "}
-          <strong>Only the new team can hand it back.</strong>
-        </>
-      }
+      title={t("title", { name: databaseName })}
+      description={t.rich("description", {
+        strong: (c) => <strong>{c}</strong>,
+      })}
       consequence={
         usedBy.length > 0
-          ? `${joinNames(usedBy)} in this team will stop reaching it.`
-          : "This team loses access to it."
+          ? t("stopsReaching", { names: joinNames(usedBy) })
+          : ta("losesAccess")
       }
-      confirmLabel="Transfer database"
+      confirmLabel={t("confirm")}
       confirmText={databaseName}
       confirmDisabled={!target || blocked}
-      successMessage="Database transferred"
+      successMessage={t("success")}
       extra={
         <div className="grid gap-3">
           {loading && (
@@ -143,16 +143,12 @@ export function TransferDatabaseDialog({
           )}
 
           {failed && (
-            <p className="text-sm text-muted-foreground">
-              Couldn&apos;t load the teams that can take this database. Close
-              this and try again.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("loadFailed")}</p>
           )}
 
           {info && info.targets.length === 0 && (
             <p className="rounded-xl border border-border p-3 text-sm text-muted-foreground">
-              You don&apos;t belong to another team that could take this
-              database. You need permission to move databases there too.
+              {t("noTargets")}
             </p>
           )}
 
@@ -160,14 +156,14 @@ export function TransferDatabaseDialog({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor={selectId}
-                info="Only teams you belong to, and where you may move databases, can receive one."
+                info={t("destinationInfo")}
                 docs="team.transfers"
               >
-                Destination team
+                {ta("destination")}
               </FieldLabel>
               <Select value={teamId} onValueChange={setTeamId}>
                 <SelectTrigger id={selectId} className="w-full">
-                  <SelectValue placeholder="Pick a team" />
+                  <SelectValue placeholder={ta("pickTeam")} />
                 </SelectTrigger>
                 <SelectContent>
                   {info.targets.map((t) => (
@@ -191,44 +187,41 @@ export function TransferDatabaseDialog({
             <ul className="grid gap-1.5 rounded-xl border border-border p-3 text-xs text-muted-foreground">
               {!target.serverAvailable ? (
                 <li className="text-destructive">
-                  {target.name} can&apos;t use the server this database runs on
-                  ({info.serverName}). An instance admin grants a team access to
-                  a server in Settings → Servers.
+                  {t("blocked", {
+                    team: target.name,
+                    server: info.serverName,
+                  })}
                 </li>
               ) : target.nameTaken ? (
                 <li className="text-destructive">
-                  {target.name} already has a database named {info.databaseName}
-                  . Rename one of them first.
+                  {t("nameTaken", {
+                    team: target.name,
+                    name: info.databaseName,
+                  })}
                 </li>
               ) : (
                 <>
                   {info.environmentName && (
                     <li>
-                      Leaves the {info.environmentName} environment and lands at
-                      the top level of {target.name}.
+                      {t("leaves", {
+                        environment: info.environmentName,
+                        team: target.name,
+                      })}
                     </li>
                   )}
                   {info.backupCount > 0 && (
-                    <li>
-                      {plural(
-                        info.backupCount,
-                        "backup schedule is removed: it writes",
-                        "backup schedules are removed: they write",
-                      )}{" "}
-                      to this team&apos;s storage. Backups already taken stay
-                      here.
-                    </li>
+                    <li>{ta("backups", { count: info.backupCount })}</li>
                   )}
                   {info.cronCount > 0 && (
-                    <li>
-                      {plural(info.cronCount, "cron job is", "cron jobs are")}{" "}
-                      removed.
-                    </li>
+                    <li>{ta("crons", { count: info.cronCount })}</li>
                   )}
                   <li>
                     {info.running
-                      ? `It restarts briefly on ${target.name}'s network; its data stays on ${info.serverName}.`
-                      : `It stays stopped, on ${info.serverName}, with its data.`}
+                      ? t("restarts", {
+                          team: target.name,
+                          server: info.serverName,
+                        })
+                      : t("staysStopped", { server: info.serverName })}
                   </li>
                 </>
               )}

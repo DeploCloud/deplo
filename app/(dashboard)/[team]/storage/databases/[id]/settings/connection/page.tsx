@@ -1,11 +1,15 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Network } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { canExposePorts, hasCapability } from "@/lib/membership";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { DatabaseConnectionSettings } from "@/components/storage/database-connection-settings";
 
-export const metadata = { title: "Connection" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("connection") };
+}
 
 export default async function DatabaseConnectionSettingsPage(
   props: PageProps<"/[team]/storage/databases/[id]/settings/connection">,
@@ -17,14 +21,16 @@ export default async function DatabaseConnectionSettingsPage(
     hasCapability("configure_databases"),
   ]);
   if (!db) notFound();
+  const t = await getTranslations("databases.pages");
+  const tn = await getTranslations("shell.nav.label");
 
   return (
     <section className="space-y-4">
       <SettingsSection
         icon={Network}
-        title="Connection"
+        title={tn("connection")}
         docs="databases.connect"
-        info="Public exposure and password rotation."
+        info={t("connectionInfo")}
       />
       <DatabaseConnectionSettings
         db={db}

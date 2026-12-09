@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Boxes, Check, CircleSlash, Layers } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Combobox } from "@/components/shared/combobox";
 import { cn, readableTextColor } from "@/lib/utils";
@@ -99,6 +100,7 @@ export function EnvironmentCombobox({
   id?: string;
   disabled?: boolean;
 }) {
+  const t = useTranslations("databases.environment");
   const rows = React.useMemo(() => rowsFor(environments), [environments]);
 
   return (
@@ -112,13 +114,11 @@ export function EnvironmentCombobox({
       selectable={(r) => r.kind !== "project"}
       matches={(r, q) => r.search.includes(q)}
       displayValue={(r) =>
-        r.kind === "env" ? `${r.projectName} / ${r.name}` : "No environment"
+        r.kind === "env" ? `${r.projectName} / ${r.name}` : t("none")
       }
-      placeholder="No environment"
-      searchPlaceholder="Search environments"
-      emptyLabel={(hasItems) =>
-        hasItems ? "No environment matches that" : "No environments yet"
-      }
+      placeholder={t("none")}
+      searchPlaceholder={t("search")}
+      emptyLabel={(hasItems) => (hasItems ? t("noMatch") : t("empty"))}
       renderLeading={(r) =>
         r.kind === "env" && r.color ? (
           <span
@@ -150,7 +150,7 @@ export function EnvironmentCombobox({
         ) : (
           <span className="flex items-center gap-2 text-sm">
             <RowIcon kind="none" />
-            <span className="truncate">No environment</span>
+            <span className="truncate">{t("none")}</span>
           </span>
         )
       }

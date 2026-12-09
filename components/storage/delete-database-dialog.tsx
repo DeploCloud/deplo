@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
 import { gql, gqlAction } from "@/lib/graphql-client";
 
@@ -17,27 +18,30 @@ export function DeleteDatabaseDialog({
   databaseName: string;
   onDeleted: () => void;
 }) {
+  const t = useTranslations("databases.delete");
   const connected = useConnectedApps(open ? databaseId : null);
   return (
     <DeleteWithArtifacts
       open={open}
       onOpenChange={onOpenChange}
       targetName={databaseName}
-      title="Delete database?"
-      description={`${databaseName} is stopped, and its container, all its data and every backup it has stored are permanently destroyed.`}
+      title={t("title")}
+      description={t("description", { name: databaseName })}
       consequence={
         connected.length > 0
-          ? `${connected.join(", ")} also ${connected.length === 1 ? "loses its" : "lose their"} connection to it.`
+          ? t("consequence", {
+              apps: connected.join(", "),
+              count: connected.length,
+            })
           : undefined
       }
-      confirmLabel="Delete database"
-      successMessage="Database deleted"
+      confirmLabel={t("confirm")}
+      successMessage={t("deleted")}
       forceRetry={{
-        label: "Delete it from Deplo anyway",
-        description:
-          "The database disappears from Deplo now, and Deplo keeps retrying to remove its container and data volume from the server.",
-        confirmLabel: "Delete anyway",
-        successMessage: "Removed from Deplo, its container will be cleaned up",
+        label: t("forceLabel"),
+        description: t("forceDescription"),
+        confirmLabel: t("forceConfirm"),
+        successMessage: t("forceDeleted"),
       }}
       deleteMutation={({ force }) =>
         gqlAction(

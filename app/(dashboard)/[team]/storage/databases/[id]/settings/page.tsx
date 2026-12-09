@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Settings2 } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { listServersForCurrentTeam } from "@/lib/data/servers/roster";
@@ -8,7 +9,10 @@ import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { DatabaseGeneralSettings } from "@/components/storage/database-general-settings";
 import { DatabaseServerCard } from "@/components/shared/server-move-card";
 
-export const metadata = { title: "General" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("general") };
+}
 
 export default async function DatabaseGeneralSettingsPage(
   props: PageProps<"/[team]/storage/databases/[id]/settings">,
@@ -20,6 +24,7 @@ export default async function DatabaseGeneralSettingsPage(
     hasCapability("configure_databases"),
   ]);
   if (!db) notFound();
+  const tn = await getTranslations("shell.nav.label");
 
   const dbServers = servers
     .filter(
@@ -36,7 +41,7 @@ export default async function DatabaseGeneralSettingsPage(
     <section className="space-y-4">
       <SettingsSection
         icon={Settings2}
-        title="General"
+        title={tn("general")}
         docs="databases.settings"
       />
       <DatabaseGeneralSettings db={db} />

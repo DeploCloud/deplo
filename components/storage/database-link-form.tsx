@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, Check, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
@@ -12,12 +13,16 @@ import { ReplaceExistingConfirm } from "@/components/env/replace-existing-confir
 import { KEY_RE } from "@/lib/env-file";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
-import {
-  reachable,
-  REACH_LABEL,
-  type DatabaseReach,
-} from "@/lib/databases/link";
+import { reachable, type DatabaseReach } from "@/lib/databases/link";
 import { cn } from "@/lib/utils";
+
+const REACH_KEY = {
+  internal: "internal",
+  public: "public",
+  "other-environment": "otherEnvironment",
+  "other-server": "otherServer",
+  "other-team": "otherTeam",
+} as const satisfies Record<DatabaseReach, string>;
 
 export interface LinkTarget {
   id: string;
@@ -51,6 +56,8 @@ export function DatabaseLinkForm({
   onCancel: () => void;
   bodyClassName?: string;
 }) {
+  const t = useTranslations("databases.linkForm");
+  const tc = useTranslations("common");
   const [query, setQuery] = React.useState("");
   const [selected, setSelected] = React.useState<LinkTarget | null>(null);
   const [key, setKey] = React.useState("");
@@ -106,7 +113,7 @@ export function DatabaseLinkForm({
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={`Search ${noun}s`}
+                  placeholder={t("search", { noun })}
                   className="h-9 pl-8"
                 />
               </div>
@@ -116,7 +123,7 @@ export function DatabaseLinkForm({
               empty
             ) : shown!.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No {noun}s match “{query.trim()}”.
+                {t("noMatch", { noun, query: query.trim() })}
               </p>
             ) : (
               <div
@@ -141,17 +148,17 @@ export function DatabaseLinkForm({
                 />
                 <span>
                   {selected.hint ??
-                    `${selected.name} is ${REACH_LABEL[selected.reach].toLowerCase()}.`}
+                    t("blocked", {
+                      name: selected.name,
+                      reach: REACH_KEY[selected.reach],
+                    })}
                 </span>
               </p>
             ) : (
               selected && (
                 <div className="space-y-2">
-                  <FieldLabel
-                    htmlFor={keyId}
-                    info="Your app reads the connection string from this variable. Production only."
-                  >
-                    Variable name
+                  <FieldLabel htmlFor={keyId} info={t("variableInfo")}>
+                    {t("variableName")}
                   </FieldLabel>
                   <Input
                     id={keyId}
@@ -169,13 +176,13 @@ export function DatabaseLinkForm({
       </div>
       <DialogFooter className="border-t border-border px-6 py-4">
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          {tc("cancel")}
         </Button>
         <Button
           type="submit"
           disabled={!selected || blocked || !keyValid || pending}
         >
-          Connect
+          {t("connect")}
         </Button>
       </DialogFooter>
       <ReplaceExistingConfirm
@@ -197,9 +204,10 @@ function TargetRow({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const t = useTranslations("databases.linkForm");
   const ok = reachable(target.reach);
   const connected = target.connectedKeys?.length
-    ? `Connected as ${target.connectedKeys.join(", ")}`
+    ? t("connectedAs", { keys: target.connectedKeys.join(", ") })
     : null;
   return (
     <button
@@ -221,7 +229,9 @@ function TargetRow({
         <span className="mt-1 block truncate text-xs text-muted-foreground">
           {[
             target.place,
-            target.reach === "internal" ? null : REACH_LABEL[target.reach],
+            target.reach === "internal"
+              ? null
+              : t(`reach.${REACH_KEY[target.reach]}`),
             connected,
           ]
             .filter(Boolean)

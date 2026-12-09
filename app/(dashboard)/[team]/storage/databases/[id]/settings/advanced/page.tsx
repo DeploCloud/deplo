@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 import { SlidersHorizontal, Sparkles, SquareTerminal } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
@@ -17,7 +18,10 @@ import { CronSettingsForm } from "@/components/crons/cron-settings-form";
 import { RestartLoopForm } from "@/components/apps/settings/restart-loop-form";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Advanced" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("advanced") };
+}
 
 export default async function DatabaseAdvancedSettingsPage(
   props: PageProps<"/[team]/storage/databases/[id]/settings/advanced">,
@@ -31,38 +35,36 @@ export default async function DatabaseAdvancedSettingsPage(
     hasCapability("move_databases"),
   ]);
   const cron = canConsole && canCron ? await listDatabaseCronJobs(db.id) : null;
+  const t = await getTranslations("databases.pages");
+  const tn = await getTranslations("shell.nav.label");
+  const ta = await getTranslations("appSettings");
 
   return (
     <section className="space-y-6">
       <SettingsSection
         icon={SlidersHorizontal}
-        title="Advanced"
+        title={tn("advanced")}
         docs="databases.settings"
-        info="Turn on the advanced features, override the engine image or command, rebuild the database from scratch, or delete it."
+        info={t("advancedInfo")}
       />
 
       <RowsCard
         icon={Sparkles}
-        title="Features"
-        info="Powerful extras, off the everyday path until you need them."
+        title={ta("sections.features")}
+        info={ta("sections.featuresInfo")}
         docs="databases.settings"
       >
         {canConsole && (
           <FeatureRow
             icon={SquareTerminal}
-            title="Console"
-            description={
-              <>
-                Open a terminal in the database&apos;s container and run{" "}
-                <span className="font-mono">psql</span>,{" "}
-                <span className="font-mono">redis-cli</span> or any other
-                client. No SSH needed.
-              </>
-            }
+            title={tn("console")}
+            description={t.rich("consoleFeature", {
+              mono: (c) => <span className="font-mono">{c}</span>,
+            })}
             control={
               <Button asChild size="sm" variant="outline">
                 <Link href={`/storage/databases/${id}/console`}>
-                  Open console
+                  {ta("console.open")}
                 </Link>
               </Button>
             }

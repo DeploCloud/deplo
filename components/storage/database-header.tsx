@@ -1,6 +1,7 @@
 "use client";
 
 import { MoreHorizontal, RotateCcw, RotateCw, Square } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useFlatPathname } from "@/lib/nav";
 import { titleCase } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -44,11 +45,13 @@ export function DatabaseHeader({
   canConfigure?: boolean;
   canDelete?: boolean;
 }) {
+  const t = useTranslations("databases");
+  const tl = useTranslations("app.layout");
   const rename = useInlineRename(
     db?.id ?? "",
     db?.name ?? "",
     RENAME_DATABASE,
-    "Database renamed",
+    t("card.renamed"),
   );
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -56,7 +59,7 @@ export function DatabaseHeader({
         {db ? (
           <LogoEditLink
             href={`/storage/databases/${db.id}/settings`}
-            label="General settings"
+            label={tl("generalSettings")}
           >
             <DatabaseLogo type={db.type} logo={db.logo} size={44} />
           </LogoEditLink>
@@ -69,7 +72,7 @@ export function DatabaseHeader({
               {!db ? (
                 <Bone>database</Bone>
               ) : rename.editing ? (
-                <RenameInput rename={rename} label="Database name" />
+                <RenameInput rename={rename} label={t("card.nameLabel")} />
               ) : (
                 rename.name
               )}
@@ -78,18 +81,20 @@ export function DatabaseHeader({
               <DatabaseStatusBadge id={db.id} status={db.status} />
             ) : (
               <Bone box>
-                <StatusBadge status="running" labels={{ running: "Running" }} />
+                <StatusBadge status="running" />
               </Bone>
             )}
           </div>
           <p className="text-sm text-muted-foreground">
             {db ? (
-              <>
-                {DB_NAMES[db.type] ?? titleCase(db.type)} database · v
-                {db.version}
-              </>
+              t("header.subtitle", {
+                engine: DB_NAMES[db.type] ?? titleCase(db.type),
+                version: db.version,
+              })
             ) : (
-              <Bone>PostgreSQL database · v17</Bone>
+              <Bone>
+                {t("header.subtitle", { engine: "PostgreSQL", version: "17" })}
+              </Bone>
             )}
           </p>
         </div>
@@ -113,22 +118,22 @@ export function DatabaseHeader({
             <Button variant="outline" size="sm" disabled>
               <Bone box className="gap-2">
                 <Square className="size-4" />
-                Stop
+                {t("actions.stop")}
               </Bone>
             </Button>
             <Button variant="outline" size="sm" disabled>
               <RotateCw className="size-4" />
-              Restart
+              {t("actions.restart")}
             </Button>
             <Button data-primary-action="" size="sm" disabled>
               <RotateCcw className="size-4" />
-              Redeploy
+              {t("actions.redeploy")}
             </Button>
             <Button
               variant="outline"
               size="icon-sm"
               disabled
-              aria-label="Database actions"
+              aria-label={t("menu.label")}
             >
               <MoreHorizontal className="size-4" />
             </Button>
@@ -145,6 +150,7 @@ export function DatabaseFrameSkeleton({
 }: {
   children: React.ReactNode;
 }) {
+  const tn = useTranslations("shell.nav.label");
   const pathname = useFlatPathname();
   const id = /^\/storage\/databases\/([^/]+)/.exec(pathname)?.[1] ?? "";
   return (
@@ -152,7 +158,7 @@ export function DatabaseFrameSkeleton({
       mobile={{
         root: `/storage/databases/${id}`,
         name: "",
-        parent: { href: "/storage", label: "Storage" },
+        parent: { href: "/storage", label: tn("storage") },
       }}
       header={<DatabaseHeader />}
     >

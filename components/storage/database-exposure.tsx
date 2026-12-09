@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -21,6 +22,7 @@ import {
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 
 export function useDatabaseExposure(db: DatabaseDTO) {
+  const t = useTranslations("databases.exposure");
   const [pending, startTransition] = React.useTransition();
   const [generating, setGenerating] = React.useState(false);
   const draft = useSavedDraft(
@@ -32,7 +34,7 @@ export function useDatabaseExposure(db: DatabaseDTO) {
       anchor: "db-exposure",
       problem: (d) =>
         d.exposed && !isValidExposePort(Number.parseInt(d.port, 10))
-          ? `Pick a port between ${MIN_USER_PORT} and ${MAX_PORT}, or click Generate.`
+          ? t("portProblem", { min: MIN_USER_PORT, max: MAX_PORT })
           : null,
       save: (d) =>
         gqlAction(
@@ -96,10 +98,11 @@ export function ExposureSwitch({
   canExposePorts: boolean;
   canConfigure: boolean;
 }) {
+  const t = useTranslations("databases.exposure");
   const refusal = !canConfigure
-    ? "You don't have permission to change this database"
+    ? t("noChangePermission")
     : !canExposePorts
-      ? "You don't have permission to publish ports"
+      ? t("noPublishPermission")
       : null;
 
   if (!refusal)
@@ -127,20 +130,18 @@ export function ExposurePortRow({
   canConfigure: boolean;
   serverId?: string;
 }) {
+  const t = useTranslations("databases.exposure");
+  const ta = useTranslations("databases.actions");
+  const ts = useTranslations("appSettings");
   const locked = !canConfigure || !canExposePorts;
   return (
     <div className="space-y-1.5">
       <FieldLabel
         htmlFor="db-port"
-        info={
-          <>
-            Port clients connect to. Use a free unprivileged port (
-            {MIN_USER_PORT}-{MAX_PORT}), or click Generate.
-          </>
-        }
+        info={t("hostPortInfo", { min: MIN_USER_PORT, max: MAX_PORT })}
         docs="databases.hostPort"
       >
-        Host port
+        {t("hostPort")}
       </FieldLabel>
       <div className="flex gap-2">
         <Input
@@ -150,7 +151,7 @@ export function ExposurePortRow({
           onChange={(e) =>
             exposure.setPort(e.target.value.replace(/[^0-9]/g, ""))
           }
-          placeholder="e.g. 25432"
+          placeholder={ts("example", { value: "25432" })}
           aria-invalid={exposure.port !== "" && !exposure.portValid}
           disabled={locked}
         />
@@ -160,7 +161,7 @@ export function ExposurePortRow({
           onClick={() => exposure.generate(serverId)}
           disabled={exposure.generating || exposure.pending || locked}
         >
-          {exposure.generating ? "Finding" : "Generate"}
+          {exposure.generating ? ta("finding") : ta("generate")}
         </Button>
       </div>
     </div>
