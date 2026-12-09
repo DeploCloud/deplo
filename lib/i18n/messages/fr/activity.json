@@ -90,5 +90,51 @@
     "movedIntoNoEnv": "{app} déplacée dans le Project {project}",
     "movedOut": "{app} sortie de son Project",
     "movedEnv": "{app} déplacée vers {environment} dans le Project {project}"
+  },
+  "domains": {
+    "added": "Domaine {domain} ajouté{dns, select, tunnel {, servi via un Cloudflare Tunnel} created { et enregistrement DNS créé dans Cloudflare} other {}}",
+    "updated": "Domaine {domain} mis à jour{switch, select, tunnel {, désormais servi via un Cloudflare Tunnel} direct {, désormais pointé directement vers son serveur} proxied {, désormais derrière le proxy Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "renamed": "Domaine {from} → {domain} mis à jour{switch, select, tunnel {, désormais servi via un Cloudflare Tunnel} direct {, désormais pointé directement vers son serveur} proxied {, désormais derrière le proxy Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "removed": "Domaine {domain} retiré{warning, select, none {} other { ({warning})}}",
+    "switched": "{domain} passé à {provider, select, none {aucun certificat} letsencrypt {Let's Encrypt} cloudflare {Cloudflare} other {le certificat installé sur le serveur}}{mode, select, flexible { - Cloudflare joint le serveur en HTTP simple (Flexible)} full { - Cloudflare joint le serveur en HTTPS (Full)} strict { - Cloudflare demande au serveur un certificat valide (Full strict)} other {}}",
+    "basicAuthAdded": "Utilisateur basic auth {name} ajouté",
+    "basicAuthUpdated": "Utilisateur basic auth {name} mis à jour",
+    "basicAuthRemoved": "Utilisateur basic auth {name} retiré"
+  },
+  "previews": {
+    "deployed": "Deploy d'un aperçu de {app} pour la pull request #{pr}",
+    "approved": "Aperçu de la pull request #{pr} venant d'un fork approuvé ({repo} à {sha})",
+    "enabled": "Aperçus des pull requests activés pour {app}",
+    "disabled": "Aperçus des pull requests désactivés pour {app}",
+    "overrideSet": "Override d'aperçu {key} défini sur {app}",
+    "overrideRemoved": "Override d'aperçu {key} retiré de {app}"
+  },
+  "crons": {
+    "enabledApp": "Tâches cron activées pour {app}",
+    "disabledApp": "Tâches cron désactivées pour {app}",
+    "enabledDatabase": "Tâches cron activées pour la base de données {database}",
+    "disabledDatabase": "Tâches cron désactivées pour la base de données {database}",
+    "created": "Tâche cron {name} créée",
+    "updated": "Tâche cron {name} mise à jour",
+    "deleted": "Tâche cron {name} supprimée",
+    "ran": "Tâche cron {name} exécutée",
+    "stoppedRun": "Exécution de la tâche cron {name} arrêtée"
+  },
+  "hooks": {
+    "rotated": "URL du deploy hook régénérée",
+    "enabled": "Deploy hook activé",
+    "disabled": "Deploy hook désactivé"
+  },
+  "certificates": {
+    "chainUpdated": "Chaîne du certificat TLS de {domains} mise à jour",
+    "added": "Certificat TLS de {domains} ajouté",
+    "replaced": "Certificat TLS de {domains} remplacé",
+    "deleted": "Certificat TLS de {domains} supprimé",
+    "sharedAll": "Certificat TLS de {domains} partagé avec toutes les équipes",
+    "sharedTeams": "Certificat TLS de {domains} partagé avec {count, plural, one {# équipe} other {# équipes}}",
+    "syncFailed": "Impossible d'installer les certificats TLS sur {server} : {error}. {brand} réessaie quand le serveur se reconnecte."
+  },
+  "files": {
+    "edited": "Fichier {path} modifié"
   }
 }

@@ -90,5 +90,51 @@
     "movedIntoNoEnv": "{app} movida al Project {project}",
     "movedOut": "{app} sacada de su Project",
     "movedEnv": "{app} movida a {environment} en el Project {project}"
+  },
+  "domains": {
+    "added": "Dominio {domain} añadido{dns, select, tunnel {, servido a través de un Cloudflare Tunnel} created { y registro DNS creado en Cloudflare} other {}}",
+    "updated": "Dominio {domain} actualizado{switch, select, tunnel {, ahora servido a través de un Cloudflare Tunnel} direct {, ahora apuntando directamente a su servidor} proxied {, ahora con proxy de Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "renamed": "Dominio {from} → {domain} actualizado{switch, select, tunnel {, ahora servido a través de un Cloudflare Tunnel} direct {, ahora apuntando directamente a su servidor} proxied {, ahora con proxy de Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "removed": "Dominio {domain} quitado{warning, select, none {} other { ({warning})}}",
+    "switched": "{domain} cambiado a {provider, select, none {ningún certificado} letsencrypt {Let's Encrypt} cloudflare {Cloudflare} other {el certificado instalado en el servidor}}{mode, select, flexible { - Cloudflare llega al servidor por HTTP simple (Flexible)} full { - Cloudflare llega al servidor por HTTPS (Full)} strict { - Cloudflare pide al servidor un certificado válido (Full strict)} other {}}",
+    "basicAuthAdded": "Usuario de basic auth {name} añadido",
+    "basicAuthUpdated": "Usuario de basic auth {name} actualizado",
+    "basicAuthRemoved": "Usuario de basic auth {name} quitado"
+  },
+  "previews": {
+    "deployed": "Deploy de una vista previa de {app} para la pull request #{pr}",
+    "approved": "Vista previa de la pull request #{pr} de un fork aprobada ({repo} en {sha})",
+    "enabled": "Vistas previas de pull requests activadas para {app}",
+    "disabled": "Vistas previas de pull requests desactivadas para {app}",
+    "overrideSet": "Override de vista previa {key} configurado en {app}",
+    "overrideRemoved": "Override de vista previa {key} quitado de {app}"
+  },
+  "crons": {
+    "enabledApp": "Cron jobs activados para {app}",
+    "disabledApp": "Cron jobs desactivados para {app}",
+    "enabledDatabase": "Cron jobs activados para la base de datos {database}",
+    "disabledDatabase": "Cron jobs desactivados para la base de datos {database}",
+    "created": "Cron job {name} creado",
+    "updated": "Cron job {name} actualizado",
+    "deleted": "Cron job {name} eliminado",
+    "ran": "Cron job {name} ejecutado",
+    "stoppedRun": "Ejecución del cron job {name} detenida"
+  },
+  "hooks": {
+    "rotated": "URL del deploy hook regenerada",
+    "enabled": "Deploy hook activado",
+    "disabled": "Deploy hook desactivado"
+  },
+  "certificates": {
+    "chainUpdated": "Cadena del certificado TLS de {domains} actualizada",
+    "added": "Certificado TLS de {domains} añadido",
+    "replaced": "Certificado TLS de {domains} reemplazado",
+    "deleted": "Certificado TLS de {domains} eliminado",
+    "sharedAll": "Certificado TLS de {domains} compartido con todos los equipos",
+    "sharedTeams": "Certificado TLS de {domains} compartido con {count, plural, one {# equipo} other {# equipos}}",
+    "syncFailed": "No se pudieron instalar los certificados TLS en {server}: {error}. {brand} lo reintenta cuando el servidor se reconecta."
+  },
+  "files": {
+    "edited": "Archivo {path} editado"
   }
 }

@@ -34,6 +34,7 @@ import type { AccessRequirement } from "../git/provider-access";
 import { newId, nowIso } from "../ids";
 import { requireActiveTeamId, requireCapability } from "../membership";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { loadAppGraph } from "./app-graph-load";
 import { requireFolderCapabilityForApp } from "./folder-access";
 import { assertPreviewBaseNotAnotherTeams } from "./domains/hostname-claim";
@@ -262,7 +263,10 @@ export async function deployPullRequest(
   const dto = await previewById(res.previewId!);
   await recordActivity(
     "deployment",
-    `Deployed a preview of ${app.name} for pull request #${prNumber}`,
+    activityText("previews.deployed", {
+      app: app.name,
+      pr: String(prNumber),
+    }),
     user?.name ?? "Deplo",
     appId,
   );
@@ -311,7 +315,11 @@ export async function approvePreview(
   if (updated.length === 0) throw userError("deployments.preview.notFound");
   await recordActivity(
     "deployment",
-    `Approved the fork pull request #${p.prNumber} preview (${p.headRepo || "fork"} at ${p.headSha.slice(0, 7)})`,
+    activityText("previews.approved", {
+      pr: String(p.prNumber),
+      repo: p.headRepo || "fork",
+      sha: p.headSha.slice(0, 7),
+    }),
     user?.name ?? "Deplo",
     p.appId,
   );
@@ -446,7 +454,9 @@ export async function writeAppPreviewSettings(
   if (input.enabled !== undefined) {
     await recordActivity(
       "app",
-      `${input.enabled ? "Enabled" : "Disabled"} pull request previews for ${app.name}`,
+      activityText(input.enabled ? "previews.enabled" : "previews.disabled", {
+        app: app.name,
+      }),
       user?.name ?? "Deplo",
       appId,
     );
@@ -533,7 +543,7 @@ export async function setPreviewEnvVar(
     });
   await recordActivity(
     "app",
-    `Set the preview override ${clean} on ${app.name}`,
+    activityText("previews.overrideSet", { key: clean, app: app.name }),
     user?.name ?? "Deplo",
     appId,
   );
@@ -559,7 +569,7 @@ export async function deletePreviewEnvVar(
   if (rows.length === 0) throw userError("env.variableNotFound");
   await recordActivity(
     "app",
-    `Removed the preview override ${key} from ${app.name}`,
+    activityText("previews.overrideRemoved", { key, app: app.name }),
     user?.name ?? "Deplo",
     appId,
   );

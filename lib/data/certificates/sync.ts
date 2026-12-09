@@ -22,6 +22,8 @@ import {
 import { onAgentLink, serverAnswers } from "../../infra/agent-link/registry";
 import { messageOf } from "../../utils";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
+import { UserError } from "../../i18n/user-error";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { getServerById, listAllServers } from "../servers/roster";
 import type { CertificatePair } from "./pem";
@@ -195,7 +197,10 @@ async function syncReporting(serverId: string, name: string): Promise<void> {
     await syncServerCertificates(serverId);
     state().reported.delete(serverId);
   } catch (e) {
-    const message = `Could not install TLS certificates on ${name}: ${messageOf(e)}. Deplo tries again when the server reconnects.`;
+    const message = activityText("certificates.syncFailed", {
+      server: name,
+      error: e instanceof UserError ? e : messageOf(e),
+    });
     // Once per process and server: the sweep retries, and the trail needs it once.
     if (state().reported.has(serverId)) return;
     state().reported.add(serverId);

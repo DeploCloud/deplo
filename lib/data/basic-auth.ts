@@ -7,6 +7,7 @@ import { appBasicAuthUsers as basicAuthTable } from "../db/schema/control-plane/
 import { getCurrentUser } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import {
   encryptSecret,
   decryptSecret,
@@ -156,7 +157,7 @@ export async function addBasicAuthUser(
   await getDb().insert(basicAuthTable).values(row);
   await recordActivity(
     "domain",
-    `Added basic-auth user ${name}`,
+    activityText("domains.basicAuthAdded", { name }),
     user.name,
     appId,
   );
@@ -199,7 +200,7 @@ export async function updateBasicAuthUserPassword(
     .where(eq(basicAuthTable.id, id));
   await recordActivity(
     "domain",
-    `Updated basic-auth user ${existing.username}`,
+    activityText("domains.basicAuthUpdated", { name: existing.username }),
     user.name,
     existing.appId,
   );
@@ -223,7 +224,7 @@ export async function removeBasicAuthUser(id: string): Promise<string> {
   await getDb().delete(basicAuthTable).where(eq(basicAuthTable.id, id));
   await recordActivity(
     "domain",
-    `Removed basic-auth user ${existing.username}`,
+    activityText("domains.basicAuthRemoved", { name: existing.username }),
     user.name,
     existing.appId,
   );

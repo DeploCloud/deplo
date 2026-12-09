@@ -90,5 +90,51 @@
     "movedIntoNoEnv": "Moved {app} into project {project}",
     "movedOut": "Moved {app} out of its project",
     "movedEnv": "Moved {app} to {environment} in project {project}"
+  },
+  "domains": {
+    "added": "Added domain {domain}{dns, select, tunnel {, served through a Cloudflare Tunnel} created { and created its DNS record in Cloudflare} other {}}",
+    "updated": "Updated domain {domain}{switch, select, tunnel {, now served through a Cloudflare Tunnel} direct {, now pointed straight at its server} proxied {, now proxied through Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "renamed": "Updated domain {from} → {domain}{switch, select, tunnel {, now served through a Cloudflare Tunnel} direct {, now pointed straight at its server} proxied {, now proxied through Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "removed": "Removed domain {domain}{warning, select, none {} other { ({warning})}}",
+    "switched": "Switched {domain} to {provider, select, none {no certificate} letsencrypt {Let's Encrypt} cloudflare {Cloudflare} other {the certificate installed on the server}}{mode, select, flexible { - Cloudflare reaches the server over plain HTTP (Flexible)} full { - Cloudflare reaches the server over HTTPS (Full)} strict { - Cloudflare asks the server for a valid certificate (Full strict)} other {}}",
+    "basicAuthAdded": "Added basic-auth user {name}",
+    "basicAuthUpdated": "Updated basic-auth user {name}",
+    "basicAuthRemoved": "Removed basic-auth user {name}"
+  },
+  "previews": {
+    "deployed": "Deployed a preview of {app} for pull request #{pr}",
+    "approved": "Approved the fork pull request #{pr} preview ({repo} at {sha})",
+    "enabled": "Enabled pull request previews for {app}",
+    "disabled": "Disabled pull request previews for {app}",
+    "overrideSet": "Set the preview override {key} on {app}",
+    "overrideRemoved": "Removed the preview override {key} from {app}"
+  },
+  "crons": {
+    "enabledApp": "Enabled cron jobs for {app}",
+    "disabledApp": "Disabled cron jobs for {app}",
+    "enabledDatabase": "Enabled cron jobs for database {database}",
+    "disabledDatabase": "Disabled cron jobs for database {database}",
+    "created": "Created cron job {name}",
+    "updated": "Updated cron job {name}",
+    "deleted": "Deleted cron job {name}",
+    "ran": "Ran cron job {name}",
+    "stoppedRun": "Stopped a run of cron job {name}"
+  },
+  "hooks": {
+    "rotated": "Rotated the deploy hook URL",
+    "enabled": "Enabled the deploy hook",
+    "disabled": "Disabled the deploy hook"
+  },
+  "certificates": {
+    "chainUpdated": "Updated the chain of the TLS certificate for {domains}",
+    "added": "Added the TLS certificate for {domains}",
+    "replaced": "Replaced the TLS certificate for {domains}",
+    "deleted": "Deleted the TLS certificate for {domains}",
+    "sharedAll": "Shared the TLS certificate for {domains} with all teams",
+    "sharedTeams": "Shared the TLS certificate for {domains} with {count, plural, one {# team} other {# teams}}",
+    "syncFailed": "Could not install TLS certificates on {server}: {error}. {brand} tries again when the server reconnects."
+  },
+  "files": {
+    "edited": "Edited file {path}"
   }
 }

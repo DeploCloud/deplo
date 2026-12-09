@@ -90,5 +90,51 @@
     "movedIntoNoEnv": "{app} in das Project {project} verschoben",
     "movedOut": "{app} aus ihrem Project genommen",
     "movedEnv": "{app} nach {environment} im Project {project} verschoben"
+  },
+  "domains": {
+    "added": "Domain {domain} hinzugefügt{dns, select, tunnel {, über einen Cloudflare Tunnel ausgeliefert} created { und DNS-Eintrag in Cloudflare angelegt} other {}}",
+    "updated": "Domain {domain} aktualisiert{switch, select, tunnel {, jetzt über einen Cloudflare Tunnel ausgeliefert} direct {, zeigt jetzt direkt auf ihren Server} proxied {, jetzt über den Cloudflare-Proxy} other {}}{warning, select, none {} other { ({warning})}}",
+    "renamed": "Domain {from} → {domain} aktualisiert{switch, select, tunnel {, jetzt über einen Cloudflare Tunnel ausgeliefert} direct {, zeigt jetzt direkt auf ihren Server} proxied {, jetzt über den Cloudflare-Proxy} other {}}{warning, select, none {} other { ({warning})}}",
+    "removed": "Domain {domain} entfernt{warning, select, none {} other { ({warning})}}",
+    "switched": "{domain} umgestellt auf {provider, select, none {kein Zertifikat} letsencrypt {Let's Encrypt} cloudflare {Cloudflare} other {das auf dem Server installierte Zertifikat}}{mode, select, flexible { - Cloudflare erreicht den Server über einfaches HTTP (Flexible)} full { - Cloudflare erreicht den Server über HTTPS (Full)} strict { - Cloudflare verlangt vom Server ein gültiges Zertifikat (Full strict)} other {}}",
+    "basicAuthAdded": "Basic-Auth-Benutzer {name} hinzugefügt",
+    "basicAuthUpdated": "Basic-Auth-Benutzer {name} aktualisiert",
+    "basicAuthRemoved": "Basic-Auth-Benutzer {name} entfernt"
+  },
+  "previews": {
+    "deployed": "Vorschau von {app} für Pull Request #{pr} deployt",
+    "approved": "Vorschau des Fork-Pull-Requests #{pr} freigegeben ({repo} bei {sha})",
+    "enabled": "Pull-Request-Vorschauen für {app} eingeschaltet",
+    "disabled": "Pull-Request-Vorschauen für {app} ausgeschaltet",
+    "overrideSet": "Vorschau-Override {key} für {app} gesetzt",
+    "overrideRemoved": "Vorschau-Override {key} von {app} entfernt"
+  },
+  "crons": {
+    "enabledApp": "Cronjobs für {app} eingeschaltet",
+    "disabledApp": "Cronjobs für {app} ausgeschaltet",
+    "enabledDatabase": "Cronjobs für die Datenbank {database} eingeschaltet",
+    "disabledDatabase": "Cronjobs für die Datenbank {database} ausgeschaltet",
+    "created": "Cronjob {name} erstellt",
+    "updated": "Cronjob {name} aktualisiert",
+    "deleted": "Cronjob {name} gelöscht",
+    "ran": "Cronjob {name} ausgeführt",
+    "stoppedRun": "Lauf des Cronjobs {name} gestoppt"
+  },
+  "hooks": {
+    "rotated": "URL des Deploy-Hooks erneuert",
+    "enabled": "Deploy-Hook eingeschaltet",
+    "disabled": "Deploy-Hook ausgeschaltet"
+  },
+  "certificates": {
+    "chainUpdated": "Kette des TLS-Zertifikats für {domains} aktualisiert",
+    "added": "TLS-Zertifikat für {domains} hinzugefügt",
+    "replaced": "TLS-Zertifikat für {domains} ersetzt",
+    "deleted": "TLS-Zertifikat für {domains} gelöscht",
+    "sharedAll": "TLS-Zertifikat für {domains} mit allen Teams geteilt",
+    "sharedTeams": "TLS-Zertifikat für {domains} mit {count, plural, one {# Team} other {# Teams}} geteilt",
+    "syncFailed": "TLS-Zertifikate konnten auf {server} nicht installiert werden: {error}. {brand} versucht es erneut, sobald der Server sich wieder verbindet."
+  },
+  "files": {
+    "edited": "Datei {path} bearbeitet"
   }
 }

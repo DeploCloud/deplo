@@ -16,6 +16,7 @@ import { assertSafeOutboundUrl } from "../../outbound-url";
 import type { CertProvider } from "../../types/domain";
 import { mapLimit } from "../../utils";
 import { recordActivity, type ActivityActor } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { certProviderWithinQuota } from "./letsencrypt-quota";
 import { syncProductionUrl } from "./primary-domain";
 
@@ -73,19 +74,6 @@ export async function certProviderForCloudflare(
   };
 }
 
-const PROVIDER_LABEL: Record<CertProvider, string> = {
-  none: "no certificate",
-  letsencrypt: "Let's Encrypt",
-  cloudflare: "Cloudflare",
-  custom: "the certificate installed on the server",
-};
-
-const MODE_REASON: Record<CloudflareMode, string> = {
-  flexible: "Cloudflare reaches the server over plain HTTP (Flexible)",
-  full: "Cloudflare reaches the server over HTTPS (Full)",
-  strict: "Cloudflare asks the server for a valid certificate (Full strict)",
-};
-
 export async function recordCertificateSwitch(
   name: string,
   certProvider: CertProvider | undefined,
@@ -94,10 +82,13 @@ export async function recordCertificateSwitch(
   appId: string,
   teamId: string | null = null,
 ): Promise<void> {
-  const reason = mode ? ` - ${MODE_REASON[mode]}` : "";
   await recordActivity(
     "domain",
-    `Switched ${name} to ${PROVIDER_LABEL[certProvider ?? "letsencrypt"]}${reason}`,
+    activityText("domains.switched", {
+      domain: name,
+      provider: certProvider ?? "letsencrypt",
+      mode: mode ?? "none",
+    }),
     actor,
     appId,
     teamId,

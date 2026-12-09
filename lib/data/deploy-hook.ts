@@ -14,6 +14,7 @@ import {
 } from "../crypto";
 import { instancePublicBaseUrl } from "./instance-settings/settings-store";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { appInTeam } from "./app-graph-load";
 import { requireAppCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
@@ -55,7 +56,7 @@ export async function rotateDeployHook(appId: string): Promise<string> {
     throw userError("apps.notFound");
   const user = (await getCurrentUser())!;
   const url = await mint(appId, membership.teamId);
-  await recordActivity("app", "Rotated the deploy hook URL", user.name, appId);
+  await recordActivity("app", activityText("hooks.rotated"), user.name, appId);
   return url;
 }
 
@@ -88,7 +89,7 @@ export async function setDeployHookEnabled(
   if (updated.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
-    value ? "Enabled the deploy hook" : "Disabled the deploy hook",
+    activityText(value ? "hooks.enabled" : "hooks.disabled"),
     user.name,
     appId,
   );

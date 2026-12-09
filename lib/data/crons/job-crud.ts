@@ -11,6 +11,7 @@ import { newId, nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import type { CronTargetKind } from "../../types/cron";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import type { CronJobDTO } from "./dto";
 import { assertRunAsAllowed, gateApp, gateDatabase, gateJob } from "./gates";
 import { validateEnv, writeEnv } from "./job-env";
@@ -46,7 +47,9 @@ export async function writeCronEnabled(
     if (rows.length === 0) throw userError("apps.notFound");
     await recordActivity(
       "cron",
-      `${enabled ? "Enabled" : "Disabled"} cron jobs for ${app.name}`,
+      activityText(enabled ? "crons.enabledApp" : "crons.disabledApp", {
+        app: app.name,
+      }),
       actor,
       targetId,
     );
@@ -63,7 +66,9 @@ export async function writeCronEnabled(
   if (rows.length === 0) throw userError("databases.notFound");
   await recordActivity(
     "cron",
-    `${enabled ? "Enabled" : "Disabled"} cron jobs for database ${rows[0].name}`,
+    activityText(enabled ? "crons.enabledDatabase" : "crons.disabledDatabase", {
+      database: rows[0].name,
+    }),
     actor,
     null,
     teamId,
@@ -146,7 +151,7 @@ export async function insertCronJob(
   await writeEnv(id, env);
   await recordActivity(
     "cron",
-    `Created cron job ${patch.name}`,
+    activityText("crons.created", { name: patch.name! }),
     user?.name ?? "Deplo",
     targetKind === "app" ? targetId : null,
     teamId,
@@ -197,7 +202,7 @@ export async function updateCronJob(
   if (env !== undefined) await writeEnv(jobId, env);
   await recordActivity(
     "cron",
-    `Updated cron job ${patch.name ?? job.name}`,
+    activityText("crons.updated", { name: patch.name ?? job.name }),
     user?.name ?? "Deplo",
     job.appId,
     teamId,
@@ -218,7 +223,7 @@ export async function deleteCronJob(jobId: string): Promise<void> {
   if (rows.length === 0) throw userError("crons.notFound");
   await recordActivity(
     "cron",
-    `Deleted cron job ${job.name}`,
+    activityText("crons.deleted", { name: job.name }),
     user?.name ?? "Deplo",
     job.appId,
     teamId,

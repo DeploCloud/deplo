@@ -90,5 +90,51 @@
     "movedIntoNoEnv": "{app} spostata nel Project {project}",
     "movedOut": "{app} tolta dal suo Project",
     "movedEnv": "{app} spostata in {environment} nel Project {project}"
+  },
+  "domains": {
+    "added": "Dominio {domain} aggiunto{dns, select, tunnel {, servito tramite un Cloudflare Tunnel} created { e record DNS creato in Cloudflare} other {}}",
+    "updated": "Dominio {domain} aggiornato{switch, select, tunnel {, ora servito tramite un Cloudflare Tunnel} direct {, ora puntato direttamente al suo server} proxied {, ora con proxy di Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "renamed": "Dominio {from} → {domain} aggiornato{switch, select, tunnel {, ora servito tramite un Cloudflare Tunnel} direct {, ora puntato direttamente al suo server} proxied {, ora con proxy di Cloudflare} other {}}{warning, select, none {} other { ({warning})}}",
+    "removed": "Dominio {domain} rimosso{warning, select, none {} other { ({warning})}}",
+    "switched": "{domain} passato a {provider, select, none {nessun certificato} letsencrypt {Let's Encrypt} cloudflare {Cloudflare} other {il certificato installato sul server}}{mode, select, flexible { - Cloudflare raggiunge il server in HTTP semplice (Flexible)} full { - Cloudflare raggiunge il server in HTTPS (Full)} strict { - Cloudflare chiede al server un certificato valido (Full strict)} other {}}",
+    "basicAuthAdded": "Utente basic auth {name} aggiunto",
+    "basicAuthUpdated": "Utente basic auth {name} aggiornato",
+    "basicAuthRemoved": "Utente basic auth {name} rimosso"
+  },
+  "previews": {
+    "deployed": "Deploy di un'anteprima di {app} per la pull request #{pr}",
+    "approved": "Approvata l'anteprima della pull request #{pr} da fork ({repo} a {sha})",
+    "enabled": "Anteprime delle pull request attivate per {app}",
+    "disabled": "Anteprime delle pull request disattivate per {app}",
+    "overrideSet": "Override di anteprima {key} impostato su {app}",
+    "overrideRemoved": "Override di anteprima {key} rimosso da {app}"
+  },
+  "crons": {
+    "enabledApp": "Cron job attivati per {app}",
+    "disabledApp": "Cron job disattivati per {app}",
+    "enabledDatabase": "Cron job attivati per il database {database}",
+    "disabledDatabase": "Cron job disattivati per il database {database}",
+    "created": "Cron job {name} creato",
+    "updated": "Cron job {name} aggiornato",
+    "deleted": "Cron job {name} eliminato",
+    "ran": "Cron job {name} eseguito",
+    "stoppedRun": "Esecuzione del cron job {name} fermata"
+  },
+  "hooks": {
+    "rotated": "URL del deploy hook rigenerato",
+    "enabled": "Deploy hook attivato",
+    "disabled": "Deploy hook disattivato"
+  },
+  "certificates": {
+    "chainUpdated": "Catena del certificato TLS per {domains} aggiornata",
+    "added": "Certificato TLS per {domains} aggiunto",
+    "replaced": "Certificato TLS per {domains} sostituito",
+    "deleted": "Certificato TLS per {domains} eliminato",
+    "sharedAll": "Certificato TLS per {domains} condiviso con tutti i team",
+    "sharedTeams": "Certificato TLS per {domains} condiviso con {count, plural, one {# team} other {# team}}",
+    "syncFailed": "Impossibile installare i certificati TLS su {server}: {error}. {brand} riprova quando il server si riconnette."
+  },
+  "files": {
+    "edited": "File {path} modificato"
   }
 }

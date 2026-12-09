@@ -13,6 +13,7 @@ import {
 } from "../../crons/runner/targets";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { type CronRunDTO, toRunDTO } from "./dto";
 import { gateJob } from "./gates";
 import { MAX_KEEP_RUNS } from "./job-validate";
@@ -45,7 +46,7 @@ export async function runCronJobNow(jobId: string): Promise<CronRunDTO> {
   const r = await runJobNow(schedulable, actor);
   await recordActivity(
     "cron",
-    `Ran cron job ${job.name}`,
+    activityText("crons.ran", { name: job.name }),
     actor,
     job.appId,
     teamId,
@@ -77,7 +78,7 @@ export async function cancelCronRun(runId: string): Promise<void> {
   await cancelRun(r, actor);
   await recordActivity(
     "cron",
-    `Stopped a run of cron job ${r.job.name}`,
+    activityText("crons.stoppedRun", { name: r.job.name }),
     actor,
     r.job.appId,
     teamId,

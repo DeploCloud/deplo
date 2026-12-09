@@ -17,6 +17,7 @@ import { isRoutableDomain } from "../../deploy/cloudflare";
 import { portFor } from "../../deploy/ports";
 import { usesComposeStack } from "../../utils";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import {
   insertDomain,
   loadDomain,
@@ -63,7 +64,7 @@ import {
   type ProvisionedDns,
 } from "../dns-providers/provision";
 import {
-  recordSwitchNote,
+  recordSwitchKind,
   settleRecordSwitch,
   switchDomainRecord,
 } from "./record-switch";
@@ -253,16 +254,19 @@ async function addDomainUnlocked(
   await syncProductionUrl(appId);
   await recordActivity(
     "domain",
-    `Added domain ${clean}${dnsNote(dns, tunnel)}`,
+    activityText("domains.added", {
+      domain: clean,
+      dns: dnsKind(dns, tunnel),
+    }),
     user.name,
     appId,
   );
   return domain;
 }
 
-function dnsNote(dns: ProvisionedDns | null, tunnel: boolean): string {
-  if (tunnel) return ", served through a Cloudflare Tunnel";
-  return dns?.created ? " and created its DNS record in Cloudflare" : "";
+function dnsKind(dns: ProvisionedDns | null, tunnel: boolean): string {
+  if (tunnel) return "tunnel";
+  return dns?.created ? "created" : "none";
 }
 
 export interface DomainPatch {
@@ -473,11 +477,12 @@ async function updateDomainUnlocked(
   await syncProductionUrl(dom.appId);
   await recordActivity(
     "domain",
-    (renamed
-      ? `Updated domain ${current.name} → ${dom.name}`
-      : `Updated domain ${dom.name}`) +
-      recordSwitchNote(switched) +
-      (dnsWarning ? ` (${dnsWarning})` : ""),
+    activityText(renamed ? "domains.renamed" : "domains.updated", {
+      from: current.name,
+      domain: dom.name,
+      switch: recordSwitchKind(switched),
+      warning: dnsWarning || "none",
+    }),
     user.name,
     dom.appId,
   );
@@ -525,7 +530,10 @@ export async function removeDomain(id: string): Promise<string> {
   const dnsWarning = await deleteReleasedDns(heldDns);
   await recordActivity(
     "domain",
-    `Removed domain ${dom.name}` + (dnsWarning ? ` (${dnsWarning})` : ""),
+    activityText("domains.removed", {
+      domain: dom.name,
+      warning: dnsWarning || "none",
+    }),
     user.name,
     dom.appId,
   );

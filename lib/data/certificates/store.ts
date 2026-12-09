@@ -16,6 +16,7 @@ import { newId, nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import {
   describeCertificate,
   parseCertificate,
@@ -122,7 +123,9 @@ export async function addCertificate(
         .where(eq(tlsCertificates.id, same.id));
       await recordActivity(
         "instance",
-        `Updated the chain of the TLS certificate for ${info.domains.join(", ")}`,
+        activityText("certificates.chainUpdated", {
+          domains: info.domains.join(", "),
+        }),
         user.name,
         null,
         teamId,
@@ -184,7 +187,10 @@ export async function addCertificate(
 
   await recordActivity(
     "instance",
-    `${replaced.length > 0 ? "Replaced" : "Added"} the TLS certificate for ${info.domains.join(", ")}`,
+    activityText(
+      replaced.length > 0 ? "certificates.replaced" : "certificates.added",
+      { domains: info.domains.join(", ") },
+    ),
     user.name,
     null,
     teamId,
@@ -207,7 +213,7 @@ export async function removeCertificate(id: string): Promise<Certificate[]> {
   await getDb().delete(tlsCertificates).where(eq(tlsCertificates.id, id));
   await recordActivity(
     "instance",
-    `Deleted the TLS certificate for ${nameOf(target)}`,
+    activityText("certificates.deleted", { domains: nameOf(target) }),
     user.name,
     null,
     teamId,
@@ -252,8 +258,11 @@ export async function setCertificateTeams(
   await recordActivity(
     "instance",
     grants.allTeams
-      ? `Shared the TLS certificate for ${nameOf(target)} with all teams`
-      : `Shared the TLS certificate for ${nameOf(target)} with ${grants.teamIds.length} team${grants.teamIds.length === 1 ? "" : "s"}`,
+      ? activityText("certificates.sharedAll", { domains: nameOf(target) })
+      : activityText("certificates.sharedTeams", {
+          domains: nameOf(target),
+          count: grants.teamIds.length,
+        }),
     user.name,
     null,
     teamId,

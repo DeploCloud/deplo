@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 
 // An Activity sentence written by hand reads English in every language: new entries pass activityText().
-const HAND_WRITTEN_ACTIVITY = 198;
+const HAND_WRITTEN_ACTIVITY = 173;
 
 function calls(source: string): string[] {
   const out: string[] = [];

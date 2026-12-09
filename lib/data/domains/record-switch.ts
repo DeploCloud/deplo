@@ -151,9 +151,10 @@ export async function settleRecordSwitch(sw: RecordSwitch): Promise<void> {
   for (const id of shared.rerouteApps) await rerouteApp(id).catch(() => {});
 }
 
-export function recordSwitchNote(sw: RecordSwitch | null): string {
-  if (!sw) return "";
-  if (sw.tunnel) return ", now served through a Cloudflare Tunnel";
-  if (!sw.proxied) return ", now pointed straight at its server";
-  return ", now proxied through Cloudflare";
+export function recordSwitchKind(
+  sw: RecordSwitch | null,
+): "tunnel" | "direct" | "proxied" | "none" {
+  if (!sw) return "none";
+  if (sw.tunnel) return "tunnel";
+  return sw.proxied ? "proxied" : "direct";
 }

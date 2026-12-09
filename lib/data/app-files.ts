@@ -3,6 +3,7 @@ import "server-only";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import { getCurrentUser } from "../auth/current-user";
 import { recordActivity } from "./activity";
+import { activityText, type ActivityText } from "../i18n/activity-text";
 import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
@@ -64,7 +65,7 @@ export async function writeAppFile(
   try {
     const entry = await conn.writeFile(slug, path, content);
     await syncAppMount(appId, path, content);
-    await note(appId, `Edited file ${entry.path}`);
+    await note(appId, activityText("files.edited", { path: entry.path }));
     return entry.path;
   } finally {
     conn.close();
@@ -152,7 +153,7 @@ async function syncAppMount(
     );
 }
 
-async function note(appId: string, message: string): Promise<void> {
+async function note(appId: string, message: ActivityText): Promise<void> {
   const user = await getCurrentUser();
   await recordActivity("app", message, user?.name ?? "system", appId);
 }
