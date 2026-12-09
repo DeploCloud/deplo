@@ -8,7 +8,8 @@
 # binary to ship here; the dashboard's agent badge surfaces version drift.
 
 # Base images are pinned by digest (supply chain); dependabot bumps them weekly.
-ARG DEPLO_DEV_BUILD=""
+# A bare `=`: Scorecard pastes `""` into `FROM go-dev${...}` literally and calls the stage unpinned.
+ARG DEPLO_DEV_BUILD=
 FROM oven/bun:1.4@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
@@ -24,7 +25,7 @@ RUN bun install --frozen-lockfile
 # class of "bun crashed on our tree" from the release path. Keep the deps stage on
 # bun - bun.lock is the lockfile, and its node_modules layout is npm-compatible.
 # Same debian/glibc family as the bun image, so sharp's prebuild still resolves.
-FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1 AS builder
+FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -45,7 +46,7 @@ ENV DEPLO_SECRET=build-time-placeholder-not-a-real-secret
 # No .git in the context, so the workflow names the commit the About dialog shows.
 ARG DEPLO_COMMIT=""
 # Developer mode builds on the host itself under a 5 GB cap: fewer threads, a smaller heap.
-ARG DEPLO_DEV_BUILD=""
+ARG DEPLO_DEV_BUILD=
 RUN node scripts/third-party-notices.mjs && \
     if [ -n "$DEPLO_DEV_BUILD" ]; then \
       export NODE_OPTIONS=--max-old-space-size=2048 TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2; \
@@ -58,13 +59,13 @@ RUN node scripts/third-party-notices.mjs && \
 RUN node scripts/build-recover.mjs
 
 # Developer mode builds the server agent of the same branch on the panel's host; a release ships no Go.
-FROM golang:1.26-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS go-dev1
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS go-dev
+FROM golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS go-dev1
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS go-dev
 RUN mkdir -p /usr/local/go
 FROM go-dev${DEPLO_DEV_BUILD} AS go
 
 # --- Runtime: minimal standalone server ---
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 # A larger young generation halves scavenge GC on a busy panel (measured 4% of CPU).
