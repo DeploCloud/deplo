@@ -16,7 +16,10 @@ import {
 import { listAllServers } from "../data/servers/roster";
 import { serversWithDeploySweepInFlight } from "../data/docker-cleanup/deploy-sweep";
 import { CLEANUP_POLICY } from "../data/docker-cleanup/policy";
-import { listServersWithCleanupRunning } from "../data/docker-cleanup/run-history";
+import {
+  listServersWithCleanupRunning,
+  reconcileInFlightCleanupRuns,
+} from "../data/docker-cleanup/run-history";
 import { runScheduledCleanup } from "../data/docker-cleanup/sweep";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 
@@ -95,6 +98,8 @@ export async function runCleanupSchedulerTick(
   try {
     const held = await acquireLease(DOCKER_CLEANUP_LEASE, state.owner, now);
     if (!held) return;
+    // A run orphaned by a crash would otherwise hold its server until the next boot.
+    await reconcileInFlightCleanupRuns(now);
 
     const key = minuteKey(now);
     const onTime = cronMatches(CLEANUP_POLICY.schedule, now);

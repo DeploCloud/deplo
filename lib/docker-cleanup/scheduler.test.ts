@@ -113,6 +113,21 @@ test("catch-up: a server overdue by 26h sweeps even when the cron does not match
   );
 });
 
+test("a run orphaned by a crash is failed and stops holding its server", async () => {
+  await seedCleanupRun(db, {
+    id: "dcr_orphan",
+    serverId: SERVER_1,
+    status: "running",
+    startedAt: new Date(NIGHTLY.getTime() - 2 * 3_600_000).toISOString(),
+  });
+
+  await tick(NIGHTLY);
+
+  const s1 = await runsFor(SERVER_1);
+  assert.equal(s1.find((r) => r.id === "dcr_orphan")!.status, "failed");
+  assert.equal(s1.length, 2, "the freed server is swept again");
+});
+
 test("a server with a run already in flight does not stack a second one", async () => {
   await seedCleanupRun(db, {
     id: "dcr_inflight",

@@ -79,9 +79,11 @@ export async function failCleanupRunIfOpen(
     );
 }
 
-export async function reconcileInFlightCleanupRuns(): Promise<number> {
+export async function reconcileInFlightCleanupRuns(
+  now: Date = new Date(),
+): Promise<number> {
   const cutoffIso = new Date(
-    Date.now() - CLEANUP_ORPHAN_AFTER_MS,
+    now.getTime() - CLEANUP_ORPHAN_AFTER_MS,
   ).toISOString();
   const flipped = await getDb()
     .update(dockerCleanupRuns)
@@ -100,7 +102,7 @@ export async function reconcileInFlightCleanupRuns(): Promise<number> {
 
   if (flipped.length > 0) {
     console.warn(
-      `[deplo] reconciled ${flipped.length} interrupted Docker cleanup run(s) to failed on startup`,
+      `[deplo] reconciled ${flipped.length} interrupted Docker cleanup run(s) to failed`,
     );
   }
   return flipped.length;
