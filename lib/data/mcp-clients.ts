@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne, or } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { memberships as membershipsTable } from "../db/schema/control-plane/access-control";
 import { apiTokens } from "../db/schema/control-plane/api-tokens";
@@ -201,15 +201,6 @@ export async function mintMcpConnection(
 
   await assertFreshConsent(input.clientId, userId);
 
-  await getDb()
-    .delete(apiTokens)
-    .where(
-      and(
-        eq(apiTokens.oauthClientId, input.clientId),
-        eq(apiTokens.userId, userId),
-      ),
-    );
-
   const nodeTeams = await teamsOfNodes(input);
   const named = [...new Set([...(input.teamIds ?? []), ...nodeTeams])];
   for (const t of named) await assertMayConnect(t, userId);
@@ -225,13 +216,25 @@ export async function mintMcpConnection(
     appIds: input.appIds,
   });
 
-  await getDb()
-    .update(apiTokens)
-    .set({
-      oauthClientId: input.clientId,
-      mcpAgent: agentFromRedirect(client.redirectOrigin),
-    })
-    .where(eq(apiTokens.id, token.id));
+  // The old connection goes only once the new one is valid, and in the same step it takes over.
+  await getDb().transaction(async (tx) => {
+    await tx
+      .delete(apiTokens)
+      .where(
+        and(
+          eq(apiTokens.oauthClientId, input.clientId),
+          eq(apiTokens.userId, userId),
+          ne(apiTokens.id, token.id),
+        ),
+      );
+    await tx
+      .update(apiTokens)
+      .set({
+        oauthClientId: input.clientId,
+        mcpAgent: agentFromRedirect(client.redirectOrigin),
+      })
+      .where(eq(apiTokens.id, token.id));
+  });
 
   const actor = (await assertUser()).name;
   for (const t of granted)

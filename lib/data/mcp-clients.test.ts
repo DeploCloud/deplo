@@ -77,6 +77,30 @@ test("re-approving replaces the connection instead of widening the old token", a
   assert.equal(live.length, 1, "re-approving left two indistinguishable rows");
 });
 
+test("a refused re-approval keeps the connection that already works", async () => {
+  const first = await as(OWNER, () =>
+    mintMcpConnection({ clientId: CLIENT, capabilities: ["view"] }),
+  );
+  await assert.rejects(
+    as(OWNER, () =>
+      mintMcpConnection({
+        clientId: CLIENT,
+        capabilities: ["view"],
+        teamIds: [TEAM_A, TEAM_B],
+      }),
+    ),
+  );
+  const live = (
+    await pg.query(`select id from api_tokens where oauth_client_id = $1`, [
+      CLIENT,
+    ])
+  ).rows as { id: string }[];
+  assert.deepEqual(
+    live.map((r) => r.id),
+    [first.tokenId],
+  );
+});
+
 test("the minted capabilities are the ones the form submitted, never the client's ask", async () => {
   await as(OWNER, () =>
     mintMcpConnection({ clientId: CLIENT, capabilities: ["view"] }),
