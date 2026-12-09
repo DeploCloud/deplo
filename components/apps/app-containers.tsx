@@ -25,7 +25,7 @@ import {
   containerRows,
   containersSummary,
 } from "@/lib/apps/production-summary";
-import { sinceShort } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 export function AppContainers({
   appId,
@@ -37,6 +37,7 @@ export function AppContainers({
   serverName: string | null;
 }) {
   const t = useTranslations("app.containers");
+  const f = useFormats();
   const runtime = useAppRuntime(appId);
   const canViewLogs = useAppCan("view_logs");
   const [open, setOpen] = React.useState(false);
@@ -128,7 +129,7 @@ export function AppContainers({
                       {r.startedAtUnix > 0
                         ? t("stateUp", {
                             state: t(`state.${r.state}`),
-                            time: sinceShort(r.startedAtUnix * 1000),
+                            time: f.since(r.startedAtUnix * 1000),
                           })
                         : t(`state.${r.state}`)}
                     </p>

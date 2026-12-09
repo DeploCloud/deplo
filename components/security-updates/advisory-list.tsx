@@ -3,12 +3,14 @@ import { useTranslations } from "next-intl";
 import { packagesOf } from "@/lib/security-updates/group";
 import { epssLabel } from "./fix-line";
 import type { Update } from "./types";
+import { useFormats } from "@/lib/i18n/format";
 
 // Scores and the advisory's own summary, which often names the condition it needs.
 export function AdvisoryContext({ u }: { u: Update }) {
   const t = useTranslations("securityUpdates.list");
+  const f = useFormats();
   const scores = [
-    u.cvss != null ? `CVSS ${u.cvss.toFixed(1)}` : null,
+    u.cvss != null ? `CVSS ${f.fixed(u.cvss, 1)}` : null,
     epssLabel(u.epss),
     u.conditional ? t("conditional") : null,
   ]

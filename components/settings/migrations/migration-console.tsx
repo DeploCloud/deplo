@@ -13,7 +13,7 @@ import {
   Info,
   X,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
@@ -33,6 +33,7 @@ import { FacetMenu } from "@/components/env/env-filters/facet-menu";
 import type { EnvFacet } from "@/components/env/env-filters/types";
 import { reportLevel, type ReportLevel } from "./steps";
 import type { ReportItem } from "./types";
+import type { Formatter } from "@/lib/i18n/format";
 
 const RUN_LOG = /* GraphQL */ `
   query MigrationLog($id: ID!) {
@@ -93,12 +94,17 @@ function levelFacet(
   };
 }
 
-function clock(at: string | null | undefined): string {
+function clock(format: Formatter, at: string | null | undefined): string {
   if (!at) return "--:--:--";
   const d = new Date(at);
   return Number.isNaN(d.getTime())
     ? "--:--:--"
-    : d.toLocaleTimeString(undefined, { hour12: false });
+    : format.dateTime(d, {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      });
 }
 
 export interface ConsoleRun {
@@ -119,6 +125,7 @@ export function MigrationConsole({
 }) {
   const t = useTranslations("migrations.log");
   const tc = useTranslations("common");
+  const format = useFormatter();
   const key = runs.map((r) => `${r.id}@${r.teamId ?? ""}`).join(",");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const list = React.useMemo(() => runs, [key]);
@@ -218,7 +225,7 @@ export function MigrationConsole({
       shown
         .map(
           (i) =>
-            `${clock(i.at)}  ${i.outcome.padEnd(11)} ${i.sourceKind.padEnd(9)} ${i.path}` +
+            `${clock(format, i.at)}  ${i.outcome.padEnd(11)} ${i.sourceKind.padEnd(9)} ${i.path}` +
             (i.message ? `  ${i.message}` : ""),
         )
         .join("\n"),
@@ -305,7 +312,7 @@ export function MigrationConsole({
                   className="flex gap-2 px-3 py-1.5 hover:bg-background/60"
                 >
                   <span className="shrink-0 text-muted-foreground tabular-nums">
-                    {clock(i.at)}
+                    {clock(format, i.at)}
                   </span>
                   <Icon className={cn("mt-0.5 size-3.5 shrink-0", lv.tone)} />
                   <Badge

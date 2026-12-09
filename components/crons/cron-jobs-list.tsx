@@ -43,9 +43,9 @@ import { CronRunHistory } from "@/components/crons/cron-run-history";
 import { nextCronRunInZone } from "@/lib/crons/cron-tz";
 import { CRON_RUN_STATUS } from "@/lib/crons/run-status";
 import { gqlAction } from "@/lib/graphql-client";
-import { timeAgo } from "@/lib/utils";
 import type { CronJobDTO } from "@/lib/data/crons/dto";
 import { CronsOffArt, NoCronJobsArt } from "@/components/art/data";
+import { useFormats } from "@/lib/i18n/format";
 
 const RUN_NOW = /* GraphQL */ `
   mutation ($id: ID!) {
@@ -65,6 +65,7 @@ const DELETE = /* GraphQL */ `
 
 function LastStatus({ job }: { job: CronJobDTO }) {
   const t = useTranslations("crons");
+  const f = useFormats();
   if (job.running) {
     return (
       <SimpleTooltip content={t("list.inFlight")}>
@@ -86,7 +87,7 @@ function LastStatus({ job }: { job: CronJobDTO }) {
     <SimpleTooltip
       content={
         job.lastRunAt
-          ? t("list.lastRunAgo", { time: timeAgo(job.lastRunAt) })
+          ? t("list.lastRunAgo", { time: f.timeAgo(job.lastRunAt) })
           : t("list.lastRun")
       }
     >
@@ -119,6 +120,7 @@ function CronJobRow({
 }) {
   const t = useTranslations("crons");
   const tCommon = useTranslations("common");
+  const f = useFormats();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
@@ -191,7 +193,7 @@ function CronJobRow({
                 <ScheduleLabel cron={job.schedule} timezone={job.timezone} />
                 {nextRunAt !== null && (
                   <span suppressHydrationWarning>
-                    {t("list.next", { time: timeAgo(nextRunAt) })}
+                    {t("list.next", { time: f.timeAgo(nextRunAt) })}
                   </span>
                 )}
                 {job.service && (

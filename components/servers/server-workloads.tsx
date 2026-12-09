@@ -30,13 +30,14 @@ import {
   STATUS_OPTIONS,
   statusGroup,
 } from "@/components/servers/workload-filter";
-import { cn, formatBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { DatabaseType } from "@/lib/types/database";
 import type {
   ServerWorkload,
   WorkloadContainer,
 } from "@/lib/data/servers/workloads";
 import { WorkloadsEmptyArt, WorkloadsErrorArt } from "@/components/art/team";
+import { useFormats } from "@/lib/i18n/format";
 
 const WORKLOADS = /* GraphQL */ `
   query ServerWorkloads($id: ID!) {
@@ -480,20 +481,21 @@ function Usage({
   memUsed: number | null;
   loading?: boolean;
 }) {
+  const f = useFormats();
   return (
     <>
       <TableCell
         className={cn(WIDE, "text-right whitespace-nowrap tabular-nums")}
       >
         <Bone loading={loading}>
-          {cpu == null ? "-" : `${cpu.toFixed(1)}%`}
+          {cpu == null ? "-" : `${f.fixed(cpu, 1)}%`}
         </Bone>
       </TableCell>
       <TableCell
         className={cn(WIDE, "text-right whitespace-nowrap tabular-nums")}
       >
         <Bone loading={loading}>
-          {memUsed == null ? "-" : formatBytes(memUsed)}
+          {memUsed == null ? "-" : f.bytes(memUsed)}
         </Bone>
       </TableCell>
     </>

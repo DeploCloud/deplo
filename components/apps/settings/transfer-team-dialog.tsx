@@ -15,7 +15,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gql, gqlAction } from "@/lib/graphql-client";
-import { joinNames } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 type TransferTarget = {
   id: string;
@@ -81,6 +81,7 @@ export function TransferTeamDialog({
   appName: string;
 }) {
   const t = useTranslations("appSettings.transfer");
+  const f = useFormats();
   const router = useRouter();
   const [internalOpen, setInternalOpen] = React.useState(false);
   const open = controlledOpen ?? internalOpen;
@@ -134,7 +135,7 @@ export function TransferTeamDialog({
       consequence={
         info && info.databasesLost.length > 0
           ? t("stopsReaching", {
-              names: joinNames(info.databasesLost),
+              names: f.list(info.databasesLost),
               count: info.databasesLost.length,
             })
           : t("losesAccess")
@@ -225,7 +226,7 @@ export function TransferTeamDialog({
                     info.tokensLosingAccess > 0) && (
                     <li>
                       {t("losingAccess", {
-                        who: joinNames(
+                        who: f.list(
                           [
                             info.peopleLosingAccess > 0 &&
                               t("people", { count: info.peopleLosingAccess }),

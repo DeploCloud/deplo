@@ -35,12 +35,12 @@ import {
   CUSTOM_TOKEN_ICON,
 } from "@/components/settings/tokens/new-token-menu";
 import { gqlAction } from "@/lib/graphql-client";
-import { timeAgo } from "@/lib/utils";
 import { CAPABILITY_META } from "@/lib/capabilities";
 import { presetIdFor } from "@/lib/token-presets";
 import { scopeLabel } from "@/components/settings/tokens/scope-label";
 import { revokeDescription } from "@/components/settings/tokens/revoke-copy";
 import type { ApiTokenDTO } from "@/lib/data/tokens/listing";
+import { useFormats } from "@/lib/i18n/format";
 
 export function TokensList({
   tokens,
@@ -58,6 +58,7 @@ export function TokensList({
   const tp = useTranslations("tokens.presets");
   const tr = useTranslations("tokens.revoke");
   const te = useTranslations("tokens.editor");
+  const f = useFormats();
   const router = useRouter();
   const [revoke, setRevoke] = React.useState<ApiTokenDTO | null>(null);
   const {
@@ -216,20 +217,20 @@ export function TokensList({
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   <Bone loading={loading}>
-                    {t.lastUsedAt ? timeAgo(t.lastUsedAt) : tl("neverUsed")}
+                    {t.lastUsedAt ? f.timeAgo(t.lastUsedAt) : tl("neverUsed")}
                   </Bone>
                   {t.expiresAt &&
                     (t.expired ? (
                       <SimpleTooltip content={tl("expiredHint")}>
                         <span className="mt-1 block w-fit text-xs text-amber-500">
-                          {tl("expired", { when: timeAgo(t.expiresAt) })}
+                          {tl("expired", { when: f.timeAgo(t.expiresAt) })}
                         </span>
                       </SimpleTooltip>
                     ) : (
                       <span className="mt-1 block text-xs">
                         <Bone loading={loading}>
                           {tl("expires", {
-                            date: new Date(t.expiresAt).toLocaleDateString(),
+                            date: f.date(t.expiresAt),
                           })}
                         </Bone>
                       </span>
@@ -292,7 +293,7 @@ export function TokensList({
             : tr("bodyNoName")
         }
         consequence={
-          revoke ? revokeDescription(tr, copyFor(revoke)) : undefined
+          revoke ? revokeDescription(tr, f, copyFor(revoke)) : undefined
         }
         confirmLabel={tr("action")}
         successMessage={tr("done")}

@@ -18,7 +18,6 @@ import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
 import { StatusDot } from "@/components/shared/status-badge";
 import { ConfirmAction } from "@/components/shared/confirm-action";
-import { timeAgo } from "@/lib/utils";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { useOptimisticRow } from "@/components/shared/optimistic-list";
 import { gqlAction } from "@/lib/graphql-client";
@@ -26,6 +25,7 @@ import type { BackupDTO } from "@/lib/data/backups/schedules";
 import type { BackupTarget, Destination } from "./target";
 import { MenuAction } from "./menu-action";
 import { EditScheduleDialog } from "./edit-schedule-dialog";
+import { useFormats } from "@/lib/i18n/format";
 
 export function ScheduleRowSkeleton() {
   const t = useTranslations("backups");
@@ -86,6 +86,7 @@ export function ScheduleRow({
   onStart: (destinationId: string, run: () => Promise<unknown>) => void;
 }) {
   const t = useTranslations("backups");
+  const f = useFormats();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -144,7 +145,7 @@ export function ScheduleRow({
         ) : (
           <span className="flex items-center gap-1.5 text-xs">
             <StatusDot status={schedule.lastStatus} />
-            {schedule.lastRunAt ? timeAgo(schedule.lastRunAt) : ""}
+            {schedule.lastRunAt ? f.timeAgo(schedule.lastRunAt) : ""}
           </span>
         )}
       </TableCell>

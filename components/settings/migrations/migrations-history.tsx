@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { TeamAvatar } from "@/components/shared/user-avatar";
@@ -11,11 +11,12 @@ import { runOutcome } from "./steps";
 import type { ImportRun } from "./types";
 import { SourceMark } from "./sources";
 import { useHydrated } from "@/components/shared/use-hydrated";
+import type { Formatter } from "@/lib/i18n/format";
 
-function day(iso: string): string {
+function day(format: Formatter, iso: string): string {
   const d = new Date(iso);
   const thisYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString(undefined, {
+  return format.dateTime(d, {
     month: "short",
     day: "numeric",
     year: thisYear ? undefined : "numeric",
@@ -24,10 +25,11 @@ function day(iso: string): string {
 
 export function MigrationsHistory({ runs }: { runs: ImportRun[] }) {
   const t = useTranslations("migrations.steps");
+  const format = useFormatter();
   const [open, setOpen] = React.useState<ImportRun | null>(null);
-  // The viewer's locale and year, not the server's.
+  // The viewer's year and zone, not the server's.
   const hydrated = useHydrated();
-  const when = (iso: string) => (hydrated ? day(iso) : "");
+  const when = (iso: string) => (hydrated ? day(format, iso) : "");
   return (
     <>
       <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">

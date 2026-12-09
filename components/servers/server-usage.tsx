@@ -1,15 +1,14 @@
 import * as React from "react";
 import { Cpu, HardDrive, MemoryStick } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Progress } from "@/components/ui/progress";
-import { cn, formatBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { ServerUsage } from "@/lib/types/server";
+import { useFormats } from "@/lib/i18n/format";
 
 const pct = (used: number, total: number) =>
   total > 0 ? Math.min(100, (used / total) * 100) : 0;
-const round = (n: number) =>
-  n >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
 
 export function UsageMeter({
   icon: Icon,
@@ -49,6 +48,8 @@ export function UsageMeters({
   className?: string;
 }) {
   const t = useTranslations("servers.usage");
+  const f = useFormats();
+  const format = useFormatter();
   return (
     <div className={cn("space-y-3", className)}>
       <UsageMeter
@@ -56,7 +57,12 @@ export function UsageMeters({
         label={t("cpu")}
         value={
           usage
-            ? t("cpuOfCores", { pct: round(usage.cpu), cores: usage.cores })
+            ? t("cpuOfCores", {
+                pct: format.number(usage.cpu, {
+                  maximumFractionDigits: usage.cpu >= 10 ? 0 : 1,
+                }),
+                cores: usage.cores,
+              })
             : "-"
         }
         percent={usage?.cpu ?? 0}
@@ -67,8 +73,8 @@ export function UsageMeters({
         value={
           usage
             ? t("usedOf", {
-                used: formatBytes(usage.memUsed),
-                total: formatBytes(usage.memTotal),
+                used: f.bytes(usage.memUsed),
+                total: f.bytes(usage.memTotal),
               })
             : "-"
         }
@@ -80,8 +86,8 @@ export function UsageMeters({
         value={
           usage
             ? t("usedOf", {
-                used: formatBytes(usage.diskUsed),
-                total: formatBytes(usage.diskTotal),
+                used: f.bytes(usage.diskUsed),
+                total: f.bytes(usage.diskTotal),
               })
             : "-"
         }

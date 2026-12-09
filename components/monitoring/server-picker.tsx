@@ -16,6 +16,7 @@ import type { FleetRow } from "@/components/monitoring/fleet-list";
 import type { ServerStatus } from "@/lib/types/server";
 import { cn, serverLabel } from "@/lib/utils";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
+import { useFormats } from "@/lib/i18n/format";
 
 export interface PickableServer {
   id: string;
@@ -38,6 +39,7 @@ export function ServerPicker({
 }) {
   const t = useTranslations("monitoring");
   const ts = useTranslations("servers.toolbar");
+  const f = useFormats();
   const [open, setOpen] = React.useState(false);
   const selected = servers.find((s) => s.id === selectedId);
   if (!selected) return null;
@@ -89,7 +91,7 @@ export function ServerPicker({
                   <ServerRoleHint isDeploHost={s.isDeploHost} />
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     {measured
-                      ? `${row.cpu.toFixed(0)}% · ${row.memPct.toFixed(0)}%`
+                      ? `${f.fixed(row.cpu, 0)}% · ${f.fixed(row.memPct, 0)}%`
                       : t("noData")}
                   </span>
                   <Check

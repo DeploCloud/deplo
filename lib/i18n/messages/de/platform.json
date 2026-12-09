@@ -221,7 +221,9 @@
       "skipped": "Auf {version} gewartet",
       "postponed": "{version} verschoben",
       "held": "{version} braucht dich"
-    }
+    },
+    "today": "Heute",
+    "yesterday": "Gestern"
   },
   "prefs": {
     "channel": "Kanal",
@@ -273,6 +275,11 @@
       "timezone": "Zeitzone",
       "timezoneInfo": "Anfangs die Zeitzone der Maschine, auf der {product} läuft.",
       "moved": "Automatische Updates verschoben"
+    },
+    "at": {
+      "today": "heute um {time}",
+      "tomorrow": "morgen um {time}",
+      "on": "am {day} um {time}"
     }
   },
   "fleet": {
@@ -421,7 +428,10 @@
     "expiredHint": "Dieser Link ist abgelaufen. Widerrufe ihn und erstelle einen neuen.",
     "oldHint": "Dieser Link wurde erstellt, bevor Links erneut angezeigt werden konnten. Widerrufe ihn und erstelle einen neuen.",
     "expired": "Abgelaufen {ago} - erstelle einen neuen Link",
-    "expires": "Läuft ab in <b>{left}</b> · {at}"
+    "expires": "Läuft ab in <b>{left}</b> · {at}",
+    "atToday": "heute, {day} um {time}",
+    "atTomorrow": "morgen, {day} um {time}",
+    "atDay": "{day} um {time}"
   },
   "newRepos": {
     "title": "Neue Repositorys vorschlagen",

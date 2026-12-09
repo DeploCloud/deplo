@@ -9,9 +9,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { GitProviderMark } from "@/components/shared/brand-icons";
 import { useShownRepos } from "@/components/apps/new-repo-card";
 import { newAppHref } from "@/lib/overview-links";
-import { timeAgo } from "@/lib/utils";
 import type { NewRepo } from "@/lib/data/new-repos";
 import { NoNewReposArt } from "@/components/art/apps";
+import { useFormats } from "@/lib/i18n/format";
 
 export function NewRepoList({
   repos,
@@ -21,6 +21,7 @@ export function NewRepoList({
   teamId: string;
 }) {
   const t = useTranslations("newApp");
+  const f = useFormats();
   const { shown } = useShownRepos(repos, teamId);
   if (!shown) return null;
   if (shown.length === 0)
@@ -55,7 +56,7 @@ export function NewRepoList({
             </p>
             <p className="mt-1 truncate text-xs text-muted-foreground">
               {t("newRepos.created", {
-                time: timeAgo(repo.createdAt),
+                time: f.timeAgo(repo.createdAt),
                 branch: repo.defaultBranch,
               })}
             </p>

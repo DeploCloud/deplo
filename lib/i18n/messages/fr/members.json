@@ -170,8 +170,7 @@
         "environments": "{count, plural, one {# Environment} other {# Environments}}",
         "folders": "{count, plural, one {# dossier} other {# dossiers}}",
         "apps": "{count, plural, one {# App} other {# Apps}}",
-        "nothing": "rien",
-        "joined": "{first} et {last}"
+        "nothing": "rien"
       }
     }
   },

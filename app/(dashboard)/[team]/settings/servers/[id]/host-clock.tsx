@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Check, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -11,6 +11,7 @@ import type { HostInfo, Reading } from "./host-info";
 /** The server's own clock, ticking from the last reading, and how far it is from Deplo's. */
 export function HostClock({ reading }: { reading: Reading }) {
   const { info } = reading;
+  const locale = useLocale();
   const [nowMs, setNowMs] = React.useState(reading.readAt);
   React.useEffect(() => {
     const t = setInterval(() => setNowMs(Date.now()), 1000);
@@ -22,10 +23,11 @@ export function HostClock({ reading }: { reading: Reading }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span className="font-mono tabular-nums">
-        {partsIn(hostNow, info, {
+        {partsIn(hostNow, info, locale, {
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
+          hourCycle: "h23",
         })}{" "}
         {formatOffset(info.utcOffsetMinutes)}
       </span>
@@ -68,15 +70,17 @@ function SkewChip({ skewMs }: { skewMs: number }) {
 function partsIn(
   at: Date,
   info: Pick<HostInfo, "timezone" | "utcOffsetMinutes">,
+  locale: string,
   opts: Intl.DateTimeFormatOptions,
 ): string {
+  // Native on purpose: next-intl swallows an unknown zone, and the offset below is the fallback.
   if (info.timezone) {
     try {
-      return at.toLocaleString("en-GB", { timeZone: info.timezone, ...opts });
+      return at.toLocaleString(locale, { timeZone: info.timezone, ...opts });
     } catch {}
   }
   const shifted = new Date(at.getTime() + info.utcOffsetMinutes * 60_000);
-  return shifted.toLocaleString("en-GB", { timeZone: "UTC", ...opts });
+  return shifted.toLocaleString(locale, { timeZone: "UTC", ...opts });
 }
 
 function formatOffset(minutes: number): string {

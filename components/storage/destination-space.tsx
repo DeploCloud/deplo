@@ -3,9 +3,10 @@
 import * as React from "react";
 import { useTranslations, type createTranslator } from "next-intl";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { cn, formatBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { DestinationCardView } from "@/components/storage/destination-actions";
 import type { Messages } from "@/lib/i18n/catalog";
+import { useFormats, type Formats } from "@/lib/i18n/format";
 
 // backups.space, from useTranslations.
 type SpaceWords = ReturnType<
@@ -74,6 +75,7 @@ function Bar({ shares, className }: { shares: Shares; className?: string }) {
 
 export function DestinationBar({ dest }: { dest: DestinationCardView }) {
   const t = useTranslations("backups.space");
+  const f = useFormats();
   if (!measured(dest)) return null;
   const shares = spaceShares(
     dest.storedBytes,
@@ -83,9 +85,9 @@ export function DestinationBar({ dest }: { dest: DestinationCardView }) {
   return (
     <SimpleTooltip
       content={t("barTip", {
-        backups: formatBytes(shares.backupBytes),
-        other: formatBytes(shares.otherBytes),
-        free: formatBytes(dest.freeBytes!),
+        backups: f.bytes(shares.backupBytes),
+        other: f.bytes(shares.otherBytes),
+        free: f.bytes(dest.freeBytes!),
       })}
     >
       <Bar shares={shares} />
@@ -93,7 +95,11 @@ export function DestinationBar({ dest }: { dest: DestinationCardView }) {
   );
 }
 
-export function spaceLabel(dest: DestinationCardView, t: SpaceWords): string {
+export function spaceLabel(
+  dest: DestinationCardView,
+  t: SpaceWords,
+  f: Formats,
+): string {
   if (!measured(dest)) return t("notMeasured");
   const shares = spaceShares(
     dest.storedBytes,
@@ -101,26 +107,31 @@ export function spaceLabel(dest: DestinationCardView, t: SpaceWords): string {
     dest.totalBytes!,
   );
   return t("label", {
-    free: formatBytes(dest.freeBytes!),
-    total: formatBytes(dest.totalBytes!),
+    free: f.bytes(dest.freeBytes!),
+    total: f.bytes(dest.totalBytes!),
     pct: Math.round(shares.usedPct),
   });
 }
 
-export function storedLabel(dest: DestinationCardView, t: SpaceWords): string {
+export function storedLabel(
+  dest: DestinationCardView,
+  t: SpaceWords,
+  f: Formats,
+): string {
   if (dest.storedCount === 0) return t("none");
   return t("stored", {
-    size: formatBytes(dest.storedBytes),
+    size: f.bytes(dest.storedBytes),
     count: dest.storedCount,
   });
 }
 
 export function DestinationSpaceCell({ dest }: { dest: DestinationCardView }) {
   const t = useTranslations("backups.space");
+  const f = useFormats();
   if (dest.kind !== "server")
     return (
       <span className="text-muted-foreground">
-        {dest.storedCount === 0 ? "—" : formatBytes(dest.storedBytes)}
+        {dest.storedCount === 0 ? "—" : f.bytes(dest.storedBytes)}
       </span>
     );
   if (!measured(dest))
@@ -135,9 +146,9 @@ export function DestinationSpaceCell({ dest }: { dest: DestinationCardView }) {
   return (
     <SimpleTooltip
       content={t("cellTip", {
-        backups: formatBytes(shares.backupBytes),
-        free: formatBytes(dest.freeBytes!),
-        total: formatBytes(dest.totalBytes!),
+        backups: f.bytes(shares.backupBytes),
+        free: f.bytes(dest.freeBytes!),
+        total: f.bytes(dest.totalBytes!),
       })}
     >
       <span className="flex items-center gap-2">

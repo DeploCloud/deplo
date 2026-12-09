@@ -15,7 +15,7 @@ import {
 } from "@/components/storage/backup-actions";
 import { BackupTarget, targetHref } from "@/components/storage/backup-target";
 import { OverlayLink } from "@/components/shared/overlay-link";
-import { formatBytes, timeAgo } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 export function BackupCard({
   backup,
@@ -25,6 +25,7 @@ export function BackupCard({
   canTestDestinations,
 }: BackupActionProps) {
   const t = useTranslations("backups");
+  const f = useFormats();
   const { isRunning, toggle, pending, menu, dialogs } = useBackupActions({
     backup,
     destinations,
@@ -93,14 +94,14 @@ export function BackupCard({
                 <StatusDot status={backup.lastStatus} />
                 <span>
                   {t(`lastStatus.${backup.lastStatus}`)}
-                  {backup.lastRunAt ? ` ${timeAgo(backup.lastRunAt)}` : ""}
+                  {backup.lastRunAt ? ` ${f.timeAgo(backup.lastRunAt)}` : ""}
                 </span>
                 {backup.lastStatus === "success" &&
                   backup.lastSizeBytes !== null && (
                     <>
                       <span className="text-muted-foreground/40">·</span>
                       <span className="text-muted-foreground">
-                        {formatBytes(backup.lastSizeBytes)}
+                        {f.bytes(backup.lastSizeBytes)}
                       </span>
                     </>
                   )}

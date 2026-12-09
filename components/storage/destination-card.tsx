@@ -22,7 +22,8 @@ import {
   useDestinationActions,
   type DestinationCardView,
 } from "@/components/storage/destination-actions";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 export function DestinationCard({
   dest,
@@ -33,6 +34,7 @@ export function DestinationCard({
 }) {
   const t = useTranslations("backups.destination");
   const tsp = useTranslations("backups.space");
+  const f = useFormats();
   const router = useRouter();
   const { pending, test, openLog, menu, dialogs } = useDestinationActions({
     dest,
@@ -96,7 +98,7 @@ export function DestinationCard({
                     {dest.resolvedPath ?? t("notSetUp")}
                   </span>
                 </Row>
-                <Row label={t("space")}>{spaceLabel(dest, tsp)}</Row>
+                <Row label={t("space")}>{spaceLabel(dest, tsp, f)}</Row>
               </>
             ) : (
               <>
@@ -113,11 +115,11 @@ export function DestinationCard({
                 </Row>
               </>
             )}
-            <Row label={t("backups")}>{storedLabel(dest, tsp)}</Row>
+            <Row label={t("backups")}>{storedLabel(dest, tsp, f)}</Row>
             <Row label={isServer ? t("measured") : t("tested")}>
               <span className="flex min-w-0 items-center gap-1">
                 <span className="truncate">
-                  {dest.lastTestAt ? timeAgo(dest.lastTestAt) : t("never")}
+                  {dest.lastTestAt ? f.timeAgo(dest.lastTestAt) : t("never")}
                 </span>
                 {canManage && (
                   <SimpleTooltip content={t("measureTip")}>
@@ -137,7 +139,7 @@ export function DestinationCard({
                 )}
               </span>
             </Row>
-            <Row label={t("added")}>{timeAgo(dest.createdAt)}</Row>
+            <Row label={t("added")}>{f.timeAgo(dest.createdAt)}</Row>
           </dl>
 
           {!encrypted && (
@@ -174,7 +176,7 @@ export function DestinationCard({
                 </span>
                 <span className="block text-xs text-muted-foreground">
                   {dest.lastTestAt
-                    ? t("lastTested", { when: timeAgo(dest.lastTestAt) })
+                    ? t("lastTested", { when: f.timeAgo(dest.lastTestAt) })
                     : t("openConnectionLog")}
                 </span>
               </span>

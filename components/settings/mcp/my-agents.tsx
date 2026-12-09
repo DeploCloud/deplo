@@ -20,11 +20,11 @@ import { RowActions } from "@/components/shared/row-actions";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
-import { timeAgo } from "@/lib/utils";
 import type { MyMcpAgentDTO } from "@/lib/data/mcp-clients";
 import { AGENTS } from "./agents";
 import { AgentMark } from "./connect-wizard/agent-picker";
 import { RobotMark } from "./robot-mark";
+import { useFormats } from "@/lib/i18n/format";
 
 const OTHER = AGENTS.find((a) => a.id === "other")!;
 
@@ -132,6 +132,7 @@ function AgentRow({
   const t = useTranslations("mcp.mine");
   const tc = useTranslations("common");
   const tl = useTranslations("tokens.list");
+  const f = useFormats();
   const edit = tl("edit");
   const def =
     AGENTS.find((d) => d.id === agent.agent) ??
@@ -144,7 +145,7 @@ function AgentRow({
         <p className="truncate text-sm font-medium">{agent.name}</p>
         <p className="mt-1 truncate text-xs text-muted-foreground">
           {agent.lastUsedAt
-            ? t("lastUsed", { when: timeAgo(agent.lastUsedAt) })
+            ? t("lastUsed", { when: f.timeAgo(agent.lastUsedAt) })
             : t("notUsed")}
         </p>
       </div>

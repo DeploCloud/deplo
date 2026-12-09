@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createTranslator } from "next-intl";
+import { createFormatter, createTranslator } from "next-intl";
 
 import {
   containerHeadline,
@@ -10,12 +10,14 @@ import {
   type ContainerSample,
 } from "./container-readings";
 import { messagesFor } from "@/lib/i18n/catalog";
+import { formats } from "@/lib/i18n/format";
 
 const t = createTranslator({
   locale: "en",
   messages: messagesFor("en"),
   namespace: "monitoring.readings",
 });
+const f = formats(createFormatter({ locale: "en", onError: () => {} }), "en");
 
 const GB = 1024 ** 3;
 const sample = (over: Partial<ContainerSample>): ContainerSample => ({
@@ -41,7 +43,7 @@ test("CPU is a share of the server, never past 100%", () => {
   const s = sample({ cpu: 400 });
   const [r] = readings([s], NONE);
   assert.equal(r.cpu, 50);
-  assert.deepEqual(containerHeadline(t, "cpu", s, r, NONE), [
+  assert.deepEqual(containerHeadline(t, f, "cpu", s, r, NONE), [
     "50%",
     "of the server, 4.00 of 8 cores",
   ]);
@@ -53,13 +55,15 @@ test("with a limit, CPU is a share of the limit on every running copy", () => {
   const [r] = readings([s], limits);
   assert.equal(r.cpu, 50);
   assert.deepEqual(
-    containerHeadline(t, "cpu", s, r, limits)[1],
+    containerHeadline(t, f, "cpu", s, r, limits)[1],
     "of its limit, 0.50 of 1 core",
   );
-  const limit = containerStats(t, "cpu", [r], s, limits).find((x) => x.limit);
+  const limit = containerStats(t, f, "cpu", [r], s, limits).find(
+    (x) => x.limit,
+  );
   assert.equal(limit?.value, "1 core");
   assert.equal(
-    containerStats(t, "memory", [r], s, limits).find((x) => x.limit)?.value,
+    containerStats(t, f, "memory", [r], s, limits).find((x) => x.limit)?.value,
     "1 GB",
   );
 });
@@ -74,9 +78,9 @@ test("disk and network are rates between two samples", () => {
     netTx: 1024,
   });
   const [first, second] = readings([a, b], NONE);
-  assert.equal(formatReading("disk", first), "0 B/s");
-  assert.equal(formatReading("disk", second), "1 KB/s");
-  assert.deepEqual(containerHeadline(t, "network", b, second, NONE), [
+  assert.equal(formatReading(f, "disk", first), "0 B/s");
+  assert.equal(formatReading(f, "disk", second), "1 KB/s");
+  assert.deepEqual(containerHeadline(t, f, "network", b, second, NONE), [
     "2 KB/s",
     "in · 512 B/s out",
   ]);
@@ -85,6 +89,6 @@ test("disk and network are rates between two samples", () => {
 test("small shares keep a decimal, large ones round", () => {
   const [small] = readings([sample({ cpu: 4 })], NONE);
   const [large] = readings([sample({ cpu: 100 * 8 * 0.42 })], NONE);
-  assert.equal(formatReading("cpu", small), "0.5%");
-  assert.equal(formatReading("cpu", large), "42%");
+  assert.equal(formatReading(f, "cpu", small), "0.5%");
+  assert.equal(formatReading(f, "cpu", large), "42%");
 });

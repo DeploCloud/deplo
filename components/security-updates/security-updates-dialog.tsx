@@ -15,10 +15,10 @@ import { DocsLink } from "@/components/ui/docs-link";
 import { useRouter } from "@/lib/nav";
 import { gql } from "@/lib/graphql-client";
 import { groupUpdates } from "@/lib/security-updates/group";
-import { timeAgo } from "@/lib/utils";
 import { UNREADABLE } from "./fix-line";
 import type { Answer } from "./types";
 import { UpdateList } from "./update-list";
+import { useFormats } from "@/lib/i18n/format";
 
 const QUERY = /* GraphQL */ `
   query ($appId: ID, $databaseId: ID) {
@@ -73,6 +73,7 @@ export function SecurityUpdatesDialog({
 }) {
   const t = useTranslations("securityUpdates.dialog");
   const tu = useTranslations("securityUpdates.unreadable");
+  const f = useFormats();
   const tc = useTranslations("common");
   const router = useRouter();
   const [answer, setAnswer] = React.useState<Answer | null | undefined>(
@@ -172,7 +173,7 @@ export function SecurityUpdatesDialog({
                 <div className="flex items-center gap-2 text-sm text-[var(--success)]">
                   <CircleCheck className="size-4" />
                   {answer.checkedAt
-                    ? t("upToDate", { ago: timeAgo(answer.checkedAt) })
+                    ? t("upToDate", { ago: f.timeAgo(answer.checkedAt) })
                     : t("notChecked")}
                 </div>
               )
@@ -197,7 +198,7 @@ export function SecurityUpdatesDialog({
                 />
                 <p className="text-xs text-muted-foreground">
                   {answer.checkedAt
-                    ? t("checked", { ago: timeAgo(answer.checkedAt) })
+                    ? t("checked", { ago: f.timeAgo(answer.checkedAt) })
                     : t("someNotChecked")}
                 </p>
               </>

@@ -46,6 +46,7 @@ import {
   NoMetricsYetArt,
   UpdateAgentArt,
 } from "@/components/art/team";
+import { useFormats } from "@/lib/i18n/format";
 
 interface ContainerLive extends ContainerSample {
   unsupported: boolean;
@@ -123,6 +124,7 @@ export function ContainerMonitoringDashboard({
   const t = useTranslations("monitoring");
   const tr = useTranslations("monitoring.readings");
   const tc = useTranslations("common");
+  const f = useFormats();
   const metricsField = kind === "app" ? "appMetrics" : "databaseMetrics";
   const historyField =
     kind === "app" ? "appMetricsHistory" : "databaseMetricsHistory";
@@ -272,7 +274,7 @@ export function ContainerMonitoringDashboard({
     : null;
   function tab(m: Metric) {
     return {
-      value: formatReading(m, reading!),
+      value: formatReading(f, m, reading!),
       trend: inWindow.map(VALUE[m]),
     };
   }
@@ -337,7 +339,7 @@ export function ContainerMonitoringDashboard({
         {(last?.unavailable?.length ?? 0) > 0 && (
           <p className="text-xs text-[var(--warning)]">
             {t("container.unavailable", {
-              names: last!.unavailable!.join(", "),
+              names: f.list(last!.unavailable!),
               count: last!.unavailable!.length,
             })}
           </p>
@@ -345,23 +347,25 @@ export function ContainerMonitoringDashboard({
         <MetricTabs active={metric} onSelect={setMetric} readings={tabs} />
         <MetricDetail
           metric={metric}
-          headline={containerHeadline(tr, metric, cur, reading, limits)}
-          stats={containerStats(tr, metric, inWindow, cur, limits).map((s) => [
-            s.label,
-            s.limit && limitsHref ? (
-              <>
-                {s.value}
-                <Link
-                  href={limitsHref}
-                  className="ml-2 align-middle text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
-                >
-                  {tc("change")}
-                </Link>
-              </>
-            ) : (
-              s.value
-            ),
-          ])}
+          headline={containerHeadline(tr, f, metric, cur, reading, limits)}
+          stats={containerStats(tr, f, metric, inWindow, cur, limits).map(
+            (s) => [
+              s.label,
+              s.limit && limitsHref ? (
+                <>
+                  {s.value}
+                  <Link
+                    href={limitsHref}
+                    className="ml-2 align-middle text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+                  >
+                    {tc("change")}
+                  </Link>
+                </>
+              ) : (
+                s.value
+              ),
+            ],
+          )}
           action={metric === "disk" ? diskAction : undefined}
           chart={
             <TimeSeriesChart

@@ -30,15 +30,16 @@ import {
   ChangedDot,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import { formatBytes } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
+import { useFormats } from "@/lib/i18n/format";
 
 export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
   const t = useTranslations("databases.general");
   const tg = useTranslations("appSettings.general");
   const tc = useTranslations("common");
   const tav = useTranslations("shared.avatar");
+  const f = useFormats();
   const [picked, setPicked] = React.useState<File | null>(null);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -70,7 +71,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      toast.error(tg("tooLarge", { size: formatBytes(MAX_LOGO_BYTES) }));
+      toast.error(tg("tooLarge", { size: f.bytes(MAX_LOGO_BYTES) }));
       return;
     }
     if (await isCroppableLogo(file)) {
@@ -133,7 +134,7 @@ export function DatabaseGeneralSettings({ db }: { db: DatabaseDTO }) {
             </div>
             <p className="text-xs text-muted-foreground">
               {t.rich("formats", {
-                size: formatBytes(MAX_LOGO_BYTES),
+                size: f.bytes(MAX_LOGO_BYTES),
                 engine: () => <LoadingText>{engine}</LoadingText>,
               })}
             </p>

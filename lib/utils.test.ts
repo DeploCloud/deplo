@@ -6,9 +6,9 @@ import {
   cn,
   formatBuildDuration,
   formatClockTime,
-  formatDateTime,
   gitProfileUrl,
   isHexColor,
+  joinNames,
   normalizeHexColor,
   pickerInstallationId,
   readableTextColor,
@@ -17,7 +17,6 @@ import {
   repoWebUrl,
   safeReturnPath,
   shortId,
-  timeAgoShort,
   tintedCardStyle,
 } from "./utils";
 import { FOLDER_COLORS } from "./folder-colors";
@@ -191,17 +190,6 @@ test("safeReturnPath keeps in-app paths and refuses anything that leaves the app
   }
 });
 
-test("timeAgoShort compresses the unit and keeps the suffix", () => {
-  const h = new Date(Date.now() - 8 * 60 * 60 * 1000);
-  assert.equal(timeAgoShort(h), "8h ago");
-  assert.equal(
-    timeAgoShort(new Date(Date.now() - 26 * 60 * 60 * 1000)),
-    "1d ago",
-  );
-  assert.equal(timeAgoShort(new Date(Date.now() + 3 * 60 * 1000)), "in 3m");
-  assert.equal(timeAgoShort("not a date"), "");
-});
-
 test("formatClockTime pads UTC and only shows millis when asked", () => {
   const ts = "2026-08-27T19:39:04.007Z";
   assert.equal(formatClockTime(ts), "19:39:04");
@@ -213,12 +201,11 @@ test("formatClockTime pads UTC and only shows millis when asked", () => {
   assert.equal(formatClockTime("not a date"), "");
 });
 
-test("formatDateTime pairs a date with a clock, and refuses junk", () => {
-  assert.match(
-    formatDateTime("2026-08-22T03:00:00Z"),
-    /^\d{1,2} \w{3}, \d{2}:\d{2}$/,
-  );
-  assert.equal(formatDateTime("not a date"), "");
+test("joinNames reads like a sentence at every length", () => {
+  assert.equal(joinNames([]), "");
+  assert.equal(joinNames(["Acme"]), "Acme");
+  assert.equal(joinNames(["Acme", "Beta"]), "Acme and Beta");
+  assert.equal(joinNames(["Acme", "Beta", "Gamma"]), "Acme, Beta and Gamma");
 });
 
 test("gitProfileUrl links a pusher's account, and only when it can", () => {
@@ -351,16 +338,6 @@ test("appBuildsItsOwnImage picks the app header's first action", () => {
     }),
     true,
   );
-});
-
-test("friendlyBytes reads like a computer's file sizes, one decimal at most", async () => {
-  const { friendlyBytes } = await import("./utils");
-  assert.equal(friendlyBytes(512), "512 B");
-  assert.equal(friendlyBytes(1536), "1.5 KB");
-  assert.equal(friendlyBytes(17.34 * 1024 ** 3), "17.3 GB");
-  assert.equal(friendlyBytes(246 * 1024 ** 3), "246 GB");
-  assert.equal(friendlyBytes(-5), "0 B");
-  assert.equal(friendlyBytes(Number.NaN), "");
 });
 
 test("tintedCardStyle washes a coloured card and leaves an uncoloured one alone", () => {

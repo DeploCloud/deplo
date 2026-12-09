@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ChevronDown, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
   NoReleasesArt,
   ReleasesUnreadableArt,
 } from "@/components/art/settings";
+import type { Formatter } from "@/lib/i18n/format";
 
 const REPO = "https://github.com/DeploCloud/deplo";
 
@@ -42,18 +43,15 @@ export type Release = {
   available: boolean;
 };
 
-function day(iso: string | null): string {
-  if (!iso) return "";
-  return new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
-}
-
 // Several commits land in a day, so a commit carries its time too.
-function when(r: Release): string {
-  if (!r.dev || !r.publishedAt) return day(r.publishedAt);
-  return new Date(r.publishedAt).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+function when(format: Formatter, r: Release): string {
+  if (!r.publishedAt) return "";
+  return format.dateTime(
+    new Date(r.publishedAt),
+    r.dev
+      ? { dateStyle: "medium", timeStyle: "short" }
+      : { dateStyle: "medium" },
+  );
 }
 
 const SHOWN = 5;
@@ -77,6 +75,7 @@ export function Changelog({
   error: string | null;
 }) {
   const t = useTranslations("platform.changelog");
+  const format = useFormatter();
   const [all, setAll] = React.useState(false);
   if (releases === null) return <ChangelogSkeleton />;
 
@@ -111,7 +110,7 @@ export function Changelog({
                 <span className="font-mono text-sm font-medium">{r.tag}</span>
                 {r.publishedAt && (
                   <span className="text-xs text-muted-foreground">
-                    {when(r)}
+                    {when(format, r)}
                   </span>
                 )}
                 {r.current && <Badge variant="success">{t("installed")}</Badge>}

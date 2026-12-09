@@ -14,7 +14,8 @@ import {
   useBackupActions,
   type BackupActionProps,
 } from "@/components/storage/backup-actions";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 export function BackupRow({
   backup,
@@ -32,6 +33,7 @@ export function BackupRow({
   ) => boolean;
 }) {
   const t = useTranslations("backups");
+  const f = useFormats();
   const { toggle, pending, menu, dialogs } = useBackupActions({
     backup,
     destinations,
@@ -74,7 +76,7 @@ export function BackupRow({
         ) : (
           <span className="flex items-center gap-1.5 text-xs">
             <StatusDot status={backup.lastStatus} />
-            {backup.lastRunAt ? timeAgo(backup.lastRunAt) : ""}
+            {backup.lastRunAt ? f.timeAgo(backup.lastRunAt) : ""}
           </span>
         )}
       </TableCell>

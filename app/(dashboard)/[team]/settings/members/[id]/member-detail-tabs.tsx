@@ -45,13 +45,13 @@ import {
   sameCapabilities,
 } from "@/lib/membership-shared";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
-import { timeAgo } from "@/lib/utils";
 import type { MemberDTO } from "@/lib/data/members/roster";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import type { UserTeamAccessDTO } from "@/lib/data/user-access";
 import { titleClass } from "@/components/shared/page-header";
 import { MemberNothingToDoArt } from "@/components/art/access";
+import { useFormats } from "@/lib/i18n/format";
 
 const TABS = ["permissions", "activity", "advanced"] as const;
 type TabId = (typeof TABS)[number];
@@ -84,6 +84,7 @@ export function MemberDetailTabs({
   const t = useTranslations("members");
   const tc = useTranslations("common");
   const tp = useTranslations("permissions.caps");
+  const f = useFormats();
   const router = useRouter();
   const params = useSearchParams();
   const [confirmRemove, setConfirmRemove] = React.useState(false);
@@ -277,7 +278,7 @@ export function MemberDetailTabs({
                   ? `${member.name} · `
                   : ""}
                 {t("detail.joined", {
-                  time: loading ? "2 months ago" : timeAgo(member.createdAt),
+                  time: loading ? "2 months ago" : f.timeAgo(member.createdAt),
                 })}
               </Bone>
             </p>

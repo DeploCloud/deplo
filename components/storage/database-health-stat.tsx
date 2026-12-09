@@ -8,8 +8,8 @@ import { StatCard } from "@/components/storage/database-stats";
 import { useDatabaseRuntime } from "@/components/storage/use-database-runtime";
 import { useLiveDatabaseStatus } from "@/components/storage/database-live-status";
 import { databaseDisplayStatus } from "@/lib/databases/display-status";
-import { sinceShort } from "@/lib/utils";
 import type { DatabaseStatus } from "@/lib/types/database";
+import { useFormats } from "@/lib/i18n/format";
 
 export function DatabaseRelabelNotice({
   id,
@@ -49,6 +49,7 @@ export function DatabaseHealthStat({
 }) {
   const t = useTranslations("databases.health");
   const ts = useTranslations("shared.status");
+  const f = useFormats();
   const live = useLiveDatabaseStatus(status);
   const runtime = useDatabaseRuntime(id, { enabled: live === "running" });
   const shown = databaseDisplayStatus(live, runtime);
@@ -83,7 +84,7 @@ export function DatabaseHealthStat({
       sub={
         <>
           {startedAt > 0 && live === "running" && (
-            <p>{t("up", { time: sinceShort(startedAt * 1000) })}</p>
+            <p>{t("up", { time: f.since(startedAt * 1000) })}</p>
           )}
           <p className={startedAt > 0 && live === "running" ? "mt-1" : ""}>
             {restarts === 0

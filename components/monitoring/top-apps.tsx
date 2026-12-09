@@ -9,7 +9,7 @@ import { METRICS } from "@/components/monitoring/metric-panel";
 import { useKeptQuery } from "@/components/monitoring/tab-memory";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import type { DatabaseType } from "@/lib/types/database";
-import { friendlyBytes } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 type Row = Pick<
   ServerWorkload,
@@ -43,6 +43,7 @@ export function TopApps({
   metric: "cpu" | "memory";
 }) {
   const t = useTranslations("monitoring.topApps");
+  const f = useFormats();
   const all =
     useKeptQuery<{ serverWorkloads: Row[] }>(QUERY, { id: serverId }, POLL_MS)
       ?.serverWorkloads ?? [];
@@ -90,8 +91,8 @@ export function TopApps({
               </span>
               <span className="text-right text-sm tabular-nums">
                 {metric === "cpu"
-                  ? `${value(w).toFixed(1)}%`
-                  : friendlyBytes(value(w))}
+                  ? `${f.fixed(value(w), 1)}%`
+                  : f.size(value(w))}
               </span>
               <ChevronRight className="size-4 text-muted-foreground" />
             </>

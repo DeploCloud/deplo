@@ -31,12 +31,8 @@ import { productionHint } from "@/lib/apps/production-summary";
 import type { getAppBySlug } from "@/lib/data/apps/listing";
 import type { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import type { getAppCoverScreenshot } from "@/lib/data/deployments/screenshot";
-import {
-  formatBuildDuration,
-  gitProfileUrl,
-  repoCommitUrl,
-  timeAgoShort,
-} from "@/lib/utils";
+import { formatBuildDuration, gitProfileUrl, repoCommitUrl } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 type AppRow = NonNullable<Awaited<ReturnType<typeof getAppBySlug>>>;
 type DeploymentRow = Awaited<ReturnType<typeof listDeployments>>[number];
@@ -75,6 +71,7 @@ export function ProductionDeploymentCard({
   const slug = project.slug;
   const t = useTranslations("app.production");
   const sourceWords = useTranslations("newApp.appSource");
+  const f = useFormats();
   const src = describeAppSource(project, sourceWords);
   const hint = productionHint(project);
   const framework =
@@ -228,7 +225,7 @@ export function ProductionDeploymentCard({
             </Field>
             <Field label={t("created")}>
               <p className={row}>
-                {t("createdBy", { time: timeAgoShort(prod.createdAt) })}
+                {t("createdBy", { time: f.timeAgoShort(prod.createdAt) })}
                 <DeploymentCreator
                   creator={prod.creator}
                   creatorUser={prod.creatorUser}

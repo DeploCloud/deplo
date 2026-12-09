@@ -272,6 +272,8 @@
       "anything": "Anything"
     },
     "clearFilters": "Clear filters",
-    "times": "{count, plural, one {# time} other {# times}}"
+    "times": "{count, plural, one {# time} other {# times}}",
+    "today": "Today",
+    "yesterday": "Yesterday"
   }
 }

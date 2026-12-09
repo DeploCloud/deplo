@@ -29,9 +29,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { DeviceMark } from "@/components/shared/device-brand";
 import { titleClass } from "@/components/shared/page-header";
 import { gqlAction } from "@/lib/graphql-client";
-import { timeAgo } from "@/lib/utils";
 import type { UserSessionDTO } from "@/lib/data/sessions";
 import { NoDevicesArt } from "@/components/art/settings";
+import { useFormats } from "@/lib/i18n/format";
 
 const DEVICE_SORT = {
   device: (s: UserSessionDTO) => s.label,
@@ -42,6 +42,7 @@ const DEVICE_SORT = {
 
 export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
   const t = useTranslations("security.devices");
+  const f = useFormats();
   const router = useRouter();
   const {
     visible: rows,
@@ -193,10 +194,10 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                       {s.ipAddress ?? t("unknown")}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {timeAgo(s.lastSeenAt)}
+                      {f.timeAgo(s.lastSeenAt)}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {timeAgo(s.createdAt)}
+                      {f.timeAgo(s.createdAt)}
                     </TableCell>
                     <TableCell className="text-right">
                       <ConfirmAction
@@ -226,6 +227,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
 
 function ThisDevice({ session }: { session: UserSessionDTO }) {
   const t = useTranslations("security.devices");
+  const f = useFormats();
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center">
       <DeviceMark os={session.os} browser={session.browser} size="lg" />
@@ -236,7 +238,7 @@ function ThisDevice({ session }: { session: UserSessionDTO }) {
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {session.ipAddress ? `${session.ipAddress} · ` : ""}
-          {t("signedInAgo", { when: timeAgo(session.createdAt) })}
+          {t("signedInAgo", { when: f.timeAgo(session.createdAt) })}
         </p>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import type { createTranslator } from "next-intl";
 
 import type { Messages } from "@/lib/i18n/catalog";
-import { friendlyBytes } from "@/lib/utils";
+import type { Formats } from "@/lib/i18n/format";
 import type { Metric } from "./metric-panel";
 
 // monitoring.readings, from useTranslations or getTranslations.
@@ -47,9 +47,8 @@ export interface Reading {
   members: { server: string; cpu: number; mem: number }[];
 }
 
-export const pct = (v: number) =>
-  v < 10 ? `${v.toFixed(1)}%` : `${Math.round(v)}%`;
-const rate = (v: number) => `${friendlyBytes(v)}/s`;
+export const pct = (f: Formats, v: number) => `${f.fixed(v, v < 10 ? 1 : 0)}%`;
+const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
 const cores = (t: ReadingWords, n: number) =>
   t("cores", { count: Number(n.toFixed(2)) });
 const copies = (s: ContainerSample) => Math.max(s.running, 1);
@@ -105,19 +104,20 @@ export const VALUE: Record<Metric, (r: Reading) => number> = {
   network: (r) => r.rx + r.tx,
 };
 
-const FORMAT: Record<Metric, (v: number) => string> = {
+const FORMAT: Record<Metric, (f: Formats, v: number) => string> = {
   cpu: pct,
   memory: pct,
   disk: rate,
   network: rate,
 };
 
-export function formatReading(m: Metric, r: Reading): string {
-  return FORMAT[m](VALUE[m](r));
+export function formatReading(f: Formats, m: Metric, r: Reading): string {
+  return FORMAT[m](f, VALUE[m](r));
 }
 
 export function containerHeadline(
   t: ReadingWords,
+  f: Formats,
   m: Metric,
   s: ContainerSample,
   r: Reading,
@@ -125,33 +125,34 @@ export function containerHeadline(
 ): [string, string] {
   if (m === "cpu") {
     const allowed = allowedCores(s, limits);
-    if (!(allowed > 0)) return [pct(r.cpu), t("ofOneCore")];
+    if (!(allowed > 0)) return [pct(f, r.cpu), t("ofOneCore")];
     const words = {
-      used: (s.cpu / 100).toFixed(2),
+      used: f.fixed(s.cpu / 100, 2),
       cores: cores(t, allowed),
     };
     return [
-      pct(r.cpu),
+      pct(f, r.cpu),
       limits.cpuCores != null ? t("cpuLimit", words) : t("cpuServer", words),
     ];
   }
   if (m === "memory") {
-    const of = friendlyBytes(s.memLimit);
+    const of = f.size(s.memLimit);
     return [
-      friendlyBytes(s.memUsed),
+      f.size(s.memUsed),
       limits.memoryMb != null
         ? t("memoryLimit", { of })
         : t("memoryServer", { of }),
     ];
   }
   if (m === "disk")
-    return [rate(r.read), t("diskRate", { rate: rate(r.write) })];
-  return [rate(r.rx), t("networkRate", { rate: rate(r.tx) })];
+    return [rate(f, r.read), t("diskRate", { rate: rate(f, r.write) })];
+  return [rate(f, r.rx), t("networkRate", { rate: rate(f, r.tx) })];
 }
 
 /** The three numbers under the chart; `limit` marks the one a "Change" link goes with. */
 export function containerStats(
   t: ReadingWords,
+  f: Formats,
   m: Metric,
   window: readonly Reading[],
   s: ContainerSample,
@@ -163,8 +164,8 @@ export function containerStats(
   const last = window[window.length - 1];
   if (m === "cpu")
     return [
-      { label: t("stats.average"), value: pct(avg) },
-      { label: t("stats.highest"), value: pct(peak) },
+      { label: t("stats.average"), value: pct(f, avg) },
+      { label: t("stats.highest"), value: pct(f, peak) },
       {
         label: t("stats.limit"),
         value:
@@ -176,26 +177,26 @@ export function containerStats(
     ];
   if (m === "memory")
     return [
-      { label: t("stats.used"), value: friendlyBytes(s.memUsed) },
-      { label: t("stats.highest"), value: pct(peak) },
+      { label: t("stats.used"), value: f.size(s.memUsed) },
+      { label: t("stats.highest"), value: pct(f, peak) },
       {
         label: t("stats.limit"),
         value:
           limits.memoryMb != null
-            ? friendlyBytes(limits.memoryMb * 1024 * 1024 * copies(s))
+            ? f.size(limits.memoryMb * 1024 * 1024 * copies(s))
             : t("stats.none"),
         limit: true,
       },
     ];
   if (m === "disk")
     return [
-      { label: t("stats.read"), value: rate(last?.read ?? 0) },
-      { label: t("stats.written"), value: rate(last?.write ?? 0) },
-      { label: t("stats.highest"), value: rate(peak) },
+      { label: t("stats.read"), value: rate(f, last?.read ?? 0) },
+      { label: t("stats.written"), value: rate(f, last?.write ?? 0) },
+      { label: t("stats.highest"), value: rate(f, peak) },
     ];
   return [
-    { label: t("stats.received"), value: rate(last?.rx ?? 0) },
-    { label: t("stats.sent"), value: rate(last?.tx ?? 0) },
-    { label: t("stats.highest"), value: rate(peak) },
+    { label: t("stats.received"), value: rate(f, last?.rx ?? 0) },
+    { label: t("stats.sent"), value: rate(f, last?.tx ?? 0) },
+    { label: t("stats.highest"), value: rate(f, peak) },
   ];
 }

@@ -32,7 +32,7 @@ import { HostUnavailable } from "@/components/servers/host-unavailable";
 import { AgentUpdateStatus } from "@/components/servers/agent-update-status";
 import { DB_NAMES } from "@/components/storage/db-engines";
 import { useRouter } from "@/lib/nav";
-import { cn, formatBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { ServerUsage } from "@/lib/types/server";
 import type { DatabaseType } from "@/lib/types/database";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
@@ -41,6 +41,7 @@ import { HostClock } from "./host-clock";
 import { useInstallCommand } from "./install-command";
 import type { Reading } from "./host-info";
 import type { HostReading, ServerSummary } from "./server-detail-tabs";
+import { useFormats } from "@/lib/i18n/format";
 
 export function OverviewTab({
   server,
@@ -109,6 +110,7 @@ function UsageTiles({
   loading: boolean;
 }) {
   const t = useTranslations("servers");
+  const f = useFormats();
   const tiles = [
     {
       icon: Cpu,
@@ -120,17 +122,15 @@ function UsageTiles({
     {
       icon: MemoryStick,
       label: t("usage.memory"),
-      value: usage ? formatBytes(usage.memUsed) : "-",
-      of: usage ? t("overview.of", { total: formatBytes(usage.memTotal) }) : "",
+      value: usage ? f.bytes(usage.memUsed) : "-",
+      of: usage ? t("overview.of", { total: f.bytes(usage.memTotal) }) : "",
       percent: usage ? pct(usage.memUsed, usage.memTotal) : 0,
     },
     {
       icon: HardDrive,
       label: t("usage.disk"),
-      value: usage ? formatBytes(usage.diskUsed) : "-",
-      of: usage
-        ? t("overview.of", { total: formatBytes(usage.diskTotal) })
-        : "",
+      value: usage ? f.bytes(usage.diskUsed) : "-",
+      of: usage ? t("overview.of", { total: f.bytes(usage.diskTotal) }) : "",
       percent: usage ? pct(usage.diskUsed, usage.diskTotal) : 0,
     },
   ];
@@ -245,6 +245,7 @@ function RunsHere({
 
 function WorkloadRow({ w }: { w: ServerWorkload }) {
   const t = useTranslations("servers.overview");
+  const f = useFormats();
   const body = (
     <>
       <AppLogo logo={w.logo} tone={w.logoTone} size={20} />
@@ -255,10 +256,10 @@ function WorkloadRow({ w }: { w: ServerWorkload }) {
         </div>
       </div>
       <span className="w-14 text-right text-xs text-muted-foreground tabular-nums max-sm:hidden">
-        {w.cpu == null ? "-" : `${w.cpu.toFixed(1)}%`}
+        {w.cpu == null ? "-" : `${f.fixed(w.cpu, 1)}%`}
       </span>
       <span className="w-20 text-right text-xs text-muted-foreground tabular-nums">
-        {w.memUsed == null ? "-" : formatBytes(w.memUsed)}
+        {w.memUsed == null ? "-" : f.bytes(w.memUsed)}
       </span>
       <StatusDot status={w.status as never} />
     </>
@@ -457,6 +458,7 @@ function MachineDialog({
 }) {
   const t = useTranslations("servers");
   const tc = useTranslations("common");
+  const f = useFormats();
   const { info } = reading;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -478,12 +480,12 @@ function MachineDialog({
               : t("overview.machine.coresOnly", { cores: info.cpuCores })}
           </Fact>
           <Fact label={t("overview.machine.memory")}>
-            {formatBytes(info.memTotalBytes)}
+            {f.bytes(info.memTotalBytes)}
           </Fact>
           <Fact label={t("overview.machine.disk")}>
             {t("overview.machine.diskUsed", {
-              used: formatBytes(info.diskUsedBytes),
-              total: formatBytes(info.diskTotalBytes),
+              used: f.bytes(info.diskUsedBytes),
+              total: f.bytes(info.diskTotalBytes),
             })}
           </Fact>
           <Fact label={t("overview.machine.kernel")}>

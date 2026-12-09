@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { CRON_RUN_STATUS } from "@/lib/crons/run-status";
 import { gql, gqlAction } from "@/lib/graphql-client";
-import { timeAgo } from "@/lib/utils";
 import type { CronRunDTO } from "@/lib/data/crons/dto";
+import { useFormats } from "@/lib/i18n/format";
 
 const POLL_MS = 5_000;
 
@@ -57,6 +57,7 @@ function RunRow({
   runningNow?: boolean;
 }) {
   const t = useTranslations("crons");
+  const f = useFormats();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
@@ -94,7 +95,7 @@ function RunRow({
                 : run.status}
           </Badge>
           <span className="truncate text-xs text-muted-foreground">
-            {timeAgo(run.startedAt)}
+            {f.timeAgo(run.startedAt)}
             {run.trigger === "manual"
               ? ` · ${t("history.by", { actor: run.actor })}`
               : ""}

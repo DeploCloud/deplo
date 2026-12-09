@@ -6,6 +6,8 @@ import { Container, Check, X, Loader2, Star, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { MENU_MOTION, MENU_SURFACE } from "@/components/ui/menu-styles";
 import { cn } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
+import { compactNumber } from "@/components/apps/compose-image-complete";
 
 interface NameSuggestion {
   name: string;
@@ -69,6 +71,7 @@ export function ImageInput({
   className,
 }: ImageInputProps) {
   const t = useTranslations("app.image");
+  const f = useFormats();
   const [open, setOpen] = React.useState(false);
   const [suggestions, setSuggestions] = React.useState<Suggestion[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -276,12 +279,12 @@ export function ImageInput({
                       {s.kind === "name" && s.data.stars != null && (
                         <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground">
                           <Star className="size-3" />
-                          {compactNumber(s.data.stars)}
+                          {compactNumber(f, s.data.stars)}
                         </span>
                       )}
                       {s.kind === "tag" && s.data.lastUpdated && (
                         <span className="shrink-0 text-[10px] text-muted-foreground">
-                          {timeAgo(s.data.lastUpdated)}
+                          {f.timeAgoShort(s.data.lastUpdated)}
                         </span>
                       )}
                     </button>
@@ -316,20 +319,4 @@ function StatusBadge({ state }: { state: Existence | "checking" | null }) {
     return <X className={cn(base, "size-4 text-destructive")} />;
   }
   return null;
-}
-
-function compactNumber(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-  return String(n);
-}
-
-function timeAgo(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "";
-  const days = Math.floor((Date.now() - then) / 86_400_000);
-  if (days <= 0) return "today";
-  if (days < 30) return `${days}d ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
 }

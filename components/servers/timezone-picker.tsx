@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronDown, Globe, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,20 +23,23 @@ function allTimezones(): string[] {
   }
 }
 
+// Native and cached: a few hundred zones, and an unknown one must print nothing.
 const formatters = new Map<string, Intl.DateTimeFormat>();
-function timeIn(zone: string, at: number): string {
-  let fmt = formatters.get(zone);
+function timeIn(locale: string, zone: string, at: number): string {
+  const key = `${locale} ${zone}`;
+  let fmt = formatters.get(key);
   if (!fmt) {
     try {
-      fmt = new Intl.DateTimeFormat("en-GB", {
+      fmt = new Intl.DateTimeFormat(locale, {
         timeZone: zone,
         hour: "2-digit",
         minute: "2-digit",
+        hourCycle: "h23",
       });
     } catch {
       return "";
     }
-    formatters.set(zone, fmt);
+    formatters.set(key, fmt);
   }
   return fmt.format(at);
 }
@@ -55,6 +58,7 @@ export function TimezonePicker({
   now: number;
 }) {
   const t = useTranslations("servers.timezone");
+  const locale = useLocale();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
@@ -169,7 +173,7 @@ export function TimezonePicker({
                   {zone.replace(/_/g, " ")}
                 </span>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                  {timeIn(zone, now)}
+                  {timeIn(locale, zone, now)}
                 </span>
               </button>
             ))

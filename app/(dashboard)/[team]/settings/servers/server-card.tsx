@@ -18,7 +18,7 @@ import { DeploMark } from "@/components/logo";
 import type { ListView } from "@/components/shared/view-toggle";
 import { ServerUseBadge } from "@/components/servers/server-role-badge";
 import type { ServerFilterFields } from "@/components/servers/servers-toolbar";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { OneRow, type RowItem } from "@/components/shared/one-row";
 import { AGENT_VERSION, type AgentReach } from "@/lib/version";
 import { AgentVersionBadge, agentBadge } from "./agent-version-badge";
@@ -29,6 +29,7 @@ import {
 } from "./server-health-provider";
 import type { ServerUsage } from "@/lib/types/server";
 import { ServerMenu } from "./server-menu";
+import { useFormats } from "@/lib/i18n/format";
 
 export type ServerCardData = ServerFilterFields & {
   id: string;
@@ -120,6 +121,7 @@ function StatusLine({
   notes: Note[];
 }) {
   const t = useTranslations("servers");
+  const f = useFormats();
   const { health } = useServerHealth();
   const h = health(server.id) ?? server.health;
   const note = notes.find((n) => n.error) ?? notes[0];
@@ -139,9 +141,9 @@ function StatusLine({
     h.status === "provisioning"
       ? t("card.notInstalled")
       : h.status === "offline" && h.lastReachedAt
-        ? t("card.lastAnswered", { ago: timeAgo(h.lastReachedAt) })
+        ? t("card.lastAnswered", { ago: f.timeAgo(h.lastReachedAt) })
         : h.checkedAt
-          ? t("health.checked", { ago: timeAgo(h.checkedAt) })
+          ? t("health.checked", { ago: f.timeAgo(h.checkedAt) })
           : t("card.notChecked");
   return (
     <p

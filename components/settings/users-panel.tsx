@@ -60,10 +60,11 @@ import { RegistrationLinkRow } from "@/components/settings/registration-link-row
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gqlAction } from "@/lib/graphql-client";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GlobalUserDTO } from "@/lib/data/members/instance-users";
 import type { RegistrationLinkDTO } from "@/lib/data/members/registration-links";
 import { NoMatchingUsersArt } from "@/components/art/team";
+import { useFormats } from "@/lib/i18n/format";
 
 const FACETS = ["team", "access", "status"] as const;
 
@@ -443,6 +444,7 @@ function UserRow({
   view?: ListView;
 }) {
   const t = useTranslations("members");
+  const f = useFormats();
   const router = useRouter();
   const [open, setOpen] = React.useState(defaultOpen);
   const [confirmSuspend, setConfirmSuspend] = React.useState(false);
@@ -480,7 +482,7 @@ function UserRow({
   const meta = [
     user.name && user.name !== user.username ? user.name : null,
     t("users.teamCount", { count: user.teamCount }),
-    t("users.joined", { time: timeAgo(user.createdAt) }),
+    t("users.joined", { time: f.timeAgo(user.createdAt) }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -663,7 +665,7 @@ function UserRow({
           </TableCell>
           <TableCell className="tabular-nums">{user.teamCount}</TableCell>
           <TableCell className="text-muted-foreground">
-            {timeAgo(user.createdAt)}
+            {f.timeAgo(user.createdAt)}
           </TableCell>
           <TableCell>
             {user.suspended ? (

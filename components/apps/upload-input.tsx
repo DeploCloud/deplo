@@ -6,10 +6,11 @@ import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { FileArchive, Loader2, CheckCircle2 } from "lucide-react";
 import { UploadGraphic } from "@/components/apps/upload-graphic";
-import { cn, formatBytes, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { MAX_UPLOAD_BYTES, ACCEPT_ATTR } from "@/lib/deploy/upload-shared";
 import { validateArchive, uploadArchive } from "@/lib/deploy/upload-client";
 import { DocsLink } from "@/components/ui/docs-link";
+import { useFormats } from "@/lib/i18n/format";
 
 export interface CurrentUpload {
   filename: string;
@@ -29,6 +30,7 @@ export function UploadInput({
   file?: File | null;
 }) {
   const t = useTranslations("newApp.upload");
+  const f = useFormats();
   const router = useRouter();
   const deferred = typeof onSelect === "function";
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -95,10 +97,10 @@ export function UploadInput({
             <p className="mt-1 text-xs text-muted-foreground">
               {shown.uploadedAt
                 ? t("uploaded", {
-                    size: formatBytes(shown.size),
-                    time: timeAgo(shown.uploadedAt),
+                    size: f.bytes(shown.size),
+                    time: f.timeAgo(shown.uploadedAt),
                   })
-                : t("ready", { size: formatBytes(shown.size) })}
+                : t("ready", { size: f.bytes(shown.size) })}
             </p>
           </div>
           <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
@@ -148,7 +150,7 @@ export function UploadInput({
               {shown ? t("replace") : t("drop")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {t("formats", { size: formatBytes(MAX_UPLOAD_BYTES) })}
+              {t("formats", { size: f.bytes(MAX_UPLOAD_BYTES) })}
             </p>
           </>
         )}

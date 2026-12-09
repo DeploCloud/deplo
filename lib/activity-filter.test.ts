@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createTranslator } from "next-intl";
+import { createFormatter, createTranslator } from "next-intl";
 
 import {
   EMPTY_ACTIVITY_PARAMS,
@@ -17,6 +17,7 @@ const t = createTranslator({
   messages: messagesFor("en"),
   namespace: "monitoring.activity",
 });
+const format = createFormatter({ locale: "en", onError: () => {} });
 
 const NOW = Date.parse("2026-08-31T00:00:00.000Z");
 const params = (p: Partial<ActivityParams>): ActivityParams => ({
@@ -29,7 +30,7 @@ test("no dates picked: the counts fall back to 30 days", () => {
     from: "2026-08-01T00:00:00.000Z",
   });
   assert.equal(
-    activityCountWindowLabel(t, EMPTY_ACTIVITY_PARAMS),
+    activityCountWindowLabel(t, format, EMPTY_ACTIVITY_PARAMS),
     "Last 30 days",
   );
 });
@@ -39,7 +40,7 @@ test("a picked range wins, and says its own name", () => {
   assert.deepEqual(activityCountWindow(p, NOW), {
     from: "2026-08-24T00:00:00.000Z",
   });
-  assert.equal(activityCountWindowLabel(t, p), "Last 7 days");
+  assert.equal(activityCountWindowLabel(t, format, p), "Last 7 days");
 });
 
 test("a custom range wins even when only one end is set", () => {
@@ -48,17 +49,17 @@ test("a custom range wins even when only one end is set", () => {
     from: "2026-08-01T00:00:00.000Z",
     to: "2026-08-16T00:00:00.000Z",
   });
-  assert.equal(activityCountWindowLabel(t, both), "1 Aug - 15 Aug");
+  assert.equal(activityCountWindowLabel(t, format, both), "Aug 1 - Aug 15");
 
   const until = params({ to: "2026-08-15" });
   assert.deepEqual(activityCountWindow(until, NOW), {
     from: undefined,
     to: "2026-08-16T00:00:00.000Z",
   });
-  assert.equal(activityCountWindowLabel(t, until), "Until 15 Aug");
+  assert.equal(activityCountWindowLabel(t, format, until), "Until Aug 15");
   assert.equal(
-    activityCountWindowLabel(t, params({ from: "2026-08-01" })),
-    "Since 1 Aug",
+    activityCountWindowLabel(t, format, params({ from: "2026-08-01" })),
+    "Since Aug 1",
   );
 });
 

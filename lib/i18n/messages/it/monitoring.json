@@ -272,6 +272,8 @@
       "anything": "Qualsiasi cosa"
     },
     "clearFilters": "Cancella filtri",
-    "times": "{count, plural, one {# volta} other {# volte}}"
+    "times": "{count, plural, one {# volta} other {# volte}}",
+    "today": "Oggi",
+    "yesterday": "Ieri"
   }
 }

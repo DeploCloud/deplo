@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { ActivityFilters } from "@/components/activity/activity-filters";
 import {
@@ -38,11 +38,12 @@ export function ScopedActivitySkeleton({
   pinnedActor?: boolean;
 }) {
   const t = useTranslations("monitoring.activity");
+  const format = useFormatter();
   const summary = (className: string) => (
     <ActivitySummary
       loading
       className={className}
-      label={activityCountWindowLabel(t, PARAMS)}
+      label={activityCountWindowLabel(t, format, PARAMS)}
       params={PARAMS}
       events={EVENTS}
       people={pinnedActor ? [] : PEOPLE}

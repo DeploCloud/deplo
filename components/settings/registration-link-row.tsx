@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import {
+  useFormatter,
+  useTranslations,
+  type createTranslator,
+} from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Clock, LinkIcon, Trash2 } from "lucide-react";
@@ -9,8 +13,10 @@ import { Button } from "@/components/ui/button";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { RowActions } from "@/components/shared/row-actions";
 import { gqlAction } from "@/lib/graphql-client";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { RegistrationLinkDTO } from "@/lib/data/members/registration-links";
+import { useFormats, type Formatter } from "@/lib/i18n/format";
+import type { Messages } from "@/lib/i18n/catalog";
 
 const REVEAL = /* GraphQL */ `
   mutation ($id: ID!) {
@@ -174,6 +180,8 @@ function Expiry({
   left: TimeLeft | null;
 }) {
   const t = useTranslations("platform.registrationLink");
+  const f = useFormats();
+  const format = useFormatter();
   if (!left) return <p className="h-4" />;
   const expired = left.ms <= 0;
   return (
@@ -189,10 +197,10 @@ function Expiry({
     >
       <Clock className="size-3 shrink-0" aria-hidden />
       {expired
-        ? t("expired", { ago: timeAgo(expiresAt) })
+        ? t("expired", { ago: f.timeAgo(expiresAt) })
         : t.rich("expires", {
             left: left.label,
-            at: atClock(expiresAt),
+            at: atClock(expiresAt, format, t),
             b: (c) => <span className="font-medium tabular-nums">{c}</span>,
           })}
     </p>
@@ -229,18 +237,19 @@ function formatLeft(ms: number): string {
   return h > 0 ? `${h}h ${m}m ${s}s` : `${m}m ${s}s`;
 }
 
-export function atClock(iso: string): string {
+export function atClock(
+  iso: string,
+  format: Formatter,
+  t: ReturnType<typeof createTranslator<Messages, "platform.registrationLink">>,
+): string {
   const date = new Date(iso);
-  const time = date.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const day = date.toLocaleDateString([], { day: "numeric", month: "short" });
+  const time = format.dateTime(date, { hour: "2-digit", minute: "2-digit" });
+  const day = format.dateTime(date, { day: "numeric", month: "short" });
   const midnight = new Date();
   midnight.setHours(24, 0, 0, 0);
   const dayAfter = new Date(midnight);
   dayAfter.setDate(dayAfter.getDate() + 1);
-  const label =
-    date < midnight ? "today, " : date < dayAfter ? "tomorrow, " : "";
-  return `${label}${day} at ${time}`;
+  const key =
+    date < midnight ? "atToday" : date < dayAfter ? "atTomorrow" : "atDay";
+  return t(key, { day, time });
 }

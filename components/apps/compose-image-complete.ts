@@ -4,6 +4,7 @@ import type {
   Completion,
 } from "@codemirror/autocomplete";
 import { splitForCompletion } from "@/lib/registry/image-ref";
+import type { Formats } from "@/lib/i18n/format";
 
 interface TagSuggestion {
   name: string;
@@ -23,13 +24,14 @@ async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
   return res.json();
 }
 
-function compactNumber(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+export function compactNumber(f: Formats, n: number): string {
+  if (n >= 1_000_000) return `${f.fixed(n / 1_000_000, 1)}M`;
+  if (n >= 1_000) return `${f.fixed(n / 1_000, 1)}k`;
   return String(n);
 }
 
 export async function imageCompletionSource(
+  f: Formats,
   context: CompletionContext,
 ): Promise<CompletionResult | null> {
   const line = context.state.doc.lineAt(context.pos);
@@ -63,7 +65,7 @@ export async function imageCompletionSource(
       const options: Completion[] = tags.slice(0, 60).map((t) => ({
         label: t.name,
         type: "constant",
-        detail: t.lastUpdated ? relativeDate(t.lastUpdated) : undefined,
+        detail: t.lastUpdated ? f.timeAgoShort(t.lastUpdated) : undefined,
       }));
       // filter:false - the registry already matched the fragment, so prefix scoring must not hide a tag.
       return { from: tagFrom, options, filter: false };
@@ -84,21 +86,11 @@ export async function imageCompletionSource(
       detail: n.official
         ? "official"
         : n.stars != null
-          ? `★ ${compactNumber(n.stars)}`
+          ? `★ ${compactNumber(f, n.stars)}`
           : undefined,
     }));
     return { from: valueStart, options, filter: false };
   } catch {
     return null;
   }
-}
-
-function relativeDate(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "";
-  const days = Math.floor((Date.now() - then) / 86_400_000);
-  if (days <= 0) return "today";
-  if (days < 30) return `${days}d ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
 }

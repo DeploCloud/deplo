@@ -49,13 +49,13 @@ import {
 } from "@/components/shared/pending-create";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { gqlAction } from "@/lib/graphql-client";
-import { timeAgo } from "@/lib/utils";
 import { generatePassword } from "@/lib/password-policy";
 import type { BasicAuthUserDTO } from "@/lib/data/basic-auth";
 import {
   NoBasicAuthArt,
   NoMatchingCredentialsArt,
 } from "@/components/art/apps";
+import { useFormats } from "@/lib/i18n/format";
 
 type CredentialRow = BasicAuthUserDTO & { key: string };
 
@@ -331,15 +331,16 @@ function MetaRow({
   author: BasicAuthUserDTO["createdBy"];
   at: string;
 }) {
+  const f = useFormats();
   return (
     <div className="flex items-center gap-2">
       <span className="w-[5.5rem] shrink-0 text-xs text-muted-foreground">
         {label}
       </span>
       <EnvAuthorCell author={author} />
-      <SimpleTooltip content={new Date(at).toLocaleString()}>
+      <SimpleTooltip content={f.full(at)}>
         <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-          {timeAgo(at)}
+          {f.timeAgo(at)}
         </span>
       </SimpleTooltip>
     </div>

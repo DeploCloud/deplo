@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { createFormatter, createTranslator } from "next-intl";
+import { messagesFor } from "@/lib/i18n/catalog";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 import {
@@ -15,6 +17,13 @@ import {
   stamp,
   type ActivityItem,
 } from "./activity-timeline";
+
+const format = createFormatter({ locale: "en", onError: () => {} });
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "monitoring.activity",
+});
 
 function row(over: Partial<ActivityItem> & { id: string }): ActivityItem {
   return {
@@ -32,10 +41,10 @@ function row(over: Partial<ActivityItem> & { id: string }): ActivityItem {
 }
 
 test("stamp reads the ISO string in UTC, so no clock can disagree with it", () => {
-  assert.equal(stamp("2026-08-26T14:32:11.000Z"), "26 Aug, 14:32");
-  assert.equal(stamp("2026-01-02T00:05:00.000Z"), "2 Jan, 00:05");
-  assert.equal(stamp("2025-12-31T23:59:00.000Z"), "31 Dec, 23:59");
-  assert.equal(stamp("not a date"), "");
+  assert.equal(stamp(format, "2026-08-26T14:32:11.000Z"), "Aug 26, 14:32");
+  assert.equal(stamp(format, "2026-01-02T00:05:00.000Z"), "Jan 2, 00:05");
+  assert.equal(stamp(format, "2025-12-31T23:59:00.000Z"), "Dec 31, 23:59");
+  assert.equal(stamp(format, "not a date"), "");
 });
 
 test("mentionAt finds the app's name only as a whole word", () => {
@@ -130,16 +139,17 @@ test("foldRuns never folds across a day heading", () => {
 
 test("dayLabel names today, yesterday, then the weekday, in UTC", () => {
   const today = "2026-12-06";
-  assert.deepEqual(dayLabel("2026-12-06", today), ["Today", "6 December"]);
-  assert.deepEqual(dayLabel("2026-12-05", today), ["Yesterday", "5 December"]);
-  assert.deepEqual(dayLabel("2026-12-04", today), ["Friday", "4 December"]);
-  assert.deepEqual(dayLabel("2026-01-01", "2026-01-02"), [
+  const label = (key: string, now: string) => dayLabel(t, format, key, now);
+  assert.deepEqual(label("2026-12-06", today), ["Today", "December 6"]);
+  assert.deepEqual(label("2026-12-05", today), ["Yesterday", "December 5"]);
+  assert.deepEqual(label("2026-12-04", today), ["Friday", "December 4"]);
+  assert.deepEqual(label("2026-01-01", "2026-01-02"), [
     "Yesterday",
-    "1 January",
+    "January 1",
   ]);
   assert.deepEqual(
-    dayLabel("2025-12-31", "2026-01-02"),
-    ["Wednesday", "31 December 2025"],
+    label("2025-12-31", "2026-01-02"),
+    ["Wednesday", "December 31, 2025"],
     "another year says which",
   );
 });

@@ -19,8 +19,8 @@ import { Switch } from "@/components/ui/switch";
 import { CopyButton } from "@/components/shared/copy-button";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
-import { formatDateTime } from "@/lib/utils";
 import { useHydrated } from "@/components/shared/use-hydrated";
+import { useFormats } from "@/lib/i18n/format";
 
 export function UsageReportCard({
   enabled,
@@ -32,6 +32,7 @@ export function UsageReportCard({
   lastSentAt: string | null;
 }) {
   const t = useTranslations("platform.usage");
+  const f = useFormats();
   // The server's clock is not the viewer's, so the time waits for hydration.
   const hydrated = useHydrated();
   const draft = useSavedDraft(enabled, {
@@ -97,7 +98,7 @@ export function UsageReportCard({
               : t("lastSent", {
                   when: lastSentAt
                     ? hydrated
-                      ? formatDateTime(lastSentAt)
+                      ? f.dateTime(lastSentAt)
                       : ""
                     : t("never"),
                 })}
@@ -148,6 +149,7 @@ function UsageReportDialog({
 }) {
   const t = useTranslations("platform.usage.preview");
   const tu = useTranslations("platform.usage");
+  const f = useFormats();
   const tc = useTranslations("common");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -180,7 +182,7 @@ function UsageReportDialog({
               {" · "}
               {tu("lastSent", {
                 when: preview.report.lastSentAt
-                  ? formatDateTime(preview.report.lastSentAt)
+                  ? f.dateTime(preview.report.lastSentAt)
                   : tu("never"),
               })}
             </p>

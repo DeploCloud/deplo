@@ -5,7 +5,7 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
-import { joinNames } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 // A connected app reaches its database only from its own environment, so a move waits for this.
 export function DisconnectAppsDialog({
@@ -22,6 +22,7 @@ export function DisconnectAppsDialog({
   apps: string[];
 }) {
   const t = useTranslations("databases.disconnect");
+  const f = useFormats();
   const router = useRouter();
   return (
     <ConfirmAction
@@ -32,7 +33,7 @@ export function DisconnectAppsDialog({
         <>
           {t.rich("description", {
             name: databaseName,
-            apps: joinNames(apps),
+            apps: f.list(apps),
             strong: (c) => <strong>{c}</strong>,
           })}{" "}
           <DocsLink topic="databases.connect" />

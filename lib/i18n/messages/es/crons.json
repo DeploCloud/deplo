@@ -102,7 +102,7 @@
     "workdirInfo": "Dónde empieza el comando. Vacío ⇒ el de la imagen.",
     "user": "Usuario",
     "userInfo": "Con qué usuario se ejecuta el comando. Vacío ⇒ el usuario de la imagen.",
-    "budget": "{attempts} intentos de {timeout, plural, one {{timeout} minuto} other {{timeout} minutos}} pueden durar hasta {hours, plural, one {{hours} hora} other {{hours} horas}}.",
+    "budget": "{attempts} intentos de {timeout, plural, one {{timeout} minuto} other {{timeout} minutos}} pueden durar hasta {hours, plural, one {# hora} other {# horas}}.",
     "overBudget": "Baja el tiempo límite o los intentos para que quepa en 24.",
     "variables": "Variables",
     "variablesInfo": "Solo para este job, además de las del contenedor. Los valores son de solo escritura: se pueden reemplazar, nunca volver a leer.",

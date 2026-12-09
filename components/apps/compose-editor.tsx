@@ -34,6 +34,7 @@ import {
   EDITOR_MAX_HEIGHT,
   yamlExtensions,
 } from "@/components/apps/editor-theme";
+import { useFormats } from "@/lib/i18n/format";
 
 function toCmDiagnostic(
   view: EditorView,
@@ -92,6 +93,7 @@ export function ComposeEditor({
   });
 
   const [heightComp] = React.useState(() => new Compartment());
+  const f = useFormats();
 
   React.useEffect(() => {
     if (!hostRef.current) return;
@@ -117,7 +119,10 @@ export function ComposeEditor({
         deploSyntaxHighlighting,
         cmPlaceholder(placeholder),
         autocompletion({
-          override: [imageCompletionSource as CompletionSource],
+          override: [
+            ((context) =>
+              imageCompletionSource(f, context)) as CompletionSource,
+          ],
           icons: false,
           activateOnTyping: true,
         }),

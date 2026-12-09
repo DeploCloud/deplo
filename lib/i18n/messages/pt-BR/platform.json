@@ -221,7 +221,9 @@
       "skipped": "Aguardou {version}",
       "postponed": "{version} adiada",
       "held": "{version} precisa de você"
-    }
+    },
+    "today": "Hoje",
+    "yesterday": "Ontem"
   },
   "prefs": {
     "channel": "Canal",
@@ -273,6 +275,11 @@
       "timezone": "Fuso horário",
       "timezoneInfo": "Começa com o fuso horário da máquina onde o {product} roda.",
       "moved": "Atualizações automáticas movidas"
+    },
+    "at": {
+      "today": "hoje às {time}",
+      "tomorrow": "amanhã às {time}",
+      "on": "em {day} às {time}"
     }
   },
   "fleet": {
@@ -421,7 +428,10 @@
     "expiredHint": "Este link expirou. Revogue-o e crie um novo.",
     "oldHint": "Este link foi criado antes de os links poderem ser mostrados de novo. Revogue-o e crie um novo.",
     "expired": "Expirou {ago} - crie um novo link",
-    "expires": "Expira em <b>{left}</b> · {at}"
+    "expires": "Expira em <b>{left}</b> · {at}",
+    "atToday": "hoje, {day} às {time}",
+    "atTomorrow": "amanhã, {day} às {time}",
+    "atDay": "{day} às {time}"
   },
   "newRepos": {
     "title": "Sugerir novos repositórios",

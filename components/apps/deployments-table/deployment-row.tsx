@@ -16,9 +16,9 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { CommitLink } from "@/components/apps/commit-link";
 import { DeploymentActions } from "@/components/apps/deployment-actions";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { timeAgo } from "@/lib/utils";
 import { IN_PROGRESS } from "./deployment-status";
 import type { CommitSignature, DeploymentStatus } from "@/lib/types/deployment";
+import { useFormats } from "@/lib/i18n/format";
 
 const ROW_NAV_EXEMPT =
   'a, button, input, label, select, textarea, [role="checkbox"], [role="menuitem"], [data-no-row-nav]';
@@ -105,6 +105,7 @@ export function DeploymentTableRow({
   loading?: boolean;
 }) {
   const t = useTranslations("deployments.row");
+  const f = useFormats();
   const inProgress = IN_PROGRESS.has(d.status);
   return (
     <TableRow
@@ -223,7 +224,7 @@ export function DeploymentTableRow({
 
       <TableCell className="max-md:order-4 max-md:text-sm max-md:text-muted-foreground">
         <p className="whitespace-nowrap text-foreground max-md:text-muted-foreground">
-          <Bone loading={loading}>{timeAgo(d.createdAt)}</Bone>
+          <Bone loading={loading}>{f.timeAgo(d.createdAt)}</Bone>
         </p>
         <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground max-md:hidden">
           <span>{t("by")}</span>

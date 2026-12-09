@@ -5,10 +5,11 @@ import { Archive, HardDrive } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusDot } from "@/components/shared/status-badge";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
-import { formatBytes, timeAgoShort, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { DatabaseBackupSummary } from "@/lib/data/backups/run-listing";
 import type { ContainerMetrics } from "@/lib/data/container-metrics";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
+import { useFormats } from "@/lib/i18n/format";
 
 export function StatCard({
   icon: Icon,
@@ -55,11 +56,12 @@ export function DataStat({
   href: string;
 }) {
   const t = useTranslations("databases.stats");
+  const f = useFormats();
   // Docker reports the HOST's RAM as the limit when nothing caps the container, so use the stored cap.
   const capMb = db.resources?.memoryMb ?? null;
   const ram =
     metrics?.online && metrics.memUsed > 0
-      ? `${formatBytes(metrics.memUsed)}${capMb ? ` / ${formatBytes(capMb * 1024 * 1024)}` : ""} RAM`
+      ? `${f.bytes(metrics.memUsed)}${capMb ? ` / ${f.bytes(capMb * 1024 * 1024)}` : ""} RAM`
       : null;
 
   return (
@@ -70,7 +72,7 @@ export function DataStat({
         bytes == null ? (
           <span className="text-muted-foreground">-</span>
         ) : (
-          formatBytes(bytes)
+          f.bytes(bytes)
         )
       }
       sub={
@@ -93,6 +95,7 @@ export function BackupsStat({
 }) {
   const t = useTranslations("databases.stats");
   const tn = useTranslations("shell.nav.label");
+  const f = useFormats();
   const { schedules, lastRunAt, lastStatus } = summary;
   const one = schedules.length === 1 ? schedules[0] : null;
 
@@ -104,7 +107,7 @@ export function BackupsStat({
         lastRunAt ? (
           <span className="flex items-center gap-1.5">
             {lastStatus && <StatusDot status={lastStatus} />}
-            {timeAgoShort(lastRunAt)}
+            {f.timeAgoShort(lastRunAt)}
           </span>
         ) : schedules.length ? (
           t("neverRun")

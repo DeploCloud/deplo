@@ -8,7 +8,6 @@ import { Bone } from "@/components/ui/skeleton";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { StatusDot, statusLabel } from "@/components/shared/status-badge";
 import { DocsLink } from "@/components/ui/docs-link";
-import { formatBytes, formatDateTime, timeAgo } from "@/lib/utils";
 import type { BackupRun } from "@/lib/types/backup";
 import { heldParts } from "@/lib/backup-hold";
 import type { BackupTarget } from "./target";
@@ -18,6 +17,7 @@ import {
   DeleteRunDialog,
   RestoreRunDialog,
 } from "./run-dialogs";
+import { useFormats } from "@/lib/i18n/format";
 
 export function PendingRunRow({
   destinationName,
@@ -93,6 +93,7 @@ export function RunRow({
 }) {
   const t = useTranslations("backups");
   const ts = useTranslations("shared.status");
+  const f = useFormats();
   const [restoreOpen, setRestoreOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [cancelOpen, setCancelOpen] = React.useState(false);
@@ -110,7 +111,7 @@ export function RunRow({
             <StatusDot status={run.status} />
           )}
           <span className="text-sm font-medium">
-            {running ? t("lastStatus.running") : timeAgo(run.startedAt)}
+            {running ? t("lastStatus.running") : f.timeAgo(run.startedAt)}
           </span>
           {!running && !ok && (
             <span className="text-xs text-muted-foreground capitalize">
@@ -129,7 +130,7 @@ export function RunRow({
           className="mt-1 text-xs text-muted-foreground"
           suppressHydrationWarning
         >
-          {formatDateTime(run.startedAt)} · {destinationName}
+          {f.dateTime(run.startedAt)} · {destinationName}
           {ok && held && <span> · {t("run.held", held)}</span>}
           {ok && !run.sha256 && (
             <SimpleTooltip content={t("run.notChecksummedTip")}>
@@ -146,7 +147,7 @@ export function RunRow({
         )}
       </TableCell>
       <TableCell className="text-right text-muted-foreground">
-        {ok ? formatBytes(run.sizeBytes) : "-"}
+        {ok ? f.bytes(run.sizeBytes) : "-"}
       </TableCell>
       <TableCell className="w-px text-right">
         <RunMenu

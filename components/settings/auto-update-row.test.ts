@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createTranslator } from "next-intl";
+import { createFormatter, createTranslator } from "next-intl";
 
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
@@ -13,8 +13,9 @@ const t = createTranslator({
   messages: messagesFor("en"),
   namespace: "platform.autoUpdate",
 });
+const format = createFormatter({ locale: "en", onError: () => {} });
 const autoUpdateLine = (...args: [AutoUpdateStatus, string | null, Date]) =>
-  line(t, ...args);
+  line(t, format, ...args);
 
 const NOW = new Date("2026-11-05T12:00:00Z");
 const on: AutoUpdateStatus = {

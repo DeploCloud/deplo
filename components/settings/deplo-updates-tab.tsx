@@ -21,7 +21,6 @@ import { useCooldown, useNow } from "@/components/shared/live-state";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
-import { timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
 import { shownVersion } from "./deplo-about-dialog";
@@ -39,6 +38,7 @@ import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import { DocsLink } from "@/components/ui/docs-link";
 import type { DocsTopic } from "@/lib/docs";
 import type { Messages } from "@/lib/i18n/catalog";
+import { useFormats } from "@/lib/i18n/format";
 
 // Updates keep the product's own name, never the white-label one.
 const PRODUCT = "Deplo";
@@ -491,12 +491,13 @@ function CheckNowButton({
 
 function LastChecked({ at }: { at: string }) {
   const t = useTranslations("platform.updates");
+  const f = useFormats();
   const now = useNow();
   return (
     <p className="mt-0.5 text-xs text-muted-foreground">
       {now - Date.parse(at) < 60_000
         ? t("checkedJustNow")
-        : t("checkedAgo", { ago: timeAgo(at) })}
+        : t("checkedAgo", { ago: f.timeAgo(at) })}
     </p>
   );
 }

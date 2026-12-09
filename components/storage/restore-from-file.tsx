@@ -13,8 +13,8 @@ import {
   looksEncrypted,
 } from "@/lib/backups/artifact-format";
 import { uploadRestore } from "@/lib/backups/restore-upload-client";
-import { formatBytes } from "@/lib/utils";
 import type { ActionResult } from "@/lib/result";
+import { useFormats } from "@/lib/i18n/format";
 
 export function RestoreFromFile({
   target,
@@ -26,6 +26,7 @@ export function RestoreFromFile({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("backups");
+  const f = useFormats();
   const router = useRouter();
   const fileId = React.useId();
   const keyId = React.useId();
@@ -128,7 +129,7 @@ export function RestoreFromFile({
             />
             {file && (
               <p className="text-xs text-muted-foreground">
-                {file.name} · {formatBytes(file.size)}
+                {file.name} · {f.bytes(file.size)}
                 {encrypted ? ` · ${t("restore.encrypted")}` : ""}
               </p>
             )}

@@ -22,7 +22,6 @@ import {
   ExposurePortRow,
 } from "@/components/storage/database-exposure";
 import { DB_NAMES, ENGINE_CREDS } from "@/components/storage/db-engines";
-import { timeAgoShort } from "@/lib/utils";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import { formatHostPort } from "@/lib/host-address";
 import {
@@ -30,6 +29,7 @@ import {
   NO_ENVIRONMENT,
   type EnvironmentOption,
 } from "./environment-combobox";
+import { useFormats } from "@/lib/i18n/format";
 
 export function DatabaseConnectionCard({
   db,
@@ -58,6 +58,7 @@ export function DatabaseConnectionCard({
   const tf = useTranslations("databases.fields");
   const tn = useTranslations("shell.nav.label");
   const te = useTranslations("databases.environment");
+  const f = useFormats();
   const exposure = useDatabaseExposure(db);
   const creds = ENGINE_CREDS[db.type];
   const internal = `${db.host}:${db.port}`;
@@ -175,7 +176,7 @@ export function DatabaseConnectionCard({
               label={environmentLabel ?? te("none")}
             />
           </Field>
-          <Field label={t("created")}>{timeAgoShort(db.createdAt)}</Field>
+          <Field label={t("created")}>{f.timeAgoShort(db.createdAt)}</Field>
         </dl>
       </CardContent>
     </Card>

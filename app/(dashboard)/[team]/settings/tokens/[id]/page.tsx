@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -8,8 +8,8 @@ import { listScopeTree } from "@/lib/data/tokens/scope-tree";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { TokenEditor } from "@/components/settings/tokens/token-editor";
-import { timeAgo } from "@/lib/utils";
 import { instancePublicBaseUrl } from "@/lib/data/instance-settings/settings-store";
+import { formats } from "@/lib/i18n/format";
 
 export async function generateMetadata(
   props: PageProps<"/[team]/settings/tokens/[id]">,
@@ -38,6 +38,7 @@ export default async function TokenPage(
   ]);
   if (!token) notFound();
   const t = await getTranslations("tokens.page");
+  const f = formats(await getFormatter(), await getLocale());
 
   return (
     <div className="space-y-6">
@@ -58,10 +59,10 @@ export default async function TokenPage(
               {" · "}
               {token.lastUsedAt
                 ? t("used", {
-                    created: timeAgo(token.createdAt),
-                    used: timeAgo(token.lastUsedAt),
+                    created: f.timeAgo(token.createdAt),
+                    used: f.timeAgo(token.lastUsedAt),
                   })
-                : t("unused", { created: timeAgo(token.createdAt) })}
+                : t("unused", { created: f.timeAgo(token.createdAt) })}
             </>
           }
         />

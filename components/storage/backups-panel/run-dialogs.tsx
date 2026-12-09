@@ -5,10 +5,10 @@ import { useRouter } from "@/lib/nav";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
 import { useOptimisticRow } from "@/components/shared/optimistic-list";
-import { formatBytes, timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import type { BackupRun } from "@/lib/types/backup";
 import type { BackupTarget } from "./target";
+import { useFormats } from "@/lib/i18n/format";
 
 export function CancelRunDialog({
   runId,
@@ -53,6 +53,7 @@ export function RestoreRunDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("backups");
+  const f = useFormats();
   const router = useRouter();
   return (
     <ConfirmAction
@@ -66,7 +67,7 @@ export function RestoreRunDialog({
         <>
           {t.rich("run.restoreDescription", {
             name: target.name,
-            when: timeAgo(run.startedAt),
+            when: f.timeAgo(run.startedAt),
             strong: (c) => <strong>{c}</strong>,
           })}{" "}
           <DocsLink topic="backups.restore" />
@@ -99,6 +100,7 @@ export function DeleteRunDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("backups.run");
+  const f = useFormats();
   const router = useRouter();
   const { hide, restore } = useOptimisticRow(run.id);
   const ok = run.status === "success";
@@ -112,8 +114,8 @@ export function DeleteRunDialog({
       description={
         ok
           ? t.rich("deleteDescription", {
-              size: formatBytes(run.sizeBytes),
-              when: timeAgo(run.startedAt),
+              size: f.bytes(run.sizeBytes),
+              when: f.timeAgo(run.startedAt),
               destination: destinationName,
               strong: (c) => <strong>{c}</strong>,
             })

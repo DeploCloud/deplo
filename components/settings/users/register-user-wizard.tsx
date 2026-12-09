@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
@@ -53,6 +53,8 @@ export function RegisterUserWizard({
   pinActiveTeam?: boolean;
 }) {
   const t = useTranslations("members.register");
+  const tl = useTranslations("platform.registrationLink");
+  const format = useFormatter();
   const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
@@ -395,7 +397,7 @@ export function RegisterUserWizard({
                   </h2>
                   <p className="text-sm text-balance text-muted-foreground">
                     {expiresAt
-                      ? t("linkHintAt", { at: atClock(expiresAt) })
+                      ? t("linkHintAt", { at: atClock(expiresAt, format, tl) })
                       : t("linkHint")}
                   </p>
                 </div>

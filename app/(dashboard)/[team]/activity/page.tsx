@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import {
@@ -46,6 +46,7 @@ export default async function ActivityPage(
   props: PageProps<"/[team]/activity">,
 ) {
   const t = await getTranslations("monitoring.activity");
+  const format = await getFormatter();
   const params = parseActivityParams(await props.searchParams);
   const filter = {
     actorUserIds: params.actorUserIds,
@@ -135,7 +136,7 @@ export default async function ActivityPage(
   const summary = (className: string) => (
     <ActivitySummary
       className={className}
-      label={activityCountWindowLabel(t, params)}
+      label={activityCountWindowLabel(t, format, params)}
       params={params}
       events={events}
       people={people}

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import {
   activityCountsByActor,
   activityCountsByType,
@@ -65,6 +65,7 @@ export async function ScopedActivity({
   databaseLinks?: DatabaseLinks;
 }) {
   const t = await getTranslations("monitoring.activity");
+  const format = await getFormatter();
   const params = parseActivityParams(searchParams);
   const pinnedActor = scope.kind === "actor";
   const filter = scopedActivityFilter(params, scope);
@@ -149,7 +150,7 @@ export async function ScopedActivity({
   const summary = (className: string) => (
     <ActivitySummary
       className={className}
-      label={activityCountWindowLabel(t, params)}
+      label={activityCountWindowLabel(t, format, params)}
       params={params}
       base={base}
       events={events}

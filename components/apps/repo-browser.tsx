@@ -29,10 +29,11 @@ import {
 } from "@/components/ui/select";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { DisabledTip } from "@/components/ui/tooltip";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { RepoSearchArt } from "@/components/art/apps";
+import { useFormats } from "@/lib/i18n/format";
 
 export interface RepoSummary {
   fullName: string;
@@ -93,6 +94,7 @@ export function RepoBrowser({
 }) {
   const t = useTranslations("newApp.repos");
   const tc = useTranslations("common");
+  const f = useFormats();
   const branchFieldId = React.useId();
   const [repos, setRepos] = React.useState<RepoSummary[]>([]);
   const [loadingRepos, setLoadingRepos] = React.useState(false);
@@ -280,7 +282,7 @@ export function RepoBrowser({
         }
         subtitle={
           selected.updatedAt
-            ? t("updated", { time: timeAgo(selected.updatedAt) })
+            ? t("updated", { time: f.timeAgo(selected.updatedAt) })
             : t("selected")
         }
         link={
@@ -463,7 +465,7 @@ export function RepoBrowser({
                 </span>
                 {repo.updatedAt && (
                   <span className="shrink-0 text-[11px] text-muted-foreground">
-                    {timeAgo(repo.updatedAt)}
+                    {f.timeAgo(repo.updatedAt)}
                   </span>
                 )}
                 {isSelected && (

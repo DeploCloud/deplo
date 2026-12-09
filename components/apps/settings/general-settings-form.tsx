@@ -27,9 +27,9 @@ import {
   ChangedDot,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import { formatBytes } from "@/lib/utils";
 import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { gqlAction } from "@/lib/graphql-client";
+import { useFormats } from "@/lib/i18n/format";
 
 export function GeneralSettingsForm({
   appId,
@@ -48,6 +48,7 @@ export function GeneralSettingsForm({
   const tc = useTranslations("common");
   const ts = useTranslations("shared.avatar");
   const tn = useTranslations("newApp.details");
+  const f = useFormats();
   const [picked, setPicked] = React.useState<File | null>(null);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
   const [detecting, startDetect] = React.useTransition();
@@ -83,7 +84,7 @@ export function GeneralSettingsForm({
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      toast.error(t("tooLarge", { size: formatBytes(MAX_LOGO_BYTES) }));
+      toast.error(t("tooLarge", { size: f.bytes(MAX_LOGO_BYTES) }));
       return;
     }
     if (await isCroppableLogo(file)) {
@@ -171,7 +172,7 @@ export function GeneralSettingsForm({
             </div>
             <p className="text-xs text-muted-foreground">
               {t(detectable ? "formatsDetect" : "formats", {
-                size: formatBytes(MAX_LOGO_BYTES),
+                size: f.bytes(MAX_LOGO_BYTES),
               })}
             </p>
             <ImageCropDialog

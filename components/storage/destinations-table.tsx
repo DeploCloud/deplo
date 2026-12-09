@@ -25,7 +25,8 @@ import {
   useDestinationActions,
   type DestinationCardView,
 } from "@/components/storage/destination-actions";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 const DESTINATION_SORT = {
   name: (d: DestinationCardView) => d.name,
@@ -110,6 +111,7 @@ function DestinationRow({
 }) {
   const t = useTranslations("backups");
   const tk = useTranslations("backups.recoveryKey");
+  const f = useFormats();
   const router = useRouter();
   const { openLog, menu, dialogs } = useDestinationActions({ dest, canManage });
   const isServer = dest.kind === "server";
@@ -180,7 +182,7 @@ function DestinationRow({
         <DestinationSpaceCell dest={dest} />
       </TableCell>
       <TableCell className="text-xs text-muted-foreground">
-        {dest.lastTestAt ? timeAgo(dest.lastTestAt) : t("destination.never")}
+        {dest.lastTestAt ? f.timeAgo(dest.lastTestAt) : t("destination.never")}
       </TableCell>
       <TableCell className="text-right">
         {menu}

@@ -14,8 +14,9 @@ import {
   type DiskWorkloadRow,
 } from "@/components/monitoring/disk-slices";
 import type { DatabaseType } from "@/lib/types/database";
-import { cn, friendlyBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { DocsLink } from "@/components/ui/docs-link";
+import { useFormats } from "@/lib/i18n/format";
 
 const QUERY = /* GraphQL */ `
   query MonitoringDiskUsage($serverId: ID!) {
@@ -196,6 +197,7 @@ function Row({
   action?: React.ReactNode;
 }) {
   const t = useTranslations("monitoring.disk");
+  const f = useFormats();
   const sub =
     s.kind === "cleanable" ? (
       <>
@@ -248,9 +250,7 @@ function Row({
         </span>
         {action && <span className="ml-2 shrink-0">{action}</span>}
       </span>
-      <span className="text-right text-sm tabular-nums">
-        {friendlyBytes(s.bytes)}
-      </span>
+      <span className="text-right text-sm tabular-nums">{f.size(s.bytes)}</span>
       <span className="text-right text-xs text-muted-foreground tabular-nums">
         {share > 0 && share < 1 ? "<1" : Math.round(share)}%
       </span>

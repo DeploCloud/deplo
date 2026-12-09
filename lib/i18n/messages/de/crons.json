@@ -102,7 +102,7 @@
     "workdirInfo": "Wo der Befehl startet. Leer ⇒ das des Images.",
     "user": "Benutzer",
     "userInfo": "Als wer der Befehl läuft. Leer ⇒ der Benutzer des Images.",
-    "budget": "{attempts} Versuche zu {timeout, plural, one {{timeout} Minute} other {{timeout} Minuten}} können bis zu {hours, plural, one {{hours} Stunde} other {{hours} Stunden}} dauern.",
+    "budget": "{attempts} Versuche zu {timeout, plural, one {{timeout} Minute} other {{timeout} Minuten}} können bis zu {hours, plural, one {# Stunde} other {# Stunden}} dauern.",
     "overBudget": "Senke den Timeout oder die Versuche, damit es in 24 passt.",
     "variables": "Variablen",
     "variablesInfo": "Nur für diesen Job, zusätzlich zu denen des Containers. Werte lassen sich nur schreiben: ersetzen ja, wieder auslesen nie.",

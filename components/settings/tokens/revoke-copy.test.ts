@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createTranslator } from "next-intl";
+import { createFormatter, createTranslator } from "next-intl";
 
 import { messagesFor } from "@/lib/i18n/catalog";
-import { joinNames } from "@/lib/utils";
+import { formats } from "@/lib/i18n/format";
 import { revokeDescription as describe } from "./revoke-copy";
 
 const t = createTranslator({
@@ -11,8 +11,9 @@ const t = createTranslator({
   messages: messagesFor("en"),
   namespace: "tokens.revoke",
 });
-const revokeDescription = (input: Parameters<typeof describe>[1]) =>
-  describe(t, input);
+const f = formats(createFormatter({ locale: "en", onError: () => {} }), "en");
+const revokeDescription = (input: Parameters<typeof describe>[2]) =>
+  describe(t, f, input);
 
 const A = { id: "team_a", name: "Acme" };
 const B = { id: "team_b", name: "Beta" };
@@ -60,11 +61,4 @@ test("an unscoped token has no stored teams to name", () => {
     text,
     /Every client using it loses access immediately, including/,
   );
-});
-
-test("joinNames reads like a sentence at every length", () => {
-  assert.equal(joinNames([]), "");
-  assert.equal(joinNames(["Acme"]), "Acme");
-  assert.equal(joinNames(["Acme", "Beta"]), "Acme and Beta");
-  assert.equal(joinNames(["Acme", "Beta", "Gamma"]), "Acme, Beta and Gamma");
 });

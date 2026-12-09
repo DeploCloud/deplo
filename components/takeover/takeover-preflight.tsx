@@ -1,14 +1,15 @@
 import { HardDrive, PlugZap } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { takeoverPreflight } from "@/lib/data/takeover";
-import { formatBytes } from "@/lib/utils";
+import { formats } from "@/lib/i18n/format";
 
 export async function TakeoverPreflight() {
   const pre = await takeoverPreflight();
   if (!pre) return null;
   if (pre.agentReady && !pre.diskTight) return null;
   const t = await getTranslations("takeover.preflight");
+  const f = formats(await getFormatter(), await getLocale());
 
   return (
     <div className="grid gap-2 rounded-xl border border-warning/40 bg-warning-wash p-3 leading-relaxed">
@@ -23,8 +24,8 @@ export async function TakeoverPreflight() {
         <Line
           icon={<HardDrive className="mt-0.5 size-4 shrink-0 text-warning" />}
           title={t("diskTitle", {
-            free: formatBytes(pre.diskFreeBytes),
-            total: formatBytes(pre.diskTotalBytes),
+            free: f.bytes(pre.diskFreeBytes),
+            total: f.bytes(pre.diskTotalBytes),
           })}
           body={t("diskBody")}
         />

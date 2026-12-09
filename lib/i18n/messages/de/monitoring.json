@@ -272,6 +272,8 @@
       "anything": "Alles"
     },
     "clearFilters": "Filter zurücksetzen",
-    "times": "{count, plural, one {# Mal} other {# Mal}}"
+    "times": "{count, plural, one {# Mal} other {# Mal}}",
+    "today": "Heute",
+    "yesterday": "Gestern"
   }
 }

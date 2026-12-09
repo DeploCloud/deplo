@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   currentSlot,
+  daysAndClock,
   describeAt,
   nextSlotAt,
   slotHours,
@@ -66,6 +67,14 @@ test("the night clocks go back still has three checks", () => {
 
 test("times read relative to now, and absolute for text kept in the log", () => {
   const now = at("2026-11-05T12:00:00Z");
+  assert.deepEqual(daysAndClock(at("2026-11-05T15:00:00Z"), now, "UTC"), {
+    days: 0,
+    time: "15:00",
+  });
+  assert.deepEqual(daysAndClock(at("2026-11-08T02:00:00Z"), now, "UTC"), {
+    days: 3,
+    time: "02:00",
+  });
   assert.equal(describeAt(at("2026-11-05T15:00:00Z"), now, "UTC"), "at 15:00");
   assert.equal(
     describeAt(at("2026-11-06T02:00:00Z"), now, "UTC"),

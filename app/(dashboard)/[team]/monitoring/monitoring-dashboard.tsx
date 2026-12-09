@@ -46,6 +46,7 @@ import {
   MonitoringNoServersArt,
   NoLiveMetricsArt,
 } from "@/components/art/team";
+import { useFormats } from "@/lib/i18n/format";
 
 interface ServerLite {
   id: string;
@@ -81,6 +82,7 @@ export function MonitoringDashboard({
   const t = useTranslations("monitoring");
   const tr = useTranslations("monitoring.readings");
   const ts = useTranslations("servers.toolbar");
+  const f = useFormats();
   useKeep(
     "dashboard",
     React.useMemo(
@@ -323,12 +325,12 @@ export function MonitoringDashboard({
               <MetricTabs
                 active={metric}
                 onSelect={setMetric}
-                readings={serverReadings(inWindow)}
+                readings={serverReadings(f, inWindow)}
               />
               <MetricDetail
                 metric={metric}
-                headline={serverHeadline(tr, metric, cur)}
-                stats={serverStats(tr, metric, inWindow)}
+                headline={serverHeadline(tr, f, metric, cur)}
+                stats={serverStats(tr, f, metric, inWindow)}
                 showStats={!diskRing}
                 chart={
                   diskRing ? (

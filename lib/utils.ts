@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { formatDistanceToNowStrict } from "date-fns";
 import prettyBytes from "pretty-bytes";
 
 export function cn(...inputs: ClassValue[]) {
@@ -10,57 +9,6 @@ export function cn(...inputs: ClassValue[]) {
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes)) return "";
   return prettyBytes(Math.max(0, bytes), { binary: true });
-}
-
-/** A size the way a computer shows it to anyone: steps of 1024, KB/MB/GB, one decimal at most. */
-export function friendlyBytes(bytes: number): string {
-  if (!Number.isFinite(bytes)) return "";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let v = Math.max(0, bytes);
-  let i = 0;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v >= 100 || i === 0 ? Math.round(v) : Math.round(v * 10) / 10} ${units[i]}`;
-}
-
-export function timeAgo(input: Date | string | number): string {
-  const date = input instanceof Date ? input : new Date(input);
-  if (Number.isNaN(date.getTime())) return "";
-  return formatDistanceToNowStrict(date, { addSuffix: true });
-}
-
-export function sinceShort(input: Date | string | number): string {
-  return timeAgoShort(input).replace(/\sago$/, "");
-}
-
-export function timeAgoShort(input: Date | string | number): string {
-  return timeAgo(input).replace(
-    /(\d+)\s(second|minute|hour|day|week|month|year)s?/,
-    (_, n: string, unit: string) => n + SHORT_UNITS[unit],
-  );
-}
-
-const SHORT_UNITS: Record<string, string> = {
-  second: "s",
-  minute: "m",
-  hour: "h",
-  day: "d",
-  week: "w",
-  month: "mo",
-  year: "y",
-};
-
-export function formatDateTime(input: Date | string | number): string {
-  const d = input instanceof Date ? input : new Date(input);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 // UTC on purpose: a locale-aware format never matches between SSR and hydration.

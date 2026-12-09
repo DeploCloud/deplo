@@ -13,8 +13,9 @@ import { Sparkline } from "@/components/monitoring/sparkline";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { Bone } from "@/components/ui/skeleton";
 import type { ServerMetrics } from "@/lib/data/monitoring";
-import { cn, friendlyBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { ReadingWords } from "./container-readings";
+import type { Formats } from "@/lib/i18n/format";
 
 export type Metric = "cpu" | "memory" | "disk" | "network";
 
@@ -50,7 +51,7 @@ export const METRIC_SERIES: Record<
 };
 
 const pct = (v: number) => `${Math.round(v)}%`;
-const rate = (v: number) => `${friendlyBytes(v)}/s`;
+const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
 
 export function metricValue(m: Metric, s: ServerMetrics): number {
   if (m === "cpu") return s.cpu;
@@ -59,8 +60,8 @@ export function metricValue(m: Metric, s: ServerMetrics): number {
   return s.netRx + s.netTx;
 }
 
-export function formatMetric(m: Metric, v: number): string {
-  return m === "network" ? rate(v) : pct(v);
+export function formatMetric(f: Formats, m: Metric, v: number): string {
+  return m === "network" ? rate(f, v) : pct(v);
 }
 
 export function MetricIcon({
@@ -88,11 +89,14 @@ export function MetricIcon({
 /** A tab's number now and its trend over the window. */
 export type Readings = Record<Metric, { value: string; trend: number[] }>;
 
-export function serverReadings(samples: ServerMetrics[]): Readings | null {
+export function serverReadings(
+  f: Formats,
+  samples: ServerMetrics[],
+): Readings | null {
   const cur = samples[samples.length - 1];
   if (!cur) return null;
   const of = (m: Metric) => ({
-    value: formatMetric(m, metricValue(m, cur)),
+    value: formatMetric(f, m, metricValue(m, cur)),
     trend: samples.map((s) => metricValue(m, s)),
   });
   return {
@@ -158,6 +162,7 @@ export function MetricTabs({
 
 export function serverHeadline(
   t: ReadingWords,
+  f: Formats,
   m: Metric,
   cur: ServerMetrics,
 ): [string, string] {
@@ -165,24 +170,25 @@ export function serverHeadline(
     return [pct(cur.cpu), t("busyAcross", { count: cur.cpuCores })];
   if (m === "memory")
     return [
-      friendlyBytes(cur.memUsed),
-      t("memoryServer", { of: friendlyBytes(cur.memTotal) }),
+      f.size(cur.memUsed),
+      t("memoryServer", { of: f.size(cur.memTotal) }),
     ];
   if (m === "disk")
     return [
-      friendlyBytes(cur.diskUsed),
-      t("memoryServer", { of: friendlyBytes(cur.diskTotal) }),
+      f.size(cur.diskUsed),
+      t("memoryServer", { of: f.size(cur.diskTotal) }),
     ];
-  return [rate(cur.netRx), t("networkRate", { rate: rate(cur.netTx) })];
+  return [rate(f, cur.netRx), t("networkRate", { rate: rate(f, cur.netTx) })];
 }
 
 export function serverStats(
   t: ReadingWords,
+  f: Formats,
   m: Metric,
   window: ServerMetrics[],
 ): [string, string][] {
   const cur = window[window.length - 1];
-  const of = (f: (s: ServerMetrics) => number) => window.map(f);
+  const of = (pick: (s: ServerMetrics) => number) => window.map(pick);
   const peak = (xs: number[]) => Math.max(...xs);
   if (m === "cpu") {
     const cpu = of((s) => s.cpu);
@@ -195,20 +201,20 @@ export function serverStats(
   }
   if (m === "memory")
     return [
-      [t("stats.used"), friendlyBytes(cur.memUsed)],
-      [t("stats.free"), friendlyBytes(cur.memTotal - cur.memUsed)],
+      [t("stats.used"), f.size(cur.memUsed)],
+      [t("stats.free"), f.size(cur.memTotal - cur.memUsed)],
       [t("stats.highest"), pct(peak(of((s) => s.memPct)))],
     ];
   if (m === "disk")
     return [
-      [t("stats.used"), friendlyBytes(cur.diskUsed)],
-      [t("stats.free"), friendlyBytes(cur.diskTotal - cur.diskUsed)],
-      [t("stats.total"), friendlyBytes(cur.diskTotal)],
+      [t("stats.used"), f.size(cur.diskUsed)],
+      [t("stats.free"), f.size(cur.diskTotal - cur.diskUsed)],
+      [t("stats.total"), f.size(cur.diskTotal)],
     ];
   return [
-    [t("stats.received"), rate(cur.netRx)],
-    [t("stats.sent"), rate(cur.netTx)],
-    [t("stats.highest"), rate(peak(of((s) => s.netRx + s.netTx)))],
+    [t("stats.received"), rate(f, cur.netRx)],
+    [t("stats.sent"), rate(f, cur.netTx)],
+    [t("stats.highest"), rate(f, peak(of((s) => s.netRx + s.netTx)))],
   ];
 }
 

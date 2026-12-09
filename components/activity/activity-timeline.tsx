@@ -2,18 +2,19 @@ import * as React from "react";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import Link from "@/components/ui/link";
 import { ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { GitAccount } from "@/components/shared/git-account";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { ACTIVITY_ICON, UNKNOWN_ACTIVITY_ICON } from "@/lib/activity-types";
-import { MONTH_SHORT } from "@/lib/activity-filter";
-import { cn, gitProfileUrl, timeAgoShort } from "@/lib/utils";
+import type { ActivityWords } from "@/lib/activity-filter";
+import { cn, gitProfileUrl } from "@/lib/utils";
 import type { Activity, ActivityType } from "@/lib/types/activity";
 import type { DatabaseType } from "@/lib/types/database";
 import type { VarAuthor } from "@/lib/types/identity";
+import { useFormats, type Formatter } from "@/lib/i18n/format";
 
 export interface ActivityItem {
   id: string;
@@ -132,37 +133,18 @@ function messageWithLink(
   );
 }
 
-export function stamp(iso: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
-  if (!m) return "";
-  const [, , month, day, hh, mi] = m;
-  return `${Number(day)} ${MONTH_SHORT[Number(month) - 1]}, ${hh}:${mi}`;
+export function stamp(format: Formatter, iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return format.dateTime(d, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "UTC",
+  });
 }
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-const WEEKDAYS = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
 
 export function clock(iso: string): string {
   return /T(\d{2}:\d{2})/.exec(iso)?.[1] ?? "";
@@ -173,19 +155,31 @@ export function dayKey(createdAt: string): string {
 }
 
 /** "Today", "Yesterday" or the weekday, then the date; UTC like `stamp`. */
-export function dayLabel(key: string, today: string): [string, string] {
+export function dayLabel(
+  t: ActivityWords,
+  format: Formatter,
+  key: string,
+  today: string,
+): [string, string] {
   const d = new Date(`${key}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return [key, ""];
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000);
   const lead =
     key === today
-      ? "Today"
+      ? t("today")
       : key === yesterday.toISOString().slice(0, 10)
-        ? "Yesterday"
-        : WEEKDAYS[d.getUTCDay()]!;
-  const year =
-    key.slice(0, 4) === today.slice(0, 4) ? "" : ` ${key.slice(0, 4)}`;
-  return [lead, `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year}`];
+        ? t("yesterday")
+        : format.dateTime(d, { weekday: "long", timeZone: "UTC" });
+  const sameYear = key.slice(0, 4) === today.slice(0, 4);
+  return [
+    lead,
+    format.dateTime(d, {
+      day: "numeric",
+      month: "long",
+      year: sameYear ? undefined : "numeric",
+      timeZone: "UTC",
+    }),
+  ];
 }
 
 function ActivityMarker({
@@ -249,6 +243,8 @@ export function ActivityRow({
   loading?: boolean;
 }) {
   const t = useTranslations("monitoring.activity");
+  const f = useFormats();
+  const format = useFormatter();
   const times = repeats ?? [item.createdAt];
   const many = times.length > 1;
   const sentence = messageWithLink(item, appLinks, databaseLinks, showMark);
@@ -284,7 +280,7 @@ export function ActivityRow({
         className={meta}
         suppressHydrationWarning
       >
-        <Bone loading={loading}>{timeAgoShort(item.createdAt)}</Bone>
+        <Bone loading={loading}>{f.timeAgoShort(item.createdAt)}</Bone>
       </time>
       <span className={cn(meta, "tabular-nums")}>
         <Bone loading={loading}>
@@ -293,7 +289,7 @@ export function ActivityRow({
             ? t("times", { count: times.length })
             : full
               ? clock(item.createdAt)
-              : stamp(item.createdAt)}
+              : stamp(format, item.createdAt)}
         </Bone>
       </span>
     </>
@@ -336,7 +332,7 @@ export function ActivityRow({
                     {sentence}
                   </span>
                   {!full && (
-                    <span className="shrink-0 text-xs">{stamp(t)}</span>
+                    <span className="shrink-0 text-xs">{stamp(format, t)}</span>
                   )}
                 </li>
               ))}
@@ -387,7 +383,9 @@ function DayHeading({
   today: string;
   loading: boolean;
 }) {
-  const [lead, date] = dayLabel(day, today);
+  const t = useTranslations("monitoring.activity");
+  const format = useFormatter();
+  const [lead, date] = dayLabel(t, format, day, today);
   // mb-0: the rail runs on from the heading straight into the first marker.
   return (
     <li className="sticky top-14 z-10 -mx-1 mb-0 bg-background/95 px-1 py-2 backdrop-blur-sm sm:top-[7.25rem] lg:top-14">

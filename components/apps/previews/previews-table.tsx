@@ -57,8 +57,9 @@ import { useLiveApp } from "@/components/apps/app-live-status";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { gqlAction } from "@/lib/graphql-client";
 import type { AppPreviewDTO } from "@/lib/data/previews";
-import { gitProfileUrl, timeAgo } from "@/lib/utils";
+import { gitProfileUrl } from "@/lib/utils";
 import { SecurityShield } from "@/components/security-updates/security-shield";
+import { useFormats } from "@/lib/i18n/format";
 
 /** What a preview's row says it is doing; `offline` is one whose server stopped. */
 // What brings an offline preview back besides the next push.
@@ -118,6 +119,7 @@ export function PreviewsTable({
   maxActive: number;
 }) {
   const t = useTranslations("deployments.previews");
+  const f = useFormats();
   const router = useRouter();
   const [, startTransition] = React.useTransition();
   const [reviewing, setReviewing] = React.useState<string | null>(null);
@@ -279,7 +281,7 @@ export function PreviewsTable({
               </TableCell>
 
               <TableCell className="text-xs text-muted-foreground">
-                {timeAgo(p.updatedAt)}
+                {f.timeAgo(p.updatedAt)}
               </TableCell>
 
               <TableCell className={`text-right ${ROW_ACTIONS_CELL}`}>

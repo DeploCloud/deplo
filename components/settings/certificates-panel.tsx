@@ -40,6 +40,7 @@ import {
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import { NoCertificatesArt } from "@/components/art/settings";
+import { useFormats } from "@/lib/i18n/format";
 
 export type CertificateRow = {
   id: string;
@@ -162,6 +163,7 @@ export function CertificatesPanel({
 
 function ExpiryBadge({ certificate }: { certificate: CertificateRow }) {
   const t = useTranslations("domains.certificates");
+  const f = useFormats();
   const days = certificate.expiresInDays;
   if (certificate.expired)
     return (
@@ -180,7 +182,7 @@ function ExpiryBadge({ certificate }: { certificate: CertificateRow }) {
   return (
     <Badge variant="muted">
       {t("expires", {
-        date: new Date(certificate.notAfter).toLocaleDateString(),
+        date: f.date(certificate.notAfter),
       })}
     </Badge>
   );

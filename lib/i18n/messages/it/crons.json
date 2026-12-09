@@ -102,7 +102,7 @@
     "workdirInfo": "Dove parte il comando. Vuoto ⇒ quella dell'immagine.",
     "user": "Utente",
     "userInfo": "Con quale utente gira il comando. Vuoto ⇒ l'utente dell'immagine.",
-    "budget": "{attempts} tentativi da {timeout, plural, one {{timeout} minuto} other {{timeout} minuti}} possono durare fino a {hours, plural, one {{hours} ora} other {{hours} ore}}.",
+    "budget": "{attempts} tentativi da {timeout, plural, one {{timeout} minuto} other {{timeout} minuti}} possono durare fino a {hours, plural, one {# ora} other {# ore}}.",
     "overBudget": "Abbassa il timeout o i tentativi per stare nelle 24.",
     "variables": "Variabili",
     "variablesInfo": "Valgono solo per questo job, in aggiunta a quelle del container. I valori si scrivono e basta: si possono sostituire, mai rileggere.",

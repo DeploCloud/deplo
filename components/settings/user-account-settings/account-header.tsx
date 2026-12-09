@@ -5,9 +5,9 @@ import { useTranslations } from "next-intl";
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { timeAgo } from "@/lib/utils";
 import type { UserDetailDTO } from "@/lib/data/members/instance-users";
 import type { EditUserSeedUser } from "./account-editor";
+import { useFormats } from "@/lib/i18n/format";
 
 export function AccountHeader({
   user,
@@ -78,12 +78,13 @@ export function AccountMeta({
 }) {
   const t = useTranslations("account.userEditor");
   const tm = useTranslations("members.users.columns");
+  const f = useFormats();
   return (
     <>
       <div className="grid grid-cols-3 gap-2 rounded-xl border border-border p-3">
         <Meta
           label={tm("joined")}
-          value={createdAt ? timeAgo(createdAt) : "—"}
+          value={createdAt ? f.timeAgo(createdAt) : "—"}
         />
         <Meta label={tm("teams")} value={String(teamCount)} />
         <Meta

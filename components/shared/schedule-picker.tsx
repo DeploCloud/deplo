@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
 import {
@@ -63,6 +63,7 @@ export function SchedulePicker({
 }) {
   const t = useTranslations("shared.schedule");
   const tc = useTranslations("common");
+  const format = useFormatter();
   const [parts, setParts] = React.useState<ScheduleParts>(
     () => partsFromCron(value) ?? DEFAULT_PARTS,
   );
@@ -237,7 +238,13 @@ export function SchedulePicker({
                 <>
                   {" "}
                   {t.rich("nextRun", {
-                    when: formatLocal(nextRun),
+                    when: format.dateTime(nextRun, {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
                     at: (c) => <span className="text-foreground">{c}</span>,
                   })}
                 </>
@@ -270,14 +277,4 @@ export function ScheduleLabel({
       <span className="text-xs">{compact}</span>
     </SimpleTooltip>
   );
-}
-
-function formatLocal(at: Date): string {
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(at);
 }

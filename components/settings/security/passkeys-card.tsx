@@ -19,7 +19,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Bone } from "@/components/ui/skeleton";
 import { RowActions } from "@/components/shared/row-actions";
 import { gqlAction } from "@/lib/graphql-client";
-import { timeAgo } from "@/lib/utils";
 import { describeUserAgent } from "@/lib/user-agent";
 import {
   createPasskeyCredential,
@@ -28,6 +27,7 @@ import {
 } from "@/lib/passkey-client";
 import type { PasskeyDTO, PasskeyKind } from "@/lib/data/passkeys";
 import { NoPasskeysArt } from "@/components/art/settings";
+import { useFormats } from "@/lib/i18n/format";
 
 const START = /* GraphQL */ `
   mutation StartPasskeyRegistration($password: String!) {
@@ -79,6 +79,7 @@ export function PasskeysCard({
   onAddOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("security.passkeys");
+  const f = useFormats();
   const router = useRouter();
   const blockedKey = passkeyBlockedReason(panelUrl, rpId);
   const blocked =
@@ -151,7 +152,7 @@ export function PasskeysCard({
                     <p className="mt-1 truncate text-xs text-muted-foreground">
                       {t(`kind.${p.kind}`)}
                       {p.createdAt
-                        ? ` · ${t("added", { when: timeAgo(p.createdAt) })}`
+                        ? ` · ${t("added", { when: f.timeAgo(p.createdAt) })}`
                         : ""}
                     </p>
                   </div>

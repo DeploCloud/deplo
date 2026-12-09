@@ -5,19 +5,20 @@ import { useTranslations, type createTranslator } from "next-intl";
 
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
-import { timeAgo } from "@/lib/utils";
 import type { Messages } from "@/lib/i18n/catalog";
+import { useFormats, type Formats } from "@/lib/i18n/format";
 
 function statusLine(
   t: ReturnType<typeof createTranslator<Messages, "platform.securityUpdates">>,
   s: SecurityUpdatesStatus,
+  f: Formats,
 ): string {
   if (s.failingSince)
     return t("failing", {
-      since: new Date(s.failingSince).toLocaleString(),
+      since: f.full(s.failingSince),
     });
   return s.lastCheckedAt
-    ? t("checked", { ago: timeAgo(s.lastCheckedAt) })
+    ? t("checked", { ago: f.timeAgo(s.lastCheckedAt) })
     : t("notChecked");
 }
 
@@ -28,13 +29,14 @@ export function SecurityUpdatesCard({
   status: SecurityUpdatesStatus;
 }) {
   const t = useTranslations("platform.securityUpdates");
+  const f = useFormats();
   return (
     <SettingItem
       icon={ShieldAlert}
       title={t("title")}
       info={t("info")}
       docs="security.updatesPrivacy"
-      description={statusLine(t, status)}
+      description={statusLine(t, status, f)}
     />
   );
 }

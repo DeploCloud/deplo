@@ -51,11 +51,11 @@ import { ConnectGitProviderDialog } from "@/components/settings/git-connect-dial
 import { NewReposSwitch } from "@/components/settings/new-repos-switch";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
 import { gqlAction } from "@/lib/graphql-client";
-import { timeAgo } from "@/lib/utils";
 import type { GitConnectionDTO } from "@/lib/data/git-connections";
 import type { GithubAppAccessDTO, GithubAppDTO } from "@/lib/data/github";
 import type { GitProviderChoice } from "@/lib/types/git";
 import { NoGitHostArt } from "@/components/art/settings";
+import { useFormats } from "@/lib/i18n/format";
 
 type AppAccess = Record<string, GithubAppAccessDTO>;
 
@@ -426,6 +426,7 @@ function ConnectionCard({
   onRemove: () => void;
 }) {
   const t = useTranslations("integrations.git");
+  const f = useFormats();
   const tc = useTranslations("common");
   return (
     <HostCard
@@ -487,7 +488,7 @@ function ConnectionCard({
           <Badge variant="secondary" className="gap-1.5">
             <CheckCircle2 className="size-3 text-[var(--success)]" />
             {conn.lastCheckedAt
-              ? t("checked", { when: timeAgo(conn.lastCheckedAt) })
+              ? t("checked", { when: f.timeAgo(conn.lastCheckedAt) })
               : t("connected")}
           </Badge>
           {conn.tokenExpiresAt && (

@@ -10,9 +10,10 @@ import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
 import { EmptyState } from "@/components/shared/empty-state";
 import { CommitLink } from "@/components/apps/commit-link";
 import { titleClass } from "@/components/shared/page-header";
-import { formatBuildDuration, timeAgoShort } from "@/lib/utils";
+import { formatBuildDuration } from "@/lib/utils";
 import type { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { RecentNoDeploymentsArt } from "@/components/art/apps";
+import { useFormats } from "@/lib/i18n/format";
 
 type DeploymentRow = Awaited<ReturnType<typeof listDeployments>>[number];
 
@@ -49,6 +50,7 @@ export function RecentDeployments({
   currentId?: string;
 }) {
   const t = useTranslations("deployments");
+  const f = useFormats();
   const recent = withRedeployMessages(deployments)
     .filter((d) => d.status !== "canceled")
     .slice(0, 4);
@@ -117,7 +119,7 @@ export function RecentDeployments({
                 <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
                   <StatusBadge status={d.status} />
                   <span className="text-xs text-muted-foreground">
-                    {timeAgoShort(d.createdAt)}
+                    {f.timeAgoShort(d.createdAt)}
                   </span>
                 </div>
               </Link>

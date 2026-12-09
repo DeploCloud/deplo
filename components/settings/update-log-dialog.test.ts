@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createTranslator } from "next-intl";
+import { createFormatter, createTranslator } from "next-intl";
 
 import type { UpdateLogEntry } from "@/lib/data/update-log";
 import { messagesFor } from "@/lib/i18n/catalog";
@@ -15,6 +15,7 @@ const t = createTranslator({
   messages: messagesFor("en"),
   namespace: "platform.updateLog",
 });
+const format = createFormatter({ locale: "en", onError: () => {} });
 const entrySentence = (e: UpdateLogEntry) => sentence(t, e);
 const updateLogActor = (e: UpdateLogEntry) => actor(t, e);
 
@@ -33,12 +34,12 @@ const e = (over: Partial<UpdateLogEntry>): UpdateLogEntry => ({
 
 test("each entry says when, on the window's clock", () => {
   const now = new Date("2026-11-05T12:00:00Z");
-  const when = (at: string) => logWhen(at, "Europe/Rome", now);
+  const when = (at: string) => logWhen(t, format, at, "Europe/Rome", now);
   assert.equal(when("2026-11-05T02:01:00.000Z"), "Today 03:01");
   // 23:30 UTC on the 3rd is already the 4th in Rome.
   assert.equal(when("2026-11-03T23:30:00.000Z"), "Yesterday 00:30");
-  assert.equal(when("2026-11-01T01:00:00.000Z"), "1 Nov 02:00");
-  assert.equal(when("2025-12-24T10:00:00.000Z"), "24 Dec 2025 11:00");
+  assert.equal(when("2026-11-01T01:00:00.000Z"), "Nov 1 02:00");
+  assert.equal(when("2025-12-24T10:00:00.000Z"), "Dec 24, 2025 11:00");
 });
 
 test("each entry reads as one sentence, and says who started it", () => {

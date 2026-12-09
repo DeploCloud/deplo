@@ -57,6 +57,7 @@ import type {
   ScopeTreeFolder,
   ScopeTreeTeam,
 } from "@/lib/data/tokens/scope-tree";
+import { useFormats } from "@/lib/i18n/format";
 
 const CUSTOM = "custom";
 
@@ -84,6 +85,7 @@ export function TokenEditor({
   const tp = useTranslations("tokens.presets");
   const tr = useTranslations("tokens.revoke");
   const tcat = useTranslations("permissions.categories");
+  const f = useFormats();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [revokeOpen, setRevokeOpen] = React.useState(false);
@@ -294,9 +296,7 @@ export function TokenEditor({
                     <SelectItem value="keep">
                       {token?.expiresAt
                         ? t("keepDate", {
-                            date: new Date(
-                              token.expiresAt,
-                            ).toLocaleDateString(),
+                            date: f.date(token.expiresAt),
                           })
                         : t("keepNoExpiry")}
                     </SelectItem>
@@ -575,7 +575,7 @@ export function TokenEditor({
             name: token.name,
             strong: (c) => <strong>{c}</strong>,
           })}
-          consequence={revokeDescription(tr, revokeCopy)}
+          consequence={revokeDescription(tr, f, revokeCopy)}
           confirmLabel={tr("action")}
           successMessage={tr("done")}
           onConfirm={async () => {

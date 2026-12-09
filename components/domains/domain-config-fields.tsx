@@ -40,6 +40,7 @@ import type {
   DomainEntrypoint,
   DomainStatus,
 } from "@/lib/types/domain";
+import { useFormats } from "@/lib/i18n/format";
 
 export const ENTRYPOINTS: { value: DomainEntrypoint; label: string }[] = [
   { value: "websecure", label: "HTTPS - websecure (:443)" },
@@ -229,6 +230,7 @@ function OwnCertificateNote({
   certificate: HostnameCertificate | null;
 }) {
   const t = useTranslations("domains.config.ownCertificate");
+  const f = useFormats();
   if (!certificate)
     return (
       <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
@@ -240,7 +242,7 @@ function OwnCertificateNote({
     );
   const values = {
     subject: certificate.subject,
-    date: new Date(certificate.notAfter).toLocaleDateString(),
+    date: f.date(certificate.notAfter),
     count: Math.max(certificate.expiresInDays, 0),
     mono: (c: React.ReactNode) => <span className="font-mono">{c}</span>,
   };

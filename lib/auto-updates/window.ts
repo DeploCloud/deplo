@@ -45,13 +45,24 @@ export function windowEndAfter(from: Date, start: number, tz: string): Date {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** "at 03:00", "tomorrow at 02:00", "on 6 Nov at 02:00", in the window's own timezone. */
-export function describeAt(at: Date, now: Date, tz: string): string {
+/** How many days after `now` `at` falls, and its clock, in the window's own timezone. */
+export function daysAndClock(
+  at: Date,
+  now: Date,
+  tz: string,
+): { days: number; time: string } {
   const p = zoneParts(at, tz);
-  const time = `${pad(p.H)}:${pad(p.M)}`;
   const day = (d: { y: number; m: number; d: number }) =>
     Date.UTC(d.y, d.m - 1, d.d);
-  const days = Math.round((day(p) - day(zoneParts(now, tz))) / (24 * HOUR_MS));
+  return {
+    days: Math.round((day(p) - day(zoneParts(now, tz))) / (24 * HOUR_MS)),
+    time: `${pad(p.H)}:${pad(p.M)}`,
+  };
+}
+
+/** "at 03:00", "tomorrow at 02:00", "on 6 Nov at 02:00": English, for the log's own text. */
+export function describeAt(at: Date, now: Date, tz: string): string {
+  const { days, time } = daysAndClock(at, now, tz);
   if (days <= 0) return `at ${time}`;
   if (days === 1) return `tomorrow at ${time}`;
   return `on ${wallClock(at, tz)}`;

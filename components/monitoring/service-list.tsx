@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 
 import { METRICS } from "@/components/monitoring/metric-panel";
 import { pct } from "@/components/monitoring/container-readings";
-import { cn, friendlyBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 export interface ServiceInstance {
   name: string;
@@ -65,6 +66,7 @@ export function ServiceList({
   coresEach: number;
 }) {
   const t = useTranslations("monitoring.services");
+  const f = useFormats();
   const value = (c: ServiceInstance) =>
     !c.running
       ? 0
@@ -128,8 +130,8 @@ export function ServiceList({
               <span className="text-right text-sm tabular-nums">
                 {c.running
                   ? metric === "cpu"
-                    ? pct(value(c))
-                    : friendlyBytes(value(c))
+                    ? pct(f, value(c))
+                    : f.size(value(c))
                   : ""}
               </span>
             </li>

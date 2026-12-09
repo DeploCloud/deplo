@@ -18,10 +18,10 @@ import {
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { gqlAction } from "@/lib/graphql-client";
-import { joinNames } from "@/lib/utils";
 import type { DocsTopic } from "@/lib/docs";
 import type { ActionResult } from "@/lib/result";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
+import { useFormats } from "@/lib/i18n/format";
 
 type MoveServer = { id: string; name: string; isDeploHost: boolean };
 
@@ -116,6 +116,7 @@ function ServerMoveCard({
   move: (serverId: string) => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations("shared.serverMove");
+  const f = useFormats();
   const router = useRouter();
   const selectId = React.useId();
   const targets = servers.filter((s) => s.id !== serverId);
@@ -182,7 +183,7 @@ function ServerMoveCard({
               {neighbours.length > 0 && (
                 <p className="text-xs text-muted-foreground">
                   {t("neighbours", {
-                    names: joinNames(neighbours),
+                    names: f.list(neighbours),
                     count: neighbours.length,
                     server: currentName,
                   })}

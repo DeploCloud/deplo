@@ -14,7 +14,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gql, gqlAction } from "@/lib/graphql-client";
-import { joinNames } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 type Target = {
   id: string;
@@ -73,6 +73,7 @@ export function TransferDatabaseDialog({
 }) {
   const t = useTranslations("databases.transfer");
   const ta = useTranslations("appSettings.transfer");
+  const f = useFormats();
   const [internalOpen, setInternalOpen] = React.useState(false);
   const open = controlledOpen ?? internalOpen;
   const [info, setInfo] = React.useState<Info | null>(null);
@@ -126,7 +127,7 @@ export function TransferDatabaseDialog({
       })}
       consequence={
         usedBy.length > 0
-          ? t("stopsReaching", { names: joinNames(usedBy) })
+          ? t("stopsReaching", { names: f.list(usedBy) })
           : ta("losesAccess")
       }
       confirmLabel={t("confirm")}

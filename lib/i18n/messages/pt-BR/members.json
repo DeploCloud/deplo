@@ -170,8 +170,7 @@
         "environments": "{count, plural, one {# Environment} other {# Environments}}",
         "folders": "{count, plural, one {# pasta} other {# pastas}}",
         "apps": "{count, plural, one {# App} other {# Apps}}",
-        "nothing": "nada",
-        "joined": "{first} e {last}"
+        "nothing": "nada"
       }
     }
   },

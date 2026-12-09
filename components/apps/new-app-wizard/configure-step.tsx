@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { GitBranch } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import {
   FrameworkRow,
@@ -64,6 +64,7 @@ export function ConfigureStep({
   advanced: React.ReactNode;
 }) {
   const t = useTranslations("newApp");
+  const format = useFormatter();
   return (
     <WizardCard
       title={t("configure.title")}
@@ -89,7 +90,7 @@ export function ConfigureStep({
         detectionPausedUntil && (
           <p className="text-xs text-muted-foreground">
             {t("configure.detectionPaused", {
-              time: new Date(detectionPausedUntil).toLocaleTimeString([], {
+              time: format.dateTime(new Date(detectionPausedUntil), {
                 hour: "2-digit",
                 minute: "2-digit",
               }),

@@ -221,7 +221,9 @@
       "skipped": "En attente de {version}",
       "postponed": "{version} reportée",
       "held": "{version} a besoin de vous"
-    }
+    },
+    "today": "Aujourd'hui",
+    "yesterday": "Hier"
   },
   "prefs": {
     "channel": "Canal",
@@ -273,6 +275,11 @@
       "timezone": "Fuseau horaire",
       "timezoneInfo": "Au départ, le fuseau horaire de la machine où tourne {product}.",
       "moved": "Mises à jour automatiques déplacées"
+    },
+    "at": {
+      "today": "aujourd'hui à {time}",
+      "tomorrow": "demain à {time}",
+      "on": "le {day} à {time}"
     }
   },
   "fleet": {
@@ -421,7 +428,10 @@
     "expiredHint": "Ce lien a expiré. Révoquez-le et créez-en un nouveau.",
     "oldHint": "Ce lien a été créé avant que les liens puissent être réaffichés. Révoquez-le et créez-en un nouveau.",
     "expired": "Expiré {ago} - créez un nouveau lien",
-    "expires": "Expire dans <b>{left}</b> · {at}"
+    "expires": "Expire dans <b>{left}</b> · {at}",
+    "atToday": "aujourd'hui, {day} à {time}",
+    "atTomorrow": "demain, {day} à {time}",
+    "atDay": "{day} à {time}"
   },
   "newRepos": {
     "title": "Suggérer les nouveaux dépôts",

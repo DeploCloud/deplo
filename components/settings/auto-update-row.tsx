@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations, type createTranslator } from "next-intl";
+import {
+  useFormatter,
+  useTranslations,
+  type createTranslator,
+} from "next-intl";
 import { toast } from "sonner";
 import { Clock, MoreHorizontal, PauseCircle } from "lucide-react";
 
@@ -34,9 +38,10 @@ import { TimezonePicker } from "@/components/servers/timezone-picker";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
-import { describeAt, slotHours } from "@/lib/auto-updates/window";
+import { daysAndClock, slotHours } from "@/lib/auto-updates/window";
 import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
 import type { Messages } from "@/lib/i18n/catalog";
+import type { Formatter } from "@/lib/i18n/format";
 
 export type { AutoUpdateStatus };
 
@@ -50,17 +55,32 @@ const SET = /* GraphQL */ `
 
 const pad = (n: number) => `${String(n).padStart(2, "0")}:00`;
 
-const when = (iso: string, tz: string, now: Date) => {
-  const at = describeAt(new Date(iso), now, tz);
-  return at.startsWith("at ") ? `today ${at}` : at;
-};
-
 type AutoUpdateWords = ReturnType<
   typeof createTranslator<Messages, "platform.autoUpdate">
 >;
 
+function when(
+  t: AutoUpdateWords,
+  format: Formatter,
+  iso: string,
+  tz: string,
+  now: Date,
+): string {
+  const at = new Date(iso);
+  const { days, time } = daysAndClock(at, now, tz);
+  if (days <= 0) return t("at.today", { time });
+  if (days === 1) return t("at.tomorrow", { time });
+  const day = format.dateTime(at, {
+    timeZone: tz,
+    day: "numeric",
+    month: "short",
+  });
+  return t("at.on", { day, time });
+}
+
 export function autoUpdateLine(
   t: AutoUpdateWords,
+  format: Formatter,
   s: AutoUpdateStatus,
   next: string | null,
   now: Date,
@@ -75,7 +95,7 @@ export function autoUpdateLine(
   if (next && s.installsAt) {
     const line = t("line.installs", {
       version: next,
-      when: when(s.installsAt, timezone, now),
+      when: when(t, format, s.installsAt, timezone, now),
       timezone,
     });
     if (!s.postponedBy) return line;
@@ -83,7 +103,7 @@ export function autoUpdateLine(
   }
   if (s.nextCheckAt)
     return t("line.nextCheck", {
-      when: when(s.nextCheckAt, timezone, now),
+      when: when(t, format, s.nextCheckAt, timezone, now),
       timezone,
     });
   return t("line.on");
@@ -133,6 +153,7 @@ export function AutoUpdateRow({
   onChanged: () => Promise<void> | void;
 }) {
   const t = useTranslations("platform.autoUpdate");
+  const format = useFormatter();
   const row = useRow();
   const [pending, startTransition] = React.useTransition();
   const [editing, setEditing] = React.useState(false);
@@ -192,7 +213,7 @@ export function AutoUpdateRow({
       {...row}
       id="auto-updates-row"
       changed={draft.dirty}
-      description={autoUpdateLine(t, status, next, new Date())}
+      description={autoUpdateLine(t, format, status, next, new Date())}
       control={
         <>
           <Switch

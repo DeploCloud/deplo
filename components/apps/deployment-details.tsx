@@ -34,7 +34,8 @@ import { DocsLink } from "@/components/ui/docs-link";
 import type { AppSourceDescriptor } from "@/components/apps/app-source";
 import type { Deployment } from "@/lib/types/deployment";
 import type { DomainStatus } from "@/lib/types/domain";
-import { cn, timeAgoShort } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 
 const row = "flex min-w-0 items-center gap-1.5";
 const icon = "size-3.5 shrink-0 text-muted-foreground";
@@ -92,6 +93,7 @@ export function DeploymentDetailsCard({
 }) {
   const t = useTranslations("deployments.details");
   const ts = useTranslations("shared.status");
+  const f = useFormats();
   const [first, ...more] = domains;
   return (
     <DetailsFrame
@@ -128,7 +130,7 @@ export function DeploymentDetailsCard({
                 className="font-medium"
               />
               <span className="shrink-0 text-muted-foreground">
-                {timeAgoShort(d.createdAt)}
+                {f.timeAgoShort(d.createdAt)}
               </span>
             </span>
           </Cell>

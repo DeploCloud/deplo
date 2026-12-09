@@ -10,7 +10,11 @@ import {
   SkipForward,
   TriangleAlert,
 } from "lucide-react";
-import { useTranslations, type createTranslator } from "next-intl";
+import {
+  useFormatter,
+  useTranslations,
+  type createTranslator,
+} from "next-intl";
 
 import {
   Dialog,
@@ -35,6 +39,7 @@ import { zoneParts } from "@/lib/crons/cron-tz";
 import type { UpdateLogEntry } from "@/lib/data/update-log";
 import { NoUpdatesArt } from "@/components/art/settings";
 import type { Messages } from "@/lib/i18n/catalog";
+import type { Formatter } from "@/lib/i18n/format";
 
 type LogWords = ReturnType<
   typeof createTranslator<Messages, "platform.updateLog">
@@ -95,8 +100,14 @@ export function entrySentence(t: LogWords, e: UpdateLogEntry): string {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** "Today 03:01", "2 Nov 02:01": on the automatic updates' own clock. */
-export function logWhen(at: string, tz: string, now = new Date()): string {
+/** "Today 03:01", "Nov 2 02:01": on the automatic updates' own clock. */
+export function logWhen(
+  t: LogWords,
+  format: Formatter,
+  at: string,
+  tz: string,
+  now = new Date(),
+): string {
   const d = new Date(at);
   const p = zoneParts(d, tz);
   const n = zoneParts(now, tz);
@@ -105,15 +116,15 @@ export function logWhen(at: string, tz: string, now = new Date()): string {
   );
   const day =
     ago === 0
-      ? "Today"
+      ? t("today")
       : ago === 1
-        ? "Yesterday"
-        : new Intl.DateTimeFormat("en-GB", {
+        ? t("yesterday")
+        : format.dateTime(d, {
             timeZone: tz,
             day: "numeric",
             month: "short",
             ...(p.y === n.y ? {} : { year: "numeric" }),
-          }).format(d);
+          });
   return `${day} ${pad(p.H)}:${pad(p.M)}`;
 }
 
@@ -196,6 +207,7 @@ function LogEntries({
   tz: string;
 }) {
   const t = useTranslations("platform.updateLog");
+  const format = useFormatter();
   const now = new Date();
   const sorted = useTableSort(entries, {
     when: (e: UpdateLogEntry) => Date.parse(e.at),
@@ -243,7 +255,7 @@ function LogEntries({
             {sorted.rows.map((e) => (
               <TableRow key={e.id}>
                 <TableCell className="align-top text-muted-foreground">
-                  {logWhen(e.at, tz, now)}
+                  {logWhen(t, format, e.at, tz, now)}
                 </TableCell>
                 <TableCell className="align-top">
                   <div className="flex gap-2">
@@ -277,7 +289,7 @@ function LogEntries({
               <p className="flex items-baseline justify-between gap-2 text-sm font-medium">
                 {entrySentence(t, e)}
                 <span className="shrink-0 text-xs font-normal text-muted-foreground">
-                  {logWhen(e.at, tz, now)}
+                  {logWhen(t, format, e.at, tz, now)}
                 </span>
               </p>
               <p className="text-xs text-muted-foreground">

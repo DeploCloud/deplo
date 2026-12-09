@@ -24,9 +24,9 @@ import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { StatusDot, statusLabel } from "@/components/shared/status-badge";
 import { ConfirmAction } from "@/components/shared/confirm-action";
-import { formatBytes, timeAgo } from "@/lib/utils";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { DocsLink } from "@/components/ui/docs-link";
+import { useFormats } from "@/lib/i18n/format";
 
 type BackupRunLite = {
   id: string;
@@ -182,13 +182,14 @@ function RestoreRunRow({
 }) {
   const t = useTranslations("backups");
   const ts = useTranslations("shared.status");
+  const f = useFormats();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
 
   return (
     <TableRow>
-      <TableCell className="text-sm">{timeAgo(run.startedAt)}</TableCell>
+      <TableCell className="text-sm">{f.timeAgo(run.startedAt)}</TableCell>
       <TableCell className="text-muted-foreground">
-        {formatBytes(run.sizeBytes)}
+        {f.bytes(run.sizeBytes)}
       </TableCell>
       <TableCell>
         <span className="flex items-center gap-1.5 text-xs capitalize">
@@ -223,7 +224,7 @@ function RestoreRunRow({
           confirmText={targetName}
           description={t.rich("run.restoreDescription", {
             name: targetName,
-            when: timeAgo(run.startedAt),
+            when: f.timeAgo(run.startedAt),
             strong: (c) => <strong>{c}</strong>,
           })}
           consequence={t("run.offlineConsequence", { kind: targetKind })}

@@ -15,10 +15,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/shared/code-block";
 import { LogLines, LogRow } from "@/components/shared/log-line-row";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { gql } from "@/lib/graphql-client";
 import type { LogLevel } from "@/lib/types/deployment";
 import { titleClass } from "@/components/shared/page-header";
+import { useFormats } from "@/lib/i18n/format";
 
 export type S3TestReportView = {
   ok: boolean;
@@ -168,6 +169,7 @@ export function DestinationTestLogDialog({
 
 function Verdict({ report }: { report: S3TestReportView }) {
   const t = useTranslations("backups.testLog");
+  const f = useFormats();
   const facts: { label: string; value: string }[] = [
     {
       label: t("ranOn"),
@@ -175,12 +177,12 @@ function Verdict({ report }: { report: S3TestReportView }) {
     },
     {
       label: t("when"),
-      value: report.startedAt ? timeAgo(report.startedAt) : t("never"),
+      value: report.startedAt ? f.timeAgo(report.startedAt) : t("never"),
     },
     {
       label: t("took"),
       value: report.durationMs
-        ? `${(report.durationMs / 1000).toFixed(2)}s`
+        ? `${f.fixed(report.durationMs / 1000, 2)}s`
         : "—",
     },
   ];

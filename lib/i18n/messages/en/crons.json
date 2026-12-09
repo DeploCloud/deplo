@@ -102,7 +102,7 @@
     "workdirInfo": "Where the command starts. Empty ⇒ the image's own.",
     "user": "User",
     "userInfo": "Who the command runs as. Empty ⇒ the image's own user.",
-    "budget": "{attempts} attempts of {timeout, plural, one {{timeout} minute} other {{timeout} minutes}} could take up to {hours, plural, one {{hours} hour} other {{hours} hours}}.",
+    "budget": "{attempts} attempts of {timeout, plural, one {{timeout} minute} other {{timeout} minutes}} could take up to {hours, plural, one {# hour} other {# hours}}.",
     "overBudget": "Lower the timeout or the attempts to fit in 24.",
     "variables": "Variables",
     "variablesInfo": "Set only for this job, on top of the container's own. Values are write-only - they can be replaced, never read back.",

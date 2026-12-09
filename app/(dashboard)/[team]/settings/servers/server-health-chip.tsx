@@ -7,7 +7,6 @@ import { useTranslations, type createTranslator } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/shared/status-badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { timeAgo } from "@/lib/utils";
 import type { ServerStatus } from "@/lib/types/server";
 import type { Messages } from "@/lib/i18n/catalog";
 import {
@@ -15,6 +14,7 @@ import {
   useServerHealth,
   type ServerHealthState,
 } from "./server-health-provider";
+import { useFormats, type Formats } from "@/lib/i18n/format";
 
 type HealthWords = ReturnType<
   typeof createTranslator<Messages, "servers.health">
@@ -34,6 +34,7 @@ const VARIANTS: Record<
 /** A fresh observation's tooltip. Every offline server says what to check, and only that: `offlineAdvice`, from the page. */
 export function healthTip(
   t: HealthWords,
+  f: Formats,
   state: ServerHealthState,
   offlineAdvice?: string,
 ): string {
@@ -41,7 +42,7 @@ export function healthTip(
     state.status === "offline"
       ? (offlineAdvice ?? t("offlineAdvice"))
       : state.message;
-  return [message, t("checked", { ago: timeAgo(state.checkedAt!) })]
+  return [message, t("checked", { ago: f.timeAgo(state.checkedAt!) })]
     .filter(Boolean)
     .join(" · ");
 }
@@ -56,6 +57,7 @@ export function ServerHealthChip({
   offlineAdvice?: string;
 }) {
   const t = useTranslations("servers.health");
+  const f = useFormats();
   const { health, isChecking, now } = useServerHealth();
   const state = health(serverId) ?? fallback;
   const checking = isChecking(serverId);
@@ -75,7 +77,7 @@ export function ServerHealthChip({
     const tip = checking
       ? t("checkingTip")
       : state.checkedAt
-        ? t("staleTip", { ago: timeAgo(state.checkedAt) })
+        ? t("staleTip", { ago: f.timeAgo(state.checkedAt) })
         : t("neverTip");
     return (
       <SimpleTooltip content={tip}>
@@ -91,7 +93,7 @@ export function ServerHealthChip({
     );
   }
 
-  const tip = healthTip(t, state, offlineAdvice);
+  const tip = healthTip(t, f, state, offlineAdvice);
 
   // Online is the resting state: a chip that says "Online" next to a green dot says it twice.
   if (state.status === "online")

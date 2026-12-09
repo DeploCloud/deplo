@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
-import { cn, friendlyBytes } from "@/lib/utils";
+import { useFormatter, useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 import { GAP_MS, isInGap, visibleGapSpans } from "@/lib/monitoring/chart-gaps";
 import {
   areaPath,
@@ -10,6 +10,7 @@ import {
   linePath,
   type XY,
 } from "@/lib/monitoring/chart-geometry";
+import { useFormats, type Formats, type Formatter } from "@/lib/i18n/format";
 
 export interface ChartSeriesDef {
   key: string;
@@ -59,16 +60,21 @@ function yTicksFor(unit: ChartUnit, dataMax: number): number[] {
   return linearTicks(Math.max(dataMax, 1), 4);
 }
 
-function fmtAxis(v: number, unit: ChartUnit): string {
+function fmtAxis(
+  f: Formats,
+  format: Formatter,
+  v: number,
+  unit: ChartUnit,
+): string {
   if (unit === "percent") return `${Math.round(v)}%`;
-  if (unit === "bytesPerSec") return v === 0 ? "0" : `${friendlyBytes(v)}/s`;
-  return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(2)));
+  if (unit === "bytesPerSec") return v === 0 ? "0" : `${f.size(v)}/s`;
+  return format.number(v, { maximumFractionDigits: 2 });
 }
 
-function fmtValue(v: number, unit: ChartUnit): string {
-  if (unit === "percent") return `${v.toFixed(1)}%`;
-  if (unit === "bytesPerSec") return `${friendlyBytes(v)}/s`;
-  return v.toFixed(2);
+function fmtValue(f: Formats, v: number, unit: ChartUnit): string {
+  if (unit === "percent") return `${f.fixed(v, 1)}%`;
+  if (unit === "bytesPerSec") return `${f.size(v)}/s`;
+  return f.fixed(v, 2);
 }
 
 const TIME_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
@@ -140,6 +146,8 @@ export function TimeSeriesChart({
   markers?: ChartMarker[];
 }) {
   const t = useTranslations("monitoring");
+  const f = useFormats();
+  const format = useFormatter();
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const [width, setWidth] = React.useState(0);
   const [hoverTs, setHoverTs] = React.useState<number | null>(null);
@@ -189,7 +197,7 @@ export function TimeSeriesChart({
 
   const yTicks = yTicksFor(unit, dataMax);
   const yMax = yTicks[yTicks.length - 1];
-  const yLabels = yTicks.map((t) => fmtAxis(t, unit));
+  const yLabels = yTicks.map((t) => fmtAxis(f, format, t, unit));
   const mLeft = Math.max(
     34,
     Math.round(Math.max(...yLabels.map((l) => l.length)) * 6.2 + 14),
@@ -577,7 +585,9 @@ export function TimeSeriesChart({
                     {s.label}
                   </span>
                   <span className="font-medium whitespace-nowrap text-popover-foreground tabular-nums">
-                    {v != null && Number.isFinite(v) ? fmtValue(v, unit) : "—"}
+                    {v != null && Number.isFinite(v)
+                      ? fmtValue(f, v, unit)
+                      : "—"}
                   </span>
                 </div>
               );
@@ -614,7 +624,7 @@ export function TimeSeriesChart({
                 <span className="text-muted-foreground">{s.label}</span>
                 {v != null && Number.isFinite(v) && (
                   <span className="font-medium tabular-nums">
-                    {fmtValue(v, unit)}
+                    {fmtValue(f, v, unit)}
                   </span>
                 )}
               </button>

@@ -47,17 +47,13 @@ import {
 } from "@/components/shared/inline-rename";
 import { RENAME_APP } from "@/components/apps/app-title";
 import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
-import {
-  usesComposeStack,
-  cn,
-  repoCredentialMissing,
-  timeAgoShort,
-} from "@/lib/utils";
+import { usesComposeStack, cn, repoCredentialMissing } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import type { Capability } from "@/lib/types/identity";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useAction } from "@/lib/use-graphql";
+import { useFormats } from "@/lib/i18n/format";
 
 type MenuKit = {
   Item: React.ElementType;
@@ -148,6 +144,7 @@ export function AppCard({
   const can = (c: Capability) => !caps || caps.includes(c);
   const sourceWords = useTranslations("newApp.appSource");
   const ts = useTranslations("shared");
+  const f = useFormats();
   const nonGit = project.repo ? null : describeAppSource(project, sourceWords);
 
   const stopped = project.status === "idle";
@@ -575,7 +572,7 @@ export function AppCard({
           {dep ? (
             <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
               <span className="whitespace-nowrap">
-                {timeAgoShort(dep.createdAt)}
+                {f.timeAgoShort(dep.createdAt)}
               </span>
               {project.repo && (
                 <>
@@ -631,7 +628,9 @@ export function AppCard({
                 </span>
               </div>
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="shrink-0">{timeAgoShort(dep.createdAt)}</span>
+                <span className="shrink-0">
+                  {f.timeAgoShort(dep.createdAt)}
+                </span>
                 {project.repo ? (
                   <>
                     <span className="shrink-0 text-muted-foreground/40">

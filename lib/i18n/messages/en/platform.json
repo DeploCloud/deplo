@@ -221,7 +221,9 @@
       "skipped": "Waited on {version}",
       "postponed": "{version} postponed",
       "held": "{version} needs you"
-    }
+    },
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "prefs": {
     "channel": "Channel",
@@ -273,6 +275,11 @@
       "timezone": "Timezone",
       "timezoneInfo": "Starts as the timezone of the machine {product} runs on.",
       "moved": "Automatic updates moved"
+    },
+    "at": {
+      "today": "today at {time}",
+      "tomorrow": "tomorrow at {time}",
+      "on": "on {day} at {time}"
     }
   },
   "fleet": {
@@ -421,7 +428,10 @@
     "expiredHint": "This link has expired. Revoke it and mint a new one.",
     "oldHint": "This link was minted before links could be shown again. Revoke it and mint a new one.",
     "expired": "Expired {ago} - mint a new link",
-    "expires": "Expires in <b>{left}</b> · {at}"
+    "expires": "Expires in <b>{left}</b> · {at}",
+    "atToday": "today, {day} at {time}",
+    "atTomorrow": "tomorrow, {day} at {time}",
+    "atDay": "{day} at {time}"
   },
   "newRepos": {
     "title": "Suggest new repositories",

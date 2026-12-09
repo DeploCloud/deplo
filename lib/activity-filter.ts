@@ -1,6 +1,7 @@
 import type { createTranslator } from "next-intl";
 
 import type { Messages } from "./i18n/catalog";
+import type { Formatter } from "./i18n/format";
 import type { ActivityType } from "./types/activity";
 
 export const ACTIVITY_PAGE_SIZE = 40;
@@ -91,21 +92,6 @@ export function activityHref(p: ActivityParams, base = "/activity"): string {
   return `${base}${base.includes("?") ? "&" : "?"}${s}`;
 }
 
-export const MONTH_SHORT = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
 const DEFAULT_COUNT_RANGE = ACTIVITY_RANGES.find((r) => r.value === "30d")!;
 
 export function activityWindow(
@@ -158,17 +144,20 @@ export function scopedActivityFilter(
 
 export function activityCountWindowLabel(
   t: ActivityWords,
+  format: Formatter,
   p: ActivityParams,
 ): string {
+  // A picked day is a UTC date, so it is printed in UTC.
+  const day = (iso: string) =>
+    format.dateTime(new Date(`${iso}T00:00:00Z`), {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
   const preset = ACTIVITY_RANGES.find((r) => r.value === p.range);
   if (preset) return t("range", { days: preset.days });
   if (p.from && p.to) return t("between", { from: day(p.from), to: day(p.to) });
   if (p.from) return t("since", { date: day(p.from) });
   if (p.to) return t("until", { date: day(p.to) });
   return t("range", { days: DEFAULT_COUNT_RANGE.days });
-}
-
-function day(iso: string): string {
-  const [, month, d] = iso.split("-");
-  return `${Number(d)} ${MONTH_SHORT[Number(month) - 1]}`;
 }

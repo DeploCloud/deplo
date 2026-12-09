@@ -16,6 +16,7 @@ import {
   type AgentReach,
 } from "@/lib/version";
 import { stuckAgentTip } from "@/lib/agent-reachability";
+import { useFormats } from "@/lib/i18n/format";
 
 export interface FleetRow {
   serverId: string;
@@ -49,6 +50,7 @@ function worstFirst(rows: Record<string, FleetRow>) {
 }
 
 function Pct({ value, className }: { value: number; className?: string }) {
+  const f = useFormats();
   return (
     <p
       className={cn(
@@ -57,7 +59,7 @@ function Pct({ value, className }: { value: number; className?: string }) {
         className,
       )}
     >
-      {value.toFixed(0)}%
+      {f.fixed(value, 0)}%
     </p>
   );
 }

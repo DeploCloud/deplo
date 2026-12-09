@@ -13,13 +13,14 @@ import {
   fmtMemMb,
   fmtCpu,
 } from "@/lib/apps/resource-limits-model";
-import { cn, formatBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { createTranslator } from "next-intl";
 import type { Messages } from "@/lib/i18n/catalog";
 import { LimitCell, LimitInput } from "./limit-fields";
 import { HostSummaryCell, type HostInfo } from "./host-capacity";
 import { Meter } from "./usage-meter";
 import type { LiveUsage } from "./use-live-usage";
+import { useFormats } from "@/lib/i18n/format";
 
 const MIB = 1048576;
 
@@ -98,6 +99,7 @@ export function HeadlineLimits({
   onApplySuggestion: (size: ResourceSize) => void;
 }) {
   const t = useTranslations("appSettings.resources");
+  const f = useFormats();
   const { peak, last, current } = usage;
   const memCap = Number(form.memoryMb) > 0 ? Number(form.memoryMb) : null;
   const cpuCap = Number(form.cpuCores) > 0 ? Number(form.cpuCores) : null;
@@ -148,8 +150,8 @@ export function HeadlineLimits({
           full={
             hostCap && hostCap.memoryMb > 0 ? fmtMemMb(hostCap.memoryMb) : null
           }
-          used={formatBytes(last?.memUsed ?? 0)}
-          peakText={formatBytes((peak?.memoryMb ?? 0) * MIB)}
+          used={f.bytes(last?.memUsed ?? 0)}
+          peakText={f.bytes((peak?.memoryMb ?? 0) * MIB)}
         />
         {memBelowPeak && (
           <p className="text-xs text-warning">{t("memoryBelowPeak")}</p>

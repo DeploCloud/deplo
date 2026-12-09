@@ -272,6 +272,8 @@
       "anything": "Cualquier cosa"
     },
     "clearFilters": "Quitar filtros",
-    "times": "{count, plural, one {# vez} other {# veces}}"
+    "times": "{count, plural, one {# vez} other {# veces}}",
+    "today": "Hoy",
+    "yesterday": "Ayer"
   }
 }

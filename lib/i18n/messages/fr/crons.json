@@ -102,7 +102,7 @@
     "workdirInfo": "Où la commande démarre. Vide ⇒ celui de l'image.",
     "user": "Utilisateur",
     "userInfo": "Avec quel utilisateur la commande s'exécute. Vide ⇒ celui de l'image.",
-    "budget": "{attempts} tentatives de {timeout, plural, one {{timeout} minute} other {{timeout} minutes}} peuvent durer jusqu'à {hours, plural, one {{hours} heure} other {{hours} heures}}.",
+    "budget": "{attempts} tentatives de {timeout, plural, one {{timeout} minute} other {{timeout} minutes}} peuvent durer jusqu'à {hours, plural, one {# heure} other {# heures}}.",
     "overBudget": "Baissez le délai ou les tentatives pour tenir en 24.",
     "variables": "Variables",
     "variablesInfo": "Uniquement pour cette tâche, en plus de celles du conteneur. Les valeurs sont en écriture seule : on peut les remplacer, jamais les relire.",
