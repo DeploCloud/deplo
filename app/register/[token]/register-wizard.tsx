@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { AlertCircle, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -21,7 +21,7 @@ import {
 import { useStepSwap } from "@/components/apps/wizard/wizard-card";
 import { useUrlStep } from "@/lib/wizard-step";
 import { TeamAvatar } from "@/components/shared/user-avatar";
-import { Collapse } from "@/components/ui/field-error";
+import { ErrorBanner } from "@/components/auth/error-banner";
 import { gql } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 
@@ -96,6 +96,7 @@ export function RegisterWizard({
           teamImage: ownTeam ? team.image : null,
         });
         toast.success(t("welcomeToast"));
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so every layout reads the new session
         window.location.assign("/");
       } catch (err) {
         setError(err instanceof Error ? err.message : t("failed"));
@@ -112,12 +113,9 @@ export function RegisterWizard({
       {phase === "steps" && (
         <div className="w-full max-w-sm">
           <div key={step} className={cn(leaving && "animate-soft-out")}>
-            <Collapse open={Boolean(error)} className="animate-soft-in">
-              <div className="mb-5 flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive-wash-strong px-3 py-2 text-sm text-destructive">
-                <AlertCircle className="size-4 shrink-0" />
-                {error}
-              </div>
-            </Collapse>
+            <div className="animate-soft-in">
+              <ErrorBanner error={error} className="mb-5" />
+            </div>
             {step === "account" ? (
               <AccountStep
                 draft={account}

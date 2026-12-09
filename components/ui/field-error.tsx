@@ -2,29 +2,8 @@
 
 import * as React from "react";
 
+import { Collapse } from "@/components/shared/collapse";
 import { cn } from "@/lib/utils";
-
-export function Collapse({
-  open,
-  className,
-  children,
-}: {
-  open: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
-        open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-        className,
-      )}
-    >
-      <div className="overflow-hidden">{children}</div>
-    </div>
-  );
-}
 
 export const invalidField = "rounded-b-none border-destructive/40";
 

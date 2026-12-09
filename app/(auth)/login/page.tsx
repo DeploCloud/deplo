@@ -9,9 +9,9 @@ import { Input } from "@/components/ui/input";
 import { RevealInput } from "@/components/ui/password-field";
 import { Label } from "@/components/ui/label";
 import { OtpInput } from "@/components/ui/otp-input";
-import { AlertCircle, Fingerprint, Loader2 } from "lucide-react";
+import { Fingerprint, Loader2 } from "lucide-react";
 import { useStepSwap } from "@/components/apps/wizard/wizard-card";
-import { Collapse } from "@/components/ui/field-error";
+import { ErrorBanner } from "@/components/auth/error-banner";
 import {
   getPasskeyAssertion,
   passkeyError,
@@ -73,6 +73,7 @@ export default function LoginPage() {
     const sp = new URLSearchParams(window.location.search);
     if (sp.has("client_id") && sp.has("sig")) {
       if (sp.get("prompt") === "login") sp.delete("prompt");
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- an API route, not a page
       window.location.assign(`/api/auth/oauth2/authorize?${sp}`);
       return;
     }
@@ -145,17 +146,17 @@ export default function LoginPage() {
   }
 
   const banner = (
-    <Collapse open={Boolean(error)}>
-      <div className="mb-4 flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive-wash-strong px-3 py-2 text-sm text-destructive">
-        <AlertCircle className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1">{error}</span>
+    <ErrorBanner
+      error={error}
+      className="mb-4"
+      action={
         <DocsLink
           topic="troubleshooting.signIn"
           label={t("whatToDo")}
           className="shrink-0 text-destructive"
         />
-      </div>
-    </Collapse>
+      }
+    />
   );
 
   const title = (heading: string, description: React.ReactNode) => (
