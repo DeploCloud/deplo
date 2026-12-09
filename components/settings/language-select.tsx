@@ -115,7 +115,6 @@ export function MyLanguageSection({
           );
         })}
       </div>
-      <p className="px-1 text-xs text-muted-foreground">{t("accountHint")}</p>
     </section>
   );
 }
