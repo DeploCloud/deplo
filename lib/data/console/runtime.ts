@@ -9,7 +9,7 @@ import { sweepStale } from "../../stale-sweep";
 import type { App } from "../../types/app";
 import { loadTeamApp } from "../app-graph-load";
 import { primaryDomainApp } from "../domains/primary-domain";
-import { requireAppCapability } from "../node-access";
+import { hasAppCapability } from "../node-access";
 import { healthOf } from "../../monitoring/answer-health";
 import { containerName, orderInstances } from "./instances";
 import {
@@ -44,8 +44,7 @@ const runtimeCache = new Map<string, { at: number; value: AppRuntime }>();
 export async function getAppRuntime(appId: string): Promise<AppRuntime | null> {
   const teamId = await requireActiveTeamId();
   const p = await loadTeamApp(appId, teamId);
-  if (!p) return null;
-  await requireAppCapability(appId, "view");
+  if (!p || !(await hasAppCapability(appId, "view"))) return null;
 
   const hit = runtimeCache.get(p.id);
   if (hit && Date.now() - hit.at < RUNTIME_TTL_MS) return hit.value;

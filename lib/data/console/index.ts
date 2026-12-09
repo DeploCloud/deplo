@@ -52,14 +52,6 @@ async function serverOf(p: App): Promise<Server | undefined> {
   return (await getServerById(p.serverId)) ?? undefined;
 }
 
-export interface AttachInfo {
-  containerName: string;
-  image: string;
-  running: boolean;
-  shell: string;
-  instances: ConsoleInstance[];
-}
-
 export interface LogsInfo {
   running: boolean;
   streamable: boolean;
@@ -191,8 +183,7 @@ export async function getConsoleInfo(
 ): Promise<ConsoleInfo | null> {
   const teamId = await requireActiveTeamId();
   const p = await loadTeamApp(appId, teamId);
-  if (!p) return null;
-  await requireAppCapability(appId, "view");
+  if (!p || !(await hasAppCapability(appId, "view"))) return null;
   const { instances } = await consoleInstancesForDisplay(p);
   const def = instances[0];
   return {
@@ -209,8 +200,8 @@ export async function getShellLabel(
 ): Promise<string> {
   const teamId = await requireActiveTeamId();
   const p = await loadTeamApp(appId, teamId);
-  if (!p) throw userError("apps.notFound");
-  await requireAppCapability(appId, "view");
+  if (!p || !(await hasAppCapability(appId, "view")))
+    throw userError("apps.notFound");
   let pick: InstanceTarget | undefined;
   try {
     pick = pickTarget(
@@ -223,30 +214,6 @@ export async function getShellLabel(
   }
   if (!pick || !pick.instance.running) return "raw exec (no shell)";
   return probeShellLabel(p, pick);
-}
-
-export async function getAttachInfo(appId: string): Promise<AttachInfo | null> {
-  const teamId = await requireActiveTeamId();
-  const p = await loadTeamApp(appId, teamId);
-  if (!p) return null;
-  await requireAppCapability(appId, "view");
-  const { instances } = await listInstancesForDisplay(p);
-  const def = instances[0];
-  const running = instances.some((i) => i.running);
-  let shell = "raw exec (no shell)";
-  if (running) {
-    shell = await probeShellLabel(p, {
-      instance: def,
-      serverId: p.serverId,
-    });
-  }
-  return {
-    containerName: def.name,
-    image: def.image,
-    running,
-    shell,
-    instances,
-  };
 }
 
 async function probeShellLabel(

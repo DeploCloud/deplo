@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 
 import { eq } from "drizzle-orm";
 import { apps } from "../db/schema/control-plane/apps";
+import { nowIso } from "../ids";
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
@@ -224,4 +225,11 @@ test("the console lists the replicas and opens the one picked", async () => {
   );
   assert.ok(picked.ok, JSON.stringify(picked));
   assert.equal(picked.instance.name, "deplo-web-deplo-web-3");
+});
+
+test("an App being deleted still shows its console page, which only reads", async () => {
+  fakeAgent(1);
+  await db.update(apps).set({ deletingAt: nowIso() }).where(eq(apps.id, APP));
+  const info = await runWithIdentity(asOwner, () => getConsoleInfo(APP));
+  assert.equal(info?.instances.length, 1);
 });
