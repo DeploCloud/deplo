@@ -142,4 +142,26 @@ describe("developer mode builds the server agent", () => {
       capture.restore();
     }
   });
+
+  test("boot, pages and routes share one build, so the file served is the one checksummed", async () => {
+    const out = path.join(process.env.DEPLO_DATA_DIR!, "agent-dev", A);
+    await mkdir(out, { recursive: true });
+    await writeFile(
+      path.join(out, "checksums.json"),
+      JSON.stringify({ amd64: SUM, arm64: SUM }),
+    );
+    // Next loads a module once per registry; a query string gives node a second copy the same way.
+    const copy = "./agent-build.ts?registry=route";
+    const other = (await import(copy)) as typeof import("./agent-build");
+    const capture = captureFetch(github("main"));
+    try {
+      await settled();
+      assert.equal(
+        other.devAgentFile("deplo-agent-linux-amd64"),
+        path.join(out, "deplo-agent-linux-amd64"),
+      );
+    } finally {
+      capture.restore();
+    }
+  });
 });

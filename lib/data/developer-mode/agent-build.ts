@@ -38,14 +38,23 @@ export function devAgentVersion(sha: string): string {
   return `${AGENT_VERSION}-0-g${sha.slice(0, 7)}`;
 }
 
-let devBuildFlag = DEPLO_DEV_BUILD;
-let pending: Promise<void> | null = null;
-let built: { sha: string; release: AgentRelease | null } | null = null;
+type DevAgentState = {
+  devBuild: boolean;
+  pending: Promise<void> | null;
+  built: { sha: string; release: AgentRelease | null } | null;
+};
+// One build per process: boot, pages and routes each load their own copy of this module.
+const STATE = Symbol.for("deplo.developer-mode.agent-build");
+const state = ((globalThis as Record<symbol, unknown>)[STATE] ??= {
+  devBuild: DEPLO_DEV_BUILD,
+  pending: null,
+  built: null,
+}) as DevAgentState;
 
 export function __resetDevAgentForTest(devBuild = DEPLO_DEV_BUILD): void {
-  devBuildFlag = devBuild;
-  pending = null;
-  built = null;
+  state.devBuild = devBuild;
+  state.pending = null;
+  state.built = null;
 }
 
 const agentDir = () => path.join(dataDir(), "agent-dev");
@@ -55,10 +64,10 @@ const agentDir = () => path.join(dataDir(), "agent-dev");
  * Null while it builds; the pin when the branch is not in the agent's repository or developer mode is off.
  */
 export async function fleetAgentRelease(): Promise<AgentRelease | null> {
-  if (!devBuildFlag) return resolveAgentRelease();
+  if (!state.devBuild) return resolveAgentRelease();
   const mode = await developerMode();
   if (!mode.enabled) return resolveAgentRelease();
-  pending ??= buildNewest(mode.branch).catch(async (e: unknown) => {
+  state.pending ??= buildNewest(mode.branch).catch(async (e: unknown) => {
     const why = e instanceof Error ? e.message : String(e);
     console.error(`[deplo] could not build the server agent: ${why}`);
     await recordActivity(
@@ -66,10 +75,10 @@ export async function fleetAgentRelease(): Promise<AgentRelease | null> {
       `Could not build the server agent from ${mode.branch}: ${why}`,
       "Deplo",
     ).catch(() => {});
-    setTimeout(() => (pending = null), RETRY_MS).unref?.();
+    setTimeout(() => (state.pending = null), RETRY_MS).unref?.();
   });
-  if (!built) return null;
-  return built.release ?? resolveAgentRelease();
+  if (!state.built) return null;
+  return state.built.release ?? resolveAgentRelease();
 }
 
 /** The version the fleet should run, as `fleetAgentRelease` decides it; the pin until a build is ready. */
@@ -79,8 +88,8 @@ export async function fleetAgentVersion(): Promise<string> {
 
 /** Where a binary of the agent this Deplo built lives, for the route servers download it from. */
 export function devAgentFile(file: string): string | null {
-  if (!built?.release || !SERVED.test(file)) return null;
-  return path.join(agentDir(), built.sha, file);
+  if (!state.built?.release || !SERVED.test(file)) return null;
+  return path.join(agentDir(), state.built.sha, file);
 }
 
 async function buildNewest(branch: string): Promise<void> {
@@ -93,7 +102,7 @@ async function buildNewest(branch: string): Promise<void> {
   const newest = listed.builds[0];
   // Not in the agent's repository: only the panel follows the branch.
   if (!newest) {
-    built = { sha: "", release: null };
+    state.built = { sha: "", release: null };
     return;
   }
   const base = publicBaseUrl();
@@ -106,7 +115,7 @@ async function buildNewest(branch: string): Promise<void> {
     (await readFile(path.join(out, "checksums.json"), "utf8")
       .then((t) => JSON.parse(t) as Record<Arch, string>)
       .catch(() => null)) ?? (await build(newest.sha, out));
-  built = {
+  state.built = {
     sha: newest.sha,
     release: {
       version: devAgentVersion(newest.sha),
