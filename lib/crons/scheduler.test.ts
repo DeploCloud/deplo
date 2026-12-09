@@ -491,18 +491,36 @@ test("a claim the control plane never launched is skipped, not run late", async 
   agent.started.length = 0;
 
   await reapInFlightRuns(new Date(MINUTE.getTime() + 30_000));
-  assert.equal(agent.started.length, 1);
+  assert.equal(agent.started.length, 0, "a fresh claim is its launcher's");
+  assert.equal((await oneRun("cron_1")).status, "running");
 
-  await db
-    .update(cronRunsTable)
-    .set({ agentJobId: null })
-    .where(eq(cronRunsTable.jobId, "cron_1"));
   await reapInFlightRuns(new Date(MINUTE.getTime() + STALE_CLAIM_MS + 30_000));
 
   const run = await oneRun("cron_1");
   assert.equal(run.status, "skipped");
   assert.match(run.error ?? "", /stopped before this run could start/i);
-  assert.equal(agent.started.length, 1, "no late launch");
+  assert.equal(agent.started.length, 0, "no late launch");
+});
+
+test("a reap between claim and launch does not start the run twice", async () => {
+  const { claimRun } = await import("./runner/fire");
+  const { startAttempt } = await import("./runner/attempt");
+  const { loadSchedulableJob } = await import("./runner/targets");
+  await seedCronJob(db, { id: "cron_1" });
+  const schedulable = await loadSchedulableJob("cron_1");
+  assert.ok(schedulable);
+  const r = await claimRun(
+    schedulable,
+    MINUTE,
+    { trigger: "schedule", actor: "Scheduler" },
+    MINUTE,
+  );
+  assert.ok(r);
+
+  await reapInFlightRuns(new Date(MINUTE.getTime() + 1_000));
+  await startAttempt(await agent.connector(), r, MINUTE);
+
+  assert.equal(agent.started.length, 1);
 });
 
 test("cancelling settles the row even when the agent cannot be reached", async () => {

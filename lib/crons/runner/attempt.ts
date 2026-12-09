@@ -191,7 +191,10 @@ async function reapOne(
   if (!r.run.agentJobId) {
     if (r.run.nextAttemptAt) {
       if (now < new Date(r.run.nextAttemptAt)) return true;
-    } else if (now.getTime() - Date.parse(r.run.startedAt) > STALE_CLAIM_MS) {
+    } else {
+      // A fresh claim is its launcher's to start; launching it here too would run it twice.
+      if (now.getTime() - Date.parse(r.run.startedAt) <= STALE_CLAIM_MS)
+        return true;
       // Claimed but never launched: Deplo stopped mid-fire, and launching it now is the catch-up ADR-0018 rules out.
       await settle(
         r,
