@@ -3,6 +3,7 @@ import {
   BuildMethodChoiceEnum,
   DeploySourceEnum,
   GitProviderKindEnum,
+  GitTriggerEnum,
 } from "../enums";
 import {
   MountPropagationEnum,
@@ -11,11 +12,6 @@ import {
 } from "./app-object";
 import type { GitRepo } from "@/lib/types/build";
 import { EnvVarTypeEnum } from "../env";
-
-const GitTriggerEnum = builder.enumType("GitTrigger", {
-  description: "Deploy on a push to the branch, or on a new tag.",
-  values: ["push", "tag"] as const,
-});
 
 const GitRepoInput = builder.inputType("GitRepoInput", {
   fields: (t) => ({

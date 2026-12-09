@@ -1,7 +1,12 @@
 import { builder } from "../../builder";
 import { ResourceLimitsRef } from "../resource-limits";
 import { HealthCheckRef } from "../health-check";
-import { DeploySourceEnum, AppStatusEnum } from "../enums";
+import {
+  DeploySourceEnum,
+  AppStatusEnum,
+  GitProviderKindEnum,
+  GitTriggerEnum,
+} from "../enums";
 import { DeploymentRef } from "./deployment-object";
 import { getAppById } from "@/lib/data/apps/listing";
 import { summarizeOne, type AppSummary } from "@/lib/data/apps/summary";
@@ -10,6 +15,7 @@ import { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
 import { MOUNT_PROPAGATIONS } from "@/lib/types/container";
 import type { PublishedPort, VolumeMount } from "@/lib/types/container";
+import type { GitRepo } from "@/lib/types/build";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { userError } from "../../../i18n/user-error";
 
@@ -35,6 +41,41 @@ export const VolumeKindEnum = builder.enumType("VolumeKind", {
     'File in the app\'s own files directory, "host" a Bind to a folder that ' +
     "already exists on the server.",
   values: ["named", "app", "host"] as const,
+});
+
+const GitRepoRef = builder.objectRef<GitRepo>("GitRepo").implement({
+  description:
+    "The repository an app deploys from, as updateAppSource takes it back in GitRepoInput.",
+  fields: (t) => ({
+    provider: t.field({
+      type: GitProviderKindEnum,
+      resolve: (r) => r.provider,
+    }),
+    url: t.exposeString("url"),
+    repo: t.exposeString("repo"),
+    branch: t.exposeString("branch"),
+    installationId: t.id({
+      nullable: true,
+      resolve: (r) => r.installationId ?? null,
+    }),
+    connectionId: t.id({
+      nullable: true,
+      resolve: (r) => r.connectionId ?? null,
+    }),
+    triggerType: t.field({
+      type: GitTriggerEnum,
+      nullable: true,
+      resolve: (r) => r.triggerType ?? null,
+    }),
+    watchPaths: t.stringList({
+      nullable: true,
+      resolve: (r) => r.watchPaths ?? [],
+    }),
+    submodules: t.boolean({
+      nullable: true,
+      resolve: (r) => r.submodules ?? false,
+    }),
+  }),
 });
 
 const VolumeRef = builder.objectRef<VolumeMount>("Volume").implement({
@@ -136,6 +177,12 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
     }),
     source: t.field({ type: DeploySourceEnum, resolve: (p) => p.source }),
     dockerImage: t.exposeString("dockerImage", { nullable: true }),
+    repo: t.field({
+      type: GitRepoRef,
+      nullable: true,
+      description: "Where a git app is cloned from; null for any other source.",
+      resolve: (p) => p.repo ?? null,
+    }),
     compose: t.string({
       nullable: true,
       description:

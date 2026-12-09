@@ -1,7 +1,6 @@
 import * as z from "zod";
 import { appId, tool, type McpToolDef } from "./tool-def";
 import { APP_FIELDS } from "./apps-read";
-import type { App } from "../../types/app";
 
 const SOURCE = z.enum(["GIT", "GITHUB", "DOCKER_IMAGE", "COMPOSE"]);
 
@@ -36,6 +35,41 @@ export const UPDATE_SOURCE = /* GraphQL */ `
   }
 `;
 
+export const CURRENT_SOURCE = /* GraphQL */ `
+  query McpAppSource($q: String) {
+    apps(q: $q) {
+      id
+      dockerImage
+      repo {
+        provider
+        url
+        repo
+        branch
+        installationId
+        connectionId
+        triggerType
+        watchPaths
+        submodules
+      }
+    }
+  }
+`;
+
+type CurrentSource = {
+  dockerImage?: string | null;
+  repo?: {
+    provider: string;
+    url: string;
+    repo: string;
+    branch: string;
+    installationId?: string | null;
+    connectionId?: string | null;
+    triggerType?: string | null;
+    watchPaths?: string[] | null;
+    submodules?: boolean | null;
+  } | null;
+};
+
 // On GitHub owner/name is enough: the clone URL follows from it.
 function repoUrlOf(a: {
   source: z.infer<typeof SOURCE>;
@@ -50,7 +84,7 @@ function repoUrlOf(a: {
 // Omitted fields keep the app's current value: updateAppSource rewrites the whole repo row.
 export function updateSourceVariables(
   a: z.infer<typeof UPDATE_SOURCE_INPUT>,
-  current: Pick<App, "repo" | "dockerImage"> | null,
+  current: CurrentSource | null,
 ) {
   const git = a.source === "GIT" || a.source === "GITHUB";
   const was = current?.repo ?? null;
@@ -205,13 +239,16 @@ export const APPS_CONFIG: McpToolDef[] = [
     idempotent: true,
     input: UPDATE_SOURCE_INPUT,
     query: "",
-    documents: [UPDATE_SOURCE],
+    documents: [CURRENT_SOURCE, UPDATE_SOURCE],
     run: async (a, ctx) => {
-      const { getAppById } = await import("../../data/apps/listing");
       const { runGraphql } = await import("../execute");
+      const read = await runGraphql(CURRENT_SOURCE, { q: a.appId }, ctx);
+      if (read.error) throw new Error(read.error);
+      const apps = (read.data as { apps?: (CurrentSource & { id: string })[] })
+        ?.apps;
       const { data, error } = await runGraphql(
         UPDATE_SOURCE,
-        updateSourceVariables(a, await getAppById(a.appId)),
+        updateSourceVariables(a, apps?.find((x) => x.id === a.appId) ?? null),
         ctx,
       );
       if (error) throw new Error(error);

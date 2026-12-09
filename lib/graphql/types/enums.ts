@@ -131,6 +131,11 @@ export const GitProviderKindEnum = builder.enumType("GitProviderKind", {
   values: ["github", "gitlab", "bitbucket", "gitea", "git"] as const,
 });
 
+export const GitTriggerEnum = builder.enumType("GitTrigger", {
+  description: "Deploy on a push to the branch, or on a new tag.",
+  values: ["push", "tag"] as const,
+});
+
 export const BuildMethodChoiceEnum = builder.enumType("BuildMethodChoice", {
   description:
     "auto picks on every deploy: the Dockerfile, else the compose file, else Railpack.",

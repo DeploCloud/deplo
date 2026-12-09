@@ -302,6 +302,9 @@ type App {
   """
   replicas: Int
 
+  """Where a git app is cloned from; null for any other source."""
+  repo: GitRepo
+
   """
   Per-app resource caps applied at deploy time, or null when the app has no limits set.
   """
@@ -3217,6 +3220,21 @@ enum GitProviderKind {
   gitlab
 }
 
+"""
+The repository an app deploys from, as updateAppSource takes it back in GitRepoInput.
+"""
+type GitRepo {
+  branch: String
+  connectionId: ID
+  installationId: ID
+  provider: GitProviderKind
+  repo: String
+  submodules: Boolean
+  triggerType: GitTrigger
+  url: String
+  watchPaths: [String!]
+}
+
 input GitRepoInput {
   branch: String!
 
@@ -3947,7 +3965,7 @@ type MigrationRun {
   startedAt: String
 
   """
-  running | done | failed. A run left open by a closed tab is failed as `Interrupted` by the next one.
+  Where the run is: queued, running, then done, failed or stopped; reverted once undone, partly_reverted when the undo left something behind. A run left open by a closed tab is failed as `Interrupted` by the next one.
   """
   status: MigrationRunStatus
   stepLabel: String
@@ -3995,7 +4013,11 @@ enum MigrationRunPhase {
 enum MigrationRunStatus {
   done
   failed
+  partly_reverted
+  queued
+  reverted
   running
+  stopped
 }
 
 input MigrationRunTargetInput {
