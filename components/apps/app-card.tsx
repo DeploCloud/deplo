@@ -71,6 +71,15 @@ const DROPDOWN_KIT: MenuKit = {
   Separator: DropdownMenuSeparator,
 };
 
+function cardStatus(project: AppSummary, liveState?: OverviewAppStateView) {
+  return {
+    status: liveState?.status ?? project.status,
+    neverDeployed:
+      liveState?.neverDeployed ??
+      (project.status === "idle" && project.latestDeployment == null),
+  };
+}
+
 function LiveCardStatusDot({
   project,
   liveState,
@@ -79,10 +88,7 @@ function LiveCardStatusDot({
   liveState?: OverviewAppStateView;
 }) {
   const t = useTranslations("shared.status");
-  const status = liveState?.status ?? project.status;
-  const neverDeployed =
-    liveState?.neverDeployed ??
-    (project.status === "idle" && project.latestDeployment == null);
+  const { status, neverDeployed } = cardStatus(project, liveState);
   const statusLabel = neverDeployed
     ? t("notDeployed")
     : status === "idle"
@@ -147,13 +153,11 @@ export function AppCard({
   const f = useFormats();
   const nonGit = project.repo ? null : describeAppSource(project, sourceWords);
 
-  const stopped = project.status === "idle";
+  const { status, neverDeployed } = cardStatus(project, liveState);
+  const stopped = status === "idle";
   const transition =
-    project.status === "starting" || project.status === "stopping"
-      ? project.status
-      : null;
-  const neverDeployed = stopped && !dep;
-  const restoring = project.status === "restoring";
+    status === "starting" || status === "stopping" ? status : null;
+  const restoring = status === "restoring";
 
   const href = `/apps/${project.slug}`;
 
