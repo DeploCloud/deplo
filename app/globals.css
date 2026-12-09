@@ -364,6 +364,8 @@ html body[data-scroll-locked] {
        that has no other way to fit; `truncate` and `whitespace-pre` still win
        where they are set. */
     overflow-wrap: break-word;
+    /* No word left alone on a last line, in any of the six languages. */
+    text-wrap: pretty;
   }
   /* The document is what scrolls, so a page tall enough to need a bar was 8px
      narrower than one that is not - and every sidebar link jumped sideways on

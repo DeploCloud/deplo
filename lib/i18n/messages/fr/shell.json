@@ -41,6 +41,12 @@
       "backToStorage": "Retour au stockage",
       "backToDatabase": "Retour à la base de données"
     },
+    "tab": {
+      "overview": "Aperçu",
+      "deployments": "Deploys",
+      "storage": "Stockage",
+      "more": "Plus"
+    },
     "tip": {
       "overview": "Vue d'ensemble des Projects, dossiers et Apps",
       "deployments": "Tous les deploys de toutes les Apps",

@@ -268,7 +268,7 @@ export function RoleEditor({
                   <Fingerprint className="size-4 text-muted-foreground" />
                   {t("requireTwoFactor")}
                 </p>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">
+                <p className="mt-1 text-xs leading-snug text-balance text-muted-foreground">
                   {t("roles.editor.twoFactorHint")}
                 </p>
               </div>

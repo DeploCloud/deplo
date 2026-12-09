@@ -120,7 +120,7 @@ export function MobileTabBar({
           <>
             <tab.icon className="size-[22px]" />
             <span className="max-w-full truncate">
-              {t(`nav.label.${tab.label}`)}
+              {t(`nav.tab.${tab.label}`)}
             </span>
           </>
         );

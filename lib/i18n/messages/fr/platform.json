@@ -326,7 +326,7 @@
     "runsOn": "Tourne sur",
     "agent": "Agent du serveur",
     "unknown": "inconnu",
-    "notAdded": "Pas ajoutée comme serveur"
+    "notAdded": "Serveur non ajouté"
   },
   "owner": {
     "title": "Propriétaire de l'instance",

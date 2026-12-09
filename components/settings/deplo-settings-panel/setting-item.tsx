@@ -63,7 +63,9 @@ export function SettingItem({
             <ChangedDot show={changed} />
           </div>
           {description && (
-            <div className="text-sm text-muted-foreground">{description}</div>
+            <div className="text-sm text-balance text-muted-foreground">
+              {description}
+            </div>
           )}
         </div>
         {control && (

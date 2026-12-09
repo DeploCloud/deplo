@@ -326,7 +326,7 @@
     "runsOn": "Läuft auf",
     "agent": "Server-Agent",
     "unknown": "unbekannt",
-    "notAdded": "Nicht als Server hinzugefügt"
+    "notAdded": "Server nicht hinzugefügt"
   },
   "owner": {
     "title": "Inhaber der Instanz",

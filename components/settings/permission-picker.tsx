@@ -259,7 +259,7 @@ export function PermissionPicker({
                               </SimpleTooltip>
                             )}
                           </span>
-                          <span className="block text-xs leading-snug text-muted-foreground">
+                          <span className="block text-xs leading-snug text-balance text-muted-foreground">
                             {t(`caps.${cap}.description`)}
                           </span>
                         </span>

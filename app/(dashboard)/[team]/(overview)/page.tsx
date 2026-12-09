@@ -472,7 +472,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                         {isAdmin && (
                           <Link
                             href="/settings/deplo?tab=migrations"
-                            className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                            className="text-sm text-balance text-muted-foreground underline underline-offset-2 hover:text-foreground"
                           >
                             {t("migrate")}
                           </Link>

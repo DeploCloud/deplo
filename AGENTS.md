@@ -623,8 +623,9 @@ no URL prefix; copy lives in `lib/i18n/messages/<locale>/<area>.json`, and Engli
 - **App, Environment, Project and deploy stay English** in every language, and a message names the
   product `{brand}`, never "Deplo" (white-label renames it).
 - **A new server error a person reads is `userError("key", params)`**: English for API tokens and
-  MCP, the session's language in the panel. Plurals are ICU; dates and numbers go through next-intl,
-  never a hard-coded `en-US`.
+  MCP, the session's language in the panel. Plurals are ICU; dates, numbers and sizes go through
+  `useFormats()` (`lib/i18n/format.ts`), never a hard-coded `en-US`. Client code outside React
+  (an upload, a fetch fallback) reads `clientText()`.
 - **New classes are logical** (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`).
   `tests/logical-classes.test.ts` and `tests/copy-in-messages.test.ts` are ratchets: they only go down.
 - Every language is offered in every picker; `lib/i18n/catalog.test.ts` holds each one at 100% of

@@ -326,7 +326,7 @@
     "runsOn": "Roda em",
     "agent": "Agente do servidor",
     "unknown": "desconhecido",
-    "notAdded": "Não adicionada como servidor"
+    "notAdded": "Servidor não adicionado"
   },
   "owner": {
     "title": "Dono da instância",

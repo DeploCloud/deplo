@@ -139,7 +139,7 @@ function SourceTile({
           {t(`${tab.key}.label`)}
           {tab.id === "git" && <BetaChip />}
         </span>
-        <span className="mt-1 line-clamp-2 min-h-[2lh] text-xs leading-snug text-muted-foreground">
+        <span className="mt-1 line-clamp-2 min-h-[2lh] text-xs leading-snug text-balance text-muted-foreground">
           {t(`${tab.key}.blurb`)}
         </span>
       </span>

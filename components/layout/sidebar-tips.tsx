@@ -169,7 +169,9 @@ function TipCard({
         <Icon className={cn("size-4 shrink-0", style.icon)} />
         <span className="text-sm font-medium">{title}</span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+      <p className="mt-1 text-xs text-balance text-muted-foreground">
+        {description}
+      </p>
       {cta && (
         <Button
           variant={onDismiss ? "secondary" : "default"}

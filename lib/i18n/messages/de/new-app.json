@@ -65,7 +65,7 @@
     },
     "compose": {
       "label": "Compose",
-      "blurb": "Einen docker-compose-Stack so starten, wie er geschrieben ist."
+      "blurb": "Einen docker-compose-Stack unverändert starten."
     },
     "upload": {
       "label": "Hochladen",

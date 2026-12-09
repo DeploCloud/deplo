@@ -326,7 +326,7 @@
     "runsOn": "Corre en",
     "agent": "Agente del servidor",
     "unknown": "desconocido",
-    "notAdded": "No añadido como servidor"
+    "notAdded": "Servidor no añadido"
   },
   "owner": {
     "title": "Propietario de la instancia",

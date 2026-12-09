@@ -65,7 +65,7 @@
     },
     "compose": {
       "label": "Compose",
-      "blurb": "Suba um stack docker-compose do jeito que está escrito."
+      "blurb": "Suba um stack docker-compose como está."
     },
     "upload": {
       "label": "Enviar arquivo",

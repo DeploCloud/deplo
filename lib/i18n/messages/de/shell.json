@@ -41,6 +41,12 @@
       "backToStorage": "Zurück zum Speicher",
       "backToDatabase": "Zurück zur Datenbank"
     },
+    "tab": {
+      "overview": "Übersicht",
+      "deployments": "Deployments",
+      "storage": "Speicher",
+      "more": "Mehr"
+    },
     "tip": {
       "overview": "Projects, Ordner & Apps im Überblick",
       "deployments": "Alle Deployments aller Apps",

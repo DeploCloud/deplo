@@ -59,7 +59,7 @@ export function TeamSecurityCard({
           className="flex items-start justify-between gap-4 rounded-xl border border-border p-3"
         >
           <div className="space-y-1">
-            <p className="flex items-center gap-2 text-sm font-medium">
+            <p className="flex items-center gap-2 text-sm font-medium text-balance">
               {t("requireTwoFactor")}
               <ChangedDot show={draft.dirty} />
             </p>

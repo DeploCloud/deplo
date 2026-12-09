@@ -4,8 +4,10 @@ import type { NavItem } from "./nav-item";
 
 export type MobileTabId = "home" | "deployments" | "storage" | "more";
 
-export interface MobileTab extends Pick<NavItem, "label" | "icon"> {
+export interface MobileTab extends Pick<NavItem, "icon"> {
   id: MobileTabId;
+  // A short shell.nav.tab key: a bottom-bar slot is narrower than a sidebar row.
+  label: "overview" | "deployments" | "storage" | "more";
   // No href: the More tab opens a panel instead of a page.
   href?: string;
 }
