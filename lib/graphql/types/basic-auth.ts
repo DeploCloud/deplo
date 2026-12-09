@@ -88,12 +88,11 @@ builder.mutationFields((t) => ({
   }),
   revealBasicAuthPassword: t.field({
     type: "String",
-    authScopes: { capability: "manage_basic_auth" },
+    authScopes: { capability: "reveal_secrets" },
     description:
-      "Reveal one credential's password. A basic-auth login is handed to a " +
-      "person, so whoever may change it may also read it back, otherwise the " +
-      "only answer to “what is the password?” is to reset it and lock everyone " +
-      "out. A mutation, not a query, so it is never cached or prefetched.",
+      "Reveal one credential's password. Needs reveal_secrets on top of " +
+      "manage_basic_auth, like every other read-back of a stored secret. A " +
+      "mutation, not a query, so it is never cached or prefetched.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => revealBasicAuthPassword(id),
   }),

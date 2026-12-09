@@ -1,7 +1,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -13,6 +13,7 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { appBasicAuthUsers } from "../db/schema/control-plane/domains";
+import { membershipCapabilities } from "../db/schema/control-plane/access-control";
 import {
   addBasicAuthUser,
   listBasicAuthUsers,
@@ -300,6 +301,28 @@ test("the reveal refuses another team, and a member without manage_domains", asy
     /manage_domains|permission|capability/i,
     "reading a password back is gated exactly like changing it",
   );
+});
+
+test("managing the logins is not enough to read one back", async () => {
+  const u = await as(OWNER_A, TEAM_A, () =>
+    addBasicAuthUser(APP_A, "alice", "Hunter2!x"),
+  );
+  await db
+    .delete(membershipCapabilities)
+    .where(
+      and(
+        eq(membershipCapabilities.membershipId, `mem_${MATE_A}`),
+        eq(membershipCapabilities.capability, "reveal_secrets"),
+      ),
+    );
+  await as(MATE_A, TEAM_A, async () => {
+    await updateBasicAuthUserPassword(u.id, "Hunter3!x");
+    await assert.rejects(
+      () => revealBasicAuthPassword(u.id),
+      /permission/i,
+      "a read-back of a stored secret needs reveal_secrets",
+    );
+  });
 });
 
 test("a password that cannot be decrypted fails the reveal (never returns empty)", async () => {

@@ -99,6 +99,7 @@ export async function revealBasicAuthPassword(id: string): Promise<string> {
   if (!row) throw userError("apps.basicAuth.notFound");
   try {
     await requireAppCapability(row.appId, "manage_basic_auth");
+    await requireAppCapability(row.appId, "reveal_secrets");
   } catch (e) {
     if ((e as Error).message === "App not found")
       throw userError("apps.basicAuth.notFound");
