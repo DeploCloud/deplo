@@ -52,7 +52,11 @@ import type { BuildConfig, GitRepo } from "../../types/build";
 import type { EnvTarget, EnvVar } from "../../types/env";
 import { startDeployment } from "../../deploy/build/deploy-start";
 import { autoReadEnvExample } from "../env-example";
-import { ensureAutoDomain, ensureExtraDomain } from "../domains/auto-domains";
+import {
+  claimPreferredAutoDomain,
+  ensureAutoDomain,
+  ensureExtraDomain,
+} from "../domains/auto-domains";
 import { isHostnameClaim } from "../domains/hostname-claim";
 import { isRoutableService } from "../domains/route-config";
 import {
@@ -453,6 +457,14 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
         updatedAt: now,
       } satisfies EnvVar;
     });
+
+  // Refused before the App exists: after, a refused address would leave it saved without one.
+  if (!input.noAutoDomain)
+    await claimPreferredAutoDomain(
+      membership.teamId,
+      input.autoDomain,
+      input.autoDomainPath,
+    );
 
   await withNetworkLock(
     { teamId: membership.teamId, environmentId: placement.environmentId },

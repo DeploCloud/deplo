@@ -43,6 +43,22 @@ const bornCertProvider = (name: string, asked?: CertProvider): CertProvider =>
     entrypoint: "websecure",
   }).certProvider;
 
+/** The preferred host an App's address takes, or null when it falls back to a generated one; refused if not the team's to take. */
+export async function claimPreferredAutoDomain(
+  teamId: string,
+  raw: string | null | undefined,
+  rawPath: string | null | undefined,
+): Promise<string | null> {
+  const preferred = normalizePreferredHost(raw);
+  if (!preferred) return null;
+  if (wildcardEmbeddedIp(preferred) == null && !DOMAIN_RE.test(preferred))
+    return null;
+  if (await domainNameExists(preferred, normalizePath(rawPath))) return null;
+  // A preferred host gets what a typed one gets: not the panel's address, not a name another team routes.
+  await assertHostnameClaimable(preferred, teamId);
+  return preferred;
+}
+
 export async function ensureAutoDomain(
   appId: string,
   opts: {
@@ -80,16 +96,15 @@ export async function ensureAutoDomain(
   }
 
   const teamId = await appTeamId(appId);
-  const preferred = normalizePreferredHost(opts.preferred) || undefined;
-  const preferredOk =
-    !!preferred &&
-    (wildcardEmbeddedIp(preferred) != null || DOMAIN_RE.test(preferred));
+  const preferred = await claimPreferredAutoDomain(
+    teamId,
+    opts.preferred,
+    opts.preferredPath,
+  );
   const preferredPath = normalizePath(opts.preferredPath);
   let name: string;
-  if (preferredOk && !(await domainNameExists(preferred!, preferredPath))) {
-    // A preferred host gets what a typed one gets: not the panel's address, not a name another team routes.
-    await assertHostnameClaimable(preferred!, teamId);
-    name = preferred!;
+  if (preferred) {
+    name = preferred;
   } else if (opts.ip) {
     name = await uniqueAutoDomainName(opts.slug, opts.ip);
   } else {

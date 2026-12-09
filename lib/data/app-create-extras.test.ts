@@ -12,6 +12,7 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import {
   envVars as envVarsTable,
@@ -322,6 +323,33 @@ test("an extra cannot take a hostname another team already serves", async () => 
   const extra = rows.find((r) => !r.primary);
   assert.ok(extra, "the extra was dropped");
   assert.notEqual(extra.name, "shared.example.com");
+});
+
+test("an address another team holds is refused before the App is saved", async () => {
+  const theirs = await runWithIdentity(
+    { userId: "user_2", teamId: TEAM_B },
+    () =>
+      createApp({
+        name: "theirs",
+        source: "compose",
+        repo: null,
+        compose: COMPOSE,
+        deploy: false,
+      }),
+  );
+  await db
+    .update(appsTable)
+    .set({ previewBaseDomain: "pr.example.com" })
+    .where(eq(appsTable.id, theirs.id));
+  await assert.rejects(
+    asUser1(() => newApp({ autoDomain: "shop.pr.example.com" })),
+    /shop\.pr\.example\.com/,
+  );
+  const mine = await db
+    .select({ id: appsTable.id })
+    .from(appsTable)
+    .where(eq(appsTable.teamId, TEAM_A));
+  assert.deepEqual(mine, [], "no App is left behind without its address");
 });
 
 test("a member who may not manage domains still gets the generated hosts", async () => {
