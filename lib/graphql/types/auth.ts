@@ -24,17 +24,20 @@ import {
   getRegistrationLinkInfo,
   getRegistrationLinkAssignments,
 } from "@/lib/data/members/registration-redeem";
+import { normalizeUsername, USERNAME_MAX, USERNAME_MIN } from "@/lib/username";
+import { assertValidUsername } from "@/lib/auth/credential-rules";
 import {
-  normalizeUsername,
-  USERNAME_MAX,
-  USERNAME_MIN,
-  validateUsername,
-} from "@/lib/username";
+  userError,
+  type ErrorKey,
+  type UserError,
+} from "@/lib/i18n/user-error";
+import { safeMessage } from "../mask-error";
 import { MAX_AVATAR_STRING_LEN } from "@/lib/apps/avatar-shared";
 import {
   clearLoginLimits,
   loginAccountLimits,
   rateLimit,
+  tooManyAttempts,
 } from "@/lib/security";
 import { clientAddressKey } from "@/lib/http/client-address";
 import { noteFailedLogin } from "@/lib/notify/security";
@@ -86,7 +89,7 @@ async function pendingLoginEmail(): Promise<string | null> {
 // Every bucket counts on every attempt - an `||` chain short-circuited and left one uncounted.
 async function checkLimits(
   checks: { key: string; limit: number; windowMs: number }[],
-): Promise<string | null> {
+): Promise<UserError | null> {
   const results = await Promise.all(
     checks.map((c) =>
       rateLimit(c.key, { limit: c.limit, windowMs: c.windowMs }),
@@ -97,8 +100,20 @@ async function checkLimits(
     0,
   );
   if (worst <= 0) return null;
-  const wait = worst > 120 ? `${Math.ceil(worst / 60)} minutes` : `${worst}s`;
-  return `Too many attempts. Try again in ${wait}.`;
+  return worst > 120
+    ? userError("auth.tooManyAttempts.minutes", {
+        minutes: Math.ceil(worst / 60),
+      })
+    : tooManyAttempts(worst);
+}
+
+// A schema message is an error key; zod's own (a length cap) stays as zod wrote it.
+const key = (k: ErrorKey) => k;
+function invalidInput(error: z.ZodError, fallback = "Invalid input"): Error {
+  const message = error.issues[0]?.message ?? fallback;
+  return /^[a-z]+(\.\w+)+$/i.test(message)
+    ? userError(message as ErrorKey)
+    : new Error(message);
 }
 
 const AuthPayloadRef = builder
@@ -122,23 +137,20 @@ const AuthPayloadRef = builder
   });
 
 const loginSchema = z.object({
-  email: z.string().trim().min(1, "Enter your email or username"),
-  password: z.string().min(1, "Password is required"),
+  email: z.string().trim().min(1, key("auth.signIn.identifierRequired")),
+  password: z.string().min(1, key("auth.signIn.passwordRequired")),
 });
 
 const setupSchema = z.object({
   username: z
     .string()
-    .min(USERNAME_MIN, "Username is too short")
+    .min(USERNAME_MIN, key("auth.setup.usernameTooShort"))
     .max(USERNAME_MAX)
     .nullish(),
-  teamName: z.string().min(1, "Team name is required").max(80),
-  name: z.string().trim().min(1, "Your name is required").max(80),
-  email: z.string().email("Enter a valid email"),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(200),
+  teamName: z.string().min(1, key("teams.nameRequired")).max(80),
+  name: z.string().trim().min(1, key("auth.setup.yourNameRequired")).max(80),
+  email: z.string().email(key("auth.setup.emailInvalid")),
+  password: z.string().min(8, key("auth.setup.passwordTooShort")).max(200),
   image: z.string().max(MAX_AVATAR_STRING_LEN).nullish(),
   teamImage: z.string().max(MAX_AVATAR_STRING_LEN).nullish(),
   key: z.string().max(200).nullish(),
@@ -149,7 +161,7 @@ const finishSetupSchema = setupSchema.omit({ email: true, key: true });
 const registerSchema = z.object({
   token: z.string().min(8).max(200),
   username: z.string().min(USERNAME_MIN).max(USERNAME_MAX),
-  name: z.string().trim().min(1, "Name is required").max(80),
+  name: z.string().trim().min(1, key("account.nameRequired")).max(80),
   email: z.string().email(),
   password: z.string().min(8).max(200),
   teamName: z.string().min(1).max(80).nullish(),
@@ -167,15 +179,14 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_r, args) => {
       const parsed = loginSchema.safeParse(args);
-      if (!parsed.success)
-        throw new Error(parsed.error.issues[0]?.message ?? "Invalid input");
+      if (!parsed.success) throw invalidInput(parsed.error);
       const email = await emailForIdentifier(parsed.data.email);
       // Per-account AND per-client, never one global counter: that one locks every user out.
       const limited = await checkLimits([
         ...loginAccountLimits(email),
         { key: await clientKey("login"), limit: 30, windowMs: 60_000 },
       ]);
-      if (limited) throw new Error(limited);
+      if (limited) throw limited;
       const res = await login(email, parsed.data.password);
       // The password was right: the guessing it counted is over.
       if (res.ok || res.requiresTwoFactor) await clearLoginLimits(email);
@@ -183,7 +194,7 @@ builder.mutationFields((t) => ({
         return { viewer: null, requiresTwoFactor: true };
       if (!res.ok) {
         void noteFailedLogin(email);
-        throw new Error(res.error ?? "Invalid email or password");
+        throw res.error ?? userError("auth.signIn.invalidCredentials");
       }
       return { viewer: await getCurrentUser() };
     },
@@ -198,7 +209,7 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_r, args) => {
       const code = args.code.trim();
-      if (!code) throw new Error("Enter the code from your authenticator app");
+      if (!code) throw userError("auth.signIn.codeRequired");
       const who = await pendingLoginEmail();
       const limited = await checkLimits([
         { key: await clientKey("2fa"), limit: 5, windowMs: 15 * 60_000 },
@@ -213,14 +224,14 @@ builder.mutationFields((t) => ({
             ]
           : []),
       ]);
-      if (limited) throw new Error(limited);
+      if (limited) throw limited;
       const res = await verifyTwoFactorCode(
         code,
         args.recoveryCode ? "backup" : "totp",
       );
       if (!res.ok) {
         if (who) void noteFailedLogin(who);
-        throw new Error(res.error ?? "That code is not valid");
+        throw res.error;
       }
       return { viewer: await getCurrentUser() };
     },
@@ -233,7 +244,7 @@ builder.mutationFields((t) => ({
       const limited = await checkLimits([
         { key: await clientKey("passkey"), limit: 20, windowMs: 60_000 },
       ]);
-      if (limited) throw new Error(limited);
+      if (limited) throw limited;
       return passkeyChallenge();
     },
   }),
@@ -250,9 +261,9 @@ builder.mutationFields((t) => ({
           windowMs: 15 * 60_000,
         },
       ]);
-      if (limited) throw new Error(limited);
+      if (limited) throw limited;
       const res = await verifyPasskeyLogin(response);
-      if (!res.ok) throw new Error(res.error ?? "That passkey did not work");
+      if (!res.ok) throw res.error ?? userError("auth.signIn.passkeyFailed");
       return { viewer: await getCurrentUser() };
     },
   }),
@@ -271,15 +282,14 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_r, args) => {
       const parsed = setupSchema.safeParse(args);
-      if (!parsed.success)
-        throw new Error(parsed.error.issues[0]?.message ?? "Invalid input");
+      if (!parsed.success) throw invalidInput(parsed.error);
       const limited = await checkLimits([
         { key: "setup:global", limit: 10, windowMs: 60_000 },
       ]);
-      if (limited) throw new Error(limited);
+      if (limited) throw limited;
       const res = await completeSetup(parsed.data);
       if (!res.ok)
-        throw new GraphQLError(res.error ?? "Setup failed", {
+        throw new GraphQLError(safeMessage(res.error), {
           extensions: res.field ? { field: res.field } : undefined,
         });
       return { viewer: await getCurrentUser() };
@@ -300,15 +310,14 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_r, args) => {
       const parsed = finishSetupSchema.safeParse(args);
-      if (!parsed.success)
-        throw new Error(parsed.error.issues[0]?.message ?? "Invalid input");
+      if (!parsed.success) throw invalidInput(parsed.error);
       const limited = await checkLimits([
         { key: "setup:global", limit: 10, windowMs: 60_000 },
       ]);
-      if (limited) throw new Error(limited);
+      if (limited) throw limited;
       const res = await finishSetup(parsed.data);
       if (!res.ok)
-        throw new GraphQLError(res.error ?? "Setup failed", {
+        throw new GraphQLError(safeMessage(res.error), {
           extensions: res.field ? { field: res.field } : undefined,
         });
       return { viewer: await getCurrentUser() };
@@ -330,8 +339,7 @@ builder.mutationFields((t) => ({
     },
     resolve: async (_r, args) => {
       const parsed = registerSchema.safeParse(args);
-      if (!parsed.success)
-        throw new Error(parsed.error.issues[0]?.message ?? "Invalid");
+      if (!parsed.success) throw invalidInput(parsed.error, "Invalid");
       const limited = await checkLimits([
         {
           key: await clientKey("register:ip"),
@@ -344,16 +352,14 @@ builder.mutationFields((t) => ({
           windowMs: 60_000,
         },
       ]);
-      if (limited) throw new Error("Too many attempts. Try again shortly.");
+      if (limited) throw userError("auth.tooManyAttempts.shortly");
 
       const username = normalizeUsername(parsed.data.username);
-      const usernameError = validateUsername(username);
-      if (usernameError) throw new Error(usernameError);
+      assertValidUsername(username);
 
       // Team handling follows the link's stored mode, never anything the client sent.
       const info = await getRegistrationLinkInfo(parsed.data.token);
-      if (!info.valid)
-        throw new Error("This registration link is no longer valid");
+      if (!info.valid) throw userError("auth.register.linkInvalid");
       const guard = (tx: Parameters<typeof consumeRegistrationLink>[0]) =>
         consumeRegistrationLink(tx, parsed.data.token, username);
 
@@ -376,7 +382,7 @@ builder.mutationFields((t) => ({
         activeTeamId = res.activeTeamId;
       } else {
         const teamName = parsed.data.teamName?.trim();
-        if (!teamName) throw new Error("A team name is required");
+        if (!teamName) throw userError("auth.register.teamNameRequired");
         const res = await createAccountWithTeam(
           {
             username,

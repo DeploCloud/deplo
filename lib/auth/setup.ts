@@ -7,8 +7,8 @@ import {
   users as usersTable,
 } from "../db/schema/control-plane/identity";
 import { constantTimeEquals, deriveKey } from "../crypto";
-import { assertPasswordPolicy, PasswordError } from "../password-policy";
 import { assertPasswordNotPwned } from "../pwned-password";
+import { userError } from "../i18n/user-error";
 import { monogramColor } from "../avatar-colors";
 import { publicBaseUrl, PUBLIC_URL_PLACEHOLDER } from "../public-url";
 import type { User } from "../types/identity";
@@ -18,6 +18,7 @@ import {
   cleanOwnerFields,
   createAccountWithTeam,
 } from "./create-account";
+import { assertPasswordPolicy, PasswordError } from "./credential-rules";
 import { assertUser } from "./current-user";
 import { setUserPassword } from "./password-credential";
 import { revokeAllSessions } from "./session-records";
@@ -53,6 +54,16 @@ export async function logSetupLink(): Promise<void> {
   );
 }
 
+export type SetupResult = { ok: boolean; error?: Error; field?: "password" };
+
+function setupRefusal(e: unknown): SetupResult {
+  return {
+    ok: false,
+    error: e instanceof Error ? e : new Error("Setup failed"),
+    ...(e instanceof PasswordError ? { field: "password" as const } : {}),
+  };
+}
+
 export async function completeSetup(input: {
   username?: string | null;
   teamName: string;
@@ -62,14 +73,13 @@ export async function completeSetup(input: {
   image?: string | null;
   teamImage?: string | null;
   key?: string | null;
-}): Promise<{ ok: boolean; error?: string; field?: "password" }> {
+}): Promise<SetupResult> {
   if (checkSetupKey(input.key) !== "ok")
-    return { ok: false, error: "That setup link is not valid." };
+    return { ok: false, error: userError("auth.setup.linkInvalid") };
 
   const existing = (await getDb().select({ n: count() }).from(usersTable))[0]!
     .n;
-  if (existing > 0)
-    return { ok: false, error: "Setup has already been completed" };
+  if (existing > 0) return { ok: false, error: userError("auth.setup.done") };
 
   let user: User;
   let team: Team;
@@ -87,11 +97,7 @@ export async function completeSetup(input: {
       { isInstanceAdmin: true, isInstanceOwner: true },
     ));
   } catch (e) {
-    return {
-      ok: false,
-      error: e instanceof Error ? e.message : "Setup failed",
-      ...(e instanceof PasswordError ? { field: "password" as const } : {}),
-    };
+    return setupRefusal(e);
   }
 
   await startSessionFor(user.email, input.password, team.id);
@@ -106,7 +112,7 @@ export async function finishSetup(input: {
   image?: string | null;
   teamName: string;
   teamImage?: string | null;
-}): Promise<{ ok: boolean; error?: string; field?: "password" }> {
+}): Promise<SetupResult> {
   const user = await assertUser();
   let teamId: string;
   try {
@@ -124,7 +130,7 @@ export async function finishSetup(input: {
           ),
         )
         .limit(1);
-      if (taken[0]) throw new Error("That username is taken");
+      if (taken[0]) throw userError("account.usernameTaken");
       const claimed = await tx
         .update(usersTable)
         .set({
@@ -142,8 +148,7 @@ export async function finishSetup(input: {
           ),
         )
         .returning({ id: usersTable.id });
-      if (claimed.length === 0)
-        throw new Error("This account is already set up");
+      if (claimed.length === 0) throw userError("auth.setup.alreadySetUp");
 
       const team = (
         await tx
@@ -153,7 +158,7 @@ export async function finishSetup(input: {
           .orderBy(asc(teamsTable.createdAt))
           .limit(1)
       )[0];
-      if (!team) throw new Error("This account has no team to set up");
+      if (!team) throw userError("auth.setup.noTeam");
       // Re-slugging is safe here: the gate kept every caller out of this team until now.
       const slug = await claimTeamName(tx, fields.teamName, team.id);
       await tx
@@ -168,11 +173,7 @@ export async function finishSetup(input: {
       return team.id;
     });
   } catch (e) {
-    return {
-      ok: false,
-      error: e instanceof Error ? e.message : "Setup failed",
-      ...(e instanceof PasswordError ? { field: "password" as const } : {}),
-    };
+    return setupRefusal(e);
   }
 
   await revokeAllSessions(user.id);

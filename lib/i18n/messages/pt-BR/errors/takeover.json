@@ -1,0 +1,12 @@
+{
+  "notTakingOver": "Esta instância não está assumindo uma máquina.",
+  "over": "Esta tomada de controle já terminou.",
+  "movedOn": "A tomada de controle já avançou. Recarregue a página para ver em que ponto está.",
+  "migrationRunning": "Uma migração ainda está em andamento. Espere terminar, ou pare-a, antes de assumir a máquina.",
+  "migrationMissing": "Essa migração não existe, então não há nada para o qual assumir as portas.",
+  "migrationNotDone": "Essa migração está {status, select, queued {na fila} running {em andamento} failed {com falha} stopped {parada} other {{status}}}. Deixe-a terminar antes de passar as portas para o {brand}.",
+  "teamsLeft": "Essa migração ainda tem equipes para trazer do painel. Termine-as primeiro: assumir as portas a para de vez, e um token lê uma só equipe.",
+  "dataLoss": "{count, plural, one {# serviço chegou sem os dados} other {# serviços chegaram sem os dados}} ({services}). Assumir a máquina para o painel antigo de vez - os volumes dele ficam no disco, mas nada os lê - então copie os dados de novo primeiro, ou confirme que eles podem ser perdidos.",
+  "portsTaken": "As portas já são do {brand}, então não há nada para devolver.",
+  "stopMigrationFirst": "Uma migração ainda está em andamento. Pare-a primeiro e depois cancele a tomada de controle."
+}

@@ -22,9 +22,13 @@ import {
 } from "../db/schema/control-plane/projects";
 import { getCurrentUser } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
-import { requireCapability, requireInstanceAdmin } from "../membership";
 import {
-  CAPABILITY_META,
+  permissionName,
+  requireCapability,
+  requireInstanceAdmin,
+} from "../membership";
+import { userError } from "../i18n/user-error";
+import {
   NODE_GRANTABLE_CAPABILITIES,
   boundedBy,
   cleanCapabilities,
@@ -282,11 +286,11 @@ async function writeAccess(
       (c) => !actor.capabilities.includes(c),
     );
     if (beyond.length > 0)
-      throw new Error(
-        `You can only give someone permissions you hold yourself - you don't have ${CAPABILITY_META[beyond[0]].label.toLowerCase()}`,
-      );
+      throw userError("teams.access.beyondYours", {
+        permission: permissionName(beyond[0]),
+      });
     if (assignment.rank === "owner" && actor.role !== "owner")
-      throw new Error("Only an owner can make someone an owner");
+      throw userError("teams.access.ownerMakesOwner");
     const target = (
       await db
         .select({ role: membershipsTable.role })
@@ -300,7 +304,7 @@ async function writeAccess(
         .limit(1)
     )[0];
     if (target?.role === "owner" && actor.role !== "owner")
-      throw new Error("Only an owner can change another owner's access");
+      throw userError("teams.access.ownerChangesOwner");
   }
   const resolved = await resolveGrants(
     input.teamId,
@@ -370,7 +374,7 @@ export async function addUserToTeam(input: {
 }): Promise<UserTeamAccessDTO[]> {
   const { userId: actingUserId } = await requireInstanceAdmin();
   if (input.userId === actingUserId)
-    throw new Error("You can't add yourself to a team. Ask another admin.");
+    throw userError("teams.access.addYourself");
   const db = getDb();
   await ensureTeamRoles(db, input.teamId);
   const assignment = await roleAssignment(db, input.teamId, input.roleId);
@@ -386,7 +390,7 @@ export async function addUserToTeam(input: {
         ),
       )
       .limit(1);
-    if (existing[0]) throw new Error("They are already in this team");
+    if (existing[0]) throw userError("teams.access.alreadyMember");
     const membershipId = newId("mem");
     await tx.insert(membershipsTable).values({
       id: membershipId,
@@ -451,18 +455,12 @@ async function requireEditableMembership(
   teamId: string,
   actingUserId: string,
 ): Promise<{ id: string; granular: boolean }> {
-  if (userId === actingUserId) {
-    throw new Error("You can't change your own access. Ask another admin.");
-  }
-  if (userId === (await teamFounderUserId(tx, teamId))) {
-    throw new Error("The team's primary owner's access can't be changed.");
-  }
+  if (userId === actingUserId) throw userError("teams.access.changeYourself");
+  if (userId === (await teamFounderUserId(tx, teamId)))
+    throw userError("teams.access.primaryOwner");
   const owner = await instanceOwnerUserId(tx);
-  if (owner && userId === owner && actingUserId !== owner) {
-    throw new Error(
-      "That account owns the instance - only its owner can change it.",
-    );
-  }
+  if (owner && userId === owner && actingUserId !== owner)
+    throw userError("teams.access.instanceOwner");
   const rows = await tx
     .select({ id: membershipsTable.id, granular: membershipsTable.granular })
     .from(membershipsTable)
@@ -473,7 +471,7 @@ async function requireEditableMembership(
       ),
     )
     .limit(1);
-  if (!rows[0]) throw new Error("They are not in this team");
+  if (!rows[0]) throw userError("teams.access.notMember");
   return rows[0];
 }
 
@@ -493,11 +491,10 @@ async function resolveGrants(
   for (const g of grants) {
     const caps = withView(g.capabilities);
     const beyond = caps.filter((c) => !NODE_GRANTABLE_CAPABILITIES.includes(c));
-    if (beyond.length > 0) {
-      throw new Error(
-        `${beyond[0]} applies to the whole team, so it can't be given on a single project, folder or app`,
-      );
-    }
+    if (beyond.length > 0)
+      throw userError("teams.access.teamWideOnly", {
+        permission: permissionName(beyond[0], beyond[0]),
+      });
     const wanted = boundedBy(caps, NODE_GRANTABLE_CAPABILITIES);
     for (const [kind, ids] of [
       ["project", g.projectIds ?? []],
@@ -515,22 +512,20 @@ async function resolveGrants(
         .select({ id: table.id })
         .from(table)
         .where(and(inArray(table.id, ids), eq(table.teamId, teamId)));
-      if (found.length !== new Set(ids).size) {
-        throw new Error("One of those isn't in this team any more");
-      }
+      if (found.length !== new Set(ids).size)
+        throw userError("teams.access.gone");
       for (const id of new Set(ids)) {
         const mine = await nodeCapabilitiesFor(actingUserId, teamId, {
           kind,
           id,
         });
-        if (mine.length === 0)
-          throw new Error("One of those isn't in this team any more");
+        if (mine.length === 0) throw userError("teams.access.gone");
         const bounded = boundedBy(wanted, mine);
         const over = wanted.filter((c) => !bounded.includes(c));
         if (over.length > 0)
-          throw new Error(
-            `You don't have ${CAPABILITY_META[over[0]].label.toLowerCase()} there yourself, so you can't give it away`,
-          );
+          throw userError("teams.access.notThereYourself", {
+            permission: permissionName(over[0]),
+          });
         out.push({ kind, nodeId: id, capabilities: bounded });
       }
     }

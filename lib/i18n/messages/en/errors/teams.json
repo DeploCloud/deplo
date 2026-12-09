@@ -1,0 +1,39 @@
+{
+  "notFound": "Team not found",
+  "nameRequired": "Team name is required",
+  "nameTaken": "That team name is taken",
+  "pictureUnsupported": "Unsupported team picture",
+  "twoFactorSelfFirst": "Turn on two-factor authentication for your own account first, or you would lock yourself out.",
+  "access": {
+    "beyondYours": "You can only give someone permissions you hold yourself - you don't have {permission}",
+    "ownerMakesOwner": "Only an owner can make someone an owner",
+    "ownerChangesOwner": "Only an owner can change another owner's access",
+    "addYourself": "You can't add yourself to a team. Ask another admin.",
+    "alreadyMember": "They are already in this team",
+    "changeYourself": "You can't change your own access. Ask another admin.",
+    "primaryOwner": "The team's primary owner's access can't be changed.",
+    "instanceOwner": "That account owns the instance - only its owner can change it.",
+    "notMember": "They are not in this team",
+    "teamWideOnly": "{permission} applies to the whole team, so it can't be given on a single project, folder or app",
+    "gone": "One of those isn't in this team any more",
+    "notThereYourself": "You don't have {permission} there yourself, so you can't give it away"
+  },
+  "ownership": {
+    "alreadyYours": "You already own this team",
+    "none": "This team has no primary owner to transfer.",
+    "ownerOnly": "Only the team's primary owner can transfer ownership",
+    "notMember": "They aren't a member of this team",
+    "suspended": "You can't hand this team to a suspended account"
+  },
+  "delete": {
+    "notActive": "The team to delete is no longer the active team - reload and try again",
+    "forbidden": "You don't have permission to delete this team - only its primary owner, with permission to delete the team, or an instance admin can",
+    "onlyTeam": "You can't delete your only team - create another team first"
+  },
+  "transfer": {
+    "sameTeam": "{noun, select, app {That app is already in this team} other {That database is already in this team}}",
+    "notMember": "You're not a member of that team",
+    "noPermission": "{noun, select, app {You don't have permission to manage apps in that team} other {You don't have permission to manage databases in that team}}",
+    "serverClosed": "{noun, select, app {{team} can't use the server this app runs on ({server}). An instance admin can give that team access in Settings → Servers.} other {{team} can't use the server this database runs on ({server}). An instance admin can give that team access in Settings → Servers.}}"
+  }
+}

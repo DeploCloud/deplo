@@ -39,29 +39,6 @@ export function passwordMeetsPolicy(password: string): boolean {
   );
 }
 
-export function passwordPolicyError(password: string): string | null {
-  if (password.length > PASSWORD_MAX_LENGTH)
-    return `Choose a password of at most ${PASSWORD_MAX_LENGTH} characters`;
-  const missing = passwordRuleStatus(password)
-    .filter((rule) => !rule.met)
-    .map((rule) => rule.text.replace(/^At least /, ""));
-  if (missing.length === 0) return null;
-  return `Choose a password with at least: ${missing.join(", ")}`;
-}
-
-export function assertPasswordPolicy(password: string): void {
-  const error = passwordPolicyError(password);
-  if (error) throw new PasswordError(error);
-}
-
-export class PasswordError extends Error {
-  readonly field = "password" as const;
-  constructor(message: string) {
-    super(message);
-    this.name = "PasswordError";
-  }
-}
-
 const GEN_LOWER = "abcdefghijkmnopqrstuvwxyz";
 const GEN_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const GEN_DIGIT = "23456789";

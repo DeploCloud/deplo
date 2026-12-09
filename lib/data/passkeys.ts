@@ -6,12 +6,13 @@ import { and, eq, sql } from "drizzle-orm";
 import { assertUser, currentSessionId } from "../auth/current-user";
 import { authHeaders } from "../auth/session-cookies";
 import { markSessionAuthMethod } from "../auth/session-records";
-import { requireAuth } from "../auth/better-auth";
+import { isPasskeyNotVerified, requireAuth } from "../auth/better-auth";
 import { requirePersonalSession } from "../auth/request-context";
 import { getDb } from "../db/client";
 import { memberships, passkey as passkeyTable } from "../db/schema";
 import { twoFactorMandateForCurrentUser } from "../membership";
 import { passkeyRelyingParty } from "../public-url";
+import { userError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
 import { stepUpPassword } from "./two-factor";
 
@@ -66,15 +67,10 @@ export async function startPasskeyRegistration(
   password: string,
 ): Promise<unknown> {
   requirePersonalSession("your passkeys");
-  if (!passkeyRelyingParty())
-    throw new Error(
-      "Passkeys need this panel to be reachable at its own https address.",
-    );
+  if (!passkeyRelyingParty()) throw userError("auth.passkeys.needHttps");
   const user = await stepUpPassword(password);
   if ((await countMyPasskeys(user.id)) >= MAX_PASSKEYS)
-    throw new Error(
-      `This account already has ${MAX_PASSKEYS} passkeys. Remove one before adding another.`,
-    );
+    throw userError("auth.passkeys.limit", { max: MAX_PASSKEYS });
   return requireAuth().api.generatePasskeyRegistrationOptions({
     query: {},
     headers: await authHeaders(),
@@ -89,10 +85,16 @@ export async function finishPasskeyRegistration(input: {
   const user = await assertUser();
   const rpId = passkeyRelyingParty()?.rpId ?? null;
   const name = input.name.trim().slice(0, 64) || "Passkey";
-  const row = await requireAuth().api.verifyPasskeyRegistration({
-    body: { response: input.response, name },
-    headers: await authHeaders(),
-  });
+  const row = await requireAuth()
+    .api.verifyPasskeyRegistration({
+      body: { response: input.response, name },
+      headers: await authHeaders(),
+    })
+    .catch((e: unknown) => {
+      throw isPasskeyNotVerified(e)
+        ? userError("auth.signIn.passkeyNotVerified")
+        : e;
+    });
   if (rpId)
     await getDb()
       .update(passkeyTable)
@@ -120,14 +122,13 @@ export async function renamePasskey(input: {
   requirePersonalSession("your passkeys");
   const user = await assertUser();
   const name = input.name.trim().slice(0, 64);
-  if (!name) throw new Error("Give this passkey a name");
+  if (!name) throw userError("auth.passkeys.nameRequired");
   const updated = await getDb()
     .update(passkeyTable)
     .set({ name })
     .where(and(eq(passkeyTable.id, input.id), eq(passkeyTable.userId, user.id)))
     .returning({ id: passkeyTable.id });
-  if (updated.length === 0)
-    throw new Error("That passkey is no longer on this account.");
+  if (updated.length === 0) throw userError("auth.passkeys.gone");
 }
 
 export async function deletePasskey(input: {
@@ -152,14 +153,12 @@ export async function deletePasskey(input: {
       .where(eq(passkeyTable.userId, user.id))
       .for("update");
     const target = mine.find((p) => p.id === input.id);
-    if (!target) throw new Error("That passkey is no longer on this account.");
+    if (!target) throw userError("auth.passkeys.gone");
     const usable = mine.filter((p) => rpId !== null && p.rpId === rpId);
     const losingTheLastOne =
       usable.length <= 1 && usable.some((p) => p.id === input.id);
     if (mandate && losingTheLastOne)
-      throw new Error(
-        `${mandate} requires two-factor authentication. Turn on an authenticator app before removing your last passkey.`,
-      );
+      throw userError("auth.passkeys.lastOne", { mandate });
     await tx
       .delete(passkeyTable)
       .where(

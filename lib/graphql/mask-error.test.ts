@@ -34,7 +34,10 @@ test("every error carries a code from the closed set (API-10)", () => {
     [new Error("Unauthorized"), "UNAUTHENTICATED"],
     [new Error("You don't have permission to deploy"), "FORBIDDEN"],
     [new Error("Only an instance admin can do that"), "FORBIDDEN"],
-    [new TwoFactorRequiredError("team_a", "Acme"), "TWO_FACTOR_REQUIRED"],
+    [
+      new TwoFactorRequiredError("team_a", { team: "Acme" }),
+      "TWO_FACTOR_REQUIRED",
+    ],
     [new Error("App not found"), "NOT_FOUND"],
     [new Error("Team name is required"), "BAD_INPUT"],
     [new Error("That domain is already in use"), "CONFLICT"],

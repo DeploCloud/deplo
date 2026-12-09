@@ -1,0 +1,13 @@
+{
+  "noActiveTeam": "Nessun team attivo",
+  "notMember": "Non sei membro di questo team",
+  "permissionMissing": "Non hai il permesso “{permission}”",
+  "instanceAdminOnly": "Solo un amministratore dell'istanza può farlo",
+  "partOfTeam": "Il tuo ruolo raggiunge solo una parte di questo team, quindi non può accedere a: {what}.",
+  "configureTraefik": "Ti serve il permesso “Configurare Traefik”. Un amministratore dell'istanza può concederlo in Impostazioni > Utenti.",
+  "publishPorts": "Non hai il permesso di pubblicare porte",
+  "hostFolders": {
+    "reach": "Non hai il permesso di far raggiungere il server a un'App, e questa usa {reach}. Un amministratore lo attiva con “Collegare cartelle del server” in Impostazioni -> Utenti.",
+    "add": "Non hai il permesso di aggiungere un Bind (una cartella sul server)"
+  }
+}

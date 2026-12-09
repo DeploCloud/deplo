@@ -1,0 +1,39 @@
+{
+  "nameRequired": "Le nom est obligatoire",
+  "emailInvalid": "Saisissez une adresse e-mail valide",
+  "emailTaken": "Un compte avec cet e-mail existe déjà",
+  "usernameTaken": "Ce nom d'utilisateur est déjà pris",
+  "handleTaken": "Cet identifiant est déjà pris",
+  "pictureUnsupported": "Photo de profil non prise en charge",
+  "userNotFound": "Utilisateur introuvable",
+  "currentPasswordWrong": "Le mot de passe actuel est incorrect",
+  "passwordWrong": "Ce mot de passe n'est pas correct",
+  "username": {
+    "tooShort": "Le nom d'utilisateur doit comporter au moins {min} caractères",
+    "tooLong": "Le nom d'utilisateur doit comporter au plus {max} caractères",
+    "invalid": "Le nom d'utilisateur ne peut contenir que des lettres minuscules, des chiffres, - et _"
+  },
+  "password": {
+    "tooLong": "Choisissez un mot de passe de {max} caractères au maximum",
+    "missing": "Choisissez un mot de passe avec au moins : {missing}",
+    "rules": {
+      "length": "{min} caractères",
+      "number": "1 chiffre",
+      "lowercase": "1 lettre minuscule",
+      "uppercase": "1 lettre majuscule",
+      "special": "1 caractère spécial"
+    },
+    "pwned": "Ce mot de passe est apparu dans une fuite de données. Choisissez-en un autre."
+  },
+  "instanceOwner": {
+    "none": "Cette instance n'a aucun propriétaire à transférer. Récupérez la propriété depuis le serveur avec `deplo recover owner`.",
+    "ownerOnly": "Seul le propriétaire de l'instance peut en transférer la propriété",
+    "alreadyYours": "Vous êtes déjà propriétaire de cette instance",
+    "suspended": "Vous ne pouvez pas transférer la propriété à un compte suspendu",
+    "notAdmin": "Vous ne pouvez transférer la propriété qu'à un administrateur de l'instance. Nommez-le d'abord administrateur."
+  },
+  "delete": {
+    "self": "Vous ne pouvez pas supprimer votre propre compte. Demandez à un autre administrateur de l'instance de le faire.",
+    "instanceOwner": "Le compte du propriétaire de l'instance ne peut pas être supprimé. Transférez d'abord la propriété."
+  }
+}

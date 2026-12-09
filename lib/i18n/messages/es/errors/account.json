@@ -1,0 +1,39 @@
+{
+  "nameRequired": "El nombre es obligatorio",
+  "emailInvalid": "Introduce una dirección de correo válida",
+  "emailTaken": "Ya existe una cuenta con este correo",
+  "usernameTaken": "Ese nombre de usuario ya está en uso",
+  "handleTaken": "Ese nombre de usuario ya está en uso",
+  "pictureUnsupported": "Imagen de perfil no compatible",
+  "userNotFound": "Usuario no encontrado",
+  "currentPasswordWrong": "La contraseña actual es incorrecta",
+  "passwordWrong": "Esa contraseña no es correcta",
+  "username": {
+    "tooShort": "El nombre de usuario debe tener al menos {min} caracteres",
+    "tooLong": "El nombre de usuario puede tener como máximo {max} caracteres",
+    "invalid": "El nombre de usuario solo puede contener letras minúsculas, números, - y _"
+  },
+  "password": {
+    "tooLong": "Elige una contraseña de {max} caracteres como máximo",
+    "missing": "Elige una contraseña con al menos: {missing}",
+    "rules": {
+      "length": "{min} caracteres",
+      "number": "1 número",
+      "lowercase": "1 letra minúscula",
+      "uppercase": "1 letra mayúscula",
+      "special": "1 carácter especial"
+    },
+    "pwned": "Esta contraseña ha aparecido en una filtración de datos. Elige otra."
+  },
+  "instanceOwner": {
+    "none": "Esta instancia no tiene propietario que transferir. Recupera la propiedad desde el servidor con `deplo recover owner`.",
+    "ownerOnly": "Solo el propietario de la instancia puede transferir la propiedad",
+    "alreadyYours": "Ya eres el propietario de esta instancia",
+    "suspended": "No puedes transferir la propiedad a una cuenta suspendida",
+    "notAdmin": "Solo puedes transferir la propiedad a un administrador de la instancia. Hazlo administrador primero."
+  },
+  "delete": {
+    "self": "No puedes eliminar tu propia cuenta. Pide a otro administrador de la instancia que lo haga.",
+    "instanceOwner": "La cuenta del propietario de la instancia no se puede eliminar. Transfiere primero la propiedad."
+  }
+}

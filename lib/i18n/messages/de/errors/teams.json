@@ -1,0 +1,39 @@
+{
+  "notFound": "Team nicht gefunden",
+  "nameRequired": "Der Teamname ist erforderlich",
+  "nameTaken": "Dieser Teamname ist vergeben",
+  "pictureUnsupported": "Teambild wird nicht unterstützt",
+  "twoFactorSelfFirst": "Aktiviere zuerst die Zwei-Faktor-Authentifizierung für dein eigenes Konto, sonst sperrst du dich selbst aus.",
+  "access": {
+    "beyondYours": "Du kannst nur Berechtigungen vergeben, die du selbst hast - dir fehlt „{permission}“",
+    "ownerMakesOwner": "Nur ein Inhaber kann jemanden zum Inhaber machen",
+    "ownerChangesOwner": "Nur ein Inhaber kann den Zugriff eines anderen Inhabers ändern",
+    "addYourself": "Du kannst dich nicht selbst zu einem Team hinzufügen. Bitte einen anderen Admin darum.",
+    "alreadyMember": "Diese Person ist bereits in diesem Team",
+    "changeYourself": "Du kannst deinen eigenen Zugriff nicht ändern. Bitte einen anderen Admin darum.",
+    "primaryOwner": "Der Zugriff des Hauptinhabers des Teams kann nicht geändert werden.",
+    "instanceOwner": "Diesem Konto gehört die Instanz - nur ihr Inhaber kann es ändern.",
+    "notMember": "Diese Person ist nicht in diesem Team",
+    "teamWideOnly": "„{permission}“ gilt für das ganze Team und kann daher nicht für ein einzelnes Project, einen Ordner oder eine App vergeben werden",
+    "gone": "Eines davon ist nicht mehr in diesem Team",
+    "notThereYourself": "Du hast „{permission}“ dort selbst nicht und kannst es daher nicht vergeben"
+  },
+  "ownership": {
+    "alreadyYours": "Du bist bereits Inhaber dieses Teams",
+    "none": "Dieses Team hat keinen Hauptinhaber, der übertragen werden kann.",
+    "ownerOnly": "Nur der Hauptinhaber des Teams kann die Inhaberschaft übertragen",
+    "notMember": "Diese Person ist kein Mitglied dieses Teams",
+    "suspended": "Du kannst dieses Team nicht an ein gesperrtes Konto übergeben"
+  },
+  "delete": {
+    "notActive": "Das zu löschende Team ist nicht mehr das aktive Team - lade neu und versuche es erneut",
+    "forbidden": "Du darfst dieses Team nicht löschen - das können nur sein Hauptinhaber mit der Berechtigung zum Löschen des Teams oder ein Instanz-Admin",
+    "onlyTeam": "Du kannst dein einziges Team nicht löschen - erstelle zuerst ein weiteres Team"
+  },
+  "transfer": {
+    "sameTeam": "{noun, select, app {Diese App ist bereits in diesem Team} other {Diese Datenbank ist bereits in diesem Team}}",
+    "notMember": "Du bist kein Mitglied dieses Teams",
+    "noPermission": "{noun, select, app {Du darfst in diesem Team keine Apps verwalten} other {Du darfst in diesem Team keine Datenbanken verwalten}}",
+    "serverClosed": "{noun, select, app {{team} kann den Server, auf dem diese App läuft ({server}), nicht nutzen. Ein Instanz-Admin kann diesem Team unter Einstellungen → Server Zugriff geben.} other {{team} kann den Server, auf dem diese Datenbank läuft ({server}), nicht nutzen. Ein Instanz-Admin kann diesem Team unter Einstellungen → Server Zugriff geben.}}"
+  }
+}

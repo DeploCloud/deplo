@@ -3,14 +3,19 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { isTestEnv } from "./db/pg";
-import { PasswordError } from "./password-policy";
+import { PasswordError } from "./auth/credential-rules";
+import { DEFAULT_LOCALE } from "./i18n/locales";
+import { translateError } from "./i18n/user-error";
 
 const RANGE_API = "https://api.pwnedpasswords.com/range/";
 
 const TIMEOUT_MS = 3_000;
 
-export const PWNED_PASSWORD_MESSAGE =
-  "This password has appeared in a data breach. Choose a different one.";
+// Better Auth's own endpoints answer in English.
+export const PWNED_PASSWORD_MESSAGE = translateError(
+  DEFAULT_LOCALE,
+  "account.password.pwned",
+);
 
 export async function isPasswordPwned(password: string): Promise<boolean> {
   if (!password) return false;
@@ -43,5 +48,5 @@ export async function isPasswordPwned(password: string): Promise<boolean> {
 export async function assertPasswordNotPwned(password: string): Promise<void> {
   if (isTestEnv()) return;
   if (await isPasswordPwned(password))
-    throw new PasswordError(PWNED_PASSWORD_MESSAGE);
+    throw new PasswordError("account.password.pwned");
 }

@@ -1,0 +1,39 @@
+{
+  "nameRequired": "Name is required",
+  "emailInvalid": "Enter a valid email address",
+  "emailTaken": "An account with this email already exists",
+  "usernameTaken": "That username is taken",
+  "handleTaken": "That handle is already taken",
+  "pictureUnsupported": "Unsupported profile picture",
+  "userNotFound": "User not found",
+  "currentPasswordWrong": "Current password is incorrect",
+  "passwordWrong": "That password is not correct",
+  "username": {
+    "tooShort": "Username must be at least {min} characters",
+    "tooLong": "Username must be at most {max} characters",
+    "invalid": "Username may only contain lowercase letters, numbers, - and _"
+  },
+  "password": {
+    "tooLong": "Choose a password of at most {max} characters",
+    "missing": "Choose a password with at least: {missing}",
+    "rules": {
+      "length": "{min} characters",
+      "number": "1 number",
+      "lowercase": "1 lowercase letter",
+      "uppercase": "1 uppercase letter",
+      "special": "1 special character"
+    },
+    "pwned": "This password has appeared in a data breach. Choose a different one."
+  },
+  "instanceOwner": {
+    "none": "This instance has no owner to transfer. Recover ownership from the host with `deplo recover owner`.",
+    "ownerOnly": "Only the instance owner can transfer ownership",
+    "alreadyYours": "You already own this instance",
+    "suspended": "You can't transfer ownership to a suspended account",
+    "notAdmin": "You can only transfer ownership to an instance admin. Make them an admin first."
+  },
+  "delete": {
+    "self": "You can't delete your own account. Ask another instance admin to do it.",
+    "instanceOwner": "The instance owner's account can't be deleted. Transfer ownership first."
+  }
+}

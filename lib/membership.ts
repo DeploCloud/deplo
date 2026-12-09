@@ -45,6 +45,9 @@ import {
   pickActiveTeam,
 } from "./team-path";
 import { memberScopeFor, type NodeScope } from "./data/node-scope";
+import { messagesFor } from "./i18n/catalog";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";
+import { translateError, UserError, userError } from "./i18n/user-error";
 
 export {
   CAPABILITY_PRESETS,
@@ -103,22 +106,38 @@ export const teamsForUser = cache(async (userId: string): Promise<Team[]> => {
   }));
 });
 
-export class PasswordChangeRequiredError extends Error {
+export class PasswordChangeRequiredError extends UserError {
   constructor() {
-    super("Finish setting up your account to continue.");
+    super("auth.setup.finishFirst");
     this.name = "PasswordChangeRequiredError";
   }
 }
 
-export class TwoFactorRequiredError extends Error {
+// Who asks for a second factor: a team, or one of its roles.
+export type TwoFactorMandate = { team: string; role?: string | null };
+
+function mandateName(m: TwoFactorMandate, inTeam = false) {
+  return (locale: Locale): string =>
+    m.role
+      ? translateError(
+          locale,
+          inTeam
+            ? "auth.twoFactor.mandate.roleInTeam"
+            : "auth.twoFactor.mandate.role",
+          { role: m.role, team: m.team },
+        )
+      : m.team;
+}
+
+export class TwoFactorRequiredError extends UserError {
+  readonly reason: string;
   constructor(
     readonly teamId: string,
-    readonly reason: string,
+    mandate: TwoFactorMandate,
   ) {
-    super(
-      `${reason} requires two-factor authentication. Turn it on in Settings → Security to continue.`,
-    );
+    super("auth.twoFactor.required", { mandate: mandateName(mandate) });
     this.name = "TwoFactorRequiredError";
+    this.reason = mandateName(mandate)(DEFAULT_LOCALE);
   }
 }
 
@@ -128,7 +147,7 @@ const memberGates = cache(
     teamId: string,
   ): Promise<{
     satisfied: boolean;
-    reason: string;
+    mandate?: TwoFactorMandate;
     mustChangePassword?: boolean;
   }> => {
     const rows = await getDb()
@@ -153,16 +172,20 @@ const memberGates = cache(
       )
       .limit(1);
     const r = rows[0];
-    if (!r) return { satisfied: true, reason: "" };
+    if (!r) return { satisfied: true };
     if (r.mustChangePassword)
-      return { satisfied: false, reason: "", mustChangePassword: true };
-    if (r.enrolled) return { satisfied: true, reason: "" };
+      return { satisfied: false, mustChangePassword: true };
+    if (r.enrolled) return { satisfied: true };
     if (r.hasPasskey && (await passkeyCountsForThisRequest()))
-      return { satisfied: true, reason: "" };
+      return { satisfied: true };
     if (r.roleRequires)
-      return { satisfied: false, reason: `The ${r.roleName} role` };
-    if (r.teamRequires) return { satisfied: false, reason: r.teamName };
-    return { satisfied: true, reason: "" };
+      return {
+        satisfied: false,
+        mandate: { team: r.teamName, role: r.roleName },
+      };
+    if (r.teamRequires)
+      return { satisfied: false, mandate: { team: r.teamName } };
+    return { satisfied: true };
   },
 );
 
@@ -170,15 +193,17 @@ async function assertMemberGates(
   userId: string,
   teamId: string,
 ): Promise<void> {
-  const { satisfied, reason, mustChangePassword } = await memberGates(
+  const { satisfied, mandate, mustChangePassword } = await memberGates(
     userId,
     teamId,
   );
   if (mustChangePassword) throw new PasswordChangeRequiredError();
-  if (!satisfied) throw new TwoFactorRequiredError(teamId, reason);
+  if (!satisfied) throw new TwoFactorRequiredError(teamId, mandate!);
 }
 
-export async function twoFactorMandateForCurrentUser(): Promise<string | null> {
+export async function twoFactorMandateForCurrentUser(): Promise<
+  ((locale: Locale) => string) | null
+> {
   const user = await getCurrentUser();
   if (!user) return null;
   const rows = await getDb()
@@ -193,8 +218,9 @@ export async function twoFactorMandateForCurrentUser(): Promise<string | null> {
     .leftJoin(teamRolesTable, eq(teamRolesTable.id, membershipsTable.roleId))
     .where(eq(membershipsTable.userId, user.id));
   for (const r of rows) {
-    if (r.roleRequires) return `The ${r.roleName} role in ${r.teamName}`;
-    if (r.teamRequires) return r.teamName;
+    if (r.roleRequires)
+      return mandateName({ team: r.teamName, role: r.roleName }, true);
+    if (r.teamRequires) return mandateName({ team: r.teamName });
   }
   return null;
 }
@@ -281,7 +307,7 @@ export const getActiveTeamId = cache(async (): Promise<string | null> => {
 
 export async function requireActiveTeamId(): Promise<string> {
   const teamId = await getActiveTeamId();
-  if (!teamId) throw new Error("No active team");
+  if (!teamId) throw userError("access.noActiveTeam");
   const user = await getCurrentUser();
   // The twin of the guard in membershipFor, and both are needed: reads never go through membershipFor.
   if (user) await assertMemberGates(user.id, teamId);
@@ -298,7 +324,7 @@ export async function requireMembership(): Promise<ActiveMembership> {
   const user = await assertUser();
   const teamId = await requireActiveTeamId();
   const membership = await membershipFor(user.id, teamId);
-  if (!membership) throw new Error("Not a member of this team");
+  if (!membership) throw userError("access.notMember");
   return { userId: user.id, teamId, membership };
 }
 
@@ -380,12 +406,27 @@ export async function requireCapability(
   cap: Capability,
 ): Promise<ActiveMembership> {
   const ctx = await requireMembership();
-  if (!ctx.membership.capabilities.includes(cap)) {
-    throw new Error(
-      `You don't have permission to ${CAPABILITY_META[cap].label.toLowerCase()}`,
-    );
-  }
+  if (!ctx.membership.capabilities.includes(cap))
+    throw userError("access.permissionMissing", {
+      permission: permissionName(cap),
+    });
   return ctx;
+}
+
+// English names a permission inside its sentence; a translation quotes the label its picker shows.
+export function permissionName(
+  cap: Capability,
+  english = CAPABILITY_META[cap].label.toLowerCase(),
+) {
+  return (locale: Locale): string =>
+    locale === DEFAULT_LOCALE
+      ? english
+      : ((
+          messagesFor(locale).permissions.caps as Record<
+            string,
+            { label: string } | undefined
+          >
+        )[cap]?.label ?? CAPABILITY_META[cap].label);
 }
 
 export async function isInstanceAdmin(): Promise<boolean> {
@@ -397,7 +438,7 @@ export async function isInstanceAdmin(): Promise<boolean> {
 export async function requireInstanceAdmin(): Promise<{ userId: string }> {
   const user = await assertUser();
   if (!user.isInstanceAdmin || !tokenHoldsInstanceAdmin())
-    throw new Error("Only an instance admin can do that");
+    throw userError("access.instanceAdminOnly");
   return { userId: user.id };
 }
 
@@ -413,9 +454,7 @@ export async function requireTeamWide(what: string): Promise<void> {
       `This API token is limited to specific projects and can't access ${what}.`,
     );
   if (!(await reachesWholeTeam()))
-    throw new Error(
-      `Your role only reaches part of this team, so it can't access ${what}.`,
-    );
+    throw userError("access.partOfTeam", { what });
 }
 
 export async function holdsTeamWideCapability(
@@ -528,16 +567,14 @@ export async function canConfigureTraefik(): Promise<boolean> {
 export async function requireConfigureTraefik(): Promise<{ userId: string }> {
   const user = await assertUser();
   if (!(await canConfigureTraefik()))
-    throw new Error(
-      'You need "Configure Traefik" permission. An instance admin can grant it in Settings > Users.',
-    );
+    throw userError("access.configureTraefik");
   return { userId: user.id };
 }
 
 export async function requireExposePorts(): Promise<{ userId: string }> {
   const user = await assertUser();
   if (!(await hasGrant(user, "canExposePorts")))
-    throw new Error("You don't have permission to publish ports");
+    throw userError("access.publishPorts");
   return { userId: user.id };
 }
 
@@ -554,19 +591,16 @@ export async function requireMountHostVolumes(
 ): Promise<{ userId: string }> {
   const user = await assertUser();
   if (!(await hasGrant(user, "canMountHostVolumes")))
-    throw new Error(
-      reach
-        ? `You don't have permission to let an app reach the server, and this one uses ${reach}. An admin turns it on with "Bind server folders" in Settings -> Users.`
-        : "You don't have permission to add a Bind (a folder on the server)",
-    );
+    throw reach
+      ? userError("access.hostFolders.reach", { reach })
+      : userError("access.hostFolders.add");
   return { userId: user.id };
 }
 
 export async function setActiveTeam(teamId: string): Promise<void> {
   const user = await assertUser();
-  if (!(await membershipFor(user.id, teamId))) {
-    throw new Error("Not a member of this team");
-  }
+  if (!(await membershipFor(user.id, teamId)))
+    throw userError("access.notMember");
   const store = await cookies();
   store.set(ACTIVE_TEAM_COOKIE, teamId, {
     httpOnly: true,

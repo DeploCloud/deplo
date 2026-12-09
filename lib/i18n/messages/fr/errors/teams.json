@@ -1,0 +1,39 @@
+{
+  "notFound": "Équipe introuvable",
+  "nameRequired": "Le nom de l'équipe est obligatoire",
+  "nameTaken": "Ce nom d'équipe est déjà pris",
+  "pictureUnsupported": "Image d'équipe non prise en charge",
+  "twoFactorSelfFirst": "Activez d'abord l'authentification à deux facteurs pour votre propre compte, sinon vous vous retrouveriez bloqué.",
+  "access": {
+    "beyondYours": "Vous ne pouvez donner que des autorisations que vous détenez vous-même - vous n'avez pas « {permission} »",
+    "ownerMakesOwner": "Seul un propriétaire peut nommer quelqu'un propriétaire",
+    "ownerChangesOwner": "Seul un propriétaire peut modifier l'accès d'un autre propriétaire",
+    "addYourself": "Vous ne pouvez pas vous ajouter vous-même à une équipe. Demandez à un autre administrateur.",
+    "alreadyMember": "Cette personne fait déjà partie de cette équipe",
+    "changeYourself": "Vous ne pouvez pas modifier votre propre accès. Demandez à un autre administrateur.",
+    "primaryOwner": "L'accès du propriétaire principal de l'équipe ne peut pas être modifié.",
+    "instanceOwner": "Ce compte est propriétaire de l'instance - seul son propriétaire peut le modifier.",
+    "notMember": "Cette personne ne fait pas partie de cette équipe",
+    "teamWideOnly": "« {permission} » s'applique à toute l'équipe, elle ne peut donc pas être donnée sur un seul Project, dossier ou App",
+    "gone": "L'un d'eux ne fait plus partie de cette équipe",
+    "notThereYourself": "Vous n'avez pas « {permission} » à cet endroit, vous ne pouvez donc pas la donner"
+  },
+  "ownership": {
+    "alreadyYours": "Vous êtes déjà propriétaire de cette équipe",
+    "none": "Cette équipe n'a aucun propriétaire principal à transférer.",
+    "ownerOnly": "Seul le propriétaire principal de l'équipe peut en transférer la propriété",
+    "notMember": "Cette personne n'est pas membre de cette équipe",
+    "suspended": "Vous ne pouvez pas confier cette équipe à un compte suspendu"
+  },
+  "delete": {
+    "notActive": "L'équipe à supprimer n'est plus l'équipe active - rechargez et réessayez",
+    "forbidden": "Vous n'avez pas l'autorisation de supprimer cette équipe - seuls son propriétaire principal, avec l'autorisation de supprimer l'équipe, ou un administrateur de l'instance le peuvent",
+    "onlyTeam": "Vous ne pouvez pas supprimer votre seule équipe - créez d'abord une autre équipe"
+  },
+  "transfer": {
+    "sameTeam": "{noun, select, app {Cette App est déjà dans cette équipe} other {Cette base de données est déjà dans cette équipe}}",
+    "notMember": "Vous n'êtes pas membre de cette équipe",
+    "noPermission": "{noun, select, app {Vous n'avez pas l'autorisation de gérer des Apps dans cette équipe} other {Vous n'avez pas l'autorisation de gérer des bases de données dans cette équipe}}",
+    "serverClosed": "{noun, select, app {{team} ne peut pas utiliser le serveur sur lequel tourne cette App ({server}). Un administrateur de l'instance peut donner accès à cette équipe dans Paramètres → Serveurs.} other {{team} ne peut pas utiliser le serveur sur lequel tourne cette base de données ({server}). Un administrateur de l'instance peut donner accès à cette équipe dans Paramètres → Serveurs.}}"
+  }
+}

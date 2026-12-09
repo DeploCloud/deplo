@@ -194,7 +194,7 @@ test("a wrong password still reads as a wrong password, not as a challenge", asy
   const res = await login(EMAIL_1, "not-the-password");
   assert.equal(res.ok, false);
   assert.equal(res.requiresTwoFactor, undefined);
-  assert.match(res.error ?? "", /Invalid email or password/);
+  assert.match(res.error?.message ?? "", /Invalid email or password/);
 });
 
 test("a backup code works exactly once", async () => {
@@ -221,7 +221,7 @@ test("verifyTwoFactorCode reports the plugin's own message on a bad code", async
   const res = await verifyTwoFactorCode("000000", "totp");
   assert.equal(res.ok, false);
   assert.ok(
-    (res.error ?? "").length > 0,
+    !res.ok && res.error.message.length > 0,
     "the reason is surfaced, not swallowed",
   );
 });

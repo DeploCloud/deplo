@@ -15,6 +15,7 @@ import {
 import { currentIdentity } from "../auth/request-context";
 import { holdsTeamWideCapability, membershipFor } from "../membership";
 import type { Capability } from "../types/identity";
+import { userError } from "../i18n/user-error";
 
 // The other teams this user could hand a resource to: member there with `cap`.
 export async function transferCandidates(
@@ -78,16 +79,14 @@ export async function requireTransferDestination(opts: {
 }): Promise<{ name: string }> {
   const { userId, fromTeamId, destTeamId, cap, noun, serverId } = opts;
   if (destTeamId === fromTeamId)
-    throw new Error(`That ${noun} is already in this team`);
+    throw userError("teams.transfer.sameTeam", { noun });
   const tokenScope = currentIdentity()?.token?.scope;
   if (tokenScope && !tokenScope.wholeTeamIds.includes(destTeamId))
     throw new Error(`This API token can't move ${noun}s into that team.`);
   if (!(await membershipFor(userId, destTeamId)))
-    throw new Error("You're not a member of that team");
+    throw userError("teams.transfer.notMember");
   if (!(await holdsTeamWideCapability(destTeamId, cap)))
-    throw new Error(
-      `You don't have permission to manage ${noun}s in that team`,
-    );
+    throw userError("teams.transfer.noPermission", { noun });
   const destTeam = (
     await getDb()
       .select({ name: teamsTable.name })
@@ -95,12 +94,13 @@ export async function requireTransferDestination(opts: {
       .where(eq(teamsTable.id, destTeamId))
       .limit(1)
   )[0];
-  if (!destTeam) throw new Error("Team not found");
+  if (!destTeam) throw userError("teams.notFound");
   const server = await serverAccess(serverId);
   if (server.teamIds && !server.teamIds.has(destTeamId))
-    throw new Error(
-      `${destTeam.name} can't use the server this ${noun} runs on (${server.name}). ` +
-        `An instance admin can give that team access in Settings → Servers.`,
-    );
+    throw userError("teams.transfer.serverClosed", {
+      noun,
+      team: destTeam.name,
+      server: server.name,
+    });
   return destTeam;
 }

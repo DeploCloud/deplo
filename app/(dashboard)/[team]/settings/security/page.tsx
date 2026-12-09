@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { twoFactorMandateForCurrentUser } from "@/lib/membership";
@@ -45,7 +45,9 @@ export default async function SettingsSecurityPage() {
       {user && (
         <SecurityTabs
           twoFactorEnabled={user.twoFactorEnabled}
-          requiredBy={hasPasskey ? null : requiredBy}
+          requiredBy={
+            hasPasskey || !requiredBy ? null : requiredBy(await getLocale())
+          }
           passkeyStanding={passkeyStanding}
           passkeys={passkeys}
           sessions={sessions}

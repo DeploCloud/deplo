@@ -1,0 +1,12 @@
+{
+  "notTakingOver": "Cette instance ne prend le contrôle d'aucune machine.",
+  "over": "Cette prise de contrôle est déjà terminée.",
+  "movedOn": "La prise de contrôle a déjà avancé. Rechargez la page pour voir où elle en est.",
+  "migrationRunning": "Une migration est encore en cours. Attendez qu'elle se termine, ou arrêtez-la, avant de prendre la machine.",
+  "migrationMissing": "Cette migration n'existe pas, il n'y a donc rien pour quoi prendre les ports.",
+  "migrationNotDone": "Cette migration est {status, select, queued {en file d'attente} running {en cours} failed {en échec} stopped {arrêtée} other {{status}}}. Laissez-la se terminer avant de confier les ports à {brand}.",
+  "teamsLeft": "Cette migration a encore des équipes à transférer depuis le panneau. Terminez-les d'abord : prendre les ports l'arrête définitivement, et un jeton ne lit qu'une équipe.",
+  "dataLoss": "{count, plural, one {# service est arrivé sans ses données} other {# services sont arrivés sans leurs données}} ({services}). La prise de contrôle arrête définitivement l'ancien panneau - ses volumes restent sur le disque, mais plus rien ne les lit - alors copiez d'abord les données à nouveau, ou confirmez qu'elles peuvent être perdues.",
+  "portsTaken": "Les ports appartiennent déjà à {brand}, il n'y a donc rien à rendre.",
+  "stopMigrationFirst": "Une migration est encore en cours. Arrêtez-la d'abord, puis annulez la prise de contrôle."
+}

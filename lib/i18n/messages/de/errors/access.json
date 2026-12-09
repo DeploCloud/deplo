@@ -1,0 +1,13 @@
+{
+  "noActiveTeam": "Kein aktives Team",
+  "notMember": "Du bist kein Mitglied dieses Teams",
+  "permissionMissing": "Dir fehlt die Berechtigung „{permission}“",
+  "instanceAdminOnly": "Das kann nur ein Instanz-Admin",
+  "partOfTeam": "Deine Rolle reicht nur in einen Teil dieses Teams und hat daher keinen Zugriff auf: {what}.",
+  "configureTraefik": "Du brauchst die Berechtigung „Traefik konfigurieren“. Ein Instanz-Admin kann sie unter Einstellungen > Benutzer erteilen.",
+  "publishPorts": "Du darfst keine Ports veröffentlichen",
+  "hostFolders": {
+    "reach": "Du darfst einer App keinen Zugriff auf den Server geben, und diese nutzt {reach}. Ein Admin schaltet das mit „Serverordner einbinden“ unter Einstellungen -> Benutzer ein.",
+    "add": "Du darfst keinen Bind (einen Ordner auf dem Server) hinzufügen"
+  }
+}

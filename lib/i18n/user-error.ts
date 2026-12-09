@@ -8,7 +8,11 @@ import { currentLocale } from "./request-locale";
 
 type Translator = ReturnType<typeof createTranslator<Messages, "errors">>;
 export type ErrorKey = Parameters<Translator>[0];
-export type ErrorParams = Record<string, string | number | Date>;
+// A function value is copy of its own, written in the language being rendered (a list, a label).
+export type ErrorParams = Record<
+  string,
+  string | number | Date | ((locale: Locale) => string)
+>;
 
 const translators = new Map<Locale, Translator>();
 
@@ -26,7 +30,15 @@ export function translateError(
     });
     translators.set(locale, t);
   }
-  return t(key, params as never);
+  const values =
+    params &&
+    Object.fromEntries(
+      Object.entries(params).map(([k, v]) => [
+        k,
+        typeof v === "function" ? v(locale) : v,
+      ]),
+    );
+  return t(key, values as never);
 }
 
 // `message` stays English: logs, errorCode() and every API client read what they always read.

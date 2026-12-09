@@ -1,0 +1,12 @@
+{
+  "notTakingOver": "Questa istanza non sta prendendo il controllo di una macchina.",
+  "over": "Questa presa di controllo è già finita.",
+  "movedOn": "La presa di controllo è già andata avanti. Ricarica la pagina per vedere a che punto è.",
+  "migrationRunning": "Una migrazione è ancora in corso. Aspetta che finisca, o fermala, prima di prendere la macchina.",
+  "migrationMissing": "Quella migrazione non esiste, quindi non c'è niente per cui prendere le porte.",
+  "migrationNotDone": "Quella migrazione è {status, select, queued {in coda} running {in corso} failed {non riuscita} stopped {ferma} other {{status}}}. Lasciala finire prima di dare le porte a {brand}.",
+  "teamsLeft": "Quella migrazione ha ancora dei team da portare dal pannello. Completali prima: prendere le porte la ferma per sempre, e un token legge un solo team.",
+  "dataLoss": "{count, plural, one {# servizio è arrivato senza i suoi dati} other {# servizi sono arrivati senza i loro dati}} ({services}). La presa di controllo ferma il vecchio pannello per sempre - i suoi volumi restano sul disco, ma nessuno li legge - quindi copia di nuovo i dati prima, o conferma che possono andare persi.",
+  "portsTaken": "Le porte sono già di {brand}, quindi non c'è niente da restituire.",
+  "stopMigrationFirst": "Una migrazione è ancora in corso. Fermala prima, poi annulla la presa di controllo."
+}

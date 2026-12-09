@@ -1,0 +1,12 @@
+{
+  "notTakingOver": "Diese Instanz übernimmt gerade keine Maschine.",
+  "over": "Diese Übernahme ist bereits vorbei.",
+  "movedOn": "Die Übernahme ist schon weiter. Lade die Seite neu, um zu sehen, wo sie steht.",
+  "migrationRunning": "Eine Migration läuft noch. Warte, bis sie fertig ist, oder stoppe sie, bevor du die Maschine übernimmst.",
+  "migrationMissing": "Diese Migration existiert nicht, also gibt es nichts, wofür die Ports übernommen werden müssten.",
+  "migrationNotDone": "Diese Migration ist {status, select, queued {in der Warteschlange} running {noch aktiv} failed {fehlgeschlagen} stopped {gestoppt} other {{status}}}. Lass sie fertig werden, bevor du {brand} die Ports gibst.",
+  "teamsLeft": "Diese Migration hat noch Teams, die aus dem Panel geholt werden müssen. Schließ sie zuerst ab: Die Übernahme der Ports stoppt sie endgültig, und ein Token liest nur ein Team.",
+  "dataLoss": "{count, plural, one {# Dienst ist ohne seine Daten angekommen} other {# Dienste sind ohne ihre Daten angekommen}} ({services}). Die Übernahme stoppt das alte Panel endgültig - seine Volumes bleiben auf der Festplatte, aber nichts liest sie - also kopiere die Daten zuerst erneut oder bestätige, dass sie verloren gehen dürfen.",
+  "portsTaken": "Die Ports gehören schon {brand}, es gibt also nichts zurückzugeben.",
+  "stopMigrationFirst": "Eine Migration läuft noch. Stoppe sie zuerst und brich dann die Übernahme ab."
+}

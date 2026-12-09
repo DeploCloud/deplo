@@ -18,6 +18,8 @@ import {
   verifyPassword,
 } from "@/lib/crypto";
 import { PWNED_PASSWORD_MESSAGE } from "@/lib/pwned-password";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translateError } from "@/lib/i18n/user-error";
 import { newId } from "@/lib/ids";
 import {
   cookiesAreSecure,
@@ -91,6 +93,15 @@ const deploOwnedGate = createAuthMiddleware(async (ctx) => {
   });
 });
 
+const PASSKEY_NOT_VERIFIED = "PASSKEY_USER_VERIFICATION_REQUIRED";
+
+export function isPasskeyNotVerified(e: unknown): boolean {
+  return (
+    (e as { body?: { code?: string } } | null)?.body?.code ===
+    PASSKEY_NOT_VERIFIED
+  );
+}
+
 // A passkey SATISFIES a team's two-factor mandate (ADR-0024), so an unverified ceremony cannot be shrugged off here.
 const requireUserVerified = ({
   verification,
@@ -105,9 +116,8 @@ const requireUserVerified = ({
     verification.registrationInfo?.userVerified;
   if (verified) return;
   throw new APIError("UNAUTHORIZED", {
-    message:
-      "That passkey did not verify it was you. Use one that asks for a PIN, a fingerprint or your face.",
-    code: "PASSKEY_USER_VERIFICATION_REQUIRED",
+    message: translateError(DEFAULT_LOCALE, "auth.signIn.passkeyNotVerified"),
+    code: PASSKEY_NOT_VERIFIED,
   });
 };
 

@@ -8,7 +8,8 @@ import { requireAuth } from "../auth/better-auth";
 import { requirePersonalSession } from "../auth/request-context";
 import { twoFactorMandateForCurrentUser } from "../membership";
 import { userHasPasskey } from "../passkey-policy";
-import { rateLimit } from "../security";
+import { rateLimit, tooManyAttempts } from "../security";
+import { userError } from "../i18n/user-error";
 
 const STEP_UP_LIMIT = { limit: 6, windowMs: 5 * 60_000 };
 
@@ -20,28 +21,26 @@ export interface TwoFactorEnrolment {
 export async function stepUpPassword(password: string) {
   const user = await assertUser();
   const limit = await rateLimit(`2fa-step-up:${user.id}`, STEP_UP_LIMIT);
-  if (!limit.ok)
-    throw new Error(`Too many attempts. Try again in ${limit.retryAfterSec}s.`);
+  if (!limit.ok) throw tooManyAttempts(limit.retryAfterSec);
   if (!(await verifyUserPassword(user.id, password)))
-    throw new Error("That password is not correct");
+    throw userError("account.passwordWrong");
   return user;
 }
 
 export async function stepUpCode(code: string) {
   const value = code.trim();
-  if (!value) throw new Error("Enter a code from your authenticator app");
+  if (!value) throw userError("auth.twoFactor.codeRequired");
   const user = await assertUser();
   const limit = await rateLimit(`2fa-code:${user.id}`, {
     limit: 10,
     windowMs: 15 * 60_000,
   });
-  if (!limit.ok)
-    throw new Error(`Too many attempts. Try again in ${limit.retryAfterSec}s.`);
+  if (!limit.ok) throw tooManyAttempts(limit.retryAfterSec);
   const res = await verifyTwoFactorCode(
     value,
     /^\d{6}$/.test(value) ? "totp" : "backup",
   );
-  if (!res.ok) throw new Error(res.error ?? "That code is not valid");
+  if (!res.ok) throw res.error;
 }
 
 export async function startTwoFactorEnrolment(
@@ -49,18 +48,12 @@ export async function startTwoFactorEnrolment(
 ): Promise<TwoFactorEnrolment> {
   requirePersonalSession("two-factor settings");
   const user = await stepUpPassword(password);
-  if (user.twoFactorEnabled)
-    throw new Error(
-      "Two-factor is already on for this account. Turn it off first to set up a new device.",
-    );
+  if (user.twoFactorEnabled) throw userError("auth.twoFactor.alreadyOn");
   const res = await requireAuth().api.enableTwoFactor({
     body: { password, method: "totp" },
     headers: await authHeaders(),
   });
-  if (res.method !== "totp")
-    throw new Error(
-      "Two-factor setup could not produce a code for your authenticator app. Try again.",
-    );
+  if (res.method !== "totp") throw userError("auth.twoFactor.setupFailed");
   return { totpUri: res.totpURI, recoveryCodes: res.backupCodes };
 }
 
@@ -68,8 +61,7 @@ export async function confirmTwoFactorEnrolment(code: string): Promise<void> {
   requirePersonalSession("two-factor settings");
   const user = await assertUser();
   const limit = await rateLimit(`2fa-step-up:${user.id}`, STEP_UP_LIMIT);
-  if (!limit.ok)
-    throw new Error(`Too many attempts. Try again in ${limit.retryAfterSec}s.`);
+  if (!limit.ok) throw tooManyAttempts(limit.retryAfterSec);
   await stepUpCode(code);
 }
 
@@ -82,10 +74,7 @@ export async function disableTwoFactor(input: {
   const mandate = (await userHasPasskey(user.id))
     ? null
     : await twoFactorMandateForCurrentUser();
-  if (mandate)
-    throw new Error(
-      `${mandate} requires two-factor authentication, so it cannot be turned off.`,
-    );
+  if (mandate) throw userError("auth.twoFactor.cannotTurnOff", { mandate });
   await stepUpCode(input.code);
   await requireAuth().api.disableTwoFactor({
     body: { password: input.password },

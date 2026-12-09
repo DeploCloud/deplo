@@ -1,0 +1,39 @@
+{
+  "nameRequired": "Der Name ist erforderlich",
+  "emailInvalid": "Gib eine gültige E-Mail-Adresse ein",
+  "emailTaken": "Es gibt bereits ein Konto mit dieser E-Mail-Adresse",
+  "usernameTaken": "Dieser Benutzername ist vergeben",
+  "handleTaken": "Dieser Benutzername ist bereits vergeben",
+  "pictureUnsupported": "Profilbild wird nicht unterstützt",
+  "userNotFound": "Benutzer nicht gefunden",
+  "currentPasswordWrong": "Das aktuelle Passwort ist falsch",
+  "passwordWrong": "Das Passwort ist nicht richtig",
+  "username": {
+    "tooShort": "Der Benutzername muss mindestens {min} Zeichen lang sein",
+    "tooLong": "Der Benutzername darf höchstens {max} Zeichen lang sein",
+    "invalid": "Der Benutzername darf nur Kleinbuchstaben, Zahlen, - und _ enthalten"
+  },
+  "password": {
+    "tooLong": "Wähle ein Passwort mit höchstens {max} Zeichen",
+    "missing": "Wähle ein Passwort mit mindestens: {missing}",
+    "rules": {
+      "length": "{min} Zeichen",
+      "number": "1 Zahl",
+      "lowercase": "1 Kleinbuchstaben",
+      "uppercase": "1 Großbuchstaben",
+      "special": "1 Sonderzeichen"
+    },
+    "pwned": "Dieses Passwort ist in einem Datenleck aufgetaucht. Wähle ein anderes."
+  },
+  "instanceOwner": {
+    "none": "Diese Instanz hat keinen Inhaber, der übertragen werden kann. Stelle die Inhaberschaft auf dem Server mit `deplo recover owner` wieder her.",
+    "ownerOnly": "Nur der Inhaber der Instanz kann die Inhaberschaft übertragen",
+    "alreadyYours": "Du bist bereits Inhaber dieser Instanz",
+    "suspended": "Du kannst die Inhaberschaft nicht an ein gesperrtes Konto übertragen",
+    "notAdmin": "Du kannst die Inhaberschaft nur an einen Instanz-Admin übertragen. Mach die Person zuerst zum Admin."
+  },
+  "delete": {
+    "self": "Du kannst dein eigenes Konto nicht löschen. Bitte einen anderen Instanz-Admin darum.",
+    "instanceOwner": "Das Konto des Instanz-Inhabers kann nicht gelöscht werden. Übertrage zuerst die Inhaberschaft."
+  }
+}

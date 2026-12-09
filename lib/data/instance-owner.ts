@@ -9,7 +9,8 @@ import { nowIso } from "../ids";
 import { assertUser, getCurrentUser } from "../auth/current-user";
 import { verifyPassword } from "../crypto";
 import { requireInstanceAdmin } from "../membership";
-import { rateLimit } from "../security";
+import { rateLimit, tooManyAttempts } from "../security";
+import { userError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
 import { stepUpCode } from "./two-factor";
 
@@ -83,8 +84,7 @@ export async function transferInstanceOwner(input: {
     limit: 6,
     windowMs: 5 * 60_000,
   });
-  if (!limit.ok)
-    throw new Error(`Too many attempts. Try again in ${limit.retryAfterSec}s.`);
+  if (!limit.ok) throw tooManyAttempts(limit.retryAfterSec);
 
   const targetUsername = await getDb().transaction(async (tx) => {
     const settings = (
@@ -96,14 +96,11 @@ export async function transferInstanceOwner(input: {
         .limit(1)
     )[0];
     const owner = settings?.ownerUserId ?? null;
-    if (owner === null)
-      throw new Error(
-        "This instance has no owner to transfer. Recover ownership from the host with `deplo recover owner`.",
-      );
+    if (owner === null) throw userError("account.instanceOwner.none");
     if (owner !== actingUserId)
-      throw new Error("Only the instance owner can transfer ownership");
+      throw userError("account.instanceOwner.ownerOnly");
     if (input.userId === actingUserId)
-      throw new Error("You already own this instance");
+      throw userError("account.instanceOwner.alreadyYours");
 
     const me = (
       await tx
@@ -118,7 +115,7 @@ export async function transferInstanceOwner(input: {
         .limit(1)
     )[0];
     if (!me?.password || !(await verifyPassword(input.password, me.password)))
-      throw new Error("That password is not correct");
+      throw userError("account.passwordWrong");
 
     const target = (
       await tx
@@ -133,13 +130,10 @@ export async function transferInstanceOwner(input: {
         .for("update")
         .limit(1)
     )[0];
-    if (!target) throw new Error("User not found");
-    if (target.suspended)
-      throw new Error("You can't transfer ownership to a suspended account");
+    if (!target) throw userError("account.userNotFound");
+    if (target.suspended) throw userError("account.instanceOwner.suspended");
     if (!target.isInstanceAdmin)
-      throw new Error(
-        "You can only transfer ownership to an instance admin. Make them an admin first.",
-      );
+      throw userError("account.instanceOwner.notAdmin");
 
     await tx
       .update(instanceSettings)

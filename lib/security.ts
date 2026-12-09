@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 
 import { getDb } from "./db/client";
 import { sha256Hex } from "./crypto";
+import { userError, type UserError } from "./i18n/user-error";
 
 export interface RateLimitResult {
   ok: boolean;
@@ -66,6 +67,11 @@ export async function rateLimit(
     // Fails open: a limiter that locks everyone out on a database blip is worse than one that stops counting.
     return { ok: true, remaining: opts.limit - 1, retryAfterSec: 0 };
   }
+}
+
+// errorCode() reads RATE_LIMITED off the English: it starts "Too many attempts".
+export function tooManyAttempts(retryAfterSec: number): UserError {
+  return userError("auth.tooManyAttempts.seconds", { seconds: retryAfterSec });
 }
 
 // Per account: 8 a minute, and once the bursts repeat, the hour's allowance runs out too (audit SEC-12).

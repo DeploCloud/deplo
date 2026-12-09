@@ -29,6 +29,7 @@ import {
   teamsWhereUserHolds,
 } from "../membership";
 import { recordActivity } from "./activity";
+import { userError } from "../i18n/user-error";
 import { teamAvatarUrl } from "../avatar";
 import { isValidTeamAvatarValue } from "../apps/avatar-shared";
 import type { Team } from "../types/team";
@@ -217,7 +218,7 @@ export async function updateTeam(input: {
 }): Promise<Team> {
   const { teamId, userId } = await requireCapability("manage_team");
   const name = input.name?.trim();
-  if (name !== undefined && !name) throw new Error("Team name is required");
+  if (name !== undefined && !name) throw userError("teams.nameRequired");
   if (input.requireTwoFactor) {
     const me = (
       await getDb()
@@ -226,10 +227,7 @@ export async function updateTeam(input: {
         .where(eq(usersTable.id, userId))
         .limit(1)
     )[0];
-    if (!me?.enabled)
-      throw new Error(
-        "Turn on two-factor authentication for your own account first, or you would lock yourself out.",
-      );
+    if (!me?.enabled) throw userError("teams.twoFactorSelfFirst");
   }
   const updated = await getDb().transaction(async (tx) => {
     const rows = await tx
@@ -268,7 +266,7 @@ export async function updateTeamAvatar(image: string | null): Promise<Team> {
   const { teamId } = await requireCapability("manage_team");
   const next = image?.trim() || null;
   if (next && !isValidTeamAvatarValue(next))
-    throw new Error("Unsupported profile picture");
+    throw userError("account.pictureUnsupported");
 
   const rows = await getDb()
     .update(teamsTable)
@@ -354,10 +352,10 @@ export async function createTeam(input: {
   if (currentIdentity()?.token?.scope)
     throw new Error("This API token is scoped, so it can't create a team.");
   const name = input.name.trim();
-  if (!name) throw new Error("Team name is required");
+  if (!name) throw userError("teams.nameRequired");
   const image = input.image?.trim() || null;
   if (image && !isValidTeamAvatarValue(image))
-    throw new Error("Unsupported profile picture");
+    throw userError("account.pictureUnsupported");
   const now = nowIso();
   const team = await getDb().transaction(async (tx) => {
     const slug = pickTeamSlug(

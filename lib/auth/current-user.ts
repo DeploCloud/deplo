@@ -10,6 +10,7 @@ import { apiTokens } from "../db/schema/control-plane/api-tokens";
 import { avatarUrlFor } from "../avatar";
 import type { PublicUser } from "../types/identity";
 import { publishedLocale } from "../i18n/locales";
+import { userError } from "../i18n/user-error";
 import { currentIdentity } from "./request-context";
 import { authHeaders } from "./session-cookies";
 import { SESSION_MAX_AGE_MS } from "./session-constants";
@@ -173,6 +174,6 @@ export async function requireUser(): Promise<PublicUser> {
 
 export async function assertUser(): Promise<PublicUser> {
   const user = await getCurrentUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw userError("auth.unauthorized");
   return user;
 }

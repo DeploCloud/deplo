@@ -1,0 +1,39 @@
+{
+  "notFound": "Equipe não encontrada",
+  "nameRequired": "O nome da equipe é obrigatório",
+  "nameTaken": "Esse nome de equipe já está em uso",
+  "pictureUnsupported": "Imagem da equipe não suportada",
+  "twoFactorSelfFirst": "Ative primeiro a autenticação de dois fatores na sua própria conta, ou você ficaria sem acesso.",
+  "access": {
+    "beyondYours": "Você só pode dar permissões que você mesmo tem - você não tem “{permission}”",
+    "ownerMakesOwner": "Somente um proprietário pode tornar alguém proprietário",
+    "ownerChangesOwner": "Somente um proprietário pode alterar o acesso de outro proprietário",
+    "addYourself": "Você não pode adicionar a si mesmo a uma equipe. Peça a outro administrador.",
+    "alreadyMember": "Essa pessoa já está nesta equipe",
+    "changeYourself": "Você não pode alterar seu próprio acesso. Peça a outro administrador.",
+    "primaryOwner": "O acesso do proprietário principal da equipe não pode ser alterado.",
+    "instanceOwner": "Essa conta é a proprietária da instância - só o proprietário dela pode alterá-la.",
+    "notMember": "Essa pessoa não está nesta equipe",
+    "teamWideOnly": "“{permission}” vale para a equipe inteira, então não pode ser dada em um único Project, pasta ou App",
+    "gone": "Um deles não está mais nesta equipe",
+    "notThereYourself": "Você não tem “{permission}” ali, então não pode concedê-la"
+  },
+  "ownership": {
+    "alreadyYours": "Você já é o proprietário desta equipe",
+    "none": "Esta equipe não tem proprietário principal para transferir.",
+    "ownerOnly": "Somente o proprietário principal da equipe pode transferir a propriedade",
+    "notMember": "Essa pessoa não é membro desta equipe",
+    "suspended": "Você não pode passar esta equipe para uma conta suspensa"
+  },
+  "delete": {
+    "notActive": "A equipe a excluir não é mais a equipe ativa - recarregue e tente novamente",
+    "forbidden": "Você não tem permissão para excluir esta equipe - só o proprietário principal, com permissão para excluir a equipe, ou um administrador da instância pode fazer isso",
+    "onlyTeam": "Você não pode excluir sua única equipe - crie outra equipe primeiro"
+  },
+  "transfer": {
+    "sameTeam": "{noun, select, app {Essa App já está nesta equipe} other {Esse banco de dados já está nesta equipe}}",
+    "notMember": "Você não é membro dessa equipe",
+    "noPermission": "{noun, select, app {Você não tem permissão para gerenciar Apps nessa equipe} other {Você não tem permissão para gerenciar bancos de dados nessa equipe}}",
+    "serverClosed": "{noun, select, app {{team} não pode usar o servidor em que esta App roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.} other {{team} não pode usar o servidor em que este banco de dados roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.}}"
+  }
+}

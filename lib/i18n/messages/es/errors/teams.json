@@ -1,0 +1,39 @@
+{
+  "notFound": "Equipo no encontrado",
+  "nameRequired": "El nombre del equipo es obligatorio",
+  "nameTaken": "Ese nombre de equipo ya está en uso",
+  "pictureUnsupported": "Imagen de equipo no compatible",
+  "twoFactorSelfFirst": "Activa primero la verificación en dos pasos en tu propia cuenta, o te quedarías sin acceso.",
+  "access": {
+    "beyondYours": "Solo puedes dar permisos que tú mismo tienes - no tienes “{permission}”",
+    "ownerMakesOwner": "Solo un propietario puede hacer propietario a alguien",
+    "ownerChangesOwner": "Solo un propietario puede cambiar el acceso de otro propietario",
+    "addYourself": "No puedes añadirte a ti mismo a un equipo. Pídeselo a otro administrador.",
+    "alreadyMember": "Esa persona ya está en este equipo",
+    "changeYourself": "No puedes cambiar tu propio acceso. Pídeselo a otro administrador.",
+    "primaryOwner": "El acceso del propietario principal del equipo no se puede cambiar.",
+    "instanceOwner": "Esa cuenta es la propietaria de la instancia - solo su propietario puede cambiarla.",
+    "notMember": "Esa persona no está en este equipo",
+    "teamWideOnly": "“{permission}” se aplica a todo el equipo, así que no se puede dar en un solo Project, carpeta o App",
+    "gone": "Uno de ellos ya no está en este equipo",
+    "notThereYourself": "Tú no tienes “{permission}” ahí, así que no puedes darlo"
+  },
+  "ownership": {
+    "alreadyYours": "Ya eres el propietario de este equipo",
+    "none": "Este equipo no tiene un propietario principal que transferir.",
+    "ownerOnly": "Solo el propietario principal del equipo puede transferir la propiedad",
+    "notMember": "Esa persona no es miembro de este equipo",
+    "suspended": "No puedes ceder este equipo a una cuenta suspendida"
+  },
+  "delete": {
+    "notActive": "El equipo que quieres eliminar ya no es el equipo activo - recarga e inténtalo de nuevo",
+    "forbidden": "No tienes permiso para eliminar este equipo - solo pueden hacerlo su propietario principal, con permiso para eliminar el equipo, o un administrador de la instancia",
+    "onlyTeam": "No puedes eliminar tu único equipo - crea otro equipo primero"
+  },
+  "transfer": {
+    "sameTeam": "{noun, select, app {Esa App ya está en este equipo} other {Esa base de datos ya está en este equipo}}",
+    "notMember": "No eres miembro de ese equipo",
+    "noPermission": "{noun, select, app {No tienes permiso para gestionar Apps en ese equipo} other {No tienes permiso para gestionar bases de datos en ese equipo}}",
+    "serverClosed": "{noun, select, app {{team} no puede usar el servidor en el que se ejecuta esta App ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.} other {{team} no puede usar el servidor en el que se ejecuta esta base de datos ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.}}"
+  }
+}

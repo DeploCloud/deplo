@@ -1,0 +1,13 @@
+{
+  "noActiveTeam": "No active team",
+  "notMember": "Not a member of this team",
+  "permissionMissing": "You don't have permission to {permission}",
+  "instanceAdminOnly": "Only an instance admin can do that",
+  "partOfTeam": "Your role only reaches part of this team, so it can't access {what}.",
+  "configureTraefik": "You need \"Configure Traefik\" permission. An instance admin can grant it in Settings > Users.",
+  "publishPorts": "You don't have permission to publish ports",
+  "hostFolders": {
+    "reach": "You don't have permission to let an app reach the server, and this one uses {reach}. An admin turns it on with \"Bind server folders\" in Settings -> Users.",
+    "add": "You don't have permission to add a Bind (a folder on the server)"
+  }
+}

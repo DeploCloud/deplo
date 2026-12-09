@@ -1,0 +1,39 @@
+{
+  "nameRequired": "Il nome è obbligatorio",
+  "emailInvalid": "Inserisci un indirizzo email valido",
+  "emailTaken": "Esiste già un account con questa email",
+  "usernameTaken": "Questo nome utente è già in uso",
+  "handleTaken": "Questo nome utente è già in uso",
+  "pictureUnsupported": "Immagine del profilo non supportata",
+  "userNotFound": "Utente non trovato",
+  "currentPasswordWrong": "La password attuale non è corretta",
+  "passwordWrong": "La password non è corretta",
+  "username": {
+    "tooShort": "Il nome utente deve avere almeno {min} caratteri",
+    "tooLong": "Il nome utente può avere al massimo {max} caratteri",
+    "invalid": "Il nome utente può contenere solo lettere minuscole, numeri, - e _"
+  },
+  "password": {
+    "tooLong": "Scegli una password di al massimo {max} caratteri",
+    "missing": "Scegli una password con almeno: {missing}",
+    "rules": {
+      "length": "{min} caratteri",
+      "number": "1 numero",
+      "lowercase": "1 lettera minuscola",
+      "uppercase": "1 lettera maiuscola",
+      "special": "1 carattere speciale"
+    },
+    "pwned": "Questa password è comparsa in una violazione di dati. Scegline un'altra."
+  },
+  "instanceOwner": {
+    "none": "Questa istanza non ha un proprietario da trasferire. Recupera la proprietà dal server con `deplo recover owner`.",
+    "ownerOnly": "Solo il proprietario dell'istanza può trasferirne la proprietà",
+    "alreadyYours": "Sei già il proprietario di questa istanza",
+    "suspended": "Non puoi trasferire la proprietà a un account sospeso",
+    "notAdmin": "Puoi trasferire la proprietà solo a un amministratore dell'istanza. Rendilo prima amministratore."
+  },
+  "delete": {
+    "self": "Non puoi eliminare il tuo account. Chiedi a un altro amministratore dell'istanza di farlo.",
+    "instanceOwner": "L'account del proprietario dell'istanza non può essere eliminato. Trasferisci prima la proprietà."
+  }
+}

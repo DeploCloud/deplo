@@ -1,0 +1,39 @@
+{
+  "nameRequired": "O nome é obrigatório",
+  "emailInvalid": "Digite um endereço de e-mail válido",
+  "emailTaken": "Já existe uma conta com este e-mail",
+  "usernameTaken": "Esse nome de usuário já está em uso",
+  "handleTaken": "Esse nome de usuário já está em uso",
+  "pictureUnsupported": "Foto de perfil não suportada",
+  "userNotFound": "Usuário não encontrado",
+  "currentPasswordWrong": "A senha atual está incorreta",
+  "passwordWrong": "Essa senha não está correta",
+  "username": {
+    "tooShort": "O nome de usuário deve ter pelo menos {min} caracteres",
+    "tooLong": "O nome de usuário pode ter no máximo {max} caracteres",
+    "invalid": "O nome de usuário só pode conter letras minúsculas, números, - e _"
+  },
+  "password": {
+    "tooLong": "Escolha uma senha de no máximo {max} caracteres",
+    "missing": "Escolha uma senha com pelo menos: {missing}",
+    "rules": {
+      "length": "{min} caracteres",
+      "number": "1 número",
+      "lowercase": "1 letra minúscula",
+      "uppercase": "1 letra maiúscula",
+      "special": "1 caractere especial"
+    },
+    "pwned": "Esta senha apareceu em um vazamento de dados. Escolha outra."
+  },
+  "instanceOwner": {
+    "none": "Esta instância não tem proprietário para transferir. Recupere a propriedade no servidor com `deplo recover owner`.",
+    "ownerOnly": "Somente o proprietário da instância pode transferir a propriedade",
+    "alreadyYours": "Você já é o proprietário desta instância",
+    "suspended": "Você não pode transferir a propriedade para uma conta suspensa",
+    "notAdmin": "Você só pode transferir a propriedade para um administrador da instância. Torne essa pessoa administradora primeiro."
+  },
+  "delete": {
+    "self": "Você não pode excluir sua própria conta. Peça a outro administrador da instância para fazer isso.",
+    "instanceOwner": "A conta do proprietário da instância não pode ser excluída. Transfira a propriedade primeiro."
+  }
+}

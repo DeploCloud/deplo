@@ -1,0 +1,13 @@
+{
+  "noActiveTeam": "Nenhuma equipe ativa",
+  "notMember": "Você não é membro desta equipe",
+  "permissionMissing": "Você não tem a permissão “{permission}”",
+  "instanceAdminOnly": "Somente um administrador da instância pode fazer isso",
+  "partOfTeam": "Sua função só alcança parte desta equipe, então não pode acessar: {what}.",
+  "configureTraefik": "Você precisa da permissão “Configurar o Traefik”. Um administrador da instância pode concedê-la em Configurações > Usuários.",
+  "publishPorts": "Você não tem permissão para publicar portas",
+  "hostFolders": {
+    "reach": "Você não tem permissão para deixar uma App acessar o servidor, e esta usa {reach}. Um administrador ativa isso com “Vincular pastas do servidor” em Configurações -> Usuários.",
+    "add": "Você não tem permissão para adicionar um Bind (uma pasta no servidor)"
+  }
+}

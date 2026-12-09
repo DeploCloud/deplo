@@ -1,0 +1,13 @@
+{
+  "noActiveTeam": "No hay ningún equipo activo",
+  "notMember": "No eres miembro de este equipo",
+  "permissionMissing": "No tienes el permiso “{permission}”",
+  "instanceAdminOnly": "Solo un administrador de la instancia puede hacerlo",
+  "partOfTeam": "Tu rol solo alcanza una parte de este equipo, así que no puede acceder a: {what}.",
+  "configureTraefik": "Necesitas el permiso “Configurar Traefik”. Un administrador de la instancia puede concedértelo en Configuración > Usuarios.",
+  "publishPorts": "No tienes permiso para publicar puertos",
+  "hostFolders": {
+    "reach": "No tienes permiso para dejar que una App acceda al servidor, y esta usa {reach}. Un administrador lo activa con “Vincular carpetas del servidor” en Configuración -> Usuarios.",
+    "add": "No tienes permiso para añadir un Bind (una carpeta en el servidor)"
+  }
+}

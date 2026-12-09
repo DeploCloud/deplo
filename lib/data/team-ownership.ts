@@ -15,6 +15,7 @@ import { requirePersonalSession } from "../auth/request-context";
 import { requireCapability } from "../membership";
 import { capabilitiesForRole } from "../membership-shared";
 import { recordActivity } from "./activity";
+import { userError } from "../i18n/user-error";
 import { ensureTeamRoles } from "./roles/builtin-roles";
 import { clearNodeGrants } from "./node-grants";
 import { stepUpCode, stepUpPassword } from "./two-factor";
@@ -29,7 +30,7 @@ export async function transferTeamOwnership(input: {
     await requireCapability("manage_team");
   const actor = await assertUser();
   if (input.userId === actingUserId)
-    throw new Error("You already own this team");
+    throw userError("teams.ownership.alreadyYours");
 
   await stepUpPassword(input.password);
   if (actor.twoFactorEnabled) await stepUpCode(input.code ?? "");
@@ -47,11 +48,10 @@ export async function transferTeamOwnership(input: {
         .for("update")
         .limit(1)
     )[0];
-    if (!team) throw new Error("Team not found");
-    if (team.founderUserId === null)
-      throw new Error("This team has no primary owner to transfer.");
+    if (!team) throw userError("teams.notFound");
+    if (team.founderUserId === null) throw userError("teams.ownership.none");
     if (team.founderUserId !== actingUserId)
-      throw new Error("Only the team's primary owner can transfer ownership");
+      throw userError("teams.ownership.ownerOnly");
 
     const target = (
       await tx
@@ -70,9 +70,8 @@ export async function transferTeamOwnership(input: {
         )
         .limit(1)
     )[0];
-    if (!target) throw new Error("They aren't a member of this team");
-    if (target.suspended)
-      throw new Error("You can't hand this team to a suspended account");
+    if (!target) throw userError("teams.ownership.notMember");
+    if (target.suspended) throw userError("teams.ownership.suspended");
 
     await tx
       .update(membershipsTable)

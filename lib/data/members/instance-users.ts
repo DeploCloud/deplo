@@ -13,7 +13,7 @@ import {
 } from "../../db/schema/auth";
 import { setUserPassword } from "../../auth/password-credential";
 import { revokeAllSessions } from "../../auth/session-records";
-import { assertPasswordPolicy } from "../../password-policy";
+import { assertPasswordPolicy } from "../../auth/credential-rules";
 import { assertPasswordNotPwned } from "../../pwned-password";
 import { avatarUrlFor, teamAvatarUrl } from "../../avatar";
 import { instanceOwnerUserId } from "../instance-owner";

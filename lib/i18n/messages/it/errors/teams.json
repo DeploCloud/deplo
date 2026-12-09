@@ -1,0 +1,39 @@
+{
+  "notFound": "Team non trovato",
+  "nameRequired": "Il nome del team è obbligatorio",
+  "nameTaken": "Questo nome di team è già in uso",
+  "pictureUnsupported": "Immagine del team non supportata",
+  "twoFactorSelfFirst": "Attiva prima l'autenticazione a due fattori per il tuo account, altrimenti resteresti chiuso fuori.",
+  "access": {
+    "beyondYours": "Puoi dare solo i permessi che hai anche tu - non hai “{permission}”",
+    "ownerMakesOwner": "Solo un proprietario può rendere qualcuno proprietario",
+    "ownerChangesOwner": "Solo un proprietario può modificare l'accesso di un altro proprietario",
+    "addYourself": "Non puoi aggiungere te stesso a un team. Chiedi a un altro amministratore.",
+    "alreadyMember": "Questa persona è già nel team",
+    "changeYourself": "Non puoi modificare il tuo accesso. Chiedi a un altro amministratore.",
+    "primaryOwner": "L'accesso del proprietario principale del team non può essere modificato.",
+    "instanceOwner": "Quell'account è il proprietario dell'istanza - solo lui può modificarlo.",
+    "notMember": "Questa persona non è nel team",
+    "teamWideOnly": "“{permission}” vale per tutto il team, quindi non può essere dato su un singolo Project, cartella o App",
+    "gone": "Uno di questi non è più nel team",
+    "notThereYourself": "Non hai “{permission}” lì, quindi non puoi darlo ad altri"
+  },
+  "ownership": {
+    "alreadyYours": "Sei già il proprietario di questo team",
+    "none": "Questo team non ha un proprietario principale da trasferire.",
+    "ownerOnly": "Solo il proprietario principale del team può trasferirne la proprietà",
+    "notMember": "Questa persona non è un membro del team",
+    "suspended": "Non puoi cedere questo team a un account sospeso"
+  },
+  "delete": {
+    "notActive": "Il team da eliminare non è più il team attivo - ricarica e riprova",
+    "forbidden": "Non hai il permesso di eliminare questo team - possono farlo solo il proprietario principale, con il permesso di eliminare il team, o un amministratore dell'istanza",
+    "onlyTeam": "Non puoi eliminare il tuo unico team - creane prima un altro"
+  },
+  "transfer": {
+    "sameTeam": "{noun, select, app {Questa App è già in questo team} other {Questo database è già in questo team}}",
+    "notMember": "Non sei membro di quel team",
+    "noPermission": "{noun, select, app {Non hai il permesso di gestire le App in quel team} other {Non hai il permesso di gestire i database in quel team}}",
+    "serverClosed": "{noun, select, app {{team} non può usare il server su cui gira questa App ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.} other {{team} non può usare il server su cui gira questo database ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.}}"
+  }
+}

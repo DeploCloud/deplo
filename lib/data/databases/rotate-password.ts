@@ -17,7 +17,7 @@ import {
 } from "../../deploy/database-compose";
 import { isDockerLevelStderr } from "../../infra/docker";
 import { withKeyedLock } from "../keyed-mutex";
-import { assertPasswordPolicy } from "../../password-policy";
+import { assertPasswordPolicy } from "../../auth/credential-rules";
 import { assertPasswordNotPwned } from "../../pwned-password";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { assertPasswordSafe } from "./validate";

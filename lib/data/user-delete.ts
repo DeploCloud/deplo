@@ -21,6 +21,7 @@ import {
 import { getCurrentUser } from "../auth/current-user";
 import { requireInstanceAdmin } from "../membership";
 import { recordActivity } from "./activity";
+import { userError, type UserError } from "../i18n/user-error";
 import { instanceOwnerUserId } from "./instance-owner";
 import {
   backupSweepsForTeam,
@@ -161,12 +162,11 @@ async function blockedReasonFor(
   userId: string,
   actingUserId: string,
   tx?: DbTx,
-): Promise<string | null> {
-  if (userId === actingUserId)
-    return "You can't delete your own account. Ask another instance admin to do it.";
+): Promise<UserError | null> {
+  if (userId === actingUserId) return userError("account.delete.self");
   const owner = await instanceOwnerUserId(tx);
   if (owner !== null && owner === userId)
-    return "The instance owner's account can't be deleted. Transfer ownership first.";
+    return userError("account.delete.instanceOwner");
   return null;
 }
 
@@ -186,7 +186,7 @@ export async function getDeleteUserImpact(
       .where(eq(usersTable.id, userId))
       .limit(1)
   )[0];
-  if (!target) throw new Error("User not found");
+  if (!target) throw userError("account.userNotFound");
 
   const teams = await teamsAroundUser(db, userId);
   const solo = teams.filter(isSoloTeam);
@@ -219,7 +219,8 @@ export async function getDeleteUserImpact(
     userId: target.id,
     username: target.username,
     name: target.name,
-    blockedReason: await blockedReasonFor(userId, actingUserId),
+    blockedReason:
+      (await blockedReasonFor(userId, actingUserId))?.localized ?? null,
     soloTeams: solo.map(shape),
     foundedTeams: founded.map(shape),
     keptTeams: kept.map((t) => ({ teamId: t.teamId, name: t.name })),
@@ -393,10 +394,10 @@ export async function deleteUser(
           .for("update")
           .limit(1)
       )[0];
-      if (!target) throw new Error("User not found");
+      if (!target) throw userError("account.userNotFound");
 
       const blocked = await blockedReasonFor(userId, actingUserId, tx);
-      if (blocked) throw new Error(blocked);
+      if (blocked) throw blocked;
 
       const teams = await teamsAroundUser(tx, userId);
       const teamsToDelete = teams.filter(doomsTeam);

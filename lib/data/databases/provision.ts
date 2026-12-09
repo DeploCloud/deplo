@@ -24,7 +24,7 @@ import {
 } from "../../databases/ports";
 import { withKeyedLock } from "../keyed-mutex";
 import { assertPasswordNotPwned } from "../../pwned-password";
-import { assertPasswordPolicy } from "../../password-policy";
+import { assertPasswordPolicy } from "../../auth/credential-rules";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import {
   DEFAULT_PORTS,

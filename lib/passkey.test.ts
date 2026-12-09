@@ -262,7 +262,7 @@ test("a wrong password is still just a wrong password", async () => {
   await seedPasskey(USER_1);
   const res = await login(EMAIL_1, "not-the-password");
   assert.equal(res.ok, false);
-  assert.match(res.error ?? "", /Invalid email or password/);
+  assert.match(res.error?.message ?? "", /Invalid email or password/);
   assert.equal(await sessionCount(), 0);
 });
 
@@ -276,7 +276,7 @@ test("a suspended account is refused before anything about passkeys is decided",
 
   const res = await login(EMAIL_1, PASSWORD);
   assert.equal(res.ok, false);
-  assert.match(res.error ?? "", /suspended/);
+  assert.match(res.error?.message ?? "", /suspended/);
   assert.equal(await sessionCount(), 0);
 });
 
@@ -334,9 +334,9 @@ test("a garbage assertion signs nobody in and says nothing useful about why", as
     "an anonymous caller still deserves to know the attempt failed",
   );
   assert.equal(
-    /password|postgres|relation|connect|ECONN/i.test(res.error ?? ""),
+    /password|postgres|relation|connect|ECONN/i.test(res.error?.message ?? ""),
     false,
-    `the message must not describe the inside of the instance: "${res.error}"`,
+    `the message must not describe the inside of the instance: "${res.error?.message}"`,
   );
 });
 

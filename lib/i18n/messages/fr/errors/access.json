@@ -1,0 +1,13 @@
+{
+  "noActiveTeam": "Aucune équipe active",
+  "notMember": "Vous n'êtes pas membre de cette équipe",
+  "permissionMissing": "Vous n'avez pas l'autorisation « {permission} »",
+  "instanceAdminOnly": "Seul un administrateur de l'instance peut le faire",
+  "partOfTeam": "Votre rôle ne couvre qu'une partie de cette équipe, il ne peut donc pas accéder à : {what}.",
+  "configureTraefik": "Il vous faut l'autorisation « Configurer Traefik ». Un administrateur de l'instance peut l'accorder dans Paramètres > Utilisateurs.",
+  "publishPorts": "Vous n'avez pas l'autorisation de publier des ports",
+  "hostFolders": {
+    "reach": "Vous n'avez pas l'autorisation de laisser une App accéder au serveur, et celle-ci utilise {reach}. Un administrateur l'active avec « Lier des dossiers du serveur » dans Paramètres -> Utilisateurs.",
+    "add": "Vous n'avez pas l'autorisation d'ajouter un Bind (un dossier sur le serveur)"
+  }
+}

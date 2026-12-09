@@ -21,6 +21,7 @@ import {
   teamsForUser,
 } from "../membership";
 import { mapLimit } from "../utils";
+import { userError } from "../i18n/user-error";
 import { withKeyedLock } from "./keyed-mutex";
 import { loadAppsByTeam } from "./app-graph-load";
 import {
@@ -294,18 +295,9 @@ export function teardownTeamResources(
 
 export async function deleteTeam(teamId: string): Promise<void> {
   const ctx = await deleteTeamContext();
-  if (teamId !== ctx.teamId)
-    throw new Error(
-      "The team to delete is no longer the active team - reload and try again",
-    );
-  if (!ctx.allowed)
-    throw new Error(
-      "You don't have permission to delete this team - only its primary owner, with permission to delete the team, or an instance admin can",
-    );
-  if (ctx.onlyTeam)
-    throw new Error(
-      "You can't delete your only team - create another team first",
-    );
+  if (teamId !== ctx.teamId) throw userError("teams.delete.notActive");
+  if (!ctx.allowed) throw userError("teams.delete.forbidden");
+  if (ctx.onlyTeam) throw userError("teams.delete.onlyTeam");
 
   const db = getDb();
   const plan = await withKeyedLock(
@@ -314,10 +306,7 @@ export async function deleteTeam(teamId: string): Promise<void> {
     async (): Promise<TeardownPlan | null> => {
       const mine = await teamsForUser(ctx.userId);
       if (!mine.some((t) => t.id === ctx.teamId)) return null;
-      if (mine.length <= 1)
-        throw new Error(
-          "You can't delete your only team - create another team first",
-        );
+      if (mine.length <= 1) throw userError("teams.delete.onlyTeam");
 
       const services = await loadAppsByTeam(ctx.teamId);
       const previewStacks = (

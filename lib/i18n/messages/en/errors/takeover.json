@@ -1,0 +1,12 @@
+{
+  "notTakingOver": "This instance is not taking over a machine.",
+  "over": "This takeover is already over.",
+  "movedOn": "The takeover has already moved on. Reload the page to see where it is.",
+  "migrationRunning": "A migration is still running. Wait for it to finish, or stop it, before taking the machine.",
+  "migrationMissing": "That migration does not exist, so there is nothing to take the ports for.",
+  "migrationNotDone": "That migration is {status, select, queued {queued} running {running} failed {failed} stopped {stopped} other {{status}}}. Let it finish before handing {brand} the ports.",
+  "teamsLeft": "That migration still has teams to bring over from the panel. Finish them first: taking the ports stops it for good, and a token reads one team.",
+  "dataLoss": "{count, plural, one {# service arrived without its data} other {# services arrived without their data}} ({services}). Taking over stops the old panel for good - its volumes stay on the disk, but nothing reads them - so copy the data again first, or confirm that it may be lost.",
+  "portsTaken": "The ports are already {brand}'s, so there is nothing to hand back.",
+  "stopMigrationFirst": "A migration is still running. Stop it first, then cancel the takeover."
+}

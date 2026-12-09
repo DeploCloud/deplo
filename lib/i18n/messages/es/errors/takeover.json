@@ -1,0 +1,12 @@
+{
+  "notTakingOver": "Esta instancia no está tomando el control de ninguna máquina.",
+  "over": "Esta toma de control ya terminó.",
+  "movedOn": "La toma de control ya avanzó. Recarga la página para ver en qué punto está.",
+  "migrationRunning": "Todavía hay una migración en curso. Espera a que termine, o detenla, antes de tomar la máquina.",
+  "migrationMissing": "Esa migración no existe, así que no hay nada para lo que tomar los puertos.",
+  "migrationNotDone": "Esa migración está {status, select, queued {en cola} running {en curso} failed {fallida} stopped {detenida} other {{status}}}. Deja que termine antes de darle los puertos a {brand}.",
+  "teamsLeft": "Esa migración aún tiene equipos que traer del panel. Termínalos primero: tomar los puertos la detiene para siempre, y un token lee un solo equipo.",
+  "dataLoss": "{count, plural, one {# servicio llegó sin sus datos} other {# servicios llegaron sin sus datos}} ({services}). Tomar el control detiene el panel antiguo para siempre - sus volúmenes se quedan en el disco, pero nada los lee - así que copia los datos de nuevo primero, o confirma que pueden perderse.",
+  "portsTaken": "Los puertos ya son de {brand}, así que no hay nada que devolver.",
+  "stopMigrationFirst": "Todavía hay una migración en curso. Detenla primero y luego cancela la toma de control."
+}

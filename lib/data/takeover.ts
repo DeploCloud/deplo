@@ -15,6 +15,7 @@ import {
 import { decryptSecretOrThrow } from "../crypto";
 import { nowIso } from "../ids";
 import { requireInstanceAdmin } from "../membership";
+import { userError } from "../i18n/user-error";
 import {
   isMigrationPlatform,
   isTakeoverPlatform,
@@ -128,13 +129,13 @@ async function advance(
   opts: { runId?: string; error?: string } = {},
 ) {
   const current = await takeoverStatus();
-  if (!current) throw new Error("This instance is not taking over a machine.");
+  if (!current) throw userError("takeover.notTakingOver");
   if (current.state === to) return current;
   if (!NEXT[current.state].includes(to))
-    throw new Error(
+    throw userError(
       current.state === "removed" || current.state === "cancelled"
-        ? "This takeover is already over."
-        : "The takeover has already moved on. Reload the page to see where it is.",
+        ? "takeover.over"
+        : "takeover.movedOn",
     );
   const error = to === "failed" ? (opts.error ?? "") : null;
   await writeState({
@@ -230,15 +231,9 @@ export async function requestTakeover(
   } = {},
 ): Promise<TakeoverStatus> {
   await requireInstanceAdmin();
-  if (await migrationInFlight())
-    throw new Error(
-      "A migration is still running. Wait for it to finish, or stop it, before taking the machine.",
-    );
+  if (await migrationInFlight()) throw userError("takeover.migrationRunning");
   if (opts.discardData) return advance("ready");
-  if (!runId)
-    throw new Error(
-      "That migration does not exist, so there is nothing to take the ports for.",
-    );
+  if (!runId) throw userError("takeover.migrationMissing");
   const [run] = await getDb()
     .select({
       status: runsTable.status,
@@ -247,14 +242,9 @@ export async function requestTakeover(
     })
     .from(runsTable)
     .where(eq(runsTable.id, runId));
-  if (!run)
-    throw new Error(
-      "That migration does not exist, so there is nothing to take the ports for.",
-    );
+  if (!run) throw userError("takeover.migrationMissing");
   if (run.status !== "done")
-    throw new Error(
-      `That migration is ${run.status}. Let it finish before handing Deplo the ports.`,
-    );
+    throw userError("takeover.migrationNotDone", { status: run.status });
   const owed = run.sessionId
     ? (
         await getDb()
@@ -269,15 +259,13 @@ export async function requestTakeover(
           .limit(1)
       ).length > 0
     : run.keepSources;
-  if (owed && !opts.noOtherTeams)
-    throw new Error(
-      "That migration still has teams to bring over from the panel. Finish them first: taking the ports stops it for good, and a token reads one team.",
-    );
+  if (owed && !opts.noOtherTeams) throw userError("takeover.teamsLeft");
   const lost = await takeoverDataLoss();
   if (lost.length > 0 && !opts.acceptDataLoss)
-    throw new Error(
-      `${lost.length} ${lost.length === 1 ? "service" : "services"} arrived without ${lost.length === 1 ? "its" : "their"} data (${lost.join(", ")}). Taking over stops the old panel for good - its volumes stay on the disk, but nothing reads them - so copy the data again first, or confirm that it may be lost.`,
-    );
+    throw userError("takeover.dataLoss", {
+      count: lost.length,
+      services: lost.join(", "),
+    });
   return advance("ready", { runId });
 }
 
@@ -293,19 +281,14 @@ export async function cancelTakeover(
 ): Promise<{ restarted: number; left: string[] }> {
   await requireInstanceAdmin();
   const current = await takeoverStatus();
-  if (!current) throw new Error("This instance is not taking over a machine.");
+  if (!current) throw userError("takeover.notTakingOver");
   if (
     current.state !== "pending" &&
     current.state !== "ready" &&
     current.state !== "failed"
   )
-    throw new Error(
-      "The ports are already Deplo's, so there is nothing to hand back.",
-    );
-  if (await migrationInFlight())
-    throw new Error(
-      "A migration is still running. Stop it first, then cancel the takeover.",
-    );
+    throw userError("takeover.portsTaken");
+  if (await migrationInFlight()) throw userError("takeover.stopMigrationFirst");
 
   const outcome = await restartStoppedSources(apiKey);
   await advance("cancelled");

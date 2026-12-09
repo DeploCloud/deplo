@@ -11,6 +11,11 @@ import deployments from "./deployments.json";
 import domains from "./domains.json";
 import env from "./env.json";
 import errors from "./errors.json";
+import errorsAccess from "./errors/access.json";
+import errorsAccount from "./errors/account.json";
+import errorsAuth from "./errors/auth.json";
+import errorsTakeover from "./errors/takeover.json";
+import errorsTeams from "./errors/teams.json";
 import integrations from "./integrations.json";
 import mcp from "./mcp.json";
 import members from "./members.json";
@@ -45,7 +50,14 @@ const messages = {
   deployments,
   domains,
   env,
-  errors,
+  errors: {
+    ...errors,
+    access: errorsAccess,
+    account: errorsAccount,
+    auth: errorsAuth,
+    takeover: errorsTakeover,
+    teams: errorsTeams,
+  },
   integrations,
   mcp,
   members,

@@ -163,7 +163,7 @@ test("finishing twice, or an account that never had a temporary password, is ref
     finishSetup({ ...FINISH, password: "An0ther!pass" }),
   );
   assert.equal(again.ok, false);
-  assert.match(again.error ?? "", /already set up/);
+  assert.match(again.error?.message ?? "", /already set up/);
   assert.ok(await verifyPassword(MINE, await storedPassword(user.id)));
 });
 
@@ -190,7 +190,7 @@ test("another team's name is refused and the account stays unfinished", async ()
   });
   const res = await as(user.id, team.id, () => finishSetup(FINISH));
   assert.equal(res.ok, false);
-  assert.match(res.error ?? "", /team name is taken/);
+  assert.match(res.error?.message ?? "", /team name is taken/);
   const [row] = await db
     .select()
     .from(usersTable)

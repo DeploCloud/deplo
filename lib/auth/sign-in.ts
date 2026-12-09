@@ -6,7 +6,12 @@ import { getDb } from "../db/client";
 import { account as accountTable } from "../db/schema/auth";
 import { users as usersTable } from "../db/schema/control-plane/identity";
 import { hashPassword, passwordNeedsRehash } from "../crypto";
-import { getAuth, requireAuth, sessionCookieNames } from "./better-auth";
+import {
+  getAuth,
+  isPasskeyNotVerified,
+  requireAuth,
+  sessionCookieNames,
+} from "./better-auth";
 import {
   authHeaders,
   keepAuthCookiesUsableOverHttp,
@@ -15,11 +20,12 @@ import {
 import { markSessionAuthMethod, revokeAllSessions } from "./session-records";
 import { passkeyRelyingParty } from "../public-url";
 import { ACTIVE_TEAM_COOKIE } from "../team-path";
+import { userError } from "../i18n/user-error";
 import type { AuthenticationResponseJSON } from "@simplewebauthn/browser";
 
 export interface LoginResult {
   ok: boolean;
-  error?: string;
+  error?: Error;
   requiresTwoFactor?: boolean;
 }
 
@@ -60,7 +66,7 @@ export async function login(
     )[0];
     if (account?.suspended) {
       await revokeAllSessions(account.id).catch(() => {});
-      return { ok: false, error: "This account has been suspended" };
+      return { ok: false, error: userError("auth.signIn.suspended") };
     }
     // Fire-and-forget on purpose: a failed re-hash must never make a correct password look wrong.
     void upgradePasswordHash(normalized, password);
@@ -69,7 +75,7 @@ export async function login(
     return { ok: true };
   } catch (e) {
     if (isCredentialRejection(e))
-      return { ok: false, error: "Invalid email or password" };
+      return { ok: false, error: userError("auth.signIn.invalidCredentials") };
     throw e;
   }
 }
@@ -119,7 +125,7 @@ function isCredentialRejection(e: unknown): boolean {
 export async function verifyTwoFactorCode(
   code: string,
   kind: "totp" | "backup",
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: true } | { ok: false; error: Error }> {
   const auth = requireAuth();
   const reqHeaders = await authHeaders();
   try {
@@ -130,15 +136,17 @@ export async function verifyTwoFactorCode(
     return { ok: true };
   } catch (e) {
     const message = e instanceof Error ? e.message : "";
-    return { ok: false, error: message || "That code is not valid" };
+    return {
+      ok: false,
+      error: message
+        ? new Error(message)
+        : userError("auth.signIn.codeInvalid"),
+    };
   }
 }
 
 export async function passkeyChallenge(): Promise<unknown> {
-  if (!passkeyRelyingParty())
-    throw new Error(
-      "Passkeys need this panel to be reachable at its own https address.",
-    );
+  if (!passkeyRelyingParty()) throw userError("auth.passkeys.needHttps");
   return requireAuth().api.generatePasskeyAuthenticationOptions({
     headers: await authHeaders(),
   });
@@ -160,7 +168,14 @@ export async function verifyPasskeyLogin(
       (e as { body?: { code?: string } } | null)?.body?.code,
     );
     const message = fromAuth && e instanceof Error ? e.message : "";
-    return { ok: false, error: message || "That passkey did not work" };
+    return {
+      ok: false,
+      error: isPasskeyNotVerified(e)
+        ? userError("auth.signIn.passkeyNotVerified")
+        : message
+          ? new Error(message)
+          : userError("auth.signIn.passkeyFailed"),
+    };
   }
   const rows = await getDb()
     .select({ suspended: usersTable.suspended })
@@ -169,7 +184,7 @@ export async function verifyPasskeyLogin(
     .limit(1);
   if (rows[0]?.suspended) {
     await logout();
-    return { ok: false, error: "This account has been suspended" };
+    return { ok: false, error: userError("auth.signIn.suspended") };
   }
   return { ok: true };
 }

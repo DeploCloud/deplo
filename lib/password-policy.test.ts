@@ -2,10 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  assertPasswordPolicy,
   generatePassword,
   passwordMeetsPolicy,
-  passwordPolicyError,
   passwordRuleStatus,
 } from "./password-policy";
 
@@ -25,15 +23,6 @@ test("passwordMeetsPolicy: every rule must hold", () => {
   assert.equal(passwordMeetsPolicy("Str0ng pass"), true);
 });
 
-test("passwordPolicyError: names everything missing, null once it passes", () => {
-  assert.equal(passwordPolicyError("Str0ng!pass"), null);
-  assert.equal(
-    passwordPolicyError("abc"),
-    "Choose a password with at least: 8 characters, 1 number, 1 uppercase letter, 1 special character",
-  );
-  assert.match(passwordPolicyError(`Aa1!${"x".repeat(200)}`)!, /at most 200/);
-});
-
 test("passwordRuleStatus: one entry per rule, in display order", () => {
   const rules = passwordRuleStatus("aaaaaaaa");
   assert.deepEqual(
@@ -42,22 +31,10 @@ test("passwordRuleStatus: one entry per rule, in display order", () => {
   );
 });
 
-test("assertPasswordPolicy: throws the message the UI shows, verbatim", () => {
-  assert.doesNotThrow(() => assertPasswordPolicy("Str0ng!pass"));
-  assert.throws(() => assertPasswordPolicy("hunter2"), {
-    message:
-      "Choose a password with at least: 8 characters, 1 uppercase letter, 1 special character",
-  });
-});
-
 test("generatePassword: every suggestion passes the gate that follows it", () => {
   for (let i = 0; i < 2000; i++) {
     const p = generatePassword();
-    assert.equal(
-      passwordMeetsPolicy(p),
-      true,
-      `${p} -> ${passwordPolicyError(p)}`,
-    );
+    assert.equal(passwordMeetsPolicy(p), true, p);
   }
   assert.equal(generatePassword().length, 20);
   assert.equal(generatePassword(32).length, 32);

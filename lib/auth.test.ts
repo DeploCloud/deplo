@@ -401,7 +401,7 @@ test("login refuses a suspended account", async () => {
   });
   const res = await login(`${USER_1}@example.io`, "Passw0rd!1");
   assert.equal(res.ok, false);
-  assert.match(res.error ?? "", /suspended/);
+  assert.match(res.error?.message ?? "", /suspended/);
 });
 
 test("a WRONG password on a suspended account is the GENERIC error, not an enumeration oracle", async () => {
@@ -418,8 +418,8 @@ test("a WRONG password on a suspended account is the GENERIC error, not an enume
   });
   const res = await login(`${USER_1}@example.io`, "not-the-password");
   assert.equal(res.ok, false);
-  assert.match(res.error ?? "", /Invalid email or password/);
-  assert.doesNotMatch(res.error ?? "", /suspended/i);
+  assert.match(res.error?.message ?? "", /Invalid email or password/);
+  assert.doesNotMatch(res.error?.message ?? "", /suspended/i);
 });
 
 async function assertLoginAccepts(
@@ -531,7 +531,7 @@ test("first-run setup: a picture that is not an image data-URI is refused", asyn
     key: setupKey(),
   });
   assert.equal(res.ok, false);
-  assert.match(res.error ?? "", /profile picture/);
+  assert.match(res.error?.message ?? "", /profile picture/);
   assert.equal((await db.select().from(usersTable)).length, 0);
 });
 
@@ -554,7 +554,7 @@ async function setupRefusal(
 ): Promise<string | null> {
   try {
     const res = await completeSetup(input);
-    return res.ok ? null : (res.error ?? "refused");
+    return res.ok ? null : (res.error?.message ?? "refused");
   } catch (e) {
     assert.match(String(e), /cookies/);
     return null;

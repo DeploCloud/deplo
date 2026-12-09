@@ -15,11 +15,14 @@ import {
 } from "../auth/session-records";
 import { startSessionFor } from "../auth/sign-in";
 import { requirePersonalSession } from "../auth/request-context";
-import { assertPasswordPolicy } from "../password-policy";
+import {
+  assertPasswordPolicy,
+  assertValidUsername,
+} from "../auth/credential-rules";
 import { assertPasswordNotPwned } from "../pwned-password";
-import { rateLimit } from "../security";
+import { rateLimit, tooManyAttempts } from "../security";
 import { isValidUserAvatarValue } from "../apps/avatar-shared";
-import { normalizeUsername, validateUsername } from "../username";
+import { normalizeUsername } from "../username";
 import { publishedLocale, type Locale } from "../i18n/locales";
 import { userError } from "../i18n/user-error";
 
@@ -30,13 +33,12 @@ export async function updateProfile(input: {
   requirePersonalSession("your account settings");
   const user = await assertUser();
   const name = input.name.trim();
-  if (!name) throw new Error("Name is required");
+  if (!name) throw userError("account.nameRequired");
   const db = getDb();
   const patch: { name: string; username?: string } = { name };
   if (input.username !== undefined) {
     const username = normalizeUsername(input.username);
-    const invalid = validateUsername(username);
-    if (invalid) throw new Error(invalid);
+    assertValidUsername(username);
     if (username !== user.username) {
       const taken = await db
         .select({ id: usersTable.id })
@@ -45,7 +47,7 @@ export async function updateProfile(input: {
           and(ne(usersTable.id, user.id), eq(usersTable.username, username)),
         )
         .limit(1);
-      if (taken[0]) throw new Error("That handle is already taken");
+      if (taken[0]) throw userError("account.handleTaken");
       patch.username = username;
     }
   }
@@ -54,7 +56,7 @@ export async function updateProfile(input: {
     .set(patch)
     .where(eq(usersTable.id, user.id))
     .returning({ id: usersTable.id });
-  if (updated.length === 0) throw new Error("User not found");
+  if (updated.length === 0) throw userError("account.userNotFound");
 }
 
 export async function setMyLocale(locale: Locale | null): Promise<void> {
@@ -73,13 +75,13 @@ export async function updateMyAvatar(image: string | null): Promise<void> {
   const user = await assertUser();
   const next = image?.trim() || null;
   if (next && !isValidUserAvatarValue(next))
-    throw new Error("Unsupported profile picture");
+    throw userError("account.pictureUnsupported");
   const updated = await getDb()
     .update(usersTable)
     .set({ image: next })
     .where(eq(usersTable.id, user.id))
     .returning({ id: usersTable.id });
-  if (updated.length === 0) throw new Error("User not found");
+  if (updated.length === 0) throw userError("account.userNotFound");
 }
 
 const REAUTH_LIMIT = { limit: 6, windowMs: 5 * 60_000 };
@@ -88,10 +90,9 @@ async function assertCurrentPassword(
   password: string,
 ): Promise<void> {
   const limit = await rateLimit(`account-reauth:${userId}`, REAUTH_LIMIT);
-  if (!limit.ok)
-    throw new Error(`Too many attempts. Try again in ${limit.retryAfterSec}s.`);
+  if (!limit.ok) throw tooManyAttempts(limit.retryAfterSec);
   if (!(await verifyUserPassword(userId, password)))
-    throw new Error("Current password is incorrect");
+    throw userError("account.currentPasswordWrong");
 }
 
 export async function updateEmail(input: {
@@ -101,7 +102,7 @@ export async function updateEmail(input: {
   requirePersonalSession("your account settings");
   const user = await assertUser();
   const email = input.email.toLowerCase().trim();
-  if (!email.includes("@")) throw new Error("Enter a valid email address");
+  if (!email.includes("@")) throw userError("account.emailInvalid");
   const db = getDb();
   await assertCurrentPassword(user.id, input.currentPassword);
   const dup = await db
@@ -114,7 +115,7 @@ export async function updateEmail(input: {
       ),
     )
     .limit(1);
-  if (dup[0]) throw new Error("An account with this email already exists");
+  if (dup[0]) throw userError("account.emailTaken");
   await db.update(usersTable).set({ email }).where(eq(usersTable.id, user.id));
 }
 

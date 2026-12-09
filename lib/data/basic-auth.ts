@@ -14,7 +14,7 @@ import {
   tryDecryptSecret,
 } from "../crypto";
 import { assertPasswordNotPwned } from "../pwned-password";
-import { assertPasswordPolicy } from "../password-policy";
+import { assertPasswordPolicy } from "../auth/credential-rules";
 import { appInTeam } from "./app-graph-load";
 import { hasAppCapability, requireAppCapability } from "./node-access";
 import { authorOf, loadUserIdentities } from "./user-identity";

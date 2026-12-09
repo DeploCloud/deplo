@@ -15,11 +15,7 @@ import { monogramColor } from "../avatar-colors";
 import type { Capability, Role, User } from "../types/identity";
 import type { Team } from "../types/team";
 import { capabilitiesForRole, cleanCapabilities } from "../membership-shared";
-import {
-  normalizeUsername,
-  uniqueUsername,
-  validateUsername,
-} from "../username";
+import { normalizeUsername, uniqueUsername } from "../username";
 import {
   isValidTeamAvatarValue,
   isValidUserAvatarValue,
@@ -27,8 +23,9 @@ import {
 } from "../apps/avatar-shared";
 import { randomBytes } from "node:crypto";
 import { pickTeamSlug } from "../team-path";
-import { assertPasswordPolicy } from "../password-policy";
 import { assertPasswordNotPwned } from "../pwned-password";
+import { userError } from "../i18n/user-error";
+import { assertPasswordPolicy, assertValidUsername } from "./credential-rules";
 import { insertCredentialAccount } from "./password-credential";
 
 async function insertUserCore(
@@ -57,8 +54,8 @@ async function insertUserCore(
     )
     .limit(1);
   if (dup[0]?.username === input.username)
-    throw new Error("That username is taken");
-  if (dup[0]) throw new Error("An account with this email already exists");
+    throw userError("account.usernameTaken");
+  if (dup[0]) throw userError("account.emailTaken");
 
   const avatarColor = monogramColor(input.name);
 
@@ -102,20 +99,19 @@ export function cleanOwnerFields(input: {
   const username = input.username?.trim()
     ? normalizeUsername(input.username)
     : uniqueUsername(input.name, new Set());
-  const usernameError = validateUsername(username);
-  if (usernameError) throw new Error(usernameError);
+  assertValidUsername(username);
 
   const name = input.name.trim();
-  if (!name) throw new Error("Name is required");
+  if (!name) throw userError("account.nameRequired");
 
   const teamName = input.teamName.trim();
-  if (!teamName) throw new Error("Team name is required");
+  if (!teamName) throw userError("teams.nameRequired");
   const image = input.image?.trim() || null;
   if (image && !isValidUserAvatarValue(image))
-    throw new Error("Unsupported profile picture");
+    throw userError("account.pictureUnsupported");
   const teamImage = input.teamImage?.trim() || null;
   if (teamImage && !isValidTeamAvatarValue(teamImage))
-    throw new Error("Unsupported team picture");
+    throw userError("teams.pictureUnsupported");
   return { username, name, teamName, image, teamImage };
 }
 
@@ -135,7 +131,7 @@ export async function claimTeamName(
       .from(teamsTable)
   ).filter((t) => t.id !== own);
   if (others.some((t) => t.name.toLowerCase() === teamName.toLowerCase()))
-    throw new Error("That team name is taken");
+    throw userError("teams.nameTaken");
   return pickTeamSlug(
     teamName,
     others.map((t) => t.slug),
@@ -163,7 +159,7 @@ export async function createAccountWithTeam(
     cleanOwnerFields(input);
 
   const email = input.email.toLowerCase().trim();
-  if (!email.includes("@")) throw new Error("Enter a valid email address");
+  if (!email.includes("@")) throw userError("account.emailInvalid");
 
   // A temporary password is the host's, not a person's choice: it only has to be replaced.
   if (!opts.temporaryPassword) {
@@ -197,8 +193,7 @@ export async function createAccountWithTeam(
           setWhere: isNull(instanceSettingsTable.ownerUserId),
         })
         .returning({ id: instanceSettingsTable.id });
-      if (claimed.length === 0)
-        throw new Error("Setup has already been completed");
+      if (claimed.length === 0) throw userError("auth.setup.done");
     }
 
     const finalSlug = await claimTeamName(tx, teamName);
@@ -246,7 +241,7 @@ export async function createOwnerWithTemporaryPassword(
   password: string,
 ): Promise<User> {
   if (password.length < 8)
-    throw new Error("The temporary password needs at least 8 characters");
+    throw userError("auth.setup.temporaryPasswordShort", { min: 8 });
   const { user } = await createAccountWithTeam(
     { name: "Owner", email, password, teamName: "Workspace" },
     {
@@ -255,7 +250,7 @@ export async function createOwnerWithTemporaryPassword(
       temporaryPassword: true,
       guard: async (tx) => {
         const n = (await tx.select({ n: count() }).from(usersTable))[0]!.n;
-        if (n > 0) throw new Error("This instance already has an account");
+        if (n > 0) throw userError("auth.setup.hasAccount");
       },
     },
   );
@@ -274,19 +269,17 @@ export async function createAccountWithTeams(
   opts: { guard?: (tx: DbTx) => Promise<void> } = {},
 ): Promise<{ user: User; activeTeamId: string }> {
   const username = normalizeUsername(input.username);
-  const usernameError = validateUsername(username);
-  if (usernameError) throw new Error(usernameError);
+  assertValidUsername(username);
   const name = input.name.trim();
-  if (!name) throw new Error("Name is required");
+  if (!name) throw userError("account.nameRequired");
   const email = input.email.toLowerCase().trim();
-  if (!email.includes("@")) throw new Error("Enter a valid email address");
+  if (!email.includes("@")) throw userError("account.emailInvalid");
   const image = input.image?.trim() || null;
   if (image && !isValidUserAvatarValue(image))
-    throw new Error("Unsupported profile picture");
+    throw userError("account.pictureUnsupported");
   assertPasswordPolicy(input.password);
   await assertPasswordNotPwned(input.password);
-  if (assignments.length === 0)
-    throw new Error("This registration link has no teams to join");
+  if (assignments.length === 0) throw userError("auth.register.noTeams");
 
   return getDb().transaction(async (tx) => {
     if (opts.guard) await opts.guard(tx);
@@ -302,8 +295,7 @@ export async function createAccountWithTeams(
       );
     const liveIds = new Set(live.map((r) => r.id));
     const resolved = assignments.filter((a) => liveIds.has(a.teamId));
-    if (resolved.length === 0)
-      throw new Error("The teams for this registration link no longer exist");
+    if (resolved.length === 0) throw userError("auth.register.teamsGone");
 
     const user = await insertUserCore(
       tx,
