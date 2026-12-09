@@ -132,7 +132,6 @@ export function MemberDetailTabs({
     initial.selection,
   );
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
-  const [groups] = React.useState<NodeGroup[]>(initial.groups);
 
   const role = roles.find((r) => r.id === roleId) ?? null;
   const roleReach = React.useMemo(() => reachOf(role, tree), [role, tree]);
@@ -204,6 +203,12 @@ export function MemberDetailTabs({
     },
     save: async () => {
       if (blocked || !roleId) return false;
+      const targets = buildGrants(
+        granular ? selection : extra,
+        baseline.groups,
+        onNodes,
+        !sameCapabilities(caps, baseline.capabilities),
+      );
       const res = await gqlAction(
         `mutation ($input: SetMemberAccessInput!) {
           setMemberAccess(input: $input) { teamId }
@@ -213,12 +218,7 @@ export function MemberDetailTabs({
             userId: member.userId,
             roleId,
             granular,
-            targets: buildGrants(
-              granular ? selection : extra,
-              groups,
-              onNodes,
-              !sameCapabilities(caps, baseline.capabilities),
-            ),
+            targets,
             capabilities: caps,
           },
         },
@@ -227,7 +227,12 @@ export function MemberDetailTabs({
         toast.error(res.error);
         return false;
       }
-      setBaseline({ roleId, selection, capabilities: caps, groups });
+      setBaseline({
+        roleId,
+        selection,
+        capabilities: caps,
+        groups: savedGroups(targets),
+      });
       return true;
     },
   });
@@ -685,6 +690,15 @@ export function buildGrants(
     }
   }
   return [...out.values()];
+}
+
+export function savedGroups(
+  targets: ReturnType<typeof buildGrants>,
+): NodeGroup[] {
+  return targets.map((g) => ({
+    capabilities: g.capabilities,
+    nodeIds: [...g.projectIds, ...g.folderIds, ...g.appIds],
+  }));
 }
 
 function sameSelection(a: ScopeSelection, b: ScopeSelection): boolean {

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   buildGrants,
   groupNodes,
+  savedGroups,
 } from "@/app/(dashboard)/[team]/settings/members/[id]/member-detail-tabs";
 import type { Capability } from "./types/identity";
 
@@ -108,4 +109,17 @@ test("editing the permission list applies it to every node they hold", () => {
     "one set, because the admin just said what it is",
   );
   assert.deepEqual(out[0].capabilities, ["view", "view_logs"]);
+});
+
+test("a second save keeps the permissions the first one wrote", () => {
+  const groups = groupNodes([node("app", "prj_api", "view", "deploy_apps")]);
+  const picked = selection({ appIds: ["prj_api"] });
+  const first = buildGrants(picked, groups, ["view", "view_logs"], true);
+  const second = buildGrants(
+    picked,
+    savedGroups(first),
+    ["view", "view_logs"],
+    false,
+  );
+  assert.deepEqual(second, first);
 });
