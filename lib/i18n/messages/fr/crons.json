@@ -57,7 +57,7 @@
     "attempt": "tentative {attempt} sur {max}",
     "exit": "sortie {code}",
     "stop": "Arrêter cette exécution",
-    "lastOf": "Affiche la dernière des {count} tentatives.",
+    "lastOf": "Affiche la dernière de {count, plural, one {# tentative} other {# tentatives}}.",
     "outputLater": "La sortie apparaît à la fin de l'exécution.",
     "noOutput": "Aucune sortie.",
     "loadFailed": "Impossible de charger les exécutions",

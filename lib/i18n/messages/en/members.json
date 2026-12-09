@@ -205,7 +205,7 @@
     "revokeAll": "Revoke all",
     "revokeAllTitle": "Revoke all pending links?",
     "revokeAllDescription": "Every pending registration link is revoked <strong>at once</strong>.",
-    "revokeAllConsequence": "All {count} links stop working, whoever minted them. Anyone still holding one needs a new link.",
+    "revokeAllConsequence": "{count, plural, one {The link stops working, whoever minted it. Anyone still holding it needs a new link.} other {All # links stop working, whoever minted them. Anyone still holding one needs a new link.}}",
     "revoked": "Pending links revoked",
     "teamCount": "{count, plural, one {# team} other {# teams}}",
     "joined": "joined {time}",

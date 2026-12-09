@@ -109,4 +109,29 @@ describe("i18n catalog", () => {
       "add them to CLIENT_AREAS in lib/i18n/catalog.ts",
     );
   });
+
+  // A number before a noun reads "1 servers" in one of its forms: it takes a plural.
+  test("a count next to a noun is a plural", () => {
+    // Never 1 where they are shown, or a unit ("{seconds}s").
+    const AT_LEAST_TWO = new Set([
+      "servers.agentUpdate.banner.many",
+      "servers.agentUpdate.banner.manyUnlinked",
+      "app.runtimeNotice.partialTitle",
+      "errors.apps.composeArgs.tooMany",
+      "errors.backups.destination.s3Args.tooMany",
+      "errors.auth.tooManyAttempts.seconds",
+    ]);
+    const NOT_A_NOUN =
+      /^(of|more|in|selected|on|failed|min|could|running|used|granted|free|up|met)$/;
+    const bare: string[] = [];
+    for (const [key, message] of en) {
+      if (AT_LEAST_TWO.has(key)) continue;
+      if (/\{\w+\}s\b/.test(message)) bare.push(`${key}: ${message}`);
+      for (const m of message.matchAll(
+        /\{(count|total|bad|running|n)\} ([A-Za-z]+)/g,
+      ))
+        if (!NOT_A_NOUN.test(m[2])) bare.push(`${key}: ${message}`);
+    }
+    assert.deepEqual(bare, []);
+  });
 });

@@ -180,8 +180,8 @@
   },
   "runtimeNotice": {
     "loopShort": "Parada",
-    "loopTitle": "{brand} parou esta App após {count} reinícios",
-    "loopBody": "Ela travou {count} vezes em meia hora, então {brand} parou de tentar de novo. O erro que a derruba está na saída abaixo.",
+    "loopTitle": "{brand} parou esta App após {count, plural, one {# reinício} other {# reinícios}}",
+    "loopBody": "Ela travou {count, plural, one {# vez} other {# vezes}} em meia hora, então {brand} parou de tentar de novo. O erro que a derruba está na saída abaixo.",
     "missingShort": "Ausente",
     "missingTitle": "{names} está faltando no servidor",
     "missingBody": "O resto do stack está no ar, mas este serviço nunca foi criado (ou foi removido), então não tem logs próprios. Faça deploy da App de novo para trazê-lo de volta.",
@@ -197,7 +197,7 @@
     "notRunningTitle": "Esta App não está em execução",
     "notRunningBody": "A App tem deploy, mas nada está no ar no servidor dela. Abaixo está a saída que ela produziu antes de parar.",
     "partialShort": "{running}/{total} no ar",
-    "partialTitle": "Só {running} de {total} partes estão em execução",
+    "partialTitle": "Só {running} de {total} partes {running, plural, one {está} other {estão}} em execução",
     "partialBody": "Parte deste stack está fora do ar. Troque pelo seletor na barra para ler a que parou."
   },
   "shortcuts": {

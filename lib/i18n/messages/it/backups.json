@@ -255,7 +255,7 @@
     "ownNetworkHint": "Consente un indirizzo privato come 10.0.0.5 o un hostname che punta a uno. Spento di default, così un endpoint sbagliato non può raggiungere la tua rete interna.",
     "flags": "Flag aggiuntivi",
     "flagsInfo": "Accorgimenti per un'archiviazione che ne ha bisogno. {brand} applica i flag che conosce e rifiuta gli altri, così niente qui viene accettato e poi ignorato.",
-    "flagsHint": "{count} flag sono riconosciuti, e un server li applica quando il suo agente è abbastanza recente. Esempio: <code>--s3-force-path-style=true</code>",
+    "flagsHint": "{count, plural, one {# flag è riconosciuto, e un server lo applica} other {# flag sono riconosciuti, e un server li applica}} quando il suo agente è abbastanza recente. Esempio: <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Cartella gestita",
       "ownNetwork": "Rete propria",

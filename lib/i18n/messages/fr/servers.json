@@ -225,7 +225,7 @@
       "provisioning": "Le serveur est encore en préparation",
       "status": "Le serveur est {status, select, warning {en alerte} error {en erreur} offline {hors ligne} other {{status}}}",
       "allOnline": "Tous les serveurs sont en ligne",
-      "needAttention": "{bad} serveurs sur {total} demandent votre attention"
+      "needAttention": "{bad, plural, one {# serveur} other {# serveurs}} sur {total, plural, one {#} other {#}} {bad, plural, one {demande} other {demandent}} votre attention"
     },
     "offlineAdvice": "Vérifiez que la machine est allumée et connectée à internet."
   },

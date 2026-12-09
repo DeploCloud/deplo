@@ -255,7 +255,7 @@
     "ownNetworkHint": "Autorise une adresse privée comme 10.0.0.5 ou un nom d'hôte qui pointe vers une. Désactivé par défaut pour qu'un endpoint mal saisi ne puisse pas entrer dans votre réseau.",
     "flags": "Flags supplémentaires",
     "flagsInfo": "Des contournements pour un stockage qui en a besoin. {brand} applique les flags qu'il connaît et refuse le reste, rien ici n'est donc accepté puis ignoré.",
-    "flagsHint": "{count} flags sont reconnus, et un serveur les applique dès que son agent est assez récent. Exemple : <code>--s3-force-path-style=true</code>",
+    "flagsHint": "{count, plural, one {# flag est reconnu, et un serveur l'applique} other {# flags sont reconnus, et un serveur les applique}} dès que son agent est assez récent. Exemple : <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Dossier géré",
       "ownNetwork": "Réseau privé",

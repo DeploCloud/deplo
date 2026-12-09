@@ -205,7 +205,7 @@
     "revokeAll": "Revogar todos",
     "revokeAllTitle": "Revogar todos os links pendentes?",
     "revokeAllDescription": "Todos os links de cadastro pendentes são revogados <strong>de uma vez</strong>.",
-    "revokeAllConsequence": "Os {count} links deixam de funcionar, não importa quem os criou. Quem ainda tiver um vai precisar de um link novo.",
+    "revokeAllConsequence": "{count, plural, one {O link deixa de funcionar, não importa quem o criou. Quem ainda o tiver vai precisar de um link novo.} other {Os # links deixam de funcionar, não importa quem os criou. Quem ainda tiver um vai precisar de um link novo.}}",
     "revoked": "Links pendentes revogados",
     "teamCount": "{count, plural, one {# equipe} other {# equipes}}",
     "joined": "entrou {time}",

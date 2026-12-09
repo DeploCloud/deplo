@@ -126,7 +126,7 @@
     "oneFine": "Seu servidor está bem",
     "attention": "{count, plural, one {# servidor precisa de atenção} other {# servidores precisam de atenção}}",
     "seeAll": "Ver todos os servidores",
-    "allQuiet": "{count} servidores, nada precisa de você agora.",
+    "allQuiet": "{count, plural, one {# servidor} other {# servidores}}, nada precisa de você agora.",
     "quiet": "Nada precisa de você agora.",
     "more": "Mais {count}"
   },

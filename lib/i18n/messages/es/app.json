@@ -180,8 +180,8 @@
   },
   "runtimeNotice": {
     "loopShort": "Detenida",
-    "loopTitle": "{brand} detuvo esta App tras {count} reinicios",
-    "loopBody": "Falló {count} veces en media hora, así que {brand} dejó de reintentar. El error que la tumba está en la salida de abajo.",
+    "loopTitle": "{brand} detuvo esta App tras {count, plural, one {# reinicio} other {# reinicios}}",
+    "loopBody": "Falló {count, plural, one {# vez} other {# veces}} en media hora, así que {brand} dejó de reintentar. El error que la tumba está en la salida de abajo.",
     "missingShort": "Falta",
     "missingTitle": "Falta {names} en el servidor",
     "missingBody": "El resto del stack está activo, pero este servicio nunca se creó (o se quitó), así que no tiene logs propios. Vuelve a hacer deploy de la App para recuperarlo.",
@@ -197,7 +197,7 @@
     "notRunningTitle": "Esta App no está en ejecución",
     "notRunningBody": "La App tiene deploy pero no hay nada activo en su servidor. Abajo está la salida que produjo antes de detenerse.",
     "partialShort": "{running}/{total} activas",
-    "partialTitle": "Solo {running} de {total} partes están en ejecución",
+    "partialTitle": "Solo {running} de {total} partes {running, plural, one {está} other {están}} en ejecución",
     "partialBody": "Parte de este stack está caída. Cambia con el selector de la barra para leer la que se detuvo."
   },
   "shortcuts": {

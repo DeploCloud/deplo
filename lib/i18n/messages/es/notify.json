@@ -38,7 +38,7 @@
     },
     "loopStopped": {
       "title": "{name} se detuvo",
-      "body": "Se reinició {count} veces en media hora, así que {brand} la detuvo. Los logs dicen por qué."
+      "body": "Se reinició {count, plural, one {# vez} other {# veces}} en media hora, así que {brand} la detuvo. Los logs dicen por qué."
     }
   },
   "deployments": {

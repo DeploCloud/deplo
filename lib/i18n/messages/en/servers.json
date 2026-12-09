@@ -225,7 +225,7 @@
       "provisioning": "Server is still provisioning",
       "status": "Server is {status, select, warning {warning} error {error} offline {offline} other {{status}}}",
       "allOnline": "All servers are online",
-      "needAttention": "{bad} of {total} servers need attention"
+      "needAttention": "{bad} of {total, plural, one {# server} other {# servers}} {bad, plural, one {needs} other {need}} attention"
     },
     "offlineAdvice": "Check that the machine is on and connected to the internet."
   },

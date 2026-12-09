@@ -213,7 +213,7 @@
     "liveCopy": "Keep everything running on {panel}",
     "liveCopyHint": "Makes a copy for testing or staging. Databases come over as a snapshot, files are copied while the apps keep writing, and crons, backups and deploy on push arrive switched off. You choose when to switch.",
     "stopped": "<n>{count}</n> {count, plural, one {service is} other {services are}} stopped on {panel} when this starts, and not started again.",
-    "migrateTeams": "Migrate {count} teams",
+    "migrateTeams": "Migrate {count, plural, one {# team} other {# teams}}",
     "start": "Start migration"
   },
   "install": {

@@ -255,7 +255,7 @@
     "ownNetworkHint": "Permite um endereço privado como 10.0.0.5 ou um hostname que aponte para um. Desligado por padrão para que um endpoint digitado errado não alcance sua rede interna.",
     "flags": "Flags adicionais",
     "flagsInfo": "Ajustes para um armazenamento que precise deles. O {brand} aplica as flags que conhece e recusa o resto, então nada aqui é aceito e ignorado em silêncio.",
-    "flagsHint": "{count} flags são reconhecidas, e um servidor as aplica quando o agente dele for recente o bastante. Exemplo: <code>--s3-force-path-style=true</code>",
+    "flagsHint": "{count, plural, one {# flag é reconhecida, e um servidor a aplica} other {# flags são reconhecidas, e um servidor as aplica}} quando o agente dele for recente o bastante. Exemplo: <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Pasta gerenciada",
       "ownNetwork": "Rede própria",

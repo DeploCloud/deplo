@@ -38,7 +38,7 @@
     },
     "loopStopped": {
       "title": "{name} wurde gestoppt",
-      "body": "Sie hat {count}-mal in einer halben Stunde neu gestartet, darum hat {brand} sie gestoppt. Die Logs sagen, warum."
+      "body": "Sie hat {count, plural, one {einmal} other {#-mal}} in einer halben Stunde neu gestartet, darum hat {brand} sie gestoppt. Die Logs sagen, warum."
     }
   },
   "deployments": {

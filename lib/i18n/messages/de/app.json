@@ -180,8 +180,8 @@
   },
   "runtimeNotice": {
     "loopShort": "Gestoppt",
-    "loopTitle": "{brand} hat diese App nach {count} Neustarts gestoppt",
-    "loopBody": "Sie ist in einer halben Stunde {count}-mal abgestürzt, also hat {brand} aufgehört, es erneut zu versuchen. Der Fehler, der sie beendet, steht in der Ausgabe unten.",
+    "loopTitle": "{brand} hat diese App nach {count, plural, one {# Neustart} other {# Neustarts}} gestoppt",
+    "loopBody": "Sie ist in einer halben Stunde {count, plural, one {einmal} other {#-mal}} abgestürzt, also hat {brand} aufgehört, es erneut zu versuchen. Der Fehler, der sie beendet, steht in der Ausgabe unten.",
     "missingShort": "Fehlt",
     "missingTitle": "{names} fehlt auf dem Server",
     "missingBody": "Der Rest des Stacks läuft, aber dieser Dienst wurde nie erstellt (oder entfernt), daher hat er keine eigenen Logs. Deploye die App erneut, um ihn zurückzuholen.",
@@ -197,7 +197,7 @@
     "notRunningTitle": "Diese App läuft nicht",
     "notRunningBody": "Die App ist deployt, aber auf ihrem Server läuft nichts. Unten steht die Ausgabe, die sie vor dem Stoppen erzeugt hat.",
     "partialShort": "{running}/{total} laufen",
-    "partialTitle": "Nur {running} von {total} Teilen laufen",
+    "partialTitle": "Nur {running} von {total} Teilen {running, plural, one {läuft} other {laufen}}",
     "partialBody": "Ein Teil dieses Stacks ist ausgefallen. Wechsle mit der Auswahl in der Leiste, um den gestoppten Teil zu lesen."
   },
   "shortcuts": {

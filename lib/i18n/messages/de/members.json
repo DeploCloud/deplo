@@ -205,7 +205,7 @@
     "revokeAll": "Alle widerrufen",
     "revokeAllTitle": "Alle offenen Links widerrufen?",
     "revokeAllDescription": "Jeder offene Registrierungslink wird <strong>auf einmal</strong> widerrufen.",
-    "revokeAllConsequence": "Alle {count} Links funktionieren nicht mehr, egal wer sie erstellt hat. Wer noch einen hat, braucht einen neuen Link.",
+    "revokeAllConsequence": "{count, plural, one {Der Link funktioniert nicht mehr, egal wer ihn erstellt hat. Wer ihn noch hat, braucht einen neuen Link.} other {Alle # Links funktionieren nicht mehr, egal wer sie erstellt hat. Wer noch einen hat, braucht einen neuen Link.}}",
     "revoked": "Offene Links widerrufen",
     "teamCount": "{count, plural, one {# Team} other {# Teams}}",
     "joined": "beigetreten {time}",

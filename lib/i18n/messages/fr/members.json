@@ -205,7 +205,7 @@
     "revokeAll": "Tout révoquer",
     "revokeAllTitle": "Révoquer tous les liens en attente ?",
     "revokeAllDescription": "Tous les liens d'inscription en attente sont révoqués <strong>d'un coup</strong>.",
-    "revokeAllConsequence": "Les {count} liens cessent de fonctionner, peu importe qui les a créés. Quiconque en a encore un aura besoin d'un nouveau lien.",
+    "revokeAllConsequence": "{count, plural, one {Le lien cesse de fonctionner, peu importe qui l'a créé. Quiconque l'a encore aura besoin d'un nouveau lien.} other {Les # liens cessent de fonctionner, peu importe qui les a créés. Quiconque en a encore un aura besoin d'un nouveau lien.}}",
     "revoked": "Liens en attente révoqués",
     "teamCount": "{count, plural, one {# équipe} other {# équipes}}",
     "joined": "inscrit {time}",

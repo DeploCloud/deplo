@@ -180,8 +180,8 @@
   },
   "runtimeNotice": {
     "loopShort": "Ferma",
-    "loopTitle": "{brand} ha fermato questa App dopo {count} riavvii",
-    "loopBody": "Si è bloccata {count} volte in mezz'ora, quindi {brand} ha smesso di riprovare. L'errore che la blocca è nell'output qui sotto.",
+    "loopTitle": "{brand} ha fermato questa App dopo {count, plural, one {# riavvio} other {# riavvii}}",
+    "loopBody": "Si è bloccata {count, plural, one {# volta} other {# volte}} in mezz'ora, quindi {brand} ha smesso di riprovare. L'errore che la blocca è nell'output qui sotto.",
     "missingShort": "Mancante",
     "missingTitle": "{names} manca dal server",
     "missingBody": "Il resto dello stack è attivo, ma questo servizio non è mai stato creato (o è stato rimosso), quindi non ha log suoi. Rifai il deploy dell'App per riportarlo.",
@@ -197,7 +197,7 @@
     "notRunningTitle": "Questa App non è in esecuzione",
     "notRunningBody": "L'App ha un deploy ma sul suo server non c'è niente di attivo. Qui sotto c'è l'output che ha prodotto prima di fermarsi.",
     "partialShort": "{running}/{total} attive",
-    "partialTitle": "Solo {running} parti su {total} sono in esecuzione",
+    "partialTitle": "Solo {running, plural, one {# parte} other {# parti}} su {total} {running, plural, one {è} other {sono}} in esecuzione",
     "partialBody": "Una parte di questo stack è ferma. Usa il selettore nella barra per leggere quella che si è fermata."
   },
   "shortcuts": {

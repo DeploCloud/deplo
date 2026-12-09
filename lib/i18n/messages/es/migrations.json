@@ -213,7 +213,7 @@
     "liveCopy": "Mantener todo en marcha en {panel}",
     "liveCopyHint": "Hace una copia para pruebas o staging. Las bases de datos llegan como instantánea, los archivos se copian mientras las apps siguen escribiendo, y los cron, las copias de seguridad y el deploy al hacer push llegan desactivados. Tú eliges cuándo cambiar.",
     "stopped": "<n>{count}</n> {count, plural, one {servicio se detiene en {panel} al empezar y no se vuelve a iniciar.} other {servicios se detienen en {panel} al empezar y no se vuelven a iniciar.}}",
-    "migrateTeams": "Migrar {count} equipos",
+    "migrateTeams": "Migrar {count, plural, one {# equipo} other {# equipos}}",
     "start": "Iniciar la migración"
   },
   "install": {

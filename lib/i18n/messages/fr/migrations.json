@@ -213,7 +213,7 @@
     "liveCopy": "Tout laisser tourner sur {panel}",
     "liveCopyHint": "Crée une copie pour tester ou pour du staging. Les bases de données arrivent sous forme d'instantané, les fichiers sont copiés pendant que les apps continuent d'écrire, et les crons, sauvegardes et deploys au push arrivent désactivés. Vous choisissez quand basculer.",
     "stopped": "<n>{count}</n> {count, plural, one {service est arrêté sur {panel} au démarrage et n'est pas relancé.} other {services sont arrêtés sur {panel} au démarrage et ne sont pas relancés.}}",
-    "migrateTeams": "Migrer {count} équipes",
+    "migrateTeams": "Migrer {count, plural, one {# équipe} other {# équipes}}",
     "start": "Lancer la migration"
   },
   "install": {

@@ -180,8 +180,8 @@
   },
   "runtimeNotice": {
     "loopShort": "Stopped",
-    "loopTitle": "{brand} stopped this app after {count} restarts",
-    "loopBody": "It crashed {count} times in half an hour, so {brand} stopped retrying. The error that kills it is in the output below.",
+    "loopTitle": "{brand} stopped this app after {count, plural, one {# restart} other {# restarts}}",
+    "loopBody": "It crashed {count, plural, one {# time} other {# times}} in half an hour, so {brand} stopped retrying. The error that kills it is in the output below.",
     "missingShort": "Missing",
     "missingTitle": "{names} is missing from the server",
     "missingBody": "The rest of the stack is up, but this service was never created (or was removed), so it has no logs of its own. Redeploy the app to bring it back.",
@@ -197,7 +197,7 @@
     "notRunningTitle": "This app is not running",
     "notRunningBody": "The app is deployed but nothing is up on its server. Below is the output it produced before it stopped.",
     "partialShort": "{running}/{total} up",
-    "partialTitle": "Only {running} of {total} parts are running",
+    "partialTitle": "Only {running} of {total} parts {running, plural, one {is} other {are}} running",
     "partialBody": "Part of this stack is down. Switch with the picker in the toolbar to read the one that stopped."
   },
   "shortcuts": {

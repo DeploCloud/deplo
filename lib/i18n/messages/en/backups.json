@@ -255,7 +255,7 @@
     "ownNetworkHint": "Allows a private address like 10.0.0.5 or a hostname that resolves to one. Off by default so a mistyped endpoint cannot reach inside your network.",
     "flags": "Additional flags",
     "flagsInfo": "Workarounds for a store that needs one. {brand} applies the flags it knows and refuses the rest, so nothing here can be set and quietly ignored.",
-    "flagsHint": "{count} flags are understood, and a server applies them once its agent is new enough. Example: <code>--s3-force-path-style=true</code>",
+    "flagsHint": "{count, plural, one {# flag is understood, and a server applies it} other {# flags are understood, and a server applies them}} once its agent is new enough. Example: <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Managed folder",
       "ownNetwork": "Own network",

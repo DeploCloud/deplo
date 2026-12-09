@@ -38,7 +38,7 @@
     },
     "loopStopped": {
       "title": "{name} foi parada",
-      "body": "Ela reiniciou {count} vezes em meia hora, então o {brand} a parou. Os logs dizem o motivo."
+      "body": "Ela reiniciou {count, plural, one {# vez} other {# vezes}} em meia hora, então o {brand} a parou. Os logs dizem o motivo."
     }
   },
   "deployments": {

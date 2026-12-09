@@ -205,7 +205,7 @@
     "revokeAll": "Revoca tutti",
     "revokeAllTitle": "Revocare tutti i link in sospeso?",
     "revokeAllDescription": "Ogni link di registrazione in sospeso viene revocato <strong>subito</strong>.",
-    "revokeAllConsequence": "Tutti i {count} link smettono di funzionare, chiunque li abbia creati. Chi ne ha ancora uno avrà bisogno di un nuovo link.",
+    "revokeAllConsequence": "{count, plural, one {Il link smette di funzionare, chiunque l'abbia creato. Chi lo ha ancora avrà bisogno di un nuovo link.} other {Tutti i # link smettono di funzionare, chiunque li abbia creati. Chi ne ha ancora uno avrà bisogno di un nuovo link.}}",
     "revoked": "Link in sospeso revocati",
     "teamCount": "{count, plural, one {# team} other {# team}}",
     "joined": "iscritto {time}",

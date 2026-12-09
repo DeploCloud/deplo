@@ -180,8 +180,8 @@
   },
   "runtimeNotice": {
     "loopShort": "Arrêtée",
-    "loopTitle": "{brand} a arrêté cette App après {count} redémarrages",
-    "loopBody": "Elle a planté {count} fois en une demi-heure, donc {brand} a cessé de réessayer. L'erreur qui la fait tomber est dans la sortie ci-dessous.",
+    "loopTitle": "{brand} a arrêté cette App après {count, plural, one {# redémarrage} other {# redémarrages}}",
+    "loopBody": "Elle a planté {count, plural, one {# fois} other {# fois}} en une demi-heure, donc {brand} a cessé de réessayer. L'erreur qui la fait tomber est dans la sortie ci-dessous.",
     "missingShort": "Manquant",
     "missingTitle": "{names} manque sur le serveur",
     "missingBody": "Le reste du stack tourne, mais ce service n'a jamais été créé (ou a été retiré), il n'a donc pas de logs propres. Refaites le deploy de l'App pour le rétablir.",
@@ -197,7 +197,7 @@
     "notRunningTitle": "Cette App n'est pas en cours d'exécution",
     "notRunningBody": "L'App a un deploy, mais rien ne tourne sur son serveur. Ci-dessous, la sortie qu'elle a produite avant de s'arrêter.",
     "partialShort": "{running}/{total} actives",
-    "partialTitle": "Seules {running} parties sur {total} tournent",
+    "partialTitle": "{running, plural, one {Seule # partie} other {Seules # parties}} sur {total} {running, plural, one {tourne} other {tournent}}",
     "partialBody": "Une partie de ce stack est arrêtée. Changez avec le sélecteur de la barre pour lire celle qui s'est arrêtée."
   },
   "shortcuts": {

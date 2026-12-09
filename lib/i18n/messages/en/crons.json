@@ -57,7 +57,7 @@
     "attempt": "attempt {attempt} of {max}",
     "exit": "exit {code}",
     "stop": "Stop this run",
-    "lastOf": "Showing the last of {count} attempts.",
+    "lastOf": "Showing the last of {count, plural, one {# attempt} other {# attempts}}.",
     "outputLater": "Output appears when the run ends.",
     "noOutput": "No output.",
     "loadFailed": "Could not load runs",

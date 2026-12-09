@@ -255,7 +255,7 @@
     "ownNetworkHint": "Erlaubt eine private Adresse wie 10.0.0.5 oder einen Hostnamen, der auf eine zeigt. Standardmäßig aus, damit ein vertippter Endpoint nicht in dein Netzwerk gelangt.",
     "flags": "Zusätzliche Flags",
     "flagsInfo": "Workarounds für einen Speicher, der sie braucht. {brand} wendet die Flags an, die es kennt, und lehnt den Rest ab, damit hier nichts angenommen und still ignoriert wird.",
-    "flagsHint": "{count} Flags werden verstanden, und ein Server wendet sie an, sobald sein Agent neu genug ist. Beispiel: <code>--s3-force-path-style=true</code>",
+    "flagsHint": "{count, plural, one {# Flag wird verstanden, und ein Server wendet es an} other {# Flags werden verstanden, und ein Server wendet sie an}}, sobald sein Agent neu genug ist. Beispiel: <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Verwalteter Ordner",
       "ownNetwork": "Eigenes Netzwerk",

@@ -38,7 +38,7 @@
     },
     "loopStopped": {
       "title": "{name} è stata fermata",
-      "body": "Si è riavviata {count} volte in mezz'ora, quindi {brand} l'ha fermata. Nei log trovi il motivo."
+      "body": "Si è riavviata {count, plural, one {# volta} other {# volte}} in mezz'ora, quindi {brand} l'ha fermata. Nei log trovi il motivo."
     }
   },
   "deployments": {
