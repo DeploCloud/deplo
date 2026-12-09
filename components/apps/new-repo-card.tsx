@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import Link from "@/components/ui/link";
@@ -69,6 +69,7 @@ export function NewRepoCard({
   view: "grid" | "list";
 }) {
   const t = useTranslations("newApp");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const router = useRouter();
   const { view } = useOverviewView(initialView);
@@ -153,7 +154,7 @@ export function NewRepoCard({
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <a
-              href={docsUrl("deploy.newRepos")}
+              href={docsUrl("deploy.newRepos", locale)}
               target="_blank"
               rel="noreferrer"
             >

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import Link from "@/components/ui/link";
 
@@ -72,6 +72,7 @@ function one(v: string | string[] | undefined): string | undefined {
 export default async function NewAppPage(props: PageProps<"/[team]/new">) {
   const params = await props.searchParams;
   const t = await getTranslations("newApp");
+  const locale = await getLocale();
   const tc = await getTranslations("common");
   const placement = await resolveOverviewPlacement(
     placementFromSearchParams(params),
@@ -303,7 +304,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                     {
                       type: "warning",
                       message: t("page.importedWarning"),
-                      link: docsUrl("deploy.button"),
+                      link: docsUrl("deploy.button", locale),
                     },
                   ],
                   logo,

@@ -1,3 +1,6 @@
+import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";
+import { docsLocale } from "./i18n/docs-locales";
+
 export const DOCS_BASE = "https://deplo.build/docs";
 
 export const DOCS = {
@@ -260,7 +263,9 @@ export const DOCS = {
 
 export type DocsTopic = keyof typeof DOCS;
 
-export function docsUrl(topic: DocsTopic) {
+export function docsUrl(topic: DocsTopic, locale: Locale = DEFAULT_LOCALE) {
   const path = DOCS[topic];
-  return path ? `${DOCS_BASE}/${path}` : DOCS_BASE;
+  const segment = docsLocale(locale);
+  const base = segment ? `${DOCS_BASE}/${segment}` : DOCS_BASE;
+  return path ? `${base}/${path}` : base;
 }

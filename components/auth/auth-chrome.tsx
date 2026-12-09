@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { BookOpen } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { DeploLogo } from "@/components/logo";
 import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
@@ -88,13 +88,14 @@ export function LogoIntro({ phase }: { phase: IntroPhase }) {
 
 // A product name stays as it is; null is the docs, named in the reader's language.
 const LINKS = [
-  { href: docsUrl("docs.home"), Icon: BookOpen, name: null },
+  { href: null, Icon: BookOpen, name: null },
   { href: GITHUB_URL, Icon: GitHubIcon, name: "GitHub" },
   { href: DISCORD_URL, Icon: DiscordIcon, name: "Discord" },
 ];
 
 export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
   const t = useTranslations("auth.chrome");
+  const locale = useLocale();
   if (hidden) return null;
   return (
     <>
@@ -104,7 +105,7 @@ export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
           return (
             <a
               key={label}
-              href={href}
+              href={href ?? docsUrl("docs.home", locale)}
               target="_blank"
               rel="noreferrer"
               title={label}

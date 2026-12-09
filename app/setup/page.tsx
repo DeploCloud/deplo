@@ -1,6 +1,6 @@
 import Link from "@/components/ui/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { checkSetupKey, isSetupNeeded } from "@/lib/auth/setup";
 import { noteBrowserReached } from "@/lib/data/takeover";
 import { AuthChrome } from "@/components/auth/auth-chrome";
@@ -22,6 +22,7 @@ export default async function SetupPage(props: PageProps<"/setup">) {
   const key = typeof raw === "string" ? raw : null;
   const state = checkSetupKey(key);
   const t = await getTranslations("auth.setup");
+  const locale = await getLocale();
 
   return (
     <div className="relative grid min-h-dvh place-items-center px-4 pt-10 pb-16">
@@ -41,7 +42,10 @@ export default async function SetupPage(props: PageProps<"/setup">) {
                 {state === "missing" ? t("missingBody") : t("invalidBody")}
               </p>
               <Button asChild variant="outline" className="mt-6 w-full">
-                <Link href={docsUrl("install.overview")} target="_blank">
+                <Link
+                  href={docsUrl("install.overview", locale)}
+                  target="_blank"
+                >
                   {t("readDocs")}
                 </Link>
               </Button>

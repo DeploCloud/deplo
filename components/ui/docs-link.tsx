@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { docsUrl, type DocsTopic } from "@/lib/docs";
@@ -13,9 +13,10 @@ export function DocsLink({
   className?: string;
 }) {
   const t = useTranslations("common");
+  const locale = useLocale();
   return (
     <a
-      href={docsUrl(topic)}
+      href={docsUrl(topic, locale)}
       target="_blank"
       rel="noreferrer"
       className={cn(

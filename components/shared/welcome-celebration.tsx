@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 import { ArrowUpRight, BookOpen, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { DeploLogo } from "@/components/logo";
 import { ChannelMark } from "@/components/settings/channel-brand";
@@ -38,6 +38,7 @@ export function WelcomeCelebration({
   takeoverOf?: string | null;
 }) {
   const t = useTranslations("shared.welcome");
+  const locale = useLocale();
   const [armed] = React.useState(show);
   const [open, setOpen] = React.useState(show);
   const [confetti, setConfetti] = React.useState(show);
@@ -107,7 +108,7 @@ export function WelcomeCelebration({
               </Link>
             </div>
             <a
-              href={docsUrl("docs.home")}
+              href={docsUrl("docs.home", locale)}
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm transition-colors hover:bg-accent"

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Loader2, Server as ServerIcon, TriangleAlert, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { SELF_PANEL_REFUSAL } from "@/lib/migration/self";
 import { docsUrl } from "@/lib/docs";
@@ -103,6 +103,7 @@ export function ConnectStep({
   onBack?: () => void;
 }) {
   const t = useTranslations("migrations.connect");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const ts = useTranslations("migrations.source");
   const copy = useSourceCopy(kind);
@@ -274,7 +275,7 @@ export function ConnectStep({
             </div>
             <Button variant="secondary" size="sm" className="shrink-0" asChild>
               <a
-                href={docsUrl("migration.takeover")}
+                href={docsUrl("migration.takeover", locale)}
                 target="_blank"
                 rel="noreferrer"
               >

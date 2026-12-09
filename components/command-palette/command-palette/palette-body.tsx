@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { BookOpen, ChevronDown, History, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   Command,
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/command";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Entry } from "@/lib/command-palette/entries";
-import { DOCS_BASE } from "@/lib/docs";
+import { docsUrl } from "@/lib/docs";
 import { PaletteKbd } from "../palette-kbd";
 import { closePalette } from "../palette-open";
 import { useRecents } from "../use-recents";
@@ -38,6 +38,7 @@ export function PaletteBody({
   isAdmin,
 }: CommandPaletteProps) {
   const t = useTranslations("shell");
+  const locale = useLocale();
   const router = useRouter();
   const [query, setQuery] = React.useState("");
   const { recents, remember } = useRecents(userId, team.id);
@@ -261,7 +262,7 @@ export function PaletteBody({
               value={DOCS_ROW}
               onSelect={() => {
                 closePalette();
-                window.open(DOCS_BASE, "_blank", "noopener");
+                window.open(docsUrl("docs.home", locale), "_blank", "noopener");
               }}
             >
               <BookOpen className="size-4 shrink-0 text-muted-foreground" />

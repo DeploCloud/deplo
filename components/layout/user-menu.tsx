@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import {
@@ -44,13 +44,14 @@ const ACCOUNT_LINKS: {
 ];
 
 const EXTERNAL_LINKS = [
-  { href: docsUrl("docs.home"), icon: BookOpen, label: "docs" },
+  { href: null, icon: BookOpen, label: "docs" },
   { href: DISCORD_URL, icon: DiscordIcon, label: "discord" },
   { href: GITHUB_URL, icon: GitHubIcon, label: "github" },
 ] as const;
 
 export function UserMenu({ user }: { user: PublicUser }) {
   const t = useTranslations("shell.userMenu");
+  const locale = useLocale();
   const nav = useTranslations("shell.nav");
   async function handleLogout() {
     await gqlAction(`mutation { logout }`);
@@ -103,9 +104,9 @@ export function UserMenu({ user }: { user: PublicUser }) {
         ))}
         <DropdownMenuSeparator />
         {EXTERNAL_LINKS.map(({ href, icon: Icon, label }) => (
-          <DropdownMenuItem key={href} asChild>
+          <DropdownMenuItem key={label} asChild>
             <a
-              href={href}
+              href={href ?? docsUrl("docs.home", locale)}
               target="_blank"
               rel="noreferrer"
               className="cursor-pointer"
