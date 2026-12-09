@@ -24,7 +24,7 @@ import { type Db } from "./role-guards";
 import { userError } from "../../i18n/user-error";
 
 // Strip these from everyone and the team locks itself out of member and team administration irrecoverably.
-const CRITICAL: Capability[] = [
+export const CRITICAL_CAPABILITIES: Capability[] = [
   "manage_members",
   "manage_roles",
   "manage_team",
@@ -77,7 +77,7 @@ export async function assertTeamAdminCoverage(
   tx: DbTx,
   teamId: string,
 ): Promise<void> {
-  for (const cap of CRITICAL) {
+  for (const cap of CRITICAL_CAPABILITIES) {
     const holders = await tx
       .select({ userId: membershipsTable.userId })
       .from(membershipsTable)

@@ -16,6 +16,7 @@ import {
 } from "../../membership-shared";
 import { ensureTeamRoles } from "../roles/builtin-roles";
 import { matchTeamRole, roleAssignment } from "../roles/role-assignment";
+import { CRITICAL_CAPABILITIES } from "../roles/member-capabilities";
 import { boundedBy, withView } from "../folder-access";
 import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
@@ -143,11 +144,6 @@ export async function addExistingMember(input: {
   };
 }
 
-const CRITICAL_CAPABILITIES: Capability[] = [
-  "manage_members",
-  "manage_roles",
-  "manage_team",
-];
 export async function assertAdminCoverage(
   tx: DbTx,
   teamId: string,
