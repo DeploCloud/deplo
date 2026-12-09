@@ -64,6 +64,7 @@ export function RegisterUserWizard({
   const [expiresAt, setExpiresAt] = React.useState<string | null>(null);
   const [teams, setTeams] = React.useState<TeamOption[]>([]);
   const [teamsLoaded, setTeamsLoaded] = React.useState(false);
+  const [teamsError, setTeamsError] = React.useState<string | null>(null);
   const [loadingTeams, setLoadingTeams] = React.useState(false);
   const [assign, setAssign] = React.useState<Record<string, Assignment>>({});
   const [teamQuery, setTeamQuery] = React.useState("");
@@ -76,6 +77,7 @@ export function RegisterUserWizard({
     setAssign({});
     setTeams([]);
     setTeamsLoaded(false);
+    setTeamsError(null);
     setTeamQuery("");
   }
 
@@ -117,9 +119,9 @@ export function RegisterUserWizard({
           },
         });
       }
+      setTeamsError(res.ok ? null : res.error);
       setTeamsLoaded(true);
       setLoadingTeams(false);
-      if (!res.ok) toast.error(res.error);
     }, 0);
     return () => {
       cancelled = true;
@@ -267,7 +269,7 @@ export function RegisterUserWizard({
                     icon={Users}
                     selected={choice === "existing_teams"}
                     disabled={teamsLoaded && teams.length === 0}
-                    disabledNote={t("noTeams")}
+                    disabledNote={teamsError ?? t("noTeams")}
                     onSelect={() => setChoice("existing_teams")}
                   />
                 </div>
@@ -319,7 +321,9 @@ export function RegisterUserWizard({
 
                   {!loadingTeams && shownTeams.length === 0 && (
                     <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-                      {teamFilter ? t("noTeamMatch") : t("noTeams")}
+                      {teamFilter
+                        ? t("noTeamMatch")
+                        : (teamsError ?? t("noTeams"))}
                     </p>
                   )}
 
