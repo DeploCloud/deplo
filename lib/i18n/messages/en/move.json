@@ -1,0 +1,131 @@
+{
+  "banner": {
+    "showProgress": "Show progress",
+    "theOldDeplo": "the old {brand}",
+    "copying": "Copying from {from}: changes are paused until its data is in.",
+    "deploying": "Copying from {from}: apps here may restart.",
+    "stopped": "Copying from {from} stopped before it finished.",
+    "schedulesPaused": "Scheduled jobs and backups are paused so they don't run twice.",
+    "turnOn": "Turn on"
+  },
+  "connect": {
+    "title": "Connect to your old {brand}",
+    "lead": "Paste the move code it shows. Nothing moves until you start.",
+    "addressInfo": "Its https address: a move carries every secret, so it never runs over plain http.",
+    "address": "Old {brand} address",
+    "codeInfo": "On the old {brand}: Settings, Migrations, then Move this {brand} to another machine.",
+    "code": "Move code",
+    "connect": "Connect"
+  },
+  "review": {
+    "title": "Review the move",
+    "lead": "<strong>Everything here is replaced</strong> by a copy of the old {brand}, which keeps running as it is."
+  },
+  "out": {
+    "title": "Move this {brand}",
+    "info": "Copies every team, app and setting to a fresh {brand} on another machine. This {brand} keeps running as it is.",
+    "createAgain": "Create move code again",
+    "create": "Create move code",
+    "cancelCodeTitle": "Cancel the move code?",
+    "cancelCopyTitle": "Cancel the copy?",
+    "cancelCodeBody": "The move code stops working at once.",
+    "cancelCopyBody": "The new {brand} is cut off, and anything paused for the copy starts again here.",
+    "cancelCopyConsequence": "The copy stops where it is and has to start over with a new code.",
+    "cancelCode": "Cancel move code",
+    "cancelCopy": "Cancel copy",
+    "codeCancelled": "Move code cancelled",
+    "copyCancelled": "Copy cancelled",
+    "status": {
+      "incoming": "Not while another {brand} is moving here.",
+      "idle": "Create a move code, then paste it on the new {brand}.",
+      "anotherMachine": "another machine",
+      "shownOnce": "Paste this code on the new {brand}. It is shown only once.",
+      "waiting": "A move code is waiting for the new {brand}.",
+      "bound": "Connected from <peer></peer>. Start the copy there.",
+      "copying": "Copying to <peer></peer>. Apps with data pause briefly while theirs is copied.",
+      "done": "Copied to <peer></peer>.",
+      "expiresIn": "Expires in {minutes} min.",
+      "expired": "Expired."
+    }
+  },
+  "preview": {
+    "peer": "{brand} {version} at <peer></peer>",
+    "counts": {
+      "teams": "{count, plural, one {team} other {teams}}",
+      "users": "{count, plural, one {person} other {people}}",
+      "apps": "{count, plural, one {app} other {apps}}",
+      "databases": "{count, plural, one {database} other {databases}}",
+      "servers": "{count, plural, one {server} other {servers}}"
+    },
+    "holds": {
+      "apps": "{count, plural, one {# app} other {# apps}}",
+      "databases": "{count, plural, one {# database} other {# databases}}",
+      "both": "{apps, plural, one {# app} other {# apps}}, {databases, plural, one {# database} other {# databases}}",
+      "backups": "Backups",
+      "builds": "Builds",
+      "noApps": "No apps",
+      "nothing": "Nothing to copy"
+    },
+    "checkAgain": "Check again",
+    "start": "Start move",
+    "startTitle": "Start the move?",
+    "startBody": "This {brand} copies everything from the old one, then <strong>deploys every app here</strong>.",
+    "startConsequence": "Everything on this {brand} is replaced by the old {brand}'s data, and you sign in again with your account from {url}.",
+    "oldHostInfo": "The old {brand} runs on this server. It keeps running there.",
+    "oldHost": "Old {brand}",
+    "serverFor": "Server here for {name}",
+    "chooseServer": "Choose a server",
+    "thisMachine": "{name} (this machine)",
+    "staysOld": "Stays with the old {brand}"
+  },
+  "progress": {
+    "title": {
+      "connected": "Ready to move",
+      "copying": "Moving {brand}",
+      "deploying": "Moving {brand}",
+      "failed": "The move stopped",
+      "done": "Moved",
+      "cancelled": "Move cancelled"
+    },
+    "lead": {
+      "done": "Everything from <peer></peer> runs here now. The old {brand} keeps running too, until you retire it.",
+      "cancelled": "Nothing was moved from <peer></peer>, and it kept running.",
+      "failed": "From <peer></peer>. Nothing is lost: fix what it says, then try again.",
+      "connected": "From <peer></peer>. It has not started yet.",
+      "deploying": "From <peer></peer>. Apps here may restart while their data copies.",
+      "copying": "From <peer></peer>. You can close this page: the move keeps going."
+    },
+    "step": {
+      "copy": "Copy everything",
+      "deploy": "Deploy and copy data",
+      "finish": "Finish"
+    },
+    "workload": {
+      "waiting": "Waiting",
+      "copying": "Copying",
+      "done": "Copied",
+      "failed": "Failed",
+      "skipped": "Left out"
+    },
+    "unreadable": "{count, plural, one {# saved secret could not be read on the old {brand} and needs to be entered again.} other {# saved secrets could not be read on the old {brand} and need to be entered again.}}",
+    "signIn": "Sign in",
+    "useAccount": "Use the account you had on <peer></peer>.",
+    "setUp": "Set up this {brand}",
+    "backToOverview": "Back to overview",
+    "cancel": "Cancel move",
+    "cancelTitle": "Cancel the move?",
+    "cancelBody": "The old {brand} starts anything it paused and carries on as before.",
+    "cancelConsequence": "Everything copied or deployed here is deleted, and this {brand} has to be set up again.",
+    "finishWithout": "Finish without the old {brand}",
+    "finishWithoutTitle": "Finish without the old {brand}?",
+    "finishWithoutBody": "Only if the old {brand} is <strong>gone for good</strong>: this {brand} keeps everything copied so far.",
+    "finishWithoutConsequence": "Apps and databases whose data never came across are left out, not deployed.",
+    "finish": "Finish move",
+    "adminSignIn": "<signIn>Sign in</signIn> as an instance admin of <peer></peer> to cancel, skip or finish.",
+    "copiedOf": "{copied} of {total}",
+    "skip": "Skip",
+    "skipTitle": "Skip {name}?",
+    "skipBody": "The move goes on without it.",
+    "skipConsequence": "It is left out of this {brand}: add it again by hand."
+  }
+}

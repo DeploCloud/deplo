@@ -1,5 +1,12 @@
+import type { createTranslator } from "next-intl";
+
+import type { Messages } from "../i18n/catalog";
 import type { DatabaseType } from "../types/database";
-import { plural } from "../utils";
+
+// securityUpdates.subjects, from useTranslations or createTranslator.
+export type SubjectWords = ReturnType<
+  typeof createTranslator<Messages, "securityUpdates.subjects">
+>;
 
 export interface SecurityCount {
   count: number;
@@ -86,22 +93,22 @@ export function alertFingerprint(subjects: SecuritySubject[]): string {
     .join("|");
 }
 
-export function subjectsTitle(subjects: SecuritySubject[]): string {
+export function subjectsTitle(
+  t: SubjectWords,
+  subjects: SecuritySubject[],
+): string {
   const apps = subjects.filter((s) => s.kind === "app").length;
-  const dbs = subjects.length - apps;
-  const what =
-    apps && dbs
-      ? `${plural(apps, "app", "apps")} and ${plural(dbs, "database", "databases")}`
-      : apps
-        ? plural(apps, "app", "apps")
-        : plural(dbs, "database", "databases");
-  return `${what} ${subjects.length === 1 ? "needs" : "need"} security updates`;
+  const databases = subjects.length - apps;
+  if (apps && databases) return t("both", { apps, databases });
+  return apps
+    ? t("apps", { count: apps })
+    : t("databases", { count: databases });
 }
 
-export function exploitedLine(subjects: SecuritySubject[]): string | null {
-  const n = subjects.filter((s) => s.exploited > 0).length;
-  if (n === 0) return null;
-  return n === 1
-    ? "1 of them runs something already being used in attacks."
-    : `${n} of them run something already being used in attacks.`;
+export function exploitedLine(
+  t: SubjectWords,
+  subjects: SecuritySubject[],
+): string | null {
+  const count = subjects.filter((s) => s.exploited > 0).length;
+  return count === 0 ? null : t("exploited", { count });
 }

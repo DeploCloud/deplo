@@ -1,0 +1,43 @@
+{
+  "consent": {
+    "finishFailedStatus": "{brand} konnte die Verbindung nicht abschließen ({status})",
+    "unreachable": "{brand} konnte seinen eigenen Anmeldedienst nicht erreichen",
+    "finishFailed": "{brand} konnte die Verbindung nicht abschließen",
+    "refused": "{brand} hat die Verbindung abgelehnt",
+    "oneTeam": "1 Team",
+    "everyTeam": "Jedes Team, das du verbinden kannst ({count})",
+    "wrongOrigin": "Du hast {brand} unter einer anderen Adresse geöffnet als der, die es veröffentlicht ({origin}). Die Freigabe wird abgelehnt. Öffne {brand} unter dieser Adresse und starte die Verbindung erneut.",
+    "title": "{name} mit {brand} verbinden",
+    "redirectInfo": "Wohin {brand} sie nach deiner Freigabe zurückschickt. Das ist das Einzige, was diese App nicht über sich erfinden kann.",
+    "onlyWhatItNeeds": "Gib ihr nur, was sie braucht.",
+    "getsInfo": "Was die App tun und was sie erreichen darf. Sie kann nie mehr als du.",
+    "gets": "Was sie bekommt",
+    "access": "Zugriff",
+    "changeAccess": "Zugriff ändern",
+    "permissions": "Berechtigungen",
+    "changePermissions": "Berechtigungen ändern",
+    "selected": "{count, plural, other {# ausgewählt}}",
+    "authorize": "Autorisieren",
+    "connectingAs": "Verbindung als {name} · Nicht du? <logout>Abmelden</logout>",
+    "reachTitle": "Was {name} erreichen kann",
+    "reachDescription": "Ohne Häkchen gilt jedes Team, das du verbinden kannst, jetzt und später. Hake Teams, Projects, Ordner oder Apps an, um es einzugrenzen.",
+    "scopeInfo": "In welchen Teams diese App arbeiten darf und wie viel von jedem. Ohne Häkchen ist es jedes Team, mit dem du Agenten verbinden kannst; ein Häkchen grenzt es darauf ein.",
+    "doTitle": "Was {name} tun darf",
+    "doDescription": "Starte mit einer Vorlage und hake dann genau an, was sie braucht.",
+    "template": "Vorlage",
+    "templateInfo": "Ein Startset, das du danach anpassen kannst. Benutzerdefiniert erscheint, sobald die Häkchen zu keiner Vorlage mehr passen.",
+    "custom": "Benutzerdefiniert",
+    "permissionsHint": "Hake genau an, was diese App tun können soll. Ein Secret kann über MCP nie gelesen werden, egal was hier angehakt ist."
+  },
+  "refusal": {
+    "invalidTitle": "Dieser Freigabelink ist ungültig",
+    "invalidDetail": "Starte die Verbindung erneut aus der App, die du benutzt hast.",
+    "unknownTitle": "Diese App ist nicht registriert",
+    "unknownDetail": "Die Verbindungsanfrage nannte keine App, die {brand} kennt. Starte die Verbindung erneut aus der App, die du benutzt hast.",
+    "noTeamsTitle": "Du kannst keine App mit einem deiner Teams verbinden",
+    "noTeamsDetail": "Für einen KI-Client brauchst du die Berechtigung, KI-Agenten zu verbinden, in einem Team mit eingeschaltetem MCP. Frag einen Team-Admin.",
+    "back": "Zurück zu {brand}",
+    "noAccess": "{name} hat keinen Zugriff bekommen.",
+    "nothingConnected": "Es wurde nichts verbunden."
+  }
+}

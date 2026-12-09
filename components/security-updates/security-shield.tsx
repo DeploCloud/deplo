@@ -1,7 +1,8 @@
 import { ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { cn, plural } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 // The card's hint that something it runs has a security fix waiting.
 export function SecurityShield({
@@ -11,10 +12,11 @@ export function SecurityShield({
   count: number;
   exploited: number;
 }) {
+  const t = useTranslations("securityUpdates");
   if (count === 0) return null;
-  const text =
-    plural(count, "security update", "security updates") +
-    (exploited ? `, ${exploited} already used in attacks` : "");
+  const text = exploited
+    ? t("shieldExploited", { count, exploited })
+    : t("shield", { count });
   return (
     <SimpleTooltip content={text}>
       <span className="inline-flex items-center" aria-label={text} role="img">

@@ -1,0 +1,131 @@
+{
+  "banner": {
+    "showProgress": "Mostra l'avanzamento",
+    "theOldDeplo": "un {brand} precedente",
+    "copying": "Copia da {from} in corso: le modifiche sono in pausa finché i suoi dati non sono arrivati.",
+    "deploying": "Copia da {from} in corso: le App qui potrebbero riavviarsi.",
+    "stopped": "La copia da {from} si è fermata prima di finire.",
+    "schedulesPaused": "I cron job e i backup sono in pausa, così non partono due volte.",
+    "turnOn": "Riattiva"
+  },
+  "connect": {
+    "title": "Collegati al tuo vecchio {brand}",
+    "lead": "Incolla il codice di trasferimento che mostra. Non si sposta nulla finché non inizi.",
+    "addressInfo": "Il suo indirizzo https: un trasferimento porta con sé ogni segreto, quindi non passa mai su http in chiaro.",
+    "address": "Indirizzo del vecchio {brand}",
+    "codeInfo": "Sul vecchio {brand}: Impostazioni, Migrazioni, poi Trasferisci questo {brand} su un'altra macchina.",
+    "code": "Codice di trasferimento",
+    "connect": "Collegati"
+  },
+  "review": {
+    "title": "Controlla il trasferimento",
+    "lead": "<strong>Tutto ciò che c'è qui viene sostituito</strong> da una copia del vecchio {brand}, che continua a funzionare così com'è."
+  },
+  "out": {
+    "title": "Trasferisci questo {brand}",
+    "info": "Copia ogni team, App e impostazione su un {brand} nuovo su un'altra macchina. Questo {brand} continua a funzionare così com'è.",
+    "createAgain": "Crea di nuovo il codice di trasferimento",
+    "create": "Crea il codice di trasferimento",
+    "cancelCodeTitle": "Annullare il codice di trasferimento?",
+    "cancelCopyTitle": "Annullare la copia?",
+    "cancelCodeBody": "Il codice di trasferimento smette subito di funzionare.",
+    "cancelCopyBody": "Il nuovo {brand} viene scollegato e tutto ciò che era in pausa per la copia riparte qui.",
+    "cancelCopyConsequence": "La copia si ferma dov'è e deve ripartire da capo con un nuovo codice.",
+    "cancelCode": "Annulla il codice di trasferimento",
+    "cancelCopy": "Annulla la copia",
+    "codeCancelled": "Codice di trasferimento annullato",
+    "copyCancelled": "Copia annullata",
+    "status": {
+      "incoming": "Non mentre un altro {brand} si sta trasferendo qui.",
+      "idle": "Crea un codice di trasferimento, poi incollalo sul nuovo {brand}.",
+      "anotherMachine": "un'altra macchina",
+      "shownOnce": "Incolla questo codice sul nuovo {brand}. Viene mostrato una sola volta.",
+      "waiting": "Un codice di trasferimento attende il nuovo {brand}.",
+      "bound": "Collegato da <peer></peer>. Avvia la copia da lì.",
+      "copying": "Copia verso <peer></peer> in corso. Le App con dati si fermano un attimo mentre i loro vengono copiati.",
+      "done": "Copiato su <peer></peer>.",
+      "expiresIn": "Scade tra {minutes} min.",
+      "expired": "Scaduto."
+    }
+  },
+  "preview": {
+    "peer": "{brand} {version} su <peer></peer>",
+    "counts": {
+      "teams": "{count, plural, one {team} other {team}}",
+      "users": "{count, plural, one {persona} other {persone}}",
+      "apps": "{count, plural, one {App} other {App}}",
+      "databases": "{count, plural, one {database} other {database}}",
+      "servers": "{count, plural, one {server} other {server}}"
+    },
+    "holds": {
+      "apps": "{count, plural, one {# App} other {# App}}",
+      "databases": "{count, plural, one {# database} other {# database}}",
+      "both": "{apps, plural, one {# App} other {# App}}, {databases, plural, one {# database} other {# database}}",
+      "backups": "Backup",
+      "builds": "Build",
+      "noApps": "Nessuna App",
+      "nothing": "Niente da copiare"
+    },
+    "checkAgain": "Controlla di nuovo",
+    "start": "Avvia il trasferimento",
+    "startTitle": "Avviare il trasferimento?",
+    "startBody": "Questo {brand} copia tutto dal vecchio, poi <strong>fa il deploy di ogni App qui</strong>.",
+    "startConsequence": "Tutto su questo {brand} viene sostituito dai dati del vecchio {brand}, e accedi di nuovo con il tuo account di {url}.",
+    "oldHostInfo": "Il vecchio {brand} gira su questo server. Continua a girare lì.",
+    "oldHost": "Vecchio {brand}",
+    "serverFor": "Server qui per {name}",
+    "chooseServer": "Scegli un server",
+    "thisMachine": "{name} (questa macchina)",
+    "staysOld": "Resta sul vecchio {brand}"
+  },
+  "progress": {
+    "title": {
+      "connected": "Pronto al trasferimento",
+      "copying": "Trasferimento di {brand}",
+      "deploying": "Trasferimento di {brand}",
+      "failed": "Il trasferimento si è fermato",
+      "done": "Trasferito",
+      "cancelled": "Trasferimento annullato"
+    },
+    "lead": {
+      "done": "Tutto ciò che era su <peer></peer> ora gira qui. Anche il vecchio {brand} continua a funzionare, finché non lo dismetti.",
+      "cancelled": "Nulla è stato spostato da <peer></peer>, che ha continuato a funzionare.",
+      "failed": "Da <peer></peer>. Non si perde nulla: correggi quello che indica, poi riprova.",
+      "connected": "Da <peer></peer>. Non è ancora iniziato.",
+      "deploying": "Da <peer></peer>. Le App qui potrebbero riavviarsi mentre i loro dati vengono copiati.",
+      "copying": "Da <peer></peer>. Puoi chiudere questa pagina: il trasferimento va avanti."
+    },
+    "step": {
+      "copy": "Copia tutto",
+      "deploy": "Deploy e copia dei dati",
+      "finish": "Fine"
+    },
+    "workload": {
+      "waiting": "In attesa",
+      "copying": "Copia in corso",
+      "done": "Copiato",
+      "failed": "Non riuscito",
+      "skipped": "Escluso"
+    },
+    "unreadable": "{count, plural, one {# segreto salvato non si è potuto leggere sul vecchio {brand} e va inserito di nuovo.} other {# segreti salvati non si sono potuti leggere sul vecchio {brand} e vanno inseriti di nuovo.}}",
+    "signIn": "Accedi",
+    "useAccount": "Usa l'account che avevi su <peer></peer>.",
+    "setUp": "Configura questo {brand}",
+    "backToOverview": "Torna alla panoramica",
+    "cancel": "Annulla il trasferimento",
+    "cancelTitle": "Annullare il trasferimento?",
+    "cancelBody": "Il vecchio {brand} riavvia ciò che aveva messo in pausa e va avanti come prima.",
+    "cancelConsequence": "Tutto ciò che è stato copiato qui, o di cui è stato fatto il deploy, viene eliminato, e questo {brand} va configurato di nuovo.",
+    "finishWithout": "Concludi senza il vecchio {brand}",
+    "finishWithoutTitle": "Concludere senza il vecchio {brand}?",
+    "finishWithoutBody": "Solo se il vecchio {brand} è <strong>sparito per sempre</strong>: questo {brand} tiene tutto ciò che è stato copiato finora.",
+    "finishWithoutConsequence": "Le App e i database i cui dati non sono mai arrivati vengono esclusi, senza deploy.",
+    "finish": "Concludi il trasferimento",
+    "adminSignIn": "<signIn>Accedi</signIn> come amministratore dell'istanza di <peer></peer> per annullare, saltare o concludere.",
+    "copiedOf": "{copied} di {total}",
+    "skip": "Salta",
+    "skipTitle": "Saltare {name}?",
+    "skipBody": "Il trasferimento va avanti senza.",
+    "skipConsequence": "Resta fuori da questo {brand}: aggiungilo di nuovo a mano."
+  }
+}

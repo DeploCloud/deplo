@@ -1,0 +1,43 @@
+{
+  "consent": {
+    "finishFailedStatus": "{brand} could not finish the connection ({status})",
+    "unreachable": "{brand} could not reach its own sign-in service",
+    "finishFailed": "{brand} could not finish the connection",
+    "refused": "{brand} refused the connection",
+    "oneTeam": "1 team",
+    "everyTeam": "Every team you can connect ({count})",
+    "wrongOrigin": "You opened {brand} at a different address from the one it publishes ({origin}). Approving will be refused. Open {brand} at that address and start the connection again.",
+    "title": "Connect {name} to {brand}",
+    "redirectInfo": "Where {brand} sends it back after you approve. It is the one thing this app cannot make up about itself.",
+    "onlyWhatItNeeds": "Give it only what it needs.",
+    "getsInfo": "What the app may do, and what it may reach. It can never do more than you can.",
+    "gets": "What it gets",
+    "access": "Access",
+    "changeAccess": "Change access",
+    "permissions": "Permissions",
+    "changePermissions": "Change permissions",
+    "selected": "{count, plural, other {# selected}}",
+    "authorize": "Authorize",
+    "connectingAs": "Connecting as {name} · Not you? <logout>Log out</logout>",
+    "reachTitle": "What {name} can reach",
+    "reachDescription": "Nothing ticked means every team you can connect, now and later. Tick teams, projects, folders or apps to limit it.",
+    "scopeInfo": "Which teams this app may work in, and how much of each. Nothing ticked is every team you can connect agents to; a tick limits it to that.",
+    "doTitle": "What {name} may do",
+    "doDescription": "Start from a template, then tick exactly what it needs.",
+    "template": "Template",
+    "templateInfo": "A starting set you can then adjust. Custom appears once the ticks stop matching one.",
+    "custom": "Custom",
+    "permissionsHint": "Tick exactly what this app should be able to do. A secret can never be read over MCP, whatever is ticked here."
+  },
+  "refusal": {
+    "invalidTitle": "This approval link isn't valid",
+    "invalidDetail": "Start the connection again from the app you were using.",
+    "unknownTitle": "That app isn't registered",
+    "unknownDetail": "The connection request didn't name an app {brand} knows. Start the connection again from the app you were using.",
+    "noTeamsTitle": "You can't connect an app to any of your teams",
+    "noTeamsDetail": "Connecting an AI client needs the permission to connect AI agents in a team that has MCP turned on. Ask a team admin.",
+    "back": "Back to {brand}",
+    "noAccess": "{name} has not been given any access.",
+    "nothingConnected": "Nothing has been connected."
+  }
+}

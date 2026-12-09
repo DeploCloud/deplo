@@ -57,11 +57,16 @@ const AUTHORIZE = /* GraphQL */ `
   }
 `;
 
-async function postConsent(body: {
-  accept: boolean;
-  scope?: string;
-  oauth_query?: string;
-}): Promise<{ url?: string; error?: string }> {
+type ConsentWords = ReturnType<typeof useTranslations<"oauth.consent">>;
+
+async function postConsent(
+  t: ConsentWords,
+  body: {
+    accept: boolean;
+    scope?: string;
+    oauth_query?: string;
+  },
+): Promise<{ url?: string; error?: string }> {
   try {
     const res = await fetch("/api/auth/oauth2/consent", {
       method: "POST",
@@ -79,11 +84,11 @@ async function postConsent(body: {
         error:
           json.error_description ||
           json.message ||
-          `Deplo could not finish the connection (${res.status})`,
+          t("finishFailedStatus", { status: res.status }),
       };
     return { url: json.url };
   } catch {
-    return { error: "Deplo could not reach its own sign-in service" };
+    return { error: t("unreachable") };
   }
 }
 
@@ -125,6 +130,9 @@ export function ConsentForm({
 
   const [pending, setPending] = useState(false);
   const tScope = useTranslations("tokens.scope");
+  const tp = useTranslations("tokens.presets");
+  const t = useTranslations("oauth.consent");
+  const tc = useTranslations("common");
   const presetId = useMemo(() => presetIdFor(capabilities), [capabilities]);
   const preset = TOKEN_PRESETS.find((p) => p.id === presetId);
 
@@ -143,8 +151,8 @@ export function ConsentForm({
     : {
         text:
           connectableTeamIds.length === 1
-            ? (teamNames[connectableTeamIds[0]] ?? "1 team")
-            : `Every team you can connect (${connectableTeamIds.length})`,
+            ? (teamNames[connectableTeamIds[0]] ?? t("oneTeam"))
+            : t("everyTeam", { count: connectableTeamIds.length }),
         empty: false,
       };
   const accessTeams = (
@@ -161,14 +169,14 @@ export function ConsentForm({
   async function onApprove(e: React.FormEvent) {
     e.preventDefault();
     setPending(true);
-    const done = await postConsent({
+    const done = await postConsent(t, {
       accept: true,
       ...(scope ? { scope } : {}),
       ...(oauthQuery ? { oauth_query: oauthQuery } : {}),
     });
     if (!done.url) {
       setPending(false);
-      toast.error(done.error || "Deplo could not finish the connection");
+      toast.error(done.error || t("finishFailed"));
       return;
     }
     const minted = await gqlAction(AUTHORIZE, {
@@ -182,7 +190,7 @@ export function ConsentForm({
     });
     if (!minted.ok) {
       setPending(false);
-      toast.error(minted.error || "Deplo refused the connection");
+      toast.error(minted.error || t("refused"));
       return;
     }
     window.location.assign(done.url);
@@ -197,7 +205,7 @@ export function ConsentForm({
 
   async function onDeny() {
     setPending(true);
-    const done = await postConsent({
+    const done = await postConsent(t, {
       accept: false,
       ...(oauthQuery ? { oauth_query: oauthQuery } : {}),
     });
@@ -209,11 +217,7 @@ export function ConsentForm({
       {wrongOrigin ? (
         <p className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-muted-foreground">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
-          <span>
-            You opened Deplo at a different address from the one it publishes (
-            {publicOrigin}). Approving will be refused. Open Deplo at that
-            address and start the connection again.
-          </span>
+          <span>{t("wrongOrigin", { origin: publicOrigin })}</span>
         </p>
       ) : null}
 
@@ -228,35 +232,30 @@ export function ConsentForm({
             </Avatar>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">
-                Connect {client.name} to Deplo
+                {t("title", { name: client.name })}
               </h1>
               {client.redirectOrigin ? (
                 <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
                   <Globe className="size-3.5 shrink-0" />
                   <span className="truncate">{client.redirectOrigin}</span>
-                  <InfoTip
-                    content="Where Deplo sends it back after you approve. It is the one thing this app cannot make up about itself."
-                    docs="tokens.oauth"
-                  />
+                  <InfoTip content={t("redirectInfo")} docs="tokens.oauth" />
                 </p>
               ) : (
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Give it only what it needs.
+                  {t("onlyWhatItNeeds")}
                 </p>
               )}
             </div>
           </div>
 
           <div className="grid gap-2">
-            <FieldLabel
-              info="What the app may do, and what it may reach. It can never do more than you can."
-              docs="tokens.oauth"
-            >
-              What it gets
+            <FieldLabel info={t("getsInfo")} docs="tokens.oauth">
+              {t("gets")}
             </FieldLabel>
             <div className="divide-y divide-border overflow-hidden rounded-lg border border-border text-sm">
               <SummaryRow
-                label="Access"
+                label={t("access")}
+                changeLabel={t("changeAccess")}
                 onClick={() => setEditing("access")}
                 disabled={pending}
               >
@@ -276,12 +275,15 @@ export function ConsentForm({
                 <span className="truncate font-medium">{accessLabel.text}</span>
               </SummaryRow>
               <SummaryRow
-                label="Permissions"
+                label={t("permissions")}
+                changeLabel={t("changePermissions")}
                 onClick={() => setEditing("permissions")}
                 disabled={pending}
               >
                 <span className="truncate font-medium">
-                  {preset ? preset.name : `${capabilities.length} selected`}
+                  {preset
+                    ? tp(`${preset.id}.name`)
+                    : t("selected", { count: capabilities.length })}
                 </span>
               </SummaryRow>
             </div>
@@ -294,26 +296,30 @@ export function ConsentForm({
               onClick={onDeny}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending}>
               {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-              Authorize
+              {t("authorize")}
             </Button>
           </div>
         </form>
       </Card>
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
-        Connecting as {username} · Not you?{" "}
-        <button
-          type="button"
-          onClick={() => void onSwitchAccount()}
-          disabled={pending}
-          className="cursor-pointer font-medium underline underline-offset-2 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
-        >
-          Log out
-        </button>
+        {t.rich("connectingAs", {
+          name: username,
+          logout: (c) => (
+            <button
+              type="button"
+              onClick={() => void onSwitchAccount()}
+              disabled={pending}
+              className="cursor-pointer font-medium underline underline-offset-2 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
+            >
+              {c}
+            </button>
+          ),
+        })}
       </p>
 
       <Dialog
@@ -322,10 +328,9 @@ export function ConsentForm({
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>What {client.name} can reach</DialogTitle>
+            <DialogTitle>{t("reachTitle", { name: client.name })}</DialogTitle>
             <DialogDescription className="mt-1">
-              Nothing ticked means every team you can connect, now and later.
-              Tick teams, projects, folders or apps to limit it.
+              {t("reachDescription")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -339,12 +344,12 @@ export function ConsentForm({
               tree={tree}
               selection={selection}
               onChange={setSelection}
-              info="Which teams this app may work in, and how much of each. Nothing ticked is every team you can connect agents to; a tick limits it to that."
+              info={t("scopeInfo")}
               docs="tokens.scope"
             />
 
             <DialogFooter>
-              <Button type="submit">Done</Button>
+              <Button type="submit">{tc("done")}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -356,9 +361,9 @@ export function ConsentForm({
       >
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>What {client.name} may do</DialogTitle>
+            <DialogTitle>{t("doTitle", { name: client.name })}</DialogTitle>
             <DialogDescription className="mt-1">
-              Start from a template, then tick exactly what it needs.
+              {t("doDescription")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -372,10 +377,10 @@ export function ConsentForm({
               <div className="grid gap-2">
                 <FieldLabel
                   htmlFor="consent-preset"
-                  info="A starting set you can then adjust. Custom appears once the ticks stop matching one."
+                  info={t("templateInfo")}
                   docs="tokens.capabilities"
                 >
-                  Template
+                  {t("template")}
                 </FieldLabel>
                 <Select
                   value={presetId ?? CUSTOM}
@@ -390,19 +395,19 @@ export function ConsentForm({
                   <SelectContent>
                     {TOKEN_PRESETS.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        {p.name}
+                        {tp(`${p.id}.name`)}
                       </SelectItem>
                     ))}
                     {presetId ? null : (
                       <SelectItem value={CUSTOM} disabled>
-                        Custom
+                        {t("custom")}
                       </SelectItem>
                     )}
                   </SelectContent>
                 </Select>
                 {preset ? (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {preset.description}
+                    {tp(`${preset.id}.description`)}
                   </p>
                 ) : null}
               </div>
@@ -410,12 +415,12 @@ export function ConsentForm({
                 capabilities={capabilities}
                 onChange={setCapabilities}
                 scroll
-                hint="Tick exactly what this app should be able to do. A secret can never be read over MCP, whatever is ticked here."
+                hint={t("permissionsHint")}
               />
             </div>
 
             <DialogFooter>
-              <Button type="submit">Done</Button>
+              <Button type="submit">{tc("done")}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -428,11 +433,13 @@ const CUSTOM = "custom";
 
 function SummaryRow({
   label,
+  changeLabel,
   children,
   onClick,
   disabled,
 }: {
   label: string;
+  changeLabel: string;
   children: React.ReactNode;
   onClick: () => void;
   disabled?: boolean;
@@ -442,7 +449,7 @@ function SummaryRow({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={`Change ${label.toLowerCase()}`}
+      aria-label={changeLabel}
       className="flex w-full cursor-pointer items-center gap-3 p-3 text-left transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-60"
     >
       <span className="shrink-0 text-muted-foreground">{label}</span>

@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import { ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { RedeployButton } from "@/components/apps/redeploy-button";
 import { UpdateDatabaseButton } from "./update-database-button";
-import { plural } from "@/lib/utils";
 import { SecurityUpdatesDialog } from "./security-updates-dialog";
 
 export interface BannerProps {
@@ -24,21 +24,20 @@ export interface BannerProps {
 }
 
 export function SecurityUpdatesBanner(p: BannerProps) {
+  const t = useTranslations("securityUpdates.banner");
   const [open, setOpen] = React.useState(false);
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning-wash-strong px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-2.5 text-sm">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" />
         <div className="space-y-1">
-          <p className="font-medium">
-            {plural(p.count, "security update", "security updates")} available
-          </p>
+          <p className="font-medium">{t("available", { count: p.count })}</p>
           <p className="text-muted-foreground">
             {p.exploited
-              ? `${p.exploited === 1 ? "1 is" : `${p.exploited} are`} already being used in attacks.`
+              ? t("exploited", { count: p.exploited })
               : p.count === 1
-                ? "Apply it to close a known security flaw."
-                : "Apply them to close known security flaws."}
+                ? t("applyIt")
+                : t("applyThem")}
           </p>
         </div>
       </div>
@@ -47,21 +46,21 @@ export function SecurityUpdatesBanner(p: BannerProps) {
           <RedeployButton
             appId={p.appId}
             slug={p.slug}
-            label="Update"
-            pendingLabel="Updating"
-            hint="Redeploy to pull the newer build of the image"
+            label={t("update")}
+            pendingLabel={t("updating")}
+            hint={t("redeployHint")}
           />
         ) : p.action === "update" && p.databaseId ? (
           <UpdateDatabaseButton id={p.databaseId} name={p.name} />
         ) : p.action === "newer_tag" && p.slug && p.newerTag ? (
           <Button asChild size="sm" variant="outline">
             <Link href={`/apps/${p.slug}/settings/deployments`}>
-              Use {p.newerTag}
+              {t("use", { tag: p.newerTag })}
             </Link>
           </Button>
         ) : null}
         <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-          Details
+          {t("details")}
         </Button>
       </div>
       <SecurityUpdatesDialog

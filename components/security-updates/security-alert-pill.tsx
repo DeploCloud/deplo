@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ShieldAlert, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import {
   subjectsTitle,
   type SecuritySubject,
 } from "@/lib/security-updates/subjects";
-import { cn, plural } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { SubjectLogo } from "./subject-logo";
 
 const QUERY = /* GraphQL */ `
@@ -42,6 +43,9 @@ const storageKey = (teamId: string) =>
 
 // Next to the user menu on every page: dismissed until something new needs updating.
 export function SecurityAlertPill({ teamId }: { teamId: string }) {
+  const t = useTranslations("securityUpdates");
+  const ts = useTranslations("securityUpdates.subjects");
+  const tc = useTranslations("common");
   const [subjects, setSubjects] = React.useState<SecuritySubject[]>([]);
   const [dismissed, setDismissed] = React.useState<string | null>(null);
   const [open, setOpen] = React.useState(false);
@@ -73,7 +77,7 @@ export function SecurityAlertPill({ teamId }: { teamId: string }) {
   const fingerprint = alertFingerprint(subjects);
   if (dismissed === fingerprint) return null;
   const attacked = subjects.some((s) => s.exploited > 0);
-  const title = subjectsTitle(subjects);
+  const title = subjectsTitle(ts, subjects);
 
   function dismiss() {
     try {
@@ -107,8 +111,7 @@ export function SecurityAlertPill({ teamId }: { teamId: string }) {
           <div className="border-b border-border px-4 py-3">
             <p className="text-sm font-medium">{title}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {exploitedLine(subjects) ??
-                "Apply the fixes to close known security flaws."}
+              {exploitedLine(ts, subjects) ?? t("applyFixes")}
             </p>
           </div>
           <ul className="max-h-72 overflow-y-auto py-1">
@@ -122,7 +125,7 @@ export function SecurityAlertPill({ teamId }: { teamId: string }) {
                   <SubjectLogo subject={s} size={22} />
                   <span className="min-w-0 flex-1 truncate">{s.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {plural(s.count, "update", "updates")}
+                    {t("updates", { count: s.count })}
                   </span>
                   {s.exploited > 0 ? (
                     <ShieldAlert className="size-3.5 shrink-0 text-destructive" />
@@ -134,18 +137,18 @@ export function SecurityAlertPill({ teamId }: { teamId: string }) {
           <div className="flex items-center justify-between border-t border-border px-4 py-2">
             <Button asChild size="sm" variant="ghost">
               <Link href="/?needs=security" onClick={() => setOpen(false)}>
-                Show these apps
+                {t("showTheseApps")}
               </Link>
             </Button>
             <Button size="sm" variant="ghost" onClick={dismiss}>
-              Dismiss
+              {tc("dismiss")}
             </Button>
           </div>
         </PopoverContent>
       </Popover>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={tc("dismiss")}
         onClick={dismiss}
         className="flex h-full items-center rounded-r-md pr-2 pl-1"
       >

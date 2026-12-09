@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,9 @@ export function IgnoreDialog({
   vulnIds: string[];
   onDone: () => void;
 }) {
+  const t = useTranslations("securityUpdates.ignore");
+  const tl = useTranslations("securityUpdates.list");
+  const tc = useTranslations("common");
   const [reason, setReason] = React.useState("");
   const [days, setDays] = React.useState("90");
   const [pending, startTransition] = React.useTransition();
@@ -59,7 +63,7 @@ export function IgnoreDialog({
         },
       );
       if (!res.ok) return void toast.error(res.error);
-      toast.success(`${packageName} is ignored for ${days} days`);
+      toast.success(t("done", { name: packageName, days: Number(days) }));
       onOpenChange(false);
       onDone();
     });
@@ -70,41 +74,43 @@ export function IgnoreDialog({
       <DialogContent className="sm:max-w-md">
         <form className="grid gap-4" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Ignore this update?</DialogTitle>
+            <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>
-              <strong>{packageName}</strong> stops counting and alerting until
-              then. A new flaw in it still shows.
+              {t.rich("description", {
+                name: packageName,
+                strong: (c) => <strong>{c}</strong>,
+              })}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            <Label htmlFor="ignore-reason">Reason</Label>
+            <Label htmlFor="ignore-reason">{t("reason")}</Label>
             <Textarea
               id="ignore-reason"
               value={reason}
               maxLength={500}
-              placeholder="Not reachable from outside, fixed in the next release"
+              placeholder={t("reasonPlaceholder")}
               onChange={(e) => setReason(e.target.value)}
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="ignore-days">Ignore for</Label>
+            <Label htmlFor="ignore-days">{t("for")}</Label>
             <Select value={days} onValueChange={setDays}>
               <SelectTrigger id="ignore-days">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="30">30 days</SelectItem>
-                <SelectItem value="90">90 days</SelectItem>
-                <SelectItem value="180">180 days</SelectItem>
+                <SelectItem value="30">{t("days", { count: 30 })}</SelectItem>
+                <SelectItem value="90">{t("days", { count: 90 })}</SelectItem>
+                <SelectItem value="180">{t("days", { count: 180 })}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending}>
-              Ignore
+              {tl("ignore")}
             </Button>
           </DialogFooter>
         </form>

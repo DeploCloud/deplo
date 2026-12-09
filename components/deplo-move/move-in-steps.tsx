@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -19,13 +20,10 @@ export function MoveConnectStep({
   onBack: () => void;
   onConnected: () => void;
 }) {
+  const t = useTranslations("move.connect");
+  const tc = useTranslations("common");
   return (
-    <StepShell
-      hero
-      title="Connect to your old Deplo"
-      lead="Paste the move code it shows. Nothing moves until you start."
-      docs="deplo.move"
-    >
+    <StepShell hero title={t("title")} lead={t("lead")} docs="deplo.move">
       <form
         className="grid gap-4"
         onSubmit={async (e) => {
@@ -34,11 +32,8 @@ export function MoveConnectStep({
         }}
       >
         <div className="grid gap-2">
-          <FieldLabel
-            htmlFor="move-url"
-            info="Its https address: a move carries every secret, so it never runs over plain http."
-          >
-            Old Deplo address
+          <FieldLabel htmlFor="move-url" info={t("addressInfo")}>
+            {t("address")}
           </FieldLabel>
           <Input
             id="move-url"
@@ -50,11 +45,8 @@ export function MoveConnectStep({
           />
         </div>
         <div className="grid gap-2">
-          <FieldLabel
-            htmlFor="move-code"
-            info="On the old Deplo: Settings, Migrations, then Move this Deplo to another machine."
-          >
-            Move code
+          <FieldLabel htmlFor="move-code" info={t("codeInfo")}>
+            {t("code")}
           </FieldLabel>
           <Input
             id="move-code"
@@ -69,11 +61,11 @@ export function MoveConnectStep({
         </div>
         <div className="flex justify-between">
           <Button type="button" variant="outline" onClick={onBack}>
-            Back
+            {tc("back")}
           </Button>
           <Button type="submit" disabled={move.connecting || !move.filled}>
             {move.connecting && <Loader2 className="size-4 animate-spin" />}
-            Connect
+            {t("connect")}
           </Button>
         </div>
       </form>
@@ -88,17 +80,13 @@ export function MoveReviewStep({
   move: MoveIn;
   onBack: () => void;
 }) {
+  const t = useTranslations("move.review");
   if (!move.preview) return null;
   return (
     <StepShell
       hero
-      title="Review the move"
-      lead={
-        <>
-          <strong>Everything here is replaced</strong> by a copy of the old
-          Deplo, which keeps running as it is.
-        </>
-      }
+      title={t("title")}
+      lead={t.rich("lead", { strong: (c) => <strong>{c}</strong> })}
       docs="deplo.move"
     >
       <MovePreview

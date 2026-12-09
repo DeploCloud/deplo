@@ -1,4 +1,5 @@
 import { ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import {
   subjectsTitle,
   type SecuritySubject,
 } from "@/lib/security-updates/subjects";
-import { cn, plural } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const SHOWN = 6;
 
@@ -24,6 +25,8 @@ export function SecurityOverviewNotice({
   filterActive: boolean;
   view: "grid" | "list";
 }) {
+  const t = useTranslations("securityUpdates");
+  const ts = useTranslations("securityUpdates.subjects");
   if (subjects.length === 0) return null;
   const attacked = subjects.some((s) => s.exploited > 0);
   const list = view === "list" ? "view=list" : "";
@@ -58,10 +61,11 @@ export function SecurityOverviewNotice({
           />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-semibold">{subjectsTitle(subjects)}</h2>
+          <h2 className="text-base font-semibold">
+            {subjectsTitle(ts, subjects)}
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {exploitedLine(subjects) ??
-              "Apply the fixes to close known security flaws."}{" "}
+            {exploitedLine(ts, subjects) ?? t("applyFixes")}{" "}
             <DocsLink topic="security.updates" />
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">
@@ -74,17 +78,19 @@ export function SecurityOverviewNotice({
                   <SubjectLogo subject={s} size={18} />
                   <span className="font-medium">{s.name}</span>
                   <span className="text-muted-foreground">
-                    {plural(s.count, "update", "updates")}
+                    {t("updates", { count: s.count })}
                   </span>
                   {s.exploited > 0 ? (
-                    <span className="text-destructive">used in attacks</span>
+                    <span className="text-destructive">
+                      {t("usedInAttacks")}
+                    </span>
                   ) : null}
                 </Link>
               </li>
             ))}
             {subjects.length > SHOWN ? (
               <li className="self-center text-xs text-muted-foreground">
-                and {subjects.length - SHOWN} more
+                {t("andMore", { count: subjects.length - SHOWN })}
               </li>
             ) : null}
           </ul>
@@ -96,7 +102,7 @@ export function SecurityOverviewNotice({
             variant={filterActive ? "outline" : "default"}
           >
             <Link href={toggleHref}>
-              {filterActive ? "Show all apps" : "Show these apps"}
+              {filterActive ? t("showAllApps") : t("showTheseApps")}
             </Link>
           </Button>
         ) : null}

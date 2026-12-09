@@ -1,5 +1,12 @@
+import type { createTranslator } from "next-intl";
+
+import type { Messages } from "@/lib/i18n/catalog";
 import type { FixKind } from "@/lib/security-updates/fix-kind";
-import { plural } from "@/lib/utils";
+
+// securityUpdates.fix, from useTranslations or createTranslator.
+export type FixWords = ReturnType<
+  typeof createTranslator<Messages, "securityUpdates.fix">
+>;
 
 export interface FixLineInput {
   fix: FixKind;
@@ -28,43 +35,46 @@ export function breakingBump(from: string, to: string | null): boolean {
   return a[0] !== b[0] || (a[0] === 0 && a[1] !== b[1]);
 }
 
-function codeLine(u: FixLineInput): string {
+function codeLine(t: FixWords, u: FixLineInput): string {
   const pkg = u.packageName;
+  const version = u.fixedVersion ?? "";
   const breaking = breakingBump(u.installedVersion, u.fixedVersion);
   if (u.via.length)
     return breaking
-      ? `Update ${u.via.at(-1)}: the fix for ${pkg} is a new major version, which an override could break`
-      : `Pulled in by ${u.via.join(" ← ")}: add an override for ${pkg} ${u.fixedVersion}`;
+      ? t("codeUpdateParent", { parent: u.via.at(-1) ?? "", pkg })
+      : t("codeOverrideVia", { via: u.via.join(" ← "), pkg, version });
   if (u.direct === false)
     return breaking
-      ? `Pulled in by another package: the fix for ${pkg} is a new major version, so update the package that pulls it in`
-      : `Pulled in by another package: add an override for ${pkg} ${u.fixedVersion}`;
+      ? t("codeIndirectBreaking", { pkg })
+      : t("codeIndirect", { pkg, version });
   if (u.direct === null && u.ecosystem === "npm")
-    return `Update ${pkg} to ${u.fixedVersion}, or add an override if another package pulls it in`;
-  return `Update ${pkg} to ${u.fixedVersion} in your code`;
+    return t("codeMaybeIndirect", { pkg, version });
+  return t("code", { pkg, version });
 }
 
 // What the team does to get the fix, in one line.
-export function fixLine(u: FixLineInput): string {
-  const flaws = plural(u.flaws, "known flaw", "known flaws");
-  const newer = u.newerTag ? `Version ${u.newerTag}` : "A newer build";
+export function fixLine(t: FixWords, u: FixLineInput): string {
+  const flaws = u.flaws;
+  const tag = u.newerTag;
   switch (u.fix) {
     case "code":
-      return codeLine(u);
+      return codeLine(t, u);
     case "build_only":
-      return "Only used to build the app: it never runs";
+      return t("buildOnly");
     case "update":
-      return `A newer build of this image fixes ${flaws}: update to get it`;
+      return t("update", { flaws });
     case "newer_tag":
-      return u.newerTag
-        ? `Version ${u.newerTag} is available and fixes ${flaws}`
-        : `A newer version of this image fixes ${flaws}`;
+      return tag ? t("newerTag", { tag, flaws }) : t("newerVersion", { flaws });
     case "upstream":
-      return `${u.newerTag ? newer : "The newer build"} still has ${u.flaws === 1 ? "it" : "them"}: waiting on the image's maintainers`;
+      return tag ? t("upstreamTag", { tag, flaws }) : t("upstream", { flaws });
     case "unverified":
-      return u.newerUnreadable
-        ? `${newer} is out, but Deplo could not check whether it fixes ${flaws}`
-        : `${newer} is out: Deplo is checking whether it fixes ${flaws}`;
+      if (u.newerUnreadable)
+        return tag
+          ? t("unverifiedUnreadableTag", { tag, flaws })
+          : t("unverifiedUnreadable", { flaws });
+      return tag
+        ? t("unverifiedTag", { tag, flaws })
+        : t("unverified", { flaws });
     default:
       return "";
   }
@@ -76,11 +86,15 @@ export function epssLabel(epss: number | null): string | null {
   return epss < 0.01 ? "EPSS <1%" : `EPSS ${Math.round(epss * 100)}%`;
 }
 
-export const UNREADABLE: Record<string, string> = {
-  too_large: "An image is too large to check on its server.",
-  low_disk: "Its server is too low on disk space to check an image.",
-  low_memory: "Its server is too low on memory to check an image.",
-  timed_out: "Checking an image took too long.",
-  unsupported: "Its server cannot check images yet.",
-  failed: "An image could not be checked.",
+// Why an image went unchecked, to its key under securityUpdates.unreadable.
+export const UNREADABLE: Record<
+  string,
+  "tooLarge" | "lowDisk" | "lowMemory" | "timedOut" | "unsupported" | "failed"
+> = {
+  too_large: "tooLarge",
+  low_disk: "lowDisk",
+  low_memory: "lowMemory",
+  timed_out: "timedOut",
+  unsupported: "unsupported",
+  failed: "failed",
 };

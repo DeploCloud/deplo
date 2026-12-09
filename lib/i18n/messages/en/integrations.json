@@ -134,6 +134,15 @@
       "webhook": "POSTs a small JSON body to any URL you own.",
       "push": "Alerts on the phones and browsers you turn on."
     },
+    "kind": {
+      "discord": "Discord",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "msteams": "Microsoft Teams",
+      "email": "Email",
+      "webhook": "Webhook",
+      "push": "Browser push"
+    },
     "push": {
       "insecure": "Browser push needs this panel to be served over https",
       "blocked": "Your browser blocked notifications for this site"

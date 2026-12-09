@@ -6,6 +6,7 @@ import {
   Server as ServerIcon,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,13 +31,15 @@ import type {
 import { PeerLink } from "./peer-link";
 import type { ServerMap } from "./use-move-in";
 
-const COUNTS: [keyof TargetMovePreview["counts"], string, string][] = [
-  ["teams", "team", "teams"],
-  ["users", "person", "people"],
-  ["apps", "app", "apps"],
-  ["databases", "database", "databases"],
-  ["servers", "server", "servers"],
+const COUNTS: (keyof TargetMovePreview["counts"])[] = [
+  "teams",
+  "users",
+  "apps",
+  "databases",
+  "servers",
 ];
+
+type PreviewWords = ReturnType<typeof useTranslations<"move.preview">>;
 
 const USE_OF: Record<MovePreviewServer["role"], ServerUse> = {
   workloads: "everything",
@@ -45,16 +48,14 @@ const USE_OF: Record<MovePreviewServer["role"], ServerUse> = {
   import: "import",
 };
 
-function holds(s: MovePreviewServer): string {
-  const parts = [
-    s.apps > 0 && `${s.apps} ${s.apps === 1 ? "app" : "apps"}`,
-    s.databases > 0 &&
-      `${s.databases} ${s.databases === 1 ? "database" : "databases"}`,
-  ].filter(Boolean);
-  if (parts.length) return parts.join(", ");
-  if (s.role === "storage") return "Backups";
-  if (s.role === "build") return "Builds";
-  return s.role === "workloads" ? "No apps" : "Nothing to copy";
+function holds(t: PreviewWords, s: MovePreviewServer): string {
+  if (s.apps > 0 && s.databases > 0)
+    return t("holds.both", { apps: s.apps, databases: s.databases });
+  if (s.apps > 0) return t("holds.apps", { count: s.apps });
+  if (s.databases > 0) return t("holds.databases", { count: s.databases });
+  if (s.role === "storage") return t("holds.backups");
+  if (s.role === "build") return t("holds.builds");
+  return s.role === "workloads" ? t("holds.noApps") : t("holds.nothing");
 }
 
 export function MovePreview({
@@ -74,6 +75,8 @@ export function MovePreview({
   onStart: () => Promise<ActionResult<unknown>>;
   onBack?: () => void;
 }) {
+  const t = useTranslations("move.preview");
+  const tc = useTranslations("common");
   // Server problems show on their row; a database clash follows the map as it is chosen now.
   const nameOf = (id: string) =>
     preview.targets.find((t) => t.id === id)?.name ?? "one server here";
@@ -99,16 +102,19 @@ export function MovePreview({
     <div className="space-y-4 border-t border-border pt-4">
       <div>
         <p className="text-sm font-medium">
-          Deplo {preview.version} at <PeerLink url={preview.peerUrl} />
+          {t.rich("peer", {
+            version: preview.version,
+            peer: () => <PeerLink url={preview.peerUrl} />,
+          })}
         </p>
         <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {COUNTS.map(([key, one, many]) => (
+          {COUNTS.map((key) => (
             <div
               key={key}
               className="flex flex-col-reverse rounded-xl border border-border bg-surface px-3 py-2"
             >
               <dt className="text-xs text-muted-foreground">
-                {preview.counts[key] === 1 ? one : many}
+                {t(`counts.${key}`, { count: preview.counts[key] })}
               </dt>
               <dd className="text-lg font-semibold tabular-nums">
                 {preview.counts[key]}
@@ -153,7 +159,7 @@ export function MovePreview({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {onBack && (
           <Button variant="outline" onClick={onBack}>
-            Back
+            {tc("back")}
           </Button>
         )}
         <Button
@@ -163,19 +169,16 @@ export function MovePreview({
           className={onBack ? "ml-auto" : undefined}
         >
           {checking && <Loader2 className="size-4 animate-spin" />}
-          Check again
+          {t("checkAgain")}
         </Button>
         <ConfirmAction
-          trigger={<Button disabled={blocked || unmapped}>Start move</Button>}
-          title="Start the move?"
-          description={
-            <>
-              This Deplo copies everything from the old one, then{" "}
-              <strong>deploys every app here</strong>.
-            </>
-          }
-          consequence={`Everything on this Deplo is replaced by the old Deplo's data, and you sign in again with your account from ${preview.peerUrl}.`}
-          confirmLabel="Start move"
+          trigger={<Button disabled={blocked || unmapped}>{t("start")}</Button>}
+          title={t("startTitle")}
+          description={t.rich("startBody", {
+            strong: (c) => <strong>{c}</strong>,
+          })}
+          consequence={t("startConsequence", { url: preview.peerUrl })}
+          confirmLabel={t("start")}
           onConfirm={onStart}
         />
       </div>
@@ -194,6 +197,7 @@ function ServerRow({
   value: string;
   onChange: (to: string) => void;
 }) {
+  const t = useTranslations("move.preview");
   const offered = targets.filter((t) => s.choices.includes(t.id));
   return (
     <li className="space-y-2 px-3 py-2.5">
@@ -205,16 +209,13 @@ function ServerRow({
         </span>
         <ServerUseBadge use={USE_OF[s.role]} />
         {s.isPanelHost && (
-          <Badge
-            variant="info"
-            title="The old Deplo runs on this server. It keeps running there."
-          >
-            Old Deplo
+          <Badge variant="info" title={t("oldHostInfo")}>
+            {t("oldHost")}
           </Badge>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="min-w-28 text-muted-foreground">{holds(s)}</span>
+        <span className="min-w-28 text-muted-foreground">{holds(t, s)}</span>
         <ArrowRight
           className="size-4 shrink-0 text-muted-foreground"
           aria-hidden
@@ -223,22 +224,22 @@ function ServerRow({
           <Select value={value} onValueChange={onChange}>
             <SelectTrigger
               className="w-full sm:w-64"
-              aria-label={`Server here for ${s.name}`}
+              aria-label={t("serverFor", { name: s.name })}
             >
-              <SelectValue placeholder="Choose a server" />
+              <SelectValue placeholder={t("chooseServer")} />
             </SelectTrigger>
             <SelectContent>
-              {offered.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.isThisMachine ? `${t.name} (this machine)` : t.name}
+              {offered.map((o) => (
+                <SelectItem key={o.id} value={o.id}>
+                  {o.isThisMachine
+                    ? t("thisMachine", { name: o.name })
+                    : o.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         ) : s.role === "import" ? (
-          <span className="text-muted-foreground">
-            Stays with the old Deplo
-          </span>
+          <span className="text-muted-foreground">{t("staysOld")}</span>
         ) : null}
       </div>
       {s.problem && <p className="text-sm text-destructive">{s.problem}</p>}

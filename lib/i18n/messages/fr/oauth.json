@@ -1,0 +1,43 @@
+{
+  "consent": {
+    "finishFailedStatus": "{brand} n'a pas pu finaliser la connexion ({status})",
+    "unreachable": "{brand} n'a pas pu joindre son propre service de connexion",
+    "finishFailed": "{brand} n'a pas pu finaliser la connexion",
+    "refused": "{brand} a refusé la connexion",
+    "oneTeam": "1 équipe",
+    "everyTeam": "Toutes les équipes que vous pouvez connecter ({count})",
+    "wrongOrigin": "Vous avez ouvert {brand} à une adresse différente de celle qu'il publie ({origin}). L'approbation sera refusée. Ouvrez {brand} à cette adresse et relancez la connexion.",
+    "title": "Connecter {name} à {brand}",
+    "redirectInfo": "Où {brand} la renvoie après votre approbation. C'est la seule chose que cette app ne peut pas inventer sur elle-même.",
+    "onlyWhatItNeeds": "Donnez-lui seulement ce dont elle a besoin.",
+    "getsInfo": "Ce que l'app peut faire, et ce qu'elle peut atteindre. Elle ne peut jamais faire plus que vous.",
+    "gets": "Ce qu'elle obtient",
+    "access": "Accès",
+    "changeAccess": "Modifier l'accès",
+    "permissions": "Autorisations",
+    "changePermissions": "Modifier les autorisations",
+    "selected": "{count, plural, one {# sélectionnée} other {# sélectionnées}}",
+    "authorize": "Autoriser",
+    "connectingAs": "Connexion en tant que {name} · Ce n'est pas vous ? <logout>Se déconnecter</logout>",
+    "reachTitle": "Ce que {name} peut atteindre",
+    "reachDescription": "Sans coche, cela vaut pour toutes vos équipes connectables, maintenant et plus tard. Cochez des équipes, Projects, dossiers ou Apps pour limiter.",
+    "scopeInfo": "Dans quelles équipes cette app peut travailler, et dans quelle mesure. Sans coche, ce sont toutes les équipes auxquelles vous pouvez connecter des agents ; une coche limite à celles-ci.",
+    "doTitle": "Ce que {name} peut faire",
+    "doDescription": "Partez d'un modèle, puis cochez exactement ce dont elle a besoin.",
+    "template": "Modèle",
+    "templateInfo": "Un ensemble de départ que vous pouvez ensuite ajuster. Personnalisé apparaît dès que les coches ne correspondent plus à aucun modèle.",
+    "custom": "Personnalisé",
+    "permissionsHint": "Cochez exactement ce que cette app doit pouvoir faire. Un secret ne peut jamais être lu via MCP, quoi qu'on coche ici."
+  },
+  "refusal": {
+    "invalidTitle": "Ce lien d'approbation n'est pas valide",
+    "invalidDetail": "Relancez la connexion depuis l'app que vous utilisiez.",
+    "unknownTitle": "Cette app n'est pas enregistrée",
+    "unknownDetail": "La demande de connexion ne nommait aucune app connue de {brand}. Relancez la connexion depuis l'app que vous utilisiez.",
+    "noTeamsTitle": "Vous ne pouvez connecter une app à aucune de vos équipes",
+    "noTeamsDetail": "Connecter un client IA demande l'autorisation de connecter des agents IA dans une équipe où MCP est activé. Demandez à un admin de l'équipe.",
+    "back": "Retour à {brand}",
+    "noAccess": "{name} n'a reçu aucun accès.",
+    "nothingConnected": "Rien n'a été connecté."
+  }
+}

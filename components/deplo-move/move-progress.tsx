@@ -10,6 +10,7 @@ import {
   Loader2,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import Link from "@/components/ui/link";
@@ -20,10 +21,8 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
 import type {
   MoveStatus,
-  MoveStatusStepKey,
   MoveStatusStepState,
 } from "@/lib/data/deplo-move/target-status";
-import type { MoveWorkloadState } from "@/lib/deplo-move/protocol";
 import { cn } from "@/lib/utils";
 import { PeerLink } from "./peer-link";
 
@@ -110,30 +109,9 @@ const SKIP_WORKLOAD = /* GraphQL */ `
 
 const POLL_MS = 2_000;
 
-const TITLE: Record<MoveView["state"], string> = {
-  connected: "Ready to move",
-  copying: "Moving Deplo",
-  deploying: "Moving Deplo",
-  failed: "The move stopped",
-  done: "Moved",
-  cancelled: "Move cancelled",
-};
-
-const STEP_LABEL: Record<MoveStatusStepKey, string> = {
-  copy: "Copy everything",
-  deploy: "Deploy and copy data",
-  finish: "Finish",
-};
-
-const WORKLOAD_LABEL: Record<MoveWorkloadState, string> = {
-  waiting: "Waiting",
-  copying: "Copying",
-  done: "Copied",
-  failed: "Failed",
-  skipped: "Left out",
-};
-
 export function MoveProgress({ initial }: { initial: MoveView }) {
+  const t = useTranslations("move.progress");
+  const tc = useTranslations("common");
   const [status, setStatus] = React.useState(initial);
   const [retrying, startRetry] = React.useTransition();
   const { id, state } = status;
@@ -196,25 +174,10 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
     <div className="deplo-stagger space-y-6">
       <div className="text-center">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {TITLE[state]}
+          {t(`title.${state}`)}
         </h1>
         <p className="mt-1 text-sm text-balance text-muted-foreground">
-          {state === "done" ? (
-            <>
-              Everything from {peer} runs here now. The old Deplo keeps running
-              too, until you retire it.
-            </>
-          ) : state === "cancelled" ? (
-            <>Nothing was moved from {peer}, and it kept running.</>
-          ) : state === "failed" ? (
-            <>From {peer}. Nothing is lost: fix what it says, then try again.</>
-          ) : state === "connected" ? (
-            <>From {peer}. It has not started yet.</>
-          ) : state === "deploying" ? (
-            <>From {peer}. Apps here may restart while their data copies.</>
-          ) : (
-            <>From {peer}. You can close this page: the move keeps going.</>
-          )}{" "}
+          {t.rich(`lead.${state}`, { peer: () => peer })}{" "}
           <DocsLink topic="deplo.move" />
         </p>
       </div>
@@ -231,19 +194,19 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
       )}
       {state === "done" && status.unreadable > 0 && (
         <Note tone="warning">
-          {status.unreadable === 1
-            ? "1 saved secret could not be read on the old Deplo and needs to be entered again."
-            : `${status.unreadable} saved secrets could not be read on the old Deplo and need to be entered again.`}
+          {t("unreadable", { count: status.unreadable })}
         </Note>
       )}
 
       {state === "done" && (
         <div className="space-y-2 text-center">
           <Button asChild>
-            <Link href="/login">Sign in</Link>
+            <Link href="/login">{t("signIn")}</Link>
           </Button>
           <p className="text-sm text-muted-foreground">
-            Use the account you had on <PeerLink url={status.peerUrl} />.
+            {t.rich("useAccount", {
+              peer: () => <PeerLink url={status.peerUrl} />,
+            })}
           </p>
         </div>
       )}
@@ -252,9 +215,9 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
         <div className="flex justify-center">
           <Button asChild>
             {status.setupPath ? (
-              <Link href={status.setupPath}>Set up this Deplo</Link>
+              <Link href={status.setupPath}>{t("setUp")}</Link>
             ) : (
-              <Link href="/">Back to overview</Link>
+              <Link href="/">{t("backToOverview")}</Link>
             )}
           </Button>
         </div>
@@ -266,39 +229,32 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
         <div className="flex flex-wrap items-center justify-center gap-2">
           {status.canCancel && (
             <ConfirmAction
-              trigger={<Button variant="outline">Cancel move</Button>}
-              title="Cancel the move?"
-              description="The old Deplo starts anything it paused and carries on as before."
+              trigger={<Button variant="outline">{t("cancel")}</Button>}
+              title={t("cancelTitle")}
+              description={t("cancelBody")}
               consequence={
-                state === "connected"
-                  ? undefined
-                  : "Everything copied or deployed here is deleted, and this Deplo has to be set up again."
+                state === "connected" ? undefined : t("cancelConsequence")
               }
-              confirmLabel="Cancel move"
+              confirmLabel={t("cancel")}
               onConfirm={cancel}
             />
           )}
           {status.canFinishWithoutSource && (
             <ConfirmAction
-              trigger={
-                <Button variant="outline">Finish without the old Deplo</Button>
-              }
-              title="Finish without the old Deplo?"
-              description={
-                <>
-                  Only if the old Deplo is <strong>gone for good</strong>: this
-                  Deplo keeps everything copied so far.
-                </>
-              }
-              consequence="Apps and databases whose data never came across are left out, not deployed."
-              confirmLabel="Finish move"
+              trigger={<Button variant="outline">{t("finishWithout")}</Button>}
+              title={t("finishWithoutTitle")}
+              description={t.rich("finishWithoutBody", {
+                strong: (c) => <strong>{c}</strong>,
+              })}
+              consequence={t("finishWithoutConsequence")}
+              confirmLabel={t("finish")}
               onConfirm={finishWithoutSource}
             />
           )}
           {status.canRetry && (
             <Button onClick={retry} disabled={retrying}>
               {retrying && <Loader2 className="size-4 animate-spin" />}
-              Try again
+              {tc("tryAgain")}
             </Button>
           )}
         </div>
@@ -306,11 +262,17 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
 
       {status.needsAdminSignIn && (
         <p className="text-center text-sm text-muted-foreground">
-          <Link href="/login" className="font-medium text-foreground underline">
-            Sign in
-          </Link>{" "}
-          as an instance admin of <PeerLink url={status.peerUrl} /> to cancel,
-          skip or finish.
+          {t.rich("adminSignIn", {
+            signIn: (c) => (
+              <Link
+                href="/login"
+                className="font-medium text-foreground underline"
+              >
+                {c}
+              </Link>
+            ),
+            peer: () => <PeerLink url={status.peerUrl} />,
+          })}
         </p>
       )}
     </div>
@@ -326,6 +288,7 @@ function Steps({
   status: MoveView;
   onSkip?: (w: Workload) => Promise<ActionResult<unknown>>;
 }) {
+  const t = useTranslations("move.progress");
   const copied = status.workloads.filter((w) => w.state === "done");
   return (
     <ol className="divide-y divide-border rounded-xl border border-border bg-card">
@@ -339,11 +302,14 @@ function Steps({
                 step.state === "waiting" && "text-muted-foreground",
               )}
             >
-              {STEP_LABEL[step.key]}
+              {t(`step.${step.key}`)}
             </span>
             {step.key === "deploy" && status.workloads.length > 0 && (
               <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                {copied.length} of {status.workloads.length}
+                {t("copiedOf", {
+                  copied: copied.length,
+                  total: status.workloads.length,
+                })}
               </span>
             )}
           </div>
@@ -373,6 +339,7 @@ function WorkloadRow({
   workload: Workload;
   onSkip?: () => Promise<ActionResult<unknown>>;
 }) {
+  const t = useTranslations("move.progress");
   const Icon = w.kind === "database" ? Database : Box;
   return (
     <li className="text-sm">
@@ -390,19 +357,19 @@ function WorkloadRow({
           )}
         >
           {w.state === "copying" && <Loader2 className="size-3 animate-spin" />}
-          {WORKLOAD_LABEL[w.state]}
+          {t(`workload.${w.state}`)}
         </span>
         {onSkip && (
           <ConfirmAction
             trigger={
               <Button variant="link" size="sm" className="h-auto p-0 text-xs">
-                Skip
+                {t("skip")}
               </Button>
             }
-            title={`Skip ${w.name}?`}
-            description="The move goes on without it."
-            consequence="It is left out of this Deplo: add it again by hand."
-            confirmLabel="Skip"
+            title={t("skipTitle", { name: w.name })}
+            description={t("skipBody")}
+            consequence={t("skipConsequence")}
+            confirmLabel={t("skip")}
             onConfirm={onSkip}
           />
         )}

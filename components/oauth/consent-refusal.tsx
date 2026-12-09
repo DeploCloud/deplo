@@ -1,5 +1,6 @@
 import Link from "@/components/ui/link";
 import { ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConsentShell } from "@/components/oauth/consent-shell";
@@ -13,6 +14,7 @@ export function ConsentRefusal({
   title: string;
   detail: string;
 }) {
+  const t = useTranslations("oauth.refusal");
   return (
     <ConsentShell>
       <Card>
@@ -25,15 +27,15 @@ export function ConsentRefusal({
             <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
           </div>
           <Button asChild variant="outline" className="w-full">
-            <Link href="/">Back to Deplo</Link>
+            <Link href="/">{t("back")}</Link>
           </Button>
         </div>
       </Card>
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {clientName
-          ? `${clientName} has not been given any access.`
-          : "Nothing has been connected."}
+          ? t("noAccess", { name: clientName })
+          : t("nothingConnected")}
       </p>
     </ConsentShell>
   );

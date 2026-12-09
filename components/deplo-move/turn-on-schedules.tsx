@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { gqlAction } from "@/lib/graphql-client";
@@ -14,6 +15,7 @@ const RESUME_MOVE_SCHEDULES = /* GraphQL */ `
 `;
 
 export function TurnOnSchedules() {
+  const t = useTranslations("move.banner");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   return (
@@ -30,7 +32,7 @@ export function TurnOnSchedules() {
       className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:no-underline disabled:opacity-60"
     >
       {pending && <Loader2 className="size-3 animate-spin" />}
-      Turn on
+      {t("turnOn")}
     </button>
   );
 }

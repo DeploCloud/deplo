@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
 import {
   getOAuthClientForConsent,
@@ -22,13 +23,11 @@ export default async function OAuthConsentPage(props: {
   const oauthQuery = rebuildOauthQuery(params);
 
   if (!clientId) redirect("/settings/agents");
+  const t = await getTranslations("oauth.refusal");
 
   if (typeof params.sig !== "string" || !params.sig)
     return (
-      <ConsentRefusal
-        title="This approval link isn't valid"
-        detail="Start the connection again from the app you were using."
-      />
+      <ConsentRefusal title={t("invalidTitle")} detail={t("invalidDetail")} />
     );
 
   const publicOrigin = publicBaseUrl();
@@ -39,10 +38,7 @@ export default async function OAuthConsentPage(props: {
   );
   if (!client)
     return (
-      <ConsentRefusal
-        title="That app isn't registered"
-        detail="The connection request didn't name an app Deplo knows. Start the connection again from the app you were using."
-      />
+      <ConsentRefusal title={t("unknownTitle")} detail={t("unknownDetail")} />
     );
 
   const [tree, activeTeamId, connectableTeamIds] = await Promise.all([
@@ -55,8 +51,8 @@ export default async function OAuthConsentPage(props: {
     return (
       <ConsentRefusal
         clientName={client.name}
-        title="You can't connect an app to any of your teams"
-        detail="Connecting an AI client needs the permission to connect AI agents in a team that has MCP turned on. Ask a team admin."
+        title={t("noTeamsTitle")}
+        detail={t("noTeamsDetail")}
       />
     );
 

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ArrowUpFromLine, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,8 @@ export function MoveOutCard({
   // A move INTO this Deplo is under way, so this one cannot leave.
   incoming: boolean;
 }) {
+  const t = useTranslations("move.out");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [status, setStatus] = React.useState(initial);
   const [code, setCode] = React.useState<string | null>(null);
@@ -109,8 +112,8 @@ export function MoveOutCard({
     <Card>
       <SettingItem
         icon={ArrowUpFromLine}
-        title="Move this Deplo"
-        info="Copies every team, app and setting to a fresh Deplo on another machine. This Deplo keeps running as it is."
+        title={t("title")}
+        info={t("info")}
         docs="deplo.move"
         description={
           <OutStatus
@@ -125,38 +128,34 @@ export function MoveOutCard({
               {canCreate && (
                 <Button size="sm" onClick={create} disabled={creating}>
                   {creating && <Loader2 className="size-4 animate-spin" />}
-                  {state === "done"
-                    ? "Create move code again"
-                    : "Create move code"}
+                  {state === "done" ? t("createAgain") : t("create")}
                 </Button>
               )}
               {cancellable && (
                 <ConfirmAction
                   trigger={
                     <Button size="sm" variant="outline">
-                      Cancel
+                      {tc("cancel")}
                     </Button>
                   }
                   title={
                     state === "armed"
-                      ? "Cancel the move code?"
-                      : "Cancel the copy?"
+                      ? t("cancelCodeTitle")
+                      : t("cancelCopyTitle")
                   }
                   description={
                     state === "armed"
-                      ? "The move code stops working at once."
-                      : "The new Deplo is cut off, and anything paused for the copy starts again here."
+                      ? t("cancelCodeBody")
+                      : t("cancelCopyBody")
                   }
                   consequence={
-                    state === "armed"
-                      ? undefined
-                      : "The copy stops where it is and has to start over with a new code."
+                    state === "armed" ? undefined : t("cancelCopyConsequence")
                   }
                   confirmLabel={
-                    state === "armed" ? "Cancel move code" : "Cancel copy"
+                    state === "armed" ? t("cancelCode") : t("cancelCopy")
                   }
                   successMessage={
-                    state === "armed" ? "Move code cancelled" : "Copy cancelled"
+                    state === "armed" ? t("codeCancelled") : t("copyCancelled")
                   }
                   onConfirm={cancel}
                 />
@@ -187,51 +186,39 @@ function OutStatus({
   hasCode: boolean;
   incoming: boolean;
 }) {
-  if (!status)
-    return incoming ? (
-      <>Not while another Deplo is moving here.</>
-    ) : (
-      <>Create a move code, then paste it on the new Deplo.</>
-    );
+  const t = useTranslations("move.out.status");
+  if (!status) return <>{incoming ? t("incoming") : t("idle")}</>;
   const peer = status.peerUrl ? (
     <PeerLink url={status.peerUrl} />
   ) : (
-    "another machine"
+    t("anotherMachine")
   );
   switch (status.state) {
     case "armed":
       return (
         <>
-          {hasCode
-            ? "Paste this code on the new Deplo. It is shown only once."
-            : "A move code is waiting for the new Deplo."}{" "}
+          {hasCode ? t("shownOnce") : t("waiting")}{" "}
           {status.expiresAt && <Expiry at={status.expiresAt} />}
         </>
       );
     case "bound":
-      return <>Connected from {peer}. Start the copy there.</>;
     case "copying":
-      return (
-        <>
-          Copying to {peer}. Apps with data pause briefly while theirs is
-          copied.
-        </>
-      );
     case "done":
-      return <>Copied to {peer}.</>;
+      return <>{t.rich(status.state, { peer: () => peer })}</>;
   }
 }
 
 function Expiry({ at }: { at: string }) {
+  const t = useTranslations("move.out.status");
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 15_000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
   }, []);
   const minutes = Math.ceil((Date.parse(at) - now) / 60_000);
   return (
     <span suppressHydrationWarning>
-      {minutes > 0 ? `Expires in ${minutes} min.` : "Expired."}
+      {minutes > 0 ? t("expiresIn", { minutes }) : t("expired")}
     </span>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -20,24 +20,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Overview - Deplo",
-    template: "%s - Deplo",
-  },
-  icons: { icon: "/favicon.ico", apple: "/apple-icon.png" },
-  appleWebApp: { capable: true, title: "Deplo", statusBarStyle: "black" },
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    googleBot: {
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("shell.nav.label");
+  return {
+    title: {
+      default: `${t("overview")} - Deplo`,
+      template: "%s - Deplo",
+    },
+    icons: { icon: "/favicon.ico", apple: "/apple-icon.png" },
+    appleWebApp: { capable: true, title: "Deplo", statusBarStyle: "black" },
+    robots: {
       index: false,
       follow: false,
-      noimageindex: true,
+      nocache: true,
+      googleBot: {
+        index: false,
+        follow: false,
+        noimageindex: true,
+      },
     },
-  },
-};
+  };
+}
 
 // cover: the installed app draws to the screen edge, and the tab bar keeps clear of the home indicator.
 export const viewport: Viewport = {

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
+import { messagesFor } from "../i18n/catalog";
 import {
   alertFingerprint,
   exploitedLine,
@@ -8,6 +10,12 @@ import {
   subjectHref,
   subjectsTitle,
 } from "./subjects";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "securityUpdates.subjects",
+});
 
 const subjects = securitySubjects(
   [
@@ -49,18 +57,18 @@ test("securitySubjects: only what needs updates, attacks first", () => {
 
 test("the copy counts apps and databases in plain words", () => {
   assert.equal(
-    subjectsTitle(subjects),
+    subjectsTitle(t, subjects),
     "2 apps and 1 database need security updates",
   );
   assert.equal(
-    subjectsTitle(subjects.slice(0, 1)),
+    subjectsTitle(t, subjects.slice(0, 1)),
     "1 app needs security updates",
   );
   assert.equal(
-    exploitedLine(subjects),
+    exploitedLine(t, subjects),
     "1 of them runs something already being used in attacks.",
   );
-  assert.equal(exploitedLine(subjects.slice(1)), null);
+  assert.equal(exploitedLine(t, subjects.slice(1)), null);
 });
 
 test("alertFingerprint moves when anything new shows up", () => {

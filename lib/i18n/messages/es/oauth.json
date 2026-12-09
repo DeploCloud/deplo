@@ -1,0 +1,43 @@
+{
+  "consent": {
+    "finishFailedStatus": "{brand} no pudo completar la conexión ({status})",
+    "unreachable": "{brand} no pudo llegar a su propio servicio de inicio de sesión",
+    "finishFailed": "{brand} no pudo completar la conexión",
+    "refused": "{brand} rechazó la conexión",
+    "oneTeam": "1 equipo",
+    "everyTeam": "Todos los equipos que puedes conectar ({count})",
+    "wrongOrigin": "Abriste {brand} en una dirección distinta de la que publica ({origin}). La aprobación se rechazará. Abre {brand} en esa dirección y vuelve a iniciar la conexión.",
+    "title": "Conectar {name} a {brand}",
+    "redirectInfo": "Adónde la devuelve {brand} después de que apruebes. Es lo único que esta app no puede inventarse sobre sí misma.",
+    "onlyWhatItNeeds": "Dale solo lo que necesita.",
+    "getsInfo": "Qué puede hacer la app y a qué puede llegar. Nunca puede hacer más que tú.",
+    "gets": "Qué recibe",
+    "access": "Acceso",
+    "changeAccess": "Cambiar el acceso",
+    "permissions": "Permisos",
+    "changePermissions": "Cambiar los permisos",
+    "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+    "authorize": "Autorizar",
+    "connectingAs": "Conectando como {name} · ¿No eres tú? <logout>Cerrar sesión</logout>",
+    "reachTitle": "A qué puede llegar {name}",
+    "reachDescription": "Sin marcar nada vale para todos los equipos que puedes conectar, ahora y después. Marca equipos, Projects, carpetas o Apps para limitarlo.",
+    "scopeInfo": "En qué equipos puede trabajar esta app, y cuánto de cada uno. Sin marcar nada son todos los equipos a los que puedes conectar agentes; una marca lo limita a eso.",
+    "doTitle": "Qué puede hacer {name}",
+    "doDescription": "Parte de una plantilla y luego marca exactamente lo que necesita.",
+    "template": "Plantilla",
+    "templateInfo": "Un conjunto inicial que luego puedes ajustar. Personalizado aparece cuando las marcas dejan de coincidir con uno.",
+    "custom": "Personalizado",
+    "permissionsHint": "Marca exactamente lo que esta app debe poder hacer. Un secreto nunca se puede leer por MCP, se marque lo que se marque aquí."
+  },
+  "refusal": {
+    "invalidTitle": "Este enlace de aprobación no es válido",
+    "invalidDetail": "Vuelve a iniciar la conexión desde la app que estabas usando.",
+    "unknownTitle": "Esa app no está registrada",
+    "unknownDetail": "La solicitud de conexión no nombraba una app que {brand} conozca. Vuelve a iniciar la conexión desde la app que estabas usando.",
+    "noTeamsTitle": "No puedes conectar una app a ninguno de tus equipos",
+    "noTeamsDetail": "Conectar un cliente de IA requiere el permiso para conectar agentes de IA en un equipo que tenga MCP activado. Pídeselo a un admin del equipo.",
+    "back": "Volver a {brand}",
+    "noAccess": "{name} no ha recibido ningún acceso.",
+    "nothingConnected": "No se ha conectado nada."
+  }
+}

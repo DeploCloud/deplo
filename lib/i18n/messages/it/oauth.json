@@ -1,0 +1,43 @@
+{
+  "consent": {
+    "finishFailedStatus": "{brand} non è riuscito a completare la connessione ({status})",
+    "unreachable": "{brand} non è riuscito a raggiungere il proprio servizio di accesso",
+    "finishFailed": "{brand} non è riuscito a completare la connessione",
+    "refused": "{brand} ha rifiutato la connessione",
+    "oneTeam": "1 team",
+    "everyTeam": "Ogni team che puoi collegare ({count})",
+    "wrongOrigin": "Hai aperto {brand} a un indirizzo diverso da quello che pubblica ({origin}). L'approvazione verrà rifiutata. Apri {brand} a quell'indirizzo e avvia di nuovo la connessione.",
+    "title": "Collega {name} a {brand}",
+    "redirectInfo": "Dove {brand} la rimanda dopo che approvi. È l'unica cosa che questa app non può inventarsi su di sé.",
+    "onlyWhatItNeeds": "Dalle solo ciò che le serve.",
+    "getsInfo": "Cosa può fare l'app e cosa può raggiungere. Non può mai fare più di te.",
+    "gets": "Cosa ottiene",
+    "access": "Accesso",
+    "changeAccess": "Modifica l'accesso",
+    "permissions": "Permessi",
+    "changePermissions": "Modifica i permessi",
+    "selected": "{count, plural, one {# selezionato} other {# selezionati}}",
+    "authorize": "Autorizza",
+    "connectingAs": "Ti colleghi come {name} · Non sei tu? <logout>Esci</logout>",
+    "reachTitle": "Cosa può raggiungere {name}",
+    "reachDescription": "Senza spunte vale per ogni team che puoi collegare, ora e in futuro. Spunta team, Project, cartelle o App per limitarlo.",
+    "scopeInfo": "In quali team può lavorare questa app, e quanto di ciascuno. Senza spunte è ogni team a cui puoi collegare agenti; una spunta lo limita a quello.",
+    "doTitle": "Cosa può fare {name}",
+    "doDescription": "Parti da un template, poi spunta esattamente ciò che le serve.",
+    "template": "Template",
+    "templateInfo": "Un insieme di partenza che puoi poi modificare. Personalizzato compare quando le spunte non corrispondono più a nessuno.",
+    "custom": "Personalizzato",
+    "permissionsHint": "Spunta esattamente ciò che questa app deve poter fare. Un segreto non può mai essere letto via MCP, qualunque cosa sia spuntata qui."
+  },
+  "refusal": {
+    "invalidTitle": "Questo link di approvazione non è valido",
+    "invalidDetail": "Avvia di nuovo la connessione dall'app che stavi usando.",
+    "unknownTitle": "Quell'app non è registrata",
+    "unknownDetail": "La richiesta di connessione non indicava un'app che {brand} conosce. Avvia di nuovo la connessione dall'app che stavi usando.",
+    "noTeamsTitle": "Non puoi collegare un'app a nessuno dei tuoi team",
+    "noTeamsDetail": "Per collegare un client AI serve il permesso di collegare agenti AI in un team che ha MCP attivo. Chiedi a un admin del team.",
+    "back": "Torna a {brand}",
+    "noAccess": "A {name} non è stato dato alcun accesso.",
+    "nothingConnected": "Non è stato collegato nulla."
+  }
+}

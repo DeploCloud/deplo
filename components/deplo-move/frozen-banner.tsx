@@ -1,5 +1,7 @@
 import { CalendarClock, CirclePause, Copy } from "lucide-react";
 import type { ElementType, ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 import Link from "@/components/ui/link";
 import { moveBanner } from "@/lib/data/deplo-move/target-status";
@@ -9,7 +11,7 @@ import { TurnOnSchedules } from "./turn-on-schedules";
 export function Strip({
   message,
   progressHref,
-  linkLabel = "Show progress",
+  linkLabel,
   icon: Icon = CirclePause,
   action,
 }: {
@@ -19,6 +21,7 @@ export function Strip({
   icon?: ElementType;
   action?: ReactNode;
 }) {
+  const t = useTranslations("move.banner");
   return (
     <div
       role="status"
@@ -31,7 +34,7 @@ export function Strip({
           href={progressHref}
           className="font-medium underline underline-offset-2 hover:no-underline"
         >
-          {linkLabel}
+          {linkLabel ?? t("showProgress")}
         </Link>
       )}
       {action}
@@ -39,11 +42,11 @@ export function Strip({
   );
 }
 
-function hostOf(url: string): string {
+function hostOf(url: string, fallback: string): string {
   try {
     return new URL(url).host;
   } catch {
-    return url || "the old Deplo";
+    return url || fallback;
   }
 }
 
@@ -51,22 +54,23 @@ function hostOf(url: string): string {
 export async function MoveBanner() {
   const b = await moveBanner();
   if (!b) return null;
-  const from = hostOf(b.peerUrl);
+  const t = await getTranslations("move.banner");
+  const from = hostOf(b.peerUrl, t("theOldDeplo"));
   const phase =
     b.phase === "copying"
       ? {
           icon: CirclePause,
-          message: `Copying from ${from}: changes are paused until its data is in.`,
+          message: t("copying", { from }),
         }
       : b.phase === "deploying"
         ? {
             icon: Copy,
-            message: `Copying from ${from}: apps here may restart.`,
+            message: t("deploying", { from }),
           }
         : b.phase === "stopped"
           ? {
               icon: CirclePause,
-              message: `Copying from ${from} stopped before it finished.`,
+              message: t("stopped", { from }),
             }
           : null;
   return (
@@ -81,7 +85,7 @@ export async function MoveBanner() {
       {b.schedulesPaused && (
         <Strip
           icon={CalendarClock}
-          message="Scheduled jobs and backups are paused so they don't run twice."
+          message={t("schedulesPaused")}
           progressHref={null}
           action={b.canResumeSchedules ? <TurnOnSchedules /> : null}
         />

@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Collapse } from "@/components/shared/collapse";
 import { Button } from "@/components/ui/button";
 import { gqlAction } from "@/lib/graphql-client";
 import type { UpdateGroup } from "@/lib/security-updates/group";
-import { cn, plural } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { AdvisoryContext, AdvisoryList } from "./advisory-list";
 import { fixLine } from "./fix-line";
 import { IgnoreDialog } from "./ignore-dialog";
@@ -30,6 +31,7 @@ export function UpdateList({
   canIgnore: boolean;
   onChanged: () => void;
 }) {
+  const t = useTranslations("securityUpdates.list");
   const [ignoring, setIgnoring] = React.useState<UpdateGroup<Update> | null>(
     null,
   );
@@ -72,7 +74,7 @@ export function UpdateList({
                   disabled={pending}
                   onClick={() => stopIgnoring(g)}
                 >
-                  Stop ignoring
+                  {t("stopIgnoring")}
                 </Button>
               ) : (
                 <Button
@@ -80,7 +82,7 @@ export function UpdateList({
                   variant="ghost"
                   onClick={() => setIgnoring(g)}
                 >
-                  Ignore
+                  {t("ignore")}
                 </Button>
               )
             }
@@ -117,6 +119,8 @@ function UpdateRow({
   manyServices: boolean;
   action: React.ReactNode;
 }) {
+  const t = useTranslations("securityUpdates.list");
+  const tf = useTranslations("securityUpdates.fix");
   const [open, setOpen] = React.useState(false);
   const u = g.items[0];
   const ignored = g.items.every((i) => i.ignored);
@@ -158,15 +162,18 @@ function UpdateRow({
           )}
           {manyServices && u.service ? (
             <span className="shrink-0 text-xs text-muted-foreground">
-              in {u.service}
+              {t("inService", { service: u.service })}
             </span>
           ) : null}
         </p>
         <p className="mt-1 text-muted-foreground">
           {ignored
-            ? `Ignored until ${u.ignoredUntil?.slice(0, 10)} by ${u.ignoredBy}` +
-              (u.ignoreReason ? `: ${u.ignoreReason}` : "")
-            : fixLine({
+            ? t(u.ignoreReason ? "ignoredUntilReason" : "ignoredUntil", {
+                date: u.ignoredUntil?.slice(0, 10) ?? "",
+                name: u.ignoredBy ?? "",
+                reason: u.ignoreReason ?? "",
+              })
+            : fixLine(tf, {
                 fix: g.fix,
                 ecosystem: u.ecosystem,
                 packageName: u.packageName,
@@ -179,7 +186,7 @@ function UpdateRow({
                 direct: u.direct,
               })}
           {!g.image && !single
-            ? ` · ${plural(g.items.length, "advisory", "advisories")}`
+            ? ` · ${t("advisories", { count: g.items.length })}`
             : ""}
         </p>
         {single ? (

@@ -1,0 +1,131 @@
+{
+  "banner": {
+    "showProgress": "Fortschritt anzeigen",
+    "theOldDeplo": "dem alten {brand}",
+    "copying": "Kopieren von {from}: Änderungen sind pausiert, bis seine Daten da sind.",
+    "deploying": "Kopieren von {from}: Apps hier können neu starten.",
+    "stopped": "Das Kopieren von {from} wurde vor dem Ende gestoppt.",
+    "schedulesPaused": "Cronjobs und Backups sind pausiert, damit sie nicht doppelt laufen.",
+    "turnOn": "Einschalten"
+  },
+  "connect": {
+    "title": "Mit deinem alten {brand} verbinden",
+    "lead": "Füge den Umzugscode ein, den es anzeigt. Nichts wird verschoben, bis du startest.",
+    "addressInfo": "Seine https-Adresse: Ein Umzug trägt jedes Secret, darum läuft er nie über unverschlüsseltes http.",
+    "address": "Adresse des alten {brand}",
+    "codeInfo": "Im alten {brand}: Einstellungen, Migrationen, dann Dieses {brand} auf eine andere Maschine umziehen.",
+    "code": "Umzugscode",
+    "connect": "Verbinden"
+  },
+  "review": {
+    "title": "Umzug prüfen",
+    "lead": "<strong>Alles hier wird ersetzt</strong> durch eine Kopie des alten {brand}, das unverändert weiterläuft."
+  },
+  "out": {
+    "title": "Dieses {brand} umziehen",
+    "info": "Kopiert jedes Team, jede App und jede Einstellung in ein frisches {brand} auf einer anderen Maschine. Dieses {brand} läuft unverändert weiter.",
+    "createAgain": "Umzugscode erneut erstellen",
+    "create": "Umzugscode erstellen",
+    "cancelCodeTitle": "Umzugscode widerrufen?",
+    "cancelCopyTitle": "Kopieren abbrechen?",
+    "cancelCodeBody": "Der Umzugscode funktioniert ab sofort nicht mehr.",
+    "cancelCopyBody": "Das neue {brand} wird getrennt, und alles, was für das Kopieren pausiert wurde, startet hier wieder.",
+    "cancelCopyConsequence": "Das Kopieren stoppt, wo es ist, und muss mit einem neuen Code von vorn beginnen.",
+    "cancelCode": "Umzugscode widerrufen",
+    "cancelCopy": "Kopieren abbrechen",
+    "codeCancelled": "Umzugscode widerrufen",
+    "copyCancelled": "Kopieren abgebrochen",
+    "status": {
+      "incoming": "Nicht, während ein anderes {brand} hierher umzieht.",
+      "idle": "Erstelle einen Umzugscode und füge ihn dann im neuen {brand} ein.",
+      "anotherMachine": "einer anderen Maschine",
+      "shownOnce": "Füge diesen Code im neuen {brand} ein. Er wird nur einmal angezeigt.",
+      "waiting": "Ein Umzugscode wartet auf das neue {brand}.",
+      "bound": "Verbunden von <peer></peer>. Starte dort das Kopieren.",
+      "copying": "Kopieren nach <peer></peer>. Apps mit Daten pausieren kurz, während ihre kopiert werden.",
+      "done": "Kopiert nach <peer></peer>.",
+      "expiresIn": "Läuft in {minutes} Min. ab.",
+      "expired": "Abgelaufen."
+    }
+  },
+  "preview": {
+    "peer": "{brand} {version} unter <peer></peer>",
+    "counts": {
+      "teams": "{count, plural, one {Team} other {Teams}}",
+      "users": "{count, plural, one {Person} other {Personen}}",
+      "apps": "{count, plural, one {App} other {Apps}}",
+      "databases": "{count, plural, one {Datenbank} other {Datenbanken}}",
+      "servers": "{count, plural, one {Server} other {Server}}"
+    },
+    "holds": {
+      "apps": "{count, plural, one {# App} other {# Apps}}",
+      "databases": "{count, plural, one {# Datenbank} other {# Datenbanken}}",
+      "both": "{apps, plural, one {# App} other {# Apps}}, {databases, plural, one {# Datenbank} other {# Datenbanken}}",
+      "backups": "Backups",
+      "builds": "Builds",
+      "noApps": "Keine Apps",
+      "nothing": "Nichts zu kopieren"
+    },
+    "checkAgain": "Erneut prüfen",
+    "start": "Umzug starten",
+    "startTitle": "Umzug starten?",
+    "startBody": "Dieses {brand} kopiert alles vom alten und <strong>deployt dann jede App hier</strong>.",
+    "startConsequence": "Alles in diesem {brand} wird durch die Daten des alten {brand} ersetzt, und du meldest dich wieder mit deinem Konto von {url} an.",
+    "oldHostInfo": "Das alte {brand} läuft auf diesem Server. Es läuft dort weiter.",
+    "oldHost": "Altes {brand}",
+    "serverFor": "Server hier für {name}",
+    "chooseServer": "Server wählen",
+    "thisMachine": "{name} (diese Maschine)",
+    "staysOld": "Bleibt beim alten {brand}"
+  },
+  "progress": {
+    "title": {
+      "connected": "Bereit zum Umzug",
+      "copying": "{brand} zieht um",
+      "deploying": "{brand} zieht um",
+      "failed": "Der Umzug wurde gestoppt",
+      "done": "Umgezogen",
+      "cancelled": "Umzug abgebrochen"
+    },
+    "lead": {
+      "done": "Alles von <peer></peer> läuft jetzt hier. Das alte {brand} läuft auch weiter, bis du es stilllegst.",
+      "cancelled": "Von <peer></peer> wurde nichts verschoben, und es lief weiter.",
+      "failed": "Von <peer></peer>. Nichts geht verloren: Behebe, was angezeigt wird, und versuche es erneut.",
+      "connected": "Von <peer></peer>. Er hat noch nicht begonnen.",
+      "deploying": "Von <peer></peer>. Apps hier können neu starten, während ihre Daten kopiert werden.",
+      "copying": "Von <peer></peer>. Du kannst diese Seite schließen: Der Umzug läuft weiter."
+    },
+    "step": {
+      "copy": "Alles kopieren",
+      "deploy": "Deployen und Daten kopieren",
+      "finish": "Abschließen"
+    },
+    "workload": {
+      "waiting": "Wartet",
+      "copying": "Wird kopiert",
+      "done": "Kopiert",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Ausgelassen"
+    },
+    "unreadable": "{count, plural, one {# gespeichertes Secret konnte im alten {brand} nicht gelesen werden und muss neu eingegeben werden.} other {# gespeicherte Secrets konnten im alten {brand} nicht gelesen werden und müssen neu eingegeben werden.}}",
+    "signIn": "Anmelden",
+    "useAccount": "Nutze das Konto, das du auf <peer></peer> hattest.",
+    "setUp": "Dieses {brand} einrichten",
+    "backToOverview": "Zurück zur Übersicht",
+    "cancel": "Umzug abbrechen",
+    "cancelTitle": "Umzug abbrechen?",
+    "cancelBody": "Das alte {brand} startet alles, was es pausiert hat, und macht weiter wie bisher.",
+    "cancelConsequence": "Alles, was hier kopiert oder deployt wurde, wird gelöscht, und dieses {brand} muss neu eingerichtet werden.",
+    "finishWithout": "Ohne das alte {brand} abschließen",
+    "finishWithoutTitle": "Ohne das alte {brand} abschließen?",
+    "finishWithoutBody": "Nur wenn das alte {brand} <strong>endgültig weg</strong> ist: Dieses {brand} behält alles, was bisher kopiert wurde.",
+    "finishWithoutConsequence": "Apps und Datenbanken, deren Daten nie angekommen sind, werden ausgelassen und nicht deployt.",
+    "finish": "Umzug abschließen",
+    "adminSignIn": "<signIn>Melde dich</signIn> als Instanz-Admin von <peer></peer> an, um abzubrechen, auszulassen oder abzuschließen.",
+    "copiedOf": "{copied} von {total}",
+    "skip": "Auslassen",
+    "skipTitle": "{name} auslassen?",
+    "skipBody": "Der Umzug geht ohne sie weiter.",
+    "skipConsequence": "Sie fehlt dann in diesem {brand}: Füge sie von Hand wieder hinzu."
+  }
+}

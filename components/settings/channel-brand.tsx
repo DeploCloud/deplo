@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import type { NotificationChannel } from "@/lib/types/notification";
 
 export interface ChannelBrand {
-  label: string;
   bg: string;
   fg: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -20,43 +19,36 @@ export interface ChannelBrand {
 
 export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   discord: {
-    label: "Discord",
     bg: "#5865F2",
     fg: "#FFFFFF",
     icon: DiscordIcon,
   },
   slack: {
-    label: "Slack",
     bg: "#4A154B",
     fg: "#FFFFFF",
     icon: SlackIcon,
   },
   telegram: {
-    label: "Telegram",
     bg: "#26A5E4",
     fg: "#FFFFFF",
     icon: TelegramIcon,
   },
   msteams: {
-    label: "Microsoft Teams",
     bg: "#6264A7",
     fg: "#FFFFFF",
     icon: MicrosoftTeamsIcon,
   },
   email: {
-    label: "Email",
     bg: "#DC2626",
     fg: "#FFFFFF",
     icon: Mail,
   },
   webhook: {
-    label: "Webhook",
     bg: "#059669",
     fg: "#FFFFFF",
     icon: Webhook,
   },
   push: {
-    label: "Browser push",
     bg: "#7C3AED",
     fg: "#FFFFFF",
     icon: Bell,

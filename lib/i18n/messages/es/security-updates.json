@@ -1,0 +1,97 @@
+{
+  "level": {
+    "exploited": "Usada en ataques",
+    "critical": "Crítica",
+    "high": "Importante"
+  },
+  "shield": "{count, plural, one {# actualización de seguridad} other {# actualizaciones de seguridad}}",
+  "shieldExploited": "{count, plural, one {# actualización de seguridad} other {# actualizaciones de seguridad}}, {exploited, plural, one {# ya usada en ataques} other {# ya usadas en ataques}}",
+  "subjects": {
+    "apps": "{count, plural, one {# App necesita} other {# Apps necesitan}} actualizaciones de seguridad",
+    "databases": "{count, plural, one {# base de datos necesita} other {# bases de datos necesitan}} actualizaciones de seguridad",
+    "both": "{apps, plural, one {# App} other {# Apps}} y {databases, plural, one {# base de datos} other {# bases de datos}} necesitan actualizaciones de seguridad",
+    "exploited": "{count, plural, one {# de ellas ejecuta} other {# de ellas ejecutan}} algo que ya se está usando en ataques."
+  },
+  "applyFixes": "Aplica las correcciones para cerrar fallos de seguridad conocidos.",
+  "updates": "{count, plural, one {# actualización} other {# actualizaciones}}",
+  "showTheseApps": "Mostrar estas Apps",
+  "showAllApps": "Mostrar todas las Apps",
+  "usedInAttacks": "usada en ataques",
+  "andMore": "y {count} más",
+  "banner": {
+    "available": "{count, plural, one {# actualización de seguridad disponible} other {# actualizaciones de seguridad disponibles}}",
+    "exploited": "{count, plural, one {# ya se está usando} other {# ya se están usando}} en ataques.",
+    "applyIt": "Aplícala para cerrar un fallo de seguridad conocido.",
+    "applyThem": "Aplícalas para cerrar fallos de seguridad conocidos.",
+    "update": "Actualizar",
+    "updating": "Actualizando",
+    "redeployHint": "Vuelve a hacer deploy para traer la build más reciente de la imagen",
+    "use": "Usar {tag}",
+    "details": "Detalles"
+  },
+  "database": {
+    "title": "¿Actualizar la base de datos?",
+    "body": "{brand} descarga la build más reciente de la imagen de <strong>{name}</strong> y la vuelve a iniciar con ella. Sus datos se quedan.",
+    "consequence": "La base de datos se reinicia, así que las Apps que la usan pierden la conexión unos segundos.",
+    "updated": "Base de datos actualizada"
+  },
+  "dialog": {
+    "title": "Actualizaciones de seguridad",
+    "description": "Fallos de seguridad conocidos en lo que ejecuta <strong>{name}</strong>.",
+    "off": "Las comprobaciones de seguridad están desactivadas en este {brand}.",
+    "checking": "Comprobando el nuevo deploy",
+    "upToDate": "Al día, comprobado {ago}",
+    "notChecked": "Todavía sin comprobar",
+    "toApply": "Por aplicar",
+    "waiting": "A la espera de los mantenedores de la imagen",
+    "lessUrgent": "Menos urgentes",
+    "buildOnly": "Solo en la build",
+    "ignored": "Ignoradas ({count})",
+    "checked": "Comprobado {ago}",
+    "someNotChecked": "Algunas imágenes todavía no se han comprobado"
+  },
+  "unreadable": {
+    "tooLarge": "Una imagen es demasiado grande para comprobarla en su servidor.",
+    "lowDisk": "A su servidor le queda muy poco espacio en disco para comprobar una imagen.",
+    "lowMemory": "A su servidor le queda muy poca memoria para comprobar una imagen.",
+    "timedOut": "Comprobar una imagen tardó demasiado.",
+    "unsupported": "Su servidor todavía no puede comprobar imágenes.",
+    "failed": "No se pudo comprobar una imagen."
+  },
+  "list": {
+    "stopIgnoring": "Dejar de ignorar",
+    "ignore": "Ignorar",
+    "inService": "en {service}",
+    "ignoredUntil": "Ignorada hasta {date} por {name}",
+    "ignoredUntilReason": "Ignorada hasta {date} por {name}: {reason}",
+    "advisories": "{count, plural, one {# aviso} other {# avisos}}",
+    "conditional": "Solo cuando el paquete está configurado de cierta forma"
+  },
+  "ignore": {
+    "done": "{name} se ignora durante {days, plural, one {# día} other {# días}}",
+    "title": "¿Ignorar esta actualización?",
+    "description": "<strong>{name}</strong> deja de contar y de avisar hasta entonces. Un fallo nuevo en él se sigue mostrando.",
+    "reason": "Motivo",
+    "reasonPlaceholder": "No accesible desde fuera, corregido en la próxima versión",
+    "for": "Ignorar durante",
+    "days": "{count, plural, one {# día} other {# días}}"
+  },
+  "fix": {
+    "codeUpdateParent": "Actualiza {parent}: la corrección de {pkg} es una nueva versión mayor, que un override podría romper",
+    "codeOverrideVia": "Lo incluye {via}: añade un override para {pkg} {version}",
+    "codeIndirectBreaking": "Lo incluye otro paquete: la corrección de {pkg} es una nueva versión mayor, así que actualiza el paquete que lo incluye",
+    "codeIndirect": "Lo incluye otro paquete: añade un override para {pkg} {version}",
+    "codeMaybeIndirect": "Actualiza {pkg} a {version}, o añade un override si lo incluye otro paquete",
+    "code": "Actualiza {pkg} a {version} en tu código",
+    "buildOnly": "Solo se usa para hacer la build de la App: nunca se ejecuta",
+    "update": "Una build más reciente de esta imagen corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}: actualiza para obtenerla",
+    "newerTag": "La versión {tag} está disponible y corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}",
+    "newerVersion": "Una versión más reciente de esta imagen corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}",
+    "upstreamTag": "La versión {tag} todavía {flaws, plural, one {lo tiene} other {los tiene}}: a la espera de los mantenedores de la imagen",
+    "upstream": "La build más reciente todavía {flaws, plural, one {lo tiene} other {los tiene}}: a la espera de los mantenedores de la imagen",
+    "unverifiedUnreadableTag": "La versión {tag} ya salió, pero {brand} no pudo comprobar si corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}",
+    "unverifiedUnreadable": "Ya salió una build más reciente, pero {brand} no pudo comprobar si corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}",
+    "unverifiedTag": "La versión {tag} ya salió: {brand} está comprobando si corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}",
+    "unverified": "Ya salió una build más reciente: {brand} está comprobando si corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}"
+  }
+}

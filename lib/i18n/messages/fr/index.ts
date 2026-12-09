@@ -16,11 +16,14 @@ import mcp from "./mcp.json";
 import members from "./members.json";
 import migrations from "./migrations.json";
 import monitoring from "./monitoring.json";
+import move from "./move.json";
 import newApp from "./new-app.json";
+import oauth from "./oauth.json";
 import overview from "./overview.json";
 import permissions from "./permissions.json";
 import platform from "./platform.json";
 import security from "./security.json";
+import securityUpdates from "./security-updates.json";
 import servers from "./servers.json";
 import settings from "./settings.json";
 import shared from "./shared.json";
@@ -48,11 +51,14 @@ const messages = {
   members,
   migrations,
   monitoring,
+  move,
   newApp,
+  oauth,
   overview,
   permissions,
   platform,
   security,
+  securityUpdates,
   servers,
   settings,
   shared,

@@ -1,0 +1,97 @@
+{
+  "level": {
+    "exploited": "Used in attacks",
+    "critical": "Critical",
+    "high": "Important"
+  },
+  "shield": "{count, plural, one {# security update} other {# security updates}}",
+  "shieldExploited": "{count, plural, one {# security update} other {# security updates}}, {exploited, plural, other {# already used in attacks}}",
+  "subjects": {
+    "apps": "{count, plural, one {# app needs} other {# apps need}} security updates",
+    "databases": "{count, plural, one {# database needs} other {# databases need}} security updates",
+    "both": "{apps, plural, one {# app} other {# apps}} and {databases, plural, one {# database} other {# databases}} need security updates",
+    "exploited": "{count, plural, one {# of them runs} other {# of them run}} something already being used in attacks."
+  },
+  "applyFixes": "Apply the fixes to close known security flaws.",
+  "updates": "{count, plural, one {# update} other {# updates}}",
+  "showTheseApps": "Show these apps",
+  "showAllApps": "Show all apps",
+  "usedInAttacks": "used in attacks",
+  "andMore": "and {count} more",
+  "banner": {
+    "available": "{count, plural, one {# security update} other {# security updates}} available",
+    "exploited": "{count, plural, one {# is} other {# are}} already being used in attacks.",
+    "applyIt": "Apply it to close a known security flaw.",
+    "applyThem": "Apply them to close known security flaws.",
+    "update": "Update",
+    "updating": "Updating",
+    "redeployHint": "Redeploy to pull the newer build of the image",
+    "use": "Use {tag}",
+    "details": "Details"
+  },
+  "database": {
+    "title": "Update database?",
+    "body": "{brand} pulls the latest build of <strong>{name}</strong>'s image and starts it again on it. Its data stays.",
+    "consequence": "The database restarts, so apps using it lose their connection for a few seconds.",
+    "updated": "Database updated"
+  },
+  "dialog": {
+    "title": "Security updates",
+    "description": "Known security flaws in what <strong>{name}</strong> runs.",
+    "off": "Security checks are turned off on this {brand}.",
+    "checking": "Checking the new deploy",
+    "upToDate": "Up to date, checked {ago}",
+    "notChecked": "Not checked yet",
+    "toApply": "To apply",
+    "waiting": "Waiting on the image's maintainers",
+    "lessUrgent": "Less urgent",
+    "buildOnly": "Build only",
+    "ignored": "Ignored ({count})",
+    "checked": "Checked {ago}",
+    "someNotChecked": "Some images are not checked yet"
+  },
+  "unreadable": {
+    "tooLarge": "An image is too large to check on its server.",
+    "lowDisk": "Its server is too low on disk space to check an image.",
+    "lowMemory": "Its server is too low on memory to check an image.",
+    "timedOut": "Checking an image took too long.",
+    "unsupported": "Its server cannot check images yet.",
+    "failed": "An image could not be checked."
+  },
+  "list": {
+    "stopIgnoring": "Stop ignoring",
+    "ignore": "Ignore",
+    "inService": "in {service}",
+    "ignoredUntil": "Ignored until {date} by {name}",
+    "ignoredUntilReason": "Ignored until {date} by {name}: {reason}",
+    "advisories": "{count, plural, one {# advisory} other {# advisories}}",
+    "conditional": "Only when the package is set up a certain way"
+  },
+  "ignore": {
+    "done": "{name} is ignored for {days, plural, one {# day} other {# days}}",
+    "title": "Ignore this update?",
+    "description": "<strong>{name}</strong> stops counting and alerting until then. A new flaw in it still shows.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Not reachable from outside, fixed in the next release",
+    "for": "Ignore for",
+    "days": "{count, plural, one {# day} other {# days}}"
+  },
+  "fix": {
+    "codeUpdateParent": "Update {parent}: the fix for {pkg} is a new major version, which an override could break",
+    "codeOverrideVia": "Pulled in by {via}: add an override for {pkg} {version}",
+    "codeIndirectBreaking": "Pulled in by another package: the fix for {pkg} is a new major version, so update the package that pulls it in",
+    "codeIndirect": "Pulled in by another package: add an override for {pkg} {version}",
+    "codeMaybeIndirect": "Update {pkg} to {version}, or add an override if another package pulls it in",
+    "code": "Update {pkg} to {version} in your code",
+    "buildOnly": "Only used to build the app: it never runs",
+    "update": "A newer build of this image fixes {flaws, plural, one {# known flaw} other {# known flaws}}: update to get it",
+    "newerTag": "Version {tag} is available and fixes {flaws, plural, one {# known flaw} other {# known flaws}}",
+    "newerVersion": "A newer version of this image fixes {flaws, plural, one {# known flaw} other {# known flaws}}",
+    "upstreamTag": "Version {tag} still has {flaws, plural, one {it} other {them}}: waiting on the image's maintainers",
+    "upstream": "The newer build still has {flaws, plural, one {it} other {them}}: waiting on the image's maintainers",
+    "unverifiedUnreadableTag": "Version {tag} is out, but {brand} could not check whether it fixes {flaws, plural, one {# known flaw} other {# known flaws}}",
+    "unverifiedUnreadable": "A newer build is out, but {brand} could not check whether it fixes {flaws, plural, one {# known flaw} other {# known flaws}}",
+    "unverifiedTag": "Version {tag} is out: {brand} is checking whether it fixes {flaws, plural, one {# known flaw} other {# known flaws}}",
+    "unverified": "A newer build is out: {brand} is checking whether it fixes {flaws, plural, one {# known flaw} other {# known flaws}}"
+  }
+}

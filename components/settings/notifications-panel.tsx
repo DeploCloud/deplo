@@ -7,10 +7,7 @@ import { toast } from "sonner";
 import { Bell, ChevronLeft, Plus, Send, Trash2 } from "lucide-react";
 
 import { AlertPicker } from "@/components/settings/alert-picker";
-import {
-  CHANNEL_BRAND,
-  ChannelMark,
-} from "@/components/settings/channel-brand";
+import { ChannelMark } from "@/components/settings/channel-brand";
 import {
   ChannelConfig,
   channelInput,
@@ -204,7 +201,6 @@ export function NotificationsPanel({
     router.refresh();
   }
 
-  const brand = draft ? CHANNEL_BRAND[draft.kind] : null;
   const ready = draft ? isChannelReady(draft, secrets) : false;
 
   return (
@@ -293,12 +289,12 @@ export function NotificationsPanel({
             }}
           >
             <div className="flex items-start gap-3 border-b border-border p-4 pr-12">
-              {draft && brand ? (
+              {draft ? (
                 <>
                   <ChannelMark channel={draft.kind} />
                   <div className="min-w-0 flex-1">
                     <DialogTitle className="flex items-center gap-1.5">
-                      {draft.name || brand.label}
+                      {draft.name || t(`kind.${draft.kind}`)}
                     </DialogTitle>
                     <DialogDescription className="mt-1">
                       {t(`channels.${draft.kind}`)}
@@ -307,7 +303,7 @@ export function NotificationsPanel({
                   <Switch
                     checked={draft.enabled}
                     disabled={!canManage}
-                    aria-label={t("turnOn", { name: brand.label })}
+                    aria-label={t("turnOn", { name: t(`kind.${draft.kind}`) })}
                     onCheckedChange={(on) => void toggle(on)}
                   />
                 </>
@@ -361,7 +357,7 @@ export function NotificationsPanel({
                       value={draft.name}
                       disabled={!canManage}
                       onChange={(e) => patchDraft({ name: e.target.value })}
-                      placeholder={brand?.label}
+                      placeholder={t(`kind.${draft.kind}`)}
                     />
                   </div>
                   <ChannelConfig
@@ -458,7 +454,7 @@ export function NotificationsPanel({
         title={t("removeTitle")}
         description={t("removeDescription", {
           name: deleting
-            ? deleting.name || CHANNEL_BRAND[deleting.kind].label
+            ? deleting.name || t(`kind.${deleting.kind}`)
             : t("thisChannel"),
         })}
         confirmLabel={tc("remove")}
@@ -490,7 +486,6 @@ function KindTile({
   onPick: (kind: NotificationChannel) => void;
 }) {
   const t = useTranslations("integrations.notifications");
-  const brand = CHANNEL_BRAND[kind];
   const base =
     "rounded-xl border p-3 text-left transition-colors hover:border-ring hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   if (featured)
@@ -501,7 +496,7 @@ function KindTile({
         className={`flex flex-col items-center gap-2 border-border ${base} py-4 text-center`}
       >
         <ChannelMark channel={kind} className="size-10" />
-        <span className="text-sm font-medium">{brand.label}</span>
+        <span className="text-sm font-medium">{t(`kind.${kind}`)}</span>
         <span className="text-xs leading-snug text-muted-foreground">
           {t(`channels.${kind}`)}
         </span>
@@ -516,7 +511,9 @@ function KindTile({
       <ChannelMark channel={kind} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-medium">{brand.label}</span>
+          <span className="truncate text-sm font-medium">
+            {t(`kind.${kind}`)}
+          </span>
         </span>
         <span className="mt-1 block text-xs text-muted-foreground">
           {t(`channels.${kind}`)}
@@ -540,7 +537,6 @@ function ChannelRow({
   onToggle: (on: boolean) => void;
 }) {
   const t = useTranslations("integrations.notifications");
-  const brand = CHANNEL_BRAND[instance.kind];
   const ready = isChannelReady(instance, {});
   const target = channelTarget(instance);
   const noAlerts = instance.alerts.length === 0;
@@ -562,9 +558,11 @@ function ChannelRow({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-sm font-medium">
-              {instance.name || brand.label}
+              {instance.name || t(`kind.${instance.kind}`)}
             </span>
-            {instance.name && <Badge variant="secondary">{brand.label}</Badge>}
+            {instance.name && (
+              <Badge variant="secondary">{t(`kind.${instance.kind}`)}</Badge>
+            )}
           </span>
           <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             {target && <span className="truncate font-mono">{target}</span>}
@@ -587,7 +585,7 @@ function ChannelRow({
         checked={instance.enabled}
         disabled={!canManage}
         aria-label={t(instance.enabled ? "turnOff" : "turnOn", {
-          name: instance.name || brand.label,
+          name: instance.name || t(`kind.${instance.kind}`),
         })}
         onCheckedChange={onToggle}
       />
@@ -597,7 +595,9 @@ function ChannelRow({
           size="icon-sm"
           className="text-muted-foreground hover:text-destructive"
           onClick={onDelete}
-          aria-label={t("remove", { name: instance.name || brand.label })}
+          aria-label={t("remove", {
+            name: instance.name || t(`kind.${instance.kind}`),
+          })}
         >
           <Trash2 className="size-4" />
         </Button>

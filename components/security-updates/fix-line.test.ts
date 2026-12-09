@@ -1,7 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
-import { breakingBump, epssLabel, fixLine } from "./fix-line";
+import { messagesFor } from "@/lib/i18n/catalog";
+import { breakingBump, epssLabel, fixLine as fixLineIn } from "./fix-line";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "securityUpdates.fix",
+});
+const fixLine = (u: Parameters<typeof fixLineIn>[1]) => fixLineIn(t, u);
 
 const base = {
   ecosystem: "npm",

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { RotateCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
@@ -15,25 +16,24 @@ export function UpdateDatabaseButton({
   id: string;
   name: string;
 }) {
+  const t = useTranslations("securityUpdates");
   return (
     <ConfirmAction
       trigger={
         <Button size="sm" variant="outline">
           <RotateCw className="size-4" />
-          Update
+          {t("banner.update")}
         </Button>
       }
-      title="Update database?"
-      description={
-        <>
-          Deplo pulls the latest build of <strong>{name}</strong>&apos;s image
-          and starts it again on it. Its data stays.
-        </>
-      }
-      consequence="The database restarts, so apps using it lose their connection for a few seconds."
-      confirmLabel="Update"
+      title={t("database.title")}
+      description={t.rich("database.body", {
+        name,
+        strong: (c) => <strong>{c}</strong>,
+      })}
+      consequence={t("database.consequence")}
+      confirmLabel={t("banner.update")}
       variant="default"
-      successMessage="Database updated"
+      successMessage={t("database.updated")}
       onConfirm={() =>
         gqlAction(
           `mutation($id: ID!) { redeployDatabase(id: $id, pull: true) { id } }`,

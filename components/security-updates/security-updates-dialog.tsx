@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CircleCheck, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Dialog,
@@ -70,6 +71,9 @@ export function SecurityUpdatesDialog({
   name: string;
   canIgnore?: boolean;
 }) {
+  const t = useTranslations("securityUpdates.dialog");
+  const tu = useTranslations("securityUpdates.unreadable");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [answer, setAnswer] = React.useState<Answer | null | undefined>(
     undefined,
@@ -131,9 +135,12 @@ export function SecurityUpdatesDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Security updates</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Known security flaws in what <strong>{name}</strong> runs.{" "}
+            {t.rich("description", {
+              name,
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="security.updates" />
           </DialogDescription>
         </DialogHeader>
@@ -143,23 +150,21 @@ export function SecurityUpdatesDialog({
         ) : answer === undefined ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            Loading
+            {tc("loading")}
           </div>
         ) : answer === null ? (
-          <p className="text-sm text-muted-foreground">
-            Security checks are turned off on this Deplo.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("off")}</p>
         ) : (
           <div className="max-h-[60vh] space-y-4 overflow-y-auto">
             {answer.checking ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" />
-                Checking the new deploy
+                {t("checking")}
               </div>
             ) : null}
             {answer.unreadable.map((u) => (
               <p key={u} className="text-sm text-muted-foreground">
-                {UNREADABLE[u] ?? UNREADABLE.failed}
+                {tu(UNREADABLE[u] ?? "failed")}
               </p>
             ))}
             {groups.length === 0 ? (
@@ -167,29 +172,33 @@ export function SecurityUpdatesDialog({
                 <div className="flex items-center gap-2 text-sm text-[var(--success)]">
                   <CircleCheck className="size-4" />
                   {answer.checkedAt
-                    ? `Up to date, checked ${timeAgo(answer.checkedAt)}`
-                    : "Not checked yet"}
+                    ? t("upToDate", { ago: timeAgo(answer.checkedAt) })
+                    : t("notChecked")}
                 </div>
               )
             ) : (
               <>
-                <UpdateList title="To apply" groups={toApply} {...list} />
+                <UpdateList title={t("toApply")} groups={toApply} {...list} />
+                <UpdateList title={t("waiting")} groups={waiting} {...list} />
                 <UpdateList
-                  title="Waiting on the image's maintainers"
-                  groups={waiting}
+                  title={t("lessUrgent")}
+                  groups={lessUrgent}
                   {...list}
                 />
-                <UpdateList title="Less urgent" groups={lessUrgent} {...list} />
-                <UpdateList title="Build only" groups={buildOnly} {...list} />
                 <UpdateList
-                  title={`Ignored (${ignored.length})`}
+                  title={t("buildOnly")}
+                  groups={buildOnly}
+                  {...list}
+                />
+                <UpdateList
+                  title={t("ignored", { count: ignored.length })}
                   groups={ignored}
                   {...list}
                 />
                 <p className="text-xs text-muted-foreground">
                   {answer.checkedAt
-                    ? `Checked ${timeAgo(answer.checkedAt)}`
-                    : "Some images are not checked yet"}
+                    ? t("checked", { ago: timeAgo(answer.checkedAt) })
+                    : t("someNotChecked")}
                 </p>
               </>
             )}

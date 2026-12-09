@@ -1,14 +1,16 @@
+import { useTranslations } from "next-intl";
+
 import { packagesOf } from "@/lib/security-updates/group";
 import { epssLabel } from "./fix-line";
-import { LEVEL_META } from "./security-level";
 import type { Update } from "./types";
 
 // Scores and the advisory's own summary, which often names the condition it needs.
 export function AdvisoryContext({ u }: { u: Update }) {
+  const t = useTranslations("securityUpdates.list");
   const scores = [
     u.cvss != null ? `CVSS ${u.cvss.toFixed(1)}` : null,
     epssLabel(u.epss),
-    u.conditional ? "Only when the package is set up a certain way" : null,
+    u.conditional ? t("conditional") : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -24,6 +26,7 @@ export function AdvisoryContext({ u }: { u: Update }) {
 
 // One advisory: its id opens it on osv.dev, with its level, scores and summary.
 function AdvisoryLine({ u }: { u: Update }) {
+  const t = useTranslations("securityUpdates.level");
   return (
     <li className="min-w-0 space-y-0.5">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -38,9 +41,7 @@ function AdvisoryLine({ u }: { u: Update }) {
         {u.cve && u.cve !== u.vulnId ? (
           <span className="font-mono text-muted-foreground">{u.cve}</span>
         ) : null}
-        <span className="text-muted-foreground">
-          {LEVEL_META[u.level].label}
-        </span>
+        <span className="text-muted-foreground">{t(u.level)}</span>
       </p>
       <AdvisoryContext u={u} />
     </li>
