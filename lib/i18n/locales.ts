@@ -4,7 +4,7 @@ export const LOCALES = ["en", "it", "es", "de", "fr", "pt-BR"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
-export const PUBLISHED: readonly Locale[] = ["en"];
+export const PUBLISHED: readonly Locale[] = [...LOCALES];
 export const LOCALE_COOKIE = "deplo_locale";
 // ponytail: the product's own name until white-label (DEP-297) gives each instance one.
 export const BRAND = "Deplo";

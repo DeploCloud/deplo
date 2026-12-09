@@ -10,7 +10,6 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { nowIso } from "../ids";
-import { PUBLISHED, type Locale } from "../i18n/locales";
 import { seedIdentity, TEAM_A } from "./identity-test-helpers";
 import {
   seedApp,
@@ -77,24 +76,19 @@ test("an address nothing here claims still answers 404, and says so", async () =
   assert.match(await res.text(), /Nothing is served here/i);
 });
 
-test("a visitor reads the page in their browser's language, English when it is not published", async () => {
-  const visit = () =>
+test("a visitor reads the page in their browser's language, English when it is not offered", async () => {
+  const visit = (lang: string) =>
     GET(
       new Request("http://deplo:3000/api/offline", {
-        headers: { host: "web.acme.com", "accept-language": "it-IT,it;q=0.9" },
+        headers: { host: "web.acme.com", "accept-language": lang },
       }),
     ).then((r) => r.text());
   assert.match(
-    await visit(),
+    await visit("ja-JP,ja;q=0.9"),
     /<html lang="en">[\s\S]*This site is not running/,
   );
-  (PUBLISHED as Locale[]).push("it");
-  try {
-    assert.match(
-      await visit(),
-      /<html lang="it">[\s\S]*Questo sito non è attivo/,
-    );
-  } finally {
-    (PUBLISHED as Locale[]).pop();
-  }
+  assert.match(
+    await visit("it-IT,it;q=0.9"),
+    /<html lang="it">[\s\S]*Questo sito non è attivo/,
+  );
 });
