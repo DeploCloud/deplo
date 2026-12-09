@@ -119,9 +119,8 @@ export async function insertCronJob(
   const id = newId("cron");
 
   try {
-    await getDb()
-      .insert(cronJobsTable)
-      .values({
+    await getDb().transaction(async (tx) => {
+      await tx.insert(cronJobsTable).values({
         id,
         teamId,
         targetKind,
@@ -145,10 +144,11 @@ export async function insertCronJob(
         createdAt: now,
         updatedAt: now,
       });
+      await writeEnv(tx, id, env);
+    });
   } catch (e) {
     throw nameClash(e, patch.name);
   }
-  await writeEnv(id, env);
   await recordActivity(
     "cron",
     activityText("crons.created", { name: patch.name! }),
@@ -189,17 +189,21 @@ export async function updateCronJob(
   const env = input.env !== undefined ? validateEnv(input.env) : undefined;
   if (Object.keys(patch).length > 0 || env !== undefined) {
     patch.updatedAt = nowIso();
-    const rows = await getDb()
-      .update(cronJobsTable)
-      .set(patch)
-      .where(and(eq(cronJobsTable.id, jobId), eq(cronJobsTable.teamId, teamId)))
-      .returning({ id: cronJobsTable.id })
-      .catch((e) => {
-        throw nameClash(e, patch.name);
-      });
-    if (rows.length === 0) throw userError("crons.notFound");
+    await getDb().transaction(async (tx) => {
+      const rows = await tx
+        .update(cronJobsTable)
+        .set(patch)
+        .where(
+          and(eq(cronJobsTable.id, jobId), eq(cronJobsTable.teamId, teamId)),
+        )
+        .returning({ id: cronJobsTable.id })
+        .catch((e) => {
+          throw nameClash(e, patch.name);
+        });
+      if (rows.length === 0) throw userError("crons.notFound");
+      if (env !== undefined) await writeEnv(tx, jobId, env);
+    });
   }
-  if (env !== undefined) await writeEnv(jobId, env);
   await recordActivity(
     "cron",
     activityText("crons.updated", { name: patch.name ?? job.name }),

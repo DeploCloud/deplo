@@ -322,6 +322,35 @@ test("editing the environment replaces it wholesale", async () => {
   );
 });
 
+test("a job and its environment are written together or not at all", async () => {
+  await assert.rejects(() =>
+    asOwner(() =>
+      crons.createCronJob("app", "prj_1", {
+        ...validJob,
+        env: [{ key: "TOKEN", value: null }],
+      }),
+    ),
+  );
+  assert.equal((await db.select().from(cronJobsTable)).length, 0);
+
+  const job = await asOwner(() =>
+    crons.createCronJob("app", "prj_1", validJob),
+  );
+  await assert.rejects(() =>
+    asOwner(() =>
+      crons.updateCronJob(job.id, {
+        name: "renamed",
+        env: [{ key: "TOKEN", value: null }],
+      }),
+    ),
+  );
+  const [row] = await db
+    .select()
+    .from(cronJobsTable)
+    .where(eq(cronJobsTable.id, job.id));
+  assert.equal(row!.name, validJob.name, "the patch rolled back with the env");
+});
+
 test("the view carries the master switch and the pickable services", async () => {
   await asOwner(() => crons.createCronJob("app", "prj_1", validJob));
   const view = await asOwner(() => crons.listAppCronJobs("prj_1"));

@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq, inArray } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import { cronJobEnv as cronJobEnvTable } from "../../db/schema/control-plane/crons";
 import { encryptSecret } from "../../crypto";
 import { newId, nowIso } from "../../ids";
@@ -39,35 +39,37 @@ export function validateEnv(env: EnvEntry[]): EnvEntry[] {
   return out;
 }
 
-export async function writeEnv(jobId: string, env: EnvEntry[]): Promise<void> {
-  await getDb().transaction(async (tx) => {
-    const stored = new Map(
-      (
-        await tx
-          .select({
-            key: cronJobEnvTable.key,
-            valueEnc: cronJobEnvTable.valueEnc,
-          })
-          .from(cronJobEnvTable)
-          .where(eq(cronJobEnvTable.jobId, jobId))
-      ).map((r) => [r.key, r.valueEnc]),
-    );
-    const rows = env.map((e) => {
-      const valueEnc =
-        e.value === null ? stored.get(e.key) : encryptSecret(e.value);
-      if (valueEnc === undefined)
-        throw userError("crons.env.valueMissing", { key: e.key });
-      return {
-        id: newId("cronenv"),
-        jobId,
-        key: e.key,
-        valueEnc,
-        createdAt: nowIso(),
-      };
-    });
-    await tx.delete(cronJobEnvTable).where(eq(cronJobEnvTable.jobId, jobId));
-    if (rows.length > 0) await tx.insert(cronJobEnvTable).values(rows);
+export async function writeEnv(
+  tx: DbTx,
+  jobId: string,
+  env: EnvEntry[],
+): Promise<void> {
+  const stored = new Map(
+    (
+      await tx
+        .select({
+          key: cronJobEnvTable.key,
+          valueEnc: cronJobEnvTable.valueEnc,
+        })
+        .from(cronJobEnvTable)
+        .where(eq(cronJobEnvTable.jobId, jobId))
+    ).map((r) => [r.key, r.valueEnc]),
+  );
+  const rows = env.map((e) => {
+    const valueEnc =
+      e.value === null ? stored.get(e.key) : encryptSecret(e.value);
+    if (valueEnc === undefined)
+      throw userError("crons.env.valueMissing", { key: e.key });
+    return {
+      id: newId("cronenv"),
+      jobId,
+      key: e.key,
+      valueEnc,
+      createdAt: nowIso(),
+    };
   });
+  await tx.delete(cronJobEnvTable).where(eq(cronJobEnvTable.jobId, jobId));
+  if (rows.length > 0) await tx.insert(cronJobEnvTable).values(rows);
 }
 
 export async function envKeysFor(
