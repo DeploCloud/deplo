@@ -176,10 +176,28 @@ test("two writes upsert the one singleton row", async () => {
   assert.equal(rows[0].saveMetrics, true);
 });
 
-test("a viewer without manage_infra cannot flip the switch", async () => {
+test("a viewer without manage_monitoring cannot flip the switch", async () => {
   await asViewer(async () => {
     await assert.rejects(() => setSaveMetrics(false), /permission/i);
   });
+  assert.equal((await db.select().from(monitoringSettings)).length, 0);
+});
+
+test("owning a team is not enough: the switch is instance-wide", async () => {
+  await seedIdentity(db, {
+    teams: [{ id: "team_own", slug: "own" }],
+    users: [
+      {
+        id: "user_own",
+        teamId: "team_own",
+        role: "owner",
+        isInstanceAdmin: false,
+      },
+    ],
+  });
+  await runWithIdentity({ userId: "user_own", teamId: "team_own" }, () =>
+    assert.rejects(() => setSaveMetrics(false), /instance admin/i),
+  );
   assert.equal((await db.select().from(monitoringSettings)).length, 0);
 });
 

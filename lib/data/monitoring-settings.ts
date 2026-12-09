@@ -4,7 +4,7 @@ import { getDb } from "../db/client";
 import { monitoringSettings } from "../db/schema/control-plane/instance";
 import { assertUser, getCurrentUser } from "../auth/current-user";
 import { nowIso } from "../ids";
-import { requireCapability } from "../membership";
+import { requireCapability, requireInstanceAdmin } from "../membership";
 import { recordActivity } from "./activity";
 import { clearMetricsHistory } from "../monitoring/history";
 import { clearContainerHistory } from "../monitoring/container-history";
@@ -46,6 +46,8 @@ export async function setSaveMetrics(
   enabled: boolean,
 ): Promise<MonitoringSettings> {
   const { teamId } = await requireCapability("manage_monitoring");
+  // One switch for every team on the instance.
+  await requireInstanceAdmin();
   const user = (await getCurrentUser())!;
 
   const now = nowIso();

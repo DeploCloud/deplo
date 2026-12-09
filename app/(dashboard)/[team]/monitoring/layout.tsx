@@ -6,7 +6,7 @@ import {
   SaveMetricsMenuSkeleton,
 } from "@/components/monitoring/save-metrics-menu";
 import { getMonitoringSettings } from "@/lib/data/monitoring-settings";
-import { hasCapability } from "@/lib/membership";
+import { hasCapability, isInstanceAdmin } from "@/lib/membership";
 
 // Sync on purpose: an awaiting layout sits outside its own loading.tsx.
 export default function MonitoringLayout(
@@ -31,6 +31,7 @@ export default function MonitoringLayout(
 }
 
 async function SaveMetrics() {
+  if (!(await isInstanceAdmin())) return null;
   const [settings, canManage] = await Promise.all([
     getMonitoringSettings(),
     hasCapability("manage_monitoring"),
