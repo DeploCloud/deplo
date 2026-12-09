@@ -12,7 +12,7 @@ import {
   acquireLease,
   releaseLease,
   DOCKER_CLEANUP_LEASE,
-} from "../backups/lease";
+} from "../scheduler/lease";
 import { listAllServers } from "../data/servers/roster";
 import { serversWithDeploySweepInFlight } from "../data/docker-cleanup/deploy-sweep";
 import { CLEANUP_POLICY } from "../data/docker-cleanup/policy";

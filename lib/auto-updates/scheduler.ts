@@ -9,7 +9,7 @@ import {
   acquireLease,
   AUTO_UPDATE_LEASE,
   releaseLease,
-} from "../backups/lease";
+} from "../scheduler/lease";
 import { getDb } from "../db/client";
 import { backupRuns } from "../db/schema/control-plane/backups";
 import { databases } from "../db/schema/control-plane/databases";

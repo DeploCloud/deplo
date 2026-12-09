@@ -7,7 +7,7 @@ import {
   acquireLease,
   releaseLease,
   SECURITY_UPDATES_LEASE,
-} from "../backups/lease";
+} from "../scheduler/lease";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { isTestEnv } from "../db/pg";
 import { schedulesPaused } from "../data/deplo-move/schedules";

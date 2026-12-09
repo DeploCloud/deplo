@@ -10,7 +10,7 @@ import {
   acquireLease,
   MAINTENANCE_SWEEP_LEASE,
   releaseLease,
-} from "../backups/lease";
+} from "../scheduler/lease";
 import { runMaintenanceSweep } from "./maintenance";
 
 let db: TestDb;

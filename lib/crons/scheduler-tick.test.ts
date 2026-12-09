@@ -20,7 +20,7 @@ import {
   shouldFire,
   __stopCronScheduler,
 } from "./scheduler";
-import * as lease from "../backups/lease";
+import * as lease from "../scheduler/lease";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { invalidateFrozen } from "../data/deplo-move/freeze";
 import {

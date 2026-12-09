@@ -24,7 +24,7 @@ import {
   releaseLease,
   BACKUP_SCHEDULER_LEASE,
   LEASE_STALE_MS,
-} from "./lease";
+} from "../scheduler/lease";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
 

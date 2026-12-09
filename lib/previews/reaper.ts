@@ -7,7 +7,7 @@ import {
   acquireLease,
   PREVIEW_REAPER_LEASE,
   releaseLease,
-} from "../backups/lease";
+} from "../scheduler/lease";
 import { closePreview } from "../deploy/preview-lifecycle/close";
 import {
   openPreviewsForStateCheck,

@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { acquireLease } from "../../backups/lease";
+import { acquireLease } from "../../scheduler/lease";
 import { getDb } from "../../db/client";
 import { migrationRuns as runsTable } from "../../db/schema/control-plane/migration";
 import { publishMigrationChanged } from "../../graphql/pubsub";

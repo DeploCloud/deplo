@@ -18,7 +18,7 @@ import { runWithIdentity } from "../auth/request-context";
 let db: TestDb;
 let pg: PGlite;
 let scheduler: typeof import("./scheduler");
-let lease: typeof import("../backups/lease");
+let lease: typeof import("../scheduler/lease");
 
 const SERVER_2 = "srv_2";
 
@@ -26,7 +26,7 @@ before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
   scheduler = await import("./scheduler");
-  lease = await import("../backups/lease");
+  lease = await import("../scheduler/lease");
 });
 
 after(async () => {

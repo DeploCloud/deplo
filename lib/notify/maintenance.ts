@@ -49,7 +49,7 @@ import {
   acquireLease,
   MAINTENANCE_SWEEP_LEASE,
   releaseLease,
-} from "../backups/lease";
+} from "../scheduler/lease";
 
 export async function runMaintenanceSweep(): Promise<void> {
   if (await instanceFrozen()) return;

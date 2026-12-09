@@ -16,7 +16,7 @@ import {
 } from "../notify/fetch-capture-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { CONTROL_PLANE_UPDATE_CAPABILITY } from "../infra/agent-client/hello-capabilities";
-import { __resetLocalLeases } from "../backups/lease";
+import { __resetLocalLeases } from "../scheduler/lease";
 import {
   seedIdentity,
   TRUNCATE_IDENTITY,

@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 
 import { runWithIdentity } from "../../auth/request-context";
-import { acquireLease, releaseLease } from "../../backups/lease";
+import { acquireLease, releaseLease } from "../../scheduler/lease";
 import { getDb } from "../../db/client";
 import { migrationRuns as runsTable } from "../../db/schema/control-plane/migration";
 import { publishMigrationChanged } from "../../graphql/pubsub";

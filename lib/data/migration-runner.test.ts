@@ -12,7 +12,7 @@ import {
   acquireLease,
   LEASE_STALE_MS,
   __resetLocalLeases,
-} from "../backups/lease";
+} from "../scheduler/lease";
 import {
   releaseMigrationRunnerLease,
   runMigrationTick,

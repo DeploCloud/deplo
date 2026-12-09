@@ -8,7 +8,7 @@ import {
   releaseLease,
   CRON_SCHEDULER_LEASE,
   LEASE_STALE_MS,
-} from "../backups/lease";
+} from "../scheduler/lease";
 import { reapInFlightRuns } from "./runner/attempt";
 import { fireDueJobs } from "./runner/fire";
 import { instanceFrozen } from "../data/deplo-move/freeze";
