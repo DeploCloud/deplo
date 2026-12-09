@@ -6,6 +6,7 @@ import { bbAuth } from "./bitbucket";
 import { giAuth } from "./gitea";
 import { glAuth } from "./gitlab";
 import type { GitCredential } from "./types";
+import { userError } from "../../i18n/user-error";
 
 // Deplo only ever CREATES a repository and writes its first commit: there is no delete here, on purpose.
 export interface RepoOwner {
@@ -75,9 +76,7 @@ export function nameTaken(e: unknown): boolean {
 }
 
 function takenError(owner: RepoOwner, name: string): Error {
-  return new Error(
-    `${owner.login} already has a repository called ${name}. Pick another name.`,
-  );
+  return userError("integrations.git.repoTaken", { owner: owner.login, name });
 }
 
 const gitlabCreator: RepoCreator = {

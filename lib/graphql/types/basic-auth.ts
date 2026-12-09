@@ -9,6 +9,7 @@ import {
   type BasicAuthUserDTO,
 } from "@/lib/data/basic-auth";
 import { rerouteApp } from "@/lib/deploy/build/reroute";
+import { errorParam, userError } from "../../i18n/user-error";
 
 const BasicAuthUserRef = builder
   .objectRef<BasicAuthUserDTO>("BasicAuthUser")
@@ -114,10 +115,6 @@ async function applyRouting(appId: string): Promise<void> {
   try {
     await rerouteApp(appId);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    throw new Error(
-      `Saved, but applying it to the running app failed: ${msg}. ` +
-        `Use Reload on the app to try again.`,
-    );
+    throw userError("api.routing.notApplied", { error: errorParam(e) });
   }
 }

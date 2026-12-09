@@ -1,3 +1,5 @@
+import { userError } from "../i18n/user-error";
+
 type Track = <P>(source: AsyncIterableIterator<P>) => AsyncIterableIterator<P>;
 
 // An async generator cannot act on return() while it awaits its next ping, so a
@@ -54,6 +56,6 @@ export const MAX_LIVE_KEYS = 200;
 export function liveKeys(keys: readonly string[]): string[] {
   const unique = [...new Set(keys)];
   if (unique.length > MAX_LIVE_KEYS)
-    throw new Error(`At most ${MAX_LIVE_KEYS} items per live list`);
+    throw userError("api.liveListTooLong", { max: MAX_LIVE_KEYS });
   return unique;
 }

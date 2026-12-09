@@ -1,6 +1,7 @@
 import { assertSafeOutboundUrl } from "../../outbound-url";
 import { HOSTS } from "./hosts";
 import type { GitCredential, GitProviderApi } from "./types";
+import { userError } from "../../i18n/user-error";
 
 const UA = "deplo";
 const MAX_FILE_BYTES = 1_000_000;
@@ -15,7 +16,8 @@ function url(c: GitCredential, path: string): string {
 const FULL_NAME_RE = /^[\w.~-]+(?:\/[\w.~-]+)+$/;
 
 export function assertFullName(fullName: string): string {
-  if (!FULL_NAME_RE.test(fullName)) throw new Error("Invalid repository");
+  if (!FULL_NAME_RE.test(fullName))
+    throw userError("integrations.git.repoInvalid");
   return fullName;
 }
 
@@ -61,18 +63,25 @@ export async function call(
   );
   if (res.status >= 300 && res.status < 400) {
     const to = res.headers.get("location") ?? "";
-    throw new Error(
-      `${HOSTS[c.provider].label} answered with a redirect (${res.status})` +
-        (to ? ` to ${to.slice(0, 200)}` : "") +
-        ". Deplo does not follow redirects here. Point this connection at the address that answers directly.",
-    );
+    const params = {
+      provider: HOSTS[c.provider].label,
+      status: String(res.status),
+      to: to.slice(0, 200),
+    };
+    throw to
+      ? userError("integrations.git.redirectTo", params)
+      : userError("integrations.git.redirect", params);
   }
   if (!res.ok) {
     const detail = (await res.text().catch(() => "")).slice(0, 300).trim();
-    throw new Error(
-      `${HOSTS[c.provider].label} request failed (${res.status})` +
-        (detail ? `: ${detail}` : ""),
-    );
+    const params = {
+      provider: HOSTS[c.provider].label,
+      status: String(res.status),
+      detail,
+    };
+    throw detail
+      ? userError("integrations.git.requestFailedDetail", params)
+      : userError("integrations.git.requestFailed", params);
   }
   return res;
 }

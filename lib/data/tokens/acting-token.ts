@@ -10,6 +10,7 @@ import { boundedBy } from "../../membership-shared";
 import type { Capability, Membership } from "../../types/identity";
 import { currentIdentity } from "../../auth/request-context";
 import { type ResolvedScope } from "./scope";
+import { userError } from "../../i18n/user-error";
 
 export function assertScopeWithinActingToken(
   scope: ResolvedScope,
@@ -17,17 +18,11 @@ export function assertScopeWithinActingToken(
 ): void {
   const actingScope = currentIdentity()?.token?.scope;
   if (!actingScope) return;
-  if (!scoped)
-    throw new Error(
-      "This API token is scoped, so it can't mint an unscoped token.",
-    );
+  if (!scoped) throw userError("tokens.acting.unscoped");
   const outside = scope.teamsReached.filter(
     (t) => !actingScope.teamIds.includes(t),
   );
-  if (outside.length > 0)
-    throw new Error(
-      "This API token can't create a token that reaches a team outside its own scope.",
-    );
+  if (outside.length > 0) throw userError("tokens.acting.teamOutside");
 }
 
 export async function ownerCeiling(
@@ -35,10 +30,7 @@ export async function ownerCeiling(
   caps: Capability[] | undefined,
   reach: string[],
 ): Promise<Capability[]> {
-  if (reach.length === 0)
-    throw new Error(
-      "You can't use API tokens in any of your teams. Ask a team admin for the API tokens permission.",
-    );
+  if (reach.length === 0) throw userError("tokens.noTeams");
   const held = new Set<Capability>();
   for (const teamId of reach) {
     const m = await membershipFor(userId, teamId).catch(() => null);
@@ -54,7 +46,7 @@ export async function ownerCeiling(
 // listTokens already hides its owner's other credentials, and a write must not reach what a read may not name.
 export function requireOwnOrSession(tokenId: string): void {
   const acting = currentIdentity()?.token;
-  if (acting && acting.id !== tokenId) throw new Error("Token not found");
+  if (acting && acting.id !== tokenId) throw userError("tokens.notFound");
 }
 
 // A connected client dies with its revoke and the team MCP switch; a token it minted would outlive both.
@@ -68,10 +60,7 @@ export async function refuseConnectedClient(): Promise<void> {
       .where(eq(apiTokens.id, acting.id))
       .limit(1)
   )[0];
-  if (row?.oauthClientId)
-    throw new Error(
-      "A connected AI client can't create or change API tokens. Sign in to the dashboard to do that.",
-    );
+  if (row?.oauthClientId) throw userError("tokens.acting.connectedClient");
 }
 
 export async function assertExpiryWithinActingToken(
@@ -81,9 +70,7 @@ export async function assertExpiryWithinActingToken(
   const own = await actingTokenExpiry();
   if (!own) return;
   if (expiresAt === null || Date.parse(expiresAt) > Date.parse(own))
-    throw new Error(
-      "This API token expires, so a token it creates has to expire no later than it does.",
-    );
+    throw userError("tokens.acting.expiry");
 }
 
 export async function actingTokenExpiry(): Promise<string | null> {

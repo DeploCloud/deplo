@@ -18,7 +18,14 @@ import {
   TRUNCATE_IDENTITY,
   USER_1,
 } from "../identity-test-helpers";
-import { assertActorCanMandateTwoFactor, assertNameFree } from "./role-guards";
+import {
+  assertActorCanMandateTwoFactor,
+  assertNameFree,
+  cleanRoleName,
+} from "./role-guards";
+import { withinActor } from "./member-capabilities";
+import { runWithLocale } from "../../i18n/request-locale";
+import type { Membership } from "../../types/identity";
 
 let db: TestDb;
 let pg: PGlite;
@@ -88,4 +95,21 @@ test("a role name clashes with another role of the same team, whatever its case"
   );
   await free(TEAM_A, "DEPLOYER", "role_deploy");
   await free(TEAM_A, "Ops", null);
+});
+
+test("a role refusal reads in the panel's language and keeps English as its message", () => {
+  runWithLocale("it", () => {
+    assert.throws(() => cleanRoleName(" "), {
+      message: "Give the role a name",
+      localized: "Dai un nome al ruolo",
+    });
+    const actor = { capabilities: ["view"] } as unknown as Membership;
+    assert.throws(() => withinActor(["deploy_apps"], actor, "token"), {
+      name: "UserError",
+      message:
+        "You can only give a token permissions you hold yourself: deploy apps",
+      localized:
+        "Puoi dare a un token solo i permessi che hai anche tu: Fare il deploy delle App",
+    });
+  });
 });

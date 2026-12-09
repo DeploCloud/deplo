@@ -14,6 +14,7 @@ import { setPrimaryDomain } from "@/lib/data/domains/primary-domain";
 import { rerouteApp } from "@/lib/deploy/build/reroute";
 import { isRoutableDomain } from "@/lib/deploy/cloudflare";
 import type { Domain } from "@/lib/types/domain";
+import { errorParam, userError } from "../../i18n/user-error";
 
 const DomainSourceEnum = builder.enumType("DomainSource", {
   values: ["auto", "custom", "redirect"] as const,
@@ -357,17 +358,16 @@ async function applyRouting(
   try {
     await rerouteApp(appId);
   } catch (e) {
-    throw new Error(
-      `The domain was ${done}, but its route did not apply: ${
-        e instanceof Error ? e.message : String(e)
-      }.`,
-    );
+    throw userError("api.routing.domainNotApplied", {
+      done,
+      error: errorParam(e),
+    });
   }
 }
 
 async function reloadDomain(id: string, appId: string): Promise<DomainRow> {
   const all = await listDomains(appId);
   const found = all.find((d) => d.id === id);
-  if (!found) throw new Error("Domain not found");
+  if (!found) throw userError("api.domainNotFound");
   return found;
 }

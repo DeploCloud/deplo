@@ -36,6 +36,7 @@ import { recordActivity } from "./activity";
 import type { GitRepo } from "../types/build";
 import type { GitConnection, GitProviderId } from "../types/git";
 import { randomBytes } from "node:crypto";
+import { userError } from "../i18n/user-error";
 
 export interface GitConnectionDTO extends GitConnection {
   appCount: number;
@@ -144,7 +145,7 @@ async function requireOwnCredential(
   const teamId = await requireActiveTeamId();
   const cred = await readGitCredential(connectionId);
   if (!cred || cred.teamId !== teamId)
-    throw new Error("Git connection not found");
+    throw userError("integrations.git.notFound");
   return cred;
 }
 
@@ -179,7 +180,7 @@ async function cleanBaseUrl(
   allowPrivate: boolean,
 ): Promise<string> {
   const trimmed = raw.trim();
-  if (!trimmed) throw new Error("Enter the address of your git server");
+  if (!trimmed) throw userError("integrations.git.addressRequired");
   const withScheme = /^https?:\/\//i.test(trimmed)
     ? trimmed
     : `https://${trimmed}`;
@@ -187,10 +188,10 @@ async function cleanBaseUrl(
   try {
     u = new URL(withScheme);
   } catch {
-    throw new Error(`"${raw}" is not a valid address`);
+    throw userError("integrations.git.addressInvalid", { address: raw });
   }
   if (u.username || u.password) {
-    throw new Error("Put the token in the token field, not in the address");
+    throw userError("integrations.git.tokenInAddress");
   }
   if (!allowPrivate)
     await assertSafeOutboundUrl(u.origin, "Address", { allowHttp: true });
@@ -217,9 +218,9 @@ export async function connectGitProvider(
     allowPrivateEndpoint,
   );
   const token = input.token.trim();
-  if (!token) throw new Error("Enter an access token");
+  if (!token) throw userError("integrations.git.tokenRequired");
   const username = (input.username.trim() || adapter.defaultUsername).trim();
-  if (!username) throw new Error("Enter the username the token belongs to");
+  if (!username) throw userError("integrations.git.usernameRequired");
 
   const cred: GitCredential = {
     provider,
@@ -301,7 +302,7 @@ export async function updateGitConnection(
       ),
     )
     .returning();
-  if (updated.length === 0) throw new Error("Git connection not found");
+  if (updated.length === 0) throw userError("integrations.git.notFound");
   const user = (await getCurrentUser())!;
   await recordActivity(
     "integration",
@@ -338,7 +339,7 @@ export async function removeGitConnection(id: string): Promise<number> {
       )
       .limit(1)
   )[0];
-  if (!row) throw new Error("Git connection not found");
+  if (!row) throw userError("integrations.git.notFound");
 
   const unlinked = await db.transaction(async (tx) => {
     const affected = await tx
@@ -386,11 +387,12 @@ export async function testGitConnection(id: string): Promise<GitConnectionDTO> {
       ),
     )
     .returning();
-  if (updated.length === 0) throw new Error("Git connection not found");
+  if (updated.length === 0) throw userError("integrations.git.notFound");
   if (patch.health === "failing") {
-    throw new Error(
-      `${adapter.label} rejected the stored token: ${patch.healthError}`,
-    );
+    throw userError("integrations.git.tokenRejected", {
+      provider: adapter.label,
+      error: patch.healthError ?? "",
+    });
   }
   return toDTO(updated[0], await appCountFor(id, teamId));
 }

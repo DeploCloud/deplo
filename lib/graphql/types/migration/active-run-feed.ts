@@ -7,6 +7,7 @@ import {
   type ImportRunDTO,
 } from "@/lib/data/migration-import/run-queries";
 import { membershipFor } from "@/lib/membership";
+import { userError } from "../../../i18n/user-error";
 
 builder.subscriptionFields((t) => ({
   activeMigration: t.field({
@@ -27,7 +28,7 @@ export function activeMigrationStream(
 ) {
   return liveStream(
     async function* (track): AsyncGenerator<ImportRunDTO | null> {
-      if (!teamId || !userId) throw new Error("Not signed in");
+      if (!teamId || !userId) throw userError("api.notSignedIn");
       const isMember = async () =>
         Boolean(await membershipFor(userId, teamId).catch(() => null));
       let last = await headerMigrationForTeam(teamId);

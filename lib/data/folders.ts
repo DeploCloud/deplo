@@ -30,7 +30,7 @@ import { lostNeighbourMessage, neighboursLostByMove } from "./reachability";
 import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { stackName } from "../deploy/deploy-key";
 import { inFolderScope } from "../auth/request-context";
-import { normalizeHexColor } from "../utils";
+import { isHexColor, normalizeHexColor } from "../utils";
 import { assembleFolder, folderToRow } from "./app-graph-rows/folder";
 import type { Folder } from "../types/team";
 import { userError } from "../i18n/user-error";
@@ -180,6 +180,12 @@ async function folderOrderRank(teamId: string): Promise<Map<string, number>> {
   return new Map(rows.map((r) => [r.folderId, r.position] as const));
 }
 
+// normalizeHexColor stays English for the client picker.
+export function cleanHexColor(color: string): string {
+  if (!isHexColor(color)) throw userError("api.hexColorInvalid");
+  return normalizeHexColor(color);
+}
+
 export function cleanName(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) throw userError("folders.name.required");
@@ -211,7 +217,7 @@ export async function createFolder(
   const { teamId, userId } = await requireCapability("create_folders");
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const clean = cleanName(name);
-  const cleanColor = color ? normalizeHexColor(color) : null;
+  const cleanColor = color ? cleanHexColor(color) : null;
   if (parentId) {
     if (
       !(await folderInTeam(parentId, teamId)) ||
@@ -307,7 +313,7 @@ export async function setFolderColor(
     id,
     "organize_folders",
   );
-  const next = color ? normalizeHexColor(color) : null;
+  const next = color ? cleanHexColor(color) : null;
   const rows = await getDb()
     .select()
     .from(foldersTable)

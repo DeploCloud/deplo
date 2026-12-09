@@ -29,6 +29,7 @@ import {
 import { ensureTeamRoles } from "./builtin-roles";
 import { type TeamRoleDTO } from "./role-list";
 import { resolveRoleScope, writeRoleScope, type RoleScopeInput } from "./scope";
+import { userError } from "../../i18n/user-error";
 
 export async function createRole(input: {
   name: string;
@@ -115,9 +116,7 @@ export async function updateRole(input: {
   await getDb().transaction(async (tx) => {
     const role = await roleInTeam(tx, teamId, input.id);
     if (role.builtinKey === "owner")
-      throw new Error(
-        "The Owner role always has full access and can't be edited.",
-      );
+      throw userError("members.roles.ownerLocked");
     await assertNameFree(tx, teamId, name, role.id);
     await lockTeamMemberships(tx, teamId);
     const scoped = scope === undefined ? role.scoped : scope !== null;
@@ -165,10 +164,7 @@ export async function deleteRole(id: string): Promise<void> {
   let name = "";
   await getDb().transaction(async (tx) => {
     const role = await roleInTeam(tx, teamId, id);
-    if (role.builtinKey)
-      throw new Error(
-        "Default roles can't be deleted. Reset it to its default instead.",
-      );
+    if (role.builtinKey) throw userError("members.roles.builtinDelete");
     name = role.name;
     await lockTeamMemberships(tx, teamId);
     const held = await tx
@@ -182,9 +178,7 @@ export async function deleteRole(id: string): Promise<void> {
       );
     const n = Number(held[0]?.n ?? 0);
     if (n > 0)
-      throw new Error(
-        `${n} member${n === 1 ? "" : "s"} still ${n === 1 ? "has" : "have"} the ${role.name} role. Move ${n === 1 ? "them" : "them"} to another role first.`,
-      );
+      throw userError("members.roles.stillHeld", { count: n, role: role.name });
     await tx
       .delete(teamRolesTable)
       .where(

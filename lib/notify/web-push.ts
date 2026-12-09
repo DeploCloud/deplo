@@ -11,6 +11,7 @@ import { nowIso } from "../ids";
 import { memberHoldsTeamWide, membershipFor } from "../membership";
 import { memberHoldsAppCapability } from "../data/node-access";
 import type { AlertMessage } from "./channels";
+import { userError } from "../i18n/user-error";
 
 const SETTINGS_ID = "default";
 
@@ -164,10 +165,7 @@ export async function sendWebPushTo(
     );
   const subs = userId ? rows : await teamRecipients(rows, teamId, msg.appId);
   if (subs.length === 0) {
-    if (userId)
-      throw new Error(
-        "This browser is not registered for push notifications yet",
-      );
+    if (userId) throw userError("integrations.push.notRegistered");
     return;
   }
 
@@ -183,8 +181,7 @@ export async function sendWebPushTo(
   const privateKey = creds[0]?.privateKeyEnc
     ? decryptSecret(creds[0].privateKeyEnc)
     : "";
-  if (!publicKey || !privateKey)
-    throw new Error("Browser push is not set up on this instance");
+  if (!publicKey || !privateKey) throw userError("integrations.push.notSetUp");
 
   const webpush = await import("web-push");
   webpush.setVapidDetails("mailto:alerts@deplo.build", publicKey, privateKey);
@@ -227,10 +224,8 @@ export async function sendWebPushTo(
     console.error("[deplo] web push failed:", firstError.reason);
     const status = (firstError.reason as { statusCode?: number } | undefined)
       ?.statusCode;
-    throw new Error(
-      status
-        ? `The push service rejected it (${status})`
-        : "The push service could not be reached",
-    );
+    throw status
+      ? userError("integrations.push.rejected", { status: String(status) })
+      : userError("integrations.push.unreachable");
   }
 }

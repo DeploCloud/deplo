@@ -1,0 +1,14 @@
+{
+  "notSignedIn": "Nicht angemeldet",
+  "notAuthenticated": "Nicht authentifiziert",
+  "hexColorInvalid": "Gib eine gültige Hex-Farbe ein, z. B. #3b82f6.",
+  "buildMethodUnknown": "Unbekannte Build-Methode „{method}“. Verwende auto, railpack, dockerfile oder compose.",
+  "domainNotFound": "Domain nicht gefunden",
+  "sharedVariableNotFound": "Geteilte Variable nicht gefunden",
+  "liveListTooLong": "Höchstens {max} Einträge pro Live-Liste",
+  "backupArtifactsNotDeleted": "Nicht jede Backup-Datei konnte gelöscht werden (fehlgeschlagen bei {count, plural, one {# Ziel} other {# Zielen}}) - prüfe, ob das Ziel erreichbar ist, und versuche es erneut.",
+  "routing": {
+    "notApplied": "Gespeichert, aber das Anwenden auf die laufende App ist fehlgeschlagen: {error}. Verwende Neu laden bei der App, um es erneut zu versuchen.",
+    "domainNotApplied": "Die Domain wurde {done, select, removed {entfernt} other {gespeichert}}, aber ihre Route wurde nicht angewendet: {error}."
+  }
+}

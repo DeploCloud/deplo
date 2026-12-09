@@ -82,7 +82,7 @@ export async function requireTransferDestination(opts: {
     throw userError("teams.transfer.sameTeam", { noun });
   const tokenScope = currentIdentity()?.token?.scope;
   if (tokenScope && !tokenScope.wholeTeamIds.includes(destTeamId))
-    throw new Error(`This API token can't move ${noun}s into that team.`);
+    throw userError("tokens.moveOutside", { noun });
   if (!(await membershipFor(userId, destTeamId)))
     throw userError("teams.transfer.notMember");
   if (!(await holdsTeamWideCapability(destTeamId, cap)))

@@ -7,6 +7,7 @@ import { tarEntries } from "../infra/tar-stream";
 import { assertSafeOutboundUrl } from "../outbound-url";
 import { cloneHostLabel, type CloneSource } from "./clone-source";
 import { ANON, GithubLimitedError, githubRequest, RAW } from "../github/limit";
+import { userError } from "../i18n/user-error";
 
 export const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
 export const MAX_SOURCE_BYTES = 150 * 1024 * 1024;
@@ -39,7 +40,9 @@ function request(
     bucket ? githubRequest(url, { ...init, bucket }) : fetch(url, init)
   ).catch((e: unknown) => {
     if (e instanceof GithubLimitedError) throw e;
-    throw new Error(`Deplo couldn't reach ${new URL(url).host}.`);
+    throw userError("integrations.clone.unreachable", {
+      host: new URL(url).host,
+    });
   });
 }
 
@@ -76,9 +79,10 @@ export async function resolveSource(
   opts: { githubToken?: string | null; githubBucket?: string } = {},
 ): Promise<SourceInfo> {
   const label = cloneHostLabel(source.host);
-  const missing = new Error(
-    `${source.fullName} isn't a public ${label} repository, or it doesn't exist.`,
-  );
+  const missing = userError("integrations.clone.notPublic", {
+    repo: source.fullName,
+    provider: label,
+  });
   if (source.host === "github") {
     const { status, body } = await getJson<{
       private?: boolean;
@@ -95,9 +99,7 @@ export async function resolveSource(
       opts.githubToken ? (opts.githubBucket ?? ANON) : ANON,
     );
     if (status === 403 || status === 429)
-      throw new Error(
-        "GitHub is limiting how often Deplo can ask right now. Try again in a few minutes.",
-      );
+      throw userError("integrations.clone.githubLimited");
     if (!body || body.private) throw missing;
     return {
       ref: source.ref ?? body.default_branch ?? "main",
@@ -164,9 +166,9 @@ export async function filesFromTarGz(
   chunks: AsyncIterable<Uint8Array>,
 ): Promise<SourceFile[]> {
   const tooLarge = () =>
-    new Error(
-      `This repository is too large to copy (${MAX_SOURCE_BYTES / 1024 / 1024} MiB of files max).`,
-    );
+    userError("integrations.clone.tooLargeFiles", {
+      max: MAX_SOURCE_BYTES / 1024 / 1024,
+    });
   const files: SourceFile[] = [];
   let total = 0;
   for await (const entry of tarEntries(
@@ -178,9 +180,9 @@ export async function filesFromTarGz(
     total += entry.bytes.length;
     if (total > MAX_SOURCE_BYTES) throw tooLarge();
     if (files.length >= MAX_SOURCE_FILES)
-      throw new Error(
-        `This repository has too many files to copy (${MAX_SOURCE_FILES} max).`,
-      );
+      throw userError("integrations.clone.tooManyFiles", {
+        max: String(MAX_SOURCE_FILES),
+      });
     files.push({
       path,
       bytes: entry.bytes,
@@ -208,27 +210,31 @@ export async function readSourceFiles(
     source.host === "github" ? RAW : null,
   ).catch((e: unknown) => {
     if (e instanceof GithubLimitedError) throw e;
-    throw new Error(`Deplo couldn't download the code from ${host}.`);
+    throw userError("integrations.clone.downloadFailed", { host });
   });
   if (!res.ok || !res.body) {
     await res.body?.cancel().catch(() => {});
-    throw new Error(
-      res.status === 404
-        ? `${source.fullName} has no branch or tag called ${ref}.`
-        : `${host} answered ${res.status} when Deplo downloaded the code.`,
-    );
+    throw res.status === 404
+      ? userError("integrations.clone.refMissing", {
+          repo: source.fullName,
+          ref,
+        })
+      : userError("integrations.clone.downloadStatus", {
+          host,
+          status: String(res.status),
+        });
   }
   const files = await filesFromTarGz(
     capped(
       res.body as unknown as AsyncIterable<Uint8Array>,
       MAX_ARCHIVE_BYTES,
       () =>
-        new Error(
-          `This repository is too large to copy (${MAX_ARCHIVE_BYTES / 1024 / 1024} MiB download max).`,
-        ),
+        userError("integrations.clone.tooLargeDownload", {
+          max: MAX_ARCHIVE_BYTES / 1024 / 1024,
+        }),
     ),
   );
   if (files.length === 0)
-    throw new Error(`${source.fullName} has no files on ${ref}.`);
+    throw userError("integrations.clone.empty", { repo: source.fullName, ref });
   return files;
 }

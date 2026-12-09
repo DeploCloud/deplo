@@ -6,6 +6,7 @@ import { signState, verifyState } from "@/lib/crypto";
 import { githubManifestAccess } from "@/lib/git/provider-access";
 import { ANON, githubRequest } from "./limit";
 import { safeReturnPath } from "@/lib/utils";
+import { userError } from "../i18n/user-error";
 
 export interface AppManifest {
   name: string;
@@ -76,7 +77,9 @@ export async function exchangeManifestCode(
     },
   );
   if (!res.ok) {
-    throw new Error(`GitHub manifest exchange failed (${res.status})`);
+    throw userError("integrations.github.manifestFailed", {
+      status: String(res.status),
+    });
   }
   return (await res.json()) as ManifestConversion;
 }

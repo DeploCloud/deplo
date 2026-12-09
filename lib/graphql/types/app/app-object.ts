@@ -11,6 +11,7 @@ import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
 import { MOUNT_PROPAGATIONS } from "@/lib/types/container";
 import type { PublishedPort, VolumeMount } from "@/lib/types/container";
 import { hasAppCapability } from "@/lib/data/node-access";
+import { userError } from "../../../i18n/user-error";
 
 export const MountPropagationEnum = builder.enumType("MountPropagation", {
   description:
@@ -290,6 +291,6 @@ function batchedDeployments(): (appId: string) => Promise<AppDeployments> {
 
 export async function reloadApp(id: string): Promise<AppSummary> {
   const app = await getAppById(id);
-  if (!app || app.deletingAt) throw new Error("App not found");
+  if (!app || app.deletingAt) throw userError("apps.notFound");
   return summarizeOne(app);
 }

@@ -20,6 +20,7 @@ import { expandFolders } from "../node-scope";
 import { cache } from "../../request-cache";
 import { currentIdentity, type TokenScope } from "../../auth/request-context";
 import { tokenReach } from "./reach";
+import { userError } from "../../i18n/user-error";
 
 export interface TokenScopeInput {
   teamIds?: string[];
@@ -46,10 +47,7 @@ export async function validateScope(
       (input.appIds?.length ?? 0) >
     0;
   const instanceAdmin = input.instanceAdmin ?? false;
-  if (instanceAdmin && scoped)
-    throw new Error(
-      "A token limited to teams, projects or apps can't administer the instance. Pick one.",
-    );
+  if (instanceAdmin && scoped) throw userError("tokens.scope.adminScoped");
   if (instanceAdmin) await requireInstanceAdmin();
   return { scoped, instanceAdmin };
 }
@@ -76,15 +74,11 @@ export async function resolveScopeInput(
 
   const mine = new Set((await tokenReach(userId)).map((t) => t.id));
   for (const id of teamIds)
-    if (!mine.has(id))
-      throw new Error("You can't use API tokens in one of those teams");
+    if (!mine.has(id)) throw userError("tokens.scope.teamClosed");
   // Breadth alone is not enough: a token holding one project of a team reaches that team and could otherwise tick all of it.
   const acting = currentIdentity()?.token?.scope;
   const withinActing = (ok: boolean) => {
-    if (acting && !ok)
-      throw new Error(
-        "This API token can't create a token that reaches outside its own scope.",
-      );
+    if (acting && !ok) throw userError("tokens.scope.outsideOwn");
   };
   for (const id of teamIds)
     withinActing(!acting || acting.wholeTeamIds.includes(id));
@@ -92,10 +86,7 @@ export async function resolveScopeInput(
   const whole = new Set(teamIds);
   // Refused, not reinterpreted: loadScope lets the narrower tick win, so both would read as whole-team and act as one app.
   const narrower = (teamId: string) => {
-    if (whole.has(teamId))
-      throw new Error(
-        "Tick either the whole team or the parts of it, not both - the parts would win.",
-      );
+    if (whole.has(teamId)) throw userError("tokens.scope.wholeOrParts");
   };
 
   const db = getDb();
@@ -108,9 +99,7 @@ export async function resolveScopeInput(
       rows.length !== projectIds.length ||
       rows.some((r) => !mine.has(r.teamId))
     )
-      throw new Error(
-        "One of those projects isn't in a team you can use API tokens in",
-      );
+      throw userError("tokens.scope.closed", { kind: "project" });
     for (const r of rows) {
       narrower(r.teamId);
       reached.add(r.teamId);
@@ -130,9 +119,7 @@ export async function resolveScopeInput(
       rows.length !== folderIds.length ||
       rows.some((r) => !mine.has(r.teamId))
     )
-      throw new Error(
-        "One of those folders isn't in a team you can use API tokens in",
-      );
+      throw userError("tokens.scope.closed", { kind: "folder" });
     for (const r of rows) {
       narrower(r.teamId);
       reached.add(r.teamId);
@@ -154,9 +141,7 @@ export async function resolveScopeInput(
       .from(appsTable)
       .where(inArray(appsTable.id, appIds));
     if (rows.length !== appIds.length || rows.some((r) => !mine.has(r.teamId)))
-      throw new Error(
-        "One of those apps isn't in a team you can use API tokens in",
-      );
+      throw userError("tokens.scope.closed", { kind: "app" });
     for (const r of rows) {
       narrower(r.teamId);
       reached.add(r.teamId);

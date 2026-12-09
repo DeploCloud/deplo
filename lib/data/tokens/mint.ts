@@ -36,14 +36,15 @@ import {
 import { trail } from "./activity-trail";
 import { isMcpAgentId } from "../../mcp/agent-ids";
 import { getMcpSettings } from "../mcp-settings";
+import { userError } from "../../i18n/user-error";
 
 const MAX_NAME = 40;
 
 function cleanTokenName(raw: string): string {
   const name = (raw ?? "").trim().replace(/\s+/g, " ");
-  if (!name) throw new Error("Give the token a name");
+  if (!name) throw userError("tokens.nameRequired");
   if (name.length > MAX_NAME)
-    throw new Error(`Keep the token name under ${MAX_NAME} characters`);
+    throw userError("tokens.nameTooLong", { max: MAX_NAME });
   return name;
 }
 
@@ -80,9 +81,8 @@ export function cleanExpiry(raw: string | null | undefined): string | null {
   const value = (raw ?? "").trim();
   if (!value) return null;
   const at = Date.parse(value);
-  if (Number.isNaN(at)) throw new Error("That expiry date is not a date");
-  if (at <= Date.now())
-    throw new Error("Pick an expiry date in the future, or no expiry at all");
+  if (Number.isNaN(at)) throw userError("tokens.expiry.invalid");
+  if (at <= Date.now()) throw userError("tokens.expiry.past");
   return new Date(at).toISOString();
 }
 
@@ -99,10 +99,10 @@ export async function createToken(
   await refuseConnectedClient();
   const name = cleanTokenName(input.name);
   if (input.mcpAgent !== undefined && !isMcpAgentId(input.mcpAgent))
-    throw new Error("That is not an agent Deplo knows.");
+    throw userError("tokens.mcp.unknownAgent");
   // The connect wizard's order, held here too: an agent's token waits for the team's MCP switch.
   if (input.mcpAgent !== undefined && !(await getMcpSettings()).enabled)
-    throw new Error("Turn on MCP for this team before connecting an agent.");
+    throw userError("tokens.mcp.off");
   const { scoped, instanceAdmin } = await validateScope(input);
   const expiresAt =
     input.expiresAt === undefined
@@ -191,7 +191,7 @@ export async function updateToken(
       .where(and(eq(apiTokens.id, input.id), eq(apiTokens.userId, userId)))
       .limit(1)
   )[0];
-  if (!existing) throw new Error("Token not found");
+  if (!existing) throw userError("tokens.notFound");
 
   const reach = await reachOf(scope, userId);
   const capabilities = await ownerCeiling(userId, input.capabilities, reach);

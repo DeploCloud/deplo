@@ -9,17 +9,24 @@ import {
 
 // Only creation and a first commit: Deplo never deletes or rewrites a repository it did not just make.
 import { githubRequest } from "./limit";
+import {
+  UserError,
+  userError,
+  type ErrorKey,
+  type ErrorParams,
+} from "../i18n/user-error";
 const API = "https://api.github.com";
 const UA = "Deplo";
 const TIMEOUT_MS = 120_000;
 const INLINE_MAX = 512 * 1024;
 
-export class GithubApiError extends Error {
+export class GithubApiError extends UserError {
   constructor(
-    message: string,
+    key: ErrorKey,
+    params: ErrorParams,
     readonly status: number,
   ) {
-    super(message);
+    super(key, params);
   }
 }
 
@@ -58,7 +65,10 @@ async function gh<T>(
       )
       .catch(() => "");
     throw new GithubApiError(
-      `GitHub refused (${res.status})${detail ? `: ${detail}` : ""}`,
+      detail
+        ? "integrations.github.refusedDetail"
+        : "integrations.github.refused",
+      { status: String(res.status), detail },
       res.status,
     );
   }
@@ -100,9 +110,10 @@ export async function createGithubRepository(opts: {
     },
   ).catch((e) => {
     if (e instanceof GithubApiError && e.status === 422)
-      throw new Error(
-        `${opts.owner} already has a repository called ${opts.spec.name}, or GitHub refused the name. Pick another name.`,
-      );
+      throw userError("integrations.github.repoTaken", {
+        owner: opts.owner,
+        name: opts.spec.name,
+      });
     throw e;
   });
   return {

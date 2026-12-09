@@ -13,6 +13,7 @@ import { sha256Hex } from "../../crypto";
 import { teamAvatarUrl } from "../../avatar";
 import type { RegistrationMode } from "./registration-links";
 import type { Capability, Role } from "../../types/identity";
+import { userError } from "../../i18n/user-error";
 
 export interface RegistrationLinkInfo {
   valid: boolean;
@@ -131,6 +132,5 @@ export async function consumeRegistrationLink(
       ),
     )
     .returning({ id: registrationLinksTable.id });
-  if (updated.length === 0)
-    throw new Error("This registration link is no longer valid");
+  if (updated.length === 0) throw userError("auth.register.linkInvalid");
 }

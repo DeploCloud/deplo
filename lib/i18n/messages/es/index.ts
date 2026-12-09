@@ -13,6 +13,7 @@ import env from "./env.json";
 import errors from "./errors.json";
 import errorsAccess from "./errors/access.json";
 import errorsAccount from "./errors/account.json";
+import errorsApi from "./errors/api.json";
 import errorsApps from "./errors/apps.json";
 import errorsAuth from "./errors/auth.json";
 import errorsBackups from "./errors/backups.json";
@@ -23,11 +24,14 @@ import errorsDomains from "./errors/domains.json";
 import errorsEnv from "./errors/env.json";
 import errorsFolders from "./errors/folders.json";
 import errorsInstance from "./errors/instance.json";
+import errorsIntegrations from "./errors/integrations.json";
+import errorsMembers from "./errors/members.json";
 import errorsProjects from "./errors/projects.json";
 import errorsRegistries from "./errors/registries.json";
 import errorsServers from "./errors/servers.json";
 import errorsTakeover from "./errors/takeover.json";
 import errorsTeams from "./errors/teams.json";
+import errorsTokens from "./errors/tokens.json";
 import integrations from "./integrations.json";
 import mcp from "./mcp.json";
 import members from "./members.json";
@@ -66,6 +70,7 @@ const messages = {
     ...errors,
     access: errorsAccess,
     account: errorsAccount,
+    api: errorsApi,
     apps: errorsApps,
     auth: errorsAuth,
     backups: errorsBackups,
@@ -76,11 +81,14 @@ const messages = {
     env: errorsEnv,
     folders: errorsFolders,
     instance: errorsInstance,
+    integrations: errorsIntegrations,
+    members: errorsMembers,
     projects: errorsProjects,
     registries: errorsRegistries,
     servers: errorsServers,
     takeover: errorsTakeover,
     teams: errorsTeams,
+    tokens: errorsTokens,
   },
   integrations,
   mcp,

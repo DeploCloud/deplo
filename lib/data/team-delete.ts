@@ -53,9 +53,7 @@ async function deleteTeamContext(): Promise<DeleteTeamContext> {
   const { userId, teamId, membership } = await requireMembership();
   const override = currentIdentity();
   if (override && override.teamId !== teamId) {
-    throw new Error(
-      "This token is scoped to a team the user no longer belongs to",
-    );
+    throw userError("tokens.teamLeft");
   }
   const rows = await getDb()
     .select({ founderUserId: teamsTable.founderUserId })

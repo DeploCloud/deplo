@@ -30,6 +30,7 @@ import {
   isMcpAgentId,
   type McpAgentId,
 } from "../mcp/agent-ids";
+import { userError } from "../i18n/user-error";
 
 export interface ConsentClientDTO {
   clientId: string;
@@ -64,9 +65,7 @@ async function assertFreshConsent(
   )[0];
   const at = row?.updatedAt ?? row?.createdAt;
   if (!at || Date.now() - new Date(at).getTime() > CONSENT_FRESHNESS_MS)
-    throw new Error(
-      "That approval is not pending any more. Start the connection again from the app you were using.",
-    );
+    throw userError("tokens.mcp.approvalStale");
 }
 
 async function teamsOfNodes(input: TokenScopeInput): Promise<string[]> {
@@ -99,17 +98,14 @@ async function teamsOfNodes(input: TokenScopeInput): Promise<string[]> {
       : [],
   ]);
   const found = [...projectRows, ...folderRows, ...appRows];
-  if (found.length !== named.size)
-    throw new Error("One of those projects, folders or apps no longer exists.");
+  if (found.length !== named.size) throw userError("tokens.mcp.nodesGone");
   return [...new Set(found.map((r) => r.teamId))];
 }
 
 async function assertMayConnect(teamId: string, userId: string): Promise<void> {
   const membership = await membershipFor(userId, teamId);
   if (!membership || !membership.capabilities.includes("manage_mcp"))
-    throw new Error(
-      "You can only connect an app to a team where you may connect AI agents.",
-    );
+    throw userError("tokens.mcp.teamForbidden");
   const row = (
     await getDb()
       .select({ enabled: teamsTable.mcpEnabled })
@@ -117,10 +113,7 @@ async function assertMayConnect(teamId: string, userId: string): Promise<void> {
       .where(eq(teamsTable.id, teamId))
       .limit(1)
   )[0];
-  if (!row?.enabled)
-    throw new Error(
-      "One of those teams has turned off MCP access. An admin can switch it back on under Settings → General.",
-    );
+  if (!row?.enabled) throw userError("tokens.mcp.teamOff");
 }
 
 export async function listConnectableTeamIds(): Promise<string[]> {
@@ -201,12 +194,10 @@ export async function mintMcpConnection(
   await requireTeamWide("connecting an AI client");
 
   if (input.expectedTeamId && input.expectedTeamId !== teamId)
-    throw new Error(
-      "The active team changed while you were approving. Check which team this connects, then try again.",
-    );
+    throw userError("tokens.mcp.teamChanged");
 
   const client = await getOAuthClientForConsent(input.clientId);
-  if (!client) throw new Error("That app is not registered with Deplo");
+  if (!client) throw userError("tokens.mcp.unknownClient");
 
   await assertFreshConsent(input.clientId, userId);
 
@@ -223,10 +214,7 @@ export async function mintMcpConnection(
   const named = [...new Set([...(input.teamIds ?? []), ...nodeTeams])];
   for (const t of named) await assertMayConnect(t, userId);
   const granted = named.length ? named : await listConnectableTeamIds();
-  if (granted.length === 0)
-    throw new Error(
-      "You can't connect AI agents to any of your teams. Ask a team admin for the permission, or to turn MCP on.",
-    );
+  if (granted.length === 0) throw userError("tokens.mcp.noTeams");
 
   const { token } = await createToken({
     name: client.name.slice(0, MAX_CLIENT_NAME),

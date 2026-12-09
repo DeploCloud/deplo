@@ -18,6 +18,7 @@ import type { AutoLink } from "@/lib/data/database-autolink";
 import { dismissPendingChanges } from "@/lib/data/pending-changes";
 import type { EnvDatabaseRef, EnvVarDTO } from "@/lib/types/env";
 import type { VarAuthor } from "@/lib/types/identity";
+import { userError } from "../../i18n/user-error";
 
 export const EnvVarTypeEnum = builder.enumType("EnvVarType", {
   values: ["plain", "secret"] as const,
@@ -258,7 +259,7 @@ builder.mutationFields((t) => ({
     resolve: async (_r, { id, note }) => {
       const appId = await setEnvNote(id, note ?? null);
       const found = (await listEnv(appId)).find((e) => e.id === id);
-      if (!found) throw new Error("Env var not found");
+      if (!found) throw userError("env.envVarNotFound");
       return found;
     },
   }),
@@ -304,7 +305,7 @@ builder.mutationFields((t) => ({
     resolve: async (_r, { id }) => {
       const appId = await unlinkEnv(id);
       const found = (await listEnv(appId)).find((e) => e.id === id);
-      if (!found) throw new Error("Env var not found");
+      if (!found) throw userError("env.envVarNotFound");
       return found;
     },
   }),
@@ -372,6 +373,6 @@ builder.mutationFields((t) => ({
 async function reloadEnv(appId: string, key: string): Promise<EnvVarDTO> {
   const all = await listEnv(appId);
   const found = all.find((e) => e.key === key.trim());
-  if (!found) throw new Error("Env var not found");
+  if (!found) throw userError("env.envVarNotFound");
   return found;
 }

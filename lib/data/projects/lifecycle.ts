@@ -24,8 +24,7 @@ import { recordActivity } from "../activity";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
 import { reapplyDatabaseNetwork } from "../databases/environment-move";
 import { nameClashesOnMove } from "../name-clash";
-import { mergeOrder } from "../folders";
-import { normalizeHexColor } from "../../utils";
+import { cleanHexColor, mergeOrder } from "../folders";
 import { assertContainerNotMigrating } from "../migration-guard";
 import {
   cleanName,
@@ -46,7 +45,7 @@ export async function createProject(
   const { teamId, userId } = await requireCapability("create_projects");
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const clean = cleanName(name);
-  const cleanColor = color ? normalizeHexColor(color) : null;
+  const cleanColor = color ? cleanHexColor(color) : null;
   const slug = await uniqueProjectSlug(teamId, clean);
   const project: Project = {
     id: newId("prc"),
@@ -131,7 +130,7 @@ export async function setProjectColor(
   await requireReachableProject(id, teamId);
   await assertContainerNotMigrating("project", id);
   const userName = (await getCurrentUser())?.name ?? "Someone";
-  const next = color ? normalizeHexColor(color) : null;
+  const next = color ? cleanHexColor(color) : null;
   const rows = await getDb()
     .select()
     .from(projectsTable)

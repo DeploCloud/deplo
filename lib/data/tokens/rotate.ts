@@ -15,6 +15,7 @@ import {
   requireOwnOrSession,
 } from "./acting-token";
 import { trail } from "./activity-trail";
+import { userError } from "../../i18n/user-error";
 
 /**
  * Gives a token a new secret and a new expiry. Name, permissions, scope and
@@ -42,12 +43,9 @@ export async function rotateToken(
       .where(and(eq(apiTokens.id, id), eq(apiTokens.userId, userId)))
       .limit(1)
   )[0];
-  if (!row) throw new Error("Token not found");
+  if (!row) throw userError("tokens.notFound");
   // Nobody holds a connected client's deplo_ secret; it authenticates through OAuth.
-  if (row.oauthClientId)
-    throw new Error(
-      "This token belongs to a connected AI client. Disconnect it and connect again instead.",
-    );
+  if (row.oauthClientId) throw userError("tokens.connectedClient");
   // Keeping the instance-admin bit alive is itself an instance-admin action.
   if (row.instanceAdmin) await requireInstanceAdmin();
 
@@ -68,11 +66,11 @@ export async function rotateToken(
     .set({ tokenHash, prefix, expiresAt, lastUsedAt: null })
     .where(and(eq(apiTokens.id, id), eq(apiTokens.userId, userId)))
     .returning({ id: apiTokens.id });
-  if (changed.length === 0) throw new Error("Token not found");
+  if (changed.length === 0) throw userError("tokens.notFound");
 
   await trail(reach, `Rerolled the ${row.name} API token`, "token_rotated");
 
   const token = await getToken(id);
-  if (!token) throw new Error("Token not found");
+  if (!token) throw userError("tokens.notFound");
   return { raw, token };
 }

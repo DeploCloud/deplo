@@ -15,6 +15,7 @@ import { deleteMemberPushSubscriptions } from "../../notify/web-push";
 import { actorName } from "./activity-actor";
 import { assertAdminCoverage } from "./assignment";
 import { teamFounderUserId } from "./roster";
+import { userError } from "../../i18n/user-error";
 
 export async function removeMember(userId: string): Promise<void> {
   const {
@@ -23,8 +24,7 @@ export async function removeMember(userId: string): Promise<void> {
     membership,
   } = await requireCapability("manage_members");
   const actorIsOwner = membership.role === "owner";
-  if (userId === actingUserId)
-    throw new Error("You can't remove yourself from the team");
+  if (userId === actingUserId) throw userError("members.removeYourself");
   let username = "";
   let handed = 0;
   await getDb().transaction(async (tx) => {
@@ -40,12 +40,12 @@ export async function removeMember(userId: string): Promise<void> {
       )
       .limit(1);
     const m = rows[0];
-    if (!m) throw new Error("Member not found");
+    if (!m) throw userError("members.notFound");
     if (userId === founderId) {
-      throw new Error("The team's primary owner can't be removed.");
+      throw userError("members.primaryOwnerRemoved");
     }
     if (m.role === "owner" && !actorIsOwner) {
-      throw new Error("Only an owner can remove another owner.");
+      throw userError("members.ownerRemovesOwner");
     }
     await assertAdminCoverage(tx, teamId, userId, null);
     const u = await tx

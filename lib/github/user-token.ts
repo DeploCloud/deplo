@@ -15,6 +15,7 @@ import { newId, nowIso } from "../ids";
 import { safeReturnPath } from "../utils";
 import { githubRequest, userBucket } from "./limit";
 import type { GithubApp } from "../types/git";
+import { userError } from "../i18n/user-error";
 
 const UA = "Deplo";
 const STATE_KIND = "github-user";
@@ -96,12 +97,15 @@ async function tokenRequest(
     }),
     signal: AbortSignal.timeout(15_000),
   });
-  if (!res.ok) throw new Error(`GitHub sign-in failed (${res.status})`);
+  if (!res.ok)
+    throw userError("integrations.github.signInStatus", {
+      status: String(res.status),
+    });
   const json = (await res.json()) as TokenResponse;
   if (json.error || !json.access_token)
-    throw new Error(
-      json.error_description || json.error || "GitHub sign-in failed",
-    );
+    throw json.error_description || json.error
+      ? new Error(json.error_description || json.error)
+      : userError("integrations.github.signIn");
   return json;
 }
 
@@ -119,7 +123,10 @@ async function githubLogin(token: string, userId: string): Promise<string> {
     },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!res.ok) throw new Error(`GitHub sign-in failed (${res.status})`);
+  if (!res.ok)
+    throw userError("integrations.github.signInStatus", {
+      status: String(res.status),
+    });
   return ((await res.json()) as { login?: string }).login ?? "";
 }
 

@@ -1,0 +1,77 @@
+{
+  "notifications": {
+    "notFound": "Kanal nicht gefunden",
+    "unknownKind": "Unbekannter Kanaltyp",
+    "unknownKindNamed": "Unbekannter Kanaltyp {kind}",
+    "secretAgain": "Die Adresse hat sich geändert, also gib das Token oder Passwort dieses Kanals erneut ein",
+    "tooMany": "Ein Team kann {max} Kanäle haben. Entferne einen, um einen weiteren hinzuzufügen.",
+    "testLimited": "Zu viele Testwarnungen. Warte eine Minute und versuche es erneut.",
+    "returned": "{service} antwortete mit {status}",
+    "smtpRefused": "Der SMTP-Server hat es abgelehnt",
+    "missing": {
+      "discord": "Füge zuerst eine Discord-Webhook-URL hinzu",
+      "slack": "Füge zuerst eine Slack-Webhook-URL hinzu",
+      "webhook": "Füge zuerst eine Webhook-URL hinzu",
+      "msteams": "Füge zuerst eine Microsoft-Teams-Webhook-URL hinzu",
+      "telegram": "Füge zuerst ein Telegram-Bot-Token und eine Chat-ID hinzu",
+      "email": "Füge zuerst eine E-Mail-Adresse hinzu",
+      "resend": "Füge zuerst einen Resend-API-Schlüssel hinzu",
+      "smtp": "Füge zuerst einen SMTP-Host hinzu"
+    }
+  },
+  "push": {
+    "badSubscription": "Der Browser hat kein verwendbares Abonnement zurückgegeben",
+    "tooManyDevices": "Du kannst {max} Browser für Push-Benachrichtigungen registrieren.",
+    "notRegistered": "Dieser Browser ist noch nicht für Push-Benachrichtigungen registriert",
+    "notSetUp": "Browser-Push ist auf dieser Instanz nicht eingerichtet",
+    "rejected": "Der Push-Dienst hat sie abgelehnt ({status})",
+    "unreachable": "Der Push-Dienst war nicht erreichbar"
+  },
+  "git": {
+    "notFound": "Git-Verbindung nicht gefunden",
+    "addressRequired": "Gib die Adresse deines Git-Servers ein",
+    "addressInvalid": "„{address}“ ist keine gültige Adresse",
+    "tokenInAddress": "Trag das Token ins Token-Feld ein, nicht in die Adresse",
+    "tokenRequired": "Gib ein Zugriffstoken ein",
+    "usernameRequired": "Gib den Benutzernamen ein, zu dem das Token gehört",
+    "tokenRejected": "{provider} hat das gespeicherte Token abgelehnt: {error}",
+    "tokenInRepoAddress": "Trag das Token in eine Git-Verbindung ein, nicht in die Adresse",
+    "repoAddressInvalid": "Die Adresse des Repositorys muss eine gültige URL sein",
+    "repoAddressScheme": "Die Adresse des Repositorys muss eine http(s)- oder ssh-URL sein",
+    "repoInvalid": "Ungültiges Repository",
+    "repoTaken": "{owner} hat bereits ein Repository namens {name}. Wähle einen anderen Namen.",
+    "redirect": "{provider} antwortete mit einer Weiterleitung ({status}). {brand} folgt hier keinen Weiterleitungen. Richte diese Verbindung auf die Adresse aus, die direkt antwortet.",
+    "redirectTo": "{provider} antwortete mit einer Weiterleitung ({status}) auf {to}. {brand} folgt hier keinen Weiterleitungen. Richte diese Verbindung auf die Adresse aus, die direkt antwortet.",
+    "requestFailed": "Anfrage an {provider} fehlgeschlagen ({status})",
+    "requestFailedDetail": "Anfrage an {provider} fehlgeschlagen ({status}): {detail}"
+  },
+  "github": {
+    "signIn": "Anmeldung bei GitHub fehlgeschlagen",
+    "signInStatus": "Anmeldung bei GitHub fehlgeschlagen ({status})",
+    "manifestFailed": "Der Manifest-Austausch mit GitHub ist fehlgeschlagen ({status})",
+    "privateKeyMissing": "Der private Schlüssel der GitHub App ist nicht verfügbar",
+    "installationNotFound": "GitHub-Installation nicht gefunden",
+    "accessMissing": "Die GitHub App auf {account} hat diesen Zugriff noch nicht erhalten.",
+    "tokenFailed": "Das Installationstoken von GitHub konnte nicht erstellt werden ({status})",
+    "repoListFailed": "Die Repository-Liste von GitHub ist fehlgeschlagen ({status})",
+    "branchListFailed": "Die Branch-Liste von GitHub ist fehlgeschlagen ({status})",
+    "repoCheckFailed": "Die Repository-Prüfung bei GitHub ist fehlgeschlagen ({status})",
+    "pullListFailed": "Die Pull-Request-Liste von GitHub ist fehlgeschlagen ({status})",
+    "refused": "GitHub hat abgelehnt ({status})",
+    "refusedDetail": "GitHub hat abgelehnt ({status}): {detail}",
+    "repoTaken": "{owner} hat bereits ein Repository namens {name}, oder GitHub hat den Namen abgelehnt. Wähle einen anderen Namen.",
+    "publicUrlMissing": "Setze DEPLO_PUBLIC_URL auf eine öffentliche, von außen erreichbare URL (nicht localhost), damit GitHub diese Instanz vor dem Verbinden erreichen kann."
+  },
+  "clone": {
+    "unreachable": "{brand} konnte {host} nicht erreichen.",
+    "notPublic": "{repo} ist kein öffentliches {provider}-Repository, oder es existiert nicht.",
+    "githubLimited": "GitHub begrenzt gerade, wie oft {brand} fragen darf. Versuche es in ein paar Minuten erneut.",
+    "tooLargeFiles": "Dieses Repository ist zu groß zum Kopieren (höchstens {max} MiB an Dateien).",
+    "tooManyFiles": "Dieses Repository hat zu viele Dateien zum Kopieren (höchstens {max}).",
+    "downloadFailed": "{brand} konnte den Code nicht von {host} herunterladen.",
+    "refMissing": "{repo} hat keinen Branch und kein Tag namens {ref}.",
+    "downloadStatus": "{host} antwortete mit {status}, als {brand} den Code heruntergeladen hat.",
+    "tooLargeDownload": "Dieses Repository ist zu groß zum Kopieren (höchstens {max} MiB Download).",
+    "empty": "{repo} hat auf {ref} keine Dateien."
+  }
+}

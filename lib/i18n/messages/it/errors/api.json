@@ -1,0 +1,14 @@
+{
+  "notSignedIn": "Accesso non effettuato",
+  "notAuthenticated": "Non autenticato",
+  "hexColorInvalid": "Inserisci un colore esadecimale valido, ad es. #3b82f6.",
+  "buildMethodUnknown": "Metodo di build sconosciuto “{method}”. Usa auto, railpack, dockerfile o compose.",
+  "domainNotFound": "Dominio non trovato",
+  "sharedVariableNotFound": "Variabile condivisa non trovata",
+  "liveListTooLong": "Al massimo {max} elementi per elenco in tempo reale",
+  "backupArtifactsNotDeleted": "Impossibile eliminare tutti i file di backup (non riuscito per {count, plural, one {# destinazione} other {# destinazioni}}) - controlla che la destinazione sia raggiungibile e riprova.",
+  "routing": {
+    "notApplied": "Salvato, ma applicarlo all'App in esecuzione non è riuscito: {error}. Usa Ricarica sull'App per riprovare.",
+    "domainNotApplied": "Il dominio è stato {done, select, removed {rimosso} other {salvato}}, ma il suo instradamento non è stato applicato: {error}."
+  }
+}

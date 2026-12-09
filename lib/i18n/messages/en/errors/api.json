@@ -1,0 +1,14 @@
+{
+  "notSignedIn": "Not signed in",
+  "notAuthenticated": "Not authenticated",
+  "hexColorInvalid": "Enter a valid hex colour, e.g. #3b82f6.",
+  "buildMethodUnknown": "Unknown build method \"{method}\". Use auto, railpack, dockerfile or compose.",
+  "domainNotFound": "Domain not found",
+  "sharedVariableNotFound": "Shared variable not found",
+  "liveListTooLong": "At most {max} items per live list",
+  "backupArtifactsNotDeleted": "Could not delete every backup artifact (failed for {count, plural, one {# destination} other {# destinations}}) - check the destination is reachable and retry.",
+  "routing": {
+    "notApplied": "Saved, but applying it to the running app failed: {error}. Use Reload on the app to try again.",
+    "domainNotApplied": "The domain was {done, select, removed {removed} other {saved}}, but its route did not apply: {error}."
+  }
+}

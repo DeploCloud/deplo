@@ -16,6 +16,7 @@ import {
   listSharedVars,
   type SharedVarDTO,
 } from "@/lib/data/shared-vars/team-view";
+import { userError } from "../../i18n/user-error";
 
 const SharedVarScopeEnum = builder.enumType("SharedVarScope", {
   values: ["teamWide", "environment", "project"] as const,
@@ -231,7 +232,7 @@ builder.mutationFields((t) => ({
         note: input.note === null ? undefined : input.note,
       });
       const saved = (await listSharedVars()).find((v) => v.id === id);
-      if (!saved) throw new Error("Shared variable not found");
+      if (!saved) throw userError("api.sharedVariableNotFound");
       return saved;
     },
   }),

@@ -21,6 +21,7 @@ import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
 import { teamFounderUserId, type MemberDTO } from "./roster";
 import type { Capability, Role } from "../../types/identity";
+import { userError } from "../../i18n/user-error";
 
 interface ResolvedAssignment {
   rank: Role;
@@ -41,9 +42,7 @@ async function resolveAssignment(
       (c) => !actor.capabilities.includes(c),
     );
     if (beyond.length > 0)
-      throw new Error(
-        `You can only assign a role whose permissions you hold yourself - ${a.name} grants more than you do`,
-      );
+      throw userError("members.roleBeyondYours", { role: a.name });
     return {
       rank: a.rank,
       roleId: a.roleId,
@@ -51,7 +50,7 @@ async function resolveAssignment(
       capabilities: a.capabilities,
     };
   }
-  if (!input.role) throw new Error("Choose a role for this member");
+  if (!input.role) throw userError("members.roleRequired");
   const raw = cleanCapabilities(input.capabilities, input.role);
   const caps = withView(boundedBy(raw, actor.capabilities));
   const matched = await matchTeamRole(db, teamId, input.role, caps);
@@ -75,7 +74,7 @@ export async function addExistingMember(input: {
   await ensureTeamRoles(db, teamId);
   const assignment = await resolveAssignment(db, teamId, input, membership);
   if (assignment.rank === "owner" && membership.role !== "owner")
-    throw new Error("Only an owner can add another owner");
+    throw userError("members.ownerAddsOwner");
   const caps = assignment.capabilities;
   const targetRows = await db
     .select({
@@ -91,9 +90,9 @@ export async function addExistingMember(input: {
     .where(eq(usersTable.id, input.userId))
     .limit(1);
   const target = targetRows[0];
-  if (!target) throw new Error("User not found");
+  if (!target) throw userError("account.userNotFound");
   if (await membershipFor(target.id, teamId))
-    throw new Error("That user is already a member of this team");
+    throw userError("members.alreadyMember");
 
   const now = nowIso();
   const membershipId = newId("mbr");
@@ -150,12 +149,6 @@ const CRITICAL_CAPABILITIES: Capability[] = [
   "manage_roles",
   "manage_team",
 ];
-const CRITICAL_LABEL: Record<string, string> = {
-  manage_members: "manage members",
-  manage_roles: "manage roles",
-  manage_team: "manage the team",
-};
-
 export async function assertAdminCoverage(
   tx: DbTx,
   teamId: string,
@@ -180,9 +173,7 @@ export async function assertAdminCoverage(
     const targetStillHolds = nextCaps !== null && nextCaps.includes(cap);
     const others = holders.filter((h) => h.userId !== targetUserId);
     if (others.length === 0 && !targetStillHolds) {
-      throw new Error(
-        `The team must keep at least one member who can ${CRITICAL_LABEL[cap]}`,
-      );
+      throw userError("members.keepAdmin", { cap });
     }
   }
 }
@@ -200,7 +191,7 @@ export async function updateMember(input: {
   } = await requireCapability("manage_members");
   const actorIsOwner = membership.role === "owner";
   if (input.userId === actingUserId && !actorIsOwner)
-    throw new Error("You can't change your own role or permissions");
+    throw userError("members.changeYourself");
   const db = getDb();
   await ensureTeamRoles(db, teamId);
   const assignment = await resolveAssignment(db, teamId, input, membership);
@@ -221,21 +212,19 @@ export async function updateMember(input: {
       )
       .limit(1);
     const m = rows[0];
-    if (!m) throw new Error("Member not found");
+    if (!m) throw userError("members.notFound");
     const caps = m.granular
       ? boundedBy(assignment.capabilities, NODE_GRANTABLE_CAPABILITIES)
       : assignment.capabilities;
     // The founder's role and capabilities are immutable, instance admins included, so the creator can never be locked out.
     if (input.userId === founderId) {
-      throw new Error(
-        "The team's primary owner's role and permissions can't be changed.",
-      );
+      throw userError("members.primaryOwner");
     }
     if (m.role === "owner" && !actorIsOwner) {
-      throw new Error("Only an owner can change another owner's permissions.");
+      throw userError("members.ownerChangesOwner");
     }
     if (assignment.rank === "owner" && !actorIsOwner) {
-      throw new Error("Only an owner can grant the owner role.");
+      throw userError("members.ownerGrantsOwner");
     }
     await assertAdminCoverage(tx, teamId, input.userId, caps);
     await tx

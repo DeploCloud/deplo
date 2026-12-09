@@ -13,6 +13,7 @@ import { assertUser } from "../../auth/current-user";
 import { requireOwnOrSession } from "./acting-token";
 import { teamsReachedByTokens, tokenReach } from "./reach";
 import { trail } from "./activity-trail";
+import { userError } from "../../i18n/user-error";
 
 export async function revokeToken(id: string): Promise<void> {
   const { id: userId } = await assertUser();
@@ -25,7 +26,7 @@ export async function revokeToken(id: string): Promise<void> {
       .where(and(eq(apiTokens.id, id), eq(apiTokens.userId, userId)))
       .limit(1)
   )[0];
-  if (!row) throw new Error("Token not found");
+  if (!row) throw userError("tokens.notFound");
   const reach = row.scoped
     ? ((await teamsReachedByTokens([id])).get(id) ?? []).map((t) => t.id)
     : (await tokenReach(userId)).map((t) => t.id);
@@ -39,7 +40,7 @@ export async function revokeToken(id: string): Promise<void> {
       userId: apiTokens.userId,
       oauthClientId: apiTokens.oauthClientId,
     });
-  if (gone.length === 0) throw new Error("Token not found");
+  if (gone.length === 0) throw userError("tokens.notFound");
   await forgetOauthGrant(gone[0].userId, gone[0].oauthClientId);
 
   const mcp = gone[0].oauthClientId != null;

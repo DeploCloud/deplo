@@ -17,6 +17,7 @@ import {
 import { appCapabilitiesForTeam, nodeCapabilitiesFor } from "../node-access";
 import { memberScopeFor } from "../node-scope";
 import { type Db } from "./role-guards";
+import { userError } from "../../i18n/user-error";
 
 export type ResolvedScope = {
   projectIds: string[];
@@ -97,10 +98,7 @@ export async function resolveRoleScope(
 ): Promise<ResolvedScope | null> {
   const actorScope = await memberScopeFor(actingUserId, teamId);
   if (input === null) {
-    if (actorScope)
-      throw new Error(
-        "Your own role reaches part of this team, so you can't give a role the whole of it.",
-      );
+    if (actorScope) throw userError("members.roles.scopeWhole");
     return null;
   }
   const out: ResolvedScope = {
@@ -121,8 +119,7 @@ export async function resolveRoleScope(
       .where(
         and(inArray(appsTable.id, out.appIds), eq(appsTable.teamId, teamId)),
       );
-    if (rows.length !== out.appIds.length)
-      throw new Error("One of those isn't in this team any more");
+    if (rows.length !== out.appIds.length) throw userError("teams.access.gone");
     const reach = await appCapabilitiesForTeam(
       teamId,
       rows.map((a) => ({
@@ -134,7 +131,7 @@ export async function resolveRoleScope(
     );
     for (const id of out.appIds)
       if ((reach.get(id) ?? []).length === 0)
-        throw new Error("One of those isn't in this team any more");
+        throw userError("teams.access.gone");
   }
   for (const [kind, ids] of [
     ["project", out.projectIds],
@@ -145,8 +142,7 @@ export async function resolveRoleScope(
         kind,
         id,
       });
-      if (mine.length === 0)
-        throw new Error("One of those isn't in this team any more");
+      if (mine.length === 0) throw userError("teams.access.gone");
     }
   }
   if (out.environmentIds.length > 0) {
@@ -163,16 +159,14 @@ export async function resolveRoleScope(
       )
       .where(inArray(environmentsTable.id, out.environmentIds));
     if (envs.length !== out.environmentIds.length)
-      throw new Error("One of those isn't in this team any more");
+      throw userError("teams.access.gone");
     for (const e of envs) {
-      if (e.teamId !== teamId)
-        throw new Error("One of those isn't in this team any more");
+      if (e.teamId !== teamId) throw userError("teams.access.gone");
       const mine = await nodeCapabilitiesFor(actingUserId, teamId, {
         kind: "project",
         id: e.projectId,
       });
-      if (mine.length === 0)
-        throw new Error("One of those isn't in this team any more");
+      if (mine.length === 0) throw userError("teams.access.gone");
     }
   }
   return out;

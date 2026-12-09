@@ -5,6 +5,7 @@ import { assertSafeOutboundUrl } from "../outbound-url";
 import { sendEmail, type EmailConfig } from "./email";
 import { sendWebPushTo } from "./web-push";
 import type { AlertKey } from "../types/notification";
+import { userError } from "../i18n/user-error";
 
 export type AlertChannel =
   | { kind: "discord"; webhookUrl: string }
@@ -65,7 +66,7 @@ export async function sendToChannel(
           signal,
         },
       );
-      if (!res.ok) throw new Error(await telegramError(res));
+      if (!res.ok) throw await telegramError(res);
       return;
     }
 
@@ -195,13 +196,19 @@ async function postJson(
     signal,
   });
   if (!res.ok)
-    throw new Error(`${label.replace(/ URL$/, "")} returned ${res.status}`);
+    throw userError("integrations.notifications.returned", {
+      service: label.replace(/ URL$/, ""),
+      status: String(res.status),
+    });
 }
 
-async function telegramError(res: Response): Promise<string> {
+async function telegramError(res: Response): Promise<Error> {
   try {
     const body = (await res.json()) as { description?: string };
-    if (body.description) return body.description;
+    if (body.description) return new Error(body.description);
   } catch {}
-  return `Telegram returned ${res.status}`;
+  return userError("integrations.notifications.returned", {
+    service: "Telegram",
+    status: String(res.status),
+  });
 }

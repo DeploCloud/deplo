@@ -1,0 +1,77 @@
+{
+  "notifications": {
+    "notFound": "Canal introuvable",
+    "unknownKind": "Type de canal inconnu",
+    "unknownKindNamed": "Type de canal inconnu {kind}",
+    "secretAgain": "L'adresse a changé, saisissez donc à nouveau le jeton ou le mot de passe de ce canal",
+    "tooMany": "Une équipe peut avoir {max} canaux. Supprimez-en un pour en ajouter un autre.",
+    "testLimited": "Trop d'alertes de test. Attendez une minute et réessayez.",
+    "returned": "{service} a répondu {status}",
+    "smtpRefused": "Le serveur SMTP l'a refusé",
+    "missing": {
+      "discord": "Ajoutez d'abord une URL de webhook Discord",
+      "slack": "Ajoutez d'abord une URL de webhook Slack",
+      "webhook": "Ajoutez d'abord une URL de webhook",
+      "msteams": "Ajoutez d'abord une URL de webhook Microsoft Teams",
+      "telegram": "Ajoutez d'abord un jeton de bot Telegram et un id de chat",
+      "email": "Ajoutez d'abord une adresse e-mail",
+      "resend": "Ajoutez d'abord une clé d'API Resend",
+      "smtp": "Ajoutez d'abord un hôte SMTP"
+    }
+  },
+  "push": {
+    "badSubscription": "Le navigateur n'a pas renvoyé d'abonnement utilisable",
+    "tooManyDevices": "Vous pouvez enregistrer {max} navigateurs pour les notifications push.",
+    "notRegistered": "Ce navigateur n'est pas encore enregistré pour les notifications push",
+    "notSetUp": "Les notifications push du navigateur ne sont pas configurées sur cette instance",
+    "rejected": "Le service push l'a refusée ({status})",
+    "unreachable": "Le service push est injoignable"
+  },
+  "git": {
+    "notFound": "Connexion Git introuvable",
+    "addressRequired": "Saisissez l'adresse de votre serveur git",
+    "addressInvalid": "« {address} » n'est pas une adresse valide",
+    "tokenInAddress": "Mettez le jeton dans le champ du jeton, pas dans l'adresse",
+    "tokenRequired": "Saisissez un jeton d'accès",
+    "usernameRequired": "Saisissez le nom d'utilisateur auquel appartient le jeton",
+    "tokenRejected": "{provider} a refusé le jeton enregistré : {error}",
+    "tokenInRepoAddress": "Mettez le jeton dans une connexion Git, pas dans l'adresse",
+    "repoAddressInvalid": "L'adresse du dépôt doit être une URL valide",
+    "repoAddressScheme": "L'adresse du dépôt doit être une URL http(s) ou ssh",
+    "repoInvalid": "Dépôt invalide",
+    "repoTaken": "{owner} a déjà un dépôt nommé {name}. Choisissez un autre nom.",
+    "redirect": "{provider} a répondu par une redirection ({status}). {brand} ne suit pas les redirections ici. Pointez cette connexion vers l'adresse qui répond directement.",
+    "redirectTo": "{provider} a répondu par une redirection ({status}) vers {to}. {brand} ne suit pas les redirections ici. Pointez cette connexion vers l'adresse qui répond directement.",
+    "requestFailed": "La requête vers {provider} a échoué ({status})",
+    "requestFailedDetail": "La requête vers {provider} a échoué ({status}) : {detail}"
+  },
+  "github": {
+    "signIn": "La connexion à GitHub a échoué",
+    "signInStatus": "La connexion à GitHub a échoué ({status})",
+    "manifestFailed": "L'échange du manifest avec GitHub a échoué ({status})",
+    "privateKeyMissing": "La clé privée de la GitHub App n'est pas disponible",
+    "installationNotFound": "Installation GitHub introuvable",
+    "accessMissing": "La GitHub App sur {account} n'a pas encore reçu cet accès.",
+    "tokenFailed": "Impossible de créer le jeton d'installation GitHub ({status})",
+    "repoListFailed": "La liste des dépôts GitHub a échoué ({status})",
+    "branchListFailed": "La liste des branches GitHub a échoué ({status})",
+    "repoCheckFailed": "La vérification du dépôt GitHub a échoué ({status})",
+    "pullListFailed": "La liste des pull requests GitHub a échoué ({status})",
+    "refused": "GitHub a refusé ({status})",
+    "refusedDetail": "GitHub a refusé ({status}) : {detail}",
+    "repoTaken": "{owner} a déjà un dépôt nommé {name}, ou GitHub a refusé ce nom. Choisissez un autre nom.",
+    "publicUrlMissing": "Définissez DEPLO_PUBLIC_URL sur une URL publique, joignable de l'extérieur (pas localhost), pour que GitHub puisse atteindre cette instance avant la connexion."
+  },
+  "clone": {
+    "unreachable": "{brand} n'a pas pu joindre {host}.",
+    "notPublic": "{repo} n'est pas un dépôt {provider} public, ou il n'existe pas.",
+    "githubLimited": "GitHub limite en ce moment la fréquence des requêtes de {brand}. Réessayez dans quelques minutes.",
+    "tooLargeFiles": "Ce dépôt est trop volumineux pour être copié ({max} Mio de fichiers au maximum).",
+    "tooManyFiles": "Ce dépôt contient trop de fichiers pour être copié ({max} au maximum).",
+    "downloadFailed": "{brand} n'a pas pu télécharger le code depuis {host}.",
+    "refMissing": "{repo} n'a ni branche ni tag nommé {ref}.",
+    "downloadStatus": "{host} a répondu {status} quand {brand} a téléchargé le code.",
+    "tooLargeDownload": "Ce dépôt est trop volumineux pour être copié ({max} Mio de téléchargement au maximum).",
+    "empty": "{repo} n'a aucun fichier sur {ref}."
+  }
+}

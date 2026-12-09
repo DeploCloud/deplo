@@ -1,4 +1,5 @@
 import { normalizeBuildMethod } from "@/lib/frameworks";
+import { userError } from "../../i18n/user-error";
 
 const SETTING_KEYS = [
   "dockerfilePath",
@@ -28,8 +29,6 @@ function methodInput(raw: unknown): Record<string, unknown> {
     return { methodAuto: true };
   const method = normalizeBuildMethod(typeof raw === "string" ? raw : null);
   if (!method)
-    throw new Error(
-      `Unknown build method "${String(raw)}". Use auto, railpack, dockerfile or compose.`,
-    );
+    throw userError("api.buildMethodUnknown", { method: String(raw) });
   return { buildMethod: method, methodAuto: false };
 }

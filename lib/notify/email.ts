@@ -1,6 +1,7 @@
 import "server-only";
 
 import { assertSafeOutboundHost } from "../outbound-url";
+import { userError } from "../i18n/user-error";
 
 const SMTP_TIMEOUT_MS = 10_000;
 
@@ -45,7 +46,7 @@ export async function sendEmail(
       }),
       signal,
     });
-    if (!res.ok) throw new Error(await resendError(res));
+    if (!res.ok) throw await resendError(res);
     return;
   }
 
@@ -68,16 +69,19 @@ export async function sendEmail(
       text: msg.text,
     });
   } catch (e) {
-    throw new Error(
-      e instanceof Error ? e.message : "The SMTP server refused it",
-    );
+    throw e instanceof Error
+      ? new Error(e.message)
+      : userError("integrations.notifications.smtpRefused");
   }
 }
 
-async function resendError(res: Response): Promise<string> {
+async function resendError(res: Response): Promise<Error> {
   try {
     const body = (await res.json()) as { message?: string; name?: string };
-    if (body.message) return body.message;
+    if (body.message) return new Error(body.message);
   } catch {}
-  return `Resend returned ${res.status}`;
+  return userError("integrations.notifications.returned", {
+    service: "Resend",
+    status: String(res.status),
+  });
 }

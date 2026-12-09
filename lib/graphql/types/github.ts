@@ -15,6 +15,7 @@ import {
   manifestCreateUrl,
   signConnectState,
 } from "@/lib/github/manifest";
+import { userError } from "../../i18n/user-error";
 
 interface GithubConnectStart {
   actionUrl: string;
@@ -99,9 +100,7 @@ builder.mutationFields((t) => ({
       const { userId } = await requireCapability("manage_git");
       const base = resolveManifestBaseUrl();
       if (base === PUBLIC_URL_PLACEHOLDER) {
-        throw new Error(
-          "Set DEPLO_PUBLIC_URL to a public, externally-reachable URL (not localhost) so GitHub can reach this instance before connecting.",
-        );
+        throw userError("integrations.github.publicUrlMissing");
       }
       return {
         actionUrl: manifestCreateUrl(org ?? undefined),

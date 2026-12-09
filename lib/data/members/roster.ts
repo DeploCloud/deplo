@@ -32,6 +32,7 @@ import { ensureTeamRoles } from "../roles/builtin-roles";
 import { effectiveRoleCapabilities } from "../roles/member-capabilities";
 import { loadRoleScopes } from "../roles/scope";
 import type { Capability, Role } from "../../types/identity";
+import { userError } from "../../i18n/user-error";
 
 export interface MemberDTO {
   userId: string;
@@ -86,7 +87,7 @@ export async function memberOfAnyTeam(
 ): Promise<MemberDTO> {
   await requireInstanceAdmin();
   const member = (await membersOf(teamId)).find((m) => m.userId === userId);
-  if (!member) throw new Error("Not a member of that team");
+  if (!member) throw userError("members.notInThatTeam");
   return member;
 }
 

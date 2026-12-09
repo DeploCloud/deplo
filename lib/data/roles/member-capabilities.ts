@@ -8,25 +8,26 @@ import {
   membershipCapabilities as membershipCapabilitiesTable,
 } from "../../db/schema/control-plane/access-control";
 import {
-  CAPABILITY_META,
   PROJECT_SCOPED_CAPABILITIES,
   boundedBy,
   expandLegacyCapabilities,
   NODE_GRANTABLE_CAPABILITIES,
 } from "../../membership-shared";
 import { withView } from "../folder-access";
+import { permissionName } from "../../membership";
 import {
   ALL_CAPABILITIES,
   type Capability,
   type Membership,
 } from "../../types/identity";
 import { type Db } from "./role-guards";
+import { userError } from "../../i18n/user-error";
 
 // Strip these from everyone and the team locks itself out of member and team administration irrecoverably.
-const CRITICAL: { cap: Capability; label: string }[] = [
-  { cap: "manage_members", label: "manage members" },
-  { cap: "manage_roles", label: "manage roles" },
-  { cap: "manage_team", label: "manage the team" },
+const CRITICAL: Capability[] = [
+  "manage_members",
+  "manage_roles",
+  "manage_team",
 ];
 
 export function effectiveRoleCapabilities(
@@ -76,7 +77,7 @@ export async function assertTeamAdminCoverage(
   tx: DbTx,
   teamId: string,
 ): Promise<void> {
-  for (const { cap, label } of CRITICAL) {
+  for (const cap of CRITICAL) {
     const holders = await tx
       .select({ userId: membershipsTable.userId })
       .from(membershipsTable)
@@ -91,10 +92,7 @@ export async function assertTeamAdminCoverage(
         ),
       )
       .limit(1);
-    if (holders.length === 0)
-      throw new Error(
-        `The team must keep at least one member who can ${label}`,
-      );
+    if (holders.length === 0) throw userError("members.keepAdmin", { cap });
   }
 }
 
@@ -172,10 +170,10 @@ export function withinActor(
   const wanted = sanitizeCapabilities(caps);
   const beyond = wanted.filter((c) => !actor.capabilities.includes(c));
   if (beyond.length > 0)
-    throw new Error(
-      `You can only give a ${subject} permissions you hold yourself: ${beyond
-        .map((c) => CAPABILITY_META[c].label.toLowerCase())
-        .join(", ")}`,
-    );
+    throw userError("members.roles.beyondYours", {
+      subject,
+      permissions: (locale) =>
+        beyond.map((c) => permissionName(c)(locale)).join(", "),
+    });
   return withView(wanted);
 }

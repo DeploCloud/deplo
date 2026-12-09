@@ -22,6 +22,7 @@ import { cleanCapabilities } from "../../membership-shared";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
 import { actorName } from "./activity-actor";
 import type { Capability, RegistrationLink, Role } from "../../types/identity";
+import { userError } from "../../i18n/user-error";
 
 const REGISTRATION_TTL_HOURS = 24;
 
@@ -83,17 +84,15 @@ export async function mintRegistrationLink(input: {
     for (const a of input.teamAssignments ?? []) byTeam.set(a.teamId, a);
     const assignments = [...byTeam.values()];
     if (assignments.length === 0)
-      throw new Error("Select at least one team for the new user");
+      throw userError("members.registration.teamRequired");
     if (assignments.length > MAX_REGISTRATION_TEAMS)
-      throw new Error("Too many teams selected");
+      throw userError("members.registration.tooManyTeams");
     for (const a of assignments) {
       if (a.role !== "member" && a.role !== "viewer")
-        throw new Error(
-          "A new user can only join a team as a member or viewer",
-        );
+        throw userError("members.registration.roleLimited");
     }
     const me = await getCurrentUser();
-    if (!me) throw new Error("Not authenticated");
+    if (!me) throw userError("api.notAuthenticated");
     const myTeamRows = await getDb()
       .select({ teamId: membershipsTable.teamId })
       .from(membershipsTable)
@@ -101,7 +100,7 @@ export async function mintRegistrationLink(input: {
     const myTeamIds = new Set(myTeamRows.map((r) => r.teamId));
     for (const a of assignments) {
       if (!myTeamIds.has(a.teamId))
-        throw new Error("You can only add new users to teams you belong to");
+        throw userError("members.registration.ownTeamsOnly");
     }
     const ids = assignments.map((a) => a.teamId);
     const found = await getDb()
@@ -110,7 +109,7 @@ export async function mintRegistrationLink(input: {
       .where(inArray(teamsTable.id, ids));
     const foundSet = new Set(found.map((r) => r.id));
     if (foundSet.size !== ids.length)
-      throw new Error("One or more selected teams no longer exist");
+      throw userError("members.registration.teamsGone");
 
     await getDb().transaction(async (tx) => {
       await tx
@@ -147,9 +146,9 @@ export async function addTeamToRegistrationLink(
 ): Promise<boolean> {
   await requireInstanceAdmin();
   if (role !== "member" && role !== "viewer")
-    throw new Error("A new user can only join a team as a member or viewer");
+    throw userError("members.registration.roleLimited");
   const me = await getCurrentUser();
-  if (!me) throw new Error("Not authenticated");
+  if (!me) throw userError("api.notAuthenticated");
   const mine = await getDb()
     .select({ teamId: membershipsTable.teamId })
     .from(membershipsTable)
@@ -159,8 +158,7 @@ export async function addTeamToRegistrationLink(
         eq(membershipsTable.teamId, teamId),
       ),
     );
-  if (mine.length === 0)
-    throw new Error("You can only add new users to teams you belong to");
+  if (mine.length === 0) throw userError("members.registration.ownTeamsOnly");
   const [link] = await getDb()
     .select({ id: registrationLinksTable.id })
     .from(registrationLinksTable)
@@ -259,24 +257,19 @@ export async function revealRegistrationLink(id: string): Promise<string> {
     .from(registrationLinksTable)
     .where(eq(registrationLinksTable.id, id))
     .limit(1);
-  if (!row) throw new Error("Link not found");
+  if (!row) throw userError("members.registration.notFound");
   if (row.status === "used")
-    throw new Error(
-      `This link was already used${row.usedByUsername ? ` by @${row.usedByUsername}` : ""} - registration links work once. Mint a new one.`,
-    );
-  if (row.status !== "pending")
-    throw new Error("This link was revoked. Mint a new one.");
+    throw row.usedByUsername
+      ? userError("members.registration.usedBy", {
+          username: row.usedByUsername,
+        })
+      : userError("members.registration.used");
+  if (row.status !== "pending") throw userError("members.registration.revoked");
   if (Date.parse(row.expiresAt) <= Date.now())
-    throw new Error("This link has expired. Mint a new one.");
-  if (!row.tokenEnc)
-    throw new Error(
-      "This link was created before links could be shown again. Revoke it and mint a new one.",
-    );
+    throw userError("members.registration.expired");
+  if (!row.tokenEnc) throw userError("members.registration.tooOld");
   const rawToken = decryptSecret(row.tokenEnc);
-  if (rawToken === "")
-    throw new Error(
-      "This link could not be decrypted. Revoke it and mint a new one.",
-    );
+  if (rawToken === "") throw userError("members.registration.undecryptable");
   return `${await instancePublicBaseUrl()}/register/${rawToken}`;
 }
 
@@ -298,7 +291,7 @@ export async function revokeRegistrationLink(id: string): Promise<void> {
       .from(registrationLinksTable)
       .where(eq(registrationLinksTable.id, id))
       .limit(1);
-    if (exists.length === 0) throw new Error("Link not found");
+    if (exists.length === 0) throw userError("members.registration.notFound");
   }
 }
 

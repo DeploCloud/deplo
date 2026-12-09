@@ -43,6 +43,7 @@ import {
   currentIdentity,
   requirePersonalSession,
 } from "../auth/request-context";
+import { UserError, userError } from "../i18n/user-error";
 
 type ChannelRow = InferSelectModel<typeof notificationChannels>;
 
@@ -161,7 +162,8 @@ const port = (v: unknown): number => {
 export function parseChannelInput(raw: unknown): NotificationChannelInput {
   const i = (raw ?? {}) as Partial<NotificationChannelInput>;
   const kind = str(i.kind) as NotificationChannel;
-  if (!ALL_CHANNELS.includes(kind)) throw new Error("Unknown channel type");
+  if (!ALL_CHANNELS.includes(kind))
+    throw userError("integrations.notifications.unknownKind");
   const wanted = new Set(
     Array.isArray(i.alerts) ? (i.alerts as unknown[]) : [],
   );
@@ -198,7 +200,7 @@ export async function saveNotificationChannel(
   const teamId = (await requireCapability("manage_notifications")).teamId;
   const next = parseChannelInput(raw);
   const prev = id ? await channelRow(teamId, id) : null;
-  if (id && !prev) throw new Error("Channel not found");
+  if (id && !prev) throw userError("integrations.notifications.notFound");
   // A token read the URL masked; sending the mask back unchanged keeps the stored one.
   if (prev?.url && next.url === maskUrl(prev.url)) next.url = prev.url;
 
@@ -215,9 +217,7 @@ export async function saveNotificationChannel(
     !next.secrets?.secret &&
     (next.url !== prev.url || next.smtpHost !== prev.smtpHost)
   )
-    throw new Error(
-      "The address changed, so enter this channel's token or password again",
-    );
+    throw userError("integrations.notifications.secretAgain");
   const keep = (fresh: string | undefined, stored: string | undefined) =>
     fresh ? encryptSecret(fresh) : (stored ?? "");
 
@@ -267,9 +267,9 @@ async function assertRoomForOneMore(teamId: string): Promise<void> {
     .from(notificationChannels)
     .where(eq(notificationChannels.teamId, teamId));
   if (Number(row?.n ?? 0) >= MAX_CHANNELS_PER_TEAM)
-    throw new Error(
-      `A team can have ${MAX_CHANNELS_PER_TEAM} channels. Remove one to add another.`,
-    );
+    throw userError("integrations.notifications.tooMany", {
+      max: MAX_CHANNELS_PER_TEAM,
+    });
 }
 
 export async function deleteNotificationChannel(id: string): Promise<void> {
@@ -283,28 +283,31 @@ export async function deleteNotificationChannel(id: string): Promise<void> {
       ),
     )
     .returning({ id: notificationChannels.id });
-  if (gone.length === 0) throw new Error("Channel not found");
+  if (gone.length === 0) throw userError("integrations.notifications.notFound");
 }
 
-function channelFor(row: ChannelRow, userId?: string): AlertChannel | string {
+function channelFor(
+  row: ChannelRow,
+  userId?: string,
+): AlertChannel | UserError {
   const kind = row.kind as NotificationChannel;
   switch (kind) {
     case "discord":
       return row.url
         ? { kind: "discord", webhookUrl: row.url }
-        : "Add a Discord webhook URL first";
+        : userError("integrations.notifications.missing.discord");
     case "slack":
       return row.url
         ? { kind: "slack", webhookUrl: row.url }
-        : "Add a Slack webhook URL first";
+        : userError("integrations.notifications.missing.slack");
     case "webhook":
       return row.url
         ? { kind: "webhook", url: row.url }
-        : "Add a webhook URL first";
+        : userError("integrations.notifications.missing.webhook");
     case "msteams":
       return row.url
         ? { kind: "msteams", webhookUrl: row.url }
-        : "Add a Microsoft Teams webhook URL first";
+        : userError("integrations.notifications.missing.msteams");
     case "telegram":
       return row.target && row.secretEnc
         ? {
@@ -312,23 +315,26 @@ function channelFor(row: ChannelRow, userId?: string): AlertChannel | string {
             botToken: decryptSecret(row.secretEnc),
             chatId: row.target,
           }
-        : "Add a Telegram bot token and chat id first";
+        : userError("integrations.notifications.missing.telegram");
     case "email":
       return emailChannelFor(row);
     case "push":
       return { kind: "push", teamId: row.teamId, userId };
     default: {
       const unreachable: never = kind;
-      return `Unknown channel type ${String(unreachable)}`;
+      return userError("integrations.notifications.unknownKindNamed", {
+        kind: String(unreachable),
+      });
     }
   }
 }
 
-function emailChannelFor(row: ChannelRow): AlertChannel | string {
-  if (!row.target) return "Add an email address first";
+function emailChannelFor(row: ChannelRow): AlertChannel | UserError {
+  if (!row.target) return userError("integrations.notifications.missing.email");
   const from = row.emailFrom || row.target;
   if (row.emailProvider === "resend") {
-    if (!row.secret2Enc) return "Add a Resend API key first";
+    if (!row.secret2Enc)
+      return userError("integrations.notifications.missing.resend");
     return {
       kind: "email",
       to: row.target,
@@ -339,7 +345,8 @@ function emailChannelFor(row: ChannelRow): AlertChannel | string {
       },
     };
   }
-  if (!row.smtpHost) return "Add an SMTP host first";
+  if (!row.smtpHost)
+    return userError("integrations.notifications.missing.smtp");
   return {
     kind: "email",
     to: row.target,
@@ -391,7 +398,7 @@ export async function channelsForAlert(
   return rows
     .filter((r) => decided.get(r.id) ?? fallback)
     .map((r) => channelFor(r))
-    .filter((c): c is AlertChannel => typeof c !== "string");
+    .filter((c): c is AlertChannel => !(c instanceof UserError));
 }
 
 export async function sendTestNotification(channelId: string): Promise<void> {
@@ -400,11 +407,11 @@ export async function sendTestNotification(channelId: string): Promise<void> {
     !(await rateLimit(`notify-test:${userId}`, { limit: 10, windowMs: 60_000 }))
       .ok
   )
-    throw new Error("Too many test alerts. Wait a minute and try again.");
+    throw userError("integrations.notifications.testLimited");
   const row = await channelRow(teamId, channelId);
-  if (!row) throw new Error("Channel not found");
+  if (!row) throw userError("integrations.notifications.notFound");
   const target = channelFor(row, userId);
-  if (typeof target === "string") throw new Error(target);
+  if (target instanceof UserError) throw target;
   try {
     await sendToChannel(
       target,
@@ -418,7 +425,7 @@ export async function sendTestNotification(channelId: string): Promise<void> {
       AbortSignal.timeout(CHANNEL_TIMEOUT_MS),
     );
   } catch (e) {
-    throw new Error(deliveryReason(e));
+    throw e instanceof UserError ? e : new Error(deliveryReason(e));
   }
 }
 
@@ -462,7 +469,7 @@ export async function subscribeWebPush(
   const user = await assertUser();
   const teamId = await requireActiveTeamId();
   if (!sub.endpoint || !sub.p256dh || !sub.auth)
-    throw new Error("The browser did not return a usable subscription");
+    throw userError("integrations.push.badSubscription");
   await assertSafeOutboundUrl(sub.endpoint, "Push endpoint");
   await assertRoomForOneMoreDevice(teamId, user.id, sub.endpoint);
   await savePushSubscription(teamId, user.id, sub);
@@ -486,9 +493,9 @@ async function assertRoomForOneMoreDevice(
       ),
     );
   if (Number(row?.n ?? 0) >= MAX_DEVICES_PER_USER)
-    throw new Error(
-      `You can register ${MAX_DEVICES_PER_USER} browsers for push notifications.`,
-    );
+    throw userError("integrations.push.tooManyDevices", {
+      max: MAX_DEVICES_PER_USER,
+    });
 }
 
 export async function unsubscribeWebPush(endpoint: string): Promise<void> {

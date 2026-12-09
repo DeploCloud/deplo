@@ -30,6 +30,7 @@ import {
   withinActor,
 } from "./member-capabilities";
 import { writeRoleScope } from "./scope";
+import { userError } from "../../i18n/user-error";
 
 export async function ensureTeamRoles(
   db: Db,
@@ -53,7 +54,7 @@ export async function ensureTeamRoles(
       .from(teamsTable)
       .where(eq(teamsTable.id, teamId))
       .limit(1);
-    if (!team) throw new Error("Team not found");
+    if (!team) throw userError("teams.notFound");
   }
 
   for (const key of BUILTIN_ROLE_KEYS) {
@@ -154,17 +155,12 @@ export async function resetRole(id: string): Promise<void> {
   const { teamId, userId, membership } =
     await requireCapability("manage_roles");
   if (await memberScopeFor(userId, teamId))
-    throw new Error(
-      "Your own role reaches part of this team, so you can't reset a role to full access.",
-    );
+    throw userError("members.roles.scopeReset");
   let name = "";
   await getDb().transaction(async (tx) => {
     const role = await roleInTeam(tx, teamId, id);
     const key = role.builtinKey as Role | null;
-    if (!key)
-      throw new Error(
-        "Only a default role can be reset - a custom role has no default to go back to.",
-      );
+    if (!key) throw userError("members.roles.customReset");
     const defaults = ROLE_DEFAULTS[key];
     name = defaults.name;
     const capabilities = withinActor(capabilitiesForRole(key), membership);

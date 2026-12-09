@@ -20,6 +20,7 @@ import { instanceOwnerUserId } from "../instance-owner";
 import { requireInstanceAdmin } from "../../membership";
 import { recordForEveryTeamOf } from "./activity-actor";
 import type { Role } from "../../types/identity";
+import { userError } from "../../i18n/user-error";
 
 export interface GlobalUserDTO {
   userId: string;
@@ -139,7 +140,7 @@ export async function getUserDetail(userId: string): Promise<UserDetailDTO> {
     .where(eq(usersTable.id, userId))
     .limit(1);
   const u = urows[0];
-  if (!u) throw new Error("User not found");
+  if (!u) throw userError("account.userNotFound");
   const passkeyRows = await db
     .select({ id: passkeyTable.id })
     .from(passkeyTable)
@@ -189,9 +190,7 @@ async function assertOwnerRowEditable(
     userId === ownerUserId &&
     actingUserId !== ownerUserId
   )
-    throw new Error(
-      "Only the instance owner can edit the instance owner's account",
-    );
+    throw userError("members.users.ownerOnly");
 }
 
 export async function updateUserAdmin(input: {
@@ -206,9 +205,7 @@ export async function updateUserAdmin(input: {
   const { userId: actingUserId } = await requireInstanceAdmin();
   const newPassword = input.newPassword?.trim() ? input.newPassword : null;
   if (newPassword && input.userId === actingUserId)
-    throw new Error(
-      "Change your own password from Settings → Security, where the current one is asked for.",
-    );
+    throw userError("members.users.ownPassword");
   if (newPassword) {
     assertPasswordPolicy(newPassword);
     await assertPasswordNotPwned(newPassword);
@@ -223,7 +220,7 @@ export async function updateUserAdmin(input: {
         .for("update")
         .limit(1)
     )[0];
-    if (!target) throw new Error("User not found");
+    if (!target) throw userError("account.userNotFound");
 
     // Read under the same transaction as the writes it vetoes, so a concurrent transferInstanceOwner cannot slip between.
     const ownerUserId = await instanceOwnerUserId(tx);
@@ -233,17 +230,13 @@ export async function updateUserAdmin(input: {
       input.userId === ownerUserId &&
       actingUserId !== ownerUserId
     )
-      throw new Error(
-        "Only the instance owner can edit the instance owner's account",
-      );
+      throw userError("members.users.ownerOnly");
 
     if (input.userId === ownerUserId && !input.isInstanceAdmin)
-      throw new Error(
-        "The instance owner is always an instance admin. Transfer ownership first.",
-      );
+      throw userError("members.users.ownerIsAdmin");
 
     if (input.userId === actingUserId && input.suspended)
-      throw new Error("You can't suspend your own account");
+      throw userError("members.users.suspendSelf");
 
     const candidates = await tx
       .select({
@@ -269,7 +262,7 @@ export async function updateUserAdmin(input: {
       return isAdmin && !isSuspended;
     });
     if (activeAdminsAfter.length === 0)
-      throw new Error("The instance must keep at least one active admin");
+      throw userError("members.users.lastAdmin");
 
     await tx
       .update(usersTable)
@@ -308,10 +301,7 @@ export async function resetUserTwoFactor(userId: string): Promise<void> {
   // ponytail: an instance whose ONLY admin loses both their phone and all ten
   // recovery codes has no way back short of the database. Recovery codes are
   // downloadable at enrolment, so a break-glass waits until someone gets stuck.
-  if (userId === actingUserId)
-    throw new Error(
-      "You can't reset your own two-factor here. Turn it off from Settings → Security, which asks for a code.",
-    );
+  if (userId === actingUserId) throw userError("members.users.ownTwoFactor");
   await assertOwnerRowEditable(userId, actingUserId);
   const target = (
     await getDb()
@@ -323,9 +313,8 @@ export async function resetUserTwoFactor(userId: string): Promise<void> {
       .where(eq(usersTable.id, userId))
       .limit(1)
   )[0];
-  if (!target) throw new Error("User not found");
-  if (!target.enabled)
-    throw new Error("That account does not have two-factor authentication on");
+  if (!target) throw userError("account.userNotFound");
+  if (!target.enabled) throw userError("members.users.noTwoFactor");
 
   await getDb().transaction(async (tx) => {
     await tx
@@ -344,10 +333,7 @@ export async function resetUserTwoFactor(userId: string): Promise<void> {
 
 export async function resetUserPasskeys(userId: string): Promise<void> {
   const { userId: actingUserId } = await requireInstanceAdmin();
-  if (userId === actingUserId)
-    throw new Error(
-      "You can't remove your own passkeys here. Do it from Settings → Security, which asks for your password.",
-    );
+  if (userId === actingUserId) throw userError("members.users.ownPasskeys");
   await assertOwnerRowEditable(userId, actingUserId);
   const target = (
     await getDb()
@@ -356,13 +342,13 @@ export async function resetUserPasskeys(userId: string): Promise<void> {
       .where(eq(usersTable.id, userId))
       .limit(1)
   )[0];
-  if (!target) throw new Error("User not found");
+  if (!target) throw userError("account.userNotFound");
 
   const removed = await getDb()
     .delete(passkeyTable)
     .where(eq(passkeyTable.userId, userId))
     .returning({ id: passkeyTable.id });
-  if (removed.length === 0) throw new Error("That account has no passkeys");
+  if (removed.length === 0) throw userError("members.users.noPasskeys");
 
   await recordForEveryTeamOf(
     "security",

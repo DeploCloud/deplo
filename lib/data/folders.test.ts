@@ -112,3 +112,17 @@ test("rollUpAppCounts tolerates cycles and dangling parents", async () => {
   assert.equal(totals.get("y"), 1);
   assert.equal(totals.get("z"), 3);
 });
+
+// The client picker still throws normalizeHexColor's English: the keyed refusal must say the same.
+test("cleanHexColor refuses with what normalizeHexColor says", async () => {
+  const { cleanHexColor } = await import("./folders");
+  const { normalizeHexColor } = await import("../utils");
+  assert.equal(cleanHexColor(" #ABC "), "#aabbcc");
+  let english = "";
+  try {
+    normalizeHexColor("nope");
+  } catch (e) {
+    english = (e as Error).message;
+  }
+  assert.throws(() => cleanHexColor("nope"), { message: english });
+});

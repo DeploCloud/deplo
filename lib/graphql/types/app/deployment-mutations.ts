@@ -16,6 +16,7 @@ import { redeploy } from "@/lib/data/deployments/stack-actions";
 import { renderAppStack } from "@/lib/deploy/build/app-stack-view";
 import { acceptDataCopyLoss } from "@/lib/data/data-copy";
 import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
+import { userError } from "../../../i18n/user-error";
 
 builder.mutationFields((t) => ({
   renderComposeStack: t.field({
@@ -27,7 +28,7 @@ builder.mutationFields((t) => ({
     resolve: async (_r, { id: appId }) => {
       // Team-scopes the request before rendering: renderAppStack itself is unscoped.
       const project = await getAppById(appId);
-      if (!project) throw new Error("App not found");
+      if (!project) throw userError("apps.notFound");
       const yaml = await renderAppStack(project.id);
       // Served at the view floor: masks env values and the basic-auth htpasswd Traefik label.
       return yaml === null ? null : redactComposeForDisplay(yaml);

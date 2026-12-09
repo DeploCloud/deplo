@@ -9,6 +9,7 @@ import {
 } from "../../db/schema/control-plane/access-control";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { getCurrentUser } from "../../auth/current-user";
+import { userError } from "../../i18n/user-error";
 
 export type Db = ReturnType<typeof getDb> | DbTx;
 
@@ -17,9 +18,9 @@ const MAX_DESCRIPTION = 160;
 
 export function cleanRoleName(raw: string): string {
   const name = raw.trim().replace(/\s+/g, " ");
-  if (!name) throw new Error("Give the role a name");
+  if (!name) throw userError("members.roles.nameRequired");
   if (name.length > MAX_NAME)
-    throw new Error(`Keep the role name under ${MAX_NAME} characters`);
+    throw userError("members.roles.nameTooLong", { max: MAX_NAME });
   return name;
 }
 
@@ -29,7 +30,9 @@ export function cleanDescription(
   const text = (raw ?? "").trim().replace(/\s+/g, " ");
   if (!text) return null;
   if (text.length > MAX_DESCRIPTION)
-    throw new Error(`Keep the description under ${MAX_DESCRIPTION} characters`);
+    throw userError("members.roles.descriptionTooLong", {
+      max: MAX_DESCRIPTION,
+    });
   return text;
 }
 
@@ -60,7 +63,7 @@ export async function roleInTeam(
     )
     .limit(1);
   const role = rows[0];
-  if (!role) throw new Error("Role not found");
+  if (!role) throw userError("members.roles.notFound");
   return role;
 }
 
@@ -77,7 +80,7 @@ export async function assertNameFree(
   const clash = rows.find(
     (r) => r.id !== exceptRoleId && r.name.toLowerCase() === name.toLowerCase(),
   );
-  if (clash) throw new Error(`This team already has a role called “${name}”`);
+  if (clash) throw userError("members.roles.nameTaken", { name });
 }
 
 export async function actorName(): Promise<string> {
@@ -107,8 +110,5 @@ export async function assertActorCanMandateTwoFactor(
       ),
     )
     .limit(1);
-  if (holds.length > 0)
-    throw new Error(
-      "You hold this role, so turn on two-factor authentication for your own account first.",
-    );
+  if (holds.length > 0) throw userError("members.roles.twoFactorSelfFirst");
 }

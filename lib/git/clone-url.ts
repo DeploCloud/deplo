@@ -4,6 +4,7 @@ import { installationCloneUrl } from "../github/app";
 import { readGitCredential } from "../data/git-connections";
 import { assertSafeOutboundHost, assertSafeOutboundUrl } from "../outbound-url";
 import type { GitRepo } from "../types/build";
+import { userError } from "../i18n/user-error";
 
 export async function assertCloneTargetSafe(
   url: string,
@@ -12,7 +13,7 @@ export async function assertCloneTargetSafe(
   const raw = url.trim();
   if (!raw) return;
   if (/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*:[^/?#]*@/i.test(raw))
-    throw new Error("Put the token in a git connection, not in the address");
+    throw userError("integrations.git.tokenInRepoAddress");
   if (opts.allowPrivate) return;
   // `git@[::1]:o/r.git` is scp syntax too: the address is the whole bracketed part.
   const scp = /^[\w.-]+@(\[[^\]]*\]|[^:/[\]]+):/.exec(raw);
@@ -24,7 +25,7 @@ export async function assertCloneTargetSafe(
   try {
     parsed = new URL(raw);
   } catch {
-    throw new Error("The repository address must be a valid URL");
+    throw userError("integrations.git.repoAddressInvalid");
   }
   if (parsed.protocol === "http:" || parsed.protocol === "https:") {
     await assertSafeOutboundUrl(raw, "The repository address", {
@@ -36,7 +37,7 @@ export async function assertCloneTargetSafe(
     await assertSafeOutboundHost(parsed.hostname, "The repository address");
     return;
   }
-  throw new Error("The repository address must be an http(s) or ssh URL");
+  throw userError("integrations.git.repoAddressScheme");
 }
 
 export async function resolveCloneUrl(repo: GitRepo): Promise<string> {

@@ -1,0 +1,77 @@
+{
+  "notifications": {
+    "notFound": "Channel not found",
+    "unknownKind": "Unknown channel type",
+    "unknownKindNamed": "Unknown channel type {kind}",
+    "secretAgain": "The address changed, so enter this channel's token or password again",
+    "tooMany": "A team can have {max} channels. Remove one to add another.",
+    "testLimited": "Too many test alerts. Wait a minute and try again.",
+    "returned": "{service} returned {status}",
+    "smtpRefused": "The SMTP server refused it",
+    "missing": {
+      "discord": "Add a Discord webhook URL first",
+      "slack": "Add a Slack webhook URL first",
+      "webhook": "Add a webhook URL first",
+      "msteams": "Add a Microsoft Teams webhook URL first",
+      "telegram": "Add a Telegram bot token and chat id first",
+      "email": "Add an email address first",
+      "resend": "Add a Resend API key first",
+      "smtp": "Add an SMTP host first"
+    }
+  },
+  "push": {
+    "badSubscription": "The browser did not return a usable subscription",
+    "tooManyDevices": "You can register {max} browsers for push notifications.",
+    "notRegistered": "This browser is not registered for push notifications yet",
+    "notSetUp": "Browser push is not set up on this instance",
+    "rejected": "The push service rejected it ({status})",
+    "unreachable": "The push service could not be reached"
+  },
+  "git": {
+    "notFound": "Git connection not found",
+    "addressRequired": "Enter the address of your git server",
+    "addressInvalid": "\"{address}\" is not a valid address",
+    "tokenInAddress": "Put the token in the token field, not in the address",
+    "tokenRequired": "Enter an access token",
+    "usernameRequired": "Enter the username the token belongs to",
+    "tokenRejected": "{provider} rejected the stored token: {error}",
+    "tokenInRepoAddress": "Put the token in a git connection, not in the address",
+    "repoAddressInvalid": "The repository address must be a valid URL",
+    "repoAddressScheme": "The repository address must be an http(s) or ssh URL",
+    "repoInvalid": "Invalid repository",
+    "repoTaken": "{owner} already has a repository called {name}. Pick another name.",
+    "redirect": "{provider} answered with a redirect ({status}). {brand} does not follow redirects here. Point this connection at the address that answers directly.",
+    "redirectTo": "{provider} answered with a redirect ({status}) to {to}. {brand} does not follow redirects here. Point this connection at the address that answers directly.",
+    "requestFailed": "{provider} request failed ({status})",
+    "requestFailedDetail": "{provider} request failed ({status}): {detail}"
+  },
+  "github": {
+    "signIn": "GitHub sign-in failed",
+    "signInStatus": "GitHub sign-in failed ({status})",
+    "manifestFailed": "GitHub manifest exchange failed ({status})",
+    "privateKeyMissing": "GitHub App private key is unavailable",
+    "installationNotFound": "GitHub installation not found",
+    "accessMissing": "The GitHub App on {account} hasn't been given this access yet.",
+    "tokenFailed": "Could not mint GitHub installation token ({status})",
+    "repoListFailed": "GitHub repo list failed ({status})",
+    "branchListFailed": "GitHub branch list failed ({status})",
+    "repoCheckFailed": "GitHub repo check failed ({status})",
+    "pullListFailed": "GitHub pull request list failed ({status})",
+    "refused": "GitHub refused ({status})",
+    "refusedDetail": "GitHub refused ({status}): {detail}",
+    "repoTaken": "{owner} already has a repository called {name}, or GitHub refused the name. Pick another name.",
+    "publicUrlMissing": "Set DEPLO_PUBLIC_URL to a public, externally-reachable URL (not localhost) so GitHub can reach this instance before connecting."
+  },
+  "clone": {
+    "unreachable": "{brand} couldn't reach {host}.",
+    "notPublic": "{repo} isn't a public {provider} repository, or it doesn't exist.",
+    "githubLimited": "GitHub is limiting how often {brand} can ask right now. Try again in a few minutes.",
+    "tooLargeFiles": "This repository is too large to copy ({max} MiB of files max).",
+    "tooManyFiles": "This repository has too many files to copy ({max} max).",
+    "downloadFailed": "{brand} couldn't download the code from {host}.",
+    "refMissing": "{repo} has no branch or tag called {ref}.",
+    "downloadStatus": "{host} answered {status} when {brand} downloaded the code.",
+    "tooLargeDownload": "This repository is too large to copy ({max} MiB download max).",
+    "empty": "{repo} has no files on {ref}."
+  }
+}

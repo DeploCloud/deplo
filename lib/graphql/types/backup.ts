@@ -22,6 +22,7 @@ import {
   type BackupDTO,
 } from "@/lib/data/backups/schedules";
 import type { BackupRun } from "@/lib/types/backup";
+import { userError } from "../../i18n/user-error";
 
 const BackupStatusEnum = builder.enumType("BackupStatus", {
   values: ["success", "failed", "running", "canceled", "never"] as const,
@@ -364,12 +365,9 @@ builder.mutationFields((t) => ({
         targetId,
       });
       if (failedDestinations.length > 0) {
-        throw new Error(
-          `Could not delete every backup artifact (failed for ` +
-            `${failedDestinations.length} destination` +
-            `${failedDestinations.length === 1 ? "" : "s"}) - check the ` +
-            `destination is reachable and retry.`,
-        );
+        throw userError("api.backupArtifactsNotDeleted", {
+          count: failedDestinations.length,
+        });
       }
       return deleted;
     },

@@ -28,6 +28,7 @@ import {
   installBucket,
   type GithubPriority,
 } from "./limit";
+import { UserError, userError } from "../i18n/user-error";
 
 const API = "https://api.github.com";
 const UA = "Deplo";
@@ -43,7 +44,7 @@ function b64url(input: Buffer | string): string {
 
 function appJwt(app: GithubApp): string {
   const pem = decryptSecret(app.privateKeyEnc);
-  if (!pem) throw new Error("GitHub App private key is unavailable");
+  if (!pem) throw userError("integrations.github.privateKeyMissing");
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const payload = b64url(
@@ -179,18 +180,20 @@ async function mintToken(
   const cached = tokenCache.get(key);
   if (cached && cached.expiresAt - marginMs > Date.now()) return cached.token;
   const found = await findInstallation(installationId);
-  if (!found) throw new Error("GitHub installation not found");
+  if (!found) throw userError("integrations.github.installationNotFound");
   const res = await asApp(
     found.app,
     `/app/installations/${found.install.installationId}/access_tokens`,
     { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) },
   );
   if (res.status === 422)
-    throw new GithubPermissionError(
-      `The GitHub App on ${found.install.accountLogin} hasn't been given this access yet.`,
-    );
+    throw new GithubPermissionError("integrations.github.accessMissing", {
+      account: found.install.accountLogin,
+    });
   if (!res.ok)
-    throw new Error(`Could not mint GitHub installation token (${res.status})`);
+    throw userError("integrations.github.tokenFailed", {
+      status: String(res.status),
+    });
   const json = (await res.json()) as { token: string; expires_at: string };
   tokenCache.set(key, {
     token: json.token,
@@ -217,7 +220,7 @@ export function scopedInstallationToken(
   );
 }
 
-export class GithubPermissionError extends Error {}
+export class GithubPermissionError extends UserError {}
 
 export async function installationWithApp(
   installationId: string,
@@ -294,7 +297,7 @@ async function assertInstallationInActiveTeam(
       )
       .limit(1)
   )[0];
-  if (!row) throw new Error("GitHub installation not found");
+  if (!row) throw userError("integrations.github.installationNotFound");
 }
 
 export async function listInstallationRepos(
@@ -309,7 +312,10 @@ export async function listInstallationRepos(
       `/installation/repositories?per_page=100&page=${page}`,
       { token, installationId, githubPriority: priority },
     );
-    if (!res.ok) throw new Error(`GitHub repo list failed (${res.status})`);
+    if (!res.ok)
+      throw userError("integrations.github.repoListFailed", {
+        status: String(res.status),
+      });
     const json = (await res.json()) as {
       repositories: {
         full_name: string;
@@ -344,7 +350,8 @@ export async function listRepoBranches(
   fullName: string,
   priority: GithubPriority = "person",
 ): Promise<string[]> {
-  if (!OWNER_REPO_RE.test(fullName)) throw new Error("Invalid repository");
+  if (!OWNER_REPO_RE.test(fullName))
+    throw userError("integrations.git.repoInvalid");
   await assertInstallationInActiveTeam(installationId);
   const token = await getInstallationToken(installationId);
   const res = await githubFetch(`/repos/${fullName}/branches?per_page=100`, {
@@ -352,7 +359,10 @@ export async function listRepoBranches(
     installationId,
     githubPriority: priority,
   });
-  if (!res.ok) throw new Error(`GitHub branch list failed (${res.status})`);
+  if (!res.ok)
+    throw userError("integrations.github.branchListFailed", {
+      status: String(res.status),
+    });
   const json = (await res.json()) as { name: string }[];
   return json.map((b) => b.name);
 }
@@ -379,13 +389,17 @@ export async function checkRepoVisible(
   fullName: string,
   signal?: AbortSignal,
 ): Promise<void> {
-  if (!OWNER_REPO_RE.test(fullName)) throw new Error("Invalid repository");
+  if (!OWNER_REPO_RE.test(fullName))
+    throw userError("integrations.git.repoInvalid");
   // Optional: a used-up budget skips the check, and the clone answers for itself.
   const res = await githubGet(`/repos/${fullName}`, installationId, {
     signal,
     priority: "background",
   });
-  if (!res.ok) throw new Error(`GitHub repo check failed (${res.status})`);
+  if (!res.ok)
+    throw userError("integrations.github.repoCheckFailed", {
+      status: String(res.status),
+    });
 }
 
 export interface RepoTreeBlob {
@@ -618,14 +632,17 @@ export async function listOpenPullRequests(
   installationId: string,
   fullName: string,
 ): Promise<GithubPullRequestSummary[]> {
-  if (!OWNER_REPO_RE.test(fullName)) throw new Error("Invalid repository");
+  if (!OWNER_REPO_RE.test(fullName))
+    throw userError("integrations.git.repoInvalid");
   const token = await getInstallationToken(installationId);
   const res = await githubFetch(
     `/repos/${fullName}/pulls?state=open&per_page=100&sort=updated&direction=desc`,
     { token, installationId },
   );
   if (!res.ok)
-    throw new Error(`GitHub pull request list failed (${res.status})`);
+    throw userError("integrations.github.pullListFailed", {
+      status: String(res.status),
+    });
   const json = (await res.json()) as RawPullRequest[];
   return json.map((p) => toPullRequestSummary(p, fullName));
 }

@@ -41,6 +41,7 @@ import {
   type DeleteUserTeamImpact,
   type DeleteUserResult,
 } from "@/lib/data/user-delete";
+import { userError } from "../../i18n/user-error";
 
 const RegistrationLinkStatusEnum = builder.enumType("RegistrationLinkStatus", {
   values: ["pending", "used", "revoked"] as const,
@@ -429,7 +430,7 @@ builder.mutationFields((t) => ({
           role: input.rank ?? undefined,
           capabilities: (input.capabilities ?? undefined) as never,
         });
-      if (!input.roleId) throw new Error("Choose a role for this member");
+      if (!input.roleId) throw userError("members.roleRequired");
       await addUserToTeam({
         userId: input.userId,
         teamId: input.teamId,
@@ -604,6 +605,6 @@ builder.mutationFields((t) => ({
 async function reloadMember(userId: string): Promise<MemberDTO> {
   const all = await listMembers();
   const found = all.find((m) => m.userId === userId);
-  if (!found) throw new Error("Member not found");
+  if (!found) throw userError("members.notFound");
   return found;
 }

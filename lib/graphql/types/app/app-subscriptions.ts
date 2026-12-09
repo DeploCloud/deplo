@@ -9,6 +9,7 @@ import { pubSub, type TeamChangeKind } from "../../pubsub";
 import { Repeater } from "@graphql-yoga/subscription";
 import { liveKeys, liveStream } from "../../live-stream";
 import { countActiveDeploymentsForTeam } from "@/lib/data/deployments/deployment-queries";
+import { userError } from "../../../i18n/user-error";
 
 builder.subscriptionType({});
 
@@ -86,7 +87,7 @@ export function activeDeploymentsStream(
   userId: string | null,
 ) {
   return liveStream(async function* (track): AsyncGenerator<number> {
-    if (!teamId || !userId) throw new Error("Not signed in");
+    if (!teamId || !userId) throw userError("api.notSignedIn");
     let last = await countActiveDeploymentsForTeam(teamId, userId);
     yield last;
     for await (const changedId of track(
@@ -110,7 +111,7 @@ async function* tagged<T>(source: AsyncIterable<string>, tag: T) {
 // A team change costs no query: only the deploy count is read again, and only when a deploy moved.
 export function shellPulseStream(teamId: string | null, userId: string | null) {
   return liveStream(async function* (track): AsyncGenerator<ShellPulse> {
-    if (!teamId || !userId) throw new Error("Not signed in");
+    if (!teamId || !userId) throw userError("api.notSignedIn");
     let count = await countActiveDeploymentsForTeam(teamId, userId);
     yield { activeDeployments: count, changed: null, changedBy: null };
     const events = Repeater.merge([
@@ -158,9 +159,9 @@ export function appStatusStream(
   userId: string | null,
 ) {
   return liveStream(async function* (track): AsyncGenerator<AppSummary> {
-    if (!teamId || !userId) throw new Error("App not found");
+    if (!teamId || !userId) throw userError("apps.notFound");
     const project = await findAppSummaryBySlugForTeam(slug, teamId, userId);
-    if (!project) throw new Error("App not found");
+    if (!project) throw userError("apps.notFound");
     const appId = project.id;
 
     yield project;
@@ -181,7 +182,7 @@ export function appsStatusStream(
   userId: string | null,
 ) {
   return liveStream(async function* (track): AsyncGenerator<AppSummary> {
-    if (!teamId || !userId) throw new Error("App not found");
+    if (!teamId || !userId) throw userError("apps.notFound");
     const found: string[] = [];
     for (const slug of liveKeys(slugs)) {
       const project = await findAppSummaryBySlugForTeam(slug, teamId, userId);

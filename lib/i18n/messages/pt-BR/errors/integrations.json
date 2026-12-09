@@ -1,0 +1,77 @@
+{
+  "notifications": {
+    "notFound": "Canal não encontrado",
+    "unknownKind": "Tipo de canal desconhecido",
+    "unknownKindNamed": "Tipo de canal desconhecido {kind}",
+    "secretAgain": "O endereço mudou, então digite de novo o token ou a senha deste canal",
+    "tooMany": "Uma equipe pode ter {max} canais. Remova um para adicionar outro.",
+    "testLimited": "Alertas de teste demais. Espere um minuto e tente de novo.",
+    "returned": "{service} respondeu {status}",
+    "smtpRefused": "O servidor SMTP recusou",
+    "missing": {
+      "discord": "Adicione primeiro uma URL de webhook do Discord",
+      "slack": "Adicione primeiro uma URL de webhook do Slack",
+      "webhook": "Adicione primeiro uma URL de webhook",
+      "msteams": "Adicione primeiro uma URL de webhook do Microsoft Teams",
+      "telegram": "Adicione primeiro um token de bot do Telegram e um id de chat",
+      "email": "Adicione primeiro um endereço de e-mail",
+      "resend": "Adicione primeiro uma chave de API do Resend",
+      "smtp": "Adicione primeiro um host SMTP"
+    }
+  },
+  "push": {
+    "badSubscription": "O navegador não devolveu uma assinatura utilizável",
+    "tooManyDevices": "Você pode registrar {max} navegadores para notificações push.",
+    "notRegistered": "Este navegador ainda não está registrado para notificações push",
+    "notSetUp": "As notificações push do navegador não estão configuradas nesta instância",
+    "rejected": "O serviço de push recusou ({status})",
+    "unreachable": "Não foi possível alcançar o serviço de push"
+  },
+  "git": {
+    "notFound": "Conexão Git não encontrada",
+    "addressRequired": "Digite o endereço do seu servidor git",
+    "addressInvalid": "“{address}” não é um endereço válido",
+    "tokenInAddress": "Coloque o token no campo do token, não no endereço",
+    "tokenRequired": "Digite um token de acesso",
+    "usernameRequired": "Digite o nome de usuário ao qual o token pertence",
+    "tokenRejected": "{provider} recusou o token salvo: {error}",
+    "tokenInRepoAddress": "Coloque o token em uma conexão Git, não no endereço",
+    "repoAddressInvalid": "O endereço do repositório precisa ser uma URL válida",
+    "repoAddressScheme": "O endereço do repositório precisa ser uma URL http(s) ou ssh",
+    "repoInvalid": "Repositório inválido",
+    "repoTaken": "{owner} já tem um repositório chamado {name}. Escolha outro nome.",
+    "redirect": "{provider} respondeu com um redirecionamento ({status}). O {brand} não segue redirecionamentos aqui. Aponte esta conexão para o endereço que responde diretamente.",
+    "redirectTo": "{provider} respondeu com um redirecionamento ({status}) para {to}. O {brand} não segue redirecionamentos aqui. Aponte esta conexão para o endereço que responde diretamente.",
+    "requestFailed": "A requisição para {provider} falhou ({status})",
+    "requestFailedDetail": "A requisição para {provider} falhou ({status}): {detail}"
+  },
+  "github": {
+    "signIn": "Não foi possível entrar no GitHub",
+    "signInStatus": "Não foi possível entrar no GitHub ({status})",
+    "manifestFailed": "A troca do manifest com o GitHub falhou ({status})",
+    "privateKeyMissing": "A chave privada da GitHub App não está disponível",
+    "installationNotFound": "Instalação do GitHub não encontrada",
+    "accessMissing": "A GitHub App em {account} ainda não recebeu este acesso.",
+    "tokenFailed": "Não foi possível criar o token de instalação do GitHub ({status})",
+    "repoListFailed": "A lista de repositórios do GitHub falhou ({status})",
+    "branchListFailed": "A lista de branches do GitHub falhou ({status})",
+    "repoCheckFailed": "A verificação do repositório no GitHub falhou ({status})",
+    "pullListFailed": "A lista de pull requests do GitHub falhou ({status})",
+    "refused": "O GitHub recusou ({status})",
+    "refusedDetail": "O GitHub recusou ({status}): {detail}",
+    "repoTaken": "{owner} já tem um repositório chamado {name}, ou o GitHub recusou o nome. Escolha outro nome.",
+    "publicUrlMissing": "Defina DEPLO_PUBLIC_URL com uma URL pública e acessível de fora (não localhost) para que o GitHub consiga alcançar esta instância antes de conectar."
+  },
+  "clone": {
+    "unreachable": "O {brand} não conseguiu alcançar {host}.",
+    "notPublic": "{repo} não é um repositório público do {provider}, ou não existe.",
+    "githubLimited": "O GitHub está limitando a frequência com que o {brand} pode perguntar. Tente de novo em alguns minutos.",
+    "tooLargeFiles": "Este repositório é grande demais para copiar (no máximo {max} MiB de arquivos).",
+    "tooManyFiles": "Este repositório tem arquivos demais para copiar (no máximo {max}).",
+    "downloadFailed": "O {brand} não conseguiu baixar o código de {host}.",
+    "refMissing": "{repo} não tem nenhum branch ou tag chamado {ref}.",
+    "downloadStatus": "{host} respondeu {status} quando o {brand} baixou o código.",
+    "tooLargeDownload": "Este repositório é grande demais para copiar (no máximo {max} MiB de download).",
+    "empty": "{repo} não tem arquivos em {ref}."
+  }
+}

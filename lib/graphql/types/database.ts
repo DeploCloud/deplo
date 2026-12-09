@@ -38,6 +38,7 @@ import {
 } from "@/lib/data/databases/settings";
 import type { ResourceLimitsInput } from "@/lib/data/apps/resources";
 import { hasCapability, memberHoldsTeamWide } from "@/lib/membership";
+import { userError } from "../../i18n/user-error";
 
 export const DatabaseStatusEnum = builder.enumType("DatabaseStatus", {
   values: ["running", "stopped", "provisioning", "error"] as const,
@@ -575,7 +576,7 @@ builder.mutationFields((t) => ({
 
 async function reloadDatabase(id: string): Promise<DatabaseDTO> {
   const db = await getDatabase(id);
-  if (!db) throw new Error("Database not found");
+  if (!db) throw userError("databases.notFound");
   return db;
 }
 
@@ -611,9 +612,9 @@ export function databasesStatusStream(
   userId: string | null,
 ) {
   return liveStream(async function* (track): AsyncGenerator<DatabaseDTO> {
-    if (!teamId || !userId) throw new Error("Database not found");
+    if (!teamId || !userId) throw userError("databases.notFound");
     const reaches = () => memberHoldsTeamWide(userId, teamId, "view");
-    if (!(await reaches())) throw new Error("Database not found");
+    if (!(await reaches())) throw userError("databases.notFound");
     const found: string[] = [];
     for (const id of liveKeys(ids)) {
       const db = await getDatabaseForTeam(id, teamId);
@@ -640,11 +641,11 @@ export function databaseStatusStream(
   userId: string | null,
 ) {
   return liveStream(async function* (track): AsyncGenerator<DatabaseDTO> {
-    if (!teamId || !userId) throw new Error("Database not found");
+    if (!teamId || !userId) throw userError("databases.notFound");
     const reaches = () => memberHoldsTeamWide(userId, teamId, "view");
-    if (!(await reaches())) throw new Error("Database not found");
+    if (!(await reaches())) throw userError("databases.notFound");
     const first = await getDatabaseForTeam(id, teamId);
-    if (!first) throw new Error("Database not found");
+    if (!first) throw userError("databases.notFound");
 
     yield first;
 
