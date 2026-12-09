@@ -9,15 +9,9 @@ import type { LucideIcon } from "lucide-react";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { MenuSubTooltip, SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
+import type { MenuKit } from "@/components/apps/menu-kit";
 
 type BulkAction = "start" | "stop" | "restart" | "redeploy";
-
-type MenuKit = {
-  Item: React.ElementType;
-  Sub: React.ElementType;
-  SubTrigger: React.ElementType;
-  SubContent: React.ElementType;
-};
 
 const COPY: Record<
   BulkAction,

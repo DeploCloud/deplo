@@ -3,6 +3,14 @@
 import * as React from "react";
 import { Check, Folder, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -133,5 +141,59 @@ export function FolderColorPicker({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** The colour picker in a dialog: `onSave` gets the colour picked, the draft starts over on each open. */
+export function ColorPickerDialog({
+  open,
+  onOpenChange,
+  title,
+  value,
+  idPrefix,
+  onSave,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  value: string | null;
+  idPrefix: string;
+  onSave: (value: string | null) => void;
+}) {
+  const tc = useTranslations("common");
+  const [draft, setDraft] = React.useState(value);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    setDraft(value);
+  }
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    onOpenChange(false);
+    onSave(draft);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <form className="grid gap-4" onSubmit={onSubmit}>
+          <FolderColorPicker
+            value={draft}
+            onChange={setDraft}
+            idPrefix={idPrefix}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              {tc("cancel")}
+            </Button>
+            <Button type="submit">{tc("save")}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

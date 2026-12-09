@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 // Every app and database kebab opens with Rename.
 const MENUS: [file: string, start: string][] = [
   ["components/apps/app-controls.tsx", "<DropdownMenuContent"],
-  ["components/apps/app-card.tsx", "const menu = (K: MenuKit)"],
+  ["components/apps/app-card-menu.tsx", "<DropdownMenuContent"],
   ["components/storage/database-card.tsx", "<DropdownMenuContent"],
   ["components/storage/database-actions-menu.tsx", "<DropdownMenuContent"],
 ];

@@ -16,22 +16,11 @@ import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { DROPDOWN_KIT, type MenuKit } from "@/components/apps/menu-kit";
 import { Button } from "@/components/ui/button";
-import { FolderColorPicker } from "@/components/apps/folder-color-picker";
+import { ColorPickerDialog } from "@/components/apps/folder-color-picker";
 import { useBulkAppActions } from "@/components/apps/bulk-app-actions";
 import { DeleteGroupDialog } from "@/components/apps/delete-group-dialog";
 import { cn, readableTextColor, tintedCardStyle } from "@/lib/utils";
@@ -55,14 +44,6 @@ export interface ProjectCardData {
   migrationRunId?: string | null;
 }
 
-type MenuKit = {
-  Item: React.ElementType;
-  Separator: React.ElementType;
-  Sub: React.ElementType;
-  SubTrigger: React.ElementType;
-  SubContent: React.ElementType;
-};
-
 export function ProjectContainerCard({
   project,
   view = "grid",
@@ -84,7 +65,6 @@ export function ProjectContainerCard({
 }) {
   const t = useTranslations("overview.projectCard");
   const tk = useTranslations("overview.card");
-  const tc = useTranslations("common");
   const [colorOpen, setColorOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const rename = useInlineRename(
@@ -94,9 +74,6 @@ export function ProjectContainerCard({
     t("renamed"),
   );
   const [shownColor, applyColor] = useOptimisticValue<string | null>(
-    project.color ?? null,
-  );
-  const [draftColor, setDraftColor] = React.useState<string | null>(
     project.color ?? null,
   );
 
@@ -120,14 +97,7 @@ export function ProjectContainerCard({
     : undefined;
   const cardStyle = tintedCardStyle(shownColor);
 
-  function onColorSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    changeColor();
-  }
-
-  function changeColor() {
-    const picked = draftColor;
-    setColorOpen(false);
+  function changeColor(picked: string | null) {
     applyColor(
       picked,
       () =>
@@ -154,12 +124,7 @@ export function ProjectContainerCard({
             <Pencil className="size-4" />
             {tk("rename")}
           </K.Item>
-          <K.Item
-            onSelect={() => {
-              setDraftColor(project.color ?? null);
-              setColorOpen(true);
-            }}
-          >
+          <K.Item onSelect={() => setColorOpen(true)}>
             <Palette className="size-4" />
             {tk("changeColour")}
           </K.Item>
@@ -190,13 +155,7 @@ export function ProjectContainerCard({
           </DropdownMenuTrigger>
         </div>
         <DropdownMenuContent align="end" className="w-44">
-          {menu({
-            Item: DropdownMenuItem,
-            Separator: DropdownMenuSeparator,
-            Sub: DropdownMenuSub,
-            SubTrigger: DropdownMenuSubTrigger,
-            SubContent: DropdownMenuSubContent,
-          })}
+          {menu(DROPDOWN_KIT)}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -235,32 +194,14 @@ export function ProjectContainerCard({
 
   const dialogs = canManage ? (
     <>
-      <Dialog
+      <ColorPickerDialog
         open={colorOpen}
-        onOpenChange={(o) => {
-          setColorOpen(o);
-          if (!o) setDraftColor(project.color ?? null);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("colourTitle")}</DialogTitle>
-          </DialogHeader>
-          <form className="grid gap-4" onSubmit={onColorSubmit}>
-            <FolderColorPicker
-              value={draftColor}
-              onChange={setDraftColor}
-              idPrefix={`project-${project.id}`}
-            />
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setColorOpen(false)}>
-                {tc("cancel")}
-              </Button>
-              <Button type="submit">{tc("save")}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+        onOpenChange={setColorOpen}
+        title={t("colourTitle")}
+        value={project.color ?? null}
+        idPrefix={`project-${project.id}`}
+        onSave={changeColor}
+      />
 
       <DeleteGroupDialog
         kind="project"

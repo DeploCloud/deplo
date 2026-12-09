@@ -20,23 +20,12 @@ import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { DROPDOWN_KIT, type MenuKit } from "@/components/apps/menu-kit";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip, MenuSubTooltip } from "@/components/ui/tooltip";
-import { FolderColorPicker } from "@/components/apps/folder-color-picker";
+import { ColorPickerDialog } from "@/components/apps/folder-color-picker";
 import { ShareFolderDialog } from "@/components/apps/share-folder-dialog";
 import { useBulkAppActions } from "@/components/apps/bulk-app-actions";
 import { DeleteGroupDialog } from "@/components/apps/delete-group-dialog";
@@ -64,22 +53,6 @@ export interface FolderCardData {
 
 export { folderHref };
 
-type MenuKit = {
-  Item: React.ElementType;
-  Separator: React.ElementType;
-  Sub: React.ElementType;
-  SubTrigger: React.ElementType;
-  SubContent: React.ElementType;
-};
-
-const DROPDOWN_KIT: MenuKit = {
-  Item: DropdownMenuItem,
-  Separator: DropdownMenuSeparator,
-  Sub: DropdownMenuSub,
-  SubTrigger: DropdownMenuSubTrigger,
-  SubContent: DropdownMenuSubContent,
-};
-
 export function FolderCard({
   folder,
   view = "grid",
@@ -102,7 +75,6 @@ export function FolderCard({
   onRestored?: () => void;
 }) {
   const t = useTranslations("overview.folderCard");
-  const tc = useTranslations("common");
   const tk = useTranslations("overview.card");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
@@ -123,9 +95,6 @@ export function FolderCard({
   const canManageThisFolder = isAdminOverride || caps.includes("deploy");
   const canShare = isAdminOverride || (folder.isOwner ?? false);
   const canDeleteApps = isAdminOverride || caps.includes("delete_apps");
-  const [draftColor, setDraftColor] = React.useState<string | null>(
-    folder.color ?? null,
-  );
 
   const href = folderHref(folder.id, view);
   const count = folder.appCount;
@@ -153,14 +122,7 @@ export function FolderCard({
   const tileClass = tileColored ? "" : "bg-secondary text-muted-foreground";
   const cardStyle = tintedCardStyle(shownColor);
 
-  function onColorSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    changeColor();
-  }
-
-  function changeColor() {
-    const picked = draftColor;
-    setColorOpen(false);
+  function changeColor(picked: string | null) {
     applyColor(
       picked,
       () =>
@@ -205,12 +167,7 @@ export function FolderCard({
             </K.Item>
           </SimpleTooltip>
           <SimpleTooltip content={t("colourTip")} side="left">
-            <K.Item
-              onSelect={() => {
-                setDraftColor(folder.color ?? null);
-                setColorOpen(true);
-              }}
-            >
+            <K.Item onSelect={() => setColorOpen(true)}>
               <Palette className="size-4" />
               {tk("changeColour")}
             </K.Item>
@@ -330,35 +287,14 @@ export function FolderCard({
       <>
         {canManageThisFolder && (
           <>
-            <Dialog
+            <ColorPickerDialog
               open={colorOpen}
-              onOpenChange={(o) => {
-                setColorOpen(o);
-                if (!o) setDraftColor(folder.color ?? null);
-              }}
-            >
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>{t("colourTitle")}</DialogTitle>
-                </DialogHeader>
-                <form className="grid gap-4" onSubmit={onColorSubmit}>
-                  <FolderColorPicker
-                    value={draftColor}
-                    onChange={setDraftColor}
-                    idPrefix={`folder-${folder.id}`}
-                  />
-                  <DialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => setColorOpen(false)}
-                    >
-                      {tc("cancel")}
-                    </Button>
-                    <Button type="submit">{tc("save")}</Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
+              onOpenChange={setColorOpen}
+              title={t("colourTitle")}
+              value={folder.color ?? null}
+              idPrefix={`folder-${folder.id}`}
+              onSave={changeColor}
+            />
 
             <DeleteGroupDialog
               kind="folder"

@@ -4,41 +4,16 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
-import {
-  MoreHorizontal,
-  GitBranch,
-  RotateCw,
-  Rocket,
-  Settings,
-  Trash2,
-  Activity,
-  Play,
-  Square,
-  RefreshCw,
-  FolderInput,
-  Boxes,
-  TriangleAlert,
-  Pencil,
-} from "lucide-react";
+import { MoreHorizontal, GitBranch, TriangleAlert } from "lucide-react";
 import { GitHubIcon } from "@/components/shared/brand-icons";
 import { describeAppSource } from "@/components/apps/app-source";
 import { Card } from "@/components/ui/card";
 import { Bone } from "@/components/ui/skeleton";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MenuSubTooltip, SimpleTooltip } from "@/components/ui/tooltip";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { AppLogo } from "@/components/shared/project-logo";
 import { AppStatusIndicator } from "@/components/apps/app-status-dot/status-renderer";
+import { AppCardMenu } from "@/components/apps/app-card-menu";
 import type { OverviewAppStateView } from "./apps-grid/overview-state";
 import {
   RenameInput,
@@ -49,29 +24,10 @@ import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
 import { usesComposeStack, cn, repoCredentialMissing } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import type { AppSummary } from "@/lib/data/apps/summary";
-import type { Capability } from "@/lib/types/identity";
 import { SecurityShield } from "@/components/security-updates/security-shield";
-import { useAction } from "@/lib/use-graphql";
 import { useFormats } from "@/lib/i18n/format";
-import { Spinner } from "@/components/ui/spinner";
 import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
 import { Pulse } from "@/components/motion/pulse";
-
-type MenuKit = {
-  Item: React.ElementType;
-  Sub: React.ElementType;
-  SubTrigger: React.ElementType;
-  SubContent: React.ElementType;
-  Separator: React.ElementType;
-};
-
-const DROPDOWN_KIT: MenuKit = {
-  Item: DropdownMenuItem,
-  Sub: DropdownMenuSub,
-  SubTrigger: DropdownMenuSubTrigger,
-  SubContent: DropdownMenuSubContent,
-  Separator: DropdownMenuSeparator,
-};
 
 function cardStatus(project: AppSummary, liveState?: OverviewAppStateView) {
   return {
@@ -139,7 +95,6 @@ export function AppCard({
 }) {
   const t = useTranslations("overview.appCard");
   const router = useRouter();
-  const [pending, startAction] = useAction();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const rename = useInlineRename(
     project.id,
@@ -148,310 +103,14 @@ export function AppCard({
     t("renamed"),
   );
   const dep = project.latestDeployment;
-  const caps = project.capabilities;
-  const can = (c: Capability) => !caps || caps.includes(c);
   const sourceWords = useTranslations("newApp.appSource");
   const ts = useTranslations("shared");
   const f = useFormats();
   const nonGit = project.repo ? null : describeAppSource(project, sourceWords);
 
   const { status, neverDeployed } = cardStatus(project, liveState);
-  const stopped = status === "idle";
-  const transition =
-    status === "starting" || status === "stopping" ? status : null;
-  const restoring = status === "restoring";
 
   const href = `/apps/${project.slug}`;
-
-  function redeploy() {
-    startAction(async () => {
-      const res = await gqlAction<
-        { redeploy: { id: string | null } | null },
-        { id: string | null } | null
-      >(
-        `mutation($appId: ID!) { redeploy(id: $appId) { id } }`,
-        { appId: project.id },
-        (d) => d.redeploy,
-      );
-      if (res.ok) {
-        toast.success(
-          t(neverDeployed ? "deploying" : "redeploying", {
-            name: project.name,
-          }),
-        );
-        if (res.data?.id) {
-          router.push(`/apps/${project.slug}/deployments/${res.data.id}`);
-        } else {
-          router.refresh();
-        }
-      } else toast.error(res.error);
-    });
-  }
-
-  function act(mutation: string, success: string) {
-    startAction(async () => {
-      const res = await gqlAction(mutation, { id: project.id });
-      if (res.ok) {
-        toast.success(success);
-        router.refresh();
-      } else toast.error(res.error);
-    });
-  }
-
-  function reload() {
-    startAction(async () => {
-      const res = await gqlAction<{ reloadApp: string | null }, string>(
-        `mutation($id: ID!) { reloadApp(id: $id) }`,
-        { id: project.id },
-        (d) => d.reloadApp ?? "",
-      );
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(
-        res.data === "rerouted"
-          ? t("reloaded")
-          : res.data === "unchanged"
-            ? t("upToDate")
-            : t("savedForNextDeploy"),
-      );
-      router.refresh();
-    });
-  }
-
-  function moveTo(folderId: string | null) {
-    onMoved?.();
-    startAction(async () => {
-      const res = await gqlAction(
-        `mutation($appId: ID!, $folderId: ID) { moveAppToFolder(id: $appId, folderId: $folderId) }`,
-        { appId: project.id, folderId },
-      );
-      if (res.ok)
-        toast.success(folderId ? t("movedToFolder") : t("movedOutOfFolder"));
-      else {
-        onMoveFailed?.();
-        toast.error(res.error);
-      }
-      router.refresh();
-    });
-  }
-
-  function moveToEnvironment(environmentId: string | null) {
-    onMoved?.();
-    startAction(async () => {
-      const res = environmentId
-        ? await gqlAction(
-            `mutation($appId: ID!, $environmentId: ID!) { moveAppToEnvironment(id: $appId, environmentId: $environmentId) }`,
-            { appId: project.id, environmentId },
-          )
-        : await gqlAction(
-            `mutation($appId: ID!) { moveAppToProject(id: $appId) }`,
-            { appId: project.id },
-          );
-      if (res.ok) {
-        toast.success(
-          environmentId ? t("movedToEnvironment") : t("movedOutOfProject"),
-        );
-      } else {
-        onMoveFailed?.();
-        toast.error(res.error);
-      }
-      router.refresh();
-    });
-  }
-
-  const menu = (K: MenuKit) => (
-    <>
-      <SimpleTooltip content={t("renameTip")} side="left">
-        <K.Item onSelect={rename.start} disabled={!can("configure_apps")}>
-          <Pencil className="size-4" />
-          {t("rename")}
-        </K.Item>
-      </SimpleTooltip>
-      <K.Separator />
-      {neverDeployed ? null : restoring ? (
-        <SimpleTooltip content={t("restoringTip")} side="left">
-          <K.Item disabled>
-            <Spinner className="size-4" />
-            {t("restoring")}
-          </K.Item>
-        </SimpleTooltip>
-      ) : transition ? (
-        <SimpleTooltip content={t(`${transition}Tip`)} side="left">
-          <K.Item disabled>
-            <Spinner className="size-4" />
-            {t(transition)}
-          </K.Item>
-        </SimpleTooltip>
-      ) : stopped ? (
-        <SimpleTooltip content={t("startTip")} side="left">
-          <K.Item
-            onSelect={() =>
-              act(
-                `mutation($id: ID!) { startApp(id: $id) { id } }`,
-                t("started"),
-              )
-            }
-            disabled={!can("control_apps")}
-          >
-            <Play className="size-4" />
-            {t("start")}
-          </K.Item>
-        </SimpleTooltip>
-      ) : (
-        <SimpleTooltip content={t("stopTip")} side="left">
-          <K.Item
-            onSelect={() =>
-              act(
-                `mutation($id: ID!) { stopApp(id: $id) { id } }`,
-                t("stopped"),
-              )
-            }
-            disabled={!can("control_apps")}
-          >
-            <Square className="size-4" />
-            {t("stop")}
-          </K.Item>
-        </SimpleTooltip>
-      )}
-      {!neverDeployed && (
-        <SimpleTooltip content={t("reloadTip")} side="left">
-          <K.Item onSelect={reload} disabled={!can("control_apps")}>
-            <RefreshCw className="size-4" />
-            {t("reload")}
-          </K.Item>
-        </SimpleTooltip>
-      )}
-      <SimpleTooltip
-        content={neverDeployed ? t("deployTip") : t("redeployTip")}
-        side="left"
-      >
-        <K.Item onSelect={redeploy} disabled={pending || !can("deploy_apps")}>
-          {neverDeployed ? (
-            <Rocket className="size-4" />
-          ) : (
-            <RotateCw className="size-4" />
-          )}
-          {neverDeployed ? t("deploy") : t("redeploy")}
-        </K.Item>
-      </SimpleTooltip>
-      <K.Separator />
-      <SimpleTooltip content={t("viewDeploymentsTip")} side="left">
-        <K.Item asChild>
-          <Link href={href} className="cursor-pointer">
-            <Activity className="size-4" />
-            {t("viewDeployments")}
-          </Link>
-        </K.Item>
-      </SimpleTooltip>
-      <SimpleTooltip content={t("settingsTip")} side="left">
-        <K.Item asChild>
-          <Link href={`${href}/settings`} className="cursor-pointer">
-            <Settings className="size-4" />
-            {t("settings")}
-          </Link>
-        </K.Item>
-      </SimpleTooltip>
-      {canMoveApps && folders && folders.length > 0 && (
-        <MenuSubTooltip
-          Sub={K.Sub}
-          SubTrigger={K.SubTrigger}
-          SubContent={K.SubContent}
-          content={t("moveToFolderTip")}
-          subContentClassName="max-h-72 overflow-y-auto"
-          trigger={
-            <>
-              <FolderInput className="size-4" />
-              {t("moveToFolder")}
-            </>
-          }
-        >
-          {project.folderId && (
-            <>
-              <SimpleTooltip content={t("ungroupedTip")} side="left">
-                <K.Item
-                  onSelect={() => moveTo(null)}
-                  disabled={!can("move_apps")}
-                >
-                  {t("ungrouped")}
-                </K.Item>
-              </SimpleTooltip>
-              <K.Separator />
-            </>
-          )}
-          {folders.map((f) => (
-            <SimpleTooltip
-              key={f.id}
-              content={t("moveInto", { name: f.name })}
-              side="left"
-            >
-              <K.Item
-                onSelect={() => moveTo(f.id)}
-                disabled={!can("move_apps") || f.id === project.folderId}
-              >
-                {f.name}
-              </K.Item>
-            </SimpleTooltip>
-          ))}
-        </MenuSubTooltip>
-      )}
-      {environments && environments.length > 0 && (
-        <MenuSubTooltip
-          Sub={K.Sub}
-          SubTrigger={K.SubTrigger}
-          SubContent={K.SubContent}
-          content={t("moveToEnvironmentTip")}
-          subContentClassName="max-h-72 overflow-y-auto"
-          trigger={
-            <>
-              <Boxes className="size-4" />
-              {t("moveToEnvironment")}
-            </>
-          }
-        >
-          {environments.map((e) => (
-            <SimpleTooltip
-              key={e.id}
-              content={t("moveTo", { name: e.name })}
-              side="left"
-            >
-              <K.Item
-                onSelect={() => moveToEnvironment(e.id)}
-                disabled={!can("move_apps") || e.id === project.environmentId}
-              >
-                {e.name}
-              </K.Item>
-            </SimpleTooltip>
-          ))}
-          {project.projectId && (
-            <>
-              <K.Separator />
-              <SimpleTooltip content={t("outOfProjectTip")} side="left">
-                <K.Item
-                  onSelect={() => moveToEnvironment(null)}
-                  disabled={!can("move_apps")}
-                >
-                  {t("outOfProject")}
-                </K.Item>
-              </SimpleTooltip>
-            </>
-          )}
-        </MenuSubTooltip>
-      )}
-      <K.Separator />
-      <SimpleTooltip content={t("deleteTip")} side="left">
-        <K.Item
-          variant="destructive"
-          onSelect={() => setConfirmOpen(true)}
-          disabled={!can("delete_apps")}
-        >
-          <Trash2 className="size-4" />
-          {t("delete")}
-        </K.Item>
-      </SimpleTooltip>
-    </>
-  );
 
   const actions = (
     <div className="pointer-events-auto relative z-10 flex items-center gap-1">
@@ -466,16 +125,18 @@ export function AppCard({
         onMouseDown={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
       >
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={t("menu")}>
-              <MoreHorizontal className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            {menu(DROPDOWN_KIT)}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <AppCardMenu
+          project={project}
+          status={status}
+          neverDeployed={neverDeployed}
+          folders={folders}
+          canMoveApps={canMoveApps}
+          environments={environments}
+          onRename={rename.start}
+          onDelete={() => setConfirmOpen(true)}
+          onMoved={onMoved}
+          onMoveFailed={onMoveFailed}
+        />
       </div>
     </div>
   );
