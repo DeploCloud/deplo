@@ -17,6 +17,8 @@ import type { DatabaseType } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 import { DocsLink } from "@/components/ui/docs-link";
 import { useFormats } from "@/lib/i18n/format";
+import { motion } from "motion/react";
+import { PULSE } from "@/components/motion/presets";
 
 const QUERY = /* GraphQL */ `
   query MonitoringDiskUsage($serverId: ID!) {
@@ -145,14 +147,14 @@ function Ring({
     <div className="relative size-60 shrink-0">
       <svg viewBox="0 0 240 240" className="size-full" aria-hidden>
         {slices.length === 0 && (
-          <circle
+          <motion.circle
             cx="120"
             cy="120"
             r={R}
             fill="none"
             stroke="var(--muted)"
             strokeWidth={STROKE}
-            className="animate-pulse"
+            {...PULSE}
           />
         )}
         {slices.map((s, i) => {

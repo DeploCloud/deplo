@@ -1,16 +1,15 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronDown,
-  Loader2,
-  Plus,
-  Rocket,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Plus, Rocket } from "lucide-react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
 
+import {
+  OUT_MS,
+  SLIDE,
+  type StepDirection,
+} from "@/components/motion/step-swap";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,17 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-
-export type StepDirection = "forward" | "back";
-
-const OUT_MS = 160;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
+import { Spinner } from "@/components/ui/spinner";
 
 // Pass `state` (from useUrlStep) to keep the step in the address instead of in memory.
 export function useStepSwap<T extends string>(
@@ -42,6 +31,7 @@ export function useStepSwap<T extends string>(
   const setStep = state ? state.setStep : setOwn;
   const [direction, setDirection] = React.useState<StepDirection>("forward");
   const [leaving, setLeaving] = React.useState(false);
+  const reduce = useReducedMotionConfig();
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -51,7 +41,7 @@ export function useStepSwap<T extends string>(
   const go = React.useCallback(
     (next: T, dir: StepDirection) => {
       setDirection(dir);
-      if (prefersReducedMotion()) {
+      if (reduce) {
         setStep(next);
         return;
       }
@@ -61,7 +51,7 @@ export function useStepSwap<T extends string>(
         setLeaving(false);
       }, OUT_MS);
     },
-    [setStep],
+    [setStep, reduce],
   );
 
   return { step, direction, leaving, go };
@@ -84,21 +74,15 @@ export function WizardStage({
   if (!moved && (step !== first || leaving)) setMoved(true);
   return (
     <AnimatedHeight className="w-full" scroll={false}>
-      <div
+      <motion.div
         key={step}
-        className={cn(
-          moved &&
-            (leaving
-              ? direction === "forward"
-                ? "animate-step-out-up"
-                : "animate-step-out-down"
-              : direction === "forward"
-                ? "animate-step-in-up"
-                : "animate-step-in-down"),
-        )}
+        custom={direction}
+        variants={SLIDE}
+        initial={moved ? "enter" : false}
+        animate={leaving ? "leave" : "center"}
       >
         {children}
-      </div>
+      </motion.div>
     </AnimatedHeight>
   );
 }
@@ -156,9 +140,7 @@ export function WizardCard({
           )}
           {nextLabel ?? t("next")}
         </span>
-        {pending && (
-          <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
-        )}
+        {pending && <Spinner className="col-start-1 row-start-1 size-4" />}
       </span>
     </Button>
   );

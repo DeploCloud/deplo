@@ -9,6 +9,8 @@ import type { DatabaseStatus } from "@/lib/types/database";
 import type { DeploymentStatus } from "@/lib/types/deployment";
 import type { DomainStatus } from "@/lib/types/domain";
 import type { ServerStatus } from "@/lib/types/server";
+import { Ping } from "@/components/motion/loops";
+import { Pulse } from "@/components/motion/pulse";
 
 type AnyStatus =
   | DeploymentStatus
@@ -128,12 +130,7 @@ export function StatusDot({
   return (
     <span className={cn("relative flex size-2.5 shrink-0", className)}>
       {PULSE.has(status) && (
-        <span
-          className={cn(
-            "absolute inline-flex h-full w-full animate-ping rounded-full opacity-60",
-            COLORS[status] ?? "bg-muted-foreground",
-          )}
-        />
+        <Ping className={COLORS[status] ?? "bg-muted-foreground"} />
       )}
       <span
         className={cn(
@@ -183,12 +180,11 @@ export function StatusBadge({
   const t = useTranslations("shared.status");
   const key = String(status);
   return (
-    <Badge
-      variant={statusVariant(key)}
-      className={cn("gap-1.5 capitalize", PULSE.has(key) && "animate-pulse")}
-    >
-      <StatusDot status={status} />
-      {statusLabel(key, t, labels)}
-    </Badge>
+    <Pulse active={PULSE.has(key)}>
+      <Badge variant={statusVariant(key)} className="gap-1.5 capitalize">
+        <StatusDot status={status} />
+        {statusLabel(key, t, labels)}
+      </Badge>
+    </Pulse>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleHelp, Loader2 } from "lucide-react";
+import { CircleHelp } from "lucide-react";
 import { useTranslations, type createTranslator } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import {
   type ServerHealthState,
 } from "./server-health-provider";
 import { useFormats, type Formats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 type HealthWords = ReturnType<
   typeof createTranslator<Messages, "servers.health">
@@ -83,7 +84,7 @@ export function ServerHealthChip({
       <SimpleTooltip content={tip}>
         <Badge variant="muted" className="gap-1.5">
           {checking ? (
-            <Loader2 className="size-3 animate-spin" />
+            <Spinner className="size-3" />
           ) : (
             <CircleHelp className="size-3" />
           )}
@@ -105,7 +106,7 @@ export function ServerHealthChip({
           className="flex items-center"
         >
           {checking ? (
-            <Loader2 className="size-3 animate-spin" />
+            <Spinner className="size-3" />
           ) : (
             <StatusDot status="online" />
           )}
@@ -117,7 +118,7 @@ export function ServerHealthChip({
     <SimpleTooltip content={tip}>
       <Badge variant={VARIANTS[state.status]} className="gap-1.5">
         {checking ? (
-          <Loader2 className="size-3 animate-spin" />
+          <Spinner className="size-3" />
         ) : (
           <StatusDot status={state.status} />
         )}

@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Box } from "lucide-react";
+import { Box } from "lucide-react";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { LogoImage } from "@/components/shared/project-logo";
 import { cn } from "@/lib/utils";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 export function TeamMark({
   name,
@@ -78,12 +79,7 @@ export function Row({
           aria-expanded={expanded}
           className="rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <ChevronRight
-            className={cn(
-              "size-4 transition-transform",
-              expanded && "rotate-90",
-            )}
-          />
+          <ExpandChevron open={expanded} className="size-4" />
         </button>
       ) : (
         <span className="size-4" aria-hidden />

@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
 
 import { Collapse } from "@/components/shared/collapse";
 import { cn } from "@/lib/utils";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 export function SettingsDrawer({
   title,
@@ -43,11 +43,10 @@ export function SettingsDrawer({
             </span>
           )}
         </span>
-        <ChevronDown
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform",
-            open && "rotate-180",
-          )}
+        <ExpandChevron
+          down
+          open={open}
+          className="size-4 shrink-0 text-muted-foreground"
         />
       </button>
       <Collapse

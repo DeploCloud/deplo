@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import * as SwitchPrimitives from "@radix-ui/react-switch";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+
+const SLIDE = { duration: 0.15, ease: "easeOut" } as const;
 
 const Switch = React.forwardRef<
   React.ElementRef<typeof SwitchPrimitives.Root>,
@@ -16,11 +19,14 @@ const Switch = React.forwardRef<
     {...props}
     ref={ref}
   >
-    <SwitchPrimitives.Thumb
-      className={cn(
-        "pointer-events-none block size-4 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0 max-md:size-6 max-md:data-[state=checked]:translate-x-5",
-      )}
-    />
+    {/* layout: the thumb glides between the two places its classes put it. */}
+    <SwitchPrimitives.Thumb asChild>
+      <motion.span
+        layout
+        transition={SLIDE}
+        className="pointer-events-none block size-4 rounded-full bg-background shadow-lg ring-0 data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0 max-md:size-6 max-md:data-[state=checked]:translate-x-5"
+      />
+    </SwitchPrimitives.Thumb>
   </SwitchPrimitives.Root>
 ));
 Switch.displayName = SwitchPrimitives.Root.displayName;

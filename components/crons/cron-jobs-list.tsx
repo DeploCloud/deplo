@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
   ChevronRight,
-  Loader2,
   Pencil,
   Play,
   Plus,
@@ -47,6 +46,8 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { CronJobDTO } from "@/lib/data/crons/dto";
 import { CronsOffArt, NoCronJobsArt } from "@/components/art/data";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 const RUN_NOW = /* GraphQL */ `
   mutation ($id: ID!) {
@@ -188,8 +189,9 @@ function CronJobRow({
             className="flex min-w-0 flex-1 items-center gap-3 text-left"
             aria-expanded={open}
           >
-            <ChevronRight
-              className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
+            <ExpandChevron
+              open={open}
+              className="size-4 shrink-0 text-muted-foreground"
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
@@ -243,7 +245,7 @@ function CronJobRow({
                     aria-label={t("list.runAria", { name: job.name })}
                   >
                     {pending ? (
-                      <Loader2 className="size-4 animate-spin" />
+                      <Spinner className="size-4" />
                     ) : (
                       <Play className="size-4" />
                     )}

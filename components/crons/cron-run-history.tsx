@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2, Play, Square } from "lucide-react";
+import { Play, Square } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { CRON_RUN_STATUS } from "@/lib/crons/run-status";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import type { CronRunDTO } from "@/lib/data/crons/dto";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 const POLL_MS = 5_000;
 
@@ -118,7 +119,7 @@ function RunRow({
               aria-label={t("history.stop")}
             >
               {pending ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Spinner className="size-4" />
               ) : (
                 <Square className="size-4" />
               )}
@@ -135,7 +136,7 @@ function RunRow({
               aria-label={t("runNow")}
             >
               {runningNow ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Spinner className="size-4" />
               ) : (
                 <Play className="size-4" />
               )}
@@ -207,7 +208,7 @@ export function CronRunHistory({
   if (!runs) {
     return (
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="size-3 animate-spin" />
+        <Spinner className="size-3" />
         {t("loading")}
       </p>
     );

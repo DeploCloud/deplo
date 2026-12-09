@@ -4,11 +4,12 @@ import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { AlertTriangle, KeyRound, Loader2, Users } from "lucide-react";
+import { AlertTriangle, KeyRound, Users } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 interface TeamImpact {
   teamId: string;
@@ -172,7 +173,7 @@ export function DeleteUserDialog({
         <div className="grid max-h-[45vh] gap-3 overflow-y-auto text-sm">
           {loading && (
             <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
               {t("checking")}
             </div>
           )}

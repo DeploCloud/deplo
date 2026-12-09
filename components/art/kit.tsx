@@ -3,6 +3,7 @@ import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Pulse } from "@/components/motion/pulse";
 import type { Messages } from "@/lib/i18n/catalog";
 import { cn } from "@/lib/utils";
 
@@ -592,20 +593,21 @@ export function link(
     `${r2(bx + 7 * (ux * Math.cos(a) - uy * Math.sin(a)))},${r2(by + 7 * (ux * Math.sin(a) + uy * Math.cos(a)))}`;
   const lo = [0, 1, 2].map((i) => Math.min(...points.map((p) => p[i])));
   const hi = [0, 1, 2].map((i) => Math.max(...points.map((p) => p[i])));
+  const route = (
+    <g>
+      <polyline
+        strokeDasharray={o.solid ? undefined : DASH}
+        points={s.map((p) => p.join(",")).join(" ")}
+      />
+      {o.arrow && (
+        <polyline points={`${wing(0.5)} ${bx},${by} ${wing(-0.5)}`} />
+      )}
+    </g>
+  );
   return {
     layer: 0,
     box: { at: lo as P, size: hi.map((v, i) => v - lo[i]) as P },
-    el: (
-      <g className={o.pulse ? "animate-pulse" : undefined}>
-        <polyline
-          strokeDasharray={o.solid ? undefined : DASH}
-          points={s.map((p) => p.join(",")).join(" ")}
-        />
-        {o.arrow && (
-          <polyline points={`${wing(0.5)} ${bx},${by} ${wing(-0.5)}`} />
-        )}
-      </g>
-    ),
+    el: o.pulse ? <Pulse>{route}</Pulse> : route,
   };
 }
 

@@ -4,14 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import {
-  Play,
-  Pencil,
-  Trash2,
-  MoreHorizontal,
-  RotateCcw,
-  Loader2,
-} from "lucide-react";
+import { Play, Pencil, Trash2, MoreHorizontal, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,6 +34,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { isValidSchedule } from "@/lib/schedule";
 import type { BackupDTO } from "@/lib/data/backups/schedules";
 import type { DestinationOption } from "@/lib/data/destinations/dto";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface BackupActionProps {
   backup: BackupDTO;
@@ -339,7 +333,7 @@ function EditBackupDialog({
               }
             >
               {pending ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Spinner className="size-4" />
               ) : (
                 t("schedule.saveChanges")
               )}

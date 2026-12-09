@@ -15,6 +15,16 @@ import {
   type BoxShape,
   type P,
 } from "@/components/iso/iso";
+import { Iso } from "@/components/iso/iso-motion";
+import {
+  MARCH,
+  blink,
+  enter,
+  glide,
+  loop,
+  track,
+  wave,
+} from "@/components/iso/moves";
 import { DEPLO, Mark } from "@/components/iso/parts";
 import { cn } from "@/lib/utils";
 import type { SourceView } from "./source-step";
@@ -87,6 +97,37 @@ const CABLE: P[] = [
 ];
 const MARK = 0.8;
 
+// Out of the source, two nodes along x, round the corner, two nodes to Deplo.
+const packet = (delay: number) =>
+  loop(
+    "packet",
+    { x: [0, 96, 192, 192], y: [0, 55.4, 0, 0], opacity: [0, 1, 1, 0, 0] },
+    {
+      duration: 1.8,
+      times: [0, 0.45, 0.8, 1],
+      ease: "linear",
+      delay,
+      opacity: track([0, 0.1, 0.8, 0.9, 1]),
+    },
+    { opacity: 0 },
+  );
+
+// Before the scan the face shows what it could be: the two marks trade places, half a period apart.
+const swap = (delay: number) => ({
+  ...loop(
+    "swap",
+    { opacity: [1, 1, 0, 0, 1], scale: [1, 1, 0.55, 0.55, 1] },
+    {
+      duration: (2 * SWAP_HALF_MS) / 1000,
+      times: [0, 0.4, 0.48, 0.92, 1],
+      ease: "easeInOut",
+      delay,
+    },
+    { opacity: 0 },
+  ),
+  initial: { opacity: 0 },
+});
+
 export function MigrationGraphic({
   state = "connect",
   kind = null,
@@ -102,6 +143,14 @@ export function MigrationGraphic({
   const done = state === "done";
   const moving = state === "moving";
   const cable = done ? "var(--success)" : "var(--info)";
+  const rail = (
+    <Path
+      points={CABLE}
+      className="stroke-ring"
+      strokeWidth="1.5"
+      strokeDasharray="2 6"
+    />
+  );
   return (
     <IsoArt
       label={graphicLabel(t, state, kind)}
@@ -122,23 +171,21 @@ export function MigrationGraphic({
         <Decal face="left" at={[1 - MARK / 2, 5, 1.25 + MARK / 2]}>
           {kind === "unknown" ? (
             PICKABLE_KINDS.map((k, i) => (
-              <SourceFace
-                key={k}
-                kind={k}
-                className="iso-migration-swap text-foreground"
-                style={{ animationDelay: `${-i * SWAP_HALF_MS}ms` }}
-              />
+              <Iso key={k} move={swap((-i * SWAP_HALF_MS) / 1000)}>
+                <SourceFace kind={k} className="text-foreground" />
+              </Iso>
             ))
           ) : (
-            <SourceFace
+            <Iso
               key={kind ?? "panel"}
-              kind={kind ?? "panel"}
-              dim={done}
-              className={cn(
-                "iso-migration-mark",
-                done ? "text-border" : "text-foreground",
-              )}
-            />
+              move={enter({ opacity: 0, scale: 0.9 }, 0.42, 0, "easeOut")}
+            >
+              <SourceFace
+                kind={kind ?? "panel"}
+                dim={done}
+                className={done ? "text-border" : "text-foreground"}
+              />
+            </Iso>
           )}
         </Decal>
       </Machine>
@@ -147,43 +194,37 @@ export function MigrationGraphic({
         <Mark at={[4 - MARK / 2, 2, 1.25 + MARK / 2]} size={MARK} />
       </Machine>
       {done && (
-        <Ring
-          at={[3, 0, 2]}
-          size={[2, 2, 0]}
-          color="var(--success)"
-          className="iso-wave"
-          style={{ "--iso-dur": "2.6s" } as React.CSSProperties}
-        />
+        <Iso move={wave(2.6)}>
+          <Ring at={[3, 0, 2]} size={[2, 2, 0]} color="var(--success)" />
+        </Iso>
       )}
 
-      <Path
-        points={CABLE}
-        className={cn("stroke-ring", !done && "iso-march")}
-        strokeWidth="1.5"
-        strokeDasharray="2 6"
-      />
-      <Path
-        points={CABLE}
-        pathLength={1}
-        strokeDasharray="1 1"
-        strokeDashoffset={CABLE_LEFT[state]}
-        stroke={cable}
-        strokeWidth="2"
-        className="iso-migration-cable"
-      />
+      {done ? rail : <Iso move={MARCH}>{rail}</Iso>}
+      {/* The cable's length is a fact about the step, so it eases there rather than loops. */}
+      <Iso
+        move={glide(
+          { strokeDashoffset: CABLE_LEFT[state] },
+          0.7,
+          [0.16, 1, 0.3, 1],
+        )}
+      >
+        <Path
+          points={CABLE}
+          pathLength={1}
+          strokeDasharray="1 1"
+          stroke={cable}
+          strokeWidth="2"
+        />
+      </Iso>
       {moving &&
         Array.from({ length: PACKETS }, (_, i) => (
-          <g
-            key={i}
-            className="iso-migration-packet"
-            style={{ animationDelay: `${i * 0.6}s` }}
-          >
+          <Iso key={i} move={packet(i * 0.6)}>
             <Box
               at={[1.85, 3.85, 0]}
               size={[0.3, 0.3, 0.3]}
               tone={tone("var(--warning)")}
             />
-          </g>
+          </Iso>
         ))}
 
       <FaceRect
@@ -219,17 +260,19 @@ function Machine({
   children: React.ReactNode;
 }) {
   const brand = t === DEPLO;
+  const light = (
+    <FaceRect
+      box={box}
+      face="left"
+      u={[0.12, 0.2]}
+      v={[0.36, 0.44]}
+      fill={lit ? "var(--success)" : brand ? DEPLO.stroke : "var(--border)"}
+    />
+  );
   return (
     <Box {...box} tone={t}>
       {children}
-      <FaceRect
-        box={box}
-        face="left"
-        u={[0.12, 0.2]}
-        v={[0.36, 0.44]}
-        fill={lit ? "var(--success)" : brand ? DEPLO.stroke : "var(--border)"}
-        className={lit && !brand ? "iso-blink" : undefined}
-      />
+      {lit && !brand ? <Iso move={blink()}>{light}</Iso> : light}
       <FaceRect
         box={box}
         face="left"
@@ -245,16 +288,14 @@ function SourceFace({
   kind,
   dim = false,
   className,
-  style,
 }: {
   kind: MarkKind;
   dim?: boolean;
   className?: string;
-  style?: React.CSSProperties;
 }) {
   const side = MARK * UNIT;
   return (
-    <g className={className} style={style} stroke="none">
+    <g className={className} stroke="none">
       <svg width={side} height={side} viewBox={SOURCE_ART[kind].viewBox}>
         {markPaths(SOURCE_ART[kind], dim)}
       </svg>

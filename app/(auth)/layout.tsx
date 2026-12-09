@@ -5,6 +5,7 @@ import { isSetupNeeded } from "@/lib/auth/setup";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { DeploLogo } from "@/components/logo";
 import { AuthFrame } from "@/components/auth/auth-frame";
+import { SoftIn } from "@/components/motion/stagger";
 
 export default async function AuthLayout({
   children,
@@ -19,11 +20,11 @@ export default async function AuthLayout({
     <AuthFrame>
       <AuthChrome />
       <div className="relative z-10 w-full max-w-sm">
-        <div className="animate-soft-in mb-8 flex justify-center">
+        <SoftIn className="mb-8 flex justify-center">
           <Link href="/" className="cursor-pointer">
             <DeploLogo className="text-3xl" />
           </Link>
-        </div>
+        </SoftIn>
         {children}
       </div>
     </AuthFrame>

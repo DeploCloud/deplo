@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link, { useLinkStatus } from "@/components/ui/link";
-import { ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { animate, motion, useReducedMotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
 import type { NavItem } from "./nav-config/nav-item";
 import { useNavSections } from "./use-nav-sections";
@@ -24,6 +25,16 @@ import {
   useSlidingRect,
   SlidingBackground,
 } from "@/components/ui/sliding-underline";
+import { Spinner } from "@/components/ui/spinner";
+import { EASE_OUT, EXPAND, FADE, railFade } from "@/components/motion/presets";
+
+type Menu = ReturnType<typeof useNavSections>["menu"];
+const DEPTH: Record<Menu, number> = {
+  main: 0,
+  settings: 1,
+  service: 1,
+  "service-settings": 2,
+};
 
 export function SidebarNav({
   onNavigate,
@@ -74,24 +85,22 @@ export function SidebarNav({
     onNavigate?.();
   }
 
-  const DEPTH: Record<typeof menu, number> = {
-    main: 0,
-    settings: 1,
-    service: 1,
-    "service-settings": 2,
-  };
-  const [prevMenu, setPrevMenu] = React.useState(menu);
-  const [slide, setSlide] = React.useState("");
-  if (prevMenu !== menu) {
-    setPrevMenu(menu);
-    setSlide(
-      DEPTH[menu] >= DEPTH[prevMenu]
-        ? "animate-slide-in-right"
-        : "animate-slide-in-left",
-    );
-  }
-
   const navRef = React.useRef<HTMLElement | null>(null);
+  const shownMenu = React.useRef(menu);
+  const still = useReducedMotionConfig();
+  // A sub-menu slides in from the right, going back slides in from the left.
+  React.useLayoutEffect(() => {
+    const from = shownMenu.current;
+    shownMenu.current = menu;
+    if (from === menu || still || !navRef.current) return;
+    const dx = DEPTH[menu] >= DEPTH[from] ? 20 : -20;
+    void animate(
+      navRef.current,
+      { opacity: [0, 1], x: [dx, 0] },
+      { duration: 0.24, ease: EASE_OUT },
+    );
+  }, [menu, still]);
+
   const signature = rendered
     .map((s) => s.items.map((i) => i.href).join(","))
     .join("|");
@@ -109,10 +118,7 @@ export function SidebarNav({
   }
 
   return (
-    <nav
-      ref={navRef}
-      className={cn("relative isolate flex flex-col px-2 pt-1 pb-3", slide)}
-    >
+    <nav ref={navRef} className="relative isolate flex flex-col px-2 pt-1 pb-3">
       <SlidingBackground rect={bgRect} className="rounded-lg" />
       {rendered.map((section, i) => (
         <div
@@ -244,13 +250,7 @@ export function NavLabel({
   hidden: boolean;
   children: React.ReactNode;
 }) {
-  return (
-    <span
-      className={cn("transition-opacity duration-200", hidden && "opacity-0")}
-    >
-      {children}
-    </span>
-  );
+  return <motion.span {...railFade(hidden)}>{children}</motion.span>;
 }
 
 // An iconless menu grows its icons in the rail; -mr-2.5 cancels the gap.
@@ -262,24 +262,28 @@ function IconSlot({
   children: React.ReactNode;
 }) {
   return (
-    <span
-      className={cn(
-        "flex shrink-0 overflow-hidden transition-[width,margin,opacity] duration-200 ease-out",
-        hidden ? "-mr-2.5 w-0 opacity-0" : "w-4",
-      )}
+    <motion.span
+      className="flex shrink-0 overflow-hidden"
+      initial={false}
+      animate={{
+        width: hidden ? 0 : 16,
+        marginInlineEnd: hidden ? "-10px" : "0px",
+        opacity: hidden ? 0 : 1,
+      }}
+      transition={EXPAND}
     >
       {children}
-    </span>
+    </motion.span>
   );
 }
 
+const Chevron = motion.create(ChevronRight);
+
 export function SubmenuChevron({ hidden = false }: { hidden?: boolean }) {
   return (
-    <ChevronRight
-      className={cn(
-        "ml-auto size-4 shrink-0 text-muted-foreground transition-opacity duration-200 group-hover:text-foreground",
-        hidden && "opacity-0",
-      )}
+    <Chevron
+      className="ml-auto size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
+      {...railFade(hidden)}
     />
   );
 }
@@ -323,14 +327,15 @@ function NavPending() {
 
 function NavSpinner({ className }: { className?: string }) {
   return (
-    <span
+    <motion.span
       className={cn(
-        "flex size-4 shrink-0 animate-in items-center justify-center fade-in",
+        "flex size-4 shrink-0 items-center justify-center",
         className,
       )}
+      {...FADE}
     >
-      <Loader2 className="size-4 animate-spin text-muted-foreground" />
-    </span>
+      <Spinner className="size-4 text-muted-foreground" />
+    </motion.span>
   );
 }
 

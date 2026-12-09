@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import {
   Accordion,
@@ -38,6 +38,7 @@ import { TimezonePicker } from "@/components/servers/timezone-picker";
 import { dstSkipWarning } from "@/lib/crons/cron-tz";
 import { gqlAction } from "@/lib/graphql-client";
 import type { CronJobDTO } from "@/lib/data/crons/dto";
+import { Spinner } from "@/components/ui/spinner";
 
 const SERVICE_INHERIT = "__default__";
 
@@ -542,7 +543,7 @@ export function CronJobDialog({
               {tCommon("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !canSave}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {job ? tCommon("save") : t("create")}
             </Button>
           </DialogFooter>

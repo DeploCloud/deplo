@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Globe, Loader2, TriangleAlert } from "lucide-react";
+import { CheckCircle2, Globe, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ import { dnsRecordsFor } from "@/lib/host-address";
 import { cn } from "@/lib/utils";
 import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
+import { Spinner } from "@/components/ui/spinner";
 
 export const hostPart = (url: string) => url.replace(/^https?:\/\//i, "");
 
@@ -164,7 +165,7 @@ function PanelDnsBlock({
   if (!dns)
     return (
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
+        <Spinner className="size-4" />
         {t("checking")}
       </p>
     );

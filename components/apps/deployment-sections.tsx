@@ -2,14 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import {
-  AlertTriangle,
-  Ban,
-  CircleCheck,
-  CircleX,
-  Clock,
-  Loader2,
-} from "lucide-react";
+import { AlertTriangle, Ban, CircleCheck, CircleX, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { DetailRow, DetailRows } from "@/components/apps/detail-rows";
@@ -22,6 +15,7 @@ import type {
   LogLevel,
   LogLine,
 } from "@/lib/types/deployment";
+import { Spinner } from "@/components/ui/spinner";
 
 const ISSUE_LEVELS: LogLevel[] = ["warn", "error"];
 
@@ -35,9 +29,7 @@ export function StepIcon({ status }: { status: DeploymentStatus }) {
       <CircleX className="size-5 shrink-0 fill-destructive text-background" />
     );
   if (status === "building")
-    return (
-      <Loader2 className="size-5 shrink-0 animate-spin text-[var(--warning)]" />
-    );
+    return <Spinner className="size-5 shrink-0 text-[var(--warning)]" />;
   if (status === "queued")
     return <Clock className="size-5 shrink-0 text-muted-foreground" />;
   return <Ban className="size-5 shrink-0 text-muted-foreground" />;

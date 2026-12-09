@@ -14,7 +14,7 @@ test("the cable is drawn over Deplo's right face, so it reaches the port", () =>
     withIntl(createElement(ConnectGraphic, { state: "connected", agent })),
   );
   const cube = svg.indexOf(`fill="${DEPLO.right}"`);
-  const cable = svg.indexOf("iso-mcp-cable");
+  const cable = svg.indexOf(`data-iso="draw"`);
   assert.ok(cube > 0 && cable > 0, "both are drawn");
   assert.ok(cable > cube, "the cable comes after the cube");
 });

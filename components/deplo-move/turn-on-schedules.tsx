@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
+import { Spinner } from "@/components/ui/spinner";
 
 const RESUME_MOVE_SCHEDULES = /* GraphQL */ `
   mutation ResumeMoveSchedules {
@@ -31,7 +32,7 @@ export function TurnOnSchedules() {
       }
       className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:no-underline disabled:opacity-60"
     >
-      {pending && <Loader2 className="size-3 animate-spin" />}
+      {pending && <Spinner className="size-3" />}
       {t("turnOn")}
     </button>
   );

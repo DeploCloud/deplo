@@ -3,7 +3,7 @@
 import * as React from "react";
 import { usePathname, useSearchParams } from "@/lib/nav";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
+import { motion } from "motion/react";
 import { BACKGROUND_REFRESH_EVENT } from "./team-pulse";
 
 const APPEAR_AFTER_MS = 500;
@@ -95,13 +95,18 @@ export function NavProgress() {
       aria-label={t("loading")}
       className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5"
     >
-      <div
-        className={cn(
-          "h-full origin-left scale-x-100 bg-foreground",
+      {/* Starts a quarter in (half a second already went by) and never claims to arrive. */}
+      <motion.div
+        className="h-full origin-left bg-foreground shadow-[0_0_10px_var(--foreground)]"
+        initial={{ scaleX: 0.25 }}
+        animate={
+          phase === "running" ? { scaleX: 0.9 } : { scaleX: 1, opacity: 0 }
+        }
+        transition={
           phase === "running"
-            ? "deplo-nav-progress"
-            : "deplo-nav-progress-done",
-        )}
+            ? { duration: 12, ease: [0, 0.7, 0.2, 1] }
+            : { duration: 0.2, ease: "easeOut" }
+        }
       />
     </div>
   );

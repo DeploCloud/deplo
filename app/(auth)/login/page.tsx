@@ -9,17 +9,19 @@ import { Input } from "@/components/ui/input";
 import { RevealInput } from "@/components/ui/password-field";
 import { Label } from "@/components/ui/label";
 import { OtpInput } from "@/components/ui/otp-input";
-import { Fingerprint, Loader2 } from "lucide-react";
+import { Fingerprint } from "lucide-react";
 import { useStepSwap } from "@/components/apps/wizard/wizard-card";
 import { ErrorBanner } from "@/components/auth/error-banner";
+import { Stagger } from "@/components/motion/stagger";
+import { SoftSwap } from "@/components/motion/step-swap";
 import {
   getPasskeyAssertion,
   passkeyError,
   passkeysSupported,
 } from "@/lib/passkey-client";
 import { DocsLink } from "@/components/ui/docs-link";
-import { cn } from "@/lib/utils";
 import { safeNext } from "@/lib/team-path";
+import { Spinner } from "@/components/ui/spinner";
 
 const LOGIN = /* GraphQL */ `
   mutation Login($email: String!, $password: String!) {
@@ -169,12 +171,9 @@ export default function LoginPage() {
   );
 
   return (
-    <div
-      key={step}
-      className={cn(leaving ? "animate-soft-out" : "deplo-stagger")}
-    >
+    <SoftSwap key={step} leaving={leaving}>
       {step === "code" ? (
-        <>
+        <Stagger>
           {title(
             t("twoFactor.title"),
             <>
@@ -224,7 +223,7 @@ export default function LoginPage() {
               className="w-full"
               disabled={pending || (!useRecovery && code.length !== 6)}
             >
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {t("twoFactor.verify")}
             </Button>
             <div className="flex items-center justify-between text-sm">
@@ -251,9 +250,9 @@ export default function LoginPage() {
               </button>
             </div>
           </form>
-        </>
+        </Stagger>
       ) : (
-        <>
+        <Stagger>
           {title(t("title"), t("description"))}
           {banner}
           <form method="post" onSubmit={onSubmit} className="space-y-4">
@@ -279,7 +278,7 @@ export default function LoginPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={pending}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {t("signIn")}
             </Button>
           </form>
@@ -292,8 +291,8 @@ export default function LoginPage() {
             <Fingerprint className="size-4" />
             {t("passkey")}
           </Button>
-        </>
+        </Stagger>
       )}
-    </div>
+    </SoftSwap>
   );
 }

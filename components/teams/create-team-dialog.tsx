@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+
 import {
   Dialog,
   DialogContent,
@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { gqlAction } from "@/lib/graphql-client";
 import type { Team } from "@/lib/types/team";
 import { DocsLink } from "@/components/ui/docs-link";
+import { Spinner } from "@/components/ui/spinner";
 
 export function CreateTeamDialog({
   open,
@@ -100,7 +101,7 @@ export function CreateTeamDialog({
               {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !name.trim()}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {t("submit")}
             </Button>
           </DialogFooter>

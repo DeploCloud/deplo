@@ -9,7 +9,6 @@ import {
   Hourglass,
   Info,
   ListChecks,
-  Loader2,
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
@@ -30,6 +29,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import { DocsLink } from "@/components/ui/docs-link";
 import type { DocsTopic } from "@/lib/docs";
+import { Spinner } from "@/components/ui/spinner";
 
 type ReadinessSeverity = "pass" | "info" | "warn" | "fail" | "skip";
 type ReadinessGroup =
@@ -235,7 +235,7 @@ export function ServerReadinessDialog({
         >
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
               {t("checkingServer", { serverName })}
             </div>
           ) : null}
@@ -344,7 +344,7 @@ export function ServerReadinessDialog({
         </AnimatedHeight>
         <DialogFooter>
           <Button variant="outline" onClick={() => run()} disabled={loading}>
-            <RefreshCw className={loading ? "size-4 animate-spin" : "size-4"} />
+            <Spinner icon={RefreshCw} spinning={loading} className="size-4" />
             {loading ? t("checking") : t("runAgain")}
           </Button>
           <Button onClick={() => onOpenChange(false)}>{tc("done")}</Button>

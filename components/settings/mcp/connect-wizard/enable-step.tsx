@@ -1,9 +1,9 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { StepShell } from "./step-shell";
+import { Spinner } from "@/components/ui/spinner";
 
 export function EnableStep({
   teamName,
@@ -24,7 +24,7 @@ export function EnableStep({
       action={
         canManageTeam ? (
           <Button onClick={onTurnOn} disabled={pending}>
-            {pending && <Loader2 className="size-4 animate-spin" />}
+            {pending && <Spinner className="size-4" />}
             {t("turnOn")}
           </Button>
         ) : null

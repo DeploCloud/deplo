@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Copy,
   Link2,
-  Loader2,
   Search,
   UserPlus,
   Users,
@@ -37,6 +36,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { capabilitiesForRole } from "@/lib/membership-shared";
 import { cn } from "@/lib/utils";
 import type { Capability, Role } from "@/lib/types/identity";
+import { Spinner } from "@/components/ui/spinner";
 
 type TeamOption = { id: string; name: string; avatarUrl: string | null };
 type Assignment = { role: Role; capabilities: Capability[] };
@@ -466,7 +466,7 @@ export function RegisterUserWizard({
                       )}
                     </span>
                     {pending && (
-                      <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
+                      <Spinner className="col-start-1 row-start-1 size-4" />
                     )}
                   </span>
                 </Button>

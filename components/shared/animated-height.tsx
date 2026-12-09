@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
-const TRANSITION_MS = 300;
+const GROW = { duration: 0.3, ease: "easeOut" } as const;
+const SNAP = { duration: 0 };
 
 // Inside another AnimatedHeight (every plain dialog has one) the outer one already animates.
 const Animated = React.createContext(false);
@@ -24,9 +26,6 @@ export function AnimatedHeight({
   const measured = React.useRef<number>(undefined);
   const [growing, setGrowing] = React.useState(false);
   const [scrolls, setScrolls] = React.useState(false);
-  const settle = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  React.useLayoutEffect(() => () => clearTimeout(settle.current), []);
 
   React.useLayoutEffect(() => {
     if (!el) return;
@@ -37,10 +36,7 @@ export function AnimatedHeight({
       measured.current = h;
       setHeight(h);
       setScrolls(scroll && h > window.innerHeight * 0.75);
-      if (first) return;
-      setGrowing(true);
-      clearTimeout(settle.current);
-      settle.current = setTimeout(() => setGrowing(false), TRANSITION_MS + 50);
+      if (!first) setGrowing(true);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -49,21 +45,22 @@ export function AnimatedHeight({
   if (nested) return <div className={className}>{children}</div>;
 
   return (
-    <div
+    <motion.div
       className={cn(
-        "transition-[height] duration-300 ease-out motion-reduce:transition-none",
         scrolls
           ? "focus-safe-scroll max-h-[75vh] overflow-y-auto"
           : growing
             ? "overflow-hidden"
             : "overflow-visible",
       )}
-      style={{ height }}
-      onTransitionEnd={(e) => e.propertyName === "height" && setGrowing(false)}
+      initial={false}
+      animate={height === undefined ? undefined : { height }}
+      transition={growing ? GROW : SNAP}
+      onAnimationComplete={() => setGrowing(false)}
     >
       <div ref={setEl} className={className}>
         <Animated.Provider value>{children}</Animated.Provider>
       </div>
-    </div>
+    </motion.div>
   );
 }

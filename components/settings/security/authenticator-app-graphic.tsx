@@ -7,6 +7,8 @@ import {
   fit,
   type BoxShape,
 } from "@/components/iso/iso";
+import { Iso } from "@/components/iso/iso-motion";
+import { blink } from "@/components/iso/moves";
 import { cn } from "@/lib/utils";
 
 // A phone lying on its back: the screen is the top face, portrait along y.
@@ -31,13 +33,14 @@ export function AuthenticatorAppGraphic({ className }: { className?: string }) {
             stroke="var(--ring)"
             strokeWidth="2.5"
           />
-          <path
-            d={`M${W / 2} ${H * 0.34 - 13}a13 13 0 1 1 -13 13`}
-            stroke="var(--chart-1)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            className="iso-blink"
-          />
+          <Iso move={blink()}>
+            <path
+              d={`M${W / 2} ${H * 0.34 - 13}a13 13 0 1 1 -13 13`}
+              stroke="var(--chart-1)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </Iso>
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <rect
               key={i}

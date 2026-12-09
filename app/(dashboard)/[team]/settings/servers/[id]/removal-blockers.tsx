@@ -3,13 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import {
-  ArrowRightLeft,
-  ChevronDown,
-  Loader2,
-  Server,
-  Trash2,
-} from "lucide-react";
+import { ArrowRightLeft, ChevronDown, Server, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -26,6 +20,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { DB_LOGOS } from "@/components/storage/db-engines";
 import type { DatabaseType } from "@/lib/types/database";
 import { gqlAction } from "@/lib/graphql-client";
+import { Spinner } from "@/components/ui/spinner";
 
 type Target = { id: string; name: string };
 type Item = {
@@ -342,7 +337,7 @@ function MoveMenu({
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" disabled={busy !== null}>
           {busy === item.id ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner className="size-4" />
           ) : (
             <ArrowRightLeft className="size-4" />
           )}

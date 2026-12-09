@@ -1,10 +1,10 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 
 export function AddressForm({
   value,
@@ -50,11 +50,7 @@ export function AddressForm({
             disabled={working}
             onClick={onSecondary}
           >
-            {working ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              secondaryLabel
-            )}
+            {working ? <Spinner className="size-4" /> : secondaryLabel}
           </Button>
         )}
       </form>

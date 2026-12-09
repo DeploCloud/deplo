@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { animate, useMotionValue, type MotionValue } from "motion/react";
 
-const MOBILE = "(max-width: 767.98px)";
+import { PHONE } from "@/components/motion/use-phone";
+
+const MOBILE = PHONE;
 const HANDLE_PX = 30;
 const CLOSE_PX = 80;
 const SLOP_PX = 6;
@@ -96,13 +99,14 @@ export function blockPressOutside(e: Event) {
     e.preventDefault();
 }
 
-function settle(el: HTMLElement) {
-  el.style.transition = "transform 200ms ease-out";
-  el.style.transform = "";
+type Offset = MotionValue<number>;
+
+function settle(offset: Offset) {
+  void animate(offset, 0, { duration: 0.2, ease: "easeOut" });
 }
 
-function follow(el: HTMLElement, dy: number) {
-  el.style.transform = `translateY(${dy > 0 ? dy : dy / 4}px)`;
+function follow(offset: Offset, dy: number) {
+  offset.set(dy > 0 ? dy : dy / 4);
 }
 
 // A bottom sheet closes when dragged down, as on iOS: from its pill or a [data-sheet-drag] header
@@ -114,36 +118,38 @@ export function useSheetDrag() {
   const drag = React.useRef<{ y: number; t: number; id: number } | null>(null);
   const detach = React.useRef<(() => void) | null>(null);
   const [confirmDiscard, setConfirmDiscard] = React.useState(false);
+  // The finger's offset, on translateY so it composes with the sheet's own rise (y).
+  const offset = useMotionValue(0);
 
   const close = React.useCallback(() => {
     const el = sheet.current;
     if (!el) return;
-    el.style.transition = "transform 180ms ease-in";
-    el.style.transform = "translateY(100%)";
-    window.setTimeout(() => {
-      el.style.animation = "none";
+    const dismiss = () => {
       document.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
       );
       window.setTimeout(() => {
         if (!el.isConnected || el.dataset.state !== "open") return;
-        el.style.animation = "";
-        settle(el);
+        settle(offset);
       }, 60);
-    }, 180);
-  }, []);
+    };
+    void animate(offset, el.offsetHeight, {
+      duration: 0.18,
+      ease: "easeIn",
+    }).then(dismiss);
+  }, [offset]);
 
   const release = React.useCallback(
-    (el: HTMLElement, dy: number, ms: number) => {
-      if (!dragCloses(dy, ms)) return settle(el);
+    (dy: number, ms: number) => {
+      if (!dragCloses(dy, ms)) return settle(offset);
       if (dirty.current) {
-        settle(el);
+        settle(offset);
         setConfirmDiscard(true);
         return;
       }
       close();
     },
-    [close],
+    [close, offset],
   );
 
   // Keep it stable: a new callback each render would re-attach and forget that the form changed.
@@ -153,6 +159,7 @@ export function useSheetDrag() {
       detach.current = null;
       sheet.current = el;
       if (!el) return;
+      offset.jump(0);
       dirty.current = false;
       setConfirmDiscard(false);
       let touch: { x: number; y: number; t: number; dragging: boolean } | null =
@@ -181,10 +188,10 @@ export function useSheetDrag() {
             return;
           }
           touch.dragging = true;
-          el.style.transition = "none";
+          offset.stop();
         }
         e.preventDefault();
-        follow(el, dy);
+        follow(offset, dy);
       };
       const onEnd = (e: TouchEvent) => {
         const d = touch;
@@ -192,12 +199,12 @@ export function useSheetDrag() {
         if (!d?.dragging) return;
         // A menu item selects on pointerup, so the finger lifting off a drag must not choose one.
         noClickUntil = e.timeStamp + 400;
-        release(el, e.changedTouches[0].clientY - d.y, e.timeStamp - d.t);
+        release(e.changedTouches[0].clientY - d.y, e.timeStamp - d.t);
       };
       const onCancel = () => {
         const d = touch;
         touch = null;
-        if (d?.dragging) settle(el);
+        if (d?.dragging) settle(offset);
       };
       const onClick = (e: MouseEvent) => {
         if (e.timeStamp > noClickUntil) return;
@@ -243,7 +250,7 @@ export function useSheetDrag() {
         el.removeEventListener("click", onClick, true);
       };
     },
-    [release],
+    [release, offset],
   );
 
   const handlers = {
@@ -258,23 +265,23 @@ export function useSheetDrag() {
       sheet.current = el;
       drag.current = { y: e.clientY, t: e.timeStamp, id: e.pointerId };
       el.setPointerCapture(e.pointerId);
-      el.style.transition = "none";
+      offset.stop();
     },
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
       const d = drag.current;
       if (!d || e.pointerId !== d.id) return;
-      follow(e.currentTarget, e.clientY - d.y);
+      follow(offset, e.clientY - d.y);
     },
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
       const d = drag.current;
       if (!d || e.pointerId !== d.id) return;
       drag.current = null;
-      release(e.currentTarget, e.clientY - d.y, e.timeStamp - d.t);
+      release(e.clientY - d.y, e.timeStamp - d.t);
     },
-    onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
+    onPointerCancel: () => {
       if (!drag.current) return;
       drag.current = null;
-      settle(e.currentTarget);
+      settle(offset);
     },
   };
 
@@ -293,6 +300,7 @@ export function useSheetDrag() {
 
   return {
     ref,
+    offset,
     handlers,
     guardOutside,
     confirmDiscard,

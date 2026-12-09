@@ -4,52 +4,54 @@ import * as React from "react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
+import { AnimatePresence, motion, type MotionProps } from "motion/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useNestedLayerDismissGuard } from "@/components/ui/use-nested-layer-dismiss-guard";
 import { overlayAutoFocus } from "@/components/ui/overlay-autofocus";
+import { DialogOverlay } from "@/components/ui/dialog";
 import { DiscardPrompt, SheetHandle } from "@/components/ui/sheet-chrome";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
-import { OverlayRoot, useOverlayExit } from "@/components/ui/overlay-exit";
+import {
+  OverlayRoot,
+  playExit,
+  useOverlayExit,
+  useOverlayOpen,
+} from "@/components/ui/overlay-exit";
+import { FADE, RISE, RISE_SCRIM } from "@/components/motion/presets";
+import { usePhone } from "@/components/motion/use-phone";
 
 const Sheet = OverlayRoot;
 const SheetTrigger = SheetPrimitive.Trigger;
 const SheetClose = SheetPrimitive.Close;
 const SheetPortal = SheetPrimitive.Portal;
 
-const SheetOverlay = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <SheetPrimitive.Overlay
-    data-slot="sheet-scrim"
-    className={cn(
-      // z-[45], never z-50: overlay and content are SEPARATE portals, so a close+reopen can append the
-      // overlay after the content, and an equal z-index then paints the scrim over the sheet.
-      "pointer-events-auto fixed inset-0 z-[45] bg-black/70 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
-      className,
-    )}
-    {...props}
-    ref={ref}
-  />
-));
-SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
+const SLIDE = { duration: 0.3, ease: "easeInOut" } as const;
+const slideFrom = (from: Record<string, string>): MotionProps => ({
+  initial: from,
+  animate: { x: 0, y: 0 },
+  exit: from,
+  transition: SLIDE,
+});
+const SLIDES = {
+  top: slideFrom({ y: "-100%" }),
+  bottom: slideFrom({ y: "100%" }),
+  left: slideFrom({ x: "-100%" }),
+  right: slideFrom({ x: "100%" }),
+};
 
 const sheetVariants = cva(
   [
-    "fixed z-50 gap-4 bg-sidebar p-0 shadow-lg transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-300",
-    // Below md every side is a bottom sheet, like a dialog.
+    "fixed z-50 gap-4 bg-sidebar p-0 shadow-lg",
     "max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:h-auto max-md:w-full max-md:max-w-none max-md:rounded-t-3xl max-md:border-x-0 max-md:border-t max-md:border-b-0 max-md:bg-card max-md:pt-[30px] max-md:pb-[env(safe-area-inset-bottom)] max-md:shadow-[0_-12px_40px_rgb(0_0_0/0.55)]",
   ],
   {
     variants: {
       side: {
-        top: "inset-x-0 top-0 border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
-        bottom:
-          "inset-x-0 bottom-0 border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
-        left: "inset-y-0 left-0 h-full w-72 overflow-y-auto border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
-        right:
-          "inset-y-0 right-0 h-full w-72 overflow-y-auto border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+        top: "inset-x-0 top-0 border-b",
+        bottom: "inset-x-0 bottom-0 border-t",
+        left: "inset-y-0 left-0 h-full w-72 overflow-y-auto border-r",
+        right: "inset-y-0 right-0 h-full w-72 overflow-y-auto border-l",
       },
     },
     defaultVariants: { side: "left" },
@@ -80,7 +82,13 @@ const SheetContent = React.forwardRef<
     const nestedLayerJustDismissed = useNestedLayerDismissGuard();
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const overlayRef = React.useRef<HTMLDivElement | null>(null);
-    const shown = useOverlayExit(children, contentRef, overlayRef);
+    const open = useOverlayOpen();
+    const phone = usePhone();
+    const motionProps = phone ? RISE : SLIDES[side ?? "left"];
+    const shown = useOverlayExit(children, [
+      [contentRef, playExit(motionProps)],
+      [overlayRef, playExit(phone ? RISE_SCRIM : FADE)],
+    ]);
     const sheet = useSheetDrag();
     const sheetRef = sheet.ref;
     const setRefs = React.useCallback(
@@ -93,41 +101,52 @@ const SheetContent = React.forwardRef<
       [ref, sheetRef],
     );
     return (
-      <SheetPortal>
-        <SheetOverlay ref={overlayRef} />
-        <SheetPrimitive.Content
-          data-slot="sheet"
-          ref={setRefs}
-          className={cn(sheetVariants({ side }), className)}
-          {...sheet.handlers}
-          onInteractOutside={(event) => {
-            if (nestedLayerJustDismissed()) {
-              event.preventDefault();
-              return;
-            }
-            onInteractOutside?.(event);
-            if (!event.defaultPrevented) sheet.guardOutside(event);
-          }}
-          onOpenAutoFocus={(event) => {
-            onOpenAutoFocus?.(event);
-            overlayAutoFocus(event, contentRef.current);
-          }}
-          {...props}
-        >
-          <SheetHandle />
-          <SheetPrimitive.Close className="absolute top-4 right-4 cursor-pointer rounded-md opacity-70 transition-opacity hover:opacity-100 focus:outline-none max-md:sr-only">
-            <X className="size-5" />
-            <span className="sr-only">{t("close")}</span>
-          </SheetPrimitive.Close>
-          {shown}
-          {sheet.confirmDiscard && (
-            <DiscardPrompt
-              onKeep={sheet.keepEditing}
-              onDiscard={sheet.discard}
-            />
-          )}
-        </SheetPrimitive.Content>
-      </SheetPortal>
+      <AnimatePresence>
+        {open && (
+          <SheetPortal forceMount>
+            <DialogOverlay ref={overlayRef} />
+            <SheetPrimitive.Content
+              forceMount
+              asChild
+              ref={setRefs}
+              {...sheet.handlers}
+              onInteractOutside={(event) => {
+                if (nestedLayerJustDismissed()) {
+                  event.preventDefault();
+                  return;
+                }
+                onInteractOutside?.(event);
+                if (!event.defaultPrevented) sheet.guardOutside(event);
+              }}
+              onOpenAutoFocus={(event) => {
+                onOpenAutoFocus?.(event);
+                overlayAutoFocus(event, contentRef.current);
+              }}
+              {...props}
+            >
+              <motion.div
+                data-slot="sheet"
+                className={cn(sheetVariants({ side }), className)}
+                style={{ translateY: sheet.offset }}
+                {...motionProps}
+              >
+                <SheetHandle />
+                <SheetPrimitive.Close className="absolute top-4 right-4 cursor-pointer rounded-md opacity-70 transition-opacity hover:opacity-100 focus:outline-none max-md:sr-only">
+                  <X className="size-5" />
+                  <span className="sr-only">{t("close")}</span>
+                </SheetPrimitive.Close>
+                {shown}
+                {sheet.confirmDiscard && (
+                  <DiscardPrompt
+                    onKeep={sheet.keepEditing}
+                    onDiscard={sheet.discard}
+                  />
+                )}
+              </motion.div>
+            </SheetPrimitive.Content>
+          </SheetPortal>
+        )}
+      </AnimatePresence>
     );
   },
 );

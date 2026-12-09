@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, Cloud, Loader2, Server } from "lucide-react";
+import { AlertTriangle, Cloud, Server } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Combobox } from "@/components/shared/combobox";
@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { probeDestinations } from "@/lib/destination-probe";
 import type { DestinationStatus } from "@/lib/types/backup";
 import type { DestinationOption } from "@/lib/data/destinations/dto";
+import { Spinner } from "@/components/ui/spinner";
 
 interface LiveStatus {
   status: DestinationStatus;
@@ -94,7 +95,7 @@ export function DestinationCombobox({
                 <span className="truncate text-sm">{d.name}</span>
               </span>
               {probing ? (
-                <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" />
+                <Spinner className="size-3.5 shrink-0 text-muted-foreground" />
               ) : (
                 <StatusBadge
                   status={status}

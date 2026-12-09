@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { gqlAction } from "@/lib/graphql-client";
@@ -35,6 +35,7 @@ import { ScopeStep } from "./scope-step";
 import { ProjectsSection } from "./project-picker";
 import { AppsSection } from "./app-picker";
 import { Review } from "./review-step";
+import { Spinner } from "@/components/ui/spinner";
 
 export function SharedVarWizardBody({
   editing,
@@ -318,7 +319,7 @@ export function SharedVarWizardBody({
           </Button>
           {last ? (
             <Button type="submit" disabled={pending || !canSave}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {editing
                 ? tc("save")
                 : t("wizard.create", { count: filled.length })}

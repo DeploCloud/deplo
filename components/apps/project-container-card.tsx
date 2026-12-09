@@ -42,6 +42,7 @@ import {
 } from "@/components/shared/inline-rename";
 import { gqlAction } from "@/lib/graphql-client";
 import { projectHref } from "@/lib/overview-links";
+import { Pulse } from "@/components/motion/pulse";
 
 export interface ProjectCardData {
   id: string;
@@ -320,14 +321,16 @@ export function ProjectContainerCard({
 
   if (project.migrationRunId)
     return (
-      <div
-        inert
-        aria-busy
-        title={t("migrating")}
-        className="pointer-events-none animate-pulse opacity-70 select-none"
-      >
-        {card}
-      </div>
+      <Pulse from={0.7}>
+        <div
+          inert
+          aria-busy
+          title={t("migrating")}
+          className="pointer-events-none opacity-70 select-none"
+        >
+          {card}
+        </div>
+      </Pulse>
     );
 
   return (

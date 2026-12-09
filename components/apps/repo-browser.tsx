@@ -34,6 +34,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { RepoSearchArt } from "@/components/art/apps";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface RepoSummary {
   fullName: string;
@@ -364,8 +365,10 @@ export function RepoBrowser({
                 disabled={wait !== null}
                 aria-label={t("refresh")}
               >
-                <RefreshCw
-                  className={cn("size-4", loadingRepos && "animate-spin")}
+                <Spinner
+                  icon={RefreshCw}
+                  spinning={loadingRepos}
+                  className="size-4"
                 />
               </Button>
             </DisabledTip>

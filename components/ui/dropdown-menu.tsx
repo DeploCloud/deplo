@@ -3,11 +3,12 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
+import { AnimatePresence, motion, type MotionProps } from "motion/react";
 import { cn } from "@/lib/utils";
 import { SheetHandle } from "@/components/ui/sheet-chrome";
 import {
+  MENU_CLOSING,
   MENU_ITEM,
-  MENU_MOTION,
   MENU_SURFACE,
 } from "@/components/ui/menu-styles";
 import {
@@ -15,16 +16,39 @@ import {
   swallowGhostClick,
   useSheetDrag,
 } from "@/components/ui/use-sheet-drag";
+import { presenceRoot } from "@/components/motion/presence-root";
+import { EASE_SHEET, POP } from "@/components/motion/presets";
+import { usePhone } from "@/components/motion/use-phone";
 
 // Below md a menu is an action sheet; globals.css pins its popper wrapper to the bottom.
 const ACTION_SHEET =
   "max-md:max-h-[80dvh] max-md:w-full max-md:min-w-0 max-md:overflow-y-auto max-md:rounded-t-3xl max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:bg-card max-md:px-3 max-md:pt-[30px] max-md:pb-[calc(env(safe-area-inset-bottom)+16px)] max-md:shadow-[0_0_0_100vmax_rgb(0_0_0/0.6)]";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+// Its backdrop is a painted shadow, so the shadow fades with the rise.
+const SCRIM_OFF = "0 0 0 100vmax rgb(0 0 0 / 0)";
+const ACTION_RISE: MotionProps = {
+  initial: { y: "100%", boxShadow: SCRIM_OFF },
+  animate: {
+    y: 0,
+    boxShadow: "0 0 0 100vmax rgb(0 0 0 / 0.6)",
+    transition: { duration: 0.38, ease: EASE_SHEET },
+  },
+  exit: {
+    y: "100%",
+    boxShadow: SCRIM_OFF,
+    transition: { duration: 0.24, ease: EASE_SHEET },
+  },
+};
+
+const { Root: DropdownMenu, useOpen: useMenuOpen } = presenceRoot(
+  DropdownMenuPrimitive.Root,
+);
+const { Root: DropdownMenuSub, useOpen: useSubOpen } = presenceRoot(
+  DropdownMenuPrimitive.Sub,
+);
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
-const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
 const DropdownMenuSubTrigger = React.forwardRef<
@@ -53,25 +77,39 @@ DropdownMenuSubTrigger.displayName =
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, children, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.SubContent
-      ref={ref}
-      data-slot="dropdown-menu-content"
-      className={cn(
-        "z-50 min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden",
-        MENU_MOTION,
-        MENU_SURFACE,
-        ACTION_SHEET,
-        className,
+>(({ className, children, ...props }, ref) => {
+  const open = useSubOpen();
+  const phone = usePhone();
+  return (
+    <AnimatePresence>
+      {open && (
+        <DropdownMenuPrimitive.Portal forceMount>
+          <DropdownMenuPrimitive.SubContent
+            forceMount
+            asChild
+            ref={ref}
+            {...props}
+          >
+            <motion.div
+              data-slot="dropdown-menu-content"
+              className={cn(
+                "z-50 min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden",
+                MENU_CLOSING,
+                MENU_SURFACE,
+                ACTION_SHEET,
+                className,
+              )}
+              {...(phone ? ACTION_RISE : POP)}
+            >
+              <SheetHandle />
+              {children}
+            </motion.div>
+          </DropdownMenuPrimitive.SubContent>
+        </DropdownMenuPrimitive.Portal>
       )}
-      {...props}
-    >
-      <SheetHandle />
-      {children}
-    </DropdownMenuPrimitive.SubContent>
-  </DropdownMenuPrimitive.Portal>
-));
+    </AnimatePresence>
+  );
+});
 DropdownMenuSubContent.displayName =
   DropdownMenuPrimitive.SubContent.displayName;
 
@@ -90,6 +128,8 @@ const DropdownMenuContent = React.forwardRef<
     },
     ref,
   ) => {
+    const open = useMenuOpen();
+    const phone = usePhone();
     const sheet = useSheetDrag();
     const sheetRef = sheet.ref;
     const setRefs = React.useCallback(
@@ -101,36 +141,47 @@ const DropdownMenuContent = React.forwardRef<
       [ref, sheetRef],
     );
     return (
-      <DropdownMenuPrimitive.Portal>
-        <DropdownMenuPrimitive.Content
-          ref={setRefs}
-          sideOffset={sideOffset}
-          data-slot="dropdown-menu-content"
-          className={cn(
-            "z-50 min-w-[10rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden",
-            MENU_MOTION,
-            MENU_SURFACE,
-            ACTION_SHEET,
-            className,
-          )}
-          {...sheet.handlers}
-          onPointerDownOutside={(event) => {
-            onPointerDownOutside?.(event);
-            if (!event.defaultPrevented) swallowGhostClick();
-          }}
-          onCloseAutoFocus={(event) => {
-            onCloseAutoFocus?.(event);
-            // A field the chosen item opened (an inline rename) keeps its focus.
-            if (document.activeElement?.matches("input, textarea"))
-              event.preventDefault();
-          }}
-          {...props}
-        >
-          <PressOutsideGuard />
-          <SheetHandle />
-          {children}
-        </DropdownMenuPrimitive.Content>
-      </DropdownMenuPrimitive.Portal>
+      <AnimatePresence>
+        {open && (
+          <DropdownMenuPrimitive.Portal forceMount>
+            <DropdownMenuPrimitive.Content
+              forceMount
+              asChild
+              ref={setRefs}
+              sideOffset={sideOffset}
+              {...sheet.handlers}
+              onPointerDownOutside={(event) => {
+                onPointerDownOutside?.(event);
+                if (!event.defaultPrevented) swallowGhostClick();
+              }}
+              onCloseAutoFocus={(event) => {
+                onCloseAutoFocus?.(event);
+                // A field the chosen item opened (an inline rename) keeps its focus.
+                if (document.activeElement?.matches("input, textarea"))
+                  event.preventDefault();
+              }}
+              {...props}
+            >
+              <motion.div
+                data-slot="dropdown-menu-content"
+                className={cn(
+                  "z-50 min-w-[10rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden",
+                  MENU_CLOSING,
+                  MENU_SURFACE,
+                  ACTION_SHEET,
+                  className,
+                )}
+                style={{ translateY: sheet.offset }}
+                {...(phone ? ACTION_RISE : POP)}
+              >
+                <PressOutsideGuard />
+                <SheetHandle />
+                {children}
+              </motion.div>
+            </DropdownMenuPrimitive.Content>
+          </DropdownMenuPrimitive.Portal>
+        )}
+      </AnimatePresence>
     );
   },
 );

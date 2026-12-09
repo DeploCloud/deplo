@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { ChevronsUpDown, Loader2 } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
+import { motion } from "motion/react";
 
 import { Input } from "@/components/ui/input";
 import { isOverlayAutoFocusing } from "@/components/ui/overlay-autofocus";
 import { cn } from "@/lib/utils";
-import { MENU_MOTION, MENU_SURFACE } from "@/components/ui/menu-styles";
+import { MENU_SURFACE } from "@/components/ui/menu-styles";
+import { POP } from "@/components/motion/presets";
+import { Spinner } from "@/components/ui/spinner";
 
 export function Combobox<T>({
   items,
@@ -245,7 +248,7 @@ export function Combobox<T>({
         />
         <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground">
           {busy ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner className="size-4" />
           ) : (
             <ChevronsUpDown className="size-4" />
           )}
@@ -255,20 +258,22 @@ export function Combobox<T>({
           rect &&
           host &&
           createPortal(
-            <div
+            <motion.div
               ref={menuRef}
               id={id ? `${id}-listbox` : undefined}
               role="listbox"
               data-state="open"
               className={cn(
                 "z-[60] overflow-hidden",
-                MENU_MOTION,
                 MENU_SURFACE,
                 "p-0",
                 host === document.body ? "fixed" : "absolute",
-                rect.flipped && "-translate-y-full",
+                rect.flipped ? "origin-bottom -translate-y-full" : "origin-top",
               )}
               style={{ left: rect.left, top: rect.top, width: rect.width }}
+              initial={POP.initial}
+              animate={POP.animate}
+              transition={POP.transition}
             >
               {filtered.length === 0 ? (
                 <p className="px-3.5 py-3 text-xs text-muted-foreground">
@@ -316,7 +321,7 @@ export function Combobox<T>({
                   })}
                 </ul>
               )}
-            </div>,
+            </motion.div>,
             host,
           )}
       </div>

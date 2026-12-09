@@ -6,6 +6,7 @@ import { InvalidLinkGraphic } from "@/components/auth/invalid-link-graphic";
 import { Button } from "@/components/ui/button";
 import { RegisterWizard } from "./register-wizard";
 import { AuthFrame } from "@/components/auth/auth-frame";
+import { Stagger } from "@/components/motion/stagger";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.register");
@@ -33,17 +34,19 @@ export default async function RegisterPage(
         ) : (
           <>
             <AuthChrome />
-            <div className="deplo-stagger w-full max-w-sm text-center">
-              <InvalidLinkGraphic className="mx-auto mb-4" />
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                {t("invalidTitle")}
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("invalidBody")}
-              </p>
-              <Button asChild variant="outline" className="mt-6 w-full">
-                <Link href="/login">{t("goToSignIn")}</Link>
-              </Button>
+            <div className="w-full max-w-sm text-center">
+              <Stagger>
+                <InvalidLinkGraphic className="mx-auto mb-4" />
+                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                  {t("invalidTitle")}
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {t("invalidBody")}
+                </p>
+                <Button asChild variant="outline" className="mt-6 w-full">
+                  <Link href="/login">{t("goToSignIn")}</Link>
+                </Button>
+              </Stagger>
             </div>
           </>
         )}

@@ -4,7 +4,6 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +20,7 @@ import { FieldLabel } from "@/components/ui/info-tip";
 import { GitProviderMark } from "@/components/shared/brand-icons";
 import { gqlAction } from "@/lib/graphql-client";
 import type { GitProviderChoice } from "@/lib/types/git";
+import { Spinner } from "@/components/ui/spinner";
 
 export function ConnectGitProviderDialog({
   provider,
@@ -187,7 +187,7 @@ export function ConnectGitProviderDialog({
               {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {tg("connect")}
             </Button>
           </DialogFooter>

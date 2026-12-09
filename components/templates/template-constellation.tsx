@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ArrowRight, Search } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "@/components/ui/link";
 import { LogoImage } from "@/components/shared/project-logo";
 import { plateClass } from "@/components/templates/veil";
@@ -16,6 +17,11 @@ import {
 } from "@/components/templates/constellation";
 import type { Storefront } from "@/lib/templates/types";
 import { cn } from "@/lib/utils";
+
+const MotionLink = motion.create(Link);
+// A tile's logo and name show while it is lit, hovered or keyboard-focused.
+const SHOWN = { rest: { opacity: 0 }, lit: { opacity: 1 } };
+const FADE = { duration: 0.3, ease: [0.4, 0, 0.2, 1] } as const;
 
 type Box = {
   left: number;
@@ -225,15 +231,16 @@ export function TemplateConstellation({
       >
         {geometry &&
           tiles.map((t, i) => (
-            <path
+            <motion.path
               key={t.slug}
               d={curve(spots[i], geometry.box, geometry.width, geometry.height)}
               fill="none"
               stroke="var(--muted-foreground)"
               strokeWidth="1.5"
               strokeDasharray="4 6"
-              className="transition-opacity duration-300"
-              style={{ opacity: lit.has(t.slug) ? 1 : 0 }}
+              initial={false}
+              animate={{ opacity: lit.has(t.slug) ? 1 : 0 }}
+              transition={FADE}
             />
           ))}
       </svg>
@@ -241,11 +248,15 @@ export function TemplateConstellation({
       {tiles.map((t, i) => {
         const on = lit.has(t.slug);
         return (
-          <Link
+          <MotionLink
             key={t.slug}
             href={hrefFor(t.slug)}
             aria-label={t.name}
-            className="group absolute -translate-1/2 rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            initial={false}
+            animate={on ? "lit" : "rest"}
+            whileHover="lit"
+            whileFocus="lit"
+            className="absolute -translate-1/2 rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             style={{
               left: `${spots[i].x * 100}%`,
               top: `${spots[i].y * 100}%`,
@@ -260,11 +271,10 @@ export function TemplateConstellation({
                 className="size-6 bg-ring sm:size-8"
                 style={silhouette(t.logo!)}
               />
-              <span
-                className={cn(
-                  "absolute inset-0 flex items-center justify-center bg-card opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100",
-                  on && "opacity-100",
-                )}
+              <motion.span
+                variants={SHOWN}
+                transition={FADE}
+                className="absolute inset-0 flex items-center justify-center bg-card"
               >
                 <LogoImage
                   src={t.logo}
@@ -275,18 +285,17 @@ export function TemplateConstellation({
                   )}
                   fallback={null}
                 />
-              </span>
+              </motion.span>
             </span>
-            <span
+            <motion.span
               aria-hidden
-              className={cn(
-                "absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 text-[13px] whitespace-nowrap opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100",
-                on && "opacity-100",
-              )}
+              variants={SHOWN}
+              transition={FADE}
+              className="absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 text-[13px] whitespace-nowrap"
             >
               {t.name}
-            </span>
-          </Link>
+            </motion.span>
+          </MotionLink>
         );
       })}
 

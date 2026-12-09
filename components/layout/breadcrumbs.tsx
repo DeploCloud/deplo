@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { motion } from "motion/react";
 import {
   Boxes,
   Check,
@@ -30,7 +31,7 @@ import {
   type BreadcrumbSegment,
   type DropItem,
 } from "@/lib/breadcrumb-model";
-import { afterPaint } from "@/lib/after-paint";
+import { EASE_OUT } from "@/components/motion/presets";
 import type { NavLabel } from "./nav-config/nav-item";
 import { cn } from "@/lib/utils";
 
@@ -197,6 +198,8 @@ function useCrumbPresence(display: BreadcrumbSegment[]) {
   return { items, fresh: state.fresh };
 }
 
+const CRUMB_OUT = { width: 0, opacity: 0, x: -6 };
+
 function CrumbSlot({
   leaving,
   animateIn,
@@ -206,57 +209,28 @@ function CrumbSlot({
   animateIn: boolean;
   children: React.ReactNode;
 }) {
-  const outer = React.useRef<HTMLSpanElement>(null);
-  const inner = React.useRef<HTMLSpanElement>(null);
-  // A number pins the width while it slides; null is the natural width, which truncates and keeps focus rings whole.
-  const [pinned, setPinned] = React.useState<number | null>(
-    animateIn ? 0 : null,
-  );
-
-  React.useLayoutEffect(() => {
-    if (!animateIn) return;
-    const to = inner.current?.offsetWidth ?? 0;
-    let settle: ReturnType<typeof setTimeout> | undefined;
-    const cancel = afterPaint(() => {
-      setPinned(to);
-      settle = setTimeout(() => setPinned(null), SLIDE_MS);
-    });
-    return () => {
-      cancel();
-      clearTimeout(settle);
-    };
-  }, [animateIn]);
-
-  React.useLayoutEffect(() => {
-    if (!leaving) return;
-    setPinned(outer.current?.offsetWidth ?? 0);
-    return afterPaint(() => setPinned(0));
-  }, [leaving]);
-
+  // Clipped and unwrapped only while it slides; at rest it truncates and keeps focus rings whole.
+  const [moving, setMoving] = React.useState(animateIn);
   return (
-    <span
-      ref={outer}
+    <motion.span
       aria-hidden={leaving || undefined}
       className={cn(
-        "flex min-w-0 shrink transition-[width,opacity,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-        pinned === null ? "" : "overflow-hidden",
-        pinned === 0
-          ? "-translate-x-1.5 opacity-0"
-          : "translate-x-0 opacity-100",
+        "flex min-w-0 shrink",
+        moving && "overflow-hidden",
         leaving && "pointer-events-none",
       )}
-      style={pinned === null ? undefined : { width: pinned }}
+      initial={animateIn ? CRUMB_OUT : false}
+      animate={leaving ? CRUMB_OUT : { width: "auto", opacity: 1, x: 0 }}
+      transition={{ duration: SLIDE_MS / 1000, ease: EASE_OUT }}
+      onAnimationStart={() => setMoving(true)}
+      onAnimationComplete={() => setMoving(leaving)}
     >
       <span
-        ref={inner}
-        className={cn(
-          "flex items-center gap-1",
-          pinned === null ? "min-w-0" : "w-max",
-        )}
+        className={cn("flex items-center gap-1", moving ? "w-max" : "min-w-0")}
       >
         {children}
       </span>
-    </span>
+    </motion.span>
   );
 }
 

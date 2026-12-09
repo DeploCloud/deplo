@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 // What a screen shows while something takes time: its steps with the current one marked, and a countdown
 // where the wait has a known length. Both update by themselves.
@@ -52,7 +53,7 @@ export function LiveSteps({
           {s.state === "done" ? (
             <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
           ) : s.state === "current" ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Spinner className="size-3.5" />
           ) : (
             <span className="size-3.5 rounded-full border border-border" />
           )}

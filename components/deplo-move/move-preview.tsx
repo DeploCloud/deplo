@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  Loader2,
-  Server as ServerIcon,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowRight, Server as ServerIcon, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +25,7 @@ import type {
 } from "@/lib/data/deplo-move/target-connect";
 import { PeerLink } from "./peer-link";
 import type { ServerMap } from "./use-move-in";
+import { Spinner } from "@/components/ui/spinner";
 
 const COUNTS: (keyof TargetMovePreview["counts"])[] = [
   "teams",
@@ -168,7 +164,7 @@ export function MovePreview({
           disabled={checking}
           className={onBack ? "ml-auto" : undefined}
         >
-          {checking && <Loader2 className="size-4 animate-spin" />}
+          {checking && <Spinner className="size-4" />}
           {t("checkAgain")}
         </Button>
         <ConfirmAction

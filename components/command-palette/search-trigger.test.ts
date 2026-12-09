@@ -19,6 +19,6 @@ test("the rail's search is the same 40px-tall box, only its label fades", () => 
     buttonClass(open) ?? "",
     /\bh-10\b.*\bw-full\b|\bw-full\b.*\bh-10\b/,
   );
-  assert.match(rail, /class="[^"]*opacity-0[^"]*">Search</);
-  assert.doesNotMatch(open, /opacity-0/);
+  assert.match(rail, /style="opacity:0">Search</);
+  assert.doesNotMatch(open, /opacity:0/);
 });

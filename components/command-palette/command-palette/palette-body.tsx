@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { BookOpen, ChevronDown, History, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { motion } from "motion/react";
 
 import {
   Command,
@@ -13,6 +14,7 @@ import {
   CommandPrimitive,
 } from "@/components/ui/command";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EXPAND } from "@/components/motion/presets";
 import type { Entry } from "@/lib/command-palette/entries";
 import { docsUrl } from "@/lib/docs";
 import { PaletteKbd } from "../palette-kbd";
@@ -28,6 +30,26 @@ import { PaletteEmptyArt } from "@/components/art/team";
 const DOCS_ROW = "docs:search";
 
 const MORE_PAGES_ROW = "owned:more";
+
+const MotionList = motion.create(CommandList);
+
+// The list eases to its rows' height, up to 24rem.
+function useFitHeight() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [height, setHeight] = React.useState<number>();
+  React.useLayoutEffect(() => {
+    const sizer = ref.current?.querySelector<HTMLElement>("[cmdk-list-sizer]");
+    if (!sizer) return;
+    const rem =
+      parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const ro = new ResizeObserver(() =>
+      setHeight(Math.min(sizer.offsetHeight + rem, 24 * rem)),
+    );
+    ro.observe(sizer);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, height] as const;
+}
 
 export function PaletteBody({
   userId,
@@ -123,6 +145,7 @@ export function PaletteBody({
     ],
   );
   const userMoved = React.useRef(false);
+  const [listRef, listHeight] = useFitHeight();
   const [moved, setMoved] = React.useState<{ q: string; value: string } | null>(
     null,
   );
@@ -162,14 +185,15 @@ export function PaletteBody({
         />
       </div>
 
-      <CommandList
+      <MotionList
+        ref={listRef}
         onMouseMove={() => {
           userMoved.current = true;
         }}
-        style={{
-          height: "min(calc(var(--cmdk-list-height) + 1rem), 24rem)",
-        }}
-        className="max-h-96 min-h-0 overscroll-contain p-2 transition-[height] duration-200 ease-out max-md:h-auto! max-md:max-h-none max-md:flex-1 max-md:transition-none"
+        initial={false}
+        animate={listHeight === undefined ? undefined : { height: listHeight }}
+        transition={EXPAND}
+        className="max-h-96 min-h-0 overscroll-contain p-2 max-md:h-auto! max-md:max-h-none max-md:flex-1"
       >
         {nothing && !loading && (
           <div className="flex flex-col items-center py-8 text-center">
@@ -270,7 +294,7 @@ export function PaletteBody({
             </CommandItem>
           </CommandGroup>
         )}
-      </CommandList>
+      </MotionList>
 
       <div
         aria-hidden

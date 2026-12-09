@@ -23,6 +23,7 @@ import {
 import { languageForPath } from "@/components/apps/editor-language";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
+import { Pulse } from "@/components/motion/pulse";
 
 const TextEditor = dynamic(
   () => import("@/components/apps/text-editor").then((m) => m.TextEditor),
@@ -264,10 +265,12 @@ export function DatabaseConfigFiles({
 
 function EditorSkeleton() {
   return (
-    <div
-      className="animate-pulse rounded-xl border border-input bg-surface"
-      style={{ minHeight: EDITOR_MIN_HEIGHT }}
-      aria-hidden
-    />
+    <Pulse>
+      <div
+        className="rounded-xl border border-input bg-surface"
+        style={{ minHeight: EDITOR_MIN_HEIGHT }}
+        aria-hidden
+      />
+    </Pulse>
   );
 }

@@ -14,6 +14,8 @@ import {
   type P,
   type Tone,
 } from "@/components/iso/iso";
+import { Iso } from "@/components/iso/iso-motion";
+import { MARCH, loop, track } from "@/components/iso/moves";
 import { DEPLO, Mark } from "@/components/iso/parts";
 
 // Two windows in one screen row (the new one steps +x and -y), joined on the floor.
@@ -58,6 +60,36 @@ function Window({
   );
 }
 
+// A packet leaves the old address and follows the wire to the new one.
+const PACKET = loop(
+  "packet",
+  {
+    x: [0, 28.8, 129.6, 129.6],
+    y: [0, 16.6, -41.6, -41.6],
+    opacity: [0, 1, 1, 0, 0],
+  },
+  {
+    duration: 3.2,
+    times: [0, 0.3, 0.55, 1],
+    ease: "easeInOut",
+    opacity: track([0, 0.08, 0.55, 0.63, 1]),
+  },
+  { opacity: 0 },
+);
+
+// The new address answers the arrival with a ring.
+const RING = loop(
+  "ring",
+  { scale: [0.8, 0.8, 1.3, 1.3], opacity: [0, 0, 1, 0, 0] },
+  {
+    duration: 3.2,
+    times: [0, 0.54, 0.9, 1],
+    ease: "easeOut",
+    opacity: track([0, 0.54, 0.6, 0.9, 1]),
+  },
+  { opacity: 0 },
+);
+
 export function PanelMoveGraphic() {
   const t = useTranslations("platform.impact");
   return (
@@ -71,21 +103,24 @@ export function PanelMoveGraphic() {
     >
       <Box {...OLD_PAD} tone={floor} />
       <Box {...NEW_PAD} tone={floor} />
-      <Ring {...NEW_PAD} color="var(--success)" className="iso-panel-ring" />
-      <Path
-        points={WIRE}
-        stroke="var(--ring)"
-        strokeWidth="1.5"
-        strokeDasharray="6 2"
-        className="iso-march"
-      />
-      <g className="iso-panel-packet">
+      <Iso move={RING}>
+        <Ring {...NEW_PAD} color="var(--success)" />
+      </Iso>
+      <Iso move={MARCH}>
+        <Path
+          points={WIRE}
+          stroke="var(--ring)"
+          strokeWidth="1.5"
+          strokeDasharray="6 2"
+        />
+      </Iso>
+      <Iso move={PACKET}>
         <Box
           at={[1.85, -0.05, 0]}
           size={[0.3, 0.3, 0.3]}
           tone={tone("var(--warning)")}
         />
-      </g>
+      </Iso>
 
       <Window
         box={OLD}

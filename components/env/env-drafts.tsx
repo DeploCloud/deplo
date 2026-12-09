@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  ChevronRight,
   Info,
   MessageSquareText,
   Trash2,
@@ -28,6 +27,7 @@ import {
   type DraftTag,
   type KnownVar,
 } from "@/components/env/env-drafts-model";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 const TAG = {
   fills: {
@@ -152,9 +152,7 @@ function DraftRow({
           aria-label={d.open ? t("drafts.hideNote") : t("drafts.showNote")}
           className="flex h-8 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <ChevronRight
-            className={cn("size-4 transition-transform", d.open && "rotate-90")}
-          />
+          <ExpandChevron open={d.open} className="size-4" />
         </button>
         <Input
           value={d.key}

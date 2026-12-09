@@ -143,7 +143,6 @@ const LOOSE_LIB = [
   "graphql-client.ts",
   "graphql-vars.test.ts",
   "graphql-vars.ts",
-  "gsap.ts",
   "hold-exit.test.ts",
   "hold-exit.ts",
   "host-address.test.ts",

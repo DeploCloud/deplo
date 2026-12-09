@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Search, Check, Loader2, X } from "lucide-react";
+import { Search, Check, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import {
@@ -26,6 +26,7 @@ import { gql, gqlAction } from "@/lib/graphql-client";
 import { CAPABILITY_META } from "@/lib/membership-shared";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import type { Capability } from "@/lib/types/identity";
+import { Spinner } from "@/components/ui/spinner";
 
 interface FolderGrant {
   folderId: string;
@@ -521,7 +522,7 @@ export function ShareFolderDialog({
                     {t("share")}
                   </span>
                   {pending && (
-                    <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
+                    <Spinner className="col-start-1 row-start-1 size-4" />
                   )}
                 </span>
               </Button>

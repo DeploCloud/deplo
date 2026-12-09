@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { Fill } from "@/components/motion/fill";
 
 const THUMB = 16;
 
@@ -39,12 +40,12 @@ export function Meter({
           />
         )}
         {used != null && used > 0 && (
-          <div
+          <Fill
             className={cn(
-              "absolute inset-y-0 left-0 rounded-full transition-[width]",
+              "absolute inset-y-0 left-0 rounded-full",
               overCap ? "bg-warning" : "bg-muted-foreground",
             )}
-            style={{ width: pct(used) }}
+            width={pct(used)}
           />
         )}
       </div>

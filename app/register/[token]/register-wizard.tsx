@@ -22,8 +22,9 @@ import { useStepSwap } from "@/components/apps/wizard/wizard-card";
 import { useUrlStep } from "@/lib/wizard-step";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { ErrorBanner } from "@/components/auth/error-banner";
+import { SoftIn } from "@/components/motion/stagger";
+import { SoftSwap } from "@/components/motion/step-swap";
 import { gql } from "@/lib/graphql-client";
-import { cn } from "@/lib/utils";
 
 const REGISTER = /* GraphQL */ `
   mutation Register(
@@ -112,10 +113,10 @@ export function RegisterWizard({
       <AuthChrome hidden={phase !== "steps"} />
       {phase === "steps" && (
         <div className="w-full max-w-sm">
-          <div key={step} className={cn(leaving && "animate-soft-out")}>
-            <div className="animate-soft-in">
+          <SoftSwap key={step} leaving={leaving}>
+            <SoftIn>
               <ErrorBanner error={error} className="mb-5" />
-            </div>
+            </SoftIn>
             {step === "account" ? (
               <AccountStep
                 draft={account}
@@ -161,7 +162,7 @@ export function RegisterWizard({
                 onSubmit={submit}
               />
             )}
-          </div>
+          </SoftSwap>
           {ownTeam && (
             <StepDots
               steps={[

@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
-  Loader2,
   MoreHorizontal,
   Pencil,
   Plug,
@@ -56,6 +55,7 @@ import type { GithubAppAccessDTO, GithubAppDTO } from "@/lib/data/github";
 import type { GitProviderChoice } from "@/lib/types/git";
 import { NoGitHostArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 type AppAccess = Record<string, GithubAppAccessDTO>;
 
@@ -268,7 +268,7 @@ function ConnectMenu({
         <DropdownMenuTrigger asChild>
           <Button size="sm" disabled={pending}>
             {pending ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
             ) : (
               <Plug className="size-4" />
             )}
@@ -443,7 +443,7 @@ function ConnectionCard({
           {conn.hasApi && (
             <DropdownMenuItem onSelect={onTest} disabled={testing}>
               {testing ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Spinner className="size-4" />
               ) : (
                 <Plug className="size-4" />
               )}
@@ -594,7 +594,7 @@ function EditDialog({
               {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {tc("save")}
             </Button>
           </DialogFooter>

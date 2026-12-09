@@ -4,14 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import {
-  ChevronDown,
-  GitPullRequest,
-  Info,
-  Loader2,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { GitPullRequest, Info, Plus, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,7 +47,8 @@ import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { TimeAgo } from "@/components/shared/time-ago";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import { gqlAction } from "@/lib/graphql-client";
-import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 export interface PreviewOverride {
   key: string;
@@ -174,11 +168,10 @@ export function PreviewOverrides({
             aria-expanded={open}
             className="group flex items-center gap-2 text-left"
           >
-            <ChevronDown
-              className={cn(
-                "size-4 shrink-0 text-muted-foreground transition-transform",
-                open && "rotate-180",
-              )}
+            <ExpandChevron
+              down
+              open={open}
+              className="size-4 shrink-0 text-muted-foreground"
             />
             <h3 className="flex items-center gap-2 text-sm font-medium">
               {t("preview.title")}
@@ -331,7 +324,7 @@ export function PreviewOverrides({
                 type="submit"
                 disabled={pending || filled.length === 0 || invalid.length > 0}
               >
-                {pending && <Loader2 className="size-4 animate-spin" />}
+                {pending && <Spinner className="size-4" />}
                 {t("preview.saveCount", { count: filled.length })}
               </Button>
             </DialogFooter>

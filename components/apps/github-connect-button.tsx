@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Building2, Loader2, User } from "lucide-react";
+import { Building2, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { VariantProps } from "class-variance-authority";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { GitHubIcon, GitProviderMark } from "@/components/shared/brand-icons";
 import { gqlAction } from "@/lib/graphql-client";
+import { Spinner } from "@/components/ui/spinner";
 
 export function useGithubConnect() {
   const t = useTranslations("newApp.github");
@@ -192,7 +193,7 @@ export function GithubConnectButton({
             disabled={pending}
           >
             {pending ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
             ) : (
               <GitHubIcon className="size-4" />
             )}

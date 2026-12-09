@@ -3,12 +3,10 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import {
-  MENU_ITEM,
-  MENU_MOTION,
-  MENU_SURFACE,
-} from "@/components/ui/menu-styles";
+import { MENU_ITEM, MENU_SURFACE } from "@/components/ui/menu-styles";
+import { POP } from "@/components/motion/presets";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -74,31 +72,33 @@ const SelectContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = "popper", ...props }, ref) => (
   <SelectPrimitive.Portal>
-    <SelectPrimitive.Content
-      ref={ref}
-      className={cn(
-        "z-50 max-h-96 min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-hidden",
-        MENU_MOTION,
-        MENU_SURFACE,
-        "p-0",
-        position === "popper" &&
-          "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
-        className,
-      )}
-      position={position}
-      {...props}
-    >
-      <SelectScrollUpButton />
-      <SelectPrimitive.Viewport
+    {/* Radix unmounts a Select at once, so it only animates in. */}
+    <SelectPrimitive.Content asChild ref={ref} position={position} {...props}>
+      <motion.div
         className={cn(
-          "p-1",
+          "z-50 max-h-96 min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-hidden",
+          MENU_SURFACE,
+          "p-0",
           position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
+            "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
+          className,
         )}
+        initial={POP.initial}
+        animate={POP.animate}
+        transition={POP.transition}
       >
-        {children}
-      </SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
+        <SelectScrollUpButton />
+        <SelectPrimitive.Viewport
+          className={cn(
+            "p-1",
+            position === "popper" &&
+              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
+          )}
+        >
+          {children}
+        </SelectPrimitive.Viewport>
+        <SelectScrollDownButton />
+      </motion.div>
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));

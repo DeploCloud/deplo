@@ -22,8 +22,8 @@ import {
   useDestinationActions,
   type DestinationCardView,
 } from "@/components/storage/destination-actions";
-import { cn } from "@/lib/utils";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export function DestinationCard({
   dest,
@@ -131,8 +131,10 @@ export function DestinationCard({
                       disabled={pending}
                       onClick={test}
                     >
-                      <RotateCw
-                        className={cn("size-3", pending && "animate-spin")}
+                      <Spinner
+                        icon={RotateCw}
+                        spinning={pending}
+                        className="size-3"
                       />
                     </Button>
                   </SimpleTooltip>

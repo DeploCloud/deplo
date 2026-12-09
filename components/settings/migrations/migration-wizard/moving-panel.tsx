@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CircleStop, Loader2, Logs } from "lucide-react";
+import { CircleStop, Logs } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { formatBuildDuration } from "@/lib/utils";
@@ -13,6 +13,7 @@ import { isDriven } from "@/components/layout/migration-activity";
 import { useSourceCopy, type SourceKind } from "../sources";
 import { StepShell } from "../step-shell";
 import type { MigrationProgress } from "../types";
+import { Spinner } from "@/components/ui/spinner";
 
 export function MovingPanel({
   kind,
@@ -92,13 +93,8 @@ export function MovingPanel({
           </p>
         )}
         <div className="flex items-center gap-3">
-          <Progress
-            value={pct}
-            className={cn(driven && "deplo-progress-working")}
-          />
-          {driven && (
-            <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
-          )}
+          <Progress value={pct} working={driven} />
+          {driven && <Spinner className="size-4 shrink-0 text-primary" />}
         </div>
         <p className="text-sm text-muted-foreground">
           {undoing

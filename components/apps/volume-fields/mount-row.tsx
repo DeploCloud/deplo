@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
-  ChevronDown,
   CornerDownRight,
   ShieldAlert,
   Trash2,
@@ -38,11 +37,11 @@ import {
   type VolumeKind,
 } from "@/lib/apps/volume-model";
 import { Collapse } from "@/components/shared/collapse";
-import { cn } from "@/lib/utils";
 import type { MountPropagation, VolumeMount } from "@/lib/types/container";
 import { DocsLink } from "@/components/ui/docs-link";
 import { KIND_ICON, KindCard } from "./kind-picker";
 import { Field } from "./field";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 // Radix forbids an empty item value, so "stored as absent" needs a sentinel of its own.
 const SERVICE_AUTO = "auto";
@@ -173,11 +172,10 @@ export function MountRow({
             {blockedBind && (
               <Badge variant="warning">{t("needsPermission")}</Badge>
             )}
-            <ChevronDown
-              className={cn(
-                "size-4 text-muted-foreground transition-transform",
-                expanded && "rotate-180",
-              )}
+            <ExpandChevron
+              down
+              open={expanded}
+              className="size-4 text-muted-foreground"
             />
           </span>
         </button>

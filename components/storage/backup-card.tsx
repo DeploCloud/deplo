@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Cloud, Loader2, Server } from "lucide-react";
+import { Cloud, Server } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -16,6 +16,7 @@ import {
 import { BackupTarget, targetHref } from "@/components/storage/backup-target";
 import { OverlayLink } from "@/components/shared/overlay-link";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export function BackupCard({
   backup,
@@ -84,7 +85,7 @@ export function BackupCard({
           <div className="space-y-1.5 rounded-xl border border-border bg-surface p-3 text-xs">
             {isRunning ? (
               <p className="flex items-center gap-1.5 text-muted-foreground">
-                <Loader2 className="size-3.5 animate-spin" />
+                <Spinner className="size-3.5" />
                 {t("card.runningNow")}
               </p>
             ) : backup.lastStatus === "never" ? (

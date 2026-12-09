@@ -10,6 +10,7 @@ import {
   LEVEL_TEXT_CLASS,
 } from "@/lib/log-levels";
 import type { LogLevel } from "@/lib/types/deployment";
+import { Pulse } from "@/components/motion/pulse";
 
 const CHIP_WIDTH = "w-[calc(var(--log-fs)*4.92)]";
 const CHIP = `h-[calc(var(--log-fs)*1.38)] ${CHIP_WIDTH}`;
@@ -220,19 +221,15 @@ export function LogLinesSkeleton() {
   return (
     <div aria-hidden className="h-full space-y-0.5 overflow-hidden">
       {SKELETON_ROWS.map((width, i) => (
-        <div
-          key={i}
-          className="flex animate-pulse items-start gap-3 py-px pr-1.5 pl-3"
-          style={{
-            animationDelay: `${(i % SKELETON_WIDTHS.length) * 90}ms`,
-          }}
-        >
-          <span className="h-[var(--log-fs)] w-[calc(var(--log-fs)*4)] shrink-0 rounded bg-zinc-800" />
-          <span className={cn(CHIP, "shrink-0 rounded bg-zinc-800")} />
-          <span
-            className={cn("h-[var(--log-fs)] rounded bg-zinc-800", width)}
-          />
-        </div>
+        <Pulse key={i} delay={(i % SKELETON_WIDTHS.length) * 90}>
+          <div className="flex items-start gap-3 py-px pr-1.5 pl-3">
+            <span className="h-[var(--log-fs)] w-[calc(var(--log-fs)*4)] shrink-0 rounded bg-zinc-800" />
+            <span className={cn(CHIP, "shrink-0 rounded bg-zinc-800")} />
+            <span
+              className={cn("h-[var(--log-fs)] rounded bg-zinc-800", width)}
+            />
+          </div>
+        </Pulse>
       ))}
     </div>
   );

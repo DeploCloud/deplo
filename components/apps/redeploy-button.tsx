@@ -4,12 +4,13 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { RotateCw, Rocket, Loader2 } from "lucide-react";
+import { RotateCw, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { useNeverDeployed } from "@/components/apps/app-live-status";
+import { Spinner } from "@/components/ui/spinner";
 
 export function RedeployButton({
   appId,
@@ -83,11 +84,7 @@ export function RedeployButton({
         onClick={redeploy}
         disabled={pending}
       >
-        {pending ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          <Icon className="size-4" />
-        )}
+        {pending ? <Spinner className="size-4" /> : <Icon className="size-4" />}
         {pending
           ? first
             ? t("deploying")

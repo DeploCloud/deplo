@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Label } from "@/components/ui/label";
 import { gql, gqlAction } from "@/lib/graphql-client";
+import { Spinner } from "@/components/ui/spinner";
 
 const SOURCE = /* GraphQL */ `
   query DataRecopySource($kind: WorkloadKind!, $id: ID!) {
@@ -243,7 +244,7 @@ export function RecopyDataDialog({
                   {tc("cancel")}
                 </Button>
                 <Button type="submit" disabled={!apiKey.trim() || loading}>
-                  {loading ? <Loader2 className="size-4 animate-spin" /> : null}
+                  {loading ? <Spinner className="size-4" /> : null}
                   {tc("continue")}
                 </Button>
               </DialogFooter>
@@ -294,7 +295,7 @@ export function RecopyDataDialog({
                     !plan.sourceReachable
                   }
                 >
-                  {copying ? <Loader2 className="size-4 animate-spin" /> : null}
+                  {copying ? <Spinner className="size-4" /> : null}
                   {tc("copy")}
                 </Button>
               </DialogFooter>

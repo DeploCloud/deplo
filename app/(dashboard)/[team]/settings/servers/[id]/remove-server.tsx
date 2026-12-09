@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Card } from "@/components/ui/card";
@@ -28,6 +28,7 @@ import {
   isClear,
   useRemovalBlockers,
 } from "./removal-blockers";
+import { Spinner } from "@/components/ui/spinner";
 
 /** The remove confirmation and, once removed, the uninstall command. */
 export function RemoveServerFlow({
@@ -202,7 +203,7 @@ function RemoveServerBody({
           </p>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner className="size-4" />
             {t("remove.checking")}
           </p>
         )

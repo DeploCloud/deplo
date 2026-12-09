@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 
 // Left and right flip in a right-to-left language: new code says start and end.
-const PHYSICAL_CLASSES = 481;
+const PHYSICAL_CLASSES = 479;
 
 const PHYSICAL = /^-?(?:m[lr]|p[lr]|left|right)-|^text-(?:left|right)$/;
 

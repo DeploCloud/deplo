@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Fingerprint,
   KeyRound,
-  Loader2,
   MonitorSmartphone,
   ShieldCheck,
 } from "lucide-react";
@@ -35,6 +34,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { normalizeUsername, validateUsername } from "@/lib/username";
 import { cn } from "@/lib/utils";
 import type { PublicUser } from "@/lib/types/identity";
+import { Spinner } from "@/components/ui/spinner";
 
 function PendingLabel({
   pending,
@@ -48,9 +48,7 @@ function PendingLabel({
       <span className={cn("col-start-1 row-start-1", pending && "invisible")}>
         {children}
       </span>
-      {pending && (
-        <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
-      )}
+      {pending && <Spinner className="col-start-1 row-start-1 size-4" />}
     </span>
   );
 }

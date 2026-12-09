@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, CircleDashed, Loader2, PlugZap, X } from "lucide-react";
+import { Check, CircleDashed, PlugZap, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -20,6 +20,7 @@ import { gql } from "@/lib/graphql-client";
 import type { LogLevel } from "@/lib/types/deployment";
 import { titleClass } from "@/components/shared/page-header";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export type S3TestReportView = {
   ok: boolean;
@@ -123,7 +124,7 @@ export function DestinationTestLogDialog({
             <p className="text-sm text-destructive">{loadError}</p>
           ) : report === null ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
               {t("testLog.loading")}
             </div>
           ) : (
@@ -155,7 +156,7 @@ export function DestinationTestLogDialog({
         <DialogFooter>
           <Button size="sm" onClick={runAgain} disabled={running}>
             {running ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
             ) : (
               <PlugZap className="size-4" />
             )}

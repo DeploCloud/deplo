@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
 import { RefreshLabel } from "./check-status-button";
+import { Spinner } from "@/components/ui/spinner";
 
 // The parts of the Servers page its loading state draws too.
 export function ServersHeader({ actions }: { actions: React.ReactNode }) {
@@ -34,7 +35,7 @@ export function ServersHeaderActionsSkeleton() {
     <>
       {/* The page re-checks every server as it opens, so it starts on Refreshing. */}
       <Button variant="outline" size="sm" disabled>
-        <RefreshCw className="size-4 animate-spin" />
+        <Spinner icon={RefreshCw} className="size-4" />
         <RefreshLabel sweeping />
       </Button>
       <Button size="sm" disabled>

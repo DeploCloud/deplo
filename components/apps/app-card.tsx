@@ -16,7 +16,6 @@ import {
   Play,
   Square,
   RefreshCw,
-  Loader2,
   FolderInput,
   Boxes,
   TriangleAlert,
@@ -54,6 +53,9 @@ import type { Capability } from "@/lib/types/identity";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useAction } from "@/lib/use-graphql";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
+import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
+import { Pulse } from "@/components/motion/pulse";
 
 type MenuKit = {
   Item: React.ElementType;
@@ -271,14 +273,14 @@ export function AppCard({
       {neverDeployed ? null : restoring ? (
         <SimpleTooltip content={t("restoringTip")} side="left">
           <K.Item disabled>
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner className="size-4" />
             {t("restoring")}
           </K.Item>
         </SimpleTooltip>
       ) : transition ? (
         <SimpleTooltip content={t(`${transition}Tip`)} side="left">
           <K.Item disabled>
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner className="size-4" />
             {t(transition)}
           </K.Item>
         </SimpleTooltip>
@@ -457,9 +459,7 @@ export function AppCard({
         <SecurityShield {...project.securityUpdates} />
       )}
       <LiveCardStatusDot project={project} liveState={liveState} />
-      <span className="hidden animate-in items-center duration-200 fade-in-0 slide-in-from-right-2 group-hover:flex focus-within:flex">
-        {dragHandle}
-      </span>
+      <span className={HOVER_REVEAL}>{dragHandle}</span>
       <div
         data-card-actions
         onPointerDown={(e) => e.stopPropagation()}
@@ -673,14 +673,16 @@ export function AppCard({
 
   if (project.migrationRunId)
     return (
-      <div
-        inert
-        aria-busy
-        title={t("migrating")}
-        className="pointer-events-none animate-pulse opacity-70 select-none"
-      >
-        {cardInner}
-      </div>
+      <Pulse from={0.7}>
+        <div
+          inert
+          aria-busy
+          title={t("migrating")}
+          className="pointer-events-none opacity-70 select-none"
+        >
+          {cardInner}
+        </div>
+      </Pulse>
     );
 
   return cardInner;

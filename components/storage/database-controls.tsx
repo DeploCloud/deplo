@@ -4,13 +4,14 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Play, Square, RotateCw, Loader2 } from "lucide-react";
+import { Play, Square, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
 import { useLiveDatabaseStatus } from "@/components/storage/database-live-status";
 import type { DatabaseStatus } from "@/lib/types/database";
 import { useAction } from "@/lib/use-graphql";
+import { Spinner } from "@/components/ui/spinner";
 
 export function DatabaseControls({
   id,
@@ -41,7 +42,7 @@ export function DatabaseControls({
   if (provisioning) {
     return (
       <Button variant="outline" size="sm" disabled>
-        <Loader2 className="size-4 animate-spin" />
+        <Spinner className="size-4" />
         {ts("provisioning")}
       </Button>
     );

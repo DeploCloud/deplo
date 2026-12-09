@@ -3,11 +3,12 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { CopyButton } from "@/components/shared/copy-button";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const MASK = "••••••••••••";
 
@@ -75,10 +76,7 @@ export function BasicAuthPasswordCell({
         >
           <span className={INNER}>
             {pending ? (
-              <Loader2
-                aria-hidden
-                className="size-3.5 shrink-0 animate-spin text-muted-foreground"
-              />
+              <Spinner className="size-3.5 shrink-0 text-muted-foreground" />
             ) : revealed ? (
               <EyeOff
                 aria-hidden

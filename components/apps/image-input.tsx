@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Container, Check, X, Loader2, Star, Lock } from "lucide-react";
+import { Container, Check, X, Star, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { MENU_MOTION, MENU_SURFACE } from "@/components/ui/menu-styles";
+import { motion } from "motion/react";
+import { MENU_SURFACE } from "@/components/ui/menu-styles";
+import { POP } from "@/components/motion/presets";
 import { cn } from "@/lib/utils";
 import { useFormats } from "@/lib/i18n/format";
 import { compactNumber } from "@/components/apps/compose-image-complete";
+import { Spinner } from "@/components/ui/spinner";
 
 interface NameSuggestion {
   name: string;
@@ -228,18 +231,20 @@ export function ImageInput({
 
       {open &&
         (suggestions.length > 0 || loading || value.trim().length >= 2) && (
-          <div
+          <motion.div
             data-state="open"
             className={cn(
-              "absolute z-50 mt-1 w-full overflow-hidden",
-              MENU_MOTION,
+              "absolute z-50 mt-1 w-full origin-top overflow-hidden",
               MENU_SURFACE,
               "p-0",
             )}
+            initial={POP.initial}
+            animate={POP.animate}
+            transition={POP.transition}
           >
             {loading && (
               <div className="flex items-center gap-2 px-3.5 py-3 text-xs text-muted-foreground">
-                <Loader2 className="size-3.5 animate-spin" />
+                <Spinner className="size-3.5" />
                 {mode === "tag" ? t("searchingTags") : t("searchingRegistry")}
               </div>
             )}
@@ -292,7 +297,7 @@ export function ImageInput({
                 ))}
               </ul>
             )}
-          </div>
+          </motion.div>
         )}
     </div>
   );
@@ -303,11 +308,7 @@ function StatusBadge({ state }: { state: Existence | "checking" | null }) {
   const base =
     "pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2";
   if (state === "checking") {
-    return (
-      <Loader2
-        className={cn(base, "size-4 animate-spin text-muted-foreground")}
-      />
-    );
+    return <Spinner className={cn(base, "size-4 text-muted-foreground")} />;
   }
   if (state === "exists") {
     return <Check className={cn(base, "size-4 text-[var(--success)]")} />;

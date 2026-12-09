@@ -1,10 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, Eye, EyeOff, Loader2, Lock } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, Lock } from "lucide-react";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
+import { SLIDE } from "@/components/motion/step-swap";
 
 export const REVEAL_MASK = "••••••••••••";
 
@@ -86,10 +89,7 @@ export function RevealChip({
   const face = (
     <span className={INNER}>
       {pending ? (
-        <Loader2
-          aria-hidden
-          className="size-3.5 shrink-0 animate-spin text-muted-foreground/60"
-        />
+        <Spinner className="size-3.5 shrink-0 text-muted-foreground/60" />
       ) : revealed ? (
         <EyeOff
           aria-hidden
@@ -218,17 +218,27 @@ function CopySlot({
         className="relative size-3.5 overflow-hidden"
       >
         {busy ? (
-          <Loader2 className="absolute inset-0 size-3.5 animate-spin" />
+          <Spinner className="absolute inset-0 size-3.5" />
         ) : phase === "idle" ? (
           copyIcon
         ) : (
           <>
-            <span className="animate-step-out-up absolute inset-0">
+            <motion.span
+              className="absolute inset-0"
+              variants={SLIDE}
+              initial="center"
+              animate="leave"
+            >
               {leaving}
-            </span>
-            <span className="animate-step-in-up absolute inset-0">
+            </motion.span>
+            <motion.span
+              className="absolute inset-0"
+              variants={SLIDE}
+              initial="enter"
+              animate="center"
+            >
               {arriving}
-            </span>
+            </motion.span>
           </>
         )}
       </span>

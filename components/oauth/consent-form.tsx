@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Globe, Loader2, Pencil, TriangleAlert } from "lucide-react";
+import { Globe, Pencil, TriangleAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TeamAvatar } from "@/components/shared/user-avatar";
@@ -34,6 +34,7 @@ import { TOKEN_PRESETS, presetIdFor } from "@/lib/token-presets";
 import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import type { ConsentClientDTO } from "@/lib/data/mcp-clients";
+import { Spinner } from "@/components/ui/spinner";
 
 const AUTHORIZE = /* GraphQL */ `
   mutation (
@@ -300,7 +301,7 @@ export function ConsentForm({
               {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending ? <Loader2 className="size-4 animate-spin" /> : null}
+              {pending ? <Spinner className="size-4" /> : null}
               {t("authorize")}
             </Button>
           </div>

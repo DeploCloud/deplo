@@ -42,6 +42,7 @@ import { useInstallCommand } from "./install-command";
 import type { Reading } from "./host-info";
 import type { HostReading, ServerSummary } from "./server-detail-tabs";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export function OverviewTab({
   server,
@@ -421,8 +422,10 @@ function Details({
               onClick={host.retry}
               disabled={host.loading}
             >
-              <RefreshCw
-                className={cn("size-4", host.loading && "animate-spin")}
+              <Spinner
+                icon={RefreshCw}
+                spinning={host.loading}
+                className="size-4"
               />
               {tc("tryAgain")}
             </Button>
@@ -517,8 +520,10 @@ function MachineDialog({
             onClick={host.retry}
             disabled={host.loading}
           >
-            <RefreshCw
-              className={cn("size-4", host.loading && "animate-spin")}
+            <Spinner
+              icon={RefreshCw}
+              spinning={host.loading}
+              className="size-4"
             />
             {t("list.refresh")}
           </Button>

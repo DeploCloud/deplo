@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +18,7 @@ import { AnimatedHeight } from "@/components/shared/animated-height";
 import { WizardStepper } from "@/components/shared/wizard-stepper";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 export type BackupStepId = "target" | "destination" | "schedule";
 
@@ -166,7 +167,7 @@ export function BackupWizardDialog<S extends BackupStepId>({
               {last ? (
                 <Button type="submit" disabled={pending || !complete[step]}>
                   {pending ? (
-                    <Loader2 className="size-4 animate-spin" />
+                    <Spinner className="size-4" />
                   ) : (
                     t("wizard.create")
                   )}

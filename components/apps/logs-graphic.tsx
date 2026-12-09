@@ -10,7 +10,8 @@ import {
   floor,
   type BoxShape,
 } from "@/components/iso/iso";
-import { KeepTime } from "@/components/iso/keep-time";
+import { Iso, KeepTime } from "@/components/iso/iso-motion";
+import { loop, track } from "@/components/iso/moves";
 import { cn } from "@/lib/utils";
 
 // The pane's visible base edges sit on whole steps (x = 3, y = 1), so a grid backdrop runs along them.
@@ -21,6 +22,36 @@ const SCREEN = { u: [0.04, 0.96], v: [0.05, 0.8] } as const;
 // Rows top to bottom; the caret rests on the fourth, under the written lines.
 const ROWS = [0.66, 0.5, 0.34, 0.18];
 const LENGTHS = [0.5, 0.68, 0.38];
+
+// Three lines land one after another, hold, and clear with the buffer.
+const line = (delay: number) =>
+  loop(
+    "line",
+    { y: [4, 4, 0, 0, 0, 0], opacity: [0, 0, 1, 1, 0, 0] },
+    {
+      duration: 6,
+      times: [0, 0.08, 0.14, 0.72, 0.78, 1],
+      ease: "easeOut",
+      delay,
+    },
+    { y: 0, opacity: 1 },
+  );
+
+// The caret blinks on or off, never a fade, and steps down a row (18.6px) per line that lands.
+const CARET = loop(
+  "caret",
+  {
+    y: [-55.9, -55.9, -37.3, -37.3, -18.6, -18.6, 0, 0, -55.9, -55.9],
+    opacity: [1, 1, 0, 0],
+  },
+  {
+    duration: 6,
+    times: [0, 0.13, 0.14, 0.2, 0.21, 0.27, 0.28, 0.84, 0.85, 1],
+    ease: "linear",
+    opacity: track([0, 0.5, 0.5, 1], { duration: 1.1 }),
+  },
+  { y: 0, opacity: 1 },
+);
 
 export function LogsGraphic({
   grid = false,
@@ -57,11 +88,7 @@ export function LogsGraphic({
             ))}
           </Decal>
           {LENGTHS.map((length, i) => (
-            <g
-              key={i}
-              className="iso-logs-line"
-              style={{ animationDelay: `${i * 0.4}s` }}
-            >
+            <Iso key={i} move={line(i * 0.4)}>
               <FaceRect
                 box={PANE}
                 face="left"
@@ -76,16 +103,17 @@ export function LogsGraphic({
                 v={[ROWS[i] - 0.02, ROWS[i] + 0.02]}
                 fill="var(--muted-foreground)"
               />
-            </g>
+            </Iso>
           ))}
-          <FaceRect
-            box={PANE}
-            face="left"
-            u={[0.08, 0.11]}
-            v={[ROWS[3] - 0.04, ROWS[3] + 0.04]}
-            fill="var(--success)"
-            className="iso-logs-caret"
-          />
+          <Iso move={CARET}>
+            <FaceRect
+              box={PANE}
+              face="left"
+              u={[0.08, 0.11]}
+              v={[ROWS[3] - 0.04, ROWS[3] + 0.04]}
+              fill="var(--success)"
+            />
+          </Iso>
         </Box>
       </IsoArt>
     </KeepTime>

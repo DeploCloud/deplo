@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { motion, type MotionProps } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
@@ -19,6 +20,8 @@ import {
   summarize,
   type SectionFlags,
 } from "./draft-model";
+import { Spinner } from "@/components/ui/spinner";
+import { floatIn } from "@/components/motion/presets";
 
 type SectionFns = {
   save: () => Promise<boolean>;
@@ -263,6 +266,13 @@ const noSubscription = () => () => {};
 const readIsMac = () => describeUserAgent(navigator.userAgent).os === "macOS";
 const notMac = () => false;
 
+// Where to save, when a navigation would drop the changes.
+const SHAKE: MotionProps = {
+  initial: { x: 0 },
+  animate: { x: [0, -6, 6, -6, 6, 0] },
+  transition: { duration: 0.4, ease: "easeInOut" },
+};
+
 /** The pill itself, mounted once by the shell under the page. */
 export function SaveBar() {
   const t = useTranslations("shared.saveBar");
@@ -302,17 +312,15 @@ export function SaveBar() {
         s.blocked ? "z-[46]" : "z-40",
       )}
     >
-      <div
+      <motion.div
         key={s.shake}
         role="toolbar"
         aria-label={t("toolbar")}
         className={cn(
           "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-4 shadow-lg",
-          s.shake > 0
-            ? "animate-save-bar-shake"
-            : "animate-in duration-200 fade-in-0 slide-in-from-bottom-4",
           saved && "pr-4",
         )}
+        {...(s.shake > 0 ? SHAKE : floatIn(0.2))}
       >
         {saved ? (
           <span
@@ -359,7 +367,7 @@ export function SaveBar() {
               onClick={s.saveAll}
               aria-keyshortcuts="Meta+S Control+S"
             >
-              {saving && <Loader2 className="animate-spin" />}
+              {saving && <Spinner className="" />}
               {saving ? t("saving") : tc("save")}
               <kbd className="font-sans text-[11px] opacity-60 max-md:hidden">
                 {mac ? "⌘S" : "Ctrl S"}
@@ -367,7 +375,7 @@ export function SaveBar() {
             </Button>
           </>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }

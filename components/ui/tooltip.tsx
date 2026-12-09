@@ -2,11 +2,16 @@
 
 import * as React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { isOverlayAutoFocusing } from "@/components/ui/overlay-autofocus";
+import { presenceRoot } from "@/components/motion/presence-root";
+import { POP } from "@/components/motion/presets";
 
 const TooltipProvider = TooltipPrimitive.Provider;
-const Tooltip = TooltipPrimitive.Root;
+const { Root: Tooltip, useOpen: useTooltipOpen } = presenceRoot(
+  TooltipPrimitive.Root,
+);
 
 function keyboardOnlyTooltipFocus(event: React.FocusEvent<HTMLElement>) {
   if (isOverlayAutoFocusing() || !event.currentTarget.matches(":focus-visible"))
@@ -31,19 +36,34 @@ TooltipTrigger.displayName = TooltipPrimitive.Trigger.displayName;
 const TooltipContent = React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
->(({ className, sideOffset = 6, ...props }, ref) => (
-  <TooltipPrimitive.Portal>
-    <TooltipPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        "z-50 max-w-xs animate-in overflow-hidden rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-        className,
+>(({ className, sideOffset = 6, children, ...props }, ref) => {
+  const open = useTooltipOpen();
+  return (
+    <AnimatePresence>
+      {open && (
+        <TooltipPrimitive.Portal forceMount>
+          <TooltipPrimitive.Content
+            forceMount
+            asChild
+            ref={ref}
+            sideOffset={sideOffset}
+            {...props}
+          >
+            <motion.div
+              className={cn(
+                "z-50 max-w-xs origin-(--radix-tooltip-content-transform-origin) overflow-hidden rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md",
+                className,
+              )}
+              {...POP}
+            >
+              {children}
+            </motion.div>
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
       )}
-      {...props}
-    />
-  </TooltipPrimitive.Portal>
-));
+    </AnimatePresence>
+  );
+});
 TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 
 function SimpleTooltip({

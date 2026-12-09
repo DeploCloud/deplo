@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
 import { GAP_MS, isInGap, visibleGapSpans } from "@/lib/monitoring/chart-gaps";
 import {
   areaPath,
@@ -11,6 +10,8 @@ import {
   type XY,
 } from "@/lib/monitoring/chart-geometry";
 import { useFormats, type Formats, type Formatter } from "@/lib/i18n/format";
+import { motion } from "motion/react";
+import { FADE } from "@/components/motion/presets";
 
 export interface ChartSeriesDef {
   key: string;
@@ -602,20 +603,20 @@ export function TimeSeriesChart({
             const isHidden = hidden.has(s.key);
             const v = last?.values[s.key];
             return (
-              <button
+              <motion.button
                 key={s.key}
                 type="button"
                 onClick={() => toggleSeries(s.key)}
+                initial={false}
+                animate={{ opacity: isHidden ? 0.4 : 1 }}
+                transition={FADE.transition}
                 aria-pressed={!isHidden}
                 title={
                   isHidden
                     ? t("chart.show", { label: s.label })
                     : t("chart.hide", { label: s.label })
                 }
-                className={cn(
-                  "flex items-center gap-1.5 text-xs transition-opacity",
-                  isHidden && "opacity-40",
-                )}
+                className="flex items-center gap-1.5 text-xs"
               >
                 <span
                   className="h-0.5 w-3 rounded-full"
@@ -627,7 +628,7 @@ export function TimeSeriesChart({
                     {fmtValue(f, v, unit)}
                   </span>
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>

@@ -1,3 +1,4 @@
+import { LogoCursor } from "@/components/motion/logo-cursor";
 import { cn } from "@/lib/utils";
 
 const LETTERS_PATH =
@@ -52,10 +53,10 @@ export function DeploLogo({ className }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="Deplo"
-      className={cn("deplo-logo h-[1.4em] w-auto text-foreground", className)}
+      className={cn("h-[1.4em] w-auto text-foreground", className)}
     >
       <path d={LETTERS_PATH} fill="currentColor" />
-      <path d={CURSOR_PATH} fill="currentColor" className="deplo-logo-cursor" />
+      <LogoCursor d={CURSOR_PATH} />
     </svg>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
@@ -20,6 +20,7 @@ import { CopyButton } from "@/components/shared/copy-button";
 import type { ActionResult } from "@/lib/result";
 import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-graphql";
+import { Spinner } from "@/components/ui/spinner";
 
 export function ConfirmAction({
   trigger,
@@ -167,7 +168,7 @@ export function ConfirmAction({
                   {confirmLabel}
                 </span>
                 {pending && (
-                  <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
+                  <Spinner className="col-start-1 row-start-1 size-4" />
                 )}
               </span>
             </Button>

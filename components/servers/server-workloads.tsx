@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight, CircleDot, Shapes, Users } from "lucide-react";
+import { CircleDot, Shapes, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
@@ -39,6 +39,7 @@ import type {
 } from "@/lib/data/servers/workloads";
 import { WorkloadsEmptyArt, WorkloadsErrorArt } from "@/components/art/team";
 import { useFormats } from "@/lib/i18n/format";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 const WORKLOADS = /* GraphQL */ `
   query ServerWorkloads($id: ID!) {
@@ -366,12 +367,7 @@ function WorkloadRows({
               aria-label={open ? t("hideContainers") : t("showContainers")}
               className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-surface-strong hover:text-foreground"
             >
-              <ChevronRight
-                className={cn(
-                  "size-4 transition-transform",
-                  open && "rotate-90",
-                )}
-              />
+              <ExpandChevron open={open} className="size-4" />
             </button>
           )}
         </TableCell>

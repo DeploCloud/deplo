@@ -5,7 +5,7 @@ import { useSettingsLoading } from "@/components/apps/settings/settings-loading"
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Image as ImageIcon, Loader2, Wand2 } from "lucide-react";
+import { Image as ImageIcon, Wand2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +30,7 @@ import {
 import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export function GeneralSettingsForm({
   appId,
@@ -150,7 +151,7 @@ export function GeneralSettingsForm({
                       disabled={detecting || wait !== null}
                     >
                       {detecting ? (
-                        <Loader2 className="size-4 animate-spin" />
+                        <Spinner className="size-4" />
                       ) : (
                         <Wand2 className="size-4" />
                       )}

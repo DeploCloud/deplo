@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -10,6 +10,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface VersionItem {
   value: string;
@@ -112,7 +113,7 @@ export function VersionCombobox({
             className={cn("pr-9 font-mono text-xs", className)}
           />
           {loading && (
-            <Loader2 className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+            <Spinner className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
           )}
         </div>
       </PopoverAnchor>
@@ -129,7 +130,7 @@ export function VersionCombobox({
       >
         {loading && filtered.length === 0 && (
           <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" />
+            <Spinner className="size-3.5" />
             {t("loading")}
           </div>
         )}

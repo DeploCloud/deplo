@@ -12,6 +12,8 @@ import {
   type Face,
   type P,
 } from "@/components/iso/iso";
+import { Iso } from "@/components/iso/iso-motion";
+import { enter } from "@/components/iso/moves";
 import { cn } from "@/lib/utils";
 
 const FLOOR: BoxShape = { at: [0, 0, 0], size: [4.2, 1.6, 0] };
@@ -71,7 +73,7 @@ export function InvalidLinkGraphic({ className }: { className?: string }) {
       className={cn("size-32", className)}
     >
       <Box {...FLOOR} tone={floor} />
-      <g className="iso-unlink-track">
+      <Iso move={enter({ opacity: 0 }, 0.5, 0.85, "easeOut")}>
         <Path
           points={[
             [0.05, 0.8, 0],
@@ -90,34 +92,33 @@ export function InvalidLinkGraphic({ className }: { className?: string }) {
           strokeWidth="2"
           strokeDasharray="2 6"
         />
-      </g>
+      </Iso>
 
-      <g className="iso-unlink-a">
+      {/* The chain comes apart once and stays apart. */}
+      <Iso move={enter({ x: 14.4, y: 8.3 }, 0.75, 0.15)}>
         <Link
           face="left"
           at={[0.4, 0.8 + DEPTH / 2, 0.8]}
           back={[0.4, 0.8 - DEPTH / 2, 0.8]}
         />
-      </g>
-      <g className="iso-unlink-b">
+      </Iso>
+      <Iso move={enter({ x: -14.4, y: -8.3 }, 0.75, 0.15)}>
         <Link face="top" at={[2.25, 0.4, DEPTH]} back={[2.25, 0.4, 0]} />
-      </g>
+      </Iso>
 
-      <g
-        className="iso-unlink-spark"
-        stroke="var(--destructive)"
-        strokeWidth="2"
-      >
-        {RAYS.map(([dx, dy, dz], i) => (
-          <Path
-            key={i}
-            points={[
-              [GAP[0] + dx * 0.14, GAP[1] + dy * 0.14, GAP[2] + dz * 0.14],
-              [GAP[0] + dx * 0.34, GAP[1] + dy * 0.34, GAP[2] + dz * 0.34],
-            ]}
-          />
-        ))}
-      </g>
+      <Iso move={enter({ opacity: 0 }, 0.4, 0.6, "easeOut")}>
+        <g stroke="var(--destructive)" strokeWidth="2">
+          {RAYS.map(([dx, dy, dz], i) => (
+            <Path
+              key={i}
+              points={[
+                [GAP[0] + dx * 0.14, GAP[1] + dy * 0.14, GAP[2] + dz * 0.14],
+                [GAP[0] + dx * 0.34, GAP[1] + dy * 0.34, GAP[2] + dz * 0.34],
+              ]}
+            />
+          ))}
+        </g>
+      </Iso>
     </IsoArt>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "motion/react";
+
+const SLIDE = { duration: 0.3, ease: "easeOut" } as const;
 
 export const PANEL_BODY_MAX = "max-h-[calc(var(--sheet-room,85vh)-14rem)]";
 
@@ -56,13 +59,17 @@ export function SlidingPanels<T extends string>({
   );
 
   return (
-    <div
-      className="relative overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none"
-      style={{ height }}
+    <motion.div
+      className="relative overflow-hidden"
+      initial={false}
+      animate={height === undefined ? undefined : { height }}
+      transition={SLIDE}
     >
-      <div
-        className="flex transition-transform duration-300 ease-out motion-reduce:transition-none"
-        style={{ transform: `translateX(-${index * 100}%)` }}
+      <motion.div
+        className="flex"
+        initial={false}
+        animate={{ x: `-${index * 100}%` }}
+        transition={SLIDE}
       >
         {panels.map((p) => (
           <div
@@ -77,7 +84,7 @@ export function SlidingPanels<T extends string>({
             {render(p)}
           </div>
         ))}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

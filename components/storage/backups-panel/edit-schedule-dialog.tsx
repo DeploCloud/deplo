@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,6 +24,7 @@ import {
   NameField,
   type ScheduleFields,
 } from "./schedule-fields";
+import { Spinner } from "@/components/ui/spinner";
 
 export function EditScheduleDialog({
   schedule,
@@ -136,11 +137,7 @@ export function EditScheduleDialog({
                 !isValidSchedule(fields.schedule)
               }
             >
-              {pending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                t("saveChanges")
-              )}
+              {pending ? <Spinner className="size-4" /> : t("saveChanges")}
             </Button>
           </DialogFooter>
         </form>

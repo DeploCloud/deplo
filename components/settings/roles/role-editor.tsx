@@ -6,7 +6,6 @@ import { useFlatPathname, useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
   Check,
-  Loader2,
   Lock,
   RotateCcw,
   Trash2,
@@ -41,6 +40,7 @@ import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import { sameCapabilities } from "@/lib/membership-shared";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 import { useFormats, type Formats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export function RoleEditor({
   mode,
@@ -468,7 +468,7 @@ export function RoleEditor({
                   disabled={pending || !name.trim()}
                 >
                   {pending ? (
-                    <Loader2 className="size-4 animate-spin" />
+                    <Spinner className="size-4" />
                   ) : (
                     <Check className="size-4" />
                   )}

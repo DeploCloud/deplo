@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { cardsSlide } from "./cards-slide";
+import { cardArrival, cardsDeparture, cardsSlide } from "./cards-slide";
 
 const at = (key: string, depth: number, page = "/deplo") => ({
   page,
@@ -25,17 +24,33 @@ test("going deeper slides forward, coming back slides back", () => {
   assert.equal(cardsSlide(at("fld_a", 1), at("prc_a", 1)), "forward");
 });
 
-test("every slide the components set has its CSS", () => {
-  const css = readFileSync("app/motion.css", "utf8");
-  for (const v of ["forward", "back", "swap", "leave-forward", "leave-back"])
-    assert.ok(css.includes(`[data-cards="${v}"]`), v);
+test("forward cards come from the right, back ones from the left, a swap grows in place", () => {
+  assert.ok(cardArrival("forward", 0).from.x > 0);
+  assert.ok(cardArrival("back", 0).from.x < 0);
+  assert.equal(cardArrival("swap", 0).from.x, 0);
+  assert.ok(
+    cardArrival("swap", 0).from.scale < cardArrival("back", 0).from.scale,
+  );
+  for (const slide of ["forward", "back", "swap"] as const)
+    assert.equal(cardArrival(slide, 3).from.opacity, 0, slide);
+});
+
+test("each card waits one 30ms beat more, up to the 9th", () => {
+  const delay = (i: number) => cardArrival("forward", i).transition.delay;
+  assert.equal(delay(0), 0);
+  assert.equal(delay(3), 0.09);
+  assert.equal(delay(8), 0.24);
+  assert.equal(delay(40), 0.24);
 });
 
 test("the cards replacing a skeleton skip the growth it already did", () => {
-  const css = readFileSync("app/motion.css", "utf8");
-  const swap = css.slice(css.indexOf('[data-cards="swap"]'));
-  const rule = swap.slice(0, swap.indexOf("}"));
-  assert.match(rule, /- var\(--deplo-cards-skip, 0ms\)/);
-  const ts = readFileSync("components/shared/cards-slide.ts", "utf8");
-  assert.ok(ts.includes('"--deplo-cards-skip"'));
+  assert.equal(cardArrival("swap", 2, 100).transition.delay, -0.04);
+  assert.equal(cardArrival("swap", 2).transition.delay, 0.06);
+  assert.equal(cardArrival("forward", 2, 100).transition.delay, 0.06);
+});
+
+test("leaving cards head back the way you came", () => {
+  assert.ok(cardsDeparture("forward").to.x < 0);
+  assert.ok(cardsDeparture("back").to.x > 0);
+  assert.equal(cardsDeparture("back").to.opacity, 0);
 });

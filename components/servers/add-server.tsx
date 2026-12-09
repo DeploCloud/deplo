@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2, Plus, ServerCog } from "lucide-react";
+import { Plus, ServerCog } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -30,6 +30,7 @@ import {
 } from "./server-team-access";
 import { ServerRoleOptions } from "./server-role-options";
 import { UnencryptedConsent } from "./unencrypted-consent";
+import { Spinner } from "@/components/ui/spinner";
 
 export function AddServer({
   autoOpen = false,
@@ -229,7 +230,7 @@ export function AddServer({
                     {t("submit")}
                   </span>
                   {pending && (
-                    <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
+                    <Spinner className="col-start-1 row-start-1 size-4" />
                   )}
                 </span>
               </Button>

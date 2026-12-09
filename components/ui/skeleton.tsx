@@ -1,22 +1,43 @@
+"use client";
+
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { Shimmer } from "@/components/motion/loops";
+import { PULSE } from "@/components/motion/presets";
 
 function Skeleton({
   className,
   shimmer = false,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement> & {
+  shimmerDelay,
+  style,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+  /** A streak sweeps across instead of the whole bar blinking. */
   shimmer?: boolean;
+  /** Ms; staggers a row of shimmering bars into a wave. */
+  shimmerDelay?: number;
 }) {
+  if (shimmer)
+    return (
+      <div
+        data-slot="skeleton"
+        className={cn(
+          "relative overflow-hidden rounded-md bg-muted",
+          className,
+        )}
+        style={style}
+      >
+        <Shimmer delay={shimmerDelay} />
+      </div>
+    );
   return (
-    <div
+    <motion.div
       data-slot="skeleton"
-      className={cn(
-        "rounded-md bg-muted",
-        shimmer ? "animate-shimmer" : "animate-pulse",
-        className,
-      )}
-      {...props}
+      className={cn("rounded-md bg-muted", className)}
+      style={style}
+      {...PULSE}
     />
   );
 }
@@ -26,14 +47,20 @@ function TextLine({
   type,
   className,
   shimmer,
+  shimmerDelay,
 }: {
   type?: string;
   className?: string;
   shimmer?: boolean;
+  shimmerDelay?: number;
 }) {
   return (
     <div className={cn("flex h-lh items-center", type)}>
-      <Skeleton className={cn("h-[1em]", className)} shimmer={shimmer} />
+      <Skeleton
+        className={cn("h-[1em]", className)}
+        shimmer={shimmer}
+        shimmerDelay={shimmerDelay}
+      />
     </div>
   );
 }
@@ -51,17 +78,18 @@ function Bone(props: {
   const { children, className, box } = props;
   if ("loading" in props && !props.loading) return children;
   return (
-    <span
+    <motion.span
       data-slot="skeleton"
       aria-hidden
       className={cn(
-        "animate-pulse rounded-md bg-muted text-transparent select-none [&_*]:invisible",
+        "rounded-md bg-muted text-transparent select-none [&_*]:invisible",
         box && "flex w-fit",
         className,
       )}
+      {...PULSE}
     >
       {children}
-    </span>
+    </motion.span>
   );
 }
 

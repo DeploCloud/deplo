@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 const COL = {
   status: "w-32",
@@ -65,12 +65,7 @@ export function Row({
           aria-expanded={expanded}
           className="rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <ChevronRight
-            className={cn(
-              "size-4 transition-transform",
-              expanded && "rotate-90",
-            )}
-          />
+          <ExpandChevron open={expanded} className="size-4" />
         </button>
       ) : (
         <span className="size-4" aria-hidden />

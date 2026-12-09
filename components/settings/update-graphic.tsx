@@ -12,6 +12,8 @@ import {
   tone,
   type BoxShape,
 } from "@/components/iso/iso";
+import { Iso } from "@/components/iso/iso-motion";
+import { BOB, blink } from "@/components/iso/moves";
 import { DeploCube } from "@/components/iso/parts";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +61,15 @@ export function UpdateGraphic({
         const box: BoxShape = { at: [i, 0, 0], size: [1, 2, h] };
         const latest = i === 0;
         const top = (n: number) => 1 - n / h;
+        const tag = (
+          <FaceRect
+            box={box}
+            face="left"
+            u={[0.15, 0.55]}
+            v={[top(0.42), top(0.26)]}
+            fill={latest ? "var(--success)" : "var(--muted-foreground)"}
+          />
+        );
         return (
           <g key={h}>
             <Disc
@@ -68,14 +79,7 @@ export function UpdateGraphic({
               stroke="none"
             />
             <Box {...box} tone={latest ? LATEST : undefined}>
-              <FaceRect
-                box={box}
-                face="left"
-                u={[0.15, 0.55]}
-                v={[top(0.42), top(0.26)]}
-                fill={latest ? "var(--success)" : "var(--muted-foreground)"}
-                className={latest ? "iso-blink" : undefined}
-              />
+              {latest ? <Iso move={blink()}>{tag}</Iso> : tag}
               <FaceRect
                 box={box}
                 face="left"
@@ -95,9 +99,9 @@ export function UpdateGraphic({
         );
       })}
 
-      <g className="iso-bob">
+      <Iso move={BOB}>
         <DeploCube at={[2.2, 0.7, 1.25]} size={0.6} />
-      </g>
+      </Iso>
     </IsoArt>
   );
 }

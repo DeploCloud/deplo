@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   CheckCircle2,
   Hand,
-  Loader2,
   PauseCircle,
   RotateCcw,
   SkipForward,
@@ -40,6 +39,7 @@ import type { UpdateLogEntry } from "@/lib/data/update-log";
 import { NoUpdatesArt } from "@/components/art/settings";
 import type { Messages } from "@/lib/i18n/catalog";
 import type { Formatter } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 type LogWords = ReturnType<
   typeof createTranslator<Messages, "platform.updateLog">
@@ -69,7 +69,7 @@ export function updateLogActor(t: LogWords, e: UpdateLogEntry): string {
 }
 
 const ICON: Record<UpdateLogEntry["outcome"], React.ReactNode> = {
-  running: <Loader2 className="size-4 animate-spin text-muted-foreground" />,
+  running: <Spinner className="size-4 text-muted-foreground" />,
   updated: <CheckCircle2 className="size-4 text-success" />,
   rolled_back: <RotateCcw className="size-4 text-warning" />,
   failed: <TriangleAlert className="size-4 text-destructive" />,

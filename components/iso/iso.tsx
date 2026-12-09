@@ -438,22 +438,6 @@ export function fit(boxes: BoxShape[], pad = 12) {
   return `${r(x0)} ${r(y0)} ${r(Math.max(...xs) + pad - x0)} ${r(Math.max(...ys) + pad - y0)}`;
 }
 
-const frac = (n: number) => n - Math.floor(n);
-
-/** A deterministic per-element tempo, so no two loops in a drawing move in step. */
-export function beat(
-  seed: number,
-  dur: [number, number] = [0.8, 1.6],
-  delay: [number, number] = [0, 2],
-): React.CSSProperties {
-  const a = frac(seed * 0.618034 + 0.13);
-  const b = frac(seed * 0.414214 + 0.57);
-  return {
-    "--iso-dur": `${(dur[0] + a * (dur[1] - dur[0])).toFixed(2)}s`,
-    "--iso-delay": `${(delay[0] + b * (delay[1] - delay[0])).toFixed(2)}s`,
-  } as React.CSSProperties;
-}
-
 /** The svg every isometric illustration draws in: hairlines stay 1.5px at any size. */
 export function IsoArt({
   label,
@@ -472,7 +456,10 @@ export function IsoArt({
       fill="none"
       role="img"
       aria-label={label}
-      className={cn("iso-art overflow-visible", className)}
+      className={cn(
+        "overflow-visible [&_*]:[vector-effect:non-scaling-stroke]",
+        className,
+      )}
       style={style}
     >
       {children}

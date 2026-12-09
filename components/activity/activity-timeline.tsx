@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import Link from "@/components/ui/link";
-import { ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { GitAccount } from "@/components/shared/git-account";
@@ -15,6 +14,7 @@ import type { Activity, ActivityType } from "@/lib/types/activity";
 import type { DatabaseType } from "@/lib/types/database";
 import type { VarAuthor } from "@/lib/types/identity";
 import { useFormats, type Formatter } from "@/lib/i18n/format";
+import { Details, DetailsChevron } from "@/components/motion/details";
 
 export interface ActivityItem {
   id: string;
@@ -315,7 +315,7 @@ export function ActivityRow({
       />
       <div className="min-w-0 flex-1">
         {many ? (
-          <details open className="group">
+          <Details defaultOpen>
             <summary
               className={cn(
                 headerLine,
@@ -323,7 +323,7 @@ export function ActivityRow({
               )}
             >
               {header}
-              <ChevronRight className="size-3.5 self-center text-muted-foreground transition-transform group-open:rotate-90" />
+              <DetailsChevron className="size-3.5 self-center text-muted-foreground" />
             </summary>
             <ul className="mt-1 space-y-1">
               {times.map((t, i) => (
@@ -348,7 +348,7 @@ export function ActivityRow({
                 </li>
               ))}
             </ul>
-          </details>
+          </Details>
         ) : (
           <>
             <p className={headerLine}>{header}</p>

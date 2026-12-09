@@ -4,13 +4,15 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { FileArchive, Loader2, CheckCircle2 } from "lucide-react";
+import { FileArchive, CheckCircle2 } from "lucide-react";
 import { UploadGraphic } from "@/components/apps/upload-graphic";
 import { cn } from "@/lib/utils";
 import { MAX_UPLOAD_BYTES, ACCEPT_ATTR } from "@/lib/deploy/upload-shared";
 import { validateArchive, uploadArchive } from "@/lib/deploy/upload-client";
 import { DocsLink } from "@/components/ui/docs-link";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
+import { Fill } from "@/components/motion/fill";
 
 export interface CurrentUpload {
   filename: string;
@@ -132,14 +134,14 @@ export function UploadInput({
       >
         {uploading ? (
           <>
-            <Loader2 className="mb-3 size-7 animate-spin text-muted-foreground" />
+            <Spinner className="mb-3 size-7 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               {t("uploading", { progress })}
             </p>
             <div className="mt-3 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-150"
-                style={{ width: `${progress}%` }}
+              <Fill
+                className="h-full rounded-full bg-primary"
+                width={`${progress}%`}
               />
             </div>
           </>

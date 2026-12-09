@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { FileText, Loader2 } from "lucide-react";
+import { FileText } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,13 +16,15 @@ import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/shared/copy-button";
 import { gqlAction } from "@/lib/graphql-client";
 import { DocsLink } from "@/components/ui/docs-link";
+import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const TextEditor = dynamic(
   () => import("./text-editor").then((m) => m.TextEditor),
   {
     ssr: false,
     loading: () => (
-      <div className="h-64 animate-pulse rounded-xl border border-input bg-surface" />
+      <Skeleton className="h-64 rounded-xl border border-input bg-surface" />
     ),
   },
 );
@@ -72,7 +74,7 @@ export function FullComposeDialog({ appId }: { appId: string }) {
 
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner className="size-4" />
             {t("rendering")}
           </div>
         ) : error ? (

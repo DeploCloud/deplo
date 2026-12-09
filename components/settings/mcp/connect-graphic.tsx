@@ -1,4 +1,3 @@
-import type * as React from "react";
 import { useTranslations } from "next-intl";
 import {
   Box,
@@ -15,6 +14,8 @@ import {
   type BoxShape,
   type P,
 } from "@/components/iso/iso";
+import { Iso } from "@/components/iso/iso-motion";
+import { draw, glide, loop, track, wave } from "@/components/iso/moves";
 import { DEPLO, Mark, markAt } from "@/components/iso/parts";
 import { cn } from "@/lib/utils";
 import { AGENTS, type AgentDef, type AgentId } from "./agents";
@@ -61,6 +62,20 @@ const RUN = ((a, b) => [b[0] - a[0], b[1] - a[1]])(
 );
 const MARK = TILE * UNIT * 0.5;
 
+// Data runs the cable's length once it answers, fading in and out at the ends.
+const packet = (delay: number) =>
+  loop(
+    "packet",
+    { x: [0, RUN[0]], y: [0, RUN[1]], opacity: [0, 1, 1, 0] },
+    {
+      duration: 1.8,
+      ease: "linear",
+      delay,
+      opacity: track([0, 0.15, 0.85, 1]),
+    },
+    { opacity: 0 },
+  );
+
 function AgentTile({
   agent,
   at,
@@ -73,9 +88,8 @@ function AgentTile({
   const brand = active ? agent.brand : undefined;
   const Icon = agent.icon;
   return (
-    <g
-      className="iso-mcp-lift"
-      style={{ translate: `0 ${active ? -LIFT * UNIT : 0}px` }}
+    <Iso
+      move={glide({ y: active ? -LIFT * UNIT : 0 }, 0.6, [0.2, 0.8, 0.2, 1])}
     >
       <Box
         at={at}
@@ -94,7 +108,7 @@ function AgentTile({
           <Icon />
         </svg>
       </Decal>
-    </g>
+    </Iso>
   );
 }
 
@@ -154,47 +168,40 @@ export function ConnectGraphic({
           stroke={live ? LIVE : DEPLO.stroke}
         />
         {live && (
-          <FaceRect
-            box={CUBE}
-            face="right"
-            u={[0.15, 0.35]}
-            v={[0.15, 0.3]}
-            fill="none"
-            stroke={LIVE}
-            className="iso-wave"
-          />
+          <Iso move={wave()}>
+            <FaceRect
+              box={CUBE}
+              face="right"
+              u={[0.15, 0.35]}
+              v={[0.15, 0.3]}
+              fill="none"
+              stroke={LIVE}
+            />
+          </Iso>
         )}
       </Box>
 
       {/* In front of the right face, so it is drawn over it and reaches the port. */}
-      <Path
-        points={[CABLE_FROM, CABLE_TO]}
-        stroke={live ? LIVE : "var(--ring)"}
-        strokeWidth={cabled ? 2.5 : 1.5}
-        strokeDasharray={cabled ? "1 1" : "4 4"}
-        pathLength={cabled ? 1 : undefined}
-        className={cn(cabled && "iso-mcp-cable")}
-        style={cabled ? { vectorEffect: "none" } : undefined}
-      />
+      <Iso move={draw(cabled)}>
+        <Path
+          points={[CABLE_FROM, CABLE_TO]}
+          stroke={live ? LIVE : "var(--ring)"}
+          strokeWidth={cabled ? 2.5 : 1.5}
+          strokeDasharray={cabled ? "1 1" : "4 4"}
+          pathLength={cabled ? 1 : undefined}
+          style={cabled ? { vectorEffect: "none" } : undefined}
+        />
+      </Iso>
 
       {live &&
         [0, 1, 2].map((n) => (
-          <g
-            key={n}
-            className="iso-mcp-packet"
-            style={
-              {
-                "--iso-mcp-run": `${RUN[0]}px ${RUN[1]}px`,
-                animationDelay: `${n * 0.6}s`,
-              } as React.CSSProperties
-            }
-          >
+          <Iso key={n} move={packet(n * 0.6)}>
             <Box
               at={[CABLE_FROM[0] - 0.08, CABLE_FROM[1] - 0.08, CABLE_Z - 0.06]}
               size={[0.16, 0.16, 0.12]}
               tone={tone(LIVE)}
             />
-          </g>
+          </Iso>
         ))}
 
       <AgentTile

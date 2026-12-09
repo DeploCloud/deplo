@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +12,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { PasswordField, RevealInput } from "@/components/ui/password-field";
 import { passwordMeetsPolicy } from "@/lib/password-policy";
 import { gqlAction } from "@/lib/graphql-client";
+import { Spinner } from "@/components/ui/spinner";
 
 const CHANGE_PASSWORD = /* GraphQL */ `
   mutation ChangePassword($currentPassword: String!, $newPassword: String!) {
@@ -107,7 +108,7 @@ export function PasswordCard({
               size="sm"
               disabled={pending || !current || !passwordMeetsPolicy(next)}
             >
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {t("change")}
             </Button>
           </div>

@@ -7,7 +7,6 @@ import {
   CircleDashed,
   CircleX,
   Database,
-  Loader2,
   TriangleAlert,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,6 +16,7 @@ import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { DocsLink } from "@/components/ui/docs-link";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { Stagger } from "@/components/motion/stagger";
 import { usePoll } from "@/components/shared/use-poll";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
@@ -26,6 +26,7 @@ import type {
 } from "@/lib/data/deplo-move/target-status";
 import { cn } from "@/lib/utils";
 import { PeerLink } from "./peer-link";
+import { Spinner } from "@/components/ui/spinner";
 
 // What the public progress page knows about a move: no name of whoever started it.
 export type MoveView = Omit<MoveStatus, "startedBy">;
@@ -174,110 +175,114 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
   const peer = <PeerLink url={status.peerUrl} />;
 
   return (
-    <div className="deplo-stagger space-y-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {t(`title.${state}`)}
-        </h1>
-        <p className="mt-1 text-sm text-balance text-muted-foreground">
-          {t.rich(`lead.${state}`, { peer: () => peer })}{" "}
-          <DocsLink topic="deplo.move" />
-        </p>
-      </div>
+    <div className="space-y-6">
+      <Stagger>
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {t(`title.${state}`)}
+          </h1>
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
+            {t.rich(`lead.${state}`, { peer: () => peer })}{" "}
+            <DocsLink topic="deplo.move" />
+          </p>
+        </div>
 
-      {state !== "cancelled" && (
-        <Steps status={status} onSkip={status.canSkip ? skip : undefined} />
-      )}
+        {state !== "cancelled" && (
+          <Steps status={status} onSkip={status.canSkip ? skip : undefined} />
+        )}
 
-      {status.error && state === "failed" && (
-        <Note tone="destructive">{status.error}</Note>
-      )}
-      {status.error && (state === "cancelled" || state === "done") && (
-        <Note tone="warning">{status.error}</Note>
-      )}
-      {state === "done" && status.unreadable > 0 && (
-        <Note tone="warning">
-          {t("unreadable", { count: status.unreadable })}
-        </Note>
-      )}
+        {status.error && state === "failed" && (
+          <Note tone="destructive">{status.error}</Note>
+        )}
+        {status.error && (state === "cancelled" || state === "done") && (
+          <Note tone="warning">{status.error}</Note>
+        )}
+        {state === "done" && status.unreadable > 0 && (
+          <Note tone="warning">
+            {t("unreadable", { count: status.unreadable })}
+          </Note>
+        )}
 
-      {state === "done" && (
-        <div className="space-y-2 text-center">
-          <Button asChild>
-            <Link href="/login">{t("signIn")}</Link>
-          </Button>
-          <p className="text-sm text-muted-foreground">
-            {t.rich("useAccount", {
+        {state === "done" && (
+          <div className="space-y-2 text-center">
+            <Button asChild>
+              <Link href="/login">{t("signIn")}</Link>
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              {t.rich("useAccount", {
+                peer: () => <PeerLink url={status.peerUrl} />,
+              })}
+            </p>
+          </div>
+        )}
+
+        {state === "cancelled" && (
+          <div className="flex justify-center">
+            <Button asChild>
+              {status.setupPath ? (
+                <Link href={status.setupPath}>{t("setUp")}</Link>
+              ) : (
+                <Link href="/">{t("backToOverview")}</Link>
+              )}
+            </Button>
+          </div>
+        )}
+
+        {(status.canCancel ||
+          status.canRetry ||
+          status.canFinishWithoutSource) && (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {status.canCancel && (
+              <ConfirmAction
+                trigger={<Button variant="outline">{t("cancel")}</Button>}
+                title={t("cancelTitle")}
+                description={t("cancelBody")}
+                consequence={
+                  state === "connected" ? undefined : t("cancelConsequence")
+                }
+                confirmLabel={t("cancel")}
+                onConfirm={cancel}
+              />
+            )}
+            {status.canFinishWithoutSource && (
+              <ConfirmAction
+                trigger={
+                  <Button variant="outline">{t("finishWithout")}</Button>
+                }
+                title={t("finishWithoutTitle")}
+                description={t.rich("finishWithoutBody", {
+                  strong: (c) => <strong>{c}</strong>,
+                })}
+                consequence={t("finishWithoutConsequence")}
+                confirmLabel={t("finish")}
+                onConfirm={finishWithoutSource}
+              />
+            )}
+            {status.canRetry && (
+              <Button onClick={retry} disabled={retrying}>
+                {retrying && <Spinner className="size-4" />}
+                {tc("tryAgain")}
+              </Button>
+            )}
+          </div>
+        )}
+
+        {status.needsAdminSignIn && (
+          <p className="text-center text-sm text-muted-foreground">
+            {t.rich("adminSignIn", {
+              signIn: (c) => (
+                <Link
+                  href="/login"
+                  className="font-medium text-foreground underline"
+                >
+                  {c}
+                </Link>
+              ),
               peer: () => <PeerLink url={status.peerUrl} />,
             })}
           </p>
-        </div>
-      )}
-
-      {state === "cancelled" && (
-        <div className="flex justify-center">
-          <Button asChild>
-            {status.setupPath ? (
-              <Link href={status.setupPath}>{t("setUp")}</Link>
-            ) : (
-              <Link href="/">{t("backToOverview")}</Link>
-            )}
-          </Button>
-        </div>
-      )}
-
-      {(status.canCancel ||
-        status.canRetry ||
-        status.canFinishWithoutSource) && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {status.canCancel && (
-            <ConfirmAction
-              trigger={<Button variant="outline">{t("cancel")}</Button>}
-              title={t("cancelTitle")}
-              description={t("cancelBody")}
-              consequence={
-                state === "connected" ? undefined : t("cancelConsequence")
-              }
-              confirmLabel={t("cancel")}
-              onConfirm={cancel}
-            />
-          )}
-          {status.canFinishWithoutSource && (
-            <ConfirmAction
-              trigger={<Button variant="outline">{t("finishWithout")}</Button>}
-              title={t("finishWithoutTitle")}
-              description={t.rich("finishWithoutBody", {
-                strong: (c) => <strong>{c}</strong>,
-              })}
-              consequence={t("finishWithoutConsequence")}
-              confirmLabel={t("finish")}
-              onConfirm={finishWithoutSource}
-            />
-          )}
-          {status.canRetry && (
-            <Button onClick={retry} disabled={retrying}>
-              {retrying && <Loader2 className="size-4 animate-spin" />}
-              {tc("tryAgain")}
-            </Button>
-          )}
-        </div>
-      )}
-
-      {status.needsAdminSignIn && (
-        <p className="text-center text-sm text-muted-foreground">
-          {t.rich("adminSignIn", {
-            signIn: (c) => (
-              <Link
-                href="/login"
-                className="font-medium text-foreground underline"
-              >
-                {c}
-              </Link>
-            ),
-            peer: () => <PeerLink url={status.peerUrl} />,
-          })}
-        </p>
-      )}
+        )}
+      </Stagger>
     </div>
   );
 }
@@ -359,7 +364,7 @@ function WorkloadRow({
               "text-muted-foreground",
           )}
         >
-          {w.state === "copying" && <Loader2 className="size-3 animate-spin" />}
+          {w.state === "copying" && <Spinner className="size-3" />}
           {t(`workload.${w.state}`)}
         </span>
         {onSkip && (
@@ -393,7 +398,7 @@ function WorkloadRow({
 
 function StepIcon({ state }: { state: MoveStatusStepState }) {
   if (state === "running")
-    return <Loader2 className="size-4 shrink-0 animate-spin text-primary" />;
+    return <Spinner className="size-4 shrink-0 text-primary" />;
   if (state === "done")
     return <CircleCheck className="size-4 shrink-0 text-success" />;
   if (state === "failed")

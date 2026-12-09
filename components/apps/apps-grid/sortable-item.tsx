@@ -5,6 +5,8 @@ import { GripVertical } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { motion, useReducedMotionConfig } from "motion/react";
+import { EXPAND } from "@/components/motion/presets";
 import { scopeListenersToSubtree } from "@/lib/portal-event-scope";
 import {
   SELECTABLE_CARD,
@@ -74,6 +76,17 @@ export function SortableItem({
     ...wrapperAttributes
   } = attributes;
 
+  const still = useReducedMotionConfig();
+  const jiggling = dragging && !isDragging && !still;
+  const faded = isDragging || groupDragging;
+  // Neighbours wiggle out of phase.
+  const jiggle = {
+    duration: 0.22,
+    ease: "easeInOut",
+    repeat: Infinity,
+    delay: -((index ?? 0) % 6) * 0.04,
+  } as const;
+
   const draggedRef = React.useRef(false);
   React.useEffect(() => {
     if (isDragging) {
@@ -142,26 +155,24 @@ export function SortableItem({
       {...wrapperAttributes}
       {...pointerDragListeners}
     >
-      <div
-        className={cn(
-          // The jiggle rests at ±0.55deg, so without a transition every card
-          // snaps back the instant a drop ends it.
-          "rounded-xl transition-transform duration-200 ease-out",
-          dragging && !isDragging && "animate-jiggle",
-          isDragging && "opacity-40",
-          !isDragging &&
-            groupDragging &&
-            "opacity-40 transition-opacity duration-150",
-          isDragging && scaleOut && "scale-0",
-        )}
-        style={
-          dragging && !isDragging
-            ? { animationDelay: `${-((index ?? 0) % 6) * 40}ms` }
-            : undefined
-        }
+      <motion.div
+        className="rounded-xl"
+        initial={false}
+        animate={{
+          rotate: jiggling ? [-0.55, 0.55, -0.55] : 0,
+          y: jiggling ? [-0.25, 0.25, -0.25] : 0,
+          opacity: faded ? 0.4 : 1,
+          scale: isDragging && scaleOut ? 0 : 1,
+        }}
+        transition={{
+          ...EXPAND,
+          rotate: jiggling ? jiggle : EXPAND,
+          y: jiggling ? jiggle : EXPAND,
+          opacity: { duration: faded && !isDragging ? 0.15 : 0 },
+        }}
       >
         {children({ handle, dragActive: dragging, isOver })}
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -22,6 +22,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { motion } from "motion/react";
 import {
   CircleDot,
   GripVertical,
@@ -528,14 +529,19 @@ function SortableCard({
         "touch-manipulation select-none [-webkit-touch-callout:none]",
         SELECTABLE_CARD,
         selected && SELECTED_RING,
-        (isDragging || groupDragging) &&
-          "opacity-40 transition-opacity duration-150",
         isDragging && "relative z-10",
       )}
       {...wrapperAttributes}
       {...pointerListeners}
     >
-      {children({ handle, dragActive: isDragging })}
+      {/* Inside, so the inline opacity dnd-kit puts on a dropped card still hides it. */}
+      <motion.div
+        initial={false}
+        animate={{ opacity: isDragging || groupDragging ? 0.4 : 1 }}
+        transition={{ duration: isDragging || groupDragging ? 0.15 : 0 }}
+      >
+        {children({ handle, dragActive: isDragging })}
+      </motion.div>
     </div>
   );
 }

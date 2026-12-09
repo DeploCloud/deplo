@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { GAP_MS } from "@/lib/monitoring/chart-gaps";
 import { cn } from "@/lib/utils";
+import { Ping } from "@/components/motion/loops";
+import { Fill } from "@/components/motion/fill";
 
 export const POLL_MS = 1000;
 
@@ -80,12 +82,12 @@ export function StatTile({
         <p className="text-2xl font-semibold tracking-tight">{value}</p>
         {pct !== undefined && (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-            <div
+            <Fill
               className={cn(
-                "h-full rounded-full transition-all",
+                "h-full rounded-full",
                 over ? "bg-[var(--warning)]" : "bg-muted-foreground",
               )}
-              style={{ width: `${Math.min(100, Math.max(2, pct))}%` }}
+              width={`${Math.min(100, Math.max(2, pct))}%`}
             />
           </div>
         )}
@@ -201,7 +203,7 @@ export function LiveStatusLine({
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
       <span className="relative flex size-2">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--success)] opacity-75" />
+        <Ping className="bg-[var(--success)]" />
         <span className="relative inline-flex size-2 rounded-full bg-[var(--success)]" />
       </span>
       {t("streaming")}

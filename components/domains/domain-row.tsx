@@ -9,7 +9,6 @@ import {
   Star,
   Trash2,
   ExternalLink,
-  Loader2,
   RefreshCw,
   Network,
   Pencil,
@@ -56,6 +55,7 @@ import { DocsLink } from "@/components/ui/docs-link";
 import { DomainBadges } from "./domain-badges";
 import { AutoDnsField } from "./auto-dns-field";
 import { coveringZone } from "@/lib/dns-zone";
+import { Spinner } from "@/components/ui/spinner";
 
 type Row = Domain & {
   serviceName: string;
@@ -462,8 +462,10 @@ export function DomainRow({
                 onClick={verify}
                 disabled={pending || !canManage}
               >
-                <RefreshCw
-                  className={cn("size-3.5", verifying && "animate-spin")}
+                <Spinner
+                  icon={RefreshCw}
+                  spinning={verifying}
+                  className="size-3.5"
                 />
               </Button>
             </SimpleTooltip>
@@ -618,7 +620,7 @@ export function DomainRow({
                       {t("saveChanges")}
                     </span>
                     {pending && (
-                      <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
+                      <Spinner className="col-start-1 row-start-1 size-4" />
                     )}
                   </span>
                 </Button>

@@ -3,14 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import {
-  ChevronDown,
-  FileUp,
-  Plus,
-  Trash2,
-  TriangleAlert,
-  Users,
-} from "lucide-react";
+import { FileUp, Plus, Trash2, TriangleAlert, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,9 +31,9 @@ import {
   type TeamOption,
 } from "@/components/servers/server-team-access";
 import { gqlAction } from "@/lib/graphql-client";
-import { cn } from "@/lib/utils";
 import { NoCertificatesArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 export type CertificateRow = {
   id: string;
@@ -236,12 +229,7 @@ function CertificateCard({
                 aria-expanded={open}
               >
                 {t("usedBy", { count: used })}
-                <ChevronDown
-                  className={cn(
-                    "size-3 transition-transform",
-                    open && "rotate-180",
-                  )}
-                />
+                <ExpandChevron down open={open} className="size-3" />
               </button>
             ) : certificate.keptOn.length > 0 ? null : (
               <span>{t("notUsed")}</span>

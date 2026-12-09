@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Link2, Loader2, Users } from "lucide-react";
+import { Link2, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
@@ -29,6 +29,7 @@ import {
 } from "./people";
 import type { Invite } from "./types";
 import { NoPeopleMatchArt, NobodyToBringArt } from "@/components/art/settings";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface PeopleGroup {
   key: string;
@@ -328,7 +329,7 @@ function ExtraLink({ group: g }: { group: PeopleGroup }) {
         className="w-full sm:w-56"
       >
         {g.minting ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Spinner className="size-4" />
         ) : (
           <Link2 className="size-4" />
         )}

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2, Pencil, Unplug } from "lucide-react";
+import { Pencil, Unplug } from "lucide-react";
 
 import { useRouter } from "@/lib/nav";
 import { gqlAction } from "@/lib/graphql-client";
@@ -24,6 +24,7 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { RowActions } from "@/components/shared/row-actions";
 import { DNS_PROVIDER_META, ProviderMark } from "./provider-mark";
 import { TeamAccess, type DnsTeam } from "./team-access";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface ConnectedDns {
   id: string;
@@ -235,7 +236,7 @@ function EditAccessDialog({
             {tCommon("cancel")}
           </Button>
           <Button onClick={save} disabled={pending || selected.length === 0}>
-            {pending && <Loader2 className="size-4 animate-spin" />}
+            {pending && <Spinner className="size-4" />}
             {tCommon("save")}
           </Button>
         </DialogFooter>

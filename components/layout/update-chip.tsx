@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, ShieldAlert, Sparkles } from "lucide-react";
+import { ShieldAlert, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
@@ -15,6 +15,7 @@ import {
   useUpstreamUpdate,
   type RunningUpdate,
 } from "./update-state";
+import { Spinner } from "@/components/ui/spinner";
 
 const UPDATES = "/settings/deplo?tab=updates";
 
@@ -64,7 +65,7 @@ function RunningChip({ running }: { running: RunningUpdate }) {
       <TooltipTrigger asChild>
         <Badge variant="info" asChild className="h-7 gap-1.5">
           <Link href={UPDATES} aria-label={label}>
-            <Loader2 className="size-3.5 animate-spin" />
+            <Spinner className="size-3.5" />
             <span className="hidden sm:inline">{label}</span>
           </Link>
         </Badge>

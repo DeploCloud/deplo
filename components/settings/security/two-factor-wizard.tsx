@@ -12,7 +12,6 @@ import {
   Copy,
   Download,
   KeyRound,
-  Loader2,
   Lock,
   ScanLine,
   ShieldCheck,
@@ -40,6 +39,7 @@ import { deploMarkDataUri } from "@/components/logo";
 import { copyText } from "@/lib/clipboard";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const START_ENROLMENT = /* GraphQL */ `
   mutation StartTwoFactorEnrolment($password: String!) {
@@ -393,7 +393,7 @@ export function TwoFactorWizard({
               )}
               {step === "password" && (
                 <Button type="submit" disabled={pending || !password}>
-                  {pending && <Loader2 className="size-4 animate-spin" />}
+                  {pending && <Spinner className="size-4" />}
                   {tc("continue")}
                 </Button>
               )}
@@ -406,7 +406,7 @@ export function TwoFactorWizard({
               {step === "verify" && (
                 <Button type="submit" disabled={pending || code.length !== 6}>
                   {pending ? (
-                    <Loader2 className="size-4 animate-spin" />
+                    <Spinner className="size-4" />
                   ) : (
                     <ShieldCheck className="size-4" />
                   )}

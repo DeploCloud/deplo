@@ -30,7 +30,8 @@ import { CreateFolderDialog } from "../create-folder-dialog";
 import { useCardSelection } from "@/components/shared/use-card-selection";
 import { MARQUEE_BOX } from "@/components/shared/card-selection";
 import { DragStack, DRAG_DROP_ANIMATION } from "@/components/shared/drag-stack";
-import { cn } from "@/lib/utils";
+import { motion } from "motion/react";
+import { EXPAND } from "@/components/motion/presets";
 import { gridClass, type GridProps } from "./grid-contract";
 import { DroppableBreadcrumb, UNGROUP_DROP_ID } from "./folder-trail";
 import { SortableItem } from "./sortable-item";
@@ -507,21 +508,24 @@ export function SortableGrid({
             />
           </DragStack>
         ) : activeApp ? (
-          <DragStack
-            count={activeGroup.length}
-            className={cn(
-              "transition-transform duration-200 ease-out",
-              draggedOverFolder && "scale-50 opacity-80",
-            )}
+          <motion.div
+            initial={false}
+            animate={{
+              scale: draggedOverFolder ? 0.5 : 1,
+              opacity: draggedOverFolder ? 0.8 : 1,
+            }}
+            transition={{ ...EXPAND, opacity: { duration: 0 } }}
           >
-            <AppCard
-              project={activeApp}
-              liveState={liveStates.get(activeApp.id)}
-              view={view}
-              folders={allFolders}
-              canMoveApps={canMoveApps}
-            />
-          </DragStack>
+            <DragStack count={activeGroup.length}>
+              <AppCard
+                project={activeApp}
+                liveState={liveStates.get(activeApp.id)}
+                view={view}
+                folders={allFolders}
+                canMoveApps={canMoveApps}
+              />
+            </DragStack>
+          </motion.div>
         ) : null}
       </DragOverlay>
 

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -25,6 +25,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import { cleanNote, KEY_RE } from "@/lib/env-file";
 import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
+import { Spinner } from "@/components/ui/spinner";
 
 export function SharedVarEditDialog({
   open,
@@ -205,7 +206,7 @@ export function SharedVarEditDialog({
               {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !keyValid}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {tc("save")}
             </Button>
           </DialogFooter>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import { useAgentLabel, type AgentDef } from "../agents";
 import { StepShell } from "./step-shell";
+import { Spinner } from "@/components/ui/spinner";
 
 export function PermissionsStep({
   agent,
@@ -68,7 +69,7 @@ export function PermissionsStep({
             onClick={onCreate}
             disabled={pending || !name.trim() || !canConnect}
           >
-            {pending && <Loader2 className="size-4 animate-spin" />}
+            {pending && <Spinner className="size-4" />}
             {tt("editor.create")}
           </Button>
         </>

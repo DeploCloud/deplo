@@ -6,9 +6,6 @@ import { Skeleton, TextLine } from "@/components/ui/skeleton";
 import { DEFAULT_STOREFRONT } from "@/lib/templates/storefront-default";
 import { cn } from "@/lib/utils";
 
-const delay = (ms: number) =>
-  ({ "--shimmer-delay": `${ms}ms` }) as CSSProperties;
-
 // All, four categories and More, measured; p-1 -mt-1 is CategoryChips' unmeasured row.
 const CHIP_WIDTHS = ["w-15", "w-29", "w-14", "w-30", "w-20", "w-19"];
 
@@ -20,7 +17,7 @@ export function StoreChipsSkeleton() {
           key={i}
           className={cn("h-8 shrink-0 rounded-full", width)}
           shimmer
-          style={delay(i * 40)}
+          shimmerDelay={i * 40}
         />
       ))}
     </div>
@@ -43,11 +40,7 @@ export function StoreRailsSkeleton() {
           shelf
         >
           {Array.from({ length: 9 }, (_, i) => (
-            <LockupSkeleton
-              key={i}
-              divider={i % 3 !== 2}
-              style={delay(i * 40)}
-            />
+            <LockupSkeleton key={i} divider={i % 3 !== 2} delay={i * 40} />
           ))}
         </TemplateRail>
       ))}
@@ -86,22 +79,36 @@ function StorySkeleton() {
 
 function LockupSkeleton({
   divider,
-  style,
+  delay,
 }: {
   divider: boolean;
-  style: CSSProperties;
+  delay: number;
 }) {
   return (
-    <div style={style} className="flex min-w-0 items-center gap-3 px-2">
-      <Skeleton className="size-14 rounded-[14px]" shimmer />
+    <div className="flex min-w-0 items-center gap-3 px-2">
+      <Skeleton
+        className="size-14 rounded-[14px]"
+        shimmer
+        shimmerDelay={delay}
+      />
       <div
         className={cn(
           "min-w-0 flex-1 self-stretch py-3",
           divider && "border-b border-border",
         )}
       >
-        <TextLine shimmer type="text-sm" className="w-24" />
-        <TextLine shimmer type="text-xs" className="w-4/5" />
+        <TextLine
+          shimmer
+          shimmerDelay={delay}
+          type="text-sm"
+          className="w-24"
+        />
+        <TextLine
+          shimmer
+          shimmerDelay={delay}
+          type="text-xs"
+          className="w-4/5"
+        />
       </div>
     </div>
   );

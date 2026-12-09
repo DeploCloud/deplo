@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ServerConnectionGuard } from "@/components/layout/server-connection-guard";
 import { clientMessages } from "@/lib/i18n/catalog";
 import { I18nProvider } from "@/components/i18n-provider";
+import { MotionProvider } from "@/components/motion/motion-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -66,15 +67,17 @@ export default async function RootLayout({
       <body className="min-h-full bg-background text-foreground antialiased">
         <I18nProvider locale={locale} messages={clientMessages(locale)}>
           <ThemeProvider defaultTheme={theme}>
-            <TooltipProvider delayDuration={200}>
-              {children}
-              <Toaster
-                position="bottom-right"
-                offset={{ bottom: "var(--toast-bottom, 24px)" }}
-                mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
-              />
-              <ServerConnectionGuard />
-            </TooltipProvider>
+            <MotionProvider>
+              <TooltipProvider delayDuration={200}>
+                {children}
+                <Toaster
+                  position="bottom-right"
+                  offset={{ bottom: "var(--toast-bottom, 24px)" }}
+                  mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
+                />
+                <ServerConnectionGuard />
+              </TooltipProvider>
+            </MotionProvider>
           </ThemeProvider>
         </I18nProvider>
       </body>

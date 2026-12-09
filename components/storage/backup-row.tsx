@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
@@ -16,6 +16,7 @@ import {
 } from "@/components/storage/backup-actions";
 import { cn } from "@/lib/utils";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export function BackupRow({
   backup,
@@ -70,7 +71,7 @@ export function BackupRow({
           </span>
         ) : backup.lastStatus === "running" ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" />
+            <Spinner className="size-3.5" />
             {t("lastStatus.running")}
           </span>
         ) : (

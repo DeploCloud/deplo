@@ -55,6 +55,8 @@ import { DB_NAMES } from "./db-engines";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import type { EnvironmentOption } from "./environment-combobox";
 import { SecurityShield } from "@/components/security-updates/security-shield";
+import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
+import { Pulse } from "@/components/motion/pulse";
 
 export function DatabaseCard({
   db,
@@ -83,43 +85,45 @@ export function DatabaseCard({
   // `inert`, not pointer-events-none, which the actions cluster opted back out of - Delete worked.
   if (db.migrationRunId)
     return (
-      <div
-        inert
-        aria-busy
-        title={to("migrating")}
-        className="pointer-events-none animate-pulse opacity-70 select-none"
-      >
-        <DatabaseLiveStatusProvider
-          initial={{
-            id: db.id,
-            name: db.name,
-            status: db.status,
-            restartLoopStoppedAt: db.restartLoopStoppedAt,
-          }}
+      <Pulse from={0.7}>
+        <div
+          inert
+          aria-busy
+          title={to("migrating")}
+          className="pointer-events-none opacity-70 select-none"
         >
-          {view === "list" ? (
-            <DatabaseCardList
-              db={db}
-              serverName={serverName}
-              dragActive
-              pollMs={pollMs}
-              canReveal={canReveal}
-              environments={[]}
-              canConfigure={false}
-            />
-          ) : (
-            <DatabaseCardGrid
-              db={db}
-              serverName={serverName}
-              dragActive
-              pollMs={pollMs}
-              canReveal={canReveal}
-              environments={[]}
-              canConfigure={false}
-            />
-          )}
-        </DatabaseLiveStatusProvider>
-      </div>
+          <DatabaseLiveStatusProvider
+            initial={{
+              id: db.id,
+              name: db.name,
+              status: db.status,
+              restartLoopStoppedAt: db.restartLoopStoppedAt,
+            }}
+          >
+            {view === "list" ? (
+              <DatabaseCardList
+                db={db}
+                serverName={serverName}
+                dragActive
+                pollMs={pollMs}
+                canReveal={canReveal}
+                environments={[]}
+                canConfigure={false}
+              />
+            ) : (
+              <DatabaseCardGrid
+                db={db}
+                serverName={serverName}
+                dragActive
+                pollMs={pollMs}
+                canReveal={canReveal}
+                environments={[]}
+                canConfigure={false}
+              />
+            )}
+          </DatabaseLiveStatusProvider>
+        </div>
+      </Pulse>
     );
 
   return (
@@ -426,11 +430,7 @@ function CardActions({
       ) : (
         <DatabaseStatusDot id={db.id} status={db.status} pollMs={pollMs} />
       )}
-      {dragHandle && (
-        <span className="hidden animate-in items-center duration-200 fade-in-0 slide-in-from-right-2 group-hover:flex focus-within:flex">
-          {dragHandle}
-        </span>
-      )}
+      {dragHandle && <span className={HOVER_REVEAL}>{dragHandle}</span>}
       <div
         onPointerDown={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { KeyRound, Loader2 } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PasswordField } from "@/components/ui/password-field";
 import { passwordMeetsPolicy } from "@/lib/password-policy";
@@ -20,6 +20,7 @@ import {
 import { EditorSkeleton } from "./editor-skeleton";
 import { PermissionsSection } from "./permissions-section";
 import { Section } from "./section-shell";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface EditUserSeedUser {
   userId: string;
@@ -403,7 +404,7 @@ export function UserAccountSettings({
                 {t("saveChanges")}
               </span>
               {pending && (
-                <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
+                <Spinner className="col-start-1 row-start-1 size-4" />
               )}
             </span>
           </Button>

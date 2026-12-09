@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "@/components/ui/link";
-import { Loader2, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations, type createTranslator } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { updateReaches, type AgentReach } from "@/lib/version";
 import { AgentUpdateStatus } from "@/components/servers/agent-update-status";
 import type { Messages } from "@/lib/i18n/catalog";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface FleetSummary {
   expected: string;
@@ -194,7 +195,7 @@ function BehindLine({
         {stalled ? (
           <TriangleAlert className="size-4 text-[var(--warning)]" />
         ) : (
-          <Loader2 className="size-4 animate-spin" />
+          <Spinner className="size-4" />
         )}
         <span className="font-medium">{server.name}</span>
         <span className="text-muted-foreground">

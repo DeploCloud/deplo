@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 // Select, chevron, key, value, last modified, modified by, actions. Below md a row stacks.
 export const ENV_LIST_COLS =
@@ -81,9 +81,7 @@ export function EnvListRow({
           aria-label={open ? t("hideDetails") : t("showDetails")}
           className="flex h-5 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <ChevronRight
-            className={cn("size-4 transition-transform", open && "rotate-90")}
-          />
+          <ExpandChevron open={open} className="size-4" />
         </button>
         <div className="min-w-0 flex-1 font-mono text-xs font-medium max-md:break-all">
           {keyCell}

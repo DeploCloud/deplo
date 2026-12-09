@@ -8,11 +8,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface LogNotice {
   tone: "error" | "warn" | "muted";
   icon: typeof CircleAlert;
-  iconClass?: string;
+  /** The icon turns slowly: something is still going round. */
+  turning?: boolean;
   short: string;
   title: string;
   body: string;
@@ -48,7 +50,11 @@ export function LogNoticeChip({
             className,
           )}
         >
-          <Icon className={cn("size-3.5 shrink-0", notice.iconClass)} />
+          {notice.turning ? (
+            <Spinner icon={Icon} duration={3} className="size-3.5 shrink-0" />
+          ) : (
+            <Icon className="size-3.5 shrink-0" />
+          )}
           <span className="max-w-45 truncate">{notice.short}</span>
         </button>
       </PopoverTrigger>

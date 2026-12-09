@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { StepShell } from "@/components/settings/migrations/step-shell";
 import { MovePreview } from "./move-preview";
 import type { MoveIn } from "./use-move-in";
+import { Spinner } from "@/components/ui/spinner";
 
 export function MoveConnectStep({
   move,
@@ -64,7 +65,7 @@ export function MoveConnectStep({
             {tc("back")}
           </Button>
           <Button type="submit" disabled={move.connecting || !move.filled}>
-            {move.connecting && <Loader2 className="size-4 animate-spin" />}
+            {move.connecting && <Spinner className="size-4" />}
             {t("connect")}
           </Button>
         </div>

@@ -2,9 +2,12 @@
 
 import * as React from "react";
 import { BookOpen } from "lucide-react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { DeploLogo } from "@/components/logo";
+import { EASE_SHEET } from "@/components/motion/presets";
+import { BLUR_IN } from "@/components/motion/stagger";
 import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
 import { docsUrl } from "@/lib/docs";
 import { DISCORD_URL, GITHUB_URL } from "@/lib/links";
@@ -15,13 +18,6 @@ const INTRO_HOLD_MS = 1500;
 const INTRO_OUT_MS = 550;
 
 export type IntroPhase = "boot" | "intro" | "intro-out" | "steps";
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 function alreadyPlayed(key: string | undefined): boolean {
   if (!key) return false;
@@ -34,9 +30,10 @@ function alreadyPlayed(key: string | undefined): boolean {
 
 export function useLogoIntro(once?: string) {
   const [phase, setPhase] = React.useState<IntroPhase>("boot");
+  const reduce = useReducedMotionConfig();
 
   React.useEffect(() => {
-    const play = !alreadyPlayed(once) && !prefersReducedMotion();
+    const play = !alreadyPlayed(once) && !reduce;
     const at = (ms: number, next: IntroPhase) =>
       setTimeout(() => setPhase(next), ms);
     const timers = play
@@ -47,7 +44,7 @@ export function useLogoIntro(once?: string) {
         ]
       : [at(0, "steps")];
     return () => timers.forEach(clearTimeout);
-  }, [once]);
+  }, [once, reduce]);
 
   const markSeen = React.useCallback(() => {
     if (!once) return;
@@ -59,28 +56,89 @@ export function useLogoIntro(once?: string) {
   return { phase, markSeen };
 }
 
+const OUT = { duration: INTRO_OUT_MS / 1000 };
+
+// Three blobs drifting out and back, each on its own beat so they never line up.
+const BLOBS = [
+  {
+    at: "-start-[8%] -bottom-[58%] size-[46vw]",
+    x: "12%",
+    y: "-8%",
+    scale: [1, 1.18],
+    seconds: 16,
+  },
+  {
+    at: "start-[26%] -bottom-[66%] size-[52vw]",
+    x: "-14%",
+    y: "-5%",
+    scale: [1.05, 0.9],
+    seconds: 21,
+  },
+  {
+    at: "-end-[10%] -bottom-[56%] size-[44vw]",
+    x: "-10%",
+    y: "-11%",
+    scale: [0.95, 1.2],
+    seconds: 18,
+  },
+] as const;
+
 export function LogoIntro({ phase }: { phase: IntroPhase }) {
   if (phase === "boot" || phase === "steps") return null;
   const leaving = phase === "intro-out";
   return (
     <>
-      <div
-        className={cn(
-          "deplo-aurora pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[55vh] overflow-hidden",
-          leaving ? "animate-aurora-out" : "animate-aurora-in",
-        )}
+      <motion.div
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[55vh] overflow-hidden [mask-image:linear-gradient(to_top,#000_10%,transparent_95%)]"
+        initial={{ opacity: 0 }}
+        animate={
+          leaving
+            ? { opacity: 0, transition: { ...OUT, ease: "easeIn" } }
+            : { opacity: 1, transition: { duration: 0.9, ease: "easeOut" } }
+        }
       >
-        <span className="deplo-blob" />
-        <span className="deplo-blob" />
-        <span className="deplo-blob" />
-      </div>
+        {BLOBS.map(({ at, x, y, scale: [rest, peak], seconds }) => (
+          <motion.span
+            key={at}
+            className={cn(
+              "absolute rounded-full bg-foreground opacity-[0.08] blur-[90px] will-change-transform",
+              at,
+            )}
+            initial={{ scale: rest }}
+            animate={{
+              x: ["0%", x, "0%"],
+              y: ["0%", y, "0%"],
+              scale: [rest, peak, rest],
+            }}
+            transition={{
+              duration: seconds,
+              ease: "easeInOut",
+              repeat: Infinity,
+            }}
+          />
+        ))}
+      </motion.div>
       <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center">
-        <DeploLogo
-          className={cn(
-            "text-4xl sm:text-5xl",
-            leaving ? "animate-intro-out" : "animate-intro-in",
-          )}
-        />
+        <motion.div
+          initial={{ opacity: 0, filter: "blur(16px)", scale: 0 }}
+          animate={
+            leaving
+              ? {
+                  opacity: 0,
+                  filter: "blur(18px)",
+                  scale: 1.35,
+                  transition: { ...OUT, ease: EASE_SHEET },
+                }
+              : {
+                  opacity: 1,
+                  filter: "blur(0px)",
+                  scale: 1,
+                  transition: { duration: 0.8, ease: EASE_SHEET },
+                }
+          }
+        >
+          <DeploLogo className="text-4xl sm:text-5xl" />
+        </motion.div>
       </div>
     </>
   );
@@ -99,7 +157,10 @@ export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
   if (hidden) return null;
   return (
     <>
-      <div className="animate-blur-in absolute inset-x-0 bottom-4 z-30 flex items-center justify-center gap-3 text-xs text-muted-foreground">
+      <motion.div
+        {...BLUR_IN}
+        className="absolute inset-x-0 bottom-4 z-30 flex items-center justify-center gap-3 text-xs text-muted-foreground"
+      >
         {LINKS.map(({ href, Icon, name }) => {
           const label = name ?? t("documentation");
           return (
@@ -117,7 +178,7 @@ export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
           );
         })}
         <LocaleSwitcher />
-      </div>
+      </motion.div>
     </>
   );
 }

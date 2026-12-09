@@ -9,7 +9,6 @@ import {
   Play,
   Square,
   RefreshCw,
-  Loader2,
   ExternalLink,
   GitBranch,
   Settings,
@@ -44,6 +43,7 @@ import {
 } from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
 import type { Capability } from "@/lib/types/identity";
+import { Spinner } from "@/components/ui/spinner";
 
 export function AppControls({
   appId,
@@ -127,7 +127,7 @@ export function AppControls({
               {state === "restoring" ? (
                 <SimpleTooltip content={ta("restoringTip")} side="left">
                   <DropdownMenuItem className={phoneOnly} disabled>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Spinner className="size-4" />
                     {ta("restoring")}
                   </DropdownMenuItem>
                 </SimpleTooltip>
@@ -139,7 +139,7 @@ export function AppControls({
                   side="left"
                 >
                   <DropdownMenuItem className={phoneOnly} disabled>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Spinner className="size-4" />
                     {ta(state === "starting" ? "starting" : "stopping")}
                   </DropdownMenuItem>
                 </SimpleTooltip>

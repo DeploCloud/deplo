@@ -10,6 +10,7 @@ import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import type { DeploySource } from "@/lib/types/app";
+import { Pulse } from "@/components/motion/pulse";
 
 // A key under appSettings.rebuild.tip.
 const REBUILD_TIP: Record<DeploySource, "code" | "image" | "compose"> = {
@@ -71,7 +72,9 @@ export function RebuildContainerRow({
             onClick={rebuild}
             disabled={pending || !can}
           >
-            <Hammer className={pending ? "size-4 animate-pulse" : "size-4"} />
+            <Pulse active={pending}>
+              <Hammer className="size-4" />
+            </Pulse>
             {pending ? t("starting") : t("title")}
           </Button>
         </CapabilityTip>

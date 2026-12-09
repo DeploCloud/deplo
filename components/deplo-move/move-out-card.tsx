@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpFromLine, Loader2 } from "lucide-react";
+import { ArrowUpFromLine } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -15,6 +15,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
 import type { SourceMoveStatus } from "@/lib/data/deplo-move/source";
 import { PeerLink } from "./peer-link";
+import { Spinner } from "@/components/ui/spinner";
 
 const SOURCE_MOVE = /* GraphQL */ `
   query SourceMove {
@@ -130,7 +131,7 @@ export function MoveOutCard({
             <>
               {canCreate && (
                 <Button size="sm" onClick={create} disabled={creating}>
-                  {creating && <Loader2 className="size-4 animate-spin" />}
+                  {creating && <Spinner className="size-4" />}
                   {state === "done" ? t("createAgain") : t("create")}
                 </Button>
               )}

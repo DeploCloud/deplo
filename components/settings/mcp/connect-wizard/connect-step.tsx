@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Loader2, TriangleAlert } from "lucide-react";
+import { ExternalLink, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CodeBlock, CommandLine } from "@/components/shared/code-block";
@@ -12,6 +12,7 @@ import {
 } from "../agents";
 import { AgentMark } from "./agent-picker";
 import { StepShell } from "./step-shell";
+import { Spinner } from "@/components/ui/spinner";
 
 export function ConnectStep({
   agent,
@@ -56,7 +57,7 @@ export function ConnectStep({
             </Button>
           ) : (
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
               {t("connect.waiting", { agent: name })}
             </span>
           )}

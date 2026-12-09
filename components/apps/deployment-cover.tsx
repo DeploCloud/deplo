@@ -14,6 +14,7 @@ import {
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const RETAKE = /* GraphQL */ `
   mutation RetakeScreenshot($id: ID!) {
@@ -101,7 +102,7 @@ export function DeploymentCover({
                 pending && "opacity-100",
               )}
             >
-              <RefreshCw className={cn("size-4", pending && "animate-spin")} />
+              <Spinner icon={RefreshCw} spinning={pending} className="size-4" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>{t("retake")}</TooltipContent>

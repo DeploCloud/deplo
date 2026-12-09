@@ -3,13 +3,15 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EASE_OUT } from "@/components/motion/presets";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
   SlidingBackground,
   useSlidingRect,
 } from "@/components/ui/sliding-underline";
 
-const SLIDE =
+const PILL = { duration: 0.5, ease: EASE_OUT };
+const PACE =
   "duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
 function useActiveRect(
@@ -58,7 +60,8 @@ export function WizardStepper<T extends string>({
     <ol ref={ref} className="relative isolate flex items-center gap-1">
       <SlidingBackground
         rect={rect}
-        className={cn("rounded-md bg-secondary", SLIDE)}
+        className="rounded-md bg-secondary"
+        transition={PILL}
       />
       {steps.map((s, i) => {
         const done = i < at;
@@ -71,7 +74,7 @@ export function WizardStepper<T extends string>({
                 aria-hidden
                 className={cn(
                   "w-3 border-t transition-colors",
-                  SLIDE,
+                  PACE,
                   done || active ? "border-primary/40" : "border-border",
                 )}
               />
@@ -84,7 +87,7 @@ export function WizardStepper<T extends string>({
               className={cn(
                 "relative z-10 flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                SLIDE,
+                PACE,
                 active
                   ? "text-foreground"
                   : open
@@ -95,7 +98,7 @@ export function WizardStepper<T extends string>({
               <span
                 className={cn(
                   "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] transition-colors",
-                  SLIDE,
+                  PACE,
                   active
                     ? "border-primary bg-primary-wash-strong text-primary"
                     : done
@@ -132,7 +135,8 @@ function CompactStepper<T extends string>({
       <ol ref={ref} className="relative isolate flex items-center">
         <SlidingBackground
           rect={rect}
-          className={cn("rounded-full bg-primary", SLIDE)}
+          className="rounded-full bg-primary"
+          transition={PILL}
         />
         {steps.map((s, i) => {
           const done = i < at;
@@ -145,7 +149,7 @@ function CompactStepper<T extends string>({
                   aria-hidden
                   className={cn(
                     "h-px w-6 transition-colors",
-                    SLIDE,
+                    PACE,
                     done || active ? "bg-primary" : "bg-border",
                   )}
                 />
@@ -159,7 +163,7 @@ function CompactStepper<T extends string>({
                   className={cn(
                     "relative z-10 flex size-4 items-center justify-center rounded-full border transition-colors",
                     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-                    SLIDE,
+                    PACE,
                     active
                       ? "border-primary text-primary-foreground"
                       : done

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useFlatPathname, useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { animate, useReducedMotionConfig } from "motion/react";
 import { ChevronDown, GripVertical, Plus, Settings } from "lucide-react";
 import {
   DndContext,
@@ -33,7 +34,7 @@ import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
 import { gqlAction } from "@/lib/graphql-client";
 import { teamSwitchDestination } from "@/lib/team-switch";
 import { withTeam } from "@/lib/team-path";
-import { afterPaint } from "@/lib/after-paint";
+import { EASE_OUT } from "@/components/motion/presets";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/types/identity";
 import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
@@ -238,45 +239,44 @@ const SLIDE_MS = 250;
 let lastNameWidth: number | null = null;
 
 function TeamName({ name }: { name: string }) {
+  const outer = React.useRef<HTMLSpanElement>(null);
   const inner = React.useRef<HTMLSpanElement>(null);
   const shown = React.useRef<number | null>(lastNameWidth);
-  const [pinned, setPinned] = React.useState<number | null>(null);
+  const still = useReducedMotionConfig();
 
   React.useLayoutEffect(() => {
+    const el = outer.current;
     const to = inner.current?.offsetWidth ?? 0;
     const from = shown.current;
     shown.current = to;
     lastNameWidth = to;
-    if (from === null || Math.abs(from - to) < 1) {
-      setPinned(null);
-      return;
-    }
-    setPinned(from);
+    if (!el || still || from === null || Math.abs(from - to) < 1) return;
     let done = false;
-    let settle: ReturnType<typeof setTimeout> | undefined;
-    const cancel = afterPaint(() => {
-      setPinned(to);
-      settle = setTimeout(() => {
-        done = true;
-        setPinned(null);
-      }, SLIDE_MS);
+    const release = () => {
+      el.style.removeProperty("width");
+      el.style.removeProperty("overflow");
+    };
+    el.style.overflow = "hidden";
+    el.style.width = `${from}px`;
+    const slide = animate(
+      el,
+      { width: [from, to] },
+      { duration: SLIDE_MS / 1000, ease: EASE_OUT },
+    );
+    void slide.then(() => {
+      done = true;
+      release();
     });
     return () => {
-      cancel();
-      clearTimeout(settle);
+      slide.stop();
+      release();
       // An interrupted slide (or StrictMode's re-run) starts again from where it was.
       if (!done) shown.current = from;
     };
-  }, [name]);
+  }, [name, still]);
 
   return (
-    <span
-      className={cn(
-        "flex transition-[width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-        pinned !== null && "overflow-hidden",
-      )}
-      style={pinned === null ? undefined : { width: pinned }}
-    >
+    <span ref={outer} className="flex">
       <span ref={inner} className="max-w-40 shrink-0 truncate font-medium">
         {name}
       </span>

@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { motion, type Transition } from "motion/react";
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+const SLIDE = { duration: 0.3, ease: [0.25, 1, 0.5, 1] } as const;
 
 export interface SlideRect {
   top: number;
@@ -86,49 +88,31 @@ function SlidingIndicator({
   rect,
   className,
   underline = false,
+  transition = SLIDE,
 }: {
   rect: SlideRect | null;
   className?: string;
   underline?: boolean;
+  transition?: Transition;
 }) {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const positioned = React.useRef(false);
-
-  useGSAP(
-    () => {
-      if (!ref.current) return;
-      if (!rect) {
-        positioned.current = false;
-        gsap.set(ref.current, { autoAlpha: 0, overwrite: true });
-        return;
-      }
-      const target = {
+  // The first place it lands is not a move: it appears there.
+  const [prev, setPrev] = React.useState(rect);
+  const [moves, setMoves] = React.useState(false);
+  if (rect !== prev) {
+    setPrev(rect);
+    setMoves(!!prev && !!rect);
+  }
+  const target = rect
+    ? {
         x: rect.left,
         width: rect.width,
-        autoAlpha: 1,
+        opacity: 1,
         ...(underline ? {} : { y: rect.top, height: rect.height }),
-      };
-      if (
-        !positioned.current ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        gsap.set(ref.current, { ...target, overwrite: true });
-      } else {
-        gsap.to(ref.current, {
-          ...target,
-          duration: 0.3,
-          ease: "power3.out",
-          overwrite: true,
-        });
       }
-      positioned.current = true;
-    },
-    { dependencies: [rect, underline] },
-  );
+    : { opacity: 0 };
 
   return (
-    <span
-      ref={ref}
+    <motion.span
       aria-hidden
       className={cn(
         "pointer-events-none absolute left-0",
@@ -137,7 +121,9 @@ function SlidingIndicator({
           : "top-0 z-0 rounded-md bg-sidebar-accent",
         className,
       )}
-      style={{ visibility: "hidden" }}
+      initial={{ opacity: 0 }}
+      animate={target}
+      transition={moves ? transition : { duration: 0 }}
     />
   );
 }
@@ -152,12 +138,10 @@ export function SlidingUnderline({
   return <SlidingIndicator rect={rect} className={className} underline />;
 }
 
-export function SlidingBackground({
-  rect,
-  className,
-}: {
+export function SlidingBackground(props: {
   rect: SlideRect | null;
   className?: string;
+  transition?: Transition;
 }) {
-  return <SlidingIndicator rect={rect} className={className} />;
+  return <SlidingIndicator {...props} />;
 }

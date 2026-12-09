@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, Loader2, TriangleAlert } from "lucide-react";
+import { ArrowRight, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { gqlAction } from "@/lib/graphql-client";
@@ -31,6 +31,7 @@ import {
   NoServerToDeployArt,
   NothingToBringArt,
 } from "@/components/art/settings";
+import { Spinner } from "@/components/ui/spinner";
 
 const PORTS_IN_USE = /* GraphQL */ `
   query HostPortsInUse($serverId: ID!, $ports: [Int!]!) {
@@ -390,7 +391,7 @@ export function ReviewStep({
                     )}
                     <span className="ml-auto flex items-center gap-2">
                       {g.rescanning && (
-                        <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                        <Spinner className="size-4 text-muted-foreground" />
                       )}
                       <TargetSelect
                         value={g.target}
@@ -480,7 +481,7 @@ export function ReviewStep({
             ports.blocked
           }
         >
-          {starting && <Loader2 className="size-4 animate-spin" />}
+          {starting && <Spinner className="size-4" />}
           {running > 1 ? t("migrateTeams", { count: running }) : t("start")}
         </Button>
       </div>

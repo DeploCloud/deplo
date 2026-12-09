@@ -12,6 +12,7 @@ import { gql, gqlAction } from "@/lib/graphql-client";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { updateReaches, type AgentReach } from "@/lib/version";
 import { agentUpdateText } from "./agent-update-text";
+import { Spinner } from "@/components/ui/spinner";
 
 const FIELDS = `
   running
@@ -104,8 +105,10 @@ export function AgentUpdateStatus({
           onClick={retry}
           disabled={pending || current.running}
         >
-          <RotateCw
-            className={current.running ? "size-4 animate-spin" : "size-4"}
+          <Spinner
+            icon={RotateCw}
+            spinning={current.running}
+            className="size-4"
           />
           {t("retry")}
         </Button>

@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/result";
+import { Pulse } from "@/components/motion/pulse";
 
 export type PendingCreate = {
   id: string;
@@ -139,37 +140,35 @@ export function PendingCards({
   return (
     <>
       {pending.map((item) => (
-        <Card
-          key={item.id}
-          aria-busy
-          className={cn(
-            "animate-pulse border-dashed bg-card select-none",
-            className,
-          )}
-        >
-          <CardContent className="space-y-4 p-5">
-            <div className="flex items-center gap-3">
-              <div className="size-10 shrink-0 rounded-lg border border-dashed border-border bg-secondary" />
-              <div className="min-w-0 space-y-1.5">
-                <p className="truncate text-sm font-medium">{item.label}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {item.note}
-                </p>
+        <Pulse key={item.id}>
+          <Card
+            aria-busy
+            className={cn("border-dashed bg-card select-none", className)}
+          >
+            <CardContent className="space-y-4 p-5">
+              <div className="flex items-center gap-3">
+                <div className="size-10 shrink-0 rounded-lg border border-dashed border-border bg-secondary" />
+                <div className="min-w-0 space-y-1.5">
+                  <p className="truncate text-sm font-medium">{item.label}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {item.note}
+                  </p>
+                </div>
               </div>
-            </div>
-            {lines > 0 && (
-              <div className="space-y-2">
-                {Array.from({ length: lines }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-3 rounded bg-muted"
-                    style={{ width: i % 2 === 0 ? "70%" : "45%" }}
-                  />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              {lines > 0 && (
+                <div className="space-y-2">
+                  {Array.from({ length: lines }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-3 rounded bg-muted"
+                      style={{ width: i % 2 === 0 ? "70%" : "45%" }}
+                    />
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </Pulse>
       ))}
     </>
   );
@@ -180,21 +179,23 @@ export function PendingRows({ columns }: { columns: number }) {
   return (
     <>
       {pending.map((item) => (
-        <TableRow key={item.id} aria-busy className="animate-pulse select-none">
-          <TableCell>
-            <div className="space-y-1">
-              <p className="truncate text-sm font-medium">{item.label}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {item.note}
-              </p>
-            </div>
-          </TableCell>
-          {Array.from({ length: Math.max(0, columns - 1) }).map((_, i) => (
-            <TableCell key={i}>
-              <div className="h-3 w-16 rounded bg-muted" />
+        <Pulse key={item.id}>
+          <TableRow aria-busy className="select-none">
+            <TableCell>
+              <div className="space-y-1">
+                <p className="truncate text-sm font-medium">{item.label}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {item.note}
+                </p>
+              </div>
             </TableCell>
-          ))}
-        </TableRow>
+            {Array.from({ length: Math.max(0, columns - 1) }).map((_, i) => (
+              <TableCell key={i}>
+                <div className="h-3 w-16 rounded bg-muted" />
+              </TableCell>
+            ))}
+          </TableRow>
+        </Pulse>
       ))}
     </>
   );

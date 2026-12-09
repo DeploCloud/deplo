@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useServerHealth } from "./server-health-provider";
+import { Spinner } from "@/components/ui/spinner";
 
 export function RefreshFleetButton() {
   const t = useTranslations("servers.list");
@@ -20,7 +21,7 @@ export function RefreshFleetButton() {
         onClick={checkAll}
         disabled={sweeping}
       >
-        <RefreshCw className={sweeping ? "size-4 animate-spin" : "size-4"} />
+        <Spinner icon={RefreshCw} spinning={sweeping} className="size-4" />
         <RefreshLabel sweeping={sweeping} />
       </Button>
     </SimpleTooltip>

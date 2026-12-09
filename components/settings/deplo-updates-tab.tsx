@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   CircleFadingArrowUp,
   History,
-  Loader2,
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
@@ -40,6 +39,7 @@ import {
   type RefusedUpdate,
   type UpdateInfo,
 } from "./deplo-updates-state";
+import { Spinner } from "@/components/ui/spinner";
 
 export type { FleetSummary };
 
@@ -430,7 +430,7 @@ function CheckNowButton({
         onClick={onClick}
         disabled={checking || wait !== null}
       >
-        <RefreshCw className={checking ? "size-4 animate-spin" : "size-4"} />
+        <Spinner icon={RefreshCw} spinning={checking} className="size-4" />
         {checking ? t("checking") : t("checkNow")}
       </Button>
     </DisabledTip>
@@ -492,9 +492,7 @@ const STATUS_TITLE =
 const HERO_ICON: Record<HeroTone, React.ReactNode> = {
   ok: <CheckCircle2 className="size-6 shrink-0 text-success" />,
   new: <CircleFadingArrowUp className="size-6 shrink-0 text-info" />,
-  busy: (
-    <Loader2 className="size-6 shrink-0 animate-spin text-muted-foreground" />
-  ),
+  busy: <Spinner className="size-6 shrink-0 text-muted-foreground" />,
   warn: <TriangleAlert className="size-6 shrink-0 text-warning" />,
 };
 

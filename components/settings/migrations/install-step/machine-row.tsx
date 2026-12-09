@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Check,
-  Loader2,
-  Server as ServerIcon,
-  TriangleAlert,
-} from "lucide-react";
+import { Check, Server as ServerIcon, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { CommandLine } from "@/components/shared/code-block";
@@ -13,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { PlanServer } from "../types";
 import { AddressForm } from "./address-form";
 import type { MachineInstall } from "./use-machine-install";
+import { Spinner } from "@/components/ui/spinner";
 
 export function MachineRow({
   m,
@@ -90,12 +86,12 @@ export function MachineRow({
           </span>
         ) : p ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" />
+            <Spinner className="size-3.5" />
             {t("waiting")}
           </span>
         ) : canAddServers ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" />
+            <Spinner className="size-3.5" />
             {t("registering")}
           </span>
         ) : (
@@ -115,11 +111,7 @@ export function MachineRow({
             disabled={working}
             onClick={() => void checkAgain(m.sourceId, p)}
           >
-            {working ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              t("checkAgain")
-            )}
+            {working ? <Spinner className="size-4" /> : t("checkAgain")}
           </Button>
         </div>
       )}
@@ -179,7 +171,7 @@ export function MachineRow({
             onClick={() => void adopt(m, adoptable[m.sourceId])}
           >
             {working ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
             ) : (
               t("use", { name: adoptable[m.sourceId].name })
             )}

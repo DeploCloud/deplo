@@ -58,6 +58,7 @@ import {
 import { detectLogLevel, isLogContinuation } from "@/lib/log-level-detect";
 import { DEFAULT_LOG_RANGE_DAYS, type LogLevel } from "@/lib/types/deployment";
 import { cn } from "@/lib/utils";
+import { Pulse } from "@/components/motion/pulse";
 
 type Status = "connecting" | "live" | "reattaching" | "ended" | "error";
 
@@ -109,18 +110,20 @@ function StreamStatus({ status }: { status: Status }) {
               : "text-muted-foreground",
       )}
     >
-      <span
-        className={cn(
-          "size-1.5 rounded-full",
-          status === "live"
-            ? "animate-pulse bg-[var(--success)]"
-            : status === "error"
-              ? "bg-destructive"
-              : status === "reattaching"
-                ? "animate-pulse bg-[var(--warning)]"
-                : "bg-ring",
-        )}
-      />
+      <Pulse active={status === "live" || status === "reattaching"}>
+        <span
+          className={cn(
+            "size-1.5 rounded-full",
+            status === "live"
+              ? "bg-[var(--success)]"
+              : status === "error"
+                ? "bg-destructive"
+                : status === "reattaching"
+                  ? "bg-[var(--warning)]"
+                  : "bg-ring",
+          )}
+        />
+      </Pulse>
       {t(status)}
     </span>
   );
@@ -499,16 +502,18 @@ export function ContainerLogs({
                     className="font-mono text-xs"
                   >
                     <span className="flex items-center gap-2">
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          restarting
-                            ? "animate-pulse bg-[var(--warning)]"
-                            : up
-                              ? "bg-[var(--success)]"
-                              : "bg-destructive",
-                        )}
-                      />
+                      <Pulse active={restarting}>
+                        <span
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            restarting
+                              ? "bg-[var(--warning)]"
+                              : up
+                                ? "bg-[var(--success)]"
+                                : "bg-destructive",
+                          )}
+                        />
+                      </Pulse>
                       {inst.replica ?? inst.service}
                       {inst.exposed ? (
                         <span className="text-[10px] text-muted-foreground">

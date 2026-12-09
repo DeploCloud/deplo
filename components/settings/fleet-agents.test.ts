@@ -59,7 +59,7 @@ test("a server only a reinstall or a connection brings back is never shown as be
     stuck("edge-6", "reinstall"),
   ];
   const html = render(fleet({ behind }));
-  assert.ok(!html.includes("animate-spin"), "no spinner");
+  assert.ok(!html.includes('data-slot="spinner"'), "no spinner");
   assert.ok(!html.includes("Retry now"));
   assert.ok(html.includes("Unusable - reinstall its server agent"));
   assert.ok(html.includes("Unusable - it hasn&#x27;t connected to Deplo yet"));

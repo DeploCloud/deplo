@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   AppWindow,
   Boxes,
-  ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
   Layers,
@@ -60,6 +59,7 @@ import {
   NoAppsForVarsArt,
   NoMatchingAppVarsArt,
 } from "@/components/art/data";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 function useCollapsed(storageKey: string) {
   const [collapsed, setCollapsed] = React.useState<ReadonlySet<string>>(
@@ -506,12 +506,9 @@ function ProjectSectionHeader({
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         )}
       >
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-            !open && "-rotate-90",
-          )}
+        <ExpandChevron
+          open={open}
+          className="size-4 shrink-0 text-muted-foreground"
         />
         <Bone box loading={loading} className="shrink-0">
           <span

@@ -11,6 +11,7 @@ import { useAppCan } from "@/components/apps/app-capabilities";
 import { Countdown, useNow } from "@/components/shared/live-state";
 import { poll } from "@/components/shared/use-poll";
 import { DomainNoticeContent } from "./domain-notice-content";
+import { Spinner } from "@/components/ui/spinner";
 
 const CHECK_INTERVAL_MS = 30_000;
 // Resolvers forget a record within its TTL: Cloudflare's proxied ones live 5 minutes.
@@ -115,12 +116,10 @@ export function DomainDnsAutoCheck({
 
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm">
-      <RefreshCw
-        className={
-          checking
-            ? "mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground"
-            : "mt-0.5 size-4 shrink-0 text-muted-foreground"
-        }
+      <Spinner
+        icon={RefreshCw}
+        spinning={checking}
+        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
       />
       <DomainNoticeContent action={action}>
         <p className="font-medium">

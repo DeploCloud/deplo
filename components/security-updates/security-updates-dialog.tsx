@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleCheck, Loader2 } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -19,6 +19,7 @@ import { UNREADABLE } from "./fix-line";
 import type { Answer } from "./types";
 import { UpdateList } from "./update-list";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 const QUERY = /* GraphQL */ `
   query ($appId: ID, $databaseId: ID) {
@@ -150,7 +151,7 @@ export function SecurityUpdatesDialog({
           <p className="text-sm text-destructive">{error}</p>
         ) : answer === undefined ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner className="size-4" />
             {tc("loading")}
           </div>
         ) : answer === null ? (
@@ -159,7 +160,7 @@ export function SecurityUpdatesDialog({
           <div className="max-h-[60vh] space-y-4 overflow-y-auto">
             {answer.checking ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" />
+                <Spinner className="size-4" />
                 {t("checking")}
               </div>
             ) : null}

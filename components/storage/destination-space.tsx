@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { DestinationCardView } from "@/components/storage/destination-actions";
 import type { Messages } from "@/lib/i18n/catalog";
 import { useFormats, type Formats } from "@/lib/i18n/format";
+import { Fill } from "@/components/motion/fill";
 
 // backups.space, from useTranslations.
 type SpaceWords = ReturnType<
@@ -55,19 +56,19 @@ function Bar({ shares, className }: { shares: Shares; className?: string }) {
         className,
       )}
     >
-      <div
+      <Fill
         className={cn(
-          "h-full transition-all",
+          "h-full transition-colors",
           full ? "bg-[var(--warning)]" : "bg-primary",
         )}
-        style={{ width: `${shares.backups}%` }}
+        width={`${shares.backups}%`}
       />
-      <div
+      <Fill
         className={cn(
-          "h-full transition-all",
+          "h-full transition-colors",
           full ? "bg-[var(--warning)]/45" : "bg-ring",
         )}
-        style={{ width: `${shares.other}%` }}
+        width={`${shares.other}%`}
       />
     </div>
   );

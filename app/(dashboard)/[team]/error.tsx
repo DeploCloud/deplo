@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { TriangleAlert, Loader2 } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function DashboardError({
   error,
@@ -26,7 +27,7 @@ export default function DashboardError({
     return (
       <div className="flex flex-col items-center justify-center gap-5 rounded-xl border border-dashed border-border py-20 text-center">
         <div className="flex size-12 items-center justify-center rounded-full border border-border bg-secondary">
-          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+          <Spinner className="size-5 text-muted-foreground" />
         </div>
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">

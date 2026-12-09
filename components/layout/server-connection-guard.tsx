@@ -4,7 +4,8 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { motion } from "motion/react";
+import { RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePoll } from "@/components/shared/use-poll";
 import {
@@ -13,6 +14,8 @@ import {
   probeServerReachable,
   subscribeServerConnection,
 } from "@/lib/server-connection";
+import { Spinner } from "@/components/ui/spinner";
+import { floatIn } from "@/components/motion/presets";
 
 const HEARTBEAT_INTERVAL_MS = 10_000;
 
@@ -207,11 +210,12 @@ function DisconnectedNotification() {
 
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[2147483647] flex justify-center px-4">
-      <div
+      <motion.div
         role="status"
         aria-live="polite"
         aria-labelledby="server-connection-lost-title"
-        className="pointer-events-auto flex animate-in items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur duration-300 fade-in-0 slide-in-from-bottom-4 supports-[backdrop-filter]:bg-popover/80"
+        className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80"
+        {...floatIn(0.3)}
       >
         {restored ? (
           <Wifi className="size-4 shrink-0 text-[var(--success)]" />
@@ -235,24 +239,24 @@ function DisconnectedNotification() {
           onClick={() => (restored ? window.location.reload() : retryNow())}
         >
           {!restored && !checking && (
-            <span
+            <motion.span
               key={cycleKey}
               aria-hidden
               className="absolute inset-0 origin-left bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] motion-reduce:hidden"
-              style={{
-                animation: `reconnect-progress ${cycleMs}ms linear forwards`,
-              }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: cycleMs / 1000, ease: "linear" }}
             />
           )}
           <span className="relative z-10 inline-flex items-center gap-2">
             {restored ? (
               <>
-                <Loader2 className="animate-spin" />
+                <Spinner className="" />
                 {t("reloading")}
               </>
             ) : checking ? (
               <>
-                <Loader2 className="animate-spin" />
+                <Spinner className="" />
                 {t("checking")}
               </>
             ) : (
@@ -263,7 +267,7 @@ function DisconnectedNotification() {
             )}
           </span>
         </Button>
-      </div>
+      </motion.div>
     </div>,
     document.body,
   );

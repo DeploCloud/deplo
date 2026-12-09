@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 import { Collapse } from "@/components/shared/collapse";
-import { cn } from "@/lib/utils";
 import { titleClass } from "@/components/shared/page-header";
 
 export function AdvancedSection({
@@ -32,12 +31,7 @@ export function AdvancedSection({
               {summary}
             </span>
           )}
-          <ChevronDown
-            className={cn(
-              "size-4 shrink-0 transition-transform",
-              open && "rotate-180",
-            )}
-          />
+          <ExpandChevron down open={open} className="size-4 shrink-0" />
         </span>
       </button>
       <Collapse open={open} className="space-y-5 border-t border-border p-4">

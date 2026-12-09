@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -15,6 +15,7 @@ import { fixLine } from "./fix-line";
 import { IgnoreDialog } from "./ignore-dialog";
 import { SecurityLevelBadge } from "./security-level";
 import type { Subject, Update } from "./types";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 export function UpdateList({
   title,
@@ -152,11 +153,10 @@ function UpdateRow({
               className={cn(titleClass, "cursor-pointer")}
             >
               <span className="break-all">{label}</span>
-              <ChevronDown
-                className={cn(
-                  "size-3.5 shrink-0 text-muted-foreground transition-transform",
-                  open && "rotate-180",
-                )}
+              <ExpandChevron
+                down
+                open={open}
+                className="size-3.5 shrink-0 text-muted-foreground"
               />
             </button>
           )}

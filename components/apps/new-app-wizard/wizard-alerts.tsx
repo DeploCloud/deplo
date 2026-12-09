@@ -2,7 +2,6 @@
 
 import type * as React from "react";
 import {
-  ChevronDown,
   Info,
   OctagonAlert,
   TriangleAlert,
@@ -11,6 +10,7 @@ import {
 
 import { useTranslations } from "next-intl";
 
+import { Details, DetailsChevron } from "@/components/motion/details";
 import { cn } from "@/lib/utils";
 
 import type { WizardTemplate } from "./types";
@@ -93,8 +93,8 @@ export function WizardAlerts({ alerts }: { alerts: WizardAlert[] }) {
   const style = STYLES[worst];
   const Icon = style.icon;
   return (
-    <details
-      className={cn("group rounded-xl border px-3.5 py-2.5 text-sm", style.box)}
+    <Details
+      className={cn("rounded-xl border px-3.5 py-2.5 text-sm", style.box)}
     >
       <summary
         className={cn(
@@ -106,7 +106,7 @@ export function WizardAlerts({ alerts }: { alerts: WizardAlert[] }) {
         {worst === "info"
           ? t("notes", { count: alerts.length })
           : t("warnings", { count: alerts.length })}
-        <ChevronDown className="ml-auto size-4 shrink-0 transition-transform group-open:rotate-180" />
+        <DetailsChevron down className="ms-auto size-4 shrink-0" />
       </summary>
       <div className="mt-2.5 space-y-2">
         {alerts.map((alert, index) => (
@@ -117,7 +117,7 @@ export function WizardAlerts({ alerts }: { alerts: WizardAlert[] }) {
           />
         ))}
       </div>
-    </details>
+    </Details>
   );
 }
 

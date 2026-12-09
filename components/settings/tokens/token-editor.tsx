@@ -5,7 +5,6 @@ import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
   Check,
-  Loader2,
   Trash2,
   ShieldAlert,
   FolderTree,
@@ -58,6 +57,7 @@ import type {
   ScopeTreeTeam,
 } from "@/lib/data/tokens/scope-tree";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 const CUSTOM = "custom";
 
@@ -513,7 +513,7 @@ export function TokenEditor({
                 disabled={pending || !name.trim()}
               >
                 {pending ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Spinner className="size-4" />
                 ) : (
                   <Check className="size-4" />
                 )}

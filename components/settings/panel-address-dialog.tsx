@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Info,
-  LifeBuoy,
-  Loader2,
-  OctagonAlert,
-  TriangleAlert,
-} from "lucide-react";
+import { Info, LifeBuoy, OctagonAlert, TriangleAlert } from "lucide-react";
 import { useTranslations, type createTranslator } from "next-intl";
 import { toast } from "sonner";
 
@@ -26,6 +20,7 @@ import { cn } from "@/lib/utils";
 import type { Messages } from "@/lib/i18n/catalog";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { PanelMoveGraphic } from "@/components/settings/panel-move-graphic";
+import { Spinner } from "@/components/ui/spinner";
 
 type Impact = {
   url: string;
@@ -306,7 +301,7 @@ export function PanelAddressDialog({
                     {confirmLabel}
                   </span>
                   {busy && (
-                    <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
+                    <Spinner className="col-start-1 row-start-1 size-4" />
                   )}
                 </span>
               </Button>

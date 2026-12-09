@@ -3,7 +3,6 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
 
 import { useRouter } from "@/lib/nav";
 import { gqlAction } from "@/lib/graphql-client";
@@ -32,6 +31,7 @@ import {
   type DnsProviderId,
 } from "./provider-mark";
 import { TeamAccess, type DnsTeam } from "./team-access";
+import { Spinner } from "@/components/ui/spinner";
 
 const PROVIDERS = Object.keys(DNS_PROVIDER_META) as DnsProviderId[];
 
@@ -245,7 +245,7 @@ export function ConnectDnsDialog({
               {tCommon("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !ready}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {t("connect")}
             </Button>
           </DialogFooter>

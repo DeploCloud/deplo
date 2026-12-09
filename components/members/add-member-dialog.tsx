@@ -4,7 +4,7 @@ import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Search, Check, UserPlus, ChevronRight, Loader2 } from "lucide-react";
+import { Search, Check, UserPlus, ChevronRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +22,7 @@ import { RoleSelect } from "@/components/members/role-select";
 import { gqlAction } from "@/lib/graphql-client";
 import type { UserSearchResult } from "@/lib/data/members/user-search";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
+import { Spinner } from "@/components/ui/spinner";
 
 export function AddMemberDialog({
   open,
@@ -347,7 +348,7 @@ export function AddMemberDialog({
             </Button>
             <Button type="submit" disabled={pending || !picked || !roleId}>
               {pending ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Spinner className="size-4" />
               ) : (
                 <Check className="size-4" />
               )}

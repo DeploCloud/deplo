@@ -8,6 +8,7 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
+import { Spinner } from "@/components/ui/spinner";
 
 export function DatabaseRedeployButton({
   id,
@@ -45,7 +46,7 @@ export function DatabaseRedeployButton({
         onClick={redeploy}
         disabled={pending}
       >
-        <RotateCcw className={pending ? "size-4 animate-spin" : "size-4"} />
+        <Spinner icon={RotateCcw} spinning={pending} className="size-4" />
         {pending ? t("redeploying") : ta("redeploy")}
       </Button>
     </SimpleTooltip>

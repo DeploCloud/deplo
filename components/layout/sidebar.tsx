@@ -6,6 +6,7 @@ import Link from "@/components/ui/link";
 import { useFlatPathname } from "@/lib/nav";
 import { PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { motion } from "motion/react";
 import { DeploLogo, DeploMark } from "@/components/logo";
 import { sidebarMenuFor } from "@/components/layout/nav-config/active-route";
 import { NavLabel, SidebarNav, SubmenuChevron } from "./sidebar-nav";
@@ -21,8 +22,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-
-const FADE = "transition-opacity duration-200";
+import { EXPAND, railFade } from "@/components/motion/presets";
 
 function useScrollFade(ref: React.RefObject<HTMLElement | null>) {
   const [mask, setMask] = React.useState<string>();
@@ -82,20 +82,19 @@ export function Sidebar({
       : 0;
   }, [menu]);
   const tipDelay = rail ? 0 : 400;
+  const resize = hydrated && !following ? EXPAND : { duration: 0 };
   return (
-    <aside
-      style={{ width: rail ? RAIL_WIDTH : width - peek }}
-      className={cn(
-        "sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar md:block",
-        hydrated && !following && "transition-[width] duration-200 ease-out",
-      )}
+    <motion.aside
+      initial={false}
+      animate={{ width: rail ? RAIL_WIDTH : width - peek }}
+      transition={resize}
+      className="sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar md:block"
     >
-      <div
-        style={{ width: rail ? RAIL_WIDTH : width }}
-        className={cn(
-          "flex h-full flex-col",
-          hydrated && !following && "transition-[width] duration-200 ease-out",
-        )}
+      <motion.div
+        initial={false}
+        animate={{ width: rail ? RAIL_WIDTH : width }}
+        transition={resize}
+        className="flex h-full flex-col"
       >
         <div className="flex h-14 items-center pr-2 pl-5">
           <Link
@@ -103,15 +102,16 @@ export function Sidebar({
             className="relative cursor-pointer"
             aria-label={t("home")}
           >
-            <DeploLogo className={cn(FADE, rail && "opacity-0")} />
+            <motion.span {...railFade(rail)}>
+              <DeploLogo />
+            </motion.span>
             {/* Centred in the rail, 2px left of the wordmark's edge. */}
-            <DeploMark
-              className={cn(
-                "absolute top-1/2 -left-0.5 -translate-y-1/2",
-                FADE,
-                !rail && "opacity-0",
-              )}
-            />
+            <motion.span
+              className="absolute top-1/2 -left-0.5 flex -translate-y-1/2"
+              {...railFade(!rail)}
+            >
+              <DeploMark />
+            </motion.span>
           </Link>
         </div>
 
@@ -140,25 +140,22 @@ export function Sidebar({
         </div>
 
         {menu === "main" && (
-          <div
+          <motion.div
             inert={rail}
-            className={cn(
-              "grid px-2 transition-[grid-template-rows,opacity] duration-200 ease-out",
-              rail ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr]",
-            )}
+            className="overflow-hidden px-2"
+            initial={false}
+            animate={{ height: rail ? 0 : "auto", opacity: rail ? 0 : 1 }}
+            transition={EXPAND}
           >
             {/* Expanded width, so the card never rewraps while it folds. */}
-            <div
-              className="min-h-0 overflow-hidden pb-2"
-              style={{ width: width - 16 }}
-            >
+            <div className="pb-2" style={{ width: width - 16 }}>
               <SidebarTips
                 hasSecondFactor={hasSecondFactor}
                 capabilities={capabilities}
                 isAdmin={isAdmin}
               />
             </div>
-          </div>
+          </motion.div>
         )}
 
         <hr className="mx-2 border-t border-sidebar-border" />
@@ -195,15 +192,12 @@ export function Sidebar({
                   <PanelLeftClose className="size-4 shrink-0 group-hover:text-foreground" />
                 )}
                 <NavLabel hidden={rail}>{t("collapseShort")}</NavLabel>
-                <kbd
-                  className={cn(
-                    "ml-auto font-sans text-xs text-muted-foreground/70",
-                    FADE,
-                    rail && "opacity-0",
-                  )}
+                <motion.kbd
+                  className="ml-auto font-sans text-xs text-muted-foreground/70"
+                  {...railFade(rail)}
                 >
                   [
-                </kbd>
+                </motion.kbd>
               </button>
             </TooltipTrigger>
             <TooltipContent side="right">
@@ -214,7 +208,7 @@ export function Sidebar({
             </TooltipContent>
           </Tooltip>
         </div>
-      </div>
+      </motion.div>
 
       <div
         onPointerDown={startResize}
@@ -228,6 +222,6 @@ export function Sidebar({
           dragging && "bg-ring",
         )}
       />
-    </aside>
+    </motion.aside>
   );
 }

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
-import { Loader2, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StepShell } from "@/components/settings/migrations/step-shell";
 import type { TakeoverMode } from "@/components/settings/migrations/steps";
+import { Spinner } from "@/components/ui/spinner";
 
 const STATUS = /* GraphQL */ `
   query TakeoverStatus {
@@ -193,7 +194,7 @@ function TakeoverConfirm({
       <div className="flex items-center justify-center gap-3">
         {error !== null ? (
           <Button onClick={retry} disabled={retrying}>
-            {retrying && <Loader2 className="animate-spin" />}
+            {retrying && <Spinner className="" />}
             {tc("tryAgain")}
           </Button>
         ) : (
@@ -487,9 +488,7 @@ function Working({
 }) {
   return (
     <StepShell hero title={`${title}...`} lead={body}>
-      {spinner && (
-        <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
-      )}
+      {spinner && <Spinner className="mx-auto size-5 text-muted-foreground" />}
       {children}
     </StepShell>
   );

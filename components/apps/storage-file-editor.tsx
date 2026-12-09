@@ -10,6 +10,7 @@ import { FieldLabel } from "@/components/ui/info-tip";
 import { languageForPath } from "@/components/apps/editor-language";
 import type { StorageFileDraft } from "@/lib/apps/storage-file-model";
 import { cn } from "@/lib/utils";
+import { Pulse } from "@/components/motion/pulse";
 
 const TextEditor = dynamic(
   () => import("./text-editor").then((m) => m.TextEditor),
@@ -179,10 +180,12 @@ function Note({
 
 function EditorSkeleton() {
   return (
-    <div
-      className="animate-pulse rounded-xl border border-input bg-surface"
-      style={{ minHeight: EDITOR_MIN_HEIGHT }}
-      aria-hidden
-    />
+    <Pulse>
+      <div
+        className="rounded-xl border border-input bg-surface"
+        style={{ minHeight: EDITOR_MIN_HEIGHT }}
+        aria-hidden
+      />
+    </Pulse>
   );
 }

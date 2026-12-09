@@ -48,6 +48,7 @@ import type { ActionResult } from "@/lib/result";
 import type { ConsoleInstance } from "@/lib/data/console";
 import { cn } from "@/lib/utils";
 import { DocsLink } from "@/components/ui/docs-link";
+import { Pulse } from "@/components/motion/pulse";
 
 type Shell = "auto" | "sh" | "bash";
 
@@ -443,17 +444,18 @@ function ConsoleStatus({
             : "text-muted-foreground",
       )}
     >
-      <span
-        className={cn(
-          "size-1.5 rounded-full",
-          tone === "good"
-            ? "bg-[var(--success)]"
-            : tone === "bad"
-              ? "bg-destructive"
-              : "bg-ring",
-          pulse && "animate-pulse",
-        )}
-      />
+      <Pulse active={pulse}>
+        <span
+          className={cn(
+            "size-1.5 rounded-full",
+            tone === "good"
+              ? "bg-[var(--success)]"
+              : tone === "bad"
+                ? "bg-destructive"
+                : "bg-ring",
+          )}
+        />
+      </Pulse>
       {label}
     </span>
   );

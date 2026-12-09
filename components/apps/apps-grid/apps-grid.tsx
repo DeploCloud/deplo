@@ -3,8 +3,12 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  useOverviewSlide,
+  cardsUnder,
+  leaveCards,
+  settleCards,
   skeletonHandoff,
+  useCardsSlide,
+  useOverviewSlide,
 } from "@/components/shared/cards-slide";
 import { usePathname } from "@/lib/nav";
 import { useOverviewAppStates } from "./overview-runtime";
@@ -47,8 +51,15 @@ export function AppsGrid(props: AppsGridProps) {
     depth: open ? props.folderPath.length : 0,
   });
   const [handoff] = React.useState(skeletonHandoff);
+  const { ref, still } = useCardsSlide<HTMLDivElement>(slide, "", handoff);
   const search = useSearchParams().toString();
-  const [leaving, setLeaving] = React.useState<{ to: string; from: string }>();
+  const left = React.useRef(false);
+
+  // A link that kept this grid (same key, so no remount) gets its cards back.
+  React.useLayoutEffect(() => {
+    if (left.current) settleCards(cardsUnder(ref.current));
+    left.current = false;
+  }, [search, ref]);
 
   // The cards leave as soon as a drill link is clicked; the remount on arrival brings the new ones in.
   function onClick(e: React.MouseEvent) {
@@ -58,19 +69,16 @@ export function AppsGrid(props: AppsGridProps) {
     if (!(a instanceof HTMLAnchorElement) || a.target) return;
     if (a.pathname !== location.pathname || a.search === location.search)
       return;
-    const to = a.closest("[data-folder-trail]")
-      ? "leave-back"
-      : "leave-forward";
-    setLeaving({ to, from: search });
+    if (still) return;
+    left.current = true;
+    void leaveCards(
+      cardsUnder(ref.current),
+      a.closest("[data-folder-trail]") ? "back" : "forward",
+    );
   }
 
   return (
-    <div
-      className="contents"
-      data-cards={leaving?.from === search ? leaving.to : slide}
-      style={handoff}
-      onClick={onClick}
-    >
+    <div ref={ref} className="contents" onClick={onClick}>
       {!props.canReorder && !props.canMoveApps ? (
         <StaticGrid {...grid} />
       ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Bone } from "@/components/ui/skeleton";
@@ -18,6 +18,8 @@ import {
   RestoreRunDialog,
 } from "./run-dialogs";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
+import { Pulse } from "@/components/motion/pulse";
 
 export function PendingRunRow({
   destinationName,
@@ -28,21 +30,25 @@ export function PendingRunRow({
 }) {
   const t = useTranslations("backups");
   return (
-    <TableRow aria-busy className="animate-pulse select-none">
-      <TableCell>
-        <div className="flex items-center gap-2">
-          <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" />
-          <span className="text-sm font-medium">{t("lastStatus.running")}</span>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {t("run.justNow", { destination: destinationName })}
-        </p>
-      </TableCell>
-      <TableCell className="text-right text-muted-foreground">-</TableCell>
-      <TableCell className="w-px text-right">
-        <RunMenu href={null} running ok={false} canRestore={canRestore} />
-      </TableCell>
-    </TableRow>
+    <Pulse>
+      <TableRow aria-busy className="select-none">
+        <TableCell>
+          <div className="flex items-center gap-2">
+            <Spinner className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="text-sm font-medium">
+              {t("lastStatus.running")}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("run.justNow", { destination: destinationName })}
+          </p>
+        </TableCell>
+        <TableCell className="text-right text-muted-foreground">-</TableCell>
+        <TableCell className="w-px text-right">
+          <RunMenu href={null} running ok={false} canRestore={canRestore} />
+        </TableCell>
+      </TableRow>
+    </Pulse>
   );
 }
 
@@ -106,7 +112,7 @@ export function RunRow({
       <TableCell>
         <div className="flex items-center gap-2">
           {running ? (
-            <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" />
+            <Spinner className="size-3.5 shrink-0 text-muted-foreground" />
           ) : (
             <StatusDot status={run.status} />
           )}

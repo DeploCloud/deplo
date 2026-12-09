@@ -3,14 +3,17 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CircleCheck, CircleX } from "lucide-react";
+import { motion } from "motion/react";
 
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { Ping } from "@/components/motion/loops";
 import { buildPhases } from "@/lib/build-phases";
 import { isDeploymentLive } from "@/lib/deployment-status";
 import { cn, formatBuildDuration, formatClockTime } from "@/lib/utils";
 import type { DeploymentStatus, LogLine } from "@/lib/types/deployment";
 
 const TICK_MS = 500;
+const PHASE_MIN = "4.625rem";
 
 export function BuildPhaseBar({
   logs,
@@ -46,10 +49,7 @@ export function BuildPhaseBar({
 
   return (
     <div className="overflow-x-auto">
-      <div
-        className="flex gap-1.5 [--phase-min:4.625rem]"
-        aria-label={t("label")}
-      >
+      <div className="flex gap-1.5" aria-label={t("label")}>
         {phases.map((phase, i) => {
           const last = i === phases.length - 1;
           const opening = painted > 0 && i >= painted;
@@ -59,15 +59,25 @@ export function BuildPhaseBar({
             true,
           );
           const label = t(phase.key);
+          const grow = Math.max(phase.ms, 1);
           return (
-            <div
+            <motion.div
               key={i}
-              className={cn(
-                "flex min-w-[var(--phase-min)] flex-col gap-1 overflow-hidden",
-                "transition-[flex-grow] duration-300 ease-out",
-                opening && "animate-phase-in",
-              )}
-              style={{ flexGrow: Math.max(phase.ms, 1), flexBasis: 0 }}
+              className="flex flex-col gap-1 overflow-hidden"
+              style={{ flexBasis: 0 }}
+              // The bar's first paint is not an entrance; a phase that opens after it grows in.
+              initial={
+                opening
+                  ? { minWidth: "0rem", opacity: 0, flexGrow: grow }
+                  : false
+              }
+              animate={{ minWidth: PHASE_MIN, opacity: 1, flexGrow: grow }}
+              transition={{
+                duration: 0.3,
+                ease: "easeOut",
+                minWidth: { duration: 0.2, ease: "easeOut" },
+                opacity: { duration: 0.2, ease: "easeOut" },
+              }}
             >
               <span
                 className={cn(
@@ -88,7 +98,7 @@ export function BuildPhaseBar({
               <span className="truncate font-mono text-[10px] text-muted-foreground">
                 {clock}
               </span>
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -113,7 +123,7 @@ function PhaseOutcome({
         className="relative flex size-2.5 shrink-0"
         aria-label={t("running")}
       >
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--warning)] opacity-60" />
+        <Ping className="bg-[var(--warning)]" />
         <span className="relative inline-flex size-2.5 rounded-full bg-[var(--warning)]" />
       </span>
     );

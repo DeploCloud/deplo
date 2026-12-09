@@ -239,7 +239,7 @@ export function runtimeNotice(
     return {
       tone: "warn",
       icon: RotateCw,
-      iconClass: "animate-spin [animation-duration:3s]",
+      turning: true,
       short:
         restarts > 0
           ? t("restartsShort", { count: restarts })

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Loader2, MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +26,7 @@ import type { BackupTarget, Destination } from "./target";
 import { MenuAction } from "./menu-action";
 import { EditScheduleDialog } from "./edit-schedule-dialog";
 import { useFormats } from "@/lib/i18n/format";
+import { Spinner } from "@/components/ui/spinner";
 
 export function ScheduleRowSkeleton() {
   const t = useTranslations("backups");
@@ -135,7 +136,7 @@ export function ScheduleRow({
       <TableCell>
         {isRunning ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" />
+            <Spinner className="size-3.5" />
             {t("lastStatus.running")}
           </span>
         ) : schedule.lastStatus === "never" ? (

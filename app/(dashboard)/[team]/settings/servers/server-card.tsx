@@ -30,6 +30,7 @@ import {
 import type { ServerUsage } from "@/lib/types/server";
 import { ServerMenu } from "./server-menu";
 import { useFormats } from "@/lib/i18n/format";
+import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
 
 export type ServerCardData = ServerFilterFields & {
   id: string;
@@ -172,11 +173,7 @@ export function ServerCard({
   const actions = (
     <div className="pointer-events-auto relative z-10 flex items-center gap-1">
       <ServerStatus server={server} />
-      {dragHandle && (
-        <span className="hidden animate-in items-center duration-200 fade-in-0 slide-in-from-right-2 group-hover:flex focus-within:flex">
-          {dragHandle}
-        </span>
-      )}
+      {dragHandle && <span className={HOVER_REVEAL}>{dragHandle}</span>}
       <ServerMenu server={server} />
     </div>
   );

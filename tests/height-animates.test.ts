@@ -77,3 +77,16 @@ test("HIDDEN_OK names only files that still toggle hidden", () => {
       `${f} no longer does`,
     );
 });
+
+// The primitives every rule above relies on: motion measures "auto", so nothing jumps.
+test("the height primitives animate with motion", () => {
+  for (const f of [
+    "components/shared/collapse.tsx",
+    "components/shared/animated-height.tsx",
+    "components/shared/sliding-panels.tsx",
+  ]) {
+    const src = readFileSync(f, "utf8");
+    assert.match(src, /from "motion\/react"/, f);
+    assert.doesNotMatch(src, /transition-\[|grid-template-rows/, f);
+  }
+});

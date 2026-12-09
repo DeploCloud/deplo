@@ -5,7 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/ui/tabs";
 import {
   cardsSlide,
+  leaveCards,
   skeletonHandoff,
+  useCardsSlide,
   type CardsSlide,
 } from "@/components/shared/cards-slide";
 import { usePathname } from "@/lib/nav";
@@ -44,28 +46,44 @@ export function StorageTabs({
   if (prev.page !== at.page || prev.key !== at.key) {
     setPrev(at);
     setSlide(cardsSlide(prev, at));
-    setHandoff(undefined);
+    setHandoff(0);
   }
+  const { ref, still } = useCardsSlide<HTMLDivElement>(slide, active, handoff);
+  const pick = React.useRef(0);
 
+  // The open panel slides out toward where you came from before the next one comes in.
   function selectTab(tab: string) {
-    const next = new URLSearchParams(params.toString());
-    next.delete("new");
-    if (tab === "databases") next.delete("tab");
-    else next.set("tab", tab);
-    const s = next.toString();
-    window.history.replaceState(
-      null,
-      "",
-      s ? `?${s}` : window.location.pathname,
+    const turn = ++pick.current;
+    const show = () => {
+      if (turn !== pick.current) return;
+      const next = new URLSearchParams(params.toString());
+      next.delete("new");
+      if (tab === "databases") next.delete("tab");
+      else next.set("tab", tab);
+      const s = next.toString();
+      window.history.replaceState(
+        null,
+        "",
+        s ? `?${s}` : window.location.pathname,
+      );
+    };
+    const panel = ref.current?.querySelector<HTMLElement>(
+      ':scope > [role="tabpanel"][data-state="active"]',
     );
+    const to = cardsSlide(at, {
+      ...at,
+      key: tab,
+      depth: TABS.indexOf(tab as StorageTabId),
+    });
+    if (still || !panel || (to !== "forward" && to !== "back")) return show();
+    void leaveCards([panel], to).then(show);
   }
 
   return (
     <Tabs
+      ref={ref}
       value={active}
       onValueChange={selectTab}
-      data-cards={slide}
-      style={handoff}
       className="space-y-3"
     >
       {children}

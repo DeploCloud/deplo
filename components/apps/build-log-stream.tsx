@@ -22,6 +22,7 @@ import {
   BUILD_LEVELS,
 } from "@/components/logs/log-filters";
 import { BuildPhaseBar } from "@/components/apps/build-phase-bar";
+import { Ping } from "@/components/motion/loops";
 import { useCooldown } from "@/components/shared/live-state";
 import { usePoll } from "@/components/shared/use-poll";
 import {
@@ -230,7 +231,7 @@ export function BuildLogStream({
             {live && (
               <span className="flex items-center gap-1.5 text-[var(--warning)]">
                 <span className="relative flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--warning)] opacity-60" />
+                  <Ping className="bg-[var(--warning)]" />
                   <span className="relative inline-flex size-2 rounded-full bg-[var(--warning)]" />
                 </span>
                 {status === "queued" ? ts("status.queued") : t("live")}

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { GitBranch, GitFork, Loader2, Plus } from "lucide-react";
+import { GitBranch, GitFork, Plus } from "lucide-react";
 
 import { GitAccount } from "@/components/shared/git-account";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { gql, gqlAction, retryAtOf } from "@/lib/graphql-client";
 import { githubWaitLine, useRetryAt } from "@/components/shared/live-state";
 import { gitProfileUrl } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 interface OpenPullRequest {
   number: number;
@@ -134,7 +135,7 @@ export function DeployPullRequestDialog({
           <div className="max-h-72 overflow-y-auto rounded-md border border-border">
             {loading ? (
               <div className="flex items-center justify-center py-10">
-                <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                <Spinner className="size-4 text-muted-foreground" />
               </div>
             ) : filtered.length === 0 ? (
               <p className="px-3 py-10 text-center text-sm text-muted-foreground">
@@ -195,7 +196,7 @@ export function DeployPullRequestDialog({
                       onClick={() => void deploy(p.number)}
                     >
                       {busy === p.number ? (
-                        <Loader2 className="size-3.5 animate-spin" />
+                        <Spinner className="size-3.5" />
                       ) : (
                         t("dialog.deploy")
                       )}

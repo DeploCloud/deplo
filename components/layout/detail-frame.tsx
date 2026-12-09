@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Loader2 } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useFullBleedRoute } from "@/components/layout/shell-frame";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Card, NavRow } from "./mobile-rows";
 import { backOutOf } from "./navigation-history";
 import { useNavSections } from "./use-nav-sections";
+import { Spinner } from "@/components/ui/spinner";
 
 // Below md an App or a database is a drill-down: its root lists the sections under its content, each section leads back.
 export interface MobileDetail {
@@ -132,7 +133,7 @@ function MigrationNotice() {
   const t = useTranslations("shell.migrationNotice");
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-sm">
-      <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground" />
+      <Spinner className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div>
         <p className="font-medium">{t("title")}</p>
         <p className="mt-1 text-muted-foreground">{t("description")}</p>

@@ -12,7 +12,10 @@ import {
 } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/shared/page-header";
 import { StorageTabs } from "@/components/storage/storage-tabs";
-import { useSkeletonSlide } from "@/components/shared/cards-slide";
+import {
+  useCardsSlide,
+  useSkeletonSlide,
+} from "@/components/shared/cards-slide";
 import {
   DatabasesToolbar,
   gridClass,
@@ -24,12 +27,12 @@ const TABS = ["databases", "destinations", "backups"] as const;
 const noop = () => {};
 
 export default function Loading() {
-  const slide = useSkeletonSlide();
+  const { ref } = useCardsSlide<HTMLDivElement>(useSkeletonSlide(), "");
   const t = useTranslations("databases.storage");
   const tn = useTranslations("shell.nav.label");
   const tc = useTranslations("databases.create");
   return (
-    <div className="space-y-3" aria-busy data-cards={slide}>
+    <div ref={ref} className="space-y-3" aria-busy>
       <PageHeader
         docs="databases.overview"
         title={tn("storage")}

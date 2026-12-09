@@ -2,46 +2,48 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import {
+  animate,
+  type DOMKeyframesDefinition,
+  type MotionProps,
+  type TargetAndTransition,
+} from "motion/react";
 
-const OverlayOpen = React.createContext(true);
+import { presenceRoot } from "@/components/motion/presence-root";
 
-// Radix's Root, plus the open state its content needs to hold still while it animates out.
-export function OverlayRoot({
-  open: openProp,
-  defaultOpen,
-  onOpenChange,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen ?? false);
-  const open = openProp ?? uncontrolled;
-  return (
-    <OverlayOpen.Provider value={open}>
-      <DialogPrimitive.Root
-        {...props}
-        open={open}
-        onOpenChange={(next) => {
-          if (openProp === undefined) setUncontrolled(next);
-          onOpenChange?.(next);
-        }}
-      />
-    </OverlayOpen.Provider>
-  );
+// Radix's Root, plus the open state its content needs to stay mounted while it animates out.
+export const { Root: OverlayRoot, useOpen: useOverlayOpen } = presenceRoot(
+  DialogPrimitive.Root,
+);
+
+/** Plays a detached copy's exit and resolves when it is over. */
+export type GhostPlay = (ghost: HTMLElement) => Promise<unknown>;
+
+/** The same exit the live element would have played. */
+export function playExit({ exit, transition }: MotionProps): GhostPlay {
+  const { transition: own, ...to } = exit as TargetAndTransition;
+  return (ghost) =>
+    animate(ghost, to as DOMKeyframesDefinition, own ?? transition).then(
+      () => undefined,
+    );
 }
 
 // Every modal closes animated: the last open children stay through the exit, and a modal its
 // parent unmounts outright (`{x && <Dialog open />}`) leaves a copy behind that plays the exit.
 export function useOverlayExit(
   children: React.ReactNode,
-  content: React.RefObject<HTMLElement | null>,
-  overlay: React.RefObject<HTMLElement | null>,
+  parts: [React.RefObject<HTMLElement | null>, GhostPlay][],
 ) {
-  const open = React.useContext(OverlayOpen);
+  const open = useOverlayOpen();
+  const latest = React.useRef(parts);
+  React.useLayoutEffect(() => {
+    latest.current = parts;
+  });
   React.useLayoutEffect(
     () => () => {
-      ghostExit(overlay.current);
-      ghostExit(content.current);
+      for (const [ref, play] of latest.current) ghostExit(ref.current, play);
     },
-    [content, overlay],
+    [],
   );
   /* eslint-disable react-hooks/refs -- the last open render is held on purpose */
   const shown = React.useRef(children);
@@ -51,12 +53,9 @@ export function useOverlayExit(
   return held;
 }
 
-export function ghostExit(node: HTMLElement | null) {
+// The copy starts from the node's inline styles, so one unmounted mid-exit carries on from there.
+export function ghostExit(node: HTMLElement | null, play: GhostPlay) {
   if (!node?.isConnected) return;
-  const elapsed =
-    node.dataset.state === "closed"
-      ? node.getAnimations()[0]?.currentTime
-      : null;
   const ghost = node.cloneNode(true) as HTMLElement;
   const live = [node, ...node.querySelectorAll<HTMLElement>("*")];
   const copies = [ghost, ...ghost.querySelectorAll<HTMLElement>("*")];
@@ -79,10 +78,7 @@ export function ghostExit(node: HTMLElement | null) {
     ghost.style.pointerEvents = "none";
     document.body.append(ghost);
     scrolls.forEach((restore) => restore());
-    const animations = ghost.getAnimations();
-    if (elapsed != null) for (const a of animations) a.currentTime = elapsed;
-    void Promise.allSettled(animations.map((a) => a.finished)).then(() =>
-      ghost.remove(),
-    );
+    const remove = () => ghost.remove();
+    void Promise.resolve(play(ghost)).then(remove, remove);
   });
 }

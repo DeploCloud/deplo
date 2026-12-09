@@ -3,14 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Bone } from "@/components/ui/skeleton";
 import Link from "@/components/ui/link";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Pencil,
-  Plus,
-  Share2,
-  Trash2,
-} from "lucide-react";
+import { ArrowUpRight, Pencil, Plus, Share2, Trash2 } from "lucide-react";
 import { AppLogo } from "@/components/shared/project-logo";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -43,6 +36,7 @@ import type { AppBucket } from "@/lib/env-grouping";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { AppEnvGroup } from "@/lib/data/env";
 import type { AppliedSharedVarDTO } from "@/lib/data/shared-vars/app-view";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 export type RowApp = AppEnvGroup["app"];
 
@@ -121,12 +115,9 @@ export function AppVarsCard({
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           )}
         >
-          <ChevronDown
-            aria-hidden
-            className={cn(
-              "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
-              !open && "-rotate-90",
-            )}
+          <ExpandChevron
+            open={open}
+            className="size-4 shrink-0 text-muted-foreground"
           />
           <Bone box loading={loading} className="shrink-0">
             <AppLogo logo={app.logo} size={32} />

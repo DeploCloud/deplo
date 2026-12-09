@@ -15,6 +15,7 @@ import {
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
 import { useAction } from "@/lib/use-graphql";
+import { Spinner } from "@/components/ui/spinner";
 
 export type AppLifecycleState =
   | "never-deployed"
@@ -93,7 +94,7 @@ function BusyButton({ label, tip }: { label: string; tip: string }) {
   return (
     <DisabledTip content={tip}>
       <Button variant="outline" size="sm" disabled>
-        <Loader2 className="size-4 animate-spin" />
+        <Spinner className="size-4" />
         {label}
       </Button>
     </DisabledTip>
@@ -143,7 +144,7 @@ export function AppLifecycleButtons({
           onClick={stopped ? start : stop}
           disabled={pending}
         >
-          <Icon className={pending ? "size-4 animate-spin" : "size-4"} />
+          <Spinner icon={Icon} spinning={pending} className="size-4" />
           {stopped ? t("start") : t("stop")}
         </Button>
       </SimpleTooltip>
@@ -160,7 +161,7 @@ export function AppLifecycleButtons({
             onClick={reload}
             disabled={pending || state === "restoring"}
           >
-            <RefreshCw className={pending ? "size-4 animate-spin" : "size-4"} />
+            <Spinner icon={RefreshCw} spinning={pending} className="size-4" />
             {t("reload")}
           </Button>
         </SimpleTooltip>

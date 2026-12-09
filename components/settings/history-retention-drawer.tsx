@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Activity, ChevronDown, History } from "lucide-react";
+import { Activity, History } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import {
@@ -11,7 +11,6 @@ import {
 import { Collapse } from "@/components/shared/collapse";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
-import { cn } from "@/lib/utils";
 import {
   MAX_DEPLOYMENTS_KEPT,
   MIN_DEPLOYMENTS_KEPT,
@@ -20,6 +19,7 @@ import {
   MAX_ACTIVITY_KEEP_DAYS,
   MIN_ACTIVITY_KEEP_DAYS,
 } from "@/lib/types/activity";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 const keptDeployments = (v: string) =>
   clampTo(MIN_DEPLOYMENTS_KEPT, MAX_DEPLOYMENTS_KEPT, v);
@@ -90,11 +90,10 @@ export function HistoryRetentionDrawer({
             </span>
           )}
         </span>
-        <ChevronDown
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform",
-            open && "rotate-180",
-          )}
+        <ExpandChevron
+          down
+          open={open}
+          className="size-4 shrink-0 text-muted-foreground"
         />
       </button>
       <Collapse

@@ -7,22 +7,37 @@ import {
   FaceRect,
   IsoArt,
   UNIT,
-  beat,
   fit,
   floor,
   type BoxShape,
 } from "@/components/iso/iso";
+import { Iso } from "@/components/iso/iso-motion";
+import { blink, loop } from "@/components/iso/moves";
 import type { NotificationChannel } from "@/lib/types/notification";
 
 const INBOX: {
   channel: NotificationChannel;
   title: "deployFailed" | "diskFull" | "backedUp";
-  delay: string;
+  delay: number;
 }[] = [
-  { channel: "discord", title: "deployFailed", delay: "0s" },
-  { channel: "telegram", title: "diskFull", delay: "-5.2s" },
-  { channel: "slack", title: "backedUp", delay: "-2.6s" },
+  { channel: "discord", title: "deployFailed", delay: 0 },
+  { channel: "telegram", title: "diskFull", delay: -5.2 },
+  { channel: "slack", title: "backedUp", delay: -2.6 },
 ];
+
+// The alerts drop onto the screen on one shared loop, a third of it apart, so the stream never stops.
+const card = (delay: number) =>
+  loop(
+    "card",
+    { y: [-27.7, 0, 0, 13.85, 13.85], opacity: [0, 1, 1, 0, 0] },
+    {
+      duration: 7.8,
+      times: [0, 0.06, 0.88, 0.96, 1],
+      ease: "easeInOut",
+      delay,
+    },
+    { y: 0, opacity: 1 },
+  );
 
 // A phone standing on its end, screen forward; each alert is a card floating on it.
 const PHONE: BoxShape = { at: [0, 0, 0], size: [3, 0.3, 3.6] };
@@ -68,11 +83,7 @@ export function NotificationIllustration({
           const brand = CHANNEL_BRAND[n.channel];
           const Icon = brand.icon;
           return (
-            <g
-              key={n.channel}
-              className="iso-notif-card"
-              style={{ animationDelay: n.delay }}
-            >
+            <Iso key={n.channel} move={card(n.delay)}>
               <Box at={[CARD.x, CARD.y, z]} size={[CARD.w, CARD.d, CARD.h]}>
                 <Decal face="left" at={[CARD.x, CARD.y + CARD.d, z + CARD.h]}>
                   <rect
@@ -121,18 +132,18 @@ export function NotificationIllustration({
                   >
                     {t(`${n.title}Body`)}
                   </text>
-                  <circle
-                    cx={W - 9}
-                    cy={H / 2 - 7}
-                    r={3}
-                    fill={brand.bg}
-                    stroke="none"
-                    className="iso-blink"
-                    style={beat(i)}
-                  />
+                  <Iso move={blink(i)}>
+                    <circle
+                      cx={W - 9}
+                      cy={H / 2 - 7}
+                      r={3}
+                      fill={brand.bg}
+                      stroke="none"
+                    />
+                  </Iso>
                 </Decal>
               </Box>
-            </g>
+            </Iso>
           );
         })}
       </IsoArt>

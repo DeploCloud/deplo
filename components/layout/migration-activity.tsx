@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { motion } from "motion/react";
 import Link from "@/components/ui/link";
 import { gqlSubscribe } from "@/lib/graphql-client";
 import { MIGRATION_HEARTBEAT_STALE_MS } from "@/lib/types/migration";
@@ -136,10 +137,12 @@ export function MigrationChip({ canOpen }: { canOpen: boolean }) {
       : t("running");
   const body = (
     <>
-      <span
+      <motion.span
         aria-hidden
-        className="absolute inset-y-0 left-0 bg-warning-wash-strong transition-[width] duration-500"
-        style={{ width: `${pct}%` }}
+        className="absolute inset-y-0 left-0 bg-warning-wash-strong"
+        initial={false}
+        animate={{ width: `${pct}%` }}
+        transition={{ duration: 0.5, ease: "easeInOut" }}
       />
       <span className="relative flex items-center gap-1.5">
         <StatusDot status="building" />

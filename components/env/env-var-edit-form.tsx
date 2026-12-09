@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -24,6 +24,7 @@ import { cleanNote, KEY_RE } from "@/lib/env-file";
 import { SecretRow } from "@/components/env/secret-row";
 import { NoteField } from "@/components/env/note-field";
 import type { EnvVarDTO } from "@/lib/types/env";
+import { Spinner } from "@/components/ui/spinner";
 
 export function EnvVarEditForm({
   open,
@@ -201,7 +202,7 @@ export function EnvVarEditForm({
               {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !keyValid}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+              {pending && <Spinner className="size-4" />}
               {tc("save")}
             </Button>
           </DialogFooter>

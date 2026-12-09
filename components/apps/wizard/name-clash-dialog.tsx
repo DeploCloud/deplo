@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DocsLink } from "@/components/ui/docs-link";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface NameClash {
   name: string;
@@ -76,7 +77,7 @@ export function NameClashDialog({
             {tc("cancel")}
           </Button>
           <Button type="button" disabled={pending} onClick={onRename}>
-            {pending && <Loader2 className="size-4 animate-spin" />}
+            {pending && <Spinner className="size-4" />}
             {t("rename")}
           </Button>
         </DialogFooter>
