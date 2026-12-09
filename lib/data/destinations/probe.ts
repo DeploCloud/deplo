@@ -31,7 +31,7 @@ import {
   s3TargetFor,
   storeTargetFor,
 } from "./credentials";
-import type { S3Target } from "../../agent/gen/agent";
+import type { S3Target } from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupDestination } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
 

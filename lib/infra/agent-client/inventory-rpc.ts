@@ -4,7 +4,7 @@ import type {
   InventoryCandidateResponse,
   InventoryImageResponse,
   ListWorkloadImagesResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { AgentConnection } from "./connection";
 import {
   INVENTORY_CANDIDATE_DEADLINE_MS,

@@ -35,13 +35,13 @@ import type {
   UpdateControlPlaneRequest,
   UpdateControlPlaneResponse,
   LinkAddresses,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 export type {
   HostInfoResponse,
   TraefikConfigResponse,
   RestartControlPlaneResponse,
   UpdateControlPlaneResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { AttachHandle } from "../../attach/types";
 
 export interface AgentProbeHttpRequest {

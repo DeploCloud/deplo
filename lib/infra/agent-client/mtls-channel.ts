@@ -10,7 +10,7 @@ import {
   AgentClient as GrpcAgentClient,
   ContractVersion,
   type HelloResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { streamEvents } from "../stream-events";
 import { HELLO_TIMEOUT_MS, STREAM_BYTES_PAUSE_ABOVE } from "./deadlines";
 import { AgentNetworkUnsupportedError, toAgentError } from "./errors";

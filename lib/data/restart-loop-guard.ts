@@ -19,7 +19,7 @@ import { localized } from "../notify/text";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
 import { nowIso } from "../ids";
-import type { ContainerStat } from "../agent/gen/agent";
+import type { ContainerStat } from "../agent/gen/index.deplo.agent.v1";
 
 /**
  * Stops what keeps crashing, so a loop cannot burn the host's CPU and disk forever.

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { SourceCompose } from "../../agent/gen/agent";
+import type { SourceCompose } from "../../agent/gen/index.deplo.agent.v1";
 import type { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
 import {
   adoptObservedPort,

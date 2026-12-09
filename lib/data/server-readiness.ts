@@ -26,7 +26,10 @@ import { DeadlineError, withDeadline } from "../utils";
 import { userError } from "../i18n/user-error";
 import { getServerById } from "./servers/roster";
 import { getServerTeamIds } from "./servers/team-access";
-import type { HelloResponse, HostMetrics } from "../agent/gen/agent";
+import type {
+  HelloResponse,
+  HostMetrics,
+} from "../agent/gen/index.deplo.agent.v1";
 import type { Server } from "../types/server";
 
 export const READINESS_DEADLINE_MS = 12_000;

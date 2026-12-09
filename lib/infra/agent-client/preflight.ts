@@ -1,6 +1,9 @@
 import "server-only";
 
-import { ContractVersion, type HelloResponse } from "../../agent/gen/agent";
+import {
+  ContractVersion,
+  type HelloResponse,
+} from "../../agent/gen/index.deplo.agent.v1";
 import {
   markServerSeen,
   observedTraefik,

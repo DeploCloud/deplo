@@ -1,4 +1,7 @@
-import { RestartRule_Probe, type RestartRule } from "../agent/gen/agent";
+import {
+  RestartRule_Probe,
+  type RestartRule,
+} from "../agent/gen/index.deplo.agent.v1";
 import type { HealthCheck } from "../types/container";
 import { servicesOf } from "./compose-lint/document";
 

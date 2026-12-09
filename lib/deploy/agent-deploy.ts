@@ -7,7 +7,7 @@ import {
   type DeployEvent,
   ReadyCheck,
   type SourceCompose,
-} from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
 import { explainNetworkError } from "./network";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import { connectAgent } from "../infra/agent-client/connect";

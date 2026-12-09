@@ -1,6 +1,6 @@
 import "server-only";
 
-import { CleanupScope } from "../../agent/gen/agent";
+import { CleanupScope } from "../../agent/gen/index.deplo.agent.v1";
 
 export const CLEANUP_SCOPES = [
   "build_cache",

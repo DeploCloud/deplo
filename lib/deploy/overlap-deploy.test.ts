@@ -23,7 +23,10 @@ import {
 } from "./replicas";
 import { domains } from "../db/schema/control-plane/domains";
 import { servers } from "../db/schema/control-plane/servers";
-import { ContractVersion, type DeployRequest } from "../agent/gen/agent";
+import {
+  ContractVersion,
+  type DeployRequest,
+} from "../agent/gen/index.deplo.agent.v1";
 import { runDeploymentGuarded } from "./build/deploy-run";
 import { OVERLAP_CAPABILITY } from "./overlap";
 

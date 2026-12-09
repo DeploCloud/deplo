@@ -20,7 +20,7 @@ import {
   CaptureOutcome,
   type CaptureScreenshotRequest,
   type CaptureScreenshotResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { encryptSecret } from "../../crypto";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { seedIdentity, TEAM_A } from "../../data/identity-test-helpers";

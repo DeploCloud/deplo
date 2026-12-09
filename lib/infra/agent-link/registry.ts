@@ -1,6 +1,9 @@
 import "server-only";
 
-import type { AgentClient, HelloResponse } from "../../agent/gen/agent";
+import type {
+  AgentClient,
+  HelloResponse,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { LINK_CLOSE, LINK_SETTLE_MS, LINK_SILENT_MS } from "./protocol";
 
 /** A verified agent link, shared across bundles: its grpc-js client needs one grpc-js per process (next.config.ts). */

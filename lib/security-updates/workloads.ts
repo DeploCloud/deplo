@@ -15,7 +15,10 @@ import {
   sql,
 } from "drizzle-orm";
 
-import { InventoryStatus, type WorkloadImage } from "../agent/gen/agent";
+import {
+  InventoryStatus,
+  type WorkloadImage,
+} from "../agent/gen/index.deplo.agent.v1";
 import { getDb } from "../db/client";
 import { apps } from "../db/schema/control-plane/apps";
 import { databases } from "../db/schema/control-plane/databases";

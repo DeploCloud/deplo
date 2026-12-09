@@ -19,7 +19,10 @@ import {
   deploymentLogs,
   deployments,
 } from "../../db/schema/control-plane/deployments";
-import { ContractVersion, type DeployRequest } from "../../agent/gen/agent";
+import {
+  ContractVersion,
+  type DeployRequest,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { REPLICAS_DATA_MESSAGE } from "../replicas";
 import { runDeploymentGuarded } from "./deploy-run";
 

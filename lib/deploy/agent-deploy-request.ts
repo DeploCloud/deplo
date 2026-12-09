@@ -8,7 +8,7 @@ import {
   type DeployRequest,
   type RegistryAuth,
   type BuildSpec,
-} from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
 import { stackFilesDir } from "./deploy-key";
 import { filesBindSources } from "./file-binds";
 import { buildConfigFor, normalizeBuildConfig } from "../frameworks";

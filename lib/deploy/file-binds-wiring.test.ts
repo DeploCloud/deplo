@@ -16,7 +16,7 @@ import {
 } from "../data/app-graph-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
-import type { DeployRequest } from "../agent/gen/agent";
+import type { DeployRequest } from "../agent/gen/index.deplo.agent.v1";
 import { runAgentDeploy } from "./agent-deploy";
 import { rerouteApp } from "./build/reroute";
 import { stackFilesDir } from "./deploy-key";

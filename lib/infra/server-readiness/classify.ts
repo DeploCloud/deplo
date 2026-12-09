@@ -1,4 +1,4 @@
-import { ContractVersion } from "../../agent/gen/agent";
+import { ContractVersion } from "../../agent/gen/index.deplo.agent.v1";
 import {
   buildChecks,
   featuresCheck,

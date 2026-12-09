@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import type { ContainerStat } from "../agent/gen/agent";
+import type { ContainerStat } from "../agent/gen/index.deplo.agent.v1";
 import {
   aggregateContainerStats,
   tagReplicaMetrics,

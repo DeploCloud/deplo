@@ -17,7 +17,7 @@ import type {
   ContainerStat,
   HelloResponse,
   MetricsSample,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { clearMetricsHistory } from "../history";
 import { clearContainerHistory } from "../container-history";
 import {

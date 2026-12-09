@@ -4,7 +4,10 @@ import { parseS3Args } from "../../backups/s3-args";
 import { decryptSecretOrThrow } from "../../crypto";
 import { requireActiveTeamId, requireTeamWide } from "../../membership";
 import { loadDestination } from "./listing";
-import type { S3Target, StoreTarget } from "../../agent/gen/agent";
+import type {
+  S3Target,
+  StoreTarget,
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupDestination, S3Provider } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
 

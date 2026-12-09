@@ -1,4 +1,4 @@
-import type { HostMetrics } from "../../agent/gen/agent";
+import type { HostMetrics } from "../../agent/gen/index.deplo.agent.v1";
 import {
   READINESS_DETAILS,
   READINESS_HINTS,

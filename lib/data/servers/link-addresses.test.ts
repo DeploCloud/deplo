@@ -12,7 +12,7 @@ import { invalidateFrozen } from "../deplo-move/freeze";
 import { withPanelRoute } from "../../deploy/traefik-stack";
 import { __setRunsInContainerForTest } from "../../deploy/domains";
 import { forgetRoutedFallback } from "../instance-settings/panel-fallback";
-import type { HelloResponse } from "../../agent/gen/agent";
+import type { HelloResponse } from "../../agent/gen/index.deplo.agent.v1";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { AGENT_LINK_CAPABILITY } from "../../infra/agent-client/hello-capabilities";

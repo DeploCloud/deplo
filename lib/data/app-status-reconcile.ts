@@ -7,7 +7,7 @@ import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { publishAppChanged } from "../graphql/pubsub";
 import { nowIso } from "../ids";
-import type { ContainerStat as PbContainerStat } from "../agent/gen/agent";
+import type { ContainerStat as PbContainerStat } from "../agent/gen/index.deplo.agent.v1";
 import type { Deployment } from "../types/deployment";
 import { reportAppHealth, reportOutOfMemory } from "../notify/apps";
 import { stopLoopingWorkloads } from "./restart-loop-guard";

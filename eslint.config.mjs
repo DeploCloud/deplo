@@ -40,6 +40,7 @@ const eslintConfig = defineConfig([
     ".scratch/**",
     ".fwm/**",
     "next-env.d.ts",
+    "lib/agent/gen/**",
   ]),
 ]);
 

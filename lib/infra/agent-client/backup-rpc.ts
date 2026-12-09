@@ -15,7 +15,7 @@ import type {
   StoreChunk,
   StoreResult,
   StoreTarget,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { pumpClientStream, streamEvents } from "../stream-events";
 import type { AgentConnection } from "./connection";
 import {

@@ -10,7 +10,7 @@ import { deploymentScreenshots } from "../../db/schema/control-plane/deployments
 import {
   CaptureOutcome,
   type CaptureScreenshotResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { seedIdentity, TEAM_A, TEAM_B } from "../identity-test-helpers";

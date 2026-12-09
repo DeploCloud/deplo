@@ -13,7 +13,7 @@ import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget, type ResolvedTarget } from "./target-descriptor";
-import type { RestoreEvent } from "../../agent/gen/agent";
+import type { RestoreEvent } from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupTargetKind } from "../../types/backup";
 import { userError, type UserError } from "../../i18n/user-error";
 

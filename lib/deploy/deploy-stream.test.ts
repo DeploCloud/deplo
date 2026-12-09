@@ -13,7 +13,7 @@ import type {
   DeployEvent,
   DeployRequest,
   DeployUpload,
-} from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
 
 const req = {
   deployId: "dep_1",

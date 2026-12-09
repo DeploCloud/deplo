@@ -20,7 +20,7 @@ import {
   BuildKind,
   SourceKind,
   type DeployRequest,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { runAgentDeploy } from "../agent-deploy";
 import { buildFingerprint, REUSE_IMAGE_CAPABILITY } from "./build-reuse";
 

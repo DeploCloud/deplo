@@ -1,7 +1,11 @@
 import "server-only";
 
 import { and, desc, eq, ne } from "drizzle-orm";
-import { DeployRequest, BuildKind, SourceKind } from "../../agent/gen/agent";
+import {
+  DeployRequest,
+  BuildKind,
+  SourceKind,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { getDb } from "../../db/client";
 import { deployments } from "../../db/schema/control-plane/deployments";
 import { resolveCloneUrl } from "../../git/clone-url";

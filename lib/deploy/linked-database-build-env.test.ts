@@ -18,7 +18,10 @@ import {
 import { insertEnvVars } from "../data/app-graph-load";
 import { seedDatabase, settleProvisioning } from "../data/backup-test-helpers";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
-import { ContractVersion, type DeployRequest } from "../agent/gen/agent";
+import {
+  ContractVersion,
+  type DeployRequest,
+} from "../agent/gen/index.deplo.agent.v1";
 import { runDeploymentGuarded } from "./build/deploy-run";
 
 const PRIVATE = "postgresql://app:pw@db-shop:5432/db-shop";

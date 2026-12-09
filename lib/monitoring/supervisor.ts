@@ -34,7 +34,7 @@ import type {
   ContainerStat,
   HelloResponse,
   MetricsSample,
-} from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
 import { checkResourceThresholds } from "../notify/thresholds";
 import { noteDiskUse } from "../data/servers/disk-full";
 import { noteDiskPressure } from "../docker-cleanup/scheduler";

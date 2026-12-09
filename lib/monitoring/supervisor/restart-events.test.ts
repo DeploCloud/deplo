@@ -21,7 +21,10 @@ import {
   captureFetch,
   type FetchCapture,
 } from "../../notify/fetch-capture-test-helpers";
-import { RestartEvent_Kind, type RestartEvent } from "../../agent/gen/agent";
+import {
+  RestartEvent_Kind,
+  type RestartEvent,
+} from "../../agent/gen/index.deplo.agent.v1";
 import {
   SRV_A,
   SRV_B,

@@ -9,7 +9,7 @@ import { dispatchAlert } from "./dispatch";
 import { localized } from "./text";
 import { shouldFire } from "./cooldown";
 import { newOomKills } from "../monitoring/oom";
-import type { ContainerStat } from "../agent/gen/agent";
+import type { ContainerStat } from "../agent/gen/index.deplo.agent.v1";
 
 const KEY = Symbol.for("deplo.notify.crashloop");
 const lastSeen = ((globalThis as Record<symbol, unknown>)[KEY] ??= new Map<

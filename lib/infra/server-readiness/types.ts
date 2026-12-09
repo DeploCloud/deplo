@@ -1,4 +1,7 @@
-import type { HelloResponse, HostMetrics } from "../../agent/gen/agent";
+import type {
+  HelloResponse,
+  HostMetrics,
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { Server } from "../../types/server";
 
 export type ReadinessSeverity = "pass" | "info" | "warn" | "fail" | "skip";

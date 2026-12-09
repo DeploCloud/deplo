@@ -21,7 +21,7 @@ import {
   openWorkloadData,
 } from "./data-stream";
 import { as, resetExportFixture, uploadArchive } from "./export-test-helpers";
-import type { BackupRequest } from "../../agent/gen/agent";
+import type { BackupRequest } from "../../agent/gen/index.deplo.agent.v1";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { mkdtempSync, rmSync } from "node:fs";

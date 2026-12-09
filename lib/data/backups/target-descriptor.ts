@@ -18,7 +18,7 @@ import {
 import type {
   DatabaseDescriptor,
   ProjectDescriptor,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupTargetKind } from "../../types/backup";
 import type { Database, DatabaseType } from "../../types/database";
 import { userError } from "../../i18n/user-error";

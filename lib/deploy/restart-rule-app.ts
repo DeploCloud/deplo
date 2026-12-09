@@ -1,7 +1,10 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-import type { ReadyCheck, RestartRule } from "../agent/gen/agent";
+import type {
+  ReadyCheck,
+  RestartRule,
+} from "../agent/gen/index.deplo.agent.v1";
 import { getDb } from "../db/client";
 import { apps } from "../db/schema/control-plane/apps";
 import { assembleHealthCheck } from "../data/app-graph-rows/health-check";

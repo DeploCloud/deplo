@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { seedApp } from "../../data/app-graph-test-helpers";
 import { telemetrySaysRunning } from "../../data/app-status-reconcile";
-import type { ContainerStat } from "../../agent/gen/agent";
+import type { ContainerStat } from "../../agent/gen/index.deplo.agent.v1";
 import {
   __setMetricsConnectorForTest,
   __streamModes,

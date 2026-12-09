@@ -7,7 +7,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
-import type { DeployRequest } from "../agent/gen/agent";
+import type { DeployRequest } from "../agent/gen/index.deplo.agent.v1";
 import { runAgentDeploy } from "./agent-deploy";
 
 const SHA = "a".repeat(40);

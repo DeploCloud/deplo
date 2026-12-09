@@ -31,7 +31,7 @@ import {
   ContractVersion,
   type DeployEvent,
   type DeployRequest,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { runDeploymentGuarded } from "./deploy-run";
 
 const MARKER = `marker-${process.pid}-${Date.now()}`;

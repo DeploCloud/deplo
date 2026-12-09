@@ -18,7 +18,10 @@ import {
 import { appBuild, appVolumes } from "../../db/schema/control-plane/apps";
 import { deployments } from "../../db/schema/control-plane/deployments";
 import { domains } from "../../db/schema/control-plane/domains";
-import { ContractVersion, type DeployRequest } from "../../agent/gen/agent";
+import {
+  ContractVersion,
+  type DeployRequest,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { runDeploymentGuarded } from "./deploy-run";
 
 let db: TestDb;

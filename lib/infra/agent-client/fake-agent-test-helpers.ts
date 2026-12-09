@@ -22,7 +22,7 @@ import {
   type LogChunk,
   type MetricsSample,
   type MetricsStreamRequest,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { certFingerprint, issueAgentServerCert } from "../../agent/pki";
 import { CERT_RENEWAL_CAPABILITY } from "../../agent/cert-renewal";
 import { AGENT_VERSION } from "../../version";

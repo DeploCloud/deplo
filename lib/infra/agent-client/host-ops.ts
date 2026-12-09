@@ -6,7 +6,7 @@ import type {
   RestartControlPlaneResponse,
   TraefikConfigResponse,
   UpdateControlPlaneResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { isPrerelease } from "../../version";
 import { connectAgent, openAgent } from "./connect";
 import type { AgentConnection } from "./connection";

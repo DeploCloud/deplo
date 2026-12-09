@@ -2,8 +2,11 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 import { and, desc, eq, ne } from "drizzle-orm";
-import type { DeployRequest, ReuseImage } from "../../agent/gen/agent";
-import { SourceKind } from "../../agent/gen/agent";
+import type {
+  DeployRequest,
+  ReuseImage,
+} from "../../agent/gen/index.deplo.agent.v1";
+import { SourceKind } from "../../agent/gen/index.deplo.agent.v1";
 import { deriveKey } from "../../crypto";
 import { getDb } from "../../db/client";
 import { deployments } from "../../db/schema/control-plane/deployments";

@@ -21,7 +21,7 @@ import { completeBootstrap } from "../../data/servers/agent-handshake";
 import { __setCopyAlertForTest } from "../../data/servers/agent-identity";
 import { removeServer } from "../../data/servers/removal";
 import { runWithIdentity } from "../../auth/request-context";
-import type { HelloResponse } from "../../agent/gen/agent";
+import type { HelloResponse } from "../../agent/gen/index.deplo.agent.v1";
 import { mintBootstrap } from "../../agent/bootstrap";
 import { renewAgentCertIfDue } from "../../agent/cert-renewal";
 import { certFingerprint, issueAgentServerCert } from "../../agent/pki";

@@ -22,7 +22,7 @@ import {
   HelloResponse,
   HostInfoResponse,
   TraefikConfigResponse,
-} from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import {

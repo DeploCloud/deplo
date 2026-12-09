@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 
-import type { SourceCompose } from "../../agent/gen/agent";
+import type { SourceCompose } from "../../agent/gen/index.deplo.agent.v1";
 import { getDb } from "../../db/client";
 import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
 import type { CertProvider } from "../../types/domain";

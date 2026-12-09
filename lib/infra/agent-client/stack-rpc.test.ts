@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import type { RerouteRequest } from "../../agent/gen/agent";
+import type { RerouteRequest } from "../../agent/gen/index.deplo.agent.v1";
 import { stackFilesDir } from "../../deploy/deploy-key";
 import type { AgentChannel } from "./mtls-channel";
 import { stackRpc } from "./stack-rpc";

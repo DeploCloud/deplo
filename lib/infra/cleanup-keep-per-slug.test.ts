@@ -6,8 +6,14 @@ import {
   dropUnsupportedScopes,
   normalizeCleanupResponse,
 } from "./agent-client/docker-cleanup";
-import { CleanupScope, ContractVersion } from "../agent/gen/agent";
-import type { DockerCleanupRequest, HelloResponse } from "../agent/gen/agent";
+import {
+  CleanupScope,
+  ContractVersion,
+} from "../agent/gen/index.deplo.agent.v1";
+import type {
+  DockerCleanupRequest,
+  HelloResponse,
+} from "../agent/gen/index.deplo.agent.v1";
 
 const hello = (caps: string[]): HelloResponse => ({
   contractVersion: ContractVersion.CONTRACT_VERSION_V1,

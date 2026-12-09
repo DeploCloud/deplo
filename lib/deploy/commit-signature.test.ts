@@ -25,7 +25,7 @@ import {
   appPreviews,
   deployments,
 } from "../db/schema/control-plane/deployments";
-import { ContractVersion } from "../agent/gen/agent";
+import { ContractVersion } from "../agent/gen/index.deplo.agent.v1";
 import { signatureOf } from "../github/commits";
 import { runDeploymentGuarded } from "./build/deploy-run";
 

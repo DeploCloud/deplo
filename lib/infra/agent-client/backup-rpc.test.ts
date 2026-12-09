@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import type { BackupRequest, RestoreRequest } from "../../agent/gen/agent";
+import type {
+  BackupRequest,
+  RestoreRequest,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { backupRpc } from "./backup-rpc";
 import { BACKUP_DEADLINE_MS, RESTORE_DEADLINE_MS } from "./deadlines";
 import type { AgentChannel } from "./mtls-channel";

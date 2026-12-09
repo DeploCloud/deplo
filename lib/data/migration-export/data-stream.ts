@@ -5,7 +5,10 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { BackupKind, PostgresArchive } from "../../agent/gen/agent";
+import {
+  BackupKind,
+  PostgresArchive,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { connectBackupAgent } from "../../infra/agent-client/preflight";
 import { assembleDatabase } from "../backup-rows";
 import { databaseDescriptor } from "../backups/target-descriptor";

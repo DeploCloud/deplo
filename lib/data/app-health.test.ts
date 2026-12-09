@@ -16,7 +16,7 @@ import {
   RestartEvent_Kind,
   type ContainerStat,
   type RestartEvent,
-} from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
 import {
   recordContainerInstances,
   recordContainerSample,

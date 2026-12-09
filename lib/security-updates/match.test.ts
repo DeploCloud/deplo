@@ -4,7 +4,10 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
-import { InventoryStatus, type WorkloadImage } from "../agent/gen/agent";
+import {
+  InventoryStatus,
+  type WorkloadImage,
+} from "../agent/gen/index.deplo.agent.v1";
 import { runWithIdentity } from "../auth/request-context";
 import { __resetTestDb, __setTestDb } from "../db/client";
 import { activities } from "../db/schema/control-plane/activity";

@@ -5,7 +5,7 @@ import {
   type DockerCleanupRequest,
   type DockerCleanupResponse,
   type HelloResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { connectAgent } from "./connect";
 import { AgentCleanupUnsupportedError, mapCleanupUnsupported } from "./errors";
 import {

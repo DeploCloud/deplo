@@ -19,7 +19,7 @@ import {
 import { seedDatabase, TRUNCATE_BACKUPS } from "./backup-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
-import type { ContainerStat } from "../agent/gen/agent";
+import type { ContainerStat } from "../agent/gen/index.deplo.agent.v1";
 import {
   guardedApps,
   guardedDatabases,

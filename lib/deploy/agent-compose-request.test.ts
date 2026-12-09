@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { buildDeployRequest } from "./agent-deploy-request";
-import { SourceKind, BuildKind } from "../agent/gen/agent";
+import { SourceKind, BuildKind } from "../agent/gen/index.deplo.agent.v1";
 import type { BuildConfig } from "../types/build";
 
 function baseBuild(overrides: Partial<BuildConfig> = {}): BuildConfig {

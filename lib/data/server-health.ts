@@ -46,7 +46,7 @@ import type { createTranslator } from "next-intl";
 import type { Messages } from "../i18n/catalog";
 import { agentReach } from "../version";
 import { getServerById, listAllServers } from "./servers/roster";
-import type { HelloResponse } from "../agent/gen/agent";
+import type { HelloResponse } from "../agent/gen/index.deplo.agent.v1";
 import type { Server } from "../types/server";
 
 const THROTTLE_MS = 15_000;

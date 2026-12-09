@@ -23,7 +23,10 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
 import { appPreviews } from "../db/schema/control-plane/deployments";
-import { ContractVersion, type DeployRequest } from "../agent/gen/agent";
+import {
+  ContractVersion,
+  type DeployRequest,
+} from "../agent/gen/index.deplo.agent.v1";
 import { runDeploymentGuarded } from "./build/deploy-run";
 
 const APPROVED = "a".repeat(40);

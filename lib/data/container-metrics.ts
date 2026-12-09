@@ -4,7 +4,7 @@ import { hasCapability, requireActiveTeamId } from "../membership";
 import { hasAppCapability } from "./node-access";
 import { loadTeamApp } from "./app-graph-load";
 import { loadDatabaseForTeam } from "./databases/rows";
-import type { ContainerStat as PbContainerStat } from "../agent/gen/agent";
+import type { ContainerStat as PbContainerStat } from "../agent/gen/index.deplo.agent.v1";
 import {
   freshMemberIds,
   getContainerHistory,

@@ -2,7 +2,7 @@ import "server-only";
 
 import { DeploTooOldError } from "../../migration/deplo/client";
 import { errorMessage } from "../../utils";
-import { BackupKind } from "../../agent/gen/agent";
+import { BackupKind } from "../../agent/gen/index.deplo.agent.v1";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { connectBackupAgent } from "../../infra/agent-client/preflight";
 import {

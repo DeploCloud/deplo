@@ -10,7 +10,7 @@ import type {
   AttachOutput,
   ConsoleInstance as PbConsoleInstance,
   LogChunk,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { AttachHandle } from "../../attach/types";
 import type {
   AgentConnection,

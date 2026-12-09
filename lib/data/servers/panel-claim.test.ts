@@ -12,7 +12,7 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import type {
   ClaimServerRequest,
   ClaimServerResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import {
   seedIdentity,
   TEAM_A,

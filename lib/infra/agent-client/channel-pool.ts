@@ -2,7 +2,7 @@ import "server-only";
 
 import { connectivityState } from "@grpc/grpc-js";
 
-import type { HelloResponse } from "../../agent/gen/agent";
+import type { HelloResponse } from "../../agent/gen/index.deplo.agent.v1";
 import { LINK_WAIT_MS } from "../agent-link/protocol";
 import {
   currentLink,

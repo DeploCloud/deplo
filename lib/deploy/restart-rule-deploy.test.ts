@@ -20,7 +20,7 @@ import {
   ContractVersion,
   RestartRule_Probe,
   type DeployRequest,
-} from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
 import { runDeploymentGuarded } from "./build/deploy-run";
 import { RESTART_CAPABILITY } from "../infra/agent-client/hello-capabilities";
 

@@ -22,8 +22,11 @@ import {
   type BackupRequest,
   type RestoreEvent,
   type RestoreRequest,
-} from "../agent/gen/agent";
-import type { DatabaseDescriptor, ProjectDescriptor } from "../agent/gen/agent";
+} from "../agent/gen/index.deplo.agent.v1";
+import type {
+  DatabaseDescriptor,
+  ProjectDescriptor,
+} from "../agent/gen/index.deplo.agent.v1";
 import type { BackupDestination, BackupTargetKind } from "../types/backup";
 import { parseS3Args } from "../backups/s3-args";
 

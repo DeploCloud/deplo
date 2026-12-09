@@ -13,7 +13,7 @@ import type {
   TraefikConfigResponse,
   UpdateControlPlaneRequest,
   UpdateControlPlaneResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import type {
   AgentConnection,
   AgentProbeHttpRequest,

@@ -5,7 +5,7 @@ import type {
   DeployRequest,
   DeployUpload,
   ReattachRequest,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { stackFilesDir } from "../../deploy/deploy-key";
 import { filesBindSources } from "../../deploy/file-binds";
 import { pumpClientStream, streamEvents } from "../stream-events";

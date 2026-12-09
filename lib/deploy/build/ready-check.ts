@@ -1,4 +1,4 @@
-import type { ReadyCheck } from "../../agent/gen/agent";
+import type { ReadyCheck } from "../../agent/gen/index.deplo.agent.v1";
 import type { RoutableDomain } from "../../data/domains/routes";
 import { composeRoutePort } from "../compose-lint/routing";
 

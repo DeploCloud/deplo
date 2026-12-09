@@ -1,6 +1,9 @@
 import { status as GrpcStatus } from "@grpc/grpc-js";
 
-import { ContractVersion, type HelloResponse } from "../agent/gen/agent";
+import {
+  ContractVersion,
+  type HelloResponse,
+} from "../agent/gen/index.deplo.agent.v1";
 import { LINK_OFFLINE_MESSAGE } from "../agent-reachability";
 import {
   AgentNeedsReinstallError,

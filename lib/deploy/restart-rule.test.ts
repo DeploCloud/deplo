@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { RestartRule_Probe } from "../agent/gen/agent";
+import { RestartRule_Probe } from "../agent/gen/index.deplo.agent.v1";
 import type { HealthCheck } from "../types/container";
 import { composeHealthCheck, restartRuleFor } from "./restart-rule";
 

@@ -12,7 +12,7 @@ import type {
   StackResult,
   StoreResult,
   VolumeChunk,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { AgentConnection, DroppedEntries } from "./connection";
 import { VOLUME_COPY_DEADLINE_MS, VOLUME_USAGE_TIMEOUT_MS } from "./deadlines";
 import { toAgentError } from "./errors";

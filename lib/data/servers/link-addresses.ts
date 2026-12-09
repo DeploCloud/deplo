@@ -1,6 +1,9 @@
 import "server-only";
 
-import type { HelloResponse, LinkAddresses } from "../../agent/gen/agent";
+import type {
+  HelloResponse,
+  LinkAddresses,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { onAgentHello } from "../../infra/agent-client/channel-pool";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { AGENT_LINK_CAPABILITY } from "../../infra/agent-client/hello-capabilities";

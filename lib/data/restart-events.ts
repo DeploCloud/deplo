@@ -18,7 +18,10 @@ import { dispatchAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
-import { RestartEvent_Kind, type RestartEvent } from "../agent/gen/agent";
+import {
+  RestartEvent_Kind,
+  type RestartEvent,
+} from "../agent/gen/index.deplo.agent.v1";
 
 // One "stopped answering" alert per window, however many restarts land in it.
 const WINDOW_MS = 30 * 60_000;

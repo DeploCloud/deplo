@@ -3,7 +3,7 @@ import "server-only";
 import type {
   CaptureScreenshotRequest,
   CaptureScreenshotResponse,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import type { AgentConnection } from "./connection";
 import { CAPTURE_SCREENSHOT_DEADLINE_MS } from "./deadlines";
 import { unary, type AgentChannel } from "./mtls-channel";

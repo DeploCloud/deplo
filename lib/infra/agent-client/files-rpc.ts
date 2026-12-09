@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Metadata } from "@grpc/grpc-js";
-import type { FileEntry as PbFileEntry } from "../../agent/gen/agent";
+import type { FileEntry as PbFileEntry } from "../../agent/gen/index.deplo.agent.v1";
 import type {
   AgentConnection,
   AgentFileContent,

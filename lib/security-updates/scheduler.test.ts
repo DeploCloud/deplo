@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
 
-import { InventoryStatus } from "../agent/gen/agent";
+import { InventoryStatus } from "../agent/gen/index.deplo.agent.v1";
 import { __resetLocalLeases } from "../scheduler/lease";
 import { __resetTestDb, __setTestDb } from "../db/client";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";

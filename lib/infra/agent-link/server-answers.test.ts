@@ -1,7 +1,10 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 
-import type { AgentClient, HelloResponse } from "../../agent/gen/agent";
+import type {
+  AgentClient,
+  HelloResponse,
+} from "../../agent/gen/index.deplo.agent.v1";
 import {
   admitLink,
   doorClosed,

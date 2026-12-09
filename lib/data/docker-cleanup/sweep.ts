@@ -30,7 +30,7 @@ import {
   type CleanupRunStatus,
   type CleanupTrigger,
 } from "./scopes";
-import type { DockerCleanupRequest } from "../../agent/gen/agent";
+import type { DockerCleanupRequest } from "../../agent/gen/index.deplo.agent.v1";
 import { userError } from "../../i18n/user-error";
 
 /** Every scope the instance has inventory for, with the fixed age and per-app retention. */

@@ -14,7 +14,10 @@ import {
   unreachableMessage,
   HEALTH_MESSAGES,
 } from "./server-health";
-import { ContractVersion, type HelloResponse } from "../agent/gen/agent";
+import {
+  ContractVersion,
+  type HelloResponse,
+} from "../agent/gen/index.deplo.agent.v1";
 import {
   AGENT_REINSTALL_MESSAGE,
   LINK_OFFLINE_MESSAGE,

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { and, eq, or, sql } from "drizzle-orm";
-import { CaptureOutcome } from "../../agent/gen/agent";
+import { CaptureOutcome } from "../../agent/gen/index.deplo.agent.v1";
 import { basicAuthCredentialForCapture } from "../../data/basic-auth";
 import { instanceFrozen } from "../../data/deplo-move/freeze";
 import { primaryDomainUrl } from "../../data/domains/primary-domain";

@@ -5,7 +5,7 @@ import type {
   ContainerStat,
   HostMetrics,
   MetricsStreamRequest,
-} from "../../agent/gen/agent";
+} from "../../agent/gen/index.deplo.agent.v1";
 import { streamEvents } from "../stream-events";
 import type { AgentConnection } from "./connection";
 import {

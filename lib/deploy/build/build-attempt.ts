@@ -20,7 +20,10 @@ import { agentPreflight } from "../../infra/agent-client/preflight";
 import type { App } from "../../types/app";
 import type { LogLine } from "../../types/deployment";
 import { formatBytes } from "../../utils";
-import type { ReadyCheck, SourceCompose } from "../../agent/gen/agent";
+import type {
+  ReadyCheck,
+  SourceCompose,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { runAgentDeploy, AgentUnavailableError } from "../agent-deploy";
 import {
   agentCapabilityForMethod,

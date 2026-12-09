@@ -3,7 +3,7 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { cache } from "react";
 
-import { CaptureOutcome } from "../../agent/gen/agent";
+import { CaptureOutcome } from "../../agent/gen/index.deplo.agent.v1";
 import { getCurrentUser } from "../../auth/current-user";
 import {
   captureDeploymentScreenshot,
