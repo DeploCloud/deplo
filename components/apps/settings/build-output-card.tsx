@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Hammer } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -43,6 +44,9 @@ export function BuildOutputCard({
   onFrameworkChange: (id: string | null) => void;
   dirty: boolean;
 }) {
+  const t = useTranslations("appSettings.build");
+  const tc = useTranslations("common");
+  const tn = useTranslations("newApp");
   function setBuild(updater: (b: BuildConfig) => BuildConfig) {
     onBuildChange(updater(build));
   }
@@ -89,12 +93,12 @@ export function BuildOutputCard({
   }
 
   const overrides = [
-    build.installCommand && "Install command",
-    build.buildCommand && "Build command",
-    build.startCommand && "Start command",
-    build.outputDirectory && "Output directory",
+    build.installCommand && t("installCommand"),
+    build.buildCommand && tn("buildConfig.buildCommand"),
+    build.startCommand && tn("buildConfig.startCommand"),
+    build.outputDirectory && t("outputDirectory"),
     build.runtimeVersion && `Node.js ${build.runtimeVersion}`,
-    build.methodSettings.staticSinglePageApp && "Single-page application",
+    build.methodSettings.staticSinglePageApp && tn("buildMethod.spa"),
     method === "railpack" && "Railpack",
   ].filter(Boolean);
 
@@ -103,11 +107,8 @@ export function BuildOutputCard({
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
           <Hammer className="size-4 text-muted-foreground" />
-          Build
-          <InfoTip
-            content="How Deplo turns your code into a running app."
-            docs="build.methods"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="build.methods" />
           <ChangedDot show={dirty} />
         </CardTitle>
       </CardHeader>
@@ -128,10 +129,10 @@ export function BuildOutputCard({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor="container-port"
-                  info="The port your app listens on. Deplo sends its traffic there."
+                  info={t("portInfo")}
                   docs="build.port"
                 >
-                  Port
+                  {tn("advanced.port")}
                 </FieldLabel>
                 <Input
                   id="container-port"
@@ -148,53 +149,51 @@ export function BuildOutputCard({
 
           {railpack && (
             <SettingsDrawer
-              title="Advanced"
+              title={tc("advanced")}
               summary={
-                overrides.length > 0
-                  ? overrides.join(" · ")
-                  : "Commands detected from your code"
+                overrides.length > 0 ? overrides.join(" · ") : t("detected")
               }
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField
-                  label="Install command"
+                  label={t("installCommand")}
                   placeholder="npm ci"
                   value={build.installCommand ?? ""}
                   onChange={(v) => setCommand("installCommand", v)}
-                  help="Overrides how dependencies are installed before the build."
+                  help={t("installHelp")}
                   docs="build.fields"
                 />
                 <TextField
-                  label="Build command"
+                  label={tn("buildConfig.buildCommand")}
                   placeholder="npm run build"
                   value={build.buildCommand ?? ""}
                   onChange={(v) => setCommand("buildCommand", v)}
-                  help="Overrides the command that builds your app."
+                  help={t("buildHelp")}
                   docs="build.fields"
                 />
                 <TextField
-                  label="Start command"
+                  label={tn("buildConfig.startCommand")}
                   placeholder="npm run start"
                   value={build.startCommand ?? ""}
                   onChange={(v) => setCommand("startCommand", v)}
-                  help="Overrides the command that starts your app."
+                  help={t("startHelp")}
                   docs="build.fields"
                 />
                 <TextField
-                  label="Output directory"
+                  label={t("outputDirectory")}
                   placeholder="dist"
                   value={build.outputDirectory ?? ""}
                   onChange={(v) => setCommand("outputDirectory", v)}
-                  help="Serves this folder as a static site. Leave it empty for an app that runs its own server."
+                  help={t("outputHelp")}
                   docs="build.fields"
                 />
                 <div className="space-y-2">
                   <FieldLabel
                     htmlFor="node-version"
-                    info="Pins the Node.js major. Empty reads it from your project."
+                    info={t("nodeInfo")}
                     docs="build.fields"
                   >
-                    Node.js version
+                    {tn("buildConfig.nodeVersion")}
                   </FieldLabel>
                   <NodeVersionInput
                     id="node-version"
@@ -203,7 +202,7 @@ export function BuildOutputCard({
                     onChange={(v) =>
                       setBuild((b) => ({ ...b, runtimeVersion: v }))
                     }
-                    placeholder="read from your project"
+                    placeholder={t("nodePlaceholder")}
                   />
                 </div>
               </div>

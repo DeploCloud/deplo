@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { RotateCcw, Cpu } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -47,6 +48,8 @@ export function ResourceLimitsForm({
   usage: UsageSample[] | null;
   canProtectFromOom: boolean;
 }) {
+  const t = useTranslations("appSettings.resources");
+  const ta = useTranslations("appSettings");
   const noun = kind === "app" ? "app" : "database";
   const mutation =
     kind === "app" ? "updateAppResources" : "updateDatabaseResources";
@@ -85,21 +88,11 @@ export function ResourceLimitsForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Cpu className="size-4 text-muted-foreground" />
-          Resource limits
+          {t("title")}
           <ChangedDot show={draft.dirty} />
         </CardTitle>
         <CardDescription>
-          {isComposeStack ? (
-            <>
-              Cap how much of the host each service of this stack can use. Empty
-              means no limit; a service&apos;s own compose limit wins.
-            </>
-          ) : (
-            <>
-              Cap how much of the host this {noun} can use. Empty means no
-              limit.
-            </>
-          )}
+          {isComposeStack ? t("stackDescription") : t("description", { noun })}
         </CardDescription>
       </CardHeader>
 
@@ -124,9 +117,7 @@ export function ResourceLimitsForm({
 
       <CardFooter className="justify-between border-t border-border pt-4">
         <p className="text-sm text-muted-foreground">
-          {kind === "app"
-            ? "Applied on the next deploy."
-            : "Applied on the next redeploy."}
+          {kind === "app" ? ta("appliedNextDeploy") : t("appliedRedeploy")}
         </p>
         <Button
           type="button"
@@ -136,7 +127,7 @@ export function ResourceLimitsForm({
           disabled={clearDisabled}
         >
           <RotateCcw className="size-4" />
-          Clear all
+          {t("clearAll")}
         </Button>
       </CardFooter>
     </Card>

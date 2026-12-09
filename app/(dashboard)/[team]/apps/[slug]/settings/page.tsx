@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Settings2 } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listServerChoices } from "@/lib/data/servers/roster";
@@ -9,7 +10,10 @@ import { GeneralSettingsForm } from "@/components/apps/settings/general-settings
 import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { AppServerCard } from "@/components/shared/server-move-card";
 
-export const metadata = { title: "General" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("general") };
+}
 
 export default async function AppGeneralSettingsPage(
   props: PageProps<"/[team]/apps/[slug]/settings">,
@@ -17,6 +21,7 @@ export default async function AppGeneralSettingsPage(
   const { slug } = await props.params;
   const project = await getAppBySlug(slug);
   if (!project) notFound();
+  const t = await getTranslations("shell.nav.label");
 
   const detectable = faviconSourceKind(project) !== "none";
   const [servers, neighbours] = await Promise.all([
@@ -33,7 +38,11 @@ export default async function AppGeneralSettingsPage(
 
   return (
     <section className="space-y-4">
-      <SettingsSection icon={Settings2} title="General" docs="build.settings" />
+      <SettingsSection
+        icon={Settings2}
+        title={t("general")}
+        docs="build.settings"
+      />
       <CapabilityFieldset cap="configure_apps">
         <GeneralSettingsForm
           appId={project.id}

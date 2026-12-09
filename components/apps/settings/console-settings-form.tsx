@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { SquareTerminal } from "lucide-react";
 
@@ -35,6 +36,8 @@ export function ConsoleSettingsForm({
   enabled: boolean;
   canConsole: boolean;
 }) {
+  const t = useTranslations("appSettings.console");
+  const tn = useTranslations("shell.nav.label");
   const gate = useConfirmGate();
   const draft = useSavedDraft(initial, {
     anchor: "console",
@@ -48,42 +51,42 @@ export function ConsoleSettingsForm({
       id="console"
       changed={draft.dirty}
       icon={SquareTerminal}
-      title="Console"
-      description="Open a terminal inside the running container, as its own user and with no sandbox. No SSH needed."
+      title={tn("console")}
+      description={t("description")}
       control={
         <>
           {draft.saved &&
             (canConsole ? (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/apps/${slug}/console`}>Open console</Link>
+                <Link href={`/apps/${slug}/console`}>{t("open")}</Link>
               </Button>
             ) : (
               <CapabilityTip cap="open_app_console">
                 <Button size="sm" variant="outline" disabled>
-                  Open console
+                  {t("open")}
                 </Button>
               </CapabilityTip>
             ))}
           <Switch
             checked={draft.value}
             onCheckedChange={draft.set}
-            aria-label="Console"
+            aria-label={tn("console")}
           />
         </>
       }
     >
       <ConfirmAction
         {...gate.confirmProps}
-        title="Turn on the console?"
+        title={t("confirmTitle")}
         description={
           <>
-            Anyone with the console permission gets a{" "}
-            <strong>shell inside this app&apos;s container</strong>, with the
-            container&apos;s own privileges.{" "}
+            {t.rich("confirmBody", {
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="console.overview" />
           </>
         }
-        confirmLabel="Turn it on"
+        confirmLabel={t("confirm")}
         variant="default"
       />
     </FeatureRow>

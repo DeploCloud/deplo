@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Bone } from "@/components/ui/skeleton";
 import {
   LoadingText,
@@ -13,6 +14,8 @@ import {
   fmtCpu,
 } from "@/lib/apps/resource-limits-model";
 import { cn, formatBytes } from "@/lib/utils";
+import type { createTranslator } from "next-intl";
+import type { Messages } from "@/lib/i18n/catalog";
 import { LimitCell, LimitInput } from "./limit-fields";
 import { HostSummaryCell, type HostInfo } from "./host-capacity";
 import { Meter } from "./usage-meter";
@@ -20,23 +23,32 @@ import type { LiveUsage } from "./use-live-usage";
 
 const MIB = 1048576;
 
-const capLine = (cap: string | null, full: string | null) =>
+type ResourceWords = ReturnType<
+  typeof createTranslator<Messages, "appSettings.resources">
+>;
+
+const capLine = (t: ResourceWords, cap: string | null, full: string | null) =>
   cap && full
-    ? `${cap} of ${full}`
+    ? t("capOf", { cap, full })
     : cap
       ? cap
       : full
-        ? `No limit of ${full}`
-        : "No limit";
+        ? t("noLimitOf", { full })
+        : t("noLimit");
 
-const usageLine = (usage: LiveUsage, used: string, peakStr: string) =>
+const usageLine = (
+  t: ResourceWords,
+  usage: LiveUsage,
+  used: string,
+  peakStr: string,
+) =>
   usage.samples.length === 0
     ? null
     : usage.current
-      ? `Using ${used} · peak ${peakStr}`
+      ? t("using", { used, peak: peakStr })
       : usage.peak
-        ? `Not running · peak ${peakStr}`
-        : "Not running";
+        ? t("notRunningPeak", { peak: peakStr })
+        : t("notRunning");
 
 function CapCaptions({
   usage,
@@ -51,18 +63,19 @@ function CapCaptions({
   used: string;
   peakText: string;
 }) {
+  const t = useTranslations("appSettings.resources");
   const loading = useSettingsLoading();
   // The usage line keeps its row while empty, so the first sample never pushes the card.
   return (
     <div className="space-y-0.5 text-xs text-muted-foreground">
       <p>
-        <LoadingText>{capLine(cap, full)}</LoadingText>
+        <LoadingText>{capLine(t, cap, full)}</LoadingText>
       </p>
       <p className="min-h-lh">
         {loading ? (
-          <Bone>Using 128 MB · peak 256 MB</Bone>
+          <Bone>{t("usingSkeleton")}</Bone>
         ) : (
-          usageLine(usage, used, peakText)
+          usageLine(t, usage, used, peakText)
         )}
       </p>
     </div>
@@ -84,6 +97,7 @@ export function HeadlineLimits({
   noun: string;
   onApplySuggestion: (size: ResourceSize) => void;
 }) {
+  const t = useTranslations("appSettings.resources");
   const { peak, last, current } = usage;
   const memCap = Number(form.memoryMb) > 0 ? Number(form.memoryMb) : null;
   const cpuCap = Number(form.cpuCores) > 0 ? Number(form.cpuCores) : null;
@@ -103,15 +117,15 @@ export function HeadlineLimits({
     >
       <LimitCell
         id="limit-memory"
-        label="Memory limit"
-        info="Hard RAM ceiling. The container is restarted (OOM-killed) if it exceeds this. In MB - 1024 = 1 GB, 2048 = 2 GB."
+        label={t("memory")}
+        info={t("memoryInfo")}
         docs="resources.core"
         input={
           <LimitInput
             id="limit-memory"
             unit="MB"
             min={6}
-            placeholder="No limit"
+            placeholder={t("noLimit")}
             value={form.memoryMb}
             onChange={set("memoryMb")}
           />
@@ -123,8 +137,8 @@ export function HeadlineLimits({
             used={current ? current.memUsed / MIB : null}
             full={hostCap.memoryMb}
             step={128}
-            label="Memory limit"
-            valueText={memCap != null ? fmtMemMb(memCap) : "No limit"}
+            label={t("memory")}
+            valueText={memCap != null ? fmtMemMb(memCap) : t("noLimit")}
             onChange={(v) => set("memoryMb")(v ? String(v) : "")}
           />
         )}
@@ -138,24 +152,22 @@ export function HeadlineLimits({
           peakText={formatBytes((peak?.memoryMb ?? 0) * MIB)}
         />
         {memBelowPeak && (
-          <p className="text-xs text-warning">
-            Below the recent peak - the container would be killed at this size.
-          </p>
+          <p className="text-xs text-warning">{t("memoryBelowPeak")}</p>
         )}
       </LimitCell>
 
       <LimitCell
         id="limit-cpu"
-        label="CPU limit"
-        info="Maximum CPU cores. 0.5 = half a core, 2 = two cores. Fractions allowed."
+        label={t("cpu")}
+        info={t("cpuInfo")}
         docs="resources.core"
         input={
           <LimitInput
             id="limit-cpu"
-            unit="cores"
+            unit={t("cores")}
             min={0}
             step={0.1}
-            placeholder="No limit"
+            placeholder={t("noLimit")}
             value={form.cpuCores}
             onChange={set("cpuCores")}
           />
@@ -167,8 +179,8 @@ export function HeadlineLimits({
             used={current ? current.cpu / 100 : null}
             full={hostCap.cpuCores}
             step={0.25}
-            label="CPU limit"
-            valueText={cpuCap != null ? fmtCpu(cpuCap) : "No limit"}
+            label={t("cpu")}
+            valueText={cpuCap != null ? fmtCpu(cpuCap) : t("noLimit")}
             onChange={(v) => set("cpuCores")(v ? String(v) : "")}
           />
         )}
@@ -182,9 +194,7 @@ export function HeadlineLimits({
           peakText={fmtCpu(peak?.cpuCores ?? 0)}
         />
         {cpuBelowPeak && (
-          <p className="text-xs text-warning">
-            Below the recent peak - the {noun} would be throttled.
-          </p>
+          <p className="text-xs text-warning">{t("cpuBelowPeak", { noun })}</p>
         )}
       </LimitCell>
 

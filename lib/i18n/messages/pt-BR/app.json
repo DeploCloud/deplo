@@ -262,6 +262,63 @@
       "noPermission": "Escrever este arquivo exige a permissão \"{permission}\", que sua conta não tem. Peça a um administrador da equipe. Você ainda pode dizer onde o arquivo fica.",
       "unsaved": "Edição não salva",
       "creates": "{brand} cria este arquivo"
+    },
+    "kinds": {
+      "named": {
+        "label": "Volume",
+        "summary": "Espaço em disco que o {brand} cria e guarda para esta App",
+        "examples": "Bom para uploads, os arquivos de um banco de dados ou um cache.",
+        "tooltip": "Espaço em disco vazio que o {brand} cria e mantém. Sua App grava nele e tudo continua lá depois do próximo deploy. Ideal para uploads, arquivos de banco de dados ou um cache.",
+        "sourceLabel": "Nome",
+        "sourceTooltip": "Um nome curto para este disco, para você reconhecê-lo depois. O {brand} tira um do caminho se você deixar vazio.",
+        "targetLabel": "Guardado no servidor como"
+      },
+      "app": {
+        "label": "File",
+        "summary": "Um arquivo que você escreve aqui, colocado dentro da App",
+        "examples": "Bom para um arquivo de configuração, como config.toml ou nginx.conf.",
+        "tooltip": "Escreva aqui o conteúdo do arquivo e o {brand} o guarda nos Files desta App, depois o coloca dentro da App. Edite quando quiser - a App pega no próximo deploy. Ideal para arquivos de configuração.",
+        "sourceLabel": "Caminho em Files",
+        "sourceTooltip": "Onde o {brand} guarda o arquivo nos Files desta App, por exemplo config.toml ou conf/nginx.conf. Relativo, nunca começando com barra. O {brand} cria para você se ainda não existir."
+      },
+      "host": {
+        "label": "Bind",
+        "summary": "Uma pasta que já existe no servidor",
+        "examples": "Só quando os dados já estão nessa máquina, ou algo fora do {brand} também os usa.",
+        "tooltip": "Compartilha uma pasta do sistema de arquivos do servidor, fora do {brand} e visível para todo o resto dessa máquina. Só para dados que já estão lá. Salvar um exige a permissão \"Bind server folders\".",
+        "sourceLabel": "Caminho no servidor",
+        "sourceTooltip": "Um caminho absoluto no servidor que executa esta App, por exemplo /srv/media. Não é gerenciado pelo {brand} e é compartilhado com todo o resto da máquina."
+      }
+    },
+    "problem": {
+      "hostPathMissing": "Adicione o caminho da pasta no servidor",
+      "hostPathRelative": "O caminho no servidor deve começar com uma barra, como /srv/media",
+      "hostPathChars": "O caminho no servidor não pode conter espaços nem \":\"",
+      "dotDot": "O caminho não pode conter \"..\"",
+      "filePathMissing": "Adicione o caminho do arquivo nos Files desta App",
+      "filePathAbsolute": "Use um caminho relativo aos Files desta App, como config.toml",
+      "pathChars": "O caminho não pode conter espaços nem \":\"",
+      "nameChars": "Use letras minúsculas, dígitos, - ou _ , começando com uma letra ou um dígito",
+      "nameLength": "Mantenha o nome com menos de {max} caracteres",
+      "nameMissing": "Dê um nome a este armazenamento, como uploads",
+      "mountPathMissing": "Adicione um caminho dentro da App, como /data",
+      "mountPathRelative": "O caminho dentro da App deve começar com uma barra, como /data",
+      "mountPathChars": "O caminho dentro da App não pode conter espaços nem \":\"",
+      "reserved": "{path} pertence ao sistema e não pode ser substituído",
+      "samePath": "Duas montagens compartilham o caminho {path}",
+      "sameName": "Dois volumes compartilham o nome {name}"
+    },
+    "readout": {
+      "readOnly": "A App pode ler, mas não alterar.",
+      "hostEmpty": "Compartilha uma pasta que já existe no servidor.",
+      "follows": "O que for montado dentro dela depois também aparece.",
+      "followsBoth": "O que for montado dentro dela depois aparece dos dois lados.",
+      "stillWritable": "O que chega por esse caminho continua gravável.",
+      "host": "Compartilha {from} do servidor em {at} dentro da App.",
+      "fileEmpty": "Guarda um arquivo que você escreve aqui nos Files desta App.",
+      "file": "Guarda {from} nos Files desta App e o coloca em {at} dentro da App.",
+      "namedEmpty": "O {brand} cria o disco assim que você der um nome ou um caminho.",
+      "named": "Guarda {at} em um disco gerenciado pelo {brand} ({volume}). Ele sobrevive a todo deploy."
     }
   },
   "basicAuth": {

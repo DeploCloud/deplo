@@ -25,6 +25,7 @@ import {
 import {
   VOLUME_KINDS,
   VOLUME_KIND_ORDER,
+  volumeKinds,
   deriveVolumeName,
   derivedMountPath,
   effectiveMountPath,
@@ -56,7 +57,7 @@ export function IdentityLine({
   containerWorkdir?: string | null;
 }) {
   const kind = kindOf(mount);
-  const meta = metaOf(mount);
+  const meta = VOLUME_KINDS[kind];
   const path = effectiveMountPath(mount, containerWorkdir);
   const source =
     kind === "host"
@@ -112,7 +113,7 @@ export function MountRow({
 }) {
   const t = useTranslations("app.volumes");
   const kind = kindOf(mount);
-  const meta = metaOf(mount);
+  const meta = metaOf(mount, t);
   const Icon = KIND_ICON[kind];
   const blockedBind = kind === "host" && !canMountHostVolumes;
   const readOnlyId = React.useId();
@@ -202,9 +203,9 @@ export function MountRow({
                   {VOLUME_KIND_ORDER.map((k) => (
                     <span key={k} className="block">
                       <strong className="font-medium">
-                        {VOLUME_KINDS[k].label}
+                        {volumeKinds(t)[k].label}
                       </strong>{" "}
-                      {VOLUME_KINDS[k].tooltip}
+                      {volumeKinds(t)[k].tooltip}
                     </span>
                   ))}
                 </span>
@@ -384,7 +385,7 @@ export function MountRow({
               <>
                 <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                   <CornerDownRight className="mt-px size-3.5 shrink-0" />
-                  {volumeReadout(mount, slug, containerWorkdir)}
+                  {volumeReadout(mount, slug, t, containerWorkdir)}
                 </p>
                 {meta.targetLabel && target && (
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[1.125rem] text-xs text-muted-foreground">

@@ -1,0 +1,372 @@
+{
+  "deployment": "Deployment",
+  "appliedNextDeploy": "Applied on the next deploy.",
+  "example": "e.g. {value}",
+  "skeleton": {
+    "serverName": "Server name",
+    "otherServer": "Other server"
+  },
+  "sections": {
+    "resourcesInfo": "Cap how much RAM, CPU, disk and processes this app may use. Applied on the next deploy.",
+    "pullRequestsInfo": "Give every open pull request its own deploy, on its own URL, torn down when the pull request closes.",
+    "advancedInfo": "Turn on the advanced features, rebuild the container from scratch, hand the app to another team, or permanently delete it.",
+    "features": "Features",
+    "featuresInfo": "Powerful extras, off the everyday path until you need them.",
+    "buildTriggers": "Build & triggers",
+    "buildTriggersInfo": "How builds reuse their cache, where they run, and what can start one from outside {brand}."
+  },
+  "pullRequests": {
+    "needsGithub": "Pull request previews need a GitHub repository",
+    "deploysFrom": "This app deploys from {source, select, image {a container image} upload {an uploaded archive} compose {a compose file} other {a plain Git URL}}, so {brand} never receives its pull requests. Connect it to a GitHub repository and these settings turn on."
+  },
+  "general": {
+    "nameRequired": "The app needs a name",
+    "unsupported": "Unsupported image - use PNG, JPEG, WebP, GIF or SVG",
+    "tooLarge": "Image too large (max {size})",
+    "unreadable": "Could not read image",
+    "logo": "Logo",
+    "logoInfo": "Shown for this app on the dashboard. Set automatically from this app's own favicon - replace it any time",
+    "replace": "Replace image",
+    "upload": "Upload image",
+    "detect": "Detect from source",
+    "formats": "PNG, JPEG, WebP, GIF, SVG or ICO · up to {size}.",
+    "formatsDetect": "PNG, JPEG, WebP, GIF, SVG or ICO · up to {size}, or detect this app's own favicon."
+  },
+  "build": {
+    "title": "Build",
+    "info": "How {brand} turns your code into a running app.",
+    "portInfo": "The port your app listens on. {brand} sends its traffic there.",
+    "detected": "Commands detected from your code",
+    "installCommand": "Install command",
+    "installHelp": "Overrides how dependencies are installed before the build.",
+    "buildHelp": "Overrides the command that builds your app.",
+    "startHelp": "Overrides the command that starts your app.",
+    "outputDirectory": "Output directory",
+    "outputHelp": "Serves this folder as a static site. Leave it empty for an app that runs its own server.",
+    "nodeInfo": "Pins the Node.js major. Empty reads it from your project.",
+    "nodePlaceholder": "read from your project"
+  },
+  "rootDirectory": {
+    "label": "Root directory",
+    "info": "For a monorepo, e.g. \"apps/web\". Leave ./ to build from the repository root.",
+    "hint": "The folder the app is built from."
+  },
+  "source": {
+    "title": "Source",
+    "info": "Where {brand} gets the code or the image this app runs.",
+    "willNotClone": "This repository will not clone",
+    "webhookFailed": "{brand} could not add the push webhook",
+    "webhookHint": "Add it in your repository's webhook settings so a push deploys.",
+    "copyWebhook": "Copy webhook URL",
+    "imageInfo": "Start typing to search registries; add <code>:</code> to pick a tag. A green check confirms the image exists.",
+    "composeInfo": "The Compose file defining this stack's services. {brand} builds or pulls each service's image and deploys them together.",
+    "uploadFirst": "Upload an archive above before saving",
+    "enterRepoUrl": "Enter a repository URL",
+    "composeEmpty": "Compose file cannot be empty",
+    "fixCompose": "Fix the compose errors before saving",
+    "uploadBeforeDeploy": "Upload an archive above before deploying"
+  },
+  "releases": {
+    "title": "Releases",
+    "info": "How new code goes live, and how fast you can go back.",
+    "deployOnPush": "Deploy on push",
+    "everyTag": "Every new tag goes live.",
+    "everyPush": "Every push to {branch} goes live.",
+    "deployOnPushInfo": "Turn it off to deploy only when you press Deploy.",
+    "trigger": "Trigger",
+    "pathFiltered": "path-filtered",
+    "submodules": "submodules",
+    "rollbacksKept": "Rollbacks kept",
+    "rollbacksDescription": "Go back to one of these instantly, without rebuilding.",
+    "rollbacksInfo": "Older ones from a repository are rebuilt from their commit, which takes a few minutes.",
+    "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
+  },
+  "screenshots": {
+    "title": "Deployment screenshots",
+    "info": "Taken in a private browser on the app's server. Turning it off deletes the saved ones.",
+    "description": "Shows a picture of the site after each deploy."
+  },
+  "sticky": {
+    "title": "Keep each visitor on the same replica",
+    "info": "For an app that remembers a visitor in its own memory. Uses a cookie.",
+    "description": "Applies from the next deploy."
+  },
+  "restartLoop": {
+    "title": "Restart loop protection",
+    "info": "A container that crashes and restarts forever burns the server's CPU and fills its disk with logs.",
+    "description": "Stops the container after 10 restarts in 30 minutes."
+  },
+  "restartUnresponsive": {
+    "title": "Restart when it stops answering",
+    "info": "Turn it off for an app that is meant to be slow to answer. Applies from the next deploy.",
+    "needsAgent": "Automatic restart needs a newer server agent. {brand} updates it on its own.",
+    "paused": "Not answering · restarts paused. It resumes after your next deploy, a manual restart, or 30 quiet minutes.",
+    "ownCheck": "Restarts the app when it keeps failing its own health check.",
+    "default": "Restarts the app after 3 failed checks in a row. With no health check of its own, any answer on / counts."
+  },
+  "traefik": {
+    "invalid": "Write one key=value label per line",
+    "title": "Traefik labels",
+    "info": "Override proxy settings with one key=value per line. Complete custom routes replace automatic routes.",
+    "warning": "These labels can affect other apps on this server. Image labels stay blocked; previews use automatic routing."
+  },
+  "console": {
+    "description": "Open a terminal inside the running container, as its own user and with no sandbox. No SSH needed.",
+    "open": "Open console",
+    "confirmTitle": "Turn on the console?",
+    "confirmBody": "Anyone with the console permission gets a <strong>shell inside this app's container</strong>, with the container's own privileges.",
+    "confirm": "Turn it on"
+  },
+  "replicas": {
+    "title": "Replicas",
+    "info": "Copies of the app on this server, with visitors shared between them.",
+    "saved": "{count, plural, one {# replica} other {# replicas}} from the next deploy",
+    "memoryNote": "A deploy briefly uses twice the memory while the new replicas start."
+  },
+  "buildCache": {
+    "title": "Build cache",
+    "info": "Reuses what the last build produced, so a deploy that changes nothing takes seconds. Off, every deploy pulls fresh dependencies and is slower.",
+    "clearedToast": "Build cache cleared",
+    "pendingDescription": "Cleared - the next deployment builds from scratch, then caches again.",
+    "description": "Reuse the layers from this app's last build. Off rebuilds everything, on every deploy.",
+    "offTip": "Not needed while the build cache is off - every build already starts from scratch.",
+    "armedTip": "Already armed. The next deployment builds from scratch.",
+    "clearTip": "The next deployment builds from scratch, then caches again. Only this app is affected - the server's cache is shared, so nothing is deleted from it.",
+    "cleared": "Cleared",
+    "clear": "Clear cache"
+  },
+  "composeFlags": {
+    "info": "Added to the end of the command {brand} runs. The project and its files stay {brand}'s, so a flag can never point it at another app.",
+    "description": "Add flags to the command that brings this app up, like <code>--wait</code>. Leave empty for the default."
+  },
+  "danger": {
+    "title": "Danger zone",
+    "info": "Hand this app to another team, or permanently delete it and all of its data. Each asks you to type the app name first.",
+    "transferDescription": "Hand this app to another team. It keeps running; this team loses access.",
+    "transfer": "Transfer",
+    "deleteDescription": "Permanently remove the app, its deployments, domains and environment variables. This cannot be undone."
+  },
+  "deployHook": {
+    "title": "Deploy hook",
+    "info": "Deploys this app when a git webhook, a CI job or a script calls it. The call also needs an API token, so the URL alone deploys nothing.",
+    "description": "POST to this URL to deploy the app. Turn it off and every call is refused.",
+    "copy": "Copy deploy hook URL",
+    "reveal": "Reveal deploy hook URL",
+    "hide": "Hide deploy hook URL",
+    "rotateTitle": "Rotate the deploy hook URL?",
+    "rotateDescription": "The current URL stops working immediately.",
+    "rotateConsequence": "Anything already using it - a git webhook, a CI job - has to be updated with the new one.",
+    "rotateConfirm": "Rotate URL",
+    "rotated": "Deploy hook rotated",
+    "rotate": "Rotate deploy hook URL",
+    "tokenHint": "Calls need an API token that holds <strong>Deploy apps</strong>. Create one in <link>API tokens</link> - the <strong>Deploy hook & CI</strong> template is exactly this."
+  },
+  "buildServer": {
+    "info": "Building on another server keeps the one that runs the app free of the load. Only a server with the same CPU architecture can build for it.",
+    "always": "Always builds on {server}, where it runs.",
+    "auto": "Uses a build server automatically.",
+    "noBuildServer": "No build server in this fleet yet, so it builds on {server}.",
+    "elsewhere": "Builds on {builder}, then runs on {server}.",
+    "self": "{server} (this app's server)",
+    "archUnknown": "architecture unknown",
+    "archMismatch": "{arch}, not {serverArch}",
+    "fallback": "Build somewhere else if that server is down",
+    "fallbackInfo": "Servers are marked as a build fallback in Settings → Servers. The {brand} host is one until you say otherwise.",
+    "fallbackOn": "A deploy still ships, building on {server} instead.",
+    "fallbackOff": "The deploy fails instead. Nothing else is asked to build.",
+    "fallbackLabel": "Build somewhere else if the build server is down",
+    "itsOwnServer": "its own server"
+  },
+  "healthCheck": {
+    "title": "Health check",
+    "description": "Ask the app whether it is really working, not just running.",
+    "type": "Check",
+    "typeInfo": "HTTP asks the app for a path, from the server, so it works on any image. Command runs a shell line inside the container and reads its exit code.",
+    "http": "HTTP request",
+    "command": "Command",
+    "path": "Path",
+    "pathInfo": "The path {brand} asks for. Anything under 400 is healthy.",
+    "portInfo": "The port inside the container. Leave it empty to use the app's own port.",
+    "portPlaceholder": "The app's port",
+    "commandInfo": "Runs through a shell, so a pipe or a fallback works. Exit 0 means healthy.",
+    "fields": {
+      "intervalS": {
+        "label": "Interval",
+        "info": "Seconds between checks."
+      },
+      "timeoutS": {
+        "label": "Timeout",
+        "info": "Seconds one check may take before it counts as a failure."
+      },
+      "retries": {
+        "label": "Retries",
+        "info": "Consecutive failures before the app is called unhealthy."
+      },
+      "startPeriodS": {
+        "label": "Start period",
+        "info": "Seconds of grace while the app boots, when a failure does not count."
+      }
+    }
+  },
+  "ports": {
+    "publishedRange": "A published port must be between {min} and {max}.",
+    "targetRange": "The container port must be between 1 and 65535.",
+    "duplicate": "This app publishes {port} twice.",
+    "add": "Add port",
+    "title": "Published ports",
+    "info": "A port of the server bound straight to a port of the container. No certificate and no proxy: use a domain whenever the app speaks HTTP.",
+    "description": "Reach this app on a port of the server, for anything that is not a website.",
+    "noPermission": "You don't have permission to publish ports",
+    "hostPort": "Host port",
+    "protocol": "Protocol"
+  },
+  "storage": {
+    "title": "Mounted storage",
+    "info": "A Volume is disk space {brand} creates, a File is a config file you write here, a Bind shares a folder already on the server.",
+    "appliedNextProduction": "Applied on the next production deploy.",
+    "unknownError": "Something went wrong"
+  },
+  "previews": {
+    "deployPullRequests": "Deploy pull requests",
+    "intro": "Every pull request opened against <branch></branch> gets its own deploy and its own URL. Still new - expect the odd rough edge, and tell us about it.",
+    "howBuilt": "How previews are built",
+    "domain": "Preview domain",
+    "domainInfo": "Empty gives every preview a working generated address, no DNS needed. Set your own domain and point a wildcard record at this server.",
+    "httpsInfo": "Give every preview its own certificate. Needs a preview domain - a generated address can never hold one.",
+    "domainFirst": "Set a preview domain first",
+    "rebuild": "Rebuild on every commit",
+    "rebuildInfo": "Off, a preview is built once and only Redeploy refreshes it - what a heavy image or a metered builder wants.",
+    "live": "Live previews",
+    "liveInfo": "How many previews run at once. At the limit, a new pull request replaces the one nobody has touched in the longest, and Redeploy brings it back.",
+    "portInfo": "The port a preview answers on. Empty means the app's own ({port}), which keeps a preview faithful to production.",
+    "portPlaceholder": "Same as the app ({port})",
+    "labels": "Only pull requests labelled",
+    "labelsInfo": "One label per line. With any label here, only pull requests carrying one get a preview. Empty means every pull request qualifies.",
+    "drafts": "Build drafts",
+    "draftsInfo": "Off, a draft pull request waits until it is marked ready for review. Deploy a pull request by hand covers the exception.",
+    "comment": "Comment on the pull request",
+    "commentInfo": "Posts the preview URL as one comment, kept up to date. Needs the Pull requests: write permission on your GitHub App.",
+    "ttl": "Destroy after",
+    "ttlInfo": "Days without activity on a pull request before {brand} destroys its preview. Any new commit resets the clock, so an active pull request never expires.",
+    "forks": "Fork pull requests",
+    "forksInfo": "A fork's code is not yours, and it runs on your server. A fork preview never receives this app's secret variables.",
+    "forkPolicy": {
+      "approve": "Wait for approval",
+      "deny": "Ignore them",
+      "allow": "Build them automatically"
+    },
+    "serverInfo": "Which server runs the previews. The app's own is the honest default; a spare machine keeps pull request builds off the box serving your users.",
+    "sameAsApp": "Same as the app",
+    "sameAsAppNamed": "Same as the app ({server})",
+    "offTitle": "Turn off pull request previews?",
+    "offDescription": "Open pull requests stop getting a preview.",
+    "offConsequence": "{count, plural, one {The # preview running now is destroyed, along with its data.} other {The # previews running now are destroyed, along with their data.}}",
+    "offConfirm": "Turn off and destroy"
+  },
+  "resources": {
+    "title": "Resource limits",
+    "stackDescription": "Cap how much of the host each service of this stack can use. Empty means no limit; a service's own compose limit wins.",
+    "description": "Cap how much of the host this {noun, select, database {database} other {app}} can use. Empty means no limit.",
+    "appliedRedeploy": "Applied on the next redeploy.",
+    "clearAll": "Clear all",
+    "size": "Size",
+    "noLimit": "No limit",
+    "uncapped": "Uncapped",
+    "presets": {
+      "nano": "Nano",
+      "micro": "Micro",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "custom": "Custom"
+    },
+    "hostHas": "{host} has {memory} and {cpu}",
+    "suggested": "Suggested: <value>{size} · {memory}, {cpu}</value>",
+    "peakHeadroom": "1.5x the peak of the last 15 minutes.",
+    "apply": "Apply",
+    "fitsPeak": "Fits the peak of the last 15 minutes.",
+    "capOf": "{cap} of {full}",
+    "noLimitOf": "No limit of {full}",
+    "using": "Using {used} · peak {peak}",
+    "notRunningPeak": "Not running · peak {peak}",
+    "notRunning": "Not running",
+    "usingSkeleton": "Using 128 MB · peak 256 MB",
+    "memory": "Memory limit",
+    "memoryInfo": "Hard RAM ceiling. The container is restarted (OOM-killed) if it exceeds this. In MB - 1024 = 1 GB, 2048 = 2 GB.",
+    "memoryBelowPeak": "Below the recent peak - the container would be killed at this size.",
+    "cpu": "CPU limit",
+    "cpuInfo": "Maximum CPU cores. 0.5 = half a core, 2 = two cores. Fractions allowed.",
+    "cpuBelowPeak": "Below the recent peak - the {noun, select, database {database} other {app}} would be throttled.",
+    "cores": "cores",
+    "advanced": {
+      "title": "Advanced limits",
+      "memory": "Memory",
+      "cpu": "CPU",
+      "processes": "Processes & files",
+      "storage": "Storage",
+      "pressure": "Under memory pressure",
+      "weight": "weight",
+      "count": "count",
+      "score": "score",
+      "memoryReservation": "Memory reservation",
+      "memoryReservationInfo": "Soft RAM floor the scheduler tries to keep available for this app under contention. Must be ≤ the memory limit.",
+      "swap": "Swap limit",
+      "swapInfo": "Total memory + swap ceiling. Needs a memory limit set, and must be ≥ it (the difference is how much swap the app may use).",
+      "cpuShares": "CPU shares",
+      "cpuSharesInfo": "Relative CPU weight when the host is busy (default 1024) - 2048 gets twice the share of 1024. Doesn't cap idle-time usage.",
+      "cpuset": "CPU pinning",
+      "cpusetInfo": "Pin the app to specific host cores, e.g. \"0\", \"0,1\" or \"0-3\". Leave empty to run on any core.",
+      "pids": "Process limit",
+      "pidsInfo": "Maximum number of processes/threads the container may spawn - a guard against fork bombs and runaway workers.",
+      "nofile": "Open files",
+      "nofileInfo": "Maximum open file descriptors (ulimit nofile). Raise it for high-connection servers hitting 'too many open files'.",
+      "nproc": "User processes",
+      "nprocInfo": "Per-user process ceiling (ulimit nproc). Usually redundant with the process limit above.",
+      "shm": "Shared memory",
+      "shmInfo": "Size of /dev/shm (shared-memory segment). Default is 64 MB; raise it for apps that need more (some databases, Chromium/Puppeteer).",
+      "disk": "Disk quota",
+      "diskInfo": "Caps the writable layer, not Volume storage. Needs host support (XFS + pquota or devicemapper) or the deploy is rejected.",
+      "oom": "OOM priority",
+      "oomInfoProtect": "Range -1000 to 1000. If the host runs out of memory, higher scores are killed first - negative protects this app.",
+      "oomInfo": "Range -1000 to 1000. Higher scores are killed first when the host runs out of memory. Negative needs the host-volumes grant.",
+      "oomNegative": "Negative values need the host-volumes grant."
+    }
+  },
+  "transfer": {
+    "title": "Transfer {name} to another team?",
+    "description": "Everything it owns goes with it. <strong>Only the new team can hand it back.</strong>",
+    "stopsReaching": "It stops reaching {names}, which {count, plural, one {stays} other {stay}} in this team.",
+    "losesAccess": "This team loses access to it.",
+    "confirm": "Transfer app",
+    "success": "App transferred",
+    "loadFailed": "Couldn't load the teams that can take this app. Close this and try again.",
+    "noTargets": "You don't belong to another team that could take this app. A destination team needs you as a member with permission to deploy in it.",
+    "destinationInfo": "Only teams you belong to, and where you may deploy, can receive an app.",
+    "destination": "Destination team",
+    "pickTeam": "Pick a team",
+    "blocked": "{team} can't use the server this app runs on ({server}). An instance admin grants a team access to a server in Settings → Servers.",
+    "leavesHome": "Leaves its {home} and lands at the top level of {team}.",
+    "sharedVars": "{count, plural, one {# shared variable} other {# shared variables}} stop being injected - they belong to this team. The change applies on the next deploy.",
+    "backups": "{count, plural, one {# backup schedule is removed: it writes} other {# backup schedules are removed: they write}} to this team's storage. Backups already taken stay here.",
+    "crons": "{count, plural, one {# cron job is} other {# cron jobs are}} removed.",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "tokens": "{count, plural, one {# API token} other {# API tokens}}",
+    "losingAccess": "{who} with access to just this app lose it.",
+    "githubFollows": "The repository stays connected through {team}'s own GitHub App.",
+    "githubLost": "The repository is disconnected - {team} has no GitHub App on that account. Auto-deploy turns off. Reconnect the repository from {team}.",
+    "gitConnectionLost": "The repository is disconnected - the {connection} connection belongs to this team. Auto-deploy turns off. Reconnect the repository from {team}.",
+    "restarts": "It restarts briefly on {team}'s network, on {server}. Nothing is rebuilt.",
+    "staysStopped": "It stays stopped, on {server}."
+  },
+  "rebuild": {
+    "tip": {
+      "code": "A full deployment from the current source, for an app that looks stuck. Cached layers are reused.",
+      "image": "Pulls the image again and replaces the app even when nothing changed, for one that looks stuck.",
+      "compose": "Pulls every service's image again and replaces all of it, for a stack that looks stuck."
+    },
+    "started": "Rebuild started",
+    "title": "Rebuild from scratch",
+    "description": "Volumes, domains and data are untouched, and the current release keeps serving until the new build is ready.",
+    "starting": "Starting rebuild"
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useRouter } from "@/lib/nav";
 import {
@@ -80,6 +81,9 @@ export function useDeploymentSettings(
   // Resets every field to what the server holds (the form remounts).
   discard: () => void,
 ) {
+  const t = useTranslations("appSettings.source");
+  const tc = useTranslations("newApp.create");
+  const tr = useTranslations("app.redeploy");
   const router = useRouter();
   const [build, setBuild] = React.useState<BuildConfig>(initialBuild);
   const [frameworkOverride, setFrameworkOverride] = React.useState(
@@ -234,19 +238,19 @@ export function useDeploymentSettings(
     source === "upload"
       ? initialUpload
         ? null
-        : "Upload an archive above before saving"
+        : t("uploadFirst")
       : usesGithubApp && !ghSelection
-        ? "Select a repository to deploy"
+        ? tc("selectRepo")
         : usesGitUrl && !gitValue.url.trim()
           ? gitConnection?.hasApi
-            ? "Select a repository to deploy"
-            : "Enter a repository URL"
+            ? tc("selectRepo")
+            : t("enterRepoUrl")
           : source === "docker-image" && !dockerImage.trim()
-            ? "Enter a Docker image reference"
+            ? tc("enterImage")
             : source === "compose" && !compose.trim()
-              ? "Compose file cannot be empty"
+              ? t("composeEmpty")
               : source === "compose" && hasBlockingErrors(composeDiags)
-                ? "Fix the compose errors before saving"
+                ? t("fixCompose")
                 : null;
 
   async function writeSource(): Promise<boolean> {
@@ -349,7 +353,7 @@ export function useDeploymentSettings(
 
   function saveAndDeploy() {
     if (!initialUpload) {
-      toast.error("Upload an archive above before deploying");
+      toast.error(t("uploadBeforeDeploy"));
       return;
     }
     startTransition(async () => {
@@ -359,7 +363,7 @@ export function useDeploymentSettings(
         (d: { redeploy: { id: string } }) => d.redeploy,
       );
       if (res.ok && res.data) {
-        toast.success("Deploying…");
+        toast.success(tr("deploying"));
         router.push(`/apps/${slug}/deployments/${res.data.id}`);
       } else if (!res.ok) {
         toast.error(res.error);

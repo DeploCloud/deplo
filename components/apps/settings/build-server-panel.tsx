@@ -2,6 +2,7 @@
 
 import { LoadingText } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Server } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -46,6 +47,8 @@ export function BuildServerPanel({
   buildFallback: boolean;
   choices: BuildServerChoice[];
 }) {
+  const t = useTranslations("appSettings.buildServer");
+  const tn = useTranslations("newApp");
   const draft = useSavedDraft(
     {
       value:
@@ -94,18 +97,21 @@ export function BuildServerPanel({
       id="build-server"
       changed={draft.dirty}
       icon={Server}
-      title="Build on"
-      info="Building on another server keeps the one that runs the app free of the load. Only a server with the same CPU architecture can build for it."
+      title={tn("advanced.buildOn")}
+      info={t("info")}
       docs="build.serversHowItWorks"
       description={
         <LoadingText>
           {value === SELF
-            ? `Always builds on ${serverName}, where it runs.`
+            ? t("always", { server: serverName })
             : value === AUTOMATIC
               ? autoWouldUse
-                ? "Uses a build server automatically."
-                : `No build server in this fleet yet, so it builds on ${serverName}.`
-              : `Builds on ${others.find((c) => c.id === value)?.name ?? value}, then runs on ${serverName}.`}
+                ? t("auto")
+                : t("noBuildServer", { server: serverName })
+              : t("elsewhere", {
+                  builder: others.find((c) => c.id === value)?.name ?? value,
+                  server: serverName,
+                })}
         </LoadingText>
       }
       control={
@@ -117,18 +123,20 @@ export function BuildServerPanel({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={AUTOMATIC}>Automatic</SelectItem>
+            <SelectItem value={AUTOMATIC}>{tn("automatic")}</SelectItem>
             <SelectItem value={SELF}>
-              {serverName} (this app&apos;s server)
+              {t("self", { server: serverName })}
             </SelectItem>
             {others.map((c) => (
               <SelectItem key={c.id} value={c.id} disabled={!compatible(c)}>
                 <span className="flex items-center gap-2">
                   {c.name}
                   {!compatible(c) &&
-                    (c.hostArch === "" || serverArch === ""
-                      ? " - architecture unknown"
-                      : ` - ${c.hostArch}, not ${serverArch}`)}
+                    ` - ${
+                      c.hostArch === "" || serverArch === ""
+                        ? t("archUnknown")
+                        : t("archMismatch", { arch: c.hostArch, serverArch })
+                    }`}
                   <ServerRoleHint isDeploHost={c.isDeploHost} />
                 </span>
               </SelectItem>
@@ -141,27 +149,22 @@ export function BuildServerPanel({
         <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface px-3 py-2.5">
           <div className="space-y-0.5">
             <p className="flex items-center gap-1.5 text-sm font-medium">
-              Build somewhere else if that server is down
+              {t("fallback")}
               <InfoTip
-                content={
-                  <>
-                    Servers are marked as a build fallback in Settings →
-                    Servers. The Deplo host is one until you say otherwise.
-                  </>
-                }
+                content={t("fallbackInfo")}
                 docs="build.serversHowItWorks"
               />
             </p>
             <p className="text-xs text-muted-foreground">
               {fallback
-                ? `A deploy still ships, building on ${fallbackName ?? serverName} instead.`
-                : `The deploy fails instead. Nothing else is asked to build.`}
+                ? t("fallbackOn", { server: fallbackName ?? serverName })
+                : t("fallbackOff")}
             </p>
           </div>
           <Switch
             checked={fallback}
             onCheckedChange={(v) => draft.set((d) => ({ ...d, fallback: v }))}
-            aria-label="Build somewhere else if the build server is down"
+            aria-label={t("fallbackLabel")}
           />
         </div>
       )}

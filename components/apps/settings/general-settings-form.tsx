@@ -3,6 +3,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSettingsLoading } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Image as ImageIcon, Loader2, Wand2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,6 +44,10 @@ export function GeneralSettingsForm({
   logoTone?: "dark" | "light" | null;
   detectable?: boolean;
 }) {
+  const t = useTranslations("appSettings.general");
+  const tc = useTranslations("common");
+  const ts = useTranslations("shared.avatar");
+  const tn = useTranslations("newApp.details");
   const [picked, setPicked] = React.useState<File | null>(null);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
   const [detecting, startDetect] = React.useTransition();
@@ -51,7 +56,7 @@ export function GeneralSettingsForm({
 
   const name = useSavedDraft(initialName, {
     anchor: "app-name",
-    problem: (v) => (v.trim() ? null : "The app needs a name"),
+    problem: (v) => (v.trim() ? null : t("nameRequired")),
     save: (v) =>
       gqlAction(
         `mutation($id: ID!, $name: String!) { renameApp(id: $id, name: $name) { id } }`,
@@ -74,11 +79,11 @@ export function GeneralSettingsForm({
     if (
       !LOGO_IMAGE_TYPES.includes(file.type as (typeof LOGO_IMAGE_TYPES)[number])
     ) {
-      toast.error("Unsupported image - use PNG, JPEG, WebP, GIF or SVG");
+      toast.error(t("unsupported"));
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      toast.error(`Image too large (max ${formatBytes(MAX_LOGO_BYTES)})`);
+      toast.error(t("tooLarge", { size: formatBytes(MAX_LOGO_BYTES) }));
       return;
     }
     if (await isCroppableLogo(file)) {
@@ -89,12 +94,12 @@ export function GeneralSettingsForm({
     reader.onload = () => {
       const dataUri = typeof reader.result === "string" ? reader.result : "";
       if (!dataUri) {
-        toast.error("Could not read image");
+        toast.error(t("unreadable"));
         return;
       }
       saveLogo(dataUri);
     };
-    reader.onerror = () => toast.error("Could not read image");
+    reader.onerror = () => toast.error(t("unreadable"));
     reader.readAsDataURL(file);
   }
 
@@ -117,9 +122,7 @@ export function GeneralSettingsForm({
         <CardContent className="space-y-6 pt-6">
           <div id="app-logo" className="space-y-3">
             <div className="flex items-center gap-2">
-              <FieldLabel info="Shown for this app on the dashboard. Set automatically from this app's own favicon - replace it any time">
-                Logo
-              </FieldLabel>
+              <FieldLabel info={t("logoInfo")}>{t("logo")}</FieldLabel>
               <ChangedDot show={logoDraft.dirty} />
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -135,7 +138,7 @@ export function GeneralSettingsForm({
                   onClick={() => logoInputRef.current?.click()}
                 >
                   <ImageIcon className="size-4" />
-                  {logo ? "Replace image" : "Upload image"}
+                  {logo ? t("replace") : t("upload")}
                 </Button>
                 {detectable && (
                   <DisabledTip content={wait && githubWaitLine(wait)}>
@@ -150,7 +153,7 @@ export function GeneralSettingsForm({
                       ) : (
                         <Wand2 className="size-4" />
                       )}
-                      Detect from source
+                      {t("detect")}
                     </Button>
                   </DisabledTip>
                 )}
@@ -161,15 +164,15 @@ export function GeneralSettingsForm({
                     className="text-muted-foreground"
                     onClick={() => saveLogo(null)}
                   >
-                    Remove
+                    {tc("remove")}
                   </Button>
                 )}
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              PNG, JPEG, WebP, GIF, SVG or ICO · up to{" "}
-              {formatBytes(MAX_LOGO_BYTES)}
-              {detectable ? ", or detect this app's own favicon" : ""}.
+              {t(detectable ? "formatsDetect" : "formats", {
+                size: formatBytes(MAX_LOGO_BYTES),
+              })}
             </p>
             <ImageCropDialog
               file={picked}
@@ -178,7 +181,7 @@ export function GeneralSettingsForm({
               onCropped={(dataUri) => {
                 setPicked(null);
                 if (dataUri.length > MAX_LOGO_STRING_LEN) {
-                  toast.error("That image is too large");
+                  toast.error(ts("tooLarge"));
                   return;
                 }
                 saveLogo(dataUri);
@@ -202,7 +205,7 @@ export function GeneralSettingsForm({
             className="max-w-md space-y-2 border-t border-border pt-6"
           >
             <Label htmlFor="app-name-input" className="flex items-center gap-2">
-              App name
+              {tn("nameLabel")}
               <ChangedDot show={name.dirty} />
             </Label>
             <Input

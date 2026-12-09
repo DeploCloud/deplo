@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { HardDrive } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { canMountHostVolumes } from "@/lib/membership";
@@ -14,7 +15,10 @@ import {
 } from "@/lib/deploy/compose-stack/compose-read";
 import { usesComposeStack } from "@/lib/utils";
 
-export const metadata = { title: "Storage" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("storage") };
+}
 
 export default async function AppStorageSettingsPage(
   props: PageProps<"/[team]/apps/[slug]/settings/storage">,
@@ -34,12 +38,13 @@ export default async function AppStorageSettingsPage(
     : [];
   const mayBind = await canMountHostVolumes();
   const mayEditFiles = await hasAppCapability(project.id, "configure_apps");
+  const t = await getTranslations("shell.nav.label");
 
   return (
     <section className="space-y-4">
       <SettingsSection
         icon={HardDrive}
-        title="Storage"
+        title={t("storage")}
         docs="storage.overview"
       />
       <CapabilityFieldset cap="configure_apps">

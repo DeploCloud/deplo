@@ -262,6 +262,63 @@
       "noPermission": "Writing this file needs the \"{permission}\" permission, which your account doesn't have. Ask a team admin for it. You can still say where the file goes.",
       "unsaved": "Unsaved edit",
       "creates": "{brand} creates this file"
+    },
+    "kinds": {
+      "named": {
+        "label": "Volume",
+        "summary": "Disk space {brand} creates and keeps for this app",
+        "examples": "Good for uploads, a database's files, or a cache.",
+        "tooltip": "Empty disk space {brand} creates and looks after. Your app writes into it and everything is still there after the next deploy. Best for uploads, database files or a cache.",
+        "sourceLabel": "Name",
+        "sourceTooltip": "A short name for this disk, so you can recognise it later. {brand} derives one from the path if you leave it empty.",
+        "targetLabel": "Stored on the server as"
+      },
+      "app": {
+        "label": "File",
+        "summary": "A file you write here, put inside the app",
+        "examples": "Good for a config file, like config.toml or nginx.conf.",
+        "tooltip": "Write the file's contents here and {brand} keeps it in this app's Files, then puts it inside the app. Edit it any time - the app picks it up on the next deploy. Best for config files.",
+        "sourceLabel": "Path in Files",
+        "sourceTooltip": "Where {brand} keeps the file under this app's Files, for example config.toml or conf/nginx.conf. Relative, never starting with a slash. {brand} creates it for you when it isn't there yet."
+      },
+      "host": {
+        "label": "Bind",
+        "summary": "A folder that already exists on the server",
+        "examples": "Only when the data is already on that machine, or something outside {brand} uses it too.",
+        "tooltip": "Shares a folder from the server's own filesystem, outside {brand} and visible to everything else on that machine. Only for data that is already there. Saving one needs the \"Bind server folders\" permission.",
+        "sourceLabel": "Path on the server",
+        "sourceTooltip": "An absolute path on the server that runs this app, for example /srv/media. It is not managed by {brand} and is shared with everything else on the machine."
+      }
+    },
+    "problem": {
+      "hostPathMissing": "Add the folder's path on the server",
+      "hostPathRelative": "The path on the server must start with a slash, like /srv/media",
+      "hostPathChars": "The path on the server cannot contain spaces or \":\"",
+      "dotDot": "The path cannot contain \"..\"",
+      "filePathMissing": "Add the file's path in this app's Files",
+      "filePathAbsolute": "Use a path relative to this app's Files, like config.toml",
+      "pathChars": "The path cannot contain spaces or \":\"",
+      "nameChars": "Use lowercase letters, digits, - or _ , starting with a letter or digit",
+      "nameLength": "Keep the name under {max} characters",
+      "nameMissing": "Give this storage a name, like uploads",
+      "mountPathMissing": "Add a path inside the app, like /data",
+      "mountPathRelative": "The path inside the app must start with a slash, like /data",
+      "mountPathChars": "The path inside the app cannot contain spaces or \":\"",
+      "reserved": "{path} belongs to the system and cannot be replaced",
+      "samePath": "Two mounts share the path {path}",
+      "sameName": "Two volumes share the name {name}"
+    },
+    "readout": {
+      "readOnly": "The app can read it but not change it.",
+      "hostEmpty": "Shares a folder that already exists on the server.",
+      "follows": "Anything mounted inside it later shows up too.",
+      "followsBoth": "Anything mounted inside it later shows up on both sides.",
+      "stillWritable": "What arrives that way stays writable.",
+      "host": "Shares the server's {from} at {at} inside the app.",
+      "fileEmpty": "Keeps a file you write here in this app's Files.",
+      "file": "Keeps {from} in this app's Files and puts it at {at} inside the app.",
+      "namedEmpty": "{brand} creates the disk once you give it a name or a path.",
+      "named": "Keeps {at} on a disk {brand} manages ({volume}). It survives every deploy."
     }
   },
   "basicAuth": {

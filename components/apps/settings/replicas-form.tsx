@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Layers } from "lucide-react";
 
 import {
@@ -25,13 +26,6 @@ const SET = /* GraphQL */ `
 
 const COUNTS = Array.from({ length: MAX_REPLICAS }, (_, i) => i + 1);
 
-// The count applies from the next deploy: never "running 3" while 1 runs.
-export const replicasSaved = (n: number) =>
-  `${n === 1 ? "1 replica" : `${n} replicas`} from the next deploy`;
-
-export const REPLICAS_MEMORY_NOTE =
-  "A deploy briefly uses twice the memory while the new replicas start.";
-
 export function ReplicasForm({
   appId,
   replicas: initial,
@@ -44,6 +38,7 @@ export function ReplicasForm({
   refusal: string | null;
   agentTooOld: boolean;
 }) {
+  const t = useTranslations("appSettings.replicas");
   const draft = useSavedDraft(initial, {
     anchor: "replicas",
     save: (value) => gqlAction(SET, { id: appId, value }),
@@ -57,13 +52,14 @@ export function ReplicasForm({
       id="replicas"
       changed={draft.dirty}
       icon={Layers}
-      title="Replicas"
-      info="Copies of the app on this server, with visitors shared between them."
+      title={t("title")}
+      info={t("info")}
       docs="deploy.replicas"
       description={
         blocked ??
-        (draft.dirty ? replicasSaved(replicas) : null) ??
-        REPLICAS_MEMORY_NOTE
+        // The count applies from the next deploy: never "running 3" while 1 runs.
+        (draft.dirty ? t("saved", { count: replicas }) : null) ??
+        t("memoryNote")
       }
       control={
         <Select
@@ -71,7 +67,7 @@ export function ReplicasForm({
           onValueChange={(v) => draft.set(Number(v))}
           disabled={blocked != null && draft.saved === 1}
         >
-          <SelectTrigger className="w-24" aria-label="Replicas">
+          <SelectTrigger className="w-24" aria-label={t("title")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

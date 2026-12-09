@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { HeartPulse } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,9 @@ export function HealthCheckForm({
   appId: string;
   healthCheck: HealthCheck | null;
 }) {
+  const t = useTranslations("appSettings.healthCheck");
+  const ta = useTranslations("appSettings");
+  const tn = useTranslations("newApp.advanced");
   const draft = useSavedDraft(healthCheckToForm(healthCheck), {
     anchor: "health-check",
     problem: (f) => healthCheckProblem(healthCheckFromForm(f)),
@@ -56,11 +60,10 @@ export function HealthCheckForm({
       id="health-check"
       changed={draft.dirty}
       icon={HeartPulse}
-      title="Health check"
+      title={t("title")}
       description={
         <>
-          Ask the app whether it is really working, not just running.{" "}
-          <DocsLink topic="health.overview" />
+          {t("description")} <DocsLink topic="health.overview" />
         </>
       }
       control={
@@ -77,10 +80,10 @@ export function HealthCheckForm({
             <div className="grid gap-2">
               <FieldLabel
                 htmlFor="health-check-type"
-                info="HTTP asks the app for a path, from the server, so it works on any image. Command runs a shell line inside the container and reads its exit code."
+                info={t("typeInfo")}
                 docs="health.overview"
               >
-                Check
+                {t("type")}
               </FieldLabel>
               <Select
                 value={form.type}
@@ -90,8 +93,8 @@ export function HealthCheckForm({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="http">HTTP request</SelectItem>
-                  <SelectItem value="command">Command</SelectItem>
+                  <SelectItem value="http">{t("http")}</SelectItem>
+                  <SelectItem value="command">{t("command")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -102,9 +105,9 @@ export function HealthCheckForm({
                   <FieldLabel
                     htmlFor="health-check-path"
                     docs="health.overview"
-                    info="The path Deplo asks for. Anything under 400 is healthy."
+                    info={t("pathInfo")}
                   >
-                    Path
+                    {t("path")}
                   </FieldLabel>
                   <Input
                     id="health-check-path"
@@ -118,15 +121,15 @@ export function HealthCheckForm({
                   <FieldLabel
                     htmlFor="health-check-port"
                     docs="health.overview"
-                    info="The port inside the container. Leave it empty to use the app's own port."
+                    info={t("portInfo")}
                   >
-                    Port
+                    {tn("port")}
                   </FieldLabel>
                   <Input
                     id="health-check-port"
                     value={form.port}
                     onChange={(e) => set("port", e.target.value)}
-                    placeholder="The app's port"
+                    placeholder={t("portPlaceholder")}
                     inputMode="numeric"
                   />
                 </div>
@@ -136,9 +139,9 @@ export function HealthCheckForm({
                 <FieldLabel
                   htmlFor="health-check-command"
                   docs="health.overview"
-                  info="Runs through a shell, so a pipe or a fallback works. Exit 0 means healthy."
+                  info={t("commandInfo")}
                 >
-                  Command
+                  {t("command")}
                 </FieldLabel>
                 <Input
                   id="health-check-command"
@@ -153,32 +156,15 @@ export function HealthCheckForm({
 
           <div className="grid gap-4 sm:grid-cols-4">
             {(
-              [
-                ["intervalS", "Interval", "Seconds between checks."],
-                [
-                  "timeoutS",
-                  "Timeout",
-                  "Seconds one check may take before it counts as a failure.",
-                ],
-                [
-                  "retries",
-                  "Retries",
-                  "Consecutive failures before the app is called unhealthy.",
-                ],
-                [
-                  "startPeriodS",
-                  "Start period",
-                  "Seconds of grace while the app boots, when a failure does not count.",
-                ],
-              ] as const
-            ).map(([key, label, info]) => (
+              ["intervalS", "timeoutS", "retries", "startPeriodS"] as const
+            ).map((key) => (
               <div key={key} className="grid gap-2">
                 <FieldLabel
                   htmlFor={`health-check-${key}`}
-                  info={info}
+                  info={t(`fields.${key}.info`)}
                   docs="health.overview"
                 >
-                  {label}
+                  {t(`fields.${key}.label`)}
                 </FieldLabel>
                 <Input
                   id={`health-check-${key}`}
@@ -195,7 +181,7 @@ export function HealthCheckForm({
           )}
 
           <p className="text-sm text-muted-foreground">
-            Applied on the next deploy.
+            {ta("appliedNextDeploy")}
           </p>
         </div>
       )}

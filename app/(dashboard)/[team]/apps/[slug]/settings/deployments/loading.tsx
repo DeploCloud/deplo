@@ -1,4 +1,5 @@
 import { Rocket } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { SettingsLoading } from "@/components/apps/settings/settings-loading";
 import { DeploymentSettingsForm } from "@/components/apps/settings/deployment-settings-form/deployment-settings-form";
@@ -32,11 +33,12 @@ const INSTALLATION = {
 };
 
 export default function Loading() {
+  const t = useTranslations("appSettings");
   return (
     <SettingsLoading className="space-y-4">
       <SettingsSection
         icon={Rocket}
-        title="Deployment"
+        title={t("deployment")}
         docs="releases.autoDeploy"
       />
       <CapabilityFieldset cap="configure_apps">

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   Card,
@@ -86,10 +87,6 @@ interface StorageFileResult {
   text: string;
 }
 
-function errMessage(e: unknown): string {
-  return e instanceof Error ? e.message : "Something went wrong";
-}
-
 type StorageSettingsProps = React.ComponentProps<typeof StorageSettingsCard>;
 
 export function StorageSettingsForm(
@@ -128,6 +125,8 @@ function StorageSettingsCard({
   canManageFiles: boolean;
   containerWorkdir?: string | null;
 }) {
+  const t = useTranslations("appSettings.storage");
+  const tv = useTranslations("app.volumes");
   const [volumes, setVolumes] = React.useState<VolumeMount[]>(initialVolumes);
   const [files, setFiles] = React.useState<Record<string, StorageFileDraft>>(
     {},
@@ -184,7 +183,10 @@ function StorageSettingsCard({
           return next;
         })
         .catch((e) => {
-          const next = failedFileDraft(path, errMessage(e));
+          const next = failedFileDraft(
+            path,
+            e instanceof Error ? e.message : t("unknownError"),
+          );
           if (!superseded()) setFiles((prev) => ({ ...prev, [rowId]: next }));
           return next;
         })
@@ -194,7 +196,7 @@ function StorageSettingsCard({
       inFlight.current.set(rowId, { path, token, promise });
       return promise;
     },
-    [appId],
+    [appId, t],
   );
 
   React.useEffect(() => {
@@ -226,9 +228,9 @@ function StorageSettingsCard({
 
   const problem =
     volumes
-      .map((v) => volumeProblem(v, containerWorkdir)?.message)
+      .map((v) => volumeProblem(v, tv, containerWorkdir)?.message)
       .find(Boolean) ??
-    volumeSetProblem(volumes, containerWorkdir) ??
+    volumeSetProblem(volumes, tv, containerWorkdir) ??
     null;
 
   useSaveBarSection({
@@ -306,11 +308,8 @@ function StorageSettingsCard({
     <Card id="mounted-storage">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Mounted storage
-          <InfoTip
-            content="A Volume is disk space Deplo creates, a File is a config file you write here, a Bind shares a folder already on the server."
-            docs="storage.overview"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="storage.overview" />
           <ChangedDot show={dirty} />
         </CardTitle>
       </CardHeader>
@@ -348,7 +347,7 @@ function StorageSettingsCard({
       </CardContent>
       <CardFooter className="border-t border-border pt-4">
         <p className="text-sm text-muted-foreground">
-          Applied on the next production deploy.
+          {t("appliedNextProduction")}
         </p>
       </CardFooter>
     </Card>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { UserRoundCheck } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
@@ -23,6 +24,7 @@ export function StickySessionsForm({
   appId: string;
   enabled: boolean;
 }) {
+  const t = useTranslations("appSettings.sticky");
   const draft = useSavedDraft(initial, {
     anchor: "sticky-sessions",
     save: (value) => gqlAction(SET, { id: appId, value }),
@@ -34,15 +36,15 @@ export function StickySessionsForm({
       id="sticky-sessions"
       changed={draft.dirty}
       icon={UserRoundCheck}
-      title="Keep each visitor on the same replica"
-      info="For an app that remembers a visitor in its own memory. Uses a cookie."
+      title={t("title")}
+      info={t("info")}
       docs="deploy.replicas"
-      description="Applies from the next deploy."
+      description={t("description")}
       control={
         <Switch
           checked={enabled}
           onCheckedChange={draft.set}
-          aria-label="Keep each visitor on the same replica"
+          aria-label={t("title")}
         />
       }
     />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { TraefikLabel } from "@/lib/deploy/traefik-overrides";
 import { Tags } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,13 +29,12 @@ export function TraefikLabelsForm({
   appId: string;
   labels: TraefikLabel[];
 }) {
+  const t = useTranslations("appSettings.traefik");
   const initial = labels.map(({ key, value }) => `${key}=${value}`).join("\n");
   const draft = useSavedDraft(initial, {
     anchor: "traefik-labels",
     problem: (text) =>
-      lines(text).some((line) => !line.includes("="))
-        ? "Write one key=value label per line"
-        : null,
+      lines(text).some((line) => !line.includes("=")) ? t("invalid") : null,
     save: (text) =>
       gqlAction(SET, {
         id: appId,
@@ -50,11 +50,8 @@ export function TraefikLabelsForm({
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
           <Tags className="size-4 text-muted-foreground" />
-          <label htmlFor="traefik-labels">Traefik labels</label>
-          <InfoTip
-            content="Override proxy settings with one key=value per line. Complete custom routes replace automatic routes."
-            docs="build.advanced"
-          />
+          <label htmlFor="traefik-labels">{t("title")}</label>
+          <InfoTip content={t("info")} docs="build.advanced" />
           <ChangedDot show={draft.dirty} />
         </CardTitle>
       </CardHeader>
@@ -71,8 +68,7 @@ export function TraefikLabelsForm({
           aria-describedby="traefik-labels-warning"
         />
         <p id="traefik-labels-warning" className="text-xs text-warning">
-          These labels can affect other apps on this server. Image labels stay
-          blocked; previews use automatic routing.
+          {t("warning")}
         </p>
       </CardContent>
       {draft.problem && (

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Camera } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
@@ -23,6 +24,7 @@ export function ScreenshotsForm({
   appId: string;
   enabled: boolean;
 }) {
+  const t = useTranslations("appSettings.screenshots");
   const draft = useSavedDraft(initial, {
     anchor: "screenshots",
     save: (value) => gqlAction(SET, { id: appId, value }),
@@ -34,15 +36,15 @@ export function ScreenshotsForm({
       id="screenshots"
       changed={draft.dirty}
       icon={Camera}
-      title="Deployment screenshots"
-      info="Taken in a private browser on the app's server. Turning it off deletes the saved ones."
+      title={t("title")}
+      info={t("info")}
       docs="deploy.screenshot"
-      description="Shows a picture of the site after each deploy."
+      description={t("description")}
       control={
         <Switch
           checked={enabled}
           onCheckedChange={draft.set}
-          aria-label="Deployment screenshots"
+          aria-label={t("title")}
         />
       }
     />

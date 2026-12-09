@@ -1,24 +1,31 @@
 import { Cpu } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { SettingsLoading } from "@/components/apps/settings/settings-loading";
 import { ResourceLimitsForm } from "@/components/apps/settings/resource-limits-form/resource-limits-form";
 import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 
 export default function Loading() {
+  const t = useTranslations("shell.nav.label");
+  const ts = useTranslations("appSettings");
   return (
     <SettingsLoading className="space-y-4">
       <SettingsSection
         icon={Cpu}
-        title="Resources"
+        title={t("resources")}
         docs="resources.overview"
-        info="Cap how much RAM, CPU, disk and processes this app may use. Applied on the next deploy."
+        info={ts("sections.resourcesInfo")}
       />
       <CapabilityFieldset cap="configure_apps">
         <ResourceLimitsForm
           kind="app"
           id=""
           resources={null}
-          host={{ name: "Server name", memoryMb: 8192, cpuCores: 4 }}
+          host={{
+            name: ts("skeleton.serverName"),
+            memoryMb: 8192,
+            cpuCores: 4,
+          }}
           usage={null}
           canProtectFromOom={false}
         />

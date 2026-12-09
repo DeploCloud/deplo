@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations, type createTranslator } from "next-intl";
 import { Cable, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import {
   isValidExposePort,
 } from "@/lib/databases/ports";
 import { MAX_PUBLISHED_PORTS, type PublishedPort } from "@/lib/types/container";
+import type { Messages } from "@/lib/i18n/catalog";
 
 const SAVE = /* GraphQL */ `
   mutation ($id: ID!, $ports: [PublishedPortInput!]!) {
@@ -46,17 +48,20 @@ function toRows(ports: PublishedPort[]): Row[] {
   }));
 }
 
-function problemOf(rows: Row[]): string | null {
+function problemOf(
+  rows: Row[],
+  t: ReturnType<typeof createTranslator<Messages, "appSettings.ports">>,
+): string | null {
   const seen = new Set<string>();
   for (const r of rows) {
     const published = Number(r.published);
     const target = Number(r.target);
     if (!isValidExposePort(published))
-      return `A published port must be between ${MIN_USER_PORT} and ${MAX_PORT}.`;
+      return t("publishedRange", { min: MIN_USER_PORT, max: MAX_PORT });
     if (!Number.isInteger(target) || target < 1 || target > MAX_PORT)
-      return "The container port must be between 1 and 65535.";
+      return t("targetRange");
     const key = `${published}/${r.protocol}`;
-    if (seen.has(key)) return `This app publishes ${published} twice.`;
+    if (seen.has(key)) return t("duplicate", { port: published });
     seen.add(key);
   }
   return null;
@@ -71,9 +76,13 @@ export function PublishedPortsForm({
   ports: PublishedPort[];
   canExposePorts: boolean;
 }) {
+  const t = useTranslations("appSettings.ports");
+  const ta = useTranslations("appSettings");
+  const tn = useTranslations("newApp.advanced");
+  const tc = useTranslations("common");
   const draft = useSavedDraft(toRows(ports), {
     anchor: "published-ports",
-    problem: problemOf,
+    problem: (rows) => problemOf(rows, t),
     save: (rows) =>
       gqlAction(SAVE, {
         id: appId,
@@ -107,7 +116,7 @@ export function PublishedPortsForm({
         ])
       }
     >
-      Add port
+      {t("add")}
     </Button>
   );
 
@@ -116,10 +125,10 @@ export function PublishedPortsForm({
       id="published-ports"
       changed={draft.dirty}
       icon={Cable}
-      title="Published ports"
-      info="A port of the server bound straight to a port of the container. No certificate and no proxy: use a domain whenever the app speaks HTTP."
+      title={t("title")}
+      info={t("info")}
       docs="ports.published"
-      description="Reach this app on a port of the server, for anything that is not a website."
+      description={t("description")}
       control={
         canExposePorts ? (
           addButton
@@ -128,9 +137,7 @@ export function PublishedPortsForm({
             <TooltipTrigger asChild>
               <span tabIndex={0}>{addButton}</span>
             </TooltipTrigger>
-            <TooltipContent>
-              You don&apos;t have permission to publish ports
-            </TooltipContent>
+            <TooltipContent>{t("noPermission")}</TooltipContent>
           </Tooltip>
         )
       }
@@ -145,14 +152,14 @@ export function PublishedPortsForm({
                     className="text-sm font-medium"
                     htmlFor={`port-published-${row.id}`}
                   >
-                    Host port
+                    {t("hostPort")}
                   </label>
                 )}
                 <Input
                   id={`port-published-${row.id}`}
                   inputMode="numeric"
                   value={row.published}
-                  placeholder="e.g. 16379"
+                  placeholder={ta("example", { value: 16379 })}
                   disabled={!canExposePorts}
                   onChange={(e) =>
                     setRows((rs) =>
@@ -174,14 +181,14 @@ export function PublishedPortsForm({
                     className="text-sm font-medium"
                     htmlFor={`port-target-${row.id}`}
                   >
-                    Container port
+                    {tn("containerPort")}
                   </label>
                 )}
                 <Input
                   id={`port-target-${row.id}`}
                   inputMode="numeric"
                   value={row.target}
-                  placeholder="e.g. 6379"
+                  placeholder={ta("example", { value: 6379 })}
                   disabled={!canExposePorts}
                   onChange={(e) =>
                     setRows((rs) =>
@@ -199,7 +206,7 @@ export function PublishedPortsForm({
               </div>
               <div className="grid w-28 gap-2">
                 {i === 0 && (
-                  <span className="text-sm font-medium">Protocol</span>
+                  <span className="text-sm font-medium">{t("protocol")}</span>
                 )}
                 <Select
                   value={row.protocol}
@@ -212,7 +219,7 @@ export function PublishedPortsForm({
                     )
                   }
                 >
-                  <SelectTrigger aria-label="Protocol">
+                  <SelectTrigger aria-label={t("protocol")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -225,7 +232,7 @@ export function PublishedPortsForm({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Remove"
+                aria-label={tc("remove")}
                 disabled={!canExposePorts}
                 onClick={() =>
                   setRows((rs) => rs.filter((r) => r.id !== row.id))
@@ -241,7 +248,7 @@ export function PublishedPortsForm({
           )}
 
           <p className="text-sm text-muted-foreground">
-            Applied on the next deploy.
+            {ta("appliedNextDeploy")}
           </p>
         </div>
       )}

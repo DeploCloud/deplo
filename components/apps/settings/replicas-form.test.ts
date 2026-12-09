@@ -1,9 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
+import { createTranslator } from "next-intl";
 
 import { renderServerView } from "@/components/servers/server-test-helpers";
-import { ReplicasForm, replicasSaved } from "./replicas-form";
+import { messagesFor } from "@/lib/i18n/catalog";
+import { ReplicasForm } from "./replicas-form";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "appSettings.replicas",
+});
 
 const text = (props: Partial<Parameters<typeof ReplicasForm>[0]> = {}) =>
   renderServerView(
@@ -17,8 +25,8 @@ const text = (props: Partial<Parameters<typeof ReplicasForm>[0]> = {}) =>
   ).replace(/<[^>]+>/g, " ");
 
 test("saving a count never says it is running: it applies from the next deploy", () => {
-  assert.equal(replicasSaved(3), "3 replicas from the next deploy");
-  assert.equal(replicasSaved(1), "1 replica from the next deploy");
+  assert.equal(t("saved", { count: 3 }), "3 replicas from the next deploy");
+  assert.equal(t("saved", { count: 1 }), "1 replica from the next deploy");
 });
 
 test("the setting says a deploy briefly uses twice the memory", () => {

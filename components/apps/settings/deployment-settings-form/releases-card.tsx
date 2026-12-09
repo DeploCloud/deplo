@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { History } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
@@ -30,6 +31,8 @@ export function ReleasesCard({
   // null when the app has no build of its own to keep.
   rollbackKeep: number | null;
 }) {
+  const t = useTranslations("appSettings.releases");
+  const tg = useTranslations("newApp.gitOptions");
   const {
     autoDeploy,
     autoDeployChanged,
@@ -67,11 +70,8 @@ export function ReleasesCard({
         <CardHeader>
           <CardTitle className="flex w-fit items-center gap-2 text-base">
             <History className="size-4 text-muted-foreground" />
-            Releases
-            <InfoTip
-              content="How new code goes live, and how fast you can go back."
-              docs="releases.autoDeploy"
-            />
+            {t("title")}
+            <InfoTip content={t("info")} docs="releases.autoDeploy" />
             <ChangedDot show={dirty} />
           </CardTitle>
         </CardHeader>
@@ -80,13 +80,13 @@ export function ReleasesCard({
           {autoDeployPossible && (
             <Row
               htmlFor="deploy-on-push"
-              label="Deploy on push"
+              label={t("deployOnPush")}
               description={
                 onTag
-                  ? "Every new tag goes live."
-                  : `Every push to ${autoDeployBranch} goes live.`
+                  ? t("everyTag")
+                  : t("everyPush", { branch: autoDeployBranch })
               }
-              info="Turn it off to deploy only when you press Deploy."
+              info={t("deployOnPushInfo")}
               docs="releases.autoDeploy"
             >
               <Switch
@@ -100,13 +100,13 @@ export function ReleasesCard({
           {showTrigger && (
             <SettingsDrawer
               flush
-              title="Trigger"
+              title={t("trigger")}
               summary={
                 <>
-                  {onTag ? "On new tag" : "On push to branch"}
+                  {onTag ? tg("onTag") : tg("onPush")}
                   {watchPathsToArray(gitOptions.watchPaths).length > 0 &&
-                    " · path-filtered"}
-                  {gitOptions.submodules && " · submodules"}
+                    ` · ${t("pathFiltered")}`}
+                  {gitOptions.submodules && ` · ${t("submodules")}`}
                 </>
               }
             >
@@ -117,9 +117,9 @@ export function ReleasesCard({
           {rollbackKeep != null && (
             <Row
               htmlFor="rollback-keep"
-              label="Rollbacks kept"
-              description="Go back to one of these instantly, without rebuilding."
-              info="Older ones from a repository are rebuilt from their commit, which takes a few minutes."
+              label={t("rollbacksKept")}
+              description={t("rollbacksDescription")}
+              info={t("rollbacksInfo")}
               docs="releases.rollbackRetention"
             >
               <div className="relative w-36">
@@ -134,7 +134,7 @@ export function ReleasesCard({
                   className="[appearance:textfield] pr-20 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-medium text-muted-foreground">
-                  {parsedKeep === 1 ? "rollback" : "rollbacks"}
+                  {t("rollbackUnit", { count: parsedKeep })}
                 </span>
               </div>
             </Row>

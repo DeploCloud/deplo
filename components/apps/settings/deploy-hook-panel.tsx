@@ -3,6 +3,7 @@
 import { Bone } from "@/components/ui/skeleton";
 import { useSettingsLoading } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { toast } from "sonner";
 import { RefreshCw, ShieldCheck, Webhook } from "lucide-react";
@@ -24,6 +25,7 @@ export function DeployHookPanel({
   enabled: boolean;
   maskedUrl: string;
 }) {
+  const t = useTranslations("appSettings.deployHook");
   const loading = useSettingsLoading();
   const draft = useSavedDraft(initialEnabled, {
     anchor: "deploy-hook",
@@ -72,15 +74,15 @@ export function DeployHookPanel({
       id="deploy-hook"
       changed={draft.dirty}
       icon={Webhook}
-      title="Deploy hook"
-      info="Deploys this app when a git webhook, a CI job or a script calls it. The call also needs an API token, so the URL alone deploys nothing."
+      title={t("title")}
+      info={t("info")}
       docs="releases.deployHook"
-      description="POST to this URL to deploy the app. Turn it off and every call is refused."
+      description={t("description")}
       control={
         <Switch
           checked={draft.value}
           onCheckedChange={draft.set}
-          aria-label="Deploy hook"
+          aria-label={t("title")}
         />
       }
     >
@@ -104,27 +106,27 @@ export function DeployHookPanel({
                 });
               }}
               onCopy={resolve}
-              copyLabel="Copy deploy hook URL"
+              copyLabel={t("copy")}
               labels={{
-                reveal: "Reveal deploy hook URL",
-                hide: "Hide deploy hook URL",
+                reveal: t("reveal"),
+                hide: t("hide"),
               }}
             />
           </Bone>
           <ConfirmAction
-            title="Rotate the deploy hook URL?"
-            description="The current URL stops working immediately."
-            consequence="Anything already using it - a git webhook, a CI job - has to be updated with the new one."
-            confirmLabel="Rotate URL"
-            successMessage="Deploy hook rotated"
+            title={t("rotateTitle")}
+            description={t("rotateDescription")}
+            consequence={t("rotateConsequence")}
+            confirmLabel={t("rotateConfirm")}
+            successMessage={t("rotated")}
             onConfirm={rotate}
             trigger={
               <Button
                 variant="outline"
                 size="icon-sm"
                 className="size-7 shrink-0"
-                aria-label="Rotate deploy hook URL"
-                title="Rotate deploy hook URL"
+                aria-label={t("rotate")}
+                title={t("rotate")}
               >
                 <RefreshCw className="size-3.5" />
               </Button>
@@ -141,16 +143,17 @@ export function DeployHookPanel({
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <ShieldCheck className="mt-px size-3.5 shrink-0" />
           <span>
-            Calls need an API token that holds <strong>Deploy apps</strong>.
-            Create one in{" "}
-            <Link
-              href="/settings/tokens"
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              API tokens
-            </Link>{" "}
-            - the <strong>Deploy hook &amp; CI</strong> template is exactly
-            this.
+            {t.rich("tokenHint", {
+              strong: (c) => <strong>{c}</strong>,
+              link: (c) => (
+                <Link
+                  href="/settings/tokens"
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  {c}
+                </Link>
+              ),
+            })}
           </span>
         </p>
       </div>

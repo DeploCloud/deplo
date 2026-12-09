@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { FolderTree } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -14,19 +15,18 @@ export function RootDirectoryFields({
   onBuildChange: (next: BuildConfig) => void;
   disabled?: boolean;
 }) {
+  const t = useTranslations("appSettings.rootDirectory");
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="min-w-0">
         <FieldLabel
           htmlFor="root-directory"
-          info='For a monorepo, e.g. "apps/web". Leave ./ to build from the repository root.'
+          info={t("info")}
           docs="build.fields"
         >
-          Root directory
+          {t("label")}
         </FieldLabel>
-        <p className="mt-1 text-xs text-muted-foreground">
-          The folder the app is built from.
-        </p>
+        <p className="mt-1 text-xs text-muted-foreground">{t("hint")}</p>
       </div>
       <div className="relative w-full shrink-0 sm:w-56">
         <FolderTree className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

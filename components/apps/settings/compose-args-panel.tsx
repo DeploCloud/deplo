@@ -2,6 +2,7 @@
 
 import { LoadingText } from "@/components/apps/settings/settings-loading";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Flag, Terminal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
@@ -24,6 +25,8 @@ export function ComposeArgsPanel({
   value: string | null;
   usesEnvFile: boolean;
 }) {
+  const t = useTranslations("appSettings.composeFlags");
+  const tn = useTranslations("newApp.advanced");
   const draft = useSavedDraft(initialValue ?? "", {
     anchor: "compose-flags",
     problem: validateComposeUpArgs,
@@ -50,16 +53,12 @@ export function ComposeArgsPanel({
       id="compose-flags"
       changed={draft.dirty}
       icon={Flag}
-      title="Extra compose flags"
-      info="Added to the end of the command Deplo runs. The project and its files stay Deplo's, so a flag can never point it at another app."
+      title={tn("extraFlags")}
+      info={t("info")}
       docs="compose.flags"
-      description={
-        <>
-          Add flags to the command that brings this app up, like{" "}
-          <code className="font-mono text-[0.7rem]">--wait</code>. Leave empty
-          for the default.
-        </>
-      }
+      description={t.rich("description", {
+        code: (c) => <code className="font-mono text-[0.7rem]">{c}</code>,
+      })}
     >
       <div className="mt-4 space-y-3">
         <Input
@@ -68,7 +67,7 @@ export function ComposeArgsPanel({
           placeholder="--wait"
           spellCheck={false}
           autoComplete="off"
-          aria-label="Extra compose flags"
+          aria-label={tn("extraFlags")}
           aria-invalid={error != null}
           className="font-mono text-xs"
         />

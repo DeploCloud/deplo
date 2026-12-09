@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { HeartPulse } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
@@ -30,6 +31,7 @@ export function RestartWhenUnresponsiveForm({
   // The app has a health check of its own: that one decides, not the default.
   ownCheck?: boolean;
 }) {
+  const t = useTranslations("appSettings.restartUnresponsive");
   const draft = useSavedDraft(initial, {
     anchor: "restart-when-unresponsive",
     save: (value) => gqlAction(SET, { id: appId, value }),
@@ -41,23 +43,23 @@ export function RestartWhenUnresponsiveForm({
       id="restart-when-unresponsive"
       changed={draft.dirty}
       icon={HeartPulse}
-      title="Restart when it stops answering"
-      info="Turn it off for an app that is meant to be slow to answer. Applies from the next deploy."
+      title={t("title")}
+      info={t("info")}
       docs="health.overview"
-      description={
+      description={t(
         needsNewerAgent
-          ? "Automatic restart needs a newer server agent. Deplo updates it on its own."
+          ? "needsAgent"
           : paused
-            ? "Not answering · restarts paused. It resumes after your next deploy, a manual restart, or 30 quiet minutes."
+            ? "paused"
             : ownCheck
-              ? "Restarts the app when it keeps failing its own health check."
-              : "Restarts the app after 3 failed checks in a row. With no health check of its own, any answer on / counts."
-      }
+              ? "ownCheck"
+              : "default",
+      )}
       control={
         <Switch
           checked={enabled}
           onCheckedChange={draft.set}
-          aria-label="Restart when it stops answering"
+          aria-label={t("title")}
         />
       }
     />

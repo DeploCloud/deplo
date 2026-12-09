@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import {
   Select,
@@ -14,7 +15,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gql, gqlAction } from "@/lib/graphql-client";
-import { joinNames, plural } from "@/lib/utils";
+import { joinNames } from "@/lib/utils";
 
 type TransferTarget = {
   id: string;
@@ -79,6 +80,7 @@ export function TransferTeamDialog({
   appId: string;
   appName: string;
 }) {
+  const t = useTranslations("appSettings.transfer");
   const router = useRouter();
   const [internalOpen, setInternalOpen] = React.useState(false);
   const open = controlledOpen ?? internalOpen;
@@ -116,7 +118,7 @@ export function TransferTeamDialog({
     };
   }, [open, appId]);
 
-  const target = info?.targets.find((t) => t.id === teamId) ?? null;
+  const target = info?.targets.find((x) => x.id === teamId) ?? null;
   const blocked = Boolean(target && !target.serverAvailable);
   const loading = open && !info && !failed;
 
@@ -125,22 +127,22 @@ export function TransferTeamDialog({
       trigger={trigger}
       open={open}
       onOpenChange={handleOpenChange}
-      title={`Transfer ${appName} to another team?`}
-      description={
-        <>
-          Everything it owns goes with it.{" "}
-          <strong>Only the new team can hand it back.</strong>
-        </>
-      }
+      title={t("title", { name: appName })}
+      description={t.rich("description", {
+        strong: (chunks) => <strong>{chunks}</strong>,
+      })}
       consequence={
         info && info.databasesLost.length > 0
-          ? `It stops reaching ${joinNames(info.databasesLost)}, which ${info.databasesLost.length === 1 ? "stays" : "stay"} in this team.`
-          : "This team loses access to it."
+          ? t("stopsReaching", {
+              names: joinNames(info.databasesLost),
+              count: info.databasesLost.length,
+            })
+          : t("losesAccess")
       }
-      confirmLabel="Transfer app"
+      confirmLabel={t("confirm")}
       confirmText={appName}
       confirmDisabled={!target || blocked}
-      successMessage="App transferred"
+      successMessage={t("success")}
       extra={
         <div className="grid gap-3">
           {loading && (
@@ -151,17 +153,12 @@ export function TransferTeamDialog({
           )}
 
           {failed && (
-            <p className="text-sm text-muted-foreground">
-              Couldn&apos;t load the teams that can take this app. Close this
-              and try again.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("loadFailed")}</p>
           )}
 
           {info && info.targets.length === 0 && (
             <p className="rounded-xl border border-border p-3 text-sm text-muted-foreground">
-              You don&apos;t belong to another team that could take this app. A
-              destination team needs you as a member with permission to deploy
-              in it.
+              {t("noTargets")}
             </p>
           )}
 
@@ -169,25 +166,25 @@ export function TransferTeamDialog({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor={selectId}
-                info="Only teams you belong to, and where you may deploy, can receive an app."
+                info={t("destinationInfo")}
                 docs="team.transfers"
               >
-                Destination team
+                {t("destination")}
               </FieldLabel>
               <Select value={teamId} onValueChange={setTeamId}>
                 <SelectTrigger id={selectId} className="w-full">
-                  <SelectValue placeholder="Pick a team" />
+                  <SelectValue placeholder={t("pickTeam")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {info.targets.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
+                  {info.targets.map((x) => (
+                    <SelectItem key={x.id} value={x.id}>
                       <span className="flex items-center gap-2">
                         <TeamAvatar
-                          name={t.name}
-                          avatarUrl={t.avatarUrl}
+                          name={x.name}
+                          avatarUrl={x.avatarUrl}
                           size="sm"
                         />
-                        {t.name}
+                        {x.name}
                       </span>
                     </SelectItem>
                   ))}
@@ -200,89 +197,66 @@ export function TransferTeamDialog({
             <ul className="grid gap-1.5 rounded-xl border border-border p-3 text-xs text-muted-foreground">
               {blocked ? (
                 <li className="text-destructive">
-                  {target.name} can&apos;t use the server this app runs on (
-                  {info.serverName}). An instance admin grants a team access to
-                  a server in Settings → Servers.
+                  {t("blocked", {
+                    team: target.name,
+                    server: info.serverName,
+                  })}
                 </li>
               ) : (
                 <>
                   {info.homeLabel && (
                     <li>
-                      Leaves its {info.homeLabel} and lands at the top level of{" "}
-                      {target.name}.
+                      {t("leavesHome", {
+                        home: info.homeLabel,
+                        team: target.name,
+                      })}
                     </li>
                   )}
                   {info.sharedVarCount > 0 && (
-                    <li>
-                      {plural(
-                        info.sharedVarCount,
-                        "shared variable",
-                        "shared variables",
-                      )}{" "}
-                      stop being injected - they belong to this team. The change
-                      applies on the next deploy.
-                    </li>
+                    <li>{t("sharedVars", { count: info.sharedVarCount })}</li>
                   )}
                   {info.backupCount > 0 && (
-                    <li>
-                      {plural(
-                        info.backupCount,
-                        "backup schedule is removed: it writes",
-                        "backup schedules are removed: they write",
-                      )}{" "}
-                      to this team&apos;s storage. Backups already taken stay
-                      here.
-                    </li>
+                    <li>{t("backups", { count: info.backupCount })}</li>
                   )}
                   {info.cronCount > 0 && (
-                    <li>
-                      {plural(info.cronCount, "cron job is", "cron jobs are")}{" "}
-                      removed.
-                    </li>
+                    <li>{t("crons", { count: info.cronCount })}</li>
                   )}
                   {(info.peopleLosingAccess > 0 ||
                     info.tokensLosingAccess > 0) && (
                     <li>
-                      {joinNames(
-                        [
-                          info.peopleLosingAccess > 0 &&
-                            plural(info.peopleLosingAccess, "person", "people"),
-                          info.tokensLosingAccess > 0 &&
-                            plural(
-                              info.tokensLosingAccess,
-                              "API token",
-                              "API tokens",
-                            ),
-                        ].filter((x): x is string => Boolean(x)),
-                      )}{" "}
-                      with access to just this app lose it.
+                      {t("losingAccess", {
+                        who: joinNames(
+                          [
+                            info.peopleLosingAccess > 0 &&
+                              t("people", { count: info.peopleLosingAccess }),
+                            info.tokensLosingAccess > 0 &&
+                              t("tokens", { count: info.tokensLosingAccess }),
+                          ].filter((x): x is string => Boolean(x)),
+                        ),
+                      })}
                     </li>
                   )}
                   {info.githubConnected &&
                     (target.githubFollows ? (
-                      <li>
-                        The repository stays connected through {target.name}
-                        &apos;s own GitHub App.
-                      </li>
+                      <li>{t("githubFollows", { team: target.name })}</li>
                     ) : (
-                      <li>
-                        The repository is disconnected - {target.name} has no
-                        GitHub App on that account. Auto-deploy turns off.
-                        Reconnect the repository from {target.name}.
-                      </li>
+                      <li>{t("githubLost", { team: target.name })}</li>
                     ))}
                   {info.gitConnectionLabel && (
                     <li>
-                      The repository is disconnected - the{" "}
-                      {info.gitConnectionLabel} connection belongs to this team.
-                      Auto-deploy turns off. Reconnect the repository from{" "}
-                      {target.name}.
+                      {t("gitConnectionLost", {
+                        connection: info.gitConnectionLabel,
+                        team: target.name,
+                      })}
                     </li>
                   )}
                   <li>
                     {info.running
-                      ? `It restarts briefly on ${target.name}'s network, on ${info.serverName}. Nothing is rebuilt.`
-                      : `It stays stopped, on ${info.serverName}.`}
+                      ? t("restarts", {
+                          team: target.name,
+                          server: info.serverName,
+                        })
+                      : t("staysStopped", { server: info.serverName })}
                   </li>
                 </>
               )}

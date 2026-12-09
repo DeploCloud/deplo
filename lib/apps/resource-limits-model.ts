@@ -85,16 +85,20 @@ export function formToLimitsInput(
 export const serializeResourceForm = (f: ResourceLimitsForm): string =>
   JSON.stringify(formToLimitsInput(f));
 
+// Each key names its copy in appSettings.resources.presets.
+export type ResourcePresetKey =
+  "nano" | "micro" | "small" | "medium" | "large" | "custom";
+
 export const RESOURCE_PRESETS: {
-  label: string;
+  key: ResourcePresetKey;
   memoryMb: number;
   cpuCores: number;
 }[] = [
-  { label: "Nano", memoryMb: 256, cpuCores: 0.25 },
-  { label: "Micro", memoryMb: 512, cpuCores: 0.5 },
-  { label: "Small", memoryMb: 1024, cpuCores: 1 },
-  { label: "Medium", memoryMb: 2048, cpuCores: 2 },
-  { label: "Large", memoryMb: 4096, cpuCores: 4 },
+  { key: "nano", memoryMb: 256, cpuCores: 0.25 },
+  { key: "micro", memoryMb: 512, cpuCores: 0.5 },
+  { key: "small", memoryMb: 1024, cpuCores: 1 },
+  { key: "medium", memoryMb: 2048, cpuCores: 2 },
+  { key: "large", memoryMb: 4096, cpuCores: 4 },
 ];
 
 export function activeResourcePreset(
@@ -144,7 +148,7 @@ const roundUp = (n: number, step: number) =>
 export function suggestedSize(
   peak: ResourceSize,
   host: HostCapacity | null,
-): (ResourceSize & { label: string }) | null {
+): (ResourceSize & { key: ResourcePresetKey }) | null {
   const preset = RESOURCE_PRESETS.find(
     (p) =>
       p.memoryMb >= peak.memoryMb * HEADROOM &&
@@ -153,7 +157,7 @@ export function suggestedSize(
   );
   if (preset) return preset;
   const custom = {
-    label: "Custom",
+    key: "custom" as const,
     memoryMb: roundUp(peak.memoryMb * 2, 256),
     cpuCores: roundUp(peak.cpuCores * 2, 0.25),
   };

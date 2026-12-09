@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -62,6 +63,10 @@ export interface PreviewSettingsFormProps {
 }
 
 export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
+  const t = useTranslations("appSettings.previews");
+  const tc = useTranslations("common");
+  const tn = useTranslations("newApp.advanced");
+  const ts = useTranslations("shared.serverMove");
   const offGate = useConfirmGate();
   const enabledDraft = useSavedDraft(props.enabled, {
     anchor: "preview-enabled",
@@ -132,22 +137,23 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="flex items-center gap-2 text-sm font-medium">
-                Deploy pull requests
+                {t("deployPullRequests")}
                 <ChangedDot show={enabledDraft.dirty} />
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Every pull request opened against{" "}
-                <span className="font-mono">
-                  <LoadingText>{props.branch}</LoadingText>
-                </span>{" "}
-                gets its own deploy and its own URL. Still new - expect the odd
-                rough edge, and tell us about it.
+                {t.rich("intro", {
+                  branch: () => (
+                    <span className="font-mono">
+                      <LoadingText>{props.branch}</LoadingText>
+                    </span>
+                  ),
+                })}
               </p>
             </div>
             <Switch
               checked={enabled}
               onCheckedChange={enabledDraft.set}
-              aria-label="Deploy pull requests"
+              aria-label={t("deployPullRequests")}
             />
           </div>
         </CardContent>
@@ -158,7 +164,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
           <Card id="preview-settings">
             <CardHeader>
               <CardTitle className="flex w-fit items-center gap-2 text-base">
-                How previews are built
+                {t("howBuilt")}
                 <ChangedDot show={draft.dirty} />
               </CardTitle>
             </CardHeader>
@@ -166,10 +172,10 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
               <div className="grid gap-1.5">
                 <FieldLabel
                   htmlFor="pv-domain"
-                  info="Empty gives every preview a working generated address, no DNS needed. Set your own domain and point a wildcard record at this server."
+                  info={t("domainInfo")}
                   docs="previews.settings"
                 >
-                  Preview domain
+                  {t("domain")}
                 </FieldLabel>
                 <Input
                   id="pv-domain"
@@ -183,13 +189,13 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
               <SettingRow
                 label="HTTPS"
                 htmlFor="pv-https"
-                info="Give every preview its own certificate. Needs a preview domain - a generated address can never hold one."
+                info={t("httpsInfo")}
                 docs="previews.settings"
               >
                 <div className="flex items-center gap-3">
                   {!canHttps && (
                     <span className="text-xs text-muted-foreground">
-                      Set a preview domain first
+                      {t("domainFirst")}
                     </span>
                   )}
                   <Switch
@@ -202,9 +208,9 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
               </SettingRow>
 
               <SettingRow
-                label="Rebuild on every commit"
+                label={t("rebuild")}
                 htmlFor="pv-auto"
-                info="Off, a preview is built once and only Redeploy refreshes it - what a heavy image or a metered builder wants."
+                info={t("rebuildInfo")}
                 docs="previews.settings"
               >
                 <Switch
@@ -218,10 +224,10 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                 <div className="grid gap-1.5">
                   <FieldLabel
                     htmlFor="pv-max"
-                    info="How many previews run at once. At the limit, a new pull request replaces the one nobody has touched in the longest, and Redeploy brings it back."
+                    info={t("liveInfo")}
                     docs="previews.limit"
                   >
-                    Live previews
+                    {t("live")}
                   </FieldLabel>
                   <Input
                     id="pv-max"
@@ -235,10 +241,10 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                 <div className="grid gap-1.5">
                   <FieldLabel
                     htmlFor="pv-port"
-                    info={`The port a preview answers on. Empty means the app's own (${props.appPort}), which keeps a preview faithful to production.`}
+                    info={t("portInfo", { port: props.appPort })}
                     docs="previews.settings"
                   >
-                    Port
+                    {tn("port")}
                   </FieldLabel>
                   <Input
                     id="pv-port"
@@ -247,7 +253,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                     max={65535}
                     value={form.port}
                     onChange={(e) => set("port", e.target.value)}
-                    placeholder={`Same as the app (${props.appPort})`}
+                    placeholder={t("portPlaceholder", { port: props.appPort })}
                   />
                 </div>
               </div>
@@ -258,16 +264,16 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
             <Accordion type="single" collapsible>
               <AccordionItem value="advanced" className="border-none">
                 <AccordionTrigger className="px-6 text-sm hover:no-underline">
-                  Advanced
+                  {tc("advanced")}
                 </AccordionTrigger>
                 <AccordionContent className="space-y-4 px-6 pb-6">
                   <div className="grid gap-1.5">
                     <FieldLabel
                       htmlFor="pv-labels"
-                      info="One label per line. With any label here, only pull requests carrying one get a preview. Empty means every pull request qualifies."
+                      info={t("labelsInfo")}
                       docs="previews.settings"
                     >
-                      Only pull requests labelled
+                      {t("labels")}
                     </FieldLabel>
                     <Textarea
                       id="pv-labels"
@@ -281,9 +287,9 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                   </div>
 
                   <SettingRow
-                    label="Build drafts"
+                    label={t("drafts")}
                     htmlFor="pv-drafts"
-                    info="Off, a draft pull request waits until it is marked ready for review. Deploy a pull request by hand covers the exception."
+                    info={t("draftsInfo")}
                     docs="previews.settings"
                   >
                     <Switch
@@ -294,9 +300,9 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                   </SettingRow>
 
                   <SettingRow
-                    label="Comment on the pull request"
+                    label={t("comment")}
                     htmlFor="pv-comment"
-                    info="Posts the preview URL as one comment, kept up to date. Needs the Pull requests: write permission on your GitHub App."
+                    info={t("commentInfo")}
                     docs="previews.settings"
                   >
                     <Switch
@@ -309,10 +315,10 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                   <div className="grid gap-1.5">
                     <FieldLabel
                       htmlFor="pv-ttl"
-                      info="Days without activity on a pull request before Deplo destroys its preview. Any new commit resets the clock, so an active pull request never expires."
+                      info={t("ttlInfo")}
                       docs="previews.settings"
                     >
-                      Destroy after
+                      {t("ttl")}
                     </FieldLabel>
                     <Input
                       id="pv-ttl"
@@ -327,10 +333,10 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                   <div className="grid gap-1.5">
                     <FieldLabel
                       htmlFor="pv-fork"
-                      info="A fork's code is not yours, and it runs on your server. A fork preview never receives this app's secret variables."
+                      info={t("forksInfo")}
                       docs="previews.forksAndSecrets"
                     >
-                      Fork pull requests
+                      {t("forks")}
                     </FieldLabel>
                     <Select
                       value={form.forkPolicy}
@@ -341,11 +347,13 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="approve">
-                          Wait for approval
+                          {t("forkPolicy.approve")}
                         </SelectItem>
-                        <SelectItem value="deny">Ignore them</SelectItem>
+                        <SelectItem value="deny">
+                          {t("forkPolicy.deny")}
+                        </SelectItem>
                         <SelectItem value="allow">
-                          Build them automatically
+                          {t("forkPolicy.allow")}
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -354,10 +362,10 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                   <div className="grid gap-1.5">
                     <FieldLabel
                       htmlFor="pv-server"
-                      info="Which server runs the previews. The app's own is the honest default; a spare machine keeps pull request builds off the box serving your users."
+                      info={t("serverInfo")}
                       docs="previews.settings"
                     >
-                      Server
+                      {ts("server")}
                     </FieldLabel>
                     <Select
                       value={form.serverId || "__app__"}
@@ -370,7 +378,9 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="__app__">
-                          {`Same as the app${serverName ? ` (${serverName})` : ""}`}
+                          {serverName
+                            ? t("sameAsAppNamed", { server: serverName })
+                            : t("sameAsApp")}
                         </SelectItem>
                         {props.servers
                           .filter((s) => s.id !== props.appServerId)
@@ -395,22 +405,20 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
       <Dialog open={offGate.open} onOpenChange={(o) => !o && offGate.cancel()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Turn off pull request previews?</DialogTitle>
+            <DialogTitle>{t("offTitle")}</DialogTitle>
             <DialogDescription className="mt-1">
-              Open pull requests stop getting a preview.
+              {t("offDescription")}
             </DialogDescription>
           </DialogHeader>
           <ConsequenceNote>
-            {props.activeCount === 1
-              ? "The 1 preview running now is destroyed, along with its data."
-              : `The ${props.activeCount} previews running now are destroyed, along with their data.`}
+            {t("offConsequence", { count: props.activeCount })}
           </ConsequenceNote>
           <DialogFooter>
             <Button variant="outline" onClick={offGate.cancel}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button variant="destructive" onClick={offGate.confirm}>
-              Turn off and destroy
+              {t("offConfirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

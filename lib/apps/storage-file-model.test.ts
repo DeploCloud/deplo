@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
+import { messagesFor } from "../i18n/catalog";
 import {
   failedFileDraft,
   fileDraftIsDirty,
@@ -12,6 +14,12 @@ import {
 } from "./storage-file-model";
 import { effectiveMountPath, volumeProblem } from "./volume-model";
 import type { VolumeMount } from "../types/container";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "app.volumes",
+});
 
 const editable = (p: Partial<StorageFileDraft> = {}): StorageFileDraft => ({
   path: "config.toml",
@@ -152,16 +160,16 @@ test("the whole write-then-name flow: nothing is saved until the entry is comple
     mountPath: "",
     readOnly: false,
   };
-  assert.equal(volumeProblem(row, "/app")?.field, "source");
+  assert.equal(volumeProblem(row, t, "/app")?.field, "source");
 
   const typed = unpathedFileDraft("server { listen 80; }");
   assert.equal(fileDraftIsDirty(typed, ""), true);
   assert.equal(pendingFileWrite(typed, ""), null);
-  assert.equal(volumeProblem(row, "/app")?.field, "source", "still blocked");
+  assert.equal(volumeProblem(row, t, "/app")?.field, "source", "still blocked");
 
   const named = { ...row, projectPath: "nginx.conf" };
   assert.equal(
-    volumeProblem(named, "/app"),
+    volumeProblem(named, t, "/app"),
     null,
     "complete: the path derives",
   );
@@ -173,7 +181,7 @@ test("the whole write-then-name flow: nothing is saved until the entry is comple
   );
   assert.equal(pendingFileWrite(read, "nginx.conf"), "server { listen 80; }");
 
-  assert.equal(volumeProblem(named, null)?.field, "mountPath");
+  assert.equal(volumeProblem(named, t, null)?.field, "mountPath");
 });
 
 test("what Deplo could not read or cannot edit, it does not touch", () => {

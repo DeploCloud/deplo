@@ -262,6 +262,63 @@
       "noPermission": "Écrire ce fichier demande l'autorisation « {permission} », que votre compte n'a pas. Demandez-la à un admin de l'équipe. Vous pouvez quand même indiquer où va le fichier.",
       "unsaved": "Modification non enregistrée",
       "creates": "{brand} crée ce fichier"
+    },
+    "kinds": {
+      "named": {
+        "label": "Volume",
+        "summary": "De l'espace disque que {brand} crée et garde pour cette App",
+        "examples": "Idéal pour des fichiers téléversés, les fichiers d'une base de données ou un cache.",
+        "tooltip": "De l'espace disque vide que {brand} crée et entretient. Votre App y écrit et tout est encore là après le prochain deploy. Idéal pour des téléversements, des fichiers de base de données ou un cache.",
+        "sourceLabel": "Nom",
+        "sourceTooltip": "Un nom court pour ce disque, pour le reconnaître plus tard. {brand} en déduit un du chemin si vous le laissez vide.",
+        "targetLabel": "Stocké sur le serveur sous"
+      },
+      "app": {
+        "label": "File",
+        "summary": "Un fichier que vous écrivez ici, placé dans l'App",
+        "examples": "Idéal pour un fichier de configuration, comme config.toml ou nginx.conf.",
+        "tooltip": "Écrivez ici le contenu du fichier et {brand} le garde dans les Files de cette App, puis le place dans l'App. Modifiez-le quand vous voulez - l'App le prend au prochain deploy. Idéal pour les fichiers de configuration.",
+        "sourceLabel": "Chemin dans Files",
+        "sourceTooltip": "Où {brand} garde le fichier dans les Files de cette App, par exemple config.toml ou conf/nginx.conf. Relatif, jamais avec une barre au début. {brand} le crée pour vous s'il n'existe pas encore."
+      },
+      "host": {
+        "label": "Bind",
+        "summary": "Un dossier qui existe déjà sur le serveur",
+        "examples": "Seulement quand les données sont déjà sur cette machine, ou que quelque chose hors de {brand} les utilise aussi.",
+        "tooltip": "Partage un dossier du système de fichiers du serveur, hors de {brand} et visible par tout le reste de cette machine. Seulement pour des données déjà présentes. L'enregistrer exige l'autorisation « Bind server folders ».",
+        "sourceLabel": "Chemin sur le serveur",
+        "sourceTooltip": "Un chemin absolu sur le serveur qui exécute cette App, par exemple /srv/media. Il n'est pas géré par {brand} et il est partagé avec tout le reste de la machine."
+      }
+    },
+    "problem": {
+      "hostPathMissing": "Ajoutez le chemin du dossier sur le serveur",
+      "hostPathRelative": "Le chemin sur le serveur doit commencer par une barre, comme /srv/media",
+      "hostPathChars": "Le chemin sur le serveur ne peut pas contenir d'espaces ni « : »",
+      "dotDot": "Le chemin ne peut pas contenir « .. »",
+      "filePathMissing": "Ajoutez le chemin du fichier dans les Files de cette App",
+      "filePathAbsolute": "Utilisez un chemin relatif aux Files de cette App, comme config.toml",
+      "pathChars": "Le chemin ne peut pas contenir d'espaces ni « : »",
+      "nameChars": "Utilisez des minuscules, des chiffres, - ou _ , en commençant par une lettre ou un chiffre",
+      "nameLength": "Gardez le nom sous {max} caractères",
+      "nameMissing": "Donnez un nom à ce stockage, comme uploads",
+      "mountPathMissing": "Ajoutez un chemin dans l'App, comme /data",
+      "mountPathRelative": "Le chemin dans l'App doit commencer par une barre, comme /data",
+      "mountPathChars": "Le chemin dans l'App ne peut pas contenir d'espaces ni « : »",
+      "reserved": "{path} appartient au système et ne peut pas être remplacé",
+      "samePath": "Deux montages partagent le chemin {path}",
+      "sameName": "Deux volumes partagent le nom {name}"
+    },
+    "readout": {
+      "readOnly": "L'App peut le lire mais pas le modifier.",
+      "hostEmpty": "Partage un dossier qui existe déjà sur le serveur.",
+      "follows": "Ce qui y est monté plus tard apparaît aussi.",
+      "followsBoth": "Ce qui y est monté plus tard apparaît des deux côtés.",
+      "stillWritable": "Ce qui arrive par là reste modifiable.",
+      "host": "Partage {from} du serveur sur {at} dans l'App.",
+      "fileEmpty": "Garde un fichier que vous écrivez ici dans les Files de cette App.",
+      "file": "Garde {from} dans les Files de cette App et le place sur {at} dans l'App.",
+      "namedEmpty": "{brand} crée le disque dès que vous lui donnez un nom ou un chemin.",
+      "named": "Garde {at} sur un disque géré par {brand} ({volume}). Il survit à chaque deploy."
     }
   },
   "basicAuth": {

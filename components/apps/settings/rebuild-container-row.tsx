@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Hammer } from "lucide-react";
@@ -10,16 +11,13 @@ import { gqlAction } from "@/lib/graphql-client";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import type { DeploySource } from "@/lib/types/app";
 
-const REBUILD_TIP: Record<DeploySource, string> = {
-  github:
-    "A full deployment from the current source, for an app that looks stuck. Cached layers are reused.",
-  git: "A full deployment from the current source, for an app that looks stuck. Cached layers are reused.",
-  upload:
-    "A full deployment from the current source, for an app that looks stuck. Cached layers are reused.",
-  "docker-image":
-    "Pulls the image again and replaces the app even when nothing changed, for one that looks stuck.",
-  compose:
-    "Pulls every service's image again and replaces all of it, for a stack that looks stuck.",
+// A key under appSettings.rebuild.tip.
+const REBUILD_TIP: Record<DeploySource, "code" | "image" | "compose"> = {
+  github: "code",
+  git: "code",
+  upload: "code",
+  "docker-image": "image",
+  compose: "compose",
 };
 
 export function RebuildContainerRow({
@@ -31,6 +29,7 @@ export function RebuildContainerRow({
   slug: string;
   source: DeploySource;
 }) {
+  const t = useTranslations("appSettings.rebuild");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const can = useAppCan("deploy_apps");
@@ -48,7 +47,7 @@ export function RebuildContainerRow({
         toast.error(res.error);
         return;
       }
-      toast.success("Rebuild started");
+      toast.success(t("started"));
       router.push(
         res.data
           ? `/apps/${slug}/deployments/${res.data}`
@@ -60,10 +59,10 @@ export function RebuildContainerRow({
   return (
     <FeatureRow
       icon={Hammer}
-      title="Rebuild from scratch"
-      info={REBUILD_TIP[source]}
+      title={t("title")}
+      info={t(`tip.${REBUILD_TIP[source]}`)}
       docs="deploy.trace"
-      description="Volumes, domains and data are untouched, and the current release keeps serving until the new build is ready."
+      description={t("description")}
       control={
         <CapabilityTip cap="deploy_apps">
           <Button
@@ -73,7 +72,7 @@ export function RebuildContainerRow({
             disabled={pending || !can}
           >
             <Hammer className={pending ? "size-4 animate-pulse" : "size-4"} />
-            {pending ? "Starting rebuild" : "Rebuild from scratch"}
+            {pending ? t("starting") : t("title")}
           </Button>
         </CapabilityTip>
       }

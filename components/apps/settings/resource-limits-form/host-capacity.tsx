@@ -5,11 +5,13 @@ import {
   useSettingsLoading,
 } from "@/components/apps/settings/settings-loading";
 import { Server, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
   type ResourceLimitsForm as FormState,
   type ResourceSize,
+  type ResourcePresetKey,
   RESOURCE_PRESETS,
   activeResourcePreset,
   sizeFitsHost,
@@ -73,18 +75,19 @@ export function SizeTiles({
   hostCap: HostInfo | null;
   onSelect: (size: ResourceSize | null) => void;
 }) {
+  const t = useTranslations("appSettings.resources");
   const loading = useSettingsLoading();
   const uncapped = !loading && form.memoryMb === "" && form.cpuCores === "";
   const activePreset = loading ? null : activeResourcePreset(form);
   return (
     <div
       role="radiogroup"
-      aria-label="Size"
+      aria-label={t("size")}
       className="grid grid-cols-3 gap-2 sm:grid-cols-6"
     >
       <SizeTile
-        label="No limit"
-        sub={["Uncapped"]}
+        label={t("noLimit")}
+        sub={[t("uncapped")]}
         selected={uncapped}
         onSelect={() => onSelect(null)}
       />
@@ -92,10 +95,10 @@ export function SizeTiles({
         const fits = sizeFitsHost(p, hostCap);
         const tile = (
           <SizeTile
-            key={p.label}
-            label={p.label}
+            key={p.key}
+            label={t(`presets.${p.key}`)}
             sub={[fmtMemMb(p.memoryMb), fmtCpu(p.cpuCores)]}
-            selected={activePreset?.label === p.label}
+            selected={activePreset?.key === p.key}
             disabled={!fits}
             onSelect={() => onSelect(p)}
           />
@@ -103,8 +106,12 @@ export function SizeTiles({
         if (fits) return tile;
         return (
           <SimpleTooltip
-            key={p.label}
-            content={`${hostCap!.name} has ${fmtMemMb(hostCap!.memoryMb)} and ${fmtCpu(hostCap!.cpuCores)}`}
+            key={p.key}
+            content={t("hostHas", {
+              host: hostCap!.name,
+              memory: fmtMemMb(hostCap!.memoryMb),
+              cpu: fmtCpu(hostCap!.cpuCores),
+            })}
           >
             <span className="block">{tile}</span>
           </SimpleTooltip>
@@ -121,10 +128,11 @@ export function HostSummaryCell({
   onApplySuggestion,
 }: {
   hostCap: HostInfo | null;
-  suggestion: (ResourceSize & { label: string }) | null;
+  suggestion: (ResourceSize & { key: ResourcePresetKey }) | null;
   peak: ResourceSize | null;
   onApplySuggestion: (size: ResourceSize) => void;
 }) {
+  const t = useTranslations("appSettings.resources");
   return (
     <div
       className={cn(
@@ -151,29 +159,30 @@ export function HostSummaryCell({
             <p className="flex items-center gap-2 text-sm">
               <Sparkles className="size-4 shrink-0" />
               <span>
-                Suggested:{" "}
-                <span className="font-medium">
-                  {suggestion.label} · {fmtMemMb(suggestion.memoryMb)},{" "}
-                  {fmtCpu(suggestion.cpuCores)}
-                </span>
+                {t.rich("suggested", {
+                  size: t(`presets.${suggestion.key}`),
+                  memory: fmtMemMb(suggestion.memoryMb),
+                  cpu: fmtCpu(suggestion.cpuCores),
+                  value: (chunks) => (
+                    <span className="font-medium">{chunks}</span>
+                  ),
+                })}
               </span>
             </p>
-            <p className="text-xs text-muted-foreground">
-              1.5x the peak of the last 15 minutes.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("peakHeadroom")}</p>
           </div>
           <Button
             type="button"
             size="sm"
             onClick={() => onApplySuggestion(suggestion)}
           >
-            Apply
+            {t("apply")}
           </Button>
         </div>
       ) : (
         peak && (
           <p className="mt-auto text-xs text-muted-foreground">
-            Fits the peak of the last 15 minutes.
+            {t("fitsPeak")}
           </p>
         )
       )}

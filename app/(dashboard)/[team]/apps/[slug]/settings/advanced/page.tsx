@@ -2,6 +2,7 @@ import { TraefikLabelsForm } from "@/components/apps/settings/traefik-labels-for
 import { getAppTraefikLabels } from "@/lib/data/apps/traefik-labels";
 import { canConfigureTraefik } from "@/lib/membership";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Hammer, SlidersHorizontal, Sparkles } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { deployHookUrlMasked } from "@/lib/data/deploy-hook";
@@ -36,7 +37,10 @@ import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { providerFor } from "@/lib/git/providers/registry";
 import { appBuildsItsOwnImage, usesComposeStack } from "@/lib/utils";
 
-export const metadata = { title: "Advanced" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("advanced") };
+}
 
 export default async function AppAdvancedSettingsPage(
   props: PageProps<"/[team]/apps/[slug]/settings/advanced">,
@@ -73,20 +77,22 @@ export default async function AppAdvancedSettingsPage(
   const hookUrl = providerTriggers
     ? null
     : await deployHookUrlMasked(project.id);
+  const t = await getTranslations("appSettings");
+  const tn = await getTranslations("shell.nav.label");
 
   return (
     <section className="space-y-4">
       <SettingsSection
         icon={SlidersHorizontal}
-        title="Advanced"
+        title={tn("advanced")}
         docs="build.advanced"
-        info="Turn on the advanced features, rebuild the container from scratch, hand the app to another team, or permanently delete it."
+        info={t("sections.advancedInfo")}
       />
 
       <RowsCard
         icon={Sparkles}
-        title="Features"
-        info="Powerful extras, off the everyday path until you need them."
+        title={t("sections.features")}
+        info={t("sections.featuresInfo")}
         docs="build.advanced"
       >
         <CapabilityFieldset cap="configure_apps">
@@ -178,8 +184,8 @@ export default async function AppAdvancedSettingsPage(
 
       <RowsCard
         icon={Hammer}
-        title="Build & triggers"
-        info="How builds reuse their cache, where they run, and what can start one from outside Deplo."
+        title={t("sections.buildTriggers")}
+        info={t("sections.buildTriggersInfo")}
         docs="build.cache"
       >
         <CapabilityFieldset cap="configure_apps">
@@ -196,7 +202,7 @@ export default async function AppAdvancedSettingsPage(
               serverId={project.serverId}
               serverName={
                 buildServerChoices.find((c) => c.id === project.serverId)
-                  ?.name ?? "its own server"
+                  ?.name ?? t("buildServer.itsOwnServer")
               }
               serverArch={
                 buildServerChoices.find((c) => c.id === project.serverId)

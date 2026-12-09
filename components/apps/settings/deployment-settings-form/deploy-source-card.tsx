@@ -1,6 +1,7 @@
 "use client";
 
 import { Code, FileText, Rocket } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -50,6 +51,10 @@ export function DeploySourceCard({
   connectionAccess,
   canManageGit,
 }: DeploymentSettingsProps & { settings: DeploymentSettings }) {
+  const t = useTranslations("appSettings.source");
+  const tn = useTranslations("newApp");
+  const tp = useTranslations("app.pages.pullRequests");
+  const tr = useTranslations("app.redeploy");
   const {
     source,
     setSource,
@@ -75,11 +80,8 @@ export function DeploySourceCard({
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
           <Code className="size-4 text-muted-foreground" />
-          Source
-          <InfoTip
-            content="Where Deplo gets the code or the image this app runs."
-            docs="build.settings"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="build.settings" />
           <ChangedDot show={deploySourceCardDirty} />
         </CardTitle>
       </CardHeader>
@@ -94,7 +96,7 @@ export function DeploySourceCard({
               return (
                 <UnderlineTabsTrigger key={tab.id} value={tab.id}>
                   <Icon className="size-4" />
-                  {tab.label}
+                  {tn(`sources.${tab.key}.label`)}
                 </UnderlineTabsTrigger>
               );
             })}
@@ -144,33 +146,27 @@ export function DeploySourceCard({
             repoAccess &&
             repoAccess.missing.length > 0 && (
               <GitAccessNotice
-                heading="Deplo is missing access on GitHub"
+                heading={tp("missingAccess")}
                 items={repoAccess.missing}
                 fix={
                   canManageGit
                     ? {
                         href: repoAccess.settingsUrl,
-                        label: "Update on GitHub",
+                        label: tp("updateOnGithub"),
                       }
                     : null
                 }
               />
             )}
           {(usesGithubApp || usesGitUrl) && !sourceDirty && cloneRefusal && (
-            <GitAccessNotice
-              heading="This repository will not clone"
-              note={cloneRefusal}
-            />
+            <GitAccessNotice heading={t("willNotClone")} note={cloneRefusal} />
           )}
 
           {usesGitUrl && webhook?.applicable && !webhook.installed && (
             <div className="rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/5 p-3">
-              <p className="text-xs font-medium">
-                Deplo could not add the push webhook
-              </p>
+              <p className="text-xs font-medium">{t("webhookFailed")}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {webhook.error ||
-                  "Add it in your repository's webhook settings so a push deploys."}
+                {webhook.error || t("webhookHint")}
               </p>
               {connectionAccess.length > 0 && (
                 <ul className="mt-2 space-y-1">
@@ -193,7 +189,7 @@ export function DeploySourceCard({
                   <CopyButton
                     value={webhook.url}
                     className="shrink-0"
-                    label="Copy webhook URL"
+                    label={t("copyWebhook")}
                   />
                 </div>
               )}
@@ -203,16 +199,12 @@ export function DeploySourceCard({
           {source === "docker-image" && (
             <div className="space-y-2">
               <FieldLabel
-                info={
-                  <>
-                    Start typing to search registries; add{" "}
-                    <code className="font-mono">:</code> to pick a tag. A green
-                    check confirms the image exists.
-                  </>
-                }
+                info={t.rich("imageInfo", {
+                  code: (chunks) => <code className="font-mono">{chunks}</code>,
+                })}
                 docs="deploy.dockerImage"
               >
-                Docker image
+                {tn("sourceFields.imageLabel")}
               </FieldLabel>
               <ImageInput value={dockerImage} onChange={setDockerImage} />
             </div>
@@ -227,7 +219,7 @@ export function DeploySourceCard({
               <div className="flex items-center justify-between gap-2">
                 <FieldLabel
                   className="flex items-center gap-1.5"
-                  info="The Compose file defining this stack's services. Deplo builds or pulls each service's image and deploys them together."
+                  info={t("composeInfo")}
                   docs="compose.overview"
                 >
                   <FileText className="size-3.5" />
@@ -263,7 +255,7 @@ export function DeploySourceCard({
               disabled={pending || !initialUpload}
             >
               <Rocket className="size-4" />
-              Deploy
+              {tr("deploy")}
             </Button>
           )}
         </CardFooter>

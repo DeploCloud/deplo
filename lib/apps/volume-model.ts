@@ -1,3 +1,6 @@
+import type { createTranslator } from "next-intl";
+
+import type { Messages } from "../i18n/catalog";
 import { hostVolumeName } from "../utils";
 import {
   MOUNT_PROPAGATIONS,
@@ -8,6 +11,11 @@ import {
 export type VolumeKind = NonNullable<VolumeMount["type"]>;
 
 export const VOLUME_KIND_ORDER: VolumeKind[] = ["named", "app", "host"];
+
+// app.volumes, from useTranslations or getTranslations.
+export type VolumeWords = ReturnType<
+  typeof createTranslator<Messages, "app.volumes">
+>;
 
 export interface VolumeKindMeta {
   kind: VolumeKind;
@@ -23,54 +31,43 @@ export interface VolumeKindMeta {
   targetLabel: string | null;
 }
 
-export const VOLUME_KINDS: Record<VolumeKind, VolumeKindMeta> = {
+// What each kind is, without its copy: that lives in app.volumes.kinds.
+export const VOLUME_KINDS = {
   named: {
     kind: "named",
-    label: "Volume",
-    summary: "Disk space Deplo creates and keeps for this app",
-    examples: "Good for uploads, a database's files, or a cache.",
-    tooltip:
-      "Empty disk space Deplo creates and looks after. Your app writes into it and everything is still there after the next deploy. Best for uploads, database files or a cache.",
-    sourceLabel: "Name",
     sourcePlaceholder: "uploads",
-    sourceTooltip:
-      "A short name for this disk, so you can recognise it later. Deplo derives one from the path if you leave it empty.",
     needsPermission: false,
     chip: "secondary",
-    targetLabel: "Stored on the server as",
   },
   app: {
     kind: "app",
-    label: "File",
-    summary: "A file you write here, put inside the app",
-    examples: "Good for a config file, like config.toml or nginx.conf.",
-    tooltip:
-      "Write the file's contents here and Deplo keeps it in this app's Files, then puts it inside the app. Edit it any time - the app picks it up on the next deploy. Best for config files.",
-    sourceLabel: "Path in Files",
     sourcePlaceholder: "config.toml",
-    sourceTooltip:
-      "Where Deplo keeps the file under this app's Files, for example config.toml or conf/nginx.conf. Relative, never starting with a slash. Deplo creates it for you when it isn't there yet.",
     needsPermission: false,
     chip: "outline",
-    targetLabel: null,
   },
   host: {
     kind: "host",
-    label: "Bind",
-    summary: "A folder that already exists on the server",
-    examples:
-      "Only when the data is already on that machine, or something outside Deplo uses it too.",
-    tooltip:
-      'Shares a folder from the server\'s own filesystem, outside Deplo and visible to everything else on that machine. Only for data that is already there. Saving one needs the "Bind server folders" permission.',
-    sourceLabel: "Path on the server",
     sourcePlaceholder: "/srv/media",
-    sourceTooltip:
-      "An absolute path on the server that runs this app, for example /srv/media. It is not managed by Deplo and is shared with everything else on the machine.",
     needsPermission: true,
     chip: "warning",
-    targetLabel: null,
   },
-};
+} as const;
+
+export function volumeKinds(
+  t: VolumeWords,
+): Record<VolumeKind, VolumeKindMeta> {
+  const meta = (kind: VolumeKind): VolumeKindMeta => ({
+    label: t(`kinds.${kind}.label`),
+    summary: t(`kinds.${kind}.summary`),
+    examples: t(`kinds.${kind}.examples`),
+    tooltip: t(`kinds.${kind}.tooltip`),
+    sourceLabel: t(`kinds.${kind}.sourceLabel`),
+    sourceTooltip: t(`kinds.${kind}.sourceTooltip`),
+    ...VOLUME_KINDS[kind],
+    targetLabel: kind === "named" ? t("kinds.named.targetLabel") : null,
+  });
+  return { named: meta("named"), app: meta("app"), host: meta("host") };
+}
 
 export function switchKind(v: VolumeMount, kind: VolumeKind): VolumeMount {
   if (kind === kindOf(v)) return v;
@@ -92,8 +89,11 @@ export function kindOf(v: Pick<VolumeMount, "type">): VolumeKind {
   return v.type ?? "named";
 }
 
-export function metaOf(v: Pick<VolumeMount, "type">): VolumeKindMeta {
-  return VOLUME_KINDS[kindOf(v)];
+export function metaOf(
+  v: Pick<VolumeMount, "type">,
+  t: VolumeWords,
+): VolumeKindMeta {
+  return volumeKinds(t)[kindOf(v)];
 }
 
 export const RESERVED_MOUNT_PREFIXES = [
@@ -197,99 +197,58 @@ export interface VolumeProblem {
 
 export function volumeProblem(
   v: VolumeMount,
+  t: VolumeWords,
   workdir?: string | null,
 ): VolumeProblem | null {
   const kind = kindOf(v);
+  const source = (message: string): VolumeProblem => ({
+    field: "source",
+    message,
+  });
+  const mount = (message: string): VolumeProblem => ({
+    field: "mountPath",
+    message,
+  });
 
   if (kind === "host") {
     const hostPath = (v.hostPath ?? "").trim().replace(/\/+$/, "");
-    if (!hostPath)
-      return {
-        field: "source",
-        message: "Add the folder's path on the server",
-      };
+    if (!hostPath) return source(t("problem.hostPathMissing"));
     if (!hostPath.startsWith("/") || hostPath.length < 2)
-      return {
-        field: "source",
-        message:
-          "The path on the server must start with a slash, like /srv/media",
-      };
-    if (/[\s:]/.test(hostPath))
-      return {
-        field: "source",
-        message: 'The path on the server cannot contain spaces or ":"',
-      };
-    if (hostPath.split("/").includes(".."))
-      return { field: "source", message: 'The path cannot contain ".."' };
+      return source(t("problem.hostPathRelative"));
+    if (/[\s:]/.test(hostPath)) return source(t("problem.hostPathChars"));
+    if (hostPath.split("/").includes("..")) return source(t("problem.dotDot"));
   } else if (kind === "app") {
     const p = normalizeFilesPath(v.projectPath);
-    if (!p)
-      return {
-        field: "source",
-        message: "Add the file's path in this app's Files",
-      };
-    if (p.startsWith("/"))
-      return {
-        field: "source",
-        message: "Use a path relative to this app's Files, like config.toml",
-      };
-    if (/[\s:]/.test(p))
-      return {
-        field: "source",
-        message: 'The path cannot contain spaces or ":"',
-      };
-    if (p.split("/").includes(".."))
-      return { field: "source", message: 'The path cannot contain ".."' };
+    if (!p) return source(t("problem.filePathMissing"));
+    if (p.startsWith("/")) return source(t("problem.filePathAbsolute"));
+    if (/[\s:]/.test(p)) return source(t("problem.pathChars"));
+    if (p.split("/").includes("..")) return source(t("problem.dotDot"));
   } else {
     const name = (v.name ?? "").trim().toLowerCase();
     if (name && !VOLUME_NAME_RE.test(name))
-      return {
-        field: "source",
-        message:
-          "Use lowercase letters, digits, - or _ , starting with a letter or digit",
-      };
+      return source(t("problem.nameChars"));
     if (name.length > VOLUME_NAME_MAX)
-      return {
-        field: "source",
-        message: `Keep the name under ${VOLUME_NAME_MAX + 1} characters`,
-      };
+      return source(t("problem.nameLength", { max: VOLUME_NAME_MAX + 1 }));
   }
 
   const mountPath = effectiveMountPath(v, workdir);
   if (!mountPath) {
-    if (kind === "named" && workdir)
-      return {
-        field: "source",
-        message: "Give this storage a name, like uploads",
-      };
-    return {
-      field: "mountPath",
-      message: "Add a path inside the app, like /data",
-    };
+    if (kind === "named" && workdir) return source(t("problem.nameMissing"));
+    return mount(t("problem.mountPathMissing"));
   }
   if (!mountPath.startsWith("/") || mountPath.length < 2)
-    return {
-      field: "mountPath",
-      message: "The path inside the app must start with a slash, like /data",
-    };
-  if (/[\s:]/.test(mountPath))
-    return {
-      field: "mountPath",
-      message: 'The path inside the app cannot contain spaces or ":"',
-    };
-  if (mountPath.split("/").includes(".."))
-    return { field: "mountPath", message: 'The path cannot contain ".."' };
+    return mount(t("problem.mountPathRelative"));
+  if (/[\s:]/.test(mountPath)) return mount(t("problem.mountPathChars"));
+  if (mountPath.split("/").includes("..")) return mount(t("problem.dotDot"));
   if (reservedMountPath(mountPath, kind))
-    return {
-      field: "mountPath",
-      message: `${mountPath} belongs to the system and cannot be replaced`,
-    };
+    return mount(t("problem.reserved", { path: mountPath }));
 
   return null;
 }
 
 export function volumeSetProblem(
   volumes: VolumeMount[],
+  t: VolumeWords,
   workdir?: string | null,
 ): string | null {
   const paths = new Set<string>();
@@ -298,7 +257,7 @@ export function volumeSetProblem(
     const path = effectiveMountPath(v, workdir);
     if (path) {
       const key = JSON.stringify([(v.service ?? "").trim(), path]);
-      if (paths.has(key)) return `Two mounts share the path ${path}`;
+      if (paths.has(key)) return t("problem.samePath", { path });
       paths.add(key);
     }
     if (kindOf(v) === "named") {
@@ -306,7 +265,7 @@ export function volumeSetProblem(
         (v.name ?? "").trim() || deriveVolumeName(path)
       ).toLowerCase();
       if (name) {
-        if (names.has(name)) return `Two volumes share the name ${name}`;
+        if (names.has(name)) return t("problem.sameName", { name });
         names.add(name);
       }
     }
@@ -328,33 +287,31 @@ export function namedVolumeTarget(
 export function volumeReadout(
   v: VolumeMount,
   slug: string,
+  t: VolumeWords,
   workdir?: string | null,
 ): string {
   const kind = kindOf(v);
   const at = effectiveMountPath(v, workdir);
-  const ro = v.readOnly ? " The app can read it but not change it." : "";
+  const ro = v.readOnly ? ` ${t("readout.readOnly")}` : "";
   if (kind === "host") {
     const from = (v.hostPath ?? "").trim();
-    if (!from || !at)
-      return "Shares a folder that already exists on the server.";
+    if (!from || !at) return t("readout.hostEmpty");
     const follows =
       v.propagation === "rslave"
-        ? " Anything mounted inside it later shows up too."
+        ? ` ${t("readout.follows")}`
         : v.propagation === "rshared"
-          ? " Anything mounted inside it later shows up on both sides."
+          ? ` ${t("readout.followsBoth")}`
           : "";
     const stillWritable =
-      v.propagation && v.readOnly
-        ? " What arrives that way stays writable."
-        : "";
-    return `Shares the server's ${from} at ${at} inside the app.${ro}${follows}${stillWritable}`;
+      v.propagation && v.readOnly ? ` ${t("readout.stillWritable")}` : "";
+    return `${t("readout.host", { from, at })}${ro}${follows}${stillWritable}`;
   }
   if (kind === "app") {
     const from = normalizeFilesPath(v.projectPath);
-    if (!from || !at) return "Keeps a file you write here in this app's Files.";
-    return `Keeps ${from} in this app's Files and puts it at ${at} inside the app.${ro}`;
+    if (!from || !at) return t("readout.fileEmpty");
+    return `${t("readout.file", { from, at })}${ro}`;
   }
-  if (!at) return "Deplo creates the disk once you give it a name or a path.";
+  if (!at) return t("readout.namedEmpty");
   const name = ((v.name ?? "").trim() || deriveVolumeName(at)).toLowerCase();
-  return `Keeps ${at} on a disk Deplo manages (${hostVolumeName(slug, name)}). It survives every deploy.${ro}`;
+  return `${t("readout.named", { at, volume: hostVolumeName(slug, name) })}${ro}`;
 }

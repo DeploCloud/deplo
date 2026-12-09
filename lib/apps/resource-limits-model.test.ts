@@ -101,13 +101,13 @@ test("dirty key is stable: a form built from saved limits matches its snapshot",
 });
 
 test("preset detection matches Memory + CPU exactly", () => {
-  const small = RESOURCE_PRESETS.find((p) => p.label === "Small")!;
+  const small = RESOURCE_PRESETS.find((p) => p.key === "small")!;
   const form = {
     ...EMPTY_RESOURCE_FORM,
     memoryMb: String(small.memoryMb),
     cpuCores: String(small.cpuCores),
   };
-  assert.equal(activeResourcePreset(form)?.label, "Small");
+  assert.equal(activeResourcePreset(form)?.key, "small");
   assert.equal(activeResourcePreset({ ...form, memoryMb: "1000" }), undefined);
 });
 
@@ -133,22 +133,22 @@ test("the peak of a window is its highest memory and CPU, in form units", () => 
 
 test("the suggestion is the smallest preset with 1.5x headroom that fits", () => {
   assert.equal(
-    suggestedSize({ memoryMb: 480, cpuCores: 0.4 }, null)?.label,
-    "Small",
+    suggestedSize({ memoryMb: 480, cpuCores: 0.4 }, null)?.key,
+    "small",
   );
   assert.equal(
-    suggestedSize({ memoryMb: 480, cpuCores: 1.5 }, null)?.label,
-    "Large",
+    suggestedSize({ memoryMb: 480, cpuCores: 1.5 }, null)?.key,
+    "large",
   );
   assert.deepEqual(
     suggestedSize(
       { memoryMb: 480, cpuCores: 1.5 },
       { memoryMb: 3072, cpuCores: 4 },
     ),
-    { label: "Custom", memoryMb: 1024, cpuCores: 3 },
+    { key: "custom", memoryMb: 1024, cpuCores: 3 },
   );
   assert.deepEqual(suggestedSize({ memoryMb: 3000, cpuCores: 2.1 }, null), {
-    label: "Custom",
+    key: "custom",
     memoryMb: 6144,
     cpuCores: 4.25,
   });

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Cpu } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { getAppMetricsHistory } from "@/lib/data/container-metrics";
@@ -10,7 +11,10 @@ import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { ResourceLimitsForm } from "@/components/apps/settings/resource-limits-form/resource-limits-form";
 import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 
-export const metadata = { title: "Resources" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("resources") };
+}
 
 export default async function AppResourcesSettingsPage(
   props: PageProps<"/[team]/apps/[slug]/settings/resources">,
@@ -26,14 +30,16 @@ export default async function AppResourcesSettingsPage(
   ]);
   const server = servers.find((s) => s.id === project.serverId);
   const usage = canViewMetrics ? await getAppMetricsHistory(project.id) : null;
+  const t = await getTranslations("shell.nav.label");
+  const ts = await getTranslations("appSettings.sections");
 
   return (
     <section className="space-y-4">
       <SettingsSection
         icon={Cpu}
-        title="Resources"
+        title={t("resources")}
         docs="resources.overview"
-        info="Cap how much RAM, CPU, disk and processes this app may use. Applied on the next deploy."
+        info={ts("resourcesInfo")}
       />
       <CapabilityFieldset cap="configure_apps">
         <ResourceLimitsForm

@@ -27,6 +27,7 @@ export const RAW: Record<Locale, Tree> = { en, it, es, de, fr, "pt-BR": ptBR };
 // ponytail: one list for the whole panel, a per-route pick if the payload grows.
 export const CLIENT_AREAS = [
   "app",
+  "appSettings",
   "auth",
   "common",
   "deployments",

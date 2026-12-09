@@ -82,7 +82,7 @@ export function VolumeFields({
           {volumes.map((v) => {
             const problem =
               revealProblems || touched.has(v.id)
-                ? volumeProblem(v, containerWorkdir)
+                ? volumeProblem(v, t, containerWorkdir)
                 : null;
             return (
               <MountRow

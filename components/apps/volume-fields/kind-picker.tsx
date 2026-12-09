@@ -12,8 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  VOLUME_KINDS,
   VOLUME_KIND_ORDER,
+  volumeKinds,
   type VolumeKind,
 } from "@/lib/apps/volume-model";
 import { cn } from "@/lib/utils";
@@ -37,7 +37,7 @@ export function KindCard({
 }) {
   const t = useTranslations("app.volumes");
   const tc = useTranslations("common");
-  const meta = VOLUME_KINDS[kind];
+  const meta = volumeKinds(t)[kind];
   const Icon = KIND_ICON[kind];
   return (
     <button
@@ -105,7 +105,7 @@ export function EmptyPicker({
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {(["named", "app"] as VolumeKind[]).map((kind) => {
-          const meta = VOLUME_KINDS[kind];
+          const meta = volumeKinds(t)[kind];
           const Icon = KIND_ICON[kind];
           return (
             <button
@@ -139,9 +139,9 @@ export function EmptyPicker({
         className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-left transition-colors hover:bg-surface"
       >
         <FolderSymlink className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="text-xs font-medium">{VOLUME_KINDS.host.label}</span>
+        <span className="text-xs font-medium">{t("kinds.host.label")}</span>
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-          {VOLUME_KINDS.host.summary}
+          {t("kinds.host.summary")}
         </span>
         <Badge variant="muted" className="shrink-0">
           {canMountHostVolumes ? tc("advanced") : t("needsPermission")}
@@ -169,7 +169,7 @@ export function AddMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-80">
         {VOLUME_KIND_ORDER.map((kind) => {
-          const meta = VOLUME_KINDS[kind];
+          const meta = volumeKinds(t)[kind];
           const Icon = KIND_ICON[kind];
           return (
             <DropdownMenuItem

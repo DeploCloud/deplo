@@ -1,4 +1,5 @@
 import app from "./app.json";
+import appSettings from "./app-settings.json";
 import auth from "./auth.json";
 import common from "./common.json";
 import deployments from "./deployments.json";
@@ -13,6 +14,7 @@ import teams from "./teams.json";
 
 const messages = {
   app,
+  appSettings,
   auth,
   common,
   deployments,

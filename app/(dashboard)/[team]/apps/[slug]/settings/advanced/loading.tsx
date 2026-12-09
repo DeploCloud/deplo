@@ -1,6 +1,7 @@
 "use client";
 
 import { Hammer, SlidersHorizontal, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   RowsCard,
   SettingsSection,
@@ -25,18 +26,20 @@ import { useAppNav } from "@/components/apps/app-nav-store";
 // The frame already knows the app's flags; the rest is drawn for an app built from a repository.
 export default function Loading() {
   const nav = useAppNav();
+  const t = useTranslations("appSettings");
+  const tn = useTranslations("shell.nav.label");
   return (
     <SettingsLoading className="space-y-4">
       <SettingsSection
         icon={SlidersHorizontal}
-        title="Advanced"
+        title={tn("advanced")}
         docs="build.advanced"
-        info="Turn on the advanced features, rebuild the container from scratch, hand the app to another team, or permanently delete it."
+        info={t("sections.advancedInfo")}
       />
       <RowsCard
         icon={Sparkles}
-        title="Features"
-        info="Powerful extras, off the everyday path until you need them."
+        title={t("sections.features")}
+        info={t("sections.featuresInfo")}
         docs="build.advanced"
       >
         <CapabilityFieldset cap="configure_apps">
@@ -70,8 +73,8 @@ export default function Loading() {
       </RowsCard>
       <RowsCard
         icon={Hammer}
-        title="Build & triggers"
-        info="How builds reuse their cache, where they run, and what can start one from outside Deplo."
+        title={t("sections.buildTriggers")}
+        info={t("sections.buildTriggersInfo")}
         docs="build.cache"
       >
         <CapabilityFieldset cap="configure_apps">
@@ -79,7 +82,7 @@ export default function Loading() {
           <BuildServerPanel
             appId=""
             serverId=""
-            serverName="its own server"
+            serverName={t("buildServer.itsOwnServer")}
             serverArch=""
             buildServerId={null}
             buildFallback={false}

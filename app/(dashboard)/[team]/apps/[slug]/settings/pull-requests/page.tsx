@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 import { GitPullRequest } from "lucide-react";
 
@@ -12,7 +13,10 @@ import { PreviewSettingsForm } from "@/components/apps/settings/preview-settings
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-export const metadata = { title: "Pull requests" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("pullRequests") };
+}
 
 export default async function AppPullRequestsSettingsPage(
   props: PageProps<"/[team]/apps/[slug]/settings/pull-requests">,
@@ -27,38 +31,35 @@ export default async function AppPullRequestsSettingsPage(
     isGithubApp && canManage ? listAppPreviews(project.id) : null,
     listServerChoices(),
   ]);
+  const t = await getTranslations("appSettings");
+  const tn = await getTranslations("shell.nav.label");
+  const tr = await getTranslations("newApp.repoLink");
 
   return (
     <section className="space-y-4">
       <SettingsSection
         icon={GitPullRequest}
-        title="Pull requests"
+        title={tn("pullRequests")}
         docs="previews.overview"
-        info="Give every open pull request its own deploy, on its own URL, torn down when the pull request closes."
+        info={t("sections.pullRequestsInfo")}
       />
 
       {!isGithubApp ? (
         <Card className="opacity-60">
           <CardContent className="space-y-3 pt-6">
             <p className="text-sm font-medium">
-              Pull request previews need a GitHub repository
+              {t("pullRequests.needsGithub")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              This app deploys from{" "}
-              {project.source === "docker-image"
-                ? "a container image"
-                : project.source === "upload"
-                  ? "an uploaded archive"
-                  : project.source === "compose"
-                    ? "a compose file"
-                    : "a plain Git URL"}
-              , so Deplo never receives its pull requests. Connect it to a
-              GitHub repository and these settings turn on.
+              {t("pullRequests.deploysFrom", {
+                source:
+                  project.source === "docker-image" ? "image" : project.source,
+              })}
             </p>
             <div>
               <Button asChild variant="outline" size="sm">
                 <Link href={`/apps/${slug}/settings/deployments`}>
-                  Deploy source settings
+                  {tr("settings")}
                 </Link>
               </Button>
             </div>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Cpu, Gauge, HardDrive, Layers, MemoryStick } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Accordion,
   AccordionContent,
@@ -77,6 +78,8 @@ export function AdvancedLimits({
   set: (k: keyof FormState) => (v: string) => void;
   canProtectFromOom: boolean;
 }) {
+  const t = useTranslations("appSettings.resources.advanced");
+  const ta = useTranslations("appSettings");
   const hasAdvanced = ADVANCED_KEYS.some((k) => form[k] !== "");
   const oomNegative = Number(form.oomScoreAdj) < 0;
 
@@ -89,39 +92,39 @@ export function AdvancedLimits({
     >
       <AccordionItem value="advanced" className="border-none">
         <AccordionTrigger className="text-sm hover:no-underline">
-          Advanced limits
+          {t("title")}
         </AccordionTrigger>
         <AccordionContent className="pt-1">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <LimitGroup icon={MemoryStick} title="Memory">
+            <LimitGroup icon={MemoryStick} title={t("memory")}>
               <AdvancedRow
                 id="limit-mem-reservation"
-                label="Memory reservation"
-                info="Soft RAM floor the scheduler tries to keep available for this app under contention. Must be ≤ the memory limit."
+                label={t("memoryReservation")}
+                info={t("memoryReservationInfo")}
                 unit="MB"
                 min={6}
-                placeholder="e.g. 256"
+                placeholder={ta("example", { value: "256" })}
                 value={form.memoryReservationMb}
                 onChange={set("memoryReservationMb")}
               />
               <AdvancedRow
                 id="limit-swap"
-                label="Swap limit"
-                info="Total memory + swap ceiling. Needs a memory limit set, and must be ≥ it (the difference is how much swap the app may use)."
+                label={t("swap")}
+                info={t("swapInfo")}
                 unit="MB"
                 min={6}
-                placeholder="e.g. 1024"
+                placeholder={ta("example", { value: "1024" })}
                 value={form.swapMb}
                 onChange={set("swapMb")}
               />
             </LimitGroup>
 
-            <LimitGroup icon={Cpu} title="CPU">
+            <LimitGroup icon={Cpu} title={t("cpu")}>
               <AdvancedRow
                 id="limit-cpu-shares"
-                label="CPU shares"
-                info="Relative CPU weight when the host is busy (default 1024) - 2048 gets twice the share of 1024. Doesn't cap idle-time usage."
-                unit="weight"
+                label={t("cpuShares")}
+                info={t("cpuSharesInfo")}
+                unit={t("weight")}
                 min={2}
                 placeholder="1024"
                 value={form.cpuShares}
@@ -129,89 +132,85 @@ export function AdvancedLimits({
               />
               <AdvancedRow
                 id="limit-cpuset"
-                label="CPU pinning"
-                info='Pin the app to specific host cores, e.g. "0", "0,1" or "0-3". Leave empty to run on any core.'
+                label={t("cpuset")}
+                info={t("cpusetInfo")}
                 type="text"
-                placeholder="e.g. 0,2-3"
+                placeholder={ta("example", { value: "0,2-3" })}
                 value={form.cpuset}
                 onChange={set("cpuset")}
               />
             </LimitGroup>
 
-            <LimitGroup icon={Layers} title="Processes & files">
+            <LimitGroup icon={Layers} title={t("processes")}>
               <AdvancedRow
                 id="limit-pids"
-                label="Process limit"
-                info="Maximum number of processes/threads the container may spawn - a guard against fork bombs and runaway workers."
-                unit="count"
+                label={t("pids")}
+                info={t("pidsInfo")}
+                unit={t("count")}
                 min={1}
-                placeholder="e.g. 512"
+                placeholder={ta("example", { value: "512" })}
                 value={form.pidsLimit}
                 onChange={set("pidsLimit")}
               />
               <AdvancedRow
                 id="limit-nofile"
-                label="Open files"
-                info="Maximum open file descriptors (ulimit nofile). Raise it for high-connection servers hitting 'too many open files'."
-                unit="count"
+                label={t("nofile")}
+                info={t("nofileInfo")}
+                unit={t("count")}
                 min={1}
-                placeholder="e.g. 1024"
+                placeholder={ta("example", { value: "1024" })}
                 value={form.nofile}
                 onChange={set("nofile")}
               />
               <AdvancedRow
                 id="limit-nproc"
-                label="User processes"
-                info="Per-user process ceiling (ulimit nproc). Usually redundant with the process limit above."
-                unit="count"
+                label={t("nproc")}
+                info={t("nprocInfo")}
+                unit={t("count")}
                 min={1}
-                placeholder="e.g. 512"
+                placeholder={ta("example", { value: "512" })}
                 value={form.nproc}
                 onChange={set("nproc")}
               />
             </LimitGroup>
 
-            <LimitGroup icon={HardDrive} title="Storage">
+            <LimitGroup icon={HardDrive} title={t("storage")}>
               <AdvancedRow
                 id="limit-shm"
-                label="Shared memory"
-                info="Size of /dev/shm (shared-memory segment). Default is 64 MB; raise it for apps that need more (some databases, Chromium/Puppeteer)."
+                label={t("shm")}
+                info={t("shmInfo")}
                 unit="MB"
                 min={1}
-                placeholder="e.g. 64"
+                placeholder={ta("example", { value: "64" })}
                 value={form.shmSizeMb}
                 onChange={set("shmSizeMb")}
               />
               <AdvancedRow
                 id="limit-storage"
-                label="Disk quota"
-                info="Caps the writable layer, not Volume storage. Needs host support (XFS + pquota or devicemapper) or the deploy is rejected."
+                label={t("disk")}
+                info={t("diskInfo")}
                 unit="GB"
                 min={1}
-                placeholder="e.g. 10"
+                placeholder={ta("example", { value: "10" })}
                 value={form.storageGb}
                 onChange={set("storageGb")}
               />
             </LimitGroup>
 
-            <LimitGroup icon={Gauge} title="Under memory pressure">
+            <LimitGroup icon={Gauge} title={t("pressure")}>
               <AdvancedRow
                 id="limit-oom"
-                label="OOM priority"
-                info={
-                  canProtectFromOom
-                    ? "Range -1000 to 1000. If the host runs out of memory, higher scores are killed first - negative protects this app."
-                    : "Range -1000 to 1000. Higher scores are killed first when the host runs out of memory. Negative needs the host-volumes grant."
-                }
+                label={t("oom")}
+                info={canProtectFromOom ? t("oomInfoProtect") : t("oomInfo")}
                 note={
                   oomNegative &&
                   !canProtectFromOom && (
                     <p className="mt-1.5 text-xs text-destructive">
-                      Negative values need the host-volumes grant.
+                      {t("oomNegative")}
                     </p>
                   )
                 }
-                unit="score"
+                unit={t("score")}
                 min={canProtectFromOom ? -1000 : 0}
                 placeholder="0"
                 value={form.oomScoreAdj}

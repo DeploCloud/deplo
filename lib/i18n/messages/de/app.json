@@ -262,6 +262,63 @@
       "noPermission": "Zum Schreiben dieser Datei braucht es die Berechtigung „{permission}“, die dein Konto nicht hat. Frag einen Team-Admin danach. Wohin die Datei kommt, kannst du trotzdem angeben.",
       "unsaved": "Ungespeicherte Änderung",
       "creates": "{brand} erstellt diese Datei"
+    },
+    "kinds": {
+      "named": {
+        "label": "Volume",
+        "summary": "Speicherplatz, den {brand} für diese App anlegt und behält",
+        "examples": "Gut für Uploads, die Dateien einer Datenbank oder einen Cache.",
+        "tooltip": "Leerer Speicherplatz, den {brand} anlegt und pflegt. Deine App schreibt hinein, und nach dem nächsten Deployment ist alles noch da. Ideal für Uploads, Datenbankdateien oder einen Cache.",
+        "sourceLabel": "Name",
+        "sourceTooltip": "Ein kurzer Name für diesen Speicher, damit du ihn später wiedererkennst. {brand} leitet einen aus dem Pfad ab, wenn du ihn leer lässt.",
+        "targetLabel": "Auf dem Server gespeichert als"
+      },
+      "app": {
+        "label": "File",
+        "summary": "Eine Datei, die du hier schreibst, in die App gelegt",
+        "examples": "Gut für eine Konfigurationsdatei, etwa config.toml oder nginx.conf.",
+        "tooltip": "Schreib den Inhalt der Datei hier, und {brand} hebt sie in den Files dieser App auf und legt sie dann in die App. Bearbeite sie jederzeit - die App übernimmt sie beim nächsten Deployment. Ideal für Konfigurationsdateien.",
+        "sourceLabel": "Pfad in Files",
+        "sourceTooltip": "Wo {brand} die Datei in den Files dieser App aufhebt, zum Beispiel config.toml oder conf/nginx.conf. Relativ, nie mit einem Schrägstrich am Anfang. {brand} legt sie an, wenn sie noch fehlt."
+      },
+      "host": {
+        "label": "Bind",
+        "summary": "Ein Ordner, der schon auf dem Server existiert",
+        "examples": "Nur wenn die Daten schon auf dieser Maschine liegen oder etwas außerhalb von {brand} sie auch nutzt.",
+        "tooltip": "Teilt einen Ordner aus dem Dateisystem des Servers, außerhalb von {brand} und sichtbar für alles andere auf dieser Maschine. Nur für Daten, die schon dort liegen. Zum Speichern braucht es die Berechtigung \"Bind server folders\".",
+        "sourceLabel": "Pfad auf dem Server",
+        "sourceTooltip": "Ein absoluter Pfad auf dem Server, der diese App ausführt, zum Beispiel /srv/media. Er wird nicht von {brand} verwaltet und mit allem anderen auf der Maschine geteilt."
+      }
+    },
+    "problem": {
+      "hostPathMissing": "Gib den Pfad des Ordners auf dem Server an",
+      "hostPathRelative": "Der Pfad auf dem Server muss mit einem Schrägstrich beginnen, etwa /srv/media",
+      "hostPathChars": "Der Pfad auf dem Server darf keine Leerzeichen oder \":\" enthalten",
+      "dotDot": "Der Pfad darf kein \"..\" enthalten",
+      "filePathMissing": "Gib den Pfad der Datei in den Files dieser App an",
+      "filePathAbsolute": "Nutze einen Pfad relativ zu den Files dieser App, etwa config.toml",
+      "pathChars": "Der Pfad darf keine Leerzeichen oder \":\" enthalten",
+      "nameChars": "Nutze Kleinbuchstaben, Ziffern, - oder _ , beginnend mit einem Buchstaben oder einer Ziffer",
+      "nameLength": "Halte den Namen unter {max} Zeichen",
+      "nameMissing": "Gib diesem Speicher einen Namen, etwa uploads",
+      "mountPathMissing": "Gib einen Pfad in der App an, etwa /data",
+      "mountPathRelative": "Der Pfad in der App muss mit einem Schrägstrich beginnen, etwa /data",
+      "mountPathChars": "Der Pfad in der App darf keine Leerzeichen oder \":\" enthalten",
+      "reserved": "{path} gehört dem System und kann nicht ersetzt werden",
+      "samePath": "Zwei Einbindungen teilen sich den Pfad {path}",
+      "sameName": "Zwei Volumes teilen sich den Namen {name}"
+    },
+    "readout": {
+      "readOnly": "Die App kann es lesen, aber nicht ändern.",
+      "hostEmpty": "Teilt einen Ordner, der schon auf dem Server existiert.",
+      "follows": "Was später darin eingebunden wird, erscheint ebenfalls.",
+      "followsBoth": "Was später darin eingebunden wird, erscheint auf beiden Seiten.",
+      "stillWritable": "Was auf diesem Weg ankommt, bleibt beschreibbar.",
+      "host": "Teilt {from} des Servers unter {at} in der App.",
+      "fileEmpty": "Hebt eine Datei, die du hier schreibst, in den Files dieser App auf.",
+      "file": "Hebt {from} in den Files dieser App auf und legt sie unter {at} in die App.",
+      "namedEmpty": "{brand} legt den Speicher an, sobald du ihm einen Namen oder einen Pfad gibst.",
+      "named": "Hält {at} auf einem Speicher, den {brand} verwaltet ({volume}). Er übersteht jedes Deployment."
     }
   },
   "basicAuth": {

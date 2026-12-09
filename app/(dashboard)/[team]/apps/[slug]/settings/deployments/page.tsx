@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Rocket } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { installationAccess, listGithubInstallations } from "@/lib/data/github";
@@ -19,7 +20,10 @@ import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { appBuildsItsOwnImage } from "@/lib/utils";
 import type { GitProviderId } from "@/lib/types/git";
 
-export const metadata = { title: "Deployment" };
+export async function generateMetadata() {
+  const t = await getTranslations("appSettings");
+  return { title: t("deployment") };
+}
 
 export default async function AppDeploymentSettingsPage(
   props: PageProps<"/[team]/apps/[slug]/settings/deployments">,
@@ -50,12 +54,13 @@ export default async function AppDeploymentSettingsPage(
     project.repo ? repoCloneRefusal(project.repo) : null,
     hasCapability("manage_git"),
   ]);
+  const t = await getTranslations("appSettings");
 
   return (
     <section className="space-y-4">
       <SettingsSection
         icon={Rocket}
-        title="Deployment"
+        title={t("deployment")}
         docs="releases.autoDeploy"
       />
       <CapabilityFieldset cap="configure_apps">

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { RotateCw } from "lucide-react";
 
 import { Switch } from "@/components/ui/switch";
@@ -31,6 +32,7 @@ export function RestartLoopForm({
   targetId: string;
   enabled: boolean;
 }) {
+  const t = useTranslations("appSettings.restartLoop");
   const draft = useSavedDraft(initial, {
     anchor: "restart-loop",
     save: (value) =>
@@ -46,15 +48,15 @@ export function RestartLoopForm({
       id="restart-loop"
       changed={draft.dirty}
       icon={RotateCw}
-      title="Restart loop protection"
-      info="A container that crashes and restarts forever burns the server's CPU and fills its disk with logs."
+      title={t("title")}
+      info={t("info")}
       docs="logs.overview"
-      description="Stops the container after 10 restarts in 30 minutes."
+      description={t("description")}
       control={
         <Switch
           checked={enabled}
           onCheckedChange={draft.set}
-          aria-label="Restart loop protection"
+          aria-label={t("title")}
         />
       }
     />
