@@ -67,7 +67,7 @@ export async function planMigrationDataMove(
 ): Promise<DataMoveService[]> {
   const { teamId } = await assertImportGate();
   const c = await credentialFor(input);
-  if (!(await ownRun(input.runId, teamId)))
+  if (!(await ownRun(input.runId, teamId, c.baseUrl)))
     throw userError("migrations.runNotInTeam");
 
   const targets = await runTargets(input.runId);

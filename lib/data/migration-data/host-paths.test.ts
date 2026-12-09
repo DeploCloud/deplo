@@ -16,6 +16,7 @@ import assert from "node:assert/strict";
 import type { TestDb } from "../../db/test-harness";
 import { appVolumes as appVolumesTable } from "../../db/schema/control-plane/apps";
 import { SERVER_1 } from "../app-graph-test-helpers";
+import { USER_1 } from "../identity-test-helpers";
 import { moveMigrationServiceData } from "./move";
 
 let db: TestDb;
@@ -78,6 +79,34 @@ test("a config file that came across as a project file is not reported lost", as
     res.notes.some((n) => n.includes("was not copied")),
     false,
     res.notes.join(" | "),
+  );
+});
+
+test("a host path the panel names is not read without admin, even into the stack's own files", async () => {
+  await db.execute(
+    "update app_volumes set type = 'app', project_path = 'config.json', host_path = null where volume_id = 'vol_bind'",
+  );
+  await db.execute(
+    `update users set is_instance_admin = false where id = '${USER_1}'`,
+  );
+  await seedMigrationHostServer();
+  const runId = await openRun();
+  state.agentCalls = [];
+
+  const res = await asOwner(() =>
+    moveMigrationServiceData({
+      ...CONNECT,
+      runId,
+      sourceKind: "application",
+      sourceId: "dok-app-web",
+    }),
+  );
+
+  assert.equal(res.moved, 1, "the named volume still came across");
+  assert.equal(
+    state.agentCalls.some((c) => c.includes("/etc/dokploy/x")),
+    false,
+    state.agentCalls.join(" | "),
   );
 });
 

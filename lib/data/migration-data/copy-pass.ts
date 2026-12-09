@@ -189,7 +189,8 @@ export async function copyBindMounts(
   mayCopyHostPaths: boolean,
 ): Promise<void> {
   for (const bind of binds) {
-    if (!mayCopyHostPaths && !bind.stackRelative) {
+    // The source path is the panel's word even when it lands under the stack.
+    if (!mayCopyHostPaths) {
       const message = `${bind.sourcePath} is a host directory (mounted at ${bind.mountPath}). Copying one needs instance admin and the host-volumes permission, so its contents did not come over.`;
       ctx.tally.notCopied++;
       ctx.tally.lost.push(`${bind.sourcePath} (${bind.mountPath}): ${message}`);

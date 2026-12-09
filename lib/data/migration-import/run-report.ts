@@ -71,11 +71,24 @@ export function countOutcomes(
   };
 }
 
-export async function ownRun(runId: string, teamId: string): Promise<boolean> {
+// With a sourceUrl, the run must also be that panel's: another panel's ids would name its targets.
+export async function ownRun(
+  runId: string,
+  teamId: string,
+  sourceUrl?: string,
+): Promise<boolean> {
   const rows = await getDb()
     .select({ id: runsTable.id })
     .from(runsTable)
-    .where(and(eq(runsTable.id, runId), eq(runsTable.teamId, teamId)));
+    .where(
+      and(
+        eq(runsTable.id, runId),
+        eq(runsTable.teamId, teamId),
+        sourceUrl === undefined
+          ? undefined
+          : eq(runsTable.sourceUrl, sourceUrl),
+      ),
+    );
   return rows.length > 0;
 }
 

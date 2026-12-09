@@ -191,7 +191,7 @@ async function runMoveMigrationServiceData(
   const c = await credentialFor(input);
   const panel = sourceClient(c).displayName;
   const saidHere = (text: string) => withPanel(text, panel);
-  if (!(await ownRun(input.runId, teamId)))
+  if (!(await ownRun(input.runId, teamId, c.baseUrl)))
     throw userError("migrations.runNotInTeam");
 
   const svc = (await sourceServices(c)).find(

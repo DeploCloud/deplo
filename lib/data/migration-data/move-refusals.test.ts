@@ -79,6 +79,30 @@ test("a run from another team is not a place to write a report", async () => {
   );
 });
 
+test("a run is only moved with the panel it was started against", async () => {
+  await seedMigrationHostServer();
+  const runId = await openRun();
+  await assert.rejects(
+    () =>
+      asOwner(() =>
+        moveMigrationServiceData({
+          ...CONNECT,
+          url: "https://evil.example.test",
+          runId,
+          sourceKind: "application",
+          sourceId: "dok-app-web",
+        }),
+      ),
+    /does not belong to this team/,
+  );
+  assert.equal(
+    state.calls.some((c) => c.endsWith(".stop")),
+    false,
+    state.calls.join(" | "),
+  );
+  assert.deepEqual(state.agentCalls, []);
+});
+
 test("a destination that will not stop is never copied into, and the source starts again", async () => {
   await seedMigrationHostServer();
   const runId = await openRun();
