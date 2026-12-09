@@ -10,6 +10,8 @@ import {
   type WorkloadRef,
 } from "@/lib/data/migration-export/data-stream";
 import { authenticateToken } from "@/lib/data/tokens/authenticate";
+import { readJsonCapped } from "@/lib/http/body-cap";
+import { streamFrom } from "@/lib/http/iterator-stream";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,36 +31,7 @@ function refused(message: string, status: number): Response {
   return Response.json({ error: message }, { status });
 }
 
-function streamOf(
-  first: Buffer,
-  rest: AsyncIterator<Buffer>,
-  close: () => void,
-): ReadableStream<Uint8Array> {
-  let sentFirst = false;
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (!sentFirst) {
-        sentFirst = true;
-        controller.enqueue(new Uint8Array(first));
-        return;
-      }
-      try {
-        const next = await rest.next();
-        if (next.done) {
-          close();
-          controller.close();
-        } else controller.enqueue(new Uint8Array(next.value));
-      } catch (e) {
-        close();
-        controller.error(e);
-      }
-    },
-    async cancel() {
-      await rest.return?.();
-      close();
-    },
-  });
-}
+const bytes = (b: Buffer) => new Uint8Array(b);
 
 // Another Deplo reading one of this team's volumes for a migration (ADR-0034). The data layer owns every gate.
 export async function POST(request: Request) {
@@ -79,12 +52,13 @@ export async function POST(request: Request) {
       401,
     );
 
-  let body: ExportRequest;
+  let body: ExportRequest | Response;
   try {
-    body = (await request.json()) as ExportRequest;
+    body = await readJsonCapped<ExportRequest>(request);
   } catch {
     return refused("The body must be JSON.", 400);
   }
+  if (body instanceof Response) return body;
   const ref: WorkloadRef = { kind: body.kind, id: String(body.id ?? "") };
 
   return runWithIdentity(principal, async () => {
@@ -123,7 +97,7 @@ export async function POST(request: Request) {
         close();
         return new Response(null, { status: 204 });
       }
-      return new Response(streamOf(first.value, it, close), {
+      return new Response(streamFrom(first.value, it, bytes, close), {
         headers: {
           "Content-Type": raw ? "application/octet-stream" : "application/gzip",
           "Cache-Control": "no-store",

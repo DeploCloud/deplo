@@ -17,6 +17,7 @@ import * as attach from "../attach/session";
 import type { AttachHandle } from "../attach/types";
 import { memberHoldsTeamWide } from "../membership";
 import { users } from "../db/schema/control-plane/identity";
+import { MAX_BODY_BYTES } from "../http/body-cap";
 
 import { POST as appPost } from "@/app/api/apps/[id]/attach/route";
 import { POST as dbPost } from "@/app/api/databases/[id]/attach/route";
@@ -86,13 +87,14 @@ const post = (
   path: string,
   id: string,
   sessionId: string,
+  data = "id\n",
 ) =>
   runWithIdentity({ userId: DBA, teamId: TEAM_A }, () =>
     route(
       new NextRequest(`https://deplo.test/api/${path}/${id}/attach`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sessionId, data: "id\n" }),
+        body: JSON.stringify({ sessionId, data }),
       }),
       { params: Promise.resolve({ id }) },
     ),
@@ -114,6 +116,19 @@ test("a database console session can't be driven through the app route", async (
   assert.equal((await post(appPost, "apps", "db_main", s.id)).status, 404);
   assert.equal((await post(dbPost, "databases", "db_main", s.id)).status, 200);
   assert.deepEqual(writes, ["id\n"]);
+});
+
+test("a console write over the body cap is refused before the session", async () => {
+  const writes: string[] = [];
+  const s = openAs("database", "db_main", writes);
+  const big = "x".repeat(MAX_BODY_BYTES);
+
+  assert.equal(
+    (await post(dbPost, "databases", "db_main", s.id, big)).status,
+    413,
+  );
+  assert.equal((await post(appPost, "apps", "db_main", s.id, big)).status, 413);
+  assert.deepEqual(writes, []);
 });
 
 test("a console error reads in the member's language, English without one", async () => {

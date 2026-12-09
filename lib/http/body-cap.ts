@@ -34,6 +34,15 @@ export async function readTextCapped(
   return bytes ? bytes.toString("utf8") : tooLarge(max);
 }
 
+// A Response = over the cap. Malformed JSON throws, like Request.json().
+export async function readJsonCapped<T = unknown>(
+  request: Request,
+  max = MAX_BODY_BYTES,
+): Promise<T | Response> {
+  const text = await readTextCapped(request, max);
+  return text instanceof Response ? text : JSON.parse(text);
+}
+
 export async function capRequestBody(
   request: Request,
   max = MAX_BODY_BYTES,

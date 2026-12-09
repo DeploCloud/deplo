@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { capRequestBody, readTextCapped } from "./body-cap";
+import { capRequestBody, readJsonCapped, readTextCapped } from "./body-cap";
 
 const post = (body: string, headers: Record<string, string> = {}) =>
   new Request("http://x/hook", { method: "POST", body, headers });
@@ -42,4 +42,15 @@ test("the capped request still hears the caller hang up", async () => {
   assert.ok(capped instanceof Request);
   hangUp.abort();
   assert.equal(capped.signal.aborted, true);
+});
+
+test("a JSON body is parsed under the cap and refused over it", async () => {
+  assert.deepEqual(await readJsonCapped(post('{"a":1}'), 1024), { a: 1 });
+  const big = await readJsonCapped(
+    post(JSON.stringify("a".repeat(2048))),
+    1024,
+  );
+  assert.ok(big instanceof Response);
+  assert.equal(big.status, 413);
+  await assert.rejects(readJsonCapped(post("{"), 1024), SyntaxError);
 });
