@@ -483,6 +483,7 @@ builder.mutationFields((t) => ({
   }),
   finishDeploMoveWithoutSource: t.field({
     type: StatusRef,
+    authScopes: { instanceAdmin: true },
     description:
       "Finish a stopped move when the old Deplo is gone for good: every app or database whose data never came across is left out, not deployed. Refused while the old Deplo answers. For an instance admin only: it runs after the copy landed.",
     args: { id: t.arg.id({ required: true }) },

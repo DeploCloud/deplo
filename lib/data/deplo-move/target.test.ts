@@ -436,8 +436,13 @@ test("a move's status is read by its id alone, and an unknown id has none", asyn
   await assert.rejects(() => cancelMove("dmv_nope"), /no such move/);
   await assert.rejects(() => retryMove(preview.id), /has not started yet/);
   await assert.rejects(
-    () => finishMoveWithoutSource(preview.id),
+    () => asAdmin(() => finishMoveWithoutSource(preview.id)),
     /stopped after the copy/,
+  );
+  await assert.rejects(
+    () => finishMoveWithoutSource(preview.id),
+    /Unauthorized/,
+    "a stranger learns nothing about the move",
   );
   assert.deepEqual(stepsCalled(old), ["hello"], "refused before asking");
 });

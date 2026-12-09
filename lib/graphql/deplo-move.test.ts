@@ -285,12 +285,8 @@ test("a move's status is public by its id, and an unknown id is null", async () 
   });
 });
 
-test("retry, cancel and finish answer by id with no session, and say plainly when there is no such move", async () => {
-  for (const field of [
-    "retryDeploMove",
-    "cancelDeploMove",
-    "finishDeploMoveWithoutSource",
-  ]) {
+test("retry and cancel answer by id with no session, and say plainly when there is no such move", async () => {
+  for (const field of ["retryDeploMove", "cancelDeploMove"]) {
     const res = await run(
       ANONYMOUS,
       `mutation { ${field}(id: "dmv_nope") { id } }`,
@@ -311,7 +307,12 @@ test("retry, cancel and finish answer by id with no session, and say plainly whe
     ANONYMOUS,
     'mutation { finishDeploMoveWithoutSource(id: "dmv_public") { state } }',
   );
-  assert.match(early.errors.join(" "), /stopped after the copy/);
+  assert.match(early.errors.join(" "), /not authorized/i);
+  assert.doesNotMatch(
+    early.errors.join(" "),
+    /stopped after the copy/,
+    "finishing is for an instance admin, so a stranger learns nothing of the move",
+  );
   const cancelled = await run(
     ANONYMOUS,
     'mutation { cancelDeploMove(id: "dmv_public") { state } }',

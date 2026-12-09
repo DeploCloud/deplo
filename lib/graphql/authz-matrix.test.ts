@@ -286,6 +286,7 @@ const NEEDS_INSTANCE_GRANT = new Map<string, RegExp>([
   ["M.setCronEnabled", /database.*console/i],
   ["M.createApp", /permission to manage environment variables/i],
   ["M.destinationRecoveryKey", /permission to reveal secret values/i],
+  ["M.setSaveMetrics", /instance admin/i],
 ]);
 
 function refusedByGrant(e: Endpoint, messages: string[]): boolean {
@@ -307,7 +308,6 @@ const PUBLIC_FIELDS = new Set([
   "Q.deploMoveStatus",
   "M.retryDeploMove",
   "M.cancelDeploMove",
-  "M.finishDeploMoveWithoutSource",
 ]);
 
 test("every field of the API declares a gate, and only the auth surface is public", () => {

@@ -233,7 +233,10 @@ test("with the old Deplo gone, the move finishes without what never came across"
       ),
     ),
   );
-  await assert.rejects(() => finishMoveWithoutSource(id), /already finished/);
+  await assert.rejects(
+    () => asCopiedAdmin(() => finishMoveWithoutSource(id)),
+    /already finished/,
+  );
   await assert.rejects(() => cancelMove(id), /can no longer be cancelled/);
 });
 

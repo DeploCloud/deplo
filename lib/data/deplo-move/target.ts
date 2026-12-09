@@ -262,12 +262,12 @@ async function oldDeploAnswers(row: TargetMoveRow): Promise<boolean> {
 
 // For an old Deplo that is gone for good. Only after the copy, so only an instance admin signed in here.
 export async function finishMoveWithoutSource(id: string): Promise<MoveStatus> {
+  await requireInstanceAdmin();
   const row = await targetMoveRow(id);
   if (!row) throw userError("move.noSuchMove");
   if (row.state === "done") throw userError("move.alreadyFinished");
   if (row.state !== "failed" || !copyCommitted(row))
     throw userError("move.finishOnlyAfterCopy");
-  await requireInstanceAdmin();
   refuseWhileRunning(id);
   if (await oldDeploAnswers(row)) throw userError("move.oldAnswersAgain");
   refuseWhileRunning(id);
