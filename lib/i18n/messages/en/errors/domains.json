@@ -77,7 +77,8 @@
     "invalidUrl": "{label} must be a valid URL",
     "scheme": "{label} must be an {scheme} URL",
     "internal": "{label} must not point at a private or internal address",
-    "invalidHost": "{label} must be a valid host name"
+    "invalidHost": "{label} must be a valid host name",
+    "unresolved": "{label} could not be looked up. Check the name, or try again in a moment"
   },
   "letsencryptLimit": "This team has reached its limit of {max} Let's Encrypt domains. Remove a certificate-backed domain, or add the domain with no certificate, before adding another."
 }

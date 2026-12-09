@@ -12,7 +12,7 @@ import {
   type CloudflareMode,
 } from "../../deploy/cloudflare";
 import { rerouteApp } from "../../deploy/build/reroute";
-import { assertSafeOutboundUrl } from "../../outbound-url";
+import { assertSafeOutboundUrl, fetchPublic } from "../../outbound-url";
 import type { CertProvider } from "../../types/domain";
 import { mapLimit } from "../../utils";
 import { recordActivity, type ActivityActor } from "../activity";
@@ -29,7 +29,7 @@ export async function probeCloudflareMode(
   const url = new URL(pathPrefix || "/", `https://${name}`).href;
   try {
     await assertSafeOutboundUrl(url, "Domain");
-    const res = await fetch(url, {
+    const res = await fetchPublic(url, {
       redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),

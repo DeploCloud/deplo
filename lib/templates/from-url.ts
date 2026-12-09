@@ -9,7 +9,7 @@ import {
 } from "../deploy/compose-lint/document";
 import { GithubLimitedError, githubRequest, RAW } from "../github/limit";
 import { readBytesCapped } from "../http/body-cap";
-import { assertSafeOutboundUrl } from "../outbound-url";
+import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
 
 // https://deplo.build/docs/guides/deploy/deploy-button
 const MAX_TOML_BYTES = 64 * 1024;
@@ -82,7 +82,7 @@ async function fetchFile(
       res =
         new URL(target).hostname === "raw.githubusercontent.com"
           ? await githubRequest(target, { ...init, bucket: RAW })
-          : await fetch(target, init);
+          : await fetchPublic(target, init);
     } catch (e) {
       if (e instanceof GithubLimitedError) throw e;
       throw failed();

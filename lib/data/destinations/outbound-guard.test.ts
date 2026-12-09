@@ -153,12 +153,15 @@ test("the bare-host guard refuses a zone-id literal and reads NAT64's embedded I
   }
 });
 
-test("a name that doesn't resolve is left alone, not refused", async () => {
+test("a name that doesn't resolve is refused, not waved through", async () => {
   __setDnsLookupForTest(async () => {
     throw new Error("ENOTFOUND");
   });
   try {
-    await assertSafeOutboundUrl("https://maybe.example.com/x", "Webhook URL");
+    await assert.rejects(
+      () => assertSafeOutboundUrl("https://maybe.example.com/x", "Webhook URL"),
+      /could not be looked up/,
+    );
   } finally {
     __resetDnsLookupForTest();
   }

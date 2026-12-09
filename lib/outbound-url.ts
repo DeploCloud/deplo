@@ -1,8 +1,11 @@
 import "server-only";
 
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { Agent as HttpsAgent } from "node:https";
+import { isIP, type LookupFunction } from "node:net";
 import { domainToASCII } from "node:url";
+
+import { Agent, buildConnector } from "undici";
 
 import { userError } from "./i18n/user-error";
 let dnsLookup: (host: string) => Promise<{ address: string }[]> = (host) =>
@@ -68,7 +71,6 @@ export async function assertSafeOutboundHost(
     return;
   }
   if (isIP(host) === 4) return;
-  // The lookup below fails open, so a name no resolver can read is refused here instead.
   const ascii = domainToASCII(host);
   if (!ascii) throw userError("domains.address.invalidHost", { label });
   if (isIP(ascii) === 4) {
@@ -79,9 +81,62 @@ export async function assertSafeOutboundHost(
   try {
     addresses = await dnsLookup(ascii);
   } catch {
-    return;
+    throw userError("domains.address.unresolved", { label });
   }
   if (addresses.some((a) => isInternalHost(a.address.toLowerCase()))) refuse();
+}
+
+// The check above runs before the request; this one runs where the socket opens, so a name cannot answer
+// a public address to the check and an internal one to the dial.
+const publicLookup: LookupFunction = (host, opts, cb) => {
+  const answer = cb as (
+    err: Error | null,
+    address: string | { address: string; family: number }[],
+    family?: number,
+  ) => void;
+  const family =
+    opts.family === "IPv4" ? 4 : opts.family === "IPv6" ? 6 : opts.family;
+  dnsLookup(host).then(
+    (found) => {
+      const all = found
+        .map((a) => ({ address: a.address, family: isIP(a.address) }))
+        .filter((a) => !family || a.family === family);
+      if (all.length === 0 || all.some((a) => isInternalHost(a.address)))
+        return answer(
+          userError("domains.address.internal", { label: host }),
+          "",
+        );
+      if (opts.all) answer(null, all);
+      else answer(null, all[0].address, all[0].family);
+    },
+    (e: Error) => answer(e, ""),
+  );
+};
+
+const connectPublic = buildConnector({ lookup: publicLookup });
+
+/** For `fetch`: an address someone typed, dialed only where it is public, redirects included. */
+export const publicOnlyDispatcher = new Agent({
+  connect: (opts, cb) => {
+    // A literal address skips the lookup, so it is judged here.
+    const host = opts.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+    if (isIP(host) && isInternalHost(host))
+      return cb(userError("domains.address.internal", { label: host }), null);
+    connectPublic(opts, cb);
+  },
+});
+
+/** The same rule for a client that takes a node:https agent. */
+export const publicOnlyHttpsAgent = new HttpsAgent({ lookup: publicLookup });
+
+export function fetchPublic(
+  input: string | URL,
+  init: RequestInit = {},
+): Promise<Response> {
+  return fetch(input, {
+    ...init,
+    dispatcher: publicOnlyDispatcher,
+  } as RequestInit);
 }
 
 function isInternalHost(host: string): boolean {

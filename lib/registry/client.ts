@@ -1,7 +1,7 @@
 import "server-only";
 
 import { parseImageRef, DOCKER_HUB_REGISTRY } from "./image-ref";
-import { assertSafeOutboundHost } from "../outbound-url";
+import { assertSafeOutboundHost, fetchPublic } from "../outbound-url";
 
 const MANIFEST_ACCEPT = [
   "application/vnd.oci.image.index.v1+json",
@@ -41,7 +41,7 @@ async function fetchJson<T>(
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), init?.timeoutMs ?? DEFAULT_TIMEOUT);
   try {
-    const res = await fetch(url, {
+    const res = await fetchPublic(url, {
       ...init,
       signal: ctrl.signal,
       headers: { "User-Agent": UA, ...(init?.headers ?? {}) },
@@ -159,7 +159,7 @@ async function ociToken(
   const t = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT);
   let challenge: { realm: string; service?: string } | null = null;
   try {
-    const probe = await fetch(probeUrl, {
+    const probe = await fetchPublic(probeUrl, {
       headers: { "User-Agent": UA },
       signal: ctrl.signal,
       cache: "no-store",
@@ -217,7 +217,7 @@ export async function checkRegistryCredential(
   const t = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT);
   let probe: Response;
   try {
-    probe = await fetch(probeUrl, {
+    probe = await fetchPublic(probeUrl, {
       headers: { "User-Agent": UA, ...basic },
       signal: ctrl.signal,
       cache: "no-store",
@@ -336,7 +336,7 @@ export async function checkImageExists(
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT);
   try {
-    const res = await fetch(manifestUrl, {
+    const res = await fetchPublic(manifestUrl, {
       method: "HEAD",
       headers: {
         "User-Agent": UA,
@@ -493,7 +493,7 @@ async function fetchConfigBlob(
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT);
     try {
-      return await fetch(target, {
+      return await fetchPublic(target, {
         headers: { "User-Agent": UA, ...(withAuth ? headers : {}) },
         signal: ctrl.signal,
         cache: "no-store",

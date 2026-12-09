@@ -77,7 +77,8 @@
     "invalidUrl": "{label} muss eine gültige URL sein",
     "scheme": "{label} muss eine {scheme}-URL sein",
     "internal": "{label} darf nicht auf eine private oder interne Adresse zeigen",
-    "invalidHost": "{label} muss ein gültiger Hostname sein"
+    "invalidHost": "{label} muss ein gültiger Hostname sein",
+    "unresolved": "{label} konnte nicht gefunden werden. Prüfe den Namen oder versuche es gleich noch einmal"
   },
   "letsencryptLimit": "Dieses Team hat sein Limit von {max} Let's-Encrypt-Domains erreicht. Entferne eine Domain mit Zertifikat oder füge die Domain ohne Zertifikat hinzu, bevor du eine weitere hinzufügst."
 }

@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { createGunzip } from "node:zlib";
 
 import { tarEntries } from "../infra/tar-stream";
-import { assertSafeOutboundUrl } from "../outbound-url";
+import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
 import { cloneHostLabel, type CloneSource } from "./clone-source";
 import { ANON, GithubLimitedError, githubRequest, RAW } from "../github/limit";
 import { userError } from "../i18n/user-error";
@@ -37,7 +37,7 @@ function request(
   bucket: string | null,
 ): Promise<Response> {
   return (
-    bucket ? githubRequest(url, { ...init, bucket }) : fetch(url, init)
+    bucket ? githubRequest(url, { ...init, bucket }) : fetchPublic(url, init)
   ).catch((e: unknown) => {
     if (e instanceof GithubLimitedError) throw e;
     throw userError("integrations.clone.unreachable", {

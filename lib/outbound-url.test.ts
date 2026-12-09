@@ -1,16 +1,23 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 
 import {
   __resetDnsLookupForTest,
   __setDnsLookupForTest,
   assertSafeOutboundHost,
   assertSafeOutboundUrl,
+  fetchPublic,
 } from "./outbound-url";
 
 // Every IPv6 spelling of an internal IPv4 - v4-mapped, NAT64, 6to4, Teredo - is judged as that IPv4.
 before(() => {
   __setDnsLookupForTest(async (host) => {
+    if (host === "nxdomain.example") throw new Error("ENOTFOUND");
+    // The offline guard lets only a loopback name through to the dial; this one answers like a rebound name.
+    if (host === "rebound.localhost")
+      return [{ address: "93.184.216.34" }, { address: "127.0.0.1" }];
     if (host === "nat64.example") return [{ address: "64:ff9b::7f00:1" }];
     if (host === "sixtofour.example") return [{ address: "2002:c0a8:101::1" }];
     return [{ address: "93.184.216.34" }];
@@ -70,7 +77,7 @@ test("public addresses in every spelling stay allowed", async () => {
   await allowed("https://example.com/hook");
 });
 
-// The DNS check fails open, so a name it cannot resolve must not be what waves a host through.
+// A name no resolver can read never reaches the lookup at all.
 test("a host no resolver can read is refused, not waved through", async () => {
   for (const host of ["[", "[fd00", "a b", ""])
     await assert.rejects(
@@ -84,4 +91,42 @@ test("a host no resolver can read is refused, not waved through", async () => {
   );
   await assertSafeOutboundHost("[2606:4700::1111]", "SMTP host");
   await assertSafeOutboundHost("smtp.例え.jp", "SMTP host");
+});
+
+test("a name no resolver answers for is refused, not waved through", async () => {
+  await assert.rejects(
+    () => assertSafeOutboundUrl("https://nxdomain.example/hook", "Webhook"),
+    /Webhook could not be looked up/,
+  );
+});
+
+const causeOf = async (p: Promise<unknown>): Promise<string> => {
+  try {
+    await p;
+  } catch (e) {
+    const cause = (e as { cause?: Error }).cause;
+    return cause?.message ?? String(e);
+  }
+  return "answered";
+};
+
+test("the dial judges the address it opens, so a name cannot rebind after the check", async () => {
+  let hits = 0;
+  const server = createServer((_, res) => {
+    hits++;
+    res.end("internal");
+  });
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  const { port } = server.address() as AddressInfo;
+  try {
+    for (const url of [
+      `http://rebound.localhost:${port}/`,
+      `http://127.0.0.1:${port}/`,
+      `http://[::ffff:7f00:1]:${port}/`,
+    ])
+      assert.match(await causeOf(fetchPublic(url)), /private or internal/, url);
+    assert.equal(hits, 0);
+  } finally {
+    server.close();
+  }
 });

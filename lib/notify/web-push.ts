@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { decryptSecret, encryptSecret } from "../crypto";
-import { assertSafeOutboundUrl } from "../outbound-url";
+import { assertSafeOutboundUrl, publicOnlyHttpsAgent } from "../outbound-url";
 import { getDb, type DbTx } from "../db/client";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { pushSubscriptions } from "../db/schema/control-plane/notifications";
@@ -200,7 +200,7 @@ export async function sendWebPushTo(
       return webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         payload(s.userId),
-        { timeout: PUSH_TIMEOUT_MS },
+        { timeout: PUSH_TIMEOUT_MS, agent: publicOnlyHttpsAgent },
       );
     }),
   );

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { ALERT_CATEGORIES } from "../alerts";
-import { assertSafeOutboundUrl } from "../outbound-url";
+import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
 import { sendEmail, type EmailConfig } from "./email";
 import { sendWebPushTo } from "./web-push";
 import type { AlertKey } from "../types/notification";
@@ -205,7 +205,7 @@ async function postJson(
   signal?: AbortSignal,
 ): Promise<void> {
   await assertSafeOutboundUrl(url, label);
-  const res = await fetch(url, {
+  const res = await fetchPublic(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
