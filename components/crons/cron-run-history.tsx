@@ -9,6 +9,7 @@ import { Loader2, Play, Square } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { usePoll } from "@/components/shared/use-poll";
 import { CRON_RUN_STATUS } from "@/lib/crons/run-status";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import type { CronRunDTO } from "@/lib/data/crons/dto";
@@ -188,36 +189,21 @@ export function CronRunHistory({
 }) {
   const t = useTranslations("crons.history");
   const [runs, setRuns] = React.useState<CronRunDTO[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const alive = React.useRef(true);
+  const { error, refresh } = usePoll(
+    async (signal) => {
+      const d = await gql<{ cronRuns: CronRunDTO[] }>(RUNS, { jobId }, signal);
+      setRuns(d.cronRuns);
+    },
+    POLL_MS,
+    { key: jobId },
+  );
 
-  const load = React.useCallback(() => {
-    gql<{ cronRuns: CronRunDTO[] }>(RUNS, { jobId })
-      .then((d) => {
-        if (!alive.current) return;
-        setRuns(d.cronRuns);
-        setError(null);
-      })
-      .catch((e: unknown) => {
-        if (alive.current) {
-          setError(e instanceof Error ? e.message : t("loadFailed"));
-        }
-      });
-  }, [jobId, t]);
-
-  React.useEffect(() => {
-    alive.current = true;
-    load();
-    const timer = setInterval(() => {
-      if (!document.hidden) load();
-    }, POLL_MS);
-    return () => {
-      alive.current = false;
-      clearInterval(timer);
-    };
-  }, [load]);
-
-  if (error) return <p className="text-xs text-destructive">{error}</p>;
+  if (error)
+    return (
+      <p className="text-xs text-destructive">
+        {error instanceof Error ? error.message : t("loadFailed")}
+      </p>
+    );
   if (!runs) {
     return (
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -236,7 +222,7 @@ export function CronRunHistory({
           key={run.id}
           run={run}
           canManage={canManage}
-          onChanged={load}
+          onChanged={refresh}
           onRunNow={onRunNow}
           runningNow={runningNow}
         />
