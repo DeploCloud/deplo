@@ -62,6 +62,7 @@
     "enabledHint": "O acesso pede um código do seu app autenticador.",
     "passkeyCarrying": "Sua chave de acesso já é seu segundo fator. Um app autenticador é uma reserva.",
     "passkeyIdle": "Sua chave de acesso conta como segundo fator, mas esta sessão entrou com sua senha.",
+    "passkeyFirst": "Entre com sua chave de acesso para ativá-la.",
     "passwordOnly": "Sua senha é a única coisa que protege esta conta.",
     "turnOn": "Ativar",
     "newCodes": "Novos códigos de recuperação",
@@ -124,7 +125,8 @@
     },
     "blocked": {
       "noAddress": "Defina o endereço desta instância em Configurações -> {brand} antes de adicionar uma chave de acesso.",
-      "noHttps": "Chaves de acesso precisam de https. Este painel responde em {url}."
+      "noHttps": "Chaves de acesso precisam de https. Este painel responde em {url}.",
+      "passkeySession": "Entre com sua chave de acesso para adicionar outra."
     },
     "add": "Adicionar chave de acesso",
     "title": "Chaves de acesso",
@@ -193,7 +195,7 @@
     "title": "Autenticação de dois fatores obrigatória",
     "description": "{team} exige que cada membro tenha um segundo fator. Adicione um para continuar.",
     "turnOn": "Ativar a autenticação de dois fatores",
-    "usePasskey": "Ou saia e entre de novo com sua chave de acesso.",
+    "usePasskey": "Saia e entre de novo com sua chave de acesso.",
     "addPasskey": "Ou <link>adicione uma chave de acesso</link> - ela também conta.",
     "switchTeam": "Ou troque para uma equipe que não exige isso:"
   },

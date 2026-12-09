@@ -6,7 +6,11 @@ import { and, eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
-import { passkey as passkeyTable } from "../db/schema/auth";
+import {
+  passkey as passkeyTable,
+  session as sessionTable,
+} from "../db/schema/auth";
+import { requireAuth } from "../auth/better-auth";
 import { memberships as membershipsTable } from "../db/schema/control-plane/access-control";
 import { activities as activitiesTable } from "../db/schema/control-plane/activity";
 import {
@@ -442,4 +446,117 @@ test("no query in this module ever selects key material", async () => {
     .where(and(eq(passkeyTable.userId, USER_1), eq(passkeyTable.id, "pk-1")));
   assert.equal(raw?.pk, "cHVibGljLWtleQ");
   assert.equal(raw?.cid, "cred-pk-1");
+});
+
+async function seedSession(userId: string, authMethod: string | null) {
+  const id = `ses-${userId}-${authMethod ?? "password"}`;
+  await db.insert(sessionTable).values({
+    id,
+    userId,
+    token: `tok-${id}`,
+    expiresAt: new Date(Date.now() + 3600_000),
+    authMethod,
+  });
+  return id;
+}
+
+const inSession = <T>(
+  userId: string,
+  sessionId: string,
+  fn: () => Promise<T>,
+): Promise<T> => runWithIdentity({ userId, teamId: TEAM_A, sessionId }, fn);
+
+// Better Auth needs a browser ceremony; the gate in front of it is what is under test.
+async function withStubbedCeremony<T>(fn: () => Promise<T>) {
+  const api = requireAuth().api as unknown as Record<string, unknown>;
+  const real = {
+    options: api.generatePasskeyRegistrationOptions,
+    verify: api.verifyPasskeyRegistration,
+  };
+  let optionsMinted = 0;
+  api.generatePasskeyRegistrationOptions = async () => {
+    optionsMinted++;
+    return { challenge: "stub" };
+  };
+  api.verifyPasskeyRegistration = async () => ({
+    id: "pk-new",
+    createdAt: new Date(),
+    backedUp: false,
+    transports: "internal",
+  });
+  try {
+    const result = await fn().then(
+      (value) => ({ value, error: null }),
+      (error: unknown) => ({ value: null, error }),
+    );
+    return { ...result, optionsMinted };
+  } finally {
+    api.generatePasskeyRegistrationOptions = real.options;
+    api.verifyPasskeyRegistration = real.verify;
+  }
+}
+
+test("a password sign-in cannot add a passkey beside the one the account has", async () => {
+  await seedPasskey(USER_1);
+  const ses = await seedSession(USER_1, null);
+  const run = await withStubbedCeremony(() =>
+    inSession(USER_1, ses, () => startPasskeyRegistration(PASSWORD)),
+  );
+  assert.match(String(run.error), /passkey first/);
+  assert.equal(
+    run.optionsMinted,
+    0,
+    "the password alone would mint a second factor the attacker holds",
+  );
+});
+
+test("a passkey sign-in vouches for the next passkey", async () => {
+  await seedPasskey(USER_1);
+  const ses = await seedSession(USER_1, "passkey");
+  const run = await withStubbedCeremony(() =>
+    inSession(USER_1, ses, () => startPasskeyRegistration(PASSWORD)),
+  );
+  assert.equal(run.error, null);
+  assert.equal(run.optionsMinted, 1);
+});
+
+test("an authenticator account adds a passkey only with a valid code", async () => {
+  await db
+    .update(usersTable)
+    .set({ twoFactorEnabled: true })
+    .where(eq(usersTable.id, USER_1));
+  const ses = await seedSession(USER_1, null);
+  const none = await withStubbedCeremony(() =>
+    inSession(USER_1, ses, () => startPasskeyRegistration(PASSWORD)),
+  );
+  assert.match(String(none.error), /code from your authenticator/);
+  const wrong = await withStubbedCeremony(() =>
+    inSession(USER_1, ses, () => startPasskeyRegistration(PASSWORD, "000000")),
+  );
+  assert.ok(wrong.error, "a wrong code is not a pass");
+  assert.equal(none.optionsMinted + wrong.optionsMinted, 0);
+});
+
+test("the first second factor needs only the password", async () => {
+  const ses = await seedSession(USER_1, null);
+  const run = await withStubbedCeremony(() =>
+    inSession(USER_1, ses, () => startPasskeyRegistration(PASSWORD)),
+  );
+  assert.equal(run.error, null);
+  assert.equal(run.optionsMinted, 1);
+});
+
+test("registering a passkey never stamps the session as a passkey sign-in", async () => {
+  const ses = await seedSession(USER_1, null);
+  const run = await withStubbedCeremony(() =>
+    inSession(USER_1, ses, () =>
+      finishPasskeyRegistration({ response: {}, name: "New" }),
+    ),
+  );
+  assert.equal(run.error, null);
+  const [row] = await db
+    .select({ method: sessionTable.authMethod })
+    .from(sessionTable)
+    .where(eq(sessionTable.id, ses));
+  assert.equal(row?.method, null, "only a passkey sign-in earns the stamp");
 });

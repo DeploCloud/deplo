@@ -62,6 +62,7 @@
     "enabledHint": "La connexion demande un code de votre application d'authentification.",
     "passkeyCarrying": "Votre clé d'accès est déjà votre second facteur. Une application d'authentification sert de secours.",
     "passkeyIdle": "Votre clé d'accès compte comme second facteur, mais cette session s'est connectée avec votre mot de passe.",
+    "passkeyFirst": "Connectez-vous avec votre clé d'accès pour l'activer.",
     "passwordOnly": "Votre mot de passe est la seule protection de ce compte.",
     "turnOn": "Activer",
     "newCodes": "Nouveaux codes de récupération",
@@ -124,7 +125,8 @@
     },
     "blocked": {
       "noAddress": "Définissez l'adresse de cette instance dans Paramètres -> {brand} avant d'ajouter une clé d'accès.",
-      "noHttps": "Les clés d'accès exigent https. Ce panneau répond sur {url}."
+      "noHttps": "Les clés d'accès exigent https. Ce panneau répond sur {url}.",
+      "passkeySession": "Connectez-vous avec votre clé d'accès pour en ajouter une autre."
     },
     "add": "Ajouter une clé d'accès",
     "title": "Clés d'accès",
@@ -193,7 +195,7 @@
     "title": "Authentification à deux facteurs obligatoire",
     "description": "{team} exige que chaque membre ait un second facteur. Ajoutez-en un pour continuer.",
     "turnOn": "Activer l'authentification à deux facteurs",
-    "usePasskey": "Ou déconnectez-vous et reconnectez-vous avec votre clé d'accès.",
+    "usePasskey": "Déconnectez-vous et reconnectez-vous avec votre clé d'accès.",
     "addPasskey": "Ou <link>ajoutez une clé d'accès</link> - cela compte aussi.",
     "switchTeam": "Ou passez à une équipe qui ne l'exige pas :"
   },

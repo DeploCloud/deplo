@@ -50,10 +50,12 @@ export function TwoFactorLockScreen({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button className="w-full" onClick={() => setWizard(true)}>
-            {t("turnOn")}
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">
+          {!hasPasskey && (
+            <Button className="w-full" onClick={() => setWizard(true)}>
+              {t("turnOn")}
+            </Button>
+          )}
+          <p className="text-center text-sm text-balance text-muted-foreground">
             {hasPasskey
               ? t("usePasskey")
               : t.rich("addPasskey", {

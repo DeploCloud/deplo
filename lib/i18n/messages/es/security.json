@@ -62,6 +62,7 @@
     "enabledHint": "Al iniciar sesión se pide un código de tu app de autenticación.",
     "passkeyCarrying": "Tu llave de acceso ya es tu segundo factor. Una app de autenticación es un repuesto.",
     "passkeyIdle": "Tu llave de acceso cuenta como segundo factor, pero esta sesión se inició con tu contraseña.",
+    "passkeyFirst": "Inicia sesión con tu llave de acceso para activarla.",
     "passwordOnly": "Tu contraseña es lo único que protege esta cuenta.",
     "turnOn": "Activar",
     "newCodes": "Nuevos códigos de recuperación",
@@ -124,7 +125,8 @@
     },
     "blocked": {
       "noAddress": "Configura la dirección de esta instancia en Configuración -> {brand} antes de añadir una llave de acceso.",
-      "noHttps": "Las llaves de acceso necesitan https. Este panel responde en {url}."
+      "noHttps": "Las llaves de acceso necesitan https. Este panel responde en {url}.",
+      "passkeySession": "Inicia sesión con tu llave de acceso para añadir otra."
     },
     "add": "Añadir llave de acceso",
     "title": "Llaves de acceso",
@@ -193,7 +195,7 @@
     "title": "Verificación en dos pasos obligatoria",
     "description": "{team} exige que cada miembro tenga un segundo factor. Añade uno para continuar.",
     "turnOn": "Activar la verificación en dos pasos",
-    "usePasskey": "O cierra sesión y vuelve a entrar con tu llave de acceso.",
+    "usePasskey": "Cierra sesión y vuelve a entrar con tu llave de acceso.",
     "addPasskey": "O <link>añade una llave de acceso</link> - también cuenta.",
     "switchTeam": "O cambia a un equipo que no la exija:"
   },

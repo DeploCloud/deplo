@@ -3,9 +3,8 @@ import "server-only";
 import { cache } from "@/lib/request-cache";
 import { and, eq, sql } from "drizzle-orm";
 
-import { assertUser, currentSessionId } from "../auth/current-user";
+import { assertUser } from "../auth/current-user";
 import { authHeaders } from "../auth/session-cookies";
-import { markSessionAuthMethod } from "../auth/session-records";
 import { isPasskeyNotVerified, requireAuth } from "../auth/better-auth";
 import { requirePersonalSession } from "../auth/request-context";
 import { getDb } from "../db/client";
@@ -14,7 +13,7 @@ import { twoFactorMandateForCurrentUser } from "../membership";
 import { passkeyRelyingParty } from "../public-url";
 import { userError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
-import { stepUpPassword } from "./two-factor";
+import { stepUpExistingFactor, stepUpPassword } from "./two-factor";
 
 const MAX_PASSKEYS = 20;
 
@@ -65,12 +64,14 @@ export const listMyPasskeys = cache(async (): Promise<PasskeyDTO[]> => {
 
 export async function startPasskeyRegistration(
   password: string,
+  code?: string | null,
 ): Promise<unknown> {
   requirePersonalSession("your passkeys");
   if (!passkeyRelyingParty()) throw userError("auth.passkeys.needHttps");
   const user = await stepUpPassword(password);
   if ((await countMyPasskeys(user.id)) >= MAX_PASSKEYS)
     throw userError("auth.passkeys.limit", { max: MAX_PASSKEYS });
+  await stepUpExistingFactor(user, code);
   return requireAuth().api.generatePasskeyRegistrationOptions({
     query: {},
     headers: await authHeaders(),
@@ -102,8 +103,6 @@ export async function finishPasskeyRegistration(input: {
       .where(
         and(eq(passkeyTable.id, row.id), eq(passkeyTable.userId, user.id)),
       );
-  const sessionId = await currentSessionId();
-  if (sessionId) await markSessionAuthMethod(sessionId, user.id, "passkey");
   await announce(user.id, user.username, `Added the ${name} passkey`);
   return {
     id: row.id,

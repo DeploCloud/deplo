@@ -99,6 +99,7 @@ export function SecurityTabs({
             twoFactorEnabled={twoFactorEnabled}
             passkeys={passkeys.length}
             passkeysBlocked={passkeyBlockedReason(panelUrl, rpId) !== null}
+            passkeyFirst={passkeyStanding === "idle"}
             onTurnOnTwoFactor={() => setWizard(true)}
             onAddPasskey={() => setAddPasskey(true)}
             onReviewDevices={() => selectTab("devices")}
@@ -118,6 +119,8 @@ export function SecurityTabs({
             passkeys={passkeys}
             panelUrl={panelUrl}
             rpId={rpId}
+            twoFactorEnabled={twoFactorEnabled}
+            passkeyStanding={passkeyStanding}
             addOpen={addPasskey}
             onAddOpenChange={setAddPasskey}
           />
@@ -164,8 +167,9 @@ function nextStep(args: {
   twoFactorEnabled: boolean;
   passkeys: number;
   passkeysBlocked: boolean;
+  passkeyFirst: boolean;
 }) {
-  if (!args.twoFactorEnabled)
+  if (!args.twoFactorEnabled && !args.passkeyFirst)
     return { key: "twoFactor" as const, icon: ShieldCheck };
   if (args.passkeys === 0 && !args.passkeysBlocked)
     return { key: "passkey" as const, icon: Fingerprint };
@@ -176,6 +180,7 @@ function SecurityHero({
   twoFactorEnabled,
   passkeys,
   passkeysBlocked,
+  passkeyFirst,
   onTurnOnTwoFactor,
   onAddPasskey,
   onReviewDevices,
@@ -185,6 +190,7 @@ function SecurityHero({
   twoFactorEnabled: boolean;
   passkeys: number;
   passkeysBlocked: boolean;
+  passkeyFirst: boolean;
   onTurnOnTwoFactor: () => void;
   onAddPasskey: () => void;
   onReviewDevices: () => void;
@@ -203,7 +209,12 @@ function SecurityHero({
           ? t("blurb.passkey")
           : t("blurb.weak");
 
-  const step = nextStep({ twoFactorEnabled, passkeys, passkeysBlocked });
+  const step = nextStep({
+    twoFactorEnabled,
+    passkeys,
+    passkeysBlocked,
+    passkeyFirst,
+  });
   const act =
     step.key === "twoFactor"
       ? onTurnOnTwoFactor

@@ -62,6 +62,7 @@
     "enabledHint": "L'accesso chiede un codice dalla tua app di autenticazione.",
     "passkeyCarrying": "La tua passkey è già il tuo secondo fattore. Un'app di autenticazione è una riserva.",
     "passkeyIdle": "La tua passkey vale come secondo fattore, ma questa sessione è entrata con la password.",
+    "passkeyFirst": "Accedi con la tua passkey per attivarla.",
     "passwordOnly": "La password è l'unica cosa che protegge questo account.",
     "turnOn": "Attiva",
     "newCodes": "Nuovi codici di recupero",
@@ -124,7 +125,8 @@
     },
     "blocked": {
       "noAddress": "Imposta l'indirizzo di questa istanza in Impostazioni -> {brand} prima di aggiungere una passkey.",
-      "noHttps": "Le passkey richiedono https. Questo pannello risponde su {url}."
+      "noHttps": "Le passkey richiedono https. Questo pannello risponde su {url}.",
+      "passkeySession": "Accedi con la tua passkey per aggiungerne un'altra."
     },
     "add": "Aggiungi passkey",
     "title": "Passkey",
@@ -193,7 +195,7 @@
     "title": "Autenticazione a due fattori obbligatoria",
     "description": "{team} richiede che ogni membro abbia un secondo fattore. Aggiungine uno per continuare.",
     "turnOn": "Attiva l'autenticazione a due fattori",
-    "usePasskey": "Oppure esci e accedi di nuovo con la tua passkey.",
+    "usePasskey": "Esci e accedi di nuovo con la tua passkey.",
     "addPasskey": "Oppure <link>aggiungi una passkey</link> - vale anche quella.",
     "switchTeam": "Oppure passa a un team che non la richiede:"
   },

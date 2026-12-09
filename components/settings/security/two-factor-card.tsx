@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RevealInput } from "@/components/ui/password-field";
 import { InfoTip } from "@/components/ui/info-tip";
+import { DisabledTip } from "@/components/ui/tooltip";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { TwoFactorWizard } from "./two-factor-wizard";
@@ -130,9 +131,16 @@ export function TwoFactorCard({
           </div>
           {!enabled && (
             <Bone box loading={loading}>
-              <Button onClick={() => onWizardOpenChange(true)}>
-                {t("turnOn")}
-              </Button>
+              <DisabledTip
+                content={passkeyStanding === "idle" && t("passkeyFirst")}
+              >
+                <Button
+                  disabled={passkeyStanding === "idle"}
+                  onClick={() => onWizardOpenChange(true)}
+                >
+                  {t("turnOn")}
+                </Button>
+              </DisabledTip>
             </Bone>
           )}
         </div>

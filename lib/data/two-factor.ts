@@ -1,6 +1,6 @@
 import "server-only";
 
-import { assertUser } from "../auth/current-user";
+import { assertUser, currentSessionAuthMethod } from "../auth/current-user";
 import { verifyUserPassword } from "../auth/password-credential";
 import { authHeaders } from "../auth/session-cookies";
 import { verifyTwoFactorCode } from "../auth/sign-in";
@@ -43,12 +43,24 @@ export async function stepUpCode(code: string) {
   if (!res.ok) throw res.error;
 }
 
+// A factor already on the account vouches for the next one; only the first is password-only.
+export async function stepUpExistingFactor(
+  user: { id: string; twoFactorEnabled: boolean },
+  code?: string | null,
+): Promise<void> {
+  if ((await currentSessionAuthMethod()) === "passkey") return;
+  if (user.twoFactorEnabled) return stepUpCode(code ?? "");
+  if (await userHasPasskey(user.id))
+    throw userError("auth.twoFactor.passkeyFirst");
+}
+
 export async function startTwoFactorEnrolment(
   password: string,
 ): Promise<TwoFactorEnrolment> {
   requirePersonalSession("two-factor settings");
   const user = await stepUpPassword(password);
   if (user.twoFactorEnabled) throw userError("auth.twoFactor.alreadyOn");
+  await stepUpExistingFactor(user);
   const res = await requireAuth().api.enableTwoFactor({
     body: { password, method: "totp" },
     headers: await authHeaders(),

@@ -28,7 +28,7 @@ builder.mutationFields((t) => ({
     type: TwoFactorEnrolmentRef,
     authScopes: { loggedIn: true },
     description:
-      "Mint a TOTP secret and recovery codes. Requires the account password. Refused when two-factor is already on.",
+      "Mint a TOTP secret and recovery codes. Requires the account password, and a passkey sign-in when the account has a passkey. Refused when two-factor is already on.",
     args: { password: t.arg.string({ required: true }) },
     resolve: (_r, { password }) => startTwoFactorEnrolment(password),
   }),

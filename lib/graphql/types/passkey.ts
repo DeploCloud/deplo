@@ -45,9 +45,13 @@ builder.mutationFields((t) => ({
     type: "JSON",
     authScopes: { loggedIn: true },
     description:
-      "Options for `navigator.credentials.create`. Requires the account password.",
-    args: { password: t.arg.string({ required: true }) },
-    resolve: (_r, { password }) => startPasskeyRegistration(password),
+      "Options for `navigator.credentials.create`. Requires the account password, and when the account already has a second factor, a passkey sign-in or a two-factor `code`.",
+    args: {
+      password: t.arg.string({ required: true }),
+      code: t.arg.string(),
+    },
+    resolve: (_r, { password, code }) =>
+      startPasskeyRegistration(password, code),
   }),
   finishPasskeyRegistration: t.field({
     type: PasskeyRef,

@@ -30,8 +30,8 @@ import { NoPasskeysArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
 
 const START = /* GraphQL */ `
-  mutation StartPasskeyRegistration($password: String!) {
-    startPasskeyRegistration(password: $password)
+  mutation StartPasskeyRegistration($password: String!, $code: String) {
+    startPasskeyRegistration(password: $password, code: $code)
   }
 `;
 
@@ -67,6 +67,8 @@ export function PasskeysCard({
   passkeys,
   panelUrl,
   rpId,
+  twoFactorEnabled,
+  passkeyStanding,
   addOpen,
   onAddOpenChange,
   loading = false,
@@ -75,13 +77,17 @@ export function PasskeysCard({
   passkeys: PasskeyDTO[];
   panelUrl: string | null;
   rpId: string | null;
+  twoFactorEnabled: boolean;
+  passkeyStanding: "none" | "idle" | "carrying";
   addOpen: boolean;
   onAddOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("security.passkeys");
   const f = useFormats();
   const router = useRouter();
-  const blockedKey = passkeyBlockedReason(panelUrl, rpId);
+  const blockedKey =
+    passkeyBlockedReason(panelUrl, rpId) ??
+    (!twoFactorEnabled && passkeyStanding === "idle" ? "passkeySession" : null);
   const blocked =
     blockedKey && t(`blocked.${blockedKey}`, { url: panelUrl ?? "" });
 
@@ -110,6 +116,7 @@ export function PasskeysCard({
             trigger={addButton}
             panelUrl={panelUrl}
             rpId={rpId}
+            needsCode={twoFactorEnabled && passkeyStanding !== "carrying"}
             open={addOpen}
             onOpenChange={onAddOpenChange}
           />
@@ -171,24 +178,31 @@ function AddPasskeyDialog({
   trigger,
   panelUrl,
   rpId,
+  needsCode,
   open,
   onOpenChange: setOpen,
 }: {
   trigger: React.ReactNode;
   panelUrl: string | null;
   rpId: string | null;
+  needsCode: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("security.passkeys");
+  const t2 = useTranslations("security.twoFactor");
   const tp = useTranslations("security.passkeyError");
   const router = useRouter();
   const [password, setPassword] = React.useState("");
+  const [code, setCode] = React.useState("");
   const [name, setName] = React.useState("");
 
   function onOpenChange(next: boolean) {
     if (next) setName(describeUserAgent(navigator.userAgent).label);
-    else setPassword("");
+    else {
+      setPassword("");
+      setCode("");
+    }
     setOpen(next);
   }
 
@@ -206,7 +220,11 @@ function AddPasskeyDialog({
     const options = await gqlAction<
       { startPasskeyRegistration: unknown },
       unknown
-    >(START, { password }, (d) => d.startPasskeyRegistration);
+    >(
+      START,
+      { password, code: needsCode ? code : null },
+      (d) => d.startPasskeyRegistration,
+    );
     if (!options.ok) return options;
     let response: unknown;
     try {
@@ -230,7 +248,7 @@ function AddPasskeyDialog({
       description={t("addDescription")}
       confirmLabel={t("add")}
       variant="default"
-      confirmDisabled={!password || !name.trim()}
+      confirmDisabled={!password || !name.trim() || (needsCode && !code.trim())}
       extra={
         <>
           <div className="space-y-2">
@@ -243,6 +261,18 @@ function AddPasskeyDialog({
               autoFocus
             />
           </div>
+          {needsCode && (
+            <div className="space-y-2">
+              <Label htmlFor="passkey-code">{t2("codePlaceholder")}</Label>
+              <Input
+                id="passkey-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                autoComplete="one-time-code"
+                className="font-mono"
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <FieldLabel
               htmlFor="passkey-name"

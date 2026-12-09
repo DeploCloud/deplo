@@ -62,6 +62,7 @@
     "enabledHint": "Bei der Anmeldung wird ein Code aus deiner Authenticator-App abgefragt.",
     "passkeyCarrying": "Dein Passkey ist schon dein zweiter Faktor. Eine Authenticator-App ist eine Reserve.",
     "passkeyIdle": "Dein Passkey zählt als zweiter Faktor, aber diese Sitzung wurde mit deinem Passwort angemeldet.",
+    "passkeyFirst": "Melde dich mit deinem Passkey an, um sie zu aktivieren.",
     "passwordOnly": "Dein Passwort ist das Einzige, was dieses Konto schützt.",
     "turnOn": "Aktivieren",
     "newCodes": "Neue Wiederherstellungscodes",
@@ -124,7 +125,8 @@
     },
     "blocked": {
       "noAddress": "Lege die Adresse dieser Instanz unter Einstellungen -> {brand} fest, bevor du einen Passkey hinzufügst.",
-      "noHttps": "Passkeys brauchen https. Dieses Panel antwortet unter {url}."
+      "noHttps": "Passkeys brauchen https. Dieses Panel antwortet unter {url}.",
+      "passkeySession": "Melde dich mit deinem Passkey an, um einen weiteren hinzuzufügen."
     },
     "add": "Passkey hinzufügen",
     "title": "Passkeys",
@@ -193,7 +195,7 @@
     "title": "Zwei-Faktor-Authentifizierung erforderlich",
     "description": "{team} verlangt von jedem Mitglied einen zweiten Faktor. Füge einen hinzu, um fortzufahren.",
     "turnOn": "Zwei-Faktor-Authentifizierung aktivieren",
-    "usePasskey": "Oder melde dich ab und mit deinem Passkey wieder an.",
+    "usePasskey": "Melde dich ab und mit deinem Passkey wieder an.",
     "addPasskey": "Oder <link>füge einen Passkey hinzu</link> - der zählt auch.",
     "switchTeam": "Oder wechsle zu einem Team, das es nicht verlangt:"
   },

@@ -6,7 +6,12 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
-import { twoFactor as twoFactorTable } from "../db/schema/auth";
+import {
+  passkey as passkeyTable,
+  session as sessionTable,
+  twoFactor as twoFactorTable,
+} from "../db/schema/auth";
+import { setStoredPublicBaseUrl } from "../public-url";
 import {
   users as usersTable,
   teams as teamsTable,
@@ -40,7 +45,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(
-    `truncate table two_factor, session, account, memberships, users, teams, instance_settings restart identity cascade;`,
+    `truncate table passkey, two_factor, session, account, memberships, users, teams, instance_settings, rate_limits restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [
@@ -199,4 +204,49 @@ test("resetting an account that has no two-factor is refused, not a silent no-op
 test("a non-admin cannot reset anyone", async () => {
   await seedTwoFactor(USER_1);
   await assert.rejects(() => asUser(USER_2, () => resetUserTwoFactor(USER_1)));
+});
+
+test("an account with a passkey enrols an app only from a passkey sign-in", async () => {
+  setStoredPublicBaseUrl("https://deplo.example.com");
+  const api = requireAuth().api as unknown as Record<string, unknown>;
+  const real = api.enableTwoFactor;
+  let minted = 0;
+  api.enableTwoFactor = async () => {
+    minted++;
+    return { method: "totp", totpURI: "otpauth://totp/x", backupCodes: [] };
+  };
+  try {
+    await db.insert(passkeyTable).values({
+      id: "pk-1",
+      name: "Laptop",
+      userId: USER_1,
+      publicKey: "cHVibGljLWtleQ",
+      credentialID: "cred-pk-1",
+      counter: 0,
+      deviceType: "singleDevice",
+      backedUp: false,
+      transports: "internal",
+      createdAt: new Date(),
+      rpId: "deplo.example.com",
+    });
+    for (const authMethod of [null, "passkey"])
+      await db.insert(sessionTable).values({
+        id: `ses-${authMethod}`,
+        userId: USER_1,
+        token: `tok-${authMethod}`,
+        expiresAt: new Date(Date.now() + 3600_000),
+        authMethod,
+      });
+    const inSession = (sessionId: string) =>
+      runWithIdentity({ userId: USER_1, teamId: TEAM_A, sessionId }, () =>
+        startTwoFactorEnrolment(PASSWORD),
+      );
+    await assert.rejects(() => inSession("ses-null"), /passkey first/);
+    assert.equal(minted, 0, "the password alone must not mint the secret");
+    await inSession("ses-passkey");
+    assert.equal(minted, 1);
+  } finally {
+    api.enableTwoFactor = real;
+    setStoredPublicBaseUrl(null);
+  }
 });

@@ -62,6 +62,7 @@
     "enabledHint": "Sign-in asks for a code from your authenticator app.",
     "passkeyCarrying": "Your passkey is already your second factor. An authenticator app is a spare.",
     "passkeyIdle": "Your passkey counts as a second factor, but this session signed in with your password.",
+    "passkeyFirst": "Sign in with your passkey to turn this on.",
     "passwordOnly": "Your password is the only thing protecting this account.",
     "turnOn": "Turn on",
     "newCodes": "New recovery codes",
@@ -124,7 +125,8 @@
     },
     "blocked": {
       "noAddress": "Set this instance's address in Settings -> {brand} before adding a passkey.",
-      "noHttps": "Passkeys need https. This panel answers on {url}."
+      "noHttps": "Passkeys need https. This panel answers on {url}.",
+      "passkeySession": "Sign in with your passkey to add another one."
     },
     "add": "Add passkey",
     "title": "Passkeys",
@@ -193,7 +195,7 @@
     "title": "Two-factor authentication required",
     "description": "{team} requires every member to have a second factor. Add one to continue.",
     "turnOn": "Turn on two-factor authentication",
-    "usePasskey": "Or sign out and sign back in with your passkey.",
+    "usePasskey": "Sign out and sign back in with your passkey.",
     "addPasskey": "Or <link>add a passkey</link> - that counts too.",
     "switchTeam": "Or switch to a team that does not require it:"
   },
