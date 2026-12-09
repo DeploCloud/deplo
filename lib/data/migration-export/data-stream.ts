@@ -11,11 +11,15 @@ import { assembleDatabase } from "../backup-rows";
 import { databaseDescriptor } from "../backups/target-descriptor";
 import { readUpload } from "../../deploy/upload";
 import { connectAgent } from "../../infra/agent-client/connect";
+import {
+  AgentOutdatedError,
+  AgentUnreachableError,
+} from "../../infra/agent-client/errors";
 import { canMountHostVolumes, isInstanceAdmin } from "../../membership";
 import { sourceAgentReachable } from "../agent-reach";
 import { landedFor, type Landed } from "../migration-data/landed-targets";
 import { hasAppCapability } from "../node-access";
-import { assertExportGate } from "./export";
+import { assertExportGate, trailExport } from "./export";
 
 export interface WorkloadRef {
   kind: "app" | "database";
@@ -32,8 +36,30 @@ export class ExportRefusedError extends Error {
   }
 }
 
-async function workload(ref: WorkloadRef): Promise<Landed> {
-  const { teamId } = await assertExportGate();
+const GRPC_TO_HTTP: Record<number, number> = {
+  3: 400,
+  4: 504,
+  5: 404,
+  7: 403,
+  9: 409,
+  14: 503,
+};
+
+// The other Deplo reads a 404 as "nothing to copy", so an outage never answers one.
+export function exportFailureStatus(e: unknown, otherwise: number): number {
+  if (e instanceof ExportRefusedError) return e.status;
+  if (e instanceof AgentUnreachableError) return 503;
+  if (e instanceof AgentOutdatedError) return 502;
+  const code = (e as { code?: unknown } | null)?.code;
+  if (code === "ENOENT") return 404;
+  if (typeof code === "number") return GRPC_TO_HTTP[code] ?? 502;
+  return otherwise;
+}
+
+async function workload(
+  ref: WorkloadRef,
+): Promise<{ landed: Landed; teamId: string; userId: string }> {
+  const { teamId, userId } = await assertExportGate();
   if (ref.kind !== "app" && ref.kind !== "database")
     throw new ExportRefusedError("kind must be app or database.", 400);
   const landed = await landedFor(teamId, {
@@ -43,14 +69,14 @@ async function workload(ref: WorkloadRef): Promise<Landed> {
   if (!landed) throw new ExportRefusedError("Not found", 404);
   if (ref.kind === "app" && !(await hasAppCapability(ref.id, "reveal_secrets")))
     throw new ExportRefusedError("Not found", 404);
-  return landed;
+  return { landed, teamId, userId };
 }
 
 export async function checkWorkloadData(
   ref: WorkloadRef,
   volumes: string[],
 ): Promise<{ reachable: boolean; present: string[] | null }> {
-  const landed = await workload(ref);
+  const { landed } = await workload(ref);
   const own = new Set(landed.volumes.map((v) => v.name));
   const asked = volumes.filter((v) => own.has(v));
   if (!(await sourceAgentReachable(landed.targetServerId)))
@@ -75,7 +101,7 @@ export async function checkWorkloadData(
 export async function openAppUpload(
   ref: WorkloadRef,
 ): Promise<{ chunks: AsyncIterable<Buffer>; close: () => void }> {
-  const { teamId } = await assertExportGate();
+  const { teamId, userId } = await assertExportGate();
   if (ref.kind !== "app")
     throw new ExportRefusedError("Only an app has an archive.", 400);
   const [row] = await getDb()
@@ -88,6 +114,7 @@ export async function openAppUpload(
     !(await hasAppCapability(ref.id, "reveal_secrets"))
   )
     throw new ExportRefusedError("Not found", 404);
+  await trailExport(teamId, userId);
   const chunks = readUpload(ref.id, row.uploadPath);
   return {
     chunks,
@@ -100,7 +127,7 @@ export async function openAppImage(
   ref: WorkloadRef,
   image: string,
 ): Promise<{ chunks: AsyncIterable<Buffer>; close: () => void }> {
-  const { teamId } = await assertExportGate();
+  const { teamId, userId } = await assertExportGate();
   if (ref.kind !== "app")
     throw new ExportRefusedError("Only an app runs an image.", 400);
   const [row] = await getDb()
@@ -119,6 +146,7 @@ export async function openAppImage(
     !(await hasAppCapability(ref.id, "reveal_secrets"))
   )
     throw new ExportRefusedError("Not found", 404);
+  await trailExport(teamId, userId);
   const conn = await connectAgent(row.serverId);
   return {
     chunks: conn.exportImage(image, false),
@@ -131,7 +159,7 @@ export async function openWorkloadData(
   ref: WorkloadRef,
   what: { volume?: string; hostPath?: string; allowFile?: boolean },
 ): Promise<{ chunks: AsyncIterable<Buffer>; close: () => void }> {
-  const landed = await workload(ref);
+  const { landed, teamId, userId } = await workload(ref);
   if (what.volume) {
     if (!landed.volumes.some((v) => v.name === what.volume))
       throw new ExportRefusedError("Not found", 404);
@@ -148,6 +176,7 @@ export async function openWorkloadData(
       );
   } else throw new ExportRefusedError("Name a volume or a host path.", 400);
 
+  await trailExport(teamId, userId);
   const conn = await connectAgent(landed.targetServerId);
   return {
     chunks: what.volume
@@ -168,7 +197,7 @@ export async function openDatabaseDump(
     throw new ExportRefusedError("Only a database can be dumped.", 400);
   if (!AGE_RECIPIENT.test(recipient))
     throw new ExportRefusedError("recipient must be an age public key.", 400);
-  const { teamId } = await assertExportGate();
+  const { teamId, userId } = await assertExportGate();
   const [row] = await getDb()
     .select()
     .from(databasesTable)
@@ -177,6 +206,7 @@ export async function openDatabaseDump(
     );
   if (!row) throw new ExportRefusedError("Not found", 404);
   const db = assembleDatabase(row);
+  await trailExport(teamId, userId);
   const conn = await connectBackupAgent(db.serverId, { store: true });
   const events = conn.backup({
     kind: BackupKind.BACKUP_KIND_DATABASE,

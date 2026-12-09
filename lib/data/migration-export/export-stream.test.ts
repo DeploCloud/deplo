@@ -10,8 +10,11 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { seedApp } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { activities } from "../../db/schema/control-plane/activity";
+import { AgentOfflineError } from "../../infra/agent-client/errors";
 import {
   ExportRefusedError,
+  exportFailureStatus,
   openAppImage,
   openAppUpload,
   openDatabaseDump,
@@ -242,4 +245,38 @@ test("the data stream refuses an image the named app does not run", async () => 
       ),
     (e: unknown) => e instanceof ExportRefusedError && e.status === 404,
   );
+});
+
+test("handing data over is written to Activity, once per sitting", async () => {
+  await uploadArchive("prj_web", "the site");
+  for (let i = 0; i < 2; i++) {
+    const { chunks, close } = await as(USER_1, TEAM_A, () =>
+      openAppUpload({ kind: "app", id: "prj_web" }),
+    );
+    await drain(chunks);
+    close();
+  }
+  const rows = await db
+    .select({ message: activities.message })
+    .from(activities)
+    .where(eq(activities.teamId, TEAM_A));
+  assert.equal(rows.filter((r) => /another Deplo/.test(r.message)).length, 1);
+});
+
+test("a failed export says what failed: only a real absence answers 404", () => {
+  const grpc = (code: number) => Object.assign(new Error("agent"), { code });
+  const at = (e: unknown) => exportFailureStatus(e, 403);
+  assert.equal(at(new ExportRefusedError("no", 400)), 400);
+  assert.equal(at(grpc(5)), 404);
+  assert.equal(at(Object.assign(new Error("gone"), { code: "ENOENT" })), 404);
+  assert.equal(at(grpc(7)), 403);
+  assert.equal(at(grpc(14)), 503);
+  assert.equal(
+    at(new AgentOfflineError("srv_1")),
+    503,
+    "offline is no refusal",
+  );
+  assert.equal(at(grpc(13)), 502);
+  assert.equal(at(new Error("a token limited to one project")), 403);
+  assert.equal(exportFailureStatus(new Error("the dump failed"), 502), 502);
 });

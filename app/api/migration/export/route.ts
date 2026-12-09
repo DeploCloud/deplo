@@ -1,8 +1,8 @@
 import { runWithIdentity } from "@/lib/auth/request-context";
 import { TEAM_HEADER, TeamUnavailableError } from "@/lib/team-path";
 import {
-  ExportRefusedError,
   checkWorkloadData,
+  exportFailureStatus,
   openAppImage,
   openAppUpload,
   openDatabaseDump,
@@ -116,9 +116,8 @@ export async function POST(request: Request) {
         first = await it.next();
       } catch (e) {
         close();
-        const code = (e as { code?: unknown } | null)?.code;
         const message = e instanceof Error ? e.message : String(e);
-        return refused(message, code === 5 ? 404 : 502);
+        return refused(message, exportFailureStatus(e, 502));
       }
       if (first.done) {
         close();
@@ -131,8 +130,10 @@ export async function POST(request: Request) {
         },
       });
     } catch (e) {
-      if (e instanceof ExportRefusedError) return refused(e.message, e.status);
-      return refused(e instanceof Error ? e.message : String(e), 403);
+      return refused(
+        e instanceof Error ? e.message : String(e),
+        exportFailureStatus(e, 403),
+      );
     }
   });
 }

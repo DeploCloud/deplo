@@ -63,7 +63,10 @@ export async function assertExportGate(): Promise<{
 const TRAIL_EVERY_MS = 10 * 60_000;
 const trailedAt = new Map<string, number>();
 
-async function trailExport(teamId: string, userId: string): Promise<void> {
+export async function trailExport(
+  teamId: string,
+  userId: string,
+): Promise<void> {
   const now = Date.now();
   const key = `${teamId}:${userId}`;
   if ((trailedAt.get(key) ?? 0) > now - TRAIL_EVERY_MS) return;
