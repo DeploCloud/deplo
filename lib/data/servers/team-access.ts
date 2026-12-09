@@ -85,6 +85,7 @@ async function teamsWithWorkloadsOnServer(
         or(
           eq(appsTable.serverId, serverId),
           eq(appsTable.previewServerId, serverId),
+          eq(appsTable.buildServerId, serverId),
         ),
       ),
     db

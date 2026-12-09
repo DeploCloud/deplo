@@ -130,6 +130,24 @@ test("restricting is BLOCKED when an excluded team runs PREVIEWS on the server",
   assert.equal((await getServerById(SERVER_1))!.allTeams, true);
 });
 
+test("restricting is BLOCKED when an excluded team BUILDS on the server", async () => {
+  await seedServer(db, "srv_2");
+  await seedApp(db, {
+    id: "prj_b",
+    teamId: TEAM_B,
+    serverId: "srv_2",
+    buildServerId: SERVER_1,
+  });
+
+  await assert.rejects(
+    asUser1(() =>
+      setServerTeams(SERVER_1, { allTeams: false, teamIds: [TEAM_A] }),
+    ),
+    /apps, databases or backup destinations/,
+  );
+  assert.equal((await getServerById(SERVER_1))!.allTeams, true);
+});
+
 test("restricting is BLOCKED when an excluded team has a DATABASE on the server", async () => {
   await seedDatabase(db, { id: "db_b", teamId: TEAM_B, serverId: SERVER_1 });
 
