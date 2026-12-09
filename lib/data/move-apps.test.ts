@@ -28,6 +28,10 @@ import {
 import { moveAppToFolder, moveAppsToFolder } from "./folders";
 import { moveAppToProject, moveAppToEnvironment } from "./projects/placement";
 import { transferAppToTeam, appTransferInfo } from "./app-transfer";
+import { seedDatabase } from "./backup-test-helpers";
+import { insertEnvVars } from "./app-graph-load";
+import { activities } from "../db/schema/control-plane/activity";
+import { encryptSecret } from "../crypto";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
 
 let db: TestDb;
@@ -328,4 +332,31 @@ test("a project or environment a migration is still writing is no destination", 
   const still = await placementOf();
   assert.equal(still.projectId, null);
   assert.equal(still.environmentId, null);
+});
+
+test("an app moved away from a database it points at says so in Activity", async () => {
+  await seedDatabase(db, { id: "db_main", name: "main" });
+  await insertEnvVars(db as unknown as Parameters<typeof insertEnvVars>[0], [
+    {
+      id: "env_db",
+      appId: APP,
+      key: "DATABASE_URL",
+      valueEnc: encryptSecret("postgres://u:p@db-main:5432/app"),
+      targets: ["production", "preview"],
+      type: "plain",
+      note: null,
+      databaseId: null,
+      databaseUnlinked: false,
+      createdByUserId: null,
+      updatedByUserId: null,
+      createdAt: T0,
+      updatedAt: T0,
+    },
+  ]);
+  await asMover(() => moveAppToProject(APP, PROJECT));
+  const warned = await db
+    .select({ key: activities.messageKey })
+    .from(activities)
+    .where(eq(activities.messageKey, "folders.lostNeighbours"));
+  assert.equal(warned.length, 1);
 });

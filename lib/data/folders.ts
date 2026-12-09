@@ -31,7 +31,7 @@ import {
   assertNoNameClash,
   withNetworkLock,
 } from "./name-clash";
-import { lostNeighbourMessage, neighboursLostByMove } from "./reachability";
+import { lostNeighboursNotice } from "./reachability";
 import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { stackName } from "../deploy/deploy-key";
 import { inFolderScope } from "../auth/request-context";
@@ -457,6 +457,10 @@ export async function moveAppToFolder(
     if (p.folderId == null) return;
     msg = activityText("folders.appMovedOut", { app: p.name });
   }
+  const lostNotice = await lostNeighboursNotice([appId], {
+    teamId,
+    environmentId: null,
+  });
   await withNetworkLock({ teamId, environmentId: null }, async () => {
     if (folderId) await assertAppNamesFreeAtTeamLevel([appId], teamId);
     await getDb()
@@ -470,7 +474,7 @@ export async function moveAppToFolder(
   });
   // The placement IS the network (ADR-0028), so the stack has to be brought up again to follow.
   await reapplyNetworkAfterMove([appId]);
-  await warnLostNeighbours([appId], teamId, folderId ? null : null);
+  await lostNotice();
   if (msg) await recordActivity("app", msg, userName, appId, teamId);
 }
 
@@ -529,6 +533,10 @@ export async function moveAppsToFolder(
   for (const p of owned)
     if (toMove.includes(p.id))
       assertNotMigrating("app", p.name, p.migrationRunId);
+  const lostNotice = await lostNeighboursNotice(toMove, {
+    teamId,
+    environmentId: null,
+  });
   await withNetworkLock({ teamId, environmentId: null }, async () => {
     if (folderId) await assertAppNamesFreeAtTeamLevel(toMove, teamId);
     await getDb()
@@ -541,7 +549,7 @@ export async function moveAppsToFolder(
       .where(inArray(appsTable.id, toMove));
   });
   await reapplyNetworkAfterMove(toMove);
-  await warnLostNeighbours(toMove, teamId, null);
+  await lostNotice();
   await recordActivity(
     "app",
     folderId
@@ -616,30 +624,5 @@ async function assertAppNamesFreeAtTeamLevel(
       exceptId: row.id,
       subject: CLASH_SUBJECT.app,
     });
-  }
-}
-
-async function warnLostNeighbours(
-  appIds: string[],
-  teamId: string,
-  environmentId: string | null,
-): Promise<void> {
-  for (const id of appIds) {
-    try {
-      const lost = await neighboursLostByMove(id, { teamId, environmentId });
-      if (lost.length === 0) continue;
-      const [row] = await getDb()
-        .select({ name: appsTable.name })
-        .from(appsTable)
-        .where(eq(appsTable.id, id))
-        .limit(1);
-      await recordActivity(
-        "app",
-        lostNeighbourMessage(row?.name ?? id, lost),
-        "Deplo",
-        id,
-        teamId,
-      );
-    } catch {}
   }
 }

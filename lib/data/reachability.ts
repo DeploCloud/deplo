@@ -10,6 +10,7 @@ import { appNetwork } from "../deploy/network";
 import { usesAsHost } from "../deploy/cross-network";
 import { appEnv } from "../deploy/build/deploy-env";
 import type { Placement } from "./name-clash";
+import { recordActivity } from "./activity";
 
 export interface LostNeighbour {
   name: string;
@@ -93,7 +94,37 @@ export async function neighboursLostByMove(
   return out;
 }
 
-export function lostNeighbourMessage(
+/** Read BEFORE the move, since the row then names where it went; the returned call records it after. */
+export async function lostNeighboursNotice(
+  appIds: string[],
+  to: Omit<Placement, "serverId">,
+): Promise<() => Promise<void>> {
+  const found: { id: string; lost: LostNeighbour[] }[] = [];
+  for (const id of appIds) {
+    const lost = await neighboursLostByMove(id, to).catch(() => []);
+    if (lost.length > 0) found.push({ id, lost });
+  }
+  return async () => {
+    for (const { id, lost } of found) {
+      try {
+        const [row] = await getDb()
+          .select({ name: appsTable.name })
+          .from(appsTable)
+          .where(eq(appsTable.id, id))
+          .limit(1);
+        await recordActivity(
+          "app",
+          lostNeighbourMessage(row?.name ?? id, lost),
+          "Deplo",
+          id,
+          to.teamId,
+        );
+      } catch {}
+    }
+  };
+}
+
+function lostNeighbourMessage(
   appName: string,
   lost: LostNeighbour[],
 ): ActivityText {

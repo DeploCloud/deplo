@@ -14,7 +14,7 @@ import { currentMemberScope } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
-import { lostNeighbourMessage, neighboursLostByMove } from "../reachability";
+import { lostNeighboursNotice } from "../reachability";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,
@@ -107,6 +107,10 @@ export async function moveAppToProject(
   } else {
     msg = activityText("projects.movedOut", { app: s.name });
   }
+  const lostNotice = await lostNeighboursNotice([appId], {
+    teamId,
+    environmentId,
+  });
   await withNetworkLock({ teamId, environmentId }, async () => {
     await assertAppNamesFreeAt(appId, teamId, environmentId);
     await getDb()
@@ -120,7 +124,7 @@ export async function moveAppToProject(
       .where(eq(appsTable.id, appId));
   });
   await reapplyNetworkAfterMove([appId]);
-  await warnLostNeighbours(appId, s.name, { teamId, environmentId });
+  await lostNotice();
   await recordActivity("project", msg, userName, appId, teamId);
 }
 
@@ -173,6 +177,10 @@ export async function moveAppToEnvironment(
   )
     throw userError("projects.environment.notFound");
   await assertContainerNotMigrating("environment", environmentId);
+  const lostNotice = await lostNeighboursNotice([appId], {
+    teamId,
+    environmentId: env.id,
+  });
   await withNetworkLock({ teamId, environmentId: env.id }, async () => {
     await assertAppNamesFreeAt(appId, teamId, env.id);
     await getDb()
@@ -186,7 +194,7 @@ export async function moveAppToEnvironment(
       .where(eq(appsTable.id, appId));
   });
   await reapplyNetworkAfterMove([appId]);
-  await warnLostNeighbours(appId, s.name, { teamId, environmentId: env.id });
+  await lostNotice();
   await recordActivity(
     "project",
     activityText("projects.movedEnv", {
@@ -223,22 +231,4 @@ async function assertAppNamesFreeAt(
     exceptId: appId,
     subject: CLASH_SUBJECT.app,
   });
-}
-
-async function warnLostNeighbours(
-  appId: string,
-  appName: string,
-  to: { teamId: string; environmentId: string | null },
-): Promise<void> {
-  try {
-    const lost = await neighboursLostByMove(appId, to);
-    if (lost.length === 0) return;
-    await recordActivity(
-      "app",
-      lostNeighbourMessage(appName, lost),
-      "Deplo",
-      appId,
-      to.teamId,
-    );
-  } catch {}
 }
