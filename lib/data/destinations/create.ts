@@ -8,7 +8,7 @@ import { backupDestination as destTable } from "../../db/schema/control-plane/ba
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { destinationToRow } from "../backup-rows";
 import { assertSafeOutboundUrl } from "../../outbound-url";
-import { validateS3Args } from "../../backups/s3-args";
+import { s3ArgsIssue } from "../../backups/s3-args";
 import { getCurrentUser } from "../../auth/current-user";
 import { isDeploHostServer } from "../../deploy/domains";
 import { serverLabel } from "../../utils";
@@ -33,6 +33,7 @@ export {
   __setDnsLookupForTest,
   __resetDnsLookupForTest,
 } from "../../outbound-url";
+import { userError } from "../../i18n/user-error";
 
 export interface CreateDestinationInput {
   name: string;
@@ -54,7 +55,7 @@ export async function createDestination(
 ): Promise<DestinationDTO> {
   const { membership } = await requireCapability("manage_backup_destinations");
   const user = (await getCurrentUser())!;
-  if (!input.name.trim()) throw new Error("Name is required");
+  if (!input.name.trim()) throw userError("backups.nameRequired");
 
   const base = {
     id: newId("dst"),
@@ -92,10 +93,10 @@ export async function createDestination(
 
 async function s3DestinationFields(input: CreateDestinationInput) {
   const bucket = (input.bucket ?? "").trim();
-  if (!bucket) throw new Error("Bucket is required");
+  if (!bucket) throw userError("backups.destination.bucketRequired");
   assertUsableBucketName(bucket);
   if (!input.accessKey || !input.secretKey)
-    throw new Error("Access key and secret are required");
+    throw userError("backups.destination.keysRequired");
   const region = (input.region ?? "").trim() || "auto";
   assertUsableRegion(region);
   const allowPrivateEndpoint = Boolean(input.allowPrivateEndpoint);
@@ -105,11 +106,12 @@ async function s3DestinationFields(input: CreateDestinationInput) {
     await assertSafeOutboundUrl((input.endpoint ?? "").trim(), "Endpoint", {
       allowHttp: true,
     });
-  else assertHttpUrl((input.endpoint ?? "").trim(), "Endpoint");
+  else assertHttpUrl((input.endpoint ?? "").trim());
 
   const rawArgs = (input.s3ExtraArgs ?? "").trim();
-  const argsError = validateS3Args(rawArgs);
-  if (argsError) throw new Error(argsError);
+  const argsIssue = s3ArgsIssue(rawArgs);
+  if (argsIssue)
+    throw userError(`backups.destination.s3Args.${argsIssue.id}`, argsIssue);
   const s3ExtraArgs = rawArgs || null;
 
   const { identity, recipient } = await generateAgeKeypair();
@@ -132,52 +134,46 @@ async function s3DestinationFields(input: CreateDestinationInput) {
 
 function assertUsableBucketName(bucket: string): void {
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,62}$/.test(bucket))
-    throw new Error(
-      "Bucket names can use letters, digits, dots, dashes and underscores, " +
-        "and must start with a letter or digit",
-    );
+    throw userError("backups.destination.bucketName");
 }
 
 function assertUsableRegion(region: string): void {
   if (!/^[a-zA-Z0-9._-]{1,64}$/.test(region))
-    throw new Error(
-      "Region can use letters, digits, dots, dashes and underscores",
-    );
+    throw userError("backups.destination.region");
 }
 
-function assertHttpUrl(raw: string, label: string): void {
+function assertHttpUrl(raw: string): void {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new Error(`${label} must be a valid URL`);
+    throw userError("backups.destination.endpointInvalid");
   }
   if (url.protocol !== "https:" && url.protocol !== "http:")
-    throw new Error(`${label} must be an http(s) URL`);
-  if (!url.hostname) throw new Error(`${label} must include a host`);
+    throw userError("backups.destination.endpointNotHttp");
+  if (!url.hostname) throw userError("backups.destination.endpointNoHost");
 }
 
 async function serverDestinationFields(input: CreateDestinationInput) {
   const serverId = input.serverId?.trim();
-  if (!serverId) throw new Error("Pick a server to store the backups on");
+  if (!serverId) throw userError("backups.destination.serverRequired");
   const reachable = await listServersForCurrentTeam();
   const server = reachable.find((s) => s.id === serverId);
-  if (!server) throw new Error("Not found");
+  if (!server) throw userError("notFound");
   if (!server.agent?.certFingerprint)
-    throw new Error(`${serverLabel(server)} has no agent connected yet`);
+    throw userError("backups.destination.noAgent", {
+      server: serverLabel(server),
+    });
   if (server.importOnly)
-    throw new Error(
-      `${serverLabel(server)} is a migration source - Deplo is only borrowing it ` +
-        `to import from. Pick a server in your fleet.`,
-    );
+    throw userError("backups.destination.migrationSource", {
+      server: serverLabel(server),
+    });
 
   const path = input.path?.trim() || null;
   if (path) {
     await requireInstanceAdmin();
     if (!path.startsWith("/"))
-      throw new Error(
-        "The backup folder must be an absolute path, like /mnt/backups",
-      );
+      throw userError("backups.destination.pathAbsolute");
   }
 
   const { identity, recipient } = await generateAgeKeypair();

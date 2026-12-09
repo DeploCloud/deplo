@@ -22,7 +22,7 @@ import { loadAppGraph, loadTeamApp } from "../app-graph-load";
 import {
   spreadDailySchedule,
   backupTooFrequent,
-  invalidScheduleMessage,
+  DEFAULT_SCHEDULE,
   isValidSchedule,
 } from "../../schedule";
 import { canonicalTimeZone } from "../../crons/cron-tz";
@@ -36,6 +36,7 @@ import {
 import { filterBackupsToScope, requireBackupCapability } from "./target-access";
 import type { Backup, BackupTargetKind } from "../../types/backup";
 import type { DatabaseType } from "../../types/database";
+import { userError } from "../../i18n/user-error";
 
 const MAX_RETENTION_COUNT = 365;
 
@@ -120,11 +121,12 @@ async function newestArtifactSizes(
 
 function normalizeSchedule(schedule: string, seed: string): string {
   const expr = (schedule || spreadDailySchedule(seed)).trim();
-  if (!isValidSchedule(expr)) throw new Error(invalidScheduleMessage(expr));
-  if (backupTooFrequent(expr))
-    throw new Error(
-      'A backup can run at most every 15 minutes - pick specific minutes, e.g. "0,30 * * * *".',
-    );
+  if (!isValidSchedule(expr))
+    throw userError("backups.schedule.invalid", {
+      cron: expr.trim(),
+      example: DEFAULT_SCHEDULE,
+    });
+  if (backupTooFrequent(expr)) throw userError("backups.schedule.tooFrequent");
   return expr;
 }
 
@@ -133,7 +135,7 @@ function normalizeTimezone(tz: string | null | undefined): string {
   if (!raw) return "UTC";
   const canonical = canonicalTimeZone(raw);
   if (!canonical)
-    throw new Error(`"${raw}" is not a timezone Deplo recognises`);
+    throw userError("backups.schedule.timezone", { timezone: raw });
   return canonical;
 }
 
@@ -154,8 +156,8 @@ export async function createBackup(input: {
       : await requireCapability("manage_backups");
   const teamId = membership.teamId;
   const user = (await getCurrentUser())!;
-  if (!input.name.trim()) throw new Error("Name is required");
-  if (!input.destinationId) throw new Error("Select a destination");
+  if (!input.name.trim()) throw userError("backups.nameRequired");
+  if (!input.destinationId) throw userError("backups.destinationRequired");
   const schedule = normalizeSchedule(
     input.schedule,
     input.appId ?? input.databaseId ?? "",
@@ -167,14 +169,14 @@ export async function createBackup(input: {
   const databaseId = input.databaseId ?? null;
 
   if (!(await destinationExists(input.destinationId, teamId)))
-    throw new Error("Select a destination");
+    throw userError("backups.destinationRequired");
   if (targetKind === "database") {
-    if (!databaseId) throw new Error("Select a database to back up");
+    if (!databaseId) throw userError("backups.databaseRequired");
     if (!(await reachesWholeTeam()) || !(await databaseFor(databaseId, teamId)))
-      throw new Error("Database not found");
+      throw userError("databases.notFound");
   } else {
-    if (!appId) throw new Error("Select a project to back up");
-    if (!(await loadTeamApp(appId, teamId))) throw new Error("App not found");
+    if (!appId) throw userError("backups.appRequired");
+    if (!(await loadTeamApp(appId, teamId))) throw userError("apps.notFound");
   }
 
   const b: Backup = {
@@ -212,7 +214,7 @@ export async function toggleBackup(
 ): Promise<void> {
   const teamId = await requireActiveTeamId();
   const b = await loadBackup(id, teamId);
-  if (!b) throw new Error("Not found");
+  if (!b) throw userError("notFound");
   await requireBackupCapability(b, "manage_backups");
   await getDb()
     .update(backupsTable)
@@ -233,16 +235,16 @@ export async function updateBackup(
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
   const user = (await getCurrentUser())!;
-  if (!input.name.trim()) throw new Error("Name is required");
-  if (!input.destinationId) throw new Error("Select a destination");
+  if (!input.name.trim()) throw userError("backups.nameRequired");
+  if (!input.destinationId) throw userError("backups.destinationRequired");
   const schedule = normalizeSchedule(input.schedule, id);
   const timezone = normalizeTimezone(input.timezone);
 
   if (!(await destinationExists(input.destinationId, teamId)))
-    throw new Error("Select a destination");
+    throw userError("backups.destinationRequired");
 
   const cur = await loadBackup(id, teamId);
-  if (!cur) throw new Error("Not found");
+  if (!cur) throw userError("notFound");
   await requireBackupCapability(cur, "manage_backups");
 
   const updated = await getDb()
@@ -256,7 +258,7 @@ export async function updateBackup(
     })
     .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)))
     .returning();
-  if (updated.length === 0) throw new Error("Not found");
+  if (updated.length === 0) throw userError("notFound");
   const b = assembleBackup(updated[0]!);
   await recordActivity(
     "backup",
@@ -273,7 +275,7 @@ export async function updateBackup(
 export async function deleteBackup(id: string): Promise<void> {
   const teamId = await requireActiveTeamId();
   const b = await loadBackup(id, teamId);
-  if (!b) throw new Error("Not found");
+  if (!b) throw userError("notFound");
   await requireBackupCapability(b, "manage_backups");
   await getDb()
     .delete(backupsTable)

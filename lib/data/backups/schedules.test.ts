@@ -10,7 +10,12 @@ import { backups as backupsTable } from "../../db/schema/control-plane/backups";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { seedBackup, seedS3 } from "../backup-test-helpers";
 import { asUser1, seedBase } from "./backups-test-helpers";
-import { spreadDailySchedule } from "../../schedule";
+import {
+  DEFAULT_SCHEDULE,
+  invalidScheduleMessage,
+  spreadDailySchedule,
+} from "../../schedule";
+import { userError } from "../../i18n/user-error";
 import {
   createBackup,
   deleteBackup,
@@ -208,4 +213,15 @@ test("a backup schedule fires at most every 15 minutes", async () => {
     });
     assert.equal(ok.schedule, "0,30 * * * *");
   });
+});
+
+// Cron jobs still word this in English: the keyed copy must say the same.
+test("a backup's invalid schedule says what invalidScheduleMessage says", () => {
+  assert.equal(
+    userError("backups.schedule.invalid", {
+      cron: "61 * * * *",
+      example: DEFAULT_SCHEDULE,
+    }).message,
+    invalidScheduleMessage(" 61 * * * * "),
+  );
 });

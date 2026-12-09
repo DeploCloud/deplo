@@ -1,0 +1,88 @@
+{
+  "notFound": "Database not found",
+  "partOfTeam": "Your role reaches part of this team, not its databases.",
+  "createdNotConnected": "Created {db}, but could not connect it to {app}: {why}",
+  "environmentConnected": "{db} is connected to {apps}. Disconnect every app before changing its environment.",
+  "otherApps": "{count, plural, one {# other app} other {# other apps}}",
+  "agentTooOld": "This server's agent is too old to update a database image. {brand} updates it on its own; try again in a few minutes.",
+  "agentError": "agent error",
+  "provisioning": "Database is still provisioning - wait for it to finish before {action, select, start {starting or stopping it} restart {restarting it} redeploy {redeploying it} rebuild {rebuilding it} other {editing it}}.",
+  "clickhouseTemplate": "New ClickHouse databases come from the ClickHouse template in Templates.",
+  "versionInvalid": "Version must be a valid image tag.",
+  "customCommandMultiline": "Custom command must be a single line.",
+  "customImageInvalid": "Custom image must be a plain image reference (repo[:tag] or repo@digest) with no spaces or quotes.",
+  "nameTaken": "A database named \"{name}\" already exists in this team.",
+  "nameClash": "{clash}. Pick a different name.",
+  "hostClash": {
+    "stackExists": "a database stack named \"{host}\" already exists on {server}",
+    "stackRemoving": "a database stack named \"{host}\" is still being removed from {server}",
+    "appUses": "an app already uses the name \"{host}\""
+  },
+  "name": {
+    "required": "Database name is required.",
+    "tooLong": "Database name must be {max} characters or fewer.",
+    "noAlphanumeric": "Name must contain at least one letter or number."
+  },
+  "image": {
+    "deploNamespace": "This database uses `{image}`, a name under `deplo/`, where {brand} keeps the images it builds for apps on this server. Use an image from a registry, or let {brand} build this one from its source.",
+    "deploVariable": "This database takes its image name from a variable, so {brand} cannot tell whether it is one of the images {brand} builds for apps (under `deplo/`). Write the image name out; a variable in the tag is fine."
+  },
+  "port": {
+    "required": "A host port is required to expose the database publicly",
+    "invalid": "Port {port} is invalid - choose an unprivileged port ({min}-{max})",
+    "taken": "Port {port} is already in use on {server}. Pick a different port.",
+    "noneFree": "Could not find a free port on this server automatically. Enter one manually."
+  },
+  "server": {
+    "noneAvailable": "No server available",
+    "notFound": "Selected server not found",
+    "pick": "Select a server first",
+    "notProvisioned": "Server {server} is not provisioned yet"
+  },
+  "delete": {
+    "notRemoved": "{db} was NOT deleted: {server} could not remove it: {error}. Nothing has been removed from {brand}. Try again, or delete it anyway and {brand} will keep retrying the teardown on that host.",
+    "unreachable": "{db} was NOT deleted: {server} could not be reached ({error}). Nothing has been removed from {brand}. Try again once {server} is back online, or delete it anyway and {brand} will keep retrying the teardown on that host.",
+    "itsServer": "its server"
+  },
+  "files": {
+    "relative": "The file name must be relative, for example \"postgresql.conf\": \"{path}\"",
+    "chars": "A file name cannot contain spaces, \":\" or \"$\": \"{path}\"",
+    "dotDot": "A file name cannot contain \"..\": \"{path}\"",
+    "mountInvalid": "The path in the container must be absolute, with no spaces, \":\" or \"$\": \"{path}\"",
+    "mountDotDot": "The path in the container cannot contain \"..\": \"{path}\"",
+    "insideData": "{path} is inside this engine's data directory ({dataDir}). A file there would be stored with the data and backed up with it - put the configuration somewhere else.",
+    "tooLarge": "{path} is too large to save (1 MiB max).",
+    "duplicateName": "Duplicate file name: \"{path}\"",
+    "duplicateMount": "Duplicate path in the container: \"{path}\"",
+    "notApplied": "The files were saved but the database could not be updated: {error}. Press Redeploy to try again.",
+    "agentRefused": "the agent refused the change"
+  },
+  "password": {
+    "unsafe": "Password may not contain $ or whitespace",
+    "notRunning": "Start the database before rotating its password.",
+    "runFailed": "Could not run the rotation inside the container: {error}",
+    "rejected": "The engine rejected the password change: {error}",
+    "rejectedExit": "The engine rejected the password change (exit {code})",
+    "notSynced": "The password was rotated but the container config could not be updated ({error}). Run Redeploy to bring it in sync."
+  },
+  "move": {
+    "clash": "{db} cannot move to {server}: {clash}.",
+    "nothingToMove": "{volumes} is not on that server, so there was nothing to move",
+    "copyFailed": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server.",
+    "copyFailedStopped": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server, but it did not start there: press Start."
+  },
+  "transfer": {
+    "provisioning": "{db} is still being created - try again shortly.",
+    "nameTaken": "{team} already has a database named \"{name}\". Rename one of them first."
+  },
+  "link": {
+    "unreachable": "{key} comes from {db}. {hint}",
+    "variableNotConnected": "This variable is not connected",
+    "notConnected": "This database is not connected"
+  },
+  "reach": {
+    "otherTeam": "{db} belongs to another team. Connect one of this team's databases instead.",
+    "otherServer": "{db} runs on another server than {app} and is not publicly reachable. Move one of them next to the other, or turn on public access for {db}.",
+    "otherEnvironment": "{db} is {dbPlace, select, none {outside any environment} other {in {dbPlace}}} and {app} is {appPlace, select, none {outside any environment} other {in {appPlace}}}. To reach it, {db} has to be {appPlace, select, none {outside any environment, like {app}} other {in {appPlace}, the same environment as {app}}}{apart, select, yes {, on the same server} other {}}, or have public access on."
+  }
+}

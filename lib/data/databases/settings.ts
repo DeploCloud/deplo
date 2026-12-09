@@ -21,6 +21,7 @@ import {
   assertCustomImage,
 } from "./validate";
 import { loadDatabase, requireDatabase } from "./rows";
+import { userError } from "../../i18n/user-error";
 
 export async function renameDatabase(id: string, name: string): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
@@ -37,8 +38,7 @@ export async function renameDatabase(id: string, name: string): Promise<void> {
       and(eq(databasesTable.teamId, teamId), eq(databasesTable.name, clean)),
     )
     .limit(1);
-  if (taken.length > 0)
-    throw new Error(`A database named "${clean}" already exists in this team.`);
+  if (taken.length > 0) throw userError("databases.nameTaken", { name: clean });
 
   try {
     await getDb()
@@ -47,9 +47,7 @@ export async function renameDatabase(id: string, name: string): Promise<void> {
       .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)));
   } catch (e) {
     if (isDuplicateNameError(e))
-      throw new Error(
-        `A database named "${clean}" already exists in this team.`,
-      );
+      throw userError("databases.nameTaken", { name: clean });
     throw e;
   }
   publishDatabaseChanged(id);
@@ -72,7 +70,7 @@ export async function updateDatabaseLogo(
   const user = (await getCurrentUser())!;
   const given = logo?.trim() ? logo.trim() : null;
   if (given && !isValidLogoValue(given))
-    throw new Error("Unsupported logo image");
+    throw userError("apps.logo.unsupported");
   const next = given ? await shrinkLogo(given) : null;
 
   const updated = await getDb()
@@ -90,7 +88,7 @@ export async function updateDatabaseLogo(
     .returning({ id: databasesTable.id, name: databasesTable.name });
   if (updated.length === 0) {
     const exists = await loadDatabase(id, membership.teamId);
-    if (!exists) throw new Error("Not found");
+    if (!exists) throw userError("notFound");
     return;
   }
   publishDatabaseChanged(id);
@@ -127,7 +125,7 @@ export async function updateDatabaseResources(
       ),
     )
     .returning({ id: databasesTable.id, name: databasesTable.name });
-  if (updated.length === 0) throw new Error("Not found");
+  if (updated.length === 0) throw userError("notFound");
   publishDatabaseChanged(id);
   await recordActivity(
     "database",
@@ -156,7 +154,7 @@ export async function setDatabaseRestartLoopGuard(
       ),
     )
     .returning({ name: databasesTable.name });
-  if (updated.length === 0) throw new Error("Not found");
+  if (updated.length === 0) throw userError("notFound");
   publishDatabaseChanged(id);
   await recordActivity(
     "database",
@@ -189,13 +187,13 @@ export async function updateDatabaseImage(
   if (input.customCommand !== undefined) {
     const cmd = input.customCommand?.trim() || null;
     if (cmd && /[\r\n\t]/.test(cmd))
-      throw new Error("Custom command must be a single line.");
+      throw userError("databases.customCommandMultiline");
     patch.customCommand = cmd;
   }
   if (input.version !== undefined) {
     const v = input.version.trim();
     if (!v || !/^[A-Za-z0-9._-]+$/.test(v))
-      throw new Error("Version must be a valid image tag.");
+      throw userError("databases.versionInvalid");
     patch.version = v;
   }
   if (Object.keys(patch).length === 0) return;
@@ -210,7 +208,7 @@ export async function updateDatabaseImage(
       ),
     )
     .returning({ id: databasesTable.id, name: databasesTable.name });
-  if (updated.length === 0) throw new Error("Not found");
+  if (updated.length === 0) throw userError("notFound");
   publishDatabaseChanged(id);
   await recordActivity(
     "database",

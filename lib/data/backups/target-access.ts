@@ -16,6 +16,7 @@ import {
 } from "../node-access";
 import { appScopeWhere } from "../app-graph-load";
 import type { BackupTargetKind } from "../../types/backup";
+import { userError } from "../../i18n/user-error";
 
 export async function filterBackupsToScope<
   T extends { targetKind: BackupTargetKind; appId: string | null },
@@ -70,6 +71,6 @@ export async function requireBackupCapability(
     await requireAppCapability(target.appId, cap);
     return;
   }
-  if (!(await reachesWholeTeam())) throw new Error("Not found");
+  if (!(await reachesWholeTeam())) throw userError("notFound");
   await requireCapability(cap);
 }

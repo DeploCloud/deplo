@@ -22,25 +22,57 @@ function allowedList(): string {
   return Object.keys(S3_ARGS_ALLOWED).join(", ");
 }
 
-export function validateS3Args(raw: string): string | null {
+export type S3ArgsIssue =
+  | { id: "tooMany"; count: number; max: number }
+  | { id: "tooLong"; start: string; max: number }
+  | { id: "notPlain"; token: string }
+  | { id: "noValue"; token: string }
+  | { id: "unknown"; name: string; allowed: string }
+  | { id: "notBoolean"; name: string; value: string };
+
+// The server refuses with the keyed error (errors.backups.destination.s3Args); the panel shows validateS3Args.
+export function s3ArgsIssue(raw: string): S3ArgsIssue | null {
   const tokens = parseS3Args(raw);
   if (tokens.length === 0) return null;
   if (tokens.length > S3_ARGS_MAX_TOKENS)
-    return `That is ${tokens.length} flags - ${S3_ARGS_MAX_TOKENS} is the most a destination can take.`;
+    return { id: "tooMany", count: tokens.length, max: S3_ARGS_MAX_TOKENS };
   for (const token of tokens) {
     if (token.length > S3_ARGS_MAX_TOKEN_LENGTH)
-      return `"${token.slice(0, 20)}…" is longer than ${S3_ARGS_MAX_TOKEN_LENGTH} characters.`;
-    if (!TOKEN_RE.test(token))
-      return `"${token}" isn't a plain flag. Write each one separately as --flag=value, with no quotes and no shell syntax.`;
+      return {
+        id: "tooLong",
+        start: token.slice(0, 20),
+        max: S3_ARGS_MAX_TOKEN_LENGTH,
+      };
+    if (!TOKEN_RE.test(token)) return { id: "notPlain", token };
     const eq = token.indexOf("=");
-    if (eq < 0) return `"${token}" needs a value, like ${token}=true.`;
+    if (eq < 0) return { id: "noValue", token };
     const name = token.slice(0, eq);
     const value = token.slice(eq + 1);
     // An allowlist: a real flag the agent has no mapping for must be refused, never accepted and silently dropped.
     if (!(name in S3_ARGS_ALLOWED))
-      return `Deplo doesn't know "${name}". The flags it applies are: ${allowedList()}.`;
+      return { id: "unknown", name, allowed: allowedList() };
     if (value !== "true" && value !== "false")
-      return `"${name}" takes true or false, not "${value}".`;
+      return { id: "notBoolean", name, value };
   }
   return null;
+}
+
+export function validateS3Args(raw: string): string | null {
+  const p = s3ArgsIssue(raw);
+  switch (p?.id) {
+    case "tooMany":
+      return `That is ${p.count} flags - ${p.max} is the most a destination can take.`;
+    case "tooLong":
+      return `"${p.start}…" is longer than ${p.max} characters.`;
+    case "notPlain":
+      return `"${p.token}" isn't a plain flag. Write each one separately as --flag=value, with no quotes and no shell syntax.`;
+    case "noValue":
+      return `"${p.token}" needs a value, like ${p.token}=true.`;
+    case "unknown":
+      return `Deplo doesn't know "${p.name}". The flags it applies are: ${p.allowed}.`;
+    case "notBoolean":
+      return `"${p.name}" takes true or false, not "${p.value}".`;
+    default:
+      return null;
+  }
 }

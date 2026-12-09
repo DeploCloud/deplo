@@ -22,6 +22,7 @@ import {
   getDestinationWithSecretsForTeam,
 } from "./credentials";
 import { loadDestination } from "./listing";
+import { userError } from "../../i18n/user-error";
 
 export interface DestinationRemovalImpact {
   schedules: number;
@@ -92,11 +93,10 @@ async function refuseLosingTheKey(teamId: string, id: string): Promise<void> {
   if (!d?.ageRecipient || d.recoveryKeySavedAt) return;
   const { artifacts } = await removalImpactIn(teamId, id);
   if (artifacts === 0) return;
-  const files = artifacts === 1 ? "backup file" : "backup files";
-  throw new Error(
-    `The ${artifacts} ${files} kept at ${d.name} are encrypted, and removing it deletes ` +
-      "the only key that opens them. Download its recovery key first, or also delete the backup files.",
-  );
+  throw userError("backups.destination.encryptedFiles", {
+    count: artifacts,
+    name: d.name,
+  });
 }
 
 /** Ungated: `deleteDestination` holds the gate, or an instance admin removing the server it lives on. */
@@ -107,7 +107,7 @@ export async function dropDestination(
   opts: { deleteArtifacts?: boolean } = {},
 ): Promise<void> {
   const d = await loadDestination(id, teamId);
-  if (!d) throw new Error("Not found");
+  if (!d) throw userError("notFound");
 
   if (opts.deleteArtifacts) {
     const runs = await getDb()
@@ -130,18 +130,15 @@ export async function dropDestination(
       const via =
         destinationServerId(creds.destination, "") ||
         (await anyBackupCapableServer());
-      if (!via)
-        throw new Error(
-          "No server on this instance can reach this destination to delete its backup files",
-        );
+      if (!via) throw userError("backups.destination.noServerReaches");
       const results = await deleteManyFromDestination(creds, via, keys);
       const failed = results.filter((r) => !r.ok);
       if (failed.length > 0)
-        throw new Error(
-          failed[0]!.error ||
-            `Could not delete ${failed.length} backup file${failed.length === 1 ? "" : "s"}. ` +
-              `The destination was not removed.`,
-        );
+        throw failed[0]!.error
+          ? new Error(failed[0]!.error)
+          : userError("backups.destination.filesNotDeleted", {
+              count: failed.length,
+            });
     }
   }
   await getDb().transaction(async (tx) => {

@@ -1,0 +1,65 @@
+{
+  "notFound": "Backup non trovato",
+  "runNotFound": "Esecuzione del backup non trovata",
+  "nameRequired": "Il nome è obbligatorio",
+  "destinationRequired": "Seleziona una destinazione",
+  "databaseRequired": "Seleziona un database di cui fare il backup",
+  "appRequired": "Seleziona un'App di cui fare il backup",
+  "stillRunning": "Questo backup è ancora in corso - aspetta che finisca",
+  "alreadyRunning": "Un backup di questo elemento è già in corso. Aspetta che finisca, o fermalo dalla scheda Backup.",
+  "canceled": "Questo backup è stato annullato",
+  "targetDeleted": "Il backup di {label} si è fermato: la sua App o il suo database è stato eliminato durante l'esecuzione",
+  "notDownloadable": "Questo backup non è stato completato e non può essere scaricato",
+  "notRestorable": "Questo backup non è stato completato e non può essere ripristinato",
+  "noServerReaches": "Nessun server di questa istanza raggiunge la destinazione in cui è conservato questo backup",
+  "fileNotDeleted": "Non è stato possibile eliminare il file di backup.",
+  "artifactsNotDeleted": "Non è stato possibile eliminare {count, plural, one {# file di backup} other {# file di backup}}.",
+  "targetNotDeleted": "Non è stato possibile eliminare tutti i backup (non riuscito per {count, plural, one {# destinazione} other {# destinazioni}}). {kind, select, app {L'App non è stata eliminata} other {Il database non è stato eliminato}} - controlla che la destinazione sia raggiungibile e riprova.",
+  "schedule": {
+    "invalid": "“{cron}” non è un'espressione cron valida. Usa 5 campi - minuto ora giorno mese giorno della settimana - per esempio “{example}” per ogni giorno alle 03:00 UTC.",
+    "tooFrequent": "Un backup può partire al massimo ogni 15 minuti - scegli minuti precisi, per esempio “0,30 * * * *”.",
+    "timezone": "“{timezone}” non è un fuso orario che {brand} riconosce"
+  },
+  "restore": {
+    "running": "C'è già un ripristino in corso per {kind, select, app {questa App} other {questo database}} - aspetta che finisca",
+    "busy": "{kind, select, app {Questa App è occupata} other {Questo database è occupato}} con un deploy, uno spostamento o un'altra modifica - riprova quando finisce",
+    "neverDeployed": "Questa App non ha mai fatto un deploy sul suo server, quindi non c'è niente in cui ripristinare. Fai il deploy una volta, poi ripristina il backup sopra."
+  },
+  "artifact": {
+    "empty": "Il file è vuoto.",
+    "notArtifact": "Questo file non è un backup. Carica il file prodotto da un backup: il .tar.gz / .dump.gz che scarichi da {brand}, o il file .age che si trova nella destinazione.",
+    "notAppBackup": "Questo non è il backup di un'App. Il backup di un'App è un archivio tar dei suoi volumi e file, e questo non lo è. Se è il dump di un database, ripristinalo dalla scheda Backup di quel database.",
+    "baseBackup": "Questo è un backup di base di un database Postgres, non un dump. {brand} ripristina un database solo da un dump.",
+    "appNotDump": "Questo è il backup di un'App, non il dump di un database. Ripristinalo dalla scheda Backup di quell'App.",
+    "encrypted": "Il file è cifrato. Incolla la chiave di recupero della destinazione da cui proviene.",
+    "notKey": "Questa non è una chiave di recupero. Una chiave di recupero è una riga che inizia con AGE-SECRET-KEY-1.",
+    "wrongKey": "Questa chiave di recupero non apre il file. Controlla che sia la chiave della destinazione da cui proviene il backup."
+  },
+  "destination": {
+    "notFound": "Destinazione non trovata",
+    "bucketRequired": "Il bucket è obbligatorio",
+    "keysRequired": "La chiave di accesso e il segreto sono obbligatori",
+    "bucketName": "Il nome del bucket può usare lettere, cifre, punti, trattini e trattini bassi, e deve iniziare con una lettera o una cifra",
+    "region": "La regione può usare lettere, cifre, punti, trattini e trattini bassi",
+    "endpointInvalid": "L'endpoint deve essere un URL valido",
+    "endpointNotHttp": "L'endpoint deve essere un URL http(s)",
+    "endpointNoHost": "L'endpoint deve includere un host",
+    "serverRequired": "Scegli un server su cui conservare i backup",
+    "noAgent": "{server} non ha ancora un agente collegato",
+    "migrationSource": "{server} è una sorgente di migrazione - {brand} lo usa solo per importare. Scegli un server della tua flotta.",
+    "pathAbsolute": "La cartella dei backup deve essere un percorso assoluto, come /mnt/backups",
+    "notEncrypted": "I backup di questa destinazione non sono cifrati, quindi non ha una chiave di recupero",
+    "keyUnreadable": "Non è stato possibile leggere la chiave di recupero di questa destinazione. È stata cifrata con un altro DEPLO_SECRET, quindi nemmeno questa istanza può decifrare i backup di questa destinazione.",
+    "encryptedFiles": "{count, plural, one {Il file di backup conservato in {name} è cifrato} other {I # file di backup conservati in {name} sono cifrati}}, e rimuovere la destinazione elimina l'unica chiave che {count, plural, one {lo apre} other {li apre}}. Scarica prima la sua chiave di recupero, o elimina anche i file di backup.",
+    "noServerReaches": "Nessun server di questa istanza raggiunge questa destinazione per eliminarne i file di backup",
+    "filesNotDeleted": "Non è stato possibile eliminare {count, plural, one {# file di backup} other {# file di backup}}. La destinazione non è stata rimossa.",
+    "s3Args": {
+      "tooMany": "Sono {count} flag - {max} è il massimo per una destinazione.",
+      "tooLong": "L'argomento che inizia con “{start}” supera {max} caratteri.",
+      "notPlain": "“{token}” non è un semplice flag. Scrivili uno per uno come --flag=value, senza virgolette né sintassi della shell.",
+      "noValue": "“{token}” ha bisogno di un valore, come {token}=true.",
+      "unknown": "{brand} non conosce “{name}”. I flag che applica sono: {allowed}.",
+      "notBoolean": "“{name}” accetta true o false, non “{value}”."
+    }
+  }
+}

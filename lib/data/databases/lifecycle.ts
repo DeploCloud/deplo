@@ -24,6 +24,7 @@ import {
   teardownDatabaseStack,
 } from "./stack";
 import { REROUTE_PULL_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import { translateError, userError } from "../../i18n/user-error";
 
 export async function setDatabaseRunning(
   id: string,
@@ -35,7 +36,7 @@ export async function setDatabaseRunning(
   const serverId = db.serverId;
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
-    assertNotProvisioning(cur, "starting or stopping it");
+    assertNotProvisioning(cur, "start");
     await assertNotPausedForMove("database", id);
     // Reroute before starting: compose start returns the container to the network it was CREATED on.
     if (running && (await rerouteDatabase(id)) === "rerouted") {
@@ -77,7 +78,7 @@ export async function restartDatabase(id: string): Promise<void> {
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
     name = cur.name;
-    assertNotProvisioning(cur, "restarting it");
+    assertNotProvisioning(cur, "restart");
     assertDataCopyIntact(cur.name, cur.dataCopyError);
     await assertNotPausedForMove("database", id);
     const conn = await connectAgent(cur.serverId);
@@ -119,7 +120,7 @@ export async function redeployDatabase(
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
     name = cur.name;
-    assertNotProvisioning(cur, "redeploying it");
+    assertNotProvisioning(cur, "redeploy");
     assertDataCopyIntact(cur.name, cur.dataCopyError);
     await assertNotPausedForMove("database", id);
     // Redis auth rides a --requirepass flag re-applied on every boot, so an empty password disables it.
@@ -132,9 +133,7 @@ export async function redeployDatabase(
         opts.pull &&
         !(await conn.hello()).capabilities?.includes(REROUTE_PULL_CAPABILITY)
       )
-        throw new Error(
-          "This server's agent is too old to update a database image. Deplo updates it on its own; try again in a few minutes.",
-        );
+        throw userError("databases.agentTooOld");
       const res = await conn.reroute(
         rerouteRequest(cur, yaml, { pull: opts.pull }),
       );
@@ -171,7 +170,7 @@ export async function wipeDatabase(id: string): Promise<void> {
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
     name = cur.name;
-    assertNotProvisioning(cur, "rebuilding it");
+    assertNotProvisioning(cur, "rebuild");
     await assertNotPausedForMove("database", id);
     const password = databasePassword(cur);
     const yaml = renderDatabaseStackYaml(cur, password);
@@ -229,29 +228,38 @@ export async function deleteDatabase(
   const where = server ? server.name : "its server";
   await withKeyedLock(id, async () => {
     if (!(await databaseExists(id))) return;
-    let failure: { why: string; retry: string } | null = null;
+    let failure: {
+      key: "notRemoved" | "unreachable";
+      error: string;
+      why: string;
+    } | null = null;
     try {
       const reason = await teardownDatabaseStack(db);
       if (reason)
         failure = {
+          key: "notRemoved",
+          error: reason,
           why: `${where} could not remove it: ${reason}`,
-          retry: "Try again",
         };
     } catch (e) {
+      const error = e instanceof Error ? e.message : String(e);
       failure = {
-        why: `${where} could not be reached (${e instanceof Error ? e.message : String(e)})`,
-        retry: `Try again once ${where} is back online`,
+        key: "unreachable",
+        error,
+        why: `${where} could not be reached (${error})`,
       };
     }
     if (failure) {
       console.warn(`[databases] teardown of ${db.host} failed: ${failure.why}`);
       // Nothing is removed from Deplo unless the host proved the container and the volume are gone.
       if (!opts.force)
-        throw new Error(
-          `${db.name} was NOT deleted: ${failure.why}. Nothing has been removed ` +
-            `from Deplo. ${failure.retry}, or delete it anyway and Deplo will ` +
-            `keep retrying the teardown on that host.`,
-        );
+        throw userError(`databases.delete.${failure.key}`, {
+          db: db.name,
+          server:
+            server?.name ??
+            ((locale) => translateError(locale, "databases.delete.itsServer")),
+          error: failure.error,
+        });
       // Forced: the row goes now and the queue keeps retrying until the host confirms both are gone.
       await enqueueTeardowns([
         {

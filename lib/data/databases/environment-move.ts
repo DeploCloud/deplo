@@ -13,6 +13,7 @@ import { assertNoNameClash, withNetworkLock } from "../name-clash";
 import { environmentInTeam } from "../environments";
 import { mountsFor, requireDatabase } from "./rows";
 import { rerouteDatabase } from "./stack";
+import { userError } from "../../i18n/user-error";
 
 export async function moveDatabaseToEnvironment(
   id: string,
@@ -24,14 +25,15 @@ export async function moveDatabaseToEnvironment(
   const env = environmentId
     ? await environmentInTeam(environmentId, teamId)
     : null;
-  if (environmentId && !env) throw new Error("Environment not found");
+  if (environmentId && !env) throw userError("projects.environment.notFound");
   if ((cur.environmentId ?? null) === (env?.id ?? null)) return;
   // A connected app reaches it only from its own environment (ADR-0028).
   const connected = await connectedAppsLabel(id, teamId);
   if (connected)
-    throw new Error(
-      `${cur.name} is connected to ${connected}. Disconnect every app before changing its environment.`,
-    );
+    throw userError("databases.environmentConnected", {
+      db: cur.name,
+      apps: connected,
+    });
 
   await withNetworkLock(
     { teamId, environmentId: env?.id ?? null },

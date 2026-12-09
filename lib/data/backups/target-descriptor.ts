@@ -21,6 +21,7 @@ import type {
 } from "../../agent/gen/agent";
 import type { BackupTargetKind } from "../../types/backup";
 import type { Database, DatabaseType } from "../../types/database";
+import { userError } from "../../i18n/user-error";
 
 export function dumpUserFor(db: Database): string {
   switch (db.type) {
@@ -114,7 +115,7 @@ export async function resolveTarget(
         ),
       )
       .limit(1);
-    if (!dbRows[0]) throw new Error("Database not found");
+    if (!dbRows[0]) throw userError("databases.notFound");
     const db = assembleDatabase(dbRows[0]);
     return {
       serverId: db.serverId,
@@ -129,7 +130,7 @@ export async function resolveTarget(
   }
   if (!appId) throw new Error("Backup has no project target");
   const project = await loadTeamApp(appId, teamId);
-  if (!project) throw new Error("App not found");
+  if (!project) throw userError("apps.notFound");
   const descriptor = await buildProjectDescriptor(project);
   return {
     serverId: project.serverId,

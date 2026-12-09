@@ -14,6 +14,7 @@ import { requireBackupCapability } from "./target-access";
 import { resolveTarget, type ResolvedTarget } from "./target-descriptor";
 import type { RestoreEvent } from "../../agent/gen/agent";
 import type { BackupTargetKind } from "../../types/backup";
+import { userError, type UserError } from "../../i18n/user-error";
 
 const uploadRestoresInFlight = new Set<string>();
 
@@ -37,19 +38,14 @@ export async function prepareUploadRestore(input: {
     "restore_backups",
   );
 
-  const noun = input.kind === "app" ? "app" : "database";
   const lockKey = `${teamId} ${input.targetId}`;
   if (uploadRestoresInFlight.has(lockKey))
-    throw new Error(
-      `A restore is already running for this ${noun} - wait for it to finish`,
-    );
+    throw userError("backups.restore.running", { kind: input.kind });
   await assertNotPausedForMove(input.kind, input.targetId);
   // The lock every deploy, move and delete of it waits on; refused rather than awaited, as the upload is waiting.
   const lifecycleKey = appId ? `app-lifecycle:${appId}` : input.targetId;
   if (hasPendingLock(lifecycleKey))
-    throw new Error(
-      `This ${noun} is busy with a deploy, a move or another change - try again once it ends`,
-    );
+    throw userError("backups.restore.busy", { kind: input.kind });
   uploadRestoresInFlight.add(lockKey);
   const release = await holdKeyedLock(lifecycleKey);
 
@@ -66,7 +62,7 @@ export async function prepareUploadRestore(input: {
     target = await resolveTarget(teamId, input.kind, databaseId, appId);
 
     const blocked = uploadRestoreRefusal(target);
-    if (blocked) throw new Error(blocked);
+    if (blocked) throw blocked;
 
     const uploaded = uploadChunks(head, reader);
     const wrapped = encrypted
@@ -153,13 +149,10 @@ export async function prepareUploadRestore(input: {
 export function uploadRestoreRefusal(target: {
   kind: BackupTargetKind;
   project?: { composeYaml: string };
-}): string | null {
+}): UserError | null {
   if (target.kind !== "app") return null;
   if (target.project?.composeYaml) return null;
-  return (
-    "This app has never been deployed on its server, so there is no stack to " +
-    "restore into. Deploy it once, then restore the backup over it."
-  );
+  return userError("backups.restore.neverDeployed");
 }
 
 async function readUploadHead(

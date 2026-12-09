@@ -17,6 +17,7 @@ import { restoreFromDestination } from "../backup-transport";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { userError } from "../../i18n/user-error";
 
 export async function restoreBackup(runId: string): Promise<void> {
   const { membership } = await requireMembership();
@@ -30,12 +31,9 @@ export async function restoreBackup(runId: string): Promise<void> {
       and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
     )
     .limit(1);
-  if (!runRows[0]) throw new Error("Backup run not found");
+  if (!runRows[0]) throw userError("backups.runNotFound");
   const run = assembleBackupRun(runRows[0]);
-  if (run.status !== "success")
-    throw new Error(
-      "This backup did not complete successfully and cannot be restored",
-    );
+  if (run.status !== "success") throw userError("backups.notRestorable");
   await requireBackupCapability(run, "restore_backups");
   if (run.targetKind === "app" && run.appId)
     await assertNotPausedForMove("app", run.appId);

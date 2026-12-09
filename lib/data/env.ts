@@ -31,11 +31,7 @@ import {
 import { authorOf, loadUserIdentities } from "./user-identity";
 import { envDatabaseRefs } from "./database-links";
 import { autoLinkAppEnv, type AutoLink } from "./database-autolink";
-import {
-  ALL_ENV_TARGETS,
-  sanitizeTargets,
-  secretImmutable,
-} from "../types/env";
+import { ALL_ENV_TARGETS, sanitizeTargets } from "../types/env";
 import type {
   EnvDatabaseRef,
   EnvTarget,
@@ -43,6 +39,7 @@ import type {
   EnvVarDTO,
 } from "../types/env";
 import type { VarAuthor } from "../types/identity";
+import { userError } from "../i18n/user-error";
 
 const MASK = "••••••••••••";
 
@@ -181,7 +178,7 @@ export async function upsertEnv(input: {
   const { userId } = await requireAppCapability(input.appId, "manage_env");
   const user = (await getCurrentUser())!;
   const key = input.key.trim();
-  if (!KEY_RE.test(key)) throw new Error("Invalid variable name");
+  if (!KEY_RE.test(key)) throw userError("env.variableNameInvalid");
   const note = input.note === undefined ? undefined : noteInput(input.note);
   const targets = input.targets?.length ? sanitizeTargets(input.targets) : null;
 
@@ -194,7 +191,8 @@ export async function upsertEnv(input: {
       )
       .limit(1);
     if (existing.length > 0) {
-      if (existing[0]!.type === "secret") throw new Error(secretImmutable(key));
+      if (existing[0]!.type === "secret")
+        throw userError("env.secretImmutable", { key });
       const varId = existing[0]!.id;
       await tx
         .update(envVarsTable)
@@ -246,13 +244,13 @@ export async function renameEnv(
 ): Promise<string> {
   const user = (await getCurrentUser())!;
   const newKey = newKeyRaw.trim();
-  if (!KEY_RE.test(newKey)) throw new Error("Invalid variable name");
+  if (!KEY_RE.test(newKey)) throw userError("env.variableNameInvalid");
   const existing = await loadEnvVar(id);
-  if (!existing) throw new Error("Env var not found");
+  if (!existing) throw userError("env.envVarNotFound");
   const { userId } = await requireAppCapability(existing.appId, "manage_env");
   // A connected variable's value is derived, so only its name is the user's.
   if (existing.type === "secret" && !existing.databaseId)
-    throw new Error(secretImmutable(existing.key));
+    throw userError("env.secretImmutable", { key: existing.key });
   if (existing.key === newKey) return existing.appId;
   const clash = await getDb()
     .select({ id: envVarsTable.id })
@@ -261,8 +259,7 @@ export async function renameEnv(
       and(eq(envVarsTable.appId, existing.appId), eq(envVarsTable.key, newKey)),
     )
     .limit(1);
-  if (clash.length > 0)
-    throw new Error(`A variable named ${newKey} already exists on this app`);
+  if (clash.length > 0) throw userError("env.keyTaken", { key: newKey });
   await getDb()
     .update(envVarsTable)
     .set({ key: newKey, updatedByUserId: userId, updatedAt: nowIso() })
@@ -413,7 +410,7 @@ export async function setAppEnv(
 export async function deleteEnv(id: string): Promise<void> {
   const user = (await getCurrentUser())!;
   const e = await loadEnvVar(id);
-  if (!e) throw new Error("Not found");
+  if (!e) throw userError("notFound");
   await requireAppCapability(e.appId, "manage_env");
   await getDb().delete(envVarsTable).where(eq(envVarsTable.id, id));
   await markPendingChanges([e.appId]);
@@ -427,7 +424,7 @@ export async function setEnvNote(
 ): Promise<string> {
   const note = noteInput(raw);
   const existing = await loadEnvVar(id);
-  if (!existing) throw new Error("Env var not found");
+  if (!existing) throw userError("env.envVarNotFound");
   await requireAppCapability(existing.appId, "manage_env");
   if (existing.note === note) return existing.appId;
   await getDb()
@@ -450,7 +447,7 @@ export async function setEnvNote(
 
 export async function makeEnvSecret(id: string): Promise<void> {
   const existing = await loadEnvVar(id);
-  if (!existing) throw new Error("Not found");
+  if (!existing) throw userError("notFound");
   const { userId } = await requireAppCapability(existing.appId, "manage_env");
   const changed = await getDb()
     .update(envVarsTable)

@@ -13,6 +13,7 @@ import { hasAppCapability, requireAppCapability } from "../node-access";
 import { getServerById } from "../servers/roster";
 import { createDatabase } from "./provision";
 import type { DatabaseDTO } from "./rows";
+import { errorParam, userError } from "../../i18n/user-error";
 
 const KEY_RE = /^[A-Z_][A-Z0-9_]*$/i;
 
@@ -69,13 +70,12 @@ export async function createDatabaseForApp(input: {
 }): Promise<DatabaseDTO> {
   const { appId, key: rawKey, ...fields } = input;
   const key = rawKey.trim();
-  if (!KEY_RE.test(key)) throw new Error("Invalid variable name");
+  if (!KEY_RE.test(key)) throw userError("env.variableNameInvalid");
   await requireAppCapability(appId, "manage_env");
   await requireAppCapability(appId, "reveal_secrets");
-  if (!(await reachesWholeTeam()))
-    throw new Error("Your role reaches part of this team, not its databases.");
+  if (!(await reachesWholeTeam())) throw userError("databases.partOfTeam");
   const app = await appPlacement(appId, await requireActiveTeamId());
-  if (!app) throw new Error("App not found");
+  if (!app) throw userError("apps.notFound");
   const db = await createDatabase({
     ...fields,
     serverId: app.serverId,
@@ -84,10 +84,11 @@ export async function createDatabaseForApp(input: {
   try {
     await connectDatabase({ appId, databaseId: db.id, key });
   } catch (e) {
-    const why = e instanceof Error ? e.message : String(e);
-    throw new Error(
-      `Created ${db.name}, but could not connect it to ${app.name}: ${why}`,
-    );
+    throw userError("databases.createdNotConnected", {
+      db: db.name,
+      app: app.name,
+      why: errorParam(e),
+    });
   }
   return db;
 }

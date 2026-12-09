@@ -57,3 +57,10 @@ export class UserError extends Error {
 export function userError(key: ErrorKey, params?: ErrorParams): UserError {
   return new UserError(key, params);
 }
+
+// Another error quoted inside a message: a UserError reads in the reader's language, the rest as it is.
+export function errorParam(e: unknown): string | ((locale: Locale) => string) {
+  if (e instanceof UserError)
+    return (locale) => translateError(locale, e.key, e.params);
+  return e instanceof Error ? e.message : String(e);
+}

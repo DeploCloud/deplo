@@ -16,6 +16,7 @@ import { openArtifactDownload } from "../backup-transport";
 import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
 import type { BackupRun } from "../../types/backup";
+import { userError } from "../../i18n/user-error";
 
 // The caller MUST call close() when the response ends - the agent connection stays open behind it.
 export async function downloadBackupArtifact(runId: string): Promise<{
@@ -35,12 +36,9 @@ export async function downloadBackupArtifact(runId: string): Promise<{
       and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
     )
     .limit(1);
-  if (!runRows[0]) throw new Error("Backup run not found");
+  if (!runRows[0]) throw userError("backups.runNotFound");
   const run = assembleBackupRun(runRows[0]);
-  if (run.status !== "success")
-    throw new Error(
-      "This backup did not complete successfully and cannot be downloaded",
-    );
+  if (run.status !== "success") throw userError("backups.notDownloadable");
   await requireBackupCapability(run, "restore_backups");
   // An app archive carries the app's variables decrypted, so handing the bytes over is a reveal -
   // also once the app is deleted (appId NULL), where only a team-wide grant can answer.
@@ -57,10 +55,7 @@ export async function downloadBackupArtifact(runId: string): Promise<{
   const via =
     destinationServerId(creds.destination, target.serverId ?? "") ||
     (await anyBackupCapableServer());
-  if (!via)
-    throw new Error(
-      "No server on this instance can reach the destination this backup is kept in",
-    );
+  if (!via) throw userError("backups.noServerReaches");
   const opened = await openArtifactDownload(
     creds,
     via,

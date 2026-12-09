@@ -43,6 +43,7 @@ import {
   type Database,
   type DatabaseType,
 } from "../../types/database";
+import { translateError, userError } from "../../i18n/user-error";
 
 export async function createDatabase(
   input: {
@@ -63,15 +64,13 @@ export async function createDatabase(
 ): Promise<DatabaseDTO> {
   const { membership } = await requireCapability("create_databases");
   if (!opts.imported && RETIRED_DATABASE_TYPES.has(input.type))
-    throw new Error(
-      "New ClickHouse databases come from the ClickHouse template in Templates.",
-    );
+    throw userError("databases.clickhouseTemplate");
   const teamId = membership.teamId;
   const user = (await getCurrentUser())!;
   const name = cleanDatabaseName(input.name);
   const slug = databaseSlug(name);
   if (!/^[A-Za-z0-9._-]+$/.test(input.version))
-    throw new Error("Version must be a valid image tag.");
+    throw userError("databases.versionInvalid");
   const customImage = input.customImage?.trim() || null;
   if (customImage) assertCustomImage(customImage);
   if (input.password) {
@@ -84,7 +83,7 @@ export async function createDatabase(
 
   const exposed = input.exposedPublicly ?? false;
   if (exposed && !(await canExposePorts()))
-    throw new Error("You don't have permission to publish ports");
+    throw userError("access.publishPorts");
 
   const server = await resolveTeamServer(teamId, input.serverId);
 
@@ -95,13 +94,12 @@ export async function createDatabase(
       and(eq(databasesTable.teamId, teamId), eq(databasesTable.name, name)),
     )
     .limit(1);
-  if (nameTaken.length > 0)
-    throw new Error(`A database named "${name}" already exists in this team.`);
+  if (nameTaken.length > 0) throw userError("databases.nameTaken", { name });
 
   const environmentId = input.environmentId
     ? ((await environmentInTeam(input.environmentId, teamId))?.id ??
       (() => {
-        throw new Error("Environment not found");
+        throw userError("projects.environment.notFound");
       })())
     : null;
 
@@ -110,20 +108,26 @@ export async function createDatabase(
   // db-<slug> is a stack on its server, and app slugs and volume names share that namespace.
   const clash = databaseHostClash(`db-${slug}`, server, await hostNameClaims());
   if (clash)
-    throw new Error(
-      `${clash[0].toUpperCase()}${clash.slice(1)}. Pick a different name.`,
-    );
+    throw userError("databases.nameClash", {
+      clash: (locale) => {
+        const text = translateError(
+          locale,
+          `databases.hostClash.${clash.id}`,
+          clash,
+        );
+        return text[0].toUpperCase() + text.slice(1);
+      },
+    });
 
   let exposedPort: number | null = null;
   if (exposed) {
-    if (input.exposedPort == null)
-      throw new Error(
-        "A host port is required to expose the database publicly",
-      );
+    if (input.exposedPort == null) throw userError("databases.port.required");
     if (!isValidExposePort(input.exposedPort))
-      throw new Error(
-        `Port ${input.exposedPort} is invalid - choose an unprivileged port (${MIN_USER_PORT}-${MAX_PORT})`,
-      );
+      throw userError("databases.port.invalid", {
+        port: String(input.exposedPort),
+        min: String(MIN_USER_PORT),
+        max: String(MAX_PORT),
+      });
     await assertHostPortAvailable(server, input.exposedPort);
     exposedPort = input.exposedPort;
   }

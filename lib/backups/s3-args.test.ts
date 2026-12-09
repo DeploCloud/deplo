@@ -5,8 +5,10 @@ import {
   S3_ARGS_ALLOWED,
   S3_ARGS_MAX_TOKENS,
   parseS3Args,
+  s3ArgsIssue,
   validateS3Args,
 } from "./s3-args";
+import { userError } from "../i18n/user-error";
 
 test("every allowed flag passes with either boolean", () => {
   for (const name of Object.keys(S3_ARGS_ALLOWED)) {
@@ -68,4 +70,24 @@ test("too many flags is refused before the allowlist is even consulted", () => {
     validateS3Args(many) ?? "",
     /is the most a destination can take/,
   );
+});
+
+// The panel words these itself: the server's keyed copy must say the same.
+test("each keyed refusal says what validateS3Args says", () => {
+  for (const raw of [
+    Array(S3_ARGS_MAX_TOKENS + 1)
+      .fill("--s3-force-path-style=true")
+      .join(" "),
+    `--${"x".repeat(200)}=true`,
+    "--a=$(id)",
+    "--s3-force-path-style",
+    "--s3-upload-cutoff=200M",
+    "--s3-force-path-style=maybe",
+  ]) {
+    const issue = s3ArgsIssue(raw)!;
+    assert.equal(
+      userError(`backups.destination.s3Args.${issue.id}`, issue).message,
+      validateS3Args(raw),
+    );
+  }
 });

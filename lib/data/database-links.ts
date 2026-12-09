@@ -26,6 +26,7 @@ import {
   databaseReach,
   reachable,
   reachHint,
+  reachIssue,
   unreachableMessage,
   type DatabaseReach,
 } from "../databases/link";
@@ -47,6 +48,8 @@ import {
 } from "./node-access";
 import type { DatabaseType } from "../types/database";
 import type { EnvDatabaseRef, EnvTarget, EnvVar } from "../types/env";
+import { translateError, userError } from "../i18n/user-error";
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
 
 const KEY_RE = /^[A-Z_][A-Z0-9_]*$/i;
 // A preview runs on its own network and may be a stranger's code: a connection is production-only.
@@ -327,19 +330,24 @@ export async function connectDatabase(input: {
   );
   await requireAppCapability(input.appId, "reveal_secrets");
   const key = input.key.trim();
-  if (!KEY_RE.test(key)) throw new Error("Invalid variable name");
+  if (!KEY_RE.test(key)) throw userError("env.variableNameInvalid");
   const db = await loadDatabase(input.databaseId, teamId, { forRead: true });
-  if (!db) throw new Error("Database not found");
+  if (!db) throw userError("databases.notFound");
   const app = await appPlacement(input.appId, teamId);
-  if (!app) throw new Error("App not found");
+  if (!app) throw userError("apps.notFound");
   const reach = databaseReach(app, db);
-  if (!reachable(reach))
-    throw new Error(
-      unreachableMessage(key, app, {
-        ...db,
-        place: await environmentPlace(db.environmentId),
-      }),
-    );
+  if (!reachable(reach)) {
+    const issue = reachIssue(app, {
+      ...db,
+      place: await environmentPlace(db.environmentId),
+    })!;
+    throw userError("databases.link.unreachable", {
+      key,
+      db: db.name,
+      hint: (locale) =>
+        translateError(locale, `databases.reach.${issue.id}`, issue),
+    });
+  }
   const stored = decryptSecretOrThrow(
     db.connectionStringEnc,
     "The database password",
@@ -413,7 +421,7 @@ export async function connectDatabase(input: {
 // Unlink keeps the value the app gets today; only the following stops.
 export async function unlinkEnv(id: string): Promise<string> {
   const e = await loadEnvVar(id);
-  if (!e?.databaseId) throw new Error("This variable is not connected");
+  if (!e?.databaseId) throw userError("databases.link.variableNotConnected");
   await unlinkVars(e.appId, [e]);
   return e.appId;
 }
@@ -426,7 +434,7 @@ export async function disconnectDatabase(input: {
   const vars = (await loadEnvVarsForApp(input.appId)).filter(
     (v) => v.databaseId === input.databaseId,
   );
-  if (vars.length === 0) throw new Error("This database is not connected");
+  if (vars.length === 0) throw userError("databases.link.notConnected");
   await unlinkVars(input.appId, vars);
 }
 
@@ -469,7 +477,7 @@ async function unlinkVars(appId: string, vars: EnvVar[]): Promise<void> {
 export async function connectedAppsLabel(
   databaseId: string,
   teamId: string,
-): Promise<string | null> {
+): Promise<((locale: Locale) => string) | null> {
   const linked = and(
     eq(envVarsTable.databaseId, databaseId),
     eq(appsTable.teamId, teamId),
@@ -487,8 +495,18 @@ export async function connectedAppsLabel(
   if (all.length === 0) return null;
   const names = seen.map((a) => a.name).sort();
   const others = all.length - seen.length;
-  if (others > 0) names.push(`${others} other app${others === 1 ? "" : "s"}`);
-  return joinNames(names);
+  return (locale) => {
+    const items = others
+      ? [
+          ...names,
+          translateError(locale, "databases.otherApps", { count: others }),
+        ]
+      : names;
+    // English keeps joinNames' wording byte for byte.
+    return locale === DEFAULT_LOCALE
+      ? joinNames(items)
+      : new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
+  };
 }
 
 // All or nothing: refused before any change when one of the apps is not the viewer's to edit.
@@ -497,7 +515,7 @@ export async function disconnectDatabaseFromAllApps(
 ): Promise<number> {
   const teamId = await requireActiveTeamId();
   const db = await loadDatabase(databaseId, teamId, { forRead: true });
-  if (!db) throw new Error("Database not found");
+  if (!db) throw userError("databases.notFound");
   const rows = await getDb()
     .selectDistinct({ appId: envVarsTable.appId })
     .from(envVarsTable)

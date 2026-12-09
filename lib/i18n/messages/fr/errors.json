@@ -1,5 +1,6 @@
 {
   "generic": "Une erreur s'est produite",
+  "notFound": "Introuvable",
   "locale": {
     "unpublished": "Cette langue n'est pas encore disponible"
   }

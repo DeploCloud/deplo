@@ -1,0 +1,8 @@
+{
+  "notFound": "Registry não encontrado",
+  "nameRequired": "Digite um nome",
+  "hostRequired": "Digite o host do registry",
+  "usernameRequired": "Digite um nome de usuário",
+  "secretRequired": "Digite {type, select, generic {a senha ou o token de acesso} other {o token}}",
+  "rejected": "{registry} recusou este nome de usuário e {type, select, generic {esta senha ou token de acesso} other {este token}}"
+}

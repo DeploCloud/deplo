@@ -1,0 +1,65 @@
+{
+  "notFound": "Backup not found",
+  "runNotFound": "Backup run not found",
+  "nameRequired": "Name is required",
+  "destinationRequired": "Select a destination",
+  "databaseRequired": "Select a database to back up",
+  "appRequired": "Select a project to back up",
+  "stillRunning": "This backup is still running - wait for it to finish",
+  "alreadyRunning": "A backup of this one is already running. Wait for it to finish, or stop it from the Backups tab.",
+  "canceled": "This backup was canceled",
+  "targetDeleted": "Backup of {label} stopped: its App or database was deleted while it ran",
+  "notDownloadable": "This backup did not complete successfully and cannot be downloaded",
+  "notRestorable": "This backup did not complete successfully and cannot be restored",
+  "noServerReaches": "No server on this instance can reach the destination this backup is kept in",
+  "fileNotDeleted": "The backup file could not be deleted.",
+  "artifactsNotDeleted": "Could not delete {count, plural, one {# backup artifact} other {# backup artifacts}}.",
+  "targetNotDeleted": "Could not delete every backup (failed for {count, plural, one {# destination} other {# destinations}}). The {kind, select, app {app} other {database}} was not deleted - check the destination is reachable and retry.",
+  "schedule": {
+    "invalid": "\"{cron}\" is not a valid cron expression. Use 5 fields - minute hour day month weekday - e.g. \"{example}\" for daily at 03:00 UTC.",
+    "tooFrequent": "A backup can run at most every 15 minutes - pick specific minutes, e.g. \"0,30 * * * *\".",
+    "timezone": "\"{timezone}\" is not a timezone {brand} recognises"
+  },
+  "restore": {
+    "running": "A restore is already running for this {kind, select, app {app} other {database}} - wait for it to finish",
+    "busy": "This {kind, select, app {app} other {database}} is busy with a deploy, a move or another change - try again once it ends",
+    "neverDeployed": "This app has never been deployed on its server, so there is no stack to restore into. Deploy it once, then restore the backup over it."
+  },
+  "artifact": {
+    "empty": "That file is empty.",
+    "notArtifact": "That file is not a backup artifact. Upload the file a backup produced: the .tar.gz / .dump.gz {brand} downloads, or the .age file sitting at the destination.",
+    "notAppBackup": "That is not an app backup. An app's artifact is a tar archive of its volumes and files; this is not one. If it is a database dump, restore it from that database's Backups tab.",
+    "baseBackup": "That is a base backup of a Postgres database, not a dump. {brand} restores a database from a dump only.",
+    "appNotDump": "That is an app backup, not a database dump. Restore it from that app's Backups tab.",
+    "encrypted": "That file is encrypted. Paste the recovery key of the destination it came from.",
+    "notKey": "That is not a recovery key. A recovery key is one line beginning with AGE-SECRET-KEY-1.",
+    "wrongKey": "That recovery key does not open this file. Check it is the key of the destination this artifact came from."
+  },
+  "destination": {
+    "notFound": "Destination not found",
+    "bucketRequired": "Bucket is required",
+    "keysRequired": "Access key and secret are required",
+    "bucketName": "Bucket names can use letters, digits, dots, dashes and underscores, and must start with a letter or digit",
+    "region": "Region can use letters, digits, dots, dashes and underscores",
+    "endpointInvalid": "Endpoint must be a valid URL",
+    "endpointNotHttp": "Endpoint must be an http(s) URL",
+    "endpointNoHost": "Endpoint must include a host",
+    "serverRequired": "Pick a server to store the backups on",
+    "noAgent": "{server} has no agent connected yet",
+    "migrationSource": "{server} is a migration source - {brand} is only borrowing it to import from. Pick a server in your fleet.",
+    "pathAbsolute": "The backup folder must be an absolute path, like /mnt/backups",
+    "notEncrypted": "This destination's backups are not encrypted, so it has no recovery key",
+    "keyUnreadable": "This destination's recovery key could not be read. It was encrypted with a different DEPLO_SECRET, so the backups at this destination cannot be decrypted by this instance either.",
+    "encryptedFiles": "{count, plural, one {The # backup file kept at {name} is} other {The # backup files kept at {name} are}} encrypted, and removing it deletes the only key that opens {count, plural, one {it} other {them}}. Download its recovery key first, or also delete the backup files.",
+    "noServerReaches": "No server on this instance can reach this destination to delete its backup files",
+    "filesNotDeleted": "Could not delete {count, plural, one {# backup file} other {# backup files}}. The destination was not removed.",
+    "s3Args": {
+      "tooMany": "That is {count} flags - {max} is the most a destination can take.",
+      "tooLong": "\"{start}…\" is longer than {max} characters.",
+      "notPlain": "\"{token}\" isn't a plain flag. Write each one separately as --flag=value, with no quotes and no shell syntax.",
+      "noValue": "\"{token}\" needs a value, like {token}=true.",
+      "unknown": "{brand} doesn't know \"{name}\". The flags it applies are: {allowed}.",
+      "notBoolean": "\"{name}\" takes true or false, not \"{value}\"."
+    }
+  }
+}

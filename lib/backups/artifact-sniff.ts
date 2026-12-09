@@ -2,6 +2,7 @@ import zlib from "node:zlib";
 
 import { looksEncrypted, looksGzip } from "./artifact-format";
 import type { BackupTargetKind } from "../types/backup";
+import { userError } from "../i18n/user-error";
 
 export const SNIFF_HEAD_BYTES = 128 * 1024;
 
@@ -18,15 +19,11 @@ export async function sniffArtifact(
   head: Buffer,
   opts: { kind: BackupTargetKind; recoveryKey: string },
 ): Promise<SniffedArtifact> {
-  if (head.length === 0) throw new Error("That file is empty.");
+  if (head.length === 0) throw userError("backups.artifact.empty");
 
   const encrypted = looksEncrypted(head);
   if (!encrypted && !looksGzip(head))
-    throw new Error(
-      "That file is not a backup artifact. Upload the file a backup produced: " +
-        "the .tar.gz / .dump.gz Deplo downloads, or the .age file sitting at " +
-        "the destination.",
-    );
+    throw userError("backups.artifact.notArtifact");
 
   const compressed = encrypted
     ? await decryptHead(head, opts.recoveryKey)
@@ -35,26 +32,16 @@ export async function sniffArtifact(
   const isTar = looksTar(unpacked);
 
   if (opts.kind === "app" && !isTar)
-    throw new Error(
-      "That is not an app backup. An app's artifact is a tar archive of its " +
-        "volumes and files; this is not one. If it is a database dump, restore " +
-        "it from that database's Backups tab.",
-    );
+    throw userError("backups.artifact.notAppBackup");
   // pg_basebackup's archive opens with this file.
   if (
     opts.kind === "database" &&
     isTar &&
     unpacked.toString("latin1", 0, 13) === "backup_label\0"
   )
-    throw new Error(
-      "That is a base backup of a Postgres database, not a dump. Deplo restores " +
-        "a database from a dump only.",
-    );
+    throw userError("backups.artifact.baseBackup");
   if (opts.kind === "database" && isTar)
-    throw new Error(
-      "That is an app backup, not a database dump. Restore it from that app's " +
-        "Backups tab.",
-    );
+    throw userError("backups.artifact.appNotDump");
 
   return { encrypted };
 }
@@ -70,20 +57,14 @@ function looksTar(unpacked: Buffer): boolean {
 
 async function decryptHead(head: Buffer, recoveryKey: string): Promise<Buffer> {
   const key = recoveryKey.trim();
-  if (!key)
-    throw new Error(
-      "That file is encrypted. Paste the recovery key of the destination it came from.",
-    );
+  if (!key) throw userError("backups.artifact.encrypted");
 
   const age = await import("age-encryption");
   const decrypter = new age.Decrypter();
   try {
     decrypter.addIdentity(key);
   } catch {
-    throw new Error(
-      "That is not a recovery key. A recovery key is one line beginning with " +
-        "AGE-SECRET-KEY-1.",
-    );
+    throw userError("backups.artifact.notKey");
   }
 
   let plain: ReadableStream<Uint8Array>;
@@ -97,10 +78,7 @@ async function decryptHead(head: Buffer, recoveryKey: string): Promise<Buffer> {
       }),
     );
   } catch {
-    throw new Error(
-      "That recovery key does not open this file. Check it is the key of the " +
-        "destination this artifact came from.",
-    );
+    throw userError("backups.artifact.wrongKey");
   }
 
   const reader = plain.getReader();

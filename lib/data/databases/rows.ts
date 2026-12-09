@@ -20,6 +20,7 @@ import { matchesQuery } from "../../match-query";
 import { decryptSecret } from "../../crypto";
 import { assertNotMigrating } from "../migration-guard";
 import type { Database, DatabaseMount } from "../../types/database";
+import { userError } from "../../i18n/user-error";
 
 export interface DatabaseDTO extends Omit<Database, "connectionStringEnc"> {
   connectionStringMasked: string;
@@ -119,15 +120,16 @@ export async function requireDatabase(
   teamId: string,
 ): Promise<Database> {
   const db = await loadDatabase(id, teamId);
-  if (!db) throw new Error("Not found");
+  if (!db) throw userError("notFound");
   return db;
 }
 
-export function assertNotProvisioning(db: Database, verb: string): void {
+export function assertNotProvisioning(
+  db: Database,
+  action: "start" | "restart" | "redeploy" | "rebuild" | "edit",
+): void {
   if (db.status === "provisioning")
-    throw new Error(
-      `Database is still provisioning - wait for it to finish before ${verb}.`,
-    );
+    throw userError("databases.provisioning", { action });
 }
 
 export async function databaseExists(id: string): Promise<boolean> {
@@ -216,6 +218,6 @@ export async function getDatabase(id: string): Promise<DatabaseDTO | null> {
 export async function getConnectionString(id: string): Promise<string> {
   const { teamId } = await requireCapability("reveal_secrets");
   const db = await loadDatabase(id, teamId, { forRead: true });
-  if (!db) throw new Error("Not found");
+  if (!db) throw userError("notFound");
   return decryptSecret(db.connectionStringEnc);
 }

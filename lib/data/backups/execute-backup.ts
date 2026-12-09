@@ -45,6 +45,7 @@ import {
 } from "./empty-archive";
 import type { BackupRun, BackupTargetKind } from "../../types/backup";
 import { publishTeamChanged } from "../../graphql/pubsub";
+import { userError } from "../../i18n/user-error";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
 const AGENT_NO_VOLUME_FILE =
@@ -86,10 +87,7 @@ export async function assertNotAlreadyBackingUp(
       ),
     )
     .limit(1);
-  if (busy)
-    throw new Error(
-      "A backup of this one is already running. Wait for it to finish, or stop it from the Backups tab.",
-    );
+  if (busy) throw userError("backups.alreadyRunning");
 }
 
 export async function executeBackup(
@@ -290,7 +288,7 @@ export async function executeBackup(
         ),
       )
       .returning({ id: backupRunsTable.id });
-    if (dropped.length === 0) throw new Error("This backup was canceled");
+    if (dropped.length === 0) throw userError("backups.canceled");
     if (opts.backupId && before)
       await getDb()
         .update(backupsTable)
@@ -361,9 +359,9 @@ export async function executeBackup(
     const landed = result?.objectKey || objectKey;
     if (landed && creds)
       await removeLanded(creds, targetServerId, landed, runId);
-    throw new Error("This backup was canceled");
+    throw userError("backups.canceled");
   }
-  if (gone) throw new Error(`Backup of ${label} stopped: ${failure}`);
+  if (gone) throw userError("backups.targetDeleted", { label });
 
   const retry = !!opts.retryMissedPause && missedPause(failure);
   await recordActivity(
@@ -493,7 +491,7 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
       and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
     )
     .limit(1);
-  if (!runRows[0]) throw new Error("Backup not found");
+  if (!runRows[0]) throw userError("backups.notFound");
   const run = assembleBackupRun(runRows[0]);
   await requireBackupCapability(run, "manage_backups");
 

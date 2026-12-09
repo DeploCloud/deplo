@@ -1,0 +1,65 @@
+{
+  "notFound": "Sauvegarde introuvable",
+  "runNotFound": "Exécution de la sauvegarde introuvable",
+  "nameRequired": "Le nom est obligatoire",
+  "destinationRequired": "Sélectionnez une destination",
+  "databaseRequired": "Sélectionnez une base de données à sauvegarder",
+  "appRequired": "Sélectionnez une App à sauvegarder",
+  "stillRunning": "Cette sauvegarde est encore en cours - attendez qu'elle se termine",
+  "alreadyRunning": "Une sauvegarde de cet élément est déjà en cours. Attendez qu'elle se termine, ou arrêtez-la depuis l'onglet Sauvegardes.",
+  "canceled": "Cette sauvegarde a été annulée",
+  "targetDeleted": "La sauvegarde de {label} s'est arrêtée : son App ou sa base de données a été supprimée pendant l'exécution",
+  "notDownloadable": "Cette sauvegarde ne s'est pas terminée correctement et ne peut pas être téléchargée",
+  "notRestorable": "Cette sauvegarde ne s'est pas terminée correctement et ne peut pas être restaurée",
+  "noServerReaches": "Aucun serveur de cette instance n'atteint la destination où cette sauvegarde est conservée",
+  "fileNotDeleted": "Le fichier de sauvegarde n'a pas pu être supprimé.",
+  "artifactsNotDeleted": "Impossible de supprimer {count, plural, one {# fichier de sauvegarde} other {# fichiers de sauvegarde}}.",
+  "targetNotDeleted": "Impossible de supprimer toutes les sauvegardes (échec pour {count, plural, one {# destination} other {# destinations}}). {kind, select, app {L'App n'a pas été supprimée} other {La base de données n'a pas été supprimée}} - vérifiez que la destination est accessible et réessayez.",
+  "schedule": {
+    "invalid": "« {cron} » n'est pas une expression cron valide. Utilisez 5 champs - minute heure jour mois jour de la semaine - par exemple « {example} » pour tous les jours à 03:00 UTC.",
+    "tooFrequent": "Une sauvegarde peut tourner au plus toutes les 15 minutes - choisissez des minutes précises, par exemple « 0,30 * * * * ».",
+    "timezone": "« {timezone} » n'est pas un fuseau horaire que {brand} reconnaît"
+  },
+  "restore": {
+    "running": "Une restauration est déjà en cours pour {kind, select, app {cette App} other {cette base de données}} - attendez qu'elle se termine",
+    "busy": "{kind, select, app {Cette App est occupée} other {Cette base de données est occupée}} par un deploy, un déplacement ou une autre modification - réessayez une fois terminé",
+    "neverDeployed": "Cette App n'a jamais eu de deploy sur son serveur, il n'y a donc rien dans quoi restaurer. Faites un deploy une fois, puis restaurez la sauvegarde par-dessus."
+  },
+  "artifact": {
+    "empty": "Ce fichier est vide.",
+    "notArtifact": "Ce fichier n'est pas une sauvegarde. Envoyez le fichier produit par une sauvegarde : le .tar.gz / .dump.gz que vous téléchargez depuis {brand}, ou le fichier .age présent dans la destination.",
+    "notAppBackup": "Ce n'est pas une sauvegarde d'App. La sauvegarde d'une App est une archive tar de ses volumes et fichiers, et celle-ci n'en est pas une. S'il s'agit du dump d'une base de données, restaurez-le depuis l'onglet Sauvegardes de cette base de données.",
+    "baseBackup": "C'est une sauvegarde de base d'une base de données Postgres, pas un dump. {brand} ne restaure une base de données qu'à partir d'un dump.",
+    "appNotDump": "C'est une sauvegarde d'App, pas le dump d'une base de données. Restaurez-la depuis l'onglet Sauvegardes de cette App.",
+    "encrypted": "Ce fichier est chiffré. Collez la clé de récupération de la destination d'où il provient.",
+    "notKey": "Ce n'est pas une clé de récupération. Une clé de récupération est une ligne qui commence par AGE-SECRET-KEY-1.",
+    "wrongKey": "Cette clé de récupération n'ouvre pas ce fichier. Vérifiez qu'il s'agit de la clé de la destination d'où il provient."
+  },
+  "destination": {
+    "notFound": "Destination introuvable",
+    "bucketRequired": "Le bucket est obligatoire",
+    "keysRequired": "La clé d'accès et le secret sont obligatoires",
+    "bucketName": "Le nom d'un bucket peut contenir des lettres, des chiffres, des points, des tirets et des tirets bas, et doit commencer par une lettre ou un chiffre",
+    "region": "La région peut contenir des lettres, des chiffres, des points, des tirets et des tirets bas",
+    "endpointInvalid": "L'endpoint doit être une URL valide",
+    "endpointNotHttp": "L'endpoint doit être une URL http(s)",
+    "endpointNoHost": "L'endpoint doit inclure un hôte",
+    "serverRequired": "Choisissez un serveur où conserver les sauvegardes",
+    "noAgent": "{server} n'a pas encore d'agent connecté",
+    "migrationSource": "{server} est une source de migration - {brand} ne l'emprunte que pour importer. Choisissez un serveur de votre parc.",
+    "pathAbsolute": "Le dossier des sauvegardes doit être un chemin absolu, comme /mnt/backups",
+    "notEncrypted": "Les sauvegardes de cette destination ne sont pas chiffrées, elle n'a donc pas de clé de récupération",
+    "keyUnreadable": "La clé de récupération de cette destination n'a pas pu être lue. Elle a été chiffrée avec un autre DEPLO_SECRET, donc cette instance ne peut pas non plus déchiffrer les sauvegardes de cette destination.",
+    "encryptedFiles": "{count, plural, one {Le fichier de sauvegarde conservé dans {name} est chiffré} other {Les # fichiers de sauvegarde conservés dans {name} sont chiffrés}}, et retirer la destination supprime la seule clé qui {count, plural, one {l'ouvre} other {les ouvre}}. Téléchargez d'abord sa clé de récupération, ou supprimez aussi les fichiers de sauvegarde.",
+    "noServerReaches": "Aucun serveur de cette instance n'atteint cette destination pour supprimer ses fichiers de sauvegarde",
+    "filesNotDeleted": "Impossible de supprimer {count, plural, one {# fichier de sauvegarde} other {# fichiers de sauvegarde}}. La destination n'a pas été retirée.",
+    "s3Args": {
+      "tooMany": "Cela fait {count} flags - {max} est le maximum pour une destination.",
+      "tooLong": "L'argument qui commence par « {start} » dépasse {max} caractères.",
+      "notPlain": "« {token} » n'est pas un simple flag. Écrivez-les un par un sous la forme --flag=value, sans guillemets ni syntaxe de shell.",
+      "noValue": "« {token} » a besoin d'une valeur, comme {token}=true.",
+      "unknown": "{brand} ne connaît pas « {name} ». Les flags qu'il applique sont : {allowed}.",
+      "notBoolean": "« {name} » accepte true ou false, pas « {value} »."
+    }
+  }
+}

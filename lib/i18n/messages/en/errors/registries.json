@@ -1,0 +1,8 @@
+{
+  "notFound": "Registry not found",
+  "nameRequired": "Enter a name",
+  "hostRequired": "Enter the registry host",
+  "usernameRequired": "Enter a username",
+  "secretRequired": "Enter the {type, select, generic {password or access token} other {token}}",
+  "rejected": "{registry} rejected this username and {type, select, generic {password or access token} other {token}}"
+}

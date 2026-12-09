@@ -6,6 +6,7 @@ import { requireActiveTeamId, requireTeamWide } from "../../membership";
 import { loadDestination } from "./listing";
 import type { S3Target, StoreTarget } from "../../agent/gen/agent";
 import type { BackupDestination, S3Provider } from "../../types/backup";
+import { userError } from "../../i18n/user-error";
 
 function pathStyleFor(provider: S3Provider): boolean {
   return provider !== "aws";
@@ -23,7 +24,7 @@ export async function getDestinationWithSecretsForTeam(
   id: string,
 ): Promise<DestinationWithSecrets> {
   const d = await loadDestination(id, teamId);
-  if (!d) throw new Error("Destination not found");
+  if (!d) throw userError("backups.destination.notFound");
   return {
     destination: d,
     accessKey: d.accessKeyEnc

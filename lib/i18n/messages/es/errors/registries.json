@@ -1,0 +1,8 @@
+{
+  "notFound": "Registro no encontrado",
+  "nameRequired": "Escribe un nombre",
+  "hostRequired": "Escribe el host del registro",
+  "usernameRequired": "Escribe un nombre de usuario",
+  "secretRequired": "Escribe {type, select, generic {la contraseña o el token de acceso} other {el token}}",
+  "rejected": "{registry} rechazó este nombre de usuario y {type, select, generic {esta contraseña o token de acceso} other {este token}}"
+}

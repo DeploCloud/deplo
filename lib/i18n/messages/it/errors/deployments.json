@@ -39,8 +39,6 @@
     "portRange": "Inserisci una porta tra 1 e 65535",
     "labelsTooMany": "Tieni il filtro delle label a 20 label o meno",
     "variableNameInvalid": "\"{key}\" non è un nome di variabile valido - usa lettere, numeri e trattini bassi, iniziando con una lettera o un trattino basso",
-    "secretImmutable": "{key} è un segreto e non può essere modificato. Eliminalo e aggiungilo di nuovo.",
-    "variableNotFound": "Variabile non trovata",
     "refusal": {
       "previewsOff": "Le anteprime delle pull request sono disattivate per questa App.",
       "notGithub": "Le anteprime delle pull request richiedono un'App che fa il deploy da un repository GitHub.",

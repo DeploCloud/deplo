@@ -19,6 +19,7 @@ import {
 } from "./stack";
 import type { DatabaseMount, DatabaseType } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { translateError, userError } from "../../i18n/user-error";
 
 const MAX_MOUNT_BYTES = 1024 * 1024;
 
@@ -36,39 +37,36 @@ export function validateDatabaseMounts(
       .replace(/^\.\/+/, "")
       .replace(/\/+$/, "");
     if (!filePath || filePath.startsWith("/"))
-      throw new Error(
-        `The file name must be relative, for example "postgresql.conf": "${m.filePath}"`,
-      );
+      throw userError("databases.files.relative", { path: String(m.filePath) });
     // Compose reads `$` as a variable, and `${X-..}` would climb out of the files folder.
     if (/[\s:$]/.test(filePath))
-      throw new Error(
-        `A file name cannot contain spaces, ":" or "$": "${m.filePath}"`,
-      );
+      throw userError("databases.files.chars", { path: String(m.filePath) });
     if (filePath.split("/").includes(".."))
-      throw new Error(`A file name cannot contain "..": "${m.filePath}"`);
+      throw userError("databases.files.dotDot", { path: String(m.filePath) });
 
     const mountPath = (m.mountPath ?? "").trim().replace(/\/+$/, "");
     if (!/^\/[^\s:$]*$/.test(mountPath) || mountPath.length < 2)
-      throw new Error(
-        `The path in the container must be absolute, with no spaces, ":" or "$": "${m.mountPath}"`,
-      );
+      throw userError("databases.files.mountInvalid", {
+        path: String(m.mountPath),
+      });
     if (mountPath.split("/").includes(".."))
-      throw new Error(
-        `The path in the container cannot contain "..": "${m.mountPath}"`,
-      );
+      throw userError("databases.files.mountDotDot", {
+        path: String(m.mountPath),
+      });
     if (mountPath === dataDir || mountPath.startsWith(dataDir + "/"))
-      throw new Error(
-        `${mountPath} is inside this engine's data directory (${dataDir}). A file there would be stored with the data and backed up with it - put the configuration somewhere else.`,
-      );
+      throw userError("databases.files.insideData", {
+        path: mountPath,
+        dataDir,
+      });
 
     const content = m.content ?? "";
     if (Buffer.byteLength(content, "utf8") > MAX_MOUNT_BYTES)
-      throw new Error(`${filePath} is too large to save (1 MiB max).`);
+      throw userError("databases.files.tooLarge", { path: filePath });
 
     if (seenFile.has(filePath))
-      throw new Error(`Duplicate file name: "${filePath}"`);
+      throw userError("databases.files.duplicateName", { path: filePath });
     if (seenMount.has(mountPath))
-      throw new Error(`Duplicate path in the container: "${mountPath}"`);
+      throw userError("databases.files.duplicateMount", { path: mountPath });
     seenFile.add(filePath);
     seenMount.add(mountPath);
     out.push({ filePath, content, mountPath });
@@ -116,11 +114,12 @@ export async function setDatabaseMounts(
         rerouteRequest(next, renderDatabaseStackYaml(next, password)),
       );
       if (!res.ok)
-        throw new Error(
-          `The files were saved but the database could not be updated: ${
-            res.error || "the agent refused the change"
-          }. Press Redeploy to try again.`,
-        );
+        throw userError("databases.files.notApplied", {
+          error:
+            res.error ||
+            ((locale) =>
+              translateError(locale, "databases.files.agentRefused")),
+        });
     } finally {
       conn.close();
     }

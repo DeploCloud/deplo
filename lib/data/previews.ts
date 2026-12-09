@@ -522,7 +522,7 @@ export async function setPreviewEnvVar(
     )
     .limit(1);
   if (stored[0]?.type === "secret")
-    throw userError("deployments.preview.secretImmutable", { key: clean });
+    throw userError("env.secretImmutable", { key: clean });
   const user = await getCurrentUser();
   const now = nowIso();
   await getDb()
@@ -572,8 +572,7 @@ export async function deletePreviewEnvVar(
       ),
     )
     .returning({ key: appPreviewEnvVarsTable.key });
-  if (rows.length === 0)
-    throw userError("deployments.preview.variableNotFound");
+  if (rows.length === 0) throw userError("env.variableNotFound");
   await recordActivity(
     "app",
     `Removed the preview override ${key} from ${app.name}`,

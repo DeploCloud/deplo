@@ -15,6 +15,7 @@ import type { GitRepo } from "../types/build";
 import { recordActivity } from "./activity";
 import { instanceFrozen } from "./deplo-move/freeze";
 import { hasAppCapability, requireAppCapability } from "./node-access";
+import { userError } from "../i18n/user-error";
 
 // In this order: the first one a repo has is the list of what the app needs.
 export const ENV_EXAMPLE_FILES = [
@@ -209,14 +210,14 @@ export async function dismissEnvExampleKey(id: string): Promise<void> {
     .select({ appId: envExampleKeys.appId, key: envExampleKeys.key })
     .from(envExampleKeys)
     .where(eq(envExampleKeys.id, id));
-  if (!row) throw new Error("Not found");
+  if (!row) throw userError("notFound");
   await requireAppCapability(row.appId, "manage_env");
   const done = await getDb()
     .update(envExampleKeys)
     .set({ dismissed: true, updatedAt: nowIso() })
     .where(and(eq(envExampleKeys.id, id), eq(envExampleKeys.appId, row.appId)))
     .returning({ id: envExampleKeys.id });
-  if (done.length === 0) throw new Error("Not found");
+  if (done.length === 0) throw userError("notFound");
   await recordActivity(
     "env",
     `Removed ${row.key} from the variables .env.example asks for`,

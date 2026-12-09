@@ -83,18 +83,22 @@ export function appSlugTaken(slug: string, c: HostNameClaims): boolean {
   );
 }
 
-// Why `db-<slug>` cannot land on that server, or null when it can.
+// Why `db-<slug>` cannot land on that server (errors.databases.hostClash), or null when it can.
 export function databaseHostClash(
   host: string,
   server: { id: string; name: string },
   c: HostNameClaims,
-): string | null {
+): {
+  id: "stackExists" | "stackRemoving" | "appUses";
+  host: string;
+  server: string;
+} | null {
+  const at = { host, server: server.name };
   if (c.databases.some((d) => d.serverId === server.id && d.host === host))
-    return `a database stack named "${host}" already exists on ${server.name}`;
+    return { id: "stackExists", ...at };
   if (c.pending.some((p) => p.serverId === server.id && p.key === host))
-    return `a database stack named "${host}" is still being removed from ${server.name}`;
-  if (c.apps.has(host) || volumeUnder(host, c))
-    return `an app already uses the name "${host}"`;
+    return { id: "stackRemoving", ...at };
+  if (c.apps.has(host) || volumeUnder(host, c)) return { id: "appUses", ...at };
   return null;
 }
 

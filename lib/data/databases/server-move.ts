@@ -38,6 +38,7 @@ import {
   rerouteRequest,
 } from "./stack";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
+import { errorParam, translateError, userError } from "../../i18n/user-error";
 
 interface UpdateDatabaseInput {
   exposedPublicly: boolean;
@@ -70,7 +71,7 @@ async function writeDatabasePlacement(
   const { teamId } = (await requireCapability("configure_databases"))
     .membership;
   if (input.exposedPublicly && !(await canExposePorts()))
-    throw new Error("You don't have permission to publish ports");
+    throw userError("access.publishPorts");
   const load = () => requireDatabase(id, teamId);
   const db = await load();
   const targetId = input.serverId ?? db.serverId;
@@ -100,21 +101,23 @@ async function applyDatabasePlacement(
       await hostNameClaims(),
     );
     if (clash)
-      throw new Error(
-        `${db.name} cannot move to ${targetServer.name}: ${clash}.`,
-      );
+      throw userError("databases.move.clash", {
+        db: db.name,
+        server: targetServer.name,
+        clash: (locale) =>
+          translateError(locale, `databases.hostClash.${clash.id}`, clash),
+      });
   }
 
   let newExposedPort: number | null = null;
   if (exposed) {
-    if (input.exposedPort == null)
-      throw new Error(
-        "A host port is required to expose the database publicly",
-      );
+    if (input.exposedPort == null) throw userError("databases.port.required");
     if (!isValidExposePort(input.exposedPort))
-      throw new Error(
-        `Port ${input.exposedPort} is invalid - choose an unprivileged port (${MIN_USER_PORT}-${MAX_PORT})`,
-      );
+      throw userError("databases.port.invalid", {
+        port: String(input.exposedPort),
+        min: String(MIN_USER_PORT),
+        max: String(MAX_PORT),
+      });
     const reusingOwnPort =
       !movingFrom && db.exposedPublicly && db.exposedPort === input.exposedPort;
     if (!reusingOwnPort)
@@ -132,7 +135,7 @@ async function applyDatabasePlacement(
   let moveWarning: string | null = null;
   await withKeyedLock(id, async () => {
     const cur = await load();
-    assertNotProvisioning(cur, "editing it");
+    assertNotProvisioning(cur, "edit");
     const password = databasePassword(cur);
     const connEnc = encryptSecret(
       buildConnectionString({
@@ -170,20 +173,24 @@ async function applyDatabasePlacement(
         });
         // A wrong volume name lands nothing rather than failing, so refuse before the old host is torn down.
         if (moved.missing.length > 0)
-          throw new Error(
-            `${moved.missing.join(", ")} is not on that server, so there was nothing to move`,
-          );
+          throw userError("databases.move.nothingToMove", {
+            volumes: moved.missing.join(", "),
+          });
       } catch (copyErr) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
         const oldUp = await startStackOn(movingFrom, cur.host).then(
           () => true,
           () => false,
         );
-        throw new Error(
-          `Failed to copy ${cur.name}'s data to ${targetServer.name}: ` +
-            `${copyErr instanceof Error ? copyErr.message : String(copyErr)}. ` +
-            `The move was rolled back - the database is still on its original server` +
-            (oldUp ? "." : ", but it did not start there: press Start."),
+        throw userError(
+          oldUp
+            ? "databases.move.copyFailed"
+            : "databases.move.copyFailedStopped",
+          {
+            db: cur.name,
+            server: targetServer.name,
+            error: errorParam(copyErr),
+          },
         );
       }
       try {
@@ -275,7 +282,7 @@ async function loadForDeplo(id: string): Promise<Database> {
     .from(databasesTable)
     .where(eq(databasesTable.id, id))
     .limit(1);
-  if (!row) throw new Error("Not found");
+  if (!row) throw userError("notFound");
   assertNotMigrating("database", row.name, row.migrationRunId);
   return assembleDatabase(row, await mountsFor(row.id));
 }

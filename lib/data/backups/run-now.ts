@@ -13,13 +13,14 @@ import { requireBackupCapability } from "./target-access";
 import { executeBackup, PauseMissedError } from "./execute-backup";
 import { MAX_RUNS_PER_TARGET } from "./retention";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";
+import { userError } from "../../i18n/user-error";
 
 export async function runBackup(id: string): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
   const user = (await getCurrentUser())!;
   const b = await loadBackup(id, teamId);
-  if (!b) throw new Error("Not found");
+  if (!b) throw userError("notFound");
   await requireBackupCapability(b, "manage_backups");
   await executeBackup(teamId, user.name, {
     backupId: b.id,
@@ -66,15 +67,15 @@ async function runAdHocBackup(
   const user = (await getCurrentUser())!;
   if (kind === "app") {
     if (!(await loadTeamApp(targetId, teamId)))
-      throw new Error("App not found");
+      throw userError("apps.notFound");
   } else if (
     !(await reachesWholeTeam()) ||
     !(await databaseFor(targetId, teamId))
   ) {
-    throw new Error("Database not found");
+    throw userError("databases.notFound");
   }
   if (!(await destinationExists(destinationId, teamId)))
-    throw new Error("Select a destination");
+    throw userError("backups.destinationRequired");
   return executeBackup(teamId, user.name, {
     backupId: null,
     kind,

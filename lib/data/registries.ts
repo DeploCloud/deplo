@@ -15,7 +15,8 @@ import {
 import { recordActivity } from "./activity";
 import { decryptSecretOrThrow, encryptSecret } from "../crypto";
 import { checkRegistryCredential } from "../registry/client";
-import { REGISTRY_SECRET_LABEL, type RegistryType } from "../types/integration";
+import type { RegistryType } from "../types/integration";
+import { userError } from "../i18n/user-error";
 
 export interface RegistryDTO {
   id: string;
@@ -118,17 +119,14 @@ export async function addRegistry(input: {
   const { membership } = await requireCapability("manage_registries");
   const user = (await getCurrentUser())!;
   const name = input.name.trim();
-  if (!name) throw new Error("Enter a name");
+  if (!name) throw userError("registries.nameRequired");
   const registryUrl = (
     input.registryUrl?.trim() || REGISTRY_HOSTS[input.type]
   ).trim();
-  if (!registryUrl) throw new Error("Enter the registry host");
-  if (!input.username.trim()) throw new Error("Enter a username");
-  if (!input.password) {
-    throw new Error(
-      `Enter the ${REGISTRY_SECRET_LABEL[input.type].toLowerCase()}`,
-    );
-  }
+  if (!registryUrl) throw userError("registries.hostRequired");
+  if (!input.username.trim()) throw userError("registries.usernameRequired");
+  if (!input.password)
+    throw userError("registries.secretRequired", { type: input.type });
 
   const check = await checkRegistryCredential(
     registryUrl,
@@ -136,11 +134,10 @@ export async function addRegistry(input: {
     input.password,
   );
   if (check === "rejected") {
-    throw new Error(
-      `${registryUrl} rejected this username and ${REGISTRY_SECRET_LABEL[
-        input.type
-      ].toLowerCase()}`,
-    );
+    throw userError("registries.rejected", {
+      registry: registryUrl,
+      type: input.type,
+    });
   }
 
   await getDb()
@@ -178,7 +175,7 @@ export async function deleteRegistry(id: string): Promise<void> {
     )
     .limit(1);
   const r = rows[0];
-  if (!r) throw new Error("Registry not found");
+  if (!r) throw userError("registries.notFound");
   await getDb()
     .delete(registriesTable)
     .where(

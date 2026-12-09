@@ -26,6 +26,7 @@ import { renderDatabaseStackYaml, rerouteRequest } from "./stack";
 import { resolveTeamServer } from "./server-ports";
 import type { Database } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { translateError, userError } from "../../i18n/user-error";
 
 // postgres/mysql/mariadb/mongodb keep users INSIDE the data volume; redis/clickhouse rotate on re-render.
 export function rotationExecCommand(
@@ -102,7 +103,7 @@ export async function rotateDatabasePassword(
     const cur = await requireDatabase(id, teamId);
     name = cur.name;
     if (cur.status !== "running")
-      throw new Error("Start the database before rotating its password.");
+      throw userError("databases.password.notRunning");
 
     const oldPassword = parseConnectionPassword(
       decryptSecret(cur.connectionStringEnc),
@@ -119,13 +120,17 @@ export async function rotateDatabasePassword(
           effectiveDatabaseImage(cur),
         );
         if (isDockerLevelStderr(res.stderr))
-          throw new Error(
-            `Could not run the rotation inside the container: ${res.stderr.trim()}`,
-          );
+          throw userError("databases.password.runFailed", {
+            error: res.stderr.trim(),
+          });
         if (res.code !== 0)
-          throw new Error(
-            `The engine rejected the password change${res.stderr.trim() ? `: ${res.stderr.trim()}` : ` (exit ${res.code})`}`,
-          );
+          throw res.stderr.trim()
+            ? userError("databases.password.rejected", {
+                error: res.stderr.trim(),
+              })
+            : userError("databases.password.rejectedExit", {
+                code: String(res.code),
+              });
       } finally {
         conn.close();
       }
@@ -159,10 +164,11 @@ export async function rotateDatabasePassword(
     try {
       const res = await conn.reroute(rerouteRequest(cur, yaml));
       if (!res.ok)
-        throw new Error(
-          `The password was rotated but the container config could not be updated ` +
-            `(${res.error || "agent error"}). Run Redeploy to bring it in sync.`,
-        );
+        throw userError("databases.password.notSynced", {
+          error:
+            res.error ||
+            ((locale) => translateError(locale, "databases.agentError")),
+        });
     } finally {
       conn.close();
     }

@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { databaseReach, reachHint } from "./link";
+import {
+  databaseReach,
+  reachHint,
+  reachIssue,
+  unreachableMessage,
+} from "./link";
+import { translateError, userError } from "../i18n/user-error";
 
 const app = {
   teamId: "team_a",
@@ -52,4 +58,28 @@ test("an unreachable database names both places and the one it needs", () => {
     )!,
     /has to be outside any environment, like web/,
   );
+});
+
+// Deploy logs and the link picker still read reachHint: the keyed refusal must say the same.
+test("each keyed reach refusal says what reachHint says", () => {
+  for (const [a, d] of [
+    [named, store],
+    [named, { ...store, serverId: "srv_2" }],
+    [
+      { ...named, environmentId: null, place: null },
+      { ...store, environmentId: "environ_2", place: "Shop / Staging" },
+    ],
+    [named, { ...store, environmentId: "environ_1", serverId: "srv_2" }],
+    [named, { ...store, teamId: "team_b" }],
+  ] as const) {
+    const issue = reachIssue(a, d)!;
+    assert.equal(
+      userError("databases.link.unreachable", {
+        key: "DATABASE_URL",
+        db: d.name,
+        hint: (l) => translateError(l, `databases.reach.${issue.id}`, issue),
+      }).message,
+      unreachableMessage("DATABASE_URL", a, d),
+    );
+  }
 });

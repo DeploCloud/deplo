@@ -19,6 +19,7 @@ import {
   reachableFromApp,
   visibleTo,
 } from "./visibility";
+import { userError } from "../../i18n/user-error";
 
 async function linkableFromApp(
   varId: string,
@@ -42,12 +43,12 @@ export async function setSharedVarAppLink(
     .from(varsTable)
     .where(and(eq(varsTable.id, varId), visibleTo(teamId)))
     .limit(1);
-  if (!v[0]) throw new Error("Variable not found");
+  if (!v[0]) throw userError("env.variableNotFound");
   if (
     !(await reachesWholeTeam()) &&
     !(await linkableFromApp(varId, appId, teamId))
   )
-    throw new Error("Variable not found");
+    throw userError("env.variableNotFound");
   if (linked) {
     await getDb()
       .insert(appJunction)

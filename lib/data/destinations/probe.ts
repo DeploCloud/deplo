@@ -33,6 +33,7 @@ import {
 } from "./credentials";
 import type { S3Target } from "../../agent/gen/agent";
 import type { BackupDestination } from "../../types/backup";
+import { userError } from "../../i18n/user-error";
 
 export interface DestinationTestResult {
   destination: DestinationDTO;
@@ -44,7 +45,7 @@ export async function testDestination(
 ): Promise<DestinationTestResult> {
   const teamId = (await requireCapability("manage_backup_destinations")).teamId;
   const cur = await loadDestination(id, teamId);
-  if (!cur) throw new Error("Not found");
+  if (!cur) throw userError("notFound");
   return probeAndRecord(id, teamId);
 }
 
@@ -139,7 +140,7 @@ async function probeAndRecord(
     })
     .where(and(eq(destTable.id, id), eq(destTable.teamId, teamId)))
     .returning();
-  if (updated.length === 0) throw new Error("Not found");
+  if (updated.length === 0) throw userError("notFound");
   const destination = await withServerName(assembleDestination(updated[0]!));
 
   return {
@@ -177,7 +178,7 @@ export async function destinationTestReport(id: string): Promise<S3TestReport> {
   const teamId = await requireActiveTeamId();
   await requireTeamWide("backup destinations");
   const d = await loadDestination(id, teamId);
-  if (!d) throw new Error("Not found");
+  if (!d) throw userError("notFound");
   const dto = await withServerName(d);
   const target = testTargetOf(dto);
   if (!d.lastTestAt) return emptyS3TestReport(target);

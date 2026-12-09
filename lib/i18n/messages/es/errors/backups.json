@@ -1,0 +1,65 @@
+{
+  "notFound": "Copia de seguridad no encontrada",
+  "runNotFound": "Ejecución de la copia de seguridad no encontrada",
+  "nameRequired": "El nombre es obligatorio",
+  "destinationRequired": "Selecciona un destino",
+  "databaseRequired": "Selecciona una base de datos para hacer la copia de seguridad",
+  "appRequired": "Selecciona una App para hacer la copia de seguridad",
+  "stillRunning": "Esta copia de seguridad todavía está en curso - espera a que termine",
+  "alreadyRunning": "Ya hay una copia de seguridad de este elemento en curso. Espera a que termine, o detenla desde la pestaña Copias de seguridad.",
+  "canceled": "Esta copia de seguridad se canceló",
+  "targetDeleted": "La copia de seguridad de {label} se detuvo: su App o base de datos se eliminó mientras se ejecutaba",
+  "notDownloadable": "Esta copia de seguridad no terminó correctamente y no se puede descargar",
+  "notRestorable": "Esta copia de seguridad no terminó correctamente y no se puede restaurar",
+  "noServerReaches": "Ningún servidor de esta instancia llega al destino donde se guarda esta copia de seguridad",
+  "fileNotDeleted": "No se pudo eliminar el archivo de la copia de seguridad.",
+  "artifactsNotDeleted": "No se {count, plural, one {pudo eliminar # archivo de copia de seguridad} other {pudieron eliminar # archivos de copia de seguridad}}.",
+  "targetNotDeleted": "No se pudieron eliminar todas las copias de seguridad (falló en {count, plural, one {# destino} other {# destinos}}). {kind, select, app {La App no se eliminó} other {La base de datos no se eliminó}} - comprueba que el destino sea accesible y vuelve a intentarlo.",
+  "schedule": {
+    "invalid": "\"{cron}\" no es una expresión cron válida. Usa 5 campos - minuto hora día mes día de la semana - por ejemplo \"{example}\" para cada día a las 03:00 UTC.",
+    "tooFrequent": "Una copia de seguridad puede ejecutarse como mucho cada 15 minutos - elige minutos concretos, por ejemplo \"0,30 * * * *\".",
+    "timezone": "\"{timezone}\" no es una zona horaria que {brand} reconozca"
+  },
+  "restore": {
+    "running": "Ya hay una restauración en curso para {kind, select, app {esta App} other {esta base de datos}} - espera a que termine",
+    "busy": "{kind, select, app {Esta App está ocupada} other {Esta base de datos está ocupada}} con un deploy, un traslado u otro cambio - vuelve a intentarlo cuando termine",
+    "neverDeployed": "Esta App nunca ha hecho deploy en su servidor, así que no hay dónde restaurar. Haz deploy una vez y luego restaura la copia de seguridad encima."
+  },
+  "artifact": {
+    "empty": "El archivo está vacío.",
+    "notArtifact": "Ese archivo no es una copia de seguridad. Sube el archivo que produjo una copia de seguridad: el .tar.gz / .dump.gz que descargas de {brand}, o el archivo .age que está en el destino.",
+    "notAppBackup": "Esa no es la copia de seguridad de una App. La de una App es un archivo tar de sus volúmenes y archivos, y esta no lo es. Si es el volcado de una base de datos, restáuralo desde la pestaña Copias de seguridad de esa base de datos.",
+    "baseBackup": "Esa es una copia de seguridad base de una base de datos Postgres, no un volcado. {brand} solo restaura una base de datos desde un volcado.",
+    "appNotDump": "Esa es la copia de seguridad de una App, no el volcado de una base de datos. Restáurala desde la pestaña Copias de seguridad de esa App.",
+    "encrypted": "El archivo está cifrado. Pega la clave de recuperación del destino del que proviene.",
+    "notKey": "Eso no es una clave de recuperación. Una clave de recuperación es una línea que empieza por AGE-SECRET-KEY-1.",
+    "wrongKey": "Esa clave de recuperación no abre este archivo. Comprueba que sea la clave del destino del que proviene."
+  },
+  "destination": {
+    "notFound": "Destino no encontrado",
+    "bucketRequired": "El bucket es obligatorio",
+    "keysRequired": "La clave de acceso y el secreto son obligatorios",
+    "bucketName": "El nombre del bucket puede usar letras, dígitos, puntos, guiones y guiones bajos, y debe empezar por una letra o un dígito",
+    "region": "La región puede usar letras, dígitos, puntos, guiones y guiones bajos",
+    "endpointInvalid": "El endpoint debe ser una URL válida",
+    "endpointNotHttp": "El endpoint debe ser una URL http(s)",
+    "endpointNoHost": "El endpoint debe incluir un host",
+    "serverRequired": "Elige un servidor donde guardar las copias de seguridad",
+    "noAgent": "{server} todavía no tiene un agente conectado",
+    "migrationSource": "{server} es un origen de migración - {brand} solo lo usa para importar. Elige un servidor de tu flota.",
+    "pathAbsolute": "La carpeta de las copias de seguridad debe ser una ruta absoluta, como /mnt/backups",
+    "notEncrypted": "Las copias de seguridad de este destino no están cifradas, así que no tiene clave de recuperación",
+    "keyUnreadable": "No se pudo leer la clave de recuperación de este destino. Se cifró con otro DEPLO_SECRET, así que esta instancia tampoco puede descifrar las copias de seguridad de este destino.",
+    "encryptedFiles": "{count, plural, one {El archivo de copia de seguridad guardado en {name} está cifrado} other {Los # archivos de copia de seguridad guardados en {name} están cifrados}}, y quitar el destino elimina la única clave que {count, plural, one {lo abre} other {los abre}}. Descarga primero su clave de recuperación, o elimina también los archivos de copia de seguridad.",
+    "noServerReaches": "Ningún servidor de esta instancia llega a este destino para eliminar sus archivos de copia de seguridad",
+    "filesNotDeleted": "No se {count, plural, one {pudo eliminar # archivo de copia de seguridad} other {pudieron eliminar # archivos de copia de seguridad}}. El destino no se quitó.",
+    "s3Args": {
+      "tooMany": "Son {count} flags - {max} es el máximo para un destino.",
+      "tooLong": "El argumento que empieza por \"{start}\" supera los {max} caracteres.",
+      "notPlain": "\"{token}\" no es un flag simple. Escribe cada uno por separado como --flag=value, sin comillas ni sintaxis de shell.",
+      "noValue": "\"{token}\" necesita un valor, como {token}=true.",
+      "unknown": "{brand} no conoce \"{name}\". Los flags que aplica son: {allowed}.",
+      "notBoolean": "\"{name}\" admite true o false, no \"{value}\"."
+    }
+  }
+}

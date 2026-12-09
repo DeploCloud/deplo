@@ -1,0 +1,8 @@
+{
+  "notFound": "Registre introuvable",
+  "nameRequired": "Saisissez un nom",
+  "hostRequired": "Saisissez l'hôte du registre",
+  "usernameRequired": "Saisissez un nom d'utilisateur",
+  "secretRequired": "Saisissez {type, select, generic {le mot de passe ou le jeton d'accès} other {le jeton}}",
+  "rejected": "{registry} a refusé ce nom d'utilisateur et {type, select, generic {ce mot de passe ou jeton d'accès} other {ce jeton}}"
+}

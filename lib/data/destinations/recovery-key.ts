@@ -12,6 +12,7 @@ import { decryptSecret } from "../../crypto";
 import { withServerName } from "./dto";
 import { loadDestination } from "./listing";
 import type { BackupDestination } from "../../types/backup";
+import { userError } from "../../i18n/user-error";
 
 export async function revealRecoveryKey(id: string): Promise<{
   name: string;
@@ -23,19 +24,12 @@ export async function revealRecoveryKey(id: string): Promise<{
   // The key opens every app archive here, and those carry the apps' variables decrypted.
   await requireCapability("reveal_secrets");
   const d = await loadDestination(id, teamId);
-  if (!d) throw new Error("Not found");
+  if (!d) throw userError("notFound");
   if (!d.ageIdentityEnc || !d.ageRecipient)
-    throw new Error(
-      "This destination's backups are not encrypted, so it has no recovery key",
-    );
+    throw userError("backups.destination.notEncrypted");
   const user = (await getCurrentUser())!;
   const identity = decryptSecret(d.ageIdentityEnc);
-  if (!identity)
-    throw new Error(
-      "This destination's recovery key could not be read. It was encrypted with " +
-        "a different DEPLO_SECRET, so the backups at this destination cannot be " +
-        "decrypted by this instance either.",
-    );
+  if (!identity) throw userError("backups.destination.keyUnreadable");
   await getDb()
     .update(destTable)
     .set({ recoveryKeySavedAt: nowIso() })

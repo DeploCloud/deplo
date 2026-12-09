@@ -10,24 +10,25 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
 import { MAX_PORT } from "../../databases/ports";
 import { hostPortClaimed } from "../host-ports";
+import { userError } from "../../i18n/user-error";
 
 const EXPOSE_PORT_MIN = 20000;
 const EXPOSE_PORT_MAX = 40000;
 
 export async function resolveTeamServer(teamId: string, serverId?: string) {
   const servers = (await listServersForTeam(teamId)).filter(canHostWorkloads);
-  if (servers.length === 0) throw new Error("No server available");
+  if (servers.length === 0) throw userError("databases.server.noneAvailable");
   let server;
   if (serverId) {
     server = servers.find((s) => s.id === serverId);
-    if (!server) throw new Error("Selected server not found");
+    if (!server) throw userError("databases.server.notFound");
   } else if (servers.length === 1) {
     server = servers[0];
   } else {
-    throw new Error("Select a server first");
+    throw userError("databases.server.pick");
   }
   if (!server.agent?.certFingerprint)
-    throw new Error(`Server ${server.name} is not provisioned yet`);
+    throw userError("databases.server.notProvisioned", { server: server.name });
   return server;
 }
 
@@ -63,9 +64,10 @@ export async function assertHostPortAvailable(
     (await portClaimedByAnotherDatabase(server.id, port, exceptId)) ||
     !(await isHostPortFree(server.id, port))
   )
-    throw new Error(
-      `Port ${port} is already in use on ${server.name}. Pick a different port.`,
-    );
+    throw userError("databases.port.taken", {
+      port: String(port),
+      server: server.name,
+    });
 }
 
 export async function hostPortsInUse(
@@ -73,8 +75,7 @@ export async function hostPortsInUse(
   ports: number[],
 ): Promise<{ checked: boolean; inUse: number[]; reason: string | null }> {
   const teamId = await requireActiveTeamId();
-  if (!(await canExposePorts()))
-    throw new Error("You don't have permission to publish ports");
+  if (!(await canExposePorts())) throw userError("access.publishPorts");
   const server = await resolveTeamServer(teamId, serverId);
 
   const wanted = [...new Set(ports)]
@@ -106,8 +107,7 @@ export async function generateAvailableDbPort(input: {
   serverId?: string;
 }): Promise<number> {
   const { teamId } = await requireCapability("create_databases");
-  if (!(await canExposePorts()))
-    throw new Error("You don't have permission to publish ports");
+  if (!(await canExposePorts())) throw userError("access.publishPorts");
   const server = await resolveTeamServer(teamId, input.serverId);
 
   const span = EXPOSE_PORT_MAX - EXPOSE_PORT_MIN + 1;
@@ -117,7 +117,5 @@ export async function generateAvailableDbPort(input: {
     const candidate = EXPOSE_PORT_MIN + ((start + i * 733) % span);
     if (await isHostPortFree(server.id, candidate)) return candidate;
   }
-  throw new Error(
-    "Could not find a free port on this server automatically. Enter one manually.",
-  );
+  throw userError("databases.port.noneFree");
 }

@@ -33,6 +33,7 @@ import { ownsArtifact } from "./copied-runs";
 import { formatBytes } from "./format-bytes";
 import { cancelBackupsOfDeleted } from "./execute-backup";
 import type { BackupTargetKind } from "../../types/backup";
+import { userError } from "../../i18n/user-error";
 
 export async function deleteBackupRun(runId: string): Promise<void> {
   const { membership } = await requireMembership();
@@ -46,11 +47,10 @@ export async function deleteBackupRun(runId: string): Promise<void> {
       and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
     )
     .limit(1);
-  if (!runRows[0]) throw new Error("Backup not found");
+  if (!runRows[0]) throw userError("backups.notFound");
   const run = assembleBackupRun(runRows[0]);
   await requireBackupCapability(run, "delete_backups");
-  if (run.status === "running")
-    throw new Error("This backup is still running - wait for it to finish");
+  if (run.status === "running") throw userError("backups.stillRunning");
 
   const target = await downloadTargetFor(run, teamId);
   if (ownsArtifact({ ...run, copiedFrom: runRows[0].copiedFrom })) {
@@ -61,15 +61,14 @@ export async function deleteBackupRun(runId: string): Promise<void> {
     const via =
       destinationServerId(creds.destination, target.serverId ?? "") ||
       (await anyBackupCapableServer());
-    if (!via)
-      throw new Error(
-        "No server on this instance can reach the destination this backup is kept in",
-      );
+    if (!via) throw userError("backups.noServerReaches");
     // Artifact first, record second, or the object outlives everything that could name it.
     const res = await deleteFromDestination(creds, via, run.objectKey);
     // The agent resolves ok:false for a destination-side refusal rather than throwing.
     if (!res.ok)
-      throw new Error(res.error || "The backup file could not be deleted.");
+      throw res.error
+        ? new Error(res.error)
+        : userError("backups.fileNotDeleted");
   }
 
   await getDb()
@@ -130,10 +129,9 @@ async function deleteDestinationArtifacts(
   );
   const failed = results.filter((r) => !r.ok);
   if (failed.length > 0)
-    throw new Error(
-      failed[0]!.error ||
-        `Could not delete ${failed.length} backup artifact${failed.length === 1 ? "" : "s"}.`,
-    );
+    throw failed[0]!.error
+      ? new Error(failed[0]!.error)
+      : userError("backups.artifactsNotDeleted", { count: failed.length });
   const deleted = results.reduce((n, r) => n + r.deleted, 0);
 
   // A running run owns no artifact yet, so dropping its row would orphan the dump it is about to land.
@@ -203,7 +201,7 @@ export async function deleteAllBackupArtifacts(input: {
   );
   // The capability alone cannot see a project clamp, so a narrowed token is refused by this scope check.
   if (!(await backupTargetInScope(input.kind, input.targetId)))
-    throw new Error("Not found");
+    throw userError("notFound");
   return sweepTargetBackups(await requireActiveTeamId(), input);
 }
 
@@ -219,11 +217,10 @@ export async function deleteBackupsWithTarget(input: {
   await cancelBackupsOfDeleted(input.targetId);
   const failed = (await sweepTargetBackups(teamId, input)).failedDestinations;
   if (failed.length > 0)
-    throw new Error(
-      `Could not delete every backup (failed for ${failed.length} ` +
-        `destination${failed.length === 1 ? "" : "s"}). The ${input.kind} ` +
-        `was not deleted - check the destination is reachable and retry.`,
-    );
+    throw userError("backups.targetNotDeleted", {
+      count: failed.length,
+      kind: input.kind,
+    });
 }
 
 async function sweepTargetBackups(

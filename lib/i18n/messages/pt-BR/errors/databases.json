@@ -1,0 +1,88 @@
+{
+  "notFound": "Banco de dados não encontrado",
+  "partOfTeam": "Sua função alcança parte desta equipe, não os bancos de dados dela.",
+  "createdNotConnected": "{db} foi criado, mas não foi possível conectá-lo a {app}: {why}",
+  "environmentConnected": "{db} está conectado a {apps}. Desconecte todas as Apps antes de mudar o Environment dele.",
+  "otherApps": "{count, plural, one {# outra App} other {# outras Apps}}",
+  "agentTooOld": "O agente deste servidor é antigo demais para atualizar a imagem de um banco de dados. {brand} o atualiza sozinho; tente de novo em alguns minutos.",
+  "agentError": "erro do agente",
+  "provisioning": "O banco de dados ainda está sendo criado - espere terminar antes de {action, select, start {iniciá-lo ou pará-lo} restart {reiniciá-lo} redeploy {fazer deploy de novo} rebuild {reconstruí-lo} other {editá-lo}}.",
+  "clickhouseTemplate": "Novos bancos de dados ClickHouse vêm do modelo ClickHouse em Modelos.",
+  "versionInvalid": "A versão precisa ser uma tag de imagem válida.",
+  "customCommandMultiline": "O comando personalizado precisa ficar em uma única linha.",
+  "customImageInvalid": "A imagem personalizada precisa ser uma referência de imagem simples (repo[:tag] ou repo@digest), sem espaços nem aspas.",
+  "nameTaken": "Já existe um banco de dados chamado \"{name}\" nesta equipe.",
+  "nameClash": "{clash}. Escolha outro nome.",
+  "hostClash": {
+    "stackExists": "um stack de banco de dados chamado \"{host}\" já existe em {server}",
+    "stackRemoving": "um stack de banco de dados chamado \"{host}\" ainda está sendo removido de {server}",
+    "appUses": "uma App já usa o nome \"{host}\""
+  },
+  "name": {
+    "required": "O nome do banco de dados é obrigatório.",
+    "tooLong": "O nome do banco de dados deve ter no máximo {max} caracteres.",
+    "noAlphanumeric": "O nome deve conter pelo menos uma letra ou um número."
+  },
+  "image": {
+    "deploNamespace": "Este banco de dados usa `{image}`, um nome em `deplo/`, onde {brand} guarda as imagens que faz build para as Apps deste servidor. Use uma imagem de um registry, ou deixe {brand} fazer build desta a partir do código.",
+    "deploVariable": "Este banco de dados pega o nome da imagem de uma variável, então {brand} não consegue saber se é uma das imagens que {brand} faz build para as Apps (em `deplo/`). Escreva o nome da imagem por extenso; uma variável na tag não tem problema."
+  },
+  "port": {
+    "required": "É preciso uma porta do servidor para expor o banco de dados publicamente",
+    "invalid": "A porta {port} é inválida - escolha uma porta sem privilégios ({min}-{max})",
+    "taken": "A porta {port} já está em uso em {server}. Escolha outra porta.",
+    "noneFree": "Não foi possível encontrar automaticamente uma porta livre neste servidor. Digite uma manualmente."
+  },
+  "server": {
+    "noneAvailable": "Nenhum servidor disponível",
+    "notFound": "Servidor selecionado não encontrado",
+    "pick": "Selecione um servidor primeiro",
+    "notProvisioned": "O servidor {server} ainda não está pronto"
+  },
+  "delete": {
+    "notRemoved": "{db} NÃO foi excluído: {server} não conseguiu removê-lo: {error}. Nada foi removido do {brand}. Tente de novo, ou exclua mesmo assim e o {brand} vai continuar tentando removê-lo desse servidor.",
+    "unreachable": "{db} NÃO foi excluído: não foi possível alcançar {server} ({error}). Nada foi removido do {brand}. Tente de novo quando {server} voltar a ficar online, ou exclua mesmo assim e o {brand} vai continuar tentando removê-lo desse servidor.",
+    "itsServer": "o servidor dele"
+  },
+  "files": {
+    "relative": "O nome do arquivo precisa ser relativo, por exemplo \"postgresql.conf\": \"{path}\"",
+    "chars": "Um nome de arquivo não pode conter espaços, \":\" ou \"$\": \"{path}\"",
+    "dotDot": "Um nome de arquivo não pode conter \"..\": \"{path}\"",
+    "mountInvalid": "O caminho dentro do banco de dados precisa ser absoluto, sem espaços, \":\" ou \"$\": \"{path}\"",
+    "mountDotDot": "O caminho dentro do banco de dados não pode conter \"..\": \"{path}\"",
+    "insideData": "{path} fica dentro da pasta de dados deste motor ({dataDir}). Um arquivo ali seria guardado com os dados e entraria no backup deles - coloque a configuração em outro lugar.",
+    "tooLarge": "{path} é grande demais para salvar (máximo de 1 MiB).",
+    "duplicateName": "Nome de arquivo duplicado: \"{path}\"",
+    "duplicateMount": "Caminho duplicado dentro do banco de dados: \"{path}\"",
+    "notApplied": "Os arquivos foram salvos, mas o banco de dados não pôde ser atualizado: {error}. Clique em Fazer deploy de novo para tentar outra vez.",
+    "agentRefused": "o agente recusou a mudança"
+  },
+  "password": {
+    "unsafe": "A senha não pode conter $ nem espaços",
+    "notRunning": "Inicie o banco de dados antes de trocar a senha dele.",
+    "runFailed": "Não foi possível trocar a senha dentro do banco de dados: {error}",
+    "rejected": "O motor recusou a troca de senha: {error}",
+    "rejectedExit": "O motor recusou a troca de senha (saída {code})",
+    "notSynced": "A senha foi trocada, mas a configuração do banco de dados não pôde ser atualizada ({error}). Faça deploy de novo para sincronizá-la."
+  },
+  "move": {
+    "clash": "{db} não pode ser movido para {server}: {clash}.",
+    "nothingToMove": "{volumes} não está nesse servidor, então não havia nada para mover",
+    "copyFailed": "Falha ao copiar os dados de {db} para {server}: {error}. A mudança foi desfeita - o banco de dados continua no servidor original.",
+    "copyFailedStopped": "Falha ao copiar os dados de {db} para {server}: {error}. A mudança foi desfeita - o banco de dados continua no servidor original, mas não iniciou lá: clique em Iniciar."
+  },
+  "transfer": {
+    "provisioning": "{db} ainda está sendo criado - tente de novo daqui a pouco.",
+    "nameTaken": "{team} já tem um banco de dados chamado \"{name}\". Renomeie um deles primeiro."
+  },
+  "link": {
+    "unreachable": "{key} vem de {db}. {hint}",
+    "variableNotConnected": "Esta variável não está conectada",
+    "notConnected": "Este banco de dados não está conectado"
+  },
+  "reach": {
+    "otherTeam": "{db} pertence a outra equipe. Conecte um dos bancos de dados desta equipe.",
+    "otherServer": "{db} roda em um servidor diferente do de {app} e não é acessível publicamente. Coloque um ao lado do outro, ou ative o acesso público de {db}.",
+    "otherEnvironment": "{db} está {dbPlace, select, none {fora de qualquer Environment} other {em {dbPlace}}} e {app} está {appPlace, select, none {fora de qualquer Environment} other {em {appPlace}}}. Para alcançá-lo, {db} precisa estar {appPlace, select, none {fora de qualquer Environment, como {app}} other {em {appPlace}, o mesmo Environment de {app}}}{apart, select, yes {, no mesmo servidor} other {}}, ou ter o acesso público ativado."
+  }
+}

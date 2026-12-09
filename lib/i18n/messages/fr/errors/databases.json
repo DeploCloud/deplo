@@ -1,0 +1,88 @@
+{
+  "notFound": "Base de données introuvable",
+  "partOfTeam": "Votre rôle couvre une partie de cette équipe, pas ses bases de données.",
+  "createdNotConnected": "{db} a été créée, mais n'a pas pu être connectée à {app} : {why}",
+  "environmentConnected": "{db} est connectée à {apps}. Déconnectez chaque App avant de changer son Environment.",
+  "otherApps": "{count, plural, one {# autre App} other {# autres Apps}}",
+  "agentTooOld": "L'agent de ce serveur est trop ancien pour mettre à jour l'image d'une base de données. {brand} le met à jour tout seul ; réessayez dans quelques minutes.",
+  "agentError": "erreur de l'agent",
+  "provisioning": "La base de données est encore en cours de création - attendez qu'elle soit prête avant de {action, select, start {la démarrer ou l'arrêter} restart {la redémarrer} redeploy {refaire son deploy} rebuild {la reconstruire} other {la modifier}}.",
+  "clickhouseTemplate": "Les nouvelles bases de données ClickHouse se créent depuis le modèle ClickHouse dans Modèles.",
+  "versionInvalid": "La version doit être un tag d'image valide.",
+  "customCommandMultiline": "La commande personnalisée doit tenir sur une seule ligne.",
+  "customImageInvalid": "L'image personnalisée doit être une simple référence d'image (repo[:tag] ou repo@digest), sans espaces ni guillemets.",
+  "nameTaken": "Une base de données nommée « {name} » existe déjà dans cette équipe.",
+  "nameClash": "{clash}. Choisissez un autre nom.",
+  "hostClash": {
+    "stackExists": "un stack de base de données nommé « {host} » existe déjà sur {server}",
+    "stackRemoving": "un stack de base de données nommé « {host} » est encore en cours de suppression sur {server}",
+    "appUses": "une App utilise déjà le nom « {host} »"
+  },
+  "name": {
+    "required": "Le nom de la base de données est obligatoire.",
+    "tooLong": "Le nom de la base de données doit faire {max} caractères au maximum.",
+    "noAlphanumeric": "Le nom doit contenir au moins une lettre ou un chiffre."
+  },
+  "image": {
+    "deploNamespace": "Cette base de données utilise `{image}`, un nom sous `deplo/`, où {brand} range les images qu'il compile pour les Apps de ce serveur. Utilisez une image d'un registre, ou laissez {brand} compiler celle-ci depuis son code source.",
+    "deploVariable": "Cette base de données tire le nom de son image d'une variable, donc {brand} ne peut pas savoir si c'est l'une des images que {brand} compile pour les Apps (sous `deplo/`). Écrivez le nom de l'image en entier ; une variable dans le tag ne pose pas de problème."
+  },
+  "port": {
+    "required": "Un port du serveur est nécessaire pour exposer la base de données publiquement",
+    "invalid": "Le port {port} n'est pas valide - choisissez un port non privilégié ({min}-{max})",
+    "taken": "Le port {port} est déjà utilisé sur {server}. Choisissez un autre port.",
+    "noneFree": "Impossible de trouver automatiquement un port libre sur ce serveur. Saisissez-en un à la main."
+  },
+  "server": {
+    "noneAvailable": "Aucun serveur disponible",
+    "notFound": "Serveur sélectionné introuvable",
+    "pick": "Sélectionnez d'abord un serveur",
+    "notProvisioned": "Le serveur {server} n'est pas encore prêt"
+  },
+  "delete": {
+    "notRemoved": "{db} n'a PAS été supprimée : {server} n'a pas pu la retirer : {error}. Rien n'a été retiré de {brand}. Réessayez, ou supprimez-la quand même et {brand} continuera d'essayer de la retirer de ce serveur.",
+    "unreachable": "{db} n'a PAS été supprimée : {server} est injoignable ({error}). Rien n'a été retiré de {brand}. Réessayez quand {server} sera de nouveau en ligne, ou supprimez-la quand même et {brand} continuera d'essayer de la retirer de ce serveur.",
+    "itsServer": "son serveur"
+  },
+  "files": {
+    "relative": "Le nom du fichier doit être relatif, par exemple « postgresql.conf » : « {path} »",
+    "chars": "Un nom de fichier ne peut pas contenir d'espaces, de « : » ni de « $ » : « {path} »",
+    "dotDot": "Un nom de fichier ne peut pas contenir « .. » : « {path} »",
+    "mountInvalid": "Le chemin dans la base de données doit être absolu, sans espaces, « : » ni « $ » : « {path} »",
+    "mountDotDot": "Le chemin dans la base de données ne peut pas contenir « .. » : « {path} »",
+    "insideData": "{path} se trouve dans le dossier de données de ce moteur ({dataDir}). Un fichier placé là serait stocké avec les données et sauvegardé avec elles - mettez la configuration ailleurs.",
+    "tooLarge": "{path} est trop volumineux pour être enregistré (1 Mio maximum).",
+    "duplicateName": "Nom de fichier en double : « {path} »",
+    "duplicateMount": "Chemin en double dans la base de données : « {path} »",
+    "notApplied": "Les fichiers ont été enregistrés mais la base de données n'a pas pu être mise à jour : {error}. Cliquez sur Refaire le deploy pour réessayer.",
+    "agentRefused": "l'agent a refusé la modification"
+  },
+  "password": {
+    "unsafe": "Le mot de passe ne peut contenir ni $ ni espaces",
+    "notRunning": "Démarrez la base de données avant de changer son mot de passe.",
+    "runFailed": "Impossible de changer le mot de passe dans la base de données : {error}",
+    "rejected": "Le moteur a refusé le changement de mot de passe : {error}",
+    "rejectedExit": "Le moteur a refusé le changement de mot de passe (code de sortie {code})",
+    "notSynced": "Le mot de passe a été changé mais la configuration de la base de données n'a pas pu être mise à jour ({error}). Refaites le deploy pour la synchroniser."
+  },
+  "move": {
+    "clash": "{db} ne peut pas être déplacée vers {server} : {clash}.",
+    "nothingToMove": "{volumes} n'est pas sur ce serveur, il n'y avait donc rien à déplacer",
+    "copyFailed": "La copie des données de {db} vers {server} a échoué : {error}. Le déplacement a été annulé - la base de données est toujours sur son serveur d'origine.",
+    "copyFailedStopped": "La copie des données de {db} vers {server} a échoué : {error}. Le déplacement a été annulé - la base de données est toujours sur son serveur d'origine, mais elle n'y a pas démarré : cliquez sur Démarrer."
+  },
+  "transfer": {
+    "provisioning": "{db} est encore en cours de création - réessayez dans un instant.",
+    "nameTaken": "{team} a déjà une base de données nommée « {name} ». Renommez d'abord l'une des deux."
+  },
+  "link": {
+    "unreachable": "{key} vient de {db}. {hint}",
+    "variableNotConnected": "Cette variable n'est pas connectée",
+    "notConnected": "Cette base de données n'est pas connectée"
+  },
+  "reach": {
+    "otherTeam": "{db} appartient à une autre équipe. Connectez plutôt une des bases de données de cette équipe.",
+    "otherServer": "{db} tourne sur un autre serveur que {app} et n'est pas accessible publiquement. Placez l'une à côté de l'autre, ou activez l'accès public pour {db}.",
+    "otherEnvironment": "{db} est {dbPlace, select, none {hors de tout Environment} other {dans {dbPlace}}} et {app} est {appPlace, select, none {hors de tout Environment} other {dans {appPlace}}}. Pour y accéder, {db} doit être {appPlace, select, none {hors de tout Environment, comme {app}} other {dans {appPlace}, le même Environment que {app}}}{apart, select, yes {, sur le même serveur} other {}}, ou avoir l'accès public activé."
+  }
+}

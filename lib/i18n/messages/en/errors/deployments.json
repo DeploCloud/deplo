@@ -39,8 +39,6 @@
     "portRange": "Enter a port between 1 and 65535",
     "labelsTooMany": "Keep the label filter to 20 labels or fewer",
     "variableNameInvalid": "\"{key}\" is not a valid variable name - use letters, numbers and underscores, starting with a letter or underscore",
-    "secretImmutable": "{key} is a secret and cannot be edited. Delete it and add it again.",
-    "variableNotFound": "Variable not found",
     "refusal": {
       "previewsOff": "Pull request previews are off for this app.",
       "notGithub": "Pull request previews need an app deployed from a GitHub repository.",

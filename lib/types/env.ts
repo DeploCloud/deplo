@@ -10,9 +10,6 @@ export function sanitizeTargets(targets: EnvTarget[]): EnvTarget[] {
   return kept.length ? kept : [...ALL_ENV_TARGETS];
 }
 
-export const secretImmutable = (key: string) =>
-  `${key} is a secret and cannot be edited. Delete it and add it again.`;
-
 export interface EnvVar {
   id: ID;
   appId: ID;

@@ -279,11 +279,12 @@ test("an upload restore is refused while the app is busy, and frees the app when
 
 test("an app with no stack on its host refuses an uploaded archive", () => {
   assert.match(
-    uploadRestoreRefusal({ kind: "app", project: { composeYaml: "" } }) ?? "",
+    uploadRestoreRefusal({ kind: "app", project: { composeYaml: "" } })
+      ?.message ?? "",
     /never been deployed/,
   );
   assert.match(
-    uploadRestoreRefusal({ kind: "app" }) ?? "",
+    uploadRestoreRefusal({ kind: "app" })?.message ?? "",
     /never been deployed/,
   );
 });

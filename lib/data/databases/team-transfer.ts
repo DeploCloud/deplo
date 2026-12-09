@@ -30,6 +30,7 @@ import {
 } from "../team-transfer-targets";
 import { reapplyDatabaseNetwork } from "./environment-move";
 import { requireDatabase } from "./rows";
+import { userError } from "../../i18n/user-error";
 
 export interface DatabaseTransferTarget {
   id: string;
@@ -125,7 +126,7 @@ export async function transferDatabaseToTeam(
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const cur = await requireDatabase(id, teamId);
   if (cur.status === "provisioning")
-    throw new Error(`${cur.name} is still being created - try again shortly.`);
+    throw userError("databases.transfer.provisioning", { db: cur.name });
   const destTeam = await requireTransferDestination({
     userId,
     fromTeamId: teamId,
@@ -147,9 +148,10 @@ export async function transferDatabaseToTeam(
       )
       .limit(1);
     if (taken.length > 0)
-      throw new Error(
-        `${destTeam.name} already has a database named "${cur.name}". Rename one of them first.`,
-      );
+      throw userError("databases.transfer.nameTaken", {
+        team: destTeam.name,
+        name: cur.name,
+      });
   };
   await assertNameFree();
   const sourceTeam = (
@@ -178,7 +180,7 @@ export async function transferDatabaseToTeam(
             and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
           )
           .returning({ id: databasesTable.id });
-        if (moved.length === 0) throw new Error("Not found");
+        if (moved.length === 0) throw userError("notFound");
         await tx
           .delete(teamDatabaseOrder)
           .where(eq(teamDatabaseOrder.databaseId, id));

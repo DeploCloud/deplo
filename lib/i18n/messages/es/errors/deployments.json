@@ -39,8 +39,6 @@
     "portRange": "Introduce un puerto entre 1 y 65535",
     "labelsTooMany": "Mantén el filtro de etiquetas en 20 etiquetas o menos",
     "variableNameInvalid": "\"{key}\" no es un nombre de variable válido - usa letras, números y guiones bajos, empezando por una letra o un guion bajo",
-    "secretImmutable": "{key} es un secreto y no se puede editar. Elimínalo y vuelve a añadirlo.",
-    "variableNotFound": "Variable no encontrada",
     "refusal": {
       "previewsOff": "Las vistas previas de pull requests están desactivadas para esta App.",
       "notGithub": "Las vistas previas de pull requests necesitan una App que haga deploy desde un repositorio de GitHub.",

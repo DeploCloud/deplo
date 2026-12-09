@@ -43,6 +43,35 @@ interface Side extends Placement {
 
 type Exposure = { exposedPublicly: boolean; exposedPort: number | null };
 
+export type ReachIssue =
+  | { id: "otherTeam"; db: string }
+  | { id: "otherServer"; db: string; app: string }
+  | {
+      id: "otherEnvironment";
+      db: string;
+      app: string;
+      dbPlace: string;
+      appPlace: string;
+      apart: "yes" | "no";
+    };
+
+// The server's keyed form of reachHint (errors.databases.reach); a place outside any environment is "none".
+export function reachIssue(app: Side, db: Side & Exposure): ReachIssue | null {
+  const reach = databaseReach(app, db);
+  if (reachable(reach)) return null;
+  if (reach === "other-team") return { id: "otherTeam", db: db.name };
+  if (reach === "other-server")
+    return { id: "otherServer", db: db.name, app: app.name };
+  return {
+    id: "otherEnvironment",
+    db: db.name,
+    app: app.name,
+    dbPlace: db.place ?? "none",
+    appPlace: app.place ?? "none",
+    apart: app.serverId !== db.serverId ? "yes" : "no",
+  };
+}
+
 /** Why `app` cannot reach `db`, with the real names and what fixes it; null when it can. */
 export function reachHint(app: Side, db: Side & Exposure): string | null {
   const reach = databaseReach(app, db);
