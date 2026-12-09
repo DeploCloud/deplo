@@ -331,7 +331,7 @@ export async function destroyPreview(previewId: string): Promise<boolean> {
   await requireCapability("manage_previews");
   const p = await ownedPreview(previewId);
   await requireFolderCapabilityForApp(p.appId, "manage_previews");
-  return closePreview(previewId, "destroyed from Deplo");
+  return closePreview(previewId, "manual");
 }
 
 export interface AppPreviewSettingsInput {

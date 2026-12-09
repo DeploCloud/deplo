@@ -24,7 +24,7 @@ const h = setupPreviews();
 test("a close that could not reach the host stays queued for the reaper", async () => {
   await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
   const res = await openOrSyncPreview("prj_1", PR, { actor: "o" });
-  const gone = await closePreview(res.previewId!, "pull request closed");
+  const gone = await closePreview(res.previewId!, "closed");
   assert.equal(gone, false);
 
   const row = (

@@ -136,5 +136,37 @@
   },
   "files": {
     "edited": "Datei {path} bearbeitet"
+  },
+  "deploy": {
+    "portRouted": "Datenverkehr auf Port {to} geleitet, den Port, auf dem die App lauscht (vorher {from})",
+    "loopStopped": "{app} nach {count} Neustarts gestoppt",
+    "loopStoppedDatabase": "{database} nach {count} Neustarts gestoppt",
+    "buildStopped": "Laufenden Build gestoppt",
+    "buildsStopped": "{count, plural, one {# laufenden Build gestoppt} other {# laufende Builds gestoppt}}",
+    "deleted": "{count, plural, one {# Deployment gelöscht} other {# Deployments gelöscht}}",
+    "started": "Deployment von {app}",
+    "preview": "Deployment der Vorschau von {app} für Pull Request #{pr}",
+    "rollback": "Rollback von {app} auf {commit}",
+    "rollbackDate": "Rollback von {app} auf den Build vom {date}",
+    "waitingGithub": "{app} wartet vor dem Deployment auf GitHub",
+    "routingReloaded": "Routing neu geladen",
+    "screenshotRetaken": "Screenshot von {app} neu aufgenommen",
+    "previewDestroyed": "Vorschau für Pull Request #{pr} von {app} gelöscht ({reason, select, merged {Pull Request gemergt} closed {Pull Request geschlossen} idle {keine Aktivität im Pull Request} closedOnGithub {Pull Request ist auf GitHub geschlossen} other {in {brand} gelöscht}})",
+    "previewDestroyedOrphan": "Vorschau für Pull Request #{pr} gelöscht ({reason, select, merged {Pull Request gemergt} closed {Pull Request geschlossen} idle {keine Aktivität im Pull Request} closedOnGithub {Pull Request ist auf GitHub geschlossen} other {in {brand} gelöscht}})",
+    "previewUnreachable": "Server nicht erreichbar, um die Vorschau für Pull Request #{pr} von {app} zu löschen: {brand} versucht es erneut",
+    "previewUnreachableOrphan": "Server nicht erreichbar, um die Vorschau für Pull Request #{pr} zu löschen: {brand} versucht es erneut",
+    "restarted": "{app}{replica, select, none {} other { (Replik {replica})}} neu gestartet: hat {seconds} s lang nicht geantwortet",
+    "previewRestarted": "Vorschau für Pull Request #{pr} von {app} neu gestartet: hat {seconds} s lang nicht geantwortet",
+    "restartsPaused": "Neustarts für {app} pausiert: {count} Neustarts in 30 Minuten und noch immer keine Antwort",
+    "previewRestartsPaused": "Neustarts für die Vorschau für Pull Request #{pr} von {app} pausiert: {count} Neustarts in 30 Minuten und noch immer keine Antwort",
+    "restartsResumed": "Neustarts für {app} wieder aufgenommen{why, select, deploy { nach einem Deployment} restart { nach einem Neustart} quiet { nach 30 ruhigen Minuten} agent { nach dem Neustart des Server-Agents} other {}}",
+    "teardownDone": "Abbau von {what} auf {server} abgeschlossen",
+    "teardownAbandoned": "Abbau von {what} auf {server} nach {count} Versuchen aufgegeben: {error}",
+    "netDatabasesPlaced": "Netzwerkisolation: {count, plural, one {# Datenbank in das Environment verschoben, das sie nutzt} other {# Datenbanken in die Environments verschoben, die sie nutzen}}",
+    "netAppStopped": "Netzwerkisolation: Diese App lief nicht und bleibt deshalb im alten Netzwerk, bis sie gestartet oder deployt wird",
+    "netAppFailed": "Netzwerkisolation: Diese App konnte nicht in das Netzwerk ihres Environments verschoben werden: {error}",
+    "netApplied": "Netzwerkisolation angewendet: Jede App und Datenbank ist im Netzwerk ihres eigenen Environments",
+    "netAppliedPartly": "Netzwerkisolation angewendet, {count, plural, one {# Stack ist} other {# Stacks sind}} im alten Netzwerk geblieben: Ein gestoppter wechselt beim nächsten Start",
+    "netDatabaseShared": "Netzwerkisolation: {host} wird von mehr als einer Stelle genutzt und bleibt deshalb auf der obersten Ebene des Teams: Apps in einem Environment erreichen sie nicht mehr über den Namen. Verschiebe sie oder die Datenbank, um sie zusammenzubringen."
   }
 }

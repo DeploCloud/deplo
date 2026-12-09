@@ -8,6 +8,7 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { nowIso } from "../ids";
 import { recordActivity } from "../data/activity";
+import { activityText } from "../i18n/activity-text";
 import { requireInstanceAdmin } from "../membership";
 import { reapplyDatabaseNetwork } from "../data/databases/environment-move";
 import { usesAsHost } from "./cross-network";
@@ -26,7 +27,7 @@ export async function runNetworkIsolationSweep(): Promise<void> {
   if (placed > 0)
     await recordActivity(
       "database",
-      `Network isolation: ${placed} database${placed === 1 ? "" : "s"} placed in the environment that uses ${placed === 1 ? "it" : "them"}`,
+      activityText("deploy.netDatabasesPlaced", { count: placed }),
       "Deplo",
       null,
       null,
@@ -56,7 +57,7 @@ export async function runNetworkIsolationSweep(): Promise<void> {
           failed++;
           await recordActivity(
             "app",
-            `Network isolation: this app was not running, so it stays on the old network until it is started or deployed`,
+            activityText("deploy.netAppStopped"),
             "Deplo",
             id,
             null,
@@ -66,7 +67,7 @@ export async function runNetworkIsolationSweep(): Promise<void> {
         failed++;
         await recordActivity(
           "app",
-          `Network isolation: could not move this app onto its environment's network - ${message(e)}`,
+          activityText("deploy.netAppFailed", { error: message(e) }),
           "Deplo",
           id,
           null,
@@ -83,8 +84,8 @@ export async function runNetworkIsolationSweep(): Promise<void> {
   await recordActivity(
     "app",
     failed === 0
-      ? `Network isolation applied: every app and database is on its own environment's network`
-      : `Network isolation applied, ${failed} stack${failed === 1 ? "" : "s"} stayed on the old network - a stopped one moves when it next starts`,
+      ? activityText("deploy.netApplied")
+      : activityText("deploy.netAppliedPartly", { count: failed }),
     "Deplo",
     null,
     null,
@@ -141,7 +142,7 @@ async function placeDatabasesByUsage(): Promise<number> {
       if (places.size > 1)
         await recordActivity(
           "database",
-          `Network isolation: ${d.host} is used from more than one place, so it stayed at the team's top level - apps inside an environment will no longer reach it by name. Move it, or the database, to put them together.`,
+          activityText("deploy.netDatabaseShared", { host: d.host }),
           "Deplo",
           null,
           d.teamId,

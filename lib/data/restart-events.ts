@@ -17,18 +17,11 @@ import { publishAppChanged } from "../graphql/pubsub";
 import { dispatchAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { RestartEvent_Kind, type RestartEvent } from "../agent/gen/agent";
 
 // One "stopped answering" alert per window, however many restarts land in it.
 const WINDOW_MS = 30 * 60_000;
-
-const RESUME_WHY: Record<string, string> = {
-  deploy: "after a deploy",
-  restart: "after a restart",
-  quiet: "after 30 quiet minutes",
-  // The pause is in the server agent's memory, so one that starts again restarts the App as before.
-  agent: "after its server agent restarted",
-};
 
 /** What the server agent's restart rule did, as Activity, App state and alerts. */
 export async function applyRestartEvents(
@@ -83,18 +76,26 @@ async function applyPreview(
       ),
     );
   if (!preview) return;
-  const what = `the preview for pull request #${preview.prNumber} of ${app.name}`;
+  const pr = String(preview.prNumber);
   if (e.kind === RestartEvent_Kind.KIND_RESTARTED)
     await recordActivity(
       "app",
-      `Restarted ${what}: it stopped answering for ${e.unansweredS} s`,
+      activityText("deploy.previewRestarted", {
+        pr,
+        app: app.name,
+        seconds: e.unansweredS,
+      }),
       "Deplo",
       app.id,
     );
   if (e.kind === RestartEvent_Kind.KIND_PAUSED)
     await recordActivity(
       "app",
-      `Paused restarts for ${what}: it restarted ${e.restarts} times in 30 minutes and still does not answer`,
+      activityText("deploy.previewRestartsPaused", {
+        pr,
+        app: app.name,
+        count: e.restarts,
+      }),
       "Deplo",
       app.id,
     );
@@ -128,7 +129,11 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
       const replica = replicaOf(app, e.container);
       await recordActivity(
         "app",
-        `Restarted ${app.name}${replica ? ` replica ${replica}` : ""}: it stopped answering for ${e.unansweredS} s`,
+        activityText("deploy.restarted", {
+          app: app.name,
+          replica: replica ?? "none",
+          seconds: e.unansweredS,
+        }),
         "Deplo",
         app.id,
       );
@@ -176,7 +181,10 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
       if (newly.length > 0) publishAppChanged(app.id);
       await recordActivity(
         "app",
-        `Paused restarts for ${app.name}: it restarted ${e.restarts} times in 30 minutes and still does not answer`,
+        activityText("deploy.restartsPaused", {
+          app: app.name,
+          count: e.restarts,
+        }),
         "Deplo",
         app.id,
       );
@@ -197,7 +205,11 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
       if (!(await clearRestartsPaused(app.id))) return;
       await recordActivity(
         "app",
-        `Resumed restarts for ${app.name} ${RESUME_WHY[e.reason] ?? ""}`.trim(),
+        // "agent": the pause lives in the server agent's memory, so a restarted one forgets it.
+        activityText("deploy.restartsResumed", {
+          app: app.name,
+          why: e.reason,
+        }),
         "Deplo",
         app.id,
       );

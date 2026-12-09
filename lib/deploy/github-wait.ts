@@ -3,6 +3,7 @@ import "server-only";
 import { and, count, eq, gt, ne, sql } from "drizzle-orm";
 
 import { recordActivity } from "../data/activity";
+import { activityText } from "../i18n/activity-text";
 import { getDb } from "../db/client";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { GithubLimitedError, limitReason, RAW } from "../github/limit";
@@ -115,7 +116,7 @@ export async function waitForGithub(
   if (waits === 0)
     await recordActivity(
       "deployment",
-      `${target.name} is waiting for GitHub before it deploys`,
+      activityText("deploy.waitingGithub", { app: target.name }),
       "Deplo",
       target.appId,
       target.teamId,

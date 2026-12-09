@@ -18,6 +18,7 @@ import { publishAppChanged, publishDatabaseChanged } from "../graphql/pubsub";
 import { dispatchAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { nowIso } from "../ids";
 import type { ContainerStat } from "../agent/gen/agent";
 
@@ -65,8 +66,16 @@ export async function stopLoopingWorkloads(
           })
           .where(eq(appsTable.id, app.id))
           .then(() => publishAppChanged(app.id)),
-      activity: (message: string) =>
-        recordActivity("app", message, "Deplo", app.id),
+      activity: () =>
+        recordActivity(
+          "app",
+          activityText("deploy.loopStopped", {
+            app: app.name,
+            count: RESTART_LOOP_THRESHOLD,
+          }),
+          "Deplo",
+          app.id,
+        ),
     });
 
   for (const db of databases)
@@ -84,10 +93,13 @@ export async function stopLoopingWorkloads(
           .set({ status: "error", restartLoopStoppedAt: nowIso() })
           .where(eq(databasesTable.id, db.id))
           .then(() => publishDatabaseChanged(db.id)),
-      activity: (message: string) =>
+      activity: () =>
         recordActivity(
           "database",
-          message,
+          activityText("deploy.loopStoppedDatabase", {
+            database: db.name,
+            count: RESTART_LOOP_THRESHOLD,
+          }),
           "Deplo",
           null,
           db.teamId,
@@ -107,7 +119,7 @@ interface StopTarget {
   path: string;
   appId?: string;
   markStopped: () => Promise<unknown>;
-  activity: (message: string) => Promise<void>;
+  activity: () => Promise<void>;
 }
 
 async function stopOne(serverId: string, t: StopTarget): Promise<void> {
@@ -120,9 +132,7 @@ async function stopOne(serverId: string, t: StopTarget): Promise<void> {
     await stopContainer(t.deployKey, services);
     forgetContainers(serverId, t.containers);
     await t.markStopped();
-    await t.activity(
-      `Stopped ${t.name} after ${RESTART_LOOP_THRESHOLD} restarts`,
-    );
+    await t.activity();
     dispatchAlert({
       teamId: t.teamId,
       key: "app_crash_loop",

@@ -9,9 +9,15 @@ import { newId, nowIso } from "../ids";
 import { connectAgent } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { dispatchServerAlert } from "../notify/dispatch";
-import { localized } from "../notify/text";
+import { notifyText } from "../notify/text";
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
 import { mapLimit } from "../utils";
 import { recordActivity } from "./activity";
+import {
+  activityText,
+  translateActivity,
+  type ActivityText,
+} from "../i18n/activity-text";
 
 // ponytail: the verdict covers containers, not volumes - no agent RPC lists
 // volumes. Upgrade path: a ListVolumes RPC, then check both here.
@@ -213,25 +219,35 @@ async function recordFailure(
     );
   await announce(
     entry,
-    `Gave up on the teardown of ${entry.label} on ${serverName} after ${attempts} attempts: ${error}`,
+    activityText("deploy.teardownAbandoned", {
+      what: entry.label,
+      server: serverName,
+      count: attempts,
+      error,
+    }),
     "teardown_abandoned",
   );
 }
 
 async function announce(
   entry: TeardownEntry,
-  message: string,
+  text: ActivityText,
   alert: "teardown_abandoned" | null,
 ): Promise<void> {
   if (entry.teamId) {
-    await recordActivity("app", message, "Deplo", null, entry.teamId, alert);
+    await recordActivity("app", text, "Deplo", null, entry.teamId, alert);
     return;
   }
-  console.warn(`[deplo] ${message}`);
+  console.warn(`[deplo] ${text.english}`);
+  const copy = (locale: Locale) => ({
+    title: notifyText(locale, "servers.leftovers"),
+    body: translateActivity(locale, text.key, text.params),
+  });
   if (alert)
     dispatchServerAlert(entry.serverId, {
       key: alert,
-      ...localized((t) => ({ title: t("servers.leftovers"), body: message })),
+      ...copy(DEFAULT_LOCALE),
+      text: copy,
       path: "/activity",
     });
 }
@@ -325,7 +341,10 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
       await dropTeardown(entry.serverId, entry.deployKey);
       await announce(
         entry,
-        `Finished the teardown of ${entry.label} on ${row.serverName}`,
+        activityText("deploy.teardownDone", {
+          what: entry.label,
+          server: row.serverName,
+        }),
         null,
       );
     } catch (e) {

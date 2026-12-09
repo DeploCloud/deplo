@@ -78,9 +78,7 @@ export async function runPreviewReaperTick(
     for (const p of expired) {
       if (!(await acquireLease(PREVIEW_REAPER_LEASE, state.owner, new Date())))
         return;
-      await closePreview(p.id, "no activity on the pull request").catch(
-        () => false,
-      );
+      await closePreview(p.id, "idle").catch(() => false);
     }
 
     await pruneClosedPreviews(now, REAP_BATCH).catch(() => 0);
@@ -96,9 +94,7 @@ export async function runPreviewReaperTick(
         p.prNumber,
       );
       if (upstream === "closed") {
-        await closePreview(p.id, "pull request is closed on GitHub").catch(
-          () => false,
-        );
+        await closePreview(p.id, "closedOnGithub").catch(() => false);
       }
     }
   } catch (e) {

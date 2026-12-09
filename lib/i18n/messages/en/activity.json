@@ -136,5 +136,37 @@
   },
   "files": {
     "edited": "Edited file {path}"
+  },
+  "deploy": {
+    "portRouted": "Routed traffic to port {to}, the port the app listens on (it was {from})",
+    "loopStopped": "Stopped {app} after {count} restarts",
+    "loopStoppedDatabase": "Stopped {database} after {count} restarts",
+    "buildStopped": "Stopped a running build",
+    "buildsStopped": "Stopped {count, plural, one {# running build} other {# running builds}}",
+    "deleted": "Deleted {count, plural, one {# deployment} other {# deployments}}",
+    "started": "Deploying {app}",
+    "preview": "Deploying {app} preview for pull request #{pr}",
+    "rollback": "Rolling {app} back to {commit}",
+    "rollbackDate": "Rolling {app} back to the build from {date}",
+    "waitingGithub": "{app} is waiting for GitHub before it deploys",
+    "routingReloaded": "Reloaded routing",
+    "screenshotRetaken": "Retook the screenshot of {app}",
+    "previewDestroyed": "Destroyed the preview for pull request #{pr} of {app} ({reason, select, merged {pull request merged} closed {pull request closed} idle {no activity on the pull request} closedOnGithub {pull request is closed on GitHub} other {destroyed from {brand}}})",
+    "previewDestroyedOrphan": "Destroyed the preview for pull request #{pr} ({reason, select, merged {pull request merged} closed {pull request closed} idle {no activity on the pull request} closedOnGithub {pull request is closed on GitHub} other {destroyed from {brand}}})",
+    "previewUnreachable": "Could not reach the server to destroy the preview for pull request #{pr} of {app} - {brand} will retry",
+    "previewUnreachableOrphan": "Could not reach the server to destroy the preview for pull request #{pr} - {brand} will retry",
+    "restarted": "Restarted {app}{replica, select, none {} other { replica {replica}}}: it stopped answering for {seconds} s",
+    "previewRestarted": "Restarted the preview for pull request #{pr} of {app}: it stopped answering for {seconds} s",
+    "restartsPaused": "Paused restarts for {app}: it restarted {count} times in 30 minutes and still does not answer",
+    "previewRestartsPaused": "Paused restarts for the preview for pull request #{pr} of {app}: it restarted {count} times in 30 minutes and still does not answer",
+    "restartsResumed": "Resumed restarts for {app}{why, select, deploy { after a deploy} restart { after a restart} quiet { after 30 quiet minutes} agent { after its server agent restarted} other {}}",
+    "teardownDone": "Finished the teardown of {what} on {server}",
+    "teardownAbandoned": "Gave up on the teardown of {what} on {server} after {count} attempts: {error}",
+    "netDatabasesPlaced": "Network isolation: {count, plural, one {# database placed in the environment that uses it} other {# databases placed in the environment that uses them}}",
+    "netAppStopped": "Network isolation: this app was not running, so it stays on the old network until it is started or deployed",
+    "netAppFailed": "Network isolation: could not move this app onto its environment's network - {error}",
+    "netApplied": "Network isolation applied: every app and database is on its own environment's network",
+    "netAppliedPartly": "Network isolation applied, {count, plural, one {# stack} other {# stacks}} stayed on the old network - a stopped one moves when it next starts",
+    "netDatabaseShared": "Network isolation: {host} is used from more than one place, so it stayed at the team's top level - apps inside an environment will no longer reach it by name. Move it, or the database, to put them together."
   }
 }

@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { recordActivity } from "../../data/activity";
+import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../../data/app-graph-load";
 import { getServerById } from "../../data/servers/roster";
 import { teardownOrQueue } from "../../data/teardown-queue";
@@ -22,9 +23,12 @@ import {
   teardownPreviewStack,
 } from "./stack-teardown";
 
+export type PreviewCloseReason =
+  "merged" | "closed" | "idle" | "closedOnGithub" | "manual";
+
 export async function closePreview(
   previewId: string,
-  reason: string,
+  reason: PreviewCloseReason,
 ): Promise<boolean> {
   const rows = await getDb()
     .select()
@@ -48,12 +52,16 @@ export async function closePreview(
   publishAppChanged(p.appId);
   void syncPreviewComment(previewId, { kind: "destroyed" });
   const app = await loadAppGraph(p.appId);
+  const pr = String(p.prNumber);
   await recordActivity(
     "deployment",
     gone
-      ? `Destroyed the preview for pull request #${p.prNumber}${app ? ` of ${app.name}` : ""} (${reason})`
-      : `Could not reach the server to destroy the preview for pull request #${p.prNumber}` +
-          `${app ? ` of ${app.name}` : ""} - Deplo will retry`,
+      ? app
+        ? activityText("deploy.previewDestroyed", { pr, app: app.name, reason })
+        : activityText("deploy.previewDestroyedOrphan", { pr, reason })
+      : app
+        ? activityText("deploy.previewUnreachable", { pr, app: app.name })
+        : activityText("deploy.previewUnreachableOrphan", { pr }),
     "system",
     p.appId,
   );

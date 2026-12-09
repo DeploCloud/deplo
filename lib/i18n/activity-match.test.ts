@@ -21,7 +21,12 @@ const variants = activityVariants(catalog());
 
 const backfill = (message: string) => keyActivity(variants, message);
 // Two sentences that read the same in English: an old one is left as written.
-const SAME_ENGLISH = ["apps.moved", "folders.appMoved"];
+const SAME_ENGLISH = [
+  "apps.moved",
+  "folders.appMoved",
+  "deploy.loopStopped",
+  "deploy.loopStoppedDatabase",
+];
 
 describe("activity-match", () => {
   test("every way an English entry reads is keyed back to its sentence", () => {

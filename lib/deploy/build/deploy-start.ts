@@ -3,6 +3,7 @@ import { appTraefikOverrides } from "../../data/apps/traefik-labels";
 
 import { and, eq, ne } from "drizzle-orm";
 import { recordActivity, resolveActorUserId } from "../../data/activity";
+import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../../data/app-graph-load";
 import { deploymentToRow } from "../../data/app-graph-rows/deployment";
 import { assertDataCopyIntact } from "../../data/data-copy";
@@ -178,14 +179,21 @@ export async function startDeployment(
   await recordActivity(
     "deployment",
     preview
-      ? `Deploying ${project.name} preview for pull request #${preview.prNumber}`
+      ? activityText("deploy.preview", {
+          app: project.name,
+          pr: String(preview.prNumber),
+        })
       : rollback
-        ? `Rolling ${project.name} back to ${
-            rollback.commitSha
-              ? rollback.commitSha.slice(0, 7)
-              : `the build from ${rollback.builtAt.slice(0, 10)}`
-          }`
-        : `Deploying ${project.name}`,
+        ? rollback.commitSha
+          ? activityText("deploy.rollback", {
+              app: project.name,
+              commit: rollback.commitSha.slice(0, 7),
+            })
+          : activityText("deploy.rollbackDate", {
+              app: project.name,
+              date: rollback.builtAt.slice(0, 10),
+            })
+        : activityText("deploy.started", { app: project.name }),
     opts.creatorProvider
       ? { name: opts.creator, provider: opts.creatorProvider }
       : opts.creator,

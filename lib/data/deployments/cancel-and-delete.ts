@@ -11,6 +11,7 @@ import { requireCapability, requireMembership } from "../../membership";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { statusAfterStoppedBuild } from "../../deploy/build/deployment-state";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { loadDeployment } from "../app-graph-load";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import type { Deployment } from "../../types/deployment";
@@ -42,7 +43,7 @@ export async function cancelDeployment(id: string): Promise<boolean> {
   publishAppChanged(dep.appId);
   await recordActivity(
     "deployment",
-    "Stopped a running build",
+    activityText("deploy.buildStopped"),
     user.name,
     dep.appId,
   );
@@ -100,7 +101,7 @@ async function removeDeploymentRows(
   if (deleted.length > 0)
     await recordActivity(
       "deployment",
-      `Deleted ${deleted.length} deployment${deleted.length === 1 ? "" : "s"}`,
+      activityText("deploy.deleted", { count: deleted.length }),
       userName,
       apps.size === 1 ? [...apps][0]! : null,
       teamId,
@@ -242,7 +243,7 @@ async function cancelDeploymentRows(
   if (stopped.length > 0)
     await recordActivity(
       "deployment",
-      `Stopped ${stopped.length} running build${stopped.length === 1 ? "" : "s"}`,
+      activityText("deploy.buildsStopped", { count: stopped.length }),
       userName,
       apps.size === 1 ? [...apps][0]! : null,
       teamId,

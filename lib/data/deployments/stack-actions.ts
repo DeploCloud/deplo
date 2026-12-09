@@ -2,6 +2,7 @@ import "server-only";
 
 import { getCurrentUser } from "../../auth/current-user";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { syncProductionUrl } from "../domains/primary-domain";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { startDeployment } from "../../deploy/build/deploy-start";
@@ -24,7 +25,12 @@ export async function reloadApp(
   const result = await rerouteApp(appId);
   if (result !== "deferred") await syncProductionUrl(appId);
   if (result === "rerouted")
-    await recordActivity("app", `Reloaded routing`, user.name, appId);
+    await recordActivity(
+      "app",
+      activityText("deploy.routingReloaded"),
+      user.name,
+      appId,
+    );
   return result;
 }
 

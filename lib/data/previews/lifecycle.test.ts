@@ -33,14 +33,14 @@ test("previews off means no row and no build", async () => {
 test("closing twice is idempotent and does not move closedAt", async () => {
   await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
   const res = await openOrSyncPreview("prj_1", PR, { actor: "o" });
-  await closePreview(res.previewId!, "first");
+  await closePreview(res.previewId!, "closed");
   const first = (
     await h.db
       .select()
       .from(appPreviewsTable)
       .where(eq(appPreviewsTable.id, res.previewId!))
   )[0]!;
-  await closePreview(res.previewId!, "second");
+  await closePreview(res.previewId!, "merged");
   const second = (
     await h.db
       .select()

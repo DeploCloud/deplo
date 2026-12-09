@@ -136,5 +136,37 @@
   },
   "files": {
     "edited": "Fichier {path} modifié"
+  },
+  "deploy": {
+    "portRouted": "Trafic dirigé vers le port {to}, celui sur lequel l'App écoute (avant : {from})",
+    "loopStopped": "{app} arrêtée après {count} redémarrages",
+    "loopStoppedDatabase": "{database} arrêtée après {count} redémarrages",
+    "buildStopped": "Build en cours arrêté",
+    "buildsStopped": "{count, plural, one {# build en cours arrêté} other {# builds en cours arrêtés}}",
+    "deleted": "{count, plural, one {# deployment supprimé} other {# deployments supprimés}}",
+    "started": "Deploy de {app}",
+    "preview": "Deploy de l'aperçu de {app} pour la pull request #{pr}",
+    "rollback": "Rollback de {app} vers {commit}",
+    "rollbackDate": "Rollback de {app} vers le build du {date}",
+    "waitingGithub": "{app} attend GitHub avant son deploy",
+    "routingReloaded": "Routage rechargé",
+    "screenshotRetaken": "Capture de {app} refaite",
+    "previewDestroyed": "Aperçu de la pull request #{pr} de {app} supprimé ({reason, select, merged {pull request fusionnée} closed {pull request fermée} idle {aucune activité sur la pull request} closedOnGithub {la pull request est fermée sur GitHub} other {supprimé depuis {brand}}})",
+    "previewDestroyedOrphan": "Aperçu de la pull request #{pr} supprimé ({reason, select, merged {pull request fusionnée} closed {pull request fermée} idle {aucune activité sur la pull request} closedOnGithub {la pull request est fermée sur GitHub} other {supprimé depuis {brand}}})",
+    "previewUnreachable": "Serveur injoignable pour supprimer l'aperçu de la pull request #{pr} de {app} : {brand} réessaiera",
+    "previewUnreachableOrphan": "Serveur injoignable pour supprimer l'aperçu de la pull request #{pr} : {brand} réessaiera",
+    "restarted": "{app}{replica, select, none {} other { (réplica {replica})}} redémarrée : ne répondait plus depuis {seconds} s",
+    "previewRestarted": "Aperçu de la pull request #{pr} de {app} redémarré : ne répondait plus depuis {seconds} s",
+    "restartsPaused": "Redémarrages suspendus pour {app} : redémarrée {count} fois en 30 minutes et ne répond toujours pas",
+    "previewRestartsPaused": "Redémarrages suspendus pour l'aperçu de la pull request #{pr} de {app} : redémarré {count} fois en 30 minutes et ne répond toujours pas",
+    "restartsResumed": "Redémarrages repris pour {app}{why, select, deploy { après un deploy} restart { après un redémarrage} quiet { après 30 minutes calmes} agent { après le redémarrage de l'agent du serveur} other {}}",
+    "teardownDone": "Démontage de {what} sur {server} terminé",
+    "teardownAbandoned": "Démontage de {what} sur {server} abandonné après {count} tentatives : {error}",
+    "netDatabasesPlaced": "Isolation réseau : {count, plural, one {# base de données placée dans l'Environment qui l'utilise} other {# bases de données placées dans les Environments qui les utilisent}}",
+    "netAppStopped": "Isolation réseau : cette App ne tournait pas, elle reste donc sur l'ancien réseau jusqu'à son prochain démarrage ou deploy",
+    "netAppFailed": "Isolation réseau : impossible de déplacer cette App sur le réseau de son Environment : {error}",
+    "netApplied": "Isolation réseau appliquée : chaque App et base de données est sur le réseau de son propre Environment",
+    "netAppliedPartly": "Isolation réseau appliquée, {count, plural, one {# stack est resté} other {# stacks sont restés}} sur l'ancien réseau : un stack arrêté change au prochain démarrage",
+    "netDatabaseShared": "Isolation réseau : {host} est utilisée depuis plusieurs endroits, elle reste donc au niveau principal de l'équipe : les App d'un Environment ne la joindront plus par son nom. Déplacez-la, ou la base de données, pour les réunir."
   }
 }

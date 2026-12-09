@@ -136,5 +136,37 @@
   },
   "files": {
     "edited": "Archivo {path} editado"
+  },
+  "deploy": {
+    "portRouted": "Tráfico dirigido al puerto {to}, el que escucha la App (antes era {from})",
+    "loopStopped": "{app} detenida tras {count} reinicios",
+    "loopStoppedDatabase": "{database} detenida tras {count} reinicios",
+    "buildStopped": "Build en curso detenida",
+    "buildsStopped": "{count, plural, one {# build en curso detenida} other {# builds en curso detenidas}}",
+    "deleted": "{count, plural, one {# deployment eliminado} other {# deployments eliminados}}",
+    "started": "Deploy de {app}",
+    "preview": "Deploy de la vista previa de {app} para la pull request #{pr}",
+    "rollback": "Rollback de {app} a {commit}",
+    "rollbackDate": "Rollback de {app} a la build del {date}",
+    "waitingGithub": "{app} espera a GitHub antes del deploy",
+    "routingReloaded": "Enrutamiento recargado",
+    "screenshotRetaken": "Captura de {app} rehecha",
+    "previewDestroyed": "Vista previa de la pull request #{pr} de {app} eliminada ({reason, select, merged {pull request fusionada} closed {pull request cerrada} idle {sin actividad en la pull request} closedOnGithub {la pull request está cerrada en GitHub} other {eliminada desde {brand}}})",
+    "previewDestroyedOrphan": "Vista previa de la pull request #{pr} eliminada ({reason, select, merged {pull request fusionada} closed {pull request cerrada} idle {sin actividad en la pull request} closedOnGithub {la pull request está cerrada en GitHub} other {eliminada desde {brand}}})",
+    "previewUnreachable": "No se pudo llegar al servidor para eliminar la vista previa de la pull request #{pr} de {app}: {brand} lo reintentará",
+    "previewUnreachableOrphan": "No se pudo llegar al servidor para eliminar la vista previa de la pull request #{pr}: {brand} lo reintentará",
+    "restarted": "{app}{replica, select, none {} other { (réplica {replica})}} reiniciada: dejó de responder durante {seconds} s",
+    "previewRestarted": "Vista previa de la pull request #{pr} de {app} reiniciada: dejó de responder durante {seconds} s",
+    "restartsPaused": "Reinicios pausados para {app}: se reinició {count} veces en 30 minutos y sigue sin responder",
+    "previewRestartsPaused": "Reinicios pausados para la vista previa de la pull request #{pr} de {app}: se reinició {count} veces en 30 minutos y sigue sin responder",
+    "restartsResumed": "Reinicios reanudados para {app}{why, select, deploy { tras un deploy} restart { tras un reinicio} quiet { tras 30 minutos tranquilos} agent { tras reiniciarse el agente del servidor} other {}}",
+    "teardownDone": "Desmontaje de {what} en {server} terminado",
+    "teardownAbandoned": "Desmontaje de {what} en {server} abandonado tras {count} intentos: {error}",
+    "netDatabasesPlaced": "Aislamiento de red: {count, plural, one {# base de datos colocada en el Environment que la usa} other {# bases de datos colocadas en los Environment que las usan}}",
+    "netAppStopped": "Aislamiento de red: esta App no estaba en ejecución, así que sigue en la red antigua hasta que se inicie o se haga deploy",
+    "netAppFailed": "Aislamiento de red: no se pudo mover esta App a la red de su Environment: {error}",
+    "netApplied": "Aislamiento de red aplicado: cada App y base de datos está en la red de su propio Environment",
+    "netAppliedPartly": "Aislamiento de red aplicado, {count, plural, one {# stack se quedó} other {# stacks se quedaron}} en la red antigua: uno detenido se mueve cuando vuelva a iniciarse",
+    "netDatabaseShared": "Aislamiento de red: {host} se usa desde más de un sitio, así que se quedó en el nivel superior del equipo: las App dentro de un Environment ya no lo alcanzarán por nombre. Muévelo a él o a la base de datos para juntarlos."
   }
 }

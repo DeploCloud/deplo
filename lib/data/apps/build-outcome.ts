@@ -12,6 +12,7 @@ import { publishAppChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
 import type { BuildMethod } from "../../types/build";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 
 // What a deploy found out about the app. The deploy was already authorized, so these write as Deplo.
 
@@ -84,7 +85,7 @@ export async function adoptObservedPort(
   publishAppChanged(appId);
   await recordActivity(
     "app",
-    `Routed traffic to port ${to}, the port the app listens on (it was ${from})`,
+    activityText("deploy.portRouted", { to: String(to), from: String(from) }),
     "Deplo",
     appId,
   );

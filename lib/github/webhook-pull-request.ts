@@ -101,10 +101,7 @@ export async function handlePullRequestDelivery(
           )
           .limit(1);
         if (existing[0]) {
-          await closePreview(
-            existing[0].id,
-            ev.merged ? "pull request merged" : "pull request closed",
-          );
+          await closePreview(existing[0].id, ev.merged ? "merged" : "closed");
         }
         continue;
       }

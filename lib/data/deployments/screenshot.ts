@@ -19,6 +19,7 @@ import {
 import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { requireActiveTeamId } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { appInTeam } from "../app-graph-load";
 import { appCapabilities, requireAppCapability } from "../node-access";
 import { userError, type UserError } from "../../i18n/user-error";
@@ -190,7 +191,7 @@ export async function retakeDeploymentScreenshot(id: string): Promise<void> {
   if (res.kind !== "stored") throw refusal(res);
   await recordActivity(
     "app",
-    `Retook the screenshot of ${dep.appName}`,
+    activityText("deploy.screenshotRetaken", { app: dep.appName }),
     user.name,
     dep.appId,
   );
