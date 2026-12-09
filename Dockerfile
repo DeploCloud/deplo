@@ -76,17 +76,18 @@ ENV HOSTNAME=0.0.0.0
 ENV DEPLO_DATA_DIR=/data
 
 # git/curl/bash clone repos and fetch releases; tar/unzip extract uploaded code
-# archives (the "upload" deploy source).
+# archives (the "upload" deploy source). su-exec drops root at start (the entrypoint).
 #
 # NO docker-cli / docker-cli-compose any more. They were here to drive a mounted
 # /var/run/docker.sock, and that mount is gone (ADR-0006: everything host-coupled
 # goes to the server agent over mTLS gRPC, on this host as much as any other).
 # Shipping the client without the socket would leave a root-capable tool sitting
 # in an internet-facing container for no one to use but an attacker.
-RUN apk add --no-cache git curl bash tar unzip
+RUN apk add --no-cache git curl bash tar unzip su-exec
 
-RUN addgroup -g 1001 -S nodejs \
- && adduser -S deplo -u 1001 \
+# 10001, not 1001: /opt/deplo/data is this user's on the host too, where 1001 is often a person.
+RUN addgroup -g 10001 -S nodejs \
+ && adduser -S -u 10001 -G nodejs deplo \
  && mkdir -p /data && chown deplo:nodejs /data
 
 COPY --from=builder /app/.next/standalone ./
@@ -103,10 +104,14 @@ ENV DEPLO_RECOVER_CMD="deplo recover"
 # none of which belong to Deplo and none of which anything here loads.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
-# Still runs as root. It no longer holds a Docker socket, so the original reason
-# is gone; the `deplo` user above is created and ready, but switching to it needs
-# a migration for the /data files existing installs already own as root.
+# The fetch cache (the template catalog) is the one thing Next writes under /app.
+RUN mkdir -p .next/cache && chown deplo:nodejs .next/cache
+COPY scripts/docker-entrypoint.sh /usr/local/bin/deplo-entrypoint.sh
+
 # 3001 is the agent link's door (ADR-0040).
 EXPOSE 3000 3001
 VOLUME ["/data"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS -o /dev/null "http://127.0.0.1:${PORT:-3000}/api/health" || exit 1
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/deplo-entrypoint.sh"]
 CMD ["node", "server.js"]
