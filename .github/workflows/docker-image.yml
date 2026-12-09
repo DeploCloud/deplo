@@ -59,11 +59,39 @@ jobs:
             | jq -e '.deplo.updateStop == true' > /dev/null \
             || fail 'does not declare "updateStop": true'
 
+  # Neither CI nor Lint runs on a tag: what ships is a commit both passed on a branch.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: CI and Lint passed on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$1/runs?head_sha=$GITHUB_SHA&per_page=100" --jq '
+              [.workflow_runs[] | select(.event != "schedule")]
+              | if any(.[]; .conclusion == "success") then "passed"
+                elif length > 0 and all(.[]; .status == "completed") then "failed"
+                else "pending" end' || echo pending
+          }
+          for _ in $(seq 120); do
+            ci=$(state ci.yml); lint=$(state lint.yml)
+            [ "$ci" = passed ] && [ "$lint" = passed ] && exit 0
+            [ "$ci" = failed ] || [ "$lint" = failed ] && break
+            sleep 30
+          done
+          echo "::error::${GITHUB_SHA} has CI ${ci} and Lint ${lint}: push it to a branch and let both pass, or re-run them"
+          exit 1
+
   # One runner per architecture, not QEMU on one: an emulated `next build` takes
   # the release from 5 minutes to ~40 and crashes on its own schedule. GitHub's
   # arm64 runners are free on a public repository.
   build:
-    needs: [agent-pin]
+    needs: [agent-pin, checks]
     strategy:
       fail-fast: false
       matrix:
