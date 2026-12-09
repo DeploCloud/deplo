@@ -4,6 +4,7 @@ import { Server as ServerIcon, Variable } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { BuildConfigFields } from "@/components/apps/build-config-fields";
+import { PortInput } from "@/components/apps/port-input";
 import {
   GitDeployOptions,
   type GitDeployOptionsValue,
@@ -139,17 +140,10 @@ export function WizardAdvanced({
           >
             {t("advanced.containerPort")}
           </FieldLabel>
-          <Input
+          <PortInput
             id="image-port"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            value={String(build.port)}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (Number.isFinite(n))
-                onBuildChange({ ...build, port: Math.max(1, Math.round(n)) });
-            }}
+            port={build.port}
+            onPortChange={(port) => onBuildChange({ ...build, port })}
           />
         </AdvancedGroup>
       )}

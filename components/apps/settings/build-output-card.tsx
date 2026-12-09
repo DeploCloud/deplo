@@ -1,10 +1,9 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Hammer } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { PortInput } from "@/components/apps/port-input";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { SettingsDrawer } from "@/components/shared/settings-drawer";
@@ -66,23 +65,11 @@ export function BuildOutputCard({
       methodSettings: { ...b.methodSettings, ...patch },
     }));
 
-  const [portDraft, setPortDraft] = React.useState<string | null>(null);
-  const portText = portDraft ?? String(build.port);
-
-  function onPortChange(text: string) {
-    setPortDraft(text);
-    const n = Number(text);
-    if (text.trim() !== "" && Number.isInteger(n) && n > 0)
-      setBuild((b) => ({ ...b, port: n }));
-  }
-
   function pickFramework(next: string | null) {
     const previousPort = frameworkById(framework)?.defaultPort ?? 3000;
     const nextPort = frameworkById(next ?? detectedFramework)?.defaultPort;
-    if (nextPort && build.port === previousPort) {
-      setPortDraft(null);
+    if (nextPort && build.port === previousPort)
       setBuild((b) => ({ ...b, port: nextPort }));
-    }
     onFrameworkChange(next);
   }
 
@@ -127,14 +114,11 @@ export function BuildOutputCard({
                 >
                   {tn("advanced.port")}
                 </FieldLabel>
-                <Input
+                <PortInput
                   id="container-port"
-                  type="number"
-                  min={1}
                   className="w-full [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  value={portText}
-                  onChange={(e) => onPortChange(e.target.value)}
-                  onBlur={() => setPortDraft(null)}
+                  port={build.port}
+                  onPortChange={(port) => setBuild((b) => ({ ...b, port }))}
                 />
               </div>
             )}

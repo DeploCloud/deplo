@@ -9,6 +9,7 @@ import {
   RailpackOptions,
 } from "@/components/apps/build-method-fields";
 import { NodeVersionInput } from "@/components/apps/node-version-input";
+import { PortInput } from "@/components/apps/port-input";
 import {
   buildsWithRailpack,
   methodChoice,
@@ -43,21 +44,6 @@ export function BuildConfigFields({
   const railpack = buildsWithRailpack(method);
   // A compose stack's port is the routed service's, not one for the whole app.
   const showPort = method !== "compose";
-
-  const [portDraft, setPortDraft] = React.useState<string | null>(null);
-  const portText = portDraft ?? String(build.port);
-
-  function onPortChange(text: string) {
-    setPortDraft(text);
-    const n = Number(text);
-    if (text.trim() !== "" && Number.isInteger(n) && n > 0) {
-      setBuild((b) => ({ ...b, port: n }));
-    }
-  }
-
-  function onPortBlur() {
-    setPortDraft(null);
-  }
 
   return (
     <div className="space-y-5">
@@ -133,13 +119,9 @@ export function BuildConfigFields({
                 <FieldLabel info={t("portInfo")} docs="build.port">
                   {t("containerPort")}
                 </FieldLabel>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  value={portText}
-                  onChange={(e) => onPortChange(e.target.value)}
-                  onBlur={onPortBlur}
+                <PortInput
+                  port={build.port}
+                  onPortChange={(port) => setBuild((b) => ({ ...b, port }))}
                 />
               </div>
             )}
