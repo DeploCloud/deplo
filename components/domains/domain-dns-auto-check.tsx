@@ -9,6 +9,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { dnsRecordsFor } from "@/lib/host-address";
 import { useAppCan } from "@/components/apps/app-capabilities";
 import { Countdown, useNow } from "@/components/shared/live-state";
+import { poll } from "@/components/shared/use-poll";
 import { DomainNoticeContent } from "./domain-notice-content";
 
 const CHECK_INTERVAL_MS = 30_000;
@@ -59,13 +60,9 @@ export function DomainDnsAutoCheck({
 
   React.useEffect(() => {
     if (!canVerify) return;
-    let cancelled = false;
-    let running = false;
     let failedRounds = 0;
 
-    async function checkAll() {
-      if (cancelled || running || document.hidden) return;
-      running = true;
+    async function checkAll(signal: AbortSignal) {
       setChecking(true);
       let changed = false;
       let failures = 0;
@@ -82,8 +79,10 @@ export function DomainDnsAutoCheck({
             }
           `,
           { id: d.id },
+          undefined,
+          { signal },
         );
-        if (cancelled) break;
+        if (signal.aborted) break;
         if (!res.ok) {
           failures++;
           continue;
@@ -97,13 +96,12 @@ export function DomainDnsAutoCheck({
             toast.warning(t("proxied", { name: d.name }));
         }
       }
-      running = false;
       setChecking(false);
-      if (cancelled) return;
+      if (signal.aborted) return;
       if (failures > 0 && failures === domainsRef.current.length) {
         if (++failedRounds >= 2) {
           setDisabled(true);
-          cancelled = true;
+          return false;
         }
       } else {
         failedRounds = 0;
@@ -111,12 +109,8 @@ export function DomainDnsAutoCheck({
       if (changed) router.refresh();
     }
 
-    void checkAll();
-    const timer = setInterval(() => void checkAll(), CHECK_INTERVAL_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
+    const p = poll(checkAll, CHECK_INTERVAL_MS, () => {});
+    return () => p.stop();
   }, [router, canVerify, t]);
 
   return (
