@@ -337,7 +337,7 @@ export function DomainRow({
       <TableCell className="max-md:basis-full">
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href={`${scheme}://${domain.name}`}
+            href={`${scheme}://${domain.name}${domain.pathPrefix ?? ""}`}
             target="_blank"
             rel="noopener noreferrer"
             className="group/visit inline-flex cursor-pointer items-center gap-1.5 font-medium hover:underline"
