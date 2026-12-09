@@ -35,5 +35,9 @@
   "delete": {
     "self": "No puedes eliminar tu propia cuenta. Pide a otro administrador de la instancia que lo haga.",
     "instanceOwner": "La cuenta del propietario de la instancia no se puede eliminar. Transfiere primero la propiedad."
+  },
+  "sessions": {
+    "current": "Es el dispositivo que estás usando ahora mismo. Cierra sesión para terminar esta sesión.",
+    "gone": "Ese dispositivo ya no tiene la sesión iniciada."
   }
 }

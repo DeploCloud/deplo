@@ -1,0 +1,66 @@
+{
+  "notFound": "Migration not found",
+  "alreadyRunning": "{actor} already has a migration running in this team. Wait for it to finish, or stop it from Settings → {brand} → Migrations.",
+  "alreadyReverted": "This import was already taken back out.",
+  "privateAddress": "Only an instance admin can point {brand} at a private address",
+  "apiKeyMissing": "Paste the panel's API key",
+  "runNotInTeam": "That import run does not belong to this team.",
+  "projectGone": "That project is no longer on the source instance.",
+  "serverNotInTeam": "That server is not available to this team.",
+  "panelSilent": "{panel} did not answer for {service} this time. Nothing was copied and nothing here was changed - run the copy again.",
+  "serviceGone": "That service is no longer on the {panel} instance.",
+  "nothingLanded": "This import did not create anything for {service}, so there is nothing here to copy its data into. Import its configuration first.",
+  "stillMigrating": "{name} is still being brought over by a migration. Wait for it to finish, or stop it from Settings → {brand} → Migrations - until then this {what, select, app {app} database {database} project {project} environment {environment} other {{what}}} is the migration's to write.",
+  "dataNotCopied": "{name}'s data did not come across: {error}. Starting it now would run it on empty storage. Bring the data over yourself, or choose \"Deploy anyway\" on its page to accept starting without it.",
+  "start": {
+    "nothingSelected": "Nothing is selected, so there is nothing to migrate.",
+    "liveCopyDeploOnly": "A copy that keeps the source running is offered only when moving from another {brand}.",
+    "queuedNothingSelected": "A queued team has nothing selected to migrate.",
+    "cannotCreateProjects": "You cannot create projects in one of the teams chosen.",
+    "queuedTeamName": "A queued team needs a name to land under."
+  },
+  "source": {
+    "cannotMove": "You cannot move a migration source out of that team.",
+    "teamBusy": "A migration is running in the team you are moving away from, so the machines it reads stay there.",
+    "keyInAddress": "Put the key in the API key field, not in the address.",
+    "redirect": "{panel} answered with a redirect ({status}). {brand} does not follow redirects here. Point this at the address that answers directly.",
+    "redirectTo": "{panel} answered with a redirect ({status}) to {to}. {brand} does not follow redirects here. Point this at the address that answers directly."
+  },
+  "machine": {
+    "notReady": "Nothing was started: {machines}. {brand} reads a service's data off the machine it runs on, so every machine has to answer first. Check that each one is on and connected to the internet, then open the wizard's Connect step: it lists them and checks each one again.",
+    "noAgent": "{name} has no agent",
+    "silent": "{name} does not answer",
+    "panelHost": "the panel's own host",
+    "panelCantReach": "Nothing was started: {panel} could not reach the server {services} {count, plural, one {runs} other {run}} on. Check those servers are online over there, then start again.",
+    "gone": "{panel} no longer lists the machine this service runs on, so {brand} cannot tell which host holds its data.",
+    "noAgentHost": "{brand} has no agent on the machine this service's data is on, so its data cannot be copied. Add that machine as a server first - the Connect step lists it and installs the agent for you."
+  },
+  "deplo": {
+    "serviceGone": "That service is no longer on the {brand} you are moving from.",
+    "cannotStop": "This token cannot stop what it would move (it lacks {missing, select, apps {Start & stop apps} databases {Start & stop databases} other {Start & stop apps and Start & stop databases}}), and the copy stops each service before it reads its data. {recipe}",
+    "tokenRecipe": "Mint one in that {brand} under Settings, API tokens, limited to the team you are moving, with Reveal secret values, Start & stop apps and Start & stop databases.",
+    "tokenRefused": "That {brand} refused the token. It may have expired or been revoked. {recipe}",
+    "tokenRefusedSaid": "That {brand} refused the token ({said}). It may have expired or been revoked. {recipe}",
+    "answered": "That {brand} answered {status}",
+    "answeredSaid": "That {brand} answered {status}: {said}",
+    "said": "That {brand} said: {said}",
+    "nothingToRead": "That {brand} answered with nothing to read.",
+    "tooOldToHandOver": "That {brand} is too old to hand itself over. Update it, then connect again.",
+    "newer": "That {brand} is newer than this one. Update this {brand}, then connect again.",
+    "older": "That {brand} is older than this one. Update it, then connect again."
+  },
+  "coolify": {
+    "tokenRecipe": "Mint a new token with root ticked, from an admin or owner, and connect again.",
+    "cannotReadValues": "This token cannot read values, so every variable and every database password would arrive empty. {recipe}",
+    "cannotStop": "This token cannot stop a service, and the data step stops each one before it copies its data. {recipe}",
+    "cannotReadCompose": "This token cannot read compose files, so every one-click service would arrive with nothing to deploy. {recipe}"
+  },
+  "detect": {
+    "deploRefused": "That {brand} refused the token: it may have expired, been revoked, or come from another {brand}. {recipe}",
+    "isDeplo": "That is a {brand}. Paste one of its API tokens - they start with deplo_. {recipe}",
+    "deploToken": "That is a {name} panel, and the token is a {brand} one. Paste {name}'s own API key.",
+    "refused": "That is a {name} panel, and it refused the token. {said}",
+    "unread": "{brand} could not read {url} as {source, select, deplo {a {brand}} other {a Dokploy or a Coolify panel}}.\n{log}",
+    "check": "{name} check: {said}"
+  }
+}

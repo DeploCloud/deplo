@@ -7,7 +7,8 @@ import type { DatabaseType } from "../types/database";
 import type { DatabaseReach } from "../databases/link";
 import { isOfficialEngineImage } from "../databases/images";
 import { formatHostPort } from "../host-address";
-import { deploImageClaim, deploImageMessage } from "./deplo-image";
+import { deploImageClaim } from "./deplo-image";
+import { userError } from "../i18n/user-error";
 
 export const DB_IMAGES: Record<DatabaseType, (v: string) => string> = {
   postgres: (v) => `postgres:${v}-alpine`,
@@ -139,7 +140,13 @@ export function generateDatabaseCompose(input: {
     customImage: input.customImage ?? null,
   });
   const claim = input.customImage?.trim() ? deploImageClaim(image) : null;
-  if (claim) throw new Error(deploImageMessage(image, claim, "This database"));
+  if (claim)
+    throw userError(
+      claim === "deplo"
+        ? "databases.image.deploNamespace"
+        : "databases.image.deploVariable",
+      { image },
+    );
 
   const customCommand = input.customCommand?.trim();
   const custom = input.customImage?.trim();

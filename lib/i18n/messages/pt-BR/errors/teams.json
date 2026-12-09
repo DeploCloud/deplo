@@ -35,5 +35,6 @@
     "notMember": "Você não é membro dessa equipe",
     "noPermission": "{noun, select, app {Você não tem permissão para gerenciar Apps nessa equipe} other {Você não tem permissão para gerenciar bancos de dados nessa equipe}}",
     "serverClosed": "{noun, select, app {{team} não pode usar o servidor em que esta App roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.} other {{team} não pode usar o servidor em que este banco de dados roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.}}"
-  }
+  },
+  "scopedToken": "Este token de API tem escopo limitado, então não pode criar um time."
 }

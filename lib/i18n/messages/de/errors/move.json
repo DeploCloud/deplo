@@ -1,0 +1,48 @@
+{
+  "address": {
+    "missing": "Gib die Adresse des alten {brand} ein.",
+    "plainHttp": "Nimm die https-Adresse des alten {brand}: Ein Umzug trägt jedes Secret, darum läuft er nie über unverschlüsseltes http.",
+    "invalid": "Das ist keine Webadresse.",
+    "notHttps": "Nimm die https-Adresse des alten {brand}.",
+    "credentials": "Gib die Adresse des alten {brand} ohne Namen oder Passwort ein."
+  },
+  "notEmpty": {
+    "workloads": "Braucht ein leeres {brand}, und dieses hat schon Apps oder Datenbanken. Hol stattdessen nur einige Teams.",
+    "people": "Braucht ein leeres {brand}, und dieses hat schon andere Teams oder Personen. Hol stattdessen nur einige Teams."
+  },
+  "alreadyUnderWay": "Ein Umzug in dieses {brand} läuft bereits: Öffne ihn, um ihn erneut zu versuchen oder abzubrechen.",
+  "isThisDeplo": "Diese Adresse ist dieses {brand}: Gib die Adresse des {brand} ein, von dem du umziehst.",
+  "oldIsOlder": "Das alte {brand} läuft mit einer älteren Version ({version}): Aktualisiere es und verbinde dich dann erneut.",
+  "thisIsOlder": "Dieses {brand} ist älter als das alte ({version}): Aktualisiere dieses {brand} und verbinde dich dann erneut.",
+  "notAMoveCode": "Das ist kein Umzugscode: Erstelle einen auf dem alten {brand} unter Einstellungen, Migrationen, Dieses {brand} umziehen.",
+  "noPanelAddress": "Dieses {brand} hat noch keine Adresse: Lege sie unter Einstellungen fest, damit das alte {brand} die Leute hierher schicken kann.",
+  "notADeplo": "Diese Adresse hat geantwortet, aber nicht als {brand}.",
+  "connectionLost": "Dieser Umzug hat die Verbindung zum alten {brand} verloren.",
+  "server": {
+    "isThisMachine": "{server} ist diese Maschine: Installiere das neue {brand} auf einer Maschine, die das alte nicht nutzt.",
+    "noTarget": "Kein Server hier kann anstelle von {server} {role, select, workloads {Apps ausführen} build {Apps bauen} other {Backups aufbewahren}}: Füge unter Server einen hinzu und prüfe dann erneut.",
+    "needsAppServer": "{server} enthält Apps oder Datenbanken, braucht hier also einen Server, der Apps ausführt.",
+    "needsServer": "{server} braucht hier einen Server, der {role, select, workloads {Apps ausführen} build {Apps bauen} other {Backups aufbewahren}} kann."
+  },
+  "serverMapUnknown": "Die Serverzuordnung nennt einen Server, den das alte {brand} nicht hat.",
+  "noSuchMove": "Diesen Umzug gibt es auf diesem {brand} nicht.",
+  "anotherRunning": "Auf diesem {brand} läuft gerade ein anderer Umzug.",
+  "alreadyStarted": "Dieser Umzug hat schon begonnen.",
+  "alreadyFinished": "Dieser Umzug ist schon abgeschlossen.",
+  "cancelled": "Dieser Umzug wurde abgebrochen: Starte einen neuen.",
+  "notStarted": "Dieser Umzug hat noch nicht begonnen.",
+  "finishedNoCancel": "Dieser Umzug ist abgeschlossen und kann nicht mehr abgebrochen werden.",
+  "stillRunning": "Der Umzug läuft noch: Warte, bis er stoppt.",
+  "finishOnlyAfterCopy": "Nur ein Umzug, der nach dem Kopieren gestoppt hat, kann ohne das alte {brand} abgeschlossen werden.",
+  "oldAnswersAgain": "Das alte {brand} antwortet wieder: Versuch es stattdessen erneut.",
+  "changedMeanwhile": "Dieser Umzug hat sich inzwischen geändert: Lade die Seite neu.",
+  "leaveOutOnlyDeploying": "Nur ein Umzug, der hier Apps deployt, kann eine davon auslassen.",
+  "leaveOutOnlyFailed": "Nur eine App oder Datenbank, die fehlgeschlagen ist, kann ausgelassen werden.",
+  "paused": {
+    "message": "{name} ist pausiert, während eine Kopie dieses {brand} seine Daten liest. Versuch es in ein paar Minuten erneut.",
+    "thisApp": "Diese App",
+    "thisDatabase": "Diese Datenbank"
+  },
+  "frozen": "Ein {brand} wird von {peer} hierher kopiert. Änderungen sind pausiert, bis seine Daten da sind.",
+  "anotherMachine": "einer anderen Maschine"
+}

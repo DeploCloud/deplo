@@ -35,5 +35,6 @@
     "notMember": "Du bist kein Mitglied dieses Teams",
     "noPermission": "{noun, select, app {Du darfst in diesem Team keine Apps verwalten} other {Du darfst in diesem Team keine Datenbanken verwalten}}",
     "serverClosed": "{noun, select, app {{team} kann den Server, auf dem diese App läuft ({server}), nicht nutzen. Ein Instanz-Admin kann diesem Team unter Einstellungen → Server Zugriff geben.} other {{team} kann den Server, auf dem diese Datenbank läuft ({server}), nicht nutzen. Ein Instanz-Admin kann diesem Team unter Einstellungen → Server Zugriff geben.}}"
-  }
+  },
+  "scopedToken": "Dieses API-Token ist eingeschränkt und kann daher kein Team erstellen."
 }

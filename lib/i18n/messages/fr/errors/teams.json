@@ -35,5 +35,6 @@
     "notMember": "Vous n'êtes pas membre de cette équipe",
     "noPermission": "{noun, select, app {Vous n'avez pas l'autorisation de gérer des Apps dans cette équipe} other {Vous n'avez pas l'autorisation de gérer des bases de données dans cette équipe}}",
     "serverClosed": "{noun, select, app {{team} ne peut pas utiliser le serveur sur lequel tourne cette App ({server}). Un administrateur de l'instance peut donner accès à cette équipe dans Paramètres → Serveurs.} other {{team} ne peut pas utiliser le serveur sur lequel tourne cette base de données ({server}). Un administrateur de l'instance peut donner accès à cette équipe dans Paramètres → Serveurs.}}"
-  }
+  },
+  "scopedToken": "Ce jeton d'API a une portée limitée, il ne peut donc pas créer d'équipe."
 }

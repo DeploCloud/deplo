@@ -47,6 +47,9 @@
       "forkDenied": "Dieser Pull-Request kommt aus einem Fork, und diese App baut keine Pull-Requests aus Forks.",
       "awaitingApproval": "Dieser Pull-Request kommt aus einem Fork und muss von einer verantwortlichen Person freigegeben werden, bevor er gebaut wird.",
       "evicted": "Diese Vorschau wurde gestoppt, um im Limit von {max} der App zu bleiben. Deploye sie erneut, um sie zurückzuholen."
-    }
-  }
+    },
+    "needsDomain": "{brand} kennt die Adresse von {server} nicht, daher brauchen dessen Vorschauen eine Vorschau-Domain. Setze eine in den Vorschau-Einstellungen der App.",
+    "thisServer": "diesem Server"
+  },
+  "hostReachRevoked": "Das Compose von {app} greift auf den Server zu, und wer es gespeichert hat, darf einer App keinen Zugriff auf den Server mehr geben. Ein Admin stellt das mit „Serverordner einbinden“ unter Einstellungen -> Benutzer wieder her, oder jemand mit dieser Berechtigung speichert das Compose erneut."
 }

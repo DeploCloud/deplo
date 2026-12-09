@@ -48,5 +48,9 @@
     "noOtherAddress": "Gib dem Panel zuerst eine andere Adresse, auf die es wechseln kann",
     "sameAddress": "{hostname} erreicht das Panel nur über den Tunnel. Wähle eine andere Adresse.",
     "connectTimeout": "Der Tunnel hat sich nicht innerhalb einer Minute mit Cloudflare verbunden. Prüfe, ob dieser Server das Internet erreicht"
+  },
+  "autoUpdates": {
+    "hour": "Wähle eine Stunde von 00:00 bis 23:00.",
+    "nothingToPostpone": "Es gibt kein Update zum Verschieben."
   }
 }

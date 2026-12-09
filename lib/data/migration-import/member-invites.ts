@@ -26,6 +26,7 @@ import {
 import { assertImportGate, credentialFor, type ConnectInput } from "./gates";
 import { Report, ownRun, refreshCounts } from "./run-report";
 import { planMembers } from "./source-people";
+import { userError } from "../../i18n/user-error";
 import {
   folderOwnerNotes,
   inviteNote,
@@ -104,7 +105,7 @@ async function bringOverRunMembers(
   const { teamId } = await assertImportGate();
   await requireInstanceAdmin();
   if (!(await ownRun(runId, teamId)))
-    throw new Error("That import run does not belong to this team.");
+    throw userError("migrations.runNotInTeam");
   const already = await runMembersOf(runId);
   if (already.length > 0) return already;
 
@@ -308,7 +309,7 @@ export async function importMigrationMembers(
   const { teamId } = await assertImportGate();
   await requireInstanceAdmin();
   if (!(await ownRun(input.runId, teamId)))
-    throw new Error("That import run does not belong to this team.");
+    throw userError("migrations.runNotInTeam");
   const already = await runMembersOf(input.runId);
   if (already.length > 0) return already;
   return bringOverRunMembers(input.runId, await credentialFor(input));

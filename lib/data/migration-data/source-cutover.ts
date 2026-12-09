@@ -6,6 +6,13 @@ import { getDb } from "../../db/client";
 import { migrationRunTargets as targetsTable } from "../../db/schema/control-plane/migration";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId } from "../../membership";
+import type { Locale } from "../../i18n/locales";
+import {
+  translateError,
+  userError,
+  type ErrorKey,
+  type ErrorParams,
+} from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
 
 import { sourceClient } from "../../migration/source";
@@ -21,8 +28,6 @@ import {
   machinesHolding,
 } from "../migration-import/source-machines";
 import { servicesOf } from "../migration-import/source-tree";
-
-import { UNREACHABLE_SOURCE_HOST } from "./copy-notes";
 
 /**
  * Which of `names` that host actually HAS. `null` when it could not be asked -
@@ -74,17 +79,24 @@ export async function assertMigrationMachinesReady(
     teamId,
     await machinesHolding(c, serviceIds),
   );
-  const notReady: string[] = [];
+  const notReady: { key: ErrorKey; name: ErrorParams[string] }[] = [];
   for (const m of machines) {
-    const name = m.name || m.ipAddress || "the panel's own host";
-    if (!m.deploServerId) notReady.push(`${name} has no agent`);
+    const name =
+      m.name ||
+      m.ipAddress ||
+      ((l: Locale) => translateError(l, "migrations.machine.panelHost"));
+    if (!m.deploServerId)
+      notReady.push({ key: "migrations.machine.noAgent", name });
     else if (!(await sourceAgentReachable(m.deploServerId)))
-      notReady.push(`${name} does not answer`);
+      notReady.push({ key: "migrations.machine.silent", name });
   }
   if (notReady.length > 0)
-    throw new Error(
-      `Nothing was started: ${notReady.join(", ")}. Deplo reads a service's data off the machine it runs on, so every machine has to answer first. Check that each one is on and connected to the internet, then open the wizard's Connect step: it lists them and checks each one again.`,
-    );
+    throw userError("migrations.machine.notReady", {
+      machines: (l) =>
+        notReady
+          .map((r) => translateError(l, r.key, { name: r.name }))
+          .join(", "),
+    });
 }
 
 async function assertPanelServesData(
@@ -102,9 +114,11 @@ async function assertPanelServesData(
         if (!answer?.reachable) silent.push(svc.name || svc.id);
       }
   if (silent.length > 0)
-    throw new Error(
-      `Nothing was started: ${sourceClient(c).displayName} could not reach the server ${silent.join(", ")} ${silent.length === 1 ? "runs" : "run"} on. Check those servers are online over there, then start again.`,
-    );
+    throw userError("migrations.machine.panelCantReach", {
+      panel: sourceClient(c).displayName,
+      services: silent.join(", "),
+      count: silent.length,
+    });
 }
 
 export async function restartSourcesStoppedByRun(
@@ -154,13 +168,13 @@ export async function resolveSourceServer(
     (m) => m.sourceId === platformServerId,
   );
   if (!machine)
-    throw new Error(
-      `${sourceClient(c).displayName} no longer lists the machine this service runs on, so Deplo cannot tell which host holds its data.`,
-    );
-  if (!machine.deploServerId) throw new Error(UNREACHABLE_SOURCE_HOST);
+    throw userError("migrations.machine.gone", {
+      panel: sourceClient(c).displayName,
+    });
+  if (!machine.deploServerId) throw userError("migrations.machine.noAgentHost");
   const usable = (await listServersForTeam(teamId)).some(
     (s) => s.id === machine.deploServerId && !s.storageOnly,
   );
-  if (!usable) throw new Error("That server is not available to this team.");
+  if (!usable) throw userError("migrations.serverNotInTeam");
   return machine.deploServerId;
 }

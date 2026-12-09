@@ -1,0 +1,66 @@
+{
+  "notFound": "Migración no encontrada",
+  "alreadyRunning": "{actor} ya tiene una migración en curso en este equipo. Espera a que termine, o detenla desde Configuración → {brand} → Migraciones.",
+  "alreadyReverted": "Esta importación ya se deshizo.",
+  "privateAddress": "Solo un administrador de la instancia puede apuntar {brand} a una dirección privada",
+  "apiKeyMissing": "Pega la clave de API del panel",
+  "runNotInTeam": "Esa ejecución de importación no pertenece a este equipo.",
+  "projectGone": "Ese proyecto ya no está en la instancia de origen.",
+  "serverNotInTeam": "Ese servidor no está disponible para este equipo.",
+  "panelSilent": "{panel} no respondió por {service} esta vez. No se copió nada y aquí no cambió nada: vuelve a ejecutar la copia.",
+  "serviceGone": "Ese servicio ya no está en la instancia de {panel}.",
+  "nothingLanded": "Esta importación no creó nada para {service}, así que aquí no hay dónde copiar sus datos. Importa primero su configuración.",
+  "stillMigrating": "{name} todavía está llegando con una migración. Espera a que termine, o detenla desde Configuración → {brand} → Migraciones: hasta entonces {what, select, app {esta App} database {esta base de datos} project {este Project} environment {este Environment} other {este {what}}} lo escribe la migración.",
+  "dataNotCopied": "Los datos de {name} no llegaron: {error}. Iniciarlo ahora lo haría arrancar con el almacenamiento vacío. Trae los datos tú mismo, o elige \"Hacer deploy igualmente\" en su página para aceptar iniciarlo sin ellos.",
+  "start": {
+    "nothingSelected": "No hay nada seleccionado, así que no hay nada que migrar.",
+    "liveCopyDeploOnly": "Una copia que mantiene el origen funcionando solo se ofrece al trasladarse desde otro {brand}.",
+    "queuedNothingSelected": "Un equipo en cola no tiene nada seleccionado para migrar.",
+    "cannotCreateProjects": "No puedes crear proyectos en uno de los equipos elegidos.",
+    "queuedTeamName": "Un equipo en cola necesita un nombre bajo el que llegar."
+  },
+  "source": {
+    "cannotMove": "No puedes mover una fuente de migración fuera de ese equipo.",
+    "teamBusy": "Hay una migración en curso en el equipo del que te vas, así que las máquinas que lee se quedan allí.",
+    "keyInAddress": "Pon la clave en el campo de la clave de API, no en la dirección.",
+    "redirect": "{panel} respondió con una redirección ({status}). {brand} no sigue redirecciones aquí. Usa la dirección que responde directamente.",
+    "redirectTo": "{panel} respondió con una redirección ({status}) hacia {to}. {brand} no sigue redirecciones aquí. Usa la dirección que responde directamente."
+  },
+  "machine": {
+    "notReady": "No se inició nada: {machines}. {brand} lee los datos de un servicio desde la máquina en la que se ejecuta, así que cada máquina tiene que responder primero. Comprueba que cada una esté encendida y conectada a internet, luego abre el paso Conectar del asistente: las lista y vuelve a comprobar cada una.",
+    "noAgent": "{name} no tiene agente",
+    "silent": "{name} no responde",
+    "panelHost": "la máquina del propio panel",
+    "panelCantReach": "No se inició nada: {panel} no pudo llegar al servidor en el que {count, plural, one {se ejecuta} other {se ejecutan}} {services}. Comprueba que esos servidores estén en línea allí y vuelve a empezar.",
+    "gone": "{panel} ya no lista la máquina en la que se ejecuta este servicio, así que {brand} no sabe qué máquina tiene sus datos.",
+    "noAgentHost": "{brand} no tiene agente en la máquina que tiene los datos de este servicio, así que sus datos no se pueden copiar. Añade primero esa máquina como servidor: el paso Conectar la lista e instala el agente por ti."
+  },
+  "deplo": {
+    "serviceGone": "Ese servicio ya no está en el {brand} desde el que te trasladas.",
+    "cannotStop": "Este token no puede detener lo que movería (le falta {missing, select, apps {Iniciar y detener Apps} databases {Iniciar y detener bases de datos} other {Iniciar y detener Apps e Iniciar y detener bases de datos}}), y la copia detiene cada servicio antes de leer sus datos. {recipe}",
+    "tokenRecipe": "Crea uno en ese {brand} en Configuración, Tokens de API, limitado al equipo que trasladas, con Revelar valores secretos, Iniciar y detener Apps e Iniciar y detener bases de datos.",
+    "tokenRefused": "Ese {brand} rechazó el token. Puede haber caducado o haber sido revocado. {recipe}",
+    "tokenRefusedSaid": "Ese {brand} rechazó el token ({said}). Puede haber caducado o haber sido revocado. {recipe}",
+    "answered": "Ese {brand} respondió {status}",
+    "answeredSaid": "Ese {brand} respondió {status}: {said}",
+    "said": "Ese {brand} dijo: {said}",
+    "nothingToRead": "Ese {brand} respondió sin nada que leer.",
+    "tooOldToHandOver": "Ese {brand} es demasiado antiguo para cederse. Actualízalo y vuelve a conectar.",
+    "newer": "Ese {brand} es más reciente que este. Actualiza este {brand} y vuelve a conectar.",
+    "older": "Ese {brand} es más antiguo que este. Actualízalo y vuelve a conectar."
+  },
+  "coolify": {
+    "tokenRecipe": "Crea un token nuevo con root marcado, de un admin o un owner, y vuelve a conectar.",
+    "cannotReadValues": "Este token no puede leer valores, así que cada variable y cada contraseña de base de datos llegaría vacía. {recipe}",
+    "cannotStop": "Este token no puede detener un servicio, y el paso de datos detiene cada uno antes de copiar sus datos. {recipe}",
+    "cannotReadCompose": "Este token no puede leer archivos compose, así que cada servicio en un clic llegaría sin nada de lo que hacer deploy. {recipe}"
+  },
+  "detect": {
+    "deploRefused": "Ese {brand} rechazó el token: puede que haya caducado, que se haya revocado o que venga de otro {brand}. {recipe}",
+    "isDeplo": "Eso es un {brand}. Pega uno de sus tokens de API - empiezan por deplo_. {recipe}",
+    "deploToken": "Eso es un panel de {name}, y el token es de {brand}. Pega la clave de API propia de {name}.",
+    "refused": "Eso es un panel de {name}, y rechazó el token. {said}",
+    "unread": "{brand} no pudo leer {url} como {source, select, deplo {un {brand}} other {un panel de Dokploy o de Coolify}}.\n{log}",
+    "check": "Comprobación de {name}: {said}"
+  }
+}

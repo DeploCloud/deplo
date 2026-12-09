@@ -1,0 +1,66 @@
+{
+  "notFound": "Migração não encontrada",
+  "alreadyRunning": "{actor} já tem uma migração em andamento nesta equipe. Espere ela terminar, ou pare-a em Configurações → {brand} → Migrações.",
+  "alreadyReverted": "Esta importação já foi desfeita.",
+  "privateAddress": "Só um administrador da instância pode apontar o {brand} para um endereço privado",
+  "apiKeyMissing": "Cole a chave de API do painel",
+  "runNotInTeam": "Essa execução de importação não pertence a esta equipe.",
+  "projectGone": "Esse projeto não está mais na instância de origem.",
+  "serverNotInTeam": "Esse servidor não está disponível para esta equipe.",
+  "panelSilent": "{panel} não respondeu por {service} desta vez. Nada foi copiado e nada mudou aqui - execute a cópia de novo.",
+  "serviceGone": "Esse serviço não está mais na instância do {panel}.",
+  "nothingLanded": "Esta importação não criou nada para {service}, então não há nada aqui para onde copiar os dados. Importe primeiro a configuração.",
+  "stillMigrating": "{name} ainda está chegando por uma migração. Espere ela terminar, ou pare-a em Configurações → {brand} → Migrações - até lá, {what, select, app {esta App} database {este banco de dados} project {este Project} environment {este Environment} other {este {what}}} é escrito pela migração.",
+  "dataNotCopied": "Os dados de {name} não chegaram: {error}. Iniciá-lo agora o faria rodar com o armazenamento vazio. Traga os dados você mesmo, ou escolha \"Fazer deploy assim mesmo\" na página dele para aceitar iniciar sem eles.",
+  "start": {
+    "nothingSelected": "Nada está selecionado, então não há nada para migrar.",
+    "liveCopyDeploOnly": "Uma cópia que mantém a origem rodando só é oferecida ao transferir de outro {brand}.",
+    "queuedNothingSelected": "Uma equipe na fila não tem nada selecionado para migrar.",
+    "cannotCreateProjects": "Você não pode criar projetos em uma das equipes escolhidas.",
+    "queuedTeamName": "Uma equipe na fila precisa de um nome com o qual chegar."
+  },
+  "source": {
+    "cannotMove": "Você não pode mover uma origem de migração para fora dessa equipe.",
+    "teamBusy": "Há uma migração em andamento na equipe da qual você está saindo, então as máquinas que ela lê ficam lá.",
+    "keyInAddress": "Coloque a chave no campo da chave de API, não no endereço.",
+    "redirect": "{panel} respondeu com um redirecionamento ({status}). O {brand} não segue redirecionamentos aqui. Use o endereço que responde diretamente.",
+    "redirectTo": "{panel} respondeu com um redirecionamento ({status}) para {to}. O {brand} não segue redirecionamentos aqui. Use o endereço que responde diretamente."
+  },
+  "machine": {
+    "notReady": "Nada foi iniciado: {machines}. O {brand} lê os dados de um serviço na máquina em que ele roda, então cada máquina precisa responder primeiro. Verifique se cada uma está ligada e conectada à internet, depois abra a etapa Conectar do assistente: ela lista as máquinas e verifica cada uma de novo.",
+    "noAgent": "{name} não tem agente",
+    "silent": "{name} não responde",
+    "panelHost": "a máquina do próprio painel",
+    "panelCantReach": "Nada foi iniciado: {panel} não conseguiu alcançar o servidor em que {count, plural, one {roda} other {rodam}} {services}. Verifique se esses servidores estão online lá e comece de novo.",
+    "gone": "{panel} não lista mais a máquina em que este serviço roda, então o {brand} não sabe qual máquina tem os dados dele.",
+    "noAgentHost": "O {brand} não tem agente na máquina que tem os dados deste serviço, então os dados não podem ser copiados. Adicione primeiro essa máquina como servidor - a etapa Conectar a lista e instala o agente para você."
+  },
+  "deplo": {
+    "serviceGone": "Esse serviço não está mais no {brand} de onde você está saindo.",
+    "cannotStop": "Este token não pode parar o que moveria (falta {missing, select, apps {Iniciar e parar Apps} databases {Iniciar e parar bancos de dados} other {Iniciar e parar Apps e Iniciar e parar bancos de dados}}), e a cópia para cada serviço antes de ler os dados. {recipe}",
+    "tokenRecipe": "Crie um nesse {brand} em Configurações, Tokens de API, limitado à equipe que você está transferindo, com Revelar valores secretos, Iniciar e parar Apps e Iniciar e parar bancos de dados.",
+    "tokenRefused": "Esse {brand} recusou o token. Ele pode ter expirado ou sido revogado. {recipe}",
+    "tokenRefusedSaid": "Esse {brand} recusou o token ({said}). Ele pode ter expirado ou sido revogado. {recipe}",
+    "answered": "Esse {brand} respondeu {status}",
+    "answeredSaid": "Esse {brand} respondeu {status}: {said}",
+    "said": "Esse {brand} disse: {said}",
+    "nothingToRead": "Esse {brand} respondeu sem nada para ler.",
+    "tooOldToHandOver": "Esse {brand} é antigo demais para se transferir. Atualize-o e conecte de novo.",
+    "newer": "Esse {brand} é mais novo que este. Atualize este {brand} e conecte de novo.",
+    "older": "Esse {brand} é mais antigo que este. Atualize-o e conecte de novo."
+  },
+  "coolify": {
+    "tokenRecipe": "Crie um token novo com root marcado, de um admin ou owner, e conecte de novo.",
+    "cannotReadValues": "Este token não pode ler valores, então cada variável e cada senha de banco de dados chegaria vazia. {recipe}",
+    "cannotStop": "Este token não pode parar um serviço, e a etapa de dados para cada um antes de copiar os dados. {recipe}",
+    "cannotReadCompose": "Este token não pode ler arquivos compose, então cada serviço com um clique chegaria sem nada para fazer deploy. {recipe}"
+  },
+  "detect": {
+    "deploRefused": "Esse {brand} recusou o token: ele pode ter expirado, sido revogado ou vir de outro {brand}. {recipe}",
+    "isDeplo": "Isso é um {brand}. Cole um dos tokens de API dele - eles começam com deplo_. {recipe}",
+    "deploToken": "Isso é um painel {name}, e o token é de um {brand}. Cole a chave de API do próprio {name}.",
+    "refused": "Isso é um painel {name}, e ele recusou o token. {said}",
+    "unread": "{brand} não conseguiu ler {url} como {source, select, deplo {um {brand}} other {um painel Dokploy ou Coolify}}.\n{log}",
+    "check": "Verificação do {name}: {said}"
+  }
+}

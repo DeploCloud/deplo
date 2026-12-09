@@ -2,17 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { assertComposeGiven, assertComposeSavable } from "./source-guards";
-import { refusalError } from "../previews";
 import { UserError, userError } from "../../i18n/user-error";
 import { runWithLocale } from "../../i18n/request-locale";
 import { deploImageMessage } from "../../deploy/deplo-image";
 import { REPLICAS_DATA_MESSAGE } from "../../deploy/replicas";
 import { externalMergeMessage } from "../../deploy/compose-lint/host-privileges";
+import { interpolatedHostnameMessage } from "../../deploy/compose-lint/networks";
 import {
-  interpolatedHostnameMessage,
-  reservedNameMessage,
-} from "../../deploy/compose-lint/networks";
-import {
+  refusalError,
   refusalMessage,
   type PreviewRefusal,
 } from "../../deploy/preview-lifecycle/fork-guard";
@@ -25,6 +22,7 @@ import {
   composeUpArgsIssue,
   validateComposeUpArgs,
 } from "../../deploy/compose-args";
+import { LIMIT_MESSAGE } from "../../deploy/compose-lint/document";
 
 test("assertComposeGiven: a Compose App needs a compose file", () => {
   assert.throws(() => assertComposeGiven("compose", undefined), /compose file/);
@@ -41,7 +39,10 @@ test("a refused compose file reads in the panel's language and keeps English as 
       ),
       (e: unknown) => {
         assert.ok(e instanceof UserError);
-        assert.equal(e.message, reservedNameMessage("traefik"));
+        assert.equal(
+          e.message,
+          "`traefik` is a name Deplo's own infrastructure answers to, and the proxy resolves it from inside your network - two containers claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
+        );
         assert.equal(
           e.localized,
           "`traefik` è un nome a cui risponde l'infrastruttura di Deplo, e il proxy lo cerca dentro la tua rete - due servizi con lo stesso nome si dividono il traffico. Rinomina il servizio, o il suo `hostname:` se è quello a usare il nome.",
@@ -57,10 +58,6 @@ test("each keyed error says what the English it replaced said", () => {
   const same = (e: UserError, english: string | null) =>
     assert.equal(e.message, english);
   same(
-    userError("apps.compose.reservedName", { name: "deplo" }),
-    reservedNameMessage("deplo"),
-  );
-  same(
     userError("apps.compose.hostnameFromVariable", { service: "web" }),
     interpolatedHostnameMessage("web"),
   );
@@ -69,6 +66,8 @@ test("each keyed error says what the English it replaced said", () => {
     externalMergeMessage("extends"),
   );
   same(userError("apps.replicas.keepsData"), REPLICAS_DATA_MESSAGE);
+  for (const limit of ["tooLarge", "tooManyEntries"] as const)
+    same(userError(`deploy.compose.${limit}`), LIMIT_MESSAGE[limit]);
   same(
     userError("apps.image.deploNamespace", { image: "deplo/x" }),
     deploImageMessage("deplo/x", "deplo"),

@@ -31,9 +31,15 @@ import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { instanceFingerprint } from "../../migration/deplo/instance";
 import { publicBaseUrl } from "../../public-url";
+import { currentLocale } from "../../i18n/request-locale";
+import {
+  translateError,
+  userError,
+  type ErrorKey,
+  type UserError,
+} from "../../i18n/user-error";
 import type { Server } from "../../types/server";
 import { canHostWorkloads, listAllServers } from "../servers/roster";
-import { NO_PANEL_ADDRESS } from "./runner";
 import { openTargetMove } from "./target-status";
 
 // One of this Deplo's own servers, as a place an old server can land.
@@ -79,38 +85,29 @@ export interface TargetMovePreview {
   canStart: boolean;
 }
 
-const ALREADY_UNDER_WAY =
-  "A move into this Deplo is already under way: open it to retry or cancel it.";
 export const DOMAINS_WARNING =
   "Point each app's domain at its new server when you switch: until then the old Deplo keeps serving it.";
 
 // https only: the copy carries every secret. Instance-admin only, so a private address is allowed.
 function moveBaseUrl(raw: string): string {
   const trimmed = raw.trim();
-  if (!trimmed) throw new Error("Enter the old Deplo's address.");
-  if (/^http:\/\//i.test(trimmed))
-    throw new Error(
-      "Use the old Deplo's https address: a move carries every secret, so it never runs over plain http.",
-    );
+  if (!trimmed) throw userError("move.address.missing");
+  if (/^http:\/\//i.test(trimmed)) throw userError("move.address.plainHttp");
   let u: URL;
   try {
     u = new URL(
       /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`,
     );
   } catch {
-    throw new Error("That is not a web address.");
+    throw userError("move.address.invalid");
   }
-  if (u.protocol !== "https:")
-    throw new Error("Use the old Deplo's https address.");
-  if (u.username || u.password)
-    throw new Error(
-      "Enter the old Deplo's address without a name or password in it.",
-    );
+  if (u.protocol !== "https:") throw userError("move.address.notHttps");
+  if (u.username || u.password) throw userError("move.address.credentials");
   return `${u.origin}${u.pathname.replace(/\/+$/, "")}`;
 }
 
 // A move only goes into a fresh install. Servers of its own are fine: the new machine is always one.
-export async function emptinessProblem(): Promise<string | null> {
+export async function emptinessProblem(): Promise<ErrorKey | null> {
   const db = getDb();
   const [apps, databases, teams, users] = await Promise.all([
     db.$count(appsTable),
@@ -118,10 +115,8 @@ export async function emptinessProblem(): Promise<string | null> {
     db.$count(teamsTable),
     db.$count(usersTable),
   ]);
-  if (apps > 0 || databases > 0)
-    return "Needs an empty Deplo, and this one already has apps or databases. Bring only some teams instead.";
-  if (teams > 1 || users > 1)
-    return "Needs an empty Deplo, and this one already has other teams or people. Bring only some teams instead.";
+  if (apps > 0 || databases > 0) return "move.notEmpty.workloads";
+  if (teams > 1 || users > 1) return "move.notEmpty.people";
   return null;
 }
 
@@ -133,9 +128,12 @@ export async function targetMoveReadiness(): Promise<{
   const open = await openTargetMove();
   const reason =
     open && open.state !== "connected"
-      ? ALREADY_UNDER_WAY
+      ? "move.alreadyUnderWay"
       : await emptinessProblem();
-  return { ready: reason === null, reason };
+  return {
+    ready: reason === null,
+    reason: reason && translateError(currentLocale(), reason),
+  };
 }
 
 function olderSide(hello: MoveHello): "old" | "this" {
@@ -196,13 +194,6 @@ function choicesFor(s: MoveServerSummary, here: Server[]): string[] {
   return fits.map((h) => h.id);
 }
 
-export const NOWHERE: Record<MoveServerSummary["role"], string> = {
-  workloads: "run apps",
-  build: "build apps",
-  storage: "keep backups",
-  import: "",
-};
-
 function defaultTarget(choices: string[], here: Server[]): string | null {
   const thisMachine = here.find(
     (h) => choices.includes(h.id) && isDeploHostServer(h),
@@ -216,6 +207,7 @@ export interface Inspection {
   targets: MoveTargetServer[];
   // Each server's own; a database clash depends on the map, so it is added for the map at hand.
   problems: string[];
+  issues: UserError[];
   warnings: string[];
 }
 
@@ -236,24 +228,27 @@ export async function inspect(
 ): Promise<Inspection> {
   const hello = await moveClient.hello(c);
   if (hello.instance === instanceFingerprint())
-    throw new Error(
-      "That address is this Deplo: enter the address of the Deplo you are moving from.",
-    );
+    throw userError("move.isThisDeplo");
   if (hello.protocol !== MOVE_PROTOCOL || hello.schema !== schemaTag())
-    throw new Error(
-      olderSide(hello) === "old"
-        ? `The old Deplo runs an older version (${hello.version}): update it, then connect again.`
-        : `This Deplo is older than the old one (${hello.version}): update this Deplo, then connect again.`,
+    throw userError(
+      olderSide(hello) === "old" ? "move.oldIsOlder" : "move.thisIsOlder",
+      { version: hello.version },
     );
   const self = deploHostSelfAddresses();
   const here = landingServers(hello, await listAllServers());
+  const issues: UserError[] = [];
   const servers = hello.servers.map((s): MovePreviewServer => {
     const choices = choicesFor(s, here);
-    let problem: string | null = null;
+    let issue: UserError | null = null;
     if (isThisMachineAddress(s.address, self))
-      problem = `${s.name} is this machine: install the new Deplo on a machine the old one does not use.`;
+      issue = userError("move.server.isThisMachine", { server: s.name });
     else if (choices.length === 0 && s.role !== "import")
-      problem = `No server here can ${NOWHERE[s.role]} in place of ${s.name}: add one under Servers, then check again.`;
+      issue = userError("move.server.noTarget", {
+        server: s.name,
+        role: s.role,
+      });
+    if (issue) issues.push(issue);
+    const problem = issue?.localized ?? null;
     return {
       id: s.id,
       name: s.name,
@@ -288,7 +283,8 @@ export async function inspect(
       isThisMachine: isDeploHostServer(h),
       canHostWorkloads: canHostWorkloads(h),
     })),
-    problems: servers.flatMap((s) => (s.problem ? [s.problem] : [])),
+    problems: issues.map((i) => i.localized),
+    issues,
     warnings: [
       ...(hello.counts.apps > 0 ? [DOMAINS_WARNING] : []),
       ...addressWarning(hello.panelUrl),
@@ -312,15 +308,13 @@ export async function connectMove(input: {
   await requireInstanceAdmin();
   const baseUrl = moveBaseUrl(input.url);
   const code = input.code.trim();
-  if (!code.startsWith(MOVE_CODE_PREFIX))
-    throw new Error(
-      "That is not a move code: create one on the old Deplo under Settings, Migrations, Move this Deplo.",
-    );
-  if (!publicBaseUrl()) throw new Error(NO_PANEL_ADDRESS);
+  if (!code.startsWith(MOVE_CODE_PREFIX)) throw userError("move.notAMoveCode");
+  if (!publicBaseUrl()) throw userError("move.noPanelAddress");
   const open = await openTargetMove();
-  if (open && open.state !== "connected") throw new Error(ALREADY_UNDER_WAY);
+  if (open && open.state !== "connected")
+    throw userError("move.alreadyUnderWay");
   const empty = await emptinessProblem();
-  if (empty) throw new Error(empty);
+  if (empty) throw userError(empty);
 
   const found = await inspect({ baseUrl, code });
   const now = nowIso();

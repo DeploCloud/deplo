@@ -28,6 +28,7 @@ import { forkFullName } from "./deploy-run-inputs";
 import { log, setDep } from "./deployment-state";
 import { autoComposeSkip } from "./source-compose";
 import { destroyStack } from "./stack-lifecycle";
+import { userError } from "../../i18n/user-error";
 
 export async function deployFromGit(
   ctx: DeployContext,
@@ -56,8 +57,7 @@ export async function deployFromGit(
   const cloneUrl = fromFork ?? (await resolveCloneUrl(repo));
   // A fork builds the commit that was approved, never whatever its branch holds when the agent clones.
   const forkSha = forkUrl ? preview?.approvedSha : null;
-  if (forkUrl && !forkSha)
-    throw new Error("Approve this fork pull request before building it");
+  if (forkUrl && !forkSha) throw userError("deployments.preview.approveFork");
   const pin = forkSha || ctx.rebuildCommit;
   if (forkUrl && preview?.approvedSha) {
     const tip = await publicBranchHead(

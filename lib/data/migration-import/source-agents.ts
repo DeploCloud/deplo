@@ -32,6 +32,7 @@ import { recordActivity } from "../activity";
 import { assertImportGate, assertPanelReadGate } from "./gates";
 import { appendRunItem, refreshCounts } from "./run-report";
 import { activeMigrationForTeam } from "./run-queries";
+import { userError } from "../../i18n/user-error";
 
 export async function adoptMigrationSources(
   teamId: string,
@@ -112,11 +113,9 @@ export async function handOverMigrationSources(
       !(await holdsTeamWideCapability(from, "create_projects")) &&
       !(await isInstanceAdmin())
     )
-      throw new Error("You cannot move a migration source out of that team.");
+      throw userError("migrations.source.cannotMove");
     if (await activeMigrationForTeam(from))
-      throw new Error(
-        "A migration is running in the team you are moving away from, so the machines it reads stay there.",
-      );
+      throw userError("migrations.source.teamBusy");
   }
   const ids = held.map((r) => r.id);
   await getDb()

@@ -62,6 +62,7 @@ import { importBackupDestinations } from "./source-backups";
 import { importAppService } from "./app-import";
 import { importDatabaseService } from "./database-import";
 import { isLiveCopy } from "./live-copy-schedules";
+import { userError } from "../../i18n/user-error";
 
 export interface ImportProjectResult {
   projectName: string;
@@ -93,12 +94,11 @@ async function runImportMigrationProject(
   const { teamId } = await assertImportGate();
   const c = await credentialFor(input);
   if (!(await ownRun(input.runId, teamId)))
-    throw new Error("That import run does not belong to this team.");
+    throw userError("migrations.runNotInTeam");
 
   const projects = await sourceClient(c).listProjects();
   const source = projects.find((p) => p.projectId === input.projectId);
-  if (!source)
-    throw new Error("That project is no longer on the source instance.");
+  if (!source) throw userError("migrations.projectGone");
 
   const report = new Report(input.runId, sourceClient(c).displayName).at(
     source.name,

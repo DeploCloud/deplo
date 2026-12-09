@@ -47,6 +47,9 @@
       "forkDenied": "Questa pull request viene da un fork, e questa App non fa la build delle pull request dai fork.",
       "awaitingApproval": "Questa pull request viene da un fork e serve che un maintainer la approvi prima della build.",
       "evicted": "Questa anteprima è stata fermata per restare nel limite di {max} dell'App. Rifai il deploy per riportarla indietro."
-    }
-  }
+    },
+    "needsDomain": "{brand} non conosce l'indirizzo di {server}, quindi le sue anteprime hanno bisogno di un dominio delle anteprime. Impostane uno nelle impostazioni delle anteprime dell'App.",
+    "thisServer": "questo server"
+  },
+  "hostReachRevoked": "Il compose di {app} raggiunge il server, e chi l'ha salvato non ha più il permesso di far raggiungere il server a un'App. Un amministratore lo ripristina con “Collegare cartelle del server” in Impostazioni -> Utenti, oppure chi ha quel permesso salva di nuovo il compose."
 }

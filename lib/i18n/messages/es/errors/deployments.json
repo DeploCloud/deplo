@@ -47,6 +47,9 @@
       "forkDenied": "Esta pull request viene de un fork, y esta App no compila pull requests de forks.",
       "awaitingApproval": "Esta pull request viene de un fork y necesita que un responsable del repositorio la apruebe antes de compilarla.",
       "evicted": "Esta vista previa se detuvo para no pasar el límite de {max} de la App. Vuelve a hacer deploy para recuperarla."
-    }
-  }
+    },
+    "needsDomain": "{brand} no conoce la dirección de {server}, así que sus vistas previas necesitan un dominio de vistas previas. Pon uno en los ajustes de vistas previas de la App.",
+    "thisServer": "este servidor"
+  },
+  "hostReachRevoked": "El compose de {app} llega al servidor, y quien lo guardó ya no tiene permiso para dejar que una App acceda al servidor. Un administrador lo restablece con “Vincular carpetas del servidor” en Configuración -> Usuarios, o alguien que tenga ese permiso guarda el compose de nuevo."
 }

@@ -1,0 +1,48 @@
+{
+  "address": {
+    "missing": "Enter the old {brand}'s address.",
+    "plainHttp": "Use the old {brand}'s https address: a move carries every secret, so it never runs over plain http.",
+    "invalid": "That is not a web address.",
+    "notHttps": "Use the old {brand}'s https address.",
+    "credentials": "Enter the old {brand}'s address without a name or password in it."
+  },
+  "notEmpty": {
+    "workloads": "Needs an empty {brand}, and this one already has apps or databases. Bring only some teams instead.",
+    "people": "Needs an empty {brand}, and this one already has other teams or people. Bring only some teams instead."
+  },
+  "alreadyUnderWay": "A move into this {brand} is already under way: open it to retry or cancel it.",
+  "isThisDeplo": "That address is this {brand}: enter the address of the {brand} you are moving from.",
+  "oldIsOlder": "The old {brand} runs an older version ({version}): update it, then connect again.",
+  "thisIsOlder": "This {brand} is older than the old one ({version}): update this {brand}, then connect again.",
+  "notAMoveCode": "That is not a move code: create one on the old {brand} under Settings, Migrations, Move this {brand}.",
+  "noPanelAddress": "This {brand} has no address yet: set it under Settings, so the old {brand} can send people here.",
+  "notADeplo": "That address answered, but not as a {brand}.",
+  "connectionLost": "This move lost its connection to the old {brand}.",
+  "server": {
+    "isThisMachine": "{server} is this machine: install the new {brand} on a machine the old one does not use.",
+    "noTarget": "No server here can {role, select, workloads {run apps} build {build apps} other {keep backups}} in place of {server}: add one under Servers, then check again.",
+    "needsAppServer": "{server} holds apps or databases, so it needs a server here that runs apps.",
+    "needsServer": "{server} needs a server here that can {role, select, workloads {run apps} build {build apps} other {keep backups}}."
+  },
+  "serverMapUnknown": "The server map names a server the old {brand} does not have.",
+  "noSuchMove": "There is no such move on this {brand}.",
+  "anotherRunning": "Another move is running on this {brand} right now.",
+  "alreadyStarted": "This move has already started.",
+  "alreadyFinished": "This move has already finished.",
+  "cancelled": "This move was cancelled: start a new one.",
+  "notStarted": "This move has not started yet.",
+  "finishedNoCancel": "This move has finished, so it can no longer be cancelled.",
+  "stillRunning": "The move is still running: wait for it to stop.",
+  "finishOnlyAfterCopy": "Only a move that stopped after the copy can finish without the old {brand}.",
+  "oldAnswersAgain": "The old {brand} answers again: try again instead.",
+  "changedMeanwhile": "This move changed meanwhile: reload the page.",
+  "leaveOutOnlyDeploying": "Only a move that is deploying apps here can leave one out.",
+  "leaveOutOnlyFailed": "Only an app or database that failed can be left out.",
+  "paused": {
+    "message": "{name} is paused while a copy of this {brand} reads its data. Try again in a few minutes.",
+    "thisApp": "This app",
+    "thisDatabase": "This database"
+  },
+  "frozen": "A {brand} is being copied here from {peer}. Changes are paused until its data is in.",
+  "anotherMachine": "another machine"
+}

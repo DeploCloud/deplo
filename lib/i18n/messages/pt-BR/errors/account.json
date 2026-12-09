@@ -35,5 +35,9 @@
   "delete": {
     "self": "Você não pode excluir sua própria conta. Peça a outro administrador da instância para fazer isso.",
     "instanceOwner": "A conta do proprietário da instância não pode ser excluída. Transfira a propriedade primeiro."
+  },
+  "sessions": {
+    "current": "Este é o dispositivo que você está usando agora. Saia para encerrar esta sessão.",
+    "gone": "Esse dispositivo não está mais conectado."
   }
 }

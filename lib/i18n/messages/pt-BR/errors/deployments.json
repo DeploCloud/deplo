@@ -47,6 +47,9 @@
       "forkDenied": "Esta pull request vem de um fork, e esta App não faz build de pull requests de forks.",
       "awaitingApproval": "Esta pull request vem de um fork e precisa que um responsável a aprove antes do build.",
       "evicted": "Esta prévia foi parada para ficar dentro do limite de {max} da App. Faça deploy de novo para trazê-la de volta."
-    }
-  }
+    },
+    "needsDomain": "{brand} não conhece o endereço de {server}, então as prévias dele precisam de um domínio das prévias. Defina um nas configurações de prévias da App.",
+    "thisServer": "este servidor"
+  },
+  "hostReachRevoked": "O compose de {app} acessa o servidor, e quem o salvou não tem mais permissão para deixar uma App acessar o servidor. Um administrador restaura isso com “Vincular pastas do servidor” em Configurações -> Usuários, ou alguém com essa permissão salva o compose de novo."
 }

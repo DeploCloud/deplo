@@ -26,6 +26,7 @@ import {
   traefikService,
   type Stack,
 } from "./traefik-compose";
+import { userError } from "../i18n/user-error";
 
 export { TRAEFIK_CONTAINER };
 
@@ -148,7 +149,7 @@ export function withTraefikCertificates(
     service,
     CERT_CONFIG,
     CERT_FILE,
-    "a certificate file",
+    "certificate",
     certificateFile(currentContent, certificates),
   );
   return dump(doc);
@@ -277,28 +278,19 @@ export function withPanelRoute(
     return dump(doc);
   }
 
-  const domain = assertRoutableHost(
-    route.domain,
-    "A domain is required to publish the Deplo panel",
-  );
+  const domain = assertRoutableHost(route.domain, "deploy.panel.domainMissing");
   const fallbackDomain = route.fallbackDomain
-    ? assertRoutableHost(
-        route.fallbackDomain,
-        "The panel's backup address cannot be empty",
-      )
+    ? assertRoutableHost(route.fallbackDomain, "deploy.panel.backupEmpty")
     : null;
   const target = route.target.trim();
-  if (!target)
-    throw new Error(
-      "Deplo does not know where its proxy should send the panel on this server",
-    );
+  if (!target) throw userError("deploy.panel.noTarget");
 
   mountDeploConfig(
     doc,
     service,
     PANEL_CONFIG,
     PANEL_FILE,
-    "the panel's own route",
+    "panelRoute",
     panelFile(
       currentContent,
       { ...route, domain, fallbackDomain, target },
@@ -500,10 +492,13 @@ function withRedirectFallback(doc: Stack, service: YAMLMap): void {
   ]);
 }
 
-function assertRoutableHost(raw: string, missingMessage: string): string {
+function assertRoutableHost(
+  raw: string,
+  missing: "deploy.panel.domainMissing" | "deploy.panel.backupEmpty",
+): string {
   const domain = raw.trim().toLowerCase();
-  if (!domain) throw new Error(missingMessage);
+  if (!domain) throw userError(missing);
   if (!/^[a-z0-9.-]+$/.test(domain))
-    throw new Error(`"${raw.trim()}" is not a valid hostname`);
+    throw userError("deploy.panel.invalidHostname", { host: raw.trim() });
   return domain;
 }

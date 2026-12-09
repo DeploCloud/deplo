@@ -5,6 +5,7 @@ import { cache } from "@/lib/request-cache";
 import { assertUser, currentSessionId } from "../auth/current-user";
 import { requireAuth } from "../auth/better-auth";
 import { requirePersonalSession } from "../auth/request-context";
+import { userError } from "../i18n/user-error";
 import { describeUserAgent, type DeviceKind } from "../user-agent";
 
 export interface UserSessionDTO {
@@ -60,12 +61,9 @@ export async function revokeSession(id: string): Promise<void> {
   requirePersonalSession("your signed-in devices");
   const user = await assertUser();
   const current = await currentSessionId();
-  if (id === current)
-    throw new Error(
-      "That is the device you are using right now. Sign out to end this session.",
-    );
+  if (id === current) throw userError("account.sessions.current");
   const target = (await liveSessions(user.id)).find((s) => s.id === id);
-  if (!target) throw new Error("That device is no longer signed in.");
+  if (!target) throw userError("account.sessions.gone");
   await (await adapter()).deleteSession(target.token);
 }
 

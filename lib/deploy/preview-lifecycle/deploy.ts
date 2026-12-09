@@ -10,7 +10,8 @@ import { nowIso } from "../../ids";
 import { publishAppChanged } from "../../graphql/pubsub";
 import type { CertProvider } from "../../types/domain";
 import { startDeployment } from "../build/deploy-start";
-import { forkRefusal, refusalMessage } from "./fork-guard";
+import { forkRefusal, refusalError } from "./fork-guard";
+import { userError } from "../../i18n/user-error";
 import { placePreview } from "./placement";
 import { PREVIEW_MAX_ACTIVE_DEFAULT, previewSettings } from "./settings";
 import { SLOTLESS, countOpenPreviews, evictToFit } from "./slots";
@@ -74,10 +75,10 @@ async function startPreviewDeployment(
   try {
     if (p.isFork) {
       const refusal = await forkRefusal(p.appId);
-      if (refusal) throw new Error(refusalMessage(refusal));
+      if (refusal) throw refusalError(refusal);
     }
     const app = await loadAppGraph(p.appId);
-    if (!app) throw new Error("App not found");
+    if (!app) throw userError("apps.notFound");
     const placed = await placePreview(p.id, app);
     return await startDeployment(p.appId, {
       environment: "preview",

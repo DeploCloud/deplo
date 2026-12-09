@@ -1,7 +1,7 @@
 import "server-only";
 
 import {
-  assertComposeWithinLimits,
+  composeLimitIssue,
   servicesOf,
 } from "../../deploy/compose-lint/document";
 import { deploImageClaim, serviceDeploImage } from "../../deploy/deplo-image";
@@ -61,7 +61,8 @@ export async function assertComposeSavable(
   if (compose != null && composePublishesPorts(compose)) {
     await requireExposePorts();
   }
-  if (compose != null) assertComposeWithinLimits(compose);
+  const limit = compose != null ? composeLimitIssue(compose) : null;
+  if (limit) throw userError(`deploy.compose.${limit}`);
   // composeHostReach is EVERY way out of the container, not only a bind mount, and all of it is one grant.
   const reach = compose != null ? composeHostReach(compose) : [];
   if (reach.length > 0) await requireMountHostVolumes(reach.join(", "));

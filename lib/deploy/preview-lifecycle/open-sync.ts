@@ -17,6 +17,7 @@ import { forkRefusal, type PreviewRefusal } from "./fork-guard";
 import { forkPolicyOf, previewSettings } from "./settings";
 import { evictToFit, hasStack } from "./slots";
 import { stopPreview } from "./stack-teardown";
+import { translateError, userError } from "../../i18n/user-error";
 
 export interface PullRequestFacts {
   number: number;
@@ -126,9 +127,11 @@ export async function openOrSyncPreview(
         ? null
         : await serverWildcardIp(server);
       if (!settings.baseDomain?.trim() && !ip)
-        throw new Error(
-          `Deplo doesn't know ${server?.name ?? "this server"}'s address, so its previews need a preview domain. Set one in the app's preview settings.`,
-        );
+        throw userError("deployments.preview.needsDomain", {
+          server:
+            server?.name ??
+            ((l) => translateError(l, "deployments.preview.thisServer")),
+        });
       const { host, certProvider } = previewHost({
         appId,
         slug: app.slug,

@@ -26,6 +26,7 @@ import {
 import { beginMigration } from "../migration-import/run-lifecycle";
 import { createTeam } from "../teams";
 import { runMigrationTick } from "./run-loop";
+import { userError } from "../../i18n/user-error";
 
 export interface StartRunInput {
   url: string;
@@ -61,13 +62,11 @@ export interface QueuedTeamInput {
 export async function startMigrationRun(input: StartRunInput): Promise<string> {
   const { teamId } = await assertImportGate();
   if (input.targets.length === 0)
-    throw new Error("Nothing is selected, so there is nothing to migrate.");
+    throw userError("migrations.start.nothingSelected");
 
   const c = await connectCredential(input);
   if (input.liveCopy && c.kind !== "deplo")
-    throw new Error(
-      "A copy that keeps the source running is offered only when moving from another Deplo.",
-    );
+    throw userError("migrations.start.liveCopyDeploOnly");
   const client = sourceClient(c);
   await client.assertReadable();
   await client.listProjects();
@@ -89,7 +88,7 @@ export async function startMigrationRun(input: StartRunInput): Promise<string> {
     await qclient.listProjects();
     queuedCreds.push(qc);
     if (q.targets.length === 0)
-      throw new Error("A queued team has nothing selected to migrate.");
+      throw userError("migrations.start.queuedNothingSelected");
   }
 
   const runId = await beginMigration({
@@ -171,10 +170,10 @@ async function enqueueTeam(opts: {
   let teamId = team.teamId?.trim() || "";
   if (teamId) {
     if (!(await holdsTeamWideCapability(teamId, "create_projects")))
-      throw new Error("You cannot create projects in one of the teams chosen.");
+      throw userError("migrations.start.cannotCreateProjects");
   } else {
     const name = team.newTeamName?.trim() || team.orgName?.trim() || "";
-    if (!name) throw new Error("A queued team needs a name to land under.");
+    if (!name) throw userError("migrations.start.queuedTeamName");
     teamId = (await createTeam({ name, image: team.newTeamImage ?? null })).id;
   }
   const id = newId("dimp");

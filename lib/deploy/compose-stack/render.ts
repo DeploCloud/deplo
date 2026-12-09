@@ -11,7 +11,7 @@ import "server-only";
 import yaml from "../../yaml";
 
 import { keepAuthoredEnvText } from "../compose-lint/document";
-import { deploImageMessage, serviceDeploImage } from "../deplo-image";
+import { serviceDeploImage } from "../deplo-image";
 import { mergeLogLimit, mergeResourceLimits } from "../resources";
 import {
   probeEverySecondWhileStarting,
@@ -34,7 +34,8 @@ import {
   takeTraefikLabels,
 } from "./service-stamp";
 import { ignoredTraefikMessage } from "../compose-lint/traefik-labels";
-import { REPLICAS_DATA_MESSAGE, composeReplicasConflicts } from "../replicas";
+import { composeReplicasConflicts } from "../replicas";
+import { userError } from "../../i18n/user-error";
 import {
   probeRoutedServices,
   stackOverlapBlocker,
@@ -64,16 +65,16 @@ export function buildComposeStack(input: ComposeStackInput): string {
   try {
     doc = (yaml.load(readComposeKeepingEnvText(compose)) as ComposeDoc) ?? {};
   } catch (e) {
-    throw new Error(
-      `Invalid docker-compose file: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    throw userError("deploy.compose.invalid", {
+      error: e instanceof Error ? e.message : String(e),
+    });
   }
   if (!doc.services || typeof doc.services !== "object") {
-    throw new Error("Compose file has no services to deploy");
+    throw userError("deploy.compose.noServices");
   }
 
   if (composeReplicasConflicts(compose).length > 0)
-    throw new Error(REPLICAS_DATA_MESSAGE);
+    throw userError("apps.replicas.keepsData");
 
   delete doc.version;
 
@@ -85,12 +86,11 @@ export function buildComposeStack(input: ComposeStackInput): string {
   doc.services = services;
   const named = serviceDeploImage(services, `deplo/${deployKey}-`);
   if (named)
-    throw new Error(
-      deploImageMessage(
-        named.image,
-        named.claim,
-        `Service \`${named.service}\``,
-      ),
+    throw userError(
+      named.claim === "deplo"
+        ? "apps.compose.deploNamespace"
+        : "apps.compose.deploVariable",
+      { service: named.service, image: named.image },
     );
 
   // Stamped on EVERY service, or sidecars are invisible to the container count, console and teardown.
@@ -168,7 +168,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     )
       continue;
     if (!wireApp(service))
-      throw new Error(`Service ${service} cannot join the proxy network`);
+      throw userError("deploy.compose.cannotJoinProxy", { service });
     // Hand-written labels route it on the port they name.
     const own = customLabelPort(labels);
     if (own !== null) routedPorts.set(service, own);

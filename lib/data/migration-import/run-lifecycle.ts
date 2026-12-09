@@ -13,6 +13,7 @@ import { publishMigrationChanged } from "../../graphql/pubsub";
 import { assertImportGate } from "./gates";
 import { refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
+import { userError } from "../../i18n/user-error";
 
 export async function beginMigration(input: {
   url: string;
@@ -48,9 +49,7 @@ export async function beginMigration(input: {
       MIGRATION_HEARTBEAT_STALE_MS,
   );
   if (alive)
-    throw new Error(
-      `${alive.actor} already has a migration running in this team. Wait for it to finish, or stop it from Settings → Deplo → Migrations.`,
-    );
+    throw userError("migrations.alreadyRunning", { actor: alive.actor });
 
   const interrupted = await db
     .update(runsTable)

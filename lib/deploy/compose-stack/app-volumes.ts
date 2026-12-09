@@ -5,7 +5,8 @@ import { isUnnamedEntry } from "../../apps/unnamed-volumes";
 import { mountOptions } from "../../apps/volume-model";
 import { hostVolumeName } from "../../utils";
 import { isReservedSharedName } from "../compose-lint/networks";
-import { composeServiceReplicas, REPLICAS_DATA_MESSAGE } from "../replicas";
+import { composeServiceReplicas } from "../replicas";
+import { userError } from "../../i18n/user-error";
 import type { App, ComposeDoc, ComposeStackInput } from "./types";
 
 type StackMount = {
@@ -124,15 +125,14 @@ export function injectAppVolumes(
   for (const v of volumes) {
     const svcName = (v.service ?? "").trim() || fallback;
     if (!svcName || !services[svcName]) {
-      throw new Error(
-        `Volume "${v.name || v.mountPath}" is set to mount into compose service ` +
-          `"${svcName || "?"}", which this compose file does not define. Pick an ` +
-          `existing service in Settings → Storage.`,
-      );
+      throw userError("deploy.volumes.serviceMissing", {
+        volume: v.name || v.mountPath,
+        service: svcName || "?",
+      });
     }
     // The rule the YAML is held to: copies of a service cannot share a disk. A File is one per copy.
     if (v.type !== "app" && composeServiceReplicas(services[svcName]) > 1)
-      throw new Error(REPLICAS_DATA_MESSAGE);
+      throw userError("apps.replicas.keepsData");
     const declared = declaredFor(svcName);
     const targetPath = v.mountPath.replace(/\/+$/, "");
     if (declared.has(targetPath)) continue;

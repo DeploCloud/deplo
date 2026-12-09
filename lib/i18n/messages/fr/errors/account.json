@@ -35,5 +35,9 @@
   "delete": {
     "self": "Vous ne pouvez pas supprimer votre propre compte. Demandez à un autre administrateur de l'instance de le faire.",
     "instanceOwner": "Le compte du propriétaire de l'instance ne peut pas être supprimé. Transférez d'abord la propriété."
+  },
+  "sessions": {
+    "current": "C'est l'appareil que vous utilisez en ce moment. Déconnectez-vous pour mettre fin à cette session.",
+    "gone": "Cet appareil n'est plus connecté."
   }
 }

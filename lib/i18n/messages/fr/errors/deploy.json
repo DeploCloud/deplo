@@ -1,0 +1,48 @@
+{
+  "compose": {
+    "tooLarge": "Le fichier compose est trop volumineux (256 Kio maximum).",
+    "tooManyEntries": "Le fichier compose se développe en trop d'entrées - écrivez ses ancres YAML en entier.",
+    "invalid": "Fichier docker-compose invalide : {error}",
+    "noServices": "Le fichier compose n'a aucun service dont faire le deploy",
+    "cannotJoinProxy": "Le service {service} ne peut pas rejoindre le réseau du proxy"
+  },
+  "nameClash": {
+    "message": "{owner} répond déjà à `{claim}` sur ce réseau, et les connexions seraient partagées entre les deux. Renommez-le dans {subject} (le service, ou son `hostname:`) - `{free}` est libre - ou choisissez un autre Environment.",
+    "thisApp": "cette App",
+    "theDatabase": "la base de données"
+  },
+  "network": {
+    "containerMode": "`network_mode: {value}` sur le service `{service}` partage le réseau d'un autre service, et atteint ainsi tous les réseaux où se trouve ce service. Utilisez plutôt le réseau de votre propre Environment.",
+    "modeFromVariable": "`network_mode` sur le service `{service}` vient d'une variable. {brand} ne peut pas savoir quel réseau cela désigne, il est donc refusé - écrivez la valeur dans le fichier compose.",
+    "deploManaged": "`network_mode: {value}` sur le service `{service}` désigne un réseau que {brand} gère. Rejoignez plutôt le réseau de votre propre Environment - retirez `network_mode` et le service y est déjà.",
+    "nameFromVariable": "Le réseau `{key}` tire son nom d'une variable, donc {brand} ne peut pas savoir de quel réseau il s'agit avant qu'il démarre. Écrivez le nom dans le fichier compose, ou retirez `name:` et laissez {brand} placer le stack."
+  },
+  "panel": {
+    "domainMissing": "Un domaine est nécessaire pour publier le panneau de {brand}",
+    "backupEmpty": "L'adresse de secours du panneau ne peut pas être vide",
+    "invalidHostname": "« {host} » n'est pas un nom d'hôte valide",
+    "noTarget": "{brand} ne sait pas où son proxy doit envoyer le panneau sur ce serveur"
+  },
+  "proxy": {
+    "readOnlyMount": "Le proxy de ce serveur monte {mount} en lecture seule, donc {brand} ne peut pas y ajouter {purpose, select, certificate {un fichier de certificat} other {la route du panneau}}. Rendez ce chemin accessible en écriture, ou pointez --providers.file.directory vers un dossier où {brand} peut ajouter un fichier.",
+    "singleFile": "Le proxy de ce serveur charge un seul fichier de configuration Traefik, donc {brand} ne peut pas ajouter {purpose, select, certificate {un fichier de certificat} other {la route du panneau}} à côté. Pointez-le plutôt vers un dossier (--providers.file.directory).",
+    "traefikUnreadable": "Impossible de lire la configuration Traefik de ce serveur : {error}",
+    "traefikNotCompose": "La configuration Traefik de ce serveur n'est pas un fichier compose",
+    "noTraefikService": "La configuration Traefik de ce serveur ne contient aucun service Traefik",
+    "unreadable": "Impossible de lire la configuration du proxy de ce serveur : {error}",
+    "notCompose": "La configuration du proxy de ce serveur n'est pas un fichier compose",
+    "noServices": "La configuration du proxy de ce serveur ne contient aucun service",
+    "badTunnelToken": "Cloudflare a renvoyé un jeton de tunnel que {brand} ne peut pas utiliser"
+  },
+  "traefikLabels": {
+    "tooMany": "Utilisez au plus 256 labels Traefik par service",
+    "invalid": "Label Traefik invalide : {key}. Pour le routage, utilisez traefik.http, traefik.tcp ou traefik.udp.",
+    "duplicate": "Label Traefik en double : {key}",
+    "tooLarge": "Les labels Traefik doivent tenir dans 64 Kio et ne contenir ni saut de ligne ni octet nul",
+    "interpolated": "Écrivez directement les valeurs des labels Traefik ; utilisez $$ pour un signe dollar littéral. Les variables d'environnement ne peuvent pas changer les autorisations du proxy.",
+    "valueMissing": "Écrivez une valeur pour le label Traefik {key}"
+  },
+  "volumes": {
+    "serviceMissing": "Le volume « {volume} » doit être monté dans le service compose « {service} », que ce fichier compose ne définit pas. Choisissez un service existant dans Paramètres → Stockage."
+  }
+}

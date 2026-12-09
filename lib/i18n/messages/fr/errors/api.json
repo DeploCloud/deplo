@@ -10,5 +10,6 @@
   "routing": {
     "notApplied": "Enregistré, mais l'application à l'App en cours d'exécution a échoué : {error}. Utilisez Recharger sur l'App pour réessayer.",
     "domainNotApplied": "Le domaine a été {done, select, removed {supprimé} other {enregistré}}, mais sa route ne s'est pas appliquée : {error}."
-  }
+  },
+  "notADate": "{what, select, cursor {Le curseur de page} other {{what}}} n'est pas une date. Utilisez ISO 8601, par exemple 2026-11-03T10:00:00Z."
 }

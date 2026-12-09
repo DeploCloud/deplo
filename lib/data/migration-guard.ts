@@ -5,6 +5,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { userError } from "../i18n/user-error";
 import {
   environments as environmentsTable,
   projects as projectsTable,
@@ -31,11 +32,7 @@ export function assertNotMigrating(
   migrationRunId: string | null | undefined,
 ): void {
   if (!migrationRunId || inMigration()) return;
-  throw new Error(
-    `${name} is still being brought over by a migration. Wait for it to finish, ` +
-      `or stop it from Settings → Deplo → Migrations - until then this ${what} is the ` +
-      `migration's to write.`,
-  );
+  throw userError("migrations.stillMigrating", { name, what });
 }
 
 export async function assertContainerNotMigrating(

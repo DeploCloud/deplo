@@ -17,17 +17,14 @@ import { teardownOrQueue } from "./teardown-queue";
 import { redeploy } from "./deployments/stack-actions";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { messageOf } from "../utils";
+import { userError } from "../i18n/user-error";
 
 export function assertDataCopyIntact(
   name: string,
   dataCopyError: string,
 ): void {
   if (!dataCopyError) return;
-  throw new Error(
-    `${name}'s data did not come across: ${dataCopyError}. Starting it now would ` +
-      `run it on empty storage. Bring the data over yourself, or choose ` +
-      `"Deploy anyway" on its page to accept starting without it.`,
-  );
+  throw userError("migrations.dataNotCopied", { name, error: dataCopyError });
 }
 
 export type DataCopyTarget = { kind: "app" | "database"; id: string };
@@ -128,7 +125,7 @@ export async function acceptDataCopyLoss(
         ),
       )
       .returning({ name: appsTable.name });
-    if (!row) throw new Error("App not found");
+    if (!row) throw userError("apps.notFound");
     if (app && heldMove)
       await teardownOrQueue({
         serverId: heldMove,
@@ -171,7 +168,7 @@ export async function acceptDataCopyLoss(
       and(eq(databasesTable.id, target.id), eq(databasesTable.teamId, teamId)),
     )
     .returning({ name: databasesTable.name });
-  if (!row) throw new Error("Database not found");
+  if (!row) throw userError("databases.notFound");
   await recordActivity(
     "database",
     `Accepted that ${row.name} starts without the data a migration could not copy`,

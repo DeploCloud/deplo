@@ -11,6 +11,7 @@ import { nowIso } from "../../ids";
 import type { App } from "../../types/app";
 import { rehostWildcard } from "../domains";
 import { previewSettings } from "./settings";
+import { userError } from "../../i18n/user-error";
 
 type Preview = typeof appPreviewsTable.$inferSelect;
 
@@ -42,7 +43,7 @@ export async function placePreview(
     .from(appPreviewsTable)
     .where(eq(appPreviewsTable.id, previewId))
     .limit(1);
-  if (!p) throw new Error("Preview not found");
+  if (!p) throw userError("deployments.preview.notFound");
   const own = (await previewSettings(p.appId))?.serverId ?? null;
   const serverId = own ?? app.serverId;
   if (serverId === p.serverId) return { serverId, host: p.host };

@@ -35,5 +35,9 @@
   "delete": {
     "self": "Non puoi eliminare il tuo account. Chiedi a un altro amministratore dell'istanza di farlo.",
     "instanceOwner": "L'account del proprietario dell'istanza non può essere eliminato. Trasferisci prima la proprietà."
+  },
+  "sessions": {
+    "current": "È il dispositivo che stai usando adesso. Esci per chiudere questa sessione.",
+    "gone": "Quel dispositivo non ha più un accesso attivo."
   }
 }

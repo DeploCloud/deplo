@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 import { buildComposeStack } from "./render";
 import { buildDoc, labelsOf, networksOf, route } from "./stack-test-helpers";
+import { UserError } from "../../i18n/user-error";
+import { runWithLocale } from "../../i18n/request-locale";
 
 test("a network_mode service is left alone: no networks key, no router", () => {
   const doc = buildDoc(
@@ -128,4 +130,26 @@ test("a routed service that joins no network is reported, not dropped silently",
     onWarn: (m) => warnings.push(m),
   });
   assert.match(warnings[0] ?? "", /will not answer/);
+});
+
+test("a refused network_mode reads in the panel's language and keeps English as its message", () => {
+  const compose =
+    "services:\n  s:\n    image: a\n    network_mode: deplo-victim_default\n";
+  runWithLocale("it", () =>
+    assert.throws(
+      () => networksOf(compose),
+      (e: unknown) => {
+        assert.ok(e instanceof UserError);
+        assert.equal(
+          e.message,
+          "`network_mode: deplo-victim_default` on service `s` names a network Deplo manages. Join your own Environment's network instead - remove `network_mode` and the service is on it already.",
+        );
+        assert.equal(
+          e.localized,
+          "`network_mode: deplo-victim_default` sul servizio `s` indica una rete gestita da Deplo. Entra invece nella rete del tuo Environment - togli `network_mode` e il servizio ci è già.",
+        );
+        return true;
+      },
+    ),
+  );
 });

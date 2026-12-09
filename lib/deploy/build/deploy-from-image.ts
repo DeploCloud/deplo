@@ -1,7 +1,8 @@
 import "server-only";
 
 import { recordSourceCompose } from "../../data/apps/build-outcome";
-import { deploImageClaim, deploImageMessage } from "../deplo-image";
+import { deploImageClaim } from "../deplo-image";
+import { userError } from "../../i18n/user-error";
 import { tryAgent } from "./build-attempt";
 import {
   renderStack,
@@ -41,7 +42,13 @@ export async function deployDockerImage(
   image: string,
 ): Promise<DeployLegResult> {
   const claim = deploImageClaim(image);
-  if (claim) throw new Error(deploImageMessage(image, claim));
+  if (claim)
+    throw userError(
+      claim === "deplo"
+        ? "apps.image.deploNamespace"
+        : "apps.image.deploVariable",
+      { image },
+    );
   const { composeYaml, env, network, overlap } = await renderStack(ctx, image);
   const { outcome } = await tryAgent({
     depId: ctx.depId,

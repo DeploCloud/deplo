@@ -9,6 +9,7 @@ import {
   apps as appsTable,
 } from "../../db/schema/control-plane/apps";
 import { composeHasInlineEnvValues } from "../compose-lint/document";
+import { userError, type UserError } from "../../i18n/user-error";
 
 export type PreviewRefusal =
   | { kind: "previews-off" }
@@ -18,6 +19,22 @@ export type PreviewRefusal =
   | { kind: "fork-inline-env" }
   | { kind: "awaiting-approval" }
   | { kind: "evicted"; max: number };
+
+const REFUSAL_KEY = {
+  "previews-off": "previewsOff",
+  "not-github": "notGithub",
+  "fork-denied": "forkDenied",
+  "fork-host-reach": "forkHostReach",
+  "fork-inline-env": "forkInlineEnv",
+  "awaiting-approval": "awaitingApproval",
+  evicted: "evicted",
+} as const satisfies Record<PreviewRefusal["kind"], string>;
+
+export function refusalError(r: PreviewRefusal): UserError {
+  return userError(`deployments.preview.refusal.${REFUSAL_KEY[r.kind]}`, {
+    max: r.kind === "evicted" ? r.max : 0,
+  });
+}
 
 export function refusalMessage(r: PreviewRefusal): string {
   switch (r.kind) {

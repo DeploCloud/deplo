@@ -48,5 +48,9 @@
     "noOtherAddress": "Primeiro dê ao painel outro endereço para onde ir",
     "sameAddress": "{hostname} só chega ao painel pelo túnel. Escolha outro endereço.",
     "connectTimeout": "O túnel não se conectou ao Cloudflare em um minuto. Verifique se este servidor consegue acessar a internet"
+  },
+  "autoUpdates": {
+    "hour": "Escolha uma hora entre 00:00 e 23:00.",
+    "nothingToPostpone": "Não há nenhuma atualização para adiar."
   }
 }

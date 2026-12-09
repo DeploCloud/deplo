@@ -14,7 +14,11 @@ import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { hostPortClaimed } from "../host-ports";
-import { assertNoNameClash, withNetworkLock } from "../name-clash";
+import {
+  CLASH_SUBJECT,
+  assertNoNameClash,
+  withNetworkLock,
+} from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
 import { wildcardEmbeddedIp, rehostWildcard } from "../../deploy/domains";
@@ -209,7 +213,7 @@ async function applyAppSource(
             ? composeNamesOnNetwork(compose)
             : [stackName(current.slug)],
           exceptId: id,
-          subject: "this app",
+          subject: CLASH_SUBJECT.app,
         });
       }
       await getDb().transaction(async (tx) => {

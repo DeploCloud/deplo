@@ -10,6 +10,7 @@ import { recordActivity } from "../activity";
 import { destroyForApp } from "../../attach/session";
 import { getServerById } from "../servers/roster";
 import { requireActiveTeamId } from "../../membership";
+import { userError } from "../../i18n/user-error";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { loadTeamApp } from "../app-graph-load";
 import { isDockerLevelStderr } from "../../infra/docker";
@@ -208,7 +209,7 @@ export async function getShellLabel(
 ): Promise<string> {
   const teamId = await requireActiveTeamId();
   const p = await loadTeamApp(appId, teamId);
-  if (!p) throw new Error("App not found");
+  if (!p) throw userError("apps.notFound");
   await requireAppCapability(appId, "view");
   let pick: InstanceTarget | undefined;
   try {
@@ -430,7 +431,7 @@ export async function setConsoleEnabled(
     .set({ consoleEnabled: enabled, updatedAt: nowIso() })
     .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
     .returning({ name: appsTable.name });
-  if (rows.length === 0) throw new Error("App not found");
+  if (rows.length === 0) throw userError("apps.notFound");
   if (!enabled) destroyForApp(appId);
   const user = await getCurrentUser();
   await recordActivity(

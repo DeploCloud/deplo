@@ -78,5 +78,6 @@
     "scheme": "{label} muss eine {scheme}-URL sein",
     "internal": "{label} darf nicht auf eine private oder interne Adresse zeigen",
     "invalidHost": "{label} muss ein gültiger Hostname sein"
-  }
+  },
+  "letsencryptLimit": "Dieses Team hat sein Limit von {max} Let's-Encrypt-Domains erreicht. Entferne eine Domain mit Zertifikat oder füge die Domain ohne Zertifikat hinzu, bevor du eine weitere hinzufügst."
 }

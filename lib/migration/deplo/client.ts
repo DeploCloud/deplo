@@ -11,6 +11,11 @@ import {
   type PanelIdentity,
 } from "../transport";
 import { DEPLO_EXPORT_VERSION, type DeploExport } from "./export-shape";
+import {
+  translateError,
+  userError,
+  type UserError,
+} from "../../i18n/user-error";
 
 export const DEPLO_PANEL: PanelIdentity = { name: "Deplo", portHint: ":3000" };
 
@@ -32,9 +37,6 @@ export function tooOldFor(
   })();
 }
 
-export const TOKEN_RECIPE =
-  "Mint one in that Deplo under Settings, API tokens, limited to the team you are moving, with Reveal secret values, Start & stop apps and Start & stop databases.";
-
 function headers(c: SourceCredential): Record<string, string> {
   return {
     Accept: "application/json",
@@ -44,7 +46,7 @@ function headers(c: SourceCredential): Record<string, string> {
   };
 }
 
-async function refusal(res: Response): Promise<string> {
+async function refusal(res: Response): Promise<UserError> {
   const text = await res.text().catch(() => "");
   let said = panelSaid(text);
   try {
@@ -57,8 +59,18 @@ async function refusal(res: Response): Promise<string> {
       said = body.errors[0].message;
   } catch {}
   if (res.status === 401)
-    return `That Deplo refused the token${said ? ` (${said})` : ""}. It may have expired or been revoked. ${TOKEN_RECIPE}`;
-  return `That Deplo answered ${res.status}${said ? `: ${said}` : ""}`;
+    return userError(
+      said
+        ? "migrations.deplo.tokenRefusedSaid"
+        : "migrations.deplo.tokenRefused",
+      {
+        said,
+        recipe: (l) => translateError(l, "migrations.deplo.tokenRecipe"),
+      },
+    );
+  return said
+    ? userError("migrations.deplo.answeredSaid", { status: res.status, said })
+    : userError("migrations.deplo.answered", { status: res.status });
 }
 
 export async function graphql<T>(
@@ -79,14 +91,14 @@ export async function graphql<T>(
     DEPLO_PANEL,
   );
   refuseRedirect(res, DEPLO_PANEL);
-  if (!res.ok) throw new Error(await refusal(res));
+  if (!res.ok) throw await refusal(res);
   const body = (await res.json().catch(() => null)) as {
     data?: T;
     errors?: { message?: string }[];
   } | null;
   const said = body?.errors?.[0]?.message;
-  if (said) throw new Error(`That Deplo said: ${said}`);
-  if (!body?.data) throw new Error("That Deplo answered with nothing to read.");
+  if (said) throw userError("migrations.deplo.said", { said });
+  if (!body?.data) throw userError("migrations.deplo.nothingToRead");
   return body.data;
 }
 
@@ -115,19 +127,17 @@ async function fetchExport(c: SourceCredential): Promise<DeploExport> {
     "query { migrationExport }",
   ).catch((e: Error) => {
     if (/Cannot query field "migrationExport"/.test(e.message))
-      throw new Error(
-        "That Deplo is too old to hand itself over. Update it, then connect again.",
-      );
+      throw userError("migrations.deplo.tooOldToHandOver");
     throw e;
   });
   const x = d.migrationExport;
   if (!x || typeof x !== "object")
-    throw new Error("That Deplo answered with nothing to read.");
+    throw userError("migrations.deplo.nothingToRead");
   if (x.version !== DEPLO_EXPORT_VERSION)
-    throw new Error(
+    throw userError(
       x.version > DEPLO_EXPORT_VERSION
-        ? "That Deplo is newer than this one. Update this Deplo, then connect again."
-        : "That Deplo is older than this one. Update it, then connect again.",
+        ? "migrations.deplo.newer"
+        : "migrations.deplo.older",
     );
   return x;
 }
@@ -232,7 +242,7 @@ export async function checkData(
     body,
     AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   );
-  if (!res.ok) throw new Error(await refusal(res));
+  if (!res.ok) throw await refusal(res);
   return (await res.json()) as { reachable: boolean; present: string[] | null };
 }
 
@@ -248,7 +258,9 @@ export function streamData(
       if (res.status === 204) return;
       if (!res.ok) {
         const notFound = res.status === 404;
-        const err = new Error(await refusal(res)) as Error & { code?: number };
+        const err = new Error((await refusal(res)).message) as Error & {
+          code?: number;
+        };
         if (notFound) err.code = 5;
         throw err;
       }

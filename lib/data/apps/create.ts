@@ -17,6 +17,7 @@ import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { isReservedSharedName } from "../../deploy/compose-lint/networks";
 import {
+  CLASH_SUBJECT,
   assertNoNameClash,
   namesOnNetwork,
   namesTakenOnNetwork,
@@ -464,7 +465,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
           },
           claims: composeNamesOnNetwork(input.compose),
           exceptId: "",
-          subject: "this app",
+          subject: CLASH_SUBJECT.app,
         });
       for (let attempt = 0; ; attempt++) {
         try {

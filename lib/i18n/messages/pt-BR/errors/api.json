@@ -10,5 +10,6 @@
   "routing": {
     "notApplied": "Salvo, mas não foi possível aplicar na App em execução: {error}. Use Recarregar na App para tentar de novo.",
     "domainNotApplied": "O domínio foi {done, select, removed {removido} other {salvo}}, mas a rota dele não foi aplicada: {error}."
-  }
+  },
+  "notADate": "{what, select, cursor {O cursor da página} other {{what}}} não é uma data. Use ISO 8601, por exemplo 2026-11-03T10:00:00Z."
 }

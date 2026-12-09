@@ -92,5 +92,6 @@
     "certExpired": "O certificado do agente expirou (ou ainda não é válido). O host está no ar - execute de novo o comando de instalação neste servidor para provisionar o certificado outra vez.",
     "timedOut": "Este servidor não respondeu a tempo - ele pode estar sobrecarregado ou inacessível.",
     "offline": "Este servidor está offline. Verifique se a máquina está ligada e conectada à internet."
-  }
+  },
+  "readinessMigrationSource": "{server} é uma origem de migração - nenhum deploy é feito nele, então não há prontidão para verificar."
 }

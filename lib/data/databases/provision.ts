@@ -14,7 +14,11 @@ import { dispatchAlert } from "../../notify/dispatch";
 import { encryptSecret, randomToken } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { buildConnectionString } from "../../deploy/database-compose";
-import { assertNoNameClash, withNetworkLock } from "../name-clash";
+import {
+  CLASH_SUBJECT,
+  assertNoNameClash,
+  withNetworkLock,
+} from "../name-clash";
 import { databaseHostClash, hostNameClaims } from "../host-name-claims";
 import { environmentInTeam } from "../environments";
 import {
@@ -191,7 +195,7 @@ export async function createDatabase(
       to: { teamId, environmentId, serverId: server.id },
       claims: [service],
       exceptId: "",
-      subject: "the database",
+      subject: CLASH_SUBJECT.database,
     });
     await getDb().transaction(async (tx) => {
       // Re-asserted inside the tx (SHARE-locks the server row) against a concurrent access restrict.

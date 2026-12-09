@@ -31,6 +31,7 @@ import {
 import { requireInstanceAdmin } from "../membership";
 import { dispatchServerAlert } from "../notify/dispatch";
 import { nowIso } from "../ids";
+import { userError } from "../i18n/user-error";
 import { instanceFrozen } from "./deplo-move/freeze";
 import { recordAgentHello } from "./servers/agent-capabilities";
 import { markServerSeen, observedTraefik } from "./servers/agent-handshake";
@@ -256,7 +257,7 @@ export async function checkServerHealth(
 ): Promise<Server> {
   await requireInstanceAdmin();
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   if (!isProbeable(server)) return server;
   return probeCoalesced(server, opts.force ?? false);
 }

@@ -61,6 +61,7 @@ import { restoreDumpInto } from "./live-copy";
 import { recordSourceStopped } from "./source-cutover";
 import { sourceDataHost } from "./source-data-host";
 import { sourceServices, type SourceService } from "./source-services";
+import { userError } from "../../i18n/user-error";
 
 export interface MoveInput extends ConnectInput {
   runId: string;
@@ -191,7 +192,7 @@ async function runMoveMigrationServiceData(
   const panel = sourceClient(c).displayName;
   const saidHere = (text: string) => withPanel(text, panel);
   if (!(await ownRun(input.runId, teamId)))
-    throw new Error("That import run does not belong to this team.");
+    throw userError("migrations.runNotInTeam");
 
   const svc = (await sourceServices(c)).find(
     (s) => s.kind === input.sourceKind && s.id === input.sourceId,
@@ -200,25 +201,24 @@ async function runMoveMigrationServiceData(
     const stumbled = await sourceClient(c)
       .getService(input.sourceKind, input.sourceId)
       .catch(() => null);
-    throw new Error(
-      stumbled
-        ? `${panel} did not answer for ${stumbled.appName?.trim() || input.sourceId} this time. Nothing was copied and nothing here was changed - run the copy again.`
-        : `That service is no longer on the ${panel} instance.`,
-    );
+    throw stumbled
+      ? userError("migrations.panelSilent", {
+          panel,
+          service: stumbled.appName?.trim() || input.sourceId,
+        })
+      : userError("migrations.serviceGone", { panel });
   }
 
   const target = (await runTargets(input.runId)).get(svc.id);
   const landed = target ? await landedFor(teamId, target) : null;
   const path = `${svc.projectName} / ${svc.environmentName} / ${svc.name}`;
   if (!landed)
-    throw new Error(
-      `This import did not create anything for ${svc.name}, so there is nothing here to copy its data into. Import its configuration first.`,
-    );
+    throw userError("migrations.nothingLanded", { service: svc.name });
 
   if (landed.targetKind === "app") {
     await requireAppCapability(landed.targetId, "restore_backups");
   } else {
-    if (!(await reachesWholeTeam())) throw new Error("Not found");
+    if (!(await reachesWholeTeam())) throw userError("notFound");
     await requireCapability("restore_backups");
   }
 

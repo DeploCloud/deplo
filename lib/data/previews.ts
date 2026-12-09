@@ -16,7 +16,7 @@ import {
   stopPreviewsForServerChange,
 } from "../deploy/preview-lifecycle/close";
 import { deployPreviewRow } from "../deploy/preview-lifecycle/deploy";
-import type { PreviewRefusal } from "../deploy/preview-lifecycle/fork-guard";
+import { refusalError } from "../deploy/preview-lifecycle/fork-guard";
 import { openOrSyncPreview } from "../deploy/preview-lifecycle/open-sync";
 import {
   forkPolicyOf,
@@ -39,7 +39,7 @@ import { requireFolderCapabilityForApp } from "./folder-access";
 import { assertPreviewBaseNotAnotherTeams } from "./domains/hostname-claim";
 import { canHostWorkloads, listServersForTeam } from "./servers/roster";
 import { requireAppCapability } from "./node-access";
-import { userError, type UserError } from "../i18n/user-error";
+import { userError } from "../i18n/user-error";
 
 /** `offline`: its server stopped or was emptied; the next push or a redeploy places it again. */
 export type PreviewState =
@@ -124,22 +124,6 @@ function toDTO(r: typeof appPreviewsTable.$inferSelect): AppPreviewDTO {
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
   };
-}
-
-const REFUSAL_KEY = {
-  "previews-off": "previewsOff",
-  "not-github": "notGithub",
-  "fork-denied": "forkDenied",
-  "fork-host-reach": "forkHostReach",
-  "fork-inline-env": "forkInlineEnv",
-  "awaiting-approval": "awaitingApproval",
-  evicted: "evicted",
-} as const satisfies Record<PreviewRefusal["kind"], string>;
-
-export function refusalError(r: PreviewRefusal): UserError {
-  return userError(`deployments.preview.refusal.${REFUSAL_KEY[r.kind]}`, {
-    max: r.kind === "evicted" ? r.max : 0,
-  });
 }
 
 async function ownedApp(appId: string) {

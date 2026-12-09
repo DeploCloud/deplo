@@ -47,6 +47,9 @@
       "forkDenied": "Cette pull request vient d'un fork, et cette App ne compile pas les pull requests venant de forks.",
       "awaitingApproval": "Cette pull request vient d'un fork et doit être approuvée par un responsable avant d'être compilée.",
       "evicted": "Cet aperçu a été arrêté pour rester dans la limite de {max} de l'App. Refaites son deploy pour le ramener."
-    }
-  }
+    },
+    "needsDomain": "{brand} ne connaît pas l'adresse de {server}, ses aperçus ont donc besoin d'un domaine des aperçus. Définissez-en un dans les réglages des aperçus de l'App.",
+    "thisServer": "ce serveur"
+  },
+  "hostReachRevoked": "Le compose de {app} accède au serveur, et la personne qui l'a enregistré n'a plus l'autorisation de laisser une App accéder au serveur. Un administrateur la rétablit avec « Lier des dossiers du serveur » dans Paramètres -> Utilisateurs, ou une personne qui l'a enregistre à nouveau le compose."
 }

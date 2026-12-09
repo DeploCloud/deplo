@@ -28,10 +28,10 @@ import type { OverlapStacks } from "../overlap";
 import {
   REPLICAS_AGENT_MESSAGE,
   REPLICAS_CAPABILITY,
-  REPLICAS_DATA_MESSAGE,
   scaleConflicts,
 } from "../replicas";
 import yaml from "../../yaml";
+import { userError } from "../../i18n/user-error";
 import { detectDefaultApp } from "../compose-lint/routing";
 import {
   recordSourceCompose,
@@ -118,7 +118,7 @@ async function prepareComposeStack(
   const { project, name, deployKey, trackingId, domainRoutes } = opts;
   // The YAML's own rule, held against the extra flags too: `--scale` is replicas by another door.
   if (scaleConflicts(project.compose, project.composeUpArgs).length > 0)
-    throw new Error(REPLICAS_DATA_MESSAGE);
+    throw userError("apps.replicas.keepsData");
 
   const filesDir = opts.sourceDir ?? composeFilesDir(deployKey);
   const basicAuthUsers = await basicAuthUsersValue(project.id);

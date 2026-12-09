@@ -12,6 +12,7 @@ import { hash6 } from "./routing";
 import type { CertProvider, DomainEntrypoint } from "../types/domain";
 import { publicBaseUrl } from "../public-url";
 import { canonicalHost, canonicalIpv6 } from "../host-address";
+import { userError } from "../i18n/user-error";
 
 const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 
@@ -252,10 +253,9 @@ export function assertLetsencryptQuota(
 ): void {
   if ((provider ?? "none") !== "letsencrypt") return;
   if (currentCount >= LETSENCRYPT_DOMAINS_PER_TEAM_CAP) {
-    throw new Error(
-      `This team has reached its limit of ${LETSENCRYPT_DOMAINS_PER_TEAM_CAP} Let's Encrypt domains. ` +
-        "Remove a certificate-backed domain, or add the domain with no certificate, before adding another.",
-    );
+    throw userError("domains.letsencryptLimit", {
+      max: LETSENCRYPT_DOMAINS_PER_TEAM_CAP,
+    });
   }
 }
 

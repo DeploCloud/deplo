@@ -1,3 +1,5 @@
+import { userError } from "../i18n/user-error";
+
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 export interface PanelIdentity {
@@ -192,7 +194,7 @@ export function normalizeSourceBaseUrl(raw: string): string {
     : `https://${trimmed}`;
   const u = new URL(withScheme);
   if (u.username || u.password)
-    throw new Error("Put the key in the API key field, not in the address.");
+    throw userError("migrations.source.keyInAddress");
   const path = u.pathname
     .replace(/\/+$/, "")
     .replace(/\/api\/v1$/i, "")
@@ -203,9 +205,14 @@ export function normalizeSourceBaseUrl(raw: string): string {
 export function refuseRedirect(res: Response, panel: PanelIdentity): void {
   if (res.status < 300 || res.status >= 400) return;
   const to = res.headers.get("location") ?? "";
-  throw new Error(
-    `${panel.name} answered with a redirect (${res.status})` +
-      (to ? ` to ${to.slice(0, 200)}` : "") +
-      ". Deplo does not follow redirects here. Point this at the address that answers directly.",
-  );
+  throw to
+    ? userError("migrations.source.redirectTo", {
+        panel: panel.name,
+        status: res.status,
+        to: to.slice(0, 200),
+      })
+    : userError("migrations.source.redirect", {
+        panel: panel.name,
+        status: res.status,
+      });
 }

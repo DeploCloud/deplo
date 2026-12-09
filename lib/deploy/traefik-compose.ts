@@ -8,6 +8,7 @@ import {
 } from "yaml";
 
 import { composeTruthy } from "./compose-lint/document";
+import { userError } from "../i18n/user-error";
 
 // The proxy's compose file as a document: finding its Traefik service, editing its flags, and mounting Deplo's files.
 
@@ -27,12 +28,14 @@ export const FILE_DIRECTORY_FLAG = "--providers.file.directory=";
 
 export const FILE_WATCH_FLAG = "--providers.file.watch=true";
 
+export type ConfigPurpose = "certificate" | "panelRoute";
+
 export function mountDeploConfig(
   doc: Stack,
   service: YAMLMap,
   name: string,
   file: string,
-  purpose: string,
+  purpose: ConfigPurpose,
   content: string,
 ): void {
   const command = listOf(service.get("command", true));
@@ -48,9 +51,7 @@ export function mountDeploConfig(
 
   const readOnly = readOnlyMountOver(service, dir);
   if (readOnly)
-    throw new Error(
-      `This server's proxy mounts ${readOnly} read-only, so Deplo cannot add ${purpose} to it. Make that mount writable, or point --providers.file.directory at a directory Deplo can add a file to.`,
-    );
+    throw userError("deploy.proxy.readOnlyMount", { mount: readOnly, purpose });
 
   addTo(doc, service, "configs", {
     source: name,
@@ -90,12 +91,10 @@ export function dropFileProvider(
 
 export function fileProviderDir(
   command: string[],
-  purpose: string,
+  purpose: ConfigPurpose,
 ): string | null {
   if (command.some((c) => c.startsWith("--providers.file.filename=")))
-    throw new Error(
-      `This server's proxy loads a single Traefik configuration file, so Deplo cannot add ${purpose} alongside it. Point it at a directory (--providers.file.directory) instead.`,
-    );
+    throw userError("deploy.proxy.singleFile", { purpose });
   const found = command.find((c) => c.startsWith(FILE_DIRECTORY_FLAG));
   return found ? found.slice(FILE_DIRECTORY_FLAG.length) : null;
 }
@@ -152,13 +151,10 @@ export type Stack = Document.Parsed;
 export function parseCompose(text: string): Stack {
   const doc = parseDocument(text);
   if (doc.errors.length > 0)
-    throw new Error(
-      `Could not read this server's Traefik configuration: ${doc.errors[0].message}`,
-    );
-  if (!isMap(doc.contents))
-    throw new Error(
-      "This server's Traefik configuration is not a compose file",
-    );
+    throw userError("deploy.proxy.traefikUnreadable", {
+      error: doc.errors[0].message,
+    });
+  if (!isMap(doc.contents)) throw userError("deploy.proxy.traefikNotCompose");
   return doc;
 }
 
@@ -187,10 +183,7 @@ export function traefikServiceNode(doc: Stack): YAMLMap | null {
 
 export function traefikService(doc: Stack): YAMLMap {
   const service = traefikServiceNode(doc);
-  if (!service)
-    throw new Error(
-      "This server's Traefik configuration has no Traefik service in it",
-    );
+  if (!service) throw userError("deploy.proxy.noTraefikService");
   return service;
 }
 

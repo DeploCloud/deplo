@@ -19,6 +19,7 @@ import errorsAuth from "./errors/auth.json";
 import errorsBackups from "./errors/backups.json";
 import errorsCrons from "./errors/crons.json";
 import errorsDatabases from "./errors/databases.json";
+import errorsDeploy from "./errors/deploy.json";
 import errorsDeployments from "./errors/deployments.json";
 import errorsDomains from "./errors/domains.json";
 import errorsEnv from "./errors/env.json";
@@ -26,6 +27,8 @@ import errorsFolders from "./errors/folders.json";
 import errorsInstance from "./errors/instance.json";
 import errorsIntegrations from "./errors/integrations.json";
 import errorsMembers from "./errors/members.json";
+import errorsMigrations from "./errors/migrations.json";
+import errorsMove from "./errors/move.json";
 import errorsProjects from "./errors/projects.json";
 import errorsRegistries from "./errors/registries.json";
 import errorsServers from "./errors/servers.json";
@@ -76,6 +79,7 @@ const messages = {
     backups: errorsBackups,
     crons: errorsCrons,
     databases: errorsDatabases,
+    deploy: errorsDeploy,
     deployments: errorsDeployments,
     domains: errorsDomains,
     env: errorsEnv,
@@ -83,6 +87,8 @@ const messages = {
     instance: errorsInstance,
     integrations: errorsIntegrations,
     members: errorsMembers,
+    migrations: errorsMigrations,
+    move: errorsMove,
     projects: errorsProjects,
     registries: errorsRegistries,
     servers: errorsServers,

@@ -1,0 +1,48 @@
+{
+  "compose": {
+    "tooLarge": "The compose file is too large (256 KiB max).",
+    "tooManyEntries": "The compose file expands to too many entries - unroll its YAML anchors.",
+    "invalid": "Invalid docker-compose file: {error}",
+    "noServices": "Compose file has no services to deploy",
+    "cannotJoinProxy": "Service {service} cannot join the proxy network"
+  },
+  "nameClash": {
+    "message": "`{claim}` is already answered by {owner} on that network, and Docker would split the connections between the two. Rename it on {subject} (the service, or its `hostname:`) - `{free}` is free - or pick another environment.",
+    "thisApp": "this app",
+    "theDatabase": "the database"
+  },
+  "network": {
+    "containerMode": "`network_mode: {value}` on service `{service}` joins another container's network namespace, which reaches every network that container is on. Use your own Environment's network instead.",
+    "modeFromVariable": "`network_mode` on service `{service}` is filled in from a variable. {brand} cannot tell which network that names, so it is refused - write the value in the compose file.",
+    "deploManaged": "`network_mode: {value}` on service `{service}` names a network {brand} manages. Join your own Environment's network instead - remove `network_mode` and the service is on it already.",
+    "nameFromVariable": "The network `{key}` takes its name from a variable, so {brand} cannot tell which network it is before it runs. Write the name in the compose file, or drop `name:` and let {brand} place the stack."
+  },
+  "panel": {
+    "domainMissing": "A domain is required to publish the {brand} panel",
+    "backupEmpty": "The panel's backup address cannot be empty",
+    "invalidHostname": "\"{host}\" is not a valid hostname",
+    "noTarget": "{brand} does not know where its proxy should send the panel on this server"
+  },
+  "proxy": {
+    "readOnlyMount": "This server's proxy mounts {mount} read-only, so {brand} cannot add {purpose, select, certificate {a certificate file} other {the panel's own route}} to it. Make that mount writable, or point --providers.file.directory at a directory {brand} can add a file to.",
+    "singleFile": "This server's proxy loads a single Traefik configuration file, so {brand} cannot add {purpose, select, certificate {a certificate file} other {the panel's own route}} alongside it. Point it at a directory (--providers.file.directory) instead.",
+    "traefikUnreadable": "Could not read this server's Traefik configuration: {error}",
+    "traefikNotCompose": "This server's Traefik configuration is not a compose file",
+    "noTraefikService": "This server's Traefik configuration has no Traefik service in it",
+    "unreadable": "Could not read this server's proxy configuration: {error}",
+    "notCompose": "This server's proxy configuration is not a compose file",
+    "noServices": "This server's proxy configuration has no services in it",
+    "badTunnelToken": "Cloudflare returned a tunnel token {brand} cannot use"
+  },
+  "traefikLabels": {
+    "tooMany": "Use at most 256 Traefik labels per service",
+    "invalid": "Invalid Traefik label: {key}. Use traefik.http, traefik.tcp or traefik.udp for routing.",
+    "duplicate": "Duplicate Traefik label: {key}",
+    "tooLarge": "Traefik labels must fit in 64 KiB and contain no line breaks or null bytes",
+    "interpolated": "Write Traefik label values directly; use $$ for a literal dollar sign. Environment variables cannot change proxy permissions.",
+    "valueMissing": "Write a value for Traefik label {key}"
+  },
+  "volumes": {
+    "serviceMissing": "Volume \"{volume}\" is set to mount into compose service \"{service}\", which this compose file does not define. Pick an existing service in Settings → Storage."
+  }
+}

@@ -17,6 +17,7 @@ import {
 
 import { requireAppCapability } from "../node-access";
 import { appendRunItem } from "../migration-import/run-report";
+import { userError } from "../../i18n/user-error";
 
 export interface RecopySource {
   runId: string;
@@ -33,7 +34,7 @@ export async function recopySourceFor(
 ): Promise<RecopySource | null> {
   if (kind === "app") await requireAppCapability(id, "restore_backups");
   else {
-    if (!(await reachesWholeTeam())) throw new Error("Not found");
+    if (!(await reachesWholeTeam())) throw userError("notFound");
     await requireCapability("restore_backups");
   }
   const teamId = await requireActiveTeamId();

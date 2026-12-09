@@ -40,7 +40,11 @@ import { nowIso } from "../ids";
 import { recordActivity } from "./activity";
 import { databaseUsesInTeam } from "./database-usage";
 import { reapplyNetworkAfterMove } from "../deploy/build/reroute";
-import { assertNoNameClash, withNetworkLock } from "./name-clash";
+import {
+  CLASH_SUBJECT,
+  assertNoNameClash,
+  withNetworkLock,
+} from "./name-clash";
 import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { stackName } from "../deploy/deploy-key";
 import { requireAppCapability } from "./node-access";
@@ -357,7 +361,7 @@ export async function transferAppToTeam(
           ? composeNamesOnNetwork(claimSource.compose)
           : [stackName(claimSource?.slug ?? "")],
         exceptId: appId,
-        subject: "this app",
+        subject: CLASH_SUBJECT.app,
       });
       await withKeyedLock(`app-lifecycle:${appId}`, async () => {
         await db.transaction(async (tx) => {

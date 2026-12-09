@@ -1,0 +1,66 @@
+{
+  "notFound": "Migration introuvable",
+  "alreadyRunning": "{actor} a déjà une migration en cours dans cette équipe. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → {brand} → Migrations.",
+  "alreadyReverted": "Cette importation a déjà été retirée.",
+  "privateAddress": "Seul un administrateur de l'instance peut diriger {brand} vers une adresse privée",
+  "apiKeyMissing": "Collez la clé d'API du panneau",
+  "runNotInTeam": "Cette exécution d'importation n'appartient pas à cette équipe.",
+  "projectGone": "Ce projet n'est plus sur l'instance source.",
+  "serverNotInTeam": "Ce serveur n'est pas disponible pour cette équipe.",
+  "panelSilent": "{panel} n'a pas répondu pour {service} cette fois. Rien n'a été copié et rien n'a changé ici - relancez la copie.",
+  "serviceGone": "Ce service n'est plus sur l'instance {panel}.",
+  "nothingLanded": "Cette importation n'a rien créé pour {service}, il n'y a donc rien ici où copier ses données. Importez d'abord sa configuration.",
+  "stillMigrating": "{name} est encore en cours d'import par une migration. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → {brand} → Migrations - d'ici là, {what, select, app {cette App} database {cette base de données} project {ce Project} environment {cet Environment} other {ce {what}}} appartient à la migration.",
+  "dataNotCopied": "Les données de {name} ne sont pas arrivées : {error}. Le démarrer maintenant le ferait tourner sur un stockage vide. Rapatriez les données vous-même, ou choisissez « Faire le deploy quand même » sur sa page pour accepter de le démarrer sans elles.",
+  "start": {
+    "nothingSelected": "Rien n'est sélectionné, il n'y a donc rien à migrer.",
+    "liveCopyDeploOnly": "Une copie qui laisse tourner la source n'est proposée que lors d'un transfert depuis un autre {brand}.",
+    "queuedNothingSelected": "Une équipe en file d'attente n'a rien de sélectionné à migrer.",
+    "cannotCreateProjects": "Vous ne pouvez pas créer de projets dans l'une des équipes choisies.",
+    "queuedTeamName": "Une équipe en file d'attente a besoin d'un nom sous lequel arriver."
+  },
+  "source": {
+    "cannotMove": "Vous ne pouvez pas déplacer une source de migration hors de cette équipe.",
+    "teamBusy": "Une migration est en cours dans l'équipe que vous quittez, les machines qu'elle lit y restent donc.",
+    "keyInAddress": "Mettez la clé dans le champ de la clé d'API, pas dans l'adresse.",
+    "redirect": "{panel} a répondu par une redirection ({status}). {brand} ne suit pas les redirections ici. Indiquez l'adresse qui répond directement.",
+    "redirectTo": "{panel} a répondu par une redirection ({status}) vers {to}. {brand} ne suit pas les redirections ici. Indiquez l'adresse qui répond directement."
+  },
+  "machine": {
+    "notReady": "Rien n'a démarré : {machines}. {brand} lit les données d'un service sur la machine où il tourne, chaque machine doit donc d'abord répondre. Vérifiez que chacune est allumée et connectée à internet, puis ouvrez l'étape Connexion de l'assistant : elle les liste et revérifie chacune.",
+    "noAgent": "{name} n'a pas d'agent",
+    "silent": "{name} ne répond pas",
+    "panelHost": "la machine du panneau lui-même",
+    "panelCantReach": "Rien n'a démarré : {panel} n'a pas pu joindre le serveur sur lequel {count, plural, one {tourne} other {tournent}} {services}. Vérifiez que ces serveurs sont en ligne là-bas, puis recommencez.",
+    "gone": "{panel} ne liste plus la machine où tourne ce service, {brand} ne peut donc pas savoir quelle machine détient ses données.",
+    "noAgentHost": "{brand} n'a pas d'agent sur la machine qui détient les données de ce service, ses données ne peuvent donc pas être copiées. Ajoutez d'abord cette machine comme serveur - l'étape Connexion la liste et installe l'agent pour vous."
+  },
+  "deplo": {
+    "serviceGone": "Ce service n'est plus sur le {brand} que vous quittez.",
+    "cannotStop": "Ce jeton ne peut pas arrêter ce qu'il déplacerait (il lui manque {missing, select, apps {Démarrer et arrêter des Apps} databases {Démarrer et arrêter des bases de données} other {Démarrer et arrêter des Apps et Démarrer et arrêter des bases de données}}), et la copie arrête chaque service avant de lire ses données. {recipe}",
+    "tokenRecipe": "Créez-en un dans ce {brand} dans Paramètres, Jetons d'API, limité à l'équipe que vous déplacez, avec Afficher les valeurs secrètes, Démarrer et arrêter des Apps et Démarrer et arrêter des bases de données.",
+    "tokenRefused": "Ce {brand} a refusé le jeton. Il a peut-être expiré ou été révoqué. {recipe}",
+    "tokenRefusedSaid": "Ce {brand} a refusé le jeton ({said}). Il a peut-être expiré ou été révoqué. {recipe}",
+    "answered": "Ce {brand} a répondu {status}",
+    "answeredSaid": "Ce {brand} a répondu {status} : {said}",
+    "said": "Ce {brand} a dit : {said}",
+    "nothingToRead": "Ce {brand} a répondu sans rien à lire.",
+    "tooOldToHandOver": "Ce {brand} est trop ancien pour se transférer. Mettez-le à jour, puis reconnectez-vous.",
+    "newer": "Ce {brand} est plus récent que celui-ci. Mettez ce {brand} à jour, puis reconnectez-vous.",
+    "older": "Ce {brand} est plus ancien que celui-ci. Mettez-le à jour, puis reconnectez-vous."
+  },
+  "coolify": {
+    "tokenRecipe": "Créez un nouveau jeton avec root coché, par un admin ou un owner, et reconnectez-vous.",
+    "cannotReadValues": "Ce jeton ne peut pas lire les valeurs, chaque variable et chaque mot de passe de base de données arriveraient donc vides. {recipe}",
+    "cannotStop": "Ce jeton ne peut pas arrêter un service, et l'étape des données arrête chacun avant de copier ses données. {recipe}",
+    "cannotReadCompose": "Ce jeton ne peut pas lire les fichiers compose, chaque service en un clic arriverait donc sans rien pour faire un deploy. {recipe}"
+  },
+  "detect": {
+    "deploRefused": "Ce {brand} a refusé le jeton : il a peut-être expiré, été révoqué, ou il vient d'un autre {brand}. {recipe}",
+    "isDeplo": "C'est un {brand}. Collez l'un de ses jetons d'API - ils commencent par deplo_. {recipe}",
+    "deploToken": "C'est un panneau {name}, et le jeton est celui d'un {brand}. Collez la clé d'API propre à {name}.",
+    "refused": "C'est un panneau {name}, et il a refusé le jeton. {said}",
+    "unread": "{brand} n'a pas pu lire {url} comme {source, select, deplo {un {brand}} other {un panneau Dokploy ou Coolify}}.\n{log}",
+    "check": "Vérification {name} : {said}"
+  }
+}

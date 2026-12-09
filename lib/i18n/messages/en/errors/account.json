@@ -35,5 +35,9 @@
   "delete": {
     "self": "You can't delete your own account. Ask another instance admin to do it.",
     "instanceOwner": "The instance owner's account can't be deleted. Transfer ownership first."
+  },
+  "sessions": {
+    "current": "That is the device you are using right now. Sign out to end this session.",
+    "gone": "That device is no longer signed in."
   }
 }

@@ -1,11 +1,11 @@
 import { interpolates, servicesOf } from "./compose-lint/document";
 import { labelEntries } from "./compose-lint/traefik-labels";
+import { userError } from "../i18n/user-error";
 
 export type TraefikLabel = { key: string; value: string };
 
 export function validateTraefikLabels(labels: TraefikLabel[]): TraefikLabel[] {
-  if (labels.length > 256)
-    throw new Error("Use at most 256 Traefik labels per service");
+  if (labels.length > 256) throw userError("deploy.traefikLabels.tooMany");
   const seen = new Set<string>();
   let bytes = 0;
   return labels.map(({ key, value }) => {
@@ -15,21 +15,15 @@ export function validateTraefikLabels(labels: TraefikLabel[]): TraefikLabel[] {
         key,
       )
     )
-      throw new Error(
-        `Invalid Traefik label: ${key}. Use traefik.http, traefik.tcp or traefik.udp for routing.`,
-      );
+      throw userError("deploy.traefikLabels.invalid", { key });
     if (seen.has(key.toLowerCase()))
-      throw new Error(`Duplicate Traefik label: ${key}`);
+      throw userError("deploy.traefikLabels.duplicate", { key });
     seen.add(key.toLowerCase());
     bytes += new TextEncoder().encode(key + value).length;
     if (bytes > 65_536 || /[\u0000\r\n]/.test(value))
-      throw new Error(
-        "Traefik labels must fit in 64 KiB and contain no line breaks or null bytes",
-      );
+      throw userError("deploy.traefikLabels.tooLarge");
     if (interpolates(value))
-      throw new Error(
-        "Write Traefik label values directly; use $$ for a literal dollar sign. Environment variables cannot change proxy permissions.",
-      );
+      throw userError("deploy.traefikLabels.interpolated");
     return { key, value };
   });
 }
@@ -39,7 +33,7 @@ export function traefikLabelsFrom(labels: unknown): TraefikLabel[] {
     .filter(([key]) => key.trim().toLowerCase().startsWith("traefik."))
     .map(([key, value]) => {
       if (value === undefined)
-        throw new Error(`Write a value for Traefik label ${key}`);
+        throw userError("deploy.traefikLabels.valueMissing", { key });
       return { key, value };
     });
 }

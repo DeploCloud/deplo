@@ -21,6 +21,8 @@ import {
   finishMigration,
 } from "../migration-import/run-lifecycle";
 import { planMigrationDataMove } from "./plan";
+import { UNREACHABLE_SOURCE_HOST } from "./copy-notes";
+import { userError } from "../../i18n/user-error";
 
 let db: TestDb;
 
@@ -135,6 +137,14 @@ test("the plan says so when Deplo has no agent on the machine holding the data",
       svc.notes.some((n) => /no agent on the machine/.test(n)),
     ),
     JSON.stringify(plan.map((s) => s.notes)),
+  );
+});
+
+// The plan's note and the copy's refusal must say the same thing.
+test("the missing-agent note matches the keyed refusal word for word", () => {
+  assert.equal(
+    userError("migrations.machine.noAgentHost").message,
+    UNREACHABLE_SOURCE_HOST,
   );
 });
 

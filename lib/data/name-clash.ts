@@ -9,6 +9,11 @@ import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { appNetwork } from "../deploy/network";
 import { stackName } from "../deploy/deploy-key";
 import { withKeyedLock } from "./keyed-mutex";
+import {
+  translateError,
+  userError,
+  type ErrorParams,
+} from "../i18n/user-error";
 
 export interface Placement {
   teamId: string;
@@ -92,11 +97,17 @@ export async function neighboursOnNetwork(
   return [...new Set((await namesOnNetwork(to, exceptId)).values())].sort();
 }
 
+// What a clash asks to rename, in the reader's language.
+export const CLASH_SUBJECT = {
+  app: (l) => translateError(l, "deploy.nameClash.thisApp"),
+  database: (l) => translateError(l, "deploy.nameClash.theDatabase"),
+} satisfies Record<string, ErrorParams[string]>;
+
 export async function assertNoNameClash(opts: {
   to: Placement;
   claims: string[];
   exceptId: string;
-  subject: string;
+  subject: ErrorParams[string];
 }): Promise<void> {
   const claims = opts.claims.map((c) => c.trim().toLowerCase()).filter(Boolean);
   if (claims.length === 0) return;
@@ -106,12 +117,12 @@ export async function assertNoNameClash(opts: {
     if (!owner) continue;
     let free = `${claim}-2`;
     for (let n = 2; taken.has(free); n++) free = `${claim}-${n}`;
-    throw new Error(
-      `\`${claim}\` is already answered by ${owner} on that network, and Docker ` +
-        `would split the connections between the two. Rename it on ${opts.subject} ` +
-        `(the service, or its \`hostname:\`) - \`${free}\` is free - or pick ` +
-        `another environment.`,
-    );
+    throw userError("deploy.nameClash.message", {
+      claim,
+      owner,
+      subject: opts.subject,
+      free,
+    });
   }
 }
 

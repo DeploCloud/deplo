@@ -17,6 +17,7 @@ import {
 } from "./infra-rows";
 import { getCurrentUser } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
+import { userError } from "../i18n/user-error";
 import {
   requireActiveTeamId,
   requireCapability,
@@ -237,7 +238,7 @@ export async function upsertInstallation(input: {
       ),
     )
     .limit(1);
-  if (app.length === 0) throw new Error("GitHub App not found");
+  if (app.length === 0) throw userError("integrations.github.appNotFound");
 
   const created: GithubInstallation = {
     id: newId("ghi"),
@@ -350,7 +351,7 @@ export async function removeGithubApp(id: string): Promise<void> {
       ),
     )
     .limit(1);
-  if (app.length === 0) throw new Error("GitHub App not found");
+  if (app.length === 0) throw userError("integrations.github.appNotFound");
   await db.delete(githubAppsTable).where(eq(githubAppsTable.id, id));
   await recordActivity(
     "integration",

@@ -20,6 +20,7 @@ import {
   isThisMachineAddress,
 } from "../../deploy/domains";
 import { servicesOf, type SourceService } from "./source-tree";
+import { userError } from "../../i18n/user-error";
 
 export interface PlanServer {
   sourceId: string;
@@ -95,7 +96,7 @@ export async function rememberMigrationMachineAddress(
 ): Promise<void> {
   const teamId = await requireActiveTeamId();
   const value = address.trim();
-  if (!value) throw new Error("Address is required");
+  if (!value) throw userError("servers.address.required");
   await getDb()
     .insert(sourceAddressesTable)
     .values({

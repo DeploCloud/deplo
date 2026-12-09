@@ -22,6 +22,7 @@ import type {
 } from "../infra/server-readiness/types";
 import { requireInstanceAdmin } from "../membership";
 import { nowIso } from "../ids";
+import { userError } from "../i18n/user-error";
 import { getServerById } from "./servers/roster";
 import { getServerTeamIds } from "./servers/team-access";
 import type { HelloResponse, HostMetrics } from "../agent/gen/agent";
@@ -79,12 +80,11 @@ export async function checkServerReadiness(
   await requireInstanceAdmin();
 
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   if (server.importOnly)
-    throw new Error(
-      `${server.name} is a migration source - nothing is deployed there, so there ` +
-        `is no readiness to check.`,
-    );
+    throw userError("servers.readinessMigrationSource", {
+      server: server.name,
+    });
 
   const observedAt = nowIso();
   const grantedTeamCount = (await getServerTeamIds(id)).length;

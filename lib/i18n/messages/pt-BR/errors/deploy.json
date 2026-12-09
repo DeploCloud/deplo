@@ -1,0 +1,48 @@
+{
+  "compose": {
+    "tooLarge": "O arquivo compose é grande demais (256 KiB no máximo).",
+    "tooManyEntries": "O arquivo compose se expande em entradas demais - escreva por extenso as âncoras YAML dele.",
+    "invalid": "Arquivo docker-compose inválido: {error}",
+    "noServices": "O arquivo compose não tem serviços para fazer deploy",
+    "cannotJoinProxy": "O serviço {service} não pode entrar na rede do proxy"
+  },
+  "nameClash": {
+    "message": "{owner} já responde a `{claim}` nessa rede, e as conexões seriam divididas entre os dois. Renomeie em {subject} (o serviço, ou o `hostname:` dele) - `{free}` está livre - ou escolha outro Environment.",
+    "thisApp": "esta App",
+    "theDatabase": "o banco de dados"
+  },
+  "network": {
+    "containerMode": "`network_mode: {value}` no serviço `{service}` compartilha a rede de outro serviço, e assim alcança todas as redes em que esse serviço está. Use a rede do seu próprio Environment.",
+    "modeFromVariable": "`network_mode` no serviço `{service}` vem de uma variável. {brand} não consegue saber qual rede isso indica, então é recusado - escreva o valor no arquivo compose.",
+    "deploManaged": "`network_mode: {value}` no serviço `{service}` indica uma rede que {brand} gerencia. Entre na rede do seu próprio Environment - remova `network_mode` e o serviço já está nela.",
+    "nameFromVariable": "A rede `{key}` tira o nome de uma variável, então {brand} não consegue saber qual rede é antes de ela rodar. Escreva o nome no arquivo compose, ou remova `name:` e deixe {brand} posicionar o stack."
+  },
+  "panel": {
+    "domainMissing": "É preciso um domínio para publicar o painel do {brand}",
+    "backupEmpty": "O endereço reserva do painel não pode ficar vazio",
+    "invalidHostname": "\"{host}\" não é um nome de host válido",
+    "noTarget": "{brand} não sabe para onde o proxy dele deve enviar o painel neste servidor"
+  },
+  "proxy": {
+    "readOnlyMount": "O proxy deste servidor monta {mount} como somente leitura, então {brand} não consegue adicionar {purpose, select, certificate {um arquivo de certificado} other {a rota do próprio painel}} a ele. Deixe esse caminho gravável, ou aponte --providers.file.directory para uma pasta em que {brand} possa adicionar um arquivo.",
+    "singleFile": "O proxy deste servidor carrega um único arquivo de configuração do Traefik, então {brand} não consegue adicionar {purpose, select, certificate {um arquivo de certificado} other {a rota do próprio painel}} ao lado dele. Aponte-o para uma pasta (--providers.file.directory).",
+    "traefikUnreadable": "Não foi possível ler a configuração do Traefik deste servidor: {error}",
+    "traefikNotCompose": "A configuração do Traefik deste servidor não é um arquivo compose",
+    "noTraefikService": "A configuração do Traefik deste servidor não tem nenhum serviço do Traefik",
+    "unreadable": "Não foi possível ler a configuração do proxy deste servidor: {error}",
+    "notCompose": "A configuração do proxy deste servidor não é um arquivo compose",
+    "noServices": "A configuração do proxy deste servidor não tem serviços",
+    "badTunnelToken": "A Cloudflare devolveu um token de túnel que {brand} não consegue usar"
+  },
+  "traefikLabels": {
+    "tooMany": "Use no máximo 256 labels do Traefik por serviço",
+    "invalid": "Label do Traefik inválida: {key}. Para o roteamento, use traefik.http, traefik.tcp ou traefik.udp.",
+    "duplicate": "Label do Traefik duplicada: {key}",
+    "tooLarge": "As labels do Traefik precisam caber em 64 KiB e não ter quebras de linha nem bytes nulos",
+    "interpolated": "Escreva os valores das labels do Traefik diretamente; use $$ para um cifrão literal. Variáveis de ambiente não podem mudar as permissões do proxy.",
+    "valueMissing": "Escreva um valor para a label do Traefik {key}"
+  },
+  "volumes": {
+    "serviceMissing": "O volume \"{volume}\" está configurado para ser montado no serviço compose \"{service}\", que este arquivo compose não define. Escolha um serviço existente em Configurações → Armazenamento."
+  }
+}

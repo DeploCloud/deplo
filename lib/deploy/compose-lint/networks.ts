@@ -144,15 +144,6 @@ export function composeClaimsReservedName(composeYaml: string): string | null {
   return null;
 }
 
-export function reservedNameMessage(claimed: string): string {
-  return (
-    `\`${claimed}\` is a name Deplo's own infrastructure answers to, and the proxy ` +
-    `resolves it from inside your network - two containers claiming one name split ` +
-    `the traffic between them. Rename the service, or its \`hostname:\` if that is ` +
-    `what this names.`
-  );
-}
-
 export function composeInterpolatedHostname(
   composeYaml: string,
 ): string | null {

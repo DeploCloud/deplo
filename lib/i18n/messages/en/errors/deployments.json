@@ -47,6 +47,9 @@
       "forkDenied": "This pull request comes from a fork, and this app does not build fork pull requests.",
       "awaitingApproval": "This pull request comes from a fork and needs a maintainer to approve it before it builds.",
       "evicted": "This preview was stopped to stay within the app's limit of {max}. Redeploy it to bring it back."
-    }
-  }
+    },
+    "needsDomain": "{brand} doesn't know {server}'s address, so its previews need a preview domain. Set one in the app's preview settings.",
+    "thisServer": "this server"
+  },
+  "hostReachRevoked": "{app}'s compose reaches past its container, and whoever saved it no longer has permission to let an app reach the server. An admin restores it with \"Bind server folders\" in Settings -> Users, or someone who has it saves the compose again."
 }

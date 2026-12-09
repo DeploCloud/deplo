@@ -10,6 +10,7 @@ import {
   sendRequest,
   type PanelIdentity,
 } from "../migration/transport";
+import { userError } from "../i18n/user-error";
 import { publicBaseUrl } from "../public-url";
 import {
   MOVE_FILENAME_HEADER,
@@ -48,7 +49,6 @@ const AGENT_STEP_TIMEOUT_MS = 2 * 60_000;
 
 const NOT_A_MOVE_SOURCE =
   "Nothing at that address can be moved: check it is the old Deplo, and update it if it is older than this one.";
-const NOT_A_DEPLO = "That address answered, but not as a Deplo.";
 const CUT_OFF = "The copy was cut off before it finished. Retry the move.";
 
 function headers(c: MoveCredential): Record<string, string> {
@@ -141,7 +141,7 @@ async function call<T>(
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new Error(NOT_A_DEPLO);
+    throw userError("move.notADeplo");
   }
 }
 
@@ -157,7 +157,7 @@ export async function hello(
     typeof h.instance !== "string" ||
     !Array.isArray(h.servers)
   )
-    throw new Error(NOT_A_DEPLO);
+    throw userError("move.notADeplo");
   return h;
 }
 
@@ -180,7 +180,7 @@ export async function workload(
     !Array.isArray(info.volumes) ||
     !Array.isArray(info.hostPaths)
   )
-    throw new Error(NOT_A_DEPLO);
+    throw userError("move.notADeplo");
   return info;
 }
 
@@ -196,7 +196,7 @@ export async function pause(
     AGENT_STEP_TIMEOUT_MS,
     signal,
   );
-  if (typeof r.wasRunning !== "boolean") throw new Error(NOT_A_DEPLO);
+  if (typeof r.wasRunning !== "boolean") throw userError("move.notADeplo");
   return r;
 }
 

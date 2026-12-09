@@ -1,0 +1,66 @@
+{
+  "notFound": "Migration nicht gefunden",
+  "alreadyRunning": "{actor} hat in diesem Team schon eine laufende Migration. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → {brand} → Migrationen.",
+  "alreadyReverted": "Dieser Import wurde schon wieder zurückgenommen.",
+  "privateAddress": "Nur ein Instanz-Admin kann {brand} auf eine private Adresse richten",
+  "apiKeyMissing": "Füge den API-Schlüssel des Panels ein",
+  "runNotInTeam": "Dieser Importlauf gehört nicht zu diesem Team.",
+  "projectGone": "Dieses Projekt ist nicht mehr auf der Quellinstanz.",
+  "serverNotInTeam": "Dieser Server ist für dieses Team nicht verfügbar.",
+  "panelSilent": "{panel} hat diesmal für {service} nicht geantwortet. Nichts wurde kopiert und hier hat sich nichts geändert - führe die Kopie erneut aus.",
+  "serviceGone": "Dieser Dienst ist nicht mehr auf der {panel}-Instanz.",
+  "nothingLanded": "Dieser Import hat für {service} nichts angelegt, also gibt es hier nichts, wohin seine Daten kopiert werden können. Importiere zuerst seine Konfiguration.",
+  "stillMigrating": "{name} wird noch von einer Migration übernommen. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → {brand} → Migrationen - bis dahin schreibt die Migration {what, select, app {diese App} database {diese Datenbank} project {dieses Project} environment {dieses Environment} other {dieses {what}}}.",
+  "dataNotCopied": "Die Daten von {name} sind nicht angekommen: {error}. Wenn du es jetzt startest, läuft es mit leerem Speicher. Hol die Daten selbst rüber, oder wähle auf seiner Seite \"Trotzdem deployen\", um es ohne sie zu starten.",
+  "start": {
+    "nothingSelected": "Nichts ist ausgewählt, also gibt es nichts zu migrieren.",
+    "liveCopyDeploOnly": "Eine Kopie, bei der die Quelle weiterläuft, gibt es nur beim Umzug von einem anderen {brand}.",
+    "queuedNothingSelected": "Ein Team in der Warteschlange hat nichts zum Migrieren ausgewählt.",
+    "cannotCreateProjects": "Du kannst in einem der gewählten Teams keine Projekte anlegen.",
+    "queuedTeamName": "Ein Team in der Warteschlange braucht einen Namen, unter dem es ankommt."
+  },
+  "source": {
+    "cannotMove": "Du kannst eine Migrationsquelle nicht aus diesem Team verschieben.",
+    "teamBusy": "Im Team, das du verlässt, läuft eine Migration, also bleiben die Maschinen, die sie liest, dort.",
+    "keyInAddress": "Trag den Schlüssel ins Feld für den API-Schlüssel ein, nicht in die Adresse.",
+    "redirect": "{panel} hat mit einer Weiterleitung geantwortet ({status}). {brand} folgt hier keinen Weiterleitungen. Nimm die Adresse, die direkt antwortet.",
+    "redirectTo": "{panel} hat mit einer Weiterleitung ({status}) nach {to} geantwortet. {brand} folgt hier keinen Weiterleitungen. Nimm die Adresse, die direkt antwortet."
+  },
+  "machine": {
+    "notReady": "Nichts wurde gestartet: {machines}. {brand} liest die Daten eines Dienstes von der Maschine, auf der er läuft, also muss jede Maschine zuerst antworten. Prüfe, ob jede eingeschaltet und mit dem Internet verbunden ist, und öffne dann den Schritt Verbinden des Assistenten: Er listet sie auf und prüft jede erneut.",
+    "noAgent": "{name} hat keinen Agent",
+    "silent": "{name} antwortet nicht",
+    "panelHost": "die Maschine des Panels selbst",
+    "panelCantReach": "Nichts wurde gestartet: {panel} konnte den Server nicht erreichen, auf dem {services} {count, plural, one {läuft} other {laufen}}. Prüfe, ob diese Server dort online sind, und starte dann erneut.",
+    "gone": "{panel} listet die Maschine, auf der dieser Dienst läuft, nicht mehr, also kann {brand} nicht sagen, welche Maschine seine Daten hat.",
+    "noAgentHost": "{brand} hat keinen Agent auf der Maschine mit den Daten dieses Dienstes, also können seine Daten nicht kopiert werden. Füge diese Maschine zuerst als Server hinzu - der Schritt Verbinden listet sie und installiert den Agent für dich."
+  },
+  "deplo": {
+    "serviceGone": "Dieser Dienst ist nicht mehr auf dem {brand}, von dem du umziehst.",
+    "cannotStop": "Dieses Token kann nicht stoppen, was es umziehen würde (ihm fehlt {missing, select, apps {Apps starten & stoppen} databases {Datenbanken starten & stoppen} other {Apps starten & stoppen und Datenbanken starten & stoppen}}), und die Kopie stoppt jeden Dienst, bevor sie seine Daten liest. {recipe}",
+    "tokenRecipe": "Erstelle eins in diesem {brand} unter Einstellungen, API-Tokens, beschränkt auf das Team, das du umziehst, mit Geheime Werte anzeigen, Apps starten & stoppen und Datenbanken starten & stoppen.",
+    "tokenRefused": "Dieses {brand} hat das Token abgelehnt. Es ist vielleicht abgelaufen oder widerrufen. {recipe}",
+    "tokenRefusedSaid": "Dieses {brand} hat das Token abgelehnt ({said}). Es ist vielleicht abgelaufen oder widerrufen. {recipe}",
+    "answered": "Dieses {brand} hat mit {status} geantwortet",
+    "answeredSaid": "Dieses {brand} hat mit {status} geantwortet: {said}",
+    "said": "Dieses {brand} sagt: {said}",
+    "nothingToRead": "Dieses {brand} hat ohne lesbaren Inhalt geantwortet.",
+    "tooOldToHandOver": "Dieses {brand} ist zu alt, um sich zu übergeben. Aktualisiere es und verbinde dich dann erneut.",
+    "newer": "Dieses {brand} ist neuer als dieses hier. Aktualisiere dieses {brand} und verbinde dich dann erneut.",
+    "older": "Dieses {brand} ist älter als dieses hier. Aktualisiere es und verbinde dich dann erneut."
+  },
+  "coolify": {
+    "tokenRecipe": "Erstelle ein neues Token mit root angehakt, von einem Admin oder Owner, und verbinde dich erneut.",
+    "cannotReadValues": "Dieses Token kann keine Werte lesen, also käme jede Variable und jedes Datenbankpasswort leer an. {recipe}",
+    "cannotStop": "Dieses Token kann keinen Dienst stoppen, und der Datenschritt stoppt jeden, bevor er seine Daten kopiert. {recipe}",
+    "cannotReadCompose": "Dieses Token kann keine Compose-Dateien lesen, also käme jeder Ein-Klick-Dienst ohne etwas zum Deployen an. {recipe}"
+  },
+  "detect": {
+    "deploRefused": "Dieses {brand} hat das Token abgelehnt: Es ist vielleicht abgelaufen, wurde widerrufen oder stammt von einem anderen {brand}. {recipe}",
+    "isDeplo": "Das ist ein {brand}. Füge eines seiner API-Tokens ein - sie beginnen mit deplo_. {recipe}",
+    "deploToken": "Das ist ein {name}-Panel, und das Token gehört zu {brand}. Füge den eigenen API-Schlüssel von {name} ein.",
+    "refused": "Das ist ein {name}-Panel, und es hat das Token abgelehnt. {said}",
+    "unread": "{brand} konnte {url} nicht als {source, select, deplo {ein {brand}} other {ein Dokploy- oder Coolify-Panel}} lesen.\n{log}",
+    "check": "Prüfung von {name}: {said}"
+  }
+}

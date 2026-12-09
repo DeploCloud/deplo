@@ -18,10 +18,13 @@ import { MCP_TOOLS } from "../../mcp/tools/catalog";
 import { schema } from "../../graphql/schema";
 import {
   FREEZE_ALLOWED_MUTATIONS,
+  frozenMessage,
+  InstanceFrozenError,
   instanceFrozen,
   invalidateFrozen,
   refuseWhileFrozen,
 } from "./freeze";
+import { runWithLocale } from "../../i18n/request-locale";
 import { POST as bootstrap } from "@/app/api/agent/bootstrap/route";
 
 let db: TestDb;
@@ -107,6 +110,25 @@ test("only a new Deplo mid-copy freezes, never the old one", async () => {
     peerUrl: NEW,
     message: `A Deplo is being copied here from ${NEW}. Changes are paused until its data is in.`,
   });
+});
+
+test("the freeze reads in the panel's language and keeps the REST sentence as its message", () => {
+  for (const peerUrl of [NEW, null]) {
+    const e = runWithLocale(
+      "it",
+      () =>
+        new InstanceFrozenError({
+          state: "copying",
+          peerUrl,
+          message: frozenMessage({ peerUrl }),
+        }),
+    );
+    assert.equal(e.message, frozenMessage({ peerUrl }));
+    assert.equal(
+      e.localized,
+      `Un Deplo viene copiato qui da ${peerUrl ?? "un'altra macchina"}. Le modifiche sono in pausa finché i suoi dati non sono arrivati.`,
+    );
+  }
 });
 
 test("the answer is cached until invalidated", async () => {

@@ -4,6 +4,7 @@ import { LINK_PATH } from "../infra/agent-link/protocol";
 import { HOST_GATEWAY_ENTRY, throughHostGateway } from "./host-gateway";
 import { defaultLogging } from "./resources";
 import { linkTarget, panelRoute, TRAEFIK_CONTAINER } from "./traefik-stack";
+import { userError } from "../i18n/user-error";
 
 // KEEP IN SYNC with install.sh, which carries this service over on an update by its name.
 export const TUNNEL_SERVICE = "deplo-tunnel";
@@ -94,8 +95,7 @@ export function withTunnelConnector(
 ): string {
   const doc = parseStack(currentYaml);
   const services = doc.get("services", true);
-  if (!isMap(services))
-    throw new Error("This server's proxy configuration has no services in it");
+  if (!isMap(services)) throw userError("deploy.proxy.noServices");
 
   if (token === null) {
     services.delete(service);
@@ -103,7 +103,7 @@ export function withTunnelConnector(
   }
   const value = token.trim();
   if (!/^[A-Za-z0-9+/=_-]+$/.test(value))
-    throw new Error("Cloudflare returned a tunnel token Deplo cannot use");
+    throw userError("deploy.proxy.badTunnelToken");
 
   services.set(
     service,
@@ -176,10 +176,9 @@ export function panelTunnelToken(currentYaml: string): string | null {
 function parseStack(text: string): Document.Parsed {
   const doc = parseDocument(text);
   if (doc.errors.length > 0)
-    throw new Error(
-      `Could not read this server's proxy configuration: ${doc.errors[0].message}`,
-    );
-  if (!isMap(doc.contents))
-    throw new Error("This server's proxy configuration is not a compose file");
+    throw userError("deploy.proxy.unreadable", {
+      error: doc.errors[0].message,
+    });
+  if (!isMap(doc.contents)) throw userError("deploy.proxy.notCompose");
   return doc;
 }

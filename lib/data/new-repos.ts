@@ -15,6 +15,7 @@ import {
   reachesWholeTeam,
   requireMembership,
 } from "../membership";
+import { userError } from "../i18n/user-error";
 import type { GitRepo } from "../types/build";
 import { listGithubInstallations } from "./github";
 import {
@@ -118,7 +119,7 @@ export async function setSuggestNewRepos(enabled: boolean): Promise<boolean> {
     .set({ suggestNewRepos: enabled })
     .where(and(eq(memberships.userId, userId), eq(memberships.teamId, teamId)))
     .returning({ id: memberships.id });
-  if (updated.length === 0) throw new Error("Not a member of this team");
+  if (updated.length === 0) throw userError("access.notMember");
   return enabled;
 }
 

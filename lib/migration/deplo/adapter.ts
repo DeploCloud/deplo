@@ -8,8 +8,8 @@ import {
 } from "../source";
 import type { SourceAccess, SourceMember, SourceSchedule } from "../model";
 import { SELF_PANEL_REFUSAL } from "../self";
+import { translateError, userError } from "../../i18n/user-error";
 import {
-  TOKEN_RECIPE,
   checkData,
   tooOldFor,
   exportOf,
@@ -56,25 +56,20 @@ function workloadOf(
     const db = x.databases.find((d) => d.id === id);
     if (db) return { kind: "database", db };
   }
-  throw new Error(
-    "That service is no longer on the Deplo you are moving from.",
-  );
+  throw userError("migrations.deplo.serviceGone");
 }
 
 async function assertReadable(c: SourceCredential): Promise<void> {
   forgetExport(c);
   const x = await exportOf(c);
   if (x.instance === instanceFingerprint()) throw new Error(SELF_PANEL_REFUSAL);
-  const missing = [
-    ...(x.apps.length > 0 && !x.canControl.apps ? ["Start & stop apps"] : []),
-    ...(x.databases.length > 0 && !x.canControl.databases
-      ? ["Start & stop databases"]
-      : []),
-  ];
-  if (missing.length > 0)
-    throw new Error(
-      `This token cannot stop what it would move (it lacks ${missing.join(" and ")}), and the copy stops each service before it reads its data. ${TOKEN_RECIPE}`,
-    );
+  const apps = x.apps.length > 0 && !x.canControl.apps;
+  const databases = x.databases.length > 0 && !x.canControl.databases;
+  if (apps || databases)
+    throw userError("migrations.deplo.cannotStop", {
+      missing: apps && databases ? "both" : apps ? "apps" : "databases",
+      recipe: (l) => translateError(l, "migrations.deplo.tokenRecipe"),
+    });
 }
 
 async function serviceRuntime(

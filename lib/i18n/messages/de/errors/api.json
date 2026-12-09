@@ -10,5 +10,6 @@
   "routing": {
     "notApplied": "Gespeichert, aber das Anwenden auf die laufende App ist fehlgeschlagen: {error}. Verwende Neu laden bei der App, um es erneut zu versuchen.",
     "domainNotApplied": "Die Domain wurde {done, select, removed {entfernt} other {gespeichert}}, aber ihre Route wurde nicht angewendet: {error}."
-  }
+  },
+  "notADate": "{what, select, cursor {Der Seiten-Cursor} other {{what}}} ist kein Datum. Verwende ISO 8601, zum Beispiel 2026-11-03T10:00:00Z."
 }

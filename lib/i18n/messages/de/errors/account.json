@@ -35,5 +35,9 @@
   "delete": {
     "self": "Du kannst dein eigenes Konto nicht löschen. Bitte einen anderen Instanz-Admin darum.",
     "instanceOwner": "Das Konto des Instanz-Inhabers kann nicht gelöscht werden. Übertrage zuerst die Inhaberschaft."
+  },
+  "sessions": {
+    "current": "Das ist das Gerät, das du gerade benutzt. Melde dich ab, um diese Sitzung zu beenden.",
+    "gone": "Dieses Gerät ist nicht mehr angemeldet."
   }
 }

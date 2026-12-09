@@ -2,7 +2,7 @@ import {
   listProjects as coolifyProjects,
   panelFromHealth,
 } from "./coolify/client";
-import { TOKEN_RECIPE, viewerTeam } from "./deplo/client";
+import { viewerTeam } from "./deplo/client";
 import { listProjects as dokployProjects } from "./dokploy/client";
 import type { MigrationPlatform, SourceCredential } from "./source";
 import {
@@ -11,6 +11,16 @@ import {
   sendRequest,
   type PanelIdentity,
 } from "./transport";
+import {
+  errorParam,
+  translateError,
+  UserError,
+  type ErrorKey,
+  type ErrorParams,
+} from "../i18n/user-error";
+import type { Locale } from "../i18n/locales";
+
+const recipe = (l: Locale) => translateError(l, "migrations.deplo.tokenRecipe");
 
 const SANCTUM_TOKEN = /^\d+\|[A-Za-z0-9]{20,}$/;
 const DEPLO_TOKEN = /^deplo_\S+$/;
@@ -27,9 +37,9 @@ async function deploTeam(c: SourceCredential): Promise<unknown> {
     throw e;
   });
   if (!team)
-    throw new Error(
-      `That Deplo refused the token: it may have expired, been revoked, or come from another Deplo. ${TOKEN_RECIPE}`,
-    );
+    throw new PanelNotIdentifiedError("migrations.detect.deploRefused", {
+      recipe,
+    });
   return team;
 }
 
@@ -67,9 +77,11 @@ async function answersAsDeplo(baseUrl: string): Promise<boolean> {
   }
 }
 
-export class PanelNotIdentifiedError extends Error {
-  constructor(message: string) {
-    super(message);
+const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+export class PanelNotIdentifiedError extends UserError {
+  constructor(key: ErrorKey, params?: ErrorParams) {
+    super(key, params);
     this.name = "PanelNotIdentifiedError";
   }
 }
@@ -86,42 +98,49 @@ export async function detectMigrationSource(
       ? ["coolify", "dokploy"]
       : ["dokploy", "coolify"];
 
-  const refused: { name: string; said: string }[] = [];
+  const refused: { name: string; error: unknown }[] = [];
   for (const kind of order) {
     try {
       await PROBE[kind]({ kind, baseUrl, apiKey });
       return kind;
     } catch (e) {
       if (e instanceof PanelUnreachableError) throw e;
-      refused.push({
-        name: PANEL_NAME[kind],
-        said: e instanceof Error ? e.message : String(e),
-      });
+      refused.push({ name: PANEL_NAME[kind], error: e });
     }
   }
 
   if (await answersAsDeplo(baseUrl)) {
     const said = refused.find((r) => r.name === "Deplo");
-    throw new PanelNotIdentifiedError(
-      said?.said ??
-        `That is a Deplo. Paste one of its API tokens - they start with deplo_. ${TOKEN_RECIPE}`,
-    );
+    // Its own refusal says it best; a bare Error is rewrapped so no driver code leaks with it.
+    if (said)
+      throw said.error instanceof UserError
+        ? said.error
+        : new Error(errorText(said.error));
+    throw new PanelNotIdentifiedError("migrations.detect.isDeplo", { recipe });
   }
 
   const answered = await panelFromHealth(baseUrl);
   const name = answered === "coolify" ? "Coolify" : "Dokploy";
   const said = refused.find((r) => r.name === name);
   if (answered && order.includes("deplo"))
-    throw new PanelNotIdentifiedError(
-      `That is a ${name} panel, and the token is a Deplo one. Paste ${name}'s own API key.`,
-    );
+    throw new PanelNotIdentifiedError("migrations.detect.deploToken", { name });
   if (answered && said)
-    throw new PanelNotIdentifiedError(
-      `That is a ${name} panel, and it refused the token. ${said.said}`,
-    );
+    throw new PanelNotIdentifiedError("migrations.detect.refused", {
+      name,
+      said: errorParam(said.error),
+    });
 
-  const log = refused.map((r) => `${r.name} check: ${r.said}`).join("\n");
-  throw new PanelNotIdentifiedError(
-    `Deplo could not read ${baseUrl} as ${order.includes("deplo") ? "a Deplo" : "a Dokploy or a Coolify panel"}.\n${log}`,
-  );
+  throw new PanelNotIdentifiedError("migrations.detect.unread", {
+    url: baseUrl,
+    source: order.includes("deplo") ? "deplo" : "other",
+    log: (l) =>
+      refused
+        .map((r) =>
+          translateError(l, "migrations.detect.check", {
+            name: r.name,
+            said: errorParam(r.error),
+          }),
+        )
+        .join("\n"),
+  });
 }

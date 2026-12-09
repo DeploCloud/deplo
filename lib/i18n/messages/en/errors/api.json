@@ -10,5 +10,6 @@
   "routing": {
     "notApplied": "Saved, but applying it to the running app failed: {error}. Use Reload on the app to try again.",
     "domainNotApplied": "The domain was {done, select, removed {removed} other {saved}}, but its route did not apply: {error}."
-  }
+  },
+  "notADate": "{what, select, cursor {The page cursor} other {{what}}} is not a date. Use ISO 8601, for example 2026-11-03T10:00:00Z."
 }

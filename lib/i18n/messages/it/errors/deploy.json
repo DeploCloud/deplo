@@ -1,0 +1,48 @@
+{
+  "compose": {
+    "tooLarge": "Il file compose è troppo grande (massimo 256 KiB).",
+    "tooManyEntries": "Il file compose si espande in troppe voci - scrivi per esteso le sue ancore YAML.",
+    "invalid": "File docker-compose non valido: {error}",
+    "noServices": "Il file compose non ha servizi di cui fare il deploy",
+    "cannotJoinProxy": "Il servizio {service} non può entrare nella rete del proxy"
+  },
+  "nameClash": {
+    "message": "A `{claim}` risponde già {owner} su quella rete, e le connessioni verrebbero divise tra i due. Rinominalo in {subject} (il servizio, o il suo `hostname:`) - `{free}` è libero - oppure scegli un altro Environment.",
+    "thisApp": "questa App",
+    "theDatabase": "il database"
+  },
+  "network": {
+    "containerMode": "`network_mode: {value}` sul servizio `{service}` condivide la rete di un altro servizio, e così raggiunge ogni rete a cui quello è collegato. Usa invece la rete del tuo Environment.",
+    "modeFromVariable": "`network_mode` sul servizio `{service}` viene da una variabile. {brand} non può sapere quale rete indichi, quindi viene rifiutato - scrivi il valore nel file compose.",
+    "deploManaged": "`network_mode: {value}` sul servizio `{service}` indica una rete gestita da {brand}. Entra invece nella rete del tuo Environment - togli `network_mode` e il servizio ci è già.",
+    "nameFromVariable": "La rete `{key}` prende il nome da una variabile, quindi {brand} non può sapere quale rete sia prima che parta. Scrivi il nome nel file compose, oppure togli `name:` e lascia che sia {brand} a collocare lo stack."
+  },
+  "panel": {
+    "domainMissing": "Serve un dominio per pubblicare il pannello di {brand}",
+    "backupEmpty": "L'indirizzo di riserva del pannello non può essere vuoto",
+    "invalidHostname": "\"{host}\" non è un nome host valido",
+    "noTarget": "{brand} non sa dove il suo proxy deve mandare il pannello su questo server"
+  },
+  "proxy": {
+    "readOnlyMount": "Il proxy di questo server monta {mount} in sola lettura, quindi {brand} non può aggiungervi {purpose, select, certificate {un file di certificato} other {l'instradamento del pannello}}. Rendi scrivibile quel percorso, oppure punta --providers.file.directory a una cartella in cui {brand} possa aggiungere un file.",
+    "singleFile": "Il proxy di questo server carica un unico file di configurazione Traefik, quindi {brand} non può aggiungergli accanto {purpose, select, certificate {un file di certificato} other {l'instradamento del pannello}}. Puntalo invece a una cartella (--providers.file.directory).",
+    "traefikUnreadable": "Impossibile leggere la configurazione Traefik di questo server: {error}",
+    "traefikNotCompose": "La configurazione Traefik di questo server non è un file compose",
+    "noTraefikService": "La configurazione Traefik di questo server non contiene un servizio Traefik",
+    "unreadable": "Impossibile leggere la configurazione del proxy di questo server: {error}",
+    "notCompose": "La configurazione del proxy di questo server non è un file compose",
+    "noServices": "La configurazione del proxy di questo server non contiene servizi",
+    "badTunnelToken": "Cloudflare ha restituito un token del tunnel che {brand} non può usare"
+  },
+  "traefikLabels": {
+    "tooMany": "Usa al massimo 256 label di Traefik per servizio",
+    "invalid": "Label di Traefik non valida: {key}. Per l'instradamento usa traefik.http, traefik.tcp o traefik.udp.",
+    "duplicate": "Label di Traefik duplicata: {key}",
+    "tooLarge": "Le label di Traefik devono stare in 64 KiB e non contenere a capo né byte nulli",
+    "interpolated": "Scrivi direttamente i valori delle label di Traefik; usa $$ per un simbolo del dollaro letterale. Le variabili d'ambiente non possono cambiare i permessi del proxy.",
+    "valueMissing": "Scrivi un valore per la label di Traefik {key}"
+  },
+  "volumes": {
+    "serviceMissing": "Il volume \"{volume}\" è impostato per montarsi nel servizio compose \"{service}\", che questo file compose non definisce. Scegli un servizio esistente in Impostazioni → Archiviazione."
+  }
+}

@@ -95,28 +95,36 @@ export function composeHasInlineEnvValues(composeYaml: string): boolean {
 export const MAX_COMPOSE_BYTES = 256 * 1024;
 const MAX_COMPOSE_NODES = 20_000;
 
-const tooManyEntries = () =>
-  new Error(
+export const LIMIT_MESSAGE = {
+  tooLarge: "The compose file is too large (256 KiB max).",
+  tooManyEntries:
     "The compose file expands to too many entries - unroll its YAML anchors.",
-  );
+} as const;
 
 // A few nested YAML aliases turn 400 bytes into gigabytes when the renderer dumps them resolved.
-export function assertComposeWithinLimits(composeYaml: string): void {
+export function composeLimitIssue(
+  composeYaml: string,
+): keyof typeof LIMIT_MESSAGE | null {
   if (Buffer.byteLength(composeYaml, "utf8") > MAX_COMPOSE_BYTES)
-    throw new Error("The compose file is too large (256 KiB max).");
+    return "tooLarge";
   let doc: unknown;
   try {
     doc = yaml.load(composeYaml);
   } catch (e) {
-    if (/alias count/i.test(String(e))) throw tooManyEntries();
-    return;
+    return /alias count/i.test(String(e)) ? "tooManyEntries" : null;
   }
   let nodes = 0;
-  const walk = (v: unknown): void => {
-    if (++nodes > MAX_COMPOSE_NODES) throw tooManyEntries();
-    if (Array.isArray(v)) for (const x of v) walk(x);
-    else if (v && typeof v === "object")
-      for (const x of Object.values(v as Record<string, unknown>)) walk(x);
+  const walk = (v: unknown): boolean => {
+    if (++nodes > MAX_COMPOSE_NODES) return true;
+    if (Array.isArray(v)) return v.some(walk);
+    if (v && typeof v === "object")
+      return Object.values(v as Record<string, unknown>).some(walk);
+    return false;
   };
-  walk(doc);
+  return walk(doc) ? "tooManyEntries" : null;
+}
+
+export function assertComposeWithinLimits(composeYaml: string): void {
+  const issue = composeLimitIssue(composeYaml);
+  if (issue) throw new Error(LIMIT_MESSAGE[issue]);
 }

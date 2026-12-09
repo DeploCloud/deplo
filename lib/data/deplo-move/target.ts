@@ -20,6 +20,7 @@ import { removeUploads } from "../../deploy/upload";
 import { recordActivity } from "../activity";
 import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
+import { userError } from "../../i18n/user-error";
 import { teardownOrQueue } from "../teardown-queue";
 import { wipeForMove } from "./restore";
 import {
@@ -36,7 +37,6 @@ import {
 } from "./runner";
 import { invalidateSchedulesPaused } from "./schedules";
 import {
-  NOWHERE,
   clashesFor,
   emptinessProblem,
   holdsWorkloads,
@@ -54,8 +54,6 @@ export interface MoveServerMapEntry {
   to: string | null;
 }
 
-const NO_SUCH_MOVE = "There is no such move on this Deplo.";
-const ANOTHER_RUNNING = "Another move is running on this Deplo right now.";
 export const SKIPPED_BY_HAND =
   "Left out by an instance admin: deploy it and bring its data here by hand.";
 
@@ -67,9 +65,7 @@ function resolveMap(
   const given = new Map<string, string | null>();
   for (const e of map) {
     if (!found.servers.some((s) => s.id === e.from))
-      throw new Error(
-        "The server map names a server the old Deplo does not have.",
-      );
+      throw userError("move.serverMapUnknown");
     given.set(e.from, e.to?.trim() || null);
   }
   return found.servers.map((s) => {
@@ -77,11 +73,12 @@ function resolveMap(
       return { serverId: s.id, targetServerId: null, name: s.name };
     const to = given.has(s.id) ? given.get(s.id)! : s.target;
     if (!to || !s.choices.includes(to))
-      throw new Error(
-        s.role === "workloads" && holdsWorkloads(s)
-          ? `${s.name} holds apps or databases, so it needs a server here that runs apps.`
-          : `${s.name} needs a server here that can ${NOWHERE[s.role]}.`,
-      );
+      throw s.role === "workloads" && holdsWorkloads(s)
+        ? userError("move.server.needsAppServer", { server: s.name })
+        : userError("move.server.needsServer", {
+            server: s.name,
+            role: s.role,
+          });
     return { serverId: s.id, targetServerId: to, name: s.name };
   });
 }
@@ -92,14 +89,13 @@ export async function startMove(
 ): Promise<MoveStatus> {
   await requireInstanceAdmin();
   const row = await targetMoveRow(id);
-  if (!row) throw new Error(NO_SUCH_MOVE);
-  if (row.state !== "connected")
-    throw new Error("This move has already started.");
-  if (activeMoveRun()) throw new Error(ANOTHER_RUNNING);
+  if (!row) throw userError("move.noSuchMove");
+  if (row.state !== "connected") throw userError("move.alreadyStarted");
+  if (activeMoveRun()) throw userError("move.anotherRunning");
   const empty = await emptinessProblem();
-  if (empty) throw new Error(empty);
+  if (empty) throw userError(empty);
   const found = await inspect(credentialOf(row));
-  if (found.problems.length) throw new Error(found.problems[0]);
+  if (found.issues.length) throw found.issues[0];
   const entries = resolveMap(found, map);
   const lands = new Map(entries.map((e) => [e.serverId, e.targetServerId]));
   const [clash] = clashesFor(found, (from) => lands.get(from));
@@ -126,14 +122,12 @@ export async function startMove(
 // Public by id: the copy signs everyone out, so the move page cannot lean on a session.
 export async function retryMove(id: string): Promise<MoveStatus> {
   const row = await targetMoveRow(id);
-  if (!row) throw new Error(NO_SUCH_MOVE);
+  if (!row) throw userError("move.noSuchMove");
   if (activeMoveRun() === id) return (await moveStatus(id))!;
-  if (row.state === "done") throw new Error("This move has already finished.");
-  if (row.state === "cancelled")
-    throw new Error("This move was cancelled: start a new one.");
-  if (row.state === "connected")
-    throw new Error("This move has not started yet.");
-  if (activeMoveRun()) throw new Error(ANOTHER_RUNNING);
+  if (row.state === "done") throw userError("move.alreadyFinished");
+  if (row.state === "cancelled") throw userError("move.cancelled");
+  if (row.state === "connected") throw userError("move.notStarted");
+  if (activeMoveRun()) throw userError("move.anotherRunning");
   const committed = copyCommitted(row);
   if (committed)
     await getDb()
@@ -212,15 +206,12 @@ async function requireAdminOnceCopied(row: TargetMoveRow): Promise<void> {
 // Any time before the move is done: the old Deplo starts what it paused, this one goes back to setup.
 export async function cancelMove(id: string): Promise<MoveStatus> {
   let row = await targetMoveRow(id);
-  if (!row) throw new Error(NO_SUCH_MOVE);
+  if (!row) throw userError("move.noSuchMove");
   if (row.state === "cancelled") return (await moveStatus(id))!;
-  if (row.state === "done")
-    throw new Error(
-      "This move has finished, so it can no longer be cancelled.",
-    );
+  if (row.state === "done") throw userError("move.finishedNoCancel");
   await requireAdminOnceCopied(row);
   const running = activeMoveRun();
-  if (running && running !== id) throw new Error(ANOTHER_RUNNING);
+  if (running && running !== id) throw userError("move.anotherRunning");
   if (running) {
     await stopMoveRun(id);
     row = (await targetMoveRow(id))!;
@@ -256,9 +247,8 @@ export async function cancelMove(id: string): Promise<MoveStatus> {
 
 function refuseWhileRunning(id: string): void {
   const running = activeMoveRun();
-  if (running === id)
-    throw new Error("The move is still running: wait for it to stop.");
-  if (running) throw new Error(ANOTHER_RUNNING);
+  if (running === id) throw userError("move.stillRunning");
+  if (running) throw userError("move.anotherRunning");
 }
 
 async function oldDeploAnswers(row: TargetMoveRow): Promise<boolean> {
@@ -273,21 +263,18 @@ async function oldDeploAnswers(row: TargetMoveRow): Promise<boolean> {
 // For an old Deplo that is gone for good. Only after the copy, so only an instance admin signed in here.
 export async function finishMoveWithoutSource(id: string): Promise<MoveStatus> {
   const row = await targetMoveRow(id);
-  if (!row) throw new Error(NO_SUCH_MOVE);
-  if (row.state === "done") throw new Error("This move has already finished.");
+  if (!row) throw userError("move.noSuchMove");
+  if (row.state === "done") throw userError("move.alreadyFinished");
   if (row.state !== "failed" || !copyCommitted(row))
-    throw new Error(
-      "Only a move that stopped after the copy can finish without the old Deplo.",
-    );
+    throw userError("move.finishOnlyAfterCopy");
   await requireInstanceAdmin();
   refuseWhileRunning(id);
-  if (await oldDeploAnswers(row))
-    throw new Error("The old Deplo answers again: try again instead.");
+  if (await oldDeploAnswers(row)) throw userError("move.oldAnswersAgain");
   refuseWhileRunning(id);
   const user = await getCurrentUser();
   const actor = user?.name || user?.username || "Someone on the move page";
   if (!(await finishWithoutOldDeplo(id, actor)))
-    throw new Error("This move changed meanwhile: reload the page.");
+    throw userError("move.changedMeanwhile");
   return (await moveStatus(id))!;
 }
 
@@ -299,14 +286,12 @@ export async function skipMoveWorkload(
 ): Promise<MoveStatus> {
   await requireInstanceAdmin();
   const row = await targetMoveRow(id);
-  if (!row) throw new Error(NO_SUCH_MOVE);
+  if (!row) throw userError("move.noSuchMove");
   if (
     !copyCommitted(row) ||
     (row.state !== "deploying" && row.state !== "failed")
   )
-    throw new Error(
-      "Only a move that is deploying apps here can leave one out.",
-    );
+    throw userError("move.leaveOutOnlyDeploying");
   const [skipped] = await getDb()
     .update(deploMoveWorkloads)
     .set({
@@ -323,8 +308,7 @@ export async function skipMoveWorkload(
       ),
     )
     .returning({ name: deploMoveWorkloads.name });
-  if (!skipped)
-    throw new Error("Only an app or database that failed can be left out.");
+  if (!skipped) throw userError("move.leaveOutOnlyFailed");
   const teamId = await leaveOutHere(id, { kind, id: workloadId });
   const user = await getCurrentUser();
   await recordActivity(

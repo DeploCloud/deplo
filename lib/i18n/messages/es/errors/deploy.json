@@ -1,0 +1,48 @@
+{
+  "compose": {
+    "tooLarge": "El archivo compose es demasiado grande (256 KiB como máximo).",
+    "tooManyEntries": "El archivo compose se expande en demasiadas entradas - escribe por extenso sus anclas YAML.",
+    "invalid": "Archivo docker-compose no válido: {error}",
+    "noServices": "El archivo compose no tiene servicios de los que hacer deploy",
+    "cannotJoinProxy": "El servicio {service} no puede unirse a la red del proxy"
+  },
+  "nameClash": {
+    "message": "A `{claim}` ya responde {owner} en esa red, y las conexiones se repartirían entre los dos. Cámbialo de nombre en {subject} (el servicio, o su `hostname:`) - `{free}` está libre - o elige otro Environment.",
+    "thisApp": "esta App",
+    "theDatabase": "la base de datos"
+  },
+  "network": {
+    "containerMode": "`network_mode: {value}` en el servicio `{service}` comparte la red de otro servicio, y así llega a todas las redes en las que está ese servicio. Usa en su lugar la red de tu propio Environment.",
+    "modeFromVariable": "`network_mode` en el servicio `{service}` viene de una variable. {brand} no puede saber qué red indica, así que se rechaza - escribe el valor en el archivo compose.",
+    "deploManaged": "`network_mode: {value}` en el servicio `{service}` indica una red que gestiona {brand}. Únete en su lugar a la red de tu propio Environment - quita `network_mode` y el servicio ya está en ella.",
+    "nameFromVariable": "La red `{key}` toma su nombre de una variable, así que {brand} no puede saber qué red es antes de que arranque. Escribe el nombre en el archivo compose, o quita `name:` y deja que {brand} coloque el stack."
+  },
+  "panel": {
+    "domainMissing": "Se necesita un dominio para publicar el panel de {brand}",
+    "backupEmpty": "La dirección de respaldo del panel no puede estar vacía",
+    "invalidHostname": "\"{host}\" no es un nombre de host válido",
+    "noTarget": "{brand} no sabe a dónde debe enviar su proxy el panel en este servidor"
+  },
+  "proxy": {
+    "readOnlyMount": "El proxy de este servidor monta {mount} en solo lectura, así que {brand} no puede añadirle {purpose, select, certificate {un archivo de certificado} other {la ruta del propio panel}}. Haz que esa ruta se pueda escribir, o apunta --providers.file.directory a una carpeta donde {brand} pueda añadir un archivo.",
+    "singleFile": "El proxy de este servidor carga un único archivo de configuración de Traefik, así que {brand} no puede añadir {purpose, select, certificate {un archivo de certificado} other {la ruta del propio panel}} a su lado. Apúntalo en su lugar a una carpeta (--providers.file.directory).",
+    "traefikUnreadable": "No se pudo leer la configuración de Traefik de este servidor: {error}",
+    "traefikNotCompose": "La configuración de Traefik de este servidor no es un archivo compose",
+    "noTraefikService": "La configuración de Traefik de este servidor no contiene ningún servicio de Traefik",
+    "unreadable": "No se pudo leer la configuración del proxy de este servidor: {error}",
+    "notCompose": "La configuración del proxy de este servidor no es un archivo compose",
+    "noServices": "La configuración del proxy de este servidor no contiene servicios",
+    "badTunnelToken": "Cloudflare devolvió un token de túnel que {brand} no puede usar"
+  },
+  "traefikLabels": {
+    "tooMany": "Usa como máximo 256 etiquetas de Traefik por servicio",
+    "invalid": "Etiqueta de Traefik no válida: {key}. Para el enrutamiento usa traefik.http, traefik.tcp o traefik.udp.",
+    "duplicate": "Etiqueta de Traefik duplicada: {key}",
+    "tooLarge": "Las etiquetas de Traefik deben caber en 64 KiB y no contener saltos de línea ni bytes nulos",
+    "interpolated": "Escribe directamente los valores de las etiquetas de Traefik; usa $$ para un signo de dólar literal. Las variables de entorno no pueden cambiar los permisos del proxy.",
+    "valueMissing": "Escribe un valor para la etiqueta de Traefik {key}"
+  },
+  "volumes": {
+    "serviceMissing": "El volumen \"{volume}\" está configurado para montarse en el servicio compose \"{service}\", que este archivo compose no define. Elige un servicio existente en Configuración → Almacenamiento."
+  }
+}

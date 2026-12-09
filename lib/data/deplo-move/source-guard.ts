@@ -8,15 +8,27 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { deploMovePauses } from "../../db/schema/control-plane/deplo-move";
 import type { WorkloadKind } from "../../deplo-move/protocol";
 import { nowIso } from "../../ids";
+import { translateError, userError } from "../../i18n/user-error";
+import type { Locale } from "../../i18n/locales";
 
-async function nameOf(kind: WorkloadKind, id: string): Promise<string> {
+async function nameOf(
+  kind: WorkloadKind,
+  id: string,
+): Promise<string | ((locale: Locale) => string)> {
   const table = kind === "app" ? appsTable : databasesTable;
   const [row] = await getDb()
     .select({ name: table.name })
     .from(table)
     .where(eq(table.id, id))
     .limit(1);
-  return row?.name ?? (kind === "app" ? "This app" : "This database");
+  return (
+    row?.name ??
+    ((locale) =>
+      translateError(
+        locale,
+        kind === "app" ? "move.paused.thisApp" : "move.paused.thisDatabase",
+      ))
+  );
 }
 
 // A workload lent to a copy of this Deplo (ADR-0035) stays stopped until the copy gives it back or the lease lapses.
@@ -43,7 +55,5 @@ export async function assertNotPausedForMove(
   id: string,
 ): Promise<void> {
   if (!(await isPausedForMove(kind, id))) return;
-  throw new Error(
-    `${await nameOf(kind, id)} is paused while a copy of this Deplo reads its data. Try again in a few minutes.`,
-  );
+  throw userError("move.paused.message", { name: await nameOf(kind, id) });
 }

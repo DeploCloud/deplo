@@ -92,5 +92,6 @@
     "certExpired": "The agent's certificate has expired (or is not yet valid). The host is up - re-run the install command on this server to re-provision the certificate.",
     "timedOut": "This server did not answer in time - it may be overloaded, or unreachable.",
     "offline": "This server is offline. Check that the machine is on and connected to the internet."
-  }
+  },
+  "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check."
 }

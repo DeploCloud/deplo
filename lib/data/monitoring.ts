@@ -12,6 +12,7 @@ import { healthFromHello, recordServerHealth } from "./server-health";
 import { reportedAgentVersion } from "../version";
 import { AGENT_VERSION } from "../version";
 import { nowIso } from "../ids";
+import { userError } from "../i18n/user-error";
 import {
   getMetricsHistory,
   HISTORY_WINDOW_MS,
@@ -161,7 +162,7 @@ export async function getServerMetrics(
 ): Promise<ServerMetrics> {
   await requireCapability("view_metrics");
   const server = await getServer(serverId);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   const m = await metricsFor(server, AGENT_VERSION);
   if (await isMetricsSavingEnabled()) recordMetricsSample(m);
   return m;
@@ -172,7 +173,7 @@ export async function getServerMetricsHistory(
 ): Promise<ServerMetrics[]> {
   if (!(await hasCapability("view_metrics"))) return [];
   const server = await getServer(serverId);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   return getMetricsHistory(serverId);
 }
 

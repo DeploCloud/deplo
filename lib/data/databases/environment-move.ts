@@ -9,7 +9,11 @@ import { getCurrentUser } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { connectedAppsLabel, markLinkedAppsPending } from "../database-links";
-import { assertNoNameClash, withNetworkLock } from "../name-clash";
+import {
+  CLASH_SUBJECT,
+  assertNoNameClash,
+  withNetworkLock,
+} from "../name-clash";
 import { environmentInTeam } from "../environments";
 import { mountsFor, requireDatabase } from "./rows";
 import { rerouteDatabase } from "./stack";
@@ -42,7 +46,7 @@ export async function moveDatabaseToEnvironment(
         to: { teamId, environmentId: env?.id ?? null, serverId: cur.serverId },
         claims: [cur.host],
         exceptId: id,
-        subject: "the database",
+        subject: CLASH_SUBJECT.database,
       });
       await getDb()
         .update(databasesTable)

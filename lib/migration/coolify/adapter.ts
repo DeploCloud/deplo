@@ -72,6 +72,11 @@ import {
   coolifyServer,
 } from "./map/instance";
 import { coolifyMounts } from "./map/mounts";
+import {
+  translateError,
+  userError,
+  type ErrorKey,
+} from "../../i18n/user-error";
 
 const CONCURRENCY = 5;
 
@@ -357,17 +362,15 @@ async function detail(
   });
 }
 
-const TOKEN_RECIPE =
-  "Mint a new token with root ticked, from an admin or owner, and connect again.";
-
-const READ_SENSITIVE_REFUSAL = `This token cannot read values, so every variable and every database password would arrive empty. ${TOKEN_RECIPE}`;
-
-const STOP_REFUSAL = `This token cannot stop a service, and the data step stops each one before it copies its data. ${TOKEN_RECIPE}`;
+const refused = (key: ErrorKey) =>
+  userError(key, {
+    recipe: (l) => translateError(l, "migrations.coolify.tokenRecipe"),
+  });
 
 async function assertReadable(c: SourceCredential): Promise<void> {
   await assertValuesReadable(c);
   await assertComposeReadable(c);
-  if (!(await canStop(c))) throw new Error(STOP_REFUSAL);
+  if (!(await canStop(c))) throw refused("migrations.coolify.cannotStop");
 }
 
 async function assertComposeReadable(c: SourceCredential): Promise<void> {
@@ -376,7 +379,7 @@ async function assertComposeReadable(c: SourceCredential): Promise<void> {
   const row = await getServiceRow(c, services[0].uuid).catch(() => null);
   if (!row) return;
   if (row.docker_compose_raw?.trim() || row.docker_compose?.trim()) return;
-  throw new Error(COMPOSE_REFUSAL);
+  throw refused("migrations.coolify.cannotReadCompose");
 }
 
 const BACKUP_CLASS: Record<string, string> = {
@@ -399,15 +402,13 @@ function coolifyBackupIsFor(
   return !cls || !type || type.endsWith(cls);
 }
 
-const COMPOSE_REFUSAL = `This token cannot read compose files, so every one-click service would arrive with nothing to deploy. ${TOKEN_RECIPE}`;
-
 async function assertValuesReadable(c: SourceCredential): Promise<void> {
   const databases = (await listDatabases(c)).filter((d) => coolifyDbKindOf(d));
   if (databases.length > 0) {
     const visible = databases.some((d) =>
       coolifyDbSecretsVisible(d, coolifyDbKindOf(d)!),
     );
-    if (!visible) throw new Error(READ_SENSITIVE_REFUSAL);
+    if (!visible) throw refused("migrations.coolify.cannotReadValues");
     return;
   }
 
@@ -423,7 +424,7 @@ async function assertValuesReadable(c: SourceCredential): Promise<void> {
         : null;
   if (!probe) return;
   if (coolifyEnvBlob(await listEnvs(c, probe.group, probe.uuid)).masked)
-    throw new Error(READ_SENSITIVE_REFUSAL);
+    throw refused("migrations.coolify.cannotReadValues");
 }
 
 async function serviceRuntime(

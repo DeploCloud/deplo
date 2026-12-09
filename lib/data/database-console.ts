@@ -5,6 +5,7 @@ import {
   requireActiveTeamId,
   requireCapability,
 } from "../membership";
+import { userError } from "../i18n/user-error";
 import { loadDatabaseForTeam } from "./databases/rows";
 import { connectAgent, readAgent } from "../infra/agent-client/connect";
 import type {
@@ -192,7 +193,7 @@ export async function getDatabaseLogsInfo(
 export async function getDatabaseShellLabel(id: string): Promise<string> {
   const teamId = await requireActiveTeamId();
   const db = await loadDatabaseForTeam(id, teamId);
-  if (!db) throw new Error("Database not found");
+  if (!db) throw userError("databases.notFound");
   const { instances } = await listForDisplay(db);
   const pick = instances.find((i) => i.running);
   if (!pick) return "raw exec (no shell)";

@@ -24,6 +24,7 @@ import {
 } from "../health-check";
 import { STAND_IN_LABEL, standInName, type OverlapStacks } from "../overlap";
 import { replicasRefusal } from "../replicas";
+import { userError } from "../../i18n/user-error";
 import {
   agentProbeMount,
   portProbeHealthCheck,
@@ -260,8 +261,8 @@ export async function renderDeployStack(opts: {
   const network = deployNetwork(project, preview ? deployKey : null);
   const ports = preview ? [] : (project.ports ?? []);
   const replicas = preview ? 1 : project.replicas;
-  const refusal = replicasRefusal(project, preview ? 1 : project.replicas);
-  if (refusal) throw new Error(refusal);
+  if (replicasRefusal(project, preview ? 1 : project.replicas))
+    throw userError("apps.replicas.keepsData");
   const stackOpts: RenderComposeOptions = {
     ...(await appTraefikOverrides(project.id, Boolean(preview))),
     name: opts.name,

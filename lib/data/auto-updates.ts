@@ -6,6 +6,7 @@ import { getCurrentUser } from "../auth/current-user";
 import { getDb } from "../db/client";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { nowIso } from "../ids";
+import { userError } from "../i18n/user-error";
 import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
 import { installsAt } from "../auto-updates/decide";
 import { nextSlotAt, wallClock, windowEndAfter } from "../auto-updates/window";
@@ -240,16 +241,16 @@ export async function setAutoUpdates(input: {
   const patch: Partial<typeof instanceSettings.$inferInsert> = {};
   if (input.hour != null) {
     if (!Number.isInteger(input.hour) || input.hour < 0 || input.hour > 23)
-      throw new Error("Pick an hour from 00:00 to 23:00.");
+      throw userError("instance.autoUpdates.hour");
     patch.autoUpdateHour = input.hour;
   }
   if (input.timezone != null) {
     // Empty goes back to following the machine's own timezone.
     const tz = input.timezone.trim() ? canonicalTimezone(input.timezone) : "";
     if (tz === null)
-      throw new Error(
-        `${input.timezone.trim()} is not a timezone. Pick one from the list, like "Europe/Rome".`,
-      );
+      throw userError("servers.timezone.invalid", {
+        timezone: input.timezone.trim(),
+      });
     patch.autoUpdateTimezone = tz || null;
   }
   if (input.enabled != null) patch.autoUpdatesEnabled = input.enabled;
@@ -286,7 +287,7 @@ export async function postponeAutoUpdate(): Promise<UpdateInfo> {
   const by = await actor();
   const plan = await autoUpdatePlan();
   const next = plan.info.next;
-  if (!next) throw new Error("There is no update to postpone.");
+  if (!next) throw userError("instance.autoUpdates.nothingToPostpone");
   const now = new Date();
   const from = Math.max(
     now.getTime(),

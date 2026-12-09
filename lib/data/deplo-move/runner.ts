@@ -24,6 +24,7 @@ import type {
   WorkloadKind,
 } from "../../deplo-move/protocol";
 import { nowIso } from "../../ids";
+import { userError } from "../../i18n/user-error";
 import { invalidateFrozen } from "./freeze";
 import { restoreInstance, type RestoreOptions } from "./restore";
 import { invalidateSchedulesPaused } from "./schedules";
@@ -35,9 +36,6 @@ import { copyWorkload } from "./workload-copy";
 export type TargetMoveRow = typeof deploMoves.$inferSelect;
 export type TargetMoveServerRow = typeof deploMoveServers.$inferSelect;
 export type TargetMoveWorkloadRow = typeof deploMoveWorkloads.$inferSelect;
-
-export const NO_PANEL_ADDRESS =
-  "This Deplo has no address yet: set it under Settings, so the old Deplo can send people here.";
 
 // What the public status says instead of an error it must not repeat.
 export const COPY_FAILED =
@@ -117,8 +115,7 @@ export async function resumeDeploMoves(): Promise<void> {
 }
 
 export function credentialOf(row: TargetMoveRow): moveClient.MoveCredential {
-  if (!row.peerUrl || !row.codeEnc)
-    throw new Error("This move lost its connection to the old Deplo.");
+  if (!row.peerUrl || !row.codeEnc) throw userError("move.connectionLost");
   return {
     baseUrl: row.peerUrl,
     code: decryptSecretOrThrow(row.codeEnc, "The move code"),

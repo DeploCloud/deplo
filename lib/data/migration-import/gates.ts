@@ -13,6 +13,7 @@ import {
 import { assertSafeOutboundUrl } from "../../outbound-url";
 import { normalizeSourceBaseUrl } from "../../migration/transport";
 import { detectMigrationSource } from "../../migration/detect";
+import { userError } from "../../i18n/user-error";
 import type {
   MigrationPlatform,
   SourceCredential,
@@ -59,13 +60,11 @@ export async function credentialFor(
     });
   } catch {
     await requireInstanceAdmin().catch(() => {
-      throw new Error(
-        "Only an instance admin can point Deplo at a private address",
-      );
+      throw userError("migrations.privateAddress");
     });
   }
   const apiKey = input.apiKey.trim();
-  if (!apiKey) throw new Error("Paste the panel's API key");
+  if (!apiKey) throw userError("migrations.apiKeyMissing");
   const kind = input.kind ?? (await detectMigrationSource(baseUrl, apiKey));
   return { kind, baseUrl, apiKey };
 }

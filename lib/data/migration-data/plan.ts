@@ -27,6 +27,7 @@ import {
 import { hostPathOwners, pathsOverlap, runTwinFor } from "./host-path-clashes";
 import { landedFor, runTargets } from "./landed-targets";
 import { sourceServices } from "./source-services";
+import { userError } from "../../i18n/user-error";
 
 export interface DataMoveVolume {
   sourceVolume: string;
@@ -67,7 +68,7 @@ export async function planMigrationDataMove(
   const { teamId } = await assertImportGate();
   const c = await credentialFor(input);
   if (!(await ownRun(input.runId, teamId)))
-    throw new Error("That import run does not belong to this team.");
+    throw userError("migrations.runNotInTeam");
 
   const targets = await runTargets(input.runId);
   if (targets.size === 0) return [];

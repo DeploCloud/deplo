@@ -10,5 +10,6 @@
   "routing": {
     "notApplied": "Salvato, ma applicarlo all'App in esecuzione non è riuscito: {error}. Usa Ricarica sull'App per riprovare.",
     "domainNotApplied": "Il dominio è stato {done, select, removed {rimosso} other {salvato}}, ma il suo instradamento non è stato applicato: {error}."
-  }
+  },
+  "notADate": "{what, select, cursor {Il cursore della pagina} other {{what}}} non è una data. Usa ISO 8601, per esempio 2026-11-03T10:00:00Z."
 }

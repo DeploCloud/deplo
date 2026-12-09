@@ -8,15 +8,14 @@ import {
   isInterpolated,
 } from "../compose-lint/document";
 import {
-  interpolatedHostnameMessage,
   isDeploNetwork,
-  reservedNameMessage,
   serviceClaimedNames,
   serviceReservedClaim,
   sharedNetworkKeys,
 } from "../compose-lint/networks";
 import { INFRA_NETWORK, isPreviewNetwork } from "../network";
 import type { App, ComposeDoc, ComposeStackInput } from "./types";
+import { userError } from "../../i18n/user-error";
 
 export function declaredNetworkKeys(svc: unknown): string[] | null {
   const nets = (svc as App | undefined)?.networks;
@@ -53,25 +52,13 @@ export function assertNetworkModeIsNotANetwork(
   const value = mode.trim();
   // `container:deplo-traefik` lands inside the proxy, which sits on every tenant network of the host.
   if (/^container:/i.test(value)) {
-    throw new Error(
-      `\`network_mode: ${value}\` on service \`${service}\` joins another ` +
-        `container's network namespace, which reaches every network that container ` +
-        `is on. Use your own Environment's network instead.`,
-    );
+    throw userError("deploy.network.containerMode", { value, service });
   }
   if (interpolates(value)) {
-    throw new Error(
-      `\`network_mode\` on service \`${service}\` is filled in from a variable. ` +
-        `Deplo cannot tell which network that names, so it is refused - write the ` +
-        `value in the compose file.`,
-    );
+    throw userError("deploy.network.modeFromVariable", { service });
   }
   if (isDeploNetwork(value)) {
-    throw new Error(
-      `\`network_mode: ${value}\` on service \`${service}\` names a network Deplo ` +
-        `manages. Join your own Environment's network instead - remove ` +
-        `\`network_mode\` and the service is on it already.`,
-    );
+    throw userError("deploy.network.deploManaged", { value, service });
   }
 }
 
@@ -92,11 +79,7 @@ export function assertNoInterpolatedNetworkName(doc: ComposeDoc): void {
     for (const candidate of [n.name, ext]) {
       if (typeof candidate !== "string") continue;
       if (!interpolates(candidate)) continue;
-      throw new Error(
-        `The network \`${key}\` takes its name from a variable, so Deplo cannot ` +
-          `tell which network it is before it runs. Write the name in the compose ` +
-          `file, or drop \`name:\` and let Deplo place the stack.`,
-      );
+      throw userError("deploy.network.nameFromVariable", { key });
     }
   }
 }
@@ -106,7 +89,7 @@ export function assertHostnameIsWritten(
   hostname: unknown,
 ): void {
   if (isInterpolated(hostname))
-    throw new Error(interpolatedHostnameMessage(service));
+    throw userError("apps.compose.hostnameFromVariable", { service });
 }
 
 export type WireApp = (service: string) => boolean;
@@ -218,7 +201,7 @@ export function collapseOntoStackNetwork(
     );
     if (joined.length === 0) continue;
     const claim = serviceReservedClaim(name, svc);
-    if (claim) throw new Error(reservedNameMessage(claim));
+    if (claim) throw userError("apps.compose.reservedName", { name: claim });
     if (declared === null) {
       svc.networks = [INFRA_NETWORK];
     } else if (Array.isArray(nets)) {

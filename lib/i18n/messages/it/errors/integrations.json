@@ -60,7 +60,8 @@
     "refused": "GitHub ha rifiutato ({status})",
     "refusedDetail": "GitHub ha rifiutato ({status}): {detail}",
     "repoTaken": "{owner} ha già un repository chiamato {name}, oppure GitHub ha rifiutato il nome. Scegli un altro nome.",
-    "publicUrlMissing": "Imposta DEPLO_PUBLIC_URL su un URL pubblico raggiungibile dall'esterno (non localhost), così GitHub può raggiungere questa istanza prima del collegamento."
+    "publicUrlMissing": "Imposta DEPLO_PUBLIC_URL su un URL pubblico raggiungibile dall'esterno (non localhost), così GitHub può raggiungere questa istanza prima del collegamento.",
+    "appNotFound": "GitHub App non trovata"
   },
   "clone": {
     "unreachable": "{brand} non è riuscito a raggiungere {host}.",

@@ -31,6 +31,7 @@ import { enqueueDeployment } from "../deploy-queue";
 import { domainScheme } from "../domains";
 import { resolveBuildServerFor } from "./build-attempt";
 import { statusBeforeDeploy } from "./deployment-state";
+import { userError } from "../../i18n/user-error";
 
 export async function startDeployment(
   appId: string,
@@ -64,7 +65,7 @@ export async function startDeployment(
   },
 ): Promise<string> {
   const project = await loadAppGraph(appId);
-  if (!project) throw new Error("App not found");
+  if (!project) throw userError("apps.notFound");
   const preview = opts.preview ?? null;
   await appTraefikOverrides(appId, Boolean(preview));
   if (!preview && !project.migrateFromServerId)
@@ -220,10 +221,5 @@ async function assertHostReachStillGranted(
     .limit(1);
   if (!row?.by) return;
   if (await userMayReachHost(row.by)) return;
-  throw new Error(
-    `${appName}'s compose reaches past its container, and whoever saved it no ` +
-      `longer has permission to let an app reach the server. An admin restores it ` +
-      `with "Bind server folders" in Settings -> Users, or someone who has it saves ` +
-      `the compose again.`,
-  );
+  throw userError("deployments.hostReachRevoked", { app: appName });
 }

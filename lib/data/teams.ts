@@ -349,8 +349,7 @@ export async function createTeam(input: {
   image?: string | null;
 }): Promise<Team> {
   const user = await assertUser();
-  if (currentIdentity()?.token?.scope)
-    throw new Error("This API token is scoped, so it can't create a team.");
+  if (currentIdentity()?.token?.scope) throw userError("teams.scopedToken");
   const name = input.name.trim();
   if (!name) throw userError("teams.nameRequired");
   const image = input.image?.trim() || null;

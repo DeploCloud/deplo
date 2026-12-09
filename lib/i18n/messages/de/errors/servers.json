@@ -92,5 +92,6 @@
     "certExpired": "Das Zertifikat des Agents ist abgelaufen (oder noch nicht gültig). Der Host läuft - führe den Installationsbefehl auf diesem Server erneut aus, um das Zertifikat neu einzurichten.",
     "timedOut": "Dieser Server hat nicht rechtzeitig geantwortet - er ist vielleicht überlastet oder nicht erreichbar.",
     "offline": "Dieser Server ist offline. Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist."
-  }
+  },
+  "readinessMigrationSource": "{server} ist eine Migrationsquelle - dort ist nichts deployt, daher gibt es keine Bereitschaft zu prüfen."
 }

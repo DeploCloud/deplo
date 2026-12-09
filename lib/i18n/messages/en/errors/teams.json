@@ -35,5 +35,6 @@
     "notMember": "You're not a member of that team",
     "noPermission": "{noun, select, app {You don't have permission to manage apps in that team} other {You don't have permission to manage databases in that team}}",
     "serverClosed": "{noun, select, app {{team} can't use the server this app runs on ({server}). An instance admin can give that team access in Settings → Servers.} other {{team} can't use the server this database runs on ({server}). An instance admin can give that team access in Settings → Servers.}}"
-  }
+  },
+  "scopedToken": "This API token is scoped, so it can't create a team."
 }

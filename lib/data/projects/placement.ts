@@ -14,7 +14,11 @@ import { currentMemberScope } from "../../membership";
 import { recordActivity } from "../activity";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
 import { lostNeighbourMessage, neighboursLostByMove } from "../reachability";
-import { assertNoNameClash, withNetworkLock } from "../name-clash";
+import {
+  CLASH_SUBJECT,
+  assertNoNameClash,
+  withNetworkLock,
+} from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
 import { requireAppCapability } from "../node-access";
@@ -205,7 +209,7 @@ async function assertAppNamesFreeAt(
       ? composeNamesOnNetwork(row.compose)
       : [stackName(row.slug)],
     exceptId: appId,
-    subject: "this app",
+    subject: CLASH_SUBJECT.app,
   });
 }
 

@@ -25,7 +25,11 @@ import { appCapabilitiesForTeam, requireAppCapability } from "./node-access";
 import { assertNotMigrating } from "./migration-guard";
 import { recordActivity } from "./activity";
 import { reapplyNetworkAfterMove } from "../deploy/build/reroute";
-import { assertNoNameClash, withNetworkLock } from "./name-clash";
+import {
+  CLASH_SUBJECT,
+  assertNoNameClash,
+  withNetworkLock,
+} from "./name-clash";
 import { lostNeighbourMessage, neighboursLostByMove } from "./reachability";
 import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { stackName } from "../deploy/deploy-key";
@@ -593,7 +597,7 @@ async function assertAppNamesFreeAtTeamLevel(
       to: { teamId, environmentId: null, serverId: row.serverId },
       claims,
       exceptId: row.id,
-      subject: "this app",
+      subject: CLASH_SUBJECT.app,
     });
   }
 }

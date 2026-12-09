@@ -1,0 +1,48 @@
+{
+  "compose": {
+    "tooLarge": "Die Compose-Datei ist zu groß (höchstens 256 KiB).",
+    "tooManyEntries": "Die Compose-Datei erweitert sich zu zu vielen Einträgen - schreib ihre YAML-Anker aus.",
+    "invalid": "Ungültige docker-compose-Datei: {error}",
+    "noServices": "Die Compose-Datei hat keine Dienste zum Deployen",
+    "cannotJoinProxy": "Der Dienst {service} kann dem Netzwerk des Proxys nicht beitreten"
+  },
+  "nameClash": {
+    "message": "Auf `{claim}` antwortet in diesem Netzwerk schon {owner}, und die Verbindungen würden zwischen beiden aufgeteilt. Benenne es in {subject} um (den Dienst oder seinen `hostname:`) - `{free}` ist frei - oder wähle ein anderes Environment.",
+    "thisApp": "dieser App",
+    "theDatabase": "der Datenbank"
+  },
+  "network": {
+    "containerMode": "`network_mode: {value}` beim Dienst `{service}` teilt das Netzwerk eines anderen Dienstes und erreicht so jedes Netzwerk, in dem dieser ist. Nutze stattdessen das Netzwerk deines eigenen Environments.",
+    "modeFromVariable": "`network_mode` beim Dienst `{service}` kommt aus einer Variable. {brand} kann nicht erkennen, welches Netzwerk das meint, daher wird es abgelehnt - schreib den Wert in die Compose-Datei.",
+    "deploManaged": "`network_mode: {value}` beim Dienst `{service}` nennt ein Netzwerk, das {brand} verwaltet. Tritt stattdessen dem Netzwerk deines eigenen Environments bei - entferne `network_mode`, dann ist der Dienst schon darin.",
+    "nameFromVariable": "Das Netzwerk `{key}` bekommt seinen Namen aus einer Variable, daher kann {brand} nicht erkennen, welches Netzwerk es ist, bevor es läuft. Schreib den Namen in die Compose-Datei oder entferne `name:` und lass {brand} den Stack platzieren."
+  },
+  "panel": {
+    "domainMissing": "Zum Veröffentlichen des {brand}-Panels ist eine Domain nötig",
+    "backupEmpty": "Die Ausweichadresse des Panels darf nicht leer sein",
+    "invalidHostname": "\"{host}\" ist kein gültiger Hostname",
+    "noTarget": "{brand} weiß nicht, wohin sein Proxy das Panel auf diesem Server schicken soll"
+  },
+  "proxy": {
+    "readOnlyMount": "Der Proxy dieses Servers bindet {mount} schreibgeschützt ein, daher kann {brand} {purpose, select, certificate {keine Zertifikatsdatei} other {die Route des Panels nicht}} hinzufügen. Mach diesen Pfad beschreibbar oder richte --providers.file.directory auf einen Ordner, in den {brand} eine Datei legen kann.",
+    "singleFile": "Der Proxy dieses Servers lädt eine einzelne Traefik-Konfigurationsdatei, daher kann {brand} {purpose, select, certificate {keine Zertifikatsdatei} other {die Route des Panels nicht}} daneben hinzufügen. Richte ihn stattdessen auf einen Ordner (--providers.file.directory).",
+    "traefikUnreadable": "Die Traefik-Konfiguration dieses Servers konnte nicht gelesen werden: {error}",
+    "traefikNotCompose": "Die Traefik-Konfiguration dieses Servers ist keine Compose-Datei",
+    "noTraefikService": "Die Traefik-Konfiguration dieses Servers enthält keinen Traefik-Dienst",
+    "unreadable": "Die Proxy-Konfiguration dieses Servers konnte nicht gelesen werden: {error}",
+    "notCompose": "Die Proxy-Konfiguration dieses Servers ist keine Compose-Datei",
+    "noServices": "Die Proxy-Konfiguration dieses Servers enthält keine Dienste",
+    "badTunnelToken": "Cloudflare hat ein Tunnel-Token geliefert, das {brand} nicht verwenden kann"
+  },
+  "traefikLabels": {
+    "tooMany": "Verwende höchstens 256 Traefik-Labels pro Dienst",
+    "invalid": "Ungültiges Traefik-Label: {key}. Nutze für das Routing traefik.http, traefik.tcp oder traefik.udp.",
+    "duplicate": "Doppeltes Traefik-Label: {key}",
+    "tooLarge": "Traefik-Labels müssen in 64 KiB passen und dürfen keine Zeilenumbrüche oder Nullbytes enthalten",
+    "interpolated": "Schreib die Werte von Traefik-Labels direkt; nutze $$ für ein wörtliches Dollarzeichen. Umgebungsvariablen können die Berechtigungen des Proxys nicht ändern.",
+    "valueMissing": "Schreib einen Wert für das Traefik-Label {key}"
+  },
+  "volumes": {
+    "serviceMissing": "Das Volume \"{volume}\" soll in den Compose-Dienst \"{service}\" eingebunden werden, den diese Compose-Datei nicht definiert. Wähle unter Einstellungen → Speicher einen vorhandenen Dienst."
+  }
+}

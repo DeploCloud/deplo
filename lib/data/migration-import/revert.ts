@@ -16,6 +16,7 @@ import { publishMigrationChanged } from "../../graphql/pubsub";
 import { assertImportGate } from "./gates";
 import { appendRunItem, refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
+import { userError } from "../../i18n/user-error";
 
 function revertError(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -75,9 +76,9 @@ async function runRevertMigration(
     .from(runsTable)
     .where(and(eq(runsTable.id, runId), eq(runsTable.teamId, teamId)))
     .limit(1);
-  if (!run) throw new Error("Migration not found");
+  if (!run) throw userError("migrations.notFound");
   if (run.status === "reverted") {
-    if (!opts.undo) throw new Error("This import was already taken back out.");
+    if (!opts.undo) throw userError("migrations.alreadyReverted");
     return {
       apps: 0,
       databases: 0,

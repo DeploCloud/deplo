@@ -9,6 +9,7 @@ import {
 
 import { getDb } from "../../db/client";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
+import { translateError, UserError } from "../../i18n/user-error";
 
 // ADR-0035: only the NEW Deplo ever freezes, and only while the old one's database copy lands in it.
 export interface FrozenState {
@@ -38,10 +39,12 @@ export const FREEZE_ALLOWED_MUTATIONS: ReadonlySet<string> = new Set([
   "finishDeploMoveWithoutSource",
 ]);
 
-export class InstanceFrozenError extends Error {
+export class InstanceFrozenError extends UserError {
   readonly status = 503;
   constructor(readonly frozen: FrozenState) {
-    super(frozen.message);
+    super("move.frozen", {
+      peer: frozen.peerUrl ?? ((l) => translateError(l, "move.anotherMachine")),
+    });
     this.name = "InstanceFrozenError";
   }
 }

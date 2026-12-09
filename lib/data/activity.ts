@@ -25,6 +25,7 @@ import { assembleActivity, activityToRow } from "./infra-rows";
 import { authorOf, loadUserIdentities } from "./user-identity";
 import { getCurrentUser } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
+import { userError } from "../i18n/user-error";
 import {
   currentMemberScope,
   hasCapability,
@@ -54,7 +55,7 @@ export async function listActivity(
 ): Promise<Activity[]> {
   const cursor = filter.cursor && {
     ...filter.cursor,
-    createdAt: isoDate(filter.cursor.createdAt, "The page cursor"),
+    createdAt: isoDate(filter.cursor.createdAt, "cursor"),
   };
   return queryActivity(Math.min(Math.max(1, limit), 200), {
     ...filter,
@@ -68,11 +69,9 @@ const ISO_DATE =
   /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}(:?\d{2})?)?)?$/;
 
 // An API caller's date reaches SQL as a timestamptz: check it here so a typo is an answer, not a 500.
-function isoDate(value: string, what: string): string {
+function isoDate(value: string, what: "cursor" | "from" | "to"): string {
   if (!ISO_DATE.test(value) || Number.isNaN(Date.parse(value)))
-    throw new Error(
-      `${what} is not a date. Use ISO 8601, for example 2026-11-03T10:00:00Z.`,
-    );
+    throw userError("api.notADate", { what });
   return value;
 }
 

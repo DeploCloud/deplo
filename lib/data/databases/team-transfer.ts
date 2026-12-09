@@ -21,7 +21,11 @@ import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { databaseUsesInTeam } from "../database-usage";
 import { withKeyedLock } from "../keyed-mutex";
-import { assertNoNameClash, withNetworkLock } from "../name-clash";
+import {
+  CLASH_SUBJECT,
+  assertNoNameClash,
+  withNetworkLock,
+} from "../name-clash";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import {
   requireTransferDestination,
@@ -168,7 +172,7 @@ export async function transferDatabaseToTeam(
         to: { teamId: destTeamId, environmentId: null, serverId: cur.serverId },
         claims: [cur.host],
         exceptId: id,
-        subject: "the database",
+        subject: CLASH_SUBJECT.database,
       });
       await assertNameFree();
       await db.transaction(async (tx) => {
