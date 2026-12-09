@@ -21,8 +21,8 @@ export function WhatCanIDo({
   const t = useTranslations("common");
   return (
     <Popover>
-      <PopoverTrigger className="inline-flex cursor-pointer items-center gap-1 text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground">
-        <CircleHelp className="size-3.5" aria-hidden />
+      <PopoverTrigger className="inline-flex cursor-pointer items-baseline gap-1 text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground">
+        <CircleHelp className="size-3.5 self-center" aria-hidden />
         {t("whatCanIDo")}
       </PopoverTrigger>
       <PopoverContent align="start" className="text-sm leading-6">
