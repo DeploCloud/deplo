@@ -7,7 +7,7 @@ import { getDb } from "../db/client";
 import { users } from "../db/schema/control-plane/identity";
 import { instanceDefaultLocale } from "../data/instance-settings/settings-store";
 import { messagesFor, type Messages } from "../i18n/catalog";
-import { DEFAULT_LOCALE, publishedLocale, type Locale } from "../i18n/locales";
+import { DEFAULT_LOCALE, asLocale, type Locale } from "../i18n/locales";
 
 type Translator = ReturnType<typeof createTranslator<Messages, "notify">>;
 export type NotifyKey = Parameters<Translator>[0];
@@ -54,7 +54,7 @@ export function inLocale<T extends Localized>(msg: T, locale: Locale): T {
   return msg.text ? { ...msg, ...msg.text(locale) } : msg;
 }
 
-// ADR-0054: a person reads their own language, a team channel the instance's; never an unpublished one.
+// ADR-0054: a person reads their own language, a team channel the instance's.
 export async function instanceLocale(): Promise<Locale> {
   return instanceDefaultLocale().catch(() => DEFAULT_LOCALE);
 }
@@ -67,7 +67,7 @@ export async function userLocales(ids: string[]): Promise<Map<string, Locale>> {
         .from(users)
         .where(inArray(users.id, ids))
     : [];
-  const mine = new Map(rows.map((r) => [r.id, publishedLocale(r.locale)]));
+  const mine = new Map(rows.map((r) => [r.id, asLocale(r.locale)]));
   return new Map(ids.map((id) => [id, mine.get(id) ?? fallback]));
 }
 
@@ -78,5 +78,5 @@ export async function emailLocale(address: string): Promise<Locale> {
     .from(users)
     .where(eq(sql`lower(${users.email})`, address.trim().toLowerCase()))
     .limit(1);
-  return publishedLocale(row?.locale) ?? instanceLocale();
+  return asLocale(row?.locale) ?? instanceLocale();
 }

@@ -14,7 +14,7 @@ describe("which language", () => {
     assert.equal(negotiateLocale(null, all), null);
   });
 
-  test("a choice beats the cookie, the browser and the instance; a draft counts as no choice", () => {
+  test("a choice beats the cookie, the browser and the instance; an unknown language counts as no choice", () => {
     assert.equal(pickLocale({ user: "en", acceptLanguage: "fr" }), "en");
     assert.equal(pickLocale({ user: "xx", instanceDefault: "en" }), "en");
     assert.equal(pickLocale({}), "en");

@@ -6,7 +6,7 @@ import path from "node:path";
 import { createTranslator } from "next-intl";
 
 import { CLIENT_AREAS, RAW } from "./catalog";
-import { LOCALES, PUBLISHED, type Locale } from "./locales";
+import { LOCALES } from "./locales";
 import { leaves, parse, sampleValues } from "./messages-test-helpers";
 
 function shape(message: string): string {
@@ -31,8 +31,8 @@ describe("i18n catalog", () => {
       );
   });
 
-  test("a published language has every English key", () => {
-    for (const locale of PUBLISHED) {
+  test("every language has every English key", () => {
+    for (const locale of LOCALES) {
       const mine = leaves(RAW[locale]);
       const missing = [...en.keys()].filter((k) => !mine.has(k));
       assert.deepEqual(missing, [], `${locale} misses keys`);
@@ -108,14 +108,5 @@ describe("i18n catalog", () => {
       [],
       "add them to CLIENT_AREAS in lib/i18n/catalog.ts",
     );
-  });
-
-  test("coverage of each draft", (t) => {
-    for (const locale of LOCALES.filter((l) => !PUBLISHED.includes(l))) {
-      const have = [...leaves(RAW[locale as Locale]).keys()].filter((k) =>
-        en.has(k),
-      ).length;
-      t.diagnostic(`${locale}: ${Math.floor((have / en.size) * 100)}%`);
-    }
   });
 });

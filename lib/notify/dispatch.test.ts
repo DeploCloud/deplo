@@ -35,7 +35,6 @@ import type {
 } from "../types/notification";
 import { eq } from "drizzle-orm";
 import { users } from "../db/schema/control-plane/identity";
-import { PUBLISHED, type Locale } from "../i18n/locales";
 import { localized } from "./text";
 
 let db: TestDb;
@@ -419,19 +418,14 @@ test("a person reads an alert in their own language, a team channel in the insta
     });
   });
   capture = captureFetch();
-  (PUBLISHED as Locale[]).push("it");
-  try {
-    await dispatchAlertNow({
-      teamId: TEAM_A,
-      key: "database_ready",
-      ...localized((t) => ({
-        title: t("databases.ready.title", { name: "orders" }),
-        body: t("databases.ready.body"),
-      })),
-    });
-  } finally {
-    (PUBLISHED as Locale[]).pop();
-  }
+  await dispatchAlertNow({
+    teamId: TEAM_A,
+    key: "database_ready",
+    ...localized((t) => ({
+      title: t("databases.ready.title", { name: "orders" }),
+      body: t("databases.ready.body"),
+    })),
+  });
   const email = capture.calls.find((c) => c.url.includes("resend"))!.body;
   assert.equal(
     (email as { subject: string }).subject,

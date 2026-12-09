@@ -2,6 +2,6 @@
   "generic": "Qualcosa è andato storto",
   "notFound": "Non trovato",
   "locale": {
-    "unpublished": "Questa lingua non è ancora disponibile"
+    "unknown": "Questa lingua non è disponibile"
   }
 }

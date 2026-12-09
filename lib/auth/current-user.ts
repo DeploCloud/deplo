@@ -9,7 +9,7 @@ import { session as sessionTable } from "../db/schema/auth";
 import { apiTokens } from "../db/schema/control-plane/api-tokens";
 import { avatarUrlFor } from "../avatar";
 import type { PublicUser } from "../types/identity";
-import { publishedLocale } from "../i18n/locales";
+import { asLocale } from "../i18n/locales";
 import { userError } from "../i18n/user-error";
 import { currentIdentity } from "./request-context";
 import { authHeaders } from "./session-cookies";
@@ -53,7 +53,7 @@ async function toPublic(u: {
     avatarColor: u.avatarColor,
     avatarUrl: avatarUrlFor(u),
     twoFactorEnabled: u.twoFactorEnabled ?? false,
-    locale: publishedLocale(u.locale),
+    locale: asLocale(u.locale),
   };
 }
 

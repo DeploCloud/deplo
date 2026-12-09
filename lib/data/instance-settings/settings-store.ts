@@ -46,7 +46,7 @@ import { panelTunnelHostname } from "./panel-tunnel-store";
 import {
   DEFAULT_LOCALE,
   LOCALE_NAMES,
-  publishedLocale,
+  asLocale,
   type Locale,
 } from "../../i18n/locales";
 import { userError } from "../../i18n/user-error";
@@ -170,9 +170,7 @@ export async function setHistoryRetention(change: {
 
 // Ungated: a signed-out page and a team's channels speak it too.
 export async function instanceDefaultLocale(): Promise<Locale> {
-  return (
-    publishedLocale((await loadSettings()).defaultLocale) ?? DEFAULT_LOCALE
-  );
+  return asLocale((await loadSettings()).defaultLocale) ?? DEFAULT_LOCALE;
 }
 
 export async function setDefaultLocale(
@@ -181,7 +179,7 @@ export async function setDefaultLocale(
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
-  if (!publishedLocale(locale)) throw userError("locale.unpublished");
+  if (!asLocale(locale)) throw userError("locale.unknown");
   const now = nowIso();
   await getDb()
     .insert(instanceSettings)
@@ -401,7 +399,7 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
     panelUrl: url,
     panelFallbackUrl: await panelFallbackUrlNow(url),
     panelFallbackDisabled,
-    defaultLocale: publishedLocale(defaultLocale) ?? DEFAULT_LOCALE,
+    defaultLocale: asLocale(defaultLocale) ?? DEFAULT_LOCALE,
     panelTunnelHostname: tunnelHostname,
     deploHostIp: hostIp,
     panelUrlSource: panelUrl

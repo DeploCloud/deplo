@@ -23,7 +23,7 @@ import { assertPasswordNotPwned } from "../pwned-password";
 import { rateLimit, tooManyAttempts } from "../security";
 import { isValidUserAvatarValue } from "../apps/avatar-shared";
 import { normalizeUsername } from "../username";
-import { publishedLocale, type Locale } from "../i18n/locales";
+import { asLocale, type Locale } from "../i18n/locales";
 import { userError } from "../i18n/user-error";
 
 export async function updateProfile(input: {
@@ -62,8 +62,7 @@ export async function updateProfile(input: {
 export async function setMyLocale(locale: Locale | null): Promise<void> {
   requirePersonalSession("your account settings");
   const user = await assertUser();
-  if (locale !== null && !publishedLocale(locale))
-    throw userError("locale.unpublished");
+  if (locale !== null && !asLocale(locale)) throw userError("locale.unknown");
   await getDb()
     .update(usersTable)
     .set({ locale })

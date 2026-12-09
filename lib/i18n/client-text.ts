@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, publishedLocale, type Locale } from "./locales";
+import { DEFAULT_LOCALE, asLocale, type Locale } from "./locales";
 import de from "./messages/de/client-errors.json";
 import en from "./messages/en/client-errors.json";
 import es from "./messages/es/client-errors.json";
@@ -11,7 +11,7 @@ const COPY: Record<Locale, typeof en> = { en, it, es, de, fr, "pt-BR": ptBR };
 /** The page's language, for code outside React; English on the server and in tests. */
 export function pageLocale(): Locale {
   if (typeof document === "undefined") return DEFAULT_LOCALE;
-  return publishedLocale(document.documentElement.lang) ?? DEFAULT_LOCALE;
+  return asLocale(document.documentElement.lang) ?? DEFAULT_LOCALE;
 }
 
 /** A message for client code that has no translator: a fetch helper, an upload. */

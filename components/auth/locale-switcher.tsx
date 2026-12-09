@@ -13,7 +13,7 @@ import {
 import {
   LOCALE_COOKIE,
   LOCALE_NAMES,
-  PUBLISHED,
+  LOCALES,
   type Locale,
 } from "@/lib/i18n/locales";
 
@@ -22,7 +22,6 @@ export function LocaleSwitcher() {
   const t = useTranslations("common.language");
   const locale = useLocale();
   const router = useRouter();
-  if (PUBLISHED.length < 2) return null;
   return (
     <Select
       value={locale}
@@ -39,7 +38,7 @@ export function LocaleSwitcher() {
         {LOCALE_NAMES[locale]}
       </SelectTrigger>
       <SelectContent align="center">
-        {PUBLISHED.map((l) => (
+        {LOCALES.map((l) => (
           <SelectItem key={l} value={l} lang={l}>
             {LOCALE_NAMES[l]}
           </SelectItem>

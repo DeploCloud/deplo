@@ -13,7 +13,7 @@ import {
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
-import { LOCALE_NAMES, PUBLISHED, type Locale } from "@/lib/i18n/locales";
+import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
 
 const AUTO = "auto";
 
@@ -47,7 +47,7 @@ export function LanguageSelect({
             {t("automatic", { language: LOCALE_NAMES[automatic] })}
           </SelectItem>
         )}
-        {PUBLISHED.map((l) => (
+        {LOCALES.map((l) => (
           <SelectItem key={l} value={l} lang={l}>
             {LOCALE_NAMES[l]}
           </SelectItem>
@@ -73,7 +73,6 @@ export function MyLanguageSection({
         locale: value && enumValue(value),
       }),
   });
-  if (PUBLISHED.length < 2) return null;
   return (
     <section id="my-language" className="space-y-2">
       <h2 className="px-1 text-sm font-semibold">
@@ -100,7 +99,6 @@ export function DefaultLanguageRow({ locale }: { locale: Locale }) {
         { locale: enumValue(value ?? "en") },
       ),
   });
-  if (PUBLISHED.length < 2) return null;
   return (
     <SettingItem
       id="default-language-row"

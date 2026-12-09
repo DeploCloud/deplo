@@ -1,10 +1,9 @@
 // Shared by server and client: nothing here may import server code.
-// ADR-0054 (DeploCloud/internal): six languages, a draft stays out of the picker until 95%.
+// ADR-0054 (DeploCloud/internal): the panel's six languages.
 export const LOCALES = ["en", "it", "es", "de", "fr", "pt-BR"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
-export const PUBLISHED: readonly Locale[] = [...LOCALES];
 export const LOCALE_COOKIE = "deplo_locale";
 // ponytail: the product's own name until white-label (DEP-297) gives each instance one.
 export const BRAND = "Deplo";
@@ -23,14 +22,14 @@ export function isLocale(value: unknown): value is Locale {
   return LOCALES.includes(value as Locale);
 }
 
-export function publishedLocale(value: unknown): Locale | null {
-  return isLocale(value) && PUBLISHED.includes(value) ? value : null;
+export function asLocale(value: unknown): Locale | null {
+  return isLocale(value) ? value : null;
 }
 
-// The first language the browser asks for that is published; a region falls back to its language.
+// The first language the browser asks for that the panel speaks; a region falls back to its language.
 export function negotiateLocale(
   acceptLanguage: string | null | undefined,
-  available: readonly Locale[] = PUBLISHED,
+  available: readonly Locale[] = LOCALES,
 ): Locale | null {
   if (!acceptLanguage) return null;
   const wanted = acceptLanguage
@@ -63,10 +62,10 @@ export function pickLocale(input: {
   instanceDefault?: string | null;
 }): Locale {
   return (
-    publishedLocale(input.user) ??
-    publishedLocale(input.cookie) ??
+    asLocale(input.user) ??
+    asLocale(input.cookie) ??
     negotiateLocale(input.acceptLanguage) ??
-    publishedLocale(input.instanceDefault) ??
+    asLocale(input.instanceDefault) ??
     DEFAULT_LOCALE
   );
 }

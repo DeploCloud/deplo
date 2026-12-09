@@ -17,7 +17,6 @@ import * as attach from "../attach/session";
 import type { AttachHandle } from "../attach/types";
 import { memberHoldsTeamWide } from "../membership";
 import { users } from "../db/schema/control-plane/identity";
-import { PUBLISHED, type Locale } from "../i18n/locales";
 
 import { POST as appPost } from "@/app/api/apps/[id]/attach/route";
 import { POST as dbPost } from "@/app/api/databases/[id]/attach/route";
@@ -123,12 +122,7 @@ test("a console error reads in the member's language, English without one", asyn
   assert.deepEqual(await res.json(), { error: "No such session" });
 
   await db.update(users).set({ locale: "it" }).where(eq(users.id, DBA));
-  (PUBLISHED as Locale[]).push("it");
-  try {
-    const it = await post(appPost, "apps", APP, "att_gone");
-    assert.equal(it.status, 404);
-    assert.deepEqual(await it.json(), { error: "Sessione inesistente" });
-  } finally {
-    (PUBLISHED as Locale[]).pop();
-  }
+  const it = await post(appPost, "apps", APP, "att_gone");
+  assert.equal(it.status, 404);
+  assert.deepEqual(await it.json(), { error: "Sessione inesistente" });
 });

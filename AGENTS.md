@@ -627,8 +627,8 @@ no URL prefix; copy lives in `lib/i18n/messages/<locale>/<area>.json`, and Engli
   never a hard-coded `en-US`.
 - **New classes are logical** (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`).
   `tests/logical-classes.test.ts` and `tests/copy-in-messages.test.ts` are ratchets: they only go down.
-- A language joins `PUBLISHED` (`lib/i18n/locales.ts`) at 95% of the keys; from then
-  `lib/i18n/catalog.test.ts` holds it at 100%.
+- Every language is offered in every picker; `lib/i18n/catalog.test.ts` holds each one at 100% of
+  the English keys.
 
 ## Working rules
 
