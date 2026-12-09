@@ -20,7 +20,7 @@ import { mapDomains, pickPrimaryDomain } from "../../migration/map/domains";
 import { mapMounts } from "../../migration/map/mounts";
 import { createApp } from "../apps/create";
 import { setAppPorts } from "../apps/ports";
-import { setAppEnv } from "../env";
+import { addEnv } from "../env";
 import { setSharedVarAppLink } from "../shared-vars/app-links";
 import { composeGrantRefusal } from "./compose-notes";
 import type { Report } from "./run-report";
@@ -294,7 +294,7 @@ export async function importAppService(
       }. Both are kept; this one is /apps/${created.slug}.`,
     );
 
-  const linkRefused: { key: string; value: string }[] = [];
+  const linkRefused: { key: string; value: string; secret: boolean }[] = [];
   for (const r of linkable) {
     try {
       await setSharedVarAppLink(
@@ -308,9 +308,7 @@ export async function importAppService(
     }
   }
   if (linkRefused.length > 0) {
-    await setAppEnv(created.id, [...env, ...linkRefused], undefined, {
-      overwriteSecrets: true,
-    });
+    await addEnv(created.id, linkRefused);
     notes.push(
       `${linkRefused
         .map((e) => e.key)

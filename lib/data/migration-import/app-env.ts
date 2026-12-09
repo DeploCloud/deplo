@@ -31,17 +31,25 @@ export function mapAppEnv(
       r.key === r.sharedKey &&
       sharedEntry(home.shared, r.level, r.sharedKey)?.varId != null,
   );
-  const dropped = new Map<string, { key: string; value: string }>();
+  // Typed secret only where the panel said so: a secret is immutable here and a fork's preview drops it.
+  const secretKeys = new Set(detail.secretEnvKeys ?? []);
+  // The app's own copy if the link is refused, typed like any other of its variables.
+  const dropped = new Map<
+    string,
+    { key: string; value: string; secret: boolean }
+  >();
   for (const r of linkable) {
     const i = rows.findIndex((e) => e.key === r.key);
-    if (i !== -1) dropped.set(r.key, rows.splice(i, 1)[0]);
+    if (i !== -1)
+      dropped.set(r.key, {
+        ...rows.splice(i, 1)[0],
+        secret: secretKeys.has(r.key),
+      });
   }
   const refResolved = resolveSharedRefs(
     rows,
     (level, key) => sharedEntry(home.shared, level, key)?.value,
   );
-  // Typed secret only where the panel said so: a secret is immutable here and a fork's preview drops it.
-  const secretKeys = new Set(detail.secretEnvKeys ?? []);
   const productionOnly = new Set(detail.productionOnlyEnvKeys ?? []);
   const env = rows.map((e) => ({
     ...e,
