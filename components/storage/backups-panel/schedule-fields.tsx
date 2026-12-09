@@ -1,8 +1,13 @@
 "use client";
 
+import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
+import {
+  BackupScheduleFields,
+  useSuggestScheduleName,
+} from "@/components/storage/backup-schedule-fields";
 import { DestinationCombobox } from "@/components/storage/destination-combobox";
 import { noun, type BackupTarget, type Destination } from "./target";
 
@@ -14,11 +19,67 @@ export type ScheduleFields = {
   retention: number;
 };
 
+// A new schedule's name follows its frequency until someone types one.
+export function useScheduleDraft(
+  init: (suggestName: (cron: string) => string) => ScheduleFields,
+) {
+  const suggestName = useSuggestScheduleName();
+  const [fields, setFields] = React.useState(() => init(suggestName));
+  const [nameTouched, setNameTouched] = React.useState(false);
+  return {
+    fields,
+    set: (patch: Partial<ScheduleFields>) =>
+      setFields((f) => ({ ...f, ...patch })),
+    setName: (name: string) => {
+      setNameTouched(true);
+      setFields((f) => ({ ...f, name }));
+    },
+    setSchedule: (schedule: string) =>
+      setFields((f) => ({
+        ...f,
+        schedule,
+        name: nameTouched ? f.name : suggestName(schedule),
+      })),
+  };
+}
+
+export type ScheduleDraft = ReturnType<typeof useScheduleDraft>;
+
+export function ScheduleStep({
+  idPrefix,
+  draft,
+}: {
+  idPrefix: string;
+  draft: ScheduleDraft;
+}) {
+  const { fields, set } = draft;
+  return (
+    <div className="space-y-4">
+      <NameField
+        id={`${idPrefix}-name`}
+        value={fields.name}
+        onChange={draft.setName}
+      />
+      <BackupScheduleFields
+        idPrefix={idPrefix}
+        schedule={fields.schedule}
+        onScheduleChange={draft.setSchedule}
+        timezone={fields.timezone}
+        onTimezoneChange={(timezone) => set({ timezone })}
+        retention={fields.retention}
+        onRetentionChange={(retention) => set({ retention })}
+      />
+    </div>
+  );
+}
+
 export function NameField({
+  id = "backup-name",
   value,
   onChange,
   autoFocus,
 }: {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   autoFocus?: boolean;
@@ -26,15 +87,11 @@ export function NameField({
   const t = useTranslations("backups.fields");
   return (
     <div className="space-y-2">
-      <FieldLabel
-        htmlFor="backup-name"
-        info={t("nameInfo")}
-        docs="backups.schedule"
-      >
+      <FieldLabel htmlFor={id} info={t("nameInfo")} docs="backups.schedule">
         {t("name")}
       </FieldLabel>
       <Input
-        id="backup-name"
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoFocus={autoFocus}

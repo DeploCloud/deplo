@@ -1,51 +1,26 @@
 "use client";
 
-import * as React from "react";
-import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { Archive, CalendarClock } from "lucide-react";
 import {
-  Archive,
-  CalendarClock,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { AnimatedHeight } from "@/components/shared/animated-height";
-import { WizardStepper } from "@/components/shared/wizard-stepper";
-import { cn } from "@/lib/utils";
-import {
-  BackupScheduleFields,
   DEFAULT_RETENTION,
   browserTimezone,
-  useSuggestScheduleName,
 } from "@/components/storage/backup-schedule-fields";
-import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_SCHEDULE, isValidSchedule } from "@/lib/schedule";
 import type { BackupTarget, Destination } from "./target";
 import {
   DestinationField,
-  NameField,
-  type ScheduleFields,
+  ScheduleStep,
+  useScheduleDraft,
 } from "./schedule-fields";
+import { BackupWizardDialog, type BackupWizardStep } from "./wizard-dialog";
 
 type StepId = "destination" | "schedule";
 
-const STEPS: { id: StepId }[] = [{ id: "destination" }, { id: "schedule" }];
-
-const STEP_ICON: Record<StepId, React.ComponentType<{ className?: string }>> = {
-  destination: Archive,
-  schedule: CalendarClock,
-};
+const STEPS: BackupWizardStep<StepId>[] = [
+  { id: "destination", icon: Archive },
+  { id: "schedule", icon: CalendarClock },
+];
 
 export function ScheduleBackup({
   target,
@@ -61,184 +36,50 @@ export function ScheduleBackup({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("backups");
-  const tc = useTranslations("common");
-  const suggestScheduleName = useSuggestScheduleName();
-  const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
-  const [step, setStep] = React.useState<StepId>("destination");
-  const [nameTouched, setNameTouched] = React.useState(false);
-  const [fields, setFields] = React.useState<ScheduleFields>(() => ({
-    name: suggestScheduleName(DEFAULT_SCHEDULE),
+  const draft = useScheduleDraft((suggestName) => ({
+    name: suggestName(DEFAULT_SCHEDULE),
     destinationId: destinations[0]?.id ?? "",
     schedule: DEFAULT_SCHEDULE,
     timezone: browserTimezone(),
     retention: DEFAULT_RETENTION,
   }));
+  const { fields } = draft;
   const complete: Record<StepId, boolean> = {
     destination: !!fields.destinationId,
     schedule: !!fields.name.trim() && isValidSchedule(fields.schedule),
   };
-  const index = STEPS.findIndex((s) => s.id === step);
-  const steps = STEPS.map((s) => ({ ...s, label: t(`wizard.steps.${s.id}`) }));
-  const StepIcon = STEP_ICON[step];
-  const title = t(`wizard.${step}.title`);
-  const blurb = t(`wizard.${step}.blurb`);
-
-  function close() {
-    onOpenChange(false);
-    setTimeout(() => setStep("destination"), 200);
-  }
-
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (pending || !complete[step]) return;
-    if (step === "schedule") submit();
-    else setStep(STEPS[index + 1]!.id);
-  }
-
-  function submit() {
-    onOpenChange(false);
-    startTransition(async () => {
-      const res = await gqlAction(
-        `mutation($input: CreateBackupScheduleInput!) { createBackupSchedule(input: $input) }`,
-        {
-          input: {
-            name: fields.name,
-            targetKind: target.kind,
-            appId: target.kind === "app" ? target.id : null,
-            databaseId: target.kind === "database" ? target.id : null,
-            destinationId: fields.destinationId,
-            schedule: fields.schedule,
-            timezone: fields.timezone,
-            retentionCount: fields.retention,
-          },
-        },
-      );
-      if (res.ok) {
-        toast.success(t("wizard.created"));
-        close();
-      } else {
-        onOpenChange(true);
-        toast.error(res.error);
-      }
-      router.refresh();
-    });
-  }
 
   return (
-    <Dialog
+    <BackupWizardDialog
+      steps={STEPS}
+      complete={complete}
       open={open}
-      onOpenChange={(o) => (o ? onOpenChange(true) : close())}
+      onOpenChange={onOpenChange}
+      description={t("wizard.targetDescription", { kind: target.kind })}
+      input={() => ({
+        name: fields.name,
+        targetKind: target.kind,
+        appId: target.kind === "app" ? target.id : null,
+        databaseId: target.kind === "database" ? target.id : null,
+        destinationId: fields.destinationId,
+        schedule: fields.schedule,
+        timezone: fields.timezone,
+        retentionCount: fields.retention,
+      })}
     >
-      <DialogContent selfManaged className="sm:max-w-lg">
-        <DialogHeader className="space-y-0 pr-8">
-          <DialogTitle className="sr-only">{t("wizard.title")}</DialogTitle>
-          <DialogDescription className="sr-only">
-            {t("wizard.targetDescription", { kind: target.kind })}
-          </DialogDescription>
-          <WizardStepper
-            steps={steps}
-            current={step}
-            reachable={(s) =>
-              STEPS.slice(
-                0,
-                STEPS.findIndex((x) => x.id === s),
-              ).every((x) => complete[x.id])
-            }
-            onSelect={setStep}
+      {(step) =>
+        step === "destination" ? (
+          <DestinationField
+            value={fields.destinationId}
+            onChange={(destinationId) => draft.set({ destinationId })}
+            target={target}
+            destinations={destinations}
+            canTestDestinations={canTestDestinations}
           />
-        </DialogHeader>
-
-        <form className="grid gap-4" onSubmit={onSubmit}>
-          <AnimatedHeight className="mx-auto flex w-full max-w-md flex-col gap-5 py-2">
-            <div className="flex flex-col items-center gap-2 text-center">
-              <span className="flex size-10 items-center justify-center rounded-full bg-primary-wash-strong">
-                <StepIcon className="size-5 text-primary" />
-              </span>
-              <h2 className="text-base font-semibold lg:text-lg">{title}</h2>
-              <p className="text-sm text-balance text-muted-foreground">
-                {blurb}
-              </p>
-            </div>
-
-            {step === "destination" ? (
-              <DestinationField
-                value={fields.destinationId}
-                onChange={(v) => setFields((f) => ({ ...f, destinationId: v }))}
-                target={target}
-                destinations={destinations}
-                canTestDestinations={canTestDestinations}
-              />
-            ) : (
-              <div className="space-y-4">
-                <NameField
-                  value={fields.name}
-                  onChange={(v) => {
-                    setNameTouched(true);
-                    setFields((f) => ({ ...f, name: v }));
-                  }}
-                />
-                <BackupScheduleFields
-                  idPrefix="backup"
-                  schedule={fields.schedule}
-                  onScheduleChange={(cron) =>
-                    setFields((f) => ({
-                      ...f,
-                      schedule: cron,
-                      name: nameTouched ? f.name : suggestScheduleName(cron),
-                    }))
-                  }
-                  timezone={fields.timezone}
-                  onTimezoneChange={(tz) =>
-                    setFields((f) => ({ ...f, timezone: tz }))
-                  }
-                  retention={fields.retention}
-                  onRetentionChange={(count) =>
-                    setFields((f) => ({ ...f, retention: count }))
-                  }
-                />
-              </div>
-            )}
-          </AnimatedHeight>
-
-          <DialogFooter className="flex-row items-center justify-between">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setStep(STEPS[index - 1]!.id)}
-              disabled={index === 0 || pending}
-              className={cn(index === 0 && "invisible")}
-            >
-              <ChevronLeft className="size-4" />
-              {tc("back")}
-            </Button>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={close}
-                disabled={pending}
-              >
-                {tc("cancel")}
-              </Button>
-              {step === "schedule" ? (
-                <Button type="submit" disabled={pending || !complete.schedule}>
-                  {pending ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    t("wizard.create")
-                  )}
-                </Button>
-              ) : (
-                <Button type="submit" disabled={!complete.destination}>
-                  {tc("continue")}
-                  <ChevronRight className="size-4" />
-                </Button>
-              )}
-            </div>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        ) : (
+          <ScheduleStep idPrefix="backup" draft={draft} />
+        )
+      }
+    </BackupWizardDialog>
   );
 }
