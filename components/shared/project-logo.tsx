@@ -72,6 +72,7 @@ export function LogoImage({
         alt=""
         className={cn("size-full object-contain", size >= 24 && "p-1")}
         loading="lazy"
+        draggable={false}
         onError={() => setBroken(true)}
       />
     </span>

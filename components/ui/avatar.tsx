@@ -26,6 +26,7 @@ const AvatarImage = React.forwardRef<
   <AvatarPrimitive.Image
     ref={ref}
     className={cn("aspect-square size-full", className)}
+    draggable={false}
     {...props}
   />
 ));

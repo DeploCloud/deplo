@@ -14,6 +14,7 @@ export function TemplateScreenshots({
           src={src}
           alt={`${name} screenshot ${i + 1}`}
           loading="lazy"
+          draggable={false}
           className="h-64 w-auto shrink-0 snap-start rounded-lg border border-border object-cover"
         />
       ))}

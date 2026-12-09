@@ -71,6 +71,7 @@ export function DeploymentCover({
           width={960}
           height={600}
           loading="lazy"
+          draggable={false}
           className={cn(img, darkUrl && "dark:hidden")}
         />
         {darkUrl && (
@@ -81,6 +82,7 @@ export function DeploymentCover({
             width={960}
             height={600}
             loading="lazy"
+            draggable={false}
             className={cn(img, "hidden dark:block")}
           />
         )}
