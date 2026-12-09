@@ -46,7 +46,7 @@ import {
   refreshCounts,
 } from "../migration-import/run-report";
 
-import { unfilledStackBinds } from "./copy-notes";
+import { bindsCopyFreely, unfilledStackBinds } from "./copy-notes";
 import {
   copyBindMounts,
   copyPairedVolumes,
@@ -256,7 +256,7 @@ async function runMoveMigrationServiceData(
       );
   notes.push(...unfilledStackBinds(landed, binds));
   const mayCopyHostPaths =
-    (binds.every((b) => b.stackRelative) && host.hostsNothing) ||
+    bindsCopyFreely(binds, host.hostsNothing) ||
     ((await isInstanceAdmin()) && (await canMountHostVolumes()));
 
   if (paired.value.length === 0 && binds.length === 0) {

@@ -21,9 +21,12 @@ import {
   UNREACHABLE_SOURCE_AGENT,
   UNREACHABLE_SOURCE_HOST,
   UNREACHABLE_SOURCE_PANEL,
+  bindNote,
+  bindsCopyFreely,
   sharedPathNote,
   unfilledStackBinds,
 } from "./copy-notes";
+import { getServerById } from "../servers/roster";
 import { hostPathOwners, pathsOverlap, runTwinFor } from "./host-path-clashes";
 import { landedFor, runTargets } from "./landed-targets";
 import { sourceServices } from "./source-services";
@@ -141,6 +144,12 @@ export async function planMigrationDataMove(
       : sourceServer
         ? await agentAnswers(sourceServer)
         : false;
+    const hostsNothing =
+      Boolean(panelData) ||
+      (binds.length > 0 &&
+        sourceServer != null &&
+        Boolean((await getServerById(sourceServer))?.importOnly));
+    const copiesFreely = bindsCopyFreely(binds, hostsNothing);
 
     out.push({
       path: `${svc.projectName} / ${svc.environmentName} / ${svc.name}`,
@@ -162,11 +171,7 @@ export async function planMigrationDataMove(
           sourceVolume: b.sourcePath,
           targetVolume: b.targetPath,
           mountPath: b.mountPath,
-          note: inPlace(b)
-            ? "Already on this machine at the same path - nothing to copy."
-            : b.stackRelative
-              ? "A path the stack binds beside its own compose file, not a volume."
-              : "A path on the host, not a volume. Copying it needs instance admin and the host-volumes permission.",
+          note: bindNote(b, inPlace(b), copiesFreely),
         })),
       ].map((v) => ({ ...v, note: v.note ? said(v.note) : null })),
       notes: [

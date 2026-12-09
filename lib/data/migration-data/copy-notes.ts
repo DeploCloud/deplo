@@ -31,6 +31,29 @@ export function sharedPathNote(
   return `${targetPath} is also mounted by ${owner.name} on this machine (${owner.path}). Copying into it would erase what that app has there, so nothing was written - give one of them its own directory, then copy the data again.`;
 }
 
+// Binds beside the stack need no host grant only when no server of this Deplo holds them.
+export function bindsCopyFreely(
+  binds: PairedHostMount[],
+  hostsNothing: boolean,
+): boolean {
+  return binds.every((b) => b.stackRelative) && hostsNothing;
+}
+
+export function bindNote(
+  bind: PairedHostMount,
+  inPlace: boolean,
+  copiesFreely: boolean,
+): string {
+  if (inPlace)
+    return "Already on this machine at the same path - nothing to copy.";
+  const what = bind.stackRelative
+    ? "A path the stack binds beside its own compose file, not a volume."
+    : "A path on the host, not a volume.";
+  return copiesFreely
+    ? what
+    : `${what} Copying it needs instance admin and the host-volumes permission.`;
+}
+
 export function unfilledStackBinds(
   landed: Landed,
   binds: PairedHostMount[],
