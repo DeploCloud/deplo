@@ -70,16 +70,20 @@ export function CreateDatabase({
   const tc = useTranslations("common");
   const tn = useTranslations("shell.nav.label");
   const router = useRouter();
-  const [open, setOpen] = React.useState(
-    autoOpen && canCreate && servers.length > 0,
-  );
+  const wantsOpen = autoOpen && canCreate && servers.length > 0;
+  const [open, setOpen] = React.useState(wantsOpen);
+  // A link to ?new=database from this same page changes the prop, not the mount.
+  const [asked, setAsked] = React.useState(autoOpen);
+  if (asked !== autoOpen) {
+    setAsked(autoOpen);
+    if (wantsOpen) setOpen(true);
+  }
   const { create } = usePendingCreate();
   const f = useDatabaseFields();
 
   React.useEffect(() => {
     if (autoOpen) router.replace("/storage", { scroll: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [autoOpen, router]);
   const [serverId, setServerId] = React.useState<string>(servers[0]?.id ?? "");
   const [environmentId, setEnvironmentId] =
     React.useState<string>(NO_ENVIRONMENT);
