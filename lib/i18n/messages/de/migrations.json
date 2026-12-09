@@ -127,6 +127,7 @@
     "outcome": {
       "running": "Läuft",
       "reverted": "Rückgängig gemacht",
+      "partlyReverted": "Teilweise rückgängig gemacht",
       "blocking": "Braucht dich",
       "failed": "Fehlgeschlagen",
       "stopped": "Gestoppt",

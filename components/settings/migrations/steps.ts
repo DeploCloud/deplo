@@ -175,6 +175,9 @@ export function runOutcome(
   // Undone removed everything it made, so nothing left needs a look.
   if (r.status === "reverted")
     return { label: t("outcome.reverted"), variant: "outline" };
+  // Its log names what the undo could not remove.
+  if (r.status === "partly-reverted")
+    return { label: t("outcome.partlyReverted"), variant: "warning" };
   if (r.blocking > 0)
     return { label: t("outcome.blocking"), variant: "warning" };
   if (r.failed > 0)

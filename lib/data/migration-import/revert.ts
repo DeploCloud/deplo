@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
+import { sharedEnvVars as sharedVarsTable } from "../../db/schema/control-plane/env-vars";
 import {
   migrationRunItems as itemsTable,
   migrationRuns as runsTable,
@@ -17,6 +18,9 @@ import { assertImportGate } from "./gates";
 import { appendRunItem, refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
 import { userError } from "../../i18n/user-error";
+
+// What the run's log names as left behind is still here, so the run must not read as undone.
+const PARTLY_REVERTED = "partly-reverted";
 
 function revertError(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -77,7 +81,7 @@ async function runRevertMigration(
     .where(and(eq(runsTable.id, runId), eq(runsTable.teamId, teamId)))
     .limit(1);
   if (!run) throw userError("migrations.notFound");
-  if (run.status === "reverted") {
+  if (run.status === "reverted" || run.status === PARTLY_REVERTED) {
     if (!opts.undo) throw userError("migrations.alreadyReverted");
     return {
       apps: 0,
@@ -150,24 +154,17 @@ async function runRevertMigration(
     }
   }
 
-  const varKeys = new Set(
-    rows.filter((r) => r.targetKind === "shared-var").map((r) => r.sourceName),
-  );
-  if (varKeys.size > 0) {
+  // By the id the run recorded: a variable of the same name made since is somebody else's.
+  const varIds = await sharedVarsStillThere(idsOf("shared-var"));
+  if (varIds.length > 0) {
     const { deleteSharedVar } = await import("../shared-vars/authoring");
-    const { listSharedVars } = await import("../shared-vars/team-view");
-    try {
-      for (const v of await listSharedVars()) {
-        if (!varKeys.has(v.key)) continue;
-        try {
-          await deleteSharedVar(v.id);
-          result.sharedVars += 1;
-        } catch (e) {
-          failed.push(`${v.key}: ${revertError(e)}`);
-        }
+    for (const id of varIds) {
+      try {
+        await deleteSharedVar(id);
+        result.sharedVars += 1;
+      } catch (e) {
+        failed.push(`${nameOf(id)}: ${revertError(e)}`);
       }
-    } catch (e) {
-      failed.push(`Shared variables: ${revertError(e)}`);
     }
   }
 
@@ -195,7 +192,11 @@ async function runRevertMigration(
 
   await getDb()
     .update(runsTable)
-    .set({ status: "reverted", finishedAt: nowIso(), reportSeenAt: nowIso() })
+    .set({
+      status: failed.length > 0 ? PARTLY_REVERTED : "reverted",
+      finishedAt: nowIso(),
+      reportSeenAt: nowIso(),
+    })
     .where(and(eq(runsTable.id, runId), eq(runsTable.teamId, teamId)));
   publishMigrationChanged();
 
@@ -209,6 +210,15 @@ async function runRevertMigration(
   );
 
   return result;
+}
+
+async function sharedVarsStillThere(ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const rows = await getDb()
+    .select({ id: sharedVarsTable.id })
+    .from(sharedVarsTable)
+    .where(inArray(sharedVarsTable.id, ids));
+  return rows.map((r) => r.id);
 }
 
 async function environmentIsGone(id: string): Promise<boolean> {

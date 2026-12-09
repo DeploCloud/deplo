@@ -5,6 +5,7 @@ import {
   type EnvPair,
   type SharedRefLevel,
 } from "../../migration/map/env";
+import { hasCapability } from "../../membership";
 import { saveSharedVar } from "../shared-vars/authoring";
 import { tryDecryptSecret } from "../../crypto";
 import { visibleSharedVarsByKey } from "../shared-vars/visibility";
@@ -60,6 +61,8 @@ export async function importSharedVars(
   if (entries.length === 0) return;
 
   const already = await visibleSharedVarsByKey(opts.teamId);
+  // Only a value this person can already read is compared, or the report answers "is it X?".
+  const mayRead = await hasCapability("manage_env");
 
   for (const { key, value, note } of entries) {
     const at = `${opts.level}.${key}`;
@@ -68,7 +71,8 @@ export async function importSharedVars(
     const here = (already.get(key) ?? []).filter(
       (v) => !opts.created.has(v.id),
     );
-    const same = here.find((v) => {
+    const readable = here.filter((v) => mayRead && v.type === "plain");
+    const same = readable.find((v) => {
       const open = tryDecryptSecret(v.valueEnc);
       return open.ok && open.value === value;
     });
@@ -93,8 +97,9 @@ export async function importSharedVars(
         sourceName: key,
         outcome: "skipped",
         targetKind: "shared-var",
-        message:
-          "A shared variable with this name is already in this team with a different value, so it was left as it is. The apps that referenced it on {panel} keep {panel}'s value as their own variable.",
+        message: `A shared variable with this name is already in this team${
+          readable.length === here.length ? " with a different value" : ""
+        }, so it was left as it is. The apps that referenced it on {panel} keep {panel}'s value as their own variable.`,
       });
       continue;
     }
@@ -117,6 +122,7 @@ export async function importSharedVars(
         sourceName: key,
         outcome: "created",
         targetKind: "shared-var",
+        targetId: varId,
         message:
           (opts.scopeNote ? `${opts.scopeNote} ` : "") +
           "Only an app that referenced it on {panel} is linked to it - link others under Variables.",

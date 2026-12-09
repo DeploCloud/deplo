@@ -127,6 +127,7 @@
     "outcome": {
       "running": "Em andamento",
       "reverted": "Desfeita",
+      "partlyReverted": "Desfeita em parte",
       "blocking": "Precisa de você",
       "failed": "Falhou",
       "stopped": "Parada",

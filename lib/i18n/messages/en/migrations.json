@@ -127,6 +127,7 @@
     "outcome": {
       "running": "Running",
       "reverted": "Undone",
+      "partlyReverted": "Partly undone",
       "blocking": "Needs you",
       "failed": "Failed",
       "stopped": "Stopped",

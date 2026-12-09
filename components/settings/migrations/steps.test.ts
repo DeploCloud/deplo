@@ -330,5 +330,6 @@ test("a past run shows one state: the worst thing about it, else Done", () => {
   assert.equal(said("stopped"), "Stopped");
   assert.equal(said("reverted", 1, 1), "Undone");
   assert.equal(said("reverted"), "Undone");
+  assert.equal(said("partly-reverted", 0, 2), "Partly undone");
   assert.equal(said("done"), "Done");
 });

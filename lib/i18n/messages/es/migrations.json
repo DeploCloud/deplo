@@ -127,6 +127,7 @@
     "outcome": {
       "running": "En curso",
       "reverted": "Deshecha",
+      "partlyReverted": "Deshecha en parte",
       "blocking": "Te necesita",
       "failed": "Fallida",
       "stopped": "Detenida",

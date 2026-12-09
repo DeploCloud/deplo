@@ -25,18 +25,21 @@ export async function loadVisibleToTeam(teamId: string): Promise<SharedVar[]> {
   );
 }
 
+type VisibleVar = { id: string; valueEnc: string; type: string };
+
 export async function visibleSharedVarsByKey(
   teamId: string,
-): Promise<Map<string, { id: string; valueEnc: string }[]>> {
+): Promise<Map<string, VisibleVar[]>> {
   const rows = await getDb()
     .select({
       id: varsTable.id,
       key: varsTable.key,
       valueEnc: varsTable.valueEnc,
+      type: varsTable.type,
     })
     .from(varsTable)
     .where(visibleTo(teamId));
-  const out = new Map<string, { id: string; valueEnc: string }[]>();
+  const out = new Map<string, VisibleVar[]>();
   for (const { key, ...r } of rows) out.set(key, [...(out.get(key) ?? []), r]);
   return out;
 }

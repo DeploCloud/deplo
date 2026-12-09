@@ -17,6 +17,7 @@ import { revertMigration, stopMigration } from "./revert";
 import { beginMigration } from "./run-lifecycle";
 import { getMigrationRun } from "./run-queries";
 import { createProject } from "../projects/lifecycle";
+import { saveSharedVar } from "../shared-vars/authoring";
 import {
   URL_BASE,
   USER_2,
@@ -88,6 +89,36 @@ test("what a revert could not remove is written into the run's log", async () =>
   assert.ok(
     leftovers.every((i) => i.outcome === "failed" && i.message),
     "a leftover with no reason is not a log line",
+  );
+  assert.equal(
+    report!.status,
+    "partly-reverted",
+    "a run with leftovers must not read as undone",
+  );
+});
+
+test("a revert removes the shared variables it made, never a namesake made since", async () => {
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(runId, "dok-prj-blink");
+  const imported = await db.select().from(sharedVarsTable);
+  assert.ok(imported.length > 0, "the import has to have made a variable");
+  const mine = await asOwner(() =>
+    saveSharedVar({
+      key: imported[0].key,
+      value: "mine",
+      type: "plain",
+      teamWide: true,
+      environmentIds: [],
+      projectIds: [],
+    }),
+  );
+
+  const result = await asOwner(() => revertMigration(runId));
+
+  assert.equal(result.sharedVars, imported.length);
+  assert.deepEqual(
+    (await db.select().from(sharedVarsTable)).map((v) => v.id),
+    [mine],
   );
 });
 

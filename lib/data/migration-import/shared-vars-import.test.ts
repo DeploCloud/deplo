@@ -304,3 +304,30 @@ test("from Deplo, a secret shared variable that clashes stays the app's own secr
     ),
   );
 });
+
+test("a secret shared variable here is never compared, so the report cannot say it matched", async () => {
+  const mine = await asOwner(() =>
+    saveSharedVar({
+      key: "SHARED_TOKEN",
+      value: "project-level",
+      type: "secret",
+      teamWide: true,
+      environmentIds: [],
+      projectIds: [],
+    }),
+  );
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(runId, "dok-prj-blink");
+
+  const links = await db
+    .select()
+    .from(sharedVarAppsTable)
+    .where(eq(sharedVarAppsTable.varId, mine));
+  assert.deepEqual(links, [], "a match would have linked the app to it");
+  const items = (await asOwner(() => getMigrationRun(runId)))!.items;
+  const line = items.find(
+    (i) => i.sourceName === "SHARED_TOKEN" && i.sourceKind === "shared-var",
+  );
+  assert.ok(line, "the clash is still reported");
+  assert.doesNotMatch(line.message!, /different value|name and value/);
+});
