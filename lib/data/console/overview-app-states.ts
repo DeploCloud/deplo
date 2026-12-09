@@ -1,5 +1,7 @@
 import "server-only";
 
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -184,7 +186,13 @@ function enqueue(appId: string, interval: number, probe: RuntimeProbe): void {
   if (hit && hit.intervalMs === interval && Date.now() < hit.refreshAt) return;
   if (fallback.queued.has(appId) || fallback.running.has(appId)) return;
   fallback.queued.add(appId);
-  fallback.queue.push({ appId, intervalMs: interval, probe });
+  // Run it as the request that asked: a slot freed by another request would lend it that identity.
+  const asCaller = AsyncLocalStorage.snapshot();
+  fallback.queue.push({
+    appId,
+    intervalMs: interval,
+    probe: (id) => asCaller(probe, id),
+  });
   pump();
 }
 
