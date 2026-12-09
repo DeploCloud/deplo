@@ -199,9 +199,13 @@ case "\${1:-}" in
   restart) shift; dc restart deplo ;;
   update)
     shift
-    # Refresh the copy install.sh keeps of itself, then run it. A failed refresh
-    # still runs the stored one rather than leaving \`deplo update\` dead offline.
-    curl -fsSL "$INSTALLER_URL" -o "$DEPLO_DIR/install.sh" 2>/dev/null && chmod 700 "$DEPLO_DIR/install.sh"
+    # Refresh the copy install.sh keeps of itself, then run it. Only a whole script that parses
+    # replaces it, by rename, so a bash still reading the old one is untouched; a failed
+    # refresh still runs the stored one rather than leaving \`deplo update\` dead offline.
+    new="\$(mktemp "$DEPLO_DIR/.install.sh.XXXXXX")" &&
+      curl -fsSL "$INSTALLER_URL" -o "\$new" 2>/dev/null && [ -s "\$new" ] && bash -n "\$new" 2>/dev/null &&
+      chmod 700 "\$new" && mv -f "\$new" "$DEPLO_DIR/install.sh"
+    rm -f "\${new:-}"
     exec "$DEPLO_DIR/install.sh" "\$@"
     ;;
   *)

@@ -55,6 +55,7 @@ describe("the installers cap every log they start", () => {
       await bash(`TRAEFIK_COMPOSE=${dir}/docker-compose.yml
 ACME_EMAIL=ops@acme.com PROXY_BIND= HTTP_PORT=80 HTTPS_PORT=443
 TRAEFIK_FILE_PROVIDER= TRAEFIK_CERT_MOUNT= TRAEFIK_CONFIG_MOUNT= TRAEFIK_PANEL_CONFIG=
+${await shellFn("install.sh", "traefik_compose")}
 ${await shellFn("install.sh", "write_traefik_compose")}
 write_traefik_compose`);
       assertEveryServiceCapped(
@@ -75,18 +76,10 @@ write_panel_compose`);
     }));
 
   test("a remote server's proxy stack", async () => {
-    const script = await readFile(
-      join(process.cwd(), "install-agent.sh"),
-      "utf8",
-    );
-    const body = script.match(
-      /cat > "\$TRAEFIK_DIR\/docker-compose\.yml" <<YAML\n([\s\S]*?)^YAML$/m,
-    )?.[1];
-    assert.ok(body, "install-agent.sh no longer writes its own proxy stack");
     assertEveryServiceCapped(
-      await bash(
-        `TRAEFIK_DIR=/var/lib/deplo-agent/traefik\ncat <<YAML\n${body}YAML`,
-      ),
+      await bash(`set -euo pipefail
+${await shellFn("install-agent.sh", "traefik_compose")}
+traefik_compose /var/lib/deplo-agent/traefik/acme`),
       ["traefik", "deplo-socket-proxy"],
     );
   });

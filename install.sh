@@ -1166,6 +1166,7 @@ run_stop_installer() {
     -o "$script" </dev/null 2>&9; then
     chmod 700 "$script"
     export DEPLO_ROUTED_FROM="$DEPLO_VERSION"
+    trace_off                    # the arguments may hold --owner-password
     exec bash "$script" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"} --version "$1"
   fi
   DEPLO_VERSION="$1"
@@ -1218,7 +1219,6 @@ can_reach() {
 
 state_set() {
   [ -d "$DEPLO_DIR" ] || return 0
-  umask 077
   local tmp; tmp="$(mktemp)"
   { [ -f "$STATE_FILE" ] && grep -v "^$1=" "$STATE_FILE"; printf '%s=%s\n' "$1" "$2"; } >"$tmp" 2>/dev/null || true
   install -m 0600 "$tmp" "$STATE_FILE" 2>/dev/null || true
@@ -1289,6 +1289,7 @@ if [ "$(id -u)" -ne 0 ]; then
   # is nothing to hand sudo, so that case falls through to the message below.
   if command -v sudo >/dev/null 2>&1 && [ -f "${BASH_SOURCE[0]:-}" ]; then
     step "Not running as root - re-running through sudo"
+    trace_off                    # the arguments may hold --owner-password
     exec sudo -E bash "${BASH_SOURCE[0]}" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}
   fi
   ui_title "Deplo Installer"
@@ -1792,19 +1793,26 @@ fi
 # ==============================================================================
 phase "Docker"
 
-if ! command -v docker >/dev/null 2>&1; then
+docker_version() { docker --version 2>/dev/null | awk '{print $3}' | tr -d , || true; }
+
+# Docker from get.docker.com, on a host that has none.
+ensure_docker() {
+  if command -v docker >/dev/null 2>&1; then
+    ok "Docker already installed ($(docker_version))"
+    return 0
+  fi
   spin_start "Installing Docker"
   if curl -fsSL https://get.docker.com </dev/null 2>&9 | sh >&9 2>&9; then
     systemctl enable --now docker >&9 2>&9 || true
-    spin_ok "Docker installed ($(docker --version 2>/dev/null | awk '{print $3}' | tr -d , || true))"
+    spin_ok "Docker installed ($(docker_version))"
   else
     spin_err "Docker installation failed"
     note "Transcript: $UI_LOG"
     exit 1
   fi
-else
-  ok "Docker already installed ($(docker --version 2>/dev/null | awk '{print $3}' | tr -d , || true))"
-fi
+}
+
+ensure_docker
 
 if ! docker compose version >/dev/null 2>&1; then
   err "Docker Compose v2 (\`docker compose\`) is required but was not found."
@@ -2010,14 +2018,17 @@ fi
 # Generate secrets once; reuse them on subsequent runs (so updates never rotate).
 trace_off                        # DEPLO_SECRET and the database password below
 if [ ! -f "$ENV_FILE" ]; then
-  umask 077
-  {
-    echo "DEPLO_VERSION=$DEPLO_VERSION"
-    echo "DEPLO_DOMAIN=${DEPLO_DOMAIN:-}"
-    echo "ACME_EMAIL=$ACME_EMAIL"
-    echo "DEPLO_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
-    echo "DEPLO_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=\n')"
-  } > "$ENV_FILE"
+  # In a subshell: a umask left behind makes every later file root-only, the DNS cache's included.
+  (
+    umask 077
+    {
+      echo "DEPLO_VERSION=$DEPLO_VERSION"
+      echo "DEPLO_DOMAIN=${DEPLO_DOMAIN:-}"
+      echo "ACME_EMAIL=$ACME_EMAIL"
+      echo "DEPLO_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
+      echo "DEPLO_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=\n')"
+    } > "$ENV_FILE"
+  )
   chmod 600 "$ENV_FILE"
 fi
 trace_on
@@ -2029,7 +2040,7 @@ env_put() {
   local key="$1" val="$2" tmp
   [ -n "$val" ] || return 0
   grep -q "^$key=$val\$" "$ENV_FILE" 2>/dev/null && return 0
-  umask 077; tmp="$(mktemp)"
+  tmp="$(mktemp)"
   { grep -v "^$key=" "$ENV_FILE" || true; printf '%s=%s\n' "$key" "$val"; } >"$tmp"
   install -m 0600 "$tmp" "$ENV_FILE"; rm -f "$tmp"
   ok "$key set to $val"
@@ -2046,7 +2057,6 @@ env_put DEPLO_IP_FAMILY "$IP_FAMILY"
 # row; the agent installer below presents the same token to claim it.
 trace_off                        # the enrollment token, here and at its one use
 if ! grep -q '^DEPLO_HOST_BOOTSTRAP_TOKEN=' "$ENV_FILE"; then
-  umask 077
   echo "DEPLO_HOST_BOOTSTRAP_TOKEN=$(openssl rand -base64 32 | tr -d '/+=\n')" >> "$ENV_FILE"
 fi
 HOST_TOKEN="$(grep '^DEPLO_HOST_BOOTSTRAP_TOKEN=' "$ENV_FILE" | cut -d= -f2- || true)"
@@ -2058,7 +2068,7 @@ trace_on
 # left open to whoever arrives first. It stops mattering once an account exists.
 trace_off
 if ! grep -q '^DEPLO_SETUP_KEY=.' "$ENV_FILE"; then
-  umask 077; SETUP_TMP="$(mktemp)"
+  SETUP_TMP="$(mktemp)"
   { grep -v '^DEPLO_SETUP_KEY=' "$ENV_FILE" || true; echo "DEPLO_SETUP_KEY=$(openssl rand -hex 16)"; } >"$SETUP_TMP"
   install -m 0600 "$SETUP_TMP" "$ENV_FILE"; rm -f "$SETUP_TMP"
 fi
@@ -2240,13 +2250,12 @@ render_traefik_panel_config
 # ==============================================================================
 phase "Reverse proxy"
 
-# traefik:v3.7 (NOT v3.3): Docker Engine 29 raised the min API to 1.40, which
-# Traefik <=3.3 cannot negotiate, breaking the docker provider on every poll.
-# container_name is what the agent identifies OUR proxy by - without it Deplo
-# refuses to manage this stack and the panel's own settings go read-only.
-# One renderer, called again by the takeover when the real ports come free.
-write_traefik_compose() {
-cat > "$TRAEFIK_COMPOSE" <<YAML
+# The proxy stack every host runs, for the caller to write; $1 holds acme.json on the host.
+# The panel's own blocks come in TRAEFIK_*, empty on a server; no ACME_EMAIL, no contact.
+# container_name is how the agent knows OUR proxy: without it the panel's settings go read-only.
+traefik_compose() {
+# traefik:v3.7, not v3.3: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
+cat <<YAML
 services:
   traefik:
     image: traefik:v3.7.20
@@ -2264,7 +2273,7 @@ services:
       - --providers.docker.endpoint=tcp://deplo-socket-proxy:2375
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=deplo
-$TRAEFIK_FILE_PROVIDER
+${TRAEFIK_FILE_PROVIDER:-}
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
@@ -2286,19 +2295,19 @@ $TRAEFIK_FILE_PROVIDER
       # The RESOLVED address, not \${ACME_EMAIL}: the panel reads this file back to
       # show and edit the certificate contact, and a variable it cannot expand
       # was displayed literally.
-      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL
+${ACME_EMAIL:+      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL}
       - --certificatesresolvers.letsencrypt.acme.storage=/acme/acme.json
       - --certificatesresolvers.letsencrypt.acme.keytype=EC256
     ports:
-      - "$PROXY_BIND$HTTP_PORT:80"
-      - "$PROXY_BIND$HTTPS_PORT:443"
+      - "${PROXY_BIND:-}${HTTP_PORT:-80}:80"
+      - "${PROXY_BIND:-}${HTTPS_PORT:-443}:443"
     volumes:
-      - /opt/deplo/acme:/acme
-$TRAEFIK_CERT_MOUNT
+      - $1:/acme
+${TRAEFIK_CERT_MOUNT:-}
     networks:
       - deplo
       - deplo-socket
-$TRAEFIK_CONFIG_MOUNT
+${TRAEFIK_CONFIG_MOUNT:-}
   # Traefik reads the container labels it routes on THROUGH this, instead of
   # holding /var/run/docker.sock itself. A \`:ro\` mount would not have helped:
   # read-only is about the socket FILE, while the API behind it stays complete,
@@ -2325,7 +2334,7 @@ $TRAEFIK_CONFIG_MOUNT
       - deplo-socket
 ${TRAEFIK_TUNNEL_SERVICE:-}
 ${TRAEFIK_DNS_TUNNEL_SERVICES:-}
-$TRAEFIK_PANEL_CONFIG
+${TRAEFIK_PANEL_CONFIG:-}
 networks:
   deplo:
     external: true
@@ -2337,9 +2346,13 @@ networks:
   deplo-socket:
     internal: true
 YAML
-# Blank lines from an empty block above are harmless YAML, but strip them so the
-# file an operator opens on the host reads like one somebody wrote.
-sed -i '/^$/d' "$TRAEFIK_COMPOSE"
+}
+
+# One renderer, called again by the takeover when the real ports come free. Blank
+# lines from an empty block are harmless YAML, but stripped so the file an operator
+# opens on the host reads like one somebody wrote.
+write_traefik_compose() {
+  traefik_compose /opt/deplo/acme | sed '/^$/d' > "$TRAEFIK_COMPOSE"
 }
 
 # A recreated proxy is off every Environment's network, and only a deploy puts it
@@ -2604,9 +2617,13 @@ case "\${1:-}" in
   restart) shift; dc restart deplo ;;
   update)
     shift
-    # Refresh the copy install.sh keeps of itself, then run it. A failed refresh
-    # still runs the stored one rather than leaving \`deplo update\` dead offline.
-    curl -fsSL "$INSTALLER_URL" -o "$DEPLO_DIR/install.sh" 2>/dev/null && chmod 700 "$DEPLO_DIR/install.sh"
+    # Refresh the copy install.sh keeps of itself, then run it. Only a whole script that parses
+    # replaces it, by rename, so a bash still reading the old one is untouched; a failed
+    # refresh still runs the stored one rather than leaving \`deplo update\` dead offline.
+    new="\$(mktemp "$DEPLO_DIR/.install.sh.XXXXXX")" &&
+      curl -fsSL "$INSTALLER_URL" -o "\$new" 2>/dev/null && [ -s "\$new" ] && bash -n "\$new" 2>/dev/null &&
+      chmod 700 "\$new" && mv -f "\$new" "$DEPLO_DIR/install.sh"
+    rm -f "\${new:-}"
     exec "$DEPLO_DIR/install.sh" "\$@"
     ;;
   *)

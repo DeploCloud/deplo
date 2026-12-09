@@ -71,6 +71,7 @@ TRAEFIK_COMPOSE=${out}
 ACME_EMAIL=ops@acme.com PROXY_BIND= HTTP_PORT=80 HTTPS_PORT=443
 TRAEFIK_FILE_PROVIDER= TRAEFIK_CERT_MOUNT= TRAEFIK_CONFIG_MOUNT= TRAEFIK_PANEL_CONFIG=
 TRAEFIK_TUNNEL_SERVICE="$(cat ${dir}/carried.yml)"
+${await shellFn("install.sh", "traefik_compose")}
 ${await shellFn("install.sh", "write_traefik_compose")}
 write_traefik_compose`);
     const rendered = await readFile(out, "utf8");

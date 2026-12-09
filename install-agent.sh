@@ -405,7 +405,7 @@ esac
 [ "$HOST_ROLE" = server ] || AGENT_TITLE="$AGENT_TITLE ($HOST_ROLE)"
 ui_title "$AGENT_TITLE" "$ROLE_LINE"
 
-if [ -z "$TOKEN" ] || [ -z "$URL" ]; then
+if [ -z "${TOKEN:+set}" ] || [ -z "$URL" ]; then   # the trace shows `set`, never the token
   err "Usage: echo <token> | install-agent.sh - <control-plane-url> [fingerprint]"
   note "Copy the exact command from the dashboard's Add remote server dialog."
   exit 1
@@ -986,6 +986,25 @@ fi
 # ==============================================================================
 phase "Docker"
 
+docker_version() { docker --version 2>/dev/null | awk '{print $3}' | tr -d , || true; }
+
+# Docker from get.docker.com, on a host that has none.
+ensure_docker() {
+  if command -v docker >/dev/null 2>&1; then
+    ok "Docker already installed ($(docker_version))"
+    return 0
+  fi
+  spin_start "Installing Docker"
+  if curl -fsSL https://get.docker.com </dev/null 2>&9 | sh >&9 2>&9; then
+    systemctl enable --now docker >&9 2>&9 || true
+    spin_ok "Docker installed ($(docker_version))"
+  else
+    spin_err "Docker installation failed"
+    note "Transcript: $UI_LOG"
+    exit 1
+  fi
+}
+
 if [ "$STORAGE_ONLY" = "1" ]; then
   skip "Storage-only server: skipping Docker"
 elif [ "$IMPORT_ONLY" = "1" ]; then
@@ -993,18 +1012,8 @@ elif [ "$IMPORT_ONLY" = "1" ]; then
   # volumes are what we came to read. Installing it would be changing a machine we
   # are only borrowing.
   ok "Migration source: using the Docker already on this host"
-elif ! command -v docker >/dev/null 2>&1; then
-  spin_start "Installing Docker"
-  if curl -fsSL https://get.docker.com </dev/null 2>&9 | sh >&9 2>&9; then
-    systemctl enable --now docker >&9 2>&9 || true
-    spin_ok "Docker installed ($(docker --version 2>/dev/null | awk '{print $3}' | tr -d ,))"
-  else
-    spin_err "Docker installation failed"
-    note "Transcript: $UI_LOG"
-    exit 1
-  fi
 else
-  ok "Docker already installed"
+  ensure_docker
 fi
 
 # 1a. git --------------------------------------------------------------------
@@ -1283,6 +1292,104 @@ fi
 # the operator wire their existing proxy to the `deplo` network.
 phase "Reverse proxy"
 
+# The proxy stack every host runs, for the caller to write; $1 holds acme.json on the host.
+# The panel's own blocks come in TRAEFIK_*, empty on a server; no ACME_EMAIL, no contact.
+# container_name is how the agent knows OUR proxy: without it the panel's settings go read-only.
+traefik_compose() {
+# traefik:v3.7, not v3.3: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
+cat <<YAML
+services:
+  traefik:
+    image: traefik:v3.7.20
+    container_name: deplo-traefik
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 20m
+        max-file: "5"
+    depends_on:
+      - deplo-socket-proxy
+    command:
+      - --providers.docker=true
+      - --providers.docker.endpoint=tcp://deplo-socket-proxy:2375
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=deplo
+${TRAEFIK_FILE_PROVIDER:-}
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      # Pinned BELOW the routes on :80. A Traefik entrypoint redirection is a
+      # router of its own at a priority nothing can outrank (measured: a route at
+      # MaxInt32 still gets the 301), so without this every plain-HTTP route on
+      # this host is answered with a redirect to an https it has no certificate
+      # for - the panel when its HTTPS is off, and EVERY app domain on the \`none\`
+      # certificate provider, which is the default a new domain is born with.
+      # A host with no route of its own still redirects, which is the job.
+      - --entrypoints.web.http.redirections.entrypoint.priority=1
+      - --entrypoints.websecure.address=:443
+      # No ceiling on a request body: Traefik's 60s read timeout cut off every
+      # upload slower than that, whatever its size (a backup restore, an archive).
+      - --entrypoints.web.transport.respondingtimeouts.readtimeout=0
+      - --entrypoints.websecure.transport.respondingtimeouts.readtimeout=0
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+      # The RESOLVED address, not \${ACME_EMAIL}: the panel reads this file back to
+      # show and edit the certificate contact, and a variable it cannot expand
+      # was displayed literally.
+${ACME_EMAIL:+      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL}
+      - --certificatesresolvers.letsencrypt.acme.storage=/acme/acme.json
+      - --certificatesresolvers.letsencrypt.acme.keytype=EC256
+    ports:
+      - "${PROXY_BIND:-}${HTTP_PORT:-80}:80"
+      - "${PROXY_BIND:-}${HTTPS_PORT:-443}:443"
+    volumes:
+      - $1:/acme
+${TRAEFIK_CERT_MOUNT:-}
+    networks:
+      - deplo
+      - deplo-socket
+${TRAEFIK_CONFIG_MOUNT:-}
+  # Traefik reads the container labels it routes on THROUGH this, instead of
+  # holding /var/run/docker.sock itself. A \`:ro\` mount would not have helped:
+  # read-only is about the socket FILE, while the API behind it stays complete,
+  # so any code execution inside the internet-facing proxy is root on the host.
+  # This filter is the actual boundary - GET-only (POST=0), and only the four
+  # endpoints the docker provider reads.
+  deplo-socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 20m
+        max-file: "5"
+    environment:
+      - CONTAINERS=1
+      - NETWORKS=1
+      - EVENTS=1
+      - VERSION=1
+      - POST=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - deplo-socket
+${TRAEFIK_TUNNEL_SERVICE:-}
+${TRAEFIK_DNS_TUNNEL_SERVICES:-}
+${TRAEFIK_PANEL_CONFIG:-}
+networks:
+  deplo:
+    external: true
+  # Its own internal leg: a socket proxy an app could reach would let it enumerate
+  # every other team's containers, environment included. Apps are on their own
+  # Environment's network now, but Traefik sits on ALL of them and resolves this
+  # proxy BY NAME, so whoever answers that name writes the routing table - which is
+  # why the name stays reserved (RESERVED_SHARED_NETWORK_NAMES).
+  deplo-socket:
+    internal: true
+YAML
+}
+
 TRAEFIK_DIR="$AGENT_DATA/traefik"
 if [ "$STORAGE_ONLY" = "1" ]; then
   skip "Storage-only server: skipping Traefik (nothing is routed here)"
@@ -1312,88 +1419,9 @@ else
     mkdir -p "$TRAEFIK_DIR/acme"
     touch "$TRAEFIK_DIR/acme/acme.json"
     chmod 600 "$TRAEFIK_DIR/acme/acme.json"
-    # traefik:v3.7 (NOT v3.3): Docker Engine 29 raised the min API to 1.40, which
-    # Traefik <=3.3 can't negotiate, breaking the docker provider on every poll.
-    # ACME is HTTP-01, same as the master - it issues certs for apps deployed here
-    # whose domains resolve (DNS) to this host. The acme dir persists certs.
-    cat > "$TRAEFIK_DIR/docker-compose.yml" <<YAML
-services:
-  traefik:
-    image: traefik:v3.7.20
-    container_name: deplo-traefik
-    restart: unless-stopped
-    logging:
-      driver: local
-      options:
-        max-size: 20m
-        max-file: "5"
-    depends_on:
-      - deplo-socket-proxy
-    command:
-      - --providers.docker=true
-      - --providers.docker.endpoint=tcp://deplo-socket-proxy:2375
-      - --providers.docker.exposedbydefault=false
-      - --providers.docker.network=deplo
-      - --entrypoints.web.address=:80
-      - --entrypoints.web.http.redirections.entrypoint.to=websecure
-      - --entrypoints.web.http.redirections.entrypoint.scheme=https
-      # Pinned BELOW the routes on :80 - see the identical block in install.sh.
-      # An entrypoint redirection outranks every router on its entrypoint, so
-      # without this every domain on the \`none\` certificate provider (the default
-      # for a new domain, served plain-HTTP on \`web\`) is redirected to an https
-      # it has no certificate for. A host with no route of its own still redirects.
-      - --entrypoints.web.http.redirections.entrypoint.priority=1
-      - --entrypoints.websecure.address=:443
-      # No ceiling on a request body - see the identical block in install.sh.
-      - --entrypoints.web.transport.respondingtimeouts.readtimeout=0
-      - --entrypoints.websecure.transport.respondingtimeouts.readtimeout=0
-      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
-      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
-      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-admin@acme.com}
-      - --certificatesresolvers.letsencrypt.acme.storage=/acme/acme.json
-      - --certificatesresolvers.letsencrypt.acme.keytype=EC256
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - $TRAEFIK_DIR/acme:/acme
-    networks:
-      - deplo
-      - deplo-socket
-  # Same shape as install.sh - Traefik reads container labels THROUGH this rather
-  # than holding /var/run/docker.sock. A \`:ro\` mount does not help: read-only is
-  # about the socket FILE, the API behind it stays complete, so code execution in
-  # the internet-facing proxy would be root on the host. GET-only (POST=0), and
-  # only the endpoints the docker provider reads.
-  deplo-socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0
-    restart: unless-stopped
-    logging:
-      driver: local
-      options:
-        max-size: 20m
-        max-file: "5"
-    environment:
-      - CONTAINERS=1
-      - NETWORKS=1
-      - EVENTS=1
-      - VERSION=1
-      - POST=0
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - deplo-socket
-networks:
-  deplo:
-    external: true
-  # Its own internal leg. Apps live on their Environment's network, but Traefik is
-  # on ALL of them and resolves this proxy BY NAME, so an app that could answer to
-  # that name would write the host's routing table - and one that could REACH the
-  # proxy could enumerate every other team's containers, environment included.
-  # Internal: no route off the host, and only Traefik on the other end.
-  deplo-socket:
-    internal: true
-YAML
+    # ACME is HTTP-01, same as the panel's host: it issues certificates for apps deployed
+    # here whose domains resolve to this host. The acme dir persists them.
+    traefik_compose "$TRAEFIK_DIR/acme" | sed '/^$/d' > "$TRAEFIK_DIR/docker-compose.yml"
     spin_start "Installing Traefik reverse proxy"
     if docker compose -f "$TRAEFIK_DIR/docker-compose.yml" up -d >&9 2>&9 </dev/null \
        || docker-compose -f "$TRAEFIK_DIR/docker-compose.yml" up -d >&9 2>&9 </dev/null; then
@@ -1503,6 +1531,8 @@ UNIT
     errors
 }
 CORE
+  # CoreDNS runs as a non-root user: readable whatever the host's umask.
+  chmod 644 "$dir/Corefile"
   cat > "$dir/docker-compose.yml" <<YAML
 services:
   coredns:
@@ -1539,6 +1569,8 @@ YAML
     i=$((i + 1)); sleep 1
   done
   if [ "$served" = true ]; then
+    # Added once the cache answered alone: the host still resolves while it restarts.
+    printf 'nameserver %s\n' "${up%% *}" >> /etc/resolv.conf
     spin_ok "Local DNS cache serving" "deplo-dns-cache on $ip"
   else
     rm -f /etc/resolv.conf

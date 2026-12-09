@@ -95,6 +95,8 @@ UNIT
     errors
 }
 CORE
+  # CoreDNS runs as a non-root user: readable whatever the host's umask.
+  chmod 644 "$dir/Corefile"
   cat > "$dir/docker-compose.yml" <<YAML
 services:
   coredns:
@@ -131,6 +133,8 @@ YAML
     i=$((i + 1)); sleep 1
   done
   if [ "$served" = true ]; then
+    # Added once the cache answered alone: the host still resolves while it restarts.
+    printf 'nameserver %s\n' "${up%% *}" >> /etc/resolv.conf
     spin_ok "Local DNS cache serving" "deplo-dns-cache on $ip"
   else
     rm -f /etc/resolv.conf

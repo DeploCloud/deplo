@@ -134,6 +134,7 @@ run_stop_installer() {
     -o "$script" </dev/null 2>&9; then
     chmod 700 "$script"
     export DEPLO_ROUTED_FROM="$DEPLO_VERSION"
+    trace_off                    # the arguments may hold --owner-password
     exec bash "$script" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"} --version "$1"
   fi
   DEPLO_VERSION="$1"

@@ -84,3 +84,17 @@ takeover_post done
     assert.doesNotMatch(await readFile(trace, "utf8"), new RegExp(TOKEN));
   });
 });
+
+test("the transcript's trace never expands a secret argument", async () => {
+  const agent = await readFile(join(process.cwd(), "install-agent.sh"), "utf8");
+  assert.doesNotMatch(agent, /^[^#\n]*\[ -z "\$TOKEN" \]/m);
+  const lines = (await readFile(join(process.cwd(), "install.sh"), "utf8"))
+    .replaceAll("\r\n", "\n")
+    .split("\n");
+  const execs = lines.flatMap((l, i) =>
+    /^\s*exec .*ORIG_ARGS/.test(l) ? [i] : [],
+  );
+  assert.equal(execs.length, 2);
+  for (const i of execs)
+    assert.match(lines[i - 1], /^\s*trace_off\b/, lines[i]);
+});

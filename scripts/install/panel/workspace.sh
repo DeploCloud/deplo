@@ -34,14 +34,17 @@ fi
 # Generate secrets once; reuse them on subsequent runs (so updates never rotate).
 trace_off                        # DEPLO_SECRET and the database password below
 if [ ! -f "$ENV_FILE" ]; then
-  umask 077
-  {
-    echo "DEPLO_VERSION=$DEPLO_VERSION"
-    echo "DEPLO_DOMAIN=${DEPLO_DOMAIN:-}"
-    echo "ACME_EMAIL=$ACME_EMAIL"
-    echo "DEPLO_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
-    echo "DEPLO_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=\n')"
-  } > "$ENV_FILE"
+  # In a subshell: a umask left behind makes every later file root-only, the DNS cache's included.
+  (
+    umask 077
+    {
+      echo "DEPLO_VERSION=$DEPLO_VERSION"
+      echo "DEPLO_DOMAIN=${DEPLO_DOMAIN:-}"
+      echo "ACME_EMAIL=$ACME_EMAIL"
+      echo "DEPLO_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
+      echo "DEPLO_DB_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=\n')"
+    } > "$ENV_FILE"
+  )
   chmod 600 "$ENV_FILE"
 fi
 trace_on
@@ -53,7 +56,7 @@ env_put() {
   local key="$1" val="$2" tmp
   [ -n "$val" ] || return 0
   grep -q "^$key=$val\$" "$ENV_FILE" 2>/dev/null && return 0
-  umask 077; tmp="$(mktemp)"
+  tmp="$(mktemp)"
   { grep -v "^$key=" "$ENV_FILE" || true; printf '%s=%s\n' "$key" "$val"; } >"$tmp"
   install -m 0600 "$tmp" "$ENV_FILE"; rm -f "$tmp"
   ok "$key set to $val"
@@ -70,7 +73,6 @@ env_put DEPLO_IP_FAMILY "$IP_FAMILY"
 # row; the agent installer below presents the same token to claim it.
 trace_off                        # the enrollment token, here and at its one use
 if ! grep -q '^DEPLO_HOST_BOOTSTRAP_TOKEN=' "$ENV_FILE"; then
-  umask 077
   echo "DEPLO_HOST_BOOTSTRAP_TOKEN=$(openssl rand -base64 32 | tr -d '/+=\n')" >> "$ENV_FILE"
 fi
 HOST_TOKEN="$(grep '^DEPLO_HOST_BOOTSTRAP_TOKEN=' "$ENV_FILE" | cut -d= -f2- || true)"
@@ -82,7 +84,7 @@ trace_on
 # left open to whoever arrives first. It stops mattering once an account exists.
 trace_off
 if ! grep -q '^DEPLO_SETUP_KEY=.' "$ENV_FILE"; then
-  umask 077; SETUP_TMP="$(mktemp)"
+  SETUP_TMP="$(mktemp)"
   { grep -v '^DEPLO_SETUP_KEY=' "$ENV_FILE" || true; echo "DEPLO_SETUP_KEY=$(openssl rand -hex 16)"; } >"$SETUP_TMP"
   install -m 0600 "$SETUP_TMP" "$ENV_FILE"; rm -f "$SETUP_TMP"
 fi

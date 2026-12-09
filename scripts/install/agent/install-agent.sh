@@ -141,7 +141,7 @@ esac
 [ "$HOST_ROLE" = server ] || AGENT_TITLE="$AGENT_TITLE ($HOST_ROLE)"
 ui_title "$AGENT_TITLE" "$ROLE_LINE"
 
-if [ -z "$TOKEN" ] || [ -z "$URL" ]; then
+if [ -z "${TOKEN:+set}" ] || [ -z "$URL" ]; then   # the trace shows `set`, never the token
   err "Usage: echo <token> | install-agent.sh - <control-plane-url> [fingerprint]"
   note "Copy the exact command from the dashboard's Add remote server dialog."
   exit 1

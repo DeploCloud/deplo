@@ -12,7 +12,6 @@ can_reach() {
 
 state_set() {
   [ -d "$DEPLO_DIR" ] || return 0
-  umask 077
   local tmp; tmp="$(mktemp)"
   { [ -f "$STATE_FILE" ] && grep -v "^$1=" "$STATE_FILE"; printf '%s=%s\n' "$1" "$2"; } >"$tmp" 2>/dev/null || true
   install -m 0600 "$tmp" "$STATE_FILE" 2>/dev/null || true

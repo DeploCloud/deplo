@@ -4,6 +4,7 @@ if [ "$(id -u)" -ne 0 ]; then
   # is nothing to hand sudo, so that case falls through to the message below.
   if command -v sudo >/dev/null 2>&1 && [ -f "${BASH_SOURCE[0]:-}" ]; then
     step "Not running as root - re-running through sudo"
+    trace_off                    # the arguments may hold --owner-password
     exec sudo -E bash "${BASH_SOURCE[0]}" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}
   fi
   ui_title "Deplo Installer"
