@@ -21,6 +21,14 @@ const TOO_FREQUENT = SCHEDULE_OPTIONS.filter((o) =>
 ).map((o) => o.mode);
 
 export const DEFAULT_RETENTION = 7;
+const MAX_RETENTION = 365;
+
+// null while the box is empty or unreadable, so typing a new count never snaps back.
+export function parseRetention(text: string): number | null {
+  const n = Math.round(Number(text));
+  if (text.trim() === "" || !Number.isFinite(n)) return null;
+  return Math.min(MAX_RETENTION, Math.max(1, n));
+}
 
 // A new schedule's name follows its frequency: "Backup every day".
 export function useSuggestScheduleName(): (cron: string) => string {
@@ -58,6 +66,12 @@ export function BackupScheduleFields({
   const tSchedule = useTranslations("shared.schedule");
   const [pickerNow] = React.useState(() => Date.now());
   const dstGap = dstSkipWarning(schedule, timezone);
+  const [draft, setDraft] = React.useState(String(retention));
+  const [shown, setShown] = React.useState(retention);
+  if (shown !== retention) {
+    setShown(retention);
+    setDraft(String(retention));
+  }
 
   return (
     <div className="space-y-4">
@@ -104,12 +118,15 @@ export function BackupScheduleFields({
             id={`${idPrefix}-retention`}
             type="number"
             inputMode="numeric"
-            value={retention}
-            onChange={(e) =>
-              onRetentionChange(Number(e.target.value) || DEFAULT_RETENTION)
-            }
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              const count = parseRetention(e.target.value);
+              if (count !== null) onRetentionChange(count);
+            }}
+            onBlur={() => setDraft(String(retention))}
             min={1}
-            max={365}
+            max={MAX_RETENTION}
             className={cn(
               "pr-20",
               "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
