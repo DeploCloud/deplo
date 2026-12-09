@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { poll } from "@/components/shared/use-poll";
 import { DocsLink } from "@/components/ui/docs-link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -308,10 +309,12 @@ function TakeoverWaiting({
     const started = Date.now();
     let removedAt: number | null = null;
     let deadSince: number | null = null;
-    const id = setInterval(async () => {
+    const tick = async (signal: AbortSignal) => {
       try {
         const d = await gql<{ takeover: { state: TakeoverState } | null }>(
           STATUS,
+          undefined,
+          signal,
         );
         if (!live) return;
         deadSince = null;
@@ -336,6 +339,7 @@ function TakeoverWaiting({
             : `${finalUrl}/takeover`;
         const answers = await fetch(`${finalUrl}/api/health`, {
           cache: "no-store",
+          signal,
         })
           .then((r) => r.ok)
           .catch(() => false);
@@ -348,10 +352,11 @@ function TakeoverWaiting({
         return;
       }
       if (live && Date.now() - started > SLOW_MS) setSlow(true);
-    }, POLL_MS);
+    };
+    const p = poll(tick, POLL_MS, () => {}, { immediate: false });
     return () => {
       live = false;
-      clearInterval(id);
+      p.stop();
     };
   }, [router, state, finalUrl, platformLabel]);
 
