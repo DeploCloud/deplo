@@ -1,0 +1,431 @@
+{
+  "tabs": {
+    "updates": "Mises à jour",
+    "general": "Général",
+    "migrations": "Migrations"
+  },
+  "header": {
+    "about": "À propos"
+  },
+  "general": {
+    "instance": "Instance"
+  },
+  "access": {
+    "title": "Accès au panneau",
+    "address": "Adresse",
+    "backupAddress": "Adresse de secours",
+    "https": "HTTPS",
+    "tunnel": "Cloudflare Tunnel",
+    "changeAddress": "Changer d'adresse",
+    "moveTo": "Déplacer le panneau vers {url} ?",
+    "serveAt": "Servir le panneau sur {url} ?",
+    "proxyRestarts": "Le proxy redémarre : les sites de ce serveur sont injoignables quelques secondes",
+    "pointsHere": "Pointe vers ce serveur",
+    "notPointingHere": "Ne pointe pas vers ce serveur"
+  },
+  "address": {
+    "source": {
+      "stored": "Définie ici",
+      "environment": "Par l'installateur",
+      "request": "Déduite de votre navigateur"
+    },
+    "info": "Les commandes d'installation, les deploy hooks et les liens d'invitation utilisent cette adresse. Faites d'abord pointer son DNS vers ce serveur.",
+    "required": "Saisissez l'adresse sur laquelle {brand} répond",
+    "tunnelNote": "Le Cloudflare Tunnel ci-dessous sert le panneau, son adresse se change donc là.",
+    "addServerHint": "Ajoutez ce serveur dans Paramètres, Serveurs et {brand} vous indiquera vers quelle adresse le faire pointer.",
+    "checking": "Vérification de l'endroit où pointe cette adresse",
+    "pointsHere": "pointe vers ce serveur",
+    "resolvesElsewhere": "Elle se résout ailleurs",
+    "notResolving": "Elle ne se résout pas encore",
+    "answersWith": "Répond avec <mono>{ips}</mono>",
+    "type": "Type",
+    "name": "Nom",
+    "value": "Valeur"
+  },
+  "backupAddress": {
+    "info": "L'adresse générée qui répond quand votre domaine ne répond pas. Sans elle, récupérer un panneau au domaine cassé demande une commande sur le serveur, en SSH.",
+    "noServer": "Ajoutez ce serveur dans Paramètres, Serveurs et {brand} en génère une.",
+    "ownAddress": "C'est l'adresse du panneau lui-même pour l'instant. Donnez-lui d'abord un domaine.",
+    "routesNowhere": "Elle ne mène nulle part. Votre domaine est le seul accès au panneau.",
+    "resolvesHere": "Elle se résout vers ce serveur, elle répond donc sans DNS à configurer.",
+    "copy": "Copier l'adresse de secours",
+    "reveal": "Afficher l'adresse de secours",
+    "hide": "Masquer l'adresse de secours",
+    "confirmTitle": "Désactiver l'adresse de secours ?",
+    "confirmBody": "Le panneau répond sur <strong>{host} et nulle part ailleurs</strong>.",
+    "consequence": "Si ce domaine, son DNS ou son certificat tombe en panne, pour revenir il faudra une commande sur le serveur, en SSH.",
+    "confirm": "La désactiver"
+  },
+  "https": {
+    "info": "Désactivé, le panneau passe en http simple, pour un réseau interne où aucun certificat ne peut être émis. Les mots de passe circulent alors en clair.",
+    "selfSigned": "Auto-signé",
+    "turnOff": "Désactiver HTTPS",
+    "turnOn": "Activer HTTPS",
+    "noteUnencrypted": "Toute personne qui se connecte envoie son mot de passe en clair, et c'est sous votre responsabilité",
+    "noteReachable": "L'adresse doit atteindre ce serveur depuis internet pour que le certificat soit émis",
+    "unencrypted": "Toute personne qui se connecte envoie son mot de passe en clair.",
+    "untrusted": "Le navigateur ne reconnaît pas ce certificat. Donnez au panneau votre propre adresse ci-dessus pour en obtenir un reconnu.",
+    "letsEncrypt": "Let's Encrypt émet le certificat et le renouvelle tout seul."
+  },
+  "tunnel": {
+    "info": "Cloudflare achemine le trafic du panneau par une connexion qu'ouvre ce serveur, le panneau fonctionne donc derrière un routeur à la maison ou au bureau.",
+    "notConnected": "Non connecté",
+    "unchanged": "L'adresse reste la même, et Cloudflare commence à acheminer son trafic.",
+    "turnOff": "Désactiver le tunnel",
+    "turnOn": "Activer le tunnel",
+    "moved": "Le panneau a été déplacé vers {url}",
+    "served": "Cloudflare sert désormais le panneau sur {url}",
+    "noteOffReach": "Cette adresse doit atteindre ce serveur depuis internet, sinon le panneau reste sur le tunnel",
+    "noteOffDeletes": "{brand} supprime le tunnel et son enregistrement DNS chez Cloudflare",
+    "noteOnCreates": "{brand} crée le tunnel chez Cloudflare et y fait pointer {host}",
+    "theAddress": "l'adresse",
+    "idle": "Accédez au panneau via Cloudflare, sans port à ouvrir sur ce serveur.",
+    "unknown": "Cloudflare n'a pas indiqué l'état du tunnel.",
+    "healthy": "Cloudflare sert {host}, certificat compris.",
+    "down": "Le tunnel n'est pas connecté. Vérifiez que ce serveur atteint internet.",
+    "setup": {
+      "titleChange": "Changer l'adresse du tunnel",
+      "titleNew": "Servir le panneau via Cloudflare",
+      "description": "{brand} crée le tunnel et son enregistrement DNS dans votre compte Cloudflare.",
+      "hostInfo": "Un nom dans un domaine de votre compte Cloudflare. {brand} le fait pointer vers le tunnel.",
+      "tokenInfo": "{brand} le conserve chiffré et s'en sert pour créer, vérifier et supprimer le tunnel.",
+      "token": "Jeton d'API Cloudflare",
+      "keepToken": "Laissez vide pour garder celui enregistré",
+      "tokenNeeds": "Nécessite Cloudflare Tunnel: Edit et DNS: Edit. <link>En créer un</link>"
+    },
+    "off": {
+      "title": "Désactiver le Cloudflare Tunnel ?",
+      "description": "Le panneau passe à l'adresse ci-dessous, et <strong>Cloudflare cesse d'acheminer son trafic</strong>.",
+      "hostInfo": "Son adresse de secours par défaut. Un domaine convient aussi, une fois que son DNS pointe vers ce serveur.",
+      "hostLabel": "Déplacer le panneau vers"
+    }
+  },
+  "impact": {
+    "art": "Le panneau passant de son ancienne adresse à la nouvelle",
+    "tier": {
+      "critical": "Critique",
+      "manual": "À corriger à la main",
+      "minor": "Mineur"
+    },
+    "summary": {
+      "critical": "{count, plural, one {# critique} other {# critiques}}",
+      "manual": "{count, plural, other {# à corriger à la main}}",
+      "minor": "{count, plural, one {# mineur} other {# mineurs}}"
+    },
+    "unchanged": "Le panneau répond déjà sur cette adresse, rien ne change donc.",
+    "everything": "Tout ce qui est lié à l'ancienne adresse cesse d'y fonctionner.",
+    "nothingTied": "Rien sur cette instance n'est encore lié à l'ancienne adresse.",
+    "getBackIn": "Vous pouvez toujours revenir via <mono>{url}</mono>",
+    "rows": {
+      "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} cessent de fonctionner - chacun en enregistre une nouvelle",
+      "losesHttps": "Les navigateurs qui ont chargé ce panneau en https refuseront ici le http simple pendant des mois",
+      "deployHooks": "{count, plural, one {# deploy hook garde} other {# deploy hooks gardent}} l'ancienne adresse - recopiez chaque URL depuis les paramètres de l'App",
+      "inviteLinks": "{count, plural, one {# lien d'invitation pointe} other {# liens d'invitation pointent}} vers l'ancienne adresse - copiez-les et renvoyez-les",
+      "push": "{count, plural, one {# abonnement aux notifications s'arrête} other {# abonnements aux notifications s'arrêtent}} - chacun les réactive",
+      "mcp": "{count, plural, one {# client IA connecté doit} other {# clients IA connectés doivent}} se reconnecter",
+      "servers": "{count, plural, one {# serveur attend} other {# serveurs attendent}} encore la commande d'installation - générez-la à nouveau",
+      "sessions": "{sessions, plural, one {# connexion} other {# connexions}} sur {people, plural, one {# compte} other {# comptes}} se terminent - tout le monde se reconnecte, vous compris"
+    }
+  },
+  "updates": {
+    "art": "Une frise des versions de {product}, avec celle de cette instance marquée",
+    "safeInfo": "{product} sauvegarde d'abord sa base de données, garde chaque paramètre et remet l'ancienne version si la nouvelle échoue.",
+    "commitTarget": "le commit {sha}",
+    "confirmTitle": "Mettre à jour {product} vers {target} ?",
+    "confirmTitleFleet": "Mettre à jour {product} vers {target}, puis {count, plural, one {son # serveur} other {ses # serveurs}} ?",
+    "confirmDev": "La machine où tourne {product} <strong>compile le commit</strong>, puis redémarre le panneau. Cela prend plusieurs minutes.",
+    "confirmRelease": "La machine où tourne {product} récupère la nouvelle version et redémarre le panneau. Cela prend environ une <strong>minute</strong>.",
+    "confirmConsequence": "Le tableau de bord est injoignable pendant le redémarrage. Les Apps, sites et bases de données continuent de tourner.",
+    "update": "Mettre à jour",
+    "autoOn": "Mises à jour automatiques activées",
+    "autoOff": "Mises à jour automatiques désactivées",
+    "channelLine": "Canal {channel}",
+    "tryAgainIn": "Réessayez dans {time}",
+    "checking": "Vérification",
+    "checkNow": "Vérifier maintenant",
+    "checkedJustNow": "Vérifié à l'instant",
+    "checkedAgo": "Vérifié {ago}",
+    "whatChanged": "Ce qui a changé",
+    "updateLog": "Journal des mises à jour",
+    "stranded": "<strong>{name}</strong> est hors ligne et restera inutilisable tant que son agent du serveur n'est pas mis à jour.",
+    "strandedOn": "<strong>{name}</strong> est hors ligne avec l'agent du serveur v{version} et restera inutilisable tant qu'il n'est pas mis à jour.",
+    "refused": "La mise à jour vers {product} {version} ne s'est pas installée",
+    "refusedAny": "Une mise à jour ne s'est pas installée",
+    "readFirst": "Avant de passer à {version}",
+    "manual": "Exécutez-la sur la machine où tourne {product}. Vos Apps continuent de tourner.",
+    "hero": {
+      "stalled": "La mise à jour n'a pas abouti",
+      "stillOnLog": "{product} est toujours en {version}. La machine a écrit l'exécution dans {log}.",
+      "stillOn": "{product} est toujours en {version}.",
+      "startedBy": "{actor} l'a lancée.",
+      "automatic": "Une mise à jour automatique.",
+      "reloads": "Cette page se recharge toute seule quand {product} revient.",
+      "building": "Build du commit {commit}",
+      "updatingTo": "Mise à jour vers la v{version}",
+      "couldNotUpdate": "{product} n'a pas pu se mettre à jour",
+      "couldNotCheck": "Impossible de vérifier les mises à jour",
+      "historyFailed": "L'historique des versions ne s'est pas chargé.",
+      "commitAvailable": "Le commit {sha} est disponible",
+      "available": "{product} {version} est disponible",
+      "youreOn": "Vous êtes en {version}.",
+      "commitBlocked": "Le commit {sha} ne peut pas encore être installé",
+      "gettingReady": "Préparation de la prochaine mise à jour",
+      "cantInstall": "{product} {version} ne peut pas encore être installé",
+      "needsAttention": "Un serveur demande votre attention",
+      "updatingServers": "Mise à jour de vos serveurs",
+      "serversOn": "Serveurs à la dernière version : {done} sur {total, plural, other {#}}.",
+      "onCanary": "Vous êtes sur une version canary",
+      "onCanaryLine": "v{version}. La prochaine version stable apparaîtra ici.",
+      "upToDate": "{product} est à jour",
+      "devNone": "Vous êtes en {version}. Aucun commit de {branch} n'a encore passé toutes les vérifications.",
+      "devNewest": "Vous êtes en {version}, le commit le plus récent de {branch} qui a passé toutes les vérifications.",
+      "devNewer": "Vous êtes en {version}, plus récent que tout commit de {branch} qui a passé toutes les vérifications."
+    }
+  },
+  "changelog": {
+    "unreadable": "Impossible de lire l'historique des versions",
+    "empty": "Aucune version pour l'instant",
+    "emptyBody": "{product} publie ses notes de version sur GitHub. Rien n'a encore été tagué.",
+    "saved": "{error} Affichage des notes de version enregistrées par {product} la dernière fois.",
+    "installed": "Installée",
+    "available": "Mise à jour disponible",
+    "canary": "Canary",
+    "dev": "Dev",
+    "older": "Afficher les versions précédentes",
+    "noNotes": "Cette version est sortie sans notes.",
+    "openOnGithub": "Ouvrir sur GitHub",
+    "contributors": "Contributeurs",
+    "showLess": "Afficher moins",
+    "readMore": "Lire la suite"
+  },
+  "updateLog": {
+    "title": "Journal des mises à jour",
+    "description": "Chaque mise à jour de {product} sur les 90 derniers jours, à l'heure de <strong>{tz}</strong>.",
+    "loading": "Chargement du journal des mises à jour",
+    "empty": "Aucune mise à jour pour l'instant",
+    "emptyBody": "Chaque mise à jour de {product} apparaît ici, avec qui l'a lancée et comment elle s'est passée.",
+    "when": "Quand",
+    "what": "Ce qui s'est passé",
+    "version": "Version",
+    "byColumn": "Par",
+    "by": {
+      "automatic": "Automatique",
+      "installer": "Installateur",
+      "button": "Bouton Mettre à jour"
+    },
+    "outcome": {
+      "running": "Mise à jour vers {version}",
+      "updated": "Mis à jour vers {version}",
+      "rolledBack": "Rollback de {version}",
+      "failed": "{version} ne s'est pas installée",
+      "skipped": "En attente de {version}",
+      "postponed": "{version} reportée",
+      "held": "{version} a besoin de vous"
+    }
+  },
+  "prefs": {
+    "channel": "Canal",
+    "channelInfo": "Les versions canary sortent avant qu'une version soit marquée stable. Elles ne s'installent jamais automatiquement.",
+    "channelName": {
+      "stable": "Stable",
+      "canary": "Canary",
+      "developer": "Développeur"
+    },
+    "channelLine": {
+      "stable": "Seules les versions stables apparaissent comme mises à jour.",
+      "canary": "Chaque nouvelle version apparaît, avant d'être marquée stable.",
+      "developer": "Les commits les plus récents qui passent toutes les vérifications apparaissent aussi."
+    },
+    "canaryTitle": "Activer les versions canary ?",
+    "canaryBody": "Désormais, <strong>chaque nouvelle version de {product}</strong> apparaît comme mise à jour, avant d'être marquée stable.",
+    "canaryConsequence": "Les versions canary peuvent être instables et casser le panneau ou un agent du serveur. Déconseillé en production.",
+    "canaryConfirm": "Activer les versions canary",
+    "branch": {
+      "title": "Branche",
+      "required": "Indiquez une branche.",
+      "info": "Ce serveur compile lui-même chaque commit, avec jusqu'à 5 Go de mémoire. Les mises à jour automatiques n'en installent jamais.",
+      "description": "La branche du dépôt de {product} d'où viennent ses commits."
+    }
+  },
+  "autoUpdate": {
+    "title": "Mises à jour automatiques",
+    "info": "Les nouvelles versions stables s'installent seules la nuit, à la première de trois vérifications où aucun deploy ni sauvegarde n'est en cours.",
+    "options": "Options des mises à jour automatiques",
+    "postpone": "Reporter d'une nuit",
+    "postponedToast": "Reportée d'une nuit",
+    "changeSchedule": "Changer l'horaire",
+    "line": {
+      "provider": "Les mises à jour de {product} sont gérées par qui administre cette installation.",
+      "canary": "Les versions canary ne s'installent que lorsque vous cliquez sur Mettre à jour.",
+      "host": "{product} ne peut pas se mettre à jour seul sur cette machine.",
+      "off": "Désactivées. Les nouvelles versions s'installent quand vous cliquez sur Mettre à jour.",
+      "byHand": "{version} doit être installée à la main.",
+      "installs": "{version} s'installe toute seule {when} ({timezone}).",
+      "postponed": "Reportée {times, plural, one {une fois} other {# fois}}, la dernière par {name}.",
+      "nextCheck": "Prochaine vérification {when} ({timezone}).",
+      "on": "Activées."
+    },
+    "schedule": {
+      "title": "Quand {product} se met à jour",
+      "description": "{product} vérifie <strong>trois fois, à une heure d'intervalle</strong>, et installe à la première vérification où rien n'est en cours.",
+      "hour": "Première vérification",
+      "hourInfo": "Vérifie à {first}, {second} et {last}.",
+      "timezone": "Fuseau horaire",
+      "timezoneInfo": "Au départ, le fuseau horaire de la machine où tourne {product}.",
+      "moved": "Mises à jour automatiques déplacées"
+    }
+  },
+  "fleet": {
+    "paused": "Mises à jour arrêtées sur {name} : son nouvel agent du serveur n'est pas resté en marche, les autres serveurs gardent donc leur version.",
+    "behindAll": "{product} met à jour chacun d'eux tout seul et réessaie une mise à jour échouée pendant 24 heures.",
+    "behindSome": "{product} met à jour tout seul les serveurs qu'il peut joindre et réessaie une mise à jour échouée pendant 24 heures. Chaque ligne dit ce qu'il faut aux autres.",
+    "behindNone": "{product} ne peut pas joindre ces serveurs pour les mettre à jour. Chaque ligne dit ce qui en ramène un.",
+    "readMore": "Lire la suite",
+    "behindTitle": "{count, plural, one {# serveur est} other {# serveurs sont}} en retard sur la v{version}",
+    "isOn": "est en v{version}",
+    "noVersion": "n'a pas de version d'agent",
+    "manage": "Gérer"
+  },
+  "about": {
+    "developerMode": "Le mode développeur a été activé",
+    "title": "À propos de {product}",
+    "description": "{product} est <strong>open source</strong>, tout comme les logiciels sur lesquels il repose.",
+    "version": "Version",
+    "commit": "Commit",
+    "unknown": "Inconnu",
+    "license": "Licence",
+    "source": "Code source",
+    "licenses": "Licences open source",
+    "failed": "La liste des licences ne s'est pas chargée",
+    "failedBody": "{product} n'a pas pu la lire pour le moment."
+  },
+  "licenses": {
+    "search": "Rechercher des paquets",
+    "license": "Licence",
+    "package": "Paquet",
+    "version": "Version",
+    "source": "Source",
+    "empty": "Aucun paquet listé",
+    "emptyBody": "Ce build de {product} ne contient pas de liste de licences.",
+    "noMatch": "Aucun paquet correspondant",
+    "noMatchBody": "Aucun paquet ne correspond à la recherche et au filtre actuels.",
+    "noFile": "Aucun fichier de licence n'accompagne ce paquet ; sa source contient la licence."
+  },
+  "facts": {
+    "title": "Cette instance",
+    "version": "Version",
+    "commit": "Commit",
+    "address": "Adresse",
+    "runsOn": "Tourne sur",
+    "agent": "Agent du serveur",
+    "unknown": "inconnu",
+    "notAdded": "Pas ajoutée comme serveur"
+  },
+  "owner": {
+    "title": "Propriétaire de l'instance",
+    "info": "Le propriétaire est le seul compte qu'aucun autre administrateur ne peut rétrograder, suspendre ou supprimer. Lui seul peut céder l'instance à quelqu'un d'autre.",
+    "belongsTo": "Cette instance appartient à <owner>{name}</owner>.",
+    "nobody": "Cette instance n'a pas encore de propriétaire.",
+    "noOther": "Il n'y a pas d'autre administrateur de l'instance à qui la céder. Nommez d'abord quelqu'un administrateur dans Utilisateurs.",
+    "transfer": "Transférer",
+    "confirmTitle": "Céder cette instance à un autre administrateur ?",
+    "confirmBody": "Cette personne devient la seule à pouvoir modifier son propre compte ou transférer la propriété.",
+    "consequence": "Vous restez administrateur de l'instance, mais cette personne peut vous rétrograder, et elle seule peut vous rendre la couronne.",
+    "confirm": "Transférer la propriété",
+    "transferred": "Propriété de l'instance transférée",
+    "successor": "La céder à",
+    "pick": "Choisissez un administrateur de l'instance",
+    "search": "Rechercher des administrateurs",
+    "noMatch": "Aucun administrateur ne correspond",
+    "noAdmin": "Aucun autre administrateur de l'instance",
+    "password": "Votre mot de passe",
+    "code": "Code de votre app d'authentification",
+    "pickError": "Choisissez un administrateur de l'instance."
+  },
+  "logs": {
+    "title": "Plage de recherche des logs",
+    "info": "Une limite à ce qu'on peut demander, pas à ce qu'un serveur garde. Les logs tournent selon leur taille, une fenêtre plus ancienne peut donc revenir vide.",
+    "description": "Jusqu'où la plage de temps d'une page de logs peut remonter.",
+    "unit": "{count, plural, one {jour} other {jours}}"
+  },
+  "history": {
+    "summary": "{count, plural, one {# deploy} other {# deploys}} par App · {period} d'Activité",
+    "years": "{count, plural, one {# an} other {# ans}}",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "deployments": {
+      "title": "Deploys conservés",
+      "info": "Les plus anciens sont supprimés avec leurs logs de build par le nettoyage régulier.",
+      "description": "Combien de deploys passés de chaque App restent, avec leurs logs de build. Celui en ligne et ceux vers lesquels vous pouvez revenir restent toujours.",
+      "unit": "par App"
+    },
+    "activity": {
+      "title": "Activité conservée",
+      "info": "Les entrées plus anciennes sont supprimées par le nettoyage régulier.",
+      "description": "Combien de temps une entrée d'Activité reste, dans chaque équipe.",
+      "unit": "jours"
+    }
+  },
+  "usage": {
+    "title": "Statistiques d'utilisation anonymes",
+    "info": "Désactivé, le prochain rapport n'est pas envoyé et l'id de l'instance est effacé : réactiver démarre un historique impossible à relier à l'ancien.",
+    "description": "Un rapport par jour avec versions, compteurs et fonctions activées, et rien qui nomme cette instance.",
+    "forcedOff": "Désactivées par l'installation",
+    "lastSent": "Dernier envoi : {when}",
+    "never": "Jamais",
+    "see": "Voir ce qui serait envoyé",
+    "noReport": "Aucun rapport",
+    "preview": {
+      "title": "Ce qui serait envoyé",
+      "description": "Le rapport tel qu'il est maintenant, à partir des données réelles. <strong>Rien dedans ne nomme cette instance.</strong>",
+      "instanceId": "Id de l'instance :",
+      "assigned": "attribué au premier envoi",
+      "building": "Préparation du rapport"
+    }
+  },
+  "securityUpdates": {
+    "title": "Mises à jour de sécurité",
+    "info": "{brand} envoie à OSV.dev le nom et la version de chaque paquet utilisé par vos Apps, rien qui nomme vos Apps ou ce {brand}.",
+    "failing": "OSV.dev injoignable depuis le {since}.",
+    "checked": "Vérifie chaque App et base de données. Dernière vérification {ago}.",
+    "notChecked": "Vérifie chaque App et base de données. Pas encore vérifié."
+  },
+  "experiments": {
+    "title": "Fonctions expérimentales",
+    "description": "Des fonctions encore en test, pour toutes les équipes.",
+    "descriptionNone": "Des fonctions encore en test, pour toutes les équipes. Aucune pour l'instant.",
+    "notInUse": "Non utilisée.",
+    "confirmTitle": "Désactiver les fonctions expérimentales ?",
+    "inUse": "{label} : {usage}.",
+    "confirm": "Les désactiver"
+  },
+  "teamAgents": {
+    "art": "Plusieurs agents IA qui rejoignent {brand} par une seule porte",
+    "title": "Agents IA",
+    "info": "Désactivé, aucun membre ne peut joindre cette équipe depuis un agent, et les agents déjà connectés cessent de fonctionner ici.",
+    "allow": "Autoriser les agents IA",
+    "description": "Les membres peuvent connecter ici leurs propres agents IA.",
+    "count": "{count, plural, =0 {Aucun agent pour l'instant.} one {# agent connecté.} other {# agents connectés.}}",
+    "connect": "Connecter le vôtre"
+  },
+  "registrationLink": {
+    "title": "Lien d'inscription",
+    "revoked": "Lien révoqué",
+    "joins": "rejoint {teams}",
+    "joinsPreassigned": "rejoint des équipes préattribuées",
+    "ownTeam": "crée sa propre équipe",
+    "createdBy": "Créé par {name} · {scope}",
+    "revoke": "Révoquer",
+    "copy": "Copier le lien d'inscription",
+    "reveal": "Afficher le lien d'inscription",
+    "hide": "Masquer le lien d'inscription",
+    "expiredHint": "Ce lien a expiré. Révoquez-le et créez-en un nouveau.",
+    "oldHint": "Ce lien a été créé avant que les liens puissent être réaffichés. Révoquez-le et créez-en un nouveau.",
+    "expired": "Expiré {ago} - créez un nouveau lien",
+    "expires": "Expire dans <b>{left}</b> · {at}"
+  },
+  "newRepos": {
+    "title": "Suggérer les nouveaux dépôts",
+    "onlyYou": "Rien que pour vous",
+    "description": "Affiche dans la Vue d'ensemble les dépôts créés ces 7 derniers jours, prêts pour un deploy."
+  }
+}

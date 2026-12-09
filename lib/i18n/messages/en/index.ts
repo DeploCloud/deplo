@@ -13,6 +13,7 @@ import mcp from "./mcp.json";
 import migrations from "./migrations.json";
 import newApp from "./new-app.json";
 import overview from "./overview.json";
+import platform from "./platform.json";
 import security from "./security.json";
 import settings from "./settings.json";
 import shared from "./shared.json";
@@ -37,6 +38,7 @@ const messages = {
   migrations,
   newApp,
   overview,
+  platform,
   security,
   settings,
   shared,

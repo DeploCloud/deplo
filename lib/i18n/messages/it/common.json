@@ -69,5 +69,8 @@
   "done": "Fatto",
   "reset": "Ripristina",
   "dismiss": "Ignora",
-  "loading": "Caricamento"
+  "loading": "Caricamento",
+  "change": "Cambia",
+  "on": "Attivo",
+  "off": "Disattivo"
 }

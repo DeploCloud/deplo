@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { Bone } from "@/components/ui/skeleton";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -51,21 +52,23 @@ export function InstanceFactsCard({
   facts: Facts;
   owner: React.ReactNode;
 }) {
+  const t = useTranslations("platform.facts");
+  const tc = useTranslations("common");
   const agent =
     facts.hosts.find((h) => h.deploHost)?.agentVersion ??
     facts.expectedAgentVersion;
   const rows: [string, string][] = [
-    ["Version", facts.version],
-    ["Commit", DEPLO_COMMIT ? DEPLO_COMMIT.slice(0, 7) : "unknown"],
-    ["Address", facts.panelUrl],
-    ["Runs on", facts.deploHostName ?? "Not added as a server"],
-    ["Server agent", agent],
+    [t("version"), facts.version],
+    [t("commit"), DEPLO_COMMIT ? DEPLO_COMMIT.slice(0, 7) : t("unknown")],
+    [t("address"), facts.panelUrl],
+    [t("runsOn"), facts.deploHostName ?? t("notAdded")],
+    [t("agent"), agent],
   ];
   return (
     <SettingCard
-      title="This instance"
+      title={t("title")}
       action={
-        <CopyButton value={() => diagnosticsReport(facts)} label="Copy" />
+        <CopyButton value={() => diagnosticsReport(facts)} label={tc("copy")} />
       }
     >
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 px-4 py-4 text-sm sm:px-5">
@@ -82,13 +85,14 @@ export function InstanceFactsCard({
 }
 
 export function InstanceFactsSkeleton() {
+  const t = useTranslations("platform.facts");
   return (
-    <SettingCard title="This instance">
+    <SettingCard title={t("title")}>
       <div className="space-y-2 px-4 py-4 text-sm sm:px-5">
-        {["Version", "Commit", "Address", "Runs on", "Server agent"].map(
+        {(["version", "commit", "address", "runsOn", "agent"] as const).map(
           (l) => (
             <p key={l} className="flex justify-between gap-4">
-              <span className="text-muted-foreground">{l}</span>
+              <span className="text-muted-foreground">{t(l)}</span>
               <Bone>0.0.0-canary.0</Bone>
             </p>
           ),

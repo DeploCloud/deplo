@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 
@@ -44,6 +45,10 @@ type Pending =
   { kind: "on"; host: string; token: string } | { kind: "off"; host: string };
 
 export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
+  const t = useTranslations("platform.tunnel");
+  const ta = useTranslations("platform.access");
+  const tc = useTranslations("common");
+  const ts = useTranslations("shared.status");
   const router = useRouter();
   const [tunnel, setTunnel] = React.useState<PanelTunnel | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -66,6 +71,10 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
   }, []);
 
   const on = tunnel ? tunnel.enabled : !!settings.panelTunnelHostname;
+  const proxyRestarts = {
+    severity: "minor" as const,
+    text: ta("proxyRestarts"),
+  };
   const hostname = tunnel?.hostname ?? settings.panelTunnelHostname;
   const connected =
     !!tunnel && (tunnel.status === "healthy" || tunnel.connections > 0);
@@ -106,18 +115,18 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
   return (
     <SettingItem
       icon={CloudflareIcon}
-      title="Cloudflare Tunnel"
+      title={ta("tunnel")}
       htmlFor="panel-tunnel"
-      info="Cloudflare carries the panel's traffic over a connection this server opens, so the panel works behind a home or office router."
+      info={t("info")}
       docs="panel.tunnel"
       badge={
         !loading &&
         (!on ? (
-          <Badge variant="muted">Off</Badge>
+          <Badge variant="muted">{tc("off")}</Badge>
         ) : connected ? (
-          <Badge variant="muted">Connected</Badge>
+          <Badge variant="muted">{ts("connected")}</Badge>
         ) : (
-          <Badge variant="warning">Not connected</Badge>
+          <Badge variant="warning">{t("notConnected")}</Badge>
         ))
       }
       description={
@@ -131,7 +140,7 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
           onCheckedChange={(next) =>
             next ? setEditing(true) : setLeaving(true)
           }
-          aria-label="Cloudflare Tunnel"
+          aria-label={ta("tunnel")}
         />
       }
     >
@@ -139,7 +148,7 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-sm">https://{hostname}</span>
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            Change address
+            {ta("changeAddress")}
           </Button>
         </div>
       )}
@@ -168,41 +177,37 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
         url={view ? `https://${view.host}` : ""}
         title={
           view?.kind === "off"
-            ? `Move the panel to https://${view.host}?`
-            : `Serve the panel at https://${view?.host ?? ""}?`
+            ? ta("moveTo", { url: `https://${view.host}` })
+            : ta("serveAt", { url: `https://${view?.host ?? ""}` })
         }
-        unchangedDescription="The address stays, and Cloudflare starts carrying its traffic."
+        unchangedDescription={t("unchanged")}
         confirmLabel={
           view?.kind === "off"
-            ? "Turn off the tunnel"
+            ? t("turnOff")
             : on
-              ? "Change address"
-              : "Turn on the tunnel"
+              ? ta("changeAddress")
+              : t("turnOn")
         }
         successMessage={
           view?.kind === "off"
-            ? `The panel moved to https://${view.host}`
-            : `Cloudflare now serves the panel at https://${view?.host ?? ""}`
+            ? t("moved", { url: `https://${view.host}` })
+            : t("served", { url: `https://${view?.host ?? ""}` })
         }
         notes={
           view?.kind === "off"
             ? [
-                {
-                  severity: "manual" as const,
-                  text: "This address has to reach this server from the internet, or the panel stays on the tunnel",
-                },
-                {
-                  severity: "minor" as const,
-                  text: "Deplo deletes the tunnel and its DNS record in Cloudflare",
-                },
-                PROXY_RESTARTS,
+                { severity: "manual" as const, text: t("noteOffReach") },
+                { severity: "minor" as const, text: t("noteOffDeletes") },
+                proxyRestarts,
               ]
             : [
                 {
                   severity: "minor" as const,
-                  text: `Deplo creates the tunnel in Cloudflare and points ${view?.host ?? "the address"} at it`,
+                  text: t("noteOnCreates", {
+                    host: view?.host ?? t("theAddress"),
+                  }),
                 },
-                PROXY_RESTARTS,
+                proxyRestarts,
               ]
         }
         onConfirm={() =>
@@ -215,11 +220,6 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
   );
 }
 
-const PROXY_RESTARTS = {
-  severity: "minor" as const,
-  text: "The proxy restarts: sites on this server are unreachable for a few seconds",
-};
-
 function TunnelStatus({
   tunnel,
   loading,
@@ -229,21 +229,16 @@ function TunnelStatus({
   loading: boolean;
   hostname: string | null;
 }) {
+  const t = useTranslations("platform.tunnel");
   if (loading) return " ";
   if (!tunnel?.enabled) {
     if (tunnel?.unavailable) return tunnel.unavailable;
-    return "Reach the panel through Cloudflare, with no port to open on this server.";
+    return t("idle");
   }
-  if (tunnel.status === "unknown")
-    return tunnel.error ?? "Cloudflare did not say how the tunnel is doing.";
+  if (tunnel.status === "unknown") return tunnel.error ?? t("unknown");
   if (tunnel.status === "healthy" || tunnel.connections > 0)
-    return `Cloudflare serves ${hostname}, certificate included.`;
-  return (
-    <span className="text-[var(--warning)]">
-      The tunnel is not connected. Check that this server can reach the
-      internet.
-    </span>
-  );
+    return t("healthy", { host: String(hostname) });
+  return <span className="text-[var(--warning)]">{t("down")}</span>;
 }
 
 function HostInput({
@@ -289,6 +284,9 @@ function TunnelSetupDialog({
   current: string | null;
   onContinue: (host: string, token: string) => void;
 }) {
+  const t = useTranslations("platform.tunnel.setup");
+  const ta = useTranslations("platform.access");
+  const tc = useTranslations("common");
   const [host, setHost] = React.useState(current ?? "");
   const [token, setToken] = React.useState("");
   const [wasOpen, setWasOpen] = React.useState(open);
@@ -306,14 +304,9 @@ function TunnelSetupDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {current
-              ? "Change the tunnel's address"
-              : "Serve the panel through Cloudflare"}
+            {current ? t("titleChange") : t("titleNew")}
           </DialogTitle>
-          <DialogDescription>
-            Deplo creates the tunnel and its DNS record in your Cloudflare
-            account.
-          </DialogDescription>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-4"
@@ -324,11 +317,8 @@ function TunnelSetupDialog({
         >
           <div className="space-y-4">
             <div className="space-y-2">
-              <FieldLabel
-                htmlFor="panel-tunnel-host"
-                info="A name in a domain on your Cloudflare account. Deplo points it at the tunnel."
-              >
-                Address
+              <FieldLabel htmlFor="panel-tunnel-host" info={t("hostInfo")}>
+                {ta("address")}
               </FieldLabel>
               <HostInput
                 id="panel-tunnel-host"
@@ -339,39 +329,39 @@ function TunnelSetupDialog({
               />
             </div>
             <div className="space-y-2">
-              <FieldLabel
-                htmlFor="panel-tunnel-token"
-                info="Deplo keeps it encrypted, and uses it to create, check and delete the tunnel."
-              >
-                Cloudflare API token
+              <FieldLabel htmlFor="panel-tunnel-token" info={t("tokenInfo")}>
+                {t("token")}
               </FieldLabel>
               <Input
                 id="panel-tunnel-token"
                 type="password"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder={current ? "Leave empty to keep the saved one" : ""}
+                placeholder={current ? t("keepToken") : ""}
                 autoComplete="off"
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Needs Cloudflare Tunnel: Edit and DNS: Edit.{" "}
-                <a
-                  href={CLOUDFLARE_TOKEN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  Create one
-                </a>
+                {t.rich("tokenNeeds", {
+                  link: (c) => (
+                    <a
+                      href={CLOUDFLARE_TOKEN_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 hover:text-foreground"
+                    >
+                      {c}
+                    </a>
+                  ),
+                })}
               </p>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!ready}>
-              Continue
+              {tc("continue")}
             </Button>
           </DialogFooter>
         </form>
@@ -391,6 +381,8 @@ function TunnelOffDialog({
   backupUrl: string | null;
   onContinue: (host: string) => void;
 }) {
+  const t = useTranslations("platform.tunnel.off");
+  const tc = useTranslations("common");
   const [host, setHost] = React.useState("");
   const [wasOpen, setWasOpen] = React.useState(open);
   if (open !== wasOpen) {
@@ -402,10 +394,11 @@ function TunnelOffDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Turn off the Cloudflare Tunnel?</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            The panel moves to the address below, and{" "}
-            <strong>Cloudflare stops carrying its traffic</strong>.
+            {t.rich("description", {
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -416,11 +409,8 @@ function TunnelOffDialog({
           }}
         >
           <div className="space-y-2">
-            <FieldLabel
-              htmlFor="panel-tunnel-off-host"
-              info="Its backup address by default. A domain works too, once its DNS points at this server."
-            >
-              Move the panel to
+            <FieldLabel htmlFor="panel-tunnel-off-host" info={t("hostInfo")}>
+              {t("hostLabel")}
             </FieldLabel>
             <HostInput
               id="panel-tunnel-off-host"
@@ -432,10 +422,10 @@ function TunnelOffDialog({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!host.trim()}>
-              Continue
+              {tc("continue")}
             </Button>
           </DialogFooter>
         </form>

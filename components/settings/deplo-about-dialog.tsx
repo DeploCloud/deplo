@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Download, ExternalLink, Scale } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
@@ -37,6 +38,7 @@ const CLICK_GAP_MS = 2000;
 
 // Ten clicks on the version turn developer mode on; it needs Canary releases on first.
 function useDeveloperModeClicks(state?: { canary: boolean; enabled: boolean }) {
+  const t = useTranslations("platform.about");
   const router = useRouter();
   const clicks = React.useRef({ n: 0, at: 0 });
   return async () => {
@@ -55,7 +57,7 @@ function useDeveloperModeClicks(state?: { canary: boolean; enabled: boolean }) {
       }
     `);
     if (!res.ok) return void toast.error(res.error);
-    toast.success("Developer mode has been enabled");
+    toast.success(t("developerMode"));
     router.refresh();
   };
 }
@@ -77,6 +79,9 @@ export function DeploAboutDialog({
   onOpenChange: (open: boolean) => void;
   developerMode?: { canary: boolean; enabled: boolean };
 }) {
+  const t = useTranslations("platform.about");
+  const tc = useTranslations("common");
+  const tShared = useTranslations("shared");
   const countClick = useDeveloperModeClicks(developerMode);
   const [notices, setNotices] = React.useState<Notice[] | null>(null);
   const [failed, setFailed] = React.useState(false);
@@ -104,14 +109,16 @@ export function DeploAboutDialog({
         <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]">
           <div className="space-y-4 border-b border-border p-4 pr-12 sm:p-6 sm:pr-12">
             <div className="space-y-1">
-              <DialogTitle>About Deplo</DialogTitle>
+              <DialogTitle>{t("title", { product: "Deplo" })}</DialogTitle>
               <DialogDescription>
-                Deplo is <strong>open source</strong>, and so is the software it
-                is built on.
+                {t.rich("description", {
+                  product: "Deplo",
+                  strong: (c) => <strong>{c}</strong>,
+                })}
               </DialogDescription>
             </div>
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Row label="Version">
+              <Row label={t("version")}>
                 <button
                   type="button"
                   onClick={countClick}
@@ -120,7 +127,7 @@ export function DeploAboutDialog({
                   {shownVersion(DEPLO_VERSION)}
                 </button>
               </Row>
-              <Row label="Commit">
+              <Row label={t("commit")}>
                 {DEPLO_COMMIT ? (
                   <Out
                     href={`${GITHUB_URL}/commit/${DEPLO_COMMIT}`}
@@ -128,16 +135,16 @@ export function DeploAboutDialog({
                     mono
                   />
                 ) : (
-                  <span className="text-muted-foreground">Unknown</span>
+                  <span className="text-muted-foreground">{t("unknown")}</span>
                 )}
               </Row>
-              <Row label="License">
+              <Row label={t("license")}>
                 <Out
                   href={`${GITHUB_URL}/blob/${ref}/LICENSE`}
                   label="AGPL-3.0"
                 />
               </Row>
-              <Row label="Source code">
+              <Row label={t("source")}>
                 <Out href={`${GITHUB_URL}/tree/${ref}`} label="GitHub" />
               </Row>
             </dl>
@@ -146,7 +153,7 @@ export function DeploAboutDialog({
           <div className="focus-safe-scroll min-h-0 space-y-3 overflow-y-auto p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <SettingsSection icon={Scale} title="Open source licenses" />
+                <SettingsSection icon={Scale} title={t("licenses")} />
                 {!failed && (
                   <Bone box loading={loading}>
                     <Badge variant="secondary" className="tabular-nums">
@@ -159,7 +166,7 @@ export function DeploAboutDialog({
                 <Button asChild size="sm" variant="outline">
                   <a href="/third-party-notices.txt" download>
                     <Download className="size-4" />
-                    Download
+                    {tShared("download")}
                   </a>
                 </Button>
               )}
@@ -167,11 +174,11 @@ export function DeploAboutDialog({
             {failed ? (
               <EmptyState
                 graphic={<LicensesFailedArt />}
-                title="The license list did not load"
-                description="Deplo could not read it just now."
+                title={t("failed")}
+                description={t("failedBody", { product: "Deplo" })}
                 action={
                   <Button variant="outline" onClick={() => setFailed(false)}>
-                    Try again
+                    {tc("tryAgain")}
                   </Button>
                 }
               />

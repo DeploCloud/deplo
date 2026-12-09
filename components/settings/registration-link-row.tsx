@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Clock, LinkIcon, Trash2 } from "lucide-react";
@@ -26,6 +27,7 @@ export function RegistrationLinkRow({
   onRemoved?: () => void;
   onRestored?: () => void;
 }) {
+  const t = useTranslations("platform.registrationLink");
   const router = useRouter();
   const [revealed, setRevealed] = React.useState(false);
   const [value, setValue] = React.useState<string | null>(null);
@@ -70,7 +72,7 @@ export function RegistrationLinkRow({
         `mutation ($id: ID!) { revokeRegistrationLink(id: $id) }`,
         { id: link.id },
       );
-      if (res.ok) toast.success("Link revoked");
+      if (res.ok) toast.success(t("revoked"));
       else {
         onRestored?.();
         toast.error(res.error);
@@ -82,9 +84,9 @@ export function RegistrationLinkRow({
   const scope =
     link.mode === "existing_teams"
       ? link.teamNames.length > 0
-        ? `joins ${link.teamNames.join(", ")}`
-        : "joins pre-assigned teams"
-      : "creates their own team";
+        ? t("joins", { teams: link.teamNames.join(", ") })
+        : t("joinsPreassigned")
+      : t("ownTeam");
 
   return (
     <div
@@ -111,16 +113,16 @@ export function RegistrationLinkRow({
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">Registration link</p>
+              <p className="truncate text-sm font-medium">{t("title")}</p>
               <p className="mt-1 truncate text-xs text-muted-foreground">
-                Created by {link.createdBy} · {scope}
+                {t("createdBy", { name: link.createdBy, scope })}
               </p>
             </div>
             <RowActions
-              title="Registration link"
+              title={t("title")}
               actions={[
                 {
-                  label: "Revoke",
+                  label: t("revoke"),
                   icon: Trash2,
                   destructive: true,
                   disabled: revoking,
@@ -135,7 +137,7 @@ export function RegistrationLinkRow({
                   onClick={revoke}
                   disabled={revoking}
                 >
-                  Revoke
+                  {t("revoke")}
                 </Button>
               </div>
             </RowActions>
@@ -146,18 +148,14 @@ export function RegistrationLinkRow({
             revealed={revealed}
             onToggle={canReveal ? toggle : undefined}
             onCopy={resolve}
-            copyLabel="Copy registration link"
+            copyLabel={t("copy")}
             pending={pending}
             placeholder={link.linkMasked}
             locked={!canReveal}
-            lockedHint={
-              expired
-                ? "This link has expired. Revoke it and mint a new one."
-                : "This link was minted before links could be shown again. Revoke it and mint a new one."
-            }
+            lockedHint={expired ? t("expiredHint") : t("oldHint")}
             labels={{
-              reveal: "Reveal registration link",
-              hide: "Hide registration link",
+              reveal: t("reveal"),
+              hide: t("hide"),
             }}
           />
 
@@ -175,6 +173,7 @@ function Expiry({
   expiresAt: string;
   left: TimeLeft | null;
 }) {
+  const t = useTranslations("platform.registrationLink");
   if (!left) return <p className="h-4" />;
   const expired = left.ms <= 0;
   return (
@@ -189,15 +188,13 @@ function Expiry({
       )}
     >
       <Clock className="size-3 shrink-0" aria-hidden />
-      {expired ? (
-        <>Expired {timeAgo(expiresAt)} - mint a new link</>
-      ) : (
-        <>
-          Expires in{" "}
-          <span className="font-medium tabular-nums">{left.label}</span> ·{" "}
-          {atClock(expiresAt)}
-        </>
-      )}
+      {expired
+        ? t("expired", { ago: timeAgo(expiresAt) })
+        : t.rich("expires", {
+            left: left.label,
+            at: atClock(expiresAt),
+            b: (c) => <span className="font-medium tabular-nums">{c}</span>,
+          })}
     </p>
   );
 }

@@ -69,5 +69,8 @@
   "done": "Done",
   "reset": "Reset",
   "dismiss": "Dismiss",
-  "loading": "Loading"
+  "loading": "Loading",
+  "change": "Change",
+  "on": "On",
+  "off": "Off"
 }

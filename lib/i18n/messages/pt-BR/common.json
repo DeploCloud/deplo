@@ -69,5 +69,8 @@
   "done": "Concluído",
   "reset": "Redefinir",
   "dismiss": "Dispensar",
-  "loading": "Carregando"
+  "loading": "Carregando",
+  "change": "Alterar",
+  "on": "Ativado",
+  "off": "Desativado"
 }

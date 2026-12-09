@@ -1,6 +1,7 @@
 "use client";
 
 import { FlaskConical } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Switch } from "@/components/ui/switch";
 import { DisabledTip } from "@/components/ui/tooltip";
@@ -19,6 +20,7 @@ export function ExperimentalFeaturesRow({
 }: {
   experimentalFeatures: ExperimentalFeaturesState;
 }) {
+  const t = useTranslations("platform.experiments");
   const confirmOff = useConfirmGate();
   const inUse = features.filter((f) => f.usage);
   const draft = useSavedDraft(enabled, {
@@ -46,13 +48,11 @@ export function ExperimentalFeaturesRow({
       id="experimental-features-row"
       changed={draft.dirty}
       icon={FlaskConical}
-      title="Experimental features"
+      title={t("title")}
       badge={<BetaChip />}
       htmlFor="experimental-features-switch"
       description={
-        features.length === 0
-          ? "Features still in testing, for every team. None right now."
-          : "Features still in testing, for every team."
+        features.length === 0 ? t("descriptionNone") : t("description")
       }
       control={
         <DisabledTip content={locked}>
@@ -72,7 +72,7 @@ export function ExperimentalFeaturesRow({
               <span className="font-medium">{f.label}</span>
               <span className="text-muted-foreground">
                 {" "}
-                · {f.description} {f.usage ?? "Not in use."}
+                · {f.description} {f.usage ?? t("notInUse")}
               </span>
             </li>
           ))}
@@ -80,10 +80,12 @@ export function ExperimentalFeaturesRow({
       )}
       <ConfirmAction
         {...confirmOff.confirmProps}
-        title="Turn off experimental features?"
-        description={inUse.map((f) => `${f.label}: ${f.usage}.`).join(" ")}
+        title={t("confirmTitle")}
+        description={inUse
+          .map((f) => t("inUse", { label: f.label, usage: String(f.usage) }))
+          .join(" ")}
         consequence={inUse.map((f) => f.offConsequence).join(" ")}
-        confirmLabel="Turn them off"
+        confirmLabel={t("confirm")}
       />
     </SettingItem>
   );

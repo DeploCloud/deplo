@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -23,6 +24,7 @@ export function TeamAgentsCard({
   agents: number;
   loading?: boolean;
 }) {
+  const t = useTranslations("platform.teamAgents");
   const draft = useSavedDraft(enabled, {
     anchor: "team-agents",
     save: (next) =>
@@ -44,11 +46,8 @@ export function TeamAgentsCard({
     <Card className="flex flex-col md:col-span-2 xl:col-span-1">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          AI agents
-          <InfoTip
-            content="Off, no member can reach this team from an agent, and the agents already connected stop working here."
-            docs="mcp.overview"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="mcp.overview" />
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
@@ -61,23 +60,17 @@ export function TeamAgentsCard({
         >
           <div className="space-y-1">
             <p className="flex items-center gap-2 text-sm font-medium">
-              Allow AI agents
+              {t("allow")}
               <ChangedDot show={draft.dirty} />
             </p>
-            <p className="text-xs text-muted-foreground">
-              Members can connect their own AI agents here.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("description")}</p>
             <p className="pt-1 text-xs text-muted-foreground">
-              <Bone loading={loading}>
-                {agents === 0
-                  ? "No agents yet."
-                  : `${agents} agent${agents === 1 ? "" : "s"} connected.`}
-              </Bone>{" "}
+              <Bone loading={loading}>{t("count", { count: agents })}</Bone>{" "}
               <Link
                 href="/settings/agents"
                 className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
               >
-                Connect yours
+                {t("connect")}
               </Link>
             </p>
           </div>
@@ -86,7 +79,7 @@ export function TeamAgentsCard({
               checked={on}
               onCheckedChange={draft.set}
               disabled={!canManage}
-              aria-label="Allow AI agents"
+              aria-label={t("allow")}
             />
           </Bone>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Crown } from "lucide-react";
 
@@ -35,6 +36,7 @@ export function InstanceOwnerRow({
   viewerTwoFactorEnabled: boolean;
   candidates: OwnerCandidate[];
 }) {
+  const t = useTranslations("platform.owner");
   const router = useRouter();
   const [successor, setSuccessor] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -46,40 +48,39 @@ export function InstanceOwnerRow({
   return (
     <SettingItem
       icon={Crown}
-      title="Instance owner"
-      info="The owner is the one account no other admin can demote, suspend or delete. Only they can hand the instance to someone else."
+      title={t("title")}
+      info={t("info")}
       docs="instance.owner"
       description={
-        ownerName ? (
-          <>
-            This instance belongs to{" "}
-            <span className="inline-flex items-center gap-1.5 align-middle font-medium text-foreground">
-              <UserAvatar
-                name={ownerName}
-                avatarUrl={ownerAvatarUrl}
-                size="sm"
-              />
-              {ownerName}
-            </span>
-            .
-          </>
-        ) : (
-          "Nobody owns this instance yet."
-        )
+        ownerName
+          ? t.rich("belongsTo", {
+              name: ownerName,
+              owner: (c) => (
+                <span className="inline-flex items-center gap-1.5 align-middle font-medium text-foreground">
+                  <UserAvatar
+                    name={ownerName}
+                    avatarUrl={ownerAvatarUrl}
+                    size="sm"
+                  />
+                  {c}
+                </span>
+              ),
+            })
+          : t("nobody")
       }
       control={
         viewerIsOwner &&
         (none ? (
-          <DisabledTip content="There is no other instance admin to hand it to. Make someone an admin under Users first.">
+          <DisabledTip content={t("noOther")}>
             <Button variant="outline" size="sm" disabled>
-              Transfer
+              {t("transfer")}
             </Button>
           </DisabledTip>
         ) : (
           <ConfirmAction
             trigger={
               <Button variant="outline" size="sm">
-                Transfer
+                {t("transfer")}
               </Button>
             }
             onOpenChange={(v) => {
@@ -88,22 +89,17 @@ export function InstanceOwnerRow({
               setPassword("");
               setCode("");
             }}
-            title="Hand this instance to another admin?"
-            description={
-              <>
-                They become the only person who can edit their own account or
-                transfer ownership.
-              </>
-            }
-            consequence="You stay an instance admin, but they can demote you, and only they can give the crown back."
-            confirmLabel="Transfer ownership"
+            title={t("confirmTitle")}
+            description={t("confirmBody")}
+            consequence={t("consequence")}
+            confirmLabel={t("confirm")}
             confirmText={picked?.username}
             confirmDisabled={!picked || !password}
-            successMessage="Instance ownership transferred"
+            successMessage={t("transferred")}
             extra={
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="instance-successor">Hand it to</Label>
+                  <Label htmlFor="instance-successor">{t("successor")}</Label>
                   <Combobox<OwnerCandidate>
                     id="instance-successor"
                     items={candidates}
@@ -112,12 +108,10 @@ export function InstanceOwnerRow({
                     getKey={(c) => c.userId}
                     matches={(c, q) => c.username.toLowerCase().includes(q)}
                     displayValue={(c) => `@${c.username}`}
-                    placeholder="Pick an instance admin"
-                    searchPlaceholder="Search admins"
+                    placeholder={t("pick")}
+                    searchPlaceholder={t("search")}
                     emptyLabel={(hasItems) =>
-                      hasItems
-                        ? "No admin matches that"
-                        : "No other instance admin"
+                      hasItems ? t("noMatch") : t("noAdmin")
                     }
                     renderLeading={(c) => (
                       <UserAvatar
@@ -139,7 +133,7 @@ export function InstanceOwnerRow({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="transfer-password">Your password</Label>
+                  <Label htmlFor="transfer-password">{t("password")}</Label>
                   <RevealInput
                     id="transfer-password"
                     autoComplete="current-password"
@@ -149,9 +143,7 @@ export function InstanceOwnerRow({
                 </div>
                 {viewerTwoFactorEnabled && (
                   <div className="space-y-2">
-                    <Label htmlFor="transfer-code">
-                      Code from your authenticator app
-                    </Label>
+                    <Label htmlFor="transfer-code">{t("code")}</Label>
                     <Input
                       id="transfer-code"
                       inputMode="numeric"
@@ -165,8 +157,7 @@ export function InstanceOwnerRow({
               </div>
             }
             onConfirm={async () => {
-              if (!picked)
-                return { ok: false, error: "Pick an instance admin." };
+              if (!picked) return { ok: false, error: t("pickError") };
               const res = await gqlAction(
                 `mutation ($userId: ID!, $password: String!, $code: String) {
                   transferInstanceOwner(userId: $userId, password: $password, code: $code)

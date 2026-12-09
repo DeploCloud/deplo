@@ -9,6 +9,7 @@ import {
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations, type createTranslator } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,11 +17,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { DisabledTip } from "@/components/ui/tooltip";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
-import {
-  tryAgainIn,
-  useCooldown,
-  useNow,
-} from "@/components/shared/live-state";
+import { useCooldown, useNow } from "@/components/shared/live-state";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
@@ -38,10 +35,17 @@ import {
 } from "@/components/layout/update-state";
 import { UpdateGraphic } from "@/components/settings/update-graphic";
 import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
-import { CHANNEL_NAME } from "./update-prefs";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import { DocsLink } from "@/components/ui/docs-link";
 import type { DocsTopic } from "@/lib/docs";
+import type { Messages } from "@/lib/i18n/catalog";
+
+// Updates keep the product's own name, never the white-label one.
+const PRODUCT = "Deplo";
+
+type HeroWords = ReturnType<
+  typeof createTranslator<Messages, "platform.updates.hero">
+>;
 
 export type { FleetSummary };
 
@@ -164,6 +168,9 @@ export function DeploUpdatesTab({
   developerMode: DeveloperMode;
   onChangePrefs: () => void;
 }) {
+  const t = useTranslations("platform.updates");
+  const th = useTranslations("platform.updates.hero");
+  const tp = useTranslations("platform.prefs");
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
   const [info, setInfo] = React.useState<UpdateInfo | null>(null);
   const [releases, setReleases] = React.useState<Release[] | null>(null);
@@ -173,7 +180,7 @@ export function DeploUpdatesTab({
   // Developer mode's commit, when Update installs it instead of a release.
   const devTarget = info?.dev && !info.dev.blocked ? info.dev : null;
   const target = devTarget
-    ? `commit ${devTarget.sha.slice(0, 7)}`
+    ? t("commitTarget", { sha: devTarget.sha.slice(0, 7) })
     : (info?.next ?? null);
   const stalled = updating?.stalled ?? false;
   // Someone else's update: this page only waits for it.
@@ -292,7 +299,7 @@ export function DeploUpdatesTab({
 
   if (releases === null) return <UpdatesSkeleton />;
 
-  const hero = heroState({
+  const hero = heroState(th, {
     info,
     version,
     updating,
@@ -326,7 +333,7 @@ export function DeploUpdatesTab({
                 {hero.tone === "new" && (
                   <InfoTip
                     className="ml-1.5 align-middle"
-                    content="Deplo saves a copy of its database first, keeps every setting, and puts the old version back if the new one fails."
+                    content={t("safeInfo", { product: PRODUCT })}
                     docs="upgrade.overview"
                   />
                 )}
@@ -352,33 +359,29 @@ export function DeploUpdatesTab({
                   variant="default"
                   title={
                     fleet.total > 0
-                      ? `Update Deplo to ${target}, then its ${fleet.total} server${fleet.total === 1 ? "" : "s"}?`
-                      : `Update Deplo to ${target}?`
+                      ? t("confirmTitleFleet", {
+                          product: PRODUCT,
+                          target,
+                          count: fleet.total,
+                        })
+                      : t("confirmTitle", { product: PRODUCT, target })
                   }
-                  description={
-                    devTarget ? (
-                      <>
-                        The machine Deplo runs on{" "}
-                        <strong>builds the commit</strong>, then restarts the
-                        panel. It takes several minutes.
-                      </>
-                    ) : (
-                      <>
-                        The machine Deplo runs on pulls the new version and
-                        restarts the panel. It takes about a{" "}
-                        <strong>minute</strong>.
-                      </>
-                    )
-                  }
-                  consequence="The dashboard is unreachable while it restarts. Deployed apps, sites and databases keep running."
+                  description={t.rich(
+                    devTarget ? "confirmDev" : "confirmRelease",
+                    {
+                      product: PRODUCT,
+                      strong: (c) => <strong>{c}</strong>,
+                    },
+                  )}
+                  consequence={t("confirmConsequence")}
                   extra={
                     <StrandedServers servers={info.strandedServers ?? []} />
                   }
-                  confirmLabel="Update"
+                  confirmLabel={t("update")}
                   trigger={
                     <Button size="sm">
                       <CircleFadingArrowUp className="size-4" />
-                      Update
+                      {t("update")}
                     </Button>
                   }
                   onConfirm={startUpdate}
@@ -399,19 +402,20 @@ export function DeploUpdatesTab({
         {info && (!updating || stalled) && (
           <PrefsLine onChange={onChangePrefs}>
             {info.automatic?.enabled && !info.automatic.blockedBy
-              ? "Automatic updates on"
-              : "Automatic updates off"}
+              ? t("autoOn")
+              : t("autoOff")}
             {" · "}
-            {
-              CHANNEL_NAME[
-                developerMode.enabled
-                  ? "developer"
-                  : info.canary
-                    ? "canary"
-                    : "stable"
-              ]
-            }{" "}
-            channel
+            {t("channelLine", {
+              channel: tp(
+                `channelName.${
+                  developerMode.enabled
+                    ? "developer"
+                    : info.canary
+                      ? "canary"
+                      : "stable"
+                }`,
+              ),
+            })}
           </PrefsLine>
         )}
       </Card>
@@ -437,6 +441,7 @@ function PrefsLine({
   onChange?: () => void;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("common");
   return (
     <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
       <p className="min-w-0 text-sm text-muted-foreground">{children}</p>
@@ -447,7 +452,7 @@ function PrefsLine({
         onClick={onChange}
         disabled={!onChange}
       >
-        Change
+        {t("change")}
       </Button>
     </div>
   );
@@ -466,9 +471,10 @@ function CheckNowButton({
   retryAt: string | null;
   onClick: () => void;
 }) {
+  const t = useTranslations("platform.updates");
   const wait = useCooldown(retryAt);
   return (
-    <DisabledTip content={!checking && wait && tryAgainIn(wait)}>
+    <DisabledTip content={!checking && wait && t("tryAgainIn", { time: wait })}>
       <Button
         type="button"
         variant="outline"
@@ -477,28 +483,30 @@ function CheckNowButton({
         disabled={checking || wait !== null}
       >
         <RefreshCw className={checking ? "size-4 animate-spin" : "size-4"} />
-        {checking ? "Checking" : "Check now"}
+        {checking ? t("checking") : t("checkNow")}
       </Button>
     </DisabledTip>
   );
 }
 
 function LastChecked({ at }: { at: string }) {
+  const t = useTranslations("platform.updates");
   const now = useNow();
   return (
     <p className="mt-0.5 text-xs text-muted-foreground">
       {now - Date.parse(at) < 60_000
-        ? "Checked just now"
-        : `Checked ${timeAgo(at)}`}
+        ? t("checkedJustNow")
+        : t("checkedAgo", { ago: timeAgo(at) })}
     </p>
   );
 }
 
 // Without onLog it is the loading state's copy: the same row, the button not yet live.
 function ChangelogHeading({ onLog }: { onLog?: () => void }) {
+  const t = useTranslations("platform.updates");
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className={titleClass.section}>What changed</h2>
+      <h2 className={titleClass.section}>{t("whatChanged")}</h2>
       <Button
         type="button"
         variant="ghost"
@@ -507,7 +515,7 @@ function ChangelogHeading({ onLog }: { onLog?: () => void }) {
         disabled={!onLog}
       >
         <History className="size-4" />
-        Update log
+        {t("updateLog")}
       </Button>
     </div>
   );
@@ -544,128 +552,142 @@ const HERO_ICON: Record<HeroTone, React.ReactNode> = {
 };
 
 // The panel and the fleet read as one answer: the first thing that needs a look wins.
-export function heroState({
-  info,
-  version,
-  updating,
-  stalled,
-  manual,
-  fleet,
-  error,
-  commit = DEPLO_COMMIT,
-}: {
-  info: UpdateInfo | null;
-  version: string;
-  commit?: string;
-  updating: RunningUpdate | null;
-  stalled: boolean;
-  manual: string | null;
-  fleet: FleetSummary;
-  error: string | null;
-}): { tone: HeroTone; title: string; line: string; docs?: DocsTopic } {
+export function heroState(
+  t: HeroWords,
+  {
+    info,
+    version,
+    updating,
+    stalled,
+    manual,
+    fleet,
+    error,
+    commit = DEPLO_COMMIT,
+  }: {
+    info: UpdateInfo | null;
+    version: string;
+    commit?: string;
+    updating: RunningUpdate | null;
+    stalled: boolean;
+    manual: string | null;
+    fleet: FleetSummary;
+    error: string | null;
+  },
+): { tone: HeroTone; title: string; line: string; docs?: DocsTopic } {
+  const product = PRODUCT;
+  const shown = shownVersion(version);
   if (updating && stalled)
     return {
       tone: "warn",
-      title: "The update did not take",
+      title: t("stalled"),
       docs: "upgrade.recovery",
       line: updating.logPath
-        ? `Deplo is still on ${shownVersion(version)}. The machine wrote the run to ${updating.logPath}.`
-        : `Deplo is still on ${shownVersion(version)}.`,
+        ? t("stillOnLog", { product, version: shown, log: updating.logPath })
+        : t("stillOn", { product, version: shown }),
     };
-  if (updating)
+  if (updating) {
+    const who = updating.mine
+      ? ""
+      : updating.actor
+        ? `${t("startedBy", { actor: updating.actor })} `
+        : `${t("automatic")} `;
     return {
       tone: "busy",
       title: updating.commit
-        ? `Building commit ${updating.commit.slice(0, 7)}`
-        : `Updating to v${updating.version}`,
-      line: `${updating.mine ? "" : updating.actor ? `${updating.actor} started it. ` : "An automatic update. "}This page reloads itself when Deplo is back.`,
+        ? t("building", { commit: updating.commit.slice(0, 7) })
+        : t("updatingTo", { version: updating.version }),
+      line: `${who}${t("reloads", { product })}`,
     };
+  }
   if (manual)
     return {
       tone: "warn",
-      title: "Deplo could not update itself",
+      title: t("couldNotUpdate", { product }),
       line: manual,
     };
   if (!info || info.error)
     return {
       tone: "warn",
-      title: "Couldn't check for updates",
-      line: info?.error ?? error ?? "The release history did not load.",
+      title: t("couldNotCheck"),
+      line: info?.error ?? error ?? t("historyFailed"),
     };
   if (info.dev && !info.dev.blocked)
     return {
       tone: "new",
-      title: `Commit ${info.dev.sha.slice(0, 7)} is available`,
+      title: t("commitAvailable", { sha: info.dev.sha.slice(0, 7) }),
       line: info.dev.title,
     };
   if (info.updateAvailable && info.next)
     return {
       tone: "new",
-      title: `Deplo ${info.next} is available`,
+      title: t("available", { product, version: info.next }),
       line:
         info.nextIsStop && info.stop
           ? info.stop.reason
-          : `You're on ${shownVersion(version)}.`,
+          : t("youreOn", { version: shown }),
     };
   if (info.dev?.blocked)
     return {
       tone: "warn",
-      title: `Commit ${info.dev.sha.slice(0, 7)} can't be installed yet`,
+      title: t("commitBlocked", { sha: info.dev.sha.slice(0, 7) }),
       line: info.dev.blocked,
     };
   if (info.stop)
     return info.stop.waiting
       ? {
           tone: "busy",
-          title: "Getting ready for the next update",
+          title: t("gettingReady"),
           line: info.stop.reason,
         }
       : {
           tone: "warn",
-          title: `Deplo ${info.latest} can't be installed yet`,
+          title: t("cantInstall", { product, version: String(info.latest) }),
           line: info.stop.reason,
         };
   if (fleet.behind.length > 0) {
     const stuck =
       fleet.pausedBy !== null || fleet.behind.some((s) => s.update?.failed);
-    const one = fleet.total === 1;
     return {
       tone: stuck ? "warn" : "busy",
-      title: stuck ? "A server needs attention" : "Updating your servers",
-      line: `${fleet.total - fleet.behind.length} of ${fleet.total} server${one ? " is" : "s are"} on the latest version.`,
+      title: stuck ? t("needsAttention") : t("updatingServers"),
+      line: t("serversOn", {
+        done: fleet.total - fleet.behind.length,
+        total: fleet.total,
+      }),
     };
   }
   if (!info.canary && version.includes("-"))
     return {
       tone: "ok",
-      title: "You're on a canary",
-      line: `v${version}. The next stable version shows up here.`,
+      title: t("onCanary"),
+      line: t("onCanaryLine", { version }),
     };
   return {
     tone: "ok",
-    title: "Deplo is up to date",
+    title: t("upToDate", { product }),
     line: info.devBranch
-      ? devLine(info.devBranch, info.devNewest ?? null, version, commit)
-      : `You're on ${shownVersion(version)}.`,
+      ? devLine(t, info.devBranch, info.devNewest ?? null, shown, commit)
+      : t("youreOn", { version: shown }),
   };
 }
 
 // Says what developer mode found on its branch, so "up to date" is not a silent answer.
 function devLine(
+  t: HeroWords,
   branch: string,
   newest: string | null,
   version: string,
   commit: string,
 ) {
-  const you = `You're on ${shownVersion(version)}`;
-  if (!newest)
-    return `${you}. No commit of ${branch} has passed every check yet.`;
-  if (newest === commit)
-    return `${you}, the newest commit of ${branch} that passed every check.`;
-  return `${you}, newer than every commit of ${branch} that passed every check.`;
+  if (!newest) return t("devNone", { version, branch });
+  if (newest === commit) return t("devNewest", { version, branch });
+  return t("devNewer", { version, branch });
 }
 
 export function UpdatesSkeleton() {
+  const t = useTranslations("platform.updates");
+  const th = useTranslations("platform.updates.hero");
+  const tp = useTranslations("platform.prefs");
   return (
     <UpdatesLayout>
       <Card>
@@ -674,25 +696,29 @@ export function UpdatesSkeleton() {
             <h2 className={STATUS_TITLE}>
               <Skeleton className="size-6 shrink-0 rounded-full" />
               <span className="min-w-0">
-                <Bone>Deplo is up to date</Bone>
+                <Bone>{th("upToDate", { product: PRODUCT })}</Bone>
               </span>
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              <Bone>You&apos;re on v0.0.0.</Bone>
+              <Bone>{th("youreOn", { version: "v0.0.0" })}</Bone>
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              <Bone>Checked just now</Bone>
+              <Bone>{t("checkedJustNow")}</Bone>
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button type="button" variant="outline" size="sm" disabled>
               <RefreshCw className="size-4" />
-              Check now
+              {t("checkNow")}
             </Button>
           </div>
         </CardContent>
         <PrefsLine>
-          <Bone>Automatic updates on · Stable channel</Bone>
+          <Bone>
+            {t("autoOn")}
+            {" · "}
+            {t("channelLine", { channel: tp("channelName.stable") })}
+          </Bone>
         </PrefsLine>
       </Card>
 
@@ -710,6 +736,7 @@ function StrandedServers({
 }: {
   servers: NonNullable<UpdateInfo["strandedServers"]>;
 }) {
+  const t = useTranslations("platform.updates");
   if (servers.length === 0) return null;
   return (
     <ul className="space-y-1 text-sm">
@@ -717,9 +744,16 @@ function StrandedServers({
         <li key={s.id} className="flex items-start gap-1.5">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--warning)]" />
           <span>
-            <strong>{s.name}</strong> is offline
-            {s.version ? ` on server agent v${s.version}` : ""} and will be
-            unusable until its server agent updates.
+            {s.version
+              ? t.rich("strandedOn", {
+                  name: s.name,
+                  version: s.version,
+                  strong: (c) => <strong>{c}</strong>,
+                })
+              : t.rich("stranded", {
+                  name: s.name,
+                  strong: (c) => <strong>{c}</strong>,
+                })}
           </span>
         </li>
       ))}
@@ -729,14 +763,15 @@ function StrandedServers({
 
 // Shown until an update succeeds (ADR-0041).
 export function RefusedUpdateNotice({ refused }: { refused: RefusedUpdate }) {
+  const t = useTranslations("platform.updates");
   return (
     <div className="flex items-start gap-2 text-sm">
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
       <div className="min-w-0">
         <p className="font-medium">
           {refused.version
-            ? `The update to Deplo ${refused.version} did not install`
-            : "An update did not install"}
+            ? t("refused", { product: PRODUCT, version: refused.version })
+            : t("refusedAny")}
         </p>
         <p className="mt-1 text-muted-foreground">{refused.reason}</p>
       </div>
@@ -752,11 +787,12 @@ function ReadFirstNotice({
   version: string;
   reason: string;
 }) {
+  const t = useTranslations("platform.updates");
   return (
     <div className="flex items-start gap-2 text-sm">
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
       <div className="min-w-0">
-        <p className="font-medium">Before you update to {version}</p>
+        <p className="font-medium">{t("readFirst", { version })}</p>
         <p className="mt-1 text-muted-foreground">{reason}</p>
       </div>
     </div>
@@ -764,11 +800,12 @@ function ReadFirstNotice({
 }
 
 function ManualUpdate() {
+  const t = useTranslations("platform.updates");
   return (
     <div className="space-y-1.5">
       <CommandLine command={installOneLiner()} />
       <p className="text-xs text-muted-foreground">
-        Run it on the machine that runs Deplo. Your apps keep running.
+        {t("manual", { product: PRODUCT })}
       </p>
     </div>
   );

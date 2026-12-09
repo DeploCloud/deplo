@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CheckCircle2, Globe, Loader2, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -21,13 +22,6 @@ import { cn } from "@/lib/utils";
 import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 
-export const SOURCE_LABEL: Record<InstanceSettings["panelUrlSource"], string> =
-  {
-    stored: "Set here",
-    environment: "From the installer",
-    request: "Guessed from your browser",
-  };
-
 export const hostPart = (url: string) => url.replace(/^https?:\/\//i, "");
 
 export function PanelAddressItem({
@@ -41,6 +35,8 @@ export function PanelAddressItem({
   onDns: (dns: PanelDns) => void;
   control?: React.ReactNode;
 }) {
+  const t = useTranslations("platform.address");
+  const ta = useTranslations("platform.access");
   const current = settings.storedPanelUrl ?? settings.panelUrl;
   const routed = cert && !cert.unavailable ? cert : null;
   const scheme = (routed ? routed.enabled : !current.startsWith("http://"))
@@ -52,7 +48,7 @@ export function PanelAddressItem({
     value.trim() ? `${scheme}://${value.trim()}` : "";
   const draft = useSavedDraft(hostPart(current), {
     anchor: "panel-url-row",
-    problem: (v) => (v.trim() ? null : "Enter the address Deplo answers on"),
+    problem: (v) => (v.trim() ? null : t("required")),
     save: async (v) => {
       if (!(await confirm.ask())) return null;
       const res = await gqlAction(
@@ -85,15 +81,17 @@ export function PanelAddressItem({
   return (
     <SettingItem
       icon={Globe}
-      title="Address"
+      title={ta("address")}
       htmlFor="panel-url"
       changed={draft.dirty}
-      info="Install commands, deploy hooks and invite links are built from this address. Point its DNS at this server first."
+      info={t("info")}
       docs="panel.address"
       control={control}
       badge={
         settings.panelUrlSource !== "stored" && (
-          <Badge variant="muted">{SOURCE_LABEL[settings.panelUrlSource]}</Badge>
+          <Badge variant="muted">
+            {t(`source.${settings.panelUrlSource}`)}
+          </Badge>
         )
       }
     >
@@ -125,8 +123,8 @@ export function PanelAddressItem({
         open={confirm.open}
         onOpenChange={(o) => !o && confirm.cancel()}
         url={dirty ? target : ""}
-        title={`Move the panel to ${target}?`}
-        confirmLabel="Change address"
+        title={ta("moveTo", { url: target })}
+        confirmLabel={ta("changeAddress")}
         onConfirm={async () => {
           confirm.confirm();
           return { ok: true };
@@ -137,20 +135,20 @@ export function PanelAddressItem({
 }
 
 function TunnelNote() {
+  const t = useTranslations("platform.address");
   return (
     <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
       <CloudflareIcon className="size-4 text-[#f38020]" />
-      The Cloudflare Tunnel below serves the panel, so its address changes
-      there.
+      {t("tunnelNote")}
     </p>
   );
 }
 
 function AddServerHint({ className }: { className?: string }) {
+  const t = useTranslations("platform.address");
   return (
     <p className={cn("text-sm text-muted-foreground", className)}>
-      Add this server on Settings, Servers and Deplo can tell you which address
-      to point it at.
+      {t("addServerHint")}
     </p>
   );
 }
@@ -162,11 +160,12 @@ function PanelDnsBlock({
   dns: PanelDns | null;
   serverIp: string | null;
 }) {
+  const t = useTranslations("platform.address");
   if (!dns)
     return (
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
-        Checking where this address points
+        {t("checking")}
       </p>
     );
 
@@ -178,7 +177,7 @@ function PanelDnsBlock({
       <p className="flex flex-wrap items-center gap-1.5 text-sm">
         <CheckCircle2 className="size-4 text-[var(--success)]" />
         <span className="font-mono">{dns.host}</span>
-        <span className="text-muted-foreground">points at this server</span>
+        <span className="text-muted-foreground">{t("pointsHere")}</span>
       </p>
     );
 
@@ -191,20 +190,22 @@ function PanelDnsBlock({
     <div>
       <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
         {off && <TriangleAlert className="size-4 text-[var(--warning)]" />}
-        {off ? "It resolves somewhere else" : "It does not resolve yet"}
+        {off ? t("resolvesElsewhere") : t("notResolving")}
       </p>
       {off && dns.resolved.length > 0 && (
         <p className="mt-1 text-sm text-muted-foreground">
-          Answers with{" "}
-          <span className="font-mono">{dns.resolved.join(", ")}</span>
+          {t.rich("answersWith", {
+            ips: dns.resolved.join(", "),
+            mono: (c) => <span className="font-mono">{c}</span>,
+          })}
         </p>
       )}
       {records.length > 0 ? (
         <div className="mt-1 overflow-x-auto rounded-lg border border-border">
           <div className="grid min-w-[22rem] grid-cols-[3.5rem_1fr_auto] gap-x-4 border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
-            <span>Type</span>
-            <span>Name</span>
-            <span>Value</span>
+            <span>{t("type")}</span>
+            <span>{t("name")}</span>
+            <span>{t("value")}</span>
           </div>
           {records.map((r) => (
             <div

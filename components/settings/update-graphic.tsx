@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Box,
   Disc,
@@ -27,9 +28,10 @@ export function UpdateGraphic({
   grid?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("platform.updates");
   return (
     <IsoArt
-      label="A timeline of Deplo releases, with the one this instance runs marked"
+      label={t("art", { product: "Deplo" })}
       view={fit(
         [
           SLAB,

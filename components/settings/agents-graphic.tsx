@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -44,9 +45,10 @@ const FLOORS: P[] = [
 ];
 
 export function AgentsGraphic({ className }: { className?: string }) {
+  const t = useTranslations("platform.teamAgents");
   return (
     <IsoArt
-      label="Several AI agents reaching Deplo through one door"
+      label={t("art")}
       view={fit(
         [
           { at: [0, 0, 0], size: [1.6, 0.3, H + 0.5] },

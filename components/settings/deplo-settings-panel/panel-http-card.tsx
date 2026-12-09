@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -50,6 +51,9 @@ export function PanelHttpCard({
 }: {
   https: ReturnType<typeof usePanelHttps>;
 }) {
+  const t = useTranslations("platform.https");
+  const ta = useTranslations("platform.access");
+  const tc = useTranslations("common");
   const confirm = useConfirmGate();
   const draft = useSavedDraft(cert?.enabled ?? false, {
     anchor: "panel-http-row",
@@ -73,18 +77,18 @@ export function PanelHttpCard({
       id="panel-http-row"
       changed={draft.dirty}
       icon={ShieldCheck}
-      title="HTTPS"
+      title={ta("https")}
       htmlFor="panel-http"
-      info="Off serves the panel over plain http, for an internal network where no certificate can be issued. Passwords then cross the network in clear."
+      info={t("info")}
       docs="panel.https"
       badge={
         cert &&
         (!cert.enabled ? (
-          <Badge variant="destructive">Off</Badge>
+          <Badge variant="destructive">{tc("off")}</Badge>
         ) : untrusted ? (
-          <Badge variant="warning">Self-signed</Badge>
+          <Badge variant="warning">{t("selfSigned")}</Badge>
         ) : (
-          <Badge variant="muted">On</Badge>
+          <Badge variant="muted">{tc("on")}</Badge>
         ))
       }
       description={<HttpsStatus cert={cert} loading={loading} />}
@@ -94,7 +98,7 @@ export function PanelHttpCard({
           checked={draft.value}
           disabled={loading || !cert || !!cert.unavailable}
           onCheckedChange={draft.set}
-          aria-label="HTTPS"
+          aria-label={ta("https")}
         />
       }
     >
@@ -103,26 +107,15 @@ export function PanelHttpCard({
           open={confirm.open}
           onOpenChange={(o) => !o && confirm.cancel()}
           url={`${enabled ? "http" : "https"}://${cert.domain}`}
-          title={
-            enabled
-              ? `Serve the panel at http://${cert.domain}?`
-              : `Serve the panel at https://${cert.domain}?`
-          }
-          confirmLabel={enabled ? "Turn HTTPS off" : "Turn HTTPS on"}
+          title={ta("serveAt", {
+            url: `${enabled ? "http" : "https"}://${cert.domain}`,
+          })}
+          confirmLabel={enabled ? t("turnOff") : t("turnOn")}
           notes={[
             enabled
-              ? {
-                  severity: "critical" as const,
-                  text: "Anyone signing in sends their password unencrypted, and that is on you",
-                }
-              : {
-                  severity: "manual" as const,
-                  text: "The address has to reach this server from the internet for the certificate to be issued",
-                },
-            {
-              severity: "minor" as const,
-              text: "The proxy restarts: sites on this server are unreachable for a few seconds",
-            },
+              ? { severity: "critical" as const, text: t("noteUnencrypted") }
+              : { severity: "manual" as const, text: t("noteReachable") },
+            { severity: "minor" as const, text: ta("proxyRestarts") },
           ]}
           onConfirm={async () => {
             confirm.confirm();
@@ -141,16 +134,12 @@ function HttpsStatus({
   cert: PanelHttps | null;
   loading: boolean;
 }) {
+  const t = useTranslations("platform.https");
   if (loading) return "\u00a0";
   if (!cert) return null;
   if (cert.unavailable) return cert.unavailable;
   if (!cert.enabled)
-    return (
-      <span className="text-[var(--warning)]">
-        Anyone signing in sends their password unencrypted.
-      </span>
-    );
-  if (cert.certificateTrusted === false)
-    return "The browser does not recognise this certificate. Give the panel your own address above to get one it does.";
-  return "Let's Encrypt issues the certificate, and renews it on its own.";
+    return <span className="text-[var(--warning)]">{t("unencrypted")}</span>;
+  if (cert.certificateTrusted === false) return t("untrusted");
+  return t("letsEncrypt");
 }

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -58,9 +59,10 @@ function Window({
 }
 
 export function PanelMoveGraphic() {
+  const t = useTranslations("platform.impact");
   return (
     <IsoArt
-      label="The panel moving from its old address to its new one"
+      label={t("art")}
       view={fit(
         [OLD_PAD, OLD, NEW_PAD, NEW, { at: [2, 0, 0], size: [0.6, 0.4, 0] }],
         10,

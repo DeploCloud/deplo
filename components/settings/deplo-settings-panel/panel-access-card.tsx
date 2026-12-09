@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -24,16 +25,17 @@ import { SettingCard, SettingItem } from "./setting-item";
 
 // Switches sit in the card as they are; a field to type in opens with Change.
 export function PanelAccessCard({ settings }: { settings: InstanceSettings }) {
+  const t = useTranslations("platform.access");
   const https = usePanelHttps();
   const [dns, setDns] = React.useState<PanelDns | null>(null);
 
   return (
-    <SettingCard title="Panel access">
+    <SettingCard title={t("title")}>
       <Folding
         summary={(open) => (
           <SettingItem
             icon={Globe}
-            title="Address"
+            title={t("address")}
             description={
               <span className="flex min-w-0 items-center gap-1.5 text-foreground">
                 <span className="truncate font-mono">{settings.panelUrl}</span>
@@ -60,15 +62,16 @@ export function PanelAccessCard({ settings }: { settings: InstanceSettings }) {
 }
 
 export function PanelAccessSkeleton() {
+  const t = useTranslations("platform.access");
   const rows: [React.ComponentType<{ className?: string }>, string, boolean][] =
     [
-      [Globe, "Address", false],
-      [LifeBuoy, "Backup address", true],
-      [ShieldCheck, "HTTPS", true],
-      [CloudflareIcon, "Cloudflare Tunnel", true],
+      [Globe, t("address"), false],
+      [LifeBuoy, t("backupAddress"), true],
+      [ShieldCheck, t("https"), true],
+      [CloudflareIcon, t("tunnel"), true],
     ];
   return (
-    <SettingCard title="Panel access">
+    <SettingCard title={t("title")}>
       {rows.map(([icon, title, toggle]) => (
         <SettingItem
           key={title}
@@ -124,33 +127,36 @@ function Folding({
 }
 
 function ChangeButton({ onClick }: { onClick?: () => void }) {
+  const t = useTranslations("common");
   return (
     <Button variant="outline" size="sm" onClick={onClick} disabled={!onClick}>
-      Change
+      {t("change")}
     </Button>
   );
 }
 
 function CloseButton({ onClick }: { onClick: () => void }) {
+  const t = useTranslations("common");
   return (
     <Button variant="ghost" size="sm" onClick={onClick}>
-      Close
+      {t("close")}
     </Button>
   );
 }
 
 function DnsMark({ dns }: { dns: PanelDns | null }) {
+  const t = useTranslations("platform.access");
   if (dns?.status === "valid")
     return (
       <CheckCircle2
-        aria-label="Points at this server"
+        aria-label={t("pointsHere")}
         className="size-4 shrink-0 text-success"
       />
     );
   if (dns?.status === "misconfigured" || dns?.status === "pending")
     return (
       <TriangleAlert
-        aria-label="Does not point at this server"
+        aria-label={t("notPointingHere")}
         className="size-4 shrink-0 text-warning"
       />
     );

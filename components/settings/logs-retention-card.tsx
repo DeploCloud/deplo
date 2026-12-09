@@ -1,6 +1,7 @@
 "use client";
 
 import { Logs } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
@@ -51,6 +52,7 @@ export function UnitNumberInput({
 }
 
 export function LogsRetentionCard({ logMaxDays }: { logMaxDays: number }) {
+  const t = useTranslations("platform.logs");
   const clampDays = (value: string) =>
     clampTo(MIN_LOG_RANGE_DAYS, MAX_LOG_RANGE_DAYS, value);
   const draft = useSavedDraft(String(logMaxDays), {
@@ -69,11 +71,11 @@ export function LogsRetentionCard({ logMaxDays }: { logMaxDays: number }) {
       id="log-max-days-row"
       changed={draft.dirty}
       icon={Logs}
-      title="Log search range"
+      title={t("title")}
       htmlFor="log-max-days"
-      info="A limit on what can be asked for, not on what a server keeps. Docker rotates a container's logs by size, so an older window can come back empty."
+      info={t("info")}
       docs="logs.retention"
-      description="How far back the time range on a log page can reach."
+      description={t("description")}
       control={
         <UnitNumberInput
           id="log-max-days"
@@ -81,7 +83,7 @@ export function LogsRetentionCard({ logMaxDays }: { logMaxDays: number }) {
           max={MAX_LOG_RANGE_DAYS}
           value={draft.value}
           onChange={draft.set}
-          unit={clampDays(draft.value) === 1 ? "day" : "days"}
+          unit={t("unit", { count: clampDays(draft.value) })}
         />
       }
     />

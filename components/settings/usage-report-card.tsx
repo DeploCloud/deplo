@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { BarChart3 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +31,7 @@ export function UsageReportCard({
   forcedOff: boolean;
   lastSentAt: string | null;
 }) {
+  const t = useTranslations("platform.usage");
   // The server's clock is not the viewer's, so the time waits for hydration.
   const hydrated = useHydrated();
   const draft = useSavedDraft(enabled, {
@@ -71,7 +73,7 @@ export function UsageReportCard({
       setPreview(
         res.ok && res.data
           ? { kind: "ready", report: res.data }
-          : { kind: "error", message: res.ok ? "No report" : res.error },
+          : { kind: "error", message: res.ok ? t("noReport") : res.error },
       ),
     );
   }
@@ -81,27 +83,31 @@ export function UsageReportCard({
       id="usage-reports-row"
       changed={draft.dirty}
       icon={BarChart3}
-      title="Anonymous usage statistics"
+      title={t("title")}
       htmlFor="usage-reports-enabled"
-      info="Off stops the next report and clears the instance id, so turning it on again starts a history that cannot be joined to the old one."
+      info={t("info")}
       description={
         <>
           <p>
-            One report a day with versions, counts and feature switches, and
-            nothing that names this instance.{" "}
-            <DocsLink topic="instance.usageReports" />
+            {t("description")} <DocsLink topic="instance.usageReports" />
           </p>
           <p className="mt-1 text-xs">
             {forcedOff
-              ? "Turned off by the install"
-              : `Last sent: ${lastSentAt ? (hydrated ? formatDateTime(lastSentAt) : "") : "Never"}`}
+              ? t("forcedOff")
+              : t("lastSent", {
+                  when: lastSentAt
+                    ? hydrated
+                      ? formatDateTime(lastSentAt)
+                      : ""
+                    : t("never"),
+                })}
           </p>
         </>
       }
       control={
         <>
           <Button variant="outline" size="sm" onClick={showReport}>
-            See what would be sent
+            {t("see")}
           </Button>
           <Switch
             id="usage-reports-enabled"
@@ -140,14 +146,18 @@ function UsageReportDialog({
   onOpenChange: (open: boolean) => void;
   preview: PreviewState;
 }) {
+  const t = useTranslations("platform.usage.preview");
+  const tu = useTranslations("platform.usage");
+  const tc = useTranslations("common");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>What would be sent</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            The report as it stands right now, from live data.{" "}
-            <strong>Nothing in it names this instance.</strong>
+            {t.rich("description", {
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         {preview.kind === "error" ? (
@@ -163,22 +173,24 @@ function UsageReportDialog({
               </pre>
             </div>
             <p className="text-xs text-muted-foreground">
-              Instance id:{" "}
+              {t("instanceId")}{" "}
               <span className="font-mono text-foreground">
-                {preview.report.instanceId ?? "assigned on the first send"}
+                {preview.report.instanceId ?? t("assigned")}
               </span>
-              {" · "}Last sent:{" "}
-              {preview.report.lastSentAt
-                ? formatDateTime(preview.report.lastSentAt)
-                : "Never"}
+              {" · "}
+              {tu("lastSent", {
+                when: preview.report.lastSentAt
+                  ? formatDateTime(preview.report.lastSentAt)
+                  : tu("never"),
+              })}
             </p>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Building the report…</p>
+          <p className="text-sm text-muted-foreground">{t("building")}</p>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+            {tc("close")}
           </Button>
         </DialogFooter>
       </DialogContent>

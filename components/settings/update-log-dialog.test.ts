@@ -1,8 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
 import type { UpdateLogEntry } from "@/lib/data/update-log";
-import { entrySentence, logWhen, updateLogActor } from "./update-log-dialog";
+import { messagesFor } from "@/lib/i18n/catalog";
+import {
+  entrySentence as sentence,
+  logWhen,
+  updateLogActor as actor,
+} from "./update-log-dialog";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "platform.updateLog",
+});
+const entrySentence = (e: UpdateLogEntry) => sentence(t, e);
+const updateLogActor = (e: UpdateLogEntry) => actor(t, e);
 
 const e = (over: Partial<UpdateLogEntry>): UpdateLogEntry => ({
   id: over.at ?? "x",

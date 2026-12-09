@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { FlaskConical, GitBranch } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
 import { Bone } from "@/components/ui/skeleton";
@@ -30,18 +31,15 @@ import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 export type Channel = "stable" | "canary" | "developer";
 type Step = { canary: boolean } | { developer: boolean };
 
-const CHANNEL_LINE: Record<Channel, string> = {
-  stable: "Only stable versions show up as updates.",
-  canary: "Every new version shows up, before it is marked stable.",
-  developer: "The newest commits that pass every check show up too.",
-};
-
-const CHANNEL_ROW = {
-  icon: FlaskConical,
-  title: "Channel",
-  info: "Canary versions come out before a version is marked stable. They never install automatically.",
-  docs: "upgrade.canary",
-} as const;
+function useChannelRow() {
+  const t = useTranslations("platform.prefs");
+  return {
+    icon: FlaskConical,
+    title: t("channel"),
+    info: t("channelInfo"),
+    docs: "upgrade.canary",
+  } as const;
+}
 
 // Developer mode needs canary releases on, so it goes off first and on last.
 export function channelSteps(from: Channel, to: Channel): Step[] {
@@ -103,6 +101,7 @@ const QUERY = /* GraphQL */ `
 export const UPDATE_PREFS_ID = "update-prefs";
 
 export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
+  const t = useTranslations("platform.tabs");
   const [info, setInfo] = React.useState<Prefs | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -130,7 +129,7 @@ export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
       {!info && !error ? (
         <UpdatePrefsSkeleton />
       ) : (
-        <SettingCard title="Updates">
+        <SettingCard title={t("updates")}>
           {!info ? (
             <p className="p-4 text-sm text-muted-foreground sm:px-5">{error}</p>
           ) : (
@@ -162,23 +161,20 @@ export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
 }
 
 export function UpdatePrefsSkeleton() {
+  const t = useTranslations("platform.prefs");
+  const tabs = useTranslations("platform.tabs");
+  const row = useChannelRow();
   return (
-    <SettingCard title="Updates">
+    <SettingCard title={tabs("updates")}>
       <AutoUpdateRowSkeleton />
       <SettingItem
-        {...CHANNEL_ROW}
-        description={<Bone>{CHANNEL_LINE.stable}</Bone>}
+        {...row}
+        description={<Bone>{t("channelLine.stable")}</Bone>}
         control={<ChannelPicker value="stable" developer={false} />}
       />
     </SettingCard>
   );
 }
-
-export const CHANNEL_NAME: Record<Channel, string> = {
-  stable: "Stable",
-  canary: "Canary",
-  developer: "Developer",
-};
 
 function ChannelRow({
   channel,
@@ -189,6 +185,8 @@ function ChannelRow({
   developer: DeveloperMode;
   onChanged: () => Promise<void> | void;
 }) {
+  const t = useTranslations("platform.prefs");
+  const row = useChannelRow();
   const confirmCanary = useConfirmGate();
   const draft = useSavedDraft(channel, {
     anchor: "update-channel-row",
@@ -209,10 +207,10 @@ function ChannelRow({
   return (
     <>
       <SettingItem
-        {...CHANNEL_ROW}
+        {...row}
         id="update-channel-row"
         changed={draft.dirty}
-        description={CHANNEL_LINE[draft.value]}
+        description={t(`channelLine.${draft.value}`)}
         control={
           <ChannelPicker
             value={draft.value}
@@ -223,15 +221,13 @@ function ChannelRow({
       >
         <ConfirmAction
           {...confirmCanary.confirmProps}
-          title="Turn on canary releases?"
-          description={
-            <>
-              From now on, <strong>every new version of Deplo</strong> shows up
-              as an update, before it is marked stable.
-            </>
-          }
-          consequence="Canary versions can be unstable and break the panel or a server agent. Not recommended for production."
-          confirmLabel="Turn on canary releases"
+          title={t("canaryTitle")}
+          description={t.rich("canaryBody", {
+            product: "Deplo",
+            strong: (c) => <strong>{c}</strong>,
+          })}
+          consequence={t("canaryConsequence")}
+          confirmLabel={t("canaryConfirm")}
         />
       </SettingItem>
       {developer.enabled && draft.value === "developer" && (
@@ -251,18 +247,19 @@ function ChannelPicker({
   developer: boolean;
   onChange?: (c: Channel) => void;
 }) {
+  const t = useTranslations("platform.prefs");
   return (
     <Tabs value={value} onValueChange={(v) => onChange?.(v as Channel)}>
-      <SegmentedTabsList aria-label="Channel" className="w-auto">
+      <SegmentedTabsList aria-label={t("channel")} className="w-auto">
         <SegmentedTabsTrigger value="stable" disabled={!onChange}>
-          Stable
+          {t("channelName.stable")}
         </SegmentedTabsTrigger>
         <SegmentedTabsTrigger value="canary" disabled={!onChange}>
-          Canary
+          {t("channelName.canary")}
         </SegmentedTabsTrigger>
         {developer && (
           <SegmentedTabsTrigger value="developer">
-            Developer
+            {t("channelName.developer")}
           </SegmentedTabsTrigger>
         )}
       </SegmentedTabsList>
@@ -271,9 +268,10 @@ function ChannelPicker({
 }
 
 function BranchRow({ initial }: { initial: string }) {
+  const t = useTranslations("platform.prefs.branch");
   const branch = useSavedDraft(initial, {
     anchor: "developer-mode-branch-row",
-    problem: (v) => (v.trim() ? null : "Name a branch."),
+    problem: (v) => (v.trim() ? null : t("required")),
     save: (v) =>
       gqlAction(
         /* GraphQL */ `
@@ -291,10 +289,10 @@ function BranchRow({ initial }: { initial: string }) {
       id="developer-mode-branch-row"
       changed={branch.dirty}
       icon={GitBranch}
-      title="Branch"
+      title={t("title")}
       htmlFor="developer-mode-branch"
-      info="This server builds each commit itself, with up to 5 GB of memory. Automatic updates never install one."
-      description="The branch of Deplo's repository its commits come from."
+      info={t("info")}
+      description={t("description", { product: "Deplo" })}
       control={
         <Input
           id="developer-mode-branch"

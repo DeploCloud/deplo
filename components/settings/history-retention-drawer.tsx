@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Activity, ChevronDown, History } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import {
   clampTo,
@@ -24,11 +25,6 @@ const keptDeployments = (v: string) =>
   clampTo(MIN_DEPLOYMENTS_KEPT, MAX_DEPLOYMENTS_KEPT, v);
 const keptDays = (v: string) =>
   clampTo(MIN_ACTIVITY_KEEP_DAYS, MAX_ACTIVITY_KEEP_DAYS, v);
-
-export const daysLabel = (days: number) =>
-  days % 365 === 0
-    ? `${days / 365} ${days === 365 ? "year" : "years"}`
-    : `${days} days`;
 
 function useRetentionDraft(
   field: "deploymentsKept" | "activityKeepDays",
@@ -57,6 +53,8 @@ export function HistoryRetentionDrawer({
   deploymentsKept: number;
   activityKeepDays: number;
 }) {
+  const t = useTranslations("platform.history");
+  const tc = useTranslations("common");
   const [open, setOpen] = React.useState(false);
   const deployments = useRetentionDraft(
     "deploymentsKept",
@@ -68,6 +66,7 @@ export function HistoryRetentionDrawer({
     activityKeepDays,
     keptDays,
   );
+  const days = keptDays(activity.value);
 
   return (
     <div>
@@ -78,11 +77,16 @@ export function HistoryRetentionDrawer({
         className="flex w-full cursor-pointer items-center justify-between gap-2 p-4 text-left text-sm transition-colors hover:bg-surface sm:px-5"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="font-medium">Advanced</span>
+          <span className="font-medium">{tc("advanced")}</span>
           {!open && (
             <span className="truncate text-xs text-muted-foreground">
-              {keptDeployments(deployments.value)} deployments per App ·{" "}
-              {daysLabel(keptDays(activity.value))} of Activity
+              {t("summary", {
+                count: keptDeployments(deployments.value),
+                period:
+                  days % 365 === 0
+                    ? t("years", { count: days / 365 })
+                    : t("days", { count: days }),
+              })}
             </span>
           )}
         </span>
@@ -101,11 +105,11 @@ export function HistoryRetentionDrawer({
           id="deployments-kept-row"
           changed={deployments.dirty}
           icon={History}
-          title="Deployments kept"
+          title={t("deployments.title")}
           htmlFor="deployments-kept"
-          info="Older ones are removed with their build logs by the regular cleanup."
+          info={t("deployments.info")}
           docs="instance.history"
-          description="How many past deployments of each App stay, with their build logs. The live one and the ones you can roll back to always stay."
+          description={t("deployments.description")}
           control={
             <UnitNumberInput
               id="deployments-kept"
@@ -113,7 +117,7 @@ export function HistoryRetentionDrawer({
               max={MAX_DEPLOYMENTS_KEPT}
               value={deployments.value}
               onChange={deployments.set}
-              unit="per App"
+              unit={t("deployments.unit")}
               wide
             />
           }
@@ -122,11 +126,11 @@ export function HistoryRetentionDrawer({
           id="activity-kept-row"
           changed={activity.dirty}
           icon={Activity}
-          title="Activity kept"
+          title={t("activity.title")}
           htmlFor="activity-kept"
-          info="Older entries are removed by the regular cleanup."
+          info={t("activity.info")}
           docs="instance.history"
-          description="How long an Activity entry stays, in every team."
+          description={t("activity.description")}
           control={
             <UnitNumberInput
               id="activity-kept"
@@ -134,7 +138,7 @@ export function HistoryRetentionDrawer({
               max={MAX_ACTIVITY_KEEP_DAYS}
               value={activity.value}
               onChange={activity.set}
-              unit="days"
+              unit={t("activity.unit")}
               wide
             />
           }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
 import { Cable, CircleFadingArrowUp, Globe } from "lucide-react";
 
@@ -36,7 +37,6 @@ import {
   type OwnerCandidate,
 } from "@/components/settings/instance-owner-card";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
-import { SOURCE_LABEL } from "./panel-address-card";
 import { PanelAccessCard, PanelAccessSkeleton } from "./panel-access-card";
 import { SettingCard } from "./setting-item";
 import {
@@ -79,6 +79,7 @@ export function DeploSettingsPanel({
   fleet: FleetSummary;
   hosts: DiagnosticHost[];
 }) {
+  const t = useTranslations("platform");
   const params = useSearchParams();
   const active = tabOf(params.get("tab"));
   // "move" opened Move this Deplo when Migrations was a page of its own.
@@ -129,7 +130,7 @@ export function DeploSettingsPanel({
               facts={{
                 version: settings.version,
                 panelUrl: settings.panelUrl,
-                panelUrlSource: SOURCE_LABEL[settings.panelUrlSource],
+                panelUrlSource: t(`address.source.${settings.panelUrlSource}`),
                 deploHostName: settings.deploHostName,
                 expectedAgentVersion: fleet.expected,
                 hosts,
@@ -148,7 +149,7 @@ export function DeploSettingsPanel({
         >
           <PanelAccessCard settings={settings} />
           <UpdatePrefsCard developer={developerMode} />
-          <SettingCard title="Instance">
+          <SettingCard title={t("general.instance")}>
             <DefaultLanguageRow locale={settings.defaultLocale} />
             <LogsRetentionCard logMaxDays={settings.logMaxDays} />
             <SecurityUpdatesCard status={security} />
@@ -197,19 +198,20 @@ function GeneralLayout({
 }
 
 function TabBar() {
+  const t = useTranslations("platform.tabs");
   return (
     <UnderlineTabsList>
       <UnderlineTabsTrigger value="updates">
         <CircleFadingArrowUp className="size-4" />
-        Updates
+        {t("updates")}
       </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="general">
         <Globe className="size-4" />
-        General
+        {t("general")}
       </UnderlineTabsTrigger>
       <UnderlineTabsTrigger value="migrations">
         <Cable className="size-4" />
-        Migrations
+        {t("migrations")}
         <BetaChip />
       </UnderlineTabsTrigger>
     </UnderlineTabsList>
@@ -224,6 +226,9 @@ export function DeploSettingsHeader({
   // Absent while the page loads: the About version then counts no clicks.
   developerMode?: { canary: boolean; enabled: boolean };
 }) {
+  const t = useTranslations("platform.header");
+  const nav = useTranslations("shell.nav.label");
+  const tShared = useTranslations("shared");
   const open = aboutOpen(useSearchParams());
   const pushed = React.useRef(false);
   // Kept in the address so Back closes it and old About links open it.
@@ -251,13 +256,13 @@ export function DeploSettingsHeader({
   return (
     <>
       <PageHeader
-        title="Deplo"
+        title={nav("instance")}
         description={
           <>
             <span className="font-mono">{shownVersion(version)}</span>
             {version.startsWith("0.") ? (
               <Badge variant="secondary" className="ml-2 align-middle">
-                Beta
+                {tShared("beta")}
               </Badge>
             ) : null}
             <button
@@ -265,7 +270,7 @@ export function DeploSettingsHeader({
               onClick={() => setOpen(true)}
               className="ml-1.5 cursor-pointer font-medium text-foreground underline underline-offset-2 hover:no-underline"
             >
-              About
+              {t("about")}
             </button>
           </>
         }

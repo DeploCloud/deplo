@@ -1,7 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
-import { autoUpdateLine, type AutoUpdateStatus } from "./auto-update-row";
+import { messagesFor } from "@/lib/i18n/catalog";
+import {
+  autoUpdateLine as line,
+  type AutoUpdateStatus,
+} from "./auto-update-row";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "platform.autoUpdate",
+});
+const autoUpdateLine = (...args: [AutoUpdateStatus, string | null, Date]) =>
+  line(t, ...args);
 
 const NOW = new Date("2026-11-05T12:00:00Z");
 const on: AutoUpdateStatus = {

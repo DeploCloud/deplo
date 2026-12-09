@@ -10,6 +10,7 @@ import {
   SkipForward,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations, type createTranslator } from "next-intl";
 
 import {
   Dialog,
@@ -33,6 +34,11 @@ import { gqlAction } from "@/lib/graphql-client";
 import { zoneParts } from "@/lib/crons/cron-tz";
 import type { UpdateLogEntry } from "@/lib/data/update-log";
 import { NoUpdatesArt } from "@/components/art/settings";
+import type { Messages } from "@/lib/i18n/catalog";
+
+type LogWords = ReturnType<
+  typeof createTranslator<Messages, "platform.updateLog">
+>;
 
 const QUERY = /* GraphQL */ `
   query DeploUpdateLog {
@@ -50,11 +56,11 @@ const QUERY = /* GraphQL */ `
   }
 `;
 
-export function updateLogActor(e: UpdateLogEntry): string {
+export function updateLogActor(t: LogWords, e: UpdateLogEntry): string {
   if (e.actor) return e.actor;
-  if (e.trigger === "automatic") return "Automatic";
-  if (e.trigger === "host") return "Installer";
-  return "Update button";
+  if (e.trigger === "automatic") return t("by.automatic");
+  if (e.trigger === "host") return t("by.installer");
+  return t("by.button");
 }
 
 const ICON: Record<UpdateLogEntry["outcome"], React.ReactNode> = {
@@ -67,23 +73,23 @@ const ICON: Record<UpdateLogEntry["outcome"], React.ReactNode> = {
   held: <Hand className="size-4 text-warning" />,
 };
 
-export function entrySentence(e: UpdateLogEntry): string {
-  const v = e.toVersion;
+export function entrySentence(t: LogWords, e: UpdateLogEntry): string {
+  const version = e.toVersion;
   switch (e.outcome) {
     case "running":
-      return `Updating to ${v}`;
+      return t("outcome.running", { version });
     case "updated":
-      return `Updated to ${v}`;
+      return t("outcome.updated", { version });
     case "rolled_back":
-      return `${v} rolled back`;
+      return t("outcome.rolledBack", { version });
     case "failed":
-      return `${v} did not install`;
+      return t("outcome.failed", { version });
     case "skipped":
-      return `Waited on ${v}`;
+      return t("outcome.skipped", { version });
     case "postponed":
-      return `${v} postponed`;
+      return t("outcome.postponed", { version });
     case "held":
-      return `${v} needs you`;
+      return t("outcome.held", { version });
   }
 }
 
@@ -120,6 +126,7 @@ export function UpdateLogDialog({
   onOpenChange: (open: boolean) => void;
   timezone: string | null;
 }) {
+  const t = useTranslations("platform.updateLog");
   const [entries, setEntries] = React.useState<UpdateLogEntry[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -146,10 +153,14 @@ export function UpdateLogDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Update log</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Every update of Deplo in the last 90 days, in <strong>{tz}</strong>{" "}
-            time. <DocsLink topic="upgrade.log" />
+            {t.rich("description", {
+              product: "Deplo",
+              tz,
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
+            <DocsLink topic="upgrade.log" />
           </DialogDescription>
         </DialogHeader>
         {error ? (
@@ -158,7 +169,7 @@ export function UpdateLogDialog({
             {error}
           </p>
         ) : entries === null ? (
-          <div role="status" aria-busy aria-label="Loading the update log">
+          <div role="status" aria-busy aria-label={t("loading")}>
             <TextLine className="w-72" />
             <TextLine className="mt-3 w-56" />
             <TextLine className="mt-3 w-64" />
@@ -166,8 +177,8 @@ export function UpdateLogDialog({
         ) : entries.length === 0 ? (
           <EmptyState
             graphic={<NoUpdatesArt />}
-            title="No updates yet"
-            description="Each update of Deplo shows up here, with who started it and how it went."
+            title={t("empty")}
+            description={t("emptyBody", { product: "Deplo" })}
           />
         ) : (
           <LogEntries entries={entries} tz={tz} />
@@ -177,13 +188,6 @@ export function UpdateLogDialog({
   );
 }
 
-const ENTRY_SORT = {
-  when: (e: UpdateLogEntry) => Date.parse(e.at),
-  what: (e: UpdateLogEntry) => entrySentence(e),
-  version: (e: UpdateLogEntry) => e.toVersion,
-  by: (e: UpdateLogEntry) => updateLogActor(e),
-};
-
 function LogEntries({
   entries,
   tz,
@@ -191,8 +195,14 @@ function LogEntries({
   entries: UpdateLogEntry[];
   tz: string;
 }) {
+  const t = useTranslations("platform.updateLog");
   const now = new Date();
-  const sorted = useTableSort(entries, ENTRY_SORT);
+  const sorted = useTableSort(entries, {
+    when: (e: UpdateLogEntry) => Date.parse(e.at),
+    what: (e: UpdateLogEntry) => entrySentence(t, e),
+    version: (e: UpdateLogEntry) => e.toVersion,
+    by: (e: UpdateLogEntry) => updateLogActor(t, e),
+  });
   return (
     <>
       <div className="rounded-xl border border-border max-md:hidden">
@@ -204,28 +214,28 @@ function LogEntries({
                 sort={sorted.sort}
                 onSort={sorted.toggle}
               >
-                When
+                {t("when")}
               </SortableHead>
               <SortableHead
                 column="what"
                 sort={sorted.sort}
                 onSort={sorted.toggle}
               >
-                What happened
+                {t("what")}
               </SortableHead>
               <SortableHead
                 column="version"
                 sort={sorted.sort}
                 onSort={sorted.toggle}
               >
-                Version
+                {t("version")}
               </SortableHead>
               <SortableHead
                 column="by"
                 sort={sorted.sort}
                 onSort={sorted.toggle}
               >
-                By
+                {t("byColumn")}
               </SortableHead>
             </TableRow>
           </TableHeader>
@@ -239,7 +249,7 @@ function LogEntries({
                   <div className="flex gap-2">
                     <span className="mt-0.5 shrink-0">{ICON[e.outcome]}</span>
                     <div className="min-w-0">
-                      <p className="font-medium">{entrySentence(e)}</p>
+                      <p className="font-medium">{entrySentence(t, e)}</p>
                       {e.reason && (
                         <p className="min-w-64 text-xs whitespace-normal text-muted-foreground">
                           {e.reason}
@@ -252,7 +262,7 @@ function LogEntries({
                   {e.fromVersion} → {e.toVersion}
                 </TableCell>
                 <TableCell className="align-top text-muted-foreground">
-                  {updateLogActor(e)}
+                  {updateLogActor(t, e)}
                 </TableCell>
               </TableRow>
             ))}
@@ -265,13 +275,13 @@ function LogEntries({
             <span className="mt-0.5 shrink-0">{ICON[e.outcome]}</span>
             <div className="min-w-0 flex-1">
               <p className="flex items-baseline justify-between gap-2 text-sm font-medium">
-                {entrySentence(e)}
+                {entrySentence(t, e)}
                 <span className="shrink-0 text-xs font-normal text-muted-foreground">
                   {logWhen(e.at, tz, now)}
                 </span>
               </p>
               <p className="text-xs text-muted-foreground">
-                {updateLogActor(e)} · {e.fromVersion} → {e.toVersion}
+                {updateLogActor(t, e)} · {e.fromVersion} → {e.toVersion}
               </p>
               {e.reason && (
                 <p className="mt-1 text-xs text-muted-foreground">{e.reason}</p>

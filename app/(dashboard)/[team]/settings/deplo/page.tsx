@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import {
   DeploSettingsHeader,
@@ -35,7 +36,12 @@ import {
 } from "@/lib/data/deplo-move/target-status";
 import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
 
-export const metadata = { title: "Settings · Deplo" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.instance") }),
+  };
+}
 
 export default async function DeploSettingsPage() {
   if (!(await isInstanceAdmin())) notFound();

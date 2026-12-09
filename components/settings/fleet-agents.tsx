@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { Loader2, TriangleAlert } from "lucide-react";
+import { useTranslations, type createTranslator } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +18,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { updateReaches, type AgentReach } from "@/lib/version";
 import { AgentUpdateStatus } from "@/components/servers/agent-update-status";
+import type { Messages } from "@/lib/i18n/catalog";
 
 export interface FleetSummary {
   expected: string;
@@ -105,16 +107,14 @@ export function FleetBehind({
   fleet: FleetSummary;
   onSettled: () => void;
 }) {
+  const t = useTranslations("platform.fleet");
   if (fleet.behind.length === 0 && !fleet.pausedBy) return null;
   return (
     <div className="space-y-2">
       {fleet.pausedBy && (
         <p className="flex items-start gap-1.5 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--warning)]" />
-          <span>
-            Updates stopped at {fleet.pausedBy}: its new server agent did not
-            stay up, so the other servers keep the version they run.
-          </span>
+          <span>{t("paused", { name: fleet.pausedBy })}</span>
         </p>
       )}
       {fleet.behind.slice(0, BEHIND_SHOWN).map((server) => (
@@ -130,13 +130,15 @@ export function FleetBehind({
 const BEHIND_SHOWN = 3;
 
 /** What Deplo does about the servers behind: an update only reaches one that has linked (ADR-0041). */
-export function behindDescription(behind: { reach: AgentReach }[]): string {
+export function behindDescription(
+  t: ReturnType<typeof createTranslator<Messages, "platform.fleet">>,
+  behind: { reach: AgentReach }[],
+): string {
+  const product = "Deplo";
   const reached = behind.filter((s) => updateReaches(s.reach)).length;
-  if (reached === behind.length)
-    return "Deplo updates each of them on its own, and retries a failed update for 24 hours.";
-  if (reached > 0)
-    return "Deplo updates the servers it can reach on its own, and retries a failed update for 24 hours. Each line says what the others need.";
-  return "Deplo can't reach these servers to update them. Each line says what brings one back.";
+  if (reached === behind.length) return t("behindAll", { product });
+  if (reached > 0) return t("behindSome", { product });
+  return t("behindNone", { product });
 }
 
 function BehindDialog({
@@ -146,20 +148,24 @@ function BehindDialog({
   fleet: FleetSummary;
   onSettled: () => void;
 }) {
+  const t = useTranslations("platform.fleet");
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="link" size="sm" className="h-auto p-0">
-          Read more
+          {t("readMore")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {fleet.behind.length} servers are behind v{fleet.expected}
+            {t("behindTitle", {
+              count: fleet.behind.length,
+              version: fleet.expected,
+            })}
           </DialogTitle>
           <DialogDescription>
-            {behindDescription(fleet.behind)}
+            {behindDescription(t, fleet.behind)}
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-80 space-y-2 overflow-y-auto">
@@ -179,6 +185,7 @@ function BehindLine({
   server: FleetSummary["behind"][number];
   onSettled: () => void;
 }) {
+  const t = useTranslations("platform.fleet");
   // A spinner only where Deplo is at work: nothing it does reaches one that cannot link, or has not yet.
   const stalled =
     Boolean(server.update?.failed) || !updateReaches(server.reach);
@@ -192,13 +199,15 @@ function BehindLine({
         )}
         <span className="font-medium">{server.name}</span>
         <span className="text-muted-foreground">
-          {server.version ? `is on v${server.version}` : "has no agent version"}
+          {server.version
+            ? t("isOn", { version: server.version })
+            : t("noVersion")}
         </span>
         <Link
           href={`/settings/servers/${server.id}`}
           className="text-foreground underline underline-offset-4"
         >
-          Manage
+          {t("manage")}
         </Link>
       </p>
       <div className="pl-6 empty:hidden">

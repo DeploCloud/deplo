@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ export function NewReposSwitch({
   enabled: boolean;
   loading?: boolean;
 }) {
+  const t = useTranslations("platform.newRepos");
   const draft = useSavedDraft(enabled, {
     anchor: "suggest-new-repos",
     save: (next) =>
@@ -35,20 +37,17 @@ export function NewReposSwitch({
     >
       <div className="space-y-1">
         <p className="flex items-center gap-2 text-sm font-medium">
-          Suggest new repositories
-          <Badge variant="muted">Only for you</Badge>
+          {t("title")}
+          <Badge variant="muted">{t("onlyYou")}</Badge>
           <ChangedDot show={draft.dirty} />
         </p>
-        <p className="text-xs text-muted-foreground">
-          Show repositories created in the last 7 days on the Overview, ready to
-          deploy.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("description")}</p>
       </div>
       <Bone box loading={loading} className="rounded-full">
         <Switch
           checked={draft.value}
           onCheckedChange={draft.set}
-          aria-label="Suggest new repositories"
+          aria-label={t("title")}
         />
       </Bone>
     </Card>

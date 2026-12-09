@@ -69,5 +69,8 @@
   "done": "Terminé",
   "reset": "Réinitialiser",
   "dismiss": "Masquer",
-  "loading": "Chargement"
+  "loading": "Chargement",
+  "change": "Modifier",
+  "on": "Activé",
+  "off": "Désactivé"
 }

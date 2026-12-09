@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations, type createTranslator } from "next-intl";
 import { toast } from "sonner";
 import { Clock, MoreHorizontal, PauseCircle } from "lucide-react";
 
@@ -35,6 +36,7 @@ import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { describeAt, slotHours } from "@/lib/auto-updates/window";
 import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
+import type { Messages } from "@/lib/i18n/catalog";
 
 export type { AutoUpdateStatus };
 
@@ -53,43 +55,65 @@ const when = (iso: string, tz: string, now: Date) => {
   return at.startsWith("at ") ? `today ${at}` : at;
 };
 
+type AutoUpdateWords = ReturnType<
+  typeof createTranslator<Messages, "platform.autoUpdate">
+>;
+
 export function autoUpdateLine(
+  t: AutoUpdateWords,
   s: AutoUpdateStatus,
   next: string | null,
   now: Date,
 ): string {
-  if (s.blockedBy === "provider")
-    return "Whoever runs this install manages Deplo's updates.";
-  if (s.blockedBy === "canary")
-    return "Canary versions install only when you click Update.";
-  if (s.blockedBy === "host")
-    return "Deplo can't update itself on this machine.";
-  if (!s.enabled) return "Off. New versions install when you click Update.";
-  if (next && s.heldReason) return `${next} has to be installed by hand.`;
+  const product = "Deplo";
+  const timezone = s.timezone;
+  if (s.blockedBy === "provider") return t("line.provider", { product });
+  if (s.blockedBy === "canary") return t("line.canary");
+  if (s.blockedBy === "host") return t("line.host", { product });
+  if (!s.enabled) return t("line.off");
+  if (next && s.heldReason) return t("line.byHand", { version: next });
   if (next && s.installsAt) {
-    const line = `${next} installs itself ${when(s.installsAt, s.timezone, now)} (${s.timezone}).`;
+    const line = t("line.installs", {
+      version: next,
+      when: when(s.installsAt, timezone, now),
+      timezone,
+    });
     if (!s.postponedBy) return line;
-    const times = s.postponedTimes === 1 ? "once" : `${s.postponedTimes} times`;
-    return `${line} Postponed ${times}, last by ${s.postponedBy}.`;
+    return `${line} ${t("line.postponed", { times: s.postponedTimes, name: s.postponedBy })}`;
   }
   if (s.nextCheckAt)
-    return `Next check ${when(s.nextCheckAt, s.timezone, now)} (${s.timezone}).`;
-  return "On.";
+    return t("line.nextCheck", {
+      when: when(s.nextCheckAt, timezone, now),
+      timezone,
+    });
+  return t("line.on");
 }
 
-const ROW = {
-  icon: Clock,
-  title: "Automatic updates",
-  htmlFor: "auto-updates",
-  info: "New stable versions install themselves at night, at the first of three checks where nothing is deploying or backing up.",
-  docs: "upgrade.automatic",
-} as const;
+function useRow() {
+  const t = useTranslations("platform.autoUpdate");
+  return {
+    icon: Clock,
+    title: t("title"),
+    htmlFor: "auto-updates",
+    info: t("info"),
+    docs: "upgrade.automatic",
+  } as const;
+}
 
 export function AutoUpdateRowSkeleton() {
+  const t = useTranslations("platform.autoUpdate");
+  const row = useRow();
   return (
     <SettingItem
-      {...ROW}
-      description={<Bone>Next check today at 03:00 (Europe/Rome).</Bone>}
+      {...row}
+      description={
+        <Bone>
+          {t("line.nextCheck", {
+            when: "today at 03:00",
+            timezone: "Europe/Rome",
+          })}
+        </Bone>
+      }
       control={
         <Bone box>
           <Switch checked={false} disabled aria-hidden />
@@ -108,6 +132,8 @@ export function AutoUpdateRow({
   next: string | null;
   onChanged: () => Promise<void> | void;
 }) {
+  const t = useTranslations("platform.autoUpdate");
+  const row = useRow();
   const [pending, startTransition] = React.useTransition();
   const [editing, setEditing] = React.useState(false);
   const adopted = React.useRef(false);
@@ -152,7 +178,7 @@ export function AutoUpdateRow({
         }
       `);
       if (!res.ok) return void toast.error(res.error);
-      toast.success("Postponed by one night");
+      toast.success(t("postponedToast"));
       await onChanged();
     });
   }
@@ -163,10 +189,10 @@ export function AutoUpdateRow({
 
   return (
     <SettingItem
-      {...ROW}
+      {...row}
       id="auto-updates-row"
       changed={draft.dirty}
-      description={autoUpdateLine(status, next, new Date())}
+      description={autoUpdateLine(t, status, next, new Date())}
       control={
         <>
           <Switch
@@ -182,7 +208,7 @@ export function AutoUpdateRow({
                   variant="ghost"
                   size="icon-sm"
                   className="-mr-1 text-muted-foreground hover:text-foreground"
-                  aria-label="Automatic updates options"
+                  aria-label={t("options")}
                   disabled={pending}
                 >
                   <MoreHorizontal className="size-4" />
@@ -192,12 +218,12 @@ export function AutoUpdateRow({
                 {canPostpone && (
                   <DropdownMenuItem onSelect={postpone}>
                     <PauseCircle className="size-4" />
-                    Postpone one night
+                    {t("postpone")}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem onSelect={() => setEditing(true)}>
                   <Clock className="size-4" />
-                  Change schedule
+                  {t("changeSchedule")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -226,6 +252,8 @@ function ScheduleDialog({
   status: AutoUpdateStatus;
   onSaved: () => Promise<void> | void;
 }) {
+  const t = useTranslations("platform.autoUpdate.schedule");
+  const tc = useTranslations("common");
   const [hour, setHour] = React.useState(status.hour);
   const [timezone, setTimezone] = React.useState(status.timezone);
   const [now, setNow] = React.useState(0);
@@ -248,7 +276,7 @@ function ScheduleDialog({
         ...(timezone !== status.timezone ? { timezone } : {}),
       });
       if (!res.ok) return void toast.error(res.error);
-      toast.success("Automatic updates moved");
+      toast.success(t("moved"));
       onOpenChange(false);
       await onSaved();
     });
@@ -259,10 +287,12 @@ function ScheduleDialog({
     <Dialog open={open} onOpenChange={reset}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>When Deplo updates itself</DialogTitle>
+          <DialogTitle>{t("title", { product: "Deplo" })}</DialogTitle>
           <DialogDescription>
-            Deplo checks <strong>three times, an hour apart</strong>, and
-            installs at the first check where nothing is running.
+            {t.rich("description", {
+              product: "Deplo",
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={save}>
@@ -270,9 +300,13 @@ function ScheduleDialog({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="auto-update-hour"
-                info={`Checks at ${pad(first)}, ${pad((first + 1) % 24)} and ${pad(last)}.`}
+                info={t("hourInfo", {
+                  first: pad(first),
+                  second: pad((first + 1) % 24),
+                  last: pad(last),
+                })}
               >
-                First check
+                {t("hour")}
               </FieldLabel>
               <Select
                 value={String(hour)}
@@ -293,9 +327,9 @@ function ScheduleDialog({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="auto-update-timezone"
-                info="Starts as the timezone of the machine Deplo runs on."
+                info={t("timezoneInfo", { product: "Deplo" })}
               >
-                Timezone
+                {t("timezone")}
               </FieldLabel>
               <TimezonePicker
                 id="auto-update-timezone"
@@ -307,10 +341,10 @@ function ScheduleDialog({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={saving}>
-              Save
+              {tc("save")}
             </Button>
           </DialogFooter>
         </form>

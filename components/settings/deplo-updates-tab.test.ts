@@ -2,9 +2,23 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "next-intl";
 
-import { checkDue, heroState, RefusedUpdateNotice } from "./deplo-updates-tab";
+import { messagesFor } from "@/lib/i18n/catalog";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
+import {
+  checkDue,
+  heroState as hero,
+  RefusedUpdateNotice,
+} from "./deplo-updates-tab";
 import type { FleetSummary } from "./fleet-agents";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "platform.updates.hero",
+});
+const heroState = (input: Parameters<typeof hero>[1]) => hero(t, input);
 
 const fleet = (over: Partial<FleetSummary> = {}): FleetSummary => ({
   expected: "0.5.0",
@@ -200,9 +214,11 @@ test("an update the installer rolled back is named with its reason", () => {
     "Deplo v0.7.0 has to come after v0.6.0. Update to v0.6.0 first and let it finish getting ready.";
   const text = (version: string | null) =>
     renderToStaticMarkup(
-      createElement(RefusedUpdateNotice, {
-        refused: { version, reason, at: "2026-10-27T14:00:05Z" },
-      }),
+      withIntl(
+        createElement(RefusedUpdateNotice, {
+          refused: { version, reason, at: "2026-10-27T14:00:05Z" },
+        }),
+      ),
     ).replace(/<[^>]+>/g, " ");
   assert.match(text("v0.7.0"), /The update to Deplo v0\.7\.0 did not install/);
   assert.ok(text("v0.7.0").includes(reason));

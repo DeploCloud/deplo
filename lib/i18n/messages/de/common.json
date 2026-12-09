@@ -69,5 +69,8 @@
   "done": "Fertig",
   "reset": "Zurücksetzen",
   "dismiss": "Ausblenden",
-  "loading": "Wird geladen"
+  "loading": "Wird geladen",
+  "change": "Ändern",
+  "on": "An",
+  "off": "Aus"
 }

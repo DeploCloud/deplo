@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { LifeBuoy } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -29,6 +30,9 @@ export function PanelBackupAddressCard({
   settings: InstanceSettings;
   cert: PanelHttps | null;
 }) {
+  const t = useTranslations("platform.backupAddress");
+  const ta = useTranslations("platform.access");
+  const tc = useTranslations("common");
   const [revealed, setRevealed] = React.useState(false);
   const confirmOff = useConfirmGate();
 
@@ -54,19 +58,19 @@ export function PanelBackupAddressCard({
       id="panel-fallback-row"
       changed={draft.dirty}
       icon={LifeBuoy}
-      title="Backup address"
+      title={ta("backupAddress")}
       htmlFor="panel-fallback"
-      info="The generated address that answers when your domain does not. Without it, recovering a panel whose domain broke means a command on the server, over SSH."
+      info={t("info")}
       docs="panel.backupAddress"
-      badge={url && <Badge variant="muted">{off ? "Off" : "On"}</Badge>}
+      badge={url && <Badge variant="muted">{off ? tc("off") : tc("on")}</Badge>}
       description={
         !url
-          ? "Add this server under Settings, Servers and Deplo generates one."
+          ? t("noServer")
           : isOwnAddress
-            ? "This is the panel's own address right now. Give it a domain first."
+            ? t("ownAddress")
             : off
-              ? "It routes nowhere. Your domain is the only way to the panel."
-              : "It resolves to this server, so it answers with no DNS to set up."
+              ? t("routesNowhere")
+              : t("resolvesHere")
       }
       control={
         <Switch
@@ -74,7 +78,7 @@ export function PanelBackupAddressCard({
           checked={!!url && draft.value}
           disabled={!url || isOwnAddress}
           onCheckedChange={draft.set}
-          aria-label="Backup address"
+          aria-label={ta("backupAddress")}
         />
       }
     >
@@ -87,30 +91,26 @@ export function PanelBackupAddressCard({
           revealed={revealed}
           onToggle={() => setRevealed((v) => !v)}
           onCopy={() => url}
-          copyLabel="Copy the backup address"
+          copyLabel={t("copy")}
           labels={{
-            reveal: "Reveal the backup address",
-            hide: "Hide the backup address",
+            reveal: t("reveal"),
+            hide: t("hide"),
           }}
         />
       )}
       <ConfirmAction
         {...confirmOff.confirmProps}
-        title="Turn the backup address off?"
-        description={
-          <>
-            The panel answers at{" "}
-            <strong>{hostPart(settings.panelUrl)} and nowhere else</strong>.
-          </>
-        }
+        title={t("confirmTitle")}
+        description={t.rich("confirmBody", {
+          host: hostPart(settings.panelUrl),
+          strong: (c) => <strong>{c}</strong>,
+        })}
         consequence={
           <>
-            If that domain, its DNS or its certificate breaks, the way back in
-            is a command on the server, over SSH.{" "}
-            <DocsLink topic="panel.backupAddress" />
+            {t("consequence")} <DocsLink topic="panel.backupAddress" />
           </>
         }
-        confirmLabel="Turn it off"
+        confirmLabel={t("confirm")}
       />
     </SettingItem>
   );

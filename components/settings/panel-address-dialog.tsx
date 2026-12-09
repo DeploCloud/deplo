@@ -8,6 +8,7 @@ import {
   OctagonAlert,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations, type createTranslator } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import {
 import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
 import { cn } from "@/lib/utils";
+import type { Messages } from "@/lib/i18n/catalog";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { PanelMoveGraphic } from "@/components/settings/panel-move-graphic";
 
@@ -54,7 +56,6 @@ type Row = ImpactNote & { weight: number };
 const TIERS = [
   {
     severity: "critical",
-    label: "Critical",
     icon: OctagonAlert,
     tone: "text-destructive",
     box: "border-destructive/40 bg-destructive-wash",
@@ -63,7 +64,6 @@ const TIERS = [
   },
   {
     severity: "manual",
-    label: "Fix by hand",
     icon: TriangleAlert,
     tone: "text-warning",
     box: "border-warning/40 bg-warning-wash",
@@ -72,7 +72,6 @@ const TIERS = [
   },
   {
     severity: "minor",
-    label: "Minor",
     icon: Info,
     tone: "text-muted-foreground",
     box: "border-border bg-surface",
@@ -103,8 +102,9 @@ const IMPACT_QUERY = /* GraphQL */ `
   }
 `;
 
-const plural = (n: number, one: string, many = `${one}s`) =>
-  n === 1 ? one : many;
+type ImpactWords = ReturnType<
+  typeof createTranslator<Messages, "platform.impact">
+>;
 
 export function PanelAddressDialog({
   open,
@@ -128,6 +128,8 @@ export function PanelAddressDialog({
   unchangedDescription?: string;
   onConfirm: () => Promise<ActionResult<unknown>>;
 }) {
+  const t = useTranslations("platform.impact");
+  const tc = useTranslations("common");
   const [result, setResult] = React.useState<Counted | null>(null);
   const [pending, startTransition] = React.useTransition();
 
@@ -163,13 +165,13 @@ export function PanelAddressDialog({
   const rows = React.useMemo(
     () =>
       [
-        ...(impact ? countedRows(impact) : []),
+        ...(impact ? countedRows(t, impact) : []),
         ...(notes ?? []).map(asRow),
       ].sort(
         (a, b) =>
           tierIndex(a.severity) - tierIndex(b.severity) || b.weight - a.weight,
       ),
-    [impact, notes],
+    [impact, notes, t],
   );
 
   function onSubmit(e: React.FormEvent) {
@@ -203,11 +205,10 @@ export function PanelAddressDialog({
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription className="leading-relaxed">
                 {unchanged
-                  ? (unchangedDescription ??
-                    "This is the address the panel already answers on, so nothing changes.")
+                  ? (unchangedDescription ?? t("unchanged"))
                   : rows.length > 0
-                    ? summarise(rows)
-                    : "Everything tied to the old address stops working there."}
+                    ? summarise(t, rows)
+                    : t("everything")}
               </DialogDescription>
             </DialogHeader>
 
@@ -233,7 +234,7 @@ export function PanelAddressDialog({
                     )}
                   >
                     <Icon className="size-3.5" />
-                    {tier.label}
+                    {t(`tier.${tier.severity}`)}
                   </p>
                   <ul className="mt-3 space-y-2.5">
                     {group.map((row) => (
@@ -260,7 +261,7 @@ export function PanelAddressDialog({
 
             {impact && !unchanged && rows.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Nothing on this instance is tied to the old address yet.
+                {t("nothingTied")}
               </p>
             )}
 
@@ -268,10 +269,14 @@ export function PanelAddressDialog({
               <p className="flex items-start gap-2.5 rounded-xl bg-surface p-3 text-sm text-muted-foreground">
                 <LifeBuoy className="mt-0.5 size-4 shrink-0" />
                 <span>
-                  You can always get back in at{" "}
-                  <span className="font-mono break-all text-foreground">
-                    {impact.panelFallbackUrl}
-                  </span>
+                  {t.rich("getBackIn", {
+                    url: impact.panelFallbackUrl,
+                    mono: (c) => (
+                      <span className="font-mono break-all text-foreground">
+                        {c}
+                      </span>
+                    ),
+                  })}
                 </span>
               </p>
             )}
@@ -282,7 +287,7 @@ export function PanelAddressDialog({
                 onClick={() => onOpenChange(false)}
                 disabled={pending}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               <Button
                 type="submit"
@@ -318,22 +323,16 @@ const tierIndex = (s: ImpactSeverity) =>
 
 const asRow = (note: ImpactNote): Row => ({ ...note, weight: 0 });
 
-function summarise(rows: Row[]): string {
+function summarise(t: ImpactWords, rows: Row[]): string {
   return TIERS.map((tier) => {
-    const n = rows.filter((r) => r.severity === tier.severity).length;
-    return n === 0
-      ? null
-      : tier.severity === "critical"
-        ? `${n} critical`
-        : tier.severity === "manual"
-          ? `${n} to fix by hand`
-          : `${n} minor`;
+    const count = rows.filter((r) => r.severity === tier.severity).length;
+    return count === 0 ? null : t(`summary.${tier.severity}`, { count });
   })
     .filter(Boolean)
     .join(" · ");
 }
 
-function countedRows(impact: Impact): Row[] {
+function countedRows(t: ImpactWords, impact: Impact): Row[] {
   const originDies = impact.hostChanges || impact.losesHttps;
   const rows: Row[] = [];
 
@@ -341,56 +340,62 @@ function countedRows(impact: Impact): Row[] {
     rows.push({
       severity: "critical",
       weight: impact.passkeyPeople,
-      text: `${impact.passkeys} ${plural(impact.passkeys, "passkey")} on ${impact.passkeyPeople} ${plural(impact.passkeyPeople, "account")} stop working - everyone registers a new one`,
+      text: t("rows.passkeys", {
+        passkeys: impact.passkeys,
+        people: impact.passkeyPeople,
+      }),
     });
 
   if (impact.losesHttps)
     rows.push({
       severity: "critical",
       weight: 0,
-      text: "Browsers that loaded this panel over https will refuse plain http here for months",
+      text: t("rows.losesHttps"),
     });
 
   if (impact.deployHooks > 0)
     rows.push({
       severity: "manual",
       weight: impact.deployHooks,
-      text: `${impact.deployHooks} deploy ${plural(impact.deployHooks, "hook")} keep the old address - re-copy each URL from the app's settings`,
+      text: t("rows.deployHooks", { count: impact.deployHooks }),
     });
 
   if (impact.registrationLinks > 0)
     rows.push({
       severity: "manual",
       weight: impact.registrationLinks,
-      text: `${impact.registrationLinks} invite ${plural(impact.registrationLinks, "link")} point at the old address - copy and send them again`,
+      text: t("rows.inviteLinks", { count: impact.registrationLinks }),
     });
 
   if (impact.pushSubscriptions > 0)
     rows.push({
       severity: "manual",
       weight: impact.pushSubscriptions,
-      text: `${impact.pushSubscriptions} notification ${plural(impact.pushSubscriptions, "subscription")} stop - each person turns them back on`,
+      text: t("rows.push", { count: impact.pushSubscriptions }),
     });
 
   if (impact.mcpConnections > 0)
     rows.push({
       severity: "manual",
       weight: impact.mcpConnections,
-      text: `${impact.mcpConnections} connected AI ${plural(impact.mcpConnections, "client")} must reconnect`,
+      text: t("rows.mcp", { count: impact.mcpConnections }),
     });
 
   if (impact.pendingServers > 0)
     rows.push({
       severity: "manual",
       weight: impact.pendingServers,
-      text: `${impact.pendingServers} ${plural(impact.pendingServers, "server")} still waiting for the install command - generate it again`,
+      text: t("rows.servers", { count: impact.pendingServers }),
     });
 
   if (originDies && impact.sessions > 0)
     rows.push({
       severity: "minor",
       weight: impact.sessionPeople,
-      text: `${impact.sessions} ${plural(impact.sessions, "sign-in")} across ${impact.sessionPeople} ${plural(impact.sessionPeople, "account")} end - everyone signs in again, you included`,
+      text: t("rows.sessions", {
+        sessions: impact.sessions,
+        people: impact.sessionPeople,
+      }),
     });
 
   return rows;

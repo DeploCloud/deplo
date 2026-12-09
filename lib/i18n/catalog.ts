@@ -40,6 +40,7 @@ export const CLIENT_AREAS = [
   "migrations",
   "newApp",
   "overview",
+  "platform",
   "security",
   "settings",
   "shared",

@@ -1,9 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
+import { createTranslator } from "next-intl";
 
 import { renderServerView } from "@/components/servers/server-test-helpers";
-import { FleetBehind, type FleetSummary } from "./fleet-agents";
+import { messagesFor } from "@/lib/i18n/catalog";
+import {
+  behindDescription,
+  FleetBehind,
+  type FleetSummary,
+} from "./fleet-agents";
 
 const fleet = (over: Partial<FleetSummary> = {}): FleetSummary => ({
   expected: "0.5.0",
@@ -59,19 +65,25 @@ test("a server only a reinstall or a connection brings back is never shown as be
   assert.ok(html.includes("Unusable - it hasn&#x27;t connected to Deplo yet"));
 });
 
-test("the list of servers behind promises an update only where one can come", async () => {
-  const { behindDescription } = await import("./fleet-agents");
+test("the list of servers behind promises an update only where one can come", () => {
+  const t = createTranslator({
+    locale: "en",
+    messages: messagesFor("en"),
+    namespace: "platform.fleet",
+  });
+  const describe = (b: Parameters<typeof behindDescription>[1]) =>
+    behindDescription(t, b);
   const line = (reach: "updatable" | "reinstall" | "unlinked") => ({ reach });
   assert.equal(
-    behindDescription([line("updatable"), line("updatable")]),
+    describe([line("updatable"), line("updatable")]),
     "Deplo updates each of them on its own, and retries a failed update for 24 hours.",
   );
   assert.equal(
-    behindDescription([line("updatable"), line("reinstall")]),
+    describe([line("updatable"), line("reinstall")]),
     "Deplo updates the servers it can reach on its own, and retries a failed update for 24 hours. Each line says what the others need.",
   );
   assert.equal(
-    behindDescription([line("unlinked"), line("reinstall")]),
+    describe([line("unlinked"), line("reinstall")]),
     "Deplo can't reach these servers to update them. Each line says what brings one back.",
   );
 });

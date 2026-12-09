@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Code, Scale } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { countBy } from "@/components/shared/facet-filtering";
@@ -61,15 +62,16 @@ function LicensesToolbar({
   values: string[];
   onChange: (v: string[]) => void;
 }) {
+  const t = useTranslations("platform.licenses");
   return (
     <ListToolbar
       query={query}
       onQuery={onQuery}
-      placeholder="Search packages"
+      placeholder={t("search")}
       facets={[
         {
           id: "license",
-          label: "License",
+          label: t("license"),
           icon: Scale,
           options,
           counts,
@@ -97,6 +99,7 @@ function LicensesHead({
   sort?: SortState<NoticeColumn>;
   onSort?: (column: NoticeColumn) => void;
 }) {
+  const t = useTranslations("platform.licenses");
   const head = (column: NoticeColumn, label: string, className?: string) =>
     onSort ? (
       <SortableHead
@@ -113,11 +116,11 @@ function LicensesHead({
   return (
     <TableHeader>
       <TableRow>
-        {head("name", "Package")}
-        {head("version", "Version", "hidden sm:table-cell")}
-        {head("license", "License")}
+        {head("name", t("package"))}
+        {head("version", t("version"), "hidden sm:table-cell")}
+        {head("license", t("license"))}
         <TableHead className="hidden text-right sm:table-cell">
-          Source
+          {t("source")}
         </TableHead>
       </TableRow>
     </TableHeader>
@@ -176,6 +179,7 @@ export function LicensesPanelSkeleton() {
 }
 
 export function LicensesPanel({ notices }: { notices: Notice[] }) {
+  const t = useTranslations("platform.licenses");
   const [query, setQuery] = React.useState("");
   const [picked, setPicked] = useUrlFacets(FACETS);
   const [selected, setSelected] = React.useState<Notice | null>(null);
@@ -210,8 +214,8 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
     return (
       <EmptyState
         graphic={<NoPackagesArt />}
-        title="No packages listed"
-        description="This build of Deplo carries no license list."
+        title={t("empty")}
+        description={t("emptyBody", { product: "Deplo" })}
       />
     );
   }
@@ -230,8 +234,8 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
       {shown.length === 0 ? (
         <EmptyState
           graphic={<NoMatchingPackagesArt />}
-          title="No matching packages"
-          description="No package matches the current search and filter."
+          title={t("noMatch")}
+          description={t("noMatchBody")}
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border">
@@ -292,8 +296,7 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
                 </div>
               </div>
               <pre className="m-4 flex-1 overflow-auto rounded-xl border border-border bg-surface p-3 font-mono text-xs break-words whitespace-pre-wrap">
-                {selected.text ||
-                  "No license file ships with this package; its source carries the license."}
+                {selected.text || t("noFile")}
               </pre>
             </>
           )}
@@ -310,11 +313,12 @@ function SourceLinks({
   notice: Notice;
   labelled?: boolean;
 }) {
+  const t = useTranslations("platform.licenses");
   const links = [
     notice.github
       ? { href: notice.github, label: "GitHub", icon: GitHubIcon }
       : /^https?:\/\//.test(notice.source)
-        ? { href: notice.source, label: "Source", icon: Code }
+        ? { href: notice.source, label: t("source"), icon: Code }
         : null,
     {
       href: `https://www.npmjs.com/package/${notice.name}/v/${notice.version}`,

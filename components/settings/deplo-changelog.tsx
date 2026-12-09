@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronDown, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,6 +76,7 @@ export function Changelog({
   releases: Release[] | null;
   error: string | null;
 }) {
+  const t = useTranslations("platform.changelog");
   const [all, setAll] = React.useState(false);
   if (releases === null) return <ChangelogSkeleton />;
 
@@ -82,11 +84,8 @@ export function Changelog({
     return (
       <EmptyState
         graphic={error ? <ReleasesUnreadableArt /> : <NoReleasesArt />}
-        title={error ? "Couldn't read the release history" : "No releases yet"}
-        description={
-          error ??
-          "Deplo publishes its release notes on GitHub. Nothing has been tagged so far."
-        }
+        title={error ? t("unreadable") : t("empty")}
+        description={error ?? t("emptyBody", { product: "Deplo" })}
         docs="upgrade.releases"
       />
     );
@@ -97,7 +96,7 @@ export function Changelog({
     <>
       {error && (
         <p className="text-sm text-muted-foreground">
-          {error} Showing the release notes Deplo saved last time.
+          {t("saved", { error, product: "Deplo" })}
         </p>
       )}
       <Accordion
@@ -115,10 +114,10 @@ export function Changelog({
                     {when(r)}
                   </span>
                 )}
-                {r.current && <Badge variant="success">Installed</Badge>}
-                {r.available && <Badge variant="info">Update available</Badge>}
-                {r.prerelease && <Badge variant="muted">Canary</Badge>}
-                {r.dev && <Badge variant="muted">Dev</Badge>}
+                {r.current && <Badge variant="success">{t("installed")}</Badge>}
+                {r.available && <Badge variant="info">{t("available")}</Badge>}
+                {r.prerelease && <Badge variant="muted">{t("canary")}</Badge>}
+                {r.dev && <Badge variant="muted">{t("dev")}</Badge>}
               </span>
             </AccordionTrigger>
             <AccordionContent>
@@ -131,7 +130,7 @@ export function Changelog({
         <div className="flex justify-center">
           <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
             <ChevronDown className="size-4" />
-            Show older versions
+            {t("older")}
           </Button>
         </div>
       )}
@@ -199,6 +198,7 @@ export function ChangelogSkeleton() {
 }
 
 function ReleaseBody({ release }: { release: Release }) {
+  const t = useTranslations("platform.changelog");
   const notes = React.useMemo(
     () => (release.dev ? null : parseReleaseNotes(release.body)),
     [release.dev, release.body],
@@ -223,9 +223,7 @@ function ReleaseBody({ release }: { release: Release }) {
           <RemoteMarkdown source={release.body} />
         </Clamp>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          This release shipped without notes.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("noNotes")}</p>
       )}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
         <a
@@ -234,11 +232,11 @@ function ReleaseBody({ release }: { release: Release }) {
           rel="noopener noreferrer"
           className="text-foreground underline underline-offset-4"
         >
-          Open on GitHub
+          {t("openOnGithub")}
         </a>
         {notes && notes.contributors.length > 0 && (
           <p className="text-muted-foreground">
-            Contributors{" "}
+            {t("contributors")}{" "}
             {notes.contributors.map((login, i) => (
               <React.Fragment key={login}>
                 {i > 0 && ", "}
@@ -351,6 +349,7 @@ function GithubUser({ login }: { login: string }) {
 const NOTES_CLAMP_PX = 320;
 
 function Clamp({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("platform.changelog");
   const ref = React.useRef<HTMLDivElement>(null);
   const [long, setLong] = React.useState(false);
   const [expanded, setExpanded] = React.useState(false);
@@ -379,7 +378,7 @@ function Clamp({ children }: { children: React.ReactNode }) {
           onClick={() => setExpanded((v) => !v)}
           className="mt-2 text-sm font-medium text-foreground underline underline-offset-4"
         >
-          {expanded ? "Show less" : "Read more"}
+          {expanded ? t("showLess") : t("readMore")}
         </button>
       )}
     </div>

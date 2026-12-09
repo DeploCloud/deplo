@@ -1,0 +1,431 @@
+{
+  "tabs": {
+    "updates": "Updates",
+    "general": "General",
+    "migrations": "Migrations"
+  },
+  "header": {
+    "about": "About"
+  },
+  "general": {
+    "instance": "Instance"
+  },
+  "access": {
+    "title": "Panel access",
+    "address": "Address",
+    "backupAddress": "Backup address",
+    "https": "HTTPS",
+    "tunnel": "Cloudflare Tunnel",
+    "changeAddress": "Change address",
+    "moveTo": "Move the panel to {url}?",
+    "serveAt": "Serve the panel at {url}?",
+    "proxyRestarts": "The proxy restarts: sites on this server are unreachable for a few seconds",
+    "pointsHere": "Points at this server",
+    "notPointingHere": "Does not point at this server"
+  },
+  "address": {
+    "source": {
+      "stored": "Set here",
+      "environment": "From the installer",
+      "request": "Guessed from your browser"
+    },
+    "info": "Install commands, deploy hooks and invite links are built from this address. Point its DNS at this server first.",
+    "required": "Enter the address {brand} answers on",
+    "tunnelNote": "The Cloudflare Tunnel below serves the panel, so its address changes there.",
+    "addServerHint": "Add this server on Settings, Servers and {brand} can tell you which address to point it at.",
+    "checking": "Checking where this address points",
+    "pointsHere": "points at this server",
+    "resolvesElsewhere": "It resolves somewhere else",
+    "notResolving": "It does not resolve yet",
+    "answersWith": "Answers with <mono>{ips}</mono>",
+    "type": "Type",
+    "name": "Name",
+    "value": "Value"
+  },
+  "backupAddress": {
+    "info": "The generated address that answers when your domain does not. Without it, recovering a panel whose domain broke means a command on the server, over SSH.",
+    "noServer": "Add this server under Settings, Servers and {brand} generates one.",
+    "ownAddress": "This is the panel's own address right now. Give it a domain first.",
+    "routesNowhere": "It routes nowhere. Your domain is the only way to the panel.",
+    "resolvesHere": "It resolves to this server, so it answers with no DNS to set up.",
+    "copy": "Copy the backup address",
+    "reveal": "Reveal the backup address",
+    "hide": "Hide the backup address",
+    "confirmTitle": "Turn the backup address off?",
+    "confirmBody": "The panel answers at <strong>{host} and nowhere else</strong>.",
+    "consequence": "If that domain, its DNS or its certificate breaks, the way back in is a command on the server, over SSH.",
+    "confirm": "Turn it off"
+  },
+  "https": {
+    "info": "Off serves the panel over plain http, for an internal network where no certificate can be issued. Passwords then cross the network in clear.",
+    "selfSigned": "Self-signed",
+    "turnOff": "Turn HTTPS off",
+    "turnOn": "Turn HTTPS on",
+    "noteUnencrypted": "Anyone signing in sends their password unencrypted, and that is on you",
+    "noteReachable": "The address has to reach this server from the internet for the certificate to be issued",
+    "unencrypted": "Anyone signing in sends their password unencrypted.",
+    "untrusted": "The browser does not recognise this certificate. Give the panel your own address above to get one it does.",
+    "letsEncrypt": "Let's Encrypt issues the certificate, and renews it on its own."
+  },
+  "tunnel": {
+    "info": "Cloudflare carries the panel's traffic over a connection this server opens, so the panel works behind a home or office router.",
+    "notConnected": "Not connected",
+    "unchanged": "The address stays, and Cloudflare starts carrying its traffic.",
+    "turnOff": "Turn off the tunnel",
+    "turnOn": "Turn on the tunnel",
+    "moved": "The panel moved to {url}",
+    "served": "Cloudflare now serves the panel at {url}",
+    "noteOffReach": "This address has to reach this server from the internet, or the panel stays on the tunnel",
+    "noteOffDeletes": "{brand} deletes the tunnel and its DNS record in Cloudflare",
+    "noteOnCreates": "{brand} creates the tunnel in Cloudflare and points {host} at it",
+    "theAddress": "the address",
+    "idle": "Reach the panel through Cloudflare, with no port to open on this server.",
+    "unknown": "Cloudflare did not say how the tunnel is doing.",
+    "healthy": "Cloudflare serves {host}, certificate included.",
+    "down": "The tunnel is not connected. Check that this server can reach the internet.",
+    "setup": {
+      "titleChange": "Change the tunnel's address",
+      "titleNew": "Serve the panel through Cloudflare",
+      "description": "{brand} creates the tunnel and its DNS record in your Cloudflare account.",
+      "hostInfo": "A name in a domain on your Cloudflare account. {brand} points it at the tunnel.",
+      "tokenInfo": "{brand} keeps it encrypted, and uses it to create, check and delete the tunnel.",
+      "token": "Cloudflare API token",
+      "keepToken": "Leave empty to keep the saved one",
+      "tokenNeeds": "Needs Cloudflare Tunnel: Edit and DNS: Edit. <link>Create one</link>"
+    },
+    "off": {
+      "title": "Turn off the Cloudflare Tunnel?",
+      "description": "The panel moves to the address below, and <strong>Cloudflare stops carrying its traffic</strong>.",
+      "hostInfo": "Its backup address by default. A domain works too, once its DNS points at this server.",
+      "hostLabel": "Move the panel to"
+    }
+  },
+  "impact": {
+    "art": "The panel moving from its old address to its new one",
+    "tier": {
+      "critical": "Critical",
+      "manual": "Fix by hand",
+      "minor": "Minor"
+    },
+    "summary": {
+      "critical": "{count, plural, other {# critical}}",
+      "manual": "{count, plural, other {# to fix by hand}}",
+      "minor": "{count, plural, other {# minor}}"
+    },
+    "unchanged": "This is the address the panel already answers on, so nothing changes.",
+    "everything": "Everything tied to the old address stops working there.",
+    "nothingTied": "Nothing on this instance is tied to the old address yet.",
+    "getBackIn": "You can always get back in at <mono>{url}</mono>",
+    "rows": {
+      "passkeys": "{passkeys, plural, one {# passkey} other {# passkeys}} on {people, plural, one {# account} other {# accounts}} stop working - everyone registers a new one",
+      "losesHttps": "Browsers that loaded this panel over https will refuse plain http here for months",
+      "deployHooks": "{count, plural, one {# deploy hook} other {# deploy hooks}} keep the old address - re-copy each URL from the app's settings",
+      "inviteLinks": "{count, plural, one {# invite link} other {# invite links}} point at the old address - copy and send them again",
+      "push": "{count, plural, one {# notification subscription} other {# notification subscriptions}} stop - each person turns them back on",
+      "mcp": "{count, plural, one {# connected AI client} other {# connected AI clients}} must reconnect",
+      "servers": "{count, plural, one {# server} other {# servers}} still waiting for the install command - generate it again",
+      "sessions": "{sessions, plural, one {# sign-in} other {# sign-ins}} across {people, plural, one {# account} other {# accounts}} end - everyone signs in again, you included"
+    }
+  },
+  "updates": {
+    "art": "A timeline of {product} releases, with the one this instance runs marked",
+    "safeInfo": "{product} saves a copy of its database first, keeps every setting, and puts the old version back if the new one fails.",
+    "commitTarget": "commit {sha}",
+    "confirmTitle": "Update {product} to {target}?",
+    "confirmTitleFleet": "Update {product} to {target}, then its {count, plural, one {# server} other {# servers}}?",
+    "confirmDev": "The machine {product} runs on <strong>builds the commit</strong>, then restarts the panel. It takes several minutes.",
+    "confirmRelease": "The machine {product} runs on pulls the new version and restarts the panel. It takes about a <strong>minute</strong>.",
+    "confirmConsequence": "The dashboard is unreachable while it restarts. Deployed apps, sites and databases keep running.",
+    "update": "Update",
+    "autoOn": "Automatic updates on",
+    "autoOff": "Automatic updates off",
+    "channelLine": "{channel} channel",
+    "tryAgainIn": "Try again in {time}",
+    "checking": "Checking",
+    "checkNow": "Check now",
+    "checkedJustNow": "Checked just now",
+    "checkedAgo": "Checked {ago}",
+    "whatChanged": "What changed",
+    "updateLog": "Update log",
+    "stranded": "<strong>{name}</strong> is offline and will be unusable until its server agent updates.",
+    "strandedOn": "<strong>{name}</strong> is offline on server agent v{version} and will be unusable until its server agent updates.",
+    "refused": "The update to {product} {version} did not install",
+    "refusedAny": "An update did not install",
+    "readFirst": "Before you update to {version}",
+    "manual": "Run it on the machine that runs {product}. Your apps keep running.",
+    "hero": {
+      "stalled": "The update did not take",
+      "stillOnLog": "{product} is still on {version}. The machine wrote the run to {log}.",
+      "stillOn": "{product} is still on {version}.",
+      "startedBy": "{actor} started it.",
+      "automatic": "An automatic update.",
+      "reloads": "This page reloads itself when {product} is back.",
+      "building": "Building commit {commit}",
+      "updatingTo": "Updating to v{version}",
+      "couldNotUpdate": "{product} could not update itself",
+      "couldNotCheck": "Couldn't check for updates",
+      "historyFailed": "The release history did not load.",
+      "commitAvailable": "Commit {sha} is available",
+      "available": "{product} {version} is available",
+      "youreOn": "You're on {version}.",
+      "commitBlocked": "Commit {sha} can't be installed yet",
+      "gettingReady": "Getting ready for the next update",
+      "cantInstall": "{product} {version} can't be installed yet",
+      "needsAttention": "A server needs attention",
+      "updatingServers": "Updating your servers",
+      "serversOn": "{done} of {total, plural, one {# server is} other {# servers are}} on the latest version.",
+      "onCanary": "You're on a canary",
+      "onCanaryLine": "v{version}. The next stable version shows up here.",
+      "upToDate": "{product} is up to date",
+      "devNone": "You're on {version}. No commit of {branch} has passed every check yet.",
+      "devNewest": "You're on {version}, the newest commit of {branch} that passed every check.",
+      "devNewer": "You're on {version}, newer than every commit of {branch} that passed every check."
+    }
+  },
+  "changelog": {
+    "unreadable": "Couldn't read the release history",
+    "empty": "No releases yet",
+    "emptyBody": "{product} publishes its release notes on GitHub. Nothing has been tagged so far.",
+    "saved": "{error} Showing the release notes {product} saved last time.",
+    "installed": "Installed",
+    "available": "Update available",
+    "canary": "Canary",
+    "dev": "Dev",
+    "older": "Show older versions",
+    "noNotes": "This release shipped without notes.",
+    "openOnGithub": "Open on GitHub",
+    "contributors": "Contributors",
+    "showLess": "Show less",
+    "readMore": "Read more"
+  },
+  "updateLog": {
+    "title": "Update log",
+    "description": "Every update of {product} in the last 90 days, in <strong>{tz}</strong> time.",
+    "loading": "Loading the update log",
+    "empty": "No updates yet",
+    "emptyBody": "Each update of {product} shows up here, with who started it and how it went.",
+    "when": "When",
+    "what": "What happened",
+    "version": "Version",
+    "byColumn": "By",
+    "by": {
+      "automatic": "Automatic",
+      "installer": "Installer",
+      "button": "Update button"
+    },
+    "outcome": {
+      "running": "Updating to {version}",
+      "updated": "Updated to {version}",
+      "rolledBack": "{version} rolled back",
+      "failed": "{version} did not install",
+      "skipped": "Waited on {version}",
+      "postponed": "{version} postponed",
+      "held": "{version} needs you"
+    }
+  },
+  "prefs": {
+    "channel": "Channel",
+    "channelInfo": "Canary versions come out before a version is marked stable. They never install automatically.",
+    "channelName": {
+      "stable": "Stable",
+      "canary": "Canary",
+      "developer": "Developer"
+    },
+    "channelLine": {
+      "stable": "Only stable versions show up as updates.",
+      "canary": "Every new version shows up, before it is marked stable.",
+      "developer": "The newest commits that pass every check show up too."
+    },
+    "canaryTitle": "Turn on canary releases?",
+    "canaryBody": "From now on, <strong>every new version of {product}</strong> shows up as an update, before it is marked stable.",
+    "canaryConsequence": "Canary versions can be unstable and break the panel or a server agent. Not recommended for production.",
+    "canaryConfirm": "Turn on canary releases",
+    "branch": {
+      "title": "Branch",
+      "required": "Name a branch.",
+      "info": "This server builds each commit itself, with up to 5 GB of memory. Automatic updates never install one.",
+      "description": "The branch of {product}'s repository its commits come from."
+    }
+  },
+  "autoUpdate": {
+    "title": "Automatic updates",
+    "info": "New stable versions install themselves at night, at the first of three checks where nothing is deploying or backing up.",
+    "options": "Automatic updates options",
+    "postpone": "Postpone one night",
+    "postponedToast": "Postponed by one night",
+    "changeSchedule": "Change schedule",
+    "line": {
+      "provider": "Whoever runs this install manages {product}'s updates.",
+      "canary": "Canary versions install only when you click Update.",
+      "host": "{product} can't update itself on this machine.",
+      "off": "Off. New versions install when you click Update.",
+      "byHand": "{version} has to be installed by hand.",
+      "installs": "{version} installs itself {when} ({timezone}).",
+      "postponed": "Postponed {times, plural, one {once} other {# times}}, last by {name}.",
+      "nextCheck": "Next check {when} ({timezone}).",
+      "on": "On."
+    },
+    "schedule": {
+      "title": "When {product} updates itself",
+      "description": "{product} checks <strong>three times, an hour apart</strong>, and installs at the first check where nothing is running.",
+      "hour": "First check",
+      "hourInfo": "Checks at {first}, {second} and {last}.",
+      "timezone": "Timezone",
+      "timezoneInfo": "Starts as the timezone of the machine {product} runs on.",
+      "moved": "Automatic updates moved"
+    }
+  },
+  "fleet": {
+    "paused": "Updates stopped at {name}: its new server agent did not stay up, so the other servers keep the version they run.",
+    "behindAll": "{product} updates each of them on its own, and retries a failed update for 24 hours.",
+    "behindSome": "{product} updates the servers it can reach on its own, and retries a failed update for 24 hours. Each line says what the others need.",
+    "behindNone": "{product} can't reach these servers to update them. Each line says what brings one back.",
+    "readMore": "Read more",
+    "behindTitle": "{count, plural, one {# server is} other {# servers are}} behind v{version}",
+    "isOn": "is on v{version}",
+    "noVersion": "has no agent version",
+    "manage": "Manage"
+  },
+  "about": {
+    "developerMode": "Developer mode has been enabled",
+    "title": "About {product}",
+    "description": "{product} is <strong>open source</strong>, and so is the software it is built on.",
+    "version": "Version",
+    "commit": "Commit",
+    "unknown": "Unknown",
+    "license": "License",
+    "source": "Source code",
+    "licenses": "Open source licenses",
+    "failed": "The license list did not load",
+    "failedBody": "{product} could not read it just now."
+  },
+  "licenses": {
+    "search": "Search packages",
+    "license": "License",
+    "package": "Package",
+    "version": "Version",
+    "source": "Source",
+    "empty": "No packages listed",
+    "emptyBody": "This build of {product} carries no license list.",
+    "noMatch": "No matching packages",
+    "noMatchBody": "No package matches the current search and filter.",
+    "noFile": "No license file ships with this package; its source carries the license."
+  },
+  "facts": {
+    "title": "This instance",
+    "version": "Version",
+    "commit": "Commit",
+    "address": "Address",
+    "runsOn": "Runs on",
+    "agent": "Server agent",
+    "unknown": "unknown",
+    "notAdded": "Not added as a server"
+  },
+  "owner": {
+    "title": "Instance owner",
+    "info": "The owner is the one account no other admin can demote, suspend or delete. Only they can hand the instance to someone else.",
+    "belongsTo": "This instance belongs to <owner>{name}</owner>.",
+    "nobody": "Nobody owns this instance yet.",
+    "noOther": "There is no other instance admin to hand it to. Make someone an admin under Users first.",
+    "transfer": "Transfer",
+    "confirmTitle": "Hand this instance to another admin?",
+    "confirmBody": "They become the only person who can edit their own account or transfer ownership.",
+    "consequence": "You stay an instance admin, but they can demote you, and only they can give the crown back.",
+    "confirm": "Transfer ownership",
+    "transferred": "Instance ownership transferred",
+    "successor": "Hand it to",
+    "pick": "Pick an instance admin",
+    "search": "Search admins",
+    "noMatch": "No admin matches that",
+    "noAdmin": "No other instance admin",
+    "password": "Your password",
+    "code": "Code from your authenticator app",
+    "pickError": "Pick an instance admin."
+  },
+  "logs": {
+    "title": "Log search range",
+    "info": "A limit on what can be asked for, not on what a server keeps. Docker rotates a container's logs by size, so an older window can come back empty.",
+    "description": "How far back the time range on a log page can reach.",
+    "unit": "{count, plural, one {day} other {days}}"
+  },
+  "history": {
+    "summary": "{count, plural, one {# deployment} other {# deployments}} per App · {period} of Activity",
+    "years": "{count, plural, one {# year} other {# years}}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "deployments": {
+      "title": "Deployments kept",
+      "info": "Older ones are removed with their build logs by the regular cleanup.",
+      "description": "How many past deployments of each App stay, with their build logs. The live one and the ones you can roll back to always stay.",
+      "unit": "per App"
+    },
+    "activity": {
+      "title": "Activity kept",
+      "info": "Older entries are removed by the regular cleanup.",
+      "description": "How long an Activity entry stays, in every team.",
+      "unit": "days"
+    }
+  },
+  "usage": {
+    "title": "Anonymous usage statistics",
+    "info": "Off stops the next report and clears the instance id, so turning it on again starts a history that cannot be joined to the old one.",
+    "description": "One report a day with versions, counts and feature switches, and nothing that names this instance.",
+    "forcedOff": "Turned off by the install",
+    "lastSent": "Last sent: {when}",
+    "never": "Never",
+    "see": "See what would be sent",
+    "noReport": "No report",
+    "preview": {
+      "title": "What would be sent",
+      "description": "The report as it stands right now, from live data. <strong>Nothing in it names this instance.</strong>",
+      "instanceId": "Instance id:",
+      "assigned": "assigned on the first send",
+      "building": "Building the report"
+    }
+  },
+  "securityUpdates": {
+    "title": "Security updates",
+    "info": "{brand} sends OSV.dev the name and version of each package your apps use, nothing that names your apps or this {brand}.",
+    "failing": "Couldn't reach OSV.dev since {since}.",
+    "checked": "Checks every app and database. Last checked {ago}.",
+    "notChecked": "Checks every app and database. Not checked yet."
+  },
+  "experiments": {
+    "title": "Experimental features",
+    "description": "Features still in testing, for every team.",
+    "descriptionNone": "Features still in testing, for every team. None right now.",
+    "notInUse": "Not in use.",
+    "confirmTitle": "Turn off experimental features?",
+    "inUse": "{label}: {usage}.",
+    "confirm": "Turn them off"
+  },
+  "teamAgents": {
+    "art": "Several AI agents reaching {brand} through one door",
+    "title": "AI agents",
+    "info": "Off, no member can reach this team from an agent, and the agents already connected stop working here.",
+    "allow": "Allow AI agents",
+    "description": "Members can connect their own AI agents here.",
+    "count": "{count, plural, =0 {No agents yet.} one {# agent connected.} other {# agents connected.}}",
+    "connect": "Connect yours"
+  },
+  "registrationLink": {
+    "title": "Registration link",
+    "revoked": "Link revoked",
+    "joins": "joins {teams}",
+    "joinsPreassigned": "joins pre-assigned teams",
+    "ownTeam": "creates their own team",
+    "createdBy": "Created by {name} · {scope}",
+    "revoke": "Revoke",
+    "copy": "Copy registration link",
+    "reveal": "Reveal registration link",
+    "hide": "Hide registration link",
+    "expiredHint": "This link has expired. Revoke it and mint a new one.",
+    "oldHint": "This link was minted before links could be shown again. Revoke it and mint a new one.",
+    "expired": "Expired {ago} - mint a new link",
+    "expires": "Expires in <b>{left}</b> · {at}"
+  },
+  "newRepos": {
+    "title": "Suggest new repositories",
+    "onlyYou": "Only for you",
+    "description": "Show repositories created in the last 7 days on the Overview, ready to deploy."
+  }
+}
