@@ -55,6 +55,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
   const nav = useTranslations("shell.nav");
   async function handleLogout() {
     await gqlAction(`mutation { logout }`);
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the signed-out session's cached pages
     window.location.assign("/login");
   }
 

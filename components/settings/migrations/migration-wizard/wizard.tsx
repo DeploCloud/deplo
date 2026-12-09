@@ -357,7 +357,7 @@ export function MigrationWizard({
       window.removeEventListener("pagehide", onPageHide);
       abandon();
     };
-  }, []);
+  }, [sourcesTeam]);
 
   return (
     <>

@@ -29,7 +29,6 @@ import {
 import { schema } from "./schema";
 import { buildContext, type GraphQLContext } from "./context";
 import { yoga } from "./yoga";
-import { TeamUnavailableError } from "../team-path";
 import { runWithIdentity, type RequestIdentity } from "../auth/request-context";
 import { getCurrentUser } from "../auth/current-user";
 import { getActiveTeamId, reachableCapabilities } from "../membership";

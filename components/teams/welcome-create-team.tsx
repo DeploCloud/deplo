@@ -28,6 +28,7 @@ export function WelcomeCreateTeam({ userName }: { userName: string }) {
         image: team.image,
       });
       if (res.ok) {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so every layout reads the new team
         window.location.assign("/");
       } else toast.error(res.error);
     });

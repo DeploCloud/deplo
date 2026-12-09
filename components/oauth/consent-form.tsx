@@ -200,6 +200,7 @@ export function ConsentForm({
     setPending(true);
     await gqlAction(`mutation { logout }`, {});
     const here = window.location.pathname + window.location.search;
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the signed-out session's cached pages
     window.location.assign(`/login?next=${encodeURIComponent(here)}`);
   }
 

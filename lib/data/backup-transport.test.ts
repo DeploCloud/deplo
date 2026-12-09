@@ -52,7 +52,10 @@ test("a relayed backup the destination stops taking ends the source's copy at on
       _overwrite: boolean,
       chunks: AsyncIterable<Buffer>,
     ) => {
-      for await (const _ of chunks) break;
+      for await (const _ of chunks) {
+        void _;
+        break;
+      }
       return {
         ok: false,
         error: "no space left on device",
@@ -223,7 +226,7 @@ test("a relayed backup is sealed with the source's own size and digest", async (
       _signal: AbortSignal,
       sealedBy?: () => { sizeBytes: number; sha256: string },
     ) => {
-      for await (const _ of chunks);
+      for await (const _ of chunks) void _;
       sealed = sealedBy?.();
       return { ok: true, error: "", bytesWritten: 21, sha256: "ab12" };
     },
@@ -281,8 +284,10 @@ test("a server lost mid-send is the one named, source or destination", async () 
         _overwrite: boolean,
         chunks: AsyncIterable<Buffer>,
       ) => {
-        for await (const _ of chunks)
+        for await (const _ of chunks) {
+          void _;
           if (lost === "srv_dst") throw unavailable();
+        }
         return { ok: true, error: "", bytesWritten: 0, sha256: "" };
       },
     } as unknown as AgentConnection;

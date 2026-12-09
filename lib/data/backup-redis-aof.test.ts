@@ -9,7 +9,6 @@ import { runWithIdentity } from "../auth/request-context";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import {
-  seedApp,
   seedServer,
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,

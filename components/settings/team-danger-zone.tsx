@@ -92,6 +92,7 @@ export function TeamDangerZone({
                 { teamId },
               );
               if (res.ok) {
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load: the URL and cached pages still name the deleted team
                 window.location.assign("/");
               }
               return res;
