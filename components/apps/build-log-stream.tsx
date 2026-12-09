@@ -23,6 +23,7 @@ import {
 } from "@/components/logs/log-filters";
 import { BuildPhaseBar } from "@/components/apps/build-phase-bar";
 import { useCooldown } from "@/components/shared/live-state";
+import { usePoll } from "@/components/shared/use-poll";
 import {
   isDeploymentLive,
   waitOf,
@@ -138,50 +139,35 @@ export function BuildLogStream({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deploymentId]);
 
-  React.useEffect(() => {
-    let cancelled = false;
-    let busy = false;
-    const controller = new AbortController();
-
-    async function tick() {
-      if (busy) return;
-      busy = true;
-      try {
-        const after = received.current;
-        const data = await gql<LogsResponse>(
-          DEPLOYMENT_LOGS_QUERY,
-          { id: deploymentId, after },
-          controller.signal,
-        );
-        if (cancelled || !data.deployment) return;
-        const fresh = data.deployment.logs;
-        if (fresh.length > 0 && received.current === after) {
-          received.current = after + fresh.length;
-          setLogs((prev) => prev.concat(fresh));
-        }
-        setStatus(data.deployment.status);
-        setQueuePosition(data.deployment.queuePosition ?? null);
-        setWait(waitOf(data.deployment));
-        setStartedAt(data.deployment.startedAt ?? null);
-        setBuildDurationMs(data.deployment.buildDurationMs ?? null);
-        if (data.deployment.status !== lastSyncedStatus.current) {
-          lastSyncedStatus.current = data.deployment.status;
-          router.refresh();
-        }
-      } catch {
-      } finally {
-        busy = false;
+  // Read once, then follow while live; the read after it ends picks up the last lines.
+  usePoll(
+    async (signal) => {
+      const after = received.current;
+      const data = await gql<LogsResponse>(
+        DEPLOYMENT_LOGS_QUERY,
+        { id: deploymentId, after },
+        signal,
+      ).catch(() => null);
+      if (!data?.deployment) return live;
+      const fresh = data.deployment.logs;
+      if (fresh.length > 0 && received.current === after) {
+        received.current = after + fresh.length;
+        setLogs((prev) => prev.concat(fresh));
       }
-    }
-
-    tick();
-    const timer = live ? setInterval(tick, POLL_MS) : null;
-    return () => {
-      cancelled = true;
-      controller.abort();
-      if (timer) clearInterval(timer);
-    };
-  }, [deploymentId, live, router]);
+      setStatus(data.deployment.status);
+      setQueuePosition(data.deployment.queuePosition ?? null);
+      setWait(waitOf(data.deployment));
+      setStartedAt(data.deployment.startedAt ?? null);
+      setBuildDurationMs(data.deployment.buildDurationMs ?? null);
+      if (data.deployment.status !== lastSyncedStatus.current) {
+        lastSyncedStatus.current = data.deployment.status;
+        router.refresh();
+      }
+      return live;
+    },
+    POLL_MS,
+    { key: `${deploymentId}:${live}` },
+  );
 
   React.useEffect(() => {
     if (!follow) return;

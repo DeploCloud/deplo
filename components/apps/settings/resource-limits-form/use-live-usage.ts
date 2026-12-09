@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usagePeak, type ResourceSize } from "@/lib/apps/resource-limits-model";
 import { gqlAction } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 
 const POLL_MS = 5_000;
 
@@ -36,27 +37,22 @@ export function useLiveUsage({
   const historyField =
     kind === "app" ? "appMetricsHistory" : "databaseMetricsHistory";
   const idArg = kind === "app" ? "appId" : "databaseId";
-  React.useEffect(() => {
-    if (!usage) return;
-    let active = true;
-    const read = async () => {
-      if (document.visibilityState === "hidden") return;
+  usePoll(
+    async (signal) => {
       const res = await gqlAction<Record<string, UsageSample[]>, UsageSample[]>(
         `query($id: ID!) {
            ${historyField}(${idArg}: $id) { ts online cpu memUsed running }
          }`,
         { id },
         (d) => d[historyField] ?? [],
+        { signal },
       );
-      if (!active || !res.ok || !res.data?.length) return;
+      if (!res.ok || !res.data?.length) return;
       setSamples(res.data.filter((s) => s.online));
-    };
-    const iv = setInterval(read, POLL_MS);
-    return () => {
-      active = false;
-      clearInterval(iv);
-    };
-  }, [usage, id, historyField, idArg]);
+    },
+    POLL_MS,
+    { enabled: Boolean(usage), immediate: false, key: `${kind}:${id}` },
+  );
 
   const peak = React.useMemo(() => usagePeak(samples), [samples]);
   const last = samples[samples.length - 1];

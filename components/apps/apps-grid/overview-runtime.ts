@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { gql } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import type {
   OverviewAppStateView,
@@ -61,67 +62,34 @@ export function useOverviewAppStates(
           : next;
       });
     }, 0);
-    if (ids.length === 0)
-      return () => {
-        cancelled = true;
-        clearTimeout(pruneTimer);
-      };
-
-    let inFlight = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let request: AbortController | undefined;
-
-    const tick = async () => {
-      if (cancelled || document.visibilityState !== "visible" || inFlight)
-        return;
-      inFlight = true;
-      request = new AbortController();
-      try {
-        const data = await gql<OverviewAppStatesResponse>(
-          OVERVIEW_APP_STATES_QUERY,
-          { appIds: ids },
-          request.signal,
-        );
-        if (!cancelled) {
-          setStates(
-            new Map(
-              data.overviewAppStates.map((state) => [
-                state.appId,
-                {
-                  ...state,
-                  runtime: state.runtime
-                    ? { ...state.runtime, missing: [] }
-                    : null,
-                },
-              ]),
-            ),
-          );
-        }
-      } catch {
-      } finally {
-        inFlight = false;
-        request = undefined;
-        if (!cancelled) timer = setTimeout(tick, POLL_MS);
-      }
-    };
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        clearTimeout(timer);
-        void tick();
-      }
-    };
-
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    void tick();
     return () => {
       cancelled = true;
-      request?.abort();
       clearTimeout(pruneTimer);
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [idKey, ids]);
+  }, [ids]);
+
+  usePoll(
+    async (signal) => {
+      const data = await gql<OverviewAppStatesResponse>(
+        OVERVIEW_APP_STATES_QUERY,
+        { appIds: ids },
+        signal,
+      );
+      setStates(
+        new Map(
+          data.overviewAppStates.map((state) => [
+            state.appId,
+            {
+              ...state,
+              runtime: state.runtime ? { ...state.runtime, missing: [] } : null,
+            },
+          ]),
+        ),
+      );
+    },
+    POLL_MS,
+    { enabled: ids.length > 0, key: idKey },
+  );
 
   return states;
 }
