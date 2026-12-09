@@ -9,7 +9,7 @@ import {
   environments as environmentsTable,
   projects as projectsTable,
 } from "../db/schema/control-plane/projects";
-import { composeClaimedNames } from "../deploy/compose-lint/networks";
+import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { appNetwork } from "../deploy/network";
 import { stackName } from "../deploy/deploy-key";
 import type { Neighbour } from "../deploy/cross-network";
@@ -114,7 +114,7 @@ export async function neighboursForApp(a: {
     const net = appNetwork(n);
     const where = placeLabel(n.projectName, n.envName);
     const names = n.compose?.trim()
-      ? composeClaimedNames(n.compose)
+      ? composeNamesOnNetwork(n.compose)
       : [stackName(n.slug)];
     for (const name of names) add(name, net, n.serverId, where);
   }
