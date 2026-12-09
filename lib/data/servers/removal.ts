@@ -114,7 +114,6 @@ async function removeServerRow(
   if (isDeploHostServer(server))
     throw userError("servers.removal.deploHost", { server: server.name });
 
-  await assertNoWorkloads(id);
   await clearForRemoval(id, actorName);
 
   const stranded = await getDb()
