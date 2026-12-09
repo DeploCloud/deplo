@@ -1,10 +1,10 @@
 import { type NextRequest } from "next/server";
-import { StringDecoder } from "node:string_decoder";
 import { getCurrentUser, whileSignedIn } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { resolveDatabaseLogsTarget } from "@/lib/data/database-console";
 import { memberHoldsTeamWide, requireActiveTeamId } from "@/lib/membership";
 import * as logs from "@/lib/logs/session";
+import { sessionEventStream } from "@/lib/attach/event-stream";
 import { SessionLimitError } from "@/lib/live-session-guard";
 import { connectAgent } from "@/lib/infra/agent-client/connect";
 import { parseLogWindow } from "@/lib/logs/window";
@@ -14,8 +14,6 @@ import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const MAX_QUEUED_CHUNKS = 1024;
 
 export const GET = withRequestLocale(async function GET(
   request: NextRequest,
@@ -75,63 +73,7 @@ export const GET = withRequestLocale(async function GET(
       { status: e instanceof SessionLimitError ? 429 : 503 },
     );
   }
-  const encoder = new TextEncoder();
-
-  const stream = new ReadableStream<Uint8Array>({
-    start(controller) {
-      let unsubscribe: () => void = () => {};
-      const closeStream = () => {
-        unsubscribe();
-        try {
-          controller.close();
-        } catch {}
-      };
-      const send = (event: string, data: string) => {
-        const size = controller.desiredSize;
-        if (size === null) return;
-        if (size < -MAX_QUEUED_CHUNKS) {
-          closeStream();
-          return;
-        }
-        controller.enqueue(
-          encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`),
-        );
-      };
-
-      send("session", session.id);
-
-      const decoder = new StringDecoder("utf8");
-      unsubscribe = logs.subscribe(session, (chunk) => {
-        try {
-          const text = decoder.write(chunk);
-          if (text) send("data", text);
-        } catch {}
-      });
-
-      session.onExit = (error) => {
-        try {
-          if (error) send("failure", error);
-          send("exit", "");
-          controller.close();
-        } catch {}
-      };
-
-      if (request.signal.aborted) {
-        closeStream();
-        return;
-      }
-      request.signal.addEventListener("abort", closeStream);
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-      "X-Accel-Buffering": "no",
-    },
-  });
+  return sessionEventStream(request, session, logs.subscribe);
 });
 
 export const DELETE = withRequestLocale(async function DELETE(

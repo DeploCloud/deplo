@@ -32,6 +32,7 @@ import {
 } from "@/lib/data/deplo-move/source-workload";
 import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { readTextCapped } from "@/lib/http/body-cap";
+import { streamFrom } from "@/lib/http/iterator-stream";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,39 +55,9 @@ function failed(e: unknown): Response {
   return refused(message ?? "Something went wrong on the old Deplo.", 500);
 }
 
-function streamOf<T>(
-  first: T,
-  rest: AsyncIterator<T>,
-  encode: (v: T) => Uint8Array,
-  close: () => void = () => {},
-): ReadableStream<Uint8Array> {
-  let sentFirst = false;
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (!sentFirst) {
-        sentFirst = true;
-        controller.enqueue(encode(first));
-        return;
-      }
-      try {
-        const next = await rest.next();
-        if (next.done) {
-          close();
-          controller.close();
-        } else controller.enqueue(encode(next.value));
-      } catch (e) {
-        // A cut stream is a failure on the new Deplo: a dump ends with an `end` frame, an archive with its trailer.
-        console.error("[deplo-move] the copy stopped mid-stream:", e);
-        close();
-        controller.error(e);
-      }
-    },
-    async cancel() {
-      await rest.return?.();
-      close();
-    },
-  });
-}
+// A cut stream is a failure on the new Deplo: a dump ends with an `end` frame, an archive with its trailer.
+const cutMidStream = (e: unknown) =>
+  console.error("[deplo-move] the copy stopped mid-stream:", e);
 
 async function dumpResponse(caller: MoveCaller): Promise<Response> {
   const it = (await moveDump(caller))[Symbol.asyncIterator]();
@@ -94,12 +65,15 @@ async function dumpResponse(caller: MoveCaller): Promise<Response> {
   if (first.done) return refused("The old Deplo sent nothing to copy.", 500);
   const enc = new TextEncoder();
   const line = (s: string) => enc.encode(s.endsWith("\n") ? s : `${s}\n`);
-  return new Response(streamOf(first.value, it, line), {
-    headers: {
-      "Content-Type": "application/x-ndjson",
-      "Cache-Control": "no-store",
+  return new Response(
+    streamFrom(first.value, it, line, undefined, cutMidStream),
+    {
+      headers: {
+        "Content-Type": "application/x-ndjson",
+        "Cache-Control": "no-store",
+      },
     },
-  });
+  );
 }
 
 // Raw bytes. The first chunk is read before answering, so an agent's refusal is still a JSON error.
@@ -124,7 +98,13 @@ async function dataResponse(open: Promise<MoveDataStream>): Promise<Response> {
     return new Response(null, { status: 204, headers });
   }
   return new Response(
-    streamOf(first.value, it, (b) => new Uint8Array(b), data.close),
+    streamFrom(
+      first.value,
+      it,
+      (b) => new Uint8Array(b),
+      data.close,
+      cutMidStream,
+    ),
     { headers },
   );
 }
