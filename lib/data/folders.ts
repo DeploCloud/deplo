@@ -24,6 +24,7 @@ import {
 import { appCapabilitiesForTeam, requireAppCapability } from "./node-access";
 import { assertNotMigrating } from "./migration-guard";
 import { recordActivity } from "./activity";
+import { activityText, type ActivityText } from "../i18n/activity-text";
 import { reapplyNetworkAfterMove } from "../deploy/build/reroute";
 import {
   CLASH_SUBJECT,
@@ -252,7 +253,7 @@ export async function createFolder(
   });
   await recordActivity(
     "app",
-    `Created folder ${folder.name}`,
+    activityText("folders.created", { name: folder.name }),
     userName,
     null,
     teamId,
@@ -302,7 +303,7 @@ export async function renameFolder(id: string, name: string): Promise<void> {
   }
   await recordActivity(
     "app",
-    `Renamed folder to ${clean}`,
+    activityText("folders.renamed", { name: clean }),
     userName,
     null,
     teamId,
@@ -332,9 +333,9 @@ export async function setFolderColor(
     .where(eq(foldersTable.id, id));
   await recordActivity(
     "app",
-    next
-      ? `Changed colour of folder ${f.name}`
-      : `Cleared colour of folder ${f.name}`,
+    activityText(next ? "folders.colourChanged" : "folders.colourCleared", {
+      name: f.name,
+    }),
     userName,
     null,
     teamId,
@@ -354,17 +355,20 @@ export async function moveFolder(
   const { folders } = await teamFoldersWithCounts(teamId);
   const f = folders.find((x) => x.id === id);
   if (!f) throw userError("folders.notFound");
-  let msg = "";
+  let msg: ActivityText | null = null;
   if (parentId) {
     const parent = folders.find((x) => x.id === parentId);
     if (!parent) throw userError("folders.notFound");
     const blocked = descendantFolderIds(id, folders);
     if (blocked.has(parentId)) throw userError("folders.intoItself");
     if ((f.parentId ?? null) === parentId) return;
-    msg = `Moved folder ${f.name} into ${parent.name}`;
+    msg = activityText("folders.movedInto", {
+      name: f.name,
+      parent: parent.name,
+    });
   } else {
     if ((f.parentId ?? null) == null) return;
-    msg = `Moved folder ${f.name} to the top level`;
+    msg = activityText("folders.movedTop", { name: f.name });
   }
   await getDb()
     .update(foldersTable)
@@ -408,7 +412,13 @@ export async function deleteFolder(
     await tx.delete(foldersTable).where(eq(foldersTable.id, id));
     return f.name;
   });
-  await recordActivity("app", `Deleted folder ${name}`, userName, null, teamId);
+  await recordActivity(
+    "app",
+    activityText("folders.deleted", { name }),
+    userName,
+    null,
+    teamId,
+  );
 }
 
 export async function moveAppToFolder(
@@ -428,7 +438,7 @@ export async function moveAppToFolder(
     .limit(1);
   const p = proj[0];
   if (!p) throw userError("apps.notFound");
-  let msg = "";
+  let msg: ActivityText | null = null;
   if (folderId) {
     if (!(await folderInTeam(folderId, teamId)))
       throw userError("folders.notFound");
@@ -439,10 +449,13 @@ export async function moveAppToFolder(
       .from(foldersTable)
       .where(eq(foldersTable.id, folderId))
       .limit(1);
-    msg = `Moved ${p.name} to ${f[0]?.name ?? ""}`;
+    msg = activityText("folders.appMoved", {
+      app: p.name,
+      folder: f[0]?.name ?? "",
+    });
   } else {
     if (p.folderId == null) return;
-    msg = `Moved ${p.name} out of its folder`;
+    msg = activityText("folders.appMovedOut", { app: p.name });
   }
   await withNetworkLock({ teamId, environmentId: null }, async () => {
     if (folderId) await assertAppNamesFreeAtTeamLevel([appId], teamId);
@@ -529,10 +542,14 @@ export async function moveAppsToFolder(
   });
   await reapplyNetworkAfterMove(toMove);
   await warnLostNeighbours(toMove, teamId, null);
-  const n = `${toMove.length} project${toMove.length === 1 ? "" : "s"}`;
   await recordActivity(
     "app",
-    folderId ? `Moved ${n} to ${folderName}` : `Moved ${n} out of their folder`,
+    folderId
+      ? activityText("folders.manyMoved", {
+          count: toMove.length,
+          folder: folderName,
+        })
+      : activityText("folders.manyMovedOut", { count: toMove.length }),
     userName,
     null,
     teamId,
@@ -618,7 +635,7 @@ async function warnLostNeighbours(
         .limit(1);
       await recordActivity(
         "app",
-        lostNeighbourMessage(row?.name ?? "This app", lost),
+        lostNeighbourMessage(row?.name ?? id, lost),
         "Deplo",
         id,
         teamId,

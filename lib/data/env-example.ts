@@ -13,6 +13,7 @@ import { KEY_RE, parseEnvFile, type EnvFileEntry } from "../env-file";
 import { newId, nowIso } from "../ids";
 import type { GitRepo } from "../types/build";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { instanceFrozen } from "./deplo-move/freeze";
 import { hasAppCapability, requireAppCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
@@ -126,7 +127,7 @@ export async function syncEnvExample(
   if (found > 0)
     await recordActivity(
       "env",
-      `Found ${found} new variable${found === 1 ? "" : "s"} to fill in .env.example`,
+      activityText("env.exampleFound", { count: found }),
       "Deplo",
       appId,
     );
@@ -220,7 +221,7 @@ export async function dismissEnvExampleKey(id: string): Promise<void> {
   if (done.length === 0) throw userError("notFound");
   await recordActivity(
     "env",
-    `Removed ${row.key} from the variables .env.example asks for`,
+    activityText("env.exampleRemoved", { key: row.key }),
     user.name,
     row.appId,
   );

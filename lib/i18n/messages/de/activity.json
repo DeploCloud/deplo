@@ -44,5 +44,51 @@
     "traefikLabels": "Traefik-Labels aktualisiert",
     "volumesKept": "{app} behält {what} jetzt als {count, plural, one {Volume} other {Volumes}}, damit die Daten ein neues Deployment überstehen und mit umziehen",
     "volumes": "Volumes aktualisiert"
+  },
+  "env": {
+    "updated": "Umgebungsvariable {key} aktualisiert",
+    "renamed": "Umgebungsvariable {from} in {to} umbenannt",
+    "edited": "Umgebungsvariablen bearbeitet ({count, plural, one {# Variable} other {# Variablen}})",
+    "deleted": "Umgebungsvariable {key} gelöscht",
+    "noteUpdated": "Notiz zu {key} aktualisiert",
+    "noteRemoved": "Notiz zu {key} entfernt",
+    "madeSecret": "Umgebungsvariable {key} zum Secret gemacht",
+    "exampleFound": "{count, plural, one {# neue Variable} other {# neue Variablen}} zum Ausfüllen in .env.example gefunden",
+    "exampleRemoved": "{key} aus den Variablen entfernt, die .env.example verlangt",
+    "sharedLinked": "Geteilte Variable {key} verknüpft",
+    "sharedUnlinked": "Verknüpfung der geteilten Variable {key} gelöst",
+    "sharedCreated": "Geteilte Variable {key} erstellt",
+    "sharedUpdated": "Geteilte Variable {key} aktualisiert",
+    "sharedNoteUpdated": "Notiz zur geteilten Variable {key} aktualisiert",
+    "sharedNoteRemoved": "Notiz zur geteilten Variable {key} entfernt",
+    "sharedMadeSecret": "Geteilte Variable {key} zum Secret gemacht",
+    "sharedEdited": "Geteilte Variable {key} bearbeitet",
+    "sharedDeleted": "Geteilte Variable {key} gelöscht"
+  },
+  "folders": {
+    "created": "Ordner {name} erstellt",
+    "renamed": "Ordner in {name} umbenannt",
+    "colourChanged": "Farbe des Ordners {name} geändert",
+    "colourCleared": "Farbe des Ordners {name} entfernt",
+    "movedInto": "Ordner {name} nach {parent} verschoben",
+    "movedTop": "Ordner {name} auf die oberste Ebene verschoben",
+    "deleted": "Ordner {name} gelöscht",
+    "appMoved": "{app} nach {folder} verschoben",
+    "appMovedOut": "{app} aus ihrem Ordner genommen",
+    "manyMoved": "{count, plural, one {# App} other {# Apps}} nach {folder} verschoben",
+    "manyMovedOut": "{count, plural, one {# App} other {# Apps}} aus ihrem Ordner genommen",
+    "lostNeighbours": "{app} wurde verschoben und erreicht {names} nicht mehr, worauf sie zeigt. Verschiebe {count, plural, one {sie} other {sie}} an denselben Ort, sonst schlägt die App beim nächsten Deployment mit \"cannot resolve host\" fehl."
+  },
+  "projects": {
+    "created": "Project {name} erstellt",
+    "renamed": "Project in {name} umbenannt",
+    "colourChanged": "Farbe des Projects {name} geändert",
+    "colourCleared": "Farbe des Projects {name} entfernt",
+    "deleted": "Project {name} gelöscht",
+    "afterDelete": "Nach dem Löschen: {clash}",
+    "movedInto": "{app} in das Project {project} ({environment}) verschoben",
+    "movedIntoNoEnv": "{app} in das Project {project} verschoben",
+    "movedOut": "{app} aus ihrem Project genommen",
+    "movedEnv": "{app} nach {environment} im Project {project} verschoben"
   }
 }

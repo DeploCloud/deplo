@@ -11,6 +11,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { reachesWholeTeam } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { markPendingChanges } from "../pending-changes";
 import { requireAppCapability } from "../node-access";
 import {
@@ -66,7 +67,9 @@ export async function setSharedVarAppLink(
   await markPendingChanges([appId]);
   await recordActivity(
     "env",
-    `${linked ? "Linked" : "Unlinked"} shared variable ${v[0].key}`,
+    activityText(linked ? "env.sharedLinked" : "env.sharedUnlinked", {
+      key: v[0].key,
+    }),
     user.name,
     appId,
   );

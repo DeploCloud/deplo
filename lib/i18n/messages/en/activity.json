@@ -44,5 +44,51 @@
     "traefikLabels": "Updated Traefik labels",
     "volumesKept": "{app} keeps {what} as {count, plural, one {a Volume} other {Volumes}} now, so its data survives a redeploy and moves with it",
     "volumes": "Updated volumes"
+  },
+  "env": {
+    "updated": "Updated env var {key}",
+    "renamed": "Renamed env var {from} → {to}",
+    "edited": "Edited environment variables ({count, plural, one {# variable} other {# variables}})",
+    "deleted": "Deleted env var {key}",
+    "noteUpdated": "Updated the note on {key}",
+    "noteRemoved": "Removed the note from {key}",
+    "madeSecret": "Made env var {key} secret",
+    "exampleFound": "Found {count, plural, one {# new variable} other {# new variables}} to fill in .env.example",
+    "exampleRemoved": "Removed {key} from the variables .env.example asks for",
+    "sharedLinked": "Linked shared variable {key}",
+    "sharedUnlinked": "Unlinked shared variable {key}",
+    "sharedCreated": "Created shared variable {key}",
+    "sharedUpdated": "Updated shared variable {key}",
+    "sharedNoteUpdated": "Updated the note on shared variable {key}",
+    "sharedNoteRemoved": "Removed the note from shared variable {key}",
+    "sharedMadeSecret": "Made shared variable {key} secret",
+    "sharedEdited": "Edited shared variable {key}",
+    "sharedDeleted": "Deleted shared variable {key}"
+  },
+  "folders": {
+    "created": "Created folder {name}",
+    "renamed": "Renamed folder to {name}",
+    "colourChanged": "Changed colour of folder {name}",
+    "colourCleared": "Cleared colour of folder {name}",
+    "movedInto": "Moved folder {name} into {parent}",
+    "movedTop": "Moved folder {name} to the top level",
+    "deleted": "Deleted folder {name}",
+    "appMoved": "Moved {app} to {folder}",
+    "appMovedOut": "Moved {app} out of its folder",
+    "manyMoved": "Moved {count, plural, one {# app} other {# apps}} to {folder}",
+    "manyMovedOut": "Moved {count, plural, one {# app} other {# apps}} out of their folder",
+    "lostNeighbours": "{app} was moved and can no longer reach {names}, which it points at. Move {count, plural, one {it} other {them}} to the same place, or the app will fail with \"cannot resolve host\" on its next deploy."
+  },
+  "projects": {
+    "created": "Created project {name}",
+    "renamed": "Renamed project to {name}",
+    "colourChanged": "Changed colour of project {name}",
+    "colourCleared": "Cleared colour of project {name}",
+    "deleted": "Deleted project {name}",
+    "afterDelete": "After the delete: {clash}",
+    "movedInto": "Moved {app} into project {project} ({environment})",
+    "movedIntoNoEnv": "Moved {app} into project {project}",
+    "movedOut": "Moved {app} out of its project",
+    "movedEnv": "Moved {app} to {environment} in project {project}"
   }
 }

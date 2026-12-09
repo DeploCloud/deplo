@@ -14,6 +14,7 @@ import { newId, nowIso } from "../ids";
 import { reapplyNetworkAfterMove } from "../deploy/build/reroute";
 import { nameClashesOnMove } from "./name-clash";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { reapplyDatabaseNetwork } from "./databases/environment-move";
 import {
   currentMemberScope,
@@ -391,7 +392,7 @@ export async function deleteEnvironment(id: string): Promise<void> {
   ))
     await recordActivity(
       "app",
-      `After the delete: ${clash}`,
+      activityText("projects.afterDelete", { clash }),
       "Deplo",
       null,
       teamId,

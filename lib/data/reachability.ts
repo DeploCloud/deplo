@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, ne } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { activityText, type ActivityText } from "../i18n/activity-text";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { appNetwork } from "../deploy/network";
@@ -95,11 +96,10 @@ export async function neighboursLostByMove(
 export function lostNeighbourMessage(
   appName: string,
   lost: LostNeighbour[],
-): string {
-  const names = lost.map((l) => `\`${l.name}\``).join(", ");
-  return (
-    `${appName} was moved and can no longer reach ${names}, which it points at. ` +
-    `Move ${lost.length === 1 ? "it" : "them"} to the same place, or the app will ` +
-    `fail with "cannot resolve host" on its next deploy.`
-  );
+): ActivityText {
+  return activityText("folders.lostNeighbours", {
+    app: appName,
+    names: lost.map((l) => `\`${l.name}\``).join(", "),
+    count: lost.length,
+  });
 }

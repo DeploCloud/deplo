@@ -17,6 +17,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireCapability, requireTeamWide } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { markPendingChangesForSharedVar } from "../pending-changes";
 import { requireAppCapability } from "../node-access";
 import { encryptSecret } from "../../crypto";
@@ -172,7 +173,7 @@ export async function saveSharedVar(input: {
   });
   await recordActivity(
     "env",
-    `${input.id ? "Updated" : "Created"} shared variable ${key}`,
+    activityText(input.id ? "env.sharedUpdated" : "env.sharedCreated", { key }),
     user.name,
     null,
     teamId,
@@ -204,9 +205,9 @@ export async function setSharedVarNote(
   const user = (await getCurrentUser())!;
   await recordActivity(
     "env",
-    note
-      ? `Updated the note on shared variable ${existing.key}`
-      : `Removed the note from shared variable ${existing.key}`,
+    activityText(note ? "env.sharedNoteUpdated" : "env.sharedNoteRemoved", {
+      key: existing.key,
+    }),
     user.name,
     null,
     teamId,
@@ -233,7 +234,7 @@ export async function makeSharedVarSecret(id: string): Promise<void> {
   const user = (await getCurrentUser())!;
   await recordActivity(
     "env",
-    `Made shared variable ${changed[0].key} secret`,
+    activityText("env.sharedMadeSecret", { key: changed[0].key }),
     user.name,
     null,
     teamId,
@@ -261,7 +262,7 @@ export async function setImportedSharedVarValue(
   const user = (await getCurrentUser())!;
   await recordActivity(
     "env",
-    `Edited shared variable ${changed[0].key}`,
+    activityText("env.sharedEdited", { key: changed[0].key }),
     user.name,
     null,
     teamId,
@@ -285,7 +286,7 @@ export async function deleteSharedVar(id: string): Promise<void> {
     .where(and(eq(varsTable.id, id), owned));
   await recordActivity(
     "env",
-    `Deleted shared variable ${rows[0].key}`,
+    activityText("env.sharedDeleted", { key: rows[0].key }),
     user.name,
     null,
     teamId,

@@ -21,6 +21,7 @@ import {
   isInstanceAdmin,
 } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
 import { reapplyDatabaseNetwork } from "../databases/environment-move";
 import { nameClashesOnMove } from "../name-clash";
@@ -82,7 +83,7 @@ export async function createProject(
   });
   await recordActivity(
     "project",
-    `Created project ${project.name}`,
+    activityText("projects.created", { name: project.name }),
     userName,
     null,
     teamId,
@@ -115,7 +116,7 @@ export async function renameProject(id: string, name: string): Promise<void> {
   }
   await recordActivity(
     "project",
-    `Renamed project to ${clean}`,
+    activityText("projects.renamed", { name: clean }),
     userName,
     null,
     teamId,
@@ -145,9 +146,9 @@ export async function setProjectColor(
     .where(eq(projectsTable.id, id));
   await recordActivity(
     "project",
-    next
-      ? `Changed colour of project ${p.name}`
-      : `Cleared colour of project ${p.name}`,
+    activityText(next ? "projects.colourChanged" : "projects.colourCleared", {
+      name: p.name,
+    }),
     userName,
     null,
     teamId,
@@ -205,7 +206,7 @@ export async function deleteProject(
   ))
     await recordActivity(
       "app",
-      `After the delete: ${clash}`,
+      activityText("projects.afterDelete", { clash }),
       "Deplo",
       null,
       teamId,
@@ -214,7 +215,7 @@ export async function deleteProject(
   await reapplyDatabaseNetwork(movedDbs.map((d) => d.id));
   await recordActivity(
     "project",
-    `Deleted project ${name}`,
+    activityText("projects.deleted", { name }),
     userName,
     null,
     teamId,

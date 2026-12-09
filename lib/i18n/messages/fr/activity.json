@@ -44,5 +44,51 @@
     "traefikLabels": "Labels Traefik mis à jour",
     "volumesKept": "{app} garde maintenant {what} comme {count, plural, one {Volume} other {Volumes}}, pour que ses données survivent à un nouveau deploy et la suivent",
     "volumes": "Volumes mis à jour"
+  },
+  "env": {
+    "updated": "Variable d'environnement {key} mise à jour",
+    "renamed": "Variable d'environnement {from} renommée en {to}",
+    "edited": "Variables d'environnement modifiées ({count, plural, one {# variable} other {# variables}})",
+    "deleted": "Variable d'environnement {key} supprimée",
+    "noteUpdated": "Note de {key} mise à jour",
+    "noteRemoved": "Note de {key} retirée",
+    "madeSecret": "Variable d'environnement {key} rendue secrète",
+    "exampleFound": "{count, plural, one {# nouvelle variable trouvée} other {# nouvelles variables trouvées}} à remplir dans .env.example",
+    "exampleRemoved": "{key} retirée des variables demandées par .env.example",
+    "sharedLinked": "Variable partagée {key} liée",
+    "sharedUnlinked": "Variable partagée {key} déliée",
+    "sharedCreated": "Variable partagée {key} créée",
+    "sharedUpdated": "Variable partagée {key} mise à jour",
+    "sharedNoteUpdated": "Note de la variable partagée {key} mise à jour",
+    "sharedNoteRemoved": "Note de la variable partagée {key} retirée",
+    "sharedMadeSecret": "Variable partagée {key} rendue secrète",
+    "sharedEdited": "Variable partagée {key} modifiée",
+    "sharedDeleted": "Variable partagée {key} supprimée"
+  },
+  "folders": {
+    "created": "Dossier {name} créé",
+    "renamed": "Dossier renommé en {name}",
+    "colourChanged": "Couleur du dossier {name} changée",
+    "colourCleared": "Couleur du dossier {name} retirée",
+    "movedInto": "Dossier {name} déplacé dans {parent}",
+    "movedTop": "Dossier {name} déplacé au premier niveau",
+    "deleted": "Dossier {name} supprimé",
+    "appMoved": "{app} déplacée dans {folder}",
+    "appMovedOut": "{app} sortie de son dossier",
+    "manyMoved": "{count, plural, one {# App déplacée} other {# Apps déplacées}} dans {folder}",
+    "manyMovedOut": "{count, plural, one {# App sortie} other {# Apps sorties}} de leur dossier",
+    "lostNeighbours": "{app} a été déplacée et n'atteint plus {names}, vers qui elle pointe. {count, plural, one {Déplace-la} other {Déplace-les}} au même endroit, sinon l'App échouera avec \"cannot resolve host\" à son prochain deploy."
+  },
+  "projects": {
+    "created": "Project {name} créé",
+    "renamed": "Project renommé en {name}",
+    "colourChanged": "Couleur du Project {name} changée",
+    "colourCleared": "Couleur du Project {name} retirée",
+    "deleted": "Project {name} supprimé",
+    "afterDelete": "Après la suppression : {clash}",
+    "movedInto": "{app} déplacée dans le Project {project} ({environment})",
+    "movedIntoNoEnv": "{app} déplacée dans le Project {project}",
+    "movedOut": "{app} sortie de son Project",
+    "movedEnv": "{app} déplacée vers {environment} dans le Project {project}"
   }
 }

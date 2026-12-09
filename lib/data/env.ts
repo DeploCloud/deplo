@@ -13,6 +13,7 @@ import { getCurrentUser } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import { requireMembership } from "../membership";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { markPendingChanges } from "./pending-changes";
 import {
   appCapabilitiesForTeam,
@@ -234,7 +235,12 @@ export async function upsertEnv(input: {
     }
   });
   await markPendingChanges([input.appId]);
-  await recordActivity("env", `Updated env var ${key}`, user.name, input.appId);
+  await recordActivity(
+    "env",
+    activityText("env.updated", { key }),
+    user.name,
+    input.appId,
+  );
   return autoLinkAppEnv(input.appId);
 }
 
@@ -269,7 +275,7 @@ export async function renameEnv(
   await markPendingChanges([existing.appId]);
   await recordActivity(
     "env",
-    `Renamed env var ${existing.key} → ${newKey}`,
+    activityText("env.renamed", { from: existing.key, to: newKey }),
     user.name,
     existing.appId,
   );
@@ -399,7 +405,7 @@ export async function setAppEnv(
   await markPendingChanges([appId]);
   await recordActivity(
     "env",
-    `Edited environment (${wanted.size} variable${wanted.size === 1 ? "" : "s"})`,
+    activityText("env.edited", { count: wanted.size }),
     user.name,
     appId,
   );
@@ -414,7 +420,12 @@ export async function deleteEnv(id: string): Promise<void> {
   await requireAppCapability(e.appId, "manage_env");
   await getDb().delete(envVarsTable).where(eq(envVarsTable.id, id));
   await markPendingChanges([e.appId]);
-  await recordActivity("env", `Deleted env var ${e.key}`, user.name, e.appId);
+  await recordActivity(
+    "env",
+    activityText("env.deleted", { key: e.key }),
+    user.name,
+    e.appId,
+  );
 }
 
 // A note is not deployed: no pending changes, no "updated by". Activity still says who wrote it.
@@ -436,9 +447,9 @@ export async function setEnvNote(
   const user = (await getCurrentUser())!;
   await recordActivity(
     "env",
-    note
-      ? `Updated the note on ${existing.key}`
-      : `Removed the note from ${existing.key}`,
+    activityText(note ? "env.noteUpdated" : "env.noteRemoved", {
+      key: existing.key,
+    }),
     user.name,
     existing.appId,
   );
@@ -459,7 +470,7 @@ export async function makeEnvSecret(id: string): Promise<void> {
   const user = (await getCurrentUser())!;
   await recordActivity(
     "env",
-    `Made env var ${changed[0].key} secret`,
+    activityText("env.madeSecret", { key: changed[0].key }),
     user.name,
     existing.appId,
   );

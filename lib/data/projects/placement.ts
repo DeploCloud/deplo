@@ -12,6 +12,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { currentMemberScope } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
 import { lostNeighbourMessage, neighboursLostByMove } from "../reachability";
 import {
@@ -74,7 +75,7 @@ export async function moveAppToProject(
     })
   )
     throw userError(projectId ? "projects.notFound" : "projects.appOutOfScope");
-  let msg: string;
+  let msg: ActivityText;
   let environmentId: string | null = null;
   if (projectId) {
     const p = (
@@ -94,10 +95,17 @@ export async function moveAppToProject(
     const env = await defaultEnvironmentFor(projectId);
     environmentId = env?.id ?? null;
     msg = env
-      ? `Moved ${s.name} into project ${p.name} (${env.name})`
-      : `Moved ${s.name} into project ${p.name}`;
+      ? activityText("projects.movedInto", {
+          app: s.name,
+          project: p.name,
+          environment: env.name,
+        })
+      : activityText("projects.movedIntoNoEnv", {
+          app: s.name,
+          project: p.name,
+        });
   } else {
-    msg = `Moved ${s.name} out of its project`;
+    msg = activityText("projects.movedOut", { app: s.name });
   }
   await withNetworkLock({ teamId, environmentId }, async () => {
     await assertAppNamesFreeAt(appId, teamId, environmentId);
@@ -181,7 +189,11 @@ export async function moveAppToEnvironment(
   await warnLostNeighbours(appId, s.name, { teamId, environmentId: env.id });
   await recordActivity(
     "project",
-    `Moved ${s.name} to ${env.name} in project ${env.projectName}`,
+    activityText("projects.movedEnv", {
+      app: s.name,
+      environment: env.name,
+      project: env.projectName,
+    }),
     userName,
     appId,
     teamId,
