@@ -120,8 +120,10 @@ export function CreateDestination({
   const [open, setOpen] = React.useState(autoOpen && canCreate);
   const { create } = usePendingCreate();
 
+  // Without the tab the page falls back to Databases and unmounts this dialog.
   React.useEffect(() => {
-    if (autoOpen) router.replace("/storage", { scroll: false });
+    if (autoOpen)
+      router.replace("/storage?tab=destinations", { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
