@@ -21,9 +21,11 @@ import { leaseFor } from "./migration-runner/runner-state";
 import {
   seedIdentity,
   TEAM_A,
+  TEAM_B,
   TRUNCATE_IDENTITY,
   USER_1,
 } from "./identity-test-helpers";
+import { seedServer } from "./app-graph-test-helpers";
 
 let harness: Awaited<ReturnType<typeof makeTestDb>>;
 
@@ -246,4 +248,41 @@ test("only the first team of a walk starts, never both at once", async () => {
 
   assert.equal(await statusOf(second), "running");
   assert.equal(await statusOf(third), "queued");
+});
+
+test("a team whose machines can never be handed over stops instead of waiting forever", async () => {
+  await harness.db.execute(
+    `insert into migration_runs
+       (id, team_id, source_url, actor, status, created, skipped, failed, manual,
+        started_at, finished_at, total_steps, done_steps, phase, keep_sources,
+        session_id, actor_user_id)
+     values ('dimp_b', '${TEAM_B}', 'https://dokploy.example', 'tester', 'done', 1, 0, 0, 0,
+             now(), now(), 1, 1, 'done', true, 'dimp_b', '${USER_1}');`,
+  );
+  const next = await seedQueued("dimp_a", "dimp_b");
+  await seedServer(harness.db, "srv_handover");
+  await harness.db.execute(
+    "update servers set import_only = true where id = 'srv_handover'",
+  );
+  await harness.db.execute(
+    `insert into server_teams (server_id, team_id) values ('srv_handover', '${TEAM_B}')`,
+  );
+  await harness.db.execute(
+    `update users set is_instance_admin = false where id = '${USER_1}'`,
+  );
+  try {
+    for (let i = 1; i < 5; i++) await runMigrationTick();
+    assert.equal(await statusOf(next), "queued", "a few refusals are retried");
+    await runMigrationTick();
+    assert.equal(await statusOf(next), "stopped");
+    const r = await harness.db.execute(
+      `select error from migration_runs where id = '${next}'`,
+    );
+    assert.match(
+      String((r.rows[0] as { error: string }).error),
+      /could not be handed/,
+    );
+  } finally {
+    await harness.db.execute("delete from servers where id = 'srv_handover'");
+  }
 });

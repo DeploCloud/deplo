@@ -38,8 +38,14 @@ import {
 } from "./runner-state";
 import { stopWanted, stopped } from "./stop";
 import { instanceFrozen } from "../deplo-move/freeze";
+import { UserError } from "../../i18n/user-error";
+import { errorMessage } from "../../utils";
 
 let timer: ReturnType<typeof setInterval> | null = null;
+
+// Per process: a restart starts the count again, which only delays the same verdict.
+const HAND_OVER_TRIES = 5;
+const handOverFailures = new Map<string, number>();
 
 class TokenGone extends Error {
   constructor() {
@@ -134,8 +140,20 @@ async function promoteQueuedRuns(): Promise<void> {
       await asActor(next, () =>
         handOverMigrationSources(before?.teamId ?? null),
       );
+      handOverFailures.delete(next.id);
     } catch (e) {
       console.error("[migration] handing the sources to the next team:", e);
+      // Waiting on the other team's run is the one failure that ends by itself.
+      if (e instanceof UserError && e.key === "migrations.source.teamBusy")
+        continue;
+      const tries = (handOverFailures.get(next.id) ?? 0) + 1;
+      handOverFailures.set(next.id, tries);
+      if (tries < HAND_OVER_TRIES) continue;
+      handOverFailures.delete(next.id);
+      await cancelQueuedRuns(
+        sessionId,
+        `The machines of the team before could not be handed to this one, so the rest of the migration did not start: ${errorMessage(e, "it was refused")}`,
+      );
       continue;
     }
     await getDb()

@@ -11,7 +11,7 @@ import {
 import { importMigrationProject } from "../migration-import/project-import";
 import { appendRunItem } from "../migration-import/run-report";
 import type { ServicePlacement } from "../migration-import/target-servers";
-import { checkServerHealth } from "../server-health";
+import { probeServerHealth } from "../server-health";
 import { listServersForTeam } from "../servers/roster";
 import { beat, setProgress } from "./heartbeat";
 import type { RunCredential, RunRow } from "./runner-state";
@@ -32,7 +32,11 @@ async function assertMachinesAnswer(row: RunRow): Promise<void> {
     (await listServersForTeam(row.teamId)).map((s) => [s.id, s.name]),
   );
   for (const id of ids) {
-    const server = await checkServerHealth(id, { force: true });
+    if (!known.has(id))
+      throw new Error(
+        "A machine this run was given is no longer this team's. Nothing was created.",
+      );
+    const server = await probeServerHealth(id, { force: true });
     if (server.status !== "online")
       throw new Error(
         `${known.get(id) ?? "A machine"} is not answering: ${

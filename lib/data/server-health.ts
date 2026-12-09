@@ -248,6 +248,14 @@ export async function checkServerHealth(
   opts: { force?: boolean } = {},
 ): Promise<Server> {
   await requireInstanceAdmin();
+  return probeServerHealth(id, opts);
+}
+
+// Ungated: for a caller that already holds the server, like a migration run checking its own.
+export async function probeServerHealth(
+  id: string,
+  opts: { force?: boolean } = {},
+): Promise<Server> {
   const server = await getServerById(id);
   if (!server) throw userError("apps.server.notFound");
   if (!isProbeable(server)) return server;
