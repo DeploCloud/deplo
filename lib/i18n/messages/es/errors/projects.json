@@ -1,0 +1,21 @@
+{
+  "notFound": "Project no encontrado",
+  "name": {
+    "required": "El nombre del Project es obligatorio.",
+    "tooLong": "El nombre del Project debe tener {max} caracteres como máximo."
+  },
+  "reorderDenied": "No tienes permiso para reordenar los Projects",
+  "partialAccess": "Tu acceso solo llega a una parte de este Project, así que no puede hacer este cambio.",
+  "appOutOfScope": "Tu rol solo llega a una parte de este equipo, así que no puedes sacar una App de ella.",
+  "environment": {
+    "notFound": "Environment no encontrado",
+    "name": {
+      "required": "El nombre del Environment es obligatorio.",
+      "tooLong": "El nombre del Environment debe tener {max} caracteres como máximo."
+    },
+    "limit": "Un Project puede tener como máximo {max} Environments.",
+    "nameTaken": "Este Project ya tiene un Environment llamado “{name}”",
+    "deleteDefault": "No puedes eliminar el Environment predeterminado - elige primero otro predeterminado.",
+    "keepOne": "Un Project debe conservar al menos un Environment."
+  }
+}

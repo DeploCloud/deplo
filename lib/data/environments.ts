@@ -25,6 +25,7 @@ import { projectInScope } from "./node-scope";
 import { assertContainerNotMigrating } from "./migration-guard";
 import { requireReachableProject } from "./projects/rows";
 import type { Environment, EnvironmentKind } from "../types/team";
+import { userError } from "../i18n/user-error";
 
 const MAX_NAME = 40;
 
@@ -86,11 +87,9 @@ function assembleEnvironment(
 
 function cleanName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Environment name is required.");
+  if (!trimmed) throw userError("projects.environment.name.required");
   if (trimmed.length > MAX_NAME)
-    throw new Error(
-      `Environment name must be ${MAX_NAME} characters or fewer.`,
-    );
+    throw userError("projects.environment.name.tooLong", { max: MAX_NAME });
   return trimmed;
 }
 
@@ -229,9 +228,9 @@ export async function createEnvironment(
     .from(environmentsTable)
     .where(eq(environmentsTable.projectId, projectId));
   if (existing.length >= MAX_ENVIRONMENTS_PER_PROJECT)
-    throw new Error(
-      `A project can have at most ${MAX_ENVIRONMENTS_PER_PROJECT} environments.`,
-    );
+    throw userError("projects.environment.limit", {
+      max: MAX_ENVIRONMENTS_PER_PROJECT,
+    });
   const position = existing.reduce((m, r) => Math.max(m, r.position + 1), 0);
   const now = nowIso();
   const env: typeof environmentsTable.$inferInsert = {
@@ -266,8 +265,7 @@ async function assertEnvironmentNameFree(
       ),
     )
     .limit(1);
-  if (taken)
-    throw new Error(`This project already has an environment called “${name}”`);
+  if (taken) throw userError("projects.environment.nameTaken", { name });
 }
 
 export async function renameEnvironment(
@@ -284,7 +282,7 @@ export async function renameEnvironment(
       .where(eq(environmentsTable.id, id))
       .limit(1)
   )[0];
-  if (!env) throw new Error("Environment not found");
+  if (!env) throw userError("projects.environment.notFound");
   await requireOwnedProject(env.projectId, env.id);
   await assertEnvironmentNameFree(env.projectId, clean, env.id);
   await getDb()
@@ -306,7 +304,7 @@ export async function setEnvironmentBranch(
       .where(eq(environmentsTable.id, id))
       .limit(1)
   )[0];
-  if (!env) throw new Error("Environment not found");
+  if (!env) throw userError("projects.environment.notFound");
   await requireOwnedProject(env.projectId, env.id);
   await getDb()
     .update(environmentsTable)
@@ -324,7 +322,7 @@ export async function setDefaultEnvironment(id: string): Promise<void> {
       .where(eq(environmentsTable.id, id))
       .limit(1)
   )[0];
-  if (!env) throw new Error("Environment not found");
+  if (!env) throw userError("projects.environment.notFound");
   await requireOwnedProject(env.projectId);
   if (env.isDefault) return;
   await getDb().transaction(async (tx) => {
@@ -354,12 +352,9 @@ export async function deleteEnvironment(id: string): Promise<void> {
       .where(eq(environmentsTable.id, id))
       .limit(1)
   )[0];
-  if (!env) throw new Error("Environment not found");
+  if (!env) throw userError("projects.environment.notFound");
   await requireOwnedProject(env.projectId);
-  if (env.isDefault)
-    throw new Error(
-      "Can't delete the default environment - pick another default first.",
-    );
+  if (env.isDefault) throw userError("projects.environment.deleteDefault");
   const siblings = await getDb()
     .select({
       id: environmentsTable.id,
@@ -368,8 +363,7 @@ export async function deleteEnvironment(id: string): Promise<void> {
     .from(environmentsTable)
     .where(eq(environmentsTable.projectId, env.projectId))
     .orderBy(asc(environmentsTable.position));
-  if (siblings.length <= 1)
-    throw new Error("A project must keep at least one environment.");
+  if (siblings.length <= 1) throw userError("projects.environment.keepOne");
   const others = siblings.filter((e) => e.id !== id);
   const fallback = others.find((e) => e.isDefault) ?? others[0];
   const moved = await getDb()

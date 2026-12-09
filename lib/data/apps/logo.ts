@@ -14,6 +14,7 @@ import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { appInTeam, loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { userError } from "../../i18n/user-error";
 
 export async function updateAppLogo(
   id: string,
@@ -23,7 +24,7 @@ export async function updateAppLogo(
   const user = (await getCurrentUser())!;
   const given = logo?.trim() ? logo.trim() : null;
   if (given && !isValidLogoValue(given)) {
-    throw new Error("Unsupported logo image");
+    throw userError("apps.logo.unsupported");
   }
   const next = given ? await shrinkLogo(given) : null;
 
@@ -43,25 +44,16 @@ export async function updateAppLogo(
 
   if (updated.length === 0) {
     const exists = await appInTeam(id, membership.teamId);
-    if (!exists) throw new Error("App not found");
+    if (!exists) throw userError("apps.notFound");
     return;
   }
   await recordActivity("app", `Updated app logo`, user.name, id);
 }
 
-function noIconFoundMessage(
-  app: Parameters<typeof detectAppFavicon>[0],
-): string {
-  if (faviconSourceKind(app) === "app-files") {
-    return "No icon found. Deplo looked in this app's files and asked the running app for its favicon - check that the app is running and serves one.";
-  }
-  return "No file named favicon (SVG, PNG or ICO) found in this app's files";
-}
-
 async function detectLogo(id: string, teamId: string): Promise<string> {
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== teamId) {
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   }
   const domains = await loadDomainsForApp(id);
   const routes = domains.map((d) => ({
@@ -77,16 +69,19 @@ async function detectLogo(id: string, teamId: string): Promise<string> {
   const detected = await detectAppFavicon(project, routes, primaryHost).catch(
     (e) => {
       if (e instanceof AgentUnreachableError) {
-        throw new Error(
-          "The server that runs this app didn't answer, so Deplo couldn't read its files. It may be offline.",
-          { cause: e },
-        );
+        throw Object.assign(userError("apps.logo.serverSilent"), {
+          cause: e,
+        });
       }
       throw e;
     },
   );
   if (!detected || !isValidLogoValue(detected)) {
-    throw new Error(noIconFoundMessage(project));
+    throw userError(
+      faviconSourceKind(project) === "app-files"
+        ? "apps.logo.noIconRunning"
+        : "apps.logo.noFavicon",
+    );
   }
   return shrinkLogo(detected);
 }

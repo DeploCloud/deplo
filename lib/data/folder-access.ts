@@ -11,12 +11,13 @@ import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { users as usersTable } from "../db/schema/control-plane/identity";
 import { folders as foldersTable } from "../db/schema/control-plane/projects";
 import { assertUser, getCurrentUser } from "../auth/current-user";
-import { getActiveTeamId, isInstanceAdmin, membershipFor } from "../membership";
 import {
-  CAPABILITY_META,
-  NODE_GRANTABLE_CAPABILITIES,
-  boundedBy,
-} from "../membership-shared";
+  getActiveTeamId,
+  isInstanceAdmin,
+  membershipFor,
+  permissionName,
+} from "../membership";
+import { NODE_GRANTABLE_CAPABILITIES, boundedBy } from "../membership-shared";
 import { holdsManageTeam, nodeCapabilities, withView } from "./node-access";
 import { memberScopeFor } from "./node-scope";
 import { avatarUrlFor } from "../avatar";
@@ -26,6 +27,7 @@ import {
   inAppScope,
   inFolderScope,
 } from "../auth/request-context";
+import { userError } from "../i18n/user-error";
 
 export interface FolderGrant {
   folderId: string;
@@ -89,9 +91,9 @@ export async function requireFolderCapability(
   cap: Capability,
 ): Promise<{ teamId: string; userName: string }> {
   const caps = await folderCapabilities(folderId);
-  if (caps.length === 0) throw new Error("Folder not found");
+  if (caps.length === 0) throw userError("folders.notFound");
   if (!caps.includes(cap)) {
-    throw new Error("You don't have permission to manage this folder");
+    throw userError("folders.access.manageDenied");
   }
   const f = await folderRow(folderId);
   const userName = (await getCurrentUser())?.name ?? "Someone";
@@ -109,13 +111,13 @@ export async function requireFolderCapabilityForApp(
   const placement = await appPlacement(appId);
   if (!placement) return;
   if (!inAppScope({ id: appId, ...placement }))
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   const caps = await nodeCapabilities({ kind: "app", id: appId });
-  if (caps.length === 0) throw new Error("App not found");
+  if (caps.length === 0) throw userError("apps.notFound");
   if (!caps.includes(cap)) {
-    throw new Error(
-      `You don't have permission to ${CAPABILITY_META[cap].label.toLowerCase()} in this folder`,
-    );
+    throw userError("folders.access.permissionInFolder", {
+      permission: permissionName(cap),
+    });
   }
 }
 
@@ -206,10 +208,10 @@ async function requireFolderOwnerOrAdmin(
 }> {
   const user = await assertUser();
   const f = await folderRow(folderId);
-  if (!f) throw new Error("Folder not found");
+  if (!f) throw userError("folders.notFound");
   // A token stands in for its owner only inside its own scope, and shares only with organize_folders.
   if (currentIdentity()?.token) {
-    if (!inFolderScope(folderId)) throw new Error("Folder not found");
+    if (!inFolderScope(folderId)) throw userError("folders.notFound");
     if (write) await requireFolderCapability(folderId, "organize_folders");
   }
   const admin = await isInstanceAdmin();
@@ -217,8 +219,8 @@ async function requireFolderOwnerOrAdmin(
     f.ownerUserId === user.id &&
     (admin || (await teamCapsFor(user.id, f.teamId)).length > 0);
   if (!isOwner && !(await isFolderSuperUser(user.id, f.teamId, admin))) {
-    if (!(await canSeeFolder(folderId))) throw new Error("Folder not found");
-    throw new Error("Only the folder owner can share this folder");
+    if (!(await canSeeFolder(folderId))) throw userError("folders.notFound");
+    throw userError("folders.access.ownerOnly");
   }
   return {
     teamId: f.teamId,
@@ -323,12 +325,10 @@ export async function setFolderGrant(
     folderId,
     true,
   );
-  if (userId === ownerUserId)
-    throw new Error("The folder owner already has full access");
+  if (userId === ownerUserId) throw userError("folders.access.ownerHasAll");
 
   const targetTeamCaps = await teamCapsFor(userId, teamId);
-  if (targetTeamCaps.length === 0)
-    throw new Error("That user is not a member of this team");
+  if (targetTeamCaps.length === 0) throw userError("folders.access.notMember");
 
   const granterCaps = await folderCapabilities(folderId);
   const bounded = withView(

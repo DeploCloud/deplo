@@ -8,10 +8,10 @@ import { buildComposeStack } from "./compose-stack/render";
 import { lintCompose } from "./compose-lint/lint";
 import {
   REPLICAS_DATA_MESSAGE,
-  cleanReplicas,
   composeReplicasConflicts,
   replicasRefusal,
   scaleConflicts,
+  validReplicas,
 } from "./replicas";
 
 const vol = (type: "named" | "app" | "host") => ({
@@ -51,8 +51,8 @@ describe("the replicas guard", () => {
 
   test("the count is a whole number from 1 to 10", () => {
     for (const n of [0, 11, 1.5, -1, NaN])
-      assert.throws(() => cleanReplicas(n), /1 to 10/);
-    assert.equal(cleanReplicas(10), 10);
+      assert.equal(validReplicas(n), false);
+    assert.equal(validReplicas(10), true);
   });
 });
 

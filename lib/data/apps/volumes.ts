@@ -26,6 +26,7 @@ import { recordActivity } from "../activity";
 import { hostNameClaims, volumeNameClash } from "../host-name-claims";
 import { usesComposeStack } from "../../utils";
 import type { VolumeMount } from "../../types/container";
+import { userError } from "../../i18n/user-error";
 
 export { deriveVolumeName };
 
@@ -46,9 +47,7 @@ export function validateVolumes(
     if (composeServices) {
       const wanted = (v.service ?? "").trim();
       if (wanted && !composeServices.includes(wanted)) {
-        throw new Error(
-          `Compose service "${wanted}" is not in this app's compose file.`,
-        );
+        throw userError("apps.compose.serviceMissing", { service: wanted });
       }
       service = wanted || null;
     }
@@ -56,16 +55,18 @@ export function validateVolumes(
 
     // "$" too: a path holding one interpolates from the env-file at up, so it never means what it says.
     if (!/^\/[^\s:$]*$/.test(mountPath) || mountPath.length < 2) {
-      throw new Error(
-        `Mount path must be an absolute path with no spaces, ":" or "$": "${v.mountPath}"`,
-      );
+      throw userError("apps.volumes.mountPathInvalid", {
+        path: String(v.mountPath),
+      });
     }
     if (mountPath.split("/").includes("..")) {
-      throw new Error(`Mount path must not contain "..": "${v.mountPath}"`);
+      throw userError("apps.volumes.mountPathDotDot", {
+        path: String(v.mountPath),
+      });
     }
 
     if (reservedMountPath(mountPath, opts?.imported ? "app" : kindOf(v))) {
-      throw new Error(`Mount path "${mountPath}" is reserved by the system.`);
+      throw userError("apps.volumes.mountPathReserved", { path: mountPath });
     }
     if (
       mountFilePaths.some((raw) => {
@@ -77,13 +78,11 @@ export function validateVolumes(
         );
       })
     ) {
-      throw new Error(
-        `Mount path "${mountPath}" conflicts with a template config file.`,
-      );
+      throw userError("apps.volumes.mountPathConfigFile", { path: mountPath });
     }
     const pathKey = `${service ?? ""}\u0000${mountPath}`;
     if (seenPath.has(pathKey)) {
-      throw new Error(`Duplicate mount path: "${mountPath}"`);
+      throw userError("apps.volumes.mountPathDuplicate", { path: mountPath });
     }
     seenPath.add(pathKey);
 
@@ -97,19 +96,19 @@ export function validateVolumes(
         .replace(/^\.\/+/, "")
         .replace(/\/+$/, "");
       if (projectPath === "" || projectPath.startsWith("/")) {
-        throw new Error(
-          `The path in this app's Files must be relative, for example "config.toml": "${v.projectPath}"`,
-        );
+        throw userError("apps.volumes.filesPathRelative", {
+          path: String(v.projectPath),
+        });
       }
       if (/[\s:$]/.test(projectPath)) {
-        throw new Error(
-          `The path in this app's Files cannot contain spaces, ":" or "$": "${v.projectPath}"`,
-        );
+        throw userError("apps.volumes.filesPathChars", {
+          path: String(v.projectPath),
+        });
       }
       if (projectPath.split("/").includes("..")) {
-        throw new Error(
-          `The path in this app's Files cannot contain "..": "${v.projectPath}"`,
-        );
+        throw userError("apps.volumes.filesPathDotDot", {
+          path: String(v.projectPath),
+        });
       }
       out.push({
         id: v.id || newId("vol"),
@@ -126,21 +125,25 @@ export function validateVolumes(
     if (v.type === "host") {
       const hostPath = (v.hostPath ?? "").trim().replace(/\/+$/, "");
       if (!/^\/[^\s:$]*$/.test(hostPath) || hostPath.length < 2) {
-        throw new Error(
-          `The path on the server must be absolute, with no spaces, ":" or "$": "${v.hostPath}"`,
-        );
+        throw userError("apps.volumes.hostPathInvalid", {
+          path: String(v.hostPath),
+        });
       }
       if (hostPath.split("/").includes("..")) {
-        throw new Error(
-          `The path on the server cannot contain "..": "${v.hostPath}"`,
-        );
+        throw userError("apps.volumes.hostPathDotDot", {
+          path: String(v.hostPath),
+        });
       }
 
       const propagation = v.propagation;
       if (propagation && !MOUNT_PROPAGATIONS.includes(propagation)) {
-        throw new Error(
-          `Unknown mount propagation "${propagation}" - use ${MOUNT_PROPAGATIONS.join(" or ")}.`,
-        );
+        throw userError("apps.volumes.propagationUnknown", {
+          value: propagation,
+          options: (locale) =>
+            new Intl.ListFormat(locale, { type: "disjunction" }).format(
+              MOUNT_PROPAGATIONS,
+            ),
+        });
       }
       out.push({
         id: v.id || newId("vol"),
@@ -156,12 +159,13 @@ export function validateVolumes(
     }
 
     if (!VOLUME_NAME_RE.test(name) || name.length > VOLUME_NAME_MAX) {
-      throw new Error(
-        `Volume name "${name}" must be lowercase letters, digits, "-"/"_" (max ${VOLUME_NAME_MAX}).`,
-      );
+      throw userError("apps.volumes.nameInvalid", {
+        name,
+        max: VOLUME_NAME_MAX,
+      });
     }
     if (seenName.has(name)) {
-      throw new Error(`Duplicate volume name: "${name}"`);
+      throw userError("apps.volumes.nameDuplicate", { name });
     }
     seenName.add(name);
 
@@ -189,10 +193,7 @@ async function assertVolumeNamesFree(
   if (added.length === 0) return;
   const claims = await hostNameClaims(tx);
   const taken = added.find((n) => volumeNameClash(app, n, claims));
-  if (taken)
-    throw new Error(
-      `The volume name "${taken}" clashes with another app's storage. Pick a different name.`,
-    );
+  if (taken) throw userError("apps.volumes.nameClash", { name: taken });
 }
 
 // A Volume Deplo made for an unnamed place stays marked as such while its place is the same.
@@ -228,7 +229,7 @@ export async function setAppVolumes(
   const user = (await getCurrentUser())!;
   await getDb().transaction(async (tx) => {
     const p = await loadAppGraph(id, tx);
-    if (!p || p.teamId !== membership.teamId) throw new Error("App not found");
+    if (!p || p.teamId !== membership.teamId) throw userError("apps.notFound");
     const composeServices = usesComposeStack(p)
       ? composeServiceNames(p.compose)
       : null;

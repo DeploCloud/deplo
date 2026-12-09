@@ -16,7 +16,7 @@ import {
   stopPreviewsForServerChange,
 } from "../deploy/preview-lifecycle/close";
 import { deployPreviewRow } from "../deploy/preview-lifecycle/deploy";
-import { refusalMessage } from "../deploy/preview-lifecycle/fork-guard";
+import type { PreviewRefusal } from "../deploy/preview-lifecycle/fork-guard";
 import { openOrSyncPreview } from "../deploy/preview-lifecycle/open-sync";
 import {
   forkPolicyOf,
@@ -39,7 +39,7 @@ import { requireFolderCapabilityForApp } from "./folder-access";
 import { assertPreviewBaseNotAnotherTeams } from "./domains/hostname-claim";
 import { canHostWorkloads, listServersForTeam } from "./servers/roster";
 import { requireAppCapability } from "./node-access";
-import { secretImmutable } from "../types/env";
+import { userError, type UserError } from "../i18n/user-error";
 
 /** `offline`: its server stopped or was emptied; the next push or a redeploy places it again. */
 export type PreviewState =
@@ -126,10 +126,26 @@ function toDTO(r: typeof appPreviewsTable.$inferSelect): AppPreviewDTO {
   };
 }
 
+const REFUSAL_KEY = {
+  "previews-off": "previewsOff",
+  "not-github": "notGithub",
+  "fork-denied": "forkDenied",
+  "fork-host-reach": "forkHostReach",
+  "fork-inline-env": "forkInlineEnv",
+  "awaiting-approval": "awaitingApproval",
+  evicted: "evicted",
+} as const satisfies Record<PreviewRefusal["kind"], string>;
+
+export function refusalError(r: PreviewRefusal): UserError {
+  return userError(`deployments.preview.refusal.${REFUSAL_KEY[r.kind]}`, {
+    max: r.kind === "evicted" ? r.max : 0,
+  });
+}
+
 async function ownedApp(appId: string) {
   const teamId = await requireActiveTeamId();
   const app = await loadAppGraph(appId);
-  if (!app || app.teamId !== teamId) throw new Error("App not found");
+  if (!app || app.teamId !== teamId) throw userError("apps.notFound");
   return app;
 }
 
@@ -232,11 +248,15 @@ export async function deployPullRequest(
   const user = await getCurrentUser();
   const full = app.repo ? githubFullName(app.repo) : null;
   if (!full || !app.repo?.installationId) {
-    throw new Error("Connect this app to a GitHub repository first");
+    throw userError("deployments.preview.noRepo");
   }
   const open = await listOpenPullRequests(app.repo.installationId, full);
   const pr = open.find((p) => p.number === prNumber);
-  if (!pr) throw new Error(`Pull request #${prNumber} is not open on ${full}`);
+  if (!pr)
+    throw userError("deployments.preview.prNotOpen", {
+      number: prNumber,
+      repo: full,
+    });
 
   const res = await openOrSyncPreview(
     appId,
@@ -254,7 +274,7 @@ export async function deployPullRequest(
     },
     { actor: user?.name ?? "Deplo", approve: true, manual: true },
   );
-  if (res.refusal) throw new Error(refusalMessage(res.refusal));
+  if (res.refusal) throw refusalError(res.refusal);
   const dto = await previewById(res.previewId!);
   await recordActivity(
     "deployment",
@@ -271,13 +291,10 @@ export async function redeployPreview(
   await requireCapability("manage_previews");
   const p = await ownedPreview(previewId);
   await requireFolderCapabilityForApp(p.appId, "manage_previews");
-  if (p.state === "closed")
-    throw new Error(
-      "This pull request is closed, so its preview is not rebuilt",
-    );
+  if (p.state === "closed") throw userError("deployments.preview.closed");
   // Per COMMIT for a fork: an approval three pushes ago is not an approval of this head.
   if (p.isFork ? p.approvedSha !== p.headSha : !p.approvedAt) {
-    throw new Error("Approve this fork pull request before building it");
+    throw userError("deployments.preview.approveFork");
   }
   const user = await getCurrentUser();
   await deployPreviewRow(previewId, { actor: user?.name ?? "Deplo" });
@@ -307,7 +324,7 @@ export async function approvePreview(
       ),
     )
     .returning({ id: appPreviewsTable.id });
-  if (updated.length === 0) throw new Error("Preview not found");
+  if (updated.length === 0) throw userError("deployments.preview.notFound");
   await recordActivity(
     "deployment",
     `Approved the fork pull request #${p.prNumber} preview (${p.headRepo || "fork"} at ${p.headSha.slice(0, 7)})`,
@@ -354,7 +371,7 @@ export async function writeAppPreviewSettings(
   const { membership } = await requireCapability("manage_previews");
   const app = await loadAppGraph(appId);
   if (!app || app.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   await requireFolderCapabilityForApp(appId, "manage_previews");
   const user = await getCurrentUser();
 
@@ -363,9 +380,9 @@ export async function writeAppPreviewSettings(
   if (input.baseDomain !== undefined) {
     const clean = (input.baseDomain ?? "").trim().replace(/^\.+|\.+$/g, "");
     if (clean && !isValidPreviewBaseDomain(clean)) {
-      throw new Error(
-        `"${clean}" is not a hostname. Use something like preview.example.com, and point a wildcard DNS record at this server.`,
-      );
+      throw userError("deployments.preview.baseDomainInvalid", {
+        domain: clean,
+      });
     }
     // A preview host never enters domains, so the cross-team guard there cannot see it. This is its twin.
     if (clean) await assertPreviewBaseNotAnotherTeams(clean, membership.teamId);
@@ -376,13 +393,13 @@ export async function writeAppPreviewSettings(
       input.maxActive != null &&
       (input.maxActive < 1 || input.maxActive > 50)
     ) {
-      throw new Error("Keep the preview limit between 1 and 50");
+      throw userError("deployments.preview.limitRange");
     }
     patch.previewMaxActive = input.maxActive ?? null;
   }
   if (input.ttlDays !== undefined) {
     if (input.ttlDays != null && (input.ttlDays < 1 || input.ttlDays > 365)) {
-      throw new Error("Keep the idle limit between 1 and 365 days");
+      throw userError("deployments.preview.idleRange");
     }
     patch.previewTtlDays = input.ttlDays ?? null;
   }
@@ -396,11 +413,9 @@ export async function writeAppPreviewSettings(
     if (wanted) {
       const usable = await listServersForTeam(membership.teamId);
       const picked = usable.find((s) => s.id === wanted);
-      if (!picked) throw new Error("That server is not available to this team");
+      if (!picked) throw userError("deployments.preview.serverNotInTeam");
       if (!canHostWorkloads(picked))
-        throw new Error(
-          "Nothing is deployed on that server - pick one that runs apps",
-        );
+        throw userError("deployments.preview.serverNoApps");
     }
     patch.previewServerId = wanted && wanted !== app.serverId ? wanted : null;
     const own = (await previewSettings(appId))?.serverId ?? null;
@@ -423,14 +438,14 @@ export async function writeAppPreviewSettings(
       input.port !== 0 &&
       (input.port < 1 || input.port > 65535)
     ) {
-      throw new Error("Enter a port between 1 and 65535");
+      throw userError("deployments.preview.portRange");
     }
     patch.previewPort = input.port ? input.port : null;
   }
   if (input.requiredLabels !== undefined) {
     const labels = parseRequiredLabels(input.requiredLabels);
     if (labels.length > 20) {
-      throw new Error("Keep the label filter to 20 labels or fewer");
+      throw userError("deployments.preview.labelsTooMany");
     }
     patch.previewRequiredLabels = labels.length ? labels.join("\n") : null;
   }
@@ -442,7 +457,7 @@ export async function writeAppPreviewSettings(
       and(eq(appsTable.id, appId), eq(appsTable.teamId, membership.teamId)),
     )
     .returning({ id: appsTable.id });
-  if (rows.length === 0) throw new Error("App not found");
+  if (rows.length === 0) throw userError("apps.notFound");
   if (input.enabled === false) await destroyPreviewsForApp(appId);
   if (input.enabled !== undefined) {
     await recordActivity(
@@ -494,9 +509,7 @@ export async function setPreviewEnvVar(
   await requireFolderCapabilityForApp(appId, "manage_env");
   const clean = key.trim();
   if (!ENV_KEY_RE.test(clean)) {
-    throw new Error(
-      `"${clean}" is not a valid variable name - use letters, numbers and underscores, starting with a letter or underscore`,
-    );
+    throw userError("deployments.preview.variableNameInvalid", { key: clean });
   }
   const stored = await getDb()
     .select({ type: appPreviewEnvVarsTable.type })
@@ -508,7 +521,8 @@ export async function setPreviewEnvVar(
       ),
     )
     .limit(1);
-  if (stored[0]?.type === "secret") throw new Error(secretImmutable(clean));
+  if (stored[0]?.type === "secret")
+    throw userError("deployments.preview.secretImmutable", { key: clean });
   const user = await getCurrentUser();
   const now = nowIso();
   await getDb()
@@ -558,7 +572,8 @@ export async function deletePreviewEnvVar(
       ),
     )
     .returning({ key: appPreviewEnvVarsTable.key });
-  if (rows.length === 0) throw new Error("Variable not found");
+  if (rows.length === 0)
+    throw userError("deployments.preview.variableNotFound");
   await recordActivity(
     "app",
     `Removed the preview override ${key} from ${app.name}`,
@@ -580,7 +595,7 @@ async function ownedPreview(
     )
     .limit(1);
   const row = rows[0]?.preview;
-  if (!row) throw new Error("Preview not found");
+  if (!row) throw userError("deployments.preview.notFound");
   return row;
 }
 
@@ -590,6 +605,6 @@ async function previewById(previewId: string): Promise<AppPreviewDTO> {
     .from(appPreviewsTable)
     .where(eq(appPreviewsTable.id, previewId))
     .limit(1);
-  if (!rows[0]) throw new Error("Preview not found");
+  if (!rows[0]) throw userError("deployments.preview.notFound");
   return toDTO(rows[0]);
 }

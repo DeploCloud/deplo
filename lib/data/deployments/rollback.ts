@@ -18,6 +18,7 @@ import {
 } from "../app-graph-load";
 import { requireAppCapability } from "../node-access";
 import type { Deployment } from "../../types/deployment";
+import { userError } from "../../i18n/user-error";
 
 const ROLLBACK_SCAN_LIMIT = 200;
 
@@ -167,10 +168,10 @@ export async function rollbackDeployment(
   await requireMembership();
   const user = (await getCurrentUser())!;
   const dep = await loadDeployment(deploymentId);
-  if (!dep) throw new Error("Deployment not found");
+  if (!dep) throw userError("deployments.notFound");
   const { membership } = await requireAppCapability(dep.appId, "rollback_apps");
   if (!(await appInTeam(dep.appId, membership.teamId)))
-    throw new Error("Deployment not found");
+    throw userError("deployments.notFound");
 
   const [app] = await getDb()
     .select({ ...APP_COLUMNS, name: appsTable.name })
@@ -179,26 +180,18 @@ export async function rollbackDeployment(
       and(eq(appsTable.id, dep.appId), eq(appsTable.teamId, membership.teamId)),
     )
     .limit(1);
-  if (!app) throw new Error("App not found");
+  if (!app) throw userError("apps.notFound");
 
   if (!appBuildsItsOwnImage({ ...app, repo: app.repoUrl })) {
-    throw new Error(
-      "This app doesn't build an image Deplo can re-run, so it has nothing to roll back to. Only an app deployed from a repository or an uploaded archive can.",
-    );
+    throw userError("deployments.rollback.noImage");
   }
 
   if (dep.environment !== "production")
-    throw new Error(
-      "Only a production deployment can be rolled back to - a pull request preview is torn down with its pull request.",
-    );
+    throw userError("deployments.rollback.productionOnly");
   if (dep.status !== "ready")
-    throw new Error(
-      `Only a deployment that finished successfully can be rolled back to (this one is ${dep.status}).`,
-    );
+    throw userError("deployments.rollback.notReady", { status: dep.status });
   if (dep.rollbackOf && !(dep.imageRef && isOwnImage(dep.imageRef, dep.id)))
-    throw new Error(
-      "This deployment is itself a rollback. Roll back to the deployment that built the image instead.",
-    );
+    throw userError("deployments.rollback.isRollback");
 
   const history = await loadDeploymentsForApp(dep.appId);
   const mode = rollbackTargets(app, history).get(dep.id);
@@ -210,20 +203,16 @@ export async function rollbackDeployment(
       live &&
       (live.id === dep.id || (dep.imageRef && live.imageRef === dep.imageRef))
     )
-      throw new Error("This is the deployment the app is already running.");
+      throw userError("deployments.rollback.alreadyRunning");
     if (live && dep.commitSha && live.commitSha === dep.commitSha)
-      throw new Error("The app is already running this commit.");
-    if (!dep.imageRef)
-      throw new Error(
-        "This deployment left no image to go back to. Only an app Deplo builds - from a repository or an uploaded archive - can be rolled back.",
-      );
+      throw userError("deployments.rollback.sameCommit");
+    if (!dep.imageRef) throw userError("deployments.rollback.noImageLeft");
     if (dep.serverId !== app.serverId)
-      throw new Error(
-        "This deployment ran on another server, and its image stayed there. Only builds from this app's current server can be rolled back to.",
-      );
-    throw new Error(
-      `This deployment's image is no longer kept on the server. ${app.name} keeps ${app.rollbackKeep} ${app.rollbackKeep === 1 ? "rollback" : "rollbacks"} - raise that in Settings → Deployments to keep more of them.`,
-    );
+      throw userError("deployments.rollback.otherServer");
+    throw userError("deployments.rollback.imageGone", {
+      app: app.name,
+      count: app.rollbackKeep,
+    });
   }
 
   const depId = await startDeployment(dep.appId, {

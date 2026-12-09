@@ -1,0 +1,54 @@
+{
+  "notFound": "Deployment nicht gefunden",
+  "previewRebuild": "Ein Vorschau-Deployment wird aus seiner Vorschau neu gebaut",
+  "rollback": {
+    "noImage": "Diese App baut kein Image, das {brand} erneut ausführen kann, daher gibt es nichts, wohin sie zurückkehren kann. Das geht nur bei einer App, die aus einem Repository oder einem hochgeladenen Archiv deployt wird.",
+    "productionOnly": "Zurück geht es nur zu einem Produktions-Deployment - die Vorschau eines Pull-Requests wird mit ihrem Pull-Request entfernt.",
+    "notReady": "Zurück geht es nur zu einem Deployment, das erfolgreich abgeschlossen wurde (dieses ist {status, select, queued {in der Warteschlange} building {im Build} error {fehlgeschlagen} canceled {abgebrochen} other {{status}}}).",
+    "isRollback": "Dieses Deployment ist selbst ein Rollback. Kehre stattdessen zu dem Deployment zurück, das das Image gebaut hat.",
+    "alreadyRunning": "Die App läuft bereits mit diesem Deployment.",
+    "sameCommit": "Die App läuft bereits mit diesem Commit.",
+    "noImageLeft": "Dieses Deployment hat kein Image hinterlassen, zu dem es zurückgehen kann. Ein Rollback geht nur bei einer App, die {brand} baut - aus einem Repository oder einem hochgeladenen Archiv.",
+    "otherServer": "Dieses Deployment lief auf einem anderen Server, und sein Image ist dort geblieben. Zurück geht es nur zu Builds vom aktuellen Server dieser App.",
+    "imageGone": "Das Image dieses Deployments wird nicht mehr auf dem Server aufbewahrt. {app} behält {count, plural, one {# Rollback} other {# Rollbacks}} - erhöhe das unter Einstellungen → Deployments, um mehr aufzubewahren."
+  },
+  "screenshot": {
+    "serverSilent": "Der Server der App antwortet nicht, daher konnte kein Screenshot erstellt werden.",
+    "off": "Screenshots sind für diese App ausgeschaltet.",
+    "oldAgent": "Der Server dieser App braucht einen neueren Agent von {brand}, um Screenshots zu erstellen.",
+    "fork": "Ein Pull-Request aus einem Fork wird hinter Basic Auth nie fotografiert.",
+    "noUrl": "Dieses Deployment hat keine Adresse zum Öffnen.",
+    "frozen": "Dieses {brand} wird gerade umgezogen; versuche es nach dem Umzug erneut.",
+    "notLive": "Nur das Deployment, das live ist, kann erneut fotografiert werden.",
+    "httpError": "Die Website hat mit einem Fehler geantwortet ({status}).",
+    "blank": "Die Seite war leer.",
+    "timeout": "Die Website hat zu lange zum Laden gebraucht.",
+    "unreachable": "Die Website war nicht erreichbar."
+  },
+  "preview": {
+    "notFound": "Vorschau nicht gefunden",
+    "noRepo": "Verbinde diese App zuerst mit einem GitHub-Repository",
+    "prNotOpen": "Pull-Request #{number} ist auf {repo} nicht offen",
+    "closed": "Dieser Pull-Request ist geschlossen, daher wird seine Vorschau nicht neu gebaut",
+    "approveFork": "Gib diesen Pull-Request aus einem Fork frei, bevor er gebaut wird",
+    "baseDomainInvalid": "\"{domain}\" ist kein Hostname. Verwende etwas wie preview.example.com und richte einen Wildcard-DNS-Eintrag auf diesen Server.",
+    "limitRange": "Halte das Vorschaulimit zwischen 1 und 50",
+    "idleRange": "Halte das Inaktivitätslimit zwischen 1 und 365 Tagen",
+    "serverNotInTeam": "Dieser Server steht diesem Team nicht zur Verfügung",
+    "serverNoApps": "Auf diesem Server wird nichts deployt - wähle einen, auf dem Apps laufen",
+    "portRange": "Gib einen Port zwischen 1 und 65535 ein",
+    "labelsTooMany": "Halte den Label-Filter bei 20 Labels oder weniger",
+    "variableNameInvalid": "\"{key}\" ist kein gültiger Variablenname - verwende Buchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben oder Unterstrich",
+    "secretImmutable": "{key} ist ein Secret und kann nicht bearbeitet werden. Lösche es und füge es erneut hinzu.",
+    "variableNotFound": "Variable nicht gefunden",
+    "refusal": {
+      "previewsOff": "Pull-Request-Vorschauen sind für diese App ausgeschaltet.",
+      "notGithub": "Pull-Request-Vorschauen brauchen eine App, die aus einem GitHub-Repository deployt wird.",
+      "forkInlineEnv": "Ein Fork kann keine Vorschau bekommen, solange die Compose-Datei dieser App Umgebungswerte direkt enthält. Verschiebe sie in die Variablen der App.",
+      "forkHostReach": "Ein Fork kann keine Vorschau bekommen, solange diese App den Server erreicht (ein Bind eines Server-Ordners oder eine privilegierte Compose-Einstellung).",
+      "forkDenied": "Dieser Pull-Request kommt aus einem Fork, und diese App baut keine Pull-Requests aus Forks.",
+      "awaitingApproval": "Dieser Pull-Request kommt aus einem Fork und muss von einer verantwortlichen Person freigegeben werden, bevor er gebaut wird.",
+      "evicted": "Diese Vorschau wurde gestoppt, um im Limit von {max} der App zu bleiben. Deploye sie erneut, um sie zurückzuholen."
+    }
+  }
+}

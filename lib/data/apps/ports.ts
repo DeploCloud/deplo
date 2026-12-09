@@ -21,6 +21,7 @@ import { portsToRows } from "../app-graph-rows/app";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import type { PublishedPort } from "../../types/container";
+import { userError } from "../../i18n/user-error";
 
 export function validatePorts(raw: PublishedPort[]): PublishedPort[] {
   const seen = new Set<string>();
@@ -29,15 +30,17 @@ export function validatePorts(raw: PublishedPort[]): PublishedPort[] {
     const published = Number(p.published);
     const target = Number(p.target);
     if (!isValidExposePort(published))
-      throw new Error(
-        `A published port must be between ${MIN_USER_PORT} and ${MAX_PORT}: ${p.published}`,
-      );
+      throw userError("apps.ports.publishedRange", {
+        min: MIN_USER_PORT,
+        max: MAX_PORT,
+        port: String(p.published),
+      });
     if (!Number.isInteger(target) || target < 1 || target > MAX_PORT)
-      throw new Error(`That is not a port inside the container: ${p.target}`);
+      throw userError("apps.ports.targetInvalid", { port: String(p.target) });
     const protocol = p.protocol === "udp" ? "udp" : "tcp";
     const key = `${published}/${protocol}`;
     if (seen.has(key))
-      throw new Error(`This app publishes ${published} twice.`);
+      throw userError("apps.ports.duplicate", { port: published });
     seen.add(key);
     out.push({
       id: p.id?.trim() || newId("prt"),
@@ -47,7 +50,7 @@ export function validatePorts(raw: PublishedPort[]): PublishedPort[] {
     });
   }
   if (out.length > MAX_PUBLISHED_PORTS)
-    throw new Error(`An app can publish at most ${MAX_PUBLISHED_PORTS} ports.`);
+    throw userError("apps.ports.tooMany", { max: MAX_PUBLISHED_PORTS });
   return out;
 }
 
@@ -66,20 +69,15 @@ export async function setAppPorts(
     .select({ source: appsTable.source, serverId: appsTable.serverId })
     .from(appsTable)
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
-  if (!app) throw new Error("App not found");
-  if (app.source === "compose")
-    throw new Error(
-      "A compose stack publishes its ports in its own compose file.",
-    );
+  if (!app) throw userError("apps.notFound");
+  if (app.source === "compose") throw userError("apps.ports.composeOwns");
 
   // ponytail: rows only, no agent probe - a port something OUTSIDE Deplo holds
   // surfaces as docker's own refusal on the deploy, like a compose stack's does.
   for (const p of validated)
     // A host port is a singleton on a shared machine: the row that would collide can belong to another team.
     if (await hostPortClaimed(app.serverId, p.published, { appId: id }))
-      throw new Error(
-        `Port ${p.published} is already published on this server. Pick a different one.`,
-      );
+      throw userError("apps.ports.taken", { port: p.published });
 
   await getDb().transaction(async (tx) => {
     await tx.delete(appPortsTable).where(eq(appPortsTable.appId, id));

@@ -167,10 +167,25 @@ export function cleanRepoName(name: string): string {
     .slice(0, 100);
 }
 
-export function repoNameProblem(name: string): string | null {
-  if (!name.trim()) return "Enter a repository name";
-  if (name !== cleanRepoName(name))
-    return "Use letters, digits, dots, dashes and underscores only";
-  if (/\.git$/i.test(name)) return "A repository name can't end in .git";
+export function repoNameIssue(
+  name: string,
+): "missing" | "characters" | "dotGit" | null {
+  if (!name.trim()) return "missing";
+  if (name !== cleanRepoName(name)) return "characters";
+  if (/\.git$/i.test(name)) return "dotGit";
   return null;
+}
+
+// The panel's own hint; the server refuses with errors.apps.clone.repoName.
+export function repoNameProblem(name: string): string | null {
+  switch (repoNameIssue(name)) {
+    case "missing":
+      return "Enter a repository name";
+    case "characters":
+      return "Use letters, digits, dots, dashes and underscores only";
+    case "dotGit":
+      return "A repository name can't end in .git";
+    default:
+      return null;
+  }
 }

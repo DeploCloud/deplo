@@ -20,6 +20,7 @@ import { recordActivity } from "../activity";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { serverErrorText } from "../../infra/server-health";
 import type { AppStatus, DeploySource } from "../../types/app";
+import { userError } from "../../i18n/user-error";
 
 export const errMsg = serverErrorText;
 
@@ -40,7 +41,7 @@ export async function stopApp(id: string): Promise<void> {
   const user = (await getCurrentUser())!;
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   await assertNotPausedForMove("app", id);
 
   await setAppStatus(id, "stopping");
@@ -49,9 +50,10 @@ export async function stopApp(id: string): Promise<void> {
     await stopContainer(project.slug);
   } catch (e) {
     await setAppStatus(id, "active");
-    throw new Error(
-      `The stack on ${project.name}'s server was not stopped: ${errMsg(e)}`,
-    );
+    throw userError("apps.lifecycle.notStopped", {
+      app: project.name,
+      error: errMsg(e),
+    });
   }
   await setAppStatus(id, "idle");
 }
@@ -61,7 +63,7 @@ export async function startApp(id: string): Promise<void> {
   const user = (await getCurrentUser())!;
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
 
   // Start is a second door onto the same volumes and skips the deploy pipeline, so it needs the same refusal.
   assertDataCopyIntact(project.name, project.dataCopyError);
@@ -82,9 +84,10 @@ export async function startApp(id: string): Promise<void> {
       await startContainer(project.slug);
   } catch (e) {
     await setAppStatus(id, "idle");
-    throw new Error(
-      `The stack on ${project.name}'s server was not started: ${errMsg(e)}`,
-    );
+    throw userError("apps.lifecycle.notStarted", {
+      app: project.name,
+      error: errMsg(e),
+    });
   }
   await setAppStatus(id, "active");
   await recordActivity("app", `Started ${project.name}`, user.name, id);
@@ -102,7 +105,7 @@ export async function rebuildApp(id: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "deploy_apps");
   const user = (await getCurrentUser())!;
   const source = await appSourceInTeam(id, membership.teamId);
-  if (!source) throw new Error("App not found");
+  if (!source) throw userError("apps.notFound");
   await startDeployment(id, {
     environment: "production",
     creator: user.name,

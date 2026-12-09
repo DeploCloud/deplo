@@ -23,6 +23,7 @@ import { mapLimit } from "../../utils";
 import { errMsg } from "./lifecycle";
 import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
+import { userError } from "../../i18n/user-error";
 
 // The point of no return: from here every gate refuses the app, and nothing ever clears the stamp.
 async function markAppsDeleting(ids: string[]): Promise<void> {
@@ -41,7 +42,7 @@ async function beginAppDelete(
   const user = (await getCurrentUser())!;
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   // Before the point of no return: a backup that cannot be deleted keeps the app.
   await deleteBackupsWithTarget({ kind: "app", targetId: id });
   await markAppsDeleting([id]);

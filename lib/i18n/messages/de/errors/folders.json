@@ -1,0 +1,19 @@
+{
+  "notFound": "Ordner nicht gefunden",
+  "parentNotFound": "Übergeordneter Ordner nicht gefunden",
+  "name": {
+    "required": "Der Ordnername ist erforderlich.",
+    "tooLong": "Der Ordnername darf höchstens {max} Zeichen lang sein."
+  },
+  "intoItself": "Ein Ordner kann nicht in sich selbst oder einen seiner Unterordner verschoben werden",
+  "reorderDenied": "Dir fehlt die Berechtigung, Ordner neu anzuordnen",
+  "nameClash": "`{name}` antwortet sowohl für {first} als auch für {second}, die dieser Umzug ins selbe Netzwerk bringt. Benenne es zuerst bei einem der beiden um.",
+  "access": {
+    "manageDenied": "Dir fehlt die Berechtigung, diesen Ordner zu verwalten",
+    "permissionInFolder": "Dir fehlt die Berechtigung „{permission}“ in diesem Ordner",
+    "permissionHere": "Dir fehlt hier die Berechtigung „{permission}“",
+    "ownerOnly": "Nur der Inhaber des Ordners kann ihn teilen",
+    "ownerHasAll": "Der Inhaber des Ordners hat bereits vollen Zugriff",
+    "notMember": "Diese Person ist kein Mitglied dieses Teams"
+  }
+}

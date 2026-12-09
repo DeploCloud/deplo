@@ -19,7 +19,7 @@ import { recordActivity } from "./activity";
 import {
   cloneHostLabel,
   parseCloneSource,
-  repoNameProblem,
+  repoNameIssue,
   type CloneSource,
 } from "../git/clone-source";
 import {
@@ -65,6 +65,7 @@ import type {
   GithubApp,
   GithubInstallation,
 } from "../types/git";
+import { userError } from "../i18n/user-error";
 
 // https://deplo.build/docs/guides/deploy/deploy-button
 export interface CloneDestination {
@@ -175,7 +176,7 @@ async function installationInTeam(installationId: string, teamId: string) {
   const found = (await teamInstallations(teamId)).find(
     (r) => r.install.id === installationId,
   );
-  if (!found) throw new Error("GitHub account not found");
+  if (!found) throw userError("apps.clone.githubAccountNotFound");
   return found;
 }
 
@@ -239,14 +240,18 @@ async function readSource(source: CloneSource, teamId: string) {
   });
   const files = await readSourceFiles(source, info.ref);
   if (source.composeFile && !files.some((f) => f.path === source.composeFile))
-    throw new Error(
-      `${source.fullName} has no ${source.composeFile} on ${info.ref}.`,
-    );
+    throw userError("apps.clone.composeMissing", {
+      repo: source.fullName,
+      file: source.composeFile,
+      ref: info.ref,
+    });
   return { info, files };
 }
 
-function permissionsMessage(install: GithubInstallation): string {
-  return `Deplo's GitHub App on ${install.accountLogin} can't create repositories. Recreate it from the new app screen: the new one has everything it needs, and your apps move to it.`;
+function permissionsError(install: GithubInstallation) {
+  return userError("apps.clone.githubAppCantCreate", {
+    account: install.accountLogin,
+  });
 }
 
 async function cloneToGithub(
@@ -263,13 +268,12 @@ async function cloneToGithub(
   if (personal) {
     signedIn = await userToken(app, userId);
     if (!signedIn)
-      throw new Error(
-        `Sign in to GitHub as ${install.accountLogin} to create a repository there.`,
-      );
+      throw userError("apps.clone.signInAs", { account: install.accountLogin });
     if (signedIn.login.toLowerCase() !== install.accountLogin.toLowerCase())
-      throw new Error(
-        `You're signed in to GitHub as ${signedIn.login}, not ${install.accountLogin}. Sign in as ${install.accountLogin} to create a repository there.`,
-      );
+      throw userError("apps.clone.signedInAsOther", {
+        login: signedIn.login,
+        account: install.accountLogin,
+      });
     createAuth = { token: signedIn.token, bucket: userBucket(userId) };
   } else {
     createAuth = {
@@ -277,7 +281,7 @@ async function cloneToGithub(
         administration: "write",
       }).catch((e) => {
         throw e instanceof GithubPermissionError
-          ? new Error(permissionsMessage(install))
+          ? permissionsError(install)
           : e;
       }),
       bucket: installBucket(installationId),
@@ -293,7 +297,7 @@ async function cloneToGithub(
     spec,
   }).catch((e) => {
     if (e instanceof GithubApiError && e.status === 403)
-      throw new Error(permissionsMessage(install));
+      throw permissionsError(install);
     throw e;
   });
 
@@ -320,9 +324,10 @@ async function cloneToGithub(
       files,
     });
   } catch (e) {
-    throw new Error(
-      `Deplo created ${repo.url} but couldn't copy the code into it (${e instanceof Error ? e.message : String(e)}). Delete that repository on GitHub, then try again.`,
-    );
+    throw userError("apps.clone.copyFailed", {
+      url: repo.url,
+      error: e instanceof Error ? e.message : String(e),
+    });
   }
 }
 
@@ -334,15 +339,15 @@ async function cloneToConnection(
   files: SourceFile[],
 ): Promise<{ created: CreatedRepo; provider: GitProviderId }> {
   const cred = await readGitCredential(connectionId);
-  if (!cred || cred.teamId !== teamId) throw new Error("Git account not found");
+  if (!cred || cred.teamId !== teamId)
+    throw userError("apps.clone.gitAccountNotFound");
   const creator = repoCreatorFor(cred.provider);
   if (!creator)
-    throw new Error(
-      `Deplo can't create repositories on a plain ${providerFor(cred.provider).label} server.`,
-    );
+    throw userError("apps.clone.providerCantCreate", {
+      provider: providerFor(cred.provider).label,
+    });
   const owner = (await creator.listOwners(cred)).find((o) => o.id === ownerId);
-  if (!owner)
-    throw new Error("That account or group isn't available any more.");
+  if (!owner) throw userError("apps.clone.ownerGone");
   return {
     created: await creator.create(cred, owner, spec, files),
     provider: cred.provider,
@@ -357,15 +362,12 @@ export async function cloneRepository(
   const user = await getCurrentUser();
 
   const source = parseCloneSource({ repo: input.repo, compose: input.compose });
-  if (!source)
-    throw new Error(
-      "This link doesn't point at a public GitHub or GitLab repository.",
-    );
+  if (!source) throw userError("apps.clone.notPublicRepo");
   const name = input.name.trim();
-  const problem = repoNameProblem(name);
-  if (problem) throw new Error(problem);
+  const issue = repoNameIssue(name);
+  if (issue) throw userError(`apps.clone.repoName.${issue}`);
   if (!input.installationId === !input.connectionId)
-    throw new Error("Pick where to create the repository.");
+    throw userError("apps.clone.destinationMissing");
 
   // Read the code before creating anything, so a bad link never leaves an empty repository behind.
   const { info, files } = await readSource(source, teamId);

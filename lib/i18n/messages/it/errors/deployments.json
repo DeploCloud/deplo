@@ -1,0 +1,54 @@
+{
+  "notFound": "Deploy non trovato",
+  "previewRebuild": "Un deploy di anteprima si rifà dalla sua anteprima",
+  "rollback": {
+    "noImage": "Questa App non costruisce un'immagine che {brand} possa rieseguire, quindi non ha nulla a cui tornare. Solo un'App che fa il deploy da un repository o da un archivio caricato può farlo.",
+    "productionOnly": "Si può tornare solo a un deploy di produzione - l'anteprima di una pull request viene rimossa insieme alla sua pull request.",
+    "notReady": "Si può tornare solo a un deploy finito con successo (questo è {status, select, queued {in coda} building {in build} error {non riuscito} canceled {annullato} other {{status}}}).",
+    "isRollback": "Questo deploy è già un rollback. Torna invece al deploy che ha costruito l'immagine.",
+    "alreadyRunning": "L'App sta già eseguendo questo deploy.",
+    "sameCommit": "L'App sta già eseguendo questo commit.",
+    "noImageLeft": "Questo deploy non ha lasciato un'immagine a cui tornare. Si può fare il rollback solo di un'App di cui {brand} fa la build - da un repository o da un archivio caricato.",
+    "otherServer": "Questo deploy è avvenuto su un altro server, e la sua immagine è rimasta lì. Si può tornare solo alle build del server attuale di questa App.",
+    "imageGone": "L'immagine di questo deploy non è più conservata sul server. {app} conserva {count, plural, one {# rollback} other {# rollback}} - aumentali in Impostazioni → Deploy per conservarne di più."
+  },
+  "screenshot": {
+    "serverSilent": "Il server dell'App non risponde, quindi non è stato possibile fare lo screenshot.",
+    "off": "Gli screenshot sono disattivati per questa App.",
+    "oldAgent": "Il server di questa App ha bisogno di un agente di {brand} più recente per fare screenshot.",
+    "fork": "Una pull request da un fork non viene mai fotografata dietro la basic auth.",
+    "noUrl": "Questo deploy non ha un indirizzo da aprire.",
+    "frozen": "Questo {brand} è in fase di trasferimento; riprova quando il trasferimento è finito.",
+    "notLive": "Si può rifare la foto solo del deploy attivo.",
+    "httpError": "Il sito ha risposto con un errore ({status}).",
+    "blank": "La pagina è venuta vuota.",
+    "timeout": "Il sito ha impiegato troppo a caricarsi.",
+    "unreachable": "Il sito non è raggiungibile."
+  },
+  "preview": {
+    "notFound": "Anteprima non trovata",
+    "noRepo": "Collega prima questa App a un repository GitHub",
+    "prNotOpen": "La pull request #{number} non è aperta su {repo}",
+    "closed": "Questa pull request è chiusa, quindi la sua anteprima non viene ricostruita",
+    "approveFork": "Approva questa pull request da un fork prima di farne la build",
+    "baseDomainInvalid": "\"{domain}\" non è un nome host. Usa qualcosa come preview.example.com, e punta un record DNS wildcard a questo server.",
+    "limitRange": "Tieni il limite di anteprime tra 1 e 50",
+    "idleRange": "Tieni il limite di inattività tra 1 e 365 giorni",
+    "serverNotInTeam": "Quel server non è disponibile per questo team",
+    "serverNoApps": "Su quel server non si fa il deploy di nulla - scegline uno che esegue App",
+    "portRange": "Inserisci una porta tra 1 e 65535",
+    "labelsTooMany": "Tieni il filtro delle label a 20 label o meno",
+    "variableNameInvalid": "\"{key}\" non è un nome di variabile valido - usa lettere, numeri e trattini bassi, iniziando con una lettera o un trattino basso",
+    "secretImmutable": "{key} è un segreto e non può essere modificato. Eliminalo e aggiungilo di nuovo.",
+    "variableNotFound": "Variabile non trovata",
+    "refusal": {
+      "previewsOff": "Le anteprime delle pull request sono disattivate per questa App.",
+      "notGithub": "Le anteprime delle pull request richiedono un'App che fa il deploy da un repository GitHub.",
+      "forkInlineEnv": "Non si può fare l'anteprima di un fork finché il file compose di questa App contiene valori d'ambiente scritti dentro. Spostali nelle variabili dell'App.",
+      "forkHostReach": "Non si può fare l'anteprima di un fork finché questa App raggiunge il server (un Bind di una cartella del server, o un'impostazione compose privilegiata).",
+      "forkDenied": "Questa pull request viene da un fork, e questa App non fa la build delle pull request dai fork.",
+      "awaitingApproval": "Questa pull request viene da un fork e serve che un maintainer la approvi prima della build.",
+      "evicted": "Questa anteprima è stata fermata per restare nel limite di {max} dell'App. Rifai il deploy per riportarla indietro."
+    }
+  }
+}

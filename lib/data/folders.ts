@@ -33,6 +33,7 @@ import { inFolderScope } from "../auth/request-context";
 import { normalizeHexColor } from "../utils";
 import { assembleFolder, folderToRow } from "./app-graph-rows/folder";
 import type { Folder } from "../types/team";
+import { userError } from "../i18n/user-error";
 
 export interface FolderSummary extends Folder {
   appCount: number;
@@ -181,9 +182,9 @@ async function folderOrderRank(teamId: string): Promise<Map<string, number>> {
 
 export function cleanName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Folder name is required.");
+  if (!trimmed) throw userError("folders.name.required");
   if (trimmed.length > MAX_NAME) {
-    throw new Error(`Folder name must be ${MAX_NAME} characters or fewer.`);
+    throw userError("folders.name.tooLong", { max: MAX_NAME });
   }
   return trimmed;
 }
@@ -216,7 +217,7 @@ export async function createFolder(
       !(await folderInTeam(parentId, teamId)) ||
       !(await canSeeFolder(parentId))
     )
-      throw new Error("Parent folder not found");
+      throw userError("folders.parentNotFound");
   }
   const folder: Folder = {
     id: newId("fld"),
@@ -286,7 +287,7 @@ export async function renameFolder(id: string, name: string): Promise<void> {
     )
     .returning({ id: foldersTable.id });
   if (updated.length === 0) {
-    if (!(await folderInTeam(id, teamId))) throw new Error("Folder not found");
+    if (!(await folderInTeam(id, teamId))) throw userError("folders.notFound");
     return;
   }
   await recordActivity(
@@ -313,7 +314,7 @@ export async function setFolderColor(
     .where(and(eq(foldersTable.id, id), eq(foldersTable.teamId, teamId)))
     .limit(1);
   const f = rows[0];
-  if (!f) throw new Error("Folder not found");
+  if (!f) throw userError("folders.notFound");
   if ((f.color ?? null) === next) return;
   await getDb()
     .update(foldersTable)
@@ -339,19 +340,16 @@ export async function moveFolder(
     "organize_folders",
   );
   if (parentId && !(await canSeeFolder(parentId)))
-    throw new Error("Folder not found");
+    throw userError("folders.notFound");
   const { folders } = await teamFoldersWithCounts(teamId);
   const f = folders.find((x) => x.id === id);
-  if (!f) throw new Error("Folder not found");
+  if (!f) throw userError("folders.notFound");
   let msg = "";
   if (parentId) {
     const parent = folders.find((x) => x.id === parentId);
-    if (!parent) throw new Error("Folder not found");
+    if (!parent) throw userError("folders.notFound");
     const blocked = descendantFolderIds(id, folders);
-    if (blocked.has(parentId))
-      throw new Error(
-        "Can't move a folder into itself or one of its subfolders",
-      );
+    if (blocked.has(parentId)) throw userError("folders.intoItself");
     if ((f.parentId ?? null) === parentId) return;
     msg = `Moved folder ${f.name} into ${parent.name}`;
   } else {
@@ -385,7 +383,7 @@ export async function deleteFolder(
       .where(and(eq(foldersTable.id, id), eq(foldersTable.teamId, teamId)))
       .limit(1);
     const f = rows[0];
-    if (!f) throw new Error("Folder not found");
+    if (!f) throw userError("folders.notFound");
     const grandparent = f.parentId ?? null;
     await tx
       .update(appsTable)
@@ -419,11 +417,11 @@ export async function moveAppToFolder(
     .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
     .limit(1);
   const p = proj[0];
-  if (!p) throw new Error("App not found");
+  if (!p) throw userError("apps.notFound");
   let msg = "";
   if (folderId) {
     if (!(await folderInTeam(folderId, teamId)))
-      throw new Error("Folder not found");
+      throw userError("folders.notFound");
     if (p.folderId === folderId) return;
     await requireFolderCapability(folderId, "move_apps");
     const f = await getDb()
@@ -466,7 +464,7 @@ export async function moveAppsToFolder(
       .from(foldersTable)
       .where(eq(foldersTable.id, folderId))
       .limit(1);
-    if (!f[0] || f[0].teamId !== teamId) throw new Error("Folder not found");
+    if (!f[0] || f[0].teamId !== teamId) throw userError("folders.notFound");
     await requireFolderCapability(folderId, "move_apps");
     folderName = f[0].name;
   }
@@ -503,7 +501,7 @@ export async function moveAppsToFolder(
   );
   for (const id of toMove) {
     if (!(reach.get(id) ?? []).includes("move_apps"))
-      throw new Error("App not found");
+      throw userError("apps.notFound");
   }
   for (const p of owned)
     if (toMove.includes(p.id))
@@ -535,7 +533,7 @@ export async function moveAppsToFolder(
 export async function reorderFolders(orderedIds: string[]): Promise<void> {
   const { teamId } = await requireMembership();
   if (!(await isInstanceAdmin()) && !(await hasCapability("manage_team")))
-    throw new Error("You don't have permission to reorder folders");
+    throw userError("folders.reorderDenied");
   await getDb().transaction(async (tx) => {
     const teamFolderIds = (
       await tx
@@ -578,10 +576,11 @@ async function assertAppNamesFreeAtTeamLevel(
     for (const claim of claims) {
       const other = takenByBatch.get(claim.toLowerCase());
       if (other)
-        throw new Error(
-          `\`${claim}\` is answered by both ${other} and ${row.name}, which this ` +
-            `move puts on one network. Rename it on one of them first.`,
-        );
+        throw userError("folders.nameClash", {
+          name: claim,
+          first: other,
+          second: row.name,
+        });
       takenByBatch.set(claim.toLowerCase(), row.name);
     }
     await assertNoNameClash({

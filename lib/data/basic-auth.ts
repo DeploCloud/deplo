@@ -20,6 +20,7 @@ import { hasAppCapability, requireAppCapability } from "./node-access";
 import { authorOf, loadUserIdentities } from "./user-identity";
 import type { BasicAuthUser } from "../types/domain";
 import type { VarAuthor } from "../types/identity";
+import { userError } from "../i18n/user-error";
 
 export interface BasicAuthUserDTO {
   id: string;
@@ -94,19 +95,19 @@ export async function revealBasicAuthPassword(id: string): Promise<string> {
     .from(basicAuthTable)
     .where(eq(basicAuthTable.id, id))
     .limit(1);
-  if (!row) throw new Error("Not found");
+  if (!row) throw userError("apps.basicAuth.notFound");
   try {
     await requireAppCapability(row.appId, "manage_basic_auth");
   } catch (e) {
-    if ((e as Error).message === "App not found") throw new Error("Not found");
+    if ((e as Error).message === "App not found")
+      throw userError("apps.basicAuth.notFound");
     throw e;
   }
   const password = decryptSecret(row.passwordEnc);
   if (password === "")
-    throw new Error(
-      `The stored password for "${row.username}" could not be decrypted. ` +
-        `Set a new password for this credential.`,
-    );
+    throw userError("apps.basicAuth.undecryptable", {
+      username: row.username,
+    });
   return password;
 }
 
@@ -121,11 +122,11 @@ export async function addBasicAuthUser(
   const { membership } = await requireAppCapability(appId, "manage_basic_auth");
   const user = (await getCurrentUser())!;
   if (!(await appInTeam(appId, membership.teamId)))
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   const name = username.trim();
   if (!USERNAME_RE.test(name))
-    throw new Error("Username can't contain spaces, ':' or ','");
-  if (!password) throw new Error("Password is required");
+    throw userError("apps.basicAuth.usernameInvalid");
+  if (!password) throw userError("auth.signIn.passwordRequired");
 
   const dup = await getDb()
     .select({ id: basicAuthTable.id })
@@ -134,7 +135,7 @@ export async function addBasicAuthUser(
       and(eq(basicAuthTable.appId, appId), eq(basicAuthTable.username, name)),
     )
     .limit(1);
-  if (dup.length > 0) throw new Error("A user with that name already exists");
+  if (dup.length > 0) throw userError("apps.basicAuth.userExists");
   if (!opts?.imported) {
     assertPasswordPolicy(password);
     await assertPasswordNotPwned(password);
@@ -167,19 +168,19 @@ export async function updateBasicAuthUserPassword(
   password: string,
 ): Promise<BasicAuthUserDTO> {
   const user = (await getCurrentUser())!;
-  if (!password) throw new Error("Password is required");
+  if (!password) throw userError("auth.signIn.passwordRequired");
   const [existing] = await getDb()
     .select()
     .from(basicAuthTable)
     .where(eq(basicAuthTable.id, id))
     .limit(1);
-  if (!existing) throw new Error("Not found");
+  if (!existing) throw userError("apps.basicAuth.notFound");
   const { membership } = await requireAppCapability(
     existing.appId,
     "manage_basic_auth",
   );
   if (!(await appInTeam(existing.appId, membership.teamId)))
-    throw new Error("Not found");
+    throw userError("apps.basicAuth.notFound");
   assertPasswordPolicy(password);
   await assertPasswordNotPwned(password);
   const updated = {
@@ -212,13 +213,13 @@ export async function removeBasicAuthUser(id: string): Promise<string> {
     .from(basicAuthTable)
     .where(eq(basicAuthTable.id, id))
     .limit(1);
-  if (!existing) throw new Error("Not found");
+  if (!existing) throw userError("apps.basicAuth.notFound");
   const { membership } = await requireAppCapability(
     existing.appId,
     "manage_basic_auth",
   );
   if (!(await appInTeam(existing.appId, membership.teamId)))
-    throw new Error("Not found");
+    throw userError("apps.basicAuth.notFound");
   await getDb().delete(basicAuthTable).where(eq(basicAuthTable.id, id));
   await recordActivity(
     "domain",
@@ -240,10 +241,9 @@ export async function basicAuthUsersValue(appId: string): Promise<string> {
     rows.map((r) => {
       const password = decryptSecret(r.passwordEnc);
       if (password === "")
-        throw new Error(
-          `Cannot render basic-auth for user "${r.username}": its stored password could not be decrypted. ` +
-            `Re-set the basic-auth credentials for this app.`,
-        );
+        throw userError("apps.basicAuth.renderUndecryptable", {
+          username: r.username,
+        });
       return htpasswdLine(r.username, password);
     }),
   );

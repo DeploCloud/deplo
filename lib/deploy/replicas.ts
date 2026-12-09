@@ -13,12 +13,8 @@ export const REPLICAS_DATA_MESSAGE =
 export const REPLICAS_AGENT_MESSAGE =
   "The server agent on this server is too old to run more than one replica of an App. Deplo updates it on its own.";
 
-export function cleanReplicas(n: number): number {
-  if (!Number.isInteger(n) || n < 1 || n > MAX_REPLICAS)
-    throw new Error(
-      `Replicas must be a whole number from 1 to ${MAX_REPLICAS}`,
-    );
-  return n;
+export function validReplicas(n: number): boolean {
+  return Number.isInteger(n) && n >= 1 && n <= MAX_REPLICAS;
 }
 
 // A Volume or a Bind keeps data on the server's disk, a published port is held by one copy; Files are fine.

@@ -1,0 +1,167 @@
+{
+  "notFound": "App not found",
+  "beingDeleted": "This app is being deleted",
+  "name": {
+    "required": "App name is required.",
+    "tooLong": "App name must be {max} characters or fewer."
+  },
+  "pickScope": "Pick a folder or a project to act on",
+  "templateUnavailable": "That template or variant isn't available.",
+  "variableNameInvalid": "Invalid variable name: {key}",
+  "frameworkUnknown": "Unknown framework \"{value}\"",
+  "configFile": {
+    "pathMissing": "Give each config file a path inside the app's files",
+    "outsideFiles": "A config file path must stay inside the app's files: {path}",
+    "badCharacter": "A config file path can't contain that character: {path}",
+    "tooLarge": "{path} is too large for a config file (1 MiB max)"
+  },
+  "server": {
+    "notInTeam": "That server isn't available to this team.",
+    "noApps": "That server doesn't run apps.",
+    "noneAvailable": "No server available - add a server from Settings, Servers and run its install command first.",
+    "buildServerNotInTeam": "That build server isn't available to this team.",
+    "backupsOnlyBuild": "That server holds backups only - it has no Docker to build with.",
+    "migrationSource": "That server is a migration source - it only exists to import from another platform.",
+    "notFound": "Server not found",
+    "backupsOnly": "That server holds backups only - nothing is deployed there.",
+    "buildsOnly": "That server only builds images - nothing is deployed there."
+  },
+  "lifecycle": {
+    "notStopped": "The stack on {app}'s server was not stopped: {error}",
+    "notStarted": "The stack on {app}'s server was not started: {error}"
+  },
+  "logo": {
+    "unsupported": "Unsupported logo image",
+    "serverSilent": "The server that runs this app didn't answer, so {brand} couldn't read its files. It may be offline.",
+    "noIconRunning": "No icon found. {brand} looked in this app's files and asked the running app for its favicon - check that the app is running and serves one.",
+    "noFavicon": "No file named favicon (SVG, PNG or ICO) found in this app's files"
+  },
+  "ports": {
+    "publishedRange": "A published port must be between {min} and {max}: {port}",
+    "targetInvalid": "That is not a port inside the container: {port}",
+    "duplicate": "This app publishes {port} twice.",
+    "tooMany": "An app can publish at most {max} ports.",
+    "composeOwns": "A compose stack publishes its ports in its own compose file.",
+    "taken": "Port {port} is already published on this server. Pick a different one."
+  },
+  "resources": {
+    "wholeNumber": "{label} must be a whole number.",
+    "atLeast": "{label} must be at least {min}.",
+    "atMost": "{label} must be at most {max}.",
+    "cpuset": "CPU pinning must be a core list like \"0\", \"0,2\" or \"0-3\".",
+    "reservationOverLimit": "Memory reservation can't exceed the memory limit.",
+    "swapNeedsMemory": "Set a memory limit before a swap limit - the swap value is the memory + swap total.",
+    "swapBelowMemory": "Swap limit must be at least the memory limit (it's the combined memory + swap total).",
+    "labels": {
+      "memoryMb": "Memory limit",
+      "memoryReservationMb": "Memory reservation",
+      "swapMb": "Swap limit",
+      "cpuMilli": "CPU limit",
+      "cpuShares": "CPU shares",
+      "pidsLimit": "Process limit",
+      "shmSizeMb": "Shared memory",
+      "storageGb": "Disk limit",
+      "nofile": "Open-files limit",
+      "nproc": "Process (ulimit) limit",
+      "oomScoreAdj": "OOM score adjust"
+    }
+  },
+  "source": {
+    "imageRef": "Enter a valid image reference (e.g. nginx:1.27 or ghcr.io/org/app@sha256:…).",
+    "repoMissing": "Choose the repository this App deploys from.",
+    "composeMissing": "Paste the compose file this App runs.",
+    "composeFilePath": "The compose file must be a path inside the repository, like docker-compose.yml or deploy/compose.yaml",
+    "dataNotCopied": "{app}'s data did not come across from its migration - copy it again, or choose \"Deploy anyway\" on its page, before moving it.",
+    "portTaken": "Port {port} is already published on {server}. Change it under Ports first, or pick another server.",
+    "thatServer": "that server",
+    "moveDeployFailed": "The move was saved, but starting the initial deploy on the new server failed ({error}). Trigger a production deploy to complete the move and migrate the data."
+  },
+  "image": {
+    "deploNamespace": "This app uses `{image}`, a name under `deplo/`, where {brand} keeps the images it builds for apps on this server. Use an image from a registry, or let {brand} build this one from its source.",
+    "deploVariable": "This app takes its image name from a variable, so {brand} cannot tell whether it is one of the images {brand} builds for apps (under `deplo/`). Write the image name out; a variable in the tag is fine."
+  },
+  "compose": {
+    "serviceMissing": "Compose service \"{service}\" is not in this app's compose file.",
+    "deploNamespace": "Service `{service}` uses `{image}`, a name under `deplo/`, where {brand} keeps the images it builds for apps on this server. Use an image from a registry, or let {brand} build this one from its source.",
+    "deploVariable": "Service `{service}` takes its image name from a variable, so {brand} cannot tell whether it is one of the images {brand} builds for apps (under `deplo/`). Write the image name out; a variable in the tag is fine.",
+    "externalMerge": "`{key}` merges configuration from another file, which {brand} can't inspect before it deploys - it could pull in host access or another team's hostname past the checks here. Inline what you need into this compose file instead.",
+    "reservedName": "`{name}` is a name {brand}'s own infrastructure answers to, and the proxy resolves it from inside your network - two containers claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
+    "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name that container answers to on its network. Write the value in the compose file."
+  },
+  "composeArgs": {
+    "tooMany": "That is {count} arguments - {max} is the most a bring-up can take.",
+    "flagFirst": "Extra flags only: \"{token}\" isn't one. {brand} already supplies \"docker compose … up -d\", so start with a flag like --pull.",
+    "tooLong": "\"{start}…\" is longer than {max} characters.",
+    "notPlain": "\"{token}\" isn't a plain flag or value. Write each one separately, with no quotes, and no shell syntax - the command is run directly, not through a shell.",
+    "reserved": "\"{name}\" is {brand}'s to set - it decides which stack comes up.",
+    "unknownFlag": "\"{name}\" isn't a flag of compose up. Write each flag in full, like --wait or --timeout=60."
+  },
+  "replicas": {
+    "range": "Replicas must be a whole number from 1 to {max}",
+    "keepsData": "An App that keeps data on its own disk runs one copy. Keep the data in a database to run more.",
+    "composeOwns": "A compose stack sets replicas in its own YAML",
+    "stickyNeedsMore": "Sticky sessions need more than one replica"
+  },
+  "healthCheck": {
+    "composeOwns": "A compose stack's health check belongs in its own compose file.",
+    "commandMissing": "Give the command to run, or switch the check to HTTP.",
+    "pathRelative": "The path has to start with a slash.",
+    "timeoutTooLong": "The timeout has to be shorter than the interval, or a slow check never finishes before the next one starts."
+  },
+  "volumes": {
+    "mountPathInvalid": "Mount path must be an absolute path with no spaces, \":\" or \"$\": \"{path}\"",
+    "mountPathDotDot": "Mount path must not contain \"..\": \"{path}\"",
+    "mountPathReserved": "Mount path \"{path}\" is reserved by the system.",
+    "mountPathConfigFile": "Mount path \"{path}\" conflicts with a template config file.",
+    "mountPathDuplicate": "Duplicate mount path: \"{path}\"",
+    "filesPathRelative": "The path in this app's Files must be relative, for example \"config.toml\": \"{path}\"",
+    "filesPathChars": "The path in this app's Files cannot contain spaces, \":\" or \"$\": \"{path}\"",
+    "filesPathDotDot": "The path in this app's Files cannot contain \"..\": \"{path}\"",
+    "hostPathInvalid": "The path on the server must be absolute, with no spaces, \":\" or \"$\": \"{path}\"",
+    "hostPathDotDot": "The path on the server cannot contain \"..\": \"{path}\"",
+    "propagationUnknown": "Unknown mount propagation \"{value}\" - use {options}.",
+    "nameInvalid": "Volume name \"{name}\" must be lowercase letters, digits, \"-\"/\"_\" (max {max}).",
+    "nameDuplicate": "Duplicate volume name: \"{name}\"",
+    "nameClash": "The volume name \"{name}\" clashes with another app's storage. Pick a different name."
+  },
+  "files": {
+    "envFile": "The .env file is written by {brand} from the app's variables - edit those in Settings → Environment.",
+    "traversal": "Path traversal is not allowed",
+    "tooLarge": "File is too large to save (1 MiB max)",
+    "serverSilent": "The server that runs this app didn't answer, so {brand} couldn't read this file. It may be offline.",
+    "readFailed": "{brand} couldn't read this file from the server that runs this app.",
+    "pathRequired": "A path in this app's Files is required"
+  },
+  "basicAuth": {
+    "notFound": "Not found",
+    "undecryptable": "The stored password for \"{username}\" could not be decrypted. Set a new password for this credential.",
+    "usernameInvalid": "Username can't contain spaces, ':' or ','",
+    "userExists": "A user with that name already exists",
+    "renderUndecryptable": "Cannot render basic-auth for user \"{username}\": its stored password could not be decrypted. Re-set the basic-auth credentials for this app."
+  },
+  "traefikLabels": {
+    "authorRevoked": "The account that saved these Traefik labels no longer has permission. An authorized user must save them again.",
+    "composeOwns": "Edit Traefik labels in this app's Compose file"
+  },
+  "transfer": {
+    "previewServerClosed": "{team} can't use the server this app's previews run on ({server}). Set previews to run on the app's own server first."
+  },
+  "clone": {
+    "githubAccountNotFound": "GitHub account not found",
+    "gitAccountNotFound": "Git account not found",
+    "composeMissing": "{repo} has no {file} on {ref}.",
+    "githubAppCantCreate": "{brand}'s GitHub App on {account} can't create repositories. Recreate it from the new app screen: the new one has everything it needs, and your apps move to it.",
+    "signInAs": "Sign in to GitHub as {account} to create a repository there.",
+    "signedInAsOther": "You're signed in to GitHub as {login}, not {account}. Sign in as {account} to create a repository there.",
+    "copyFailed": "{brand} created {url} but couldn't copy the code into it ({error}). Delete that repository on GitHub, then try again.",
+    "providerCantCreate": "{brand} can't create repositories on a plain {provider} server.",
+    "ownerGone": "That account or group isn't available any more.",
+    "notPublicRepo": "This link doesn't point at a public GitHub or GitLab repository.",
+    "destinationMissing": "Pick where to create the repository.",
+    "repoName": {
+      "missing": "Enter a repository name",
+      "characters": "Use letters, digits, dots, dashes and underscores only",
+      "dotGit": "A repository name can't end in .git"
+    }
+  }
+}

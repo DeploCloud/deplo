@@ -13,7 +13,11 @@ import env from "./env.json";
 import errors from "./errors.json";
 import errorsAccess from "./errors/access.json";
 import errorsAccount from "./errors/account.json";
+import errorsApps from "./errors/apps.json";
 import errorsAuth from "./errors/auth.json";
+import errorsDeployments from "./errors/deployments.json";
+import errorsFolders from "./errors/folders.json";
+import errorsProjects from "./errors/projects.json";
 import errorsTakeover from "./errors/takeover.json";
 import errorsTeams from "./errors/teams.json";
 import integrations from "./integrations.json";
@@ -54,7 +58,11 @@ const messages = {
     ...errors,
     access: errorsAccess,
     account: errorsAccount,
+    apps: errorsApps,
     auth: errorsAuth,
+    deployments: errorsDeployments,
+    folders: errorsFolders,
+    projects: errorsProjects,
     takeover: errorsTakeover,
     teams: errorsTeams,
   },

@@ -55,6 +55,7 @@ import {
   serverAccess,
   transferCandidates,
 } from "./team-transfer-targets";
+import { userError } from "../i18n/user-error";
 
 export interface AppTransferTarget {
   id: string;
@@ -119,7 +120,7 @@ export const appTransferInfo = cache(
         .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
         .limit(1)
     )[0];
-    if (!app) throw new Error("App not found");
+    if (!app) throw userError("apps.notFound");
 
     const candidates = await transferCandidates(userId, teamId, "move_apps");
     const candidateIds = candidates.map((c) => c.id);
@@ -277,7 +278,7 @@ export async function transferAppToTeam(
       .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
       .limit(1)
   )[0];
-  if (!app) throw new Error("App not found");
+  if (!app) throw userError("apps.notFound");
   const destTeam = await requireTransferDestination({
     userId,
     fromTeamId: teamId,
@@ -289,9 +290,10 @@ export async function transferAppToTeam(
   if (app.previewServerId) {
     const preview = await serverAccess(app.previewServerId);
     if (preview.teamIds && !preview.teamIds.has(destTeamId))
-      throw new Error(
-        `${destTeam.name} can't use the server this app's previews run on (${preview.name}). Set previews to run on the app's own server first.`,
-      );
+      throw userError("apps.transfer.previewServerClosed", {
+        team: destTeam.name,
+        server: preview.name,
+      });
   }
   // Its hostnames and preview zone move with it, so no other app here may keep a share of them.
   const hostnames = await db

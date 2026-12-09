@@ -16,6 +16,7 @@ import { instancePublicBaseUrl } from "./instance-settings/settings-store";
 import { recordActivity } from "./activity";
 import { appInTeam } from "./app-graph-load";
 import { requireAppCapability } from "./node-access";
+import { userError } from "../i18n/user-error";
 
 async function hookPrefix(appId: string): Promise<string> {
   return `${await baseUrl()}/api/apps/${appId}/deploy-hook/`;
@@ -32,7 +33,7 @@ export async function deployHookUrlMasked(appId: string): Promise<string> {
 export async function revealDeployHook(appId: string): Promise<string> {
   const { membership } = await requireAppCapability(appId, "configure_apps");
   if (!(await appInTeam(appId, membership.teamId)))
-    throw new Error("App not found");
+    throw userError("apps.notFound");
 
   const [row] = await getDb()
     .select({ tokenEnc: appsTable.deployHookTokenEnc })
@@ -41,7 +42,7 @@ export async function revealDeployHook(appId: string): Promise<string> {
       and(eq(appsTable.id, appId), eq(appsTable.teamId, membership.teamId)),
     )
     .limit(1);
-  if (!row) throw new Error("App not found");
+  if (!row) throw userError("apps.notFound");
 
   const existing = row.tokenEnc ? decryptSecret(row.tokenEnc) : "";
   if (existing) return `${await hookPrefix(appId)}${existing}`;
@@ -51,7 +52,7 @@ export async function revealDeployHook(appId: string): Promise<string> {
 export async function rotateDeployHook(appId: string): Promise<string> {
   const { membership } = await requireAppCapability(appId, "configure_apps");
   if (!(await appInTeam(appId, membership.teamId)))
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   const user = (await getCurrentUser())!;
   const url = await mint(appId, membership.teamId);
   await recordActivity("app", "Rotated the deploy hook URL", user.name, appId);
@@ -65,7 +66,7 @@ async function mint(appId: string, teamId: string): Promise<string> {
     .set({ deployHookTokenEnc: encryptSecret(token), updatedAt: nowIso() })
     .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
     .returning({ id: appsTable.id });
-  if (updated.length === 0) throw new Error("App not found");
+  if (updated.length === 0) throw userError("apps.notFound");
   return `${await hookPrefix(appId)}${token}`;
 }
 
@@ -75,7 +76,7 @@ export async function setDeployHookEnabled(
 ): Promise<void> {
   const { membership } = await requireAppCapability(appId, "configure_apps");
   if (!(await appInTeam(appId, membership.teamId)))
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   const user = (await getCurrentUser())!;
   const updated = await getDb()
     .update(appsTable)
@@ -84,7 +85,7 @@ export async function setDeployHookEnabled(
       and(eq(appsTable.id, appId), eq(appsTable.teamId, membership.teamId)),
     )
     .returning({ id: appsTable.id });
-  if (updated.length === 0) throw new Error("App not found");
+  if (updated.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
     value ? "Enabled the deploy hook" : "Disabled the deploy hook",

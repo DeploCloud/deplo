@@ -13,6 +13,7 @@ import { redeploy } from "../deployments/stack-actions";
 import { mapLimit } from "../../utils";
 import { startAppsDelete } from "./delete";
 import { errMsg, startApp, stopApp } from "./lifecycle";
+import { userError } from "../../i18n/user-error";
 
 export type AppScope = { folderId?: string | null; projectId?: string | null };
 
@@ -27,8 +28,7 @@ async function appsInScope(
     environmentId: string | null;
   }[]
 > {
-  if (!scope.folderId && !scope.projectId)
-    throw new Error("Pick a folder or a project to act on");
+  if (!scope.folderId && !scope.projectId) throw userError("apps.pickScope");
   const tree = await getDb()
     .select({
       id: foldersTable.id,

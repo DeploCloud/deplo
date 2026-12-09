@@ -1,0 +1,19 @@
+{
+  "notFound": "Dossier introuvable",
+  "parentNotFound": "Dossier parent introuvable",
+  "name": {
+    "required": "Le nom du dossier est obligatoire.",
+    "tooLong": "Le nom du dossier doit faire {max} caractères au maximum."
+  },
+  "intoItself": "Impossible de déplacer un dossier dans lui-même ou dans l'un de ses sous-dossiers",
+  "reorderDenied": "Vous n'avez pas l'autorisation de réordonner les dossiers",
+  "nameClash": "`{name}` répond à la fois pour {first} et pour {second}, que ce déplacement place sur un même réseau. Renommez-le d'abord dans l'une des deux.",
+  "access": {
+    "manageDenied": "Vous n'avez pas l'autorisation de gérer ce dossier",
+    "permissionInFolder": "Vous n'avez pas l'autorisation « {permission} » dans ce dossier",
+    "permissionHere": "Vous n'avez pas l'autorisation « {permission} » ici",
+    "ownerOnly": "Seul le propriétaire du dossier peut le partager",
+    "ownerHasAll": "Le propriétaire du dossier a déjà un accès complet",
+    "notMember": "Cet utilisateur n'est pas membre de cette équipe"
+  }
+}

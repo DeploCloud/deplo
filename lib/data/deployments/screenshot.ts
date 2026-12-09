@@ -21,6 +21,7 @@ import { requireActiveTeamId } from "../../membership";
 import { recordActivity } from "../activity";
 import { appInTeam } from "../app-graph-load";
 import { appCapabilities, requireAppCapability } from "../node-access";
+import { userError, type UserError } from "../../i18n/user-error";
 
 export type ScreenshotTheme = "light" | "dark";
 
@@ -133,32 +134,34 @@ export async function readDeploymentScreenshotImage(
   return theme === "dark" && row.dark ? row.dark : row.light;
 }
 
-function refusal(res: Exclude<CaptureResult, { kind: "stored" }>): string {
+function refusal(res: Exclude<CaptureResult, { kind: "stored" }>): UserError {
   if (res.kind === "skipped") {
     switch (res.reason) {
       case "off":
-        return "Screenshots are turned off for this app.";
+        return userError("deployments.screenshot.off");
       case "old-agent":
-        return "This app's server needs a newer Deplo agent to take screenshots.";
+        return userError("deployments.screenshot.oldAgent");
       case "fork":
-        return "A pull request from a fork is never photographed behind basic auth.";
+        return userError("deployments.screenshot.fork");
       case "no-url":
-        return "This deployment has no address to open.";
+        return userError("deployments.screenshot.noUrl");
       case "frozen":
-        return "This Deplo is being moved; try again once the move is done.";
+        return userError("deployments.screenshot.frozen");
       default:
-        return "Only the deployment that is live can be photographed again.";
+        return userError("deployments.screenshot.notLive");
     }
   }
   switch (res.outcome) {
     case CaptureOutcome.CAPTURE_OUTCOME_HTTP_ERROR:
-      return `The site answered with an error (${res.status}).`;
+      return userError("deployments.screenshot.httpError", {
+        status: String(res.status),
+      });
     case CaptureOutcome.CAPTURE_OUTCOME_BLANK:
-      return "The page came out blank.";
+      return userError("deployments.screenshot.blank");
     case CaptureOutcome.CAPTURE_OUTCOME_TIMEOUT:
-      return "The site took too long to load.";
+      return userError("deployments.screenshot.timeout");
     default:
-      return "The site could not be reached.";
+      return userError("deployments.screenshot.unreachable");
   }
 }
 
@@ -170,7 +173,7 @@ export async function retakeDeploymentScreenshot(id: string): Promise<void> {
     .innerJoin(appsTable, eq(appsTable.id, deployments.appId))
     .where(eq(deployments.id, id))
     .limit(1);
-  if (!dep) throw new Error("Deployment not found");
+  if (!dep) throw userError("deployments.notFound");
   await requireAppCapability(dep.appId, "configure_apps");
   const user = (await getCurrentUser())!;
   let res: CaptureResult;
@@ -178,15 +181,13 @@ export async function retakeDeploymentScreenshot(id: string): Promise<void> {
     res = await captureDeploymentScreenshot(id);
   } catch (e) {
     if (e instanceof AgentUnreachableError)
-      throw new Error(
-        "The app's server is not answering, so no screenshot could be taken.",
-      );
+      throw userError("deployments.screenshot.serverSilent");
     // The agent words its refusals for people (a busy server, no disk); show them without the gRPC prefix.
     const details = (e as { details?: unknown }).details;
     if (typeof details === "string" && details) throw new Error(details);
     throw e;
   }
-  if (res.kind !== "stored") throw new Error(refusal(res));
+  if (res.kind !== "stored") throw refusal(res);
   await recordActivity(
     "app",
     `Retook the screenshot of ${dep.appName}`,

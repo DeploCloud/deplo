@@ -1,0 +1,54 @@
+{
+  "notFound": "Deploy introuvable",
+  "previewRebuild": "Un deploy d'aperçu se refait depuis son aperçu",
+  "rollback": {
+    "noImage": "Cette App ne compile pas d'image que {brand} peut relancer, elle n'a donc rien vers quoi revenir. Seule une App déployée depuis un dépôt ou une archive envoyée le peut.",
+    "productionOnly": "On ne peut revenir qu'à un deploy de production - l'aperçu d'une pull request disparaît avec sa pull request.",
+    "notReady": "On ne peut revenir qu'à un deploy terminé avec succès (celui-ci est {status, select, queued {en file d'attente} building {en cours de build} error {en échec} canceled {annulé} other {{status}}}).",
+    "isRollback": "Ce deploy est lui-même un rollback. Revenez plutôt au deploy qui a compilé l'image.",
+    "alreadyRunning": "L'App exécute déjà ce deploy.",
+    "sameCommit": "L'App exécute déjà ce commit.",
+    "noImageLeft": "Ce deploy n'a laissé aucune image vers laquelle revenir. Seule une App que {brand} compile - depuis un dépôt ou une archive envoyée - peut faire un rollback.",
+    "otherServer": "Ce deploy a tourné sur un autre serveur, et son image y est restée. On ne peut revenir qu'aux builds du serveur actuel de cette App.",
+    "imageGone": "L'image de ce deploy n'est plus conservée sur le serveur. {app} conserve {count, plural, one {# rollback} other {# rollbacks}} - augmentez cette valeur dans Paramètres → Deploys pour en garder davantage."
+  },
+  "screenshot": {
+    "serverSilent": "Le serveur de l'App ne répond pas, donc aucune capture n'a pu être prise.",
+    "off": "Les captures sont désactivées pour cette App.",
+    "oldAgent": "Le serveur de cette App a besoin d'un agent {brand} plus récent pour prendre des captures.",
+    "fork": "Une pull request venant d'un fork n'est jamais photographiée derrière la basic auth.",
+    "noUrl": "Ce deploy n'a pas d'adresse à ouvrir.",
+    "frozen": "Ce {brand} est en cours de déménagement ; réessayez une fois le déménagement terminé.",
+    "notLive": "Seul le deploy actif peut être photographié à nouveau.",
+    "httpError": "Le site a répondu par une erreur ({status}).",
+    "blank": "La page est sortie vide.",
+    "timeout": "Le site a mis trop de temps à charger.",
+    "unreachable": "Le site n'a pas pu être joint."
+  },
+  "preview": {
+    "notFound": "Aperçu introuvable",
+    "noRepo": "Connectez d'abord cette App à un dépôt GitHub",
+    "prNotOpen": "La pull request #{number} n'est pas ouverte sur {repo}",
+    "closed": "Cette pull request est fermée, son aperçu n'est donc pas recompilé",
+    "approveFork": "Approuvez cette pull request venant d'un fork avant de la compiler",
+    "baseDomainInvalid": "« {domain} » n'est pas un nom d'hôte. Utilisez par exemple preview.example.com, et pointez un enregistrement DNS générique vers ce serveur.",
+    "limitRange": "Gardez la limite d'aperçus entre 1 et 50",
+    "idleRange": "Gardez la limite d'inactivité entre 1 et 365 jours",
+    "serverNotInTeam": "Ce serveur n'est pas disponible pour cette équipe",
+    "serverNoApps": "Rien n'est déployé sur ce serveur - choisissez-en un qui exécute des Apps",
+    "portRange": "Saisissez un port entre 1 et 65535",
+    "labelsTooMany": "Limitez le filtre à 20 labels ou moins",
+    "variableNameInvalid": "« {key} » n'est pas un nom de variable valide - utilisez des lettres, des chiffres et des tirets bas, en commençant par une lettre ou un tiret bas",
+    "secretImmutable": "{key} est un secret et ne peut pas être modifié. Supprimez-le et ajoutez-le à nouveau.",
+    "variableNotFound": "Variable introuvable",
+    "refusal": {
+      "previewsOff": "Les aperçus de pull requests sont désactivés pour cette App.",
+      "notGithub": "Les aperçus de pull requests nécessitent une App déployée depuis un dépôt GitHub.",
+      "forkInlineEnv": "Un fork ne peut pas avoir d'aperçu tant que le fichier compose de cette App contient des valeurs d'environnement écrites en dur. Déplacez-les dans les variables de l'App.",
+      "forkHostReach": "Un fork ne peut pas avoir d'aperçu tant que cette App accède au serveur (un Bind d'un dossier du serveur, ou un réglage compose privilégié).",
+      "forkDenied": "Cette pull request vient d'un fork, et cette App ne compile pas les pull requests venant de forks.",
+      "awaitingApproval": "Cette pull request vient d'un fork et doit être approuvée par un responsable avant d'être compilée.",
+      "evicted": "Cet aperçu a été arrêté pour rester dans la limite de {max} de l'App. Refaites son deploy pour le ramener."
+    }
+  }
+}

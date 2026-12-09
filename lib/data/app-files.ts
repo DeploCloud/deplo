@@ -12,6 +12,7 @@ import { requireAppCapability } from "./node-access";
 import { connectAgent } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { AgentUnreachableError } from "../infra/agent-client/errors";
+import { userError } from "../i18n/user-error";
 
 const MAX_WRITE_BYTES = 1024 * 1024;
 
@@ -23,17 +24,14 @@ export function normalizeRel(relPath: string): string {
     .replace(/\/{2,}/g, "/");
   if (rel === "" || rel === ".") return "";
   if (rel.split("/").some((seg) => seg === "..")) {
-    throw new Error("Path traversal is not allowed");
+    throw userError("apps.files.traversal");
   }
   const clean = rel
     .split("/")
     .filter((seg) => seg !== "." && seg !== "")
     .join("/");
   if (clean === "") return "";
-  if (clean === ".env")
-    throw new Error(
-      "The .env file is written by Deplo from the app's variables - edit those in Settings → Environment.",
-    );
+  if (clean === ".env") throw userError("apps.files.envFile");
   return clean;
 }
 
@@ -43,7 +41,7 @@ async function requireAppInTeam(
   const { teamId } = await requireAppCapability(appId, "configure_apps");
   const project = await loadTeamApp(appId, teamId);
   if (!project) {
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   }
   return { slug: project.slug, teamId, serverId: project.serverId };
 }
@@ -59,7 +57,7 @@ export async function writeAppFile(
 ): Promise<string> {
   const { slug, serverId } = await requireAppInTeam(appId);
   if (Buffer.byteLength(content, "utf8") > MAX_WRITE_BYTES) {
-    throw new Error("File is too large to save (1 MiB max)");
+    throw userError("apps.files.tooLarge");
   }
   normalizeRel(path);
   const conn = await agentFor(serverId);
@@ -87,10 +85,12 @@ export function storageFileStateForError(e: unknown): StorageFileState | null {
 }
 
 export function storageFileReadError(e: unknown): Error {
-  return new Error(
-    e instanceof AgentUnreachableError
-      ? "The server that runs this app didn't answer, so Deplo couldn't read this file. It may be offline."
-      : "Deplo couldn't read this file from the server that runs this app.",
+  return Object.assign(
+    userError(
+      e instanceof AgentUnreachableError
+        ? "apps.files.serverSilent"
+        : "apps.files.readFailed",
+    ),
     { cause: e },
   );
 }
@@ -107,7 +107,7 @@ export async function readAppStorageFile(
 ): Promise<StorageFile> {
   const { slug, serverId } = await requireAppInTeam(appId);
   const rel = normalizeRel(path);
-  if (!rel) throw new Error("A path in this app's Files is required");
+  if (!rel) throw userError("apps.files.pathRequired");
   let conn: AgentConnection | undefined;
   try {
     conn = await agentFor(serverId);

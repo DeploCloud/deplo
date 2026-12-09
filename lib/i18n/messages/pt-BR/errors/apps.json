@@ -1,0 +1,167 @@
+{
+  "notFound": "App não encontrada",
+  "beingDeleted": "Esta App está sendo excluída",
+  "name": {
+    "required": "O nome da App é obrigatório.",
+    "tooLong": "O nome da App deve ter no máximo {max} caracteres."
+  },
+  "pickScope": "Escolha uma pasta ou um Project para agir",
+  "templateUnavailable": "Esse modelo ou variante não está disponível.",
+  "variableNameInvalid": "Nome de variável inválido: {key}",
+  "frameworkUnknown": "Framework desconhecido \"{value}\"",
+  "configFile": {
+    "pathMissing": "Dê a cada arquivo de configuração um caminho dentro dos arquivos da App",
+    "outsideFiles": "O caminho de um arquivo de configuração deve ficar dentro dos arquivos da App: {path}",
+    "badCharacter": "O caminho de um arquivo de configuração não pode conter esse caractere: {path}",
+    "tooLarge": "{path} é grande demais para um arquivo de configuração (máximo de 1 MiB)"
+  },
+  "server": {
+    "notInTeam": "Esse servidor não está disponível para esta equipe.",
+    "noApps": "Esse servidor não executa Apps.",
+    "noneAvailable": "Nenhum servidor disponível - adicione um servidor em Configurações, Servidores e execute primeiro o comando de instalação dele.",
+    "buildServerNotInTeam": "Esse servidor de build não está disponível para esta equipe.",
+    "backupsOnlyBuild": "Esse servidor só guarda backups - ele não consegue fazer build.",
+    "migrationSource": "Esse servidor é uma origem de migração - ele só existe para importar de outra plataforma.",
+    "notFound": "Servidor não encontrado",
+    "backupsOnly": "Esse servidor só guarda backups - nenhum deploy é feito nele.",
+    "buildsOnly": "Esse servidor só faz build de imagens - nenhum deploy é feito nele."
+  },
+  "lifecycle": {
+    "notStopped": "O stack no servidor de {app} não foi parado: {error}",
+    "notStarted": "O stack no servidor de {app} não foi iniciado: {error}"
+  },
+  "logo": {
+    "unsupported": "Imagem de logo não suportada",
+    "serverSilent": "O servidor que executa esta App não respondeu, então {brand} não conseguiu ler os arquivos dela. Ele pode estar offline.",
+    "noIconRunning": "Nenhum ícone encontrado. {brand} procurou nos arquivos desta App e pediu o favicon à App em execução - verifique se a App está em execução e serve um.",
+    "noFavicon": "Nenhum arquivo chamado favicon (SVG, PNG ou ICO) encontrado nos arquivos desta App"
+  },
+  "ports": {
+    "publishedRange": "Uma porta publicada deve estar entre {min} e {max}: {port}",
+    "targetInvalid": "Essa não é uma porta válida dentro da App: {port}",
+    "duplicate": "Esta App publica {port} duas vezes.",
+    "tooMany": "Uma App pode publicar no máximo {max} portas.",
+    "composeOwns": "Um stack compose publica as portas no próprio arquivo compose.",
+    "taken": "A porta {port} já está publicada neste servidor. Escolha outra."
+  },
+  "resources": {
+    "wholeNumber": "“{label}” deve ser um número inteiro.",
+    "atLeast": "“{label}” deve ser no mínimo {min}.",
+    "atMost": "“{label}” deve ser no máximo {max}.",
+    "cpuset": "Os núcleos fixos devem ser uma lista como \"0\", \"0,2\" ou \"0-3\".",
+    "reservationOverLimit": "A reserva de memória não pode passar do limite de memória.",
+    "swapNeedsMemory": "Defina um limite de memória antes de um limite de swap - o valor de swap é o total de memória + swap.",
+    "swapBelowMemory": "O limite de swap deve ser pelo menos o limite de memória (é o total de memória + swap).",
+    "labels": {
+      "memoryMb": "Limite de memória",
+      "memoryReservationMb": "Reserva de memória",
+      "swapMb": "Limite de swap",
+      "cpuMilli": "Limite de CPU",
+      "cpuShares": "Cotas de CPU",
+      "pidsLimit": "Limite de processos",
+      "shmSizeMb": "Memória compartilhada",
+      "storageGb": "Cota de disco",
+      "nofile": "Arquivos abertos",
+      "nproc": "Processos por usuário",
+      "oomScoreAdj": "Prioridade OOM"
+    }
+  },
+  "source": {
+    "imageRef": "Digite uma referência de imagem válida (por exemplo nginx:1.27 ou ghcr.io/org/app).",
+    "repoMissing": "Escolha o repositório de onde esta App faz deploy.",
+    "composeMissing": "Cole o arquivo compose que esta App executa.",
+    "composeFilePath": "O arquivo compose deve ser um caminho dentro do repositório, como docker-compose.yml ou deploy/compose.yaml",
+    "dataNotCopied": "Os dados de {app} não vieram da migração - copie-os de novo, ou escolha “Fazer deploy assim mesmo” na página dela, antes de movê-la.",
+    "portTaken": "A porta {port} já está publicada em {server}. Mude-a primeiro em Portas publicadas, ou escolha outro servidor.",
+    "thatServer": "esse servidor",
+    "moveDeployFailed": "A mudança foi salva, mas não foi possível iniciar o primeiro deploy no novo servidor ({error}). Inicie um deploy de produção para concluir a mudança e migrar os dados."
+  },
+  "image": {
+    "deploNamespace": "Esta App usa `{image}`, um nome em `deplo/`, onde {brand} guarda as imagens que faz build para as Apps deste servidor. Use uma imagem de um registry, ou deixe {brand} fazer build desta a partir do código.",
+    "deploVariable": "Esta App pega o nome da imagem de uma variável, então {brand} não consegue saber se é uma das imagens que {brand} faz build para as Apps (em `deplo/`). Escreva o nome da imagem por extenso; uma variável na tag não tem problema."
+  },
+  "compose": {
+    "serviceMissing": "O serviço compose \"{service}\" não está no arquivo compose desta App.",
+    "deploNamespace": "O serviço `{service}` usa `{image}`, um nome em `deplo/`, onde {brand} guarda as imagens que faz build para as Apps deste servidor. Use uma imagem de um registry, ou deixe {brand} fazer build desta a partir do código.",
+    "deploVariable": "O serviço `{service}` pega o nome da imagem de uma variável, então {brand} não consegue saber se é uma das imagens que {brand} faz build para as Apps (em `deplo/`). Escreva o nome da imagem por extenso; uma variável na tag não tem problema.",
+    "externalMerge": "`{key}` junta configuração de outro arquivo, que {brand} não consegue verificar antes do deploy - ele poderia trazer acesso ao servidor ou o nome de host de outra equipe passando pelas verificações. Copie o que precisar para este arquivo compose.",
+    "reservedName": "`{name}` é um nome ao qual a infraestrutura de {brand} responde, e o proxy o resolve de dentro da sua rede - dois serviços com o mesmo nome dividem o tráfego. Renomeie o serviço, ou o `hostname:` dele se for isso que usa o nome.",
+    "hostnameFromVariable": "`hostname` do serviço `{service}` vem de uma variável, então {brand} não consegue saber a qual nome ele responde na rede. Escreva o valor no arquivo compose."
+  },
+  "composeArgs": {
+    "tooMany": "São {count} argumentos - {max} é o máximo que uma inicialização aceita.",
+    "flagFirst": "Só flags extras: \"{token}\" não é uma. {brand} já fornece o comando de inicialização, então comece com uma flag como --pull.",
+    "tooLong": "O argumento que começa com \"{start}\" passa de {max} caracteres.",
+    "notPlain": "\"{token}\" não é uma flag ou valor simples. Escreva cada um separadamente, sem aspas e sem sintaxe de shell - o comando é executado diretamente, não em um shell.",
+    "reserved": "\"{name}\" é definido por {brand} - ele decide qual stack sobe.",
+    "unknownFlag": "\"{name}\" não é uma flag do compose up. Escreva cada flag por inteiro, como --wait ou --timeout=60."
+  },
+  "replicas": {
+    "range": "As réplicas devem ser um número inteiro de 1 a {max}",
+    "keepsData": "Uma App que guarda dados no próprio disco roda uma só cópia. Guarde os dados em um banco de dados para rodar mais.",
+    "composeOwns": "Um stack compose define as réplicas no próprio YAML",
+    "stickyNeedsMore": "Manter cada visitante na mesma réplica precisa de mais de uma réplica"
+  },
+  "healthCheck": {
+    "composeOwns": "O health check de um stack compose fica no próprio arquivo compose.",
+    "commandMissing": "Informe o comando a executar, ou mude a verificação para HTTP.",
+    "pathRelative": "O caminho precisa começar com uma barra.",
+    "timeoutTooLong": "O tempo limite precisa ser menor que o intervalo, ou uma verificação lenta nunca termina antes da próxima começar."
+  },
+  "volumes": {
+    "mountPathInvalid": "O caminho dentro da App deve ser absoluto, sem espaços, \":\" ou \"$\": \"{path}\"",
+    "mountPathDotDot": "O caminho dentro da App não pode conter \"..\": \"{path}\"",
+    "mountPathReserved": "O caminho dentro da App \"{path}\" é reservado pelo sistema.",
+    "mountPathConfigFile": "O caminho dentro da App \"{path}\" conflita com um arquivo de configuração do modelo.",
+    "mountPathDuplicate": "Caminho dentro da App duplicado: \"{path}\"",
+    "filesPathRelative": "O caminho em File desta App deve ser relativo, por exemplo \"config.toml\": \"{path}\"",
+    "filesPathChars": "O caminho em File desta App não pode conter espaços, \":\" ou \"$\": \"{path}\"",
+    "filesPathDotDot": "O caminho em File desta App não pode conter \"..\": \"{path}\"",
+    "hostPathInvalid": "O caminho no servidor deve ser absoluto, sem espaços, \":\" ou \"$\": \"{path}\"",
+    "hostPathDotDot": "O caminho no servidor não pode conter \"..\": \"{path}\"",
+    "propagationUnknown": "Propagação desconhecida \"{value}\" - use {options}.",
+    "nameInvalid": "O nome do volume \"{name}\" só pode ter letras minúsculas, dígitos, \"-\"/\"_\" (no máximo {max}).",
+    "nameDuplicate": "Nome de volume duplicado: \"{name}\"",
+    "nameClash": "O nome do volume \"{name}\" conflita com o armazenamento de outra App. Escolha outro nome."
+  },
+  "files": {
+    "envFile": "O arquivo .env é escrito por {brand} a partir das variáveis da App - edite-as em Configurações → Variáveis.",
+    "traversal": "O caminho não pode sair dos arquivos da App",
+    "tooLarge": "O arquivo é grande demais para salvar (máximo de 1 MiB)",
+    "serverSilent": "O servidor que executa esta App não respondeu, então {brand} não conseguiu ler este arquivo. Ele pode estar offline.",
+    "readFailed": "{brand} não conseguiu ler este arquivo do servidor que executa esta App.",
+    "pathRequired": "É preciso um caminho em File desta App"
+  },
+  "basicAuth": {
+    "notFound": "Não encontrado",
+    "undecryptable": "Não foi possível descriptografar a senha salva de \"{username}\". Defina uma nova senha para esta credencial.",
+    "usernameInvalid": "O nome de usuário não pode conter espaços, ':' ou ','",
+    "userExists": "Já existe um usuário com esse nome",
+    "renderUndecryptable": "Não é possível preparar a basic auth do usuário \"{username}\": não foi possível descriptografar a senha salva dele. Defina de novo as credenciais de basic auth desta App."
+  },
+  "traefikLabels": {
+    "authorRevoked": "A conta que salvou estas labels do Traefik não tem mais permissão. Um usuário autorizado precisa salvá-las de novo.",
+    "composeOwns": "Edite as labels do Traefik no arquivo compose desta App"
+  },
+  "transfer": {
+    "previewServerClosed": "{team} não pode usar o servidor em que as prévias desta App rodam ({server}). Primeiro faça as prévias rodarem no servidor da própria App."
+  },
+  "clone": {
+    "githubAccountNotFound": "Conta do GitHub não encontrada",
+    "gitAccountNotFound": "Conta do Git não encontrada",
+    "composeMissing": "{repo} não tem {file} em {ref}.",
+    "githubAppCantCreate": "A GitHub App de {brand} em {account} não consegue criar repositórios. Recrie-a pela tela de nova App: a nova tem tudo o que precisa, e suas Apps passam para ela.",
+    "signInAs": "Entre no GitHub como {account} para criar um repositório lá.",
+    "signedInAsOther": "Você entrou no GitHub como {login}, não como {account}. Entre como {account} para criar um repositório lá.",
+    "copyFailed": "{brand} criou {url} mas não conseguiu copiar o código para ele ({error}). Exclua esse repositório no GitHub e tente de novo.",
+    "providerCantCreate": "{brand} não consegue criar repositórios em um servidor {provider} simples.",
+    "ownerGone": "Essa conta ou grupo não está mais disponível.",
+    "notPublicRepo": "Este link não aponta para um repositório público do GitHub ou GitLab.",
+    "destinationMissing": "Escolha onde criar o repositório.",
+    "repoName": {
+      "missing": "Digite um nome para o repositório",
+      "characters": "Use só letras, dígitos, pontos, hifens e sublinhados",
+      "dotGit": "O nome de um repositório não pode terminar em .git"
+    }
+  }
+}

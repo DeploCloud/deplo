@@ -66,13 +66,27 @@ export function healthCheckFromForm(f: HealthCheckForm): HealthCheck | null {
   };
 }
 
-export function healthCheckProblem(h: HealthCheck | null): string | null {
+export function healthCheckIssue(
+  h: HealthCheck | null,
+): "commandMissing" | "pathRelative" | "timeoutTooLong" | null {
   if (!h) return null;
-  if (h.type === "command" && !h.command?.trim())
-    return "Give the command to run, or switch the check to HTTP.";
+  if (h.type === "command" && !h.command?.trim()) return "commandMissing";
   if (h.type === "http" && h.path != null && !h.path.startsWith("/"))
-    return "The path has to start with a slash.";
-  if (h.timeoutS >= h.intervalS)
-    return "The timeout has to be shorter than the interval, or a slow check never finishes before the next one starts.";
+    return "pathRelative";
+  if (h.timeoutS >= h.intervalS) return "timeoutTooLong";
   return null;
+}
+
+// The panel's own hint; the server refuses with errors.apps.healthCheck.
+export function healthCheckProblem(h: HealthCheck | null): string | null {
+  switch (healthCheckIssue(h)) {
+    case "commandMissing":
+      return "Give the command to run, or switch the check to HTTP.";
+    case "pathRelative":
+      return "The path has to start with a slash.";
+    case "timeoutTooLong":
+      return "The timeout has to be shorter than the interval, or a slow check never finishes before the next one starts.";
+    default:
+      return null;
+  }
 }

@@ -14,6 +14,7 @@ import { recordActivity } from "../activity";
 import { loadDeployment } from "../app-graph-load";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import type { Deployment } from "../../types/deployment";
+import { userError } from "../../i18n/user-error";
 
 const elapsedBuildMs = sql`case when ${deploymentsTable.startedAt} is null then null else greatest(0, (extract(epoch from (now() - ${deploymentsTable.startedAt})) * 1000)::bigint) end`;
 
@@ -23,7 +24,7 @@ export async function cancelDeployment(id: string): Promise<boolean> {
   await requireMembership();
   const user = (await getCurrentUser())!;
   const dep = await loadDeployment(id);
-  if (!dep) throw new Error("Deployment not found");
+  if (!dep) throw userError("deployments.notFound");
   await requireAppCapability(dep.appId, "deploy_apps");
   const stopped = await getDb()
     .update(deploymentsTable)

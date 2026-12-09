@@ -1,0 +1,54 @@
+{
+  "notFound": "Deploy no encontrado",
+  "previewRebuild": "Un deploy de vista previa se vuelve a hacer desde su vista previa",
+  "rollback": {
+    "noImage": "Esta App no compila una imagen que {brand} pueda volver a ejecutar, así que no tiene nada a lo que volver. Solo puede hacerlo una App que hace deploy desde un repositorio o un archivo subido.",
+    "productionOnly": "Solo se puede volver a un deploy de producción - la vista previa de una pull request se elimina con su pull request.",
+    "notReady": "Solo se puede volver a un deploy que terminó bien (este está {status, select, queued {en cola} building {compilando} error {con error} canceled {cancelado} other {{status}}}).",
+    "isRollback": "Este deploy ya es un rollback. Vuelve en su lugar al deploy que compiló la imagen.",
+    "alreadyRunning": "La App ya está ejecutando este deploy.",
+    "sameCommit": "La App ya está ejecutando este commit.",
+    "noImageLeft": "Este deploy no dejó ninguna imagen a la que volver. Solo se puede hacer rollback de una App que {brand} compila - desde un repositorio o un archivo subido.",
+    "otherServer": "Este deploy se ejecutó en otro servidor, y su imagen se quedó allí. Solo se puede volver a builds del servidor actual de esta App.",
+    "imageGone": "La imagen de este deploy ya no se guarda en el servidor. {app} guarda {count, plural, one {# rollback} other {# rollbacks}} - súbelo en Configuración → Deploys para guardar más."
+  },
+  "screenshot": {
+    "serverSilent": "El servidor de la App no responde, así que no se pudo hacer la captura.",
+    "off": "Las capturas están desactivadas para esta App.",
+    "oldAgent": "El servidor de esta App necesita un agente de {brand} más reciente para hacer capturas.",
+    "fork": "Una pull request de un fork nunca se fotografía detrás de la basic auth.",
+    "noUrl": "Este deploy no tiene ninguna dirección que abrir.",
+    "frozen": "Este {brand} se está trasladando; vuelve a intentarlo cuando termine el traslado.",
+    "notLive": "Solo se puede volver a fotografiar el deploy que está activo.",
+    "httpError": "El sitio respondió con un error ({status}).",
+    "blank": "La página salió en blanco.",
+    "timeout": "El sitio tardó demasiado en cargar.",
+    "unreachable": "No se pudo llegar al sitio."
+  },
+  "preview": {
+    "notFound": "Vista previa no encontrada",
+    "noRepo": "Conecta primero esta App a un repositorio de GitHub",
+    "prNotOpen": "La pull request #{number} no está abierta en {repo}",
+    "closed": "Esta pull request está cerrada, así que su vista previa no se vuelve a compilar",
+    "approveFork": "Aprueba esta pull request de un fork antes de compilarla",
+    "baseDomainInvalid": "\"{domain}\" no es un nombre de host. Usa algo como preview.example.com, y apunta un registro DNS comodín a este servidor.",
+    "limitRange": "Mantén el límite de vistas previas entre 1 y 50",
+    "idleRange": "Mantén el límite de inactividad entre 1 y 365 días",
+    "serverNotInTeam": "Ese servidor no está disponible para este equipo",
+    "serverNoApps": "En ese servidor no se hace deploy de nada - elige uno que ejecute Apps",
+    "portRange": "Introduce un puerto entre 1 y 65535",
+    "labelsTooMany": "Mantén el filtro de etiquetas en 20 etiquetas o menos",
+    "variableNameInvalid": "\"{key}\" no es un nombre de variable válido - usa letras, números y guiones bajos, empezando por una letra o un guion bajo",
+    "secretImmutable": "{key} es un secreto y no se puede editar. Elimínalo y vuelve a añadirlo.",
+    "variableNotFound": "Variable no encontrada",
+    "refusal": {
+      "previewsOff": "Las vistas previas de pull requests están desactivadas para esta App.",
+      "notGithub": "Las vistas previas de pull requests necesitan una App que haga deploy desde un repositorio de GitHub.",
+      "forkInlineEnv": "No se puede hacer una vista previa de un fork mientras el archivo compose de esta App lleve valores de entorno escritos dentro. Muévelos a las variables de la App.",
+      "forkHostReach": "No se puede hacer una vista previa de un fork mientras esta App llegue al servidor (un Bind de una carpeta del servidor, o un ajuste compose privilegiado).",
+      "forkDenied": "Esta pull request viene de un fork, y esta App no compila pull requests de forks.",
+      "awaitingApproval": "Esta pull request viene de un fork y necesita que un responsable del repositorio la apruebe antes de compilarla.",
+      "evicted": "Esta vista previa se detuvo para no pasar el límite de {max} de la App. Vuelve a hacer deploy para recuperarla."
+    }
+  }
+}

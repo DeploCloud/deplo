@@ -1,0 +1,54 @@
+{
+  "notFound": "Deployment not found",
+  "previewRebuild": "A preview deployment is rebuilt from its preview",
+  "rollback": {
+    "noImage": "This app doesn't build an image {brand} can re-run, so it has nothing to roll back to. Only an app deployed from a repository or an uploaded archive can.",
+    "productionOnly": "Only a production deployment can be rolled back to - a pull request preview is torn down with its pull request.",
+    "notReady": "Only a deployment that finished successfully can be rolled back to (this one is {status, select, queued {queued} building {building} error {error} canceled {canceled} other {{status}}}).",
+    "isRollback": "This deployment is itself a rollback. Roll back to the deployment that built the image instead.",
+    "alreadyRunning": "This is the deployment the app is already running.",
+    "sameCommit": "The app is already running this commit.",
+    "noImageLeft": "This deployment left no image to go back to. Only an app {brand} builds - from a repository or an uploaded archive - can be rolled back.",
+    "otherServer": "This deployment ran on another server, and its image stayed there. Only builds from this app's current server can be rolled back to.",
+    "imageGone": "This deployment's image is no longer kept on the server. {app} keeps {count, plural, one {# rollback} other {# rollbacks}} - raise that in Settings → Deployments to keep more of them."
+  },
+  "screenshot": {
+    "serverSilent": "The app's server is not answering, so no screenshot could be taken.",
+    "off": "Screenshots are turned off for this app.",
+    "oldAgent": "This app's server needs a newer {brand} agent to take screenshots.",
+    "fork": "A pull request from a fork is never photographed behind basic auth.",
+    "noUrl": "This deployment has no address to open.",
+    "frozen": "This {brand} is being moved; try again once the move is done.",
+    "notLive": "Only the deployment that is live can be photographed again.",
+    "httpError": "The site answered with an error ({status}).",
+    "blank": "The page came out blank.",
+    "timeout": "The site took too long to load.",
+    "unreachable": "The site could not be reached."
+  },
+  "preview": {
+    "notFound": "Preview not found",
+    "noRepo": "Connect this app to a GitHub repository first",
+    "prNotOpen": "Pull request #{number} is not open on {repo}",
+    "closed": "This pull request is closed, so its preview is not rebuilt",
+    "approveFork": "Approve this fork pull request before building it",
+    "baseDomainInvalid": "\"{domain}\" is not a hostname. Use something like preview.example.com, and point a wildcard DNS record at this server.",
+    "limitRange": "Keep the preview limit between 1 and 50",
+    "idleRange": "Keep the idle limit between 1 and 365 days",
+    "serverNotInTeam": "That server is not available to this team",
+    "serverNoApps": "Nothing is deployed on that server - pick one that runs apps",
+    "portRange": "Enter a port between 1 and 65535",
+    "labelsTooMany": "Keep the label filter to 20 labels or fewer",
+    "variableNameInvalid": "\"{key}\" is not a valid variable name - use letters, numbers and underscores, starting with a letter or underscore",
+    "secretImmutable": "{key} is a secret and cannot be edited. Delete it and add it again.",
+    "variableNotFound": "Variable not found",
+    "refusal": {
+      "previewsOff": "Pull request previews are off for this app.",
+      "notGithub": "Pull request previews need an app deployed from a GitHub repository.",
+      "forkInlineEnv": "A fork can't be previewed while this app's compose file carries environment values inline. Move them to the app's variables.",
+      "forkHostReach": "A fork can't be previewed while this app reaches the server (a Bind of a server folder, or a privileged compose setting).",
+      "forkDenied": "This pull request comes from a fork, and this app does not build fork pull requests.",
+      "awaitingApproval": "This pull request comes from a fork and needs a maintainer to approve it before it builds.",
+      "evicted": "This preview was stopped to stay within the app's limit of {max}. Redeploy it to bring it back."
+    }
+  }
+}

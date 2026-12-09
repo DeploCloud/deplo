@@ -17,8 +17,8 @@ import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import { markPendingChanges } from "../pending-changes";
-import { ON_IMPORT_SOURCE } from "./source-guards";
 import type { BuildConfig } from "../../types/build";
+import { userError } from "../../i18n/user-error";
 
 // build.port is only which container port Traefik routes to, so it is not behind the expose-ports grant.
 export async function updateAppBuild(
@@ -31,7 +31,7 @@ export async function updateAppBuild(
   await getDb().transaction(async (tx) => {
     const existing = await loadAppGraph(id, tx);
     if (!existing || existing.teamId !== membership.teamId)
-      throw new Error("App not found");
+      throw userError("apps.notFound");
     portBefore = existing.build.port ?? null;
 
     const merged: BuildConfig = {
@@ -80,7 +80,7 @@ export async function clearAppBuildCache(id: string): Promise<void> {
   const user = (await getCurrentUser())!;
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   await getDb()
     .update(appBuildTable)
     .set({ buildCacheClearPending: true })
@@ -106,19 +106,16 @@ export async function setAppBuildServer(
   const user = (await getCurrentUser())!;
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
 
   let buildServerId: string | null =
     input.buildServerId === undefined ? (project.buildServerId ?? null) : null;
   if (input.buildServerId) {
     const servers = await listServersForTeam(membership.teamId);
     const picked = servers.find((s) => s.id === input.buildServerId);
-    if (!picked) throw new Error("That server isn't available to this team.");
-    if (picked.storageOnly)
-      throw new Error(
-        "That server holds backups only - it has no Docker to build with.",
-      );
-    if (picked.importOnly) throw new Error(ON_IMPORT_SOURCE);
+    if (!picked) throw userError("apps.server.notInTeam");
+    if (picked.storageOnly) throw userError("apps.server.backupsOnlyBuild");
+    if (picked.importOnly) throw userError("apps.server.migrationSource");
     buildServerId = picked.id;
   }
   await getDb()

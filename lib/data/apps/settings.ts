@@ -11,10 +11,10 @@ import {
 import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireCapability } from "../../membership";
-import { healthCheckProblem } from "../../apps/health-check-model";
+import { healthCheckIssue } from "../../apps/health-check-model";
 import {
+  composeUpArgsIssue,
   parseComposeUpArgs,
-  validateComposeUpArgs,
 } from "../../deploy/compose-args";
 import {
   frameworkById,
@@ -34,10 +34,10 @@ import { recordActivity } from "../activity";
 import { loadAppGraph } from "../app-graph-load";
 import { usesComposeStack } from "../../utils";
 import {
-  REPLICAS_DATA_MESSAGE,
-  cleanReplicas,
+  MAX_REPLICAS,
   replicasRefusal,
   scaleConflicts,
+  validReplicas,
 } from "../../deploy/replicas";
 import { syncAppWebhook } from "../git-connections";
 import { publishAppChanged } from "../../graphql/pubsub";
@@ -45,6 +45,7 @@ import { cleanAppName } from "./create";
 import type { UploadArchive } from "../../types/app";
 import type { HealthCheck } from "../../types/container";
 import { stackReplicas } from "../../deploy/compose-stack/stand-in";
+import { userError } from "../../i18n/user-error";
 
 export async function updateAppOwned(
   id: string,
@@ -56,7 +57,7 @@ export async function updateAppOwned(
     .set(set)
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, teamId)))
     .returning({ id: appsTable.id });
-  if (updated.length === 0) throw new Error("App not found");
+  if (updated.length === 0) throw userError("apps.notFound");
 }
 
 export async function updateAppHealthCheck(
@@ -69,13 +70,10 @@ export async function updateAppHealthCheck(
     .select({ source: appsTable.source })
     .from(appsTable)
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
-  if (!app) throw new Error("App not found");
-  if (app.source === "compose")
-    throw new Error(
-      "A compose stack's health check belongs in its own compose file.",
-    );
-  const problem = healthCheckProblem(input);
-  if (problem) throw new Error(problem);
+  if (!app) throw userError("apps.notFound");
+  if (app.source === "compose") throw userError("apps.healthCheck.composeOwns");
+  const issue = healthCheckIssue(input);
+  if (issue) throw userError(`apps.healthCheck.${issue}`);
   await updateAppOwned(id, membership.teamId, {
     ...healthCheckToRow(input),
     pendingChangesAt: nowIso(),
@@ -100,7 +98,7 @@ export async function setAppRestartLoopGuard(
     .set({ restartLoopGuard: enabled, updatedAt: nowIso() })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
     .returning({ name: appsTable.name });
-  if (rows.length === 0) throw new Error("App not found");
+  if (rows.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
     `${enabled ? "Turned on" : "Turned off"} restart loop protection for ${rows[0].name}`,
@@ -125,7 +123,7 @@ export async function setAppRestartWhenUnresponsive(
     })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
     .returning({ name: appsTable.name });
-  if (rows.length === 0) throw new Error("App not found");
+  if (rows.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
     `${enabled ? "Turned on" : "Turned off"} restarting ${rows[0].name} when it stops answering`,
@@ -141,14 +139,14 @@ export async function setAppReplicas(
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const user = (await getCurrentUser())!;
-  const n = cleanReplicas(replicas);
+  if (!validReplicas(replicas))
+    throw userError("apps.replicas.range", { max: MAX_REPLICAS });
+  const n = replicas;
   const app = await loadAppGraph(id);
   if (!app || app.teamId !== membership.teamId)
-    throw new Error("App not found");
-  if (usesComposeStack(app))
-    throw new Error("A compose stack sets replicas in its own YAML");
-  const refusal = replicasRefusal(app, n);
-  if (refusal) throw new Error(refusal);
+    throw userError("apps.notFound");
+  if (usesComposeStack(app)) throw userError("apps.replicas.composeOwns");
+  if (replicasRefusal(app, n)) throw userError("apps.replicas.keepsData");
   await getDb()
     .update(appsTable)
     .set({ replicas: n, updatedAt: nowIso() })
@@ -170,13 +168,12 @@ export async function setAppStickySessions(
   const user = (await getCurrentUser())!;
   const app = await loadAppGraph(id);
   if (!app || app.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   // A stack says how many in its own YAML.
   const replicas = usesComposeStack(app)
     ? stackReplicas(app.compose)
     : app.replicas;
-  if (enabled && replicas < 2)
-    throw new Error("Sticky sessions need more than one replica");
+  if (enabled && replicas < 2) throw userError("apps.replicas.stickyNeedsMore");
   await getDb()
     .update(appsTable)
     .set({ stickySessions: enabled, updatedAt: nowIso() })
@@ -201,7 +198,7 @@ export async function setAppScreenshots(
     .set({ screenshotsEnabled: enabled, updatedAt: nowIso() })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
     .returning({ name: appsTable.name });
-  if (rows.length === 0) throw new Error("App not found");
+  if (rows.length === 0) throw userError("apps.notFound");
   if (!enabled) {
     await getDb()
       .delete(deploymentScreenshots)
@@ -324,13 +321,13 @@ export async function setAppFramework(
   const user = (await getCurrentUser())!;
   const value = framework?.trim() || null;
   if (value !== null && !isFrameworkId(value))
-    throw new Error(`Unknown framework "${value}"`);
+    throw userError("apps.frameworkUnknown", { value });
   const updated = await getDb()
     .update(appsTable)
     .set({ frameworkOverride: value, updatedAt: nowIso() })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
     .returning({ id: appsTable.id });
-  if (updated.length === 0) throw new Error("App not found");
+  if (updated.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
     value
@@ -350,15 +347,15 @@ export async function setAppComposeUpArgs(
   const user = (await getCurrentUser())!;
   const raw = value?.trim() || null;
   if (raw) {
-    const problem = validateComposeUpArgs(raw);
-    if (problem) throw new Error(problem);
+    const issue = composeUpArgsIssue(raw);
+    if (issue) throw userError(`apps.composeArgs.${issue.id}`, issue);
     const [app] = await getDb()
       .select({ compose: appsTable.compose })
       .from(appsTable)
       .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
       .limit(1);
     if (scaleConflicts(app?.compose, raw).length > 0)
-      throw new Error(REPLICAS_DATA_MESSAGE);
+      throw userError("apps.replicas.keepsData");
   }
   const updated = await getDb()
     .update(appsTable)
@@ -368,7 +365,7 @@ export async function setAppComposeUpArgs(
     })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
     .returning({ id: appsTable.id });
-  if (updated.length === 0) throw new Error("App not found");
+  if (updated.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
     raw
@@ -395,7 +392,7 @@ export async function setAppRollbackKeep(
     .set({ rollbackKeep: keep, updatedAt: nowIso() })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
     .returning({ id: appsTable.id });
-  if (updated.length === 0) throw new Error("App not found");
+  if (updated.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
     keep === 0 ? "Turned rollbacks off" : `Set rollbacks kept to ${keep}`,

@@ -1,0 +1,19 @@
+{
+  "notFound": "Folder not found",
+  "parentNotFound": "Parent folder not found",
+  "name": {
+    "required": "Folder name is required.",
+    "tooLong": "Folder name must be {max} characters or fewer."
+  },
+  "intoItself": "Can't move a folder into itself or one of its subfolders",
+  "reorderDenied": "You don't have permission to reorder folders",
+  "nameClash": "`{name}` is answered by both {first} and {second}, which this move puts on one network. Rename it on one of them first.",
+  "access": {
+    "manageDenied": "You don't have permission to manage this folder",
+    "permissionInFolder": "You don't have permission to {permission} in this folder",
+    "permissionHere": "You don't have permission to {permission} here",
+    "ownerOnly": "Only the folder owner can share this folder",
+    "ownerHasAll": "The folder owner already has full access",
+    "notMember": "That user is not a member of this team"
+  }
+}

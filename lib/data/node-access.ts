@@ -25,6 +25,7 @@ import {
   getActiveTeamId,
   isInstanceAdmin,
   membershipFor,
+  permissionName,
   requireMembership,
   type ActiveMembership,
 } from "../membership";
@@ -37,9 +38,9 @@ import {
   memberScopeFor,
   type NodeScope,
 } from "./node-scope";
-import { CAPABILITY_META } from "../membership-shared";
 import { assertNotMigrating } from "./migration-guard";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
+import { userError } from "../i18n/user-error";
 
 export type NodeRef =
   | { kind: "app"; id: string }
@@ -530,13 +531,18 @@ export async function requireNodeCapability(
   cap: Capability,
 ): Promise<void> {
   const caps = await nodeCapabilities(node);
-  const label =
-    node.kind === "app" ? "App" : node.kind === "folder" ? "Folder" : "Project";
-  if (caps.length === 0) throw new Error(`${label} not found`);
-  if (!caps.includes(cap)) {
-    throw new Error(
-      `You don't have permission to ${CAPABILITY_META[cap].label.toLowerCase()} here`,
+  if (caps.length === 0)
+    throw userError(
+      node.kind === "app"
+        ? "apps.notFound"
+        : node.kind === "folder"
+          ? "folders.notFound"
+          : "projects.notFound",
     );
+  if (!caps.includes(cap)) {
+    throw userError("folders.access.permissionHere", {
+      permission: permissionName(cap),
+    });
   }
 }
 
@@ -545,14 +551,15 @@ export async function requireAppCapability(
   cap: Capability,
 ): Promise<ActiveMembership> {
   const gate = await appGate(appId);
-  if (!gate || gate.caps.length === 0) throw new Error("App not found");
-  if (gate.deleting) throw new Error("This app is being deleted");
+  if (!gate || gate.caps.length === 0) throw userError("apps.notFound");
+  if (gate.deleting) throw userError("apps.beingDeleted");
   assertNotMigrating("app", gate.name, gate.migrationRunId);
   if (!gate.caps.includes(cap)) {
-    throw new Error(
+    throw userError(
       gate.folderId
-        ? `You don't have permission to ${CAPABILITY_META[cap].label.toLowerCase()} in this folder`
-        : `You don't have permission to ${CAPABILITY_META[cap].label.toLowerCase()}`,
+        ? "folders.access.permissionInFolder"
+        : "access.permissionMissing",
+      { permission: permissionName(cap) },
     );
   }
   return gate.ctx;

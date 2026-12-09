@@ -56,27 +56,61 @@ export function parseComposeUpArgs(raw: string | null | undefined): string[] {
   return (raw ?? "").trim().split(/\s+/).filter(Boolean);
 }
 
-export function validateComposeUpArgs(raw: string): string | null {
+export type ComposeUpArgsIssue =
+  | { id: "tooMany"; count: number; max: number }
+  | { id: "flagFirst"; token: string }
+  | { id: "tooLong"; start: string; max: number }
+  | { id: "notPlain"; token: string }
+  | { id: "reserved"; name: string }
+  | { id: "unknownFlag"; name: string };
+
+// The server refuses with the keyed error (errors.apps.composeArgs); the panel shows validateComposeUpArgs.
+export function composeUpArgsIssue(raw: string): ComposeUpArgsIssue | null {
   const tokens = parseComposeUpArgs(raw);
   if (tokens.length === 0) return null;
   if (tokens.length > COMPOSE_UP_ARGS_MAX_TOKENS)
-    return `That is ${tokens.length} arguments - ${COMPOSE_UP_ARGS_MAX_TOKENS} is the most a bring-up can take.`;
-  if (!tokens[0].startsWith("-"))
-    return `Extra flags only: "${tokens[0]}" isn't one. Deplo already supplies "docker compose … up -d", so start with a flag like --pull.`;
+    return {
+      id: "tooMany",
+      count: tokens.length,
+      max: COMPOSE_UP_ARGS_MAX_TOKENS,
+    };
+  if (!tokens[0].startsWith("-")) return { id: "flagFirst", token: tokens[0] };
   for (const token of tokens) {
     if (token.length > COMPOSE_UP_ARGS_MAX_TOKEN_LENGTH)
-      return `"${token.slice(0, 20)}…" is longer than ${COMPOSE_UP_ARGS_MAX_TOKEN_LENGTH} characters.`;
-    if (!TOKEN_RE.test(token))
-      return `"${token}" isn't a plain flag or value. Write each one separately, with no quotes, and no shell syntax - the command is run directly, not through a shell.`;
+      return {
+        id: "tooLong",
+        start: token.slice(0, 20),
+        max: COMPOSE_UP_ARGS_MAX_TOKEN_LENGTH,
+      };
+    if (!TOKEN_RE.test(token)) return { id: "notPlain", token };
     const name = token.includes("=")
       ? token.slice(0, token.indexOf("="))
       : token;
-    if (DENIED.has(name))
-      return `"${name}" is Deplo's to set - it decides which stack comes up.`;
+    if (DENIED.has(name)) return { id: "reserved", name };
     if (token.startsWith("-") && !ALLOWED.has(name))
-      return `"${name}" isn't a flag of compose up. Write each flag in full, like --wait or --timeout=60.`;
+      return { id: "unknownFlag", name };
   }
   return null;
+}
+
+export function validateComposeUpArgs(raw: string): string | null {
+  const p = composeUpArgsIssue(raw);
+  switch (p?.id) {
+    case "tooMany":
+      return `That is ${p.count} arguments - ${p.max} is the most a bring-up can take.`;
+    case "flagFirst":
+      return `Extra flags only: "${p.token}" isn't one. Deplo already supplies "docker compose … up -d", so start with a flag like --pull.`;
+    case "tooLong":
+      return `"${p.start}…" is longer than ${p.max} characters.`;
+    case "notPlain":
+      return `"${p.token}" isn't a plain flag or value. Write each one separately, with no quotes, and no shell syntax - the command is run directly, not through a shell.`;
+    case "reserved":
+      return `"${p.name}" is Deplo's to set - it decides which stack comes up.`;
+    case "unknownFlag":
+      return `"${p.name}" isn't a flag of compose up. Write each flag in full, like --wait or --timeout=60.`;
+    default:
+      return null;
+  }
 }
 
 export function composeUpCommandPreview(opts: {

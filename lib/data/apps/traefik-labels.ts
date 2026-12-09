@@ -17,6 +17,7 @@ import { publishAppChanged } from "../../graphql/pubsub";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import { getCurrentUser } from "../../auth/current-user";
+import { userError } from "../../i18n/user-error";
 
 export async function authorizeComposeTraefik(
   compose: string | null | undefined,
@@ -61,9 +62,7 @@ export async function appTraefikOverrides(
     .limit(1);
   if (!app?.by) return { allowTraefikLabels: false, traefikLabels: [] };
   if (!(await userMayConfigureTraefik(app.by)))
-    throw new Error(
-      "The account that saved these Traefik labels no longer has permission. An authorized user must save them again.",
-    );
+    throw userError("apps.traefikLabels.authorRevoked");
   return {
     allowTraefikLabels: true,
     traefikLabels: await loadAppTraefikLabels(appId),
@@ -83,9 +82,9 @@ export async function setAppTraefikLabels(
       .from(apps)
       .where(and(eq(apps.id, appId), eq(apps.teamId, membership.teamId)))
       .for("update");
-    if (!app) throw new Error("App not found");
+    if (!app) throw userError("apps.notFound");
     if (app.source === "compose")
-      throw new Error("Edit Traefik labels in this app's Compose file");
+      throw userError("apps.traefikLabels.composeOwns");
     await tx.delete(appTraefikLabels).where(eq(appTraefikLabels.appId, appId));
     if (validated.length)
       await tx

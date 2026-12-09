@@ -1,0 +1,54 @@
+{
+  "notFound": "Deploy não encontrado",
+  "previewRebuild": "Um deploy de prévia é refeito a partir da prévia dele",
+  "rollback": {
+    "noImage": "Esta App não faz build de uma imagem que {brand} possa rodar de novo, então não tem para onde voltar. Só uma App que faz deploy de um repositório ou de um arquivo enviado pode.",
+    "productionOnly": "Só é possível voltar para um deploy de produção - a prévia de uma pull request é removida junto com a pull request.",
+    "notReady": "Só é possível voltar para um deploy que terminou com sucesso (este está {status, select, queued {na fila} building {em build} error {com erro} canceled {cancelado} other {{status}}}).",
+    "isRollback": "Este deploy já é um rollback. Volte para o deploy que fez build da imagem.",
+    "alreadyRunning": "A App já está rodando este deploy.",
+    "sameCommit": "A App já está rodando este commit.",
+    "noImageLeft": "Este deploy não deixou nenhuma imagem para voltar. Só uma App da qual {brand} faz build - de um repositório ou de um arquivo enviado - pode fazer rollback.",
+    "otherServer": "Este deploy rodou em outro servidor, e a imagem dele ficou lá. Só é possível voltar para builds do servidor atual desta App.",
+    "imageGone": "A imagem deste deploy não é mais mantida no servidor. {app} mantém {count, plural, one {# rollback} other {# rollbacks}} - aumente isso em Configurações → Deploys para manter mais."
+  },
+  "screenshot": {
+    "serverSilent": "O servidor da App não está respondendo, então não foi possível tirar a captura.",
+    "off": "As capturas estão desativadas para esta App.",
+    "oldAgent": "O servidor desta App precisa de um agente {brand} mais recente para tirar capturas.",
+    "fork": "Uma pull request de um fork nunca é fotografada atrás de basic auth.",
+    "noUrl": "Este deploy não tem um endereço para abrir.",
+    "frozen": "Este {brand} está sendo transferido; tente de novo quando a transferência terminar.",
+    "notLive": "Só o deploy que está no ar pode ser fotografado de novo.",
+    "httpError": "O site respondeu com um erro ({status}).",
+    "blank": "A página saiu em branco.",
+    "timeout": "O site demorou demais para carregar.",
+    "unreachable": "Não foi possível acessar o site."
+  },
+  "preview": {
+    "notFound": "Prévia não encontrada",
+    "noRepo": "Conecte primeiro esta App a um repositório do GitHub",
+    "prNotOpen": "A pull request #{number} não está aberta em {repo}",
+    "closed": "Esta pull request está fechada, então a prévia dela não é refeita",
+    "approveFork": "Aprove esta pull request de um fork antes de fazer o build",
+    "baseDomainInvalid": "\"{domain}\" não é um nome de host. Use algo como preview.example.com, e aponte um registro DNS curinga para este servidor.",
+    "limitRange": "Mantenha o limite de prévias entre 1 e 50",
+    "idleRange": "Mantenha o limite de inatividade entre 1 e 365 dias",
+    "serverNotInTeam": "Esse servidor não está disponível para esta equipe",
+    "serverNoApps": "Nenhum deploy é feito nesse servidor - escolha um que execute Apps",
+    "portRange": "Digite uma porta entre 1 e 65535",
+    "labelsTooMany": "Mantenha o filtro em 20 labels ou menos",
+    "variableNameInvalid": "\"{key}\" não é um nome de variável válido - use letras, números e sublinhados, começando com uma letra ou sublinhado",
+    "secretImmutable": "{key} é um segredo e não pode ser editado. Exclua e adicione de novo.",
+    "variableNotFound": "Variável não encontrada",
+    "refusal": {
+      "previewsOff": "As prévias de pull requests estão desativadas para esta App.",
+      "notGithub": "As prévias de pull requests precisam de uma App que faça deploy de um repositório do GitHub.",
+      "forkInlineEnv": "Um fork não pode ter prévia enquanto o arquivo compose desta App tiver valores de ambiente escritos dentro dele. Mova-os para as variáveis da App.",
+      "forkHostReach": "Um fork não pode ter prévia enquanto esta App acessar o servidor (um Bind de uma pasta do servidor, ou uma configuração compose privilegiada).",
+      "forkDenied": "Esta pull request vem de um fork, e esta App não faz build de pull requests de forks.",
+      "awaitingApproval": "Esta pull request vem de um fork e precisa que um responsável a aprove antes do build.",
+      "evicted": "Esta prévia foi parada para ficar dentro do limite de {max} da App. Faça deploy de novo para trazê-la de volta."
+    }
+  }
+}

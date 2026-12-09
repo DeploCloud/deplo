@@ -1,0 +1,19 @@
+{
+  "notFound": "Cartella non trovata",
+  "parentNotFound": "Cartella superiore non trovata",
+  "name": {
+    "required": "Il nome della cartella è obbligatorio.",
+    "tooLong": "Il nome della cartella deve avere al massimo {max} caratteri."
+  },
+  "intoItself": "Non puoi spostare una cartella dentro se stessa o in una delle sue sottocartelle",
+  "reorderDenied": "Non hai il permesso di riordinare le cartelle",
+  "nameClash": "`{name}` risponde sia per {first} sia per {second}, che questo spostamento mette sulla stessa rete. Prima rinominalo in una delle due.",
+  "access": {
+    "manageDenied": "Non hai il permesso di gestire questa cartella",
+    "permissionInFolder": "Non hai il permesso “{permission}” in questa cartella",
+    "permissionHere": "Non hai il permesso “{permission}” qui",
+    "ownerOnly": "Solo il proprietario della cartella può condividerla",
+    "ownerHasAll": "Il proprietario della cartella ha già accesso completo",
+    "notMember": "Quell'utente non è membro di questo team"
+  }
+}

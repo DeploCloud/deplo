@@ -14,6 +14,7 @@ import { appInScope, folderInScope } from "../node-scope";
 import { requireFolderCapability } from "../folder-access";
 import { requireNodeCapability } from "../node-access";
 import { defaultEnvironmentFor } from "../projects/placement";
+import { userError } from "../../i18n/user-error";
 
 export interface AppPlacementInput {
   folderId?: string | null;
@@ -38,7 +39,7 @@ export async function resolveNewAppPlacement(
       !inFolderScope(placement.folderId) ||
       !folderInScope(roleScope, placement.folderId)
     )
-      throw new Error("Folder not found");
+      throw userError("folders.notFound");
   } else if (
     !inProjectScope(placement.projectId) ||
     !appInScope(roleScope, {
@@ -48,7 +49,7 @@ export async function resolveNewAppPlacement(
       environmentId: placement.environmentId,
     })
   ) {
-    throw new Error("Project not found");
+    throw userError("projects.notFound");
   }
   return placement;
 }
@@ -74,7 +75,7 @@ export async function resolvePlacement(
         )
         .limit(1)
     )[0];
-    if (!f) throw new Error("Folder not found");
+    if (!f) throw userError("folders.notFound");
     await requireFolderCapability(f.id, "create_apps");
     return { folderId: f.id, projectId: null, environmentId: null };
   }
@@ -94,10 +95,11 @@ export async function resolvePlacement(
         .where(eq(environmentsTable.id, input.environmentId))
         .limit(1)
     )[0];
-    if (!env || env.teamId !== teamId) throw new Error("Environment not found");
+    if (!env || env.teamId !== teamId)
+      throw userError("projects.environment.notFound");
 
     if (input.projectId && input.projectId !== env.projectId)
-      throw new Error("Environment not found");
+      throw userError("projects.environment.notFound");
     await requireNodeCapability(
       { kind: "project", id: env.projectId },
       "create_apps",
@@ -117,7 +119,7 @@ export async function resolvePlacement(
         )
         .limit(1)
     )[0];
-    if (!p) throw new Error("Project not found");
+    if (!p) throw userError("projects.notFound");
     await requireNodeCapability({ kind: "project", id: p.id }, "create_apps");
     const env = await defaultEnvironmentFor(p.id);
     return { folderId: null, projectId: p.id, environmentId: env?.id ?? null };

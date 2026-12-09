@@ -19,6 +19,7 @@ import {
 } from "../node-scope";
 import { appScopeWhere } from "../app-graph-load";
 import type { Project } from "../../types/team";
+import { userError } from "../../i18n/user-error";
 
 export interface ProjectSummary extends Project {
   folderCount: number;
@@ -30,9 +31,9 @@ const MAX_NAME = 60;
 
 export function cleanName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Project name is required.");
+  if (!trimmed) throw userError("projects.name.required");
   if (trimmed.length > MAX_NAME) {
-    throw new Error(`Project name must be ${MAX_NAME} characters or fewer.`);
+    throw userError("projects.name.tooLong", { max: MAX_NAME });
   }
   return trimmed;
 }
@@ -160,12 +161,10 @@ export async function requireReachableProject(
 ): Promise<void> {
   const scope = await currentMemberScope();
   if (!(await projectInTeam(id, teamId)) || !projectInScope(scope, id))
-    throw new Error("Project not found");
+    throw userError("projects.notFound");
   const covered =
     projectFullyInScope(scope, id) ||
     (environmentId != null && environmentInScope(scope, environmentId));
   if (!projectFullyInScope(narrowedScope(), id) || !covered)
-    throw new Error(
-      "Your access only reaches part of this project, so it can't make this change.",
-    );
+    throw userError("projects.partialAccess");
 }

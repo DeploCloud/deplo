@@ -11,6 +11,7 @@ import { loadDeployment, appInTeam, appSourceInTeam } from "../app-graph-load";
 import { requireAppCapability } from "../node-access";
 import { REDEPLOY_MESSAGE } from "../../deploy/redeploy-message";
 import type { Deployment } from "../../types/deployment";
+import { userError } from "../../i18n/user-error";
 
 export async function reloadApp(
   appId: string,
@@ -18,7 +19,7 @@ export async function reloadApp(
   const { membership } = await requireAppCapability(appId, "control_apps");
   const user = (await getCurrentUser())!;
   if (!(await appInTeam(appId, membership.teamId)))
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   await assertNotPausedForMove("app", appId);
   const result = await rerouteApp(appId);
   if (result !== "deferred") await syncProductionUrl(appId);
@@ -36,12 +37,12 @@ export async function redeploy(
   const { membership } = await requireAppCapability(appId, "deploy_apps");
   const user = (await getCurrentUser())!;
   const source = await appSourceInTeam(appId, membership.teamId);
-  if (!source) throw new Error("App not found");
+  if (!source) throw userError("apps.notFound");
   const from = fromDeploymentId ? await loadDeployment(fromDeploymentId) : null;
   if (fromDeploymentId && from?.appId !== appId)
-    throw new Error("Deployment not found");
+    throw userError("deployments.notFound");
   if (from?.environment === "preview")
-    throw new Error("A preview deployment is rebuilt from its preview");
+    throw userError("deployments.previewRebuild");
   const depId = await startDeployment(appId, {
     environment: "production",
     creator: user.name,

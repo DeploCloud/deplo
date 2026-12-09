@@ -1,0 +1,21 @@
+{
+  "notFound": "Project not found",
+  "name": {
+    "required": "Project name is required.",
+    "tooLong": "Project name must be {max} characters or fewer."
+  },
+  "reorderDenied": "You don't have permission to reorder projects",
+  "partialAccess": "Your access only reaches part of this project, so it can't make this change.",
+  "appOutOfScope": "Your role only reaches part of this team, so an app can't be moved out of it.",
+  "environment": {
+    "notFound": "Environment not found",
+    "name": {
+      "required": "Environment name is required.",
+      "tooLong": "Environment name must be {max} characters or fewer."
+    },
+    "limit": "A project can have at most {max} environments.",
+    "nameTaken": "This project already has an environment called “{name}”",
+    "deleteDefault": "Can't delete the default environment - pick another default first.",
+    "keepOne": "A project must keep at least one environment."
+  }
+}

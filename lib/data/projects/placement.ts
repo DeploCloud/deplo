@@ -21,6 +21,7 @@ import { requireAppCapability } from "../node-access";
 import { inProjectScope } from "../../auth/request-context";
 import { appInScope } from "../node-scope";
 import { assertContainerNotMigrating } from "../migration-guard";
+import { userError } from "../../i18n/user-error";
 
 export async function defaultEnvironmentFor(
   projectId: string,
@@ -58,7 +59,7 @@ export async function moveAppToProject(
       .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
       .limit(1)
   )[0];
-  if (!s) throw new Error("App not found");
+  if (!s) throw userError("apps.notFound");
   if ((s.projectId ?? null) === projectId) return;
   if (
     !appInScope(await currentMemberScope(), {
@@ -68,11 +69,7 @@ export async function moveAppToProject(
       environmentId: null,
     })
   )
-    throw new Error(
-      projectId
-        ? "Project not found"
-        : "Your role only reaches part of this team, so an app can't be moved out of it.",
-    );
+    throw userError(projectId ? "projects.notFound" : "projects.appOutOfScope");
   let msg: string;
   let environmentId: string | null = null;
   if (projectId) {
@@ -88,7 +85,7 @@ export async function moveAppToProject(
         )
         .limit(1)
     )[0];
-    if (!p || !inProjectScope(projectId)) throw new Error("Project not found");
+    if (!p || !inProjectScope(projectId)) throw userError("projects.notFound");
     await assertContainerNotMigrating("project", projectId);
     const env = await defaultEnvironmentFor(projectId);
     environmentId = env?.id ?? null;
@@ -132,7 +129,7 @@ export async function moveAppToEnvironment(
       .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
       .limit(1)
   )[0];
-  if (!s) throw new Error("App not found");
+  if (!s) throw userError("apps.notFound");
   if ((s.environmentId ?? null) === environmentId) return;
   const env = (
     await getDb()
@@ -162,7 +159,7 @@ export async function moveAppToEnvironment(
       environmentId: env.id,
     })
   )
-    throw new Error("Environment not found");
+    throw userError("projects.environment.notFound");
   await assertContainerNotMigrating("environment", environmentId);
   await withNetworkLock({ teamId, environmentId: env.id }, async () => {
     await assertAppNamesFreeAt(appId, teamId, env.id);

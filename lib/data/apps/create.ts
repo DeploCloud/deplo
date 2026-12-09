@@ -33,8 +33,8 @@ import {
   detectDefaultApp,
 } from "../../deploy/compose-stack/compose-read";
 import {
+  composeUpArgsIssue,
   parseComposeUpArgs,
-  validateComposeUpArgs,
 } from "../../deploy/compose-args";
 import { DEFAULT_ROLLBACK_KEEP } from "../../types/app";
 import { encryptSecret } from "../../crypto";
@@ -77,13 +77,13 @@ import { hasAppCapability } from "../node-access";
 import { summarizeOne, type AppSummary } from "./summary";
 import { resolveNewAppPlacement, resolvePlacement } from "./placement";
 import {
-  ON_IMPORT_SOURCE,
   assertComposeSavable,
   assertComposeGiven,
   assertGitRepo,
   assertImageRef,
   scopeRepoCredentials,
 } from "./source-guards";
+import { userError } from "../../i18n/user-error";
 
 function isUniqueViolation(err: unknown, constraint: string): boolean {
   for (let e: unknown = err; e; e = (e as { cause?: unknown }).cause) {
@@ -102,9 +102,9 @@ const APP_NAME_MAX = 60;
 
 export function cleanAppName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("App name is required.");
+  if (!trimmed) throw userError("apps.name.required");
   if (trimmed.length > APP_NAME_MAX)
-    throw new Error(`App name must be ${APP_NAME_MAX} characters or fewer.`);
+    throw userError("apps.name.tooLong", { max: APP_NAME_MAX });
   return trimmed;
 }
 
@@ -118,18 +118,12 @@ function cleanMountPath(raw: string): string {
     .replace(/^\/+/, "")
     .replace(/^(\.\/)+/, "")
     .replace(/\/$/, "");
-  if (!rel || rel === ".")
-    throw new Error("Give each config file a path inside the app's files");
+  if (!rel || rel === ".") throw userError("apps.configFile.pathMissing");
   if (rel.split("/").some((seg) => seg === ".."))
-    throw new Error(
-      `A config file path must stay inside the app's files: ${raw}`,
-    );
+    throw userError("apps.configFile.outsideFiles", { path: raw });
   if (/[\u0000-\u001f:$]/.test(rel))
-    throw new Error(`A config file path can't contain that character: ${raw}`);
-  if (rel === ".env")
-    throw new Error(
-      "The .env file is written by Deplo from the app's variables - edit those in Settings → Environment.",
-    );
+    throw userError("apps.configFile.badCharacter", { path: raw });
+  if (rel === ".env") throw userError("apps.files.envFile");
   return rel;
 }
 
@@ -293,35 +287,28 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
 
   const servers = await listServersForTeam(membership.teamId);
   if (input.serverId && !servers.some((s) => s.id === input.serverId))
-    throw new Error("That server isn't available to this team.");
+    throw userError("apps.server.notInTeam");
   const deployable = servers.filter(canHostWorkloads);
   if (input.serverId && !deployable.some((s) => s.id === input.serverId))
-    throw new Error("That server doesn't run apps.");
+    throw userError("apps.server.noApps");
   const appId = newId("prj");
   const server =
     (input.serverId && deployable.find((s) => s.id === input.serverId)) ||
     deployable[0];
-  if (!server)
-    throw new Error(
-      "No server available - add a server from Settings, Servers and run its install command first.",
-    );
+  if (!server) throw userError("apps.server.noneAvailable");
   let buildServerId: string | null = null;
   if (input.buildServerId) {
     const picked = servers.find((b) => b.id === input.buildServerId);
-    if (!picked)
-      throw new Error("That build server isn't available to this team.");
-    if (picked.storageOnly)
-      throw new Error(
-        "That server holds backups only - it has no Docker to build with.",
-      );
-    if (picked.importOnly) throw new Error(ON_IMPORT_SOURCE);
+    if (!picked) throw userError("apps.server.buildServerNotInTeam");
+    if (picked.storageOnly) throw userError("apps.server.backupsOnlyBuild");
+    if (picked.importOnly) throw userError("apps.server.migrationSource");
     buildServerId = picked.id;
   }
 
   const rawComposeArgs = input.composeUpArgs?.trim() || null;
   if (rawComposeArgs) {
-    const problem = validateComposeUpArgs(rawComposeArgs);
-    if (problem) throw new Error(problem);
+    const issue = composeUpArgsIssue(rawComposeArgs);
+    if (issue) throw userError(`apps.composeArgs.${issue.id}`, issue);
   }
 
   const serverIp = await serverWildcardIp(server);
@@ -379,9 +366,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   if (input.mounts)
     input.mounts = input.mounts.map((m) => {
       if (Buffer.byteLength(m.content ?? "", "utf8") > MAX_MOUNT_BYTES)
-        throw new Error(
-          `${m.filePath} is too large for a config file (1 MiB max)`,
-        );
+        throw userError("apps.configFile.tooLarge", { path: m.filePath });
       return { ...m, filePath: cleanMountPath(m.filePath) };
     });
 
@@ -446,7 +431,8 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     .filter((e) => e.key.trim())
     .map((e) => {
       const key = e.key.trim();
-      if (!KEY_RE.test(key)) throw new Error(`Invalid variable name: ${key}`);
+      if (!KEY_RE.test(key))
+        throw userError("apps.variableNameInvalid", { key });
       return {
         id: newId("env"),
         appId: project.id,
@@ -627,7 +613,7 @@ export async function createAppFromTemplate(
     input.templateSlug,
     input.variantSlug?.trim() || DEFAULT_VARIANT_SLUG,
   );
-  if (!template) throw new Error("That template or variant isn't available.");
+  if (!template) throw userError("apps.templateUnavailable");
 
   const autoDomain = productionDomain(template.slug, instanceHost());
   const blueprint = getTemplateBlueprint(template, { domain: autoDomain });

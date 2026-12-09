@@ -1,0 +1,19 @@
+{
+  "notFound": "Pasta não encontrada",
+  "parentNotFound": "Pasta superior não encontrada",
+  "name": {
+    "required": "O nome da pasta é obrigatório.",
+    "tooLong": "O nome da pasta deve ter no máximo {max} caracteres."
+  },
+  "intoItself": "Não é possível mover uma pasta para dentro dela mesma ou de uma das subpastas dela",
+  "reorderDenied": "Você não tem permissão para reordenar as pastas",
+  "nameClash": "`{name}` responde tanto por {first} quanto por {second}, que esta mudança coloca na mesma rede. Renomeie em uma das duas primeiro.",
+  "access": {
+    "manageDenied": "Você não tem permissão para gerenciar esta pasta",
+    "permissionInFolder": "Você não tem a permissão “{permission}” nesta pasta",
+    "permissionHere": "Você não tem a permissão “{permission}” aqui",
+    "ownerOnly": "Só o proprietário da pasta pode compartilhá-la",
+    "ownerHasAll": "O proprietário da pasta já tem acesso total",
+    "notMember": "Esse usuário não é membro desta equipe"
+  }
+}

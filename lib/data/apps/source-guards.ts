@@ -4,26 +4,16 @@ import {
   assertComposeWithinLimits,
   servicesOf,
 } from "../../deploy/compose-lint/document";
-import {
-  deploImageClaim,
-  deploImageMessage,
-  serviceDeploImage,
-} from "../../deploy/deplo-image";
-import {
-  REPLICAS_DATA_MESSAGE,
-  composeReplicasConflicts,
-} from "../../deploy/replicas";
+import { deploImageClaim, serviceDeploImage } from "../../deploy/deplo-image";
+import { composeReplicasConflicts } from "../../deploy/replicas";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
 import {
   composeHostReach,
   composeUsesExternalMerge,
-  externalMergeMessage,
 } from "../../deploy/compose-lint/host-privileges";
 import {
   composeClaimsReservedName,
   composeInterpolatedHostname,
-  interpolatedHostnameMessage,
-  reservedNameMessage,
 } from "../../deploy/compose-lint/networks";
 import {
   isInstanceAdmin,
@@ -35,9 +25,7 @@ import { listGithubInstallations } from "../github";
 import { gitConnectionHostInTeam, urlHost } from "../git-connections";
 import type { DeploySource } from "../../types/app";
 import type { GitRepo } from "../../types/build";
-
-export const ON_IMPORT_SOURCE =
-  "That server is a migration source - it only exists to import from another platform.";
+import { userError } from "../../i18n/user-error";
 
 // The ref rides into the compose image: scalar unquoted, so a YAML metacharacter could inject compose keys.
 const IMAGE_REF_RE = /^[A-Za-z0-9][A-Za-z0-9._\-/:@]*$/;
@@ -51,21 +39,25 @@ export function assertImageRef(
     dockerImage &&
     !IMAGE_REF_RE.test(dockerImage)
   )
-    throw new Error(
-      "Enter a valid image reference (e.g. nginx:1.27 or ghcr.io/org/app@sha256:…).",
-    );
+    throw userError("apps.source.imageRef");
   const claim =
     source === "docker-image" && dockerImage
       ? deploImageClaim(dockerImage)
       : null;
-  if (claim) throw new Error(deploImageMessage(dockerImage!, claim));
+  if (claim)
+    throw userError(
+      claim === "deplo"
+        ? "apps.image.deploNamespace"
+        : "apps.image.deploVariable",
+      { image: dockerImage! },
+    );
 }
 
 export async function assertComposeSavable(
   compose: string | null | undefined,
 ): Promise<string[]> {
   if (compose != null && composeReplicasConflicts(compose).length > 0)
-    throw new Error(REPLICAS_DATA_MESSAGE);
+    throw userError("apps.replicas.keepsData");
   if (compose != null && composePublishesPorts(compose)) {
     await requireExposePorts();
   }
@@ -75,19 +67,20 @@ export async function assertComposeSavable(
   if (reach.length > 0) await requireMountHostVolumes(reach.join(", "));
   if (compose != null) {
     const merge = composeUsesExternalMerge(compose);
-    if (merge) throw new Error(externalMergeMessage(merge));
+    if (merge) throw userError("apps.compose.externalMerge", { key: merge });
     const claimed = composeClaimsReservedName(compose);
-    if (claimed) throw new Error(reservedNameMessage(claimed));
+    if (claimed)
+      throw userError("apps.compose.reservedName", { name: claimed });
     const filled = composeInterpolatedHostname(compose);
-    if (filled) throw new Error(interpolatedHostnameMessage(filled));
+    if (filled)
+      throw userError("apps.compose.hostnameFromVariable", { service: filled });
     const named = serviceDeploImage(servicesOf(compose) ?? {});
     if (named)
-      throw new Error(
-        deploImageMessage(
-          named.image,
-          named.claim,
-          `Service \`${named.service}\``,
-        ),
+      throw userError(
+        named.claim === "deplo"
+          ? "apps.compose.deploNamespace"
+          : "apps.compose.deploVariable",
+        { service: named.service, image: named.image },
       );
   }
   return reach;
@@ -99,7 +92,7 @@ export function assertGitRepo(
   repo: GitRepo | null | undefined,
 ): void {
   if ((source === "github" || source === "git") && !repo?.url?.trim())
-    throw new Error("Choose the repository this App deploys from.");
+    throw userError("apps.source.repoMissing");
 }
 
 export function assertComposeGiven(
@@ -107,7 +100,7 @@ export function assertComposeGiven(
   compose: string | null | undefined,
 ): void {
   if (source === "compose" && !compose?.trim())
-    throw new Error("Paste the compose file this App runs.");
+    throw userError("apps.source.composeMissing");
 }
 
 // Drops a credential from another team rather than cloning a private repo with it.

@@ -29,7 +29,6 @@ import { assertNotMigrating } from "../migration-guard";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import {
-  ON_IMPORT_SOURCE,
   assertComposeSavable,
   assertGitRepo,
   assertImageRef,
@@ -39,6 +38,7 @@ import type { App, DeploySource } from "../../types/app";
 import type { Server } from "../../types/server";
 import type { GitRepo } from "../../types/build";
 import { messageOf } from "../../utils";
+import { translateError, userError } from "../../i18n/user-error";
 
 export interface UpdateSourceInput {
   source: DeploySource;
@@ -65,7 +65,7 @@ export async function moveAppToServer(
   const { membership } = await requireAppCapability(id, "configure_apps");
   const app = await loadAppGraph(id);
   if (!app || app.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   if (app.serverId === serverId) return;
   await writeAppSource(
     id,
@@ -157,9 +157,7 @@ async function applyAppSource(
   );
   if (current && moving) {
     if (current.dataCopyError && !current.migrateFromServerId)
-      throw new Error(
-        `${current.name}'s data did not come across from its migration - copy it again, or choose "Deploy anyway" on its page, before moving it.`,
-      );
+      throw userError("apps.source.dataNotCopied", { app: current.name });
     if (input.source !== "compose") {
       const claimed = await getDb()
         .select({ published: appPortsTable.published })
@@ -167,9 +165,12 @@ async function applyAppSource(
         .where(eq(appPortsTable.appId, id));
       for (const { published } of claimed)
         if (await hostPortClaimed(input.serverId!, published, { appId: id }))
-          throw new Error(
-            `Port ${published} is already published on ${serversById.get(input.serverId!)?.name ?? "that server"}. Change it under Ports first, or pick another server.`,
-          );
+          throw userError("apps.source.portTaken", {
+            port: published,
+            server:
+              serversById.get(input.serverId!)?.name ??
+              ((locale) => translateError(locale, "apps.source.thatServer")),
+          });
     }
   }
 
@@ -214,22 +215,22 @@ async function applyAppSource(
       await getDb().transaction(async (tx) => {
         const p = await loadAppGraph(id, tx);
         if (!p || p.teamId !== membership.teamId)
-          throw new Error("App not found");
+          throw userError("apps.notFound");
         before.repo = p.repo;
         const oldIp = ipOf.get(p.serverId) ?? null;
         const oldServerId = p.serverId;
         let serverId = p.serverId;
         if (input.serverId) {
           const picked = serversById.get(input.serverId);
-          if (!picked) throw new Error("Server not found");
+          if (!picked) throw userError("apps.server.notFound");
 
           if (!canHostWorkloads(picked))
-            throw new Error(
+            throw userError(
               picked.importOnly
-                ? ON_IMPORT_SOURCE
+                ? "apps.server.migrationSource"
                 : picked.storageOnly
-                  ? "That server holds backups only - nothing is deployed there."
-                  : "That server only builds images - nothing is deployed there.",
+                  ? "apps.server.backupsOnly"
+                  : "apps.server.buildsOnly",
             );
           serverId = input.serverId;
         }
@@ -353,11 +354,7 @@ async function applyAppSource(
         commitMessage: "Move to a different server",
       });
     } catch (e) {
-      throw new Error(
-        `The move was saved, but starting the initial deploy on the new server ` +
-          `failed (${messageOf(e)}). Trigger a ` +
-          `production deploy to complete the move and migrate the data.`,
-      );
+      throw userError("apps.source.moveDeployFailed", { error: messageOf(e) });
     }
   }
 }
@@ -370,7 +367,7 @@ export async function relocateAppOffServer(
   why: string,
 ): Promise<void> {
   const app = await loadAppGraph(id);
-  if (!app) throw new Error("App not found");
+  if (!app) throw userError("apps.notFound");
   assertNotMigrating("app", app.name, app.migrationRunId);
   await applyAppSource(
     id,

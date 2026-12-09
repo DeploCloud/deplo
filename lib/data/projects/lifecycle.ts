@@ -37,6 +37,7 @@ import {
 } from "./rows";
 import type { ProjectSummary } from "./rows";
 import type { Project } from "../../types/team";
+import { userError } from "../../i18n/user-error";
 
 export async function createProject(
   name: string,
@@ -110,7 +111,7 @@ export async function renameProject(id: string, name: string): Promise<void> {
     .returning({ id: projectsTable.id });
   if (updated.length === 0) {
     if (!(await projectInTeam(id, teamId)))
-      throw new Error("Project not found");
+      throw userError("projects.notFound");
     return;
   }
   await recordActivity(
@@ -137,7 +138,7 @@ export async function setProjectColor(
     .where(and(eq(projectsTable.id, id), eq(projectsTable.teamId, teamId)))
     .limit(1);
   const p = rows[0];
-  if (!p) throw new Error("Project not found");
+  if (!p) throw userError("projects.notFound");
   if ((p.color ?? null) === next) return;
   await getDb()
     .update(projectsTable)
@@ -185,7 +186,7 @@ export async function deleteProject(
       .where(and(eq(projectsTable.id, id), eq(projectsTable.teamId, teamId)))
       .limit(1);
     const p = rows[0];
-    if (!p) throw new Error("Project not found");
+    if (!p) throw userError("projects.notFound");
     await tx
       .update(foldersTable)
       .set({ projectId: null })
@@ -224,7 +225,7 @@ export async function deleteProject(
 export async function reorderProjects(orderedIds: string[]): Promise<void> {
   const { teamId } = await requireMembership();
   if (!(await isInstanceAdmin()) && !(await hasCapability("manage_team")))
-    throw new Error("You don't have permission to reorder projects");
+    throw userError("projects.reorderDenied");
   await getDb().transaction(async (tx) => {
     const teamProjectIds = (
       await tx

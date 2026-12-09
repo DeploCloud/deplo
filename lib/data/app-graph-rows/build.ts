@@ -6,6 +6,7 @@ import type {
   appBuild,
   appBuildMethodSettings,
 } from "../../db/schema/control-plane/apps";
+import { userError } from "../../i18n/user-error";
 
 export type AppBuildRow = typeof appBuild.$inferSelect;
 export type AppBuildMethodSettingsRow =
@@ -83,9 +84,7 @@ export function cleanComposeFile(
     !/^[\w./-]+$/.test(v) ||
     parts.some((p) => p === ".." || p === "")
   ) {
-    throw new Error(
-      "The compose file must be a path inside the repository, like docker-compose.yml or deploy/compose.yaml",
-    );
+    throw userError("apps.source.composeFilePath");
   }
   return v;
 }
