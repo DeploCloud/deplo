@@ -38,6 +38,7 @@ import {
 } from "@/components/monitoring/dashboard-parts";
 import { useKeep, useKept } from "@/components/monitoring/tab-memory";
 import { gqlAction } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 import type { ServerMetrics } from "@/lib/data/monitoring";
 import type { ServerStatus } from "@/lib/types/server";
 import type { AgentReach } from "@/lib/version";
@@ -132,62 +133,42 @@ export function MonitoringDashboard({
   );
   const online = Boolean(selected) && selected.status !== "provisioning";
 
-  React.useEffect(() => {
-    if (!selectedId || !online) return;
-    let active = true;
-    let busy = false;
-    const seed = async () => {
+  usePoll(
+    async (signal) => {
       setNow(Date.now());
-      if (busy) return;
-      busy = true;
-      try {
-        const res = await gqlAction<
-          { serverMetricsHistory: ServerMetrics[]; fleetMetrics: FleetRow[] },
-          { history: ServerMetrics[]; fleet: FleetRow[] }
-        >(
-          `query MonitoringTick($serverId: ID!) {
-            serverMetricsHistory(serverId: $serverId) { ${SERVER_FIELDS} }
-            fleetMetrics { ${FLEET_FIELDS} }
-          }`,
-          { serverId: selectedId },
-          (d) => ({ history: d.serverMetricsHistory, fleet: d.fleetMetrics }),
-        );
-        if (active) setAnsweredFor(selectedId);
-        if (!active || !res.ok || !res.data) return;
-        if (res.data.fleet.length) setFleet(newestRows(res.data.fleet));
-        const seeded = res.data.history;
-        if (seeded.length === 0) return;
-        setHistory((h) => {
-          const prev = h[selectedId] ?? [];
-          const merged = mergeSamples(prev, seeded);
-          if (
-            merged.length === prev.length &&
-            merged[merged.length - 1]?.ts === prev[prev.length - 1]?.ts
-          ) {
-            return h;
-          }
-          return { ...h, [selectedId]: merged };
-        });
-      } finally {
-        busy = false;
-      }
-    };
-    void seed();
-    const iv = setInterval(seed, pollMs);
-    const onWake = () => {
-      if (document.visibilityState !== "hidden") void seed();
-    };
-    document.addEventListener("visibilitychange", onWake);
-    window.addEventListener("focus", onWake);
-    window.addEventListener("pageshow", onWake);
-    return () => {
-      active = false;
-      clearInterval(iv);
-      document.removeEventListener("visibilitychange", onWake);
-      window.removeEventListener("focus", onWake);
-      window.removeEventListener("pageshow", onWake);
-    };
-  }, [selectedId, online, pollMs, setFleet, setHistory]);
+      const res = await gqlAction<
+        { serverMetricsHistory: ServerMetrics[]; fleetMetrics: FleetRow[] },
+        { history: ServerMetrics[]; fleet: FleetRow[] }
+      >(
+        `query MonitoringTick($serverId: ID!) {
+          serverMetricsHistory(serverId: $serverId) { ${SERVER_FIELDS} }
+          fleetMetrics { ${FLEET_FIELDS} }
+        }`,
+        { serverId: selectedId },
+        (d) => ({ history: d.serverMetricsHistory, fleet: d.fleetMetrics }),
+        { signal },
+      );
+      if (signal.aborted) return;
+      setAnsweredFor(selectedId);
+      if (!res.ok || !res.data) return;
+      if (res.data.fleet.length) setFleet(newestRows(res.data.fleet));
+      const seeded = res.data.history;
+      if (seeded.length === 0) return;
+      setHistory((h) => {
+        const prev = h[selectedId] ?? [];
+        const merged = mergeSamples(prev, seeded);
+        if (
+          merged.length === prev.length &&
+          merged[merged.length - 1]?.ts === prev[prev.length - 1]?.ts
+        ) {
+          return h;
+        }
+        return { ...h, [selectedId]: merged };
+      });
+    },
+    pollMs,
+    { enabled: Boolean(selectedId) && online, focus: true, key: selectedId },
+  );
 
   const samples = React.useMemo(
     () => history[selectedId] ?? [],

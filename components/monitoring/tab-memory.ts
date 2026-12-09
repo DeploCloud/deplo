@@ -3,6 +3,7 @@
 import * as React from "react";
 import { gqlAction } from "@/lib/graphql-client";
 import { useTeamSlug } from "@/lib/nav";
+import { usePoll } from "@/components/shared/use-poll";
 
 // What Monitoring last showed in this tab: coming back paints it at once and refreshes underneath.
 type Entry = { at: number; value: unknown };
@@ -58,18 +59,16 @@ export function useKeptQuery<T>(
     () => entries(team).get(key),
     () => undefined,
   );
-  React.useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const res = await gqlAction<T>(query, JSON.parse(vars));
-      if (active && res.ok && res.data) keep(team, key, res.data);
-    };
-    if (Date.now() - (entries(team).get(key)?.at ?? 0) > FRESH_MS) void load();
-    const iv = setInterval(load, pollMs);
-    return () => {
-      active = false;
-      clearInterval(iv);
-    };
-  }, [team, query, vars, key, pollMs]);
+  usePoll(
+    async (signal) => {
+      if (Date.now() - (entries(team).get(key)?.at ?? 0) <= FRESH_MS) return;
+      const res = await gqlAction<T>(query, JSON.parse(vars), undefined, {
+        signal,
+      });
+      if (res.ok && res.data) keep(team, key, res.data);
+    },
+    pollMs,
+    { key: `${team} ${key}` },
+  );
   return entry?.value as T | undefined;
 }

@@ -39,6 +39,7 @@ import {
   type ServiceInstance,
 } from "@/components/monitoring/service-list";
 import { gqlAction } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 import type { ResourceLimits } from "@/lib/types/container";
 import { MetricsNotRunningArt } from "@/components/art/apps";
 import {
@@ -155,79 +156,57 @@ export function ContainerMonitoringDashboard({
     [samples],
   );
 
-  React.useEffect(() => {
-    let active = true;
-    let busy = false;
-
-    const read = async () => {
+  usePoll(
+    async (signal) => {
       setNow(Date.now());
-      if (busy) return;
-      busy = true;
-      try {
-        const res = await gqlAction<
-          Record<
-            string,
-            ContainerLive | ContainerSample[] | ChartMarker[] | null
-          >,
-          {
-            live: ContainerLive | null;
-            history: ContainerSample[];
-            markers: ChartMarker[];
-          }
-        >(
-          `query Metrics($id: ID!) {
+      const res = await gqlAction<
+        Record<
+          string,
+          ContainerLive | ContainerSample[] | ChartMarker[] | null
+        >,
+        {
+          live: ContainerLive | null;
+          history: ContainerSample[];
+          markers: ChartMarker[];
+        }
+      >(
+        `query Metrics($id: ID!) {
             ${metricsField}(${idArg}: $id) { ${LIVE_FIELDS} }
             ${historyField}(${idArg}: $id) { ${HISTORY_FIELDS} }
             ${markersField}(${idArg}: $id) { ts label }
           }`,
-          { id },
-          (d) => ({
-            live: (d[metricsField] as ContainerLive | null) ?? null,
-            history: (d[historyField] as ContainerSample[]) ?? [],
-            markers: (d[markersField] as ChartMarker[] | undefined) ?? [],
-          }),
-        );
-        if (!active || !res.ok || !res.data) return;
-        setLast(res.data.live);
-        const marked = res.data.markers;
-        setMarkers((prev) =>
-          prev.length === marked.length && prev.at(-1)?.ts === marked.at(-1)?.ts
-            ? prev
-            : marked,
-        );
-        if (res.data.history.length === 0) return;
-        const fresh = res.data.history.filter((s) => s.online);
-        setSamples((prev) => {
-          const merged = mergeSamples(prev, fresh);
-          if (
-            merged.length === prev.length &&
-            merged.at(-1)?.ts === prev.at(-1)?.ts
-          ) {
-            return prev;
-          }
-          return merged;
-        });
-      } finally {
-        busy = false;
-      }
-    };
-
-    void read();
-    const iv = setInterval(read, pollMs);
-    const onWake = () => {
-      if (document.visibilityState !== "hidden") void read();
-    };
-    document.addEventListener("visibilitychange", onWake);
-    window.addEventListener("focus", onWake);
-    window.addEventListener("pageshow", onWake);
-    return () => {
-      active = false;
-      clearInterval(iv);
-      document.removeEventListener("visibilitychange", onWake);
-      window.removeEventListener("focus", onWake);
-      window.removeEventListener("pageshow", onWake);
-    };
-  }, [id, metricsField, historyField, markersField, idArg, pollMs]);
+        { id },
+        (d) => ({
+          live: (d[metricsField] as ContainerLive | null) ?? null,
+          history: (d[historyField] as ContainerSample[]) ?? [],
+          markers: (d[markersField] as ChartMarker[] | undefined) ?? [],
+        }),
+        { signal },
+      );
+      if (!res.ok || !res.data) return;
+      setLast(res.data.live);
+      const marked = res.data.markers;
+      setMarkers((prev) =>
+        prev.length === marked.length && prev.at(-1)?.ts === marked.at(-1)?.ts
+          ? prev
+          : marked,
+      );
+      if (res.data.history.length === 0) return;
+      const fresh = res.data.history.filter((s) => s.online);
+      setSamples((prev) => {
+        const merged = mergeSamples(prev, fresh);
+        if (
+          merged.length === prev.length &&
+          merged.at(-1)?.ts === prev.at(-1)?.ts
+        ) {
+          return prev;
+        }
+        return merged;
+      });
+    },
+    pollMs,
+    { focus: true, key: `${kind}:${id}` },
+  );
 
   const all = React.useMemo(
     () => toReadings(samples, limits),
