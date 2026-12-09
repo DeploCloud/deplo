@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { cn } from "@/lib/utils";
 import Link from "@/components/ui/link";
-import { Plus, ArrowUpRight } from "lucide-react";
 import { listApps } from "@/lib/data/apps/listing";
 import { listFolders } from "@/lib/data/folders";
 import { listProjects } from "@/lib/data/projects/read";
@@ -24,7 +23,7 @@ import {
 import { nodeCapabilities } from "@/lib/data/node-access";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/shared/empty-state";
+import { OverviewEmpty } from "@/components/apps/overview-empty";
 import { AppsGrid } from "@/components/apps/apps-grid/apps-grid";
 import { getOverviewAppStates } from "@/lib/data/console";
 import { gridClass } from "@/components/apps/apps-grid/grid-contract";
@@ -33,14 +32,12 @@ import { SecurityOverviewNotice } from "@/components/security-updates/security-o
 import { OverviewViewProvider } from "@/components/apps/overview-view";
 import { databaseSecurityCounts } from "@/lib/data/security-updates/read";
 import { securitySubjects } from "@/lib/security-updates/subjects";
-import { FolderTrail } from "@/components/apps/apps-grid/folder-trail";
 import { ArchiveDropZone } from "@/components/apps/archive-drop-zone";
 import { AppSearch } from "@/components/apps/app-search";
 import { EnvironmentSwitcher } from "@/components/apps/environment-switcher";
 import {
   projectHref,
   newAppHref,
-  templatesHref,
   type OverviewPlacement,
 } from "@/lib/overview-links";
 import { AddNewMenu } from "@/components/shared/add-new-menu";
@@ -53,14 +50,6 @@ import {
   ActivityTimeline,
   toActivityItem,
 } from "@/components/activity/activity-timeline";
-import {
-  EnvNoAppsArt,
-  FirstAppArt,
-  FolderEmptyArt,
-  NoAppsMatchArt,
-  NoSecurityUpdatesArt,
-  ProjectEmptyArt,
-} from "@/components/art/apps";
 
 export default async function OverviewPage(props: PageProps<"/[team]">) {
   const {
@@ -123,10 +112,6 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
   const canManageOrder = isAdmin || canManageTeam;
   const locale = await getLocale();
   const t = await getTranslations("overview.page");
-  const tp = await getTranslations("permissions.caps");
-  const noCreateAppsNote = t("noCreateApps", {
-    permission: tp("create_apps.label"),
-  });
   const canManageAllFolders = canManageOrder;
 
   // Like a search, the security filter flattens the grid to the apps it names.
@@ -372,117 +357,25 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
           />
 
           {nothingToShow ? (
-            query || needsSecurity ? (
-              <EmptyState
-                graphic={query ? <NoAppsMatchArt /> : <NoSecurityUpdatesArt />}
-                title={query ? t("noMatch") : t("noSecurityUpdate")}
-                description={
-                  query ? t("noMatchHint") : t("noSecurityUpdateHint")
-                }
-              />
-            ) : openFolder ? (
-              <div className="space-y-6">
-                <div className="px-1 py-1">
-                  <FolderTrail path={trailPath} view={view} />
-                </div>
-                <EmptyState
-                  graphic={<FolderEmptyArt />}
-                  title={t("folderEmpty")}
-                  description={
-                    canDeploy ? t("folderEmptyHint") : noCreateAppsNote
-                  }
-                  action={
-                    <div className="flex gap-2">
-                      {canDeploy && (
-                        <Button asChild>
-                          <Link href={newAppHref(placement)}>
-                            <Plus className="size-4" />
-                            {t("newApp")}
-                          </Link>
-                        </Button>
-                      )}
-                      <Button asChild variant="outline">
-                        <Link href={view === "list" ? "/?view=list" : "/"}>
-                          {t("backToOverview")}
-                        </Link>
-                      </Button>
-                    </div>
-                  }
-                />
-              </div>
-            ) : openProject ? (
-              <div className="space-y-6">
-                <div className="px-1 py-1">
-                  <FolderTrail path={trailPath} view={view} />
-                </div>
-                <EmptyState
-                  graphic={selectedEnv ? <EnvNoAppsArt /> : <ProjectEmptyArt />}
-                  title={
-                    selectedEnv ? t("environmentEmpty") : t("projectEmpty")
-                  }
-                  description={
-                    canDeploy ? t("projectEmptyHint") : noCreateAppsNote
-                  }
-                  action={
-                    <div className="flex gap-2">
-                      {canDeploy && (
-                        <Button asChild>
-                          <Link href={newAppHref(placement)}>
-                            <Plus className="size-4" />
-                            {t("newApp")}
-                          </Link>
-                        </Button>
-                      )}
-                      <Button asChild variant="outline">
-                        <Link href={view === "list" ? "/?view=list" : "/"}>
-                          {t("backToOverview")}
-                        </Link>
-                      </Button>
-                    </div>
-                  }
-                />
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {newRepos(cn(gridClass(view), "empty:hidden"))}
-                <EmptyState
-                  graphic={<FirstAppArt />}
-                  title={t("noApps")}
-                  docs="deploy.sources"
-                  description={canDeploy ? t("noAppsHint") : noCreateAppsNote}
-                  action={
-                    canDeploy || isAdmin ? (
-                      <div className="flex flex-col items-center gap-4">
-                        {canDeploy && (
-                          <div className="flex gap-2">
-                            <Button asChild>
-                              <Link href={newAppHref(placement)}>
-                                <Plus className="size-4" />
-                                {t("newApp")}
-                              </Link>
-                            </Button>
-                            <Button asChild variant="outline">
-                              <Link href={templatesHref(placement)}>
-                                {t("browseTemplates")}
-                                <ArrowUpRight className="size-4" />
-                              </Link>
-                            </Button>
-                          </div>
-                        )}
-                        {isAdmin && (
-                          <Link
-                            href="/settings/deplo?tab=migrations"
-                            className="text-sm text-balance text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                          >
-                            {t("migrate")}
-                          </Link>
-                        )}
-                      </div>
-                    ) : undefined
-                  }
-                />
-              </div>
-            )
+            <OverviewEmpty
+              query={query}
+              needsSecurity={needsSecurity}
+              group={
+                openFolder
+                  ? "folder"
+                  : openProject
+                    ? selectedEnv
+                      ? "environment"
+                      : "project"
+                    : null
+              }
+              trailPath={trailPath}
+              view={view}
+              placement={placement}
+              canDeploy={canDeploy}
+              isAdmin={isAdmin}
+              newRepos={newRepos(cn(gridClass(view), "empty:hidden"))}
+            />
           ) : (
             <AppsGrid
               key={gridKey}
