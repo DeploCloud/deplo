@@ -1,10 +1,9 @@
 import "server-only";
 
-import { and, desc, eq, lt, ne, notInArray } from "drizzle-orm";
+import { and, eq, gt, inArray, lt, ne, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { dockerCleanupRuns } from "../../db/schema/control-plane/docker-cleanup";
-import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { nowIso } from "../../ids";
 import type { CleanupRunStatus, CleanupTrigger } from "./scopes";
 
@@ -35,34 +34,33 @@ export async function listServersWithCleanupRunning(): Promise<string[]> {
   ];
 }
 
-async function runHistoryCap(): Promise<number> {
-  const servers = await getDb()
-    .select({ id: serversTable.id })
-    .from(serversTable);
-  return Math.max(RUNS_KEPT_PER_SERVER, servers.length * RUNS_KEPT_PER_SERVER);
-}
-
 export async function pruneCleanupRunHistory(): Promise<number> {
   const db = getDb();
-  const keep = await runHistoryCap();
-  const newest = await db
-    .select({ id: dockerCleanupRuns.id })
-    .from(dockerCleanupRuns)
-    .orderBy(desc(dockerCleanupRuns.startedAt), desc(dockerCleanupRuns.seq))
-    .limit(keep);
-  if (newest.length < keep) return 0;
+  const r = dockerCleanupRuns;
+  const ranked = db
+    .select({
+      id: r.id,
+      n: sql<number>`row_number() over (partition by ${r.serverId} order by ${r.startedAt} desc, ${r.seq} desc)`.as(
+        "n",
+      ),
+    })
+    .from(r)
+    .as("ranked");
   const removed = await db
-    .delete(dockerCleanupRuns)
+    .delete(r)
     .where(
       and(
-        ne(dockerCleanupRuns.status, "running"),
-        notInArray(
-          dockerCleanupRuns.id,
-          newest.map((r) => r.id),
+        ne(r.status, "running"),
+        inArray(
+          r.id,
+          db
+            .select({ id: ranked.id })
+            .from(ranked)
+            .where(gt(ranked.n, RUNS_KEPT_PER_SERVER)),
         ),
       ),
     )
-    .returning({ id: dockerCleanupRuns.id });
+    .returning({ id: r.id });
   return removed.length;
 }
 

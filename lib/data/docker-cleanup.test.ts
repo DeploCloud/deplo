@@ -256,6 +256,24 @@ test("pruneCleanupRunHistory keeps the newest 3×servers and never a running row
   assert.deepEqual(left, ["dcr_stuck", "dcr_t3", "dcr_t4", "dcr_t5"]);
 });
 
+test("a busy server's cleanups never push out a quiet server's history", async () => {
+  await seedServer(db, "srv_quiet");
+  await seedCleanupRun(db, {
+    id: "dcr_quiet",
+    serverId: "srv_quiet",
+    startedAt: "2026-01-01T00:00:00.000Z",
+  });
+  for (let i = 1; i <= 7; i++)
+    await seedCleanupRun(db, {
+      id: `dcr_busy${i}`,
+      startedAt: `2026-01-0${i + 1}T00:00:00.000Z`,
+    });
+
+  assert.equal(await pruneCleanupRunHistory(), 4);
+  const left = (await allRuns()).map((r) => r.id).sort();
+  assert.deepEqual(left, ["dcr_busy5", "dcr_busy6", "dcr_busy7", "dcr_quiet"]);
+});
+
 test("the executor prunes after every sweep - even a failed one", async () => {
   for (let i = 1; i <= 6; i++) {
     await seedCleanupRun(db, {
