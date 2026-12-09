@@ -51,7 +51,7 @@ export function userFacingMessage(error: unknown): string | null {
     error = orig;
   }
   if (error instanceof UserError) return error.localized;
-  const unreachable = unreachableMessage(error);
+  const unreachable = unreachableMessage(error, currentLocale());
   if (unreachable) return unreachable;
   if (error instanceof Error && !isInternalError(error)) return error.message;
   return null;

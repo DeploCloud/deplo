@@ -198,7 +198,11 @@
     "version": "agente v{version}",
     "updateTip": "Questo {brand} usa l'agente v{expected}. {brand} aggiorna questo server da solo.",
     "noVersion": "Nessuna versione dell'agente ancora segnalata.",
-    "unknown": "agente -"
+    "unknown": "agente -",
+    "tooOldTip": "Questo server è in aggiornamento. {brand} riprova da solo; un amministratore dell'istanza può riprovare subito.",
+    "reinstallTip": "Questo server non si può usare finché il suo agente del server non viene reinstallato. Un amministratore dell'istanza può farlo dalla scheda Avanzate del server.",
+    "cantReachTip": "Questo server non riesce a raggiungere {brand}. Verifica che sia connesso a internet.",
+    "cantReachAtTip": "Questo server non riesce a raggiungere {brand} su {host}. Verifica che sia connesso a internet."
   },
   "health": {
     "labels": {
@@ -222,7 +226,8 @@
       "status": "Il server è {status, select, warning {in avviso} error {in errore} offline {offline} other {{status}}}",
       "allOnline": "Tutti i server sono online",
       "needAttention": "{bad} server su {total} richiedono attenzione"
-    }
+    },
+    "offlineAdvice": "Verifica che la macchina sia accesa e connessa a internet."
   },
   "card": {
     "hostTitle": "Su questo server gira anche {brand}. Rimuoverlo spegne {brand}.",

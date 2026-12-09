@@ -1,7 +1,5 @@
 import "server-only";
 
-import { ADDRESSES_ARE_FOUND } from "./agent-maintenance";
-
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { migrationRuns as runsTable } from "../../db/schema/control-plane/migration";
@@ -26,12 +24,9 @@ import {
 import { listAllServers, getServerById, requireAdminServer } from "./roster";
 import { cleanServerName, SERVER_NAME_MAX } from "./settings";
 import { markDeploHost } from "./agent-identity";
-import {
-  canonicalHost,
-  HOST_ADDRESS_ERROR,
-  parseHostAddress,
-} from "../../host-address";
+import { canonicalHost, parseHostAddress } from "../../host-address";
 import type { Server } from "../../types/server";
+import { userError } from "../../i18n/user-error";
 
 export interface AddServerInput {
   name: string;
@@ -46,9 +41,6 @@ export interface AddServerInput {
   acceptUnencrypted?: boolean;
 }
 
-export const UNENCRYPTED_INSTALL =
-  "This Deplo is on an http address, so the install command travels unencrypted. Confirm you accept that, or give Deplo a domain with HTTPS first.";
-
 export interface AddServerResult {
   server: Server;
   installCommand: string;
@@ -62,10 +54,11 @@ export async function addServer(
   const user = (await getCurrentUser())!;
   const importOnly = input.importOnly ?? false;
   let host = "";
-  if (!importOnly && input.host?.trim()) throw new Error(ADDRESSES_ARE_FOUND);
+  if (!importOnly && input.host?.trim())
+    throw userError("servers.address.foundByDeplo");
   if (importOnly) {
     const parsed = parseHostAddress(input.host);
-    if (!parsed) throw new Error(HOST_ADDRESS_ERROR);
+    if (!parsed) throw userError("servers.address.invalid");
     host = parsed.host;
   }
 
@@ -73,7 +66,7 @@ export async function addServer(
   // A server Deplo adds is never the machine it runs on: the installer enrolled that one.
   const baseUrl = await bootstrapBaseUrl({});
   if (!importOnly && baseUrl.startsWith("http://") && !input.acceptUnencrypted)
-    throw new Error(UNENCRYPTED_INSTALL);
+    throw userError("servers.enroll.unencrypted");
   const { fingerprint, insecure, pin } = await controlPlaneCert(baseUrl);
 
   if (importOnly) {
@@ -154,11 +147,7 @@ export async function addServer(
 }
 
 async function existingImportSource(host: string): Promise<Server | null> {
-  if (isThisMachineAddress(host))
-    throw new Error(
-      "That address is the machine Deplo itself runs on. A migration source is " +
-        "the other platform's host, and the agent here is already installed.",
-    );
+  if (isThisMachineAddress(host)) throw userError("servers.enroll.thisMachine");
   return (await listAllServers()).find((s) => serverAt(s, host)) ?? null;
 }
 
@@ -190,9 +179,7 @@ async function claimImportSource(
       )
       .limit(1);
     if (live.length > 0)
-      throw new Error(
-        `${source.name} is being read by a migration in another team.`,
-      );
+      throw userError("servers.enroll.sourceBusy", { server: source.name });
     await getDb()
       .update(serverTeamsTable)
       .set({ teamId })

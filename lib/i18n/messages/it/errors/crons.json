@@ -1,0 +1,43 @@
+{
+  "notFound": "Cron job non trovato",
+  "runNotFound": "Esecuzione non trovata",
+  "runFinished": "Questa esecuzione è già terminata",
+  "switchedOff": "Qui i cron job sono disattivati. Prima attivali nelle Impostazioni.",
+  "tooMany": "Al massimo {max} cron job per App o database.",
+  "nameTaken": "Qui esiste già un cron job chiamato “{name}”",
+  "rootNeedsHostFolders": "Questa App raggiunge il server, quindi eseguire un job come root richiede il permesso “Collegare cartelle del server”. Eseguilo con un altro utente.",
+  "name": {
+    "required": "Dai un nome al cron job",
+    "tooLong": "Il nome deve avere al massimo {max} caratteri"
+  },
+  "command": {
+    "required": "Dai al cron job un comando da eseguire",
+    "tooLong": "Il comando deve restare sotto i {max} caratteri - metti uno script lungo nell'immagine"
+  },
+  "schedule": {
+    "required": "Dai una pianificazione al cron job",
+    "invalid": "“{cron}” non è un'espressione cron valida. Usa 5 campi - minuto ora giorno mese giorno della settimana - per esempio “{example}” per ogni giorno alle 03:00 UTC.",
+    "never": "Questa pianificazione non scatta mai - controlla il giorno e il mese"
+  },
+  "timezone": "“{timezone}” non è un fuso orario. Scegline uno dall'elenco, come “Europe/Rome”.",
+  "shell": "La shell deve essere sh o bash",
+  "overlap": "La sovrapposizione deve essere skip o allow",
+  "keepRuns": "Conserva tra {min} e {max} esecuzioni nello storico",
+  "workdir": "La cartella di lavoro deve essere un percorso assoluto",
+  "runAs": "L'utente deve essere un nome o un uid, eventualmente con :gruppo",
+  "timeout": "Tieni il timeout tra 1 secondo e 24 ore",
+  "attempts": "Consenti da 1 a {max} tentativi",
+  "overBudget": "{attempts} tentativi da {minutes} minuti potrebbero durare {hours} ore. Abbassa il timeout o i tentativi per stare nelle 24 ore.",
+  "env": {
+    "tooMany": "Il job può avere al massimo {max} variabili",
+    "nameInvalid": "“{key}” non è un nome di variabile valido - usa lettere, cifre e trattini bassi",
+    "reserved": "“{key}” è riservato - dai alla variabile un altro nome",
+    "multiline": "“{key}” deve stare su una sola riga",
+    "duplicate": "“{key}” compare due volte",
+    "valueMissing": "Dai un valore a “{key}”"
+  },
+  "service": {
+    "database": "Un database non ha servizi tra cui scegliere - lascia vuoto il campo",
+    "unknown": "Nessun servizio chiamato “{service}” in questa App"
+  }
+}

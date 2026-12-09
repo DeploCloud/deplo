@@ -1,0 +1,82 @@
+{
+  "nameInvalid": "Enter a valid domain name",
+  "alreadyAdded": "Domain already added",
+  "pathAlreadyAdded": "Domain + path already added",
+  "portRequired": "Application port is required",
+  "dnsMisconfigured": "This domain’s DNS is misconfigured - fix its DNS and re-verify before setting it as primary.",
+  "redirectsElsewhere": "{name} redirects to {target}, so it can't be the canonical host - flip the redirect from {target} instead.",
+  "route": {
+    "containerRequired": "Select the container this domain routes to",
+    "containerUnsupported": "Picking a container is only available for compose stacks - a single-image app has exactly one, so use the container port field.",
+    "containerMissing": "No container named \"{service}\" in the compose file",
+    "middlewareInvalid": "Invalid middleware name: {name}",
+    "originInvalid": "\"{origin}\" is not an origin - write it as https://app.acme.com, with no path.",
+    "originsTooMany": "At most {max} allowed origins per domain."
+  },
+  "claim": {
+    "otherTeam": "{name} is already routed by another team on this {brand}. A hostname belongs to one team.",
+    "otherTeamPreview": "{name} is under another team's preview domain on this {brand}. A hostname belongs to one team.",
+    "panelAddress": "{name} is this {brand}'s own address, so an app can't be served there.",
+    "previewBaseTaken": "{base} is served by another team on this {brand}, so previews can't be published under it. A preview domain belongs to one team.",
+    "otherApp": "{name} is already routed by another app - remove it there first."
+  },
+  "www": {
+    "noVariant": "{name} has no www variant to pair with - the www redirect is for a site's own domain, e.g. example.com.",
+    "pathRoute": "{name} routes the path {path} - a www redirect applies to a whole hostname, so it can't be set on a path route.",
+    "counterpartPath": "{name} routes the path {path} - remove that domain before redirecting the hostname."
+  },
+  "dns": {
+    "notManaged": "{brand} does not manage the DNS record of {name}, so it cannot change how Cloudflare serves it",
+    "heldElsewhere": "Another domain on {name} holds its DNS record: change its tunnel and proxy there",
+    "connectionGone": "Its Cloudflare connection is gone from {brand}",
+    "noServer": "This app has no server yet, so it cannot use a tunnel",
+    "notConnected": "{name} is not in a domain connected for automatic DNS, so it cannot use a Cloudflare Tunnel",
+    "noProxy": "{brand} did not install the proxy on this server, so it cannot run a Cloudflare Tunnel there.",
+    "proxyRefused": "The proxy on this server refused the change"
+  },
+  "provider": {
+    "zoneInvalid": "Enter a domain, like example.com",
+    "unknown": "Unknown DNS provider",
+    "tokenMissing": "Paste a Cloudflare API token",
+    "subdomain": "{name} is part of {zone} in Cloudflare. Connect {zone} instead.",
+    "pickTeam": "Pick at least one team",
+    "teamsNotYours": "You can only pick teams where you manage domains",
+    "otherAccount": "This token reaches {zone} in another Cloudflare account. Disconnect it, then connect it with this token.",
+    "noTunnels": "This token cannot manage Cloudflare Tunnels, and domains under {zone} use them.",
+    "notFound": "DNS provider not found"
+  },
+  "cloudflare": {
+    "unreachable": "{brand} could not reach Cloudflare ({error})",
+    "tokenRefused": "Cloudflare refused the API token. It needs Cloudflare Tunnel and DNS edit access.",
+    "tokenRefusedReason": "Cloudflare refused the API token: {reason}. It needs Cloudflare Tunnel and DNS edit access.",
+    "answered": "Cloudflare answered {status}",
+    "answeredReason": "Cloudflare answered {status}: {reason}",
+    "zoneUnreachable": "{name} is not in a domain this Cloudflare token can reach. Add the domain to Cloudflare, or give the token access to it.",
+    "noTunnel": "Cloudflare did not return the new tunnel",
+    "noTunnelToken": "Cloudflare did not return the tunnel's token",
+    "noRecord": "Cloudflare did not return the new DNS record",
+    "recordTakenTunnel": "{name} already has a {type} record in Cloudflare ({content}). Pick an address nothing else uses, or delete that record first.",
+    "noAddress": "{brand} does not know this server's address, so it cannot create the DNS record",
+    "recordTaken": "{name} already has a {type} record in Cloudflare ({content}). Delete it there, or pick another name."
+  },
+  "certificates": {
+    "notPem": "That is not a certificate. Paste the PEM text, starting with -----BEGIN CERTIFICATE-----",
+    "unreadable": "{brand} could not read that certificate: {error}",
+    "keyUnreadable": "{brand} could not read that private key. Paste the PEM text, starting with -----BEGIN PRIVATE KEY-----, and remove its passphrase if it has one.",
+    "chainReversed": "That chain is upside down. Put your own certificate first and the intermediates after it.",
+    "keyMismatch": "That private key does not belong to that certificate",
+    "expired": "That certificate expired on {date}. Renew it and upload the new one.",
+    "notYetValid": "That certificate is not valid until {date}. Upload it on or after that date.",
+    "otherTeams": "A certificate that covers {host} belongs to other teams. Ask an instance admin to share it with this team.",
+    "notListed": "That certificate is not in the list",
+    "teamsGone": "One or more selected teams no longer exist.",
+    "foreign": "Other teams already serve names under it: {names}{more, plural, =0 {} other { and # more}}. Share it with those teams too.",
+    "inUse": "{action, select, add {That certificate would leave domains without one} delete {That certificate cannot be deleted} other {Those teams cannot lose it yet}}: these domains still use it: {names}{more, plural, =0 {} other { and # more}}. Switch them to another certificate first."
+  },
+  "address": {
+    "invalidUrl": "{label} must be a valid URL",
+    "scheme": "{label} must be an {scheme} URL",
+    "internal": "{label} must not point at a private or internal address",
+    "invalidHost": "{label} must be a valid host name"
+  }
+}

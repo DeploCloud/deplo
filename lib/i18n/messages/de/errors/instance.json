@@ -1,0 +1,52 @@
+{
+  "update": {
+    "commitNotOffered": "Commit {commit} ist nicht der, den der Entwicklermodus gerade anbietet. Such erneut nach Updates.",
+    "commitUnreadable": "{brand} konnte diesen Commit nicht lesen.",
+    "newest": "{brand} ist bereits auf der neuesten Version (v{version}).",
+    "running": "{brand} aktualisiert bereits auf {kind, select, commit {Commit {ref}} other {v{ref}}}. Warte, bis das abgeschlossen ist.",
+    "runningBy": "{brand} aktualisiert bereits auf {kind, select, commit {Commit {ref}} other {v{ref}}}, gestartet von {actor}. Warte, bis das abgeschlossen ist.",
+    "hostNotServer": "Die Maschine, auf der {brand} läuft, ist keiner seiner Server, daher kann {brand} sich hier nicht selbst aktualisieren.",
+    "startFailed": "{brand} konnte das Update nicht starten",
+    "startFailedHere": "{brand} konnte das Update auf diesem Host nicht starten"
+  },
+  "developerMode": {
+    "needsCanary": "Der Entwicklermodus braucht zuerst aktivierte Canary-Versionen.",
+    "branchInvalid": "\"{branch}\" ist kein Branch-Name.",
+    "off": "Der Entwicklermodus ist aus.",
+    "branchMissing": "{repo} hat keinen Branch namens {branch}."
+  },
+  "securityUpdates": {
+    "advisoryCount": "Nenne zwischen 1 und 500 Sicherheitshinweise",
+    "advisoryId": "Das ist keine ID eines Sicherheitshinweises",
+    "oneTarget": "Nenne genau eine App oder eine Datenbank",
+    "days": "Für 30, 90 oder 180 Tage ignorieren"
+  },
+  "panelAddress": {
+    "notAddress": "\"{raw}\" ist keine Adresse. Nutze eine Domain wie deplo.example.com",
+    "scheme": "Die Panel-Adresse muss mit https:// oder http:// beginnen",
+    "credentials": "Die Panel-Adresse darf keinen Benutzernamen und kein Passwort enthalten",
+    "path": "Die Panel-Adresse ist ein Host, ohne Pfad dahinter",
+    "ip": "Die Panel-Adresse ist ein Domainname, keine IP-Adresse. {brand} erzeugt dir einen, wenn du keinen hast.",
+    "hostname": "\"{host}\" ist kein gültiger Hostname"
+  },
+  "panel": {
+    "notRouted": "Dieses Panel wird nicht über einen Proxy ausgeliefert, den {brand} verwaltet. Gib ihm zuerst oben eine Adresse mit Domain.",
+    "noDeploHost": "Der Server, auf dem {brand} läuft, ist hier noch nicht hinzugefügt, daher verwaltet {brand} die Adresse des Panels nicht.",
+    "noProxy": "{brand} hat den Proxy auf diesem Server nicht installiert, daher verwaltet es nicht, wie das Panel ausgeliefert wird.",
+    "routeRefused": "Der Proxy auf diesem Server hat die Änderung abgelehnt",
+    "newAddressRefused": "Der Proxy auf diesem Server hat die neue Panel-Adresse abgelehnt",
+    "fallbackInUse": "{domain} ist gerade die Adresse des Panels. Gib dem Panel zuerst eine Domain.",
+    "notAdoptable": "Dieses Panel wird eigenständig veröffentlicht, aus der Zeit, bevor {brand} es verwalten konnte, und {brand} weiß nicht, wo es lauscht. Führe das Installationsprogramm erneut aus, um es zu übergeben.",
+    "stillOn": "{error}. Das Panel ist weiterhin unter {address}."
+  },
+  "tunnel": {
+    "servesPanel": "Das Panel wird über einen Cloudflare Tunnel ausgeliefert. Ändere oder deaktiviere ihn unter Erweitert, Zugang zum Panel.",
+    "servesHttps": "Cloudflare liefert das HTTPS des Panels über den Tunnel aus, daher gibt es hier nichts zu ändern.",
+    "noProxy": "{brand} hat den Proxy auf diesem Server nicht installiert, daher kann es hier keinen Tunnel betreiben.",
+    "off": "Das Panel wird nicht über einen Cloudflare Tunnel ausgeliefert",
+    "tokenRefused": "Cloudflare hat dieses Token für den Tunnel des Panels abgelehnt. Es braucht Cloudflare Tunnel: Edit für das Konto, in dem der Tunnel liegt.",
+    "noOtherAddress": "Gib dem Panel zuerst eine andere Adresse, auf die es wechseln kann",
+    "sameAddress": "{hostname} erreicht das Panel nur über den Tunnel. Wähle eine andere Adresse.",
+    "connectTimeout": "Der Tunnel hat sich nicht innerhalb einer Minute mit Cloudflare verbunden. Prüfe, ob dieser Server das Internet erreicht"
+  }
+}

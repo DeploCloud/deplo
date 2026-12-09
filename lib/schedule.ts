@@ -242,10 +242,3 @@ export function backupTooFrequent(cron: string): boolean {
 export function isValidSchedule(cron: string): boolean {
   return parseCron(cron) !== null;
 }
-
-export function invalidScheduleMessage(cron: string): string {
-  return (
-    `"${cron.trim()}" is not a valid cron expression. Use 5 fields - ` +
-    `minute hour day month weekday - e.g. "${DEFAULT_SCHEDULE}" for daily at 03:00 UTC.`
-  );
-}

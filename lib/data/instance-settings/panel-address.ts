@@ -8,6 +8,8 @@ import { isIpLiteral } from "../../host-address";
 import { serverAddresses } from "../servers/addresses";
 import { listAllServers } from "../servers/roster";
 import { getInstanceSettings } from "./settings-store";
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locales";
+import { translateError, userError } from "../../i18n/user-error";
 
 const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
 
@@ -18,22 +20,17 @@ export function normalizePanelUrl(input: string): string {
   try {
     parsed = new URL(candidate);
   } catch {
-    throw new Error(
-      `"${raw}" is not an address. Use a domain like deplo.example.com`,
-    );
+    throw userError("instance.panelAddress.notAddress", { raw });
   }
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:")
-    throw new Error("The panel address must start with https:// or http://");
+    throw userError("instance.panelAddress.scheme");
   if (parsed.username || parsed.password)
-    throw new Error("The panel address cannot carry a username or password");
+    throw userError("instance.panelAddress.credentials");
   if (parsed.pathname !== "/" && parsed.pathname !== "")
-    throw new Error("The panel address is a host, without a path after it");
-  if (isIpLiteral(parsed.hostname))
-    throw new Error(
-      "The panel address is a domain name, not an IP address. Deplo generates one for you if you have none.",
-    );
+    throw userError("instance.panelAddress.path");
+  if (isIpLiteral(parsed.hostname)) throw userError("instance.panelAddress.ip");
   if (!HOST_RE.test(parsed.host))
-    throw new Error(`"${parsed.host}" is not a valid hostname`);
+    throw userError("instance.panelAddress.hostname", { host: parsed.host });
   return `${parsed.protocol}//${parsed.host}`;
 }
 
@@ -53,7 +50,10 @@ export function schemeOf(url: string): string {
   }
 }
 
-export function noRouteReason(url: string): string | null {
+export function noRouteReason(
+  url: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string | null {
   let host = "";
   try {
     host = new URL(url).hostname;
@@ -61,9 +61,7 @@ export function noRouteReason(url: string): string | null {
     host = "";
   }
   const routable = host.includes(".") && !isIpLiteral(host);
-  return routable
-    ? null
-    : "This panel is not served through a proxy Deplo manages. Give it a domain address above first.";
+  return routable ? null : translateError(locale, "instance.panel.notRouted");
 }
 
 export type PanelDnsStatus =

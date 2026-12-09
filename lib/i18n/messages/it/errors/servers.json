@@ -1,0 +1,95 @@
+{
+  "name": {
+    "required": "Il nome del server è obbligatorio.",
+    "tooLong": "Il nome del server deve avere al massimo {max} caratteri."
+  },
+  "role": {
+    "unknown": "Ruolo del server \"{role}\" sconosciuto. Scegli \"everything\", \"build\" o \"storage\".",
+    "importOnly": "{server} è stato installato solo per importare da un'altra piattaforma. Esegui di nuovo il comando di installazione sull'host per usarlo come un server normale.",
+    "importByWizard": "Un'origine della migrazione la crea la procedura di importazione, che installa l'agente sull'host dell'altra piattaforma al posto tuo.",
+    "storageOnly": "Questo server è stato installato solo per conservare backup e non può eseguire App. Esegui di nuovo il comando di installazione sull'host per cambiarlo."
+  },
+  "backupsOnlyBuild": "{server} conserva solo backup - non può fare build.",
+  "migrationSource": "{server} è un'origine della migrazione - {brand} legge soltanto da lì, non lo gestisce.",
+  "concurrency": {
+    "min": "La concorrenza deve essere un numero intero di almeno 1",
+    "max": "Una concorrenza superiore a 50 non è supportata"
+  },
+  "removal": {
+    "apps": "Prima sposta o elimina le App su questo server, ancora assegnate: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}",
+    "databases": "Prima sposta o elimina i database su questo server, ancora ospitati qui: {names}{more, plural, =0 {} one { e un altro} other { e altri #}}",
+    "destinations": "Prima rimuovi le destinazioni dei backup su questo server, che puntano ancora qui: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}. La finestra Rimuovi server nella pagina di questo server le elenca e le rimuove una per una.",
+    "gone": "{kind, select, app {Quell'App non è più} database {Quel database non è più} other {Quella destinazione non è più}} su questo server.",
+    "deploHost": "{server} è l'host su cui gira {brand} - non si può rimuovere, perché taglierebbe fuori questa dashboard dal suo stesso server.",
+    "failed": "Impossibile rimuovere {server} (la sua fiducia è stata ripristinata): {error}",
+    "notMigrationSource": "{server} è un server della tua flotta, non un'origine della migrazione. Rimuovilo dalla sua pagina se vuoi eliminarlo."
+  },
+  "teamAccess": {
+    "stillUsed": "Questi team hanno ancora App, database o destinazioni dei backup su questo server: {teams}. Spostali o eliminali prima di revocare l'accesso al team."
+  },
+  "address": {
+    "foundByDeplo": "{brand} trova da solo gli indirizzi di un server. Per scrivere quello usato dai suoi domini generati, apri la sua scheda Avanzate.",
+    "required": "L'indirizzo è obbligatorio",
+    "invalid": "Inserisci un indirizzo IP o un nome host, come 203.0.113.10, 2001:db8::1 o server.example.com.",
+    "familyUnknown": "Tipo di indirizzo \"{family}\" sconosciuto. Scegli \"ipv4\" o \"ipv6\".",
+    "familyMissing": "{server} non ha un indirizzo {family} che {brand} possa usare, quindi i suoi domini generati non possono spostarsi lì.",
+    "manualInvalid": "Inserisci un indirizzo IPv4 come 203.0.113.7 o un indirizzo IPv6 pubblico come 2001:db8::1."
+  },
+  "enroll": {
+    "unencrypted": "Questo {brand} è su un indirizzo http, quindi il comando di installazione viaggia in chiaro. Conferma di accettarlo, o prima dai a {brand} un dominio con HTTPS.",
+    "thisMachine": "Quell'indirizzo è la macchina su cui gira {brand}. Un'origine della migrazione è l'host dell'altra piattaforma, e qui l'agente è già installato.",
+    "sourceBusy": "{server} è in lettura da parte di una migrazione in un altro team.",
+    "certUnreadable": "{brand} non è riuscito a leggere il certificato servito dal suo indirizzo ({origin}), quindi il comando di installazione produrrebbe un agente che non si avvia. Verifica che {host} risponda sulla porta {port} da questa macchina, poi riprova."
+  },
+  "timezone": {
+    "invalid": "{timezone} non è un fuso orario. Scegline uno dall'elenco, come \"Europe/Rome\".",
+    "empty": "Questo non è un fuso orario. Scegline uno dall'elenco, come \"Europe/Rome\"."
+  },
+  "traefikRestartFailed": "Impossibile riavviare Traefik su {server}",
+  "panelRestart": {
+    "notDeploHost": "{server} non esegue il pannello di {brand} - solo l'host su cui gira {brand} può riavviarlo.",
+    "failed": "Non è stato possibile riavviare {brand} su questo host"
+  },
+  "cleanup": {
+    "migrationSource": "{server} è un'origine della migrazione - {brand} non libera spazio su una macchina da cui sta solo importando.",
+    "running": "Una pulizia è già in corso su {server}"
+  },
+  "agent": {
+    "notProvisioned": "Questo server non è ancora configurato - completa la configurazione prima di aggiornare il suo agente",
+    "reinstall": "Questo server non si può usare finché il suo agente del server non viene reinstallato. Un amministratore dell'istanza può farlo dalla scheda Avanzate del server.",
+    "cantReachDeplo": "Questo server non riesce a raggiungere {brand}. Verifica che sia connesso a internet.",
+    "cantReachDeploAt": "Questo server non riesce a raggiungere {brand} su {host}. Verifica che sia connesso a internet.",
+    "upToDate": "Questo server esegue già l'agente v{version}. Non c'è nulla da aggiornare.",
+    "updatingOnItsOwn": "{brand} sta aggiornando questo server da solo. Riprova compare solo se l'aggiornamento non riesce.",
+    "updateRunning": "Un aggiornamento è già in corso su questo server.",
+    "tooOld": "Questo server è in aggiornamento. {brand} riprova da solo; un amministratore dell'istanza può riprovare subito.",
+    "releaseUnavailable": "Impossibile scaricare da GitHub la versione dell'agente che questo {brand} installa. Riprova tra un minuto.",
+    "newerThanRelease": "Questo server esegue già l'agente v{version}, più recente della v{release} che questo {brand} installa. Non c'è nulla da installare.",
+    "old": {
+      "network": "L'agente di questo server è troppo vecchio per mettere uno stack sulla sua rete. Aggiornalo da Server, poi rifai il deploy.",
+      "selfUpdate": "L'agente di questo server è troppo vecchio per aggiornarsi da remoto (versione di destinazione v{version}). Esegui di nuovo il comando di installazione per aggiornarlo.",
+      "uninstall": "L'agente di questo server è troppo vecchio per disinstallarsi da solo. Esegui invece il comando di disinstallazione sull'host.",
+      "backups": "L'agente di questo server è troppo vecchio per fare backup. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "backupDisk": "L'agente di questo server è troppo vecchio per conservare backup sul suo disco. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "backupEncrypt": "L'agente di questo server è troppo vecchio per cifrare i backup inviati a un bucket, e {brand} non li scrive in chiaro. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "backupRead": "L'agente di questo server è troppo vecchio per rileggere un backup da un bucket. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "restoreUpload": "L'agente di questo server è troppo vecchio per ripristinare in sicurezza da un file caricato: prenderebbe la configurazione dello stack dal file stesso. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "restoreRedis": "L'agente di questo server è troppo vecchio per ripristinare un database Redis: tornerebbe vuoto. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "metricsStream": "L'agente di questo server precede il flusso di telemetria; lo interroghiamo a intervalli.",
+      "checkPort": "L'agente di questo server è troppo vecchio per verificare se una porta è libera. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "volumeCopy": "L'agente del server {which, select, source {di origine} other {di destinazione}} è troppo vecchio per copiare dati tra server. {brand} aggiorna quel server da solo; riprova quando ha finito.",
+      "cleanup": "L'agente di questo server è troppo vecchio per liberare spazio su disco. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "cron": "L'agente di questo server è troppo vecchio per eseguire cron job. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "hostOps": "L'agente di questo server è troppo vecchio per la gestione dell'host. {brand} aggiorna questo server da solo; riprova quando ha finito.",
+      "controlPlaneUpdate": "L'agente di questo server è troppo vecchio per aggiornare {brand}. {brand} aggiorna prima questo server da solo, oppure esegui il comando qui sotto sulla macchina.",
+      "canary": "L'agente sull'host di {brand} è troppo vecchio per installare una versione canary. Aggiorna prima l'agente di quel server.",
+      "commit": "L'agente sull'host di {brand} è troppo vecchio per fare la build di un commit. Aggiorna prima l'agente di quel server."
+    }
+  },
+  "health": {
+    "untrusted": "Il certificato dell'agente non è quello di cui ci fidiamo per questo server. Genera di nuovo il comando di installazione per riconfigurarlo.",
+    "certExpired": "Il certificato dell'agente è scaduto (o non è ancora valido). L'host è attivo - esegui di nuovo il comando di installazione su questo server per riconfigurare il certificato.",
+    "timedOut": "Questo server non ha risposto in tempo - potrebbe essere sovraccarico o irraggiungibile.",
+    "offline": "Questo server è offline. Verifica che la macchina sia accesa e connessa a internet."
+  }
+}

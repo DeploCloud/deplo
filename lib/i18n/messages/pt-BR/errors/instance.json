@@ -1,0 +1,52 @@
+{
+  "update": {
+    "commitNotOffered": "O commit {commit} não é o que o modo desenvolvedor oferece agora. Verifique as atualizações de novo.",
+    "commitUnreadable": "O {brand} não conseguiu ler esse commit.",
+    "newest": "O {brand} já está na versão mais recente (v{version}).",
+    "running": "O {brand} já está atualizando para {kind, select, commit {o commit {ref}} other {a v{ref}}}. Espere terminar.",
+    "runningBy": "O {brand} já está atualizando para {kind, select, commit {o commit {ref}} other {a v{ref}}}, iniciado por {actor}. Espere terminar.",
+    "hostNotServer": "A máquina onde o {brand} roda não é um dos servidores dele, então o {brand} não consegue se atualizar aqui.",
+    "startFailed": "O {brand} não conseguiu iniciar a atualização",
+    "startFailedHere": "O {brand} não conseguiu iniciar a atualização neste host"
+  },
+  "developerMode": {
+    "needsCanary": "O modo desenvolvedor precisa primeiro das versões canary ativadas.",
+    "branchInvalid": "\"{branch}\" não é um nome de branch.",
+    "off": "O modo desenvolvedor está desativado.",
+    "branchMissing": "{repo} não tem um branch chamado {branch}."
+  },
+  "securityUpdates": {
+    "advisoryCount": "Informe entre 1 e 500 alertas de segurança",
+    "advisoryId": "Isso não é o id de um alerta de segurança",
+    "oneTarget": "Informe exatamente uma App ou um banco de dados",
+    "days": "Ignorar por 30, 90 ou 180 dias"
+  },
+  "panelAddress": {
+    "notAddress": "\"{raw}\" não é um endereço. Use um domínio como deplo.example.com",
+    "scheme": "O endereço do painel deve começar com https:// ou http://",
+    "credentials": "O endereço do painel não pode ter um nome de usuário ou uma senha",
+    "path": "O endereço do painel é um host, sem um caminho depois dele",
+    "ip": "O endereço do painel é um nome de domínio, não um endereço IP. O {brand} gera um para você se você não tiver nenhum.",
+    "hostname": "\"{host}\" não é um nome de host válido"
+  },
+  "panel": {
+    "notRouted": "Este painel não é servido por um proxy que o {brand} gerencia. Primeiro dê a ele um endereço com domínio, acima.",
+    "noDeploHost": "O servidor onde o {brand} roda ainda não foi adicionado aqui, então o {brand} não gerencia o endereço do painel.",
+    "noProxy": "O {brand} não instalou o proxy neste servidor, então não gerencia como o painel é servido.",
+    "routeRefused": "O proxy deste servidor recusou a alteração",
+    "newAddressRefused": "O proxy deste servidor recusou o novo endereço do painel",
+    "fallbackInUse": "{domain} é o endereço do painel neste momento. Primeiro dê um domínio ao painel.",
+    "notAdoptable": "Este painel é publicado por conta própria, desde antes de o {brand} poder gerenciá-lo, e o {brand} não sabe onde ele escuta. Execute de novo o instalador para entregá-lo.",
+    "stillOn": "{error}. O painel continua em {address}."
+  },
+  "tunnel": {
+    "servesPanel": "O painel é servido por um Cloudflare Tunnel. Altere ou desative em Avançado, Acesso ao painel.",
+    "servesHttps": "O Cloudflare serve o HTTPS do painel pelo túnel, então não há nada para mudar aqui.",
+    "noProxy": "O {brand} não instalou o proxy neste servidor, então não consegue executar um túnel aqui.",
+    "off": "O painel não é servido por um Cloudflare Tunnel",
+    "tokenRefused": "O Cloudflare recusou este token para o túnel do painel. Ele precisa de Cloudflare Tunnel: Edit na conta em que o túnel está.",
+    "noOtherAddress": "Primeiro dê ao painel outro endereço para onde ir",
+    "sameAddress": "{hostname} só chega ao painel pelo túnel. Escolha outro endereço.",
+    "connectTimeout": "O túnel não se conectou ao Cloudflare em um minuto. Verifique se este servidor consegue acessar a internet"
+  }
+}

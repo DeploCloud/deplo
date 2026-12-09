@@ -63,7 +63,9 @@ test("a server whose agent predates the stream demotes to POLL alone - the fleet
   const feed = new Feed();
   __setMetricsConnectorForTest(async (serverId: string) => {
     if (serverId === SRV_A)
-      throw new AgentMetricsStreamUnsupportedError("too old");
+      throw new AgentMetricsStreamUnsupportedError(
+        "servers.agent.old.metricsStream",
+      );
     return { conn: feed.connection(), hello: hello() };
   });
 

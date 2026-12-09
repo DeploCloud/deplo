@@ -12,7 +12,6 @@ import {
   AgentBackupUnsupportedError,
   AgentCronUnsupportedError,
   AgentMetricsStreamUnsupportedError,
-  CRON_UNSUPPORTED_MESSAGE,
   assertAgentUsable,
   mapBackupUnsupported,
   mapCronUnsupported,
@@ -94,7 +93,7 @@ export async function connectCronAgent(
   try {
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(CRON_CAPABILITY)) {
-      throw new AgentCronUnsupportedError(CRON_UNSUPPORTED_MESSAGE);
+      throw new AgentCronUnsupportedError("servers.agent.old.cron");
     }
   } catch (e) {
     conn.close();
@@ -111,7 +110,7 @@ export async function connectMetricsStreamAgent(
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(METRICS_STREAM_CAPABILITY)) {
       throw new AgentMetricsStreamUnsupportedError(
-        `The agent on this server predates the telemetry stream; polling it instead.`,
+        "servers.agent.old.metricsStream",
       );
     }
     return { conn, hello };
@@ -136,15 +135,11 @@ export async function connectBackupAgent(
   try {
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(BACKUP_CAPABILITY)) {
-      throw new AgentBackupUnsupportedError(
-        `The agent on this server is too old to run backups. ` +
-          `Deplo updates this server on its own; try again once it has.`,
-      );
+      throw new AgentBackupUnsupportedError("servers.agent.old.backups");
     }
     if (opts.store && !hello.capabilities?.includes(BACKUP_STORE_CAPABILITY)) {
       throw new AgentBackupStoreUnsupportedError(
-        `The agent on this server is too old to store backups on its disk. ` +
-          `Deplo updates this server on its own; try again once it has.`,
+        "servers.agent.old.backupDisk",
       );
     }
     // Fail, never downgrade: an agent without it writes the artifact, decrypted env and all, in plaintext under a .age key.
@@ -153,9 +148,7 @@ export async function connectBackupAgent(
       !hello.capabilities?.includes(BACKUP_ENCRYPT_S3_CAPABILITY)
     ) {
       throw new AgentBackupStoreUnsupportedError(
-        `The agent on this server is too old to encrypt backups sent to a bucket, ` +
-          `and Deplo will not write them unencrypted. Deplo updates this server on ` +
-          `its own; try again once it has.`,
+        "servers.agent.old.backupEncrypt",
       );
     }
     if (
@@ -163,8 +156,7 @@ export async function connectBackupAgent(
       !hello.capabilities?.includes(BACKUP_S3_READ_CAPABILITY)
     ) {
       throw new AgentBackupStoreUnsupportedError(
-        `The agent on this server is too old to read a backup back out of a ` +
-          `bucket. Deplo updates this server on its own; try again once it has.`,
+        "servers.agent.old.backupRead",
       );
     }
     if (
@@ -172,9 +164,7 @@ export async function connectBackupAgent(
       !hello.capabilities?.includes(BACKUP_UNTRUSTED_CONFIG_CAPABILITY)
     ) {
       throw new AgentBackupStoreUnsupportedError(
-        `The agent on this server is too old to restore from an uploaded file ` +
-          `safely: it would take the stack configuration out of the file itself. ` +
-          `Deplo updates this server on its own; try again once it has.`,
+        "servers.agent.old.restoreUpload",
       );
     }
     if (
@@ -182,8 +172,7 @@ export async function connectBackupAgent(
       !hello.capabilities?.includes(BACKUP_REDIS_AOF_CAPABILITY)
     ) {
       throw new AgentBackupStoreUnsupportedError(
-        `The agent on this server is too old to restore a Redis database: ` +
-          `it would come back empty. Deplo updates this server on its own; try again once it has.`,
+        "servers.agent.old.restoreRedis",
       );
     }
     if (

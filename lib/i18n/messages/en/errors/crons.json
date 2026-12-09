@@ -1,0 +1,43 @@
+{
+  "notFound": "Cron job not found",
+  "runNotFound": "Run not found",
+  "runFinished": "This run has already finished",
+  "switchedOff": "Cron jobs are switched off here. Turn them on in Settings first.",
+  "tooMany": "At most {max} cron jobs per app or database.",
+  "nameTaken": "A cron job called \"{name}\" already exists here",
+  "rootNeedsHostFolders": "This app reaches the server, so running a job as root needs the \"Bind server folders\" permission. Run it as another user.",
+  "name": {
+    "required": "Give the cron job a name",
+    "tooLong": "Keep the name to {max} characters or fewer"
+  },
+  "command": {
+    "required": "Give the cron job a command to run",
+    "tooLong": "Keep the command under {max} characters - put a long script in the image"
+  },
+  "schedule": {
+    "required": "Give the cron job a schedule",
+    "invalid": "\"{cron}\" is not a valid cron expression. Use 5 fields - minute hour day month weekday - e.g. \"{example}\" for daily at 03:00 UTC.",
+    "never": "This schedule never comes up - check the day and the month"
+  },
+  "timezone": "\"{timezone}\" is not a timezone. Pick one from the list, like \"Europe/Rome\".",
+  "shell": "The shell must be sh or bash",
+  "overlap": "Overlap must be skip or allow",
+  "keepRuns": "Keep between {min} and {max} runs of history",
+  "workdir": "The working directory must be an absolute path inside the container",
+  "runAs": "Run as must be a user or uid, optionally with :group",
+  "timeout": "Keep the timeout between 1 second and 24 hours",
+  "attempts": "Allow between 1 and {max} attempts",
+  "overBudget": "{attempts} attempts of {minutes} minutes could run for {hours} hours. Lower the timeout or the retries so they fit in 24 hours.",
+  "env": {
+    "tooMany": "Keep the job to {max} variables or fewer",
+    "nameInvalid": "\"{key}\" is not a valid variable name - use letters, digits and underscores",
+    "reserved": "\"{key}\" is reserved - give the variable another name",
+    "multiline": "\"{key}\" must be a single line",
+    "duplicate": "\"{key}\" is listed twice",
+    "valueMissing": "Give \"{key}\" a value"
+  },
+  "service": {
+    "database": "A database has one container - leave the container empty",
+    "unknown": "No container named \"{service}\" in this app"
+  }
+}

@@ -22,6 +22,7 @@ import { narrowedScope } from "../../auth/request-context";
 import type { Server } from "../../types/server";
 import { serverAnswers } from "../../infra/agent-link/registry";
 import { HEALTH_MESSAGES } from "../../infra/server-health";
+import { userError } from "../../i18n/user-error";
 
 /** As the agent link says now (ADR-0040): a server whose agent does not answer is offline, whatever was stored. */
 export function withLiveStatus(server: Server): Server {
@@ -128,9 +129,7 @@ export function assertNotMigrationSource(
   s: Pick<Server, "name" | "importOnly">,
 ): void {
   if (s.importOnly)
-    throw new Error(
-      `${s.name} is a migration source - Deplo only reads from it, it does not run it.`,
-    );
+    throw userError("servers.migrationSource", { server: s.name });
 }
 
 export async function listBuildServerChoices(): Promise<
@@ -196,6 +195,6 @@ export async function requireAdminServer(id: string): Promise<{
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   return { teamId, user, server };
 }

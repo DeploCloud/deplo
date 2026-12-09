@@ -12,6 +12,7 @@ import {
   SELF_UNINSTALL_CAPABILITY,
   SELF_UPDATE_CAPABILITY,
 } from "./hello-capabilities";
+import { userError } from "../../i18n/user-error";
 
 export async function selfUpdateServerAgent(
   serverId: string,
@@ -28,26 +29,25 @@ export async function selfUpdateServerAgent(
   try {
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(SELF_UPDATE_CAPABILITY)) {
-      throw new AgentUpdateUnsupportedError(
-        `The agent on this server is too old to update itself remotely ` +
-          `(target v${release.version}). Re-run the install command to upgrade it.`,
-      );
+      throw new AgentUpdateUnsupportedError("servers.agent.old.selfUpdate", {
+        version: release.version,
+      });
     }
     // Forward-only: an agent ahead of the pin stays where it is.
     if (isNewer(hello.agentVersion, release.version))
-      throw new Error(
-        `This server already runs agent v${hello.agentVersion}, newer than the v${release.version} this Deplo installs. Nothing to install.`,
-      );
+      throw userError("servers.agent.newerThanRelease", {
+        version: hello.agentVersion,
+        release: release.version,
+      });
     return await conn.selfUpdate(release.version, binaries);
   } catch (e) {
     if (
       !(e instanceof AgentUpdateUnsupportedError) &&
       (e as Partial<ServiceError> | null)?.code === GrpcStatus.UNIMPLEMENTED
     ) {
-      throw new AgentUpdateUnsupportedError(
-        `The agent on this server is too old to update itself remotely ` +
-          `(target v${release.version}). Re-run the install command to upgrade it.`,
-      );
+      throw new AgentUpdateUnsupportedError("servers.agent.old.selfUpdate", {
+        version: release.version,
+      });
     }
     throw e;
   } finally {
@@ -63,10 +63,7 @@ export async function selfUninstallServerAgent(
   try {
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(SELF_UNINSTALL_CAPABILITY)) {
-      throw new AgentUninstallUnsupportedError(
-        "The agent on this server is too old to uninstall itself. Run the " +
-          "uninstall command on the host instead.",
-      );
+      throw new AgentUninstallUnsupportedError("servers.agent.old.uninstall");
     }
     return await conn.selfUninstall(deadlineMs);
   } catch (e) {
@@ -74,10 +71,7 @@ export async function selfUninstallServerAgent(
       !(e instanceof AgentUninstallUnsupportedError) &&
       (e as Partial<ServiceError> | null)?.code === GrpcStatus.UNIMPLEMENTED
     ) {
-      throw new AgentUninstallUnsupportedError(
-        "The agent on this server is too old to uninstall itself. Run the " +
-          "uninstall command on the host instead.",
-      );
+      throw new AgentUninstallUnsupportedError("servers.agent.old.uninstall");
     }
     throw e;
   } finally {

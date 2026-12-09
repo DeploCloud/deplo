@@ -18,6 +18,9 @@ import {
   parseCertificate,
   supersedes,
 } from "./pem";
+import { inUseError, type ServedDomain } from "./uses";
+import { UserError } from "../../i18n/user-error";
+import { runWithLocale } from "../../i18n/request-locale";
 
 const EXPIRED_CERT = `-----BEGIN CERTIFICATE-----
 MIIBUzCB+qADAgECAhRDIofID39QZMDaAdO2ofApxdjFsTAKBggqhkjOPQQDAjAa
@@ -158,4 +161,37 @@ test("a key with a passphrase is refused with the way out, not a crash", () => {
 test("a host is matched whatever its case or a stray space", () => {
   const names = describeCertificate(SHOP_WILDCARD_CERT).domains;
   assert.equal(certificateCovers(names, " BLOG.Shop.Example.com "), true);
+});
+
+test("a certificate refusal reads in the panel's language and keeps English as its message", () => {
+  runWithLocale("it", () => {
+    assert.throws(() => parseCertificate({ certPem: "nope", keyPem: "" }), {
+      message:
+        "That is not a certificate. Paste the PEM text, starting with -----BEGIN CERTIFICATE-----",
+      localized:
+        "Questo non è un certificato. Incolla il testo PEM, che inizia con -----BEGIN CERTIFICATE-----",
+    });
+    const lost = Array.from(
+      { length: 12 },
+      (_, i) => ({ name: `d${i}.acme.com`, teamName: "Acme" }) as ServedDomain,
+    );
+    const names = lost
+      .slice(0, 10)
+      .map((d) => `${d.name} (Acme)`)
+      .join(", ");
+    const e = inUseError(lost, "delete");
+    assert.ok(e instanceof UserError);
+    assert.equal(
+      e.message,
+      `That certificate cannot be deleted: these domains still use it: ${names} and 2 more. Switch them to another certificate first.`,
+    );
+    assert.equal(
+      e.localized,
+      `Quel certificato non si può eliminare: questi domini lo usano ancora: ${names} e altri 2. Passali prima a un altro certificato.`,
+    );
+    assert.equal(
+      inUseError(lost.slice(0, 1), "share").message,
+      "Those teams cannot lose it yet: these domains still use it: d0.acme.com (Acme). Switch them to another certificate first.",
+    );
+  });
 });

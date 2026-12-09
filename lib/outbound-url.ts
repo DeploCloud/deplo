@@ -4,6 +4,7 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { domainToASCII } from "node:url";
 
+import { userError } from "./i18n/user-error";
 let dnsLookup: (host: string) => Promise<{ address: string }[]> = (host) =>
   lookup(host, { all: true });
 
@@ -26,15 +27,16 @@ export async function assertSafeOutboundUrl(
   try {
     url = new URL(raw);
   } catch {
-    throw new Error(`${label} must be a valid URL`);
+    throw userError("domains.address.invalidUrl", { label });
   }
   if (
     url.protocol !== "https:" &&
     !(opts?.allowHttp && url.protocol === "http:")
   )
-    throw new Error(
-      `${label} must be an ${opts?.allowHttp ? "http(s)" : "https"} URL`,
-    );
+    throw userError("domains.address.scheme", {
+      label,
+      scheme: opts?.allowHttp ? "http(s)" : "https",
+    });
   await assertSafeOutboundHost(url.hostname.replace(/^\[|\]$/g, ""), label);
 }
 
@@ -46,8 +48,7 @@ export async function assertSafeOutboundHost(
     .trim()
     .toLowerCase()
     .replace(/^\[(.*)\]$/, "$1");
-  const refuseError = () =>
-    new Error(`${label} must not point at a private or internal address`);
+  const refuseError = () => userError("domains.address.internal", { label });
   const refuse = (): never => {
     throw refuseError();
   };
@@ -69,7 +70,7 @@ export async function assertSafeOutboundHost(
   if (isIP(host) === 4) return;
   // The lookup below fails open, so a name no resolver can read is refused here instead.
   const ascii = domainToASCII(host);
-  if (!ascii) throw new Error(`${label} must be a valid host name`);
+  if (!ascii) throw userError("domains.address.invalidHost", { label });
   if (isIP(ascii) === 4) {
     if (isInternalHost(ascii)) refuse();
     return;

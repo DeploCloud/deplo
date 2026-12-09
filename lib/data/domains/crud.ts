@@ -11,6 +11,7 @@ import {
 } from "../../db/schema/control-plane/domains";
 import { getCurrentUser } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
+import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
 import { isRoutableDomain } from "../../deploy/cloudflare";
 import { portFor } from "../../deploy/ports";
@@ -156,10 +157,10 @@ async function addDomainUnlocked(
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/$/, "");
-  if (!DOMAIN_RE.test(clean)) throw new Error("Enter a valid domain name");
+  if (!DOMAIN_RE.test(clean)) throw userError("domains.nameInvalid");
   const project = await loadAppGraph(appId);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   const isCompose = usesComposeStack(project);
 
   const pathPrefix = normalizePath(config.pathPrefix);
@@ -174,8 +175,8 @@ async function addDomainUnlocked(
     )
     .limit(1);
   if (dup.length > 0)
-    throw new Error(
-      pathPrefix ? "Domain + path already added" : "Domain already added",
+    throw userError(
+      pathPrefix ? "domains.pathAlreadyAdded" : "domains.alreadyAdded",
     );
   await assertHostnameClaimable(clean, membership.teamId);
 
@@ -186,8 +187,7 @@ async function addDomainUnlocked(
     .where(and(eq(domainsTable.name, clean), ne(domainsTable.appId, appId)))
     .limit(1);
   const service = resolveApp(config.service, project, isCompose);
-  if (isCompose && config.port == null)
-    throw new Error("Application port is required");
+  if (isCompose && config.port == null) throw userError("domains.portRequired");
   const middlewares = normalizeMiddlewares(config.middlewares);
   const corsOrigins = normalizeCorsOrigins(config.corsOrigins);
   const tunnel = shared ? shared.tunnel === true : config.tunnel === true;
@@ -297,14 +297,14 @@ async function updateDomainUnlocked(
 ): Promise<string> {
   const user = (await getCurrentUser())!;
   const current = await loadDomain(id);
-  if (!current) throw new Error("Not found");
+  if (!current) throw userError("notFound");
   const { membership } = await requireAppCapability(
     current.appId,
     "manage_domains",
   );
   const project = await loadAppGraph(current.appId);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
 
   const isCompose = usesComposeStack(project);
 
@@ -315,7 +315,7 @@ async function updateDomainUnlocked(
       .toLowerCase()
       .replace(/^https?:\/\//, "")
       .replace(/\/$/, "");
-    if (!DOMAIN_RE.test(nextName)) throw new Error("Enter a valid domain name");
+    if (!DOMAIN_RE.test(nextName)) throw userError("domains.nameInvalid");
   }
   const renamed = nextName !== current.name;
   const nextPath =
@@ -329,8 +329,8 @@ async function updateDomainUnlocked(
   const nextPort =
     patch.port !== undefined ? patch.port : (current.port ?? null);
   if (isCompose) {
-    if (!nextApp) throw new Error("Select the container this domain routes to");
-    if (nextPort == null) throw new Error("Application port is required");
+    if (!nextApp) throw userError("domains.route.containerRequired");
+    if (nextPort == null) throw userError("domains.portRequired");
   }
   const dup = await getDb()
     .select({ id: domainsTable.id })
@@ -342,8 +342,8 @@ async function updateDomainUnlocked(
       ),
     );
   if (dup.some((x) => x.id !== id))
-    throw new Error(
-      nextPath ? "Domain + path already added" : "Domain already added",
+    throw userError(
+      nextPath ? "domains.pathAlreadyAdded" : "domains.alreadyAdded",
     );
   // A rename is the other way onto another team's hostname, so it gets the same refusal addDomain makes.
   await assertHostnameClaimable(nextName, membership.teamId, id);
@@ -487,7 +487,7 @@ async function updateDomainUnlocked(
 export async function removeDomain(id: string): Promise<string> {
   const user = (await getCurrentUser())!;
   const dom = await loadDomain(id);
-  if (!dom) throw new Error("Not found");
+  if (!dom) throw userError("notFound");
   await requireAppCapability(dom.appId, "manage_domains");
   const rest = (await loadDomainsForApp(dom.appId)).filter((d) => d.id !== id);
   const dependents = rest.filter((d) => d.redirectTo === dom.name);

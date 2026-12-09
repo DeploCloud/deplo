@@ -19,6 +19,7 @@ import { repointRedirects } from "../domains/www-pairing";
 import { getServerById, requireAdminServer } from "./roster";
 import { serverAddressChoices, serverWildcardIp } from "./addresses";
 import type { AddressFamily, Server } from "../../types/server";
+import { userError } from "../../i18n/user-error";
 
 export const ADDRESS_FAMILIES: readonly AddressFamily[] = ["ipv4", "ipv6"];
 
@@ -65,7 +66,7 @@ export async function setServerAddressFamily(
 ): Promise<{ server: Server; appsMoved: number }> {
   const { teamId, user, server } = await requireAdminServer(id);
   if (family !== null && !ADDRESS_FAMILIES.includes(family))
-    throw new Error(`Unknown address kind "${family}". Pick "ipv4" or "ipv6".`);
+    throw userError("servers.address.familyUnknown", { family });
   if (family === server.generatedAddressFamily && !server.preferredAddress)
     return { server, appsMoved: 0 };
 
@@ -77,9 +78,10 @@ export async function setServerAddressFamily(
   if (family) {
     const choices = await serverAddressChoices(next);
     if (!choices[family])
-      throw new Error(
-        `${server.name} has no ${LABEL[family]} address Deplo can use, so its generated domains cannot move there.`,
-      );
+      throw userError("servers.address.familyMissing", {
+        server: server.name,
+        family: LABEL[family],
+      });
   }
   const appsMoved = await moveTo(server, next, {
     generatedAddressFamily: family,
@@ -105,10 +107,10 @@ export async function setServerPreferredAddress(
   const { teamId, user, server } = await requireAdminServer(id);
   const typed = address?.trim() ? parseHostAddress(address) : null;
   if (address?.trim() && (!typed || typed.kind === "hostname"))
-    throw new Error(MANUAL_ADDRESS_ERROR);
+    throw userError("servers.address.manualInvalid");
   const chosen = typed?.host ?? null;
   if (chosen && (!isWildcardIp(chosen) || isLoopbackIp(chosen)))
-    throw new Error(MANUAL_ADDRESS_ERROR);
+    throw userError("servers.address.manualInvalid");
   if (chosen === server.preferredAddress) return { server, appsMoved: 0 };
 
   const next = { ...server, preferredAddress: chosen };
@@ -124,9 +126,6 @@ export async function setServerPreferredAddress(
   );
   return { server: (await getServerById(id))!, appsMoved };
 }
-
-const MANUAL_ADDRESS_ERROR =
-  "Enter an IPv4 address like 203.0.113.7 or a public IPv6 address like 2001:db8::1.";
 
 async function moveTo(
   server: Server,

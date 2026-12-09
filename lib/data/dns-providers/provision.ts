@@ -17,6 +17,7 @@ import {
 } from "../../db/schema/control-plane/dns-providers";
 import { domains } from "../../db/schema/control-plane/domains";
 import { zoneCovers } from "../../dns-zone";
+import { userError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId } from "../../membership";
 import { loadAppGraph } from "../app-graph-load";
@@ -152,9 +153,7 @@ export async function provisionDomainDns(input: {
   );
   if (!match) {
     if (input.tunnel)
-      throw new Error(
-        `${input.hostname} is not in a domain connected for automatic DNS, so it cannot use a Cloudflare Tunnel`,
-      );
+      throw userError("domains.dns.notConnected", { name: input.hostname });
     return null;
   }
   const provider = await loadProviderSecret(match.id);
@@ -180,8 +179,7 @@ export async function provisionDomainDns(input: {
   }
 
   const app = await loadAppGraph(input.appId);
-  if (!app?.serverId)
-    throw new Error("This app has no server yet, so it cannot use a tunnel");
+  if (!app?.serverId) throw userError("domains.dns.noServer");
   return pointAtServerTunnel(provider, app.serverId, input.hostname);
 }
 

@@ -16,6 +16,7 @@ import { joinNames } from "../../utils";
 import { recordActivity } from "../activity";
 import { getDatabase } from "../databases/rows";
 import { requireAppCapability } from "../node-access";
+import { userError } from "../../i18n/user-error";
 
 export const IGNORE_DAYS = [30, 90, 180] as const;
 const VULN_ID = /^[A-Za-z0-9._:-]{1,100}$/;
@@ -31,11 +32,11 @@ export interface IgnoreTarget {
 async function resolveTarget(t: IgnoreTarget) {
   const vulnIds = [...new Set(t.vulnIds)];
   if (vulnIds.length === 0 || vulnIds.length > 500)
-    throw new Error("Name between 1 and 500 advisories");
+    throw userError("instance.securityUpdates.advisoryCount");
   if (!vulnIds.every((v) => VULN_ID.test(v)))
-    throw new Error("That is not an advisory id");
+    throw userError("instance.securityUpdates.advisoryId");
   if (Boolean(t.appId) === Boolean(t.databaseId))
-    throw new Error("Name exactly one app or database");
+    throw userError("instance.securityUpdates.oneTarget");
   if (t.appId) {
     const { teamId } = await requireAppCapability(
       t.appId,
@@ -46,7 +47,7 @@ async function resolveTarget(t: IgnoreTarget) {
       .from(apps)
       .where(and(eq(apps.id, t.appId), eq(apps.teamId, teamId)))
       .limit(1);
-    if (!app) throw new Error("App not found");
+    if (!app) throw userError("apps.notFound");
     return {
       teamId,
       appId: t.appId,
@@ -57,7 +58,7 @@ async function resolveTarget(t: IgnoreTarget) {
   }
   const { teamId } = await requireCapability("ignore_security_updates");
   const db = await getDatabase(t.databaseId!);
-  if (!db || db.teamId !== teamId) throw new Error("Database not found");
+  if (!db || db.teamId !== teamId) throw userError("databases.notFound");
   return { teamId, appId: null, databaseId: db.id, name: db.name, vulnIds };
 }
 
@@ -109,7 +110,7 @@ export async function ignoreSecurityUpdate(
   const target = await resolveTarget(t);
   const days = t.days ?? 90;
   if (!(IGNORE_DAYS as readonly number[]).includes(days))
-    throw new Error("Ignore for 30, 90 or 180 days");
+    throw userError("instance.securityUpdates.days");
   const reason = (t.reason ?? "").trim().slice(0, MAX_REASON);
   const user = (await getCurrentUser())!;
   const now = nowIso();

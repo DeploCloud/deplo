@@ -34,8 +34,13 @@ import { nowIso } from "../ids";
 import { instanceFrozen } from "./deplo-move/freeze";
 import { recordAgentHello } from "./servers/agent-capabilities";
 import { markServerSeen, observedTraefik } from "./servers/agent-handshake";
-import { unlinkedServerMessage } from "./servers/panel-address";
-import { AGENT_REINSTALL_MESSAGE } from "../agent-reachability";
+import { panelHostname } from "./servers/panel-address";
+import {
+  AGENT_REINSTALL_MESSAGE,
+  cantReachDeploMessage,
+} from "../agent-reachability";
+import type { createTranslator } from "next-intl";
+import type { Messages } from "../i18n/catalog";
 import { agentReach } from "../version";
 import { getServerById, listAllServers } from "./servers/roster";
 import type { HelloResponse } from "../agent/gen/agent";
@@ -275,12 +280,27 @@ const LINK_OFFLINE: ServerHealth = {
 
 /** What an offline server is told to check: what brings it back, never a machine that is off when it never connected (ADR-0041). */
 export async function offlineAdvice(server: Server): Promise<string> {
-  if (!server.agent?.certFingerprint) return HEALTH_MESSAGES.offline;
-  const reach = agentReach(server);
+  const reach = server.agent?.certFingerprint ? agentReach(server) : "usable";
   if (reach === "reinstall") return AGENT_REINSTALL_MESSAGE;
-  if (reach === "unlinked") return unlinkedServerMessage();
+  if (reach === "unlinked") return cantReachDeploMessage(await panelHost());
   return HEALTH_MESSAGES.offline;
 }
+
+type ServerWords = ReturnType<typeof createTranslator<Messages, "servers">>;
+
+/** The same advice in the reader's language, for a page. */
+export async function offlineAdviceIn(
+  t: ServerWords,
+  server: Server,
+): Promise<string> {
+  const reach = server.agent?.certFingerprint ? agentReach(server) : "usable";
+  if (reach === "reinstall") return t("agent.reinstallTip");
+  if (reach !== "unlinked") return t("health.offlineAdvice");
+  const host = await panelHost();
+  return host ? t("agent.cantReachAtTip", { host }) : t("agent.cantReachTip");
+}
+
+const panelHost = () => panelHostname().catch(() => null);
 
 interface LinkWatch {
   off: (() => void) | null;

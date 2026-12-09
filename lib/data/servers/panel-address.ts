@@ -1,6 +1,5 @@
 import "server-only";
 
-import { cantReachDeploMessage } from "../../agent-reachability";
 import {
   isDeploHostServer,
   isLoopbackIp,
@@ -9,6 +8,7 @@ import {
 import { LINK_PORT } from "../../infra/agent-link/protocol";
 import { PUBLIC_URL_PLACEHOLDER } from "../../public-url";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
+import { userError, type UserError } from "../../i18n/user-error";
 
 type ServerAddress = { deploHost?: boolean };
 
@@ -46,8 +46,11 @@ export async function panelHostname(): Promise<string | null> {
 }
 
 /** What a server that hasn't connected to Deplo yet is told to check. */
-export async function unlinkedServerMessage(): Promise<string> {
-  return cantReachDeploMessage(await panelHostname().catch(() => null));
+export async function unlinkedServerError(): Promise<UserError> {
+  const host = await panelHostname().catch(() => null);
+  return host
+    ? userError("servers.agent.cantReachDeploAt", { host })
+    : userError("servers.agent.cantReachDeplo");
 }
 
 /** Only a server provably on the panel's machine, and only while a port there reaches the door. */

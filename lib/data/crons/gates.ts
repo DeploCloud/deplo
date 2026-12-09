@@ -11,6 +11,7 @@ import {
   requireActiveTeamId,
   requireCapability,
 } from "../../membership";
+import { userError } from "../../i18n/user-error";
 import { loadAppGraph } from "../app-graph-load";
 import { requireFolderCapabilityForApp } from "../folder-access";
 import { requireAppCapability } from "../node-access";
@@ -21,7 +22,7 @@ export async function gateApp(appId: string) {
   await requireFolderCapabilityForApp(appId, "manage_crons");
   const teamId = await requireActiveTeamId();
   const app = await loadAppGraph(appId);
-  if (!app || app.teamId !== teamId) throw new Error("App not found");
+  if (!app || app.teamId !== teamId) throw userError("apps.notFound");
   return { app, teamId };
 }
 
@@ -47,9 +48,7 @@ export async function assertRunAsAllowed(
       .limit(1)
   )[0];
   if (row?.hostReachBy && !(await canMountHostVolumes()))
-    throw new Error(
-      'This app reaches the server, so running a job as root needs the "Bind server folders" permission. Run it as another user.',
-    );
+    throw userError("crons.rootNeedsHostFolders");
 }
 
 export async function gateDatabase(databaseId: string) {
@@ -62,7 +61,7 @@ export async function gateDatabase(databaseId: string) {
       and(eq(databasesTable.id, databaseId), eq(databasesTable.teamId, teamId)),
     )
     .limit(1);
-  if (rows.length === 0) throw new Error("Database not found");
+  if (rows.length === 0) throw userError("databases.notFound");
   return { teamId, database: rows[0] };
 }
 
@@ -79,7 +78,7 @@ export async function gateJob(jobId: string): Promise<{
     .where(and(eq(cronJobsTable.id, jobId), eq(cronJobsTable.teamId, teamId)))
     .limit(1);
   const job = rows[0];
-  if (!job) throw new Error("Cron job not found");
+  if (!job) throw userError("crons.notFound");
   if (job.appId) {
     const { app } = await gateApp(job.appId);
     return { job, teamId, targetEnabled: app.cronEnabled, app };
@@ -88,5 +87,5 @@ export async function gateJob(jobId: string): Promise<{
     const { database } = await gateDatabase(job.databaseId);
     return { job, teamId, targetEnabled: database.cronEnabled, app: null };
   }
-  throw new Error("Cron job not found");
+  throw userError("crons.notFound");
 }

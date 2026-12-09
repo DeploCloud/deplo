@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { newId, nowIso } from "../../ids";
+import { userError } from "../../i18n/user-error";
 import { isRoutableDomain } from "../../deploy/cloudflare";
 import { insertDomain, loadDomainsForApp } from "../app-graph-load";
 import {
@@ -35,13 +36,12 @@ export async function applyWwwRedirect(
 
   const counterpart = wwwCounterpart(self.name);
   if (!counterpart)
-    throw new Error(
-      `${self.name} has no www variant to pair with - the www redirect is for a site's own domain, e.g. example.com.`,
-    );
+    throw userError("domains.www.noVariant", { name: self.name });
   if ((self.pathPrefix ?? "").trim())
-    throw new Error(
-      `${self.name} routes the path ${self.pathPrefix} - a www redirect applies to a whole hostname, so it can't be set on a path route.`,
-    );
+    throw userError("domains.www.pathRoute", {
+      name: self.name,
+      path: self.pathPrefix ?? "",
+    });
   const other = all.find((d) => d.name === counterpart);
 
   if (mode === "none") {
@@ -63,9 +63,10 @@ export async function applyWwwRedirect(
       });
     } else {
       if ((other.pathPrefix ?? "").trim())
-        throw new Error(
-          `${counterpart} routes the path ${other.pathPrefix} - remove that domain before redirecting the hostname.`,
-        );
+        throw userError("domains.www.counterpartPath", {
+          name: counterpart,
+          path: other.pathPrefix ?? "",
+        });
       await writeRedirectTo(other.id, self.name);
     }
     await movePrimaryToServingHost(domain.appId, self.name, counterpart);
@@ -174,9 +175,7 @@ async function insertPairedDomain(
   },
 ): Promise<void> {
   if (await domainNameExists(name))
-    throw new Error(
-      `${name} is already routed by another app - remove it there first.`,
-    );
+    throw userError("domains.claim.otherApp", { name });
   await assertHostnameClaimable(name, opts.teamId);
   const status = await checkDomainDns(
     name,

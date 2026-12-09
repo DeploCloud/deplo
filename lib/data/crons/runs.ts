@@ -11,6 +11,7 @@ import {
   loadInFlightRun,
   loadSchedulableJob,
 } from "../../crons/runner/targets";
+import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import { type CronRunDTO, toRunDTO } from "./dto";
 import { gateJob } from "./gates";
@@ -34,14 +35,12 @@ export async function listCronRuns(
 export async function runCronJobNow(jobId: string): Promise<CronRunDTO> {
   const { job, teamId, targetEnabled } = await gateJob(jobId);
   if (!targetEnabled) {
-    throw new Error(
-      "Cron jobs are switched off here. Turn them on in Settings first.",
-    );
+    throw userError("crons.switchedOff");
   }
   const user = await getCurrentUser();
   const actor = user?.name ?? "Deplo";
   const schedulable = await loadSchedulableJob(jobId);
-  if (!schedulable) throw new Error("Cron job not found");
+  if (!schedulable) throw userError("crons.notFound");
 
   const r = await runJobNow(schedulable, actor);
   await recordActivity(
@@ -70,7 +69,7 @@ export async function cancelCronRun(runId: string): Promise<void> {
       .from(cronRunsTable)
       .where(and(eq(cronRunsTable.id, runId), eq(cronRunsTable.teamId, teamId)))
       .limit(1);
-    throw new Error(done ? "This run has already finished" : "Run not found");
+    throw userError(done ? "crons.runFinished" : "crons.runNotFound");
   }
   await gateJob(r.job.id);
   const user = await getCurrentUser();

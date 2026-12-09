@@ -1,6 +1,7 @@
 import { X509Certificate, createPrivateKey } from "node:crypto";
 
 import type { CustomCertificate } from "../../deploy/traefik-stack";
+import { userError } from "../../i18n/user-error";
 
 export type CertificatePair = CustomCertificate;
 
@@ -71,46 +72,40 @@ export function parseCertificate(input: CertificatePair): CertificatePair {
   const certPem = input.certPem.replace(/\r\n?/g, "\n").trim();
   const keyPem = input.keyPem.replace(/\r\n?/g, "\n").trim();
   if (!certPem.includes("BEGIN CERTIFICATE"))
-    throw new Error(
-      "That is not a certificate. Paste the PEM text, starting with -----BEGIN CERTIFICATE-----",
-    );
+    throw userError("domains.certificates.notPem");
 
   const chain = splitChain(certPem);
   let cert: X509Certificate;
   try {
     cert = new X509Certificate(chain[0]);
   } catch (e) {
-    throw new Error(
-      `Deplo could not read that certificate: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    throw userError("domains.certificates.unreadable", {
+      error: e instanceof Error ? e.message : String(e),
+    });
   }
 
   let key;
   try {
     key = createPrivateKey(keyPem);
   } catch {
-    throw new Error(
-      "Deplo could not read that private key. Paste the PEM text, starting with -----BEGIN PRIVATE KEY-----, and remove its passphrase if it has one.",
-    );
+    throw userError("domains.certificates.keyUnreadable");
   }
   if (!cert.checkPrivateKey(key)) {
     if (chain.slice(1).some((pem) => matchesKey(pem, key)))
-      throw new Error(
-        "That chain is upside down. Put your own certificate first and the intermediates after it.",
-      );
-    throw new Error("That private key does not belong to that certificate");
+      throw userError("domains.certificates.chainReversed");
+    throw userError("domains.certificates.keyMismatch");
   }
 
   const notAfter = new Date(cert.validTo);
   if (notAfter.getTime() < Date.now())
-    throw new Error(
-      `That certificate expired on ${notAfter.toISOString().slice(0, 10)}. Renew it and upload the new one.`,
-    );
+    throw userError("domains.certificates.expired", {
+      date: notAfter.toISOString().slice(0, 10),
+    });
   const notBefore = new Date(cert.validFrom);
   if (notBefore.getTime() > Date.now())
-    throw new Error(
-      `That certificate is not valid until ${notBefore.toISOString().slice(0, 10)}. Upload it on or after that date.`,
-    );
+    throw userError("domains.certificates.notYetValid", {
+      date: notBefore.toISOString().slice(0, 10),
+    });
 
   return { certPem: `${certPem}\n`, keyPem: `${keyPem}\n` };
 }

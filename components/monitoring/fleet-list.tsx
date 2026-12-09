@@ -11,12 +11,11 @@ import { Sparkline } from "@/components/monitoring/sparkline";
 import type { ServerStatus } from "@/lib/types/server";
 import { cn } from "@/lib/utils";
 import {
-  AGENT_TOO_OLD_MESSAGE,
   agentUpdateAvailable,
   agentUsable,
   type AgentReach,
 } from "@/lib/version";
-import { stuckAgentMessage } from "@/lib/agent-reachability";
+import { stuckAgentTip } from "@/lib/agent-reachability";
 
 export interface FleetRow {
   serverId: string;
@@ -138,9 +137,7 @@ export function FleetList({
 
                 {outdated && !agentUsable(row?.agentVersion) ? (
                   <SimpleTooltip
-                    content={
-                      stuckAgentMessage(s.agentReach) ?? AGENT_TOO_OLD_MESSAGE
-                    }
+                    content={ta(stuckAgentTip(s.agentReach) ?? "tooOldTip")}
                   >
                     <Badge
                       variant="destructive"

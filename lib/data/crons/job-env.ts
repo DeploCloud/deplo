@@ -6,6 +6,7 @@ import { getDb } from "../../db/client";
 import { cronJobEnv as cronJobEnvTable } from "../../db/schema/control-plane/crons";
 import { encryptSecret } from "../../crypto";
 import { newId, nowIso } from "../../ids";
+import { userError } from "../../i18n/user-error";
 
 const MAX_ENV_VARS = 50;
 
@@ -13,7 +14,7 @@ export type EnvEntry = { key: string; value: string | null };
 
 export function validateEnv(env: EnvEntry[]): EnvEntry[] {
   if (env.length > MAX_ENV_VARS) {
-    throw new Error(`Keep the job to ${MAX_ENV_VARS} variables or fewer`);
+    throw userError("crons.env.tooMany", { max: MAX_ENV_VARS });
   }
   const seen = new Set<string>();
   const out: EnvEntry[] = [];
@@ -21,19 +22,17 @@ export function validateEnv(env: EnvEntry[]): EnvEntry[] {
     const key = e.key.trim();
     if (!key) continue;
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) {
-      throw new Error(
-        `"${key}" is not a valid variable name - use letters, digits and underscores`,
-      );
+      throw userError("crons.env.nameInvalid", { key });
     }
     // These steer the server's own tools (and the job marker), not the container.
     if (
       key === "DEPLO_JOB_ID" ||
       /^(LD_|DOCKER_|BUILDKIT_|COMPOSE_)/i.test(key)
     )
-      throw new Error(`"${key}" is reserved - give the variable another name`);
+      throw userError("crons.env.reserved", { key });
     if (e.value != null && /[\r\n]/.test(e.value))
-      throw new Error(`"${key}" must be a single line`);
-    if (seen.has(key)) throw new Error(`"${key}" is listed twice`);
+      throw userError("crons.env.multiline", { key });
+    if (seen.has(key)) throw userError("crons.env.duplicate", { key });
     seen.add(key);
     out.push({ key, value: e.value });
   }
@@ -56,7 +55,8 @@ export async function writeEnv(jobId: string, env: EnvEntry[]): Promise<void> {
     const rows = env.map((e) => {
       const valueEnc =
         e.value === null ? stored.get(e.key) : encryptSecret(e.value);
-      if (valueEnc === undefined) throw new Error(`Give "${e.key}" a value`);
+      if (valueEnc === undefined)
+        throw userError("crons.env.valueMissing", { key: e.key });
       return {
         id: newId("cronenv"),
         jobId,

@@ -6,6 +6,7 @@ import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { composeServiceNames } from "../../deploy/compose-stack/compose-read";
 import { routedServiceSql } from "../../crons/runner/targets";
+import { userError } from "../../i18n/user-error";
 
 export function appServices(compose: string | null, slug: string): string[] {
   if (!compose) return [slug];
@@ -28,9 +29,9 @@ export function assertServiceInTarget(
 ): void {
   if (!service) return;
   if (!app) {
-    throw new Error("A database has one container - leave the container empty");
+    throw userError("crons.service.database");
   }
   if (!appServices(app.compose, app.slug).includes(service)) {
-    throw new Error(`No container named "${service}" in this app`);
+    throw userError("crons.service.unknown", { service });
   }
 }

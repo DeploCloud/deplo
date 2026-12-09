@@ -11,6 +11,7 @@ import {
   tlsCertificateTeams,
 } from "../../db/schema/control-plane/certificates";
 import { wildcardEmbeddedIp } from "../../deploy/domains";
+import { userError, type UserError } from "../../i18n/user-error";
 import {
   certificateCovers,
   tryDescribeCertificate,
@@ -152,26 +153,23 @@ export function foreignDomainsUnder(
   );
 }
 
-export function foreignError(found: ServedDomain[]): Error {
+function servedList(found: ServedDomain[]) {
   const names = [
     ...new Set(found.map((d) => `${d.name} (${d.teamName})`)),
   ].slice(0, 10);
-  const more =
-    found.length > names.length
-      ? ` and ${found.length - names.length} more`
-      : "";
-  return new Error(
-    `Other teams already serve names under it: ${names.join(", ")}${more}. Share it with those teams too.`,
-  );
+  return { names: names.join(", "), more: found.length - names.length };
 }
 
-export function inUseError(lost: ServedDomain[], action: string): Error {
-  const names = [
-    ...new Set(lost.map((d) => `${d.name} (${d.teamName})`)),
-  ].slice(0, 10);
-  const more =
-    lost.length > names.length ? ` and ${lost.length - names.length} more` : "";
-  return new Error(
-    `${action}: these domains still use it: ${names.join(", ")}${more}. Switch them to another certificate first.`,
-  );
+export function foreignError(found: ServedDomain[]): UserError {
+  return userError("domains.certificates.foreign", servedList(found));
+}
+
+export function inUseError(
+  lost: ServedDomain[],
+  action: "add" | "delete" | "share",
+): UserError {
+  return userError("domains.certificates.inUse", {
+    action,
+    ...servedList(lost),
+  });
 }

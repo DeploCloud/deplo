@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { userError } from "../../i18n/user-error";
 import { dispatchAlert } from "../../notify/dispatch";
 import {
   classifyDnsRecords,
@@ -99,7 +100,7 @@ export async function verifyDomain(
   id: string,
 ): Promise<Domain & { statusChanged: boolean }> {
   const dom = await loadDomain(id);
-  if (!dom) throw new Error("Not found");
+  if (!dom) throw userError("notFound");
   const { membership } = await requireAppCapability(
     dom.appId,
     "manage_domains",
@@ -132,7 +133,7 @@ export async function verifyDomain(
     .set({ status, ssl, ...(providerChanged ? { certProvider } : {}) })
     .where(eq(domainsTable.id, id))
     .returning();
-  if (updated.length === 0) throw new Error("Not found");
+  if (updated.length === 0) throw userError("notFound");
   if (providerChanged) await syncProductionUrl(dom.appId);
   if (probed && providerChanged)
     await recordCertificateSwitch(

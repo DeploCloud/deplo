@@ -26,6 +26,7 @@ import {
 } from "./instance-settings/panel-address";
 import { getPanelAddressImpact } from "./instance-settings/panel-address-impact";
 import { forgetRoutedFallback } from "./instance-settings/panel-fallback";
+import { runWithLocale } from "../i18n/request-locale";
 import {
   dismissNetworkIsolationNotice,
   networkSweepFailures,
@@ -378,6 +379,17 @@ test("no route of ours: only a panel with no domain at all is a refusal", () => 
 
   assert.equal(noRouteReason("https://deplo.example.com"), null);
   assert.equal(noRouteReason("https://deplo.203-0-113-10.nip.io"), null);
+});
+
+test("a refused panel address reads in the panel's language and keeps English as its message", () => {
+  runWithLocale("it", () =>
+    assert.throws(() => normalizePanelUrl("https://203.0.113.10"), {
+      message:
+        "The panel address is a domain name, not an IP address. Deplo generates one for you if you have none.",
+      localized:
+        "L'indirizzo del pannello è un nome di dominio, non un indirizzo IP. Deplo ne genera uno per te se non ne hai.",
+    }),
+  );
 });
 
 test("Anonymous usage statistics is ON by default, and only an instance admin can turn it off", async () => {

@@ -6,6 +6,7 @@ import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { newId } from "../../ids";
+import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
 import {
   isPanelFallbackHost,
@@ -57,15 +58,11 @@ export async function assertHostnameNotAnotherTeams(
         r.teamId !== teamId,
     )
   )
-    throw new Error(
-      `${name} is already routed by another team on this Deplo. A hostname belongs to one team.`,
-    );
+    throw userError("domains.claim.otherTeam", { name });
   // A preview host never enters domains, so another team's claim on that zone lives on its preview base.
   for (const base of await foreignPreviewBases(teamId, exceptAppId))
     if (name === base || name.endsWith(`.${base}`))
-      throw new Error(
-        `${name} is under another team's preview domain on this Deplo. A hostname belongs to one team.`,
-      );
+      throw userError("domains.claim.otherTeamPreview", { name });
   await assertCertificateGranted(name, teamId);
 }
 
@@ -101,9 +98,7 @@ export function isPanelHost(name: string): boolean {
 
 export function assertNotPanelHost(name: string): void {
   if (isPanelHost(name))
-    throw new Error(
-      `${name} is this Deplo's own address, so an app can't be served there.`,
-    );
+    throw userError("domains.claim.panelAddress", { name });
 }
 
 /** The gate every writer of `domains.name` passes: not the panel's address, not another team's hostname or preview zone. */
@@ -133,7 +128,7 @@ export async function appTeamId(appId: string): Promise<string> {
     .from(appsTable)
     .where(eq(appsTable.id, appId))
     .limit(1);
-  if (!row) throw new Error("App not found");
+  if (!row) throw userError("apps.notFound");
   return row.teamId;
 }
 
@@ -164,10 +159,7 @@ export async function assertPreviewBaseNotAnotherTeams(
     (await foreignPreviewBases(teamId, exceptAppId)).some((b) =>
       sameZone(b, clean),
     );
-  if (taken)
-    throw new Error(
-      `${clean} is served by another team on this Deplo, so previews can't be published under it. A preview domain belongs to one team.`,
-    );
+  if (taken) throw userError("domains.claim.previewBaseTaken", { base: clean });
 }
 
 export async function domainNameExists(

@@ -1,0 +1,43 @@
+{
+  "notFound": "Cron job no encontrado",
+  "runNotFound": "Ejecución no encontrada",
+  "runFinished": "Esta ejecución ya terminó",
+  "switchedOff": "Aquí los cron jobs están desactivados. Actívalos primero en Configuración.",
+  "tooMany": "Como máximo {max} cron jobs por App o base de datos.",
+  "nameTaken": "Ya existe aquí un cron job llamado \"{name}\"",
+  "rootNeedsHostFolders": "Esta App accede al servidor, así que ejecutar un job como root requiere el permiso “Vincular carpetas del servidor”. Ejecútalo con otro usuario.",
+  "name": {
+    "required": "Ponle un nombre al cron job",
+    "tooLong": "El nombre debe tener {max} caracteres o menos"
+  },
+  "command": {
+    "required": "Dale al cron job un comando que ejecutar",
+    "tooLong": "El comando debe tener menos de {max} caracteres - pon un script largo en la imagen"
+  },
+  "schedule": {
+    "required": "Dale una programación al cron job",
+    "invalid": "\"{cron}\" no es una expresión cron válida. Usa 5 campos - minuto hora día mes día de la semana - por ejemplo \"{example}\" para cada día a las 03:00 UTC.",
+    "never": "Esta programación nunca se cumple - revisa el día y el mes"
+  },
+  "timezone": "\"{timezone}\" no es una zona horaria. Elige una de la lista, como \"Europe/Rome\".",
+  "shell": "La shell debe ser sh o bash",
+  "overlap": "La superposición debe ser skip o allow",
+  "keepRuns": "Guarda entre {min} y {max} ejecuciones en el historial",
+  "workdir": "El directorio de trabajo debe ser una ruta absoluta",
+  "runAs": "El usuario debe ser un nombre o un uid, opcionalmente con :grupo",
+  "timeout": "Mantén el tiempo límite entre 1 segundo y 24 horas",
+  "attempts": "Permite entre 1 y {max} intentos",
+  "overBudget": "{attempts} intentos de {minutes} minutos podrían durar {hours} horas. Baja el tiempo límite o los reintentos para que quepan en 24 horas.",
+  "env": {
+    "tooMany": "El job puede tener como máximo {max} variables",
+    "nameInvalid": "\"{key}\" no es un nombre de variable válido - usa letras, dígitos y guiones bajos",
+    "reserved": "\"{key}\" está reservado - ponle otro nombre a la variable",
+    "multiline": "\"{key}\" debe ocupar una sola línea",
+    "duplicate": "\"{key}\" aparece dos veces",
+    "valueMissing": "Dale un valor a \"{key}\""
+  },
+  "service": {
+    "database": "Una base de datos no tiene servicios entre los que elegir - deja el campo vacío",
+    "unknown": "No hay ningún servicio llamado \"{service}\" en esta App"
+  }
+}

@@ -1,13 +1,8 @@
 import "server-only";
 
-import {
-  composeServiceReservedClaim,
-  reservedNameMessage,
-} from "../../deploy/compose-lint/networks";
+import { composeServiceReservedClaim } from "../../deploy/compose-lint/networks";
+import { userError } from "../../i18n/user-error";
 import yaml from "../../yaml";
-
-const SERVICE_UNSUPPORTED =
-  "Picking a container is only available for compose stacks - a single-image app has exactly one, so use the container port field.";
 
 export function normalizePath(input?: string | null): string {
   let p = (input ?? "").trim();
@@ -56,16 +51,16 @@ export function resolveApp(
 ): string | null {
   const service = raw?.trim();
   if (!isCompose) {
-    if (service) throw new Error(SERVICE_UNSUPPORTED);
+    if (service) throw userError("domains.route.containerUnsupported");
     return null;
   }
-  if (!service) throw new Error("Select the container this domain routes to");
+  if (!service) throw userError("domains.route.containerRequired");
   const names = composeServiceNames(project.compose);
   if (!names.includes(service))
-    throw new Error(`No container named "${service}" in the compose file`);
+    throw userError("domains.route.containerMissing", { service });
   // The reserved names are the platform's own on the shared network, refused at save instead of at every render.
   const claim = composeServiceReservedClaim(project.compose, service);
-  if (claim) throw new Error(reservedNameMessage(claim));
+  if (claim) throw userError("apps.compose.reservedName", { name: claim });
   return service;
 }
 
@@ -76,7 +71,7 @@ export function normalizeMiddlewares(input?: string[] | null): string[] {
     const m = raw.trim();
     if (!m || seen.has(m)) continue;
     if (!/^[A-Za-z0-9._@-]+$/.test(m))
-      throw new Error(`Invalid middleware name: ${m}`);
+      throw userError("domains.route.middlewareInvalid", { name: m });
     seen.add(m);
     out.push(m);
   }
@@ -91,12 +86,10 @@ export function normalizeCorsOrigins(input?: string[] | null): string[] {
     const origin = raw.trim().replace(/\/+$/, "").toLowerCase();
     if (!origin || out.includes(origin)) continue;
     if (origin !== "*" && !/^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/.test(origin))
-      throw new Error(
-        `"${raw.trim()}" is not an origin - write it as https://app.acme.com, with no path.`,
-      );
+      throw userError("domains.route.originInvalid", { origin: raw.trim() });
     out.push(origin);
   }
   if (out.length > MAX_CORS_ORIGINS)
-    throw new Error(`At most ${MAX_CORS_ORIGINS} allowed origins per domain.`);
+    throw userError("domains.route.originsTooMany", { max: MAX_CORS_ORIGINS });
   return out;
 }

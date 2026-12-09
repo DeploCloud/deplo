@@ -15,6 +15,7 @@ import {
   domainDnsRecords,
 } from "../../db/schema/control-plane/dns-providers";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
+import { userError } from "../../i18n/user-error";
 import { newId, nowIso } from "../../ids";
 import { teamsWhereUserHolds } from "../../membership";
 import { recordActivity } from "../activity";
@@ -137,7 +138,7 @@ export function cleanZoneName(raw: string): string {
     .replace(/\/.*$/, "")
     .replace(/\.$/, "");
   if (!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(zone))
-    throw new Error("Enter a domain, like example.com");
+    throw userError("domains.provider.zoneInvalid");
   return zone;
 }
 
@@ -146,15 +147,13 @@ async function resolveZone(
   rawZone: string,
   apiToken: string,
 ): Promise<cloudflare.CloudflareZone & { tunnels: boolean }> {
-  if (provider !== "cloudflare") throw new Error("Unknown DNS provider");
+  if (provider !== "cloudflare") throw userError("domains.provider.unknown");
   const token = apiToken.trim();
-  if (!token) throw new Error("Paste a Cloudflare API token");
+  if (!token) throw userError("domains.provider.tokenMissing");
   const name = cleanZoneName(rawZone);
   const zone = await cloudflare.findZone(token, name);
   if (zone.name !== name)
-    throw new Error(
-      `${name} is part of ${zone.name} in Cloudflare. Connect ${zone.name} instead.`,
-    );
+    throw userError("domains.provider.subdomain", { name, zone: zone.name });
   await cloudflare.assertDnsAccess(token, zone.id);
   const tunnels = await cloudflare.canManageTunnels(token, zone.accountId);
   return { ...zone, tunnels };
@@ -176,10 +175,10 @@ async function assertTeamsAllowed(
   teamIds: string[],
 ): Promise<string[]> {
   const unique = [...new Set(teamIds)];
-  if (unique.length === 0) throw new Error("Pick at least one team");
+  if (unique.length === 0) throw userError("domains.provider.pickTeam");
   const allowed = await teamsWhereUserHolds(userId, "manage_domains");
   if (unique.some((id) => !allowed.has(id)))
-    throw new Error("You can only pick teams where you manage domains");
+    throw userError("domains.provider.teamsNotYours");
   return unique;
 }
 
@@ -196,9 +195,7 @@ async function assertTokenFits(
   zone: cloudflare.CloudflareZone & { tunnels: boolean },
 ): Promise<void> {
   if (!sameZone(stored, zone))
-    throw new Error(
-      `This token reaches ${zone.name} in another Cloudflare account. Disconnect it, then connect it with this token.`,
-    );
+    throw userError("domains.provider.otherAccount", { zone: zone.name });
   if (zone.tunnels) return;
   const [tunnel] = await getDb()
     .select({ id: dnsProviderTunnels.id })
@@ -206,9 +203,7 @@ async function assertTokenFits(
     .where(eq(dnsProviderTunnels.providerId, stored.id))
     .limit(1);
   if (tunnel)
-    throw new Error(
-      `This token cannot manage Cloudflare Tunnels, and domains under ${zone.name} use them.`,
-    );
+    throw userError("domains.provider.noTunnels", { zone: zone.name });
 }
 
 export async function saveDnsProvider(input: {
@@ -304,13 +299,13 @@ export async function updateDnsProvider(input: {
 }): Promise<DnsProviderView> {
   const user = await assertSignedIn();
   const before = (await listMyDnsProviders()).find((p) => p.id === input.id);
-  if (!before) throw new Error("DNS provider not found");
+  if (!before) throw userError("domains.provider.notFound");
   // A team you no longer manage domains in may stay on the list, but never be added.
   const kept = before.teams.map((t) => t.id);
   const added = input.teamIds.filter((id) => !kept.includes(id));
   if (added.length > 0) await assertTeamsAllowed(user.id, added);
   const teamIds = [...new Set(input.teamIds)];
-  if (teamIds.length === 0) throw new Error("Pick at least one team");
+  if (teamIds.length === 0) throw userError("domains.provider.pickTeam");
   const token = input.apiToken?.trim() || null;
   if (token) {
     const zone = await resolveZone(before.provider, before.zoneName, token);
@@ -378,7 +373,7 @@ export async function updateDnsProvider(input: {
 export async function removeDnsProvider(id: string): Promise<string | null> {
   const user = await assertSignedIn();
   const before = (await listMyDnsProviders()).find((p) => p.id === id);
-  if (!before) throw new Error("DNS provider not found");
+  if (!before) throw userError("domains.provider.notFound");
   const warning = await stopProviderConnectors(id);
   await getDb().transaction(async (tx) => {
     await tx

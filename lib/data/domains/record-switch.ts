@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import * as cloudflare from "../../cloudflare/tunnel-api";
 import { getDb } from "../../db/client";
 import { domainDnsRecords } from "../../db/schema/control-plane/dns-providers";
+import { userError } from "../../i18n/user-error";
 import {
   alignSharedRecords,
   deploRecordTargets,
@@ -56,18 +57,13 @@ export async function switchDomainRecord(
     .where(eq(domainDnsRecords.domainId, dom.id));
   if (!held) {
     if (tunnelChanged)
-      throw new Error(
-        `Deplo does not manage the DNS record of ${dom.name}, so it cannot change how Cloudflare serves it`,
-      );
+      throw userError("domains.dns.notManaged", { name: dom.name });
     return null;
   }
   if ((await hostnameOwner(dom.name))?.id !== dom.id)
-    throw new Error(
-      `Another domain on ${dom.name} holds its DNS record: change its tunnel and proxy there`,
-    );
+    throw userError("domains.dns.heldElsewhere", { name: dom.name });
   const provider = await loadProviderSecret(held.providerId);
-  if (!provider)
-    throw new Error("Its Cloudflare connection is gone from Deplo");
+  if (!provider) throw userError("domains.dns.connectionGone");
   const out = {
     domainId: dom.id,
     tunnel: want.tunnel,
@@ -90,8 +86,7 @@ export async function switchDomainRecord(
   const ours = (r: cloudflare.DnsRecord) =>
     r.id === held.recordId || targets.has(r.content.toLowerCase());
   if (want.tunnel) {
-    if (!serverId)
-      throw new Error("This app has no server yet, so it cannot use a tunnel");
+    if (!serverId) throw userError("domains.dns.noServer");
     const tunnel = await ensureServerTunnel(provider, serverId, dom.name);
     let pointed: cloudflare.PointedRecord;
     try {

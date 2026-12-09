@@ -1,0 +1,95 @@
+{
+  "name": {
+    "required": "Server name is required.",
+    "tooLong": "Server name must be {max} characters or fewer."
+  },
+  "role": {
+    "unknown": "Unknown server role \"{role}\". Pick \"everything\", \"build\" or \"storage\".",
+    "importOnly": "{server} was installed only to import from another platform. Re-run the install command on the host to use it as a normal server.",
+    "importByWizard": "A migration source is created by the import wizard, which installs the agent on the other platform's host for you.",
+    "storageOnly": "This server was installed to hold backups only and has no Docker on it. Re-run the install command on the host to change that."
+  },
+  "backupsOnlyBuild": "{server} holds backups only - it has no Docker to build with.",
+  "migrationSource": "{server} is a migration source - {brand} only reads from it, it does not run it.",
+  "concurrency": {
+    "min": "Concurrency must be a whole number of at least 1",
+    "max": "Concurrency above 50 isn't supported"
+  },
+  "removal": {
+    "apps": "Move or delete the apps on this server first, still assigned: {names}{more, plural, =0 {} other { …and # more}}",
+    "databases": "Move or delete the databases on this server first, still hosted here: {names}{more, plural, =0 {} other { …and # more}}",
+    "destinations": "Remove the backup destinations kept on this server first, still pointing here: {names}{more, plural, =0 {} other { …and # more}}. The Remove server dialog on this server's page lists them and removes each one.",
+    "gone": "That {kind, select, app {app} database {database} other {destination}} is not on this server any more.",
+    "deploHost": "{server} is the host running {brand} itself - it can't be removed, because doing so would cut this dashboard off from its own server.",
+    "failed": "Could not remove {server} (its trust was restored): {error}",
+    "notMigrationSource": "{server} is a server in your fleet, not a migration source. Remove it from its own page if you want it gone."
+  },
+  "teamAccess": {
+    "stillUsed": "These teams still have apps, databases or backup destinations on this server: {teams}. Move or delete them before revoking the team's access."
+  },
+  "address": {
+    "foundByDeplo": "{brand} finds a server's addresses itself. To type the one its generated domains use, open its Advanced tab.",
+    "required": "Address is required",
+    "invalid": "Enter an IP address or a host name, like 203.0.113.10, 2001:db8::1 or server.example.com.",
+    "familyUnknown": "Unknown address kind \"{family}\". Pick \"ipv4\" or \"ipv6\".",
+    "familyMissing": "{server} has no {family} address {brand} can use, so its generated domains cannot move there.",
+    "manualInvalid": "Enter an IPv4 address like 203.0.113.7 or a public IPv6 address like 2001:db8::1."
+  },
+  "enroll": {
+    "unencrypted": "This {brand} is on an http address, so the install command travels unencrypted. Confirm you accept that, or give {brand} a domain with HTTPS first.",
+    "thisMachine": "That address is the machine {brand} itself runs on. A migration source is the other platform's host, and the agent here is already installed.",
+    "sourceBusy": "{server} is being read by a migration in another team.",
+    "certUnreadable": "{brand} could not read the certificate its own address ({origin}) serves, so the install command would produce an agent that refuses to start. Check that {host} answers on port {port} from this machine, then try again."
+  },
+  "timezone": {
+    "invalid": "{timezone} is not a timezone. Pick one from the list, like \"Europe/Rome\".",
+    "empty": "That is not a timezone. Pick one from the list, like \"Europe/Rome\"."
+  },
+  "traefikRestartFailed": "Could not restart Traefik on {server}",
+  "panelRestart": {
+    "notDeploHost": "{server} does not run the {brand} panel - only the host running {brand} can restart it.",
+    "failed": "{brand} could not be restarted on this host"
+  },
+  "cleanup": {
+    "migrationSource": "{server} is a migration source - {brand} does not reclaim disk on a machine it is only importing from.",
+    "running": "A cleanup is already running on {server}"
+  },
+  "agent": {
+    "notProvisioned": "This server is not provisioned yet - finish provisioning before updating its agent",
+    "reinstall": "This server can't be used until its server agent is reinstalled. An instance admin can do it from the server's Advanced tab.",
+    "cantReachDeplo": "This server can't reach {brand}. Check that it's connected to the internet.",
+    "cantReachDeploAt": "This server can't reach {brand} at {host}. Check that it's connected to the internet.",
+    "upToDate": "This server already runs agent v{version}. Nothing to update.",
+    "updatingOnItsOwn": "{brand} is updating this server on its own. Retry appears only if that fails.",
+    "updateRunning": "An update is already running on this server.",
+    "tooOld": "This server is being updated. {brand} retries on its own; an instance admin can retry it now.",
+    "releaseUnavailable": "Could not download the agent release this {brand} installs from GitHub. Try again in a minute.",
+    "newerThanRelease": "This server already runs agent v{version}, newer than the v{release} this {brand} installs. Nothing to install.",
+    "old": {
+      "network": "The agent on this server is too old to place a stack on its own network. Update it from Servers, then deploy again.",
+      "selfUpdate": "The agent on this server is too old to update itself remotely (target v{version}). Re-run the install command to upgrade it.",
+      "uninstall": "The agent on this server is too old to uninstall itself. Run the uninstall command on the host instead.",
+      "backups": "The agent on this server is too old to run backups. {brand} updates this server on its own; try again once it has.",
+      "backupDisk": "The agent on this server is too old to store backups on its disk. {brand} updates this server on its own; try again once it has.",
+      "backupEncrypt": "The agent on this server is too old to encrypt backups sent to a bucket, and {brand} will not write them unencrypted. {brand} updates this server on its own; try again once it has.",
+      "backupRead": "The agent on this server is too old to read a backup back out of a bucket. {brand} updates this server on its own; try again once it has.",
+      "restoreUpload": "The agent on this server is too old to restore from an uploaded file safely: it would take the stack configuration out of the file itself. {brand} updates this server on its own; try again once it has.",
+      "restoreRedis": "The agent on this server is too old to restore a Redis database: it would come back empty. {brand} updates this server on its own; try again once it has.",
+      "metricsStream": "The agent on this server predates the telemetry stream; polling it instead.",
+      "checkPort": "This server's agent is too old to check port availability. {brand} updates this server on its own; try again once it has.",
+      "volumeCopy": "The {which, select, source {source} other {destination}} server's agent is too old to copy data between servers. {brand} updates that server on its own; try again once it has.",
+      "cleanup": "The agent on this server is too old to clean up Docker disk. {brand} updates this server on its own; try again once it has.",
+      "cron": "This server's agent is too old to run cron jobs. {brand} updates this server on its own; try again once it has.",
+      "hostOps": "The agent on this server is too old for host management. {brand} updates this server on its own; try again once it has.",
+      "controlPlaneUpdate": "The agent on this server is too old to update {brand} itself. {brand} updates this server on its own first, or run the command below on the machine.",
+      "canary": "The agent on the {brand} host is too old to install a canary release. Update that server's agent first.",
+      "commit": "The agent on the {brand} host is too old to build a commit. Update that server's agent first."
+    }
+  },
+  "health": {
+    "untrusted": "The agent's certificate is not the one we trust for this server. Reissue the install command to re-provision it.",
+    "certExpired": "The agent's certificate has expired (or is not yet valid). The host is up - re-run the install command on this server to re-provision the certificate.",
+    "timedOut": "This server did not answer in time - it may be overloaded, or unreachable.",
+    "offline": "This server is offline. Check that the machine is on and connected to the internet."
+  }
+}

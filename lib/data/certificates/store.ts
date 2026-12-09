@@ -13,6 +13,7 @@ import {
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { newId, nowIso } from "../../ids";
+import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import {
@@ -146,8 +147,7 @@ export async function addCertificate(
   const next = [...current.filter((c) => !replaced.includes(c)), added];
   const served = await loadServedDomains();
   const lost = domainsLosingCover(current, next, onlyCustom(served));
-  if (lost.length > 0)
-    throw inUseError(lost, "That certificate would leave domains without one");
+  if (lost.length > 0) throw inUseError(lost, "add");
   const foreign = foreignDomainsUnder(added, served);
   if (foreign.length > 0) throw foreignError(foreign);
 
@@ -199,11 +199,10 @@ export async function removeCertificate(id: string): Promise<Certificate[]> {
 
   const current = await loadCertificates();
   const target = current.find((c) => c.id === id);
-  if (!target) throw new Error("That certificate is not in the list");
+  if (!target) throw userError("domains.certificates.notListed");
   const next = current.filter((c) => c !== target);
   const lost = domainsLosingCover(current, next, await loadCustomDomains());
-  if (lost.length > 0)
-    throw inUseError(lost, "That certificate cannot be deleted");
+  if (lost.length > 0) throw inUseError(lost, "delete");
 
   await getDb().delete(tlsCertificates).where(eq(tlsCertificates.id, id));
   await recordActivity(
@@ -227,12 +226,12 @@ export async function setCertificateTeams(
   const grants = await checkedAccess(access);
   const current = await loadCertificates();
   const target = current.find((c) => c.id === id);
-  if (!target) throw new Error("That certificate is not in the list");
+  if (!target) throw userError("domains.certificates.notListed");
   const updated = { ...target, ...grants };
   const next = current.map((c) => (c === target ? updated : c));
   const served = await loadServedDomains();
   const lost = domainsLosingCover(current, next, onlyCustom(served));
-  if (lost.length > 0) throw inUseError(lost, "Those teams cannot lose it yet");
+  if (lost.length > 0) throw inUseError(lost, "share");
   const foreign = foreignDomainsUnder(updated, served);
   if (foreign.length > 0) throw foreignError(foreign);
 
@@ -354,7 +353,7 @@ async function checkedAccess(
       .from(teamsTable)
       .where(inArray(teamsTable.id, teamIds));
     if (known.length !== teamIds.length)
-      throw new Error("One or more selected teams no longer exist.");
+      throw userError("domains.certificates.teamsGone");
   }
   return { allTeams: false, teamIds };
 }

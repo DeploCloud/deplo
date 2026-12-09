@@ -1,0 +1,43 @@
+{
+  "notFound": "Cronjob nicht gefunden",
+  "runNotFound": "Lauf nicht gefunden",
+  "runFinished": "Dieser Lauf ist bereits beendet",
+  "switchedOff": "Cronjobs sind hier ausgeschaltet. Schalte sie zuerst in den Einstellungen ein.",
+  "tooMany": "Höchstens {max} Cronjobs pro App oder Datenbank.",
+  "nameTaken": "Hier gibt es schon einen Cronjob namens „{name}“",
+  "rootNeedsHostFolders": "Diese App greift auf den Server zu, daher braucht ein Job als root die Berechtigung „Serverordner einbinden“. Führe ihn als anderer Benutzer aus.",
+  "name": {
+    "required": "Gib dem Cronjob einen Namen",
+    "tooLong": "Der Name darf höchstens {max} Zeichen lang sein"
+  },
+  "command": {
+    "required": "Gib dem Cronjob einen Befehl zum Ausführen",
+    "tooLong": "Halte den Befehl unter {max} Zeichen - leg ein langes Skript ins Image"
+  },
+  "schedule": {
+    "required": "Gib dem Cronjob einen Zeitplan",
+    "invalid": "\"{cron}\" ist kein gültiger Cron-Ausdruck. Verwende 5 Felder - Minute Stunde Tag Monat Wochentag - zum Beispiel \"{example}\" für täglich um 03:00 UTC.",
+    "never": "Dieser Zeitplan tritt nie ein - prüfe den Tag und den Monat"
+  },
+  "timezone": "„{timezone}“ ist keine Zeitzone. Wähle eine aus der Liste, etwa „Europe/Rome“.",
+  "shell": "Die Shell muss sh oder bash sein",
+  "overlap": "Überlappung muss skip oder allow sein",
+  "keepRuns": "Behalte zwischen {min} und {max} Läufe im Verlauf",
+  "workdir": "Das Arbeitsverzeichnis muss ein absoluter Pfad sein",
+  "runAs": "Der Benutzer muss ein Name oder eine UID sein, optional mit :Gruppe",
+  "timeout": "Halte den Timeout zwischen 1 Sekunde und 24 Stunden",
+  "attempts": "Erlaube zwischen 1 und {max} Versuche",
+  "overBudget": "{attempts} Versuche zu je {minutes} Minuten könnten {hours} Stunden laufen. Senke den Timeout oder die Wiederholungen, damit sie in 24 Stunden passen.",
+  "env": {
+    "tooMany": "Der Job darf höchstens {max} Variablen haben",
+    "nameInvalid": "„{key}“ ist kein gültiger Variablenname - verwende Buchstaben, Ziffern und Unterstriche",
+    "reserved": "„{key}“ ist reserviert - gib der Variable einen anderen Namen",
+    "multiline": "„{key}“ muss eine einzige Zeile sein",
+    "duplicate": "„{key}“ steht zweimal in der Liste",
+    "valueMissing": "Gib „{key}“ einen Wert"
+  },
+  "service": {
+    "database": "Eine Datenbank hat keine Services zur Auswahl - lass das Feld leer",
+    "unknown": "Kein Service namens „{service}“ in dieser App"
+  }
+}

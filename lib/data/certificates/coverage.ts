@@ -1,5 +1,6 @@
 import "server-only";
 
+import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
 import { certificateCovers } from "./pem";
 import { covers, grantedTo, loadCertificates } from "./uses";
@@ -36,7 +37,5 @@ export async function assertCertificateGranted(
     (c) => c.info && !c.info.expired && certificateCovers(c.info.domains, host),
   );
   if (naming.length === 0 || naming.some((c) => grantedTo(c, teamId))) return;
-  throw new Error(
-    `A certificate that covers ${host} belongs to other teams. Ask an instance admin to share it with this team.`,
-  );
+  throw userError("domains.certificates.otherTeams", { host });
 }

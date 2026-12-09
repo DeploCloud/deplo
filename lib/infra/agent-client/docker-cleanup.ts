@@ -7,11 +7,7 @@ import {
   type HelloResponse,
 } from "../../agent/gen/agent";
 import { connectAgent } from "./connect";
-import {
-  AgentCleanupUnsupportedError,
-  CLEANUP_UNSUPPORTED_MESSAGE,
-  mapCleanupUnsupported,
-} from "./errors";
+import { AgentCleanupUnsupportedError, mapCleanupUnsupported } from "./errors";
 import {
   CLEANUP_KEEP_PER_SLUG_CAPABILITY,
   CLEANUP_SCOPE_CAPABILITY,
@@ -74,7 +70,7 @@ export async function runAgentCleanup(
   try {
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(DOCKER_CLEANUP_CAPABILITY)) {
-      throw new AgentCleanupUnsupportedError(CLEANUP_UNSUPPORTED_MESSAGE);
+      throw new AgentCleanupUnsupportedError("servers.agent.old.cleanup");
     }
     const sent = dropUnsupportedScopes(
       compensateKeepPerSlug(req, hello),

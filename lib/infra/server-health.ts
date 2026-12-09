@@ -3,10 +3,13 @@ import { status as GrpcStatus } from "@grpc/grpc-js";
 import { ContractVersion, type HelloResponse } from "../agent/gen/agent";
 import { LINK_OFFLINE_MESSAGE } from "../agent-reachability";
 import {
+  AgentNeedsReinstallError,
   AgentOfflineError,
   AgentUnreachableError,
 } from "./agent-client/errors";
 import type { ServerStatus } from "../types/server";
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
+import { translateError, type ErrorKey } from "../i18n/user-error";
 
 export interface ServerHealth {
   status: ServerStatus;
@@ -72,13 +75,23 @@ export function serverErrorText(e: unknown): string {
   return text.replace(/^\d+ [A-Z_]+: /, "");
 }
 
-export function unreachableMessage(err: unknown): string | null {
+// English unless a reader's locale is given: errorCode() and the records read it.
+export function unreachableMessage(
+  err: unknown,
+  locale: Locale = DEFAULT_LOCALE,
+): string | null {
   if (!(err instanceof AgentUnreachableError)) return null;
-  if (err.trust) return HEALTH_MESSAGES.untrusted;
-  if (isCertValidityError(err)) return HEALTH_MESSAGES.certExpired;
+  const key = unreachableKey(err);
+  return key ? translateError(locale, key) : err.message;
+}
+
+function unreachableKey(err: AgentUnreachableError): ErrorKey | null {
+  if (err.trust) return "servers.health.untrusted";
+  if (isCertValidityError(err)) return "servers.health.certExpired";
   if (err.code === GrpcStatus.DEADLINE_EXCEEDED)
-    return "This server did not answer in time - it may be overloaded, or unreachable.";
+    return "servers.health.timedOut";
   if (err instanceof AgentOfflineError || typeof err.code === "number")
-    return `This server is offline. ${HEALTH_MESSAGES.offline}`;
-  return err.message;
+    return "servers.health.offline";
+  if (err instanceof AgentNeedsReinstallError) return "servers.agent.reinstall";
+  return null;
 }

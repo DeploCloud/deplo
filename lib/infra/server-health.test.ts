@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 
 import {
+  AgentNeedsReinstallError,
   AgentOfflineError,
+  AgentTooOldError,
   AgentUnreachableError,
 } from "./agent-client/errors";
 import {
@@ -13,7 +15,13 @@ import {
   HEALTH_MESSAGES,
 } from "./server-health";
 import { ContractVersion, type HelloResponse } from "../agent/gen/agent";
-import { LINK_OFFLINE_MESSAGE } from "../agent-reachability";
+import {
+  AGENT_REINSTALL_MESSAGE,
+  LINK_OFFLINE_MESSAGE,
+  cantReachDeploMessage,
+} from "../agent-reachability";
+import { AGENT_TOO_OLD_MESSAGE } from "../version";
+import { userError } from "../i18n/user-error";
 
 function hello(over: Partial<HelloResponse> = {}): HelloResponse {
   return {
@@ -204,4 +212,28 @@ test("a failed call reads as its reason, never as gRPC's status frame", () => {
     "dump failed: disk full",
   );
   assert.equal(serverErrorText(new Error("App not found")), "App not found");
+});
+
+// The persisted status, the server pages and the client still word these in English: the keys say the same.
+test("the keyed server messages say what the English constants say", () => {
+  assert.equal(
+    unreachableMessage(
+      new AgentUnreachableError("deadline", GrpcStatus.DEADLINE_EXCEEDED),
+    ),
+    serverErrorText({ code: GrpcStatus.DEADLINE_EXCEEDED }),
+  );
+  assert.equal(
+    unreachableMessage(new AgentNeedsReinstallError()),
+    AGENT_REINSTALL_MESSAGE,
+  );
+  assert.equal(new AgentTooOldError("0.1.0").message, AGENT_TOO_OLD_MESSAGE);
+  assert.equal(
+    userError("servers.agent.cantReachDeplo").message,
+    cantReachDeploMessage(null),
+  );
+  assert.equal(
+    userError("servers.agent.cantReachDeploAt", { host: "deplo.acme.com" })
+      .message,
+    cantReachDeploMessage("deplo.acme.com"),
+  );
 });

@@ -198,7 +198,11 @@
     "version": "agent v{version}",
     "updateTip": "This {brand} runs agent v{expected}. {brand} updates this server on its own.",
     "noVersion": "No agent version reported yet.",
-    "unknown": "agent -"
+    "unknown": "agent -",
+    "tooOldTip": "This server is being updated. {brand} retries on its own; an instance admin can retry it now.",
+    "reinstallTip": "This server can't be used until its server agent is reinstalled. An instance admin can do it from the server's Advanced tab.",
+    "cantReachTip": "This server can't reach {brand}. Check that it's connected to the internet.",
+    "cantReachAtTip": "This server can't reach {brand} at {host}. Check that it's connected to the internet."
   },
   "health": {
     "labels": {
@@ -222,7 +226,8 @@
       "status": "Server is {status, select, warning {warning} error {error} offline {offline} other {{status}}}",
       "allOnline": "All servers are online",
       "needAttention": "{bad} of {total} servers need attention"
-    }
+    },
+    "offlineAdvice": "Check that the machine is on and connected to the internet."
   },
   "card": {
     "hostTitle": "This server also runs {brand} itself. Removing it takes {brand} down.",

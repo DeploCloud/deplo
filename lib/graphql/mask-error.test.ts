@@ -11,6 +11,7 @@ import {
   AgentTooOldError,
 } from "../infra/agent-client/errors";
 import { TwoFactorRequiredError } from "../membership";
+import { runWithLocale } from "../i18n/request-locale";
 import { ERROR_CODES, maskError, type ErrorCode } from "./mask-error";
 
 test("GitHub's limit reaches the client with when to try again", () => {
@@ -43,7 +44,10 @@ test("every error carries a code from the closed set (API-10)", () => {
     [new Error("That domain is already in use"), "CONFLICT"],
     [new Error("Too many attempts. Try again later."), "RATE_LIMITED"],
     [new AgentOfflineError("srv_1"), "SERVER_UNREACHABLE"],
-    [new AgentCronUnsupportedError("too old"), "SERVER_OUTDATED"],
+    [
+      new AgentCronUnsupportedError("servers.agent.old.cron"),
+      "SERVER_OUTDATED",
+    ],
     [new AgentTooOldError("0.1.0"), "SERVER_OUTDATED"],
     [new AgentReleaseUnavailableError(), "UNAVAILABLE"],
     [
@@ -75,4 +79,24 @@ test("a GraphQL error raised on purpose keeps its message and gains a code", () 
     }),
   );
   assert.equal(ours.extensions.code, "UNAUTHENTICATED");
+});
+
+test("an unreachable or outdated server reads in the panel's language, coded from the English", () => {
+  runWithLocale("it", () => {
+    const offline = maskError(
+      new GraphQLError("x", { originalError: new AgentOfflineError("srv_1") }),
+    );
+    assert.equal(
+      offline.message,
+      "Questo server è offline. Verifica che la macchina sia accesa e connessa a internet.",
+    );
+    assert.equal(offline.extensions.code, "SERVER_UNREACHABLE");
+    const old = maskError(
+      new GraphQLError("x", {
+        originalError: new AgentCronUnsupportedError("servers.agent.old.cron"),
+      }),
+    );
+    assert.match(old.message, /^L'agente di questo server è troppo vecchio/);
+    assert.equal(old.extensions.code, "SERVER_OUTDATED");
+  });
 });

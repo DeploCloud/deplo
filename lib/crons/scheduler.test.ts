@@ -387,9 +387,7 @@ test("a bad timezone stops that job only", async () => {
 test("a too-old agent fails the attempt with an actionable message", async () => {
   const { AgentCronUnsupportedError } =
     await import("../infra/agent-client/errors");
-  agent.connectError = new AgentCronUnsupportedError(
-    "This server's agent is too old to run cron jobs.",
-  );
+  agent.connectError = new AgentCronUnsupportedError("servers.agent.old.cron");
   await seedCronJob(db, { id: "cron_1" });
   await fireDueJobs([MINUTE]);
 

@@ -10,7 +10,6 @@ import { useTranslations } from "next-intl";
 
 import { CommandLine } from "@/components/shared/code-block";
 import { Button } from "@/components/ui/button";
-import { LINK_OFFLINE_MESSAGE } from "@/lib/agent-reachability";
 import type { PlanServer } from "../types";
 import { AddressForm } from "./address-form";
 import type { MachineInstall } from "./use-machine-install";
@@ -26,6 +25,7 @@ export function MachineRow({
 }) {
   const t = useTranslations("migrations.install");
   const tc = useTranslations("common");
+  const th = useTranslations("servers.health");
   const {
     adoptable,
     draft,
@@ -127,7 +127,7 @@ export function MachineRow({
       {p && bad && bad.status === "offline" && (
         <div className="space-y-2">
           <p className="text-xs text-destructive">
-            {t("agentUnreachable")} {LINK_OFFLINE_MESSAGE}
+            {t("agentUnreachable")} {th("offlineAdvice")}
           </p>
           <CommandLine command={p.installCommand} truncate />
           {canAddServers ? (

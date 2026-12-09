@@ -13,7 +13,7 @@ import { isBuildFallbackServer, isDeploHostServer } from "@/lib/deploy/domains";
 import { serverLabel } from "@/lib/utils";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
 import { serverAgentUpdate } from "@/lib/data/servers/agent-maintenance";
-import { offlineAdvice } from "@/lib/data/server-health";
+import { offlineAdviceIn } from "@/lib/data/server-health";
 import type { TeamOption } from "@/components/servers/server-team-access";
 import {
   ServerHealthProvider,
@@ -55,6 +55,7 @@ export default async function ServerDetailPage(
   if (server.importOnly) notFound();
   const t = await getTranslations("servers.detail");
   const tr = await getTranslations("shared.serverRole");
+  const ts = await getTranslations("servers");
 
   const leftByAnother = leftByAnotherDeplo(id);
   const expectedAgentVersion = AGENT_VERSION;
@@ -71,7 +72,7 @@ export default async function ServerDetailPage(
     listAllTeamsForAdmin(),
     listServerWorkloads(id),
     serverAgentUpdate(id),
-    offlineAdvice(server),
+    offlineAdviceIn(ts, server),
     serverWildcardIp(server).catch(() => null),
     serverUsages([id]),
   ]);

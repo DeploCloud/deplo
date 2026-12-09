@@ -42,7 +42,6 @@ import {
 } from "./panel-address-impact";
 import { forgetRoutedFallback, rememberRoutedFallback } from "./panel-fallback";
 import {
-  TUNNEL_SERVES_PANEL,
   loadPanelTunnel,
   panelTunnelHostname,
   retirePanelTunnel,
@@ -59,12 +58,16 @@ import {
   probeUntilAnswers,
   type PanelReachability,
 } from "./panel-probe";
+import { currentLocale } from "../../i18n/request-locale";
+import {
+  translateError,
+  UserError,
+  userError,
+  type ErrorKey,
+} from "../../i18n/user-error";
 
-export const NO_DEPLO_HOST =
-  "The server running Deplo is not added here yet, so Deplo does not manage the panel's own address.";
-const ROUTE_REFUSED = "The proxy on this server refused the change";
-const TUNNEL_HTTPS =
-  "Cloudflare serves the panel's HTTPS through the tunnel, so there is nothing to change here.";
+// Read on screen in the reader's language; API tokens and MCP get English.
+export const say = (key: ErrorKey) => translateError(currentLocale(), key);
 
 export type PanelHttps = {
   domain: string | null;
@@ -77,7 +80,7 @@ export type PanelHttps = {
 
 export async function requireDeploHost() {
   const host = await deploHostServer();
-  if (!host) throw new Error(NO_DEPLO_HOST);
+  if (!host) throw userError("instance.panel.noDeploHost");
   return host;
 }
 
@@ -89,7 +92,7 @@ async function applyPanelRoute(
   hostId: string,
   currentYaml: string,
   next: PanelRoute,
-  refusal: string,
+  refusal: ErrorKey,
 ): Promise<void> {
   const { applyTraefikConfig } =
     await import("../../infra/agent-client/host-ops");
@@ -97,7 +100,7 @@ async function applyPanelRoute(
     const res = await applyTraefikConfig(hostId, {
       composeYaml: withPanelRoute(currentYaml, next),
     });
-    if (!res.ok) throw new Error(res.error || refusal);
+    if (!res.ok) throw res.error ? new Error(res.error) : userError(refusal);
   } catch (e) {
     forgetRoutedFallback();
     throw e;
@@ -111,7 +114,8 @@ export async function setPanelUrl(
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
-  if (await panelTunnelHostname()) throw new Error(TUNNEL_SERVES_PANEL);
+  if (await panelTunnelHostname())
+    throw userError("instance.tunnel.servesPanel");
 
   const url =
     input === null || input.trim() === ""
@@ -170,7 +174,7 @@ async function readPanelHttps(): Promise<PanelHttps> {
   if (!host)
     return {
       ...none,
-      unavailable: NO_DEPLO_HOST,
+      unavailable: say("instance.panel.noDeploHost"),
     };
   try {
     const { fetchHostInfo } = await import("../../infra/agent-client/host-ops");
@@ -178,13 +182,12 @@ async function readPanelHttps(): Promise<PanelHttps> {
     if (!info.traefikComposeYaml)
       return {
         ...none,
-        unavailable:
-          "Deplo did not install the proxy on this server, so it does not manage how the panel is served.",
+        unavailable: say("instance.panel.noProxy"),
       };
     const route = panelRoute(info.traefikComposeYaml);
     if (!route) {
       const url = await instancePublicBaseUrl();
-      const reason = noRouteReason(url);
+      const reason = noRouteReason(url, currentLocale());
       if (reason !== null) return { ...none, unavailable: reason };
       return {
         ...none,
@@ -204,10 +207,18 @@ async function readPanelHttps(): Promise<PanelHttps> {
       certificateTrusted: route.https
         ? await panelCertificateTrusted(await instancePublicBaseUrl())
         : null,
-      unavailable: tunneled ? TUNNEL_HTTPS : null,
+      unavailable: tunneled ? say("instance.tunnel.servesHttps") : null,
     };
   } catch (e) {
-    return { ...none, unavailable: e instanceof Error ? e.message : String(e) };
+    return {
+      ...none,
+      unavailable:
+        e instanceof UserError
+          ? e.localized
+          : e instanceof Error
+            ? e.message
+            : String(e),
+    };
   }
 }
 
@@ -222,7 +233,8 @@ export async function setPanelHttps(enabled: boolean): Promise<PanelHttps> {
   const user = (await getCurrentUser())!;
 
   const host = await requireDeploHost();
-  if (await panelTunnelHostname()) throw new Error(TUNNEL_HTTPS);
+  if (await panelTunnelHostname())
+    throw userError("instance.tunnel.servesHttps");
 
   const lostPasskeys = enabled ? 0 : await passkeysBoundToThisAddress();
 
@@ -245,7 +257,7 @@ export async function setPanelHttps(enabled: boolean): Promise<PanelHttps> {
         host.id,
         info.traefikComposeYaml,
         next,
-        ROUTE_REFUSED,
+        "instance.panel.routeRefused",
       );
       await rememberPanelUrl(url);
     });
@@ -290,9 +302,9 @@ export async function setPanelFallback(
       const info = await fetchHostInfo(host.id);
       const current = await currentPanelRoute(info.traefikComposeYaml);
       if (!enabled && isPanelFallbackHost(current.domain))
-        throw new Error(
-          `${current.domain} is the panel's own address right now. Give the panel a domain first.`,
-        );
+        throw userError("instance.panel.fallbackInUse", {
+          domain: current.domain,
+        });
       const next: PanelRoute = {
         ...current,
         fallbackDomain: enabled ? panelFallbackHost() : null,
@@ -302,7 +314,7 @@ export async function setPanelFallback(
         host.id,
         info.traefikComposeYaml,
         next,
-        ROUTE_REFUSED,
+        "instance.panel.routeRefused",
       );
     });
 
@@ -334,14 +346,10 @@ export async function setPanelFallback(
 
 async function adoptPanelRoute(currentYaml: string): Promise<PanelRoute> {
   const url = await instancePublicBaseUrl();
-  const reason = noRouteReason(url);
-  if (reason) throw new Error(reason);
+  if (noRouteReason(url)) throw userError("instance.panel.notRouted");
 
   const target = await adoptedPanelTarget();
-  if (!target)
-    throw new Error(
-      "This panel is published by its own container, from before Deplo could manage it, and Deplo cannot tell where it listens. Re-run the installer to hand it over.",
-    );
+  if (!target) throw userError("instance.panel.notAdoptable");
 
   return {
     domain: new URL(url).hostname,
@@ -398,7 +406,7 @@ async function movePanelRoute(url: string): Promise<void> {
           host.id,
           currentYaml,
           route,
-          "The proxy on this server refused the new panel address",
+          "instance.panel.newAddressRefused",
         );
       },
       probe: () => probeUntilAnswers(url),
@@ -451,7 +459,7 @@ export async function applyRecoveredPanelAddress(): Promise<string | null> {
         host.id,
         tunnel && !keepsTunnel ? withPanelTunnel(yaml, null) : yaml,
         next,
-        "The proxy on this server refused the new panel address",
+        "instance.panel.newAddressRefused",
       );
       await rememberPanelUrl(url);
     });
@@ -510,7 +518,8 @@ export async function moveWithRollback(opts: {
   const reached = await opts.probe();
   if (reached.ok) return;
   await opts.apply(opts.from);
-  throw new Error(
-    `${reached.error}. The panel is still on ${opts.from.domain}.`,
-  );
+  throw userError("instance.panel.stillOn", {
+    error: reached.error ?? "",
+    address: opts.from.domain,
+  });
 }

@@ -17,7 +17,7 @@ import {
   reportedAgentVersion,
   type AgentReach,
 } from "@/lib/version";
-import { offlineAdvice } from "@/lib/data/server-health";
+import { offlineAdviceIn } from "@/lib/data/server-health";
 import type { Server } from "@/lib/types/server";
 import type { TeamOption } from "@/components/servers/server-team-access";
 import type { ServerCardData } from "./server-card";
@@ -87,7 +87,7 @@ export default async function ServersPage(
     s.agent?.certFingerprint ? agentReach(s) : "usable";
   const advice = new Map(
     await Promise.all(
-      servers.map(async (s) => [s.id, await offlineAdvice(s)] as const),
+      servers.map(async (s) => [s.id, await offlineAdviceIn(t, s)] as const),
     ),
   );
 

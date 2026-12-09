@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { userError } from "../../i18n/user-error";
 import { newId, nowIso } from "../../ids";
 import type { Note } from "../../migration/note";
 import {
@@ -157,7 +158,7 @@ export async function dismissImportedDomains(appId: string): Promise<void> {
   const { membership } = await requireAppCapability(appId, "manage_domains");
   const project = await loadAppGraph(appId);
   if (!project || project.teamId !== membership.teamId)
-    throw new Error("App not found");
+    throw userError("apps.notFound");
   await getDb()
     .update(domainsTable)
     .set({ importedFrom: null })

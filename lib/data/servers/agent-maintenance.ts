@@ -7,7 +7,6 @@ import { recordActivity } from "../activity";
 import { requireInstanceAdmin } from "../../membership";
 import { fleetAgentRelease } from "../developer-mode/agent-build";
 import { AgentReleaseUnavailableError } from "../../infra/agent-client/errors";
-import { AGENT_REINSTALL_MESSAGE } from "../../agent-reachability";
 import { agentBehind, agentReach, reportedAgentVersion } from "../../version";
 import { attemptAgentUpdate } from "./agent-rollout";
 import { serverWildcardIp } from "./addresses";
@@ -19,11 +18,9 @@ import {
   toAgentUpdateDTO,
 } from "./agent-update-state";
 import { assertNotMigrationSource, requireAdminServer } from "./roster";
-import { unlinkedServerMessage } from "./panel-address";
-import { HOST_ADDRESS_ERROR, parseHostAddress } from "../../host-address";
-
-export const ADDRESSES_ARE_FOUND =
-  "Deplo finds a server's addresses itself. To type the one its generated domains use, open its Advanced tab.";
+import { unlinkedServerError } from "./panel-address";
+import { parseHostAddress } from "../../host-address";
+import { userError } from "../../i18n/user-error";
 
 export interface UpdateServerAddressInput {
   id: string;
@@ -36,11 +33,11 @@ export async function updateServerAddress(
   input: UpdateServerAddressInput,
 ): Promise<void> {
   const { teamId, user, server } = await requireAdminServer(input.id);
-  if (!server.importOnly) throw new Error(ADDRESSES_ARE_FOUND);
+  if (!server.importOnly) throw userError("servers.address.foundByDeplo");
 
-  if (!input.address.trim()) throw new Error("Address is required");
+  if (!input.address.trim()) throw userError("servers.address.required");
   const parsed = parseHostAddress(input.address);
-  if (!parsed) throw new Error(HOST_ADDRESS_ERROR);
+  if (!parsed) throw userError("servers.address.invalid");
   const address = parsed.host;
   // Two servers may share one public address (ADR-0050): several machines behind one router.
   if (address === server.host && address === server.ip) return;
@@ -52,7 +49,7 @@ export async function updateServerAddress(
     .set(moved)
     .where(eq(serversTable.id, input.id))
     .returning({ id: serversTable.id });
-  if (updated.length === 0) throw new Error("Server not found");
+  if (updated.length === 0) throw userError("apps.server.notFound");
   // Generated names embed the address, so they move with it or answer from the old machine.
   const toIp = await serverWildcardIp({ ...server, ...moved });
   if (fromIp && toIp && fromIp !== toIp)
@@ -82,25 +79,20 @@ export async function retryServerAgentUpdate(
   const { user, server } = await requireAdminServer(id);
   assertNotMigrationSource(server);
   if (!server.agent?.certFingerprint)
-    throw new Error(
-      "This server is not provisioned yet - finish provisioning before updating its agent",
-    );
+    throw userError("servers.agent.notProvisioned");
   const reach = agentReach(server);
-  if (reach === "reinstall") throw new Error(AGENT_REINSTALL_MESSAGE);
-  if (reach === "unlinked") throw new Error(await unlinkedServerMessage());
+  if (reach === "reinstall") throw userError("servers.agent.reinstall");
+  if (reach === "unlinked") throw await unlinkedServerError();
   const release = await fleetAgentRelease();
   if (!release) throw new AgentReleaseUnavailableError();
   if (!agentBehind(reportedAgentVersion(server), release.version))
-    throw new Error(
-      `This server already runs agent v${reportedAgentVersion(server)}. Nothing to update.`,
-    );
+    throw userError("servers.agent.upToDate", {
+      version: String(reportedAgentVersion(server)),
+    });
   const existing = await getAgentUpdate(id);
-  if (!existing?.attempts)
-    throw new Error(
-      "Deplo is updating this server on its own. Retry appears only if that fails.",
-    );
+  if (!existing?.attempts) throw userError("servers.agent.updatingOnItsOwn");
   const row = await claimAgentUpdate(id, true);
-  if (!row) throw new Error("An update is already running on this server.");
+  if (!row) throw userError("servers.agent.updateRunning");
   void attemptAgentUpdate(server, row, user.name);
   return toAgentUpdateDTO(row);
 }

@@ -15,6 +15,7 @@ import { recordActivity } from "./activity";
 import { isPausedForMove } from "./deplo-move/source-guard";
 import { assertNotMigrationSource, getServerById } from "./servers/roster";
 import { stopStackOn, startStackOn } from "./volume-migration";
+import { userError } from "../i18n/user-error";
 
 export type ServerHostInfo = {
   cpuModel: string;
@@ -52,7 +53,7 @@ export async function serverHostInfo(id: string): Promise<ServerHostInfo> {
   await requireInstanceAdmin();
   await requireActiveTeamId();
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
 
   const { fetchHostInfo } = await import("../infra/agent-client/host-ops");
   const info = await fetchHostInfo(id, {
@@ -69,13 +70,13 @@ export async function setServerTimezone(
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
 
   const tz = canonicalTimezone(timezone);
   if (!tz)
-    throw new Error(
-      `${timezone.trim() || "That"} is not a timezone. Pick one from the list, like "Europe/Rome".`,
-    );
+    throw timezone.trim()
+      ? userError("servers.timezone.invalid", { timezone: timezone.trim() })
+      : userError("servers.timezone.empty");
 
   const { setHostTimezone } = await import("../infra/agent-client/host-ops");
   const info = await setHostTimezone(id, tz, {
@@ -112,7 +113,7 @@ export async function restartServerWorkloads(
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   assertNotMigrationSource(server);
 
   const db = getDb();
@@ -222,13 +223,15 @@ export async function restartServerTraefik(id: string): Promise<void> {
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   assertNotMigrationSource(server);
 
   const { applyTraefikConfig } = await import("../infra/agent-client/host-ops");
   const res = await applyTraefikConfig(id, { restartOnly: true });
   if (!res.ok)
-    throw new Error(res.error || `Could not restart Traefik on ${server.name}`);
+    throw res.error
+      ? new Error(res.error)
+      : userError("servers.traefikRestartFailed", { server: server.name });
   await recordActivity(
     "server",
     `Restarted Traefik on ${server.name}`,
@@ -243,17 +246,19 @@ export async function restartDeploPanel(id: string): Promise<void> {
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   if (!isDeploHostServer(server))
-    throw new Error(
-      `${server.name} does not run the Deplo panel - only the host running Deplo can restart it.`,
-    );
+    throw userError("servers.panelRestart.notDeploHost", {
+      server: server.name,
+    });
 
   const { restartControlPlaneOn } =
     await import("../infra/agent-client/host-ops");
   const res = await restartControlPlaneOn(id, controlPlaneHint());
   if (!res.ok)
-    throw new Error(res.error || "Deplo could not be restarted on this host");
+    throw res.error
+      ? new Error(res.error)
+      : userError("servers.panelRestart.failed");
   await recordActivity(
     "server",
     `Restarted the Deplo panel`,

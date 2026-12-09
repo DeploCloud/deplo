@@ -15,9 +15,11 @@ export const AGENT_REINSTALL_MESSAGE =
   "This server can't be used until its server agent is reinstalled. " +
   "An instance admin can do it from the server's Advanced tab.";
 
-/** What a server no update reaches is told instead of one; null when Deplo can update it. */
-export function stuckAgentMessage(reach: AgentReach): string | null {
-  if (reach === "reinstall") return AGENT_REINSTALL_MESSAGE;
-  if (reach === "unlinked") return cantReachDeploMessage(null);
+/** The `servers.agent` tip a server no update reaches shows instead of one; null when Deplo can update it. */
+export function stuckAgentTip(
+  reach: AgentReach,
+): "reinstallTip" | "cantReachTip" | null {
+  if (reach === "reinstall") return "reinstallTip";
+  if (reach === "unlinked") return "cantReachTip";
   return null;
 }

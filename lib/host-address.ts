@@ -6,9 +6,6 @@ export interface HostAddress {
   host: string;
 }
 
-export const HOST_ADDRESS_ERROR =
-  "Enter an IP address or a host name, like 203.0.113.10, 2001:db8::1 or server.example.com.";
-
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 const LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
 

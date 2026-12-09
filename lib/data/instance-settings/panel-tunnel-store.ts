@@ -10,9 +10,6 @@ import { nowIso } from "../../ids";
 
 const SETTINGS_ID = "default";
 
-export const TUNNEL_SERVES_PANEL =
-  "The panel is served through a Cloudflare Tunnel. Change or turn it off under Advanced, Panel access.";
-
 export type StoredPanelTunnel = {
   hostname: string;
   accountId: string;

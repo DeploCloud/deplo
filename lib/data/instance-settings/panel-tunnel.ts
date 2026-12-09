@@ -29,11 +29,12 @@ import {
 } from "./panel-fallback";
 import { probePanel, type PanelReachability } from "./panel-probe";
 import {
-  NO_DEPLO_HOST,
   currentPanelRoute,
   panelBackupDomain,
   requireDeploHost,
+  say,
 } from "./panel-route";
+import { UserError, userError } from "../../i18n/user-error";
 import {
   loadPanelTunnel,
   retirePanelTunnel,
@@ -65,8 +66,6 @@ export type PanelTunnel = {
   warning: string | null;
 };
 
-const NO_PROXY =
-  "Deplo did not install the proxy on this server, so it cannot run a tunnel here.";
 const CONNECT_TIMEOUT_MS = 60_000;
 const PROBE_TIMEOUT_MS = 30_000;
 const POLL_MS = 2_000;
@@ -127,10 +126,12 @@ async function readPanelTunnel(
 
 async function tunnelUnavailable(): Promise<string | null> {
   const host = await deploHostServer();
-  if (!host) return NO_DEPLO_HOST;
+  if (!host) return say("instance.panel.noDeploHost");
   try {
     const { fetchHostInfo } = await import("../../infra/agent-client/host-ops");
-    return (await fetchHostInfo(host.id)).traefikComposeYaml ? null : NO_PROXY;
+    return (await fetchHostInfo(host.id)).traefikComposeYaml
+      ? null
+      : say("instance.tunnel.noProxy");
   } catch (e) {
     return messageOf(e);
   }
@@ -156,7 +157,7 @@ export async function setPanelTunnel(input: {
           "the saved Cloudflare API token",
         )
       : "");
-  if (!token) throw new Error("Paste a Cloudflare API token");
+  if (!token) throw userError("domains.provider.tokenMissing");
   const host = await requireDeploHost();
 
   const zone = await cloudflare.findZone(token, hostname);
@@ -176,7 +177,7 @@ export async function setPanelTunnel(input: {
     const undo: (() => Promise<unknown>)[] = [];
     try {
       const yaml = (await fetchHostInfo(host.id)).traefikComposeYaml;
-      if (!yaml) throw new Error(NO_PROXY);
+      if (!yaml) throw userError("instance.tunnel.noProxy");
       const current = await currentPanelRoute(yaml);
 
       const tunnelId =
@@ -260,9 +261,10 @@ export async function setPanelTunnel(input: {
         await waitUntilConnected(token, zone.accountId, tunnelId);
         const reached = await probeThroughTunnel(url);
         if (!reached.ok)
-          throw new Error(
-            `${reached.error}. The panel is still on ${previousUrl}.`,
-          );
+          throw userError("instance.panel.stillOn", {
+            error: reached.error ?? "",
+            address: previousUrl,
+          });
         await savePanelTunnel(tunnel);
         undo.push(() => savePanelTunnel(stored));
         await rememberPanelUrl(url);
@@ -300,14 +302,11 @@ export async function replacePanelTunnelToken(
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const token = apiToken.trim();
-  if (!token) throw new Error("Paste a Cloudflare API token");
+  if (!token) throw userError("domains.provider.tokenMissing");
   const stored = await loadPanelTunnel();
-  if (!stored)
-    throw new Error("The panel is not served through a Cloudflare Tunnel");
+  if (!stored) throw userError("instance.tunnel.off");
   if (!(await cloudflare.canManageTunnels(token, stored.accountId)))
-    throw new Error(
-      "Cloudflare refused this token for the panel's tunnel. It needs Cloudflare Tunnel: Edit on the account the tunnel is in.",
-    );
+    throw userError("instance.tunnel.tokenRefused");
   await cloudflare.assertDnsAccess(token, stored.zoneId);
 
   await savePanelTunnel({ ...stored, apiTokenEnc: encryptSecret(token) });
@@ -330,27 +329,25 @@ export async function disablePanelTunnel(
   const user = (await getCurrentUser())!;
 
   const stored = await loadPanelTunnel();
-  if (!stored)
-    throw new Error("The panel is not served through a Cloudflare Tunnel");
+  if (!stored) throw userError("instance.tunnel.off");
   const host = await requireDeploHost();
   const previousUrl = await instancePublicBaseUrl();
   const target = input?.trim()
     ? normalizePanelUrl(input)
     : await backupAddress(previousUrl);
-  if (!target)
-    throw new Error("Give the panel another address to move to first");
+  if (!target) throw userError("instance.tunnel.noOtherAddress");
   const parsed = new URL(target);
   if (parsed.hostname === stored.hostname)
-    throw new Error(
-      `${stored.hostname} only reaches the panel through the tunnel. Pick another address.`,
-    );
+    throw userError("instance.tunnel.sameAddress", {
+      hostname: stored.hostname,
+    });
   const lostPasskeys = await passkeysBoundToThisAddress();
 
   const { fetchHostInfo, withTraefikStackLock } =
     await import("../../infra/agent-client/host-ops");
   await withTraefikStackLock(host.id, async () => {
     const yaml = (await fetchHostInfo(host.id)).traefikComposeYaml;
-    if (!yaml) throw new Error(NO_PROXY);
+    if (!yaml) throw userError("instance.tunnel.noProxy");
     const current = await currentPanelRoute(yaml);
     const https = parsed.protocol === "https:";
     const next: PanelRoute = {
@@ -370,9 +367,10 @@ export async function disablePanelTunnel(
       if (!reached.ok) {
         await applyStack(host.id, yaml).catch(() => {});
         rememberRoutedFallback(current.fallbackDomain);
-        throw new Error(
-          `${reached.error}. The panel is still on ${previousUrl}.`,
-        );
+        throw userError("instance.panel.stillOn", {
+          error: reached.error ?? "",
+          address: previousUrl,
+        });
       }
       await savePanelTunnel(null);
       await rememberPanelUrl(target);
@@ -398,9 +396,9 @@ async function applyStack(hostId: string, composeYaml: string): Promise<void> {
   try {
     const res = await applyTraefikConfig(hostId, { composeYaml });
     if (!res.ok)
-      throw new Error(
-        res.error || "The proxy on this server refused the change",
-      );
+      throw res.error
+        ? new Error(res.error)
+        : userError("instance.panel.routeRefused");
   } catch (e) {
     forgetRoutedFallback();
     throw e;
@@ -417,9 +415,7 @@ async function waitUntilConnected(
     const health = await cloudflare.tunnelHealth(token, accountId, tunnelId);
     if (health.connections > 0 || health.status === "healthy") return;
     if (Date.now() >= deadline)
-      throw new Error(
-        "The tunnel did not connect to Cloudflare within a minute. Check that this server can reach the internet",
-      );
+      throw userError("instance.tunnel.connectTimeout");
     await sleep(timing.pollMs);
   }
 }
@@ -459,5 +455,6 @@ function tunnelName(hostname: string): string {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function messageOf(e: unknown): string {
+  if (e instanceof UserError) return e.localized;
   return e instanceof Error ? e.message : String(e);
 }

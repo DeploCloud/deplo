@@ -6,7 +6,6 @@ import { useTranslations, type createTranslator } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/shared/status-badge";
-import { LINK_OFFLINE_MESSAGE } from "@/lib/agent-reachability";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { timeAgo } from "@/lib/utils";
 import type { ServerStatus } from "@/lib/types/server";
@@ -36,9 +35,12 @@ const VARIANTS: Record<
 export function healthTip(
   t: HealthWords,
   state: ServerHealthState,
-  offlineAdvice: string = LINK_OFFLINE_MESSAGE,
+  offlineAdvice?: string,
 ): string {
-  const message = state.status === "offline" ? offlineAdvice : state.message;
+  const message =
+    state.status === "offline"
+      ? (offlineAdvice ?? t("offlineAdvice"))
+      : state.message;
   return [message, t("checked", { ago: timeAgo(state.checkedAt!) })]
     .filter(Boolean)
     .join(" · ");

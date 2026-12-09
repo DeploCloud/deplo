@@ -198,7 +198,11 @@
     "version": "agente v{version}",
     "updateTip": "Este {brand} usa o agente v{expected}. O {brand} atualiza este servidor sozinho.",
     "noVersion": "Nenhuma versão do agente informada ainda.",
-    "unknown": "agente -"
+    "unknown": "agente -",
+    "tooOldTip": "Este servidor está sendo atualizado. O {brand} tenta de novo sozinho; um administrador da instância pode tentar de novo agora.",
+    "reinstallTip": "Este servidor não pode ser usado até que o agente do servidor seja reinstalado. Um administrador da instância pode fazer isso na aba Avançado do servidor.",
+    "cantReachTip": "Este servidor não consegue alcançar o {brand}. Verifique se ele está conectado à internet.",
+    "cantReachAtTip": "Este servidor não consegue alcançar o {brand} em {host}. Verifique se ele está conectado à internet."
   },
   "health": {
     "labels": {
@@ -222,7 +226,8 @@
       "status": "O servidor está {status, select, warning {com avisos} error {com erro} offline {offline} other {{status}}}",
       "allOnline": "Todos os servidores estão online",
       "needAttention": "{bad} de {total} servidores precisam de atenção"
-    }
+    },
+    "offlineAdvice": "Verifique se a máquina está ligada e conectada à internet."
   },
   "card": {
     "hostTitle": "Este servidor também roda o próprio {brand}. Removê-lo derruba o {brand}.",

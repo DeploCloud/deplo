@@ -22,9 +22,7 @@ import {
   withTunnelConnector,
 } from "../../deploy/panel-tunnel-stack";
 import { newId, nowIso } from "../../ids";
-
-const NO_PROXY =
-  "Deplo did not install the proxy on this server, so it cannot run a Cloudflare Tunnel there.";
+import { userError } from "../../i18n/user-error";
 
 export interface ProviderSecret {
   id: string;
@@ -184,7 +182,7 @@ export async function ensureServerTunnel(
         ),
       );
     const yaml = (await fetchHostInfo(serverId)).traefikComposeYaml;
-    if (!yaml) throw new Error(NO_PROXY);
+    if (!yaml) throw userError("domains.dns.noProxy");
 
     let tunnel = row ?? null;
     let created = false;
@@ -215,9 +213,9 @@ export async function ensureServerTunnel(
           composeYaml: withTunnelConnector(yaml, service, connector),
         });
         if (!res.ok)
-          throw new Error(
-            res.error || "The proxy on this server refused the change",
-          );
+          throw res.error
+            ? new Error(res.error)
+            : userError("domains.dns.proxyRefused");
       }
       if (created)
         await getDb().insert(dnsProviderTunnels).values({

@@ -6,7 +6,9 @@ import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
-import { addServer, UNENCRYPTED_INSTALL } from "./enrollment";
+import { addServer } from "./enrollment";
+import { UserError } from "../../i18n/user-error";
+import { runWithLocale } from "../../i18n/request-locale";
 
 let db: TestDb;
 let pg: PGlite;
@@ -29,7 +31,9 @@ const asOwner = <T>(fn: () => Promise<T>) =>
 test("addServer on an http Deplo needs the admin to accept the clear install", async () => {
   await assert.rejects(
     asOwner(() => addServer({ name: "eu-1" })),
-    (e: Error) => e.message === UNENCRYPTED_INSTALL,
+    (e: Error) =>
+      e.message ===
+      "This Deplo is on an http address, so the install command travels unencrypted. Confirm you accept that, or give Deplo a domain with HTTPS first.",
   );
   const added = await asOwner(() =>
     addServer({ name: "eu-1", acceptUnencrypted: true }),
@@ -37,5 +41,22 @@ test("addServer on an http Deplo needs the admin to accept the clear install", a
   assert.match(
     added.installCommand,
     /^curl -fsSL 'http:\/\/deplo\.acme\.com\//,
+  );
+});
+
+test("a refused server reads in the panel's language and keeps English as its message", async () => {
+  await runWithLocale("it", () =>
+    assert.rejects(
+      asOwner(() => addServer({ name: "eu-2" })),
+      (e: unknown) => {
+        assert.ok(e instanceof UserError);
+        assert.match(e.message, /^This Deplo is on an http address/);
+        assert.equal(
+          e.localized,
+          "Questo Deplo è su un indirizzo http, quindi il comando di installazione viaggia in chiaro. Conferma di accettarlo, o prima dai a Deplo un dominio con HTTPS.",
+        );
+        return true;
+      },
+    ),
   );
 });

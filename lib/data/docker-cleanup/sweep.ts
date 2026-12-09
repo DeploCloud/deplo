@@ -31,6 +31,7 @@ import {
   type CleanupTrigger,
 } from "./scopes";
 import type { DockerCleanupRequest } from "../../agent/gen/agent";
+import { userError } from "../../i18n/user-error";
 
 /** Every scope the instance has inventory for, with the fixed age and per-app retention. */
 export async function fullCleanupRequest(
@@ -216,15 +217,12 @@ export async function runCleanupNow(serverId: string): Promise<CleanupRunDTO> {
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
   const server = await getServerById(serverId);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   if (server.importOnly)
-    throw new Error(
-      `${server.name} is a migration source - Deplo does not reclaim disk on a ` +
-        `machine it is only importing from.`,
-    );
+    throw userError("servers.cleanup.migrationSource", { server: server.name });
 
   if ((await listServersWithCleanupRunning()).includes(serverId)) {
-    throw new Error(`A cleanup is already running on ${server.name}`);
+    throw userError("servers.cleanup.running", { server: server.name });
   }
 
   const run = await beginCleanupRun({

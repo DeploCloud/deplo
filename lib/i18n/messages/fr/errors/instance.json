@@ -1,0 +1,52 @@
+{
+  "update": {
+    "commitNotOffered": "Le commit {commit} n'est pas celui que propose maintenant le mode développeur. Vérifiez de nouveau les mises à jour.",
+    "commitUnreadable": "{brand} n'a pas pu lire ce commit.",
+    "newest": "{brand} est déjà sur la version la plus récente (v{version}).",
+    "running": "{brand} est déjà en cours de mise à jour vers {kind, select, commit {le commit {ref}} other {la v{ref}}}. Attendez la fin.",
+    "runningBy": "{brand} est déjà en cours de mise à jour vers {kind, select, commit {le commit {ref}} other {la v{ref}}}, lancée par {actor}. Attendez la fin.",
+    "hostNotServer": "La machine sur laquelle tourne {brand} n'est pas l'un de ses serveurs, donc {brand} ne peut pas se mettre à jour ici.",
+    "startFailed": "{brand} n'a pas pu lancer la mise à jour",
+    "startFailedHere": "{brand} n'a pas pu lancer la mise à jour sur cet hôte"
+  },
+  "developerMode": {
+    "needsCanary": "Le mode développeur nécessite d'abord d'activer les versions canary.",
+    "branchInvalid": "« {branch} » n'est pas un nom de branche.",
+    "off": "Le mode développeur est désactivé.",
+    "branchMissing": "{repo} n'a pas de branche nommée {branch}."
+  },
+  "securityUpdates": {
+    "advisoryCount": "Indiquez entre 1 et 500 avis de sécurité",
+    "advisoryId": "Ce n'est pas l'identifiant d'un avis de sécurité",
+    "oneTarget": "Indiquez exactement une App ou une base de données",
+    "days": "Ignorer pendant 30, 90 ou 180 jours"
+  },
+  "panelAddress": {
+    "notAddress": "« {raw} » n'est pas une adresse. Utilisez un domaine comme deplo.example.com",
+    "scheme": "L'adresse du panneau doit commencer par https:// ou http://",
+    "credentials": "L'adresse du panneau ne peut pas contenir de nom d'utilisateur ni de mot de passe",
+    "path": "L'adresse du panneau est un hôte, sans chemin après",
+    "ip": "L'adresse du panneau est un nom de domaine, pas une adresse IP. {brand} en génère un pour vous si vous n'en avez pas.",
+    "hostname": "« {host} » n'est pas un nom d'hôte valide"
+  },
+  "panel": {
+    "notRouted": "Ce panneau n'est pas servi par un proxy que {brand} gère. Donnez-lui d'abord une adresse avec un domaine, ci-dessus.",
+    "noDeploHost": "Le serveur sur lequel tourne {brand} n'est pas encore ajouté ici, donc {brand} ne gère pas l'adresse du panneau.",
+    "noProxy": "{brand} n'a pas installé le proxy sur ce serveur, donc il ne gère pas la façon dont le panneau est servi.",
+    "routeRefused": "Le proxy de ce serveur a refusé la modification",
+    "newAddressRefused": "Le proxy de ce serveur a refusé la nouvelle adresse du panneau",
+    "fallbackInUse": "{domain} est en ce moment l'adresse du panneau. Donnez d'abord un domaine au panneau.",
+    "notAdoptable": "Ce panneau est publié par lui-même, depuis avant que {brand} puisse le gérer, et {brand} ne sait pas où il écoute. Relancez l'installateur pour le lui confier.",
+    "stillOn": "{error}. Le panneau est toujours sur {address}."
+  },
+  "tunnel": {
+    "servesPanel": "Le panneau est servi par un Cloudflare Tunnel. Modifiez-le ou désactivez-le dans Avancé, Accès au panneau.",
+    "servesHttps": "Cloudflare sert le HTTPS du panneau par le tunnel, il n'y a donc rien à changer ici.",
+    "noProxy": "{brand} n'a pas installé le proxy sur ce serveur, donc il ne peut pas faire tourner de tunnel ici.",
+    "off": "Le panneau n'est pas servi par un Cloudflare Tunnel",
+    "tokenRefused": "Cloudflare a refusé ce token pour le tunnel du panneau. Il faut Cloudflare Tunnel : Edit sur le compte où se trouve le tunnel.",
+    "noOtherAddress": "Donnez d'abord au panneau une autre adresse vers laquelle passer",
+    "sameAddress": "{hostname} ne joint le panneau que par le tunnel. Choisissez une autre adresse.",
+    "connectTimeout": "Le tunnel ne s'est pas connecté à Cloudflare en une minute. Vérifiez que ce serveur peut joindre internet"
+  }
+}

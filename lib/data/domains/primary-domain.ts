@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { userError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
 import { domainScheme } from "../../deploy/domains";
 import { isRoutableDomain } from "../../deploy/cloudflare";
@@ -42,16 +43,15 @@ export async function primaryDomainApp(appId: string): Promise<string> {
 
 export async function setPrimaryDomain(id: string): Promise<string> {
   const dom = await loadDomain(id);
-  if (!dom) throw new Error("Not found");
+  if (!dom) throw userError("notFound");
   await requireAppCapability(dom.appId, "manage_domains");
   if (dom.status === "misconfigured" && !dom.proxied)
-    throw new Error(
-      "This domain’s DNS is misconfigured - fix its DNS and re-verify before setting it as primary.",
-    );
+    throw userError("domains.dnsMisconfigured");
   if (dom.redirectTo)
-    throw new Error(
-      `${dom.name} redirects to ${dom.redirectTo}, so it can't be the canonical host - flip the redirect from ${dom.redirectTo} instead.`,
-    );
+    throw userError("domains.redirectsElsewhere", {
+      name: dom.name,
+      target: dom.redirectTo,
+    });
   await getDb().transaction(async (tx) => {
     await tx
       .update(domainsTable)

@@ -12,6 +12,7 @@ import { signAgentCsr, type SignedAgentCert } from "./pki";
 import type { Server } from "../types/server";
 import { PUBLIC_URL_PLACEHOLDER } from "../public-url";
 import { isTestEnv } from "../db/pg";
+import { userError } from "../i18n/user-error";
 
 const BOOTSTRAP_TTL_MS = 60 * 60_000;
 
@@ -107,9 +108,11 @@ export async function controlPlaneCert(
 
 export function assertPinnableFingerprint(url: URL, fingerprint: string): void {
   if (url.protocol !== "https:" || fingerprint) return;
-  throw new Error(
-    `Deplo could not read the certificate its own address (${url.origin}) serves, so the install command would produce an agent that refuses to start. Check that ${url.hostname} answers on port ${url.port || 443} from this machine, then try again.`,
-  );
+  throw userError("servers.enroll.certUnreadable", {
+    origin: url.origin,
+    host: url.hostname,
+    port: url.port || "443",
+  });
 }
 
 export type ControlPlaneCert = {

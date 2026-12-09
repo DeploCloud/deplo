@@ -15,6 +15,7 @@ import { dropDestination, removalImpactIn } from "../destinations/removal";
 import { canHostWorkloads, getServerById, listServersForTeam } from "./roster";
 import { asLogoTone } from "./workloads";
 import { teamAvatarUrl } from "../../avatar";
+import { userError } from "../../i18n/user-error";
 
 // https://deplo.build/docs/operations/remove-a-server-or-uninstall
 
@@ -131,7 +132,7 @@ export async function serverRemovalBlockers(
 ): Promise<ServerRemovalBlockers> {
   await requireInstanceAdmin();
   const server = await getServerById(serverId);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   const rows = await blockingRows(serverId);
   const targets = await targetsFor(serverId);
   const copying = await getDb()
@@ -194,7 +195,7 @@ export async function serverRemovalBlockers(
 async function adminOn(serverId: string) {
   await requireInstanceAdmin();
   const server = await getServerById(serverId);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   const user = (await getCurrentUser())!;
   return { server, user, why: `${server.name} is being removed` };
 }
@@ -211,7 +212,7 @@ export async function moveOffServer(
   const on = (kind === "app" ? rows.apps : rows.databases).some(
     (w) => w.id === id,
   );
-  if (!on) throw new Error(`That ${kind} is not on this server any more.`);
+  if (!on) throw userError("servers.removal.gone", { kind });
   if (kind === "app") await relocateAppOffServer(id, toServerId, user, why);
   else await relocateDatabaseOffServer(id, toServerId, user.name, why);
 }
@@ -226,6 +227,6 @@ export async function removeDestinationOffServer(
   const d = (await blockingRows(serverId)).destinations.find(
     (x) => x.id === id,
   );
-  if (!d) throw new Error("That destination is not on this server any more.");
+  if (!d) throw userError("servers.removal.gone", { kind: "destination" });
   await dropDestination(d.teamId, id, user.name, { deleteArtifacts });
 }

@@ -1,0 +1,52 @@
+{
+  "update": {
+    "commitNotOffered": "Commit {commit} is not the one developer mode offers now. Check for updates again.",
+    "commitUnreadable": "{brand} could not read that commit.",
+    "newest": "{brand} is already on the newest release (v{version}).",
+    "running": "{brand} is already updating to {kind, select, commit {commit {ref}} other {v{ref}}}. Wait for it to finish.",
+    "runningBy": "{brand} is already updating to {kind, select, commit {commit {ref}} other {v{ref}}}, started by {actor}. Wait for it to finish.",
+    "hostNotServer": "The machine {brand} runs on is not one of its servers, so {brand} cannot update itself here.",
+    "startFailed": "{brand} could not start the update",
+    "startFailedHere": "{brand} could not start the update on this host"
+  },
+  "developerMode": {
+    "needsCanary": "Developer mode needs Canary releases turned on first.",
+    "branchInvalid": "\"{branch}\" is not a branch name.",
+    "off": "Developer mode is off.",
+    "branchMissing": "{repo} has no branch named {branch}."
+  },
+  "securityUpdates": {
+    "advisoryCount": "Name between 1 and 500 advisories",
+    "advisoryId": "That is not an advisory id",
+    "oneTarget": "Name exactly one app or database",
+    "days": "Ignore for 30, 90 or 180 days"
+  },
+  "panelAddress": {
+    "notAddress": "\"{raw}\" is not an address. Use a domain like deplo.example.com",
+    "scheme": "The panel address must start with https:// or http://",
+    "credentials": "The panel address cannot carry a username or password",
+    "path": "The panel address is a host, without a path after it",
+    "ip": "The panel address is a domain name, not an IP address. {brand} generates one for you if you have none.",
+    "hostname": "\"{host}\" is not a valid hostname"
+  },
+  "panel": {
+    "notRouted": "This panel is not served through a proxy {brand} manages. Give it a domain address above first.",
+    "noDeploHost": "The server running {brand} is not added here yet, so {brand} does not manage the panel's own address.",
+    "noProxy": "{brand} did not install the proxy on this server, so it does not manage how the panel is served.",
+    "routeRefused": "The proxy on this server refused the change",
+    "newAddressRefused": "The proxy on this server refused the new panel address",
+    "fallbackInUse": "{domain} is the panel's own address right now. Give the panel a domain first.",
+    "notAdoptable": "This panel is published by its own container, from before {brand} could manage it, and {brand} cannot tell where it listens. Re-run the installer to hand it over.",
+    "stillOn": "{error}. The panel is still on {address}."
+  },
+  "tunnel": {
+    "servesPanel": "The panel is served through a Cloudflare Tunnel. Change or turn it off under Advanced, Panel access.",
+    "servesHttps": "Cloudflare serves the panel's HTTPS through the tunnel, so there is nothing to change here.",
+    "noProxy": "{brand} did not install the proxy on this server, so it cannot run a tunnel here.",
+    "off": "The panel is not served through a Cloudflare Tunnel",
+    "tokenRefused": "Cloudflare refused this token for the panel's tunnel. It needs Cloudflare Tunnel: Edit on the account the tunnel is in.",
+    "noOtherAddress": "Give the panel another address to move to first",
+    "sameAddress": "{hostname} only reaches the panel through the tunnel. Pick another address.",
+    "connectTimeout": "The tunnel did not connect to Cloudflare within a minute. Check that this server can reach the internet"
+  }
+}

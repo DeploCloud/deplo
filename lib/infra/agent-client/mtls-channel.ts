@@ -93,10 +93,7 @@ function networkGate(hello: AgentChannel["hello"]) {
     if (!network) return;
     const answer = await (helloOnce ??= hello());
     if (answer.capabilities?.includes(NETWORK_CAPABILITY)) return;
-    throw new AgentNetworkUnsupportedError(
-      `The agent on this server is too old to place a stack on its own network. ` +
-        `Update it from Servers, then deploy again.`,
-    );
+    throw new AgentNetworkUnsupportedError("servers.agent.old.network");
   };
 }
 

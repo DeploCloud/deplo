@@ -12,6 +12,7 @@ import { recordActivity } from "../activity";
 import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "../deplo-github";
 import { ANON, githubRequest } from "../../github/limit";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
+import { userError } from "../../i18n/user-error";
 
 export interface DeveloperMode {
   enabled: boolean;
@@ -67,7 +68,7 @@ export async function setDeveloperMode(
     .where(eq(instanceSettings.id, SETTINGS_ID))
     .limit(1);
   if (enabled && !row?.canary)
-    throw new Error("Developer mode needs Canary releases turned on first.");
+    throw userError("instance.developerMode.needsCanary");
   if (Boolean(row?.enabled) !== enabled) {
     await save({ devMode: enabled });
     await record(`Turned ${enabled ? "on" : "off"} developer mode`);
@@ -85,9 +86,9 @@ export async function setDeveloperModeBranch(
   await requireInstanceAdmin();
   const branch = input.trim();
   if (!BRANCH.test(branch))
-    throw new Error(`"${branch}" is not a branch name.`);
+    throw userError("instance.developerMode.branchInvalid", { branch });
   const now = await developerMode();
-  if (!now.enabled) throw new Error("Developer mode is off.");
+  if (!now.enabled) throw userError("instance.developerMode.off");
   if (branch === now.branch) return now;
   const res = await githubRequest(
     `https://api.github.com/repos/${DEPLO_REPO}/branches/${branch.split("/").map(encodeURIComponent).join("/")}`,
@@ -99,7 +100,10 @@ export async function setDeveloperModeBranch(
     },
   );
   if (res.status === 404)
-    throw new Error(`${DEPLO_REPO} has no branch named ${branch}.`);
+    throw userError("instance.developerMode.branchMissing", {
+      repo: DEPLO_REPO,
+      branch,
+    });
   if (!res.ok) throw new Error(describeFailure(res));
   await save({ devModeBranch: branch });
   await record(`Set developer mode to follow the ${branch} branch`);

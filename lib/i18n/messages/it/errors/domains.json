@@ -1,0 +1,82 @@
+{
+  "nameInvalid": "Inserisci un nome di dominio valido",
+  "alreadyAdded": "Dominio già aggiunto",
+  "pathAlreadyAdded": "Dominio + percorso già aggiunti",
+  "portRequired": "La porta dell'App è obbligatoria",
+  "dnsMisconfigured": "Il DNS di questo dominio non è configurato bene - correggi il DNS e verificalo di nuovo prima di renderlo primario.",
+  "redirectsElsewhere": "{name} reindirizza a {target}, quindi non può essere l'host canonico - inverti invece il reindirizzamento da {target}.",
+  "route": {
+    "containerRequired": "Scegli il container a cui punta questo dominio",
+    "containerUnsupported": "Scegliere un container è possibile solo per gli stack compose - un'App a immagine singola ne ha esattamente uno, quindi usa il campo della porta del container.",
+    "containerMissing": "Nessun container chiamato \"{service}\" nel file compose",
+    "middlewareInvalid": "Nome di middleware non valido: {name}",
+    "originInvalid": "\"{origin}\" non è un'origine - scrivila come https://app.acme.com, senza percorso.",
+    "originsTooMany": "Al massimo {max} origini consentite per dominio."
+  },
+  "claim": {
+    "otherTeam": "{name} è già instradato da un altro team su questo {brand}. Un hostname appartiene a un solo team.",
+    "otherTeamPreview": "{name} sta sotto il dominio delle anteprime di un altro team su questo {brand}. Un hostname appartiene a un solo team.",
+    "panelAddress": "{name} è l'indirizzo di questo {brand}, quindi lì non si può servire un'App.",
+    "previewBaseTaken": "{base} è servito da un altro team su questo {brand}, quindi lì sotto non si possono pubblicare anteprime. Un dominio delle anteprime appartiene a un solo team.",
+    "otherApp": "{name} è già instradato da un'altra App - rimuovilo prima da lì."
+  },
+  "www": {
+    "noVariant": "{name} non ha una variante www da abbinare - il reindirizzamento www è per il dominio principale di un sito, ad es. example.com.",
+    "pathRoute": "{name} instrada il percorso {path} - un reindirizzamento www vale per un hostname intero, quindi non si può impostare su un dominio con percorso.",
+    "counterpartPath": "{name} instrada il percorso {path} - rimuovi quel dominio prima di reindirizzare l'hostname."
+  },
+  "dns": {
+    "notManaged": "{brand} non gestisce il record DNS di {name}, quindi non può cambiare come lo serve Cloudflare",
+    "heldElsewhere": "Un altro dominio su {name} ha il suo record DNS: cambia lì il tunnel e il proxy",
+    "connectionGone": "La sua connessione a Cloudflare non c'è più su {brand}",
+    "noServer": "Questa App non ha ancora un server, quindi non può usare un tunnel",
+    "notConnected": "{name} non è in un dominio collegato al DNS automatico, quindi non può usare un Cloudflare Tunnel",
+    "noProxy": "{brand} non ha installato il proxy su questo server, quindi lì non può far girare un Cloudflare Tunnel.",
+    "proxyRefused": "Il proxy di questo server ha rifiutato la modifica"
+  },
+  "provider": {
+    "zoneInvalid": "Inserisci un dominio, come example.com",
+    "unknown": "Provider DNS sconosciuto",
+    "tokenMissing": "Incolla un token API di Cloudflare",
+    "subdomain": "{name} fa parte di {zone} su Cloudflare. Collega invece {zone}.",
+    "pickTeam": "Scegli almeno un team",
+    "teamsNotYours": "Puoi scegliere solo i team in cui gestisci i domini",
+    "otherAccount": "Questo token raggiunge {zone} in un altro account Cloudflare. Scollega il dominio, poi collegalo con questo token.",
+    "noTunnels": "Questo token non può gestire i Cloudflare Tunnel, e i domini sotto {zone} li usano.",
+    "notFound": "Provider DNS non trovato"
+  },
+  "cloudflare": {
+    "unreachable": "{brand} non è riuscito a raggiungere Cloudflare ({error})",
+    "tokenRefused": "Cloudflare ha rifiutato il token API. Serve l'accesso in modifica a Cloudflare Tunnel e al DNS.",
+    "tokenRefusedReason": "Cloudflare ha rifiutato il token API: {reason}. Serve l'accesso in modifica a Cloudflare Tunnel e al DNS.",
+    "answered": "Cloudflare ha risposto {status}",
+    "answeredReason": "Cloudflare ha risposto {status}: {reason}",
+    "zoneUnreachable": "{name} non è in un dominio che questo token Cloudflare può raggiungere. Aggiungi il dominio a Cloudflare, o dai al token l'accesso al dominio.",
+    "noTunnel": "Cloudflare non ha restituito il nuovo tunnel",
+    "noTunnelToken": "Cloudflare non ha restituito il token del tunnel",
+    "noRecord": "Cloudflare non ha restituito il nuovo record DNS",
+    "recordTakenTunnel": "{name} ha già un record {type} su Cloudflare ({content}). Scegli un indirizzo che nient'altro usa, o elimina prima quel record.",
+    "noAddress": "{brand} non conosce l'indirizzo di questo server, quindi non può creare il record DNS",
+    "recordTaken": "{name} ha già un record {type} su Cloudflare ({content}). Eliminalo lì, o scegli un altro nome."
+  },
+  "certificates": {
+    "notPem": "Questo non è un certificato. Incolla il testo PEM, che inizia con -----BEGIN CERTIFICATE-----",
+    "unreadable": "{brand} non è riuscito a leggere quel certificato: {error}",
+    "keyUnreadable": "{brand} non è riuscito a leggere quella chiave privata. Incolla il testo PEM, che inizia con -----BEGIN PRIVATE KEY-----, e togli la passphrase se ne ha una.",
+    "chainReversed": "Quella catena è al contrario. Metti prima il tuo certificato e dopo gli intermedi.",
+    "keyMismatch": "Quella chiave privata non appartiene a quel certificato",
+    "expired": "Quel certificato è scaduto il {date}. Rinnovalo e carica quello nuovo.",
+    "notYetValid": "Quel certificato non è valido fino al {date}. Caricalo in quella data o dopo.",
+    "otherTeams": "Un certificato che copre {host} appartiene ad altri team. Chiedi a un amministratore dell'istanza di condividerlo con questo team.",
+    "notListed": "Quel certificato non è nell'elenco",
+    "teamsGone": "Uno o più team selezionati non esistono più.",
+    "foreign": "Altri team servono già dei nomi sotto di esso: {names}{more, plural, =0 {} one { e un altro} other { e altri #}}. Condividilo anche con quei team.",
+    "inUse": "{action, select, add {Quel certificato lascerebbe dei domini senza certificato} delete {Quel certificato non si può eliminare} other {Quei team non possono ancora perderlo}}: questi domini lo usano ancora: {names}{more, plural, =0 {} one { e un altro} other { e altri #}}. Passali prima a un altro certificato."
+  },
+  "address": {
+    "invalidUrl": "{label} deve essere un URL valido",
+    "scheme": "{label} deve essere un URL {scheme}",
+    "internal": "{label} non deve puntare a un indirizzo privato o interno",
+    "invalidHost": "{label} deve essere un nome host valido"
+  }
+}

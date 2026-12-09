@@ -8,6 +8,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { cronJobs as cronJobsTable } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { newId, nowIso } from "../../ids";
+import { userError } from "../../i18n/user-error";
 import type { CronTargetKind } from "../../types/cron";
 import { recordActivity } from "../activity";
 import type { CronJobDTO } from "./dto";
@@ -42,7 +43,7 @@ export async function writeCronEnabled(
       .set({ cronEnabled: enabled, updatedAt: nowIso() })
       .where(and(eq(appsTable.id, targetId), eq(appsTable.teamId, teamId)))
       .returning({ id: appsTable.id });
-    if (rows.length === 0) throw new Error("App not found");
+    if (rows.length === 0) throw userError("apps.notFound");
     await recordActivity(
       "cron",
       `${enabled ? "Enabled" : "Disabled"} cron jobs for ${app.name}`,
@@ -59,7 +60,7 @@ export async function writeCronEnabled(
       and(eq(databasesTable.id, targetId), eq(databasesTable.teamId, teamId)),
     )
     .returning({ name: databasesTable.name });
-  if (rows.length === 0) throw new Error("Database not found");
+  if (rows.length === 0) throw userError("databases.notFound");
   await recordActivity(
     "cron",
     `${enabled ? "Enabled" : "Disabled"} cron jobs for database ${rows[0].name}`,
@@ -92,11 +93,9 @@ export async function insertCronJob(
   const teamId = gated.teamId;
   assertServiceInTarget(input.service?.trim(), gated.app);
 
-  if (input.name === undefined) throw new Error("Give the cron job a name");
-  if (input.command === undefined)
-    throw new Error("Give the cron job a command to run");
-  if (input.schedule === undefined)
-    throw new Error("Give the cron job a schedule");
+  if (input.name === undefined) throw userError("crons.name.required");
+  if (input.command === undefined) throw userError("crons.command.required");
+  if (input.schedule === undefined) throw userError("crons.schedule.required");
 
   const patch = buildPatch(input);
   await assertRunAsAllowed(gated.app, patch.user);
@@ -110,9 +109,7 @@ export async function insertCronJob(
         : eq(cronJobsTable.databaseId, targetId),
     );
   if (Number(existing) >= MAX_JOBS_PER_TARGET)
-    throw new Error(
-      `At most ${MAX_JOBS_PER_TARGET} cron jobs per app or database.`,
-    );
+    throw userError("crons.tooMany", { max: MAX_JOBS_PER_TARGET });
   const now = nowIso();
   const id = newId("cron");
 
@@ -161,7 +158,7 @@ export async function insertCronJob(
 
 function nameClash(e: unknown, name: string | undefined): unknown {
   return /cron_jobs_(app|database)_name_uq/.test(errorChainText(e))
-    ? new Error(`A cron job called "${name}" already exists here`)
+    ? userError("crons.nameTaken", { name: String(name) })
     : e;
 }
 
@@ -195,7 +192,7 @@ export async function updateCronJob(
       .catch((e) => {
         throw nameClash(e, patch.name);
       });
-    if (rows.length === 0) throw new Error("Cron job not found");
+    if (rows.length === 0) throw userError("crons.notFound");
   }
   if (env !== undefined) await writeEnv(jobId, env);
   await recordActivity(
@@ -218,7 +215,7 @@ export async function deleteCronJob(jobId: string): Promise<void> {
     .delete(cronJobsTable)
     .where(and(eq(cronJobsTable.id, jobId), eq(cronJobsTable.teamId, teamId)))
     .returning({ id: cronJobsTable.id });
-  if (rows.length === 0) throw new Error("Cron job not found");
+  if (rows.length === 0) throw userError("crons.notFound");
   await recordActivity(
     "cron",
     `Deleted cron job ${job.name}`,

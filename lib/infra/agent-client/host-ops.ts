@@ -13,8 +13,6 @@ import type { AgentConnection } from "./connection";
 import {
   AgentControlPlaneUpdateUnsupportedError,
   AgentHostOpsUnsupportedError,
-  CONTROL_PLANE_UPDATE_UNSUPPORTED_MESSAGE,
-  HOSTOPS_UNSUPPORTED_MESSAGE,
   mapHostOpsUnsupported,
 } from "./errors";
 import {
@@ -23,6 +21,7 @@ import {
   CONTROL_PLANE_UPDATE_COMMIT_CAPABILITY,
   HOSTOPS_CAPABILITY,
 } from "./hello-capabilities";
+import { userError } from "../../i18n/user-error";
 
 async function withHostOps<T>(
   serverId: string,
@@ -32,7 +31,7 @@ async function withHostOps<T>(
   try {
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(HOSTOPS_CAPABILITY)) {
-      throw new AgentHostOpsUnsupportedError(HOSTOPS_UNSUPPORTED_MESSAGE);
+      throw new AgentHostOpsUnsupportedError("servers.agent.old.hostOps");
     }
     return await fn(conn);
   } catch (e) {
@@ -116,23 +115,19 @@ export async function updateControlPlaneOn(
     const hello = await conn.hello();
     if (!hello.capabilities?.includes(CONTROL_PLANE_UPDATE_CAPABILITY)) {
       throw new AgentControlPlaneUpdateUnsupportedError(
-        CONTROL_PLANE_UPDATE_UNSUPPORTED_MESSAGE,
+        "servers.agent.old.controlPlaneUpdate",
       );
     }
     if (
       isPrerelease(version) &&
       !hello.capabilities.includes(CONTROL_PLANE_UPDATE_CANARY_CAPABILITY)
     )
-      throw new Error(
-        "The agent on the Deplo host is too old to install a canary release. Update that server's agent first.",
-      );
+      throw userError("servers.agent.old.canary");
     if (
       commit &&
       !hello.capabilities.includes(CONTROL_PLANE_UPDATE_COMMIT_CAPABILITY)
     )
-      throw new Error(
-        "The agent on the Deplo host is too old to build a commit. Update that server's agent first.",
-      );
+      throw userError("servers.agent.old.commit");
     return await conn.updateControlPlane({
       controlPlaneHint,
       version,
@@ -144,7 +139,7 @@ export async function updateControlPlaneOn(
       (e as Partial<ServiceError> | null)?.code === GrpcStatus.UNIMPLEMENTED
     ) {
       throw new AgentControlPlaneUpdateUnsupportedError(
-        CONTROL_PLANE_UPDATE_UNSUPPORTED_MESSAGE,
+        "servers.agent.old.controlPlaneUpdate",
       );
     }
     throw e;

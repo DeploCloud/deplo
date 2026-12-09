@@ -5,10 +5,9 @@ import { useTranslations, type createTranslator } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { stuckAgentMessage } from "@/lib/agent-reachability";
+import { stuckAgentTip } from "@/lib/agent-reachability";
 import {
   AGENT_MIN_VERSION,
-  AGENT_TOO_OLD_MESSAGE,
   agentUpdateAvailable,
   agentUsable,
   type AgentReach,
@@ -34,12 +33,13 @@ export function agentBadge(
   min: string = AGENT_MIN_VERSION,
 ): AgentBadge {
   // Nothing Deplo does reaches these: say what does, never that it updates them.
-  const stuck = stuckAgentMessage(reach);
+  const tip = stuckAgentTip(reach);
+  const stuck = tip && t(tip);
   if (!agentUsable(version, min))
     return {
       label: t("tooOld"),
       variant: "destructive",
-      tip: stuck ?? AGENT_TOO_OLD_MESSAGE,
+      tip: stuck ?? t("tooOldTip"),
     };
   if (expected && agentUpdateAvailable(version, expected))
     return {

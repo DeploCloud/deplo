@@ -16,6 +16,7 @@ import { teamAvatarUrl } from "../../avatar";
 import { getServerById, requireAdminServer } from "./roster";
 import type { Server } from "../../types/server";
 import type { Team } from "../../types/team";
+import { userError } from "../../i18n/user-error";
 
 export async function getServerTeamIds(serverId: string): Promise<string[]> {
   const rows = await getDb()
@@ -121,7 +122,7 @@ export async function assertServerAccessibleTx(
     .from(serversTable)
     .where(eq(serversTable.id, serverId))
     .for("share");
-  if (!rows[0]) throw new Error("Server not found");
+  if (!rows[0]) throw userError("apps.server.notFound");
   if (rows[0].allTeams) return;
   const grant = await tx
     .select({ teamId: serverTeamsTable.teamId })
@@ -133,7 +134,7 @@ export async function assertServerAccessibleTx(
       ),
     )
     .limit(1);
-  if (!grant[0]) throw new Error("That server isn't available to this team.");
+  if (!grant[0]) throw userError("apps.server.notInTeam");
 }
 
 export interface SetServerTeamsInput {
@@ -157,7 +158,7 @@ export async function setServerTeams(
       .from(serversTable)
       .where(eq(serversTable.id, id))
       .for("update");
-    if (!locked[0]) throw new Error("Server not found");
+    if (!locked[0]) throw userError("apps.server.notFound");
 
     if (!allTeams) {
       if (teamIds.length > 0) {
@@ -166,7 +167,7 @@ export async function setServerTeams(
           .from(teamsTable)
           .where(inArray(teamsTable.id, teamIds));
         if (known.length !== teamIds.length)
-          throw new Error("One or more selected teams no longer exist.");
+          throw userError("domains.certificates.teamsGone");
       }
       const using = await teamsWithWorkloadsOnServer(id, tx);
       const storing = (
@@ -180,11 +181,9 @@ export async function setServerTeams(
       );
       if (losing.length > 0) {
         const names = await teamNames(losing, tx);
-        throw new Error(
-          `These teams still have apps, databases or backup destinations on this server: ${names.join(
-            ", ",
-          )}. Move or delete them before revoking the team's access.`,
-        );
+        throw userError("servers.teamAccess.stillUsed", {
+          teams: names.join(", "),
+        });
       }
     }
 

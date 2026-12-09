@@ -1,6 +1,12 @@
 import "server-only";
 
 import type { TunnelIngressRule } from "../deploy/panel-tunnel-stack";
+import {
+  UserError,
+  userError,
+  type ErrorKey,
+  type ErrorParams,
+} from "../i18n/user-error";
 
 const API = "https://api.cloudflare.com/client/v4";
 export const TUNNEL_TARGET_SUFFIX = ".cfargotunnel.com";
@@ -11,12 +17,13 @@ type Envelope<T> = {
   result?: T;
 };
 
-export class CloudflareError extends Error {
+export class CloudflareError extends UserError {
   constructor(
-    message: string,
+    key: ErrorKey,
+    params: ErrorParams | undefined,
     readonly status: number,
   ) {
-    super(message);
+    super(key, params);
   }
 }
 
@@ -39,7 +46,8 @@ async function cf<T>(
     });
   } catch (e) {
     throw new CloudflareError(
-      `Deplo could not reach Cloudflare (${e instanceof Error ? e.message : String(e)})`,
+      "domains.cloudflare.unreachable",
+      { error: e instanceof Error ? e.message : String(e) },
       0,
     );
   }
@@ -53,11 +61,17 @@ async function cf<T>(
   const reason = parsed?.errors?.[0]?.message?.trim();
   if (res.status === 401 || res.status === 403)
     throw new CloudflareError(
-      `Cloudflare refused the API token${reason ? `: ${reason}` : ""}. It needs Cloudflare Tunnel and DNS edit access.`,
+      reason
+        ? "domains.cloudflare.tokenRefusedReason"
+        : "domains.cloudflare.tokenRefused",
+      { reason: reason ?? "" },
       res.status,
     );
   throw new CloudflareError(
-    `Cloudflare answered ${res.status}${reason ? `: ${reason}` : ""}`,
+    reason
+      ? "domains.cloudflare.answeredReason"
+      : "domains.cloudflare.answered",
+    { status: res.status, reason: reason ?? "" },
     res.status,
   );
 }
@@ -79,9 +93,7 @@ export async function findZone(
     if (zone)
       return { id: zone.id, name: zone.name, accountId: zone.account!.id! };
   }
-  throw new Error(
-    `${hostname} is not in a domain this Cloudflare token can reach. Add the domain to Cloudflare, or give the token access to it.`,
-  );
+  throw userError("domains.cloudflare.zoneUnreachable", { name: hostname });
 }
 
 export async function createTunnel(
@@ -95,7 +107,7 @@ export async function createTunnel(
     `/accounts/${accountId}/cfd_tunnel`,
     { name, config_src: "cloudflare" },
   );
-  if (!res?.id) throw new Error("Cloudflare did not return the new tunnel");
+  if (!res?.id) throw userError("domains.cloudflare.noTunnel");
   return res.id;
 }
 
@@ -110,7 +122,7 @@ export async function tunnelToken(
     `/accounts/${accountId}/cfd_tunnel/${tunnelId}/token`,
   );
   if (typeof res !== "string" || !res)
-    throw new Error("Cloudflare did not return the tunnel's token");
+    throw userError("domains.cloudflare.noTunnelToken");
   return res;
 }
 
@@ -255,7 +267,7 @@ export async function createDnsRecord(
     `/zones/${zoneId}/dns_records`,
     record,
   );
-  if (!res?.id) throw new Error("Cloudflare did not return the new DNS record");
+  if (!res?.id) throw userError("domains.cloudflare.noRecord");
   return res.id;
 }
 
@@ -291,9 +303,11 @@ export async function pointAtTunnel(
   const routing = existing.filter((r) => ROUTING_TYPES.includes(r.type));
   const foreign = routing.filter((r) => !ours(r));
   if (foreign.length > 0)
-    throw new Error(
-      `${name} already has a ${foreign[0].type} record in Cloudflare (${foreign[0].content}). Pick an address nothing else uses, or delete that record first.`,
-    );
+    throw userError("domains.cloudflare.recordTakenTunnel", {
+      name,
+      type: foreign[0].type,
+      content: foreign[0].content,
+    });
   for (const r of routing) await deleteDnsRecord(token, zoneId, r.id);
   try {
     const id = await createDnsRecord(token, zoneId, {
@@ -328,10 +342,7 @@ export async function pointAtAddress(
     ...(address.v4 ? [{ type: "A", content: address.v4 }] : []),
     ...(address.v6 ? [{ type: "AAAA", content: address.v6 }] : []),
   ];
-  if (wanted.length === 0)
-    throw new Error(
-      "Deplo does not know this server's address, so it cannot create the DNS record",
-    );
+  if (wanted.length === 0) throw userError("domains.cloudflare.noAddress");
   const routing = existing.filter((r) => ROUTING_TYPES.includes(r.type));
   const ours = routing.filter((r) => opts.ours?.(r) === true);
   const others = routing.filter((r) => !ours.includes(r));
@@ -339,9 +350,11 @@ export async function pointAtAddress(
     (r) => !wanted.some((w) => w.type === r.type && w.content === r.content),
   );
   if (foreign)
-    throw new Error(
-      `${name} already has a ${foreign.type} record in Cloudflare (${foreign.content}). Delete it there, or pick another name.`,
-    );
+    throw userError("domains.cloudflare.recordTaken", {
+      name,
+      type: foreign.type,
+      content: foreign.content,
+    });
   if (others.length > 0) return null;
   for (const r of ours) await deleteDnsRecord(token, zoneId, r.id);
   try {

@@ -49,6 +49,7 @@ import {
   withDevMode,
   withDevReleases,
 } from "./developer-mode/update";
+import { UserError, userError } from "../i18n/user-error";
 
 export type { DevUpdate, UpdateStopInfo };
 export { BACKGROUND_READ };
@@ -402,19 +403,19 @@ export function updateTarget(
   if (commit) {
     const dev = info.dev;
     if (dev?.sha !== commit)
-      throw new Error(
-        `Commit ${commit.slice(0, 7)} is not the one developer mode offers now. Check for updates again.`,
-      );
+      throw userError("instance.update.commitNotOffered", {
+        commit: commit.slice(0, 7),
+      });
     if (dev.blocked || !dev.version)
-      throw new Error(dev.blocked ?? "Deplo could not read that commit.");
+      throw dev.blocked
+        ? new Error(dev.blocked)
+        : userError("instance.update.commitUnreadable");
     return { version: dev.version, commit };
   }
   if (!info.next)
-    throw new Error(
-      info.error ||
-        info.stop?.reason ||
-        `Deplo is already on the newest release (v${info.current}).`,
-    );
+    throw info.error || info.stop?.reason
+      ? new Error(info.error || info.stop?.reason)
+      : userError("instance.update.newest", { version: info.current });
   return { version: bareVersion(info.next), commit: "" };
 }
 
@@ -428,16 +429,18 @@ export async function startDeploUpdate(by: {
 }): Promise<DeploUpdateStarted> {
   const open = await openUpdate();
   if (open && !open.stalled)
-    throw new Error(
-      `Deplo is already updating to ${open.commit ? `commit ${open.commit}` : `v${open.version}`}${open.actor ? `, started by ${open.actor}` : ""}. Wait for it to finish.`,
+    throw userError(
+      open.actor ? "instance.update.runningBy" : "instance.update.running",
+      {
+        kind: open.commit ? "commit" : "release",
+        ref: open.commit || open.version,
+        actor: open.actor ?? "",
+      },
     );
   const { version, commit } = updateTarget(await getUpdateInfo(), by.commit);
 
   const server = await deploHostServer();
-  if (!server)
-    throw new Error(
-      "The machine Deplo runs on is not one of its servers, so Deplo cannot update itself here.",
-    );
+  if (!server) throw userError("instance.update.hostNotServer");
 
   const entry = await logUpdateStarted({
     to: version,
@@ -446,9 +449,9 @@ export async function startDeploUpdate(by: {
     actor: by.actor,
     actorId: by.actorId,
   });
-  const fail = async (reason: string) => {
-    await logUpdateFailed(entry, reason);
-    return new Error(reason);
+  const fail = async (error: Error) => {
+    await logUpdateFailed(entry, error.message);
+    return error instanceof UserError ? error : new Error(error.message);
   };
   const { updateControlPlaneOn } =
     await import("../infra/agent-client/host-ops");
@@ -459,12 +462,14 @@ export async function startDeploUpdate(by: {
     commit,
   ).catch(async (e: unknown) => {
     throw await fail(
-      e instanceof Error ? e.message : "Deplo could not start the update",
+      e instanceof Error ? e : userError("instance.update.startFailed"),
     );
   });
   if (!res.ok)
     throw await fail(
-      res.error || "Deplo could not start the update on this host",
+      res.error
+        ? new Error(res.error)
+        : userError("instance.update.startFailedHere"),
     );
   await logUpdateLogPath(entry, res.logPath);
 

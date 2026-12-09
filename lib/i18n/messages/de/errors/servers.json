@@ -1,0 +1,95 @@
+{
+  "name": {
+    "required": "Der Servername ist erforderlich.",
+    "tooLong": "Der Servername darf höchstens {max} Zeichen lang sein."
+  },
+  "role": {
+    "unknown": "Unbekannte Serverrolle \"{role}\". Wähle \"everything\", \"build\" oder \"storage\".",
+    "importOnly": "{server} wurde nur für den Import von einer anderen Plattform installiert. Führe den Installationsbefehl auf dem Host erneut aus, um ihn als normalen Server zu nutzen.",
+    "importByWizard": "Eine Migrationsquelle legt der Import-Assistent an, der den Agent für dich auf dem Host der anderen Plattform installiert.",
+    "storageOnly": "Dieser Server wurde nur zum Speichern von Backups installiert und kann keine Apps ausführen. Führe den Installationsbefehl auf dem Host erneut aus, um das zu ändern."
+  },
+  "backupsOnlyBuild": "{server} speichert nur Backups - er kann nichts bauen.",
+  "migrationSource": "{server} ist eine Migrationsquelle - {brand} liest nur davon und betreibt ihn nicht.",
+  "concurrency": {
+    "min": "Die Parallelität muss eine ganze Zahl von mindestens 1 sein",
+    "max": "Eine Parallelität über 50 wird nicht unterstützt"
+  },
+  "removal": {
+    "apps": "Verschiebe oder lösche zuerst die Apps auf diesem Server, noch zugewiesen: {names}{more, plural, =0 {} one { und eine weitere} other { und # weitere}}",
+    "databases": "Verschiebe oder lösche zuerst die Datenbanken auf diesem Server, noch hier gehostet: {names}{more, plural, =0 {} one { und eine weitere} other { und # weitere}}",
+    "destinations": "Entferne zuerst die Backup-Ziele auf diesem Server, die noch hierher zeigen: {names}{more, plural, =0 {} one { und ein weiteres} other { und # weitere}}. Der Dialog Server entfernen auf der Seite dieses Servers listet sie auf und entfernt jedes einzeln.",
+    "gone": "{kind, select, app {Diese App ist} database {Diese Datenbank ist} other {Dieses Ziel ist}} nicht mehr auf diesem Server.",
+    "deploHost": "{server} ist der Host, auf dem {brand} selbst läuft - er kann nicht entfernt werden, weil dieses Dashboard sonst von seinem eigenen Server abgeschnitten wäre.",
+    "failed": "{server} konnte nicht entfernt werden (sein Vertrauen wurde wiederhergestellt): {error}",
+    "notMigrationSource": "{server} ist ein Server deiner Flotte, keine Migrationsquelle. Entferne ihn auf seiner eigenen Seite, wenn er weg soll."
+  },
+  "teamAccess": {
+    "stillUsed": "Diese Teams haben noch Apps, Datenbanken oder Backup-Ziele auf diesem Server: {teams}. Verschiebe oder lösche sie, bevor du dem Team den Zugriff entziehst."
+  },
+  "address": {
+    "foundByDeplo": "{brand} findet die Adressen eines Servers selbst. Um die Adresse einzugeben, die seine generierten Domains nutzen, öffne seinen Tab Erweitert.",
+    "required": "Die Adresse ist erforderlich",
+    "invalid": "Gib eine IP-Adresse oder einen Hostnamen ein, z. B. 203.0.113.10, 2001:db8::1 oder server.example.com.",
+    "familyUnknown": "Unbekannte Adressart \"{family}\". Wähle \"ipv4\" oder \"ipv6\".",
+    "familyMissing": "{server} hat keine {family}-Adresse, die {brand} nutzen kann, daher können seine generierten Domains nicht dorthin wechseln.",
+    "manualInvalid": "Gib eine IPv4-Adresse wie 203.0.113.7 oder eine öffentliche IPv6-Adresse wie 2001:db8::1 ein."
+  },
+  "enroll": {
+    "unencrypted": "Dieses {brand} läuft unter einer http-Adresse, daher wird der Installationsbefehl unverschlüsselt übertragen. Bestätige, dass du das akzeptierst, oder gib {brand} zuerst eine Domain mit HTTPS.",
+    "thisMachine": "Diese Adresse ist die Maschine, auf der {brand} selbst läuft. Eine Migrationsquelle ist der Host der anderen Plattform, und der Agent hier ist bereits installiert.",
+    "sourceBusy": "{server} wird gerade von einer Migration in einem anderen Team gelesen.",
+    "certUnreadable": "{brand} konnte das Zertifikat seiner eigenen Adresse ({origin}) nicht lesen, daher würde der Installationsbefehl einen Agent erzeugen, der nicht startet. Prüfe, ob {host} von dieser Maschine aus auf Port {port} antwortet, und versuch es dann erneut."
+  },
+  "timezone": {
+    "invalid": "{timezone} ist keine Zeitzone. Wähle eine aus der Liste, z. B. \"Europe/Rome\".",
+    "empty": "Das ist keine Zeitzone. Wähle eine aus der Liste, z. B. \"Europe/Rome\"."
+  },
+  "traefikRestartFailed": "Traefik konnte auf {server} nicht neu gestartet werden",
+  "panelRestart": {
+    "notDeploHost": "Auf {server} läuft das {brand}-Panel nicht - nur der Host, auf dem {brand} läuft, kann es neu starten.",
+    "failed": "{brand} konnte auf diesem Host nicht neu gestartet werden"
+  },
+  "cleanup": {
+    "migrationSource": "{server} ist eine Migrationsquelle - {brand} gibt keinen Speicherplatz auf einer Maschine frei, von der es nur importiert.",
+    "running": "Auf {server} läuft bereits eine Bereinigung"
+  },
+  "agent": {
+    "notProvisioned": "Dieser Server ist noch nicht eingerichtet - schließe die Einrichtung ab, bevor du seinen Agent aktualisierst",
+    "reinstall": "Dieser Server ist nicht nutzbar, bis sein Server-Agent neu installiert ist. Ein Instanz-Admin kann das im Tab Erweitert des Servers erledigen.",
+    "cantReachDeplo": "Dieser Server erreicht {brand} nicht. Prüfe, ob er mit dem Internet verbunden ist.",
+    "cantReachDeploAt": "Dieser Server erreicht {brand} unter {host} nicht. Prüfe, ob er mit dem Internet verbunden ist.",
+    "upToDate": "Auf diesem Server läuft bereits Agent v{version}. Es gibt nichts zu aktualisieren.",
+    "updatingOnItsOwn": "{brand} aktualisiert diesen Server selbst. Erneut versuchen erscheint nur, wenn das fehlschlägt.",
+    "updateRunning": "Auf diesem Server läuft bereits ein Update.",
+    "tooOld": "Dieser Server wird gerade aktualisiert. {brand} versucht es selbst erneut; ein Instanz-Admin kann es jetzt erneut versuchen.",
+    "releaseUnavailable": "Die Agent-Version, die dieses {brand} installiert, konnte nicht von GitHub heruntergeladen werden. Versuch es in einer Minute erneut.",
+    "newerThanRelease": "Auf diesem Server läuft bereits Agent v{version}, neuer als die v{release}, die dieses {brand} installiert. Es gibt nichts zu installieren.",
+    "old": {
+      "network": "Der Agent auf diesem Server ist zu alt, um einen Stack in sein eigenes Netzwerk zu legen. Aktualisiere ihn unter Server und deploye dann erneut.",
+      "selfUpdate": "Der Agent auf diesem Server ist zu alt, um sich aus der Ferne zu aktualisieren (Ziel v{version}). Führe den Installationsbefehl erneut aus, um ihn zu aktualisieren.",
+      "uninstall": "Der Agent auf diesem Server ist zu alt, um sich selbst zu deinstallieren. Führe stattdessen den Deinstallationsbefehl auf dem Host aus.",
+      "backups": "Der Agent auf diesem Server ist zu alt für Backups. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "backupDisk": "Der Agent auf diesem Server ist zu alt, um Backups auf seiner Festplatte zu speichern. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "backupEncrypt": "Der Agent auf diesem Server ist zu alt, um Backups für einen Bucket zu verschlüsseln, und {brand} schreibt sie nicht unverschlüsselt. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "backupRead": "Der Agent auf diesem Server ist zu alt, um ein Backup aus einem Bucket zurückzulesen. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "restoreUpload": "Der Agent auf diesem Server ist zu alt, um sicher aus einer hochgeladenen Datei wiederherzustellen: Er würde die Stack-Konfiguration aus der Datei selbst übernehmen. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "restoreRedis": "Der Agent auf diesem Server ist zu alt, um eine Redis-Datenbank wiederherzustellen: Sie wäre danach leer. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "metricsStream": "Der Agent auf diesem Server ist älter als der Telemetrie-Stream; er wird stattdessen regelmäßig abgefragt.",
+      "checkPort": "Der Agent dieses Servers ist zu alt, um zu prüfen, ob ein Port frei ist. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "volumeCopy": "Der Agent des {which, select, source {Quell} other {Ziel}}servers ist zu alt, um Daten zwischen Servern zu kopieren. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "cleanup": "Der Agent auf diesem Server ist zu alt, um Speicherplatz freizugeben. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "cron": "Der Agent dieses Servers ist zu alt für Cronjobs. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "hostOps": "Der Agent auf diesem Server ist zu alt für die Host-Verwaltung. {brand} aktualisiert diesen Server selbst; versuch es erneut, sobald das passiert ist.",
+      "controlPlaneUpdate": "Der Agent auf diesem Server ist zu alt, um {brand} selbst zu aktualisieren. {brand} aktualisiert zuerst diesen Server selbst, oder führe den Befehl unten auf der Maschine aus.",
+      "canary": "Der Agent auf dem {brand}-Host ist zu alt, um eine Canary-Version zu installieren. Aktualisiere zuerst den Agent dieses Servers.",
+      "commit": "Der Agent auf dem {brand}-Host ist zu alt, um einen Commit zu bauen. Aktualisiere zuerst den Agent dieses Servers."
+    }
+  },
+  "health": {
+    "untrusted": "Das Zertifikat des Agents ist nicht das, dem wir für diesen Server vertrauen. Erzeuge den Installationsbefehl neu, um ihn neu einzurichten.",
+    "certExpired": "Das Zertifikat des Agents ist abgelaufen (oder noch nicht gültig). Der Host läuft - führe den Installationsbefehl auf diesem Server erneut aus, um das Zertifikat neu einzurichten.",
+    "timedOut": "Dieser Server hat nicht rechtzeitig geantwortet - er ist vielleicht überlastet oder nicht erreichbar.",
+    "offline": "Dieser Server ist offline. Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist."
+  }
+}

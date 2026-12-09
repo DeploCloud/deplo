@@ -15,6 +15,7 @@ import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
 import { getServerById, serverRole } from "./roster";
 import { blockingRows } from "./removal-blockers";
 import { dropDestination, removalImpactIn } from "../destinations/removal";
+import { errorParam, userError, type UserError } from "../../i18n/user-error";
 
 export interface ServerRemoval {
   uninstallCommand: string;
@@ -36,39 +37,39 @@ export async function agentUninstallCommand(): Promise<string> {
   return hostUninstallCommand();
 }
 
-function nameList(names: string[], max = 5): string {
-  const shown = names.slice(0, max).join(", ");
-  const rest = names.length - max;
-  return rest > 0 ? `${shown} …and ${rest} more` : shown;
+function nameList(names: string[], max = 5) {
+  return {
+    names: names.slice(0, max).join(", "),
+    more: Math.max(0, names.length - max),
+  };
 }
 
 function refusal(
   b: Awaited<ReturnType<typeof blockingRows>>,
   workloadsOnly = false,
-): string | null {
+): UserError | null {
   if (b.apps.length > 0)
-    return (
-      `Move or delete the apps on this server first, still assigned: ` +
-      nameList(b.apps.map((a) => a.slug))
+    return userError(
+      "servers.removal.apps",
+      nameList(b.apps.map((a) => a.slug)),
     );
   if (b.databases.length > 0)
-    return (
-      `Move or delete the databases on this server first, still hosted here: ` +
-      nameList(b.databases.map((d) => d.name))
+    return userError(
+      "servers.removal.databases",
+      nameList(b.databases.map((d) => d.name)),
     );
   if (workloadsOnly) return null;
   if (b.destinations.length > 0)
-    return (
-      `Remove the backup destinations kept on this server first, still pointing ` +
-      `here: ${nameList(b.destinations.map((d) => d.name))}. The Remove server ` +
-      `dialog on this server's page lists them and removes each one.`
+    return userError(
+      "servers.removal.destinations",
+      nameList(b.destinations.map((d) => d.name)),
     );
   return null;
 }
 
 export async function assertNoWorkloads(id: string): Promise<void> {
   const why = refusal(await blockingRows(id), true);
-  if (why) throw new Error(why);
+  if (why) throw why;
 }
 
 /** Refuses while something still holds the server; a backup destination left empty is removed with it. */
@@ -84,7 +85,7 @@ async function clearForRemoval(id: string, actorName: string): Promise<void> {
     ...b,
     destinations: b.destinations.filter((d) => !empty.includes(d)),
   });
-  if (why) throw new Error(why);
+  if (why) throw why;
   for (const d of empty) await dropDestination(d.teamId, d.id, actorName);
 }
 
@@ -102,13 +103,10 @@ async function removeServerRow(
 ): Promise<ServerRemoval> {
   const user = { name: actorName };
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
 
   if (isDeploHostServer(server))
-    throw new Error(
-      `${server.name} is the host running Deplo itself - it can't be removed, ` +
-        `because doing so would cut this dashboard off from its own server.`,
-    );
+    throw userError("servers.removal.deploHost", { server: server.name });
 
   await assertNoWorkloads(id);
   await clearForRemoval(id, actorName);
@@ -133,10 +131,10 @@ async function removeServerRow(
       .update(serversTable)
       .set({ agentCertFingerprint: pinned })
       .where(eq(serversTable.id, id));
-    throw new Error(
-      `Could not remove ${server.name} (its trust was restored): ` +
-        `${e instanceof Error ? e.message : String(e)}`,
-    );
+    throw userError("servers.removal.failed", {
+      server: server.name,
+      error: errorParam(e),
+    });
   }
   dropAgentChannel(id);
   await recordActivity(
@@ -192,14 +190,13 @@ export async function uninstallMigrationSource(
   deadlineMs?: number,
 ): Promise<ServerUninstall> {
   const server = await getServerById(id);
-  if (!server) throw new Error("Server not found");
+  if (!server) throw userError("apps.server.notFound");
   const command = await hostUninstallCommand();
 
   if (serverRole(server) !== "import")
-    throw new Error(
-      `${server.name} is a server in your fleet, not a migration source. ` +
-        `Remove it from its own page if you want it gone.`,
-    );
+    throw userError("servers.removal.notMigrationSource", {
+      server: server.name,
+    });
 
   await clearForRemoval(id, actorName);
 

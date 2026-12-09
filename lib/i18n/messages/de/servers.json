@@ -198,7 +198,11 @@
     "version": "Agent v{version}",
     "updateTip": "Dieses {brand} nutzt Agent v{expected}. {brand} aktualisiert diesen Server von selbst.",
     "noVersion": "Noch keine Agent-Version gemeldet.",
-    "unknown": "Agent -"
+    "unknown": "Agent -",
+    "tooOldTip": "Dieser Server wird gerade aktualisiert. {brand} versucht es selbst erneut; ein Instanz-Admin kann es jetzt erneut versuchen.",
+    "reinstallTip": "Dieser Server ist nicht nutzbar, bis sein Server-Agent neu installiert ist. Ein Instanz-Admin kann das im Tab Erweitert des Servers erledigen.",
+    "cantReachTip": "Dieser Server erreicht {brand} nicht. Prüfe, ob er mit dem Internet verbunden ist.",
+    "cantReachAtTip": "Dieser Server erreicht {brand} unter {host} nicht. Prüfe, ob er mit dem Internet verbunden ist."
   },
   "health": {
     "labels": {
@@ -222,7 +226,8 @@
       "status": "Server ist {status, select, warning {eingeschränkt} error {fehlerhaft} offline {offline} other {{status}}}",
       "allOnline": "Alle Server sind online",
       "needAttention": "{bad} von {total} Servern brauchen Aufmerksamkeit"
-    }
+    },
+    "offlineAdvice": "Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist."
   },
   "card": {
     "hostTitle": "Auf diesem Server läuft auch {brand} selbst. Ihn zu entfernen legt {brand} lahm.",
