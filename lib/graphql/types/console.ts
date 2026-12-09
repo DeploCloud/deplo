@@ -22,6 +22,11 @@ import {
   getDatabaseShellLabel,
   execInDatabase,
 } from "@/lib/data/database-console";
+import {
+  appLogsSnapshot,
+  databaseLogsSnapshot,
+  type LogsSnapshot,
+} from "@/lib/data/logs-snapshot";
 
 const ConsoleInstanceRef = builder
   .objectRef<ConsoleInstance>("ConsoleInstance")
@@ -232,7 +237,57 @@ const ExecDatabaseConsoleInputType = builder.inputType(
   },
 );
 
+const LogsSnapshotRef = builder
+  .objectRef<LogsSnapshot>("LogsSnapshot")
+  .implement({
+    description: "The tail of a container's output, read once.",
+    fields: (t) => ({
+      container: t.exposeString("container"),
+      text: t.exposeString("text"),
+      truncated: t.exposeBoolean("truncated", {
+        description: "The output was cut to stay readable.",
+      }),
+    }),
+  });
+
+const logsSnapshotArgs = {
+  lines: "How many lines back, at most 500 (default 200).",
+  container:
+    "One container, by compose service name; defaults to the workload's own.",
+};
+
 builder.queryFields((t) => ({
+  appLogsSnapshot: t.field({
+    type: LogsSnapshotRef,
+    authScopes: { capability: "view_logs" },
+    description:
+      "The tail of an app's container output. An app with replicas reads every replica merged and tagged web-1, web-2.",
+    args: {
+      appId: t.arg.id({ required: true }),
+      lines: t.arg.int({ description: logsSnapshotArgs.lines }),
+      container: t.arg.string({ description: logsSnapshotArgs.container }),
+    },
+    resolve: (_r, { appId, lines, container }) =>
+      appLogsSnapshot(appId, {
+        lines: lines ?? undefined,
+        container: container ?? undefined,
+      }),
+  }),
+  databaseLogsSnapshot: t.field({
+    type: LogsSnapshotRef,
+    authScopes: { capability: "view_logs" },
+    description: "The tail of a database's container output.",
+    args: {
+      databaseId: t.arg.id({ required: true }),
+      lines: t.arg.int({ description: logsSnapshotArgs.lines }),
+      container: t.arg.string({ description: logsSnapshotArgs.container }),
+    },
+    resolve: (_r, { databaseId, lines, container }) =>
+      databaseLogsSnapshot(databaseId, {
+        lines: lines ?? undefined,
+        container: container ?? undefined,
+      }),
+  }),
   consoleInfo: t.field({
     type: ConsoleInfoRef,
     nullable: true,

@@ -751,8 +751,8 @@ test("a deplo_ token still honours X-Deplo-Team", async () => {
 test("a tool that runs outside GraphQL resolves the same identity", async () => {
   const conn = await connect(["view", "view_logs"]);
   const res = await mcp(conn.accessToken, {
-    tool: "logs",
-    toolArgs: { kind: "app", id: "prj_missing" },
+    tool: "graphql_query",
+    toolArgs: { query: `{ appLogsSnapshot(appId: "prj_missing") { text } }` },
   });
   const body = JSON.stringify(res.body);
   assert.ok(!body.includes("No active team"), body);

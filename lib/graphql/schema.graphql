@@ -3512,6 +3512,15 @@ type LogsInfo {
   unreachable: Boolean
 }
 
+"""The tail of a container's output, read once."""
+type LogsSnapshot {
+  container: String
+  text: String
+
+  """The output was cut to stay readable."""
+  truncated: Boolean
+}
+
 """
 The active team's MCP policy: whether AI agents may drive it at all. What an agent may DO is decided by its API token's capabilities and by its owner's `manage_mcp` in the team, and by nothing here.
 """
@@ -4694,7 +4703,13 @@ type Mutation {
   """
   Mint a fresh install command for a server still provisioning (the original token expired or was lost).
   """
-  reissueServerBootstrap(id: ID!): AddServerPayload
+  reissueServerBootstrap(
+    """
+    Required when this Deplo is on an http address and the server is another machine: the admin accepts that the install command and its token travel unencrypted.
+    """
+    acceptUnencrypted: Boolean
+    id: ID!
+  ): AddServerPayload
 
   """
   Re-apply the app's routing (domains + basic auth) to the running stack without a rebuild. Returns 'rerouted', 'unchanged', or 'deferred'.
@@ -4905,7 +4920,7 @@ type Mutation {
   revealAppDeployHook(id: ID!): String
 
   """
-  Reveal one credential's password. A basic-auth login is handed to a person, so whoever may change it may also read it back, otherwise the only answer to “what is the password?” is to reset it and lock everyone out. A mutation, not a query, so it is never cached or prefetched.
+  Reveal one credential's password. Needs reveal_secrets on top of manage_basic_auth, like every other read-back of a stored secret. A mutation, not a query, so it is never cached or prefetched.
   """
   revealBasicAuthPassword(id: ID!): String
 
@@ -5297,12 +5312,12 @@ type Mutation {
   ): String
 
   """
-  Options for `navigator.credentials.create`. Requires the account password.
+  Options for `navigator.credentials.create`. Requires the account password, and when the account already has a second factor, a passkey sign-in or a two-factor `code`.
   """
-  startPasskeyRegistration(password: String!): JSON
+  startPasskeyRegistration(code: String, password: String!): JSON
 
   """
-  Mint a TOTP secret and recovery codes. Requires the account password. Refused when two-factor is already on.
+  Mint a TOTP secret and recovery codes. Requires the account password, and a passkey sign-in when the account has a passkey. Refused when two-factor is already on.
   """
   startTwoFactorEnrolment(password: String!): TwoFactorEnrolment
 
@@ -5936,6 +5951,21 @@ type Query {
   """
   appDatabaseOptions(appId: ID!): [DatabaseLinkOption!]
 
+  """
+  The tail of an app's container output. An app with replicas reads every replica merged and tagged web-1, web-2.
+  """
+  appLogsSnapshot(
+    appId: ID!
+
+    """
+    One container, by compose service name; defaults to the workload's own.
+    """
+    container: String
+
+    """How many lines back, at most 500 (default 200)."""
+    lines: Int
+  ): LogsSnapshot
+
   """A fresh live per-container metrics snapshot for one app."""
   appMetrics(appId: ID!): ContainerMetrics
 
@@ -6066,6 +6096,18 @@ type Query {
 
   """Container list for a database's logs viewer."""
   databaseLogsInfo(databaseId: ID!): LogsInfo
+
+  """The tail of a database's container output."""
+  databaseLogsSnapshot(
+    """
+    One container, by compose service name; defaults to the workload's own.
+    """
+    container: String
+    databaseId: ID!
+
+    """How many lines back, at most 500 (default 200)."""
+    lines: Int
+  ): LogsSnapshot
 
   """A fresh live per-container metrics snapshot for one database."""
   databaseMetrics(databaseId: ID!): ContainerMetrics

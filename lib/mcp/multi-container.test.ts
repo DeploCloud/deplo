@@ -648,7 +648,10 @@ test("logs can be asked for by compose service name", async () => {
     lines: 50,
   });
   assert.equal(res.error, false, res.text);
-  const snapshot = json(res.text) as { container: string; text: string };
+  const snapshot = json(res.text).appLogsSnapshot as {
+    container: string;
+    text: string;
+  };
   assert.equal(snapshot.container, "deplo-analytics-backend-1");
   assert.match(snapshot.text, /log line from deplo-analytics-backend-1/);
 });
@@ -662,7 +665,7 @@ test("logs still take the container's own name, as the dashboard sends it", asyn
   });
   assert.equal(res.error, false, res.text);
   assert.equal(
-    (json(res.text) as { container: string }).container,
+    (json(res.text).appLogsSnapshot as { container: string }).container,
     "deplo-analytics-client-1",
   );
 });

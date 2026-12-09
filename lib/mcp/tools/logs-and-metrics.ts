@@ -28,13 +28,38 @@ export const LOGS: McpToolDef[] = [
           "One container, by compose service name; defaults to the workload's own. An app with replicas reads every replica merged and tagged web-1, web-2; name one container to read a single replica.",
         ),
     }),
-    query: "",
-    run: async (a) => {
-      const { appLogsSnapshot, databaseLogsSnapshot } =
-        await import("../../data/logs-snapshot");
-      const read = a.kind === "app" ? appLogsSnapshot : databaseLogsSnapshot;
-      return read(a.id, { lines: a.lines, container: a.container });
-    },
+    variables: (a) => ({
+      id: a.id,
+      lines: a.lines,
+      container: a.container,
+      isApp: a.kind === "app",
+      isDatabase: a.kind === "database",
+    }),
+    query: /* GraphQL */ `
+      query McpLogs(
+        $id: ID!
+        $lines: Int
+        $container: String
+        $isApp: Boolean!
+        $isDatabase: Boolean!
+      ) {
+        appLogsSnapshot(appId: $id, lines: $lines, container: $container)
+          @include(if: $isApp) {
+          container
+          text
+          truncated
+        }
+        databaseLogsSnapshot(
+          databaseId: $id
+          lines: $lines
+          container: $container
+        ) @include(if: $isDatabase) {
+          container
+          text
+          truncated
+        }
+      }
+    `,
   }),
 ];
 

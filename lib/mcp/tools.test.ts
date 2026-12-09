@@ -452,6 +452,8 @@ test("every branch of a merged tool coerces its variables", async () => {
     ["metrics_history", { kind: "app", id: "prj_1" }],
     ["metrics_history", { kind: "database", id: "db_1" }],
     ["metrics_history", { kind: "server", id: "srv_1" }],
+    ["logs", { kind: "app", id: "prj_1" }],
+    ["logs", { kind: "database", id: "db_1", lines: 50, container: "c" }],
     ["set_preview_env_var", { appId: "prj_1", key: "K", value: "v" }],
     ["set_preview_env_var", { appId: "prj_1", key: "K" }],
     ["update_server", { serverId: "srv_1", role: "worker" }],
