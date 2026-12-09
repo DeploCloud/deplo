@@ -106,13 +106,16 @@ export function ChannelConfig(props: ChannelConfigProps) {
     placeholder: string,
   ) => (
     <Field label={label}>
-      <Input
-        value={value}
-        disabled={readOnly}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="font-mono text-sm"
-      />
+      {(id) => (
+        <Input
+          id={id}
+          value={value}
+          disabled={readOnly}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="font-mono text-sm"
+        />
+      )}
     </Field>
   );
   const secret = (
@@ -122,15 +125,18 @@ export function ChannelConfig(props: ChannelConfigProps) {
     placeholder: string,
   ) => (
     <Field label={label}>
-      <Input
-        type="password"
-        value={s[key] ?? ""}
-        disabled={readOnly}
-        onChange={(e) => onSecret(key, e.target.value)}
-        autoComplete="off"
-        placeholder={stored ? t("stored") : placeholder}
-        className="font-mono text-sm"
-      />
+      {(id) => (
+        <Input
+          id={id}
+          type="password"
+          value={s[key] ?? ""}
+          disabled={readOnly}
+          onChange={(e) => onSecret(key, e.target.value)}
+          autoComplete="off"
+          placeholder={stored ? t("stored") : placeholder}
+          className="font-mono text-sm"
+        />
+      )}
     </Field>
   );
   const webhook = (label: string, placeholder: string) =>
@@ -167,31 +173,33 @@ export function ChannelConfig(props: ChannelConfigProps) {
             "alerts@example.com",
           )}
           <Field label={t("transport")}>
-            <Select
-              disabled={readOnly}
-              value={i.emailProvider}
-              onValueChange={(v) =>
-                onPatch({ emailProvider: v as "smtp" | "resend" })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="resend">
-                  <span className="flex items-center gap-2">
-                    <ResendIcon className="size-3.5" />
-                    Resend
-                  </span>
-                </SelectItem>
-                <SelectItem value="smtp">
-                  <span className="flex items-center gap-2">
-                    <Server className="size-3.5 text-muted-foreground" />
-                    {t("smtpServer")}
-                  </span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            {(id) => (
+              <Select
+                disabled={readOnly}
+                value={i.emailProvider}
+                onValueChange={(v) =>
+                  onPatch({ emailProvider: v as "smtp" | "resend" })
+                }
+              >
+                <SelectTrigger id={id}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="resend">
+                    <span className="flex items-center gap-2">
+                      <ResendIcon className="size-3.5" />
+                      Resend
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="smtp">
+                    <span className="flex items-center gap-2">
+                      <Server className="size-3.5 text-muted-foreground" />
+                      {t("smtpServer")}
+                    </span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           </Field>
           {text(
             t("from"),
@@ -208,15 +216,18 @@ export function ChannelConfig(props: ChannelConfigProps) {
                 "smtp.example.com",
               )}
               <Field label={t("port")}>
-                <Input
-                  type="number"
-                  value={i.smtpPort}
-                  disabled={readOnly}
-                  onChange={(e) =>
-                    onPatch({ smtpPort: Number(e.target.value) || 587 })
-                  }
-                  className="font-mono text-sm"
-                />
+                {(id) => (
+                  <Input
+                    id={id}
+                    type="number"
+                    value={i.smtpPort}
+                    disabled={readOnly}
+                    onChange={(e) =>
+                      onPatch({ smtpPort: Number(e.target.value) || 587 })
+                    }
+                    className="font-mono text-sm"
+                  />
+                )}
               </Field>
               {text(
                 t("username"),
@@ -275,12 +286,15 @@ function Field({
   children,
 }: {
   label: string;
-  children: React.ReactNode;
+  children: (id: string) => React.ReactNode;
 }) {
+  const id = React.useId();
   return (
     <div className="space-y-1">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      {children}
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
+      {children(id)}
     </div>
   );
 }

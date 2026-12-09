@@ -222,6 +222,7 @@ function AddRegistryDialog({
   const [registryUrl, setRegistryUrl] = React.useState("");
   const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const id = React.useId();
 
   const meta = TYPE_META[type];
 
@@ -264,8 +265,9 @@ function AddRegistryDialog({
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>{t("name")}</Label>
+              <Label htmlFor={`${id}-name`}>{t("name")}</Label>
               <Input
+                id={`${id}-name`}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t("namePlaceholder")}
@@ -273,14 +275,18 @@ function AddRegistryDialog({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <FieldLabel info={t("typeInfo")} docs="registries.add">
+                <FieldLabel
+                  htmlFor={`${id}-type`}
+                  info={t("typeInfo")}
+                  docs="registries.add"
+                >
                   {t("type")}
                 </FieldLabel>
                 <Select
                   value={type}
                   onValueChange={(v) => setType(v as RegistryType)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id={`${id}-type`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -297,12 +303,14 @@ function AddRegistryDialog({
               </div>
               <div className="space-y-2">
                 <FieldLabel
+                  htmlFor={`${id}-host`}
                   info={t.rich("hostInfo", { code })}
                   docs="registries.add"
                 >
                   {t("host")}
                 </FieldLabel>
                 <Input
+                  id={`${id}-host`}
                   value={registryUrl}
                   onChange={(e) => setRegistryUrl(e.target.value)}
                   placeholder={meta.host || "registry.example.com"}
@@ -311,10 +319,15 @@ function AddRegistryDialog({
               </div>
             </div>
             <div className="space-y-2">
-              <FieldLabel info={t("usernameInfo")} docs="registries.add">
+              <FieldLabel
+                htmlFor={`${id}-username`}
+                info={t("usernameInfo")}
+                docs="registries.add"
+              >
                 {t("username")}
               </FieldLabel>
               <Input
+                id={`${id}-username`}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={meta.userPlaceholder}
@@ -323,6 +336,7 @@ function AddRegistryDialog({
             </div>
             <div className="space-y-2">
               <FieldLabel
+                htmlFor={`${id}-secret`}
                 info={t.rich(`secretInfo.${type}`, {
                   code,
                   strong: (c) => <strong>{c}</strong>,
@@ -332,6 +346,7 @@ function AddRegistryDialog({
                 {t(`secretLabel.${type}`)}
               </FieldLabel>
               <Input
+                id={`${id}-secret`}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
