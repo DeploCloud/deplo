@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
 import { gqlAction } from "@/lib/graphql-client";
+import { poll } from "@/components/shared/use-poll";
 import type { ServerStatus } from "@/lib/types/server";
 
 export const STATUS_STALE_MS = 60_000;
@@ -124,18 +125,15 @@ export function ServerHealthProvider({
   React.useEffect(() => {
     let live = true;
 
-    const sweep = async (quiet: boolean) => {
-      if (quiet && document.hidden) return;
+    const sweep = async (quiet: boolean, signal?: AbortSignal) => {
       if (sweepInFlight.current) return;
       sweepInFlight.current = true;
       if (!quiet) setSweeping(true);
       try {
         const res = await gqlAction<{
           checkAllServerHealth: ServerHealthRow[];
-        }>(CHECK_ALL, {
-          force: false,
-        });
-        if (!live) return;
+        }>(CHECK_ALL, { force: false }, undefined, { signal });
+        if (!live || signal?.aborted) return;
         if (!quiet) setSweeping(false);
         if (!res.ok) {
           if (quiet)
@@ -153,16 +151,16 @@ export function ServerHealthProvider({
     };
 
     void sweep(false);
-    const timer = setInterval(() => void sweep(true), SWEEP_INTERVAL_MS);
-    const onVisibility = () => {
-      if (!document.hidden) void sweep(true);
-    };
-    document.addEventListener("visibilitychange", onVisibility);
+    const p = poll(
+      (signal) => sweep(true, signal),
+      SWEEP_INTERVAL_MS,
+      () => {},
+      { immediate: false },
+    );
 
     return () => {
       live = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
+      p.stop();
     };
   }, [merge]);
 

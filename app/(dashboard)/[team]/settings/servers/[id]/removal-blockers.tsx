@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { usePoll } from "@/components/shared/use-poll";
 import { AppLogo, LogoImage } from "@/components/shared/project-logo";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { DB_LOGOS } from "@/components/storage/db-engines";
@@ -130,24 +131,23 @@ export const isClear = (b: RemovalBlockers) =>
 export function useRemovalBlockers(serverId: string) {
   const [blockers, setBlockers] = React.useState<RemovalBlockers | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const refresh = React.useCallback(async () => {
-    const res = await gqlAction<{ serverRemovalBlockers: RemovalBlockers }>(
-      BLOCKERS,
-      { id: serverId },
-    );
-    if (res.ok && res.data) {
-      setBlockers(res.data.serverRemovalBlockers);
-      setError(null);
-    } else if (!res.ok) setError(res.error);
-  }, [serverId]);
-  React.useEffect(() => {
-    const first = setTimeout(refresh, 0);
-    const timer = setInterval(refresh, POLL_MS);
-    return () => {
-      clearTimeout(first);
-      clearInterval(timer);
-    };
-  }, [refresh]);
+  const refresh = React.useCallback(
+    async (signal?: AbortSignal) => {
+      const res = await gqlAction<{ serverRemovalBlockers: RemovalBlockers }>(
+        BLOCKERS,
+        { id: serverId },
+        undefined,
+        { signal },
+      );
+      if (signal?.aborted) return;
+      if (res.ok && res.data) {
+        setBlockers(res.data.serverRemovalBlockers);
+        setError(null);
+      } else if (!res.ok) setError(res.error);
+    },
+    [serverId],
+  );
+  usePoll(refresh, POLL_MS, { key: serverId });
   return { blockers, error, refresh };
 }
 

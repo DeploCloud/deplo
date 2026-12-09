@@ -13,6 +13,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { StatusIndicator } from "@/components/apps/app-status-dot/status-renderer";
 import { DB_LOGOS, DB_NAMES } from "@/components/storage/db-engines";
 import { useUrlFacets } from "@/components/shared/filter-facet";
+import { usePoll } from "@/components/shared/use-poll";
 import { countBy, teamFacetOptions } from "@/components/shared/facet-filtering";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import {
@@ -102,36 +103,25 @@ export function ServerWorkloads({
   const [picked, setPicked] = useUrlFacets(FACETS);
   const [open, setOpen] = React.useState<Set<string>>(() => new Set());
 
-  React.useEffect(() => {
-    let active = true;
-    let busy = false;
-    const controller = new AbortController();
-    async function refresh() {
-      if (document.visibilityState !== "visible" || busy) return;
-      busy = true;
+  usePoll(
+    async (signal) => {
       const res = await gqlAction<{ serverWorkloads: ServerWorkload[] }>(
         WORKLOADS,
         { id: serverId },
         undefined,
-        { signal: controller.signal },
+        { signal },
       );
-      busy = false;
-      if (!active) return;
+      if (signal.aborted) return;
       if (res.ok && res.data) {
         setRows(res.data.serverWorkloads);
         setError(null);
       } else if (!res.ok) {
         setError(res.error);
       }
-    }
-    void refresh();
-    const timer = setInterval(refresh, POLL_MS);
-    return () => {
-      active = false;
-      controller.abort();
-      clearInterval(timer);
-    };
-  }, [serverId]);
+    },
+    POLL_MS,
+    { key: serverId },
+  );
 
   const sorted = useTableSort(
     filterWorkloads(rows ?? PLACEHOLDER_WORKLOADS, {

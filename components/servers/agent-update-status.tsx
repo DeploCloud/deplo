@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { usePoll } from "@/components/shared/use-poll";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { updateReaches, type AgentReach } from "@/lib/version";
@@ -42,30 +43,25 @@ export function AgentUpdateStatus({
   const t = useTranslations("servers.agentUpdate");
   const [pending, startTransition] = React.useTransition();
   const current = live && live.from === update ? live.value : update;
-  const settled = React.useEffectEvent(() => onSettled?.());
 
   const watching = Boolean(current && !current.gaveUp);
   const running = Boolean(current?.running);
-  React.useEffect(() => {
-    if (!watching) return;
-    const timer = setInterval(
-      async () => {
-        try {
-          const data = await gql<{
-            server: { agentUpdate: AgentUpdateDTO | null } | null;
-          }>(
-            /* GraphQL */ `query AgentUpdate($id: ID!) { server(id: $id) { agentUpdate { ${FIELDS} } } }`,
-            { id: serverId },
-          );
-          const value = data.server?.agentUpdate ?? null;
-          setLive({ from: update, value });
-          if (running && !value?.running) settled();
-        } catch {}
-      },
-      running ? 3000 : 30_000,
-    );
-    return () => clearInterval(timer);
-  }, [watching, running, serverId, update]);
+  usePoll(
+    async (signal) => {
+      const data = await gql<{
+        server: { agentUpdate: AgentUpdateDTO | null } | null;
+      }>(
+        /* GraphQL */ `query AgentUpdate($id: ID!) { server(id: $id) { agentUpdate { ${FIELDS} } } }`,
+        { id: serverId },
+        signal,
+      );
+      const value = data.server?.agentUpdate ?? null;
+      setLive({ from: update, value });
+      if (running && !value?.running) onSettled?.();
+    },
+    running ? 3000 : 30_000,
+    { enabled: watching, immediate: false, key: serverId },
+  );
 
   function retry() {
     startTransition(async () => {
