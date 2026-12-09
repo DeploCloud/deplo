@@ -1,4 +1,4 @@
-import { test, before, after, beforeEach } from "node:test";
+import { describe, test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
@@ -17,7 +17,14 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { seedDatabase, TRUNCATE_BACKUPS } from "./backup-test-helpers";
-import { guardedApps, guardedDatabases } from "./restart-loop-guard";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import type { AgentConnection } from "../infra/agent-client/connection";
+import type { ContainerStat } from "../agent/gen/agent";
+import {
+  guardedApps,
+  guardedDatabases,
+  stopLoopingWorkloads,
+} from "./restart-loop-guard";
 
 let db: TestDb;
 let pg: PGlite;
@@ -120,4 +127,63 @@ test("a database with the guard turned off is left alone", async () => {
     .set({ restartLoopGuard: false })
     .where(eq(databasesTable.id, "db_1"));
   assert.deepEqual(await ids(guardedDatabases(SERVER_1, ["db_1"])), []);
+});
+
+describe("a database that loops", () => {
+  let stops: { serverId: string; key: string; services: string[] }[] = [];
+  let ok = true;
+
+  beforeEach(() => {
+    stops = [];
+    ok = true;
+    __setAgentConnectorForTest(
+      async (serverId) =>
+        ({
+          stopStack: async (key: string, services: string[] = []) => {
+            stops.push({ serverId, key, services });
+            return { ok, error: ok ? "" : "boom" };
+          },
+          close() {},
+        }) as unknown as AgentConnection,
+    );
+  });
+
+  after(() => __setAgentConnectorForTest());
+
+  const loop = async (name: string) => {
+    const stat = (restartCount: number) =>
+      ({
+        name,
+        containerId: "c1",
+        state: "restarting",
+        restartCount,
+      }) as ContainerStat;
+    await stopLoopingWorkloads(SERVER_1, new Map([["db_1", [stat(0)]]]));
+    await stopLoopingWorkloads(SERVER_1, new Map([["db_1", [stat(10)]]]));
+  };
+  const statusOf = async () =>
+    (
+      await db
+        .select({ status: databasesTable.status })
+        .from(databasesTable)
+        .where(eq(databasesTable.id, "db_1"))
+    )[0]?.status;
+
+  test("is stopped on its own server, never an App that shares its name", async () => {
+    await seedDatabase(db, { id: "db_1", name: "main", serverId: SERVER_1 });
+    await seedApp(db, { id: "prj_1", slug: "db-main", serverId: OTHER_SERVER });
+    await loop("db-main-1");
+    assert.deepEqual(stops, [
+      { serverId: SERVER_1, key: "db-main", services: [] },
+    ]);
+    assert.equal(await statusOf(), "error");
+  });
+
+  test("still reads running when its server could not stop it", async () => {
+    await seedDatabase(db, { id: "db_1", name: "main", serverId: SERVER_1 });
+    ok = false;
+    await loop("db-main-2");
+    assert.equal(stops.length, 1);
+    assert.equal(await statusOf(), "running");
+  });
 });

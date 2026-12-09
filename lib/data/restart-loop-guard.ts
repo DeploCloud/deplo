@@ -8,7 +8,6 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { connectAgent } from "../infra/agent-client/connect";
 import { STOP_SERVICES_CAPABILITY } from "../infra/agent-client/hello-capabilities";
-import { stopContainer } from "../deploy/build/stack-lifecycle";
 import {
   RESTART_LOOP_THRESHOLD,
   forgetContainers,
@@ -129,7 +128,14 @@ async function stopOne(serverId: string, t: StopTarget): Promise<void> {
       : [];
     if (services === null) return;
 
-    await stopContainer(t.deployKey, services);
+    // The server that reported the loop, by the stack's own key: an App's slug, a database's host.
+    const conn = await connectAgent(serverId);
+    try {
+      const r = await conn.stopStack(t.deployKey, services);
+      if (!r.ok) throw new Error(r.error || "agent failed to stop the stack");
+    } finally {
+      conn.close();
+    }
     forgetContainers(serverId, t.containers);
     await t.markStopped();
     await t.activity();
