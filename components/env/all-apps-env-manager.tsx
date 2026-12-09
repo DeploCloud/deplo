@@ -4,7 +4,6 @@ import { Bone } from "@/components/ui/skeleton";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
-import { useRouter } from "@/lib/nav";
 import {
   ArrowUpRight,
   AppWindow,
@@ -21,7 +20,7 @@ import type {
 } from "@/components/env/shared-var-wizard/types";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { ConfirmAction } from "@/components/shared/confirm-action";
+import { DeleteEnvConfirm } from "@/components/env/delete-env-confirm";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { EnvBulkSelection } from "@/components/env/env-bulk-selection";
 import {
@@ -40,7 +39,6 @@ import {
 } from "@/components/env/env-filters/facets";
 import { FACET_NONE, type EnvFacet } from "@/components/env/env-filters/types";
 import { useEnvFilters } from "@/components/env/env-filters/use-env-filters";
-import { gqlAction } from "@/lib/graphql-client";
 import { cn, readableTextColor } from "@/lib/utils";
 import {
   groupRowsByProject,
@@ -136,7 +134,6 @@ export function AllAppsEnvManager({
     null,
   );
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
-  const router = useRouter();
 
   const sharedById = React.useMemo(
     () => new Map(sharedVars.map((v) => [v.id, v] as const)),
@@ -459,26 +456,11 @@ export function AllAppsEnvManager({
           environments={environments}
         />
       )}
-      <ConfirmAction
-        open={deleteId !== null}
-        onOpenChange={(v) => !v && setDeleteId(null)}
-        title={t("fields.deleteTitle")}
-        description={t("fields.deleteDescription")}
-        confirmLabel={t("fields.delete")}
-        successMessage={t("fields.deleted")}
-        optimistic
-        onConfirm={async () => {
-          const id = deleteId!;
-          const key = `standalone:${id}`;
-          remove(key);
-          const res = await gqlAction<{ deleteEnv: boolean }>(
-            `mutation($id: ID!) { deleteEnv(id: $id) }`,
-            { id },
-          );
-          if (res.ok) router.refresh();
-          else restore(key);
-          return res;
-        }}
+      <DeleteEnvConfirm
+        id={deleteId}
+        onClose={() => setDeleteId(null)}
+        onRemove={remove}
+        onRestore={restore}
       />
     </div>
   );

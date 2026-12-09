@@ -5,7 +5,7 @@ import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/shared/empty-state";
-import { ConfirmAction } from "@/components/shared/confirm-action";
+import { DeleteEnvConfirm } from "@/components/env/delete-env-confirm";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import {
   EnvBulkSelection,
@@ -410,26 +410,11 @@ export function EnvManager({
         projects={projects}
         environments={environments}
       />
-      <ConfirmAction
-        open={deleteId !== null}
-        onOpenChange={(v) => !v && setDeleteId(null)}
-        title={t("fields.deleteTitle")}
-        description={t("fields.deleteDescription")}
-        confirmLabel={t("fields.delete")}
-        successMessage={t("fields.deleted")}
-        optimistic
-        onConfirm={async () => {
-          const id = deleteId!;
-          const key = `standalone:${id}`;
-          remove(key);
-          const res = await gqlAction<{ deleteEnv: boolean }>(
-            `mutation($id: ID!) { deleteEnv(id: $id) }`,
-            { id },
-          );
-          if (res.ok) router.refresh();
-          else restore(key);
-          return res;
-        }}
+      <DeleteEnvConfirm
+        id={deleteId}
+        onClose={() => setDeleteId(null)}
+        onRemove={remove}
+        onRestore={restore}
       />
     </div>
   );
