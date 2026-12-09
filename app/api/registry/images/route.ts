@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 import {
   searchImages,
   listTags,
@@ -7,11 +8,9 @@ import {
   imageExposedPort,
 } from "@/lib/registry/client";
 
-export async function GET(request: NextRequest) {
+export const GET = withRequestLocale(async function GET(request: NextRequest) {
   const user = await getCurrentUser();
-  if (!user) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
@@ -42,8 +41,8 @@ export async function GET(request: NextRequest) {
       return Response.json({ ...result, port });
     }
 
-    return Response.json({ error: "Unknown action" }, { status: 400 });
+    return errorResponse("routes.unknownAction", 400);
   } catch {
-    return Response.json({ error: "Registry lookup failed" }, { status: 502 });
+    return errorResponse("routes.registryFailed", 502);
   }
-}
+});

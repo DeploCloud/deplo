@@ -6,27 +6,29 @@ import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { prepareUploadRestore } from "@/lib/data/backups/upload-restore";
 import { statusForBackupError } from "@/lib/backups/http-status";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
+import { userFacingMessage } from "@/lib/graphql/mask-error";
+import { currentLocale } from "@/lib/i18n/request-locale";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function POST(request: NextRequest) {
+export const POST = withRequestLocale(async function POST(
+  request: NextRequest,
+) {
   const paused = await refuseWhileFrozen();
   if (paused) return paused;
   if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const appId = request.nextUrl.searchParams.get("app");
   const databaseId = request.nextUrl.searchParams.get("database");
   if (Boolean(appId) === Boolean(databaseId)) {
-    return Response.json(
-      { error: "Name exactly one app or database to restore" },
-      { status: 400 },
-    );
+    return errorResponse("routes.restoreTarget", 400);
   }
   if (!request.body) {
-    return Response.json({ error: "No file was uploaded" }, { status: 400 });
+    return errorResponse("routes.noFile", 400);
   }
 
   let restore: Awaited<ReturnType<typeof prepareUploadRestore>>;
@@ -40,12 +42,14 @@ export async function POST(request: NextRequest) {
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return Response.json(
-      { error: message },
+      { error: userFacingMessage(e) ?? message },
       { status: statusForBackupError(message) },
     );
   }
 
   const events = restore.events;
+  // The stream is read after this handler returns, outside its locale.
+  const locale = currentLocale();
   const encoder = new TextEncoder();
   const line = (value: unknown) => encoder.encode(`${JSON.stringify(value)}\n`);
 
@@ -70,7 +74,7 @@ export async function POST(request: NextRequest) {
         controller.enqueue(
           line({
             ok: false,
-            error: serverErrorText(e),
+            error: serverErrorText(e, locale),
           }),
         );
         controller.close();
@@ -90,4 +94,4 @@ export async function POST(request: NextRequest) {
       "X-Accel-Buffering": "no",
     },
   });
-}
+});

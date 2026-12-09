@@ -1,0 +1,21 @@
+{
+  "crossSite": "Solicitud desde otro sitio rechazada",
+  "forbidden": "Acceso denegado",
+  "deployPermission": "No tienes permiso para hacer deploy",
+  "deployRunning": "Ya hay un deploy en curso - espera a que termine",
+  "uploadRunning": "Ya hay una subida en curso - espera a que termine",
+  "unsupportedArchive": "Archivo comprimido no compatible: usa .tar.gz, .tgz, .tar o .zip",
+  "archiveTooLarge": "El archivo comprimido es demasiado grande",
+  "uploadFailed": "La subida falló",
+  "emptyArchive": "El archivo comprimido está vacío",
+  "invalidBody": "Cuerpo de la solicitud no válido",
+  "missingSession": "Falta sessionId",
+  "noSession": "La sesión no existe",
+  "teamSessionsFull": "Tu equipo tiene demasiadas sesiones en vivo abiertas. Cierra una y vuelve a intentarlo.",
+  "sessionsFull": "Hay demasiadas sesiones en vivo en este {brand} ahora mismo. Vuelve a intentarlo en un momento.",
+  "restoreTarget": "Indica exactamente una App o una base de datos para restaurar",
+  "noFile": "No se subió ningún archivo",
+  "unknownEngine": "Tipo de base de datos desconocido",
+  "unknownAction": "Acción desconocida",
+  "registryFailed": "La búsqueda en el registro falló"
+}

@@ -1,0 +1,21 @@
+{
+  "crossSite": "Solicitação de outro site recusada",
+  "forbidden": "Acesso negado",
+  "deployPermission": "Você não tem permissão para fazer deploy",
+  "deployRunning": "Já há um deploy em andamento - espere terminar",
+  "uploadRunning": "Já há um envio em andamento - espere terminar",
+  "unsupportedArchive": "Arquivo compactado não suportado: use .tar.gz, .tgz, .tar ou .zip",
+  "archiveTooLarge": "Arquivo compactado grande demais",
+  "uploadFailed": "O envio falhou",
+  "emptyArchive": "Arquivo compactado vazio",
+  "invalidBody": "Corpo da solicitação inválido",
+  "missingSession": "Falta sessionId",
+  "noSession": "Essa sessão não existe",
+  "teamSessionsFull": "Sua equipe tem sessões ao vivo demais abertas. Feche uma e tente de novo.",
+  "sessionsFull": "Há sessões ao vivo demais neste {brand} agora. Tente de novo em instantes.",
+  "restoreTarget": "Indique exatamente uma App ou um banco de dados para restaurar",
+  "noFile": "Nenhum arquivo foi enviado",
+  "unknownEngine": "Tipo de banco de dados desconhecido",
+  "unknownAction": "Ação desconhecida",
+  "registryFailed": "A busca no registry falhou"
+}

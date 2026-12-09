@@ -7,17 +7,18 @@ import {
   readDeploymentScreenshotImage,
 } from "@/lib/data/deployments/screenshot";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET(
+export const GET = withRequestLocale(async function GET(
   request: NextRequest,
   ctx: RouteContext<"/api/deployments/[id]/screenshot">,
 ) {
   if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id } = await ctx.params;
   const theme =
@@ -29,7 +30,7 @@ export async function GET(
         readDeploymentScreenshotImage(id, theme),
       ).catch(() => null)
     : null;
-  if (!image) return Response.json({ error: "Not found" }, { status: 404 });
+  if (!image) return errorResponse("notFound", 404);
 
   return new Response(new Uint8Array(image), {
     headers: {
@@ -40,4 +41,4 @@ export async function GET(
       "X-Content-Type-Options": "nosniff",
     },
   });
-}
+});

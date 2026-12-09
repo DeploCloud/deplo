@@ -4,21 +4,22 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { runWithIdentity } from "@/lib/auth/request-context";
 import { logoTeamId, readLogoImage } from "@/lib/data/logos";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET(
+export const GET = withRequestLocale(async function GET(
   request: NextRequest,
   ctx: RouteContext<"/api/logo/[kind]/[id]">,
 ) {
   if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { kind, id } = await ctx.params;
   if (kind !== "app" && kind !== "database")
-    return Response.json({ error: "Not found" }, { status: 404 });
+    return errorResponse("notFound", 404);
   // The logo's own team, not the last one visited: a second tab may be open on another team.
   const teamId = await logoTeamId(kind, id);
   const image = teamId
@@ -26,7 +27,7 @@ export async function GET(
         readLogoImage(kind, id),
       ).catch(() => null)
     : null;
-  if (!image) return Response.json({ error: "Not found" }, { status: 404 });
+  if (!image) return errorResponse("notFound", 404);
 
   const current = request.nextUrl.searchParams.get("v") === image.version;
   return new Response(new Uint8Array(image.bytes), {
@@ -43,4 +44,4 @@ export async function GET(
         "default-src 'none'; style-src 'unsafe-inline'; sandbox",
     },
   });
-}
+});

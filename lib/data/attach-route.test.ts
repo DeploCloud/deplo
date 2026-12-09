@@ -2,6 +2,7 @@ import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import { NextRequest } from "next/server";
+import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -15,6 +16,8 @@ import {
 import * as attach from "../attach/session";
 import type { AttachHandle } from "../attach/types";
 import { memberHoldsTeamWide } from "../membership";
+import { users } from "../db/schema/control-plane/identity";
+import { PUBLISHED, type Locale } from "../i18n/locales";
 
 import { POST as appPost } from "@/app/api/apps/[id]/attach/route";
 import { POST as dbPost } from "@/app/api/databases/[id]/attach/route";
@@ -112,4 +115,20 @@ test("a database console session can't be driven through the app route", async (
   assert.equal((await post(appPost, "apps", "db_main", s.id)).status, 404);
   assert.equal((await post(dbPost, "databases", "db_main", s.id)).status, 200);
   assert.deepEqual(writes, ["id\n"]);
+});
+
+test("a console error reads in the member's language, English without one", async () => {
+  const res = await post(appPost, "apps", APP, "att_gone");
+  assert.equal(res.status, 404);
+  assert.deepEqual(await res.json(), { error: "No such session" });
+
+  await db.update(users).set({ locale: "it" }).where(eq(users.id, DBA));
+  (PUBLISHED as Locale[]).push("it");
+  try {
+    const it = await post(appPost, "apps", APP, "att_gone");
+    assert.equal(it.status, 404);
+    assert.deepEqual(await it.json(), { error: "Sessione inesistente" });
+  } finally {
+    (PUBLISHED as Locale[]).pop();
+  }
 });

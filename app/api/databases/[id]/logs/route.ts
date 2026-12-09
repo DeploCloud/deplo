@@ -9,19 +9,21 @@ import { SessionLimitError } from "@/lib/live-session-guard";
 import { connectAgent } from "@/lib/infra/agent-client/connect";
 import { parseLogWindow } from "@/lib/logs/window";
 import { logMaxDays } from "@/lib/data/instance-settings/settings-store";
+import { userFacingMessage } from "@/lib/graphql/mask-error";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX_QUEUED_CHUNKS = 1024;
 
-export async function GET(
+export const GET = withRequestLocale(async function GET(
   request: NextRequest,
   ctx: RouteContext<"/api/databases/[id]/logs">,
 ) {
   if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: databaseId } = await ctx.params;
   const target = request.nextUrl.searchParams.get("container") ?? undefined;
@@ -68,9 +70,10 @@ export async function GET(
       () => conn.close(),
     );
   } catch (e) {
-    if (e instanceof SessionLimitError)
-      return Response.json({ error: e.message }, { status: 429 });
-    return Response.json({ error: "unreachable" }, { status: 503 });
+    return Response.json(
+      { error: userFacingMessage(e) ?? "unreachable" },
+      { status: e instanceof SessionLimitError ? 429 : 503 },
+    );
   }
   const encoder = new TextEncoder();
 
@@ -129,19 +132,19 @@ export async function GET(
       "X-Accel-Buffering": "no",
     },
   });
-}
+});
 
-export async function DELETE(
+export const DELETE = withRequestLocale(async function DELETE(
   request: NextRequest,
   ctx: RouteContext<"/api/databases/[id]/logs">,
 ) {
   if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: databaseId } = await ctx.params;
   const sessionId = request.nextUrl.searchParams.get("sessionId") ?? "";
   const session = sessionId ? logs.get(sessionId, databaseId) : undefined;
   if (session && session.userId === user.id) logs.destroy(sessionId);
   return Response.json({ ok: true });
-}
+});

@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 
+import { errorResponse } from "../i18n/request";
+
 export function isCrossSite(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
@@ -17,8 +19,5 @@ export function isCrossSite(request: NextRequest): boolean {
 }
 
 export function crossSiteRefused(): Response {
-  return Response.json(
-    { error: "Cross-site request refused" },
-    { status: 403 },
-  );
+  return errorResponse("routes.crossSite", 403);
 }

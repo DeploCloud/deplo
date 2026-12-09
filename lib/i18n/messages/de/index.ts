@@ -31,6 +31,7 @@ import errorsMigrations from "./errors/migrations.json";
 import errorsMove from "./errors/move.json";
 import errorsProjects from "./errors/projects.json";
 import errorsRegistries from "./errors/registries.json";
+import errorsRoutes from "./errors/routes.json";
 import errorsServers from "./errors/servers.json";
 import errorsTakeover from "./errors/takeover.json";
 import errorsTeams from "./errors/teams.json";
@@ -91,6 +92,7 @@ const messages = {
     move: errorsMove,
     projects: errorsProjects,
     registries: errorsRegistries,
+    routes: errorsRoutes,
     servers: errorsServers,
     takeover: errorsTakeover,
     teams: errorsTeams,

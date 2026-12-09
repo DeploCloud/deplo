@@ -9,40 +9,23 @@ import { SessionLimitError } from "@/lib/live-session-guard";
 import { logsStreamName, openLogs } from "@/lib/logs/follow";
 import { parseLogWindow } from "@/lib/logs/window";
 import { logMaxDays } from "@/lib/data/instance-settings/settings-store";
+import { userFacingMessage } from "@/lib/graphql/mask-error";
+import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX_QUEUED_CHUNKS = 1024;
 
-function isCrossSite(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
-  let originHost: string;
-  try {
-    originHost = new URL(origin).host;
-  } catch {
-    return true;
-  }
-  const host =
-    request.headers.get("x-forwarded-host") ??
-    request.headers.get("host") ??
-    "";
-  return originHost !== host;
-}
-
-export async function GET(
+export const GET = withRequestLocale(async function GET(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/logs">,
 ) {
-  if (isCrossSite(request))
-    return Response.json(
-      { error: "Cross-site request refused" },
-      { status: 403 },
-    );
+  if (isCrossSite(request)) return crossSiteRefused();
 
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
   const target = request.nextUrl.searchParams.get("container") ?? undefined;
@@ -89,9 +72,10 @@ export async function GET(
       close,
     );
   } catch (e) {
-    if (e instanceof SessionLimitError)
-      return Response.json({ error: e.message }, { status: 429 });
-    return Response.json({ error: "unreachable" }, { status: 503 });
+    return Response.json(
+      { error: userFacingMessage(e) ?? "unreachable" },
+      { status: e instanceof SessionLimitError ? 429 : 503 },
+    );
   }
   const encoder = new TextEncoder();
 
@@ -150,14 +134,14 @@ export async function GET(
       "X-Accel-Buffering": "no",
     },
   });
-}
+});
 
-export async function DELETE(
+export const DELETE = withRequestLocale(async function DELETE(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/logs">,
 ) {
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
   const sessionId = request.nextUrl.searchParams.get("sessionId") ?? "";
@@ -165,4 +149,4 @@ export async function DELETE(
   // Only the opener may close it: a session id is otherwise a capability to cut short somebody else's stream.
   if (session && session.userId === user.id) logs.destroy(sessionId);
   return Response.json({ ok: true });
-}
+});

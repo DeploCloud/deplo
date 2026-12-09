@@ -1,5 +1,6 @@
 import "server-only";
 
+import { UserError } from "./i18n/user-error";
 import { withoutRequestCache } from "./request-cache";
 
 // The caps and access re-checks shared by the live log and console session stores.
@@ -19,7 +20,7 @@ const MAX_SESSIONS_PER_USER = 16;
 const MAX_SESSIONS_PER_APP = 8;
 const RECHECK_MS = 15_000;
 
-export class SessionLimitError extends Error {}
+export class SessionLimitError extends UserError {}
 
 // Room comes from the caller's own sessions first, then from the team holding the most, so a few people never lock out everyone else.
 export function makeRoom<S extends Held>(
@@ -36,10 +37,7 @@ export function makeRoom<S extends Held>(
   const team = held().filter((s) => s.teamId === want.teamId);
   if (team.length >= MAX_SESSIONS_PER_TEAM) {
     const own = team.find((s) => s.userId === want.userId);
-    if (!own)
-      throw new SessionLimitError(
-        "Your team has too many live sessions open. Close one and try again.",
-      );
+    if (!own) throw new SessionLimitError("routes.teamSessionsFull");
     evict(own);
   }
   if (sessions.size < MAX_SESSIONS) return;
@@ -54,9 +52,7 @@ export function makeRoom<S extends Held>(
     [],
   );
   if (heaviest.length > team.length) return evict(heaviest[0]);
-  throw new SessionLimitError(
-    "Too many live sessions on this Deplo right now. Try again in a moment.",
-  );
+  throw new SessionLimitError("routes.sessionsFull");
 }
 
 // Re-checks every session's access every RECHECK_MS and hands the ones that lost it to `lost`.

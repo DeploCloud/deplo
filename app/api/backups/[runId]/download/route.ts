@@ -5,17 +5,19 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { downloadBackupArtifact } from "@/lib/data/backups/download";
 import { statusForBackupError } from "@/lib/backups/http-status";
+import { currentLocale } from "@/lib/i18n/request-locale";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET(
+export const GET = withRequestLocale(async function GET(
   request: NextRequest,
   ctx: RouteContext<"/api/backups/[runId]/download">,
 ) {
   if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { runId } = await ctx.params;
 
@@ -23,10 +25,9 @@ export async function GET(
   try {
     artifact = await downloadBackupArtifact(runId);
   } catch (e) {
-    const message = serverErrorText(e);
     return Response.json(
-      { error: message },
-      { status: statusForBackupError(message) },
+      { error: serverErrorText(e, currentLocale()) },
+      { status: statusForBackupError(serverErrorText(e)) },
     );
   }
 
@@ -62,4 +63,4 @@ export async function GET(
       "Cache-Control": "no-store",
     },
   });
-}
+});

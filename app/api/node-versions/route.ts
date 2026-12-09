@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 const INDEX_URL = "https://nodejs.org/dist/index.json";
 const TTL_MS = 6 * 60 * 60 * 1000;
@@ -49,9 +50,9 @@ async function fetchVersions(): Promise<NodeVersion[]> {
 
 let cache: { at: number; versions: NodeVersion[] } | null = null;
 
-export async function GET() {
+export const GET = withRequestLocale(async function GET() {
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const now = Date.now();
   if (cache && now - cache.at < TTL_MS) {
@@ -64,4 +65,4 @@ export async function GET() {
   } catch {
     return Response.json({ versions: cache?.versions ?? FALLBACK });
   }
-}
+});

@@ -1,0 +1,21 @@
+{
+  "crossSite": "Richiesta da un altro sito rifiutata",
+  "forbidden": "Accesso negato",
+  "deployPermission": "Non hai il permesso di fare il deploy",
+  "deployRunning": "C'è già un deploy in corso - aspetta che finisca",
+  "uploadRunning": "C'è già un caricamento in corso - aspetta che finisca",
+  "unsupportedArchive": "Archivio non supportato: usa .tar.gz, .tgz, .tar o .zip",
+  "archiveTooLarge": "Archivio troppo grande",
+  "uploadFailed": "Caricamento non riuscito",
+  "emptyArchive": "Archivio vuoto",
+  "invalidBody": "Corpo della richiesta non valido",
+  "missingSession": "Manca sessionId",
+  "noSession": "Sessione inesistente",
+  "teamSessionsFull": "Il tuo team ha troppe sessioni live aperte. Chiudine una e riprova.",
+  "sessionsFull": "Troppe sessioni live su questo {brand} in questo momento. Riprova tra poco.",
+  "restoreTarget": "Indica esattamente un'App o un database da ripristinare",
+  "noFile": "Nessun file caricato",
+  "unknownEngine": "Tipo di database sconosciuto",
+  "unknownAction": "Azione sconosciuta",
+  "registryFailed": "Ricerca nel registry non riuscita"
+}

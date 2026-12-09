@@ -10,40 +10,23 @@ import {
 import * as attach from "@/lib/attach/session";
 import { SessionLimitError } from "@/lib/live-session-guard";
 import { connectAgent } from "@/lib/infra/agent-client/connect";
+import { userFacingMessage } from "@/lib/graphql/mask-error";
+import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX_QUEUED_CHUNKS = 1024;
 
-function isCrossSite(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
-  let originHost: string;
-  try {
-    originHost = new URL(origin).host;
-  } catch {
-    return true;
-  }
-  const host =
-    request.headers.get("x-forwarded-host") ??
-    request.headers.get("host") ??
-    "";
-  return originHost !== host;
-}
-
-export async function GET(
+export const GET = withRequestLocale(async function GET(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/attach">,
 ) {
-  if (isCrossSite(request))
-    return Response.json(
-      { error: "Cross-site request refused" },
-      { status: 403 },
-    );
+  if (isCrossSite(request)) return crossSiteRefused();
 
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
   const params = request.nextUrl.searchParams;
@@ -82,9 +65,10 @@ export async function GET(
       () => conn.close(),
     );
   } catch (e) {
-    if (e instanceof SessionLimitError)
-      return Response.json({ error: e.message }, { status: 429 });
-    return Response.json({ error: "unreachable" }, { status: 503 });
+    return Response.json(
+      { error: userFacingMessage(e) ?? "unreachable" },
+      { status: e instanceof SessionLimitError ? 429 : 503 },
+    );
   }
   const encoder = new TextEncoder();
 
@@ -142,33 +126,31 @@ export async function GET(
       "X-Accel-Buffering": "no",
     },
   });
-}
+});
 
-export async function POST(
+export const POST = withRequestLocale(async function POST(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/attach">,
 ) {
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
   let body: { sessionId?: unknown; data?: unknown; resize?: unknown };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Invalid body" }, { status: 400 });
+    return errorResponse("routes.invalidBody", 400);
   }
   const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
   const data = typeof body.data === "string" ? body.data : "";
-  if (!sessionId)
-    return Response.json({ error: "Missing sessionId" }, { status: 400 });
+  if (!sessionId) return errorResponse("routes.missingSession", 400);
 
   const session = attach.get(sessionId, appId, "app");
-  if (!session)
-    return Response.json({ error: "No such session" }, { status: 404 });
+  if (!session) return errorResponse("routes.noSession", 404);
 
   if (!(await stillAuthorized(appId, session, user.id)))
-    return Response.json({ error: "Forbidden" }, { status: 403 });
+    return errorResponse("routes.forbidden", 403);
 
   const resize = parseResize(body.resize);
   if (resize) {
@@ -178,7 +160,7 @@ export async function POST(
 
   session.handle.write(data);
   return Response.json({ ok: true });
-}
+});
 
 async function stillAuthorized(
   appId: string,
@@ -213,12 +195,12 @@ function parseResize(raw: unknown): { cols: number; rows: number } | null {
   };
 }
 
-export async function DELETE(
+export const DELETE = withRequestLocale(async function DELETE(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/attach">,
 ) {
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
   const sessionId = request.nextUrl.searchParams.get("sessionId") ?? "";
@@ -226,8 +208,8 @@ export async function DELETE(
   if (session) {
     // Detach is a mutation on a live session: gate it exactly like a write.
     if (!(await stillAuthorized(appId, session, user.id)))
-      return Response.json({ error: "Forbidden" }, { status: 403 });
+      return errorResponse("routes.forbidden", 403);
     attach.destroy(sessionId);
   }
   return Response.json({ ok: true });
-}
+});

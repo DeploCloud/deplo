@@ -1,0 +1,21 @@
+{
+  "crossSite": "Anfrage von einer anderen Website abgelehnt",
+  "forbidden": "Zugriff verweigert",
+  "deployPermission": "Du hast keine Berechtigung zum Deployen",
+  "deployRunning": "Ein Deployment läuft bereits - warte, bis es fertig ist",
+  "uploadRunning": "Ein Upload läuft bereits - warte, bis er fertig ist",
+  "unsupportedArchive": "Archiv nicht unterstützt: verwende .tar.gz, .tgz, .tar oder .zip",
+  "archiveTooLarge": "Archiv zu groß",
+  "uploadFailed": "Hochladen fehlgeschlagen",
+  "emptyArchive": "Leeres Archiv",
+  "invalidBody": "Ungültiger Inhalt der Anfrage",
+  "missingSession": "sessionId fehlt",
+  "noSession": "Diese Sitzung gibt es nicht",
+  "teamSessionsFull": "Dein Team hat zu viele Live-Sitzungen offen. Schließe eine und versuche es erneut.",
+  "sessionsFull": "Gerade sind zu viele Live-Sitzungen auf diesem {brand} offen. Versuche es gleich noch einmal.",
+  "restoreTarget": "Nenne genau eine App oder eine Datenbank zum Wiederherstellen",
+  "noFile": "Es wurde keine Datei hochgeladen",
+  "unknownEngine": "Unbekannter Datenbanktyp",
+  "unknownAction": "Unbekannte Aktion",
+  "registryFailed": "Suche in der Registry fehlgeschlagen"
+}

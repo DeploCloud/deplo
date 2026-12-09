@@ -110,7 +110,10 @@ export async function assertNotFrozen(): Promise<void> {
 export async function refuseWhileFrozen(): Promise<Response | null> {
   const frozen = await instanceFrozen();
   return frozen
-    ? Response.json({ error: frozen.message }, { status: 503 })
+    ? Response.json(
+        { error: new InstanceFrozenError(frozen).localized },
+        { status: 503 },
+      )
     : null;
 }
 

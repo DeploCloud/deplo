@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 import { listTags } from "@/lib/registry/client";
 import type { DatabaseType } from "@/lib/types/database";
 
@@ -60,16 +61,15 @@ async function versionsFor(engine: DatabaseType): Promise<string[]> {
   return versions;
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withRequestLocale(async function GET(request: NextRequest) {
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return errorResponse("auth.unauthorized", 401);
 
   const engine = request.nextUrl.searchParams.get("engine");
-  if (!isEngine(engine))
-    return Response.json({ error: "Unknown engine" }, { status: 400 });
+  if (!isEngine(engine)) return errorResponse("routes.unknownEngine", 400);
 
   const versions = await versionsFor(engine);
   return Response.json({
     versions: versions.map((v) => ({ value: v, label: v })),
   });
-}
+});

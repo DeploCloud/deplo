@@ -6,7 +6,14 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { instanceDefaultLocale } from "@/lib/data/instance-settings/settings-store";
 import { cache } from "@/lib/request-cache";
 import { messagesFor } from "./catalog";
-import { LOCALE_COOKIE, pickLocale, type Locale } from "./locales";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  pickLocale,
+  type Locale,
+} from "./locales";
+import { currentLocale, runWithLocale } from "./request-locale";
+import { translateError, type ErrorKey } from "./user-error";
 
 // What "Automatic" means for this request: the cookie, the browser, the instance.
 export const automaticLocale = cache(async (): Promise<Locale> => {
@@ -27,6 +34,23 @@ export const requestLocale = cache(async (): Promise<Locale> => {
   const user = await getCurrentUser().catch(() => null);
   return user?.locale ?? automaticLocale();
 });
+
+// A session REST route answers in the reader's language, like GraphQL; a lookup that fails reads English.
+export function withRequestLocale<A extends unknown[], R>(
+  handler: (...args: A) => Promise<R>,
+): (...args: A) => Promise<R> {
+  return async (...args) =>
+    runWithLocale(await requestLocale().catch(() => DEFAULT_LOCALE), () =>
+      handler(...args),
+    );
+}
+
+export function errorResponse(key: ErrorKey, status: number): Response {
+  return Response.json(
+    { error: translateError(currentLocale(), key) },
+    { status },
+  );
+}
 
 export default getRequestConfig(async () => {
   const locale = await requestLocale();

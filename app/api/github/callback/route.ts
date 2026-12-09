@@ -10,8 +10,9 @@ import { completeGithubUserAuthorize } from "@/lib/data/github-user";
 import { readUserAuthorizeState } from "@/lib/github/user-token";
 import { resolveManifestBaseUrl, resolvePublicBaseUrl } from "@/lib/public-url";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
+import { withRequestLocale } from "@/lib/i18n/request";
 
-export async function GET(request: NextRequest) {
+export const GET = withRequestLocale(async function GET(request: NextRequest) {
   const paused = await refuseWhileFrozen();
   if (paused) return paused;
   const origin = resolvePublicBaseUrl(request.headers);
@@ -67,4 +68,4 @@ export async function GET(request: NextRequest) {
     settings.searchParams.set("git", "error");
     return NextResponse.redirect(settings);
   }
-}
+});

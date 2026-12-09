@@ -9,7 +9,7 @@ import {
 } from "./agent-client/errors";
 import type { ServerStatus } from "../types/server";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
-import { translateError, type ErrorKey } from "../i18n/user-error";
+import { translateError, UserError, type ErrorKey } from "../i18n/user-error";
 
 export interface ServerHealth {
   status: ServerStatus;
@@ -63,14 +63,18 @@ export function classifyServerHealth(
 }
 
 // What a person reads when a call to a server fails: the reason, never gRPC's "14 UNAVAILABLE:" frame.
-export function serverErrorText(e: unknown): string {
-  const known = unreachableMessage(e);
+export function serverErrorText(
+  e: unknown,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const known = unreachableMessage(e, locale);
   if (known) return known;
+  if (e instanceof UserError) return translateError(locale, e.key, e.params);
   const code = (e as { code?: unknown } | null)?.code;
   if (code === GrpcStatus.UNAVAILABLE)
-    return `This server is offline. ${HEALTH_MESSAGES.offline}`;
+    return translateError(locale, "servers.health.offline");
   if (code === GrpcStatus.DEADLINE_EXCEEDED)
-    return "This server did not answer in time - it may be overloaded, or unreachable.";
+    return translateError(locale, "servers.health.timedOut");
   const text = e instanceof Error ? e.message : String(e);
   return text.replace(/^\d+ [A-Z_]+: /, "");
 }
