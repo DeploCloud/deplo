@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { usePoll } from "@/components/shared/use-poll";
 import { Input } from "@/components/ui/input";
 import { copyText } from "@/lib/clipboard";
 import { gql } from "@/lib/graphql-client";
@@ -142,40 +143,32 @@ export function MigrationConsole({
   const streaming = logs ? running != null : live;
   const bottom = React.useRef<HTMLDivElement | null>(null);
 
-  React.useEffect(() => {
-    if (!open || key === "") return;
-    let alive = true;
-    let timer: ReturnType<typeof setInterval> | null = null;
-    const read = async () => {
+  // Read once, then follow while live and a run is still going.
+  usePoll(
+    async (signal) => {
       try {
         const got = await Promise.all(
           list.map((r) =>
             gql<{ migrationRun: RunLog | null }>(
               RUN_LOG,
               { id: r.id },
-              undefined,
+              signal,
               r.teamId ? { teamId: r.teamId } : undefined,
             ).then((d) => d.migrationRun),
           ),
         );
-        if (!alive) return;
         setError(null);
         setFetched({ key, logs: got });
-        if (timer && !got.some((l) => l?.status === "running")) {
-          clearInterval(timer);
-          timer = null;
-        }
+        return live && got.some((l) => l?.status === "running");
       } catch (e) {
-        if (alive) setError(e instanceof Error ? e.message : String(e));
+        if (!signal.aborted)
+          setError(e instanceof Error ? e.message : String(e));
+        return live;
       }
-    };
-    void read();
-    if (live) timer = setInterval(read, POLL_MS);
-    return () => {
-      alive = false;
-      if (timer) clearInterval(timer);
-    };
-  }, [open, key, list, live]);
+    },
+    POLL_MS,
+    { enabled: open && key !== "", key: `${key}:${live}` },
+  );
 
   const items = React.useMemo(
     () => (logs ?? []).flatMap((l) => l?.items ?? []),

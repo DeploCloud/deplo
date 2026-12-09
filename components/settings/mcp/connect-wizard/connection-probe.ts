@@ -10,6 +10,7 @@ export async function probe(
   kind: AgentDef["kind"],
   tokenId: string | null,
   baseline: number,
+  signal?: AbortSignal,
 ): Promise<boolean> {
   if (kind === "token") {
     if (!tokenId) return false;
@@ -21,6 +22,7 @@ export async function probe(
       `,
       { tokenId },
       (d) => d.mcpConnected,
+      { signal },
     );
     return res.ok && res.data === true;
   }
@@ -32,6 +34,7 @@ export async function probe(
     `,
     {},
     (d) => d.mcpAgentCount,
+    { signal },
   );
   return res.ok && typeof res.data === "number" && res.data > baseline;
 }

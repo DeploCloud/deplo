@@ -15,6 +15,7 @@ import { AGENTS, useAgentLabel, type AgentId } from "../agents";
 import { ConnectGraphic, type ConnectState } from "../connect-graphic";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { usePoll } from "@/components/shared/use-poll";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
 import { POLL_LIMIT, POLL_MS, probe } from "./connection-probe";
 import { AgentStep } from "./agent-picker";
@@ -143,13 +144,11 @@ function WizardRun({
   const web = agent?.kind === "web";
   const minted = secret !== null;
 
-  React.useEffect(() => {
-    if (!agent || connected || attempt >= POLL_LIMIT) return;
-    if (step !== "connect" && step !== "done") return;
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      const hit = await probe(agent.kind, tokenId, baseline);
-      if (cancelled) return;
+  usePoll(
+    async (signal) => {
+      if (!agent) return false;
+      const hit = await probe(agent.kind, tokenId, baseline, signal);
+      if (signal.aborted) return;
       if (!hit) {
         setAttempt((n) => n + 1);
         return;
@@ -157,22 +156,19 @@ function WizardRun({
       setConnected(true);
       setStep("done");
       onRefresh();
-    }, POLL_MS);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [
-    agent,
-    tokenId,
-    baseline,
-    connected,
-    attempt,
-    round,
-    step,
-    setStep,
-    onRefresh,
-  ]);
+      return false;
+    },
+    POLL_MS,
+    {
+      enabled:
+        Boolean(agent) &&
+        !connected &&
+        attempt < POLL_LIMIT &&
+        (step === "connect" || step === "done"),
+      immediate: false,
+      key: `${agent?.id}:${tokenId}:${baseline}:${round}`,
+    },
+  );
 
   const gaveUp = !connected && attempt >= POLL_LIMIT;
   const [discarding, setDiscarding] = React.useState(false);

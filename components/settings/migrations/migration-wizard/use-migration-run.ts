@@ -6,6 +6,7 @@ import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 
 import { gqlAction } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 import {
   useMigrationFeed,
   type ActiveMigration,
@@ -273,7 +274,15 @@ export function useMigrationRun({
         at2 === "review" ? afterRun(hasMigrationPeople(runs)) : at2,
       );
     },
-    [afterRun, forgetQueue, resetToStart, t],
+    [
+      afterRun,
+      forgetQueue,
+      resetToStart,
+      t,
+      setStep,
+      setTargetTeamId,
+      targetTeamRef,
+    ],
   );
   const settleFinished = React.useCallback(
     async (id: string) => {
@@ -351,7 +360,7 @@ export function useMigrationRun({
     setAdoptedId(resumable.id);
     setStep("review");
     void settleFinished(resumable.id);
-  }, [resumable, settleFinished]);
+  }, [resumable, settleFinished, setStep]);
   const wasWatching = React.useRef<string | null>(null);
   React.useEffect(() => {
     const now = watched?.id ?? null;
@@ -362,11 +371,11 @@ export function useMigrationRun({
   const awaitingRun =
     runId != null && feed == null && report == null && failure == null;
 
-  React.useEffect(() => {
-    if (!awaitingRun || !runId) return;
-    const id = setInterval(() => void settleFinished(runId), 3000);
-    return () => clearInterval(id);
-  }, [awaitingRun, runId, settleFinished]);
+  usePoll(() => runId && settleFinished(runId), 3000, {
+    enabled: awaitingRun,
+    immediate: false,
+    key: runId,
+  });
   const currentRunId = adoptedId ?? runId ?? feed?.id ?? null;
   const consoleRuns: ConsoleRun[] = React.useMemo(() => {
     const started = sessionRuns

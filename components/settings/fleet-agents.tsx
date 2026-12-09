@@ -6,6 +6,7 @@ import { Loader2, TriangleAlert } from "lucide-react";
 import { useTranslations, type createTranslator } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { usePoll } from "@/components/shared/use-poll";
 import {
   Dialog,
   DialogContent,
@@ -71,31 +72,29 @@ export function useFleetAgents(seed: FleetSummary): {
   refresh: () => void;
 } {
   const [fleet, setFleet] = React.useState(seed);
-  const refresh = React.useCallback(async () => {
+  const [tries, setTries] = React.useState(0);
+  const read = React.useCallback(async (signal?: AbortSignal) => {
     const res = await gqlAction<{ fleetAgents: FleetSummary }, FleetSummary>(
       FLEET_QUERY,
       undefined,
       (d) => d.fleetAgents,
+      { signal },
     );
-    if (res.ok && res.data) setFleet(res.data);
+    if (!res.ok || !res.data) return null;
+    setFleet(res.data);
+    if (!res.data.updating) setTries(0);
+    return res.data;
   }, []);
 
-  React.useEffect(() => {
-    if (!fleet.updating) return;
-    let stop = false;
-    let tries = 0;
-    const poll = async () => {
-      await refresh();
-      if (stop) return;
-      if (++tries < POLL_TRIES) timer = setTimeout(poll, POLL_MS);
-    };
-    let timer = setTimeout(poll, POLL_MS);
-    return () => {
-      stop = true;
-      clearTimeout(timer);
-    };
-  }, [fleet.updating, refresh]);
+  usePoll(
+    async (signal) => {
+      if ((await read(signal))?.updating !== false) setTries((n) => n + 1);
+    },
+    POLL_MS,
+    { enabled: fleet.updating && tries < POLL_TRIES, immediate: false },
+  );
 
+  const refresh = React.useCallback(() => void read(), [read]);
   return { fleet, refresh };
 }
 

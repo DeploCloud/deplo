@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { gqlAction } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 import type { SourceKind } from "../sources";
 import type { PlanServer } from "../types";
 import { twinAt } from "../machines";
@@ -315,14 +316,14 @@ export function useMachineInstall({
     [onResolved, setPending, attempted, t],
   );
 
-  React.useEffect(() => {
-    const waiting = Object.entries(pending);
-    if (waiting.length === 0) return;
-    const timer = setInterval(() => {
-      for (const [sourceId, p] of waiting) void probe(sourceId, p);
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [pending, probe]);
+  usePoll(
+    () =>
+      Promise.all(
+        Object.entries(pending).map(([sourceId, p]) => probe(sourceId, p)),
+      ),
+    POLL_MS,
+    { enabled: Object.keys(pending).length > 0, immediate: false },
+  );
 
   const runBusy = React.useCallback(
     async (sourceId: string, work: () => Promise<void>) => {
