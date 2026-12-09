@@ -173,6 +173,32 @@ test("an update under way is read back from its row, and a second Update waits f
   }
 });
 
+test("two clicks at once start one update, and the second hears it is running", async () => {
+  const capture = github();
+  let started = 0;
+  const restore = await onDeploHost(async () => {
+    started++;
+    return { ok: true, logPath: "/var/log/deplo-update.log", error: "" };
+  });
+  try {
+    const [first, second] = await Promise.allSettled([
+      asAdmin(applyDeploUpdate),
+      asAdmin(applyDeploUpdate),
+    ]);
+    assert.equal(first.status, "fulfilled");
+    assert.equal(second.status, "rejected");
+    assert.match(
+      String((second as PromiseRejectedResult).reason),
+      /already updating/,
+    );
+    assert.equal(started, 1);
+    assert.equal((await rows()).length, 1);
+  } finally {
+    restore();
+    capture.restore();
+  }
+});
+
 test("someone else's update is not yours, and a member cannot read it", async () => {
   await db.insert(deploUpdateLog).values({
     id: "dupd_other",

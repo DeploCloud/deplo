@@ -419,14 +419,25 @@ export function updateTarget(
   return { version: bareVersion(info.next), commit: "" };
 }
 
-/** Ungated: the Update button and the automatic updates both start one here, and the log says which. */
-export async function startDeploUpdate(by: {
+type UpdateStart = {
   trigger: "button" | "automatic";
   actor: string | null;
   actorId?: string;
   // Only the button installs a commit, and only the one Updates offers.
   commit?: string;
-}): Promise<DeploUpdateStarted> {
+};
+
+// ponytail: in-process queue, enough for one panel; a second click waits, then finds the first's row open.
+let starting: Promise<unknown> = Promise.resolve();
+
+/** Ungated: the Update button and the automatic updates both start one here, and the log says which. */
+export function startDeploUpdate(by: UpdateStart): Promise<DeploUpdateStarted> {
+  const run = starting.then(() => startNow(by));
+  starting = run.catch(() => {});
+  return run;
+}
+
+async function startNow(by: UpdateStart): Promise<DeploUpdateStarted> {
   const open = await openUpdate();
   if (open && !open.stalled)
     throw userError(
