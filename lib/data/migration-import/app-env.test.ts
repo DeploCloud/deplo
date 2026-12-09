@@ -24,3 +24,19 @@ test("a variable kept as the app's own copy stays the secret the panel marked", 
   assert.equal(dropped.get("API_KEY")?.secret, true);
   assert.equal(dropped.get("REGION")?.secret, false);
 });
+
+test("the copy kept when a link is refused holds the shared value, not the template", () => {
+  const shared: SharedIndex = new Map([
+    ["project.REGION", { varId: "shv_2", value: "eu" }],
+  ]);
+  const detail = {
+    env: "REGION=${{project.REGION}}\n",
+    sharedRefs: [
+      { key: "REGION", level: "project", sharedKey: "REGION", whole: true },
+    ],
+  } as unknown as SourceApplication & SourceCompose;
+
+  const { dropped } = mapAppEnv(detail, { shared, dbHosts: new Map() }, []);
+
+  assert.equal(dropped.get("REGION")?.value, "eu");
+});

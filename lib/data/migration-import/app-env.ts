@@ -8,6 +8,7 @@ import {
   parseEnvBlob,
   renameDatabaseHosts,
   resolveSharedRefs,
+  type SharedRefLevel,
 } from "../../migration/map/env";
 import { type SharedIndex, sharedEntry } from "./shared-vars-import";
 
@@ -46,10 +47,10 @@ export function mapAppEnv(
         secret: secretKeys.has(r.key),
       });
   }
-  const refResolved = resolveSharedRefs(
-    rows,
-    (level, key) => sharedEntry(home.shared, level, key)?.value,
-  );
+  const lookup = (level: SharedRefLevel, key: string) =>
+    sharedEntry(home.shared, level, key)?.value;
+  const refResolved = resolveSharedRefs(rows, lookup);
+  resolveSharedRefs([...dropped.values()], lookup);
   const productionOnly = new Set(detail.productionOnlyEnvKeys ?? []);
   const env = rows.map((e) => ({
     ...e,
