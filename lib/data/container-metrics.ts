@@ -158,15 +158,6 @@ export interface HostCapacity {
   cpuCores: number;
 }
 
-export function aggregateContainerStats(
-  id: string,
-  stats: PbContainerStat[],
-  ts: number,
-  host: HostCapacity,
-): ContainerMetrics {
-  return aggregate(id, stats, ts, host);
-}
-
 function netContributors(running: PbContainerStat[]): PbContainerStat[] {
   const byNs = new Map<string, PbContainerStat>();
   for (const s of running) {
@@ -177,7 +168,7 @@ function netContributors(running: PbContainerStat[]): PbContainerStat[] {
   return [...byNs.values()];
 }
 
-function aggregate(
+export function aggregateContainerStats(
   id: string,
   stats: PbContainerStat[],
   ts: number,
@@ -216,10 +207,6 @@ function aggregate(
 }
 
 export function toContainerSample(m: ContainerMetrics): ContainerMetricsSample {
-  return toSample(m);
-}
-
-function toSample(m: ContainerMetrics): ContainerMetricsSample {
   const { unsupported, instances, ...sample } = m;
   void unsupported;
   void instances;
