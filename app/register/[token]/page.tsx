@@ -5,6 +5,7 @@ import { AuthChrome } from "@/components/auth/auth-chrome";
 import { InvalidLinkGraphic } from "@/components/auth/invalid-link-graphic";
 import { Button } from "@/components/ui/button";
 import { RegisterWizard } from "./register-wizard";
+import { AuthFrame } from "@/components/auth/auth-frame";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.register");
@@ -20,8 +21,7 @@ export default async function RegisterPage(
   const t = await getTranslations("auth.register");
 
   return (
-    <div className="relative grid min-h-dvh place-items-center px-4 pt-10 pb-16">
-      <div className="deplo-grid-bg pointer-events-none absolute inset-0" />
+    <AuthFrame>
       <div className="z-10 flex w-full justify-center">
         {info.valid ? (
           <RegisterWizard
@@ -48,7 +48,7 @@ export default async function RegisterPage(
           </>
         )}
       </div>
-    </div>
+    </AuthFrame>
   );
 }
 

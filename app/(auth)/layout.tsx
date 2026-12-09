@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { isSetupNeeded } from "@/lib/auth/setup";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { DeploLogo } from "@/components/logo";
+import { AuthFrame } from "@/components/auth/auth-frame";
 
 export default async function AuthLayout({
   children,
@@ -15,8 +16,7 @@ export default async function AuthLayout({
   if (await isSetupNeeded()) redirect("/setup");
 
   return (
-    <div className="relative grid min-h-dvh place-items-center px-4 pt-10 pb-16">
-      <div className="deplo-grid-bg pointer-events-none absolute inset-0" />
+    <AuthFrame>
       <AuthChrome />
       <div className="relative z-10 w-full max-w-sm">
         <div className="animate-soft-in mb-8 flex justify-center">
@@ -26,6 +26,6 @@ export default async function AuthLayout({
         </div>
         {children}
       </div>
-    </div>
+    </AuthFrame>
   );
 }

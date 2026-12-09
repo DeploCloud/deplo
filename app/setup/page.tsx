@@ -8,6 +8,7 @@ import { InvalidLinkGraphic } from "@/components/auth/invalid-link-graphic";
 import { OnboardingWizard } from "@/components/auth/onboarding-wizard";
 import { Button } from "@/components/ui/button";
 import { docsUrl } from "@/lib/docs";
+import { AuthFrame } from "@/components/auth/auth-frame";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.setup");
@@ -25,8 +26,7 @@ export default async function SetupPage(props: PageProps<"/setup">) {
   const locale = await getLocale();
 
   return (
-    <div className="relative grid min-h-dvh place-items-center px-4 pt-10 pb-16">
-      <div className="deplo-grid-bg pointer-events-none absolute inset-0" />
+    <AuthFrame>
       <div className="z-10 flex w-full justify-center">
         {state === "ok" ? (
           <OnboardingWizard setupKey={key} />
@@ -53,6 +53,6 @@ export default async function SetupPage(props: PageProps<"/setup">) {
           </>
         )}
       </div>
-    </div>
+    </AuthFrame>
   );
 }
