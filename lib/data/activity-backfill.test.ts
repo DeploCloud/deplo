@@ -9,6 +9,7 @@ import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { TRUNCATE_INFRA, seedActivity } from "./infra-test-helpers";
 import { backfillActivityKeys } from "./activity-backfill";
+import { seedApp, seedServer } from "./app-graph-test-helpers";
 import { listActivity, localizeActivity } from "./activity";
 
 let db: TestDb;
@@ -34,6 +35,8 @@ beforeEach(async () => {
 });
 
 test("an old English entry gets its key and reads in Italian; a stranger stays as written", async () => {
+  await seedServer(db);
+  await seedApp(db, { id: "web" });
   await seedActivity(db, {
     id: "act_1",
     teamId: TEAM_A,
@@ -50,6 +53,13 @@ test("an old English entry gets its key and reads in Italian; a stranger stays a
     message: "Did something long ago",
   });
 
+  await seedActivity(db, {
+    id: "act_4",
+    teamId: TEAM_A,
+    type: "server",
+    message: "Started the update of Deplo to commit ed00e26",
+  });
+
   assert.equal(await backfillActivityKeys(), 2);
   assert.equal(await backfillActivityKeys(), 0, "same catalog: nothing to do");
 
@@ -62,6 +72,11 @@ test("an old English entry gets its key and reads in Italian; a stranger stays a
   assert.equal(it.get("act_1"), "Eliminate 3 App");
   assert.equal(it.get("act_2"), "Creata l'App web");
   assert.equal(it.get("act_3"), "Did something long ago");
+  assert.equal(
+    it.get("act_4"),
+    "Started the update of Deplo to commit ed00e26",
+    "not an App the team has, so not 'Started {app}'",
+  );
   const created = rows.find((r) => r.id === "act_2")!;
   assert.deepEqual(created.params, { app: "web" });
 });

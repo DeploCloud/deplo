@@ -151,6 +151,7 @@ function* matchActivity(
 export function keyActivity(
   variants: Variant[],
   message: string,
+  accept: (params: StoredActivityParams) => boolean = () => true,
 ): { key: string; params: StoredActivityParams } | null {
   let found: {
     key: string;
@@ -160,6 +161,7 @@ export function keyActivity(
   for (const m of matchActivity(variants, message)) {
     if (found && m.literal < found.literal) break;
     if (found?.key === m.key) continue;
+    if (!accept(m.params)) continue;
     let english: string;
     try {
       english = translateActivity("en", m.key as ActivityKey, m.params);
