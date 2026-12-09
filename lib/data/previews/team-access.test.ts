@@ -3,11 +3,22 @@ import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 
 import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
+import {
+  appGrants as appGrantsTable,
+  membershipCapabilities as membershipCapabilitiesTable,
+  memberships as membershipsTable,
+} from "../../db/schema/control-plane/access-control";
+import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { runWithIdentity } from "../../auth/request-context";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { seedPreview } from "../app-graph-test-helpers";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
-import { destroyPreview, listAppPreviews, redeployPreview } from "../previews";
+import {
+  destroyPreview,
+  listAppPreviews,
+  listPreviewEnvVars,
+  redeployPreview,
+} from "../previews";
 import {
   PR,
   USER_B,
@@ -76,4 +87,41 @@ test("the list puts open pull requests first, most recently touched on top", asy
     view.previews.map((p) => p.id),
     ["prv_fresh", "prv_stale", "prv_closed"],
   );
+});
+
+test("a grant on the App is enough to manage its previews", async () => {
+  await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
+  await h.db.insert(usersTable).values({
+    id: "user_dev",
+    email: "dev@example.io",
+    username: "dev",
+    name: "dev",
+    role: "member",
+    avatarColor: "#abc",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  });
+  await h.db.insert(membershipsTable).values({
+    id: "mem_dev",
+    userId: "user_dev",
+    teamId: TEAM_A,
+    role: "member",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  await h.db
+    .insert(membershipCapabilitiesTable)
+    .values({ membershipId: "mem_dev", capability: "view" });
+  await h.db.insert(appGrantsTable).values(
+    (["manage_previews", "manage_env"] as const).map((capability) => ({
+      appId: "prj_1",
+      userId: "user_dev",
+      capability,
+    })),
+  );
+  await seedPreview(h.db, { id: "prv_1", appId: "prj_1", prNumber: 1 });
+
+  await runWithIdentity({ userId: "user_dev", teamId: TEAM_A }, async () => {
+    assert.deepEqual(await listPreviewEnvVars("prj_1"), []);
+    assert.equal(await destroyPreview("prv_1"), true);
+  });
 });

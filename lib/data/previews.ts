@@ -32,14 +32,13 @@ import {
 import { githubFullName } from "../github/repo-id";
 import type { AccessRequirement } from "../git/provider-access";
 import { newId, nowIso } from "../ids";
-import { requireActiveTeamId, requireCapability } from "../membership";
+import { requireActiveTeamId } from "../membership";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
 import { loadAppGraph } from "./app-graph-load";
-import { requireFolderCapabilityForApp } from "./folder-access";
 import { assertPreviewBaseNotAnotherTeams } from "./domains/hostname-claim";
 import { canHostWorkloads, listServersForTeam } from "./servers/roster";
-import { requireAppCapability } from "./node-access";
+import { requireAppCapability, requireNodeCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
 
 /** `offline`: its server stopped or was emptied; the next push or a redeploy places it again. */
@@ -136,7 +135,7 @@ async function ownedApp(appId: string) {
 
 export const listAppPreviews = cache(
   async (appId: string): Promise<AppPreviewsView> => {
-    await requireAppCapability(appId, "manage_previews");
+    await requireNodeCapability({ kind: "app", id: appId }, "manage_previews");
     const app = await ownedApp(appId);
     const settings = (await previewSettings(appId))!;
 
@@ -215,9 +214,8 @@ async function githubAppPreviewReadiness(installationId: string): Promise<{
 export async function listOpenPullRequestsForApp(
   appId: string,
 ): Promise<GithubPullRequestSummary[]> {
-  await requireCapability("manage_previews");
+  await requireNodeCapability({ kind: "app", id: appId }, "manage_previews");
   const app = await ownedApp(appId);
-  await requireFolderCapabilityForApp(appId, "manage_previews");
   const full = app.repo ? githubFullName(app.repo) : null;
   if (!full || !app.repo?.installationId) return [];
   return listOpenPullRequests(app.repo.installationId, full);
@@ -227,9 +225,8 @@ export async function deployPullRequest(
   appId: string,
   prNumber: number,
 ): Promise<AppPreviewDTO> {
-  await requireCapability("manage_previews");
+  await requireAppCapability(appId, "manage_previews");
   const app = await ownedApp(appId);
-  await requireFolderCapabilityForApp(appId, "manage_previews");
   const user = await getCurrentUser();
   const full = app.repo ? githubFullName(app.repo) : null;
   if (!full || !app.repo?.installationId) {
@@ -276,9 +273,8 @@ export async function deployPullRequest(
 export async function redeployPreview(
   previewId: string,
 ): Promise<AppPreviewDTO> {
-  await requireCapability("manage_previews");
   const p = await ownedPreview(previewId);
-  await requireFolderCapabilityForApp(p.appId, "manage_previews");
+  await requireAppCapability(p.appId, "manage_previews");
   if (p.state === "closed") throw userError("deployments.preview.closed");
   // Per COMMIT for a fork: an approval three pushes ago is not an approval of this head.
   if (p.isFork ? p.approvedSha !== p.headSha : !p.approvedAt) {
@@ -292,9 +288,8 @@ export async function redeployPreview(
 export async function approvePreview(
   previewId: string,
 ): Promise<AppPreviewDTO> {
-  const { userId } = await requireCapability("manage_previews");
   const p = await ownedPreview(previewId);
-  await requireFolderCapabilityForApp(p.appId, "manage_previews");
+  const { userId } = await requireAppCapability(p.appId, "manage_previews");
   const user = await getCurrentUser();
   const now = nowIso();
   const updated = await getDb()
@@ -328,9 +323,8 @@ export async function approvePreview(
 }
 
 export async function destroyPreview(previewId: string): Promise<boolean> {
-  await requireCapability("manage_previews");
   const p = await ownedPreview(previewId);
-  await requireFolderCapabilityForApp(p.appId, "manage_previews");
+  await requireAppCapability(p.appId, "manage_previews");
   return closePreview(previewId, "manual");
 }
 
@@ -360,11 +354,10 @@ export async function writeAppPreviewSettings(
   appId: string,
   input: AppPreviewSettingsInput,
 ): Promise<void> {
-  const { membership } = await requireCapability("manage_previews");
+  const { membership } = await requireAppCapability(appId, "manage_previews");
   const app = await loadAppGraph(appId);
   if (!app || app.teamId !== membership.teamId)
     throw userError("apps.notFound");
-  await requireFolderCapabilityForApp(appId, "manage_previews");
   const user = await getCurrentUser();
 
   const patch: Partial<typeof appsTable.$inferInsert> = { updatedAt: nowIso() };
@@ -471,9 +464,8 @@ export interface PreviewEnvVarDTO {
 
 export const listPreviewEnvVars = cache(
   async (appId: string): Promise<PreviewEnvVarDTO[]> => {
-    await requireCapability("manage_env");
+    await requireNodeCapability({ kind: "app", id: appId }, "manage_env");
     await ownedApp(appId);
-    await requireFolderCapabilityForApp(appId, "manage_env");
     const rows = await getDb()
       .select({
         key: appPreviewEnvVarsTable.key,
@@ -498,9 +490,8 @@ export async function setPreviewEnvVar(
   value: string,
   type: "plain" | "secret" = "plain",
 ): Promise<void> {
-  const { userId } = await requireCapability("manage_env");
+  const { userId } = await requireAppCapability(appId, "manage_env");
   const app = await ownedApp(appId);
-  await requireFolderCapabilityForApp(appId, "manage_env");
   const clean = key.trim();
   if (!ENV_KEY_RE.test(clean)) {
     throw userError("deployments.preview.variableNameInvalid", { key: clean });
@@ -553,9 +544,8 @@ export async function deletePreviewEnvVar(
   appId: string,
   key: string,
 ): Promise<void> {
-  await requireCapability("manage_env");
+  await requireAppCapability(appId, "manage_env");
   const app = await ownedApp(appId);
-  await requireFolderCapabilityForApp(appId, "manage_env");
   const user = await getCurrentUser();
   const rows = await getDb()
     .delete(appPreviewEnvVarsTable)
