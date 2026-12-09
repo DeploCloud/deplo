@@ -18,6 +18,7 @@ import { DisabledTip } from "@/components/ui/tooltip";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
 import { useCooldown, useNow } from "@/components/shared/live-state";
+import { usePoll } from "@/components/shared/use-poll";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
@@ -159,7 +160,7 @@ export function DeploUpdatesTab({
     const res = await gqlAction<UpdatesData, UpdatesData>(UPDATES_QUERY);
     if (!res.ok) {
       setListError(res.error);
-      setReleases([]);
+      setReleases((last) => last ?? []);
       return null;
     }
     setInfo(res.data?.updateInfo ?? null);
@@ -170,11 +171,10 @@ export function DeploUpdatesTab({
 
   // On the stop, the newer release is offered by itself as soon as its conditions hold.
   const waiting = Boolean(info?.stop?.waiting);
-  React.useEffect(() => {
-    if (!active || !waiting || updating) return;
-    const timer = setInterval(() => void load(), WAITING_POLL_MS);
-    return () => clearInterval(timer);
-  }, [active, waiting, updating, load]);
+  usePoll(load, WAITING_POLL_MS, {
+    enabled: active && waiting && !updating,
+    immediate: false,
+  });
 
   const check = React.useCallback(async () => {
     setChecking(true);
