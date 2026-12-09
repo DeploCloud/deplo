@@ -5,7 +5,10 @@ import { gqlSubscribe } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
 import type { AppStatus } from "@/lib/types/app";
 import type { DeploymentStatus } from "@/lib/types/deployment";
-import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
+import {
+  AppRuntimeShare,
+  type AppRuntimeView,
+} from "@/components/apps/use-app-runtime";
 
 export type LiveApp = {
   id: string;
@@ -120,7 +123,11 @@ export function AppLiveStatusProvider({
   }, [initial.slug, router]);
 
   return (
-    <LiveAppContext.Provider value={live}>{children}</LiveAppContext.Provider>
+    <LiveAppContext.Provider value={live}>
+      <AppRuntimeShare appId={live.id} seed={live.runtime?.value}>
+        {children}
+      </AppRuntimeShare>
+    </LiveAppContext.Provider>
   );
 }
 
