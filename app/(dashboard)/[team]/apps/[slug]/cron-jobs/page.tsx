@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
@@ -7,7 +8,10 @@ import { CronJobsList } from "@/components/crons/cron-jobs-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AppCronLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Cron jobs" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("cronJobs") };
+}
 
 export default async function AppCronJobsPage(
   props: PageProps<"/[team]/apps/[slug]/cron-jobs">,
@@ -18,12 +22,13 @@ export default async function AppCronJobsPage(
 
   const canManage = await hasAppCapability(app.id, "manage_crons");
   if (!canManage) {
+    const t = await getTranslations("crons.page");
     return (
       <EmptyState
         graphic={<AppCronLockedArt />}
-        title="You cannot manage cron jobs"
+        title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description={`Ask an admin for the "Manage cron jobs" permission on this app.`}
+        description={t("lockedDescription")}
       />
     );
   }

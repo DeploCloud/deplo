@@ -3,6 +3,7 @@
 import * as React from "react";
 import { servicesOf } from "@/lib/deploy/compose-lint/document";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import {
   Dialog,
@@ -48,6 +49,9 @@ export function AddDomain({
   suggestedDomain,
   autoDnsZones = [],
 }: AddDomainProps) {
+  const t = useTranslations("domains.add");
+  const tc = useTranslations("domains.config.errors");
+  const tCommon = useTranslations("common");
   const canManage = useAppCan("manage_domains");
   const [open, setOpen] = React.useState(false);
   const { create } = usePendingCreate();
@@ -84,14 +88,14 @@ export function AddDomain({
       name.trim(),
     );
     if (!resolved.ok) {
-      toast.error(resolved.error);
+      toast.error(tc(resolved.error));
       return;
     }
     const typed = { name: name.trim(), config, tunnel };
     setOpen(false);
     reset();
     create(
-      { label: typed.name, note: "Adding domain…" },
+      { label: typed.name, note: t("adding") },
       () =>
         gqlAction<{
           addDomain: { id: string; status: string };
@@ -121,36 +125,17 @@ export function AddDomain({
       {
         onSuccess: (data) => {
           const status = data?.addDomain.status;
-          if (typed.tunnel)
-            toast.success(
-              "Domain added - Cloudflare serves it through a tunnel, HTTPS included",
-            );
+          if (typed.tunnel) toast.success(t("addedTunnel"));
           else if (zone)
             toast.success(
-              status === "valid"
-                ? "Domain added - Deplo created its DNS record, routing is live"
-                : "Domain added - Deplo created its DNS record in Cloudflare. It verifies automatically.",
+              status === "valid" ? t("addedAutoDnsLive") : t("addedAutoDns"),
             );
-          else if (resolved.proxied)
-            toast.success(
-              "Domain added - routed through your proxy. Point the proxy at this server.",
-            );
-          else if (status === "valid")
-            toast.success(
-              "Domain added - DNS already points here, routing is live",
-            );
-          else if (status === "cloudflare")
-            toast.success(
-              "Domain added - Cloudflare is proxying it. Make sure its record points at this server.",
-            );
+          else if (resolved.proxied) toast.success(t("addedProxied"));
+          else if (status === "valid") toast.success(t("addedLive"));
+          else if (status === "cloudflare") toast.success(t("addedCloudflare"));
           else if (status === "misconfigured")
-            toast.warning(
-              "Domain added, but its DNS points at another address - see the hint on its row",
-            );
-          else
-            toast.success(
-              "Domain added - point its DNS at the server and it verifies automatically",
-            );
+            toast.warning(t("addedMisconfigured"));
+          else toast.success(t("addedPending"));
         },
         onError: () => {
           setName(typed.name);
@@ -167,7 +152,7 @@ export function AddDomain({
       <CapabilityTip cap="manage_domains">
         <Button size="sm" disabled>
           <Plus className="size-4" />
-          Add domain
+          {t("button")}
         </Button>
       </CapabilityTip>
     );
@@ -178,15 +163,18 @@ export function AddDomain({
       <DialogTrigger asChild>
         <Button size="sm">
           <Plus className="size-4" />
-          Add domain
+          {t("button")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add a domain</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Point a custom domain at <strong>{project.name}</strong>. Deplo
-            checks its DNS as you add it. <DocsLink topic="domains.overview" />
+            {t.rich("description", {
+              name: project.name,
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
+            <DocsLink topic="domains.overview" />
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
@@ -222,10 +210,10 @@ export function AddDomain({
           </AnimatedHeight>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button type="submit" disabled={!name.trim()}>
-              Add domain
+              {t("button")}
             </Button>
           </DialogFooter>
         </form>

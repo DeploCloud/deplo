@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { servicesOf } from "@/lib/deploy/compose-lint/document";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Star,
   Trash2,
@@ -132,6 +133,16 @@ export function DomainRow({
   suggestedDomain?: string;
   stray?: StrayRecord | null;
 }) {
+  const t = useTranslations("domains.row");
+  const tc = useTranslations("domains.config.errors");
+  const tr = useTranslations("domains.routing");
+  const tCommon = useTranslations("common");
+  const b = (c: React.ReactNode) => (
+    <span className="font-medium text-foreground">{c}</span>
+  );
+  const mono = (c: React.ReactNode) => (
+    <span className="font-mono text-foreground">{c}</span>
+  );
   const records = dnsRecordsFor(serverIp, serverIpv6);
   const strayTarget =
     records.find((r) => r.type === stray?.type)?.value ?? null;
@@ -149,7 +160,8 @@ export function DomainRow({
 
   const service = (domain.service ?? "").trim();
   const container = service || `deplo-${domain.appSlug}`;
-  const routingWarning = domainRoutingWarning(domain, isCompose, services);
+  const issue = domainRoutingWarning(domain, isCompose, services);
+  const routingWarning = issue && tr(issue.key, { service: issue.service });
 
   const www = React.useMemo(
     () => deriveWwwRedirect(domain.name, siblings),
@@ -206,7 +218,7 @@ export function DomainRow({
           { id: domain.id },
           () => undefined,
         ),
-      "Set as primary",
+      t("setPrimary"),
     );
   }
 
@@ -225,7 +237,7 @@ export function DomainRow({
   function saveEdit() {
     const trimmedName = name.trim();
     if (trimmedName.length < 3) {
-      toast.error("Enter a valid domain name");
+      toast.error(t("enterValidName"));
       return;
     }
     const resolved = resolveDomainConfig(
@@ -234,7 +246,7 @@ export function DomainRow({
       trimmedName,
     );
     if (!resolved.ok) {
-      toast.error(resolved.error);
+      toast.error(tc(resolved.error));
       return;
     }
     setEditOpen(false);
@@ -267,21 +279,12 @@ export function DomainRow({
       if (res.ok) {
         const status = res.data?.updateDomain.status;
         if (trimmedName === domain.name || status === "valid")
-          toast.success("Domain updated");
-        else if (status === "cloudflare")
-          toast.success(
-            "Domain updated - Cloudflare is proxying it. Make sure its record points at this server.",
-          );
-        else if (resolved.proxied)
-          toast.success("Domain updated - routed through your proxy");
+          toast.success(t("updated"));
+        else if (status === "cloudflare") toast.success(t("updatedCloudflare"));
+        else if (resolved.proxied) toast.success(t("updatedProxied"));
         else if (status === "misconfigured")
-          toast.warning(
-            "Domain updated, but its DNS points at another address - see the hint on its row",
-          );
-        else
-          toast.warning(
-            "Domain updated - point its DNS at the server and it verifies automatically",
-          );
+          toast.warning(t("updatedMisconfigured"));
+        else toast.warning(t("updatedPending"));
       } else {
         setEditOpen(true);
         toast.error(res.error);
@@ -320,21 +323,12 @@ export function DomainRow({
       return;
     }
     const status = res.data?.verifyDomain.status;
-    if (status === "valid") toast.success("Domain verified - routing is live");
-    else if (domain.proxied)
-      toast.success("Routing re-applied - its DNS answers with your proxy");
-    else if (status === "cloudflare")
-      toast.success(
-        "Cloudflare is proxying this domain. Make sure its record points at this server.",
-      );
+    if (status === "valid") toast.success(t("verified"));
+    else if (domain.proxied) toast.success(t("reapplied"));
+    else if (status === "cloudflare") toast.success(t("verifyCloudflare"));
     else if (status === "misconfigured")
-      toast.warning(
-        "This domain\u2019s DNS points at another address - see the hint on its row",
-      );
-    else
-      toast.warning(
-        "No DNS record found yet - it\u2019s re-checked automatically",
-      );
+      toast.warning(t("verifyMisconfigured"));
+    else toast.warning(t("verifyPending"));
     router.refresh();
   }
 
@@ -363,35 +357,28 @@ export function DomainRow({
             <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
               <TriangleAlert className="size-3.5 shrink-0 text-[var(--warning,#d97706)]" />
               {domain.ssl && (
-                <span className="order-last">
-                  It keeps answering meanwhile.
-                </span>
+                <span className="order-last">{t("keepsAnswering")}</span>
               )}
               <DocsLink
                 topic="troubleshooting.dns"
-                label="What to do"
+                label={t("whatToDo")}
                 className="order-last"
               />
               {stray ? (
                 <>
                   <span>
-                    Its{" "}
-                    <span className="font-medium text-foreground">
-                      {stray.type} record
-                    </span>{" "}
-                    points at{" "}
-                    <span className="font-mono text-foreground">
-                      {stray.address}
-                    </span>
-                    , not this server.{" "}
-                    {strayTarget
-                      ? "Point it at"
-                      : "Remove it, or point it at this server."}
+                    {t.rich("stray", {
+                      type: stray.type,
+                      address: stray.address,
+                      b,
+                      mono,
+                    })}{" "}
+                    {strayTarget ? t("strayPointAt") : t("strayRemove")}
                   </span>
                   {strayTarget && (
                     <>
                       <AddressChip value={strayTarget} />
-                      <span>or remove it.</span>
+                      <span>{t("strayOrRemove")}</span>
                     </>
                   )}
                 </>
@@ -399,55 +386,36 @@ export function DomainRow({
                 <>
                   <span>
                     {domain.status === "pending"
-                      ? "This domain doesn’t resolve yet."
-                      : "This domain’s DNS doesn’t point here."}{" "}
-                    Add an{" "}
-                    <span className="font-medium text-foreground">
-                      {records[0].type} record
-                    </span>{" "}
-                    for{" "}
-                    <span className="font-mono text-foreground">
-                      {domain.name}
-                    </span>{" "}
-                    →
+                      ? t("notResolving")
+                      : t("notPointing")}{" "}
+                    {t.rich("addRecord", {
+                      type: records[0].type,
+                      name: domain.name,
+                      b,
+                      mono,
+                    })}
                   </span>
                   <AddressChip value={records[0].value} />
                   {records[1] && (
                     <>
                       <span>
-                        and an{" "}
-                        <span className="font-medium text-foreground">
-                          {records[1].type} record
-                        </span>{" "}
-                        →
+                        {t.rich("andRecord", { type: records[1].type, b })}
                       </span>
                       <AddressChip value={records[1].value} />
                     </>
                   )}
-                  <span>
-                    - the server this app runs on. It’s re-checked
-                    automatically.
-                  </span>
+                  <span>{t("theServer")}</span>
                 </>
               ) : (
                 <span>
                   {domain.status === "pending"
-                    ? "This domain doesn’t resolve yet."
-                    : "This domain’s DNS doesn’t point here."}{" "}
-                  Point its{" "}
-                  <span className="font-medium text-foreground">A record</span>{" "}
-                  (and AAAA for IPv6) at the server this app is deployed on.
-                  It’s re-checked automatically.
+                    ? t("notResolving")
+                    : t("notPointing")}{" "}
+                  {t.rich("pointA", { b })}
                 </span>
               )}
               {domain.status === "misconfigured" && (
-                <span>
-                  Or turn on{" "}
-                  <span className="font-medium text-foreground">
-                    Behind a proxy
-                  </span>{" "}
-                  if a CDN or another proxy answers for it.
-                </span>
+                <span>{t.rich("orBehindProxy", { b })}</span>
               )}
             </div>
           )}
@@ -458,15 +426,15 @@ export function DomainRow({
             <SimpleTooltip content={routingWarning}>
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <TriangleAlert className="size-3.5 shrink-0 text-[var(--warning,#d97706)]" />
-                {service || "Not set"}
+                {service || t("notSet")}
               </span>
             </SimpleTooltip>
           ) : (
             <SimpleTooltip
               content={
                 service
-                  ? `Compose service “${service}” in the stack deplo-${domain.appSlug}`
-                  : "This app runs a single container"
+                  ? t("composeService", { service, slug: domain.appSlug })
+                  : t("singleContainer")
               }
             >
               <span className="font-mono text-xs text-muted-foreground">
@@ -486,11 +454,11 @@ export function DomainRow({
             }
           />
           {domain.status !== "valid" && (
-            <SimpleTooltip content="Check this domain's DNS again">
+            <SimpleTooltip content={t("checkAgain")}>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Verify ${domain.name}`}
+                aria-label={t("verifyAria", { name: domain.name })}
                 onClick={verify}
                 disabled={pending || !canManage}
               >
@@ -508,19 +476,19 @@ export function DomainRow({
           actions={[
             !domain.primary &&
               !domain.redirectTo && {
-                label: "Set as primary",
+                label: t("setPrimary"),
                 icon: Star,
                 disabled: !canSetPrimary,
                 onSelect: setPrimary,
               },
             {
-              label: "Edit",
+              label: t("edit"),
               icon: Pencil,
               disabled: !canManage,
               onSelect: () => openEdit(),
             },
             {
-              label: "Remove",
+              label: t("remove"),
               icon: Trash2,
               destructive: true,
               disabled: !canManage,
@@ -530,11 +498,11 @@ export function DomainRow({
         >
           <div className="flex items-center justify-end gap-1">
             {!domain.primary && !domain.redirectTo && (
-              <SimpleTooltip content="Make this the canonical host">
+              <SimpleTooltip content={t("makeCanonical")}>
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`Set ${domain.name} as primary`}
+                  aria-label={t("setPrimaryAria", { name: domain.name })}
                   onClick={setPrimary}
                   disabled={!canSetPrimary}
                 >
@@ -542,11 +510,11 @@ export function DomainRow({
                 </Button>
               </SimpleTooltip>
             )}
-            <SimpleTooltip content="Remove this domain">
+            <SimpleTooltip content={t("removeTip")}>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove ${domain.name}`}
+                aria-label={t("removeAria", { name: domain.name })}
                 onClick={() => setConfirmOpen(true)}
                 disabled={!canManage}
                 className="text-muted-foreground hover:text-destructive"
@@ -554,11 +522,11 @@ export function DomainRow({
                 <Trash2 className="size-4" />
               </Button>
             </SimpleTooltip>
-            <SimpleTooltip content="Edit this domain">
+            <SimpleTooltip content={t("editTip")}>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Edit ${domain.name}`}
+                aria-label={t("editAria", { name: domain.name })}
                 onClick={() => openEdit()}
                 disabled={!canManage}
               >
@@ -570,15 +538,13 @@ export function DomainRow({
         <ConfirmAction
           open={confirmOpen}
           onOpenChange={setConfirmOpen}
-          title="Remove domain?"
-          description={
-            <>
-              Removing <strong>{domain.name}</strong> stops it routing to this
-              app. You can add it back at any time.
-            </>
-          }
-          confirmLabel="Remove domain"
-          successMessage="Domain removed"
+          title={t("removeTitle")}
+          description={t.rich("removeDescription", {
+            name: domain.name,
+            strong: (c) => <strong>{c}</strong>,
+          })}
+          confirmLabel={t("removeConfirm")}
+          successMessage={t("removed")}
           optimistic
           onConfirm={async () => {
             hide();
@@ -594,12 +560,12 @@ export function DomainRow({
         <Dialog open={editOpen} onOpenChange={setEditOpen}>
           <DialogContent className="text-left">
             <DialogHeader>
-              <DialogTitle>Edit domain</DialogTitle>
+              <DialogTitle>{t("editTitle")}</DialogTitle>
               <DialogDescription>
-                Routing for{" "}
-                <span className="font-medium">{domain.serviceName}</span>.
-                Changes apply instantly when the app is running, otherwise on
-                the next deploy.
+                {t.rich("editDescription", {
+                  name: domain.serviceName,
+                  b: (c) => <span className="font-medium">{c}</span>,
+                })}
               </DialogDescription>
             </DialogHeader>
             <form className="grid gap-4" onSubmit={onSubmitEdit}>
@@ -639,7 +605,7 @@ export function DomainRow({
                   onClick={() => setEditOpen(false)}
                   disabled={pending}
                 >
-                  Cancel
+                  {tCommon("cancel")}
                 </Button>
                 <Button type="submit" disabled={pending || !name.trim()}>
                   <span className="grid place-items-center">
@@ -649,7 +615,7 @@ export function DomainRow({
                         pending && "invisible",
                       )}
                     >
-                      Save changes
+                      {t("saveChanges")}
                     </span>
                     {pending && (
                       <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
@@ -665,14 +631,15 @@ export function DomainRow({
   );
 }
 
-const NO_OP_ACTIONS = [
-  { label: "Edit", icon: Pencil, disabled: true },
-  { label: "Remove", icon: Trash2, destructive: true, disabled: true },
-];
-
 // A primary domain's row while the tab loads, shaped like the common case: a port, a provider
 // chip and a status still being checked.
 export function DomainRowSkeleton() {
+  const t = useTranslations("domains.row");
+  const tb = useTranslations("domains.badges");
+  const noOpActions = [
+    { label: t("edit"), icon: Pencil, disabled: true },
+    { label: t("remove"), icon: Trash2, destructive: true, disabled: true },
+  ];
   return (
     <TableRow className={ROW}>
       <TableCell className="max-md:basis-full">
@@ -684,7 +651,7 @@ export function DomainRowSkeleton() {
           <Bone box>
             <Badge variant="secondary" className="gap-1">
               <Star className="size-3" />
-              Primary
+              {tb("primary")}
             </Badge>
           </Bone>
           <Bone box>
@@ -714,7 +681,7 @@ export function DomainRowSkeleton() {
         </span>
       </TableCell>
       <TableCell className="text-right max-md:ml-auto">
-        <RowActions title="Domain" actions={NO_OP_ACTIONS}>
+        <RowActions title={t("skeletonTitle")} actions={noOpActions}>
           <div className="flex items-center justify-end gap-1">
             {[Trash2, Pencil].map((Icon, i) => (
               <Bone box key={i}>

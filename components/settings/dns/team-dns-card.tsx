@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +23,7 @@ export function TeamDnsCard({
   activeTeamId: string;
   loading?: boolean;
 }) {
+  const t = useTranslations("domains.dns");
   const [connecting, setConnecting] = React.useState(false);
 
   return (
@@ -32,11 +34,8 @@ export function TeamDnsCard({
     >
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Automatic DNS
-          <InfoTip
-            content="Deplo creates the DNS record when you add a domain under one of these to an app."
-            docs="domains.automaticDns"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="domains.automaticDns" />
         </CardTitle>
         <Button
           variant="outline"
@@ -45,15 +44,15 @@ export function TeamDnsCard({
           onClick={() => setConnecting(true)}
         >
           <Plus className="size-4" />
-          <span className="sm:hidden">Connect</span>
-          <span className="max-sm:hidden">Connect a domain</span>
+          <span className="sm:hidden">{t("connect")}</span>
+          <span className="max-sm:hidden">{t("connectDomain")}</span>
         </Button>
       </CardHeader>
       <CardContent>
         {providers.length === 0 ? (
           <Bone box loading={loading} className="w-full rounded-xl">
             <p className="w-full rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-              No domains connected yet.
+              {t("empty")}
             </p>
           </Bone>
         ) : (

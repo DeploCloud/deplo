@@ -1,26 +1,28 @@
+import { useTranslations } from "next-intl";
 import { CloudflareIcon } from "@/components/shared/brand-icons";
 import { CopyButton } from "@/components/shared/copy-button";
 
 export function CloudflareNote({ serverIp }: { serverIp?: string | null }) {
+  const t = useTranslations("domains.cloudflareNote");
   return (
     <div className="flex items-start gap-3 rounded-xl border border-[#f38020]/30 bg-[#f38020]/10 px-3 py-2.5">
       <CloudflareIcon className="mt-0.5 size-5 shrink-0 text-[#f38020]" />
       <div className="min-w-0">
-        <p className="text-sm font-medium">Cloudflare detected</p>
+        <p className="text-sm font-medium">{t("title")}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Cloudflare serves its HTTPS, so there is nothing else to set up. Deplo
-          cannot tell from DNS whether its records still reach{" "}
-          {serverIp ? (
-            <span className="inline-flex items-baseline gap-1">
-              <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">
-                {serverIp}
-              </code>
-              <CopyButton value={serverIp} className="size-5" />
-            </span>
-          ) : (
-            "this server"
-          )}
-          . Keep its records pointed there with the proxy on.
+          {t.rich("body", {
+            ip: () =>
+              serverIp ? (
+                <span className="inline-flex items-baseline gap-1">
+                  <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">
+                    {serverIp}
+                  </code>
+                  <CopyButton value={serverIp} className="size-5" />
+                </span>
+              ) : (
+                t("thisServer")
+              ),
+          })}
         </p>
       </div>
     </div>

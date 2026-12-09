@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   Table,
   TableBody,
@@ -49,6 +50,7 @@ export function DomainTableFrame({
   onSort?: (column: DomainColumn) => void;
   children: ReactNode;
 }) {
+  const t = useTranslations("domains.table");
   const head = (column: DomainColumn, label: string, className?: string) =>
     onSort ? (
       <SortableHead
@@ -67,10 +69,10 @@ export function DomainTableFrame({
       <Table className="max-md:block max-md:[&_td]:whitespace-normal">
         <TableHeader className="max-md:hidden">
           <TableRow>
-            {head("domain", "Domain")}
-            {showContainer && head("container", "Container", "w-56")}
-            {head("status", "Status")}
-            <TableHead className="text-right">Actions</TableHead>
+            {head("domain", t("domain"))}
+            {showContainer && head("container", t("container"), "w-56")}
+            {head("status", t("status"))}
+            <TableHead className="text-right">{t("actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className="max-md:block">{children}</TableBody>
@@ -87,13 +89,12 @@ export function DomainsIntro({
   note?: ReactNode;
   action: ReactNode;
 }) {
+  const t = useTranslations("domains.table");
   return (
     <div className="flex items-center justify-between">
       <div>
-        <h3 className="text-sm font-medium">Domains</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Custom domains routed to this app with automatic TLS.
-        </p>
+        <h3 className="text-sm font-medium">{t("title")}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
         {note}
       </div>
       {action}

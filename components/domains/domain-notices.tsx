@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { isRoutableDomain } from "@/lib/deploy/cloudflare";
 import type { Domain } from "@/lib/types/domain";
 import Link from "@/components/ui/link";
@@ -19,6 +20,7 @@ export function DomainNotices({
   serverIpv6?: string | null;
   domainsHref?: string;
 }) {
+  const t = useTranslations("domains.notices");
   const unsettled = domains.filter((domain) => !isRoutableDomain(domain));
   const imported = domains
     .filter((domain) => domain.importedFrom?.trim())
@@ -29,7 +31,7 @@ export function DomainNotices({
     }));
   const action = domainsHref ? (
     <Button asChild size="sm" variant="default">
-      <Link href={domainsHref}>View domains</Link>
+      <Link href={domainsHref}>{t("viewDomains")}</Link>
     </Button>
   ) : undefined;
   return (

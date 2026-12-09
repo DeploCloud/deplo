@@ -144,6 +144,7 @@
     "customSchedule": "Agendamento personalizado",
     "nextRun": "· próxima execução <at>{when}</at> no seu horário",
     "invalid": "Expressão cron inválida. Use 5 campos - minuto hora dia mês dia-da-semana.",
+    "dstSkip": "{zone} pula de {from} para {to} ({day}), então nada roda nesse horário nesse dia.",
     "groups": {
       "minutes": "Minutos",
       "hours": "Horas",

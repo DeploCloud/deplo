@@ -144,6 +144,7 @@
     "customSchedule": "Eigener Zeitplan",
     "nextRun": "· nächster Lauf <at>{when}</at> in deiner Zeitzone",
     "invalid": "Kein gültiger Cron-Ausdruck. Nutze 5 Felder - Minute Stunde Tag Monat Wochentag.",
+    "dstSkip": "{zone} überspringt {from} bis {to} ({day}), daher läuft an diesem Tag zu dieser Uhrzeit nichts.",
     "groups": {
       "minutes": "Minuten",
       "hours": "Stunden",

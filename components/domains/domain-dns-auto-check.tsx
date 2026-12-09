@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import { gqlAction } from "@/lib/graphql-client";
 import { dnsRecordsFor } from "@/lib/host-address";
@@ -38,6 +39,7 @@ export function DomainDnsAutoCheck({
   serverIpv6?: string | null;
   action?: React.ReactNode;
 }) {
+  const t = useTranslations("domains.dnsCheck");
   const records = dnsRecordsFor(serverIp, serverIpv6);
   const now = useNow(domains.some((d) => d.recordSwitchedAt));
   const switched = domains.filter(
@@ -90,11 +92,9 @@ export function DomainDnsAutoCheck({
         if (status && status !== d.status) {
           changed = true;
           if (status === "valid")
-            toast.success(`${d.name} verified - routing is live`);
+            toast.success(t("verified", { name: d.name }));
           else if (status === "cloudflare")
-            toast.warning(
-              `${d.name} is proxied through Cloudflare - routed, but Deplo can’t confirm it reaches this app`,
-            );
+            toast.warning(t("proxied", { name: d.name }));
         }
       }
       running = false;
@@ -117,7 +117,7 @@ export function DomainDnsAutoCheck({
       cancelled = true;
       clearInterval(timer);
     };
-  }, [router, canVerify]);
+  }, [router, canVerify, t]);
 
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm">
@@ -130,40 +130,36 @@ export function DomainDnsAutoCheck({
       />
       <DomainNoticeContent action={action}>
         <p className="font-medium">
-          {disabled
-            ? "Waiting for DNS"
-            : "Waiting for DNS - checked automatically"}
+          {disabled ? t("waiting") : t("waitingAuto")}
         </p>
         <p className="text-muted-foreground">
-          Point it at this server
-          {records.length > 0 ? (
-            <>
-              {": "}
-              {records.map((r, i) => (
-                <React.Fragment key={r.type}>
-                  {i > 0 ? ", " : null}
-                  {r.type} → <Code>{r.value}</Code>
-                </React.Fragment>
-              ))}
-            </>
-          ) : null}
-          .
+          {records.length > 0
+            ? t.rich("pointHereRecords", {
+                records: () =>
+                  records.map((r, i) => (
+                    <React.Fragment key={r.type}>
+                      {i > 0 ? ", " : null}
+                      {r.type} → <Code>{r.value}</Code>
+                    </React.Fragment>
+                  )),
+              })
+            : t("pointHere")}
         </p>
         {switched.map((d) => (
           <div key={d.id} className="mt-2">
             <Countdown
               until={Date.parse(d.recordSwitchedAt!) + CACHES_FORGET_MS}
               total={CACHES_FORGET_MS}
-              label={`Caches forget ${d.name}'s old record`}
+              label={t("cachesForget", { name: d.name })}
             />
           </div>
         ))}
         <p className="text-xs text-muted-foreground">
           {disabled
             ? canVerify
-              ? "Hit Verify once the record is in place."
-              : "It starts routing on its own once the record is in place."
-            : "Checked every 30 seconds, at the domain's own name servers."}
+              ? t("hitVerify")
+              : t("onItsOwn")
+            : t("everyThirty")}
         </p>
       </DomainNoticeContent>
     </div>

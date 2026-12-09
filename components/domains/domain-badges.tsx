@@ -9,6 +9,7 @@ import {
   Signpost,
   Star,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { CloudflareIcon } from "@/components/shared/brand-icons";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,8 @@ export function DomainBadges({
   effectiveProvider: CertProvider;
   cloudflare: boolean;
 }) {
+  const t = useTranslations("domains.badges");
+  const tDomains = useTranslations("domains");
   const middlewares = domain.middlewares ?? [];
   const oneCloudflareChip = cloudflare && effectiveProvider === "cloudflare";
   return (
@@ -33,12 +36,12 @@ export function DomainBadges({
       {domain.primary && (
         <Badge variant="secondary" className="gap-1">
           <Star className="size-3" />
-          Primary
+          {t("primary")}
         </Badge>
       )}
       {domain.redirectTo && (
         <SimpleTooltip
-          content={`Answers a permanent redirect (301) to ${domain.redirectTo}. Edit ${domain.redirectTo} to change or remove the pair.`}
+          content={t("redirectTip", { target: domain.redirectTo })}
         >
           <Badge variant="outline" className="gap-1 font-mono">
             <Signpost className="size-3" />→ {domain.redirectTo}
@@ -54,9 +57,7 @@ export function DomainBadges({
         <SimpleTooltip
           content={
             <>
-              Cloudflare serves it, HTTPS included. To turn the tunnel off,
-              remove the domain and add it again.{" "}
-              <DocsLink topic="domains.automaticDnsTunnel" />
+              {t("tunnelTip")} <DocsLink topic="domains.automaticDnsTunnel" />
             </>
           }
         >
@@ -87,7 +88,7 @@ export function DomainBadges({
           {effectiveProvider === "cloudflare"
             ? "Cloudflare"
             : effectiveProvider === "custom"
-              ? "Server certificate"
+              ? t("serverCertificate")
               : "Let's Encrypt"}
         </Badge>
       )}
@@ -97,7 +98,7 @@ export function DomainBadges({
             <Layers className="size-3" />
             {middlewares.length === 1
               ? middlewares[0]
-              : `${middlewares.length} middlewares`}
+              : tDomains("middlewareCount", { count: middlewares.length })}
           </Badge>
         </SimpleTooltip>
       )}
@@ -105,8 +106,8 @@ export function DomainBadges({
         <SimpleTooltip
           content={
             domain.stripPrefix
-              ? `path ${domain.pathPrefix} (stripped)`
-              : `path ${domain.pathPrefix}`
+              ? t("pathStripped", { path: domain.pathPrefix })
+              : t("path", { path: domain.pathPrefix })
           }
         >
           <Badge variant="outline" className="gap-1 font-mono">

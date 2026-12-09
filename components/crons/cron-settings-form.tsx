@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Timer } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { Switch } from "@/components/ui/switch";
@@ -29,6 +30,7 @@ export function CronSettingsForm({
   enabled: boolean;
   jobCount: number;
 }) {
+  const t = useTranslations("crons");
   const draft = useSavedDraft(initial, {
     anchor: "cron-jobs",
     save: (value) =>
@@ -36,33 +38,24 @@ export function CronSettingsForm({
   });
   const enabled = draft.value;
 
-  const noun = targetKind === "app" ? "this app" : "this database";
-
   return (
     <FeatureRow
       id="cron-jobs"
       changed={draft.dirty}
       icon={Timer}
-      title="Cron jobs"
-      description={
-        <>
-          Run a command inside {noun}&apos;s container on a schedule, as the
-          container&apos;s own user and with no sandbox.
-        </>
-      }
+      title={t("title")}
+      description={t("settings.description", { kind: targetKind })}
       control={
         <Switch
           checked={enabled}
           onCheckedChange={draft.set}
-          aria-label="Cron jobs"
+          aria-label={t("title")}
         />
       }
     >
       {!enabled && jobCount > 0 && (
         <p className="mt-2 text-xs text-muted-foreground">
-          {jobCount === 1
-            ? "1 job is kept and will not run until this is back on."
-            : `${jobCount} jobs are kept and will not run until this is back on.`}
+          {t("settings.kept", { count: jobCount })}
         </p>
       )}
     </FeatureRow>

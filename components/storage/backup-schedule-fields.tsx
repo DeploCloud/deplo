@@ -55,8 +55,9 @@ export function BackupScheduleFields({
   onRetentionChange: (count: number) => void;
 }) {
   const t = useTranslations("backups.fields");
+  const tSchedule = useTranslations("shared.schedule");
   const [pickerNow] = React.useState(() => Date.now());
-  const dstWarning = dstSkipWarning(schedule, timezone);
+  const dstGap = dstSkipWarning(schedule, timezone);
 
   return (
     <div className="space-y-4">
@@ -87,7 +88,9 @@ export function BackupScheduleFields({
           </div>
         }
       />
-      {dstWarning && <p className="text-xs text-warning">{dstWarning}</p>}
+      {dstGap && (
+        <p className="text-xs text-warning">{tSchedule("dstSkip", dstGap)}</p>
+      )}
       <div className="space-y-2">
         <FieldLabel
           htmlFor={`${idPrefix}-retention`}

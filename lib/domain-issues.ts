@@ -1,18 +1,22 @@
 import { isReservedSharedName } from "./deploy/compose-lint/networks";
 import type { Domain } from "./types/domain";
 
+// Why a compose domain reaches nothing; its words live in domains.routing.
+export type DomainRoutingIssue = {
+  key: "noContainer" | "reserved" | "missing";
+  service: string;
+};
+
 export function domainRoutingWarning(
   domain: Pick<Domain, "service">,
   isCompose: boolean,
   services: string[],
-): string | null {
+): DomainRoutingIssue | null {
   if (!isCompose) return null;
   const service = (domain.service ?? "").trim();
-  if (!service)
-    return "This domain doesn't name a container, so nothing serves it. Edit the domain to pick one.";
-  if (isReservedSharedName(service))
-    return `“${service}” is a name Deplo's own network uses, so nothing serves this domain. Rename the container in the compose file, or point this domain at another one.`;
+  if (!service) return { key: "noContainer", service };
+  if (isReservedSharedName(service)) return { key: "reserved", service };
   if (services.length > 0 && !services.includes(service))
-    return `This app's compose file has no container “${service}” any more, so nothing serves this domain. Edit the domain to pick one.`;
+    return { key: "missing", service };
   return null;
 }

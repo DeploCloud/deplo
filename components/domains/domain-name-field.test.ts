@@ -27,14 +27,19 @@ test("Generate is available while editing and never submits the form", () => {
 
 test("Generate replaces only the draft name with an address for the same server", () => {
   let name = "existing.example.com";
-  const field = DomainNameField({
-    id: "edit-domain",
-    value: name,
-    suggestedDomain,
-    onChange: (value) => {
-      name = value;
-    },
-  });
+  let field: ReactNode;
+  function Capture() {
+    field = DomainNameField({
+      id: "edit-domain",
+      value: name,
+      suggestedDomain,
+      onChange: (value) => {
+        name = value;
+      },
+    });
+    return null;
+  }
+  renderToStaticMarkup(createElement(Capture));
   let click: (() => void) | undefined;
   function visit(node: ReactNode) {
     Children.forEach(node, (child) => {

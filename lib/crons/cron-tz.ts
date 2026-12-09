@@ -191,17 +191,23 @@ const wallDay = new Intl.DateTimeFormat("en-US", {
 const wallTime = (at: Date) =>
   `${pad(at.getUTCHours())}:${pad(at.getUTCMinutes())}`;
 
+// The hour a zone skips that this schedule falls in; shared.schedule.dstSkip says it.
 export function dstSkipWarning(
   expr: string,
   tz: string,
   from: Date = new Date(),
-): string | null {
+): { zone: string; from: string; to: string; day: string } | null {
   if (!pinsHour(expr)) return null;
   const gap = springForwardGap(tz, from);
   if (!gap) return null;
   for (let t = gap.start.getTime(); t < gap.end.getTime(); t += MINUTE_MS) {
     if (!cronMatches(expr, new Date(t))) continue;
-    return `${tz} skips ${wallTime(gap.start)} to ${wallTime(gap.end)} on ${wallDay.format(gap.start)}, so nothing runs at this time that day.`;
+    return {
+      zone: tz,
+      from: wallTime(gap.start),
+      to: wallTime(gap.end),
+      day: wallDay.format(gap.start),
+    };
   }
   return null;
 }

@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
+
+import { messagesFor } from "../i18n/catalog";
 
 import {
   canonicalTimeZone,
@@ -212,8 +215,13 @@ test("timezones are validated, not trusted", () => {
 
 test("the DST warning fires only on the hour that really disappears", () => {
   const before = new Date("2026-01-10T00:00:00Z");
+  const t = createTranslator({
+    locale: "en",
+    messages: messagesFor("en"),
+    namespace: "shared.schedule",
+  });
   assert.equal(
-    dstSkipWarning("30 2 * * *", "Europe/Rome", before),
+    t("dstSkip", dstSkipWarning("30 2 * * *", "Europe/Rome", before)!),
     "Europe/Rome skips 02:00 to 03:00 on March 29, 2026, so nothing runs at this time that day.",
   );
   for (const h of [0, 1, 3, 4]) {

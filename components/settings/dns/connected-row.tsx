@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2, Pencil, Unplug } from "lucide-react";
 
 import { useRouter } from "@/lib/nav";
@@ -39,13 +40,14 @@ export function ConnectedRow({
   provider: ConnectedDns;
   teams: DnsTeam[];
 }) {
+  const t = useTranslations("domains.dns");
   const router = useRouter();
   const [editing, setEditing] = React.useState(false);
   const [removing, setRemoving] = React.useState(false);
   // A team you no longer manage domains in still shows, so it can be taken off.
   const choices = [
     ...teams,
-    ...provider.teams.filter((t) => !teams.some((c) => c.id === t.id)),
+    ...provider.teams.filter((team) => !teams.some((c) => c.id === team.id)),
   ];
 
   return (
@@ -55,18 +57,18 @@ export function ConnectedRow({
         <p className="truncate font-mono text-sm">{provider.zoneName}</p>
         <p className="mt-1 truncate text-xs text-muted-foreground">
           {DNS_PROVIDER_META[provider.provider].label} ·{" "}
-          {provider.teams.map((t) => t.name).join(", ") || "No team"}
+          {provider.teams.map((team) => team.name).join(", ") || t("noTeam")}
         </p>
       </div>
       <Badge variant="muted">
-        {provider.shared ? "Anyone in these teams" : "Only you"}
+        {provider.shared ? t("anyone") : t("onlyYou")}
       </Badge>
       <RowActions
         title={provider.zoneName}
         actions={[
-          { label: "Edit", icon: Pencil, onSelect: () => setEditing(true) },
+          { label: t("edit"), icon: Pencil, onSelect: () => setEditing(true) },
           {
-            label: "Disconnect",
+            label: t("disconnect"),
             icon: Unplug,
             destructive: true,
             onSelect: () => setRemoving(true),
@@ -75,10 +77,10 @@ export function ConnectedRow({
       >
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            Edit
+            {t("edit")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setRemoving(true)}>
-            Disconnect
+            {t("disconnect")}
           </Button>
         </div>
       </RowActions>
@@ -93,17 +95,16 @@ export function ConnectedRow({
       <ConfirmAction
         open={removing}
         onOpenChange={setRemoving}
-        title={`Disconnect ${provider.zoneName}?`}
+        title={t("disconnectTitle", { zone: provider.zoneName })}
         description={
           <>
-            New domains under it no longer get their DNS created. Connect it
-            again and its domains work again right away.{" "}
+            {t("disconnectDescription")}{" "}
             <DocsLink topic="domains.automaticDnsDeletes" />
           </>
         }
-        consequence="Domains served through its Cloudflare Tunnels stop answering until you connect it again. Their DNS records and tunnels stay in Cloudflare."
-        confirmLabel="Disconnect"
-        successMessage={`${provider.zoneName} disconnected`}
+        consequence={t("disconnectConsequence")}
+        confirmLabel={t("disconnect")}
+        successMessage={t("disconnected", { zone: provider.zoneName })}
         onConfirm={async () => {
           const res = await gqlAction<
             { removeDnsProvider: string | null },
@@ -139,8 +140,10 @@ function EditAccessDialog({
   teams: DnsTeam[];
   onSaved: () => void;
 }) {
+  const t = useTranslations("domains.dns");
+  const tCommon = useTranslations("common");
   const [selected, setSelected] = React.useState(() =>
-    provider.teams.map((t) => t.id),
+    provider.teams.map((team) => team.id),
   );
   const [shared, setShared] = React.useState(provider.shared);
   const [token, setToken] = React.useState("");
@@ -149,7 +152,7 @@ function EditAccessDialog({
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setSelected(provider.teams.map((t) => t.id));
+      setSelected(provider.teams.map((team) => team.id));
       setShared(provider.shared);
       setToken("");
     }
@@ -182,7 +185,7 @@ function EditAccessDialog({
       toast.error(res.error);
       return;
     }
-    toast.success("Saved");
+    toast.success(t("saved"));
     onOpenChange(false);
     onSaved();
   }
@@ -191,31 +194,33 @@ function EditAccessDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit {provider.zoneName}</DialogTitle>
+          <DialogTitle>
+            {t("editTitle", { zone: provider.zoneName })}
+          </DialogTitle>
           <DialogDescription>
-            Domains added in these teams get their DNS created for them.{" "}
+            {t("editDescription")}{" "}
             <DocsLink topic="domains.automaticDnsAccess" />
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           <FieldLabel
             htmlFor={`dns-edit-token-${provider.id}`}
-            info="A new token replaces the saved one. Leave it empty to keep the one Deplo has."
+            info={t("editTokenInfo")}
             docs="domains.automaticDnsConnect"
           >
-            API token
+            {t("token")}
           </FieldLabel>
           <Input
             id={`dns-edit-token-${provider.id}`}
             type="password"
             value={token}
             onChange={(e) => setToken(e.target.value)}
-            placeholder="Keep the current token"
+            placeholder={t("keepToken")}
             autoComplete="off"
           />
         </div>
         <div className="space-y-3">
-          <p className="text-sm font-medium">Who can use it</p>
+          <p className="text-sm font-medium">{t("whoCanUse")}</p>
           <TeamAccess
             idPrefix={`dns-edit-${provider.id}`}
             teams={teams}
@@ -227,11 +232,11 @@ function EditAccessDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {tCommon("cancel")}
           </Button>
           <Button onClick={save} disabled={pending || selected.length === 0}>
             {pending && <Loader2 className="size-4 animate-spin" />}
-            Save
+            {tCommon("save")}
           </Button>
         </DialogFooter>
       </DialogContent>

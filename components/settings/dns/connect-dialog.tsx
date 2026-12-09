@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 
 import { useRouter } from "@/lib/nav";
@@ -47,9 +48,11 @@ export function ConnectDnsDialog({
   teams: DnsTeam[];
   activeTeamId: string;
 }) {
+  const t = useTranslations("domains.dns");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const initialTeams = () =>
-    teams.some((t) => t.id === activeTeamId) ? [activeTeamId] : [];
+    teams.some((team) => team.id === activeTeamId) ? [activeTeamId] : [];
   const [provider, setProvider] = React.useState<DnsProviderId>(PROVIDERS[0]);
   const [zone, setZone] = React.useState("");
   const [token, setToken] = React.useState("");
@@ -132,10 +135,8 @@ export function ConnectDnsDialog({
       return;
     }
     if (checked.data?.tunnels === false)
-      toast.warning(
-        `${zoneName} is connected, without Cloudflare Tunnels: the token lacks Cloudflare Tunnel: Edit`,
-      );
-    else toast.success(`${zoneName} is connected`);
+      toast.warning(t("connectedNoTunnels", { zone: zoneName }));
+    else toast.success(t("connected", { zone: zoneName }));
     onOpenChange(false);
     router.refresh();
   }
@@ -144,10 +145,9 @@ export function ConnectDnsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Connect a domain</DialogTitle>
+          <DialogTitle>{t("connectDomain")}</DialogTitle>
           <DialogDescription>
-            Deplo creates the DNS record when you add a domain under it to an
-            app. <DocsLink topic="domains.automaticDns" />
+            {t("connectDescription")} <DocsLink topic="domains.automaticDns" />
           </DialogDescription>
         </DialogHeader>
         <form
@@ -158,11 +158,8 @@ export function ConnectDnsDialog({
           }}
         >
           <div className="space-y-2">
-            <FieldLabel
-              htmlFor="dns-provider"
-              info="Where your domain's DNS records live."
-            >
-              DNS provider
+            <FieldLabel htmlFor="dns-provider" info={t("providerInfo")}>
+              {t("provider")}
             </FieldLabel>
             <Select
               value={provider}
@@ -186,10 +183,10 @@ export function ConnectDnsDialog({
           <div className="space-y-2">
             <FieldLabel
               htmlFor="dns-zone"
-              info={`The domain as it is listed in your ${meta.label} account. Every name under it gets automatic DNS.`}
+              info={t("domainInfo", { provider: meta.label })}
               docs="domains.automaticDnsConnect"
             >
-              Domain
+              {t("domain")}
             </FieldLabel>
             <Input
               id="dns-zone"
@@ -204,10 +201,10 @@ export function ConnectDnsDialog({
           <div className="space-y-2">
             <FieldLabel
               htmlFor="dns-token"
-              info="Deplo keeps it encrypted, and uses it only to create and delete this domain's records and tunnels."
+              info={t("tokenInfo")}
               docs="domains.automaticDnsConnect"
             >
-              API token
+              {t("token")}
             </FieldLabel>
             <Input
               id="dns-token"
@@ -217,19 +214,19 @@ export function ConnectDnsDialog({
               autoComplete="off"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              {meta.tokenHint}{" "}
+              {t(`providers.${provider}.tokenHint`)}{" "}
               <a
                 href={meta.tokenUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-2 hover:text-foreground"
               >
-                Create one
+                {t("createOne")}
               </a>
             </p>
           </div>
           <div className="space-y-3">
-            <p className="text-sm font-medium">Who can use it</p>
+            <p className="text-sm font-medium">{t("whoCanUse")}</p>
             <TeamAccess
               idPrefix="dns-connect"
               teams={teams}
@@ -245,11 +242,11 @@ export function ConnectDnsDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !ready}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Connect
+              {t("connect")}
             </Button>
           </DialogFooter>
         </form>

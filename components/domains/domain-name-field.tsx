@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -19,19 +20,16 @@ export function DomainNameField({
   suggestedDomain?: string;
   disabled?: boolean;
 }) {
+  const t = useTranslations("domains.nameField");
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <FieldLabel
           htmlFor={id}
-          info={
-            suggestedDomain
-              ? "Generate a free .deplo.site address without changing the other settings. Save to apply it."
-              : "The hostname to route to this app, e.g. app.example.com. Point its DNS at the server to verify."
-          }
+          info={suggestedDomain ? t("generateInfo") : t("info")}
           docs="domains.noDomainYet"
         >
-          Domain
+          {t("label")}
         </FieldLabel>
         {suggestedDomain && (
           <Button
@@ -45,7 +43,7 @@ export function DomainNameField({
             }
           >
             <Sparkles className="size-3.5" />
-            Generate
+            {t("generate")}
           </Button>
         )}
       </div>

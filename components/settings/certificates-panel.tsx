@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   ChevronDown,
   FileUp,
@@ -66,6 +67,7 @@ export function CertificatesPanel({
   teams: TeamOption[];
   loading?: boolean;
 }) {
+  const t = useTranslations("domains.certificates");
   const [certificates, setCertificates] = React.useState(initial);
   const [adding, setAdding] = React.useState(false);
   const [addKey, setAddKey] = React.useState(0);
@@ -76,12 +78,12 @@ export function CertificatesPanel({
     <div className="space-y-6" aria-busy={loading || undefined}>
       <PageHeader
         docs="certificates.custom"
-        title="Certificates"
-        description="Your own certificates. Deplo installs each one on the servers whose domains it covers."
+        title={t("title")}
+        description={t("description")}
         actions={
           <Button size="sm" onClick={() => setAdding(true)} disabled={loading}>
             <Plus className="size-4" />
-            Add certificate
+            {t("add")}
           </Button>
         }
       />
@@ -91,9 +93,9 @@ export function CertificatesPanel({
           <EmptyState
             className={loading ? "w-full" : undefined}
             graphic={<NoCertificatesArt />}
-            title="No certificates of your own"
+            title={t("emptyTitle")}
             docs="certificates.custom"
-            description="Domains get a free certificate automatically. Add one only for a wildcard or a certificate you already have."
+            description={t("emptyDescription")}
           />
         </Bone>
       ) : (
@@ -133,20 +135,18 @@ export function CertificatesPanel({
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(v) => !v && setDeleting(null)}
-        title="Delete certificate?"
-        description={
-          <>
-            Deplo takes the certificate for <strong>{deleting?.subject}</strong>{" "}
-            off every server.
-          </>
-        }
+        title={t("deleteTitle")}
+        description={t.rich("deleteDescription", {
+          subject: deleting?.subject ?? "",
+          strong: (c) => <strong>{c}</strong>,
+        })}
         consequence={
           deleting?.keptOn.length
-            ? `It comes off ${deleting.keptOn.join(", ")} too, where it was found: whatever it served there loses it.`
-            : "Its private key is gone for good: to use it again, upload it again."
+            ? t("deleteKeptOn", { servers: deleting.keptOn.join(", ") })
+            : t("deleteGone")
         }
-        confirmLabel="Delete"
-        successMessage="Certificate deleted"
+        confirmLabel={t("delete")}
+        successMessage={t("deleted")}
         onConfirm={async () => {
           const res = await gqlAction<{ removeCertificate: CertificateRow[] }>(
             `mutation RemoveCertificate($id: ID!) { removeCertificate(id: $id) { ${FIELDS} } }`,
@@ -161,26 +161,27 @@ export function CertificatesPanel({
 }
 
 function ExpiryBadge({ certificate }: { certificate: CertificateRow }) {
+  const t = useTranslations("domains.certificates");
   const days = certificate.expiresInDays;
   if (certificate.expired)
     return (
       <Badge variant="destructive" className="gap-1">
         <TriangleAlert className="size-3" />
-        Expired
+        {t("expired")}
       </Badge>
     );
   if (days <= 21)
     return (
       <Badge variant="destructive" className="gap-1">
         <TriangleAlert className="size-3" />
-        {days <= 0
-          ? "Expires today"
-          : `${days} day${days === 1 ? "" : "s"} left`}
+        {days <= 0 ? t("expiresToday") : t("daysLeft", { count: days })}
       </Badge>
     );
   return (
     <Badge variant="muted">
-      Expires {new Date(certificate.notAfter).toLocaleDateString()}
+      {t("expires", {
+        date: new Date(certificate.notAfter).toLocaleDateString(),
+      })}
     </Badge>
   );
 }
@@ -196,13 +197,15 @@ function CertificateCard({
   onShare: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("domains.certificates");
   const [open, setOpen] = React.useState(false);
   const used = certificate.usedBy.length;
   const shared = certificate.allTeams
-    ? "All teams"
+    ? t("allTeams")
     : certificate.teamIds.length === 1
-      ? (teams.find((t) => t.id === certificate.teamIds[0])?.name ?? "1 team")
-      : `${certificate.teamIds.length} teams`;
+      ? (teams.find((team) => team.id === certificate.teamIds[0])?.name ??
+        t("teamCount", { count: 1 }))
+      : t("teamCount", { count: certificate.teamIds.length });
 
   return (
     <Card className="p-4">
@@ -215,10 +218,10 @@ function CertificateCard({
             <ExpiryBadge certificate={certificate} />
           </div>
           <p className="truncate font-mono text-xs text-muted-foreground">
-            {certificate.domains.join(", ") || "No domains"}
+            {certificate.domains.join(", ") || t("noDomains")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Issued by {certificate.issuer}
+            {t("issuedBy", { issuer: certificate.issuer })}
           </p>
           <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
             <span>{shared}</span>
@@ -230,7 +233,7 @@ function CertificateCard({
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
               >
-                Used by {used} domain{used === 1 ? "" : "s"}
+                {t("usedBy", { count: used })}
                 <ChevronDown
                   className={cn(
                     "size-3 transition-transform",
@@ -239,12 +242,14 @@ function CertificateCard({
                 />
               </button>
             ) : certificate.keptOn.length > 0 ? null : (
-              <span>Not used yet</span>
+              <span>{t("notUsed")}</span>
             )}
             {certificate.keptOn.length > 0 && (
               <>
                 {used > 0 && <span aria-hidden>·</span>}
-                <span>Found on {certificate.keptOn.join(", ")}</span>
+                <span>
+                  {t("foundOn", { servers: certificate.keptOn.join(", ") })}
+                </span>
               </>
             )}
           </p>
@@ -252,9 +257,9 @@ function CertificateCard({
         <RowActions
           title={certificate.subject}
           actions={[
-            { label: "Teams", icon: Users, onSelect: onShare },
+            { label: t("teams"), icon: Users, onSelect: onShare },
             {
-              label: "Delete",
+              label: t("delete"),
               icon: Trash2,
               onSelect: onDelete,
               destructive: true,
@@ -264,11 +269,11 @@ function CertificateCard({
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" onClick={onShare}>
               <Users className="size-4" />
-              Teams
+              {t("teams")}
             </Button>
             <Button variant="ghost" size="sm" onClick={onDelete}>
               <Trash2 className="size-4" />
-              Delete
+              {t("delete")}
             </Button>
           </div>
         </RowActions>
@@ -311,6 +316,7 @@ function PemField({
   onChange: (v: string) => void;
   disabled: boolean;
 }) {
+  const t = useTranslations("domains.certificates");
   const file = React.useRef<HTMLInputElement>(null);
   return (
     <div className="space-y-2">
@@ -326,7 +332,7 @@ function PemField({
           onClick={() => file.current?.click()}
         >
           <FileUp className="size-4" />
-          Choose file
+          {t("chooseFile")}
         </Button>
         <input
           ref={file}
@@ -366,6 +372,8 @@ function AddCertificateDialog({
   onOpenChange: (open: boolean) => void;
   onAdded: (next: CertificateRow[]) => void;
 }) {
+  const t = useTranslations("domains.certificates");
+  const tCommon = useTranslations("common");
   const [pending, startTransition] = React.useTransition();
   const [certificate, setCertificate] = React.useState("");
   const [privateKey, setPrivateKey] = React.useState("");
@@ -391,7 +399,7 @@ function AddCertificateDialog({
       }
       onAdded(res.data?.addCertificate ?? []);
       onOpenChange(false);
-      toast.success("Certificate added - Deplo installs it where it is needed");
+      toast.success(t("added"));
     });
   }
 
@@ -399,18 +407,19 @@ function AddCertificateDialog({
     <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add certificate</DialogTitle>
+          <DialogTitle>{t("add")}</DialogTitle>
           <DialogDescription>
-            Deplo installs it on the servers that need it.{" "}
-            <strong>Their proxy restarts</strong> for a moment.{" "}
+            {t.rich("addDescription", {
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="certificates.customInstall" />
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={submit}>
           <PemField
             id="certificate-pem"
-            label="Certificate"
-            info="The full chain: your certificate first, then any intermediates. Usually the file named fullchain.pem."
+            label={t("certificate")}
+            info={t("certificateInfo")}
             placeholder="-----BEGIN CERTIFICATE-----"
             rows={7}
             value={certificate}
@@ -419,8 +428,8 @@ function AddCertificateDialog({
           />
           <PemField
             id="certificate-key"
-            label="Private key"
-            info="The key this certificate was issued for, without a passphrase. It is stored encrypted and never shown again."
+            label={t("privateKey")}
+            info={t("privateKeyInfo")}
             placeholder="-----BEGIN PRIVATE KEY-----"
             rows={5}
             value={privateKey}
@@ -428,10 +437,10 @@ function AddCertificateDialog({
             disabled={pending}
           />
           <ServerTeamAccess
-            label="Teams"
-            info="Which teams may use it. One that replaces a certificate keeps that one's teams unless you pick here."
+            label={t("teams")}
+            info={t("teamsInfo")}
             docs="certificates.teams"
-            allDescription="Every team can use it"
+            allDescription={t("everyTeam")}
             value={access}
             teams={teams}
             disabled={pending}
@@ -447,7 +456,7 @@ function AddCertificateDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button
               type="submit"
@@ -458,7 +467,7 @@ function AddCertificateDialog({
                 !accessIsComplete(access)
               }
             >
-              {pending ? "Adding" : "Add certificate"}
+              {pending ? t("adding") : t("add")}
             </Button>
           </DialogFooter>
         </form>
@@ -478,6 +487,8 @@ function TeamsDialog({
   onOpenChange: (open: boolean) => void;
   onSaved: (next: CertificateRow[]) => void;
 }) {
+  const t = useTranslations("domains.certificates");
+  const tCommon = useTranslations("common");
   const [pending, startTransition] = React.useTransition();
   const [access, setAccess] = React.useState<ServerAccess>({
     allTeams: certificate?.allTeams ?? true,
@@ -499,7 +510,7 @@ function TeamsDialog({
         return;
       }
       onSaved(res.data?.setCertificateTeams ?? []);
-      toast.success("Teams saved");
+      toast.success(t("teamsSaved"));
     });
   }
 
@@ -510,16 +521,17 @@ function TeamsDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Teams for {certificate?.subject}</DialogTitle>
+          <DialogTitle>
+            {t("teamsTitle", { subject: certificate?.subject ?? "" })}
+          </DialogTitle>
           <DialogDescription>
-            Only these teams can serve their domains with it.{" "}
-            <DocsLink topic="certificates.teams" />
+            {t("teamsDescription")} <DocsLink topic="certificates.teams" />
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={submit}>
           <ServerTeamAccess
             label={null}
-            allDescription="Every team can use it"
+            allDescription={t("everyTeam")}
             value={access}
             teams={teams}
             disabled={pending}
@@ -532,13 +544,13 @@ function TeamsDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button
               type="submit"
               disabled={pending || !accessIsComplete(access)}
             >
-              {pending ? "Saving" : "Save"}
+              {pending ? t("saving") : tCommon("save")}
             </Button>
           </DialogFooter>
         </form>

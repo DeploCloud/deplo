@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import {
@@ -86,6 +87,9 @@ export function CronJobDialog({
   primaryService?: string | null;
   job?: CronJobDTO;
 }) {
+  const t = useTranslations("crons.dialog");
+  const tCommon = useTranslations("common");
+  const tSchedule = useTranslations("shared.schedule");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [pickerNow] = React.useState(() => Date.now());
@@ -120,7 +124,7 @@ export function CronJobDialog({
   const attempts = Number(maxAttempts) || 1;
   const worstCaseHours = (timeout * attempts) / 60;
   const overBudget = worstCaseHours > 24;
-  const dstWarning = dstSkipWarning(schedule, timezone);
+  const dstGap = dstSkipWarning(schedule, timezone);
   const canSave = name.trim() !== "" && command.trim() !== "" && !overBudget;
 
   function submit(e: React.FormEvent) {
@@ -160,7 +164,7 @@ export function CronJobDialog({
         ? await gqlAction(UPDATE, { id: job.id, input })
         : await gqlAction(CREATE, { targetKind, targetId, input });
       if (res.ok) {
-        toast.success(job ? "Cron job saved" : "Cron job created");
+        toast.success(job ? t("saved") : t("created"));
         onOpenChange(false);
         router.refresh();
       } else {
@@ -173,9 +177,9 @@ export function CronJobDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{job ? "Edit cron job" : "New cron job"}</DialogTitle>
+          <DialogTitle>{job ? t("editTitle") : t("newTitle")}</DialogTitle>
           <DialogDescription className="mt-1">
-            Runs inside the container, as the container&apos;s own user.
+            {t("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -185,16 +189,16 @@ export function CronJobDialog({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor="cron-name"
-                  info="What this job is for, in a few words."
+                  info={t("nameInfo")}
                   docs="cron.create"
                 >
-                  Name
+                  {t("name")}
                 </FieldLabel>
                 <Input
                   id="cron-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Nightly invoices"
+                  placeholder={t("namePlaceholder")}
                   autoFocus
                 />
               </div>
@@ -202,10 +206,10 @@ export function CronJobDialog({
                 <div className="space-y-2">
                   <FieldLabel
                     htmlFor="cron-service"
-                    info="Which container of the stack the command runs in. The service, not the container name - a redeploy renames those."
+                    info={t("containerInfo")}
                     docs="cron.create"
                   >
-                    Container
+                    {t("container")}
                   </FieldLabel>
                   <Select value={service} onValueChange={setService}>
                     <SelectTrigger id="cron-service">
@@ -213,8 +217,9 @@ export function CronJobDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value={SERVICE_INHERIT}>
-                        The app&apos;s own
-                        {primaryService ? ` (${primaryService})` : ""}
+                        {primaryService
+                          ? t("appsOwnNamed", { service: primaryService })
+                          : t("appsOwn")}
                       </SelectItem>
                       {services.map((s) => (
                         <SelectItem key={s} value={s}>
@@ -237,10 +242,10 @@ export function CronJobDialog({
                 <div className="space-y-2">
                   <FieldLabel
                     htmlFor="cron-timezone"
-                    info="The clock this schedule is read on. Defaults to yours, so 03:00 means 03:00 where you are."
+                    info={t("timezoneInfo")}
                     docs="cron.create"
                   >
-                    Timezone
+                    {t("timezone")}
                   </FieldLabel>
                   <TimezonePicker
                     id="cron-timezone"
@@ -251,15 +256,19 @@ export function CronJobDialog({
                 </div>
               }
             />
-            {dstWarning && <p className="text-xs text-warning">{dstWarning}</p>}
+            {dstGap && (
+              <p className="text-xs text-warning">
+                {tSchedule("dstSkip", dstGap)}
+              </p>
+            )}
 
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="cron-command"
-                info="Run exactly as typed by the chosen shell, so pipes and && work. It cannot see your terminal - anything interactive will hang until the timeout."
+                info={t("commandInfo")}
                 docs="cron.create"
               >
-                Command
+                {t("command")}
               </FieldLabel>
               <Textarea
                 id="cron-command"
@@ -274,10 +283,10 @@ export function CronJobDialog({
             <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-3">
               <FieldLabel
                 htmlFor="cron-enabled"
-                info="A disabled job keeps its settings and its history, and simply does not fire."
+                info={t("enabledInfo")}
                 docs="cron.create"
               >
-                Enabled
+                {t("enabled")}
               </FieldLabel>
               <Switch
                 id="cron-enabled"
@@ -289,22 +298,22 @@ export function CronJobDialog({
             <Accordion type="single" collapsible>
               <AccordionItem value="advanced" className="border-none">
                 <AccordionTrigger className="py-2 text-sm">
-                  Advanced
+                  {tCommon("advanced")}
                 </AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-2">
                   <div className="space-y-2">
                     <FieldLabel
                       htmlFor="cron-description"
-                      info="A note for whoever reads this list next."
+                      info={t("descriptionInfo")}
                       docs="cron.create"
                     >
-                      Description
+                      {t("descriptionLabel")}
                     </FieldLabel>
                     <Input
                       id="cron-description"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Sends yesterday's invoices"
+                      placeholder={t("descriptionPlaceholder")}
                     />
                   </div>
 
@@ -312,10 +321,10 @@ export function CronJobDialog({
                     <div className="space-y-2">
                       <FieldLabel
                         htmlFor="cron-shell"
-                        info="A container without the shell you pick fails the run rather than quietly using the other one - they disagree about pipefail and [[."
+                        info={t("shellInfo")}
                         docs="cron.create"
                       >
-                        Shell
+                        {t("shell")}
                       </FieldLabel>
                       <Select value={shell} onValueChange={setShell}>
                         <SelectTrigger id="cron-shell">
@@ -330,28 +339,28 @@ export function CronJobDialog({
                     <div className="space-y-2">
                       <FieldLabel
                         htmlFor="cron-overlap"
-                        info="What happens when the previous run has not finished yet."
+                        info={t("overlapInfo")}
                         docs="cron.create"
                       >
-                        If it is still running
+                        {t("overlap")}
                       </FieldLabel>
                       <Select value={overlap} onValueChange={setOverlap}>
                         <SelectTrigger id="cron-overlap">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="skip">Skip this run</SelectItem>
-                          <SelectItem value="allow">Run it anyway</SelectItem>
+                          <SelectItem value="skip">{t("skip")}</SelectItem>
+                          <SelectItem value="allow">{t("allow")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
                       <FieldLabel
                         htmlFor="cron-timeout"
-                        info="How long ONE attempt may take before it is stopped. Per attempt, not per run."
+                        info={t("timeoutInfo")}
                         docs="cron.create"
                       >
-                        Timeout (minutes)
+                        {t("timeout")}
                       </FieldLabel>
                       <Input
                         id="cron-timeout"
@@ -365,10 +374,10 @@ export function CronJobDialog({
                     <div className="space-y-2">
                       <FieldLabel
                         htmlFor="cron-attempts"
-                        info="Total launches per scheduled fire, a minute apart. 1 means no retry. Only the last attempt's output is kept."
+                        info={t("attemptsInfo")}
                         docs="cron.history"
                       >
-                        Attempts
+                        {t("attempts")}
                       </FieldLabel>
                       <Input
                         id="cron-attempts"
@@ -382,10 +391,10 @@ export function CronJobDialog({
                     <div className="space-y-2">
                       <FieldLabel
                         htmlFor="cron-keep"
-                        info="How many past runs to keep in the history."
+                        info={t("keepRunsInfo")}
                         docs="cron.history"
                       >
-                        Runs kept
+                        {t("keepRuns")}
                       </FieldLabel>
                       <Input
                         id="cron-keep"
@@ -399,10 +408,10 @@ export function CronJobDialog({
                     <div className="space-y-2">
                       <FieldLabel
                         htmlFor="cron-workdir"
-                        info="Where the command starts. Empty ⇒ the image's own."
+                        info={t("workdirInfo")}
                         docs="cron.create"
                       >
-                        Working directory
+                        {t("workdir")}
                       </FieldLabel>
                       <Input
                         id="cron-workdir"
@@ -415,10 +424,10 @@ export function CronJobDialog({
                     <div className="space-y-2">
                       <FieldLabel
                         htmlFor="cron-user"
-                        info="Who the command runs as. Empty ⇒ the image's own user."
+                        info={t("userInfo")}
                         docs="cron.create"
                       >
-                        User
+                        {t("user")}
                       </FieldLabel>
                       <Input
                         id="cron-user"
@@ -438,23 +447,18 @@ export function CronJobDialog({
                           : "text-xs text-muted-foreground"
                       }
                     >
-                      {attempts} attempts of {timeout} minutes could take up to{" "}
-                      {worstCaseHours % 1 === 0
-                        ? worstCaseHours
-                        : worstCaseHours.toFixed(1)}{" "}
-                      hours.
-                      {overBudget
-                        ? " Lower the timeout or the attempts to fit in 24."
-                        : ""}
+                      {t("budget", {
+                        attempts,
+                        timeout,
+                        hours: Number(worstCaseHours.toFixed(1)),
+                      })}
+                      {overBudget ? ` ${t("overBudget")}` : ""}
                     </p>
                   )}
 
                   <div className="space-y-2">
-                    <FieldLabel
-                      info="Set only for this job, on top of the container's own. Values are write-only - they can be replaced, never read back."
-                      docs="env.overview"
-                    >
-                      Variables
+                    <FieldLabel info={t("variablesInfo")} docs="env.overview">
+                      {t("variables")}
                     </FieldLabel>
                     {env.map((row, i) => (
                       <div key={i} className="flex items-center gap-2">
@@ -482,7 +486,9 @@ export function CronJobDialog({
                             );
                           }}
                           placeholder={
-                            storedKeys.has(row.key) ? "Unchanged" : "value"
+                            storedKeys.has(row.key)
+                              ? t("unchanged")
+                              : t("value")
                           }
                           type="password"
                           className="font-mono text-sm"
@@ -491,7 +497,11 @@ export function CronJobDialog({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          aria-label={`Remove ${row.key || "variable"}`}
+                          aria-label={
+                            row.key
+                              ? t("removeNamed", { name: row.key })
+                              : t("removeVariable")
+                          }
                           onClick={() => {
                             setEnvTouched(true);
                             setEnv((rows) => rows.filter((_, j) => j !== i));
@@ -511,12 +521,11 @@ export function CronJobDialog({
                       }}
                     >
                       <Plus className="size-4" />
-                      Add variable
+                      {t("addVariable")}
                     </Button>
                     {job && envTouched && (
                       <p className="mt-1 text-xs text-muted-foreground">
-                        A stored variable left blank keeps its value. Remove a
-                        row to drop it.
+                        {t("blankKeeps")}
                       </p>
                     )}
                   </div>
@@ -530,11 +539,11 @@ export function CronJobDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !canSave}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              {job ? "Save" : "Create"}
+              {job ? tCommon("save") : t("create")}
             </Button>
           </DialogFooter>
         </form>

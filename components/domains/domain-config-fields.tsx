@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Lock,
   Route,
@@ -47,12 +48,22 @@ export const ENTRYPOINTS: { value: DomainEntrypoint; label: string }[] = [
 
 const ENTRYPOINT_AUTO = "auto";
 
-export const CERT_PROVIDERS: { value: CertProvider; label: string }[] = [
-  { value: "none", label: "None (no certificate)" },
-  { value: "letsencrypt", label: "Let's Encrypt" },
-  { value: "cloudflare", label: "Cloudflare" },
-  { value: "custom", label: "Your own certificate" },
+// Labels live in domains.config.certProviders.
+export const CERT_PROVIDERS: CertProvider[] = [
+  "none",
+  "letsencrypt",
+  "cloudflare",
+  "custom",
 ];
+
+type ConfigError =
+  | "selectContainer"
+  | "portRequired"
+  | "portRange"
+  | "pathSlash"
+  | "pathBacktick";
+
+type DomainWords = ReturnType<typeof useTranslations<"domains">>;
 
 export interface DomainConfigState {
   port: string;
@@ -135,25 +146,25 @@ export function resolveDomainConfig(
       proxied: boolean;
       www: WwwRedirect;
     }
-  | { ok: false; error: string } {
+  | { ok: false; error: ConfigError } {
   const service = state.service.trim();
   if (isCompose && !service) {
-    return { ok: false, error: "Select the container this domain routes to" };
+    return { ok: false, error: "selectContainer" };
   }
   const rawPort = state.port.trim();
   if (isCompose && !rawPort) {
-    return { ok: false, error: "Application port is required" };
+    return { ok: false, error: "portRequired" };
   }
   const port = rawPort ? Number(rawPort) : null;
   if (rawPort && (!Number.isInteger(port) || port! < 1 || port! > 65535)) {
-    return { ok: false, error: "Port must be between 1 and 65535" };
+    return { ok: false, error: "portRange" };
   }
   const path = state.path.trim();
   if (path && !path.startsWith("/")) {
-    return { ok: false, error: "Internal path must start with /" };
+    return { ok: false, error: "pathSlash" };
   }
   if (path.includes("`")) {
-    return { ok: false, error: "Internal path can't contain a backtick" };
+    return { ok: false, error: "pathBacktick" };
   }
   const manual = state.manualEntrypoint && state.certProvider !== "none";
   return {
@@ -177,34 +188,38 @@ export function resolveDomainConfig(
 
 export function advancedSummary(
   state: DomainConfigState,
+  t: DomainWords,
   hostname?: string,
 ): string {
   const parts: string[] = [];
   if (state.www !== "none") {
-    const counterpart = wwwCounterpart(hostname ?? "");
+    const host = wwwCounterpart(hostname ?? "");
     parts.push(
       state.www === "toThis"
-        ? counterpart
-          ? `${counterpart} redirects here`
-          : "www redirects here"
-        : counterpart
-          ? `redirects to ${counterpart}`
-          : "redirects to www",
+        ? host
+          ? t("config.summary.wwwHere", { host })
+          : t("config.summary.wwwHereBare")
+        : host
+          ? t("config.summary.wwwThere", { host })
+          : t("config.summary.wwwThereBare"),
     );
   }
-  if (state.proxied) parts.push("behind a proxy");
+  if (state.proxied) parts.push(t("config.summary.proxied"));
   if (state.manualEntrypoint && state.certProvider !== "none")
-    parts.push(`${state.entrypoint} entrypoint`);
-  if (!state.securityHeaders) parts.push("security headers off");
-  const origins = parseMiddlewares(state.corsOrigins).length;
-  if (origins)
     parts.push(
-      origins === 1 ? "1 allowed origin" : `${origins} allowed origins`,
+      t("config.summary.entrypoint", { entrypoint: state.entrypoint }),
     );
+  if (!state.securityHeaders)
+    parts.push(t("config.summary.securityHeadersOff"));
+  const origins = parseMiddlewares(state.corsOrigins).length;
+  if (origins) parts.push(t("config.summary.origins", { count: origins }));
   const path = state.path.trim();
-  if (path) parts.push(state.stripPath ? `${path} (stripped)` : path);
+  if (path)
+    parts.push(
+      state.stripPath ? t("config.summary.pathStripped", { path }) : path,
+    );
   const count = parseMiddlewares(state.middlewares).length;
-  if (count) parts.push(count === 1 ? "1 middleware" : `${count} middlewares`);
+  if (count) parts.push(t("middlewareCount", { count }));
   return parts.join(" · ");
 }
 
@@ -213,23 +228,27 @@ function OwnCertificateNote({
 }: {
   certificate: HostnameCertificate | null;
 }) {
+  const t = useTranslations("domains.config.ownCertificate");
   if (!certificate)
     return (
       <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
         <TriangleAlert className="mt-0.5 size-3 shrink-0 text-warning" />
         <span>
-          No certificate covers this domain yet. An instance admin can add one.{" "}
-          <DocsLink topic="certificates.custom" />
+          {t("none")} <DocsLink topic="certificates.custom" />
         </span>
       </p>
     );
+  const values = {
+    subject: certificate.subject,
+    date: new Date(certificate.notAfter).toLocaleDateString(),
+    count: Math.max(certificate.expiresInDays, 0),
+    mono: (c: React.ReactNode) => <span className="font-mono">{c}</span>,
+  };
   return (
     <p className="text-xs text-muted-foreground">
-      Covered by <span className="font-mono">{certificate.subject}</span>,
-      expires {new Date(certificate.notAfter).toLocaleDateString()}
       {certificate.expiresInDays <= 21
-        ? ` (${Math.max(certificate.expiresInDays, 0)} days left)`
-        : ""}
+        ? t.rich("coveredDaysLeft", values)
+        : t.rich("covered", values)}
     </p>
   );
 }
@@ -280,6 +299,10 @@ export function DomainConfigFields({
   // A new domain: an uploaded certificate that covers the name is chosen until the user picks.
   pickCertificate?: boolean;
 }) {
+  const t = useTranslations("domains.config");
+  const tDomains = useTranslations("domains");
+  const tShared = useTranslations("shared");
+  const code = (c: React.ReactNode) => <code className="font-mono">{c}</code>;
   const set = <K extends keyof DomainConfigState>(
     key: K,
     value: DomainConfigState[K],
@@ -314,9 +337,9 @@ export function DomainConfigFields({
   const pathError = !hasPath
     ? null
     : !rawPath.startsWith("/")
-      ? "Internal path must start with /"
+      ? t("errors.pathSlash")
       : rawPath.includes("`")
-        ? "Internal path can't contain a backtick"
+        ? t("errors.pathBacktick")
         : null;
   const sampleIn = `${rawPath.replace(/\/+$/, "")}/users`;
   const sampleOut = state.stripPath ? "/users" : sampleIn;
@@ -329,6 +352,7 @@ export function DomainConfigFields({
       proxied: autoDns ? false : state.proxied,
       manualEntrypoint: tunnel ? false : state.manualEntrypoint,
     },
+    tDomains,
     hostname,
   );
 
@@ -347,17 +371,17 @@ export function DomainConfigFields({
         <div className="space-y-2">
           <FieldLabel
             htmlFor={`${idPrefix}-service`}
-            info="Which container of this app's compose stack serves this domain."
+            info={t("containerInfo")}
             docs="compose.differences"
           >
-            Container
+            {t("container")}
           </FieldLabel>
           <Select
             value={state.service}
             onValueChange={(v) => set("service", v)}
           >
             <SelectTrigger id={`${idPrefix}-service`}>
-              <SelectValue placeholder="Select a container" />
+              <SelectValue placeholder={t("selectContainer")} />
             </SelectTrigger>
             <SelectContent>
               {services.map((s) => (
@@ -373,14 +397,10 @@ export function DomainConfigFields({
       <div className="space-y-2">
         <FieldLabel
           htmlFor={`${idPrefix}-port`}
-          info={
-            isCompose
-              ? "The port the selected container listens on."
-              : "The port your app listens on inside its container. Defaults to the app's port."
-          }
+          info={isCompose ? t("portInfoCompose") : t("portInfo")}
           docs="build.port"
         >
-          Application port
+          {t("port")}
         </FieldLabel>
         <Input
           id={`${idPrefix}-port`}
@@ -390,16 +410,14 @@ export function DomainConfigFields({
           max={65535}
           value={state.port}
           onChange={(e) => set("port", e.target.value)}
-          placeholder="e.g. 8080"
+          placeholder={t("portPlaceholder")}
           className="[appearance:textfield] font-mono text-sm [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
       </div>
 
       {tunnel && (
         <p className="text-xs text-muted-foreground">
-          Cloudflare serves this domain through a tunnel, HTTPS included: it
-          needs no certificate of its own.{" "}
-          <DocsLink topic="domains.automaticDnsTunnel" />
+          {t("tunnelNote")} <DocsLink topic="domains.automaticDnsTunnel" />
         </p>
       )}
 
@@ -409,13 +427,11 @@ export function DomainConfigFields({
             <FieldLabel
               htmlFor={`${idPrefix}-cert`}
               info={
-                proxied
-                  ? "Deplo matches it to Cloudflare's SSL mode and switches it when the mode changes. Let's Encrypt works with Full and Full (strict)."
-                  : "Where this domain's HTTPS certificate comes from. A Cloudflare-proxied domain is set automatically; None serves plain HTTP."
+                proxied ? t("certificateInfoProxied") : t("certificateInfo")
               }
               docs="domains.certificates"
             >
-              Certificate
+              {t("certificate")}
             </FieldLabel>
             <Select
               value={state.certProvider}
@@ -434,8 +450,8 @@ export function DomainConfigFields({
               </SelectTrigger>
               <SelectContent>
                 {CERT_PROVIDERS.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>
-                    {c.label}
+                  <SelectItem key={c} value={c}>
+                    {t(`certProviders.${c}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -452,7 +468,7 @@ export function DomainConfigFields({
           <AccordionTrigger className="group gap-3 rounded-xl py-3 hover:no-underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <span className="flex min-w-0 flex-1 items-center gap-3">
               <span className="shrink-0 group-hover:underline">
-                Advanced settings
+                {tShared("advancedSettings")}
               </span>
               {summary ? (
                 <span className="ml-auto truncate text-xs font-normal text-muted-foreground group-data-[state=open]:hidden">
@@ -464,16 +480,16 @@ export function DomainConfigFields({
 
           <AccordionContent className="space-y-6 pt-2 text-foreground">
             {!managed && (
-              <FieldGroup icon={Waypoints} title="Proxy">
+              <FieldGroup icon={Waypoints} title={t("groups.proxy")}>
                 {!autoDns && (
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
                     <FieldLabel
                       htmlFor={`${idPrefix}-proxied`}
                       className="cursor-pointer font-normal"
-                      info="Turn this on when a CDN or another proxy answers for this domain. Deplo then routes it without waiting for a DNS check."
+                      info={t("behindProxyInfo")}
                       docs="domains.dnsStates"
                     >
-                      Behind a proxy
+                      {t("behindProxy")}
                     </FieldLabel>
                     <Switch
                       id={`${idPrefix}-proxied`}
@@ -486,21 +502,10 @@ export function DomainConfigFields({
                 <div className="space-y-2">
                   <FieldLabel
                     htmlFor={`${idPrefix}-entrypoint`}
-                    info={
-                      <>
-                        The proxy entrypoint this domain binds to:{" "}
-                        <code className="font-mono">websecure</code> (:443)
-                        serves HTTPS, <code className="font-mono">web</code>{" "}
-                        (:80) serves plain HTTP. Leave it Automatic and Deplo
-                        follows the certificate. Pick{" "}
-                        <code className="font-mono">web</code> only when
-                        something in front already terminates TLS, e.g.
-                        Cloudflare in Flexible mode.
-                      </>
-                    }
+                    info={t.rich("entrypointInfo", { code })}
                     docs="domains.certificates"
                   >
-                    Entrypoint
+                    {t("entrypoint")}
                   </FieldLabel>
                   <Select
                     value={entrypointValue}
@@ -521,8 +526,8 @@ export function DomainConfigFields({
                     <SelectContent>
                       <SelectItem value={ENTRYPOINT_AUTO}>
                         {noCert
-                          ? "Automatic - HTTP on web (:80)"
-                          : "Automatic - HTTPS on websecure (:443)"}
+                          ? t("entrypointAutoHttp")
+                          : t("entrypointAutoHttps")}
                       </SelectItem>
                       {ENTRYPOINTS.map((e) => (
                         <SelectItem key={e.value} value={e.value}>
@@ -535,15 +540,15 @@ export function DomainConfigFields({
               </FieldGroup>
             )}
 
-            <FieldGroup icon={ShieldCheck} title="Security">
+            <FieldGroup icon={ShieldCheck} title={t("groups.security")}>
               <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2">
                 <FieldLabel
                   htmlFor={`${idPrefix}-security-headers`}
                   className="cursor-pointer font-normal"
-                  info="Stops browsers guessing file types, framing this site elsewhere and leaking full URLs. Turn off if another site embeds it."
+                  info={t("securityHeadersInfo")}
                   docs="domains.security"
                 >
-                  Security headers
+                  {t("securityHeaders")}
                 </FieldLabel>
                 <Switch
                   id={`${idPrefix}-security-headers`}
@@ -554,18 +559,12 @@ export function DomainConfigFields({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor={`${idPrefix}-cors`}
-                  info={
-                    <>
-                      Sites whose pages may call this domain from the browser
-                      (CORS). Comma-separated;{" "}
-                      <code className="font-mono">*</code> allows any.
-                    </>
-                  }
+                  info={t.rich("allowedOriginsInfo", { code })}
                   docs="domains.security"
                 >
-                  Allowed origins{" "}
+                  {t("allowedOrigins")}{" "}
                   <span className="text-xs font-normal text-muted-foreground">
-                    (optional)
+                    {tDomains("optional")}
                   </span>
                 </FieldLabel>
                 <Input
@@ -581,23 +580,14 @@ export function DomainConfigFields({
             </FieldGroup>
 
             {showWww && (
-              <FieldGroup icon={Signpost} title="Redirect">
+              <FieldGroup icon={Signpost} title={t("groups.redirect")}>
                 <div className="space-y-2">
                   <FieldLabel
                     htmlFor={`${idPrefix}-www`}
-                    info={
-                      <>
-                        Sends one of the two spellings of this site to the other
-                        with a permanent redirect (301), so visitors and search
-                        engines settle on a single address. Deplo adds the other
-                        hostname as a domain of this app - with its own DNS
-                        check and its own certificate, so it shows up in the
-                        list and can be removed there.
-                      </>
-                    }
+                    info={t("wwwInfo")}
                     docs="domains.redirects"
                   >
-                    www redirect
+                    {t("www")}
                   </FieldLabel>
                   <Select
                     value={state.www}
@@ -607,7 +597,7 @@ export function DomainConfigFields({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">No redirect</SelectItem>
+                      <SelectItem value="none">{t("noRedirect")}</SelectItem>
                       <SelectItem value="toThis">
                         {counterpart} → {host}
                       </SelectItem>
@@ -618,26 +608,26 @@ export function DomainConfigFields({
                   </Select>
                   {state.www !== "none" && (
                     <p className="text-xs text-muted-foreground">
-                      <span className="font-mono">{redirectingHost}</span> is
-                      added as a domain of this app. Point its DNS at this
-                      server too - it is checked automatically and appears in
-                      the list with its own status.
+                      {t.rich("wwwAdded", {
+                        host: redirectingHost,
+                        mono: (c) => <span className="font-mono">{c}</span>,
+                      })}
                     </p>
                   )}
                 </div>
               </FieldGroup>
             )}
 
-            <FieldGroup icon={Route} title="Request routing">
+            <FieldGroup icon={Route} title={t("groups.routing")}>
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor={`${idPrefix}-path`}
-                  info="Only requests under this path are routed to this target. Leave blank to route the whole host."
+                  info={t("pathInfo")}
                   docs="domains.pathRouting"
                 >
-                  Internal path{" "}
+                  {t("path")}{" "}
                   <span className="text-xs font-normal text-muted-foreground">
-                    (optional)
+                    {tDomains("optional")}
                   </span>
                 </FieldLabel>
                 <Input
@@ -665,17 +655,10 @@ export function DomainConfigFields({
                     <FieldLabel
                       htmlFor={`${idPrefix}-strip`}
                       className="cursor-pointer font-normal"
-                      info={
-                        <>
-                          Removes the internal path prefix from the request
-                          before forwarding, so the app receives the path
-                          without it (Traefik{" "}
-                          <code className="font-mono">stripprefix</code>).
-                        </>
-                      }
+                      info={t.rich("stripInfo", { code })}
                       docs="domains.pathRouting"
                     >
-                      Strip path before forwarding
+                      {t("strip")}
                     </FieldLabel>
                     <Switch
                       id={`${idPrefix}-strip`}
@@ -698,21 +681,12 @@ export function DomainConfigFields({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor={`${idPrefix}-middlewares`}
-                  info={
-                    <>
-                      Comma-separated Traefik middlewares applied in order, e.g.{" "}
-                      <code className="font-mono">
-                        redirect-https, secure-headers@file, rate-limit,
-                        auth@file, compress
-                      </code>
-                      . Each must already be defined on the proxy.
-                    </>
-                  }
+                  info={t.rich("middlewaresInfo", { code })}
                   docs="domains.overview"
                 >
-                  Middlewares{" "}
+                  {t("middlewares")}{" "}
                   <span className="text-xs font-normal text-muted-foreground">
-                    (optional)
+                    {tDomains("optional")}
                   </span>
                 </FieldLabel>
                 <Input

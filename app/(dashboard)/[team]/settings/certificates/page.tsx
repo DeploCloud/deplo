@@ -1,11 +1,19 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { CertificatesPanel } from "@/components/settings/certificates-panel";
 import { listCertificates } from "@/lib/data/certificates/store";
 import { listAllTeamsForAdmin } from "@/lib/data/teams";
 import { isInstanceAdmin } from "@/lib/membership";
 
-export const metadata = { title: "Settings · Certificates" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", {
+      section: t("label.certificates"),
+    }),
+  };
+}
 
 export default async function SettingsCertificatesPage() {
   if (!(await isInstanceAdmin())) notFound();

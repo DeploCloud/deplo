@@ -144,6 +144,7 @@
     "customSchedule": "Custom schedule",
     "nextRun": "· next run <at>{when}</at> your time",
     "invalid": "Not a valid cron expression. Use 5 fields - minute hour day month weekday.",
+    "dstSkip": "{zone} skips {from} to {to} on {day}, so nothing runs at this time that day.",
     "groups": {
       "minutes": "Minutes",
       "hours": "Hours",

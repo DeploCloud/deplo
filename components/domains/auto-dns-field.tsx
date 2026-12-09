@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CloudflareIcon } from "@/components/shared/brand-icons";
 import { DocsLink } from "@/components/ui/docs-link";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -21,13 +22,16 @@ export function AutoDnsField({
   proxied: boolean;
   onProxied: (on: boolean) => void;
 }) {
+  const t = useTranslations("domains.autoDns");
   return (
     <div className="space-y-2 rounded-xl border border-[#f38020]/40 bg-[#f38020]/5 px-3 py-2">
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <CloudflareIcon className="size-3.5 shrink-0 text-[#f38020]" />
         <span>
-          Deplo manages the DNS record in{" "}
-          <span className="font-mono text-foreground">{zone}</span>.{" "}
+          {t.rich("manages", {
+            zone,
+            mono: (c) => <span className="font-mono text-foreground">{c}</span>,
+          })}{" "}
           <DocsLink topic="domains.automaticDnsAdd" />
         </span>
       </p>
@@ -35,10 +39,10 @@ export function AutoDnsField({
         <FieldLabel
           htmlFor={`${id}-tunnel`}
           className="cursor-pointer font-normal"
-          info="Cloudflare reaches this server over a connection it opens: no port to open, HTTPS included. The first one restarts the server's proxy briefly."
+          info={t("tunnelInfo")}
           docs="domains.automaticDnsTunnel"
         >
-          Use Cloudflare Tunnel
+          {t("tunnel")}
         </FieldLabel>
         <Switch
           id={`${id}-tunnel`}
@@ -50,10 +54,10 @@ export function AutoDnsField({
         <FieldLabel
           htmlFor={`${id}-proxied`}
           className="cursor-pointer font-normal"
-          info="Visitors reach Cloudflare first, which hides this server's address. Off, the record points straight at the server."
+          info={t("proxyInfo")}
           docs="domains.automaticDnsProxy"
         >
-          Proxy through Cloudflare
+          {t("proxy")}
         </FieldLabel>
         <Switch
           id={`${id}-proxied`}

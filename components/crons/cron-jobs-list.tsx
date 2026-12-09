@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   ChevronRight,
   Loader2,
@@ -63,30 +64,37 @@ const DELETE = /* GraphQL */ `
 `;
 
 function LastStatus({ job }: { job: CronJobDTO }) {
+  const t = useTranslations("crons");
   if (job.running) {
     return (
-      <SimpleTooltip content="A run is in flight">
+      <SimpleTooltip content={t("list.inFlight")}>
         <Badge variant="warning" className="text-[10px] font-normal">
-          Running
+          {t("runStatus.running")}
         </Badge>
       </SimpleTooltip>
     );
   }
   if (!job.lastStatus) {
-    return <span className="text-xs text-muted-foreground">Never run</span>;
+    return (
+      <span className="text-xs text-muted-foreground">
+        {t("list.neverRun")}
+      </span>
+    );
   }
-  const m = CRON_RUN_STATUS[job.lastStatus] ?? {
-    variant: "muted" as const,
-    label: job.lastStatus,
-  };
+  const m = CRON_RUN_STATUS[job.lastStatus];
   return (
     <SimpleTooltip
       content={
-        job.lastRunAt ? `Last run ${timeAgo(job.lastRunAt)}` : "Last run"
+        job.lastRunAt
+          ? t("list.lastRunAgo", { time: timeAgo(job.lastRunAt) })
+          : t("list.lastRun")
       }
     >
-      <Badge variant={m.variant} className="text-[10px] font-normal">
-        {m.label}
+      <Badge
+        variant={m?.variant ?? "muted"}
+        className="text-[10px] font-normal"
+      >
+        {m ? t(`runStatus.${m.label}`) : job.lastStatus}
       </Badge>
     </SimpleTooltip>
   );
@@ -109,6 +117,8 @@ function CronJobRow({
   primaryService: string | null;
   canManage: boolean;
 }) {
+  const t = useTranslations("crons");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
@@ -128,9 +138,11 @@ function CronJobRow({
       }
       const run = res.data?.runCronJobNow;
       if (run?.status === "skipped") {
-        toast.warning(run.error ?? "Skipped");
+        toast.warning(run.error ?? t("runStatus.skipped"));
       } else {
-        toast.success(run?.status === "running" ? "Started" : "Finished");
+        toast.success(
+          run?.status === "running" ? t("list.started") : t("list.finished"),
+        );
       }
       setOpen(true);
       setHistoryKey((k) => k + 1);
@@ -143,7 +155,7 @@ function CronJobRow({
     hide();
     startTransition(async () => {
       const res = await gqlAction(DELETE, { id: job.id });
-      if (res.ok) toast.success("Cron job deleted");
+      if (res.ok) toast.success(t("list.deleted"));
       else {
         restore();
         toast.error(res.error);
@@ -170,7 +182,7 @@ function CronJobRow({
                 <span className="truncate text-sm font-medium">{job.name}</span>
                 {!job.enabled && (
                   <Badge variant="muted" className="text-[10px] font-normal">
-                    Disabled
+                    {t("list.disabled")}
                   </Badge>
                 )}
                 <LastStatus job={job} />
@@ -179,7 +191,7 @@ function CronJobRow({
                 <ScheduleLabel cron={job.schedule} timezone={job.timezone} />
                 {nextRunAt !== null && (
                   <span suppressHydrationWarning>
-                    · next {timeAgo(nextRunAt)}
+                    {t("list.next", { time: timeAgo(nextRunAt) })}
                   </span>
                 )}
                 {job.service && (
@@ -193,18 +205,18 @@ function CronJobRow({
               title={job.name}
               actions={[
                 {
-                  label: "Run now",
+                  label: t("runNow"),
                   icon: Play,
                   disabled: pending,
                   onSelect: runNow,
                 },
                 {
-                  label: "Edit",
+                  label: t("edit"),
                   icon: Pencil,
                   onSelect: () => setEditing(true),
                 },
                 {
-                  label: "Delete",
+                  label: t("delete"),
                   icon: Trash2,
                   destructive: true,
                   onSelect: () => setConfirmDelete(true),
@@ -212,13 +224,13 @@ function CronJobRow({
               ]}
             >
               <div className="flex shrink-0 items-center gap-1">
-                <SimpleTooltip content="Run now">
+                <SimpleTooltip content={t("runNow")}>
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={runNow}
                     disabled={pending}
-                    aria-label={`Run ${job.name} now`}
+                    aria-label={t("list.runAria", { name: job.name })}
                   >
                     {pending ? (
                       <Loader2 className="size-4 animate-spin" />
@@ -227,22 +239,22 @@ function CronJobRow({
                     )}
                   </Button>
                 </SimpleTooltip>
-                <SimpleTooltip content="Edit">
+                <SimpleTooltip content={t("edit")}>
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => setEditing(true)}
-                    aria-label={`Edit ${job.name}`}
+                    aria-label={t("list.editAria", { name: job.name })}
                   >
                     <Pencil className="size-4" />
                   </Button>
                 </SimpleTooltip>
-                <SimpleTooltip content="Delete">
+                <SimpleTooltip content={t("delete")}>
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => setConfirmDelete(true)}
-                    aria-label={`Delete ${job.name}`}
+                    aria-label={t("list.deleteAria", { name: job.name })}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -287,17 +299,17 @@ function CronJobRow({
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete cron job?</DialogTitle>
+            <DialogTitle>{t("list.deleteTitle")}</DialogTitle>
             <DialogDescription className="mt-1">
-              {job.name} goes with its run history. A run in flight is stopped.
+              {t("list.deleteDescription", { name: job.name })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDelete(false)}>
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button variant="destructive" onClick={remove} disabled={pending}>
-              Delete
+              {t("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -325,6 +337,7 @@ export function CronJobsList({
   canManage: boolean;
   settingsHref: string;
 }) {
+  const t = useTranslations("crons.list");
   const [creating, setCreating] = React.useState(false);
 
   const [now, setNow] = React.useState(() => Date.now());
@@ -344,12 +357,12 @@ export function CronJobsList({
     return (
       <EmptyState
         graphic={<CronsOffArt />}
-        title="Cron jobs are off"
+        title={t("offTitle")}
         docs="cron.turnOn"
-        description="Turn them on under Settings → Advanced to schedule a command inside this container."
+        description={t("offDescription")}
         action={
           <Button asChild size="sm">
-            <Link href={settingsHref}>Open Advanced settings</Link>
+            <Link href={settingsHref}>{t("openAdvanced")}</Link>
           </Button>
         }
       />
@@ -359,23 +372,23 @@ export function CronJobsList({
   const newJobButton = canManage ? (
     <Button variant="outline" size="sm" onClick={() => setCreating(true)}>
       <Plus className="size-4" />
-      New cron job
+      {t("newJob")}
     </Button>
   ) : null;
 
   return (
     <div className="space-y-4">
       <ListHeader>
-        <SettingsShortcut href={settingsHref} label="Cron job settings" />
+        <SettingsShortcut href={settingsHref} label={t("settings")} />
         {newJobButton}
       </ListHeader>
 
       {jobs.length === 0 ? (
         <EmptyState
           graphic={<NoCronJobsArt />}
-          title="No cron jobs yet"
+          title={t("emptyTitle")}
           docs="cron.create"
-          description="Schedule a command to run inside this container - a nightly cleanup, a queue worker, a report."
+          description={t("emptyDescription")}
         />
       ) : (
         <Card>
@@ -415,13 +428,13 @@ export function CronJobsList({
 }
 
 function ListHeader({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("crons");
   return (
     <div className="flex items-center justify-between gap-3">
       <div>
-        <h3 className="text-sm font-medium">Cron jobs</h3>
+        <h3 className="text-sm font-medium">{t("title")}</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every job runs a command inside this container, on its own schedule
-          and in its own timezone. <DocsLink topic="cron.overview" />
+          {t("list.description")} <DocsLink topic="cron.overview" />
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
@@ -433,6 +446,7 @@ const NO_OP = () => {};
 
 /** The list while it loads, for a member who can manage: one job row. */
 export function CronJobsListSkeleton() {
+  const t = useTranslations("crons");
   return (
     <div className="space-y-4" aria-busy>
       <ListHeader>
@@ -440,13 +454,13 @@ export function CronJobsListSkeleton() {
           variant="ghost"
           size="icon-sm"
           disabled
-          aria-label="Cron job settings"
+          aria-label={t("list.settings")}
         >
           <Settings className="size-4" />
         </Button>
         <Button variant="outline" size="sm" disabled>
           <Plus className="size-4" />
-          New cron job
+          {t("list.newJob")}
         </Button>
       </ListHeader>
       <Card>
@@ -458,28 +472,30 @@ export function CronJobsListSkeleton() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-sm font-medium">
-                      <Bone>Nightly cleanup</Bone>
+                      <Bone>{t("list.skeletonName")}</Bone>
                     </span>
                     <Bone box>
                       <Badge
                         variant="success"
                         className="text-[10px] font-normal"
                       >
-                        Succeeded
+                        {t("runStatus.succeeded")}
                       </Badge>
                     </Bone>
                   </div>
                   <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                    <Bone className="text-xs">Daily, 03:00 Europe/Rome</Bone>
-                    <Bone>· next in 14 hours</Bone>
+                    <Bone className="text-xs">
+                      {t("list.skeletonSchedule")}
+                    </Bone>
+                    <Bone>{t("list.skeletonNext")}</Bone>
                   </p>
                 </div>
               </div>
               <RowActions
-                title="Cron job"
+                title={t("list.skeletonTitle")}
                 actions={[
-                  { label: "Run now", icon: Play, onSelect: NO_OP },
-                  { label: "Edit", icon: Pencil, onSelect: NO_OP },
+                  { label: t("runNow"), icon: Play, onSelect: NO_OP },
+                  { label: t("edit"), icon: Pencil, onSelect: NO_OP },
                 ]}
               >
                 <div className="flex shrink-0 items-center gap-1">

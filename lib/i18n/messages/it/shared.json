@@ -144,6 +144,7 @@
     "customSchedule": "Pianificazione personalizzata",
     "nextRun": "· prossima esecuzione <at>{when}</at> nel tuo fuso orario",
     "invalid": "Espressione cron non valida. Usa 5 campi - minuto, ora, giorno, mese, giorno della settimana.",
+    "dstSkip": "{zone} salta dalle {from} alle {to} ({day}): quel giorno a quest'ora non parte nulla.",
     "groups": {
       "minutes": "Minuti",
       "hours": "Ore",

@@ -3,8 +3,10 @@ import appSettings from "./app-settings.json";
 import auth from "./auth.json";
 import backups from "./backups.json";
 import common from "./common.json";
+import crons from "./crons.json";
 import databases from "./databases.json";
 import deployments from "./deployments.json";
+import domains from "./domains.json";
 import env from "./env.json";
 import errors from "./errors.json";
 import newApp from "./new-app.json";
@@ -21,8 +23,10 @@ const messages = {
   auth,
   backups,
   common,
+  crons,
   databases,
   deployments,
+  domains,
   env,
   errors,
   newApp,

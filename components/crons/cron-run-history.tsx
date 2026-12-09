@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2, Play, Square } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -55,20 +56,18 @@ function RunRow({
   onRunNow?: () => void;
   runningNow?: boolean;
 }) {
+  const t = useTranslations("crons");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
-  const meta = CRON_RUN_STATUS[run.status] ?? {
-    variant: "muted" as const,
-    label: run.status,
-  };
+  const meta = CRON_RUN_STATUS[run.status];
   const output = [run.stdout, run.stderr].filter(Boolean).join("\n");
 
   function cancel() {
     startTransition(async () => {
       const res = await gqlAction(CANCEL, { id: run.id });
       if (res.ok) {
-        toast.success("Run stopped");
+        toast.success(t("history.stopped"));
         onChanged();
         router.refresh();
       } else toast.error(res.error);
@@ -85,30 +84,36 @@ function RunRow({
           aria-expanded={open}
         >
           <Badge
-            variant={meta.variant}
+            variant={meta?.variant ?? "muted"}
             className="shrink-0 text-[10px] font-normal"
           >
-            {run.retrying ? "Retrying" : meta.label}
+            {run.retrying
+              ? t("history.retrying")
+              : meta
+                ? t(`runStatus.${meta.label}`)
+                : run.status}
           </Badge>
           <span className="truncate text-xs text-muted-foreground">
             {timeAgo(run.startedAt)}
-            {run.trigger === "manual" ? ` · by ${run.actor}` : ""}
+            {run.trigger === "manual"
+              ? ` · ${t("history.by", { actor: run.actor })}`
+              : ""}
             {run.attempt > 0
-              ? ` · attempt ${run.attempt + 1} of ${run.maxAttempts}`
+              ? ` · ${t("history.attempt", { attempt: run.attempt + 1, max: run.maxAttempts })}`
               : ""}
             {run.exitCode != null && run.status !== "running"
-              ? ` · exit ${run.exitCode}`
+              ? ` · ${t("history.exit", { code: run.exitCode })}`
               : ""}
           </span>
         </button>
         {canManage && run.status === "running" && (
-          <SimpleTooltip content="Stop this run">
+          <SimpleTooltip content={t("history.stop")}>
             <Button
               variant="ghost"
               size="icon"
               onClick={cancel}
               disabled={pending}
-              aria-label="Stop this run"
+              aria-label={t("history.stop")}
             >
               {pending ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -119,13 +124,13 @@ function RunRow({
           </SimpleTooltip>
         )}
         {canManage && onRunNow && run.status === "server_lost" && (
-          <SimpleTooltip content="Run now">
+          <SimpleTooltip content={t("runNow")}>
             <Button
               variant="ghost"
               size="icon"
               onClick={onRunNow}
               disabled={runningNow}
-              aria-label="Run now"
+              aria-label={t("runNow")}
             >
               {runningNow ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -138,15 +143,17 @@ function RunRow({
       </div>
       {open && (
         <div className="space-y-2 border-t border-border px-3 py-2">
-          {meta.note && (
-            <p className="text-xs text-muted-foreground">{meta.note}</p>
+          {meta?.note && (
+            <p className="text-xs text-muted-foreground">
+              {t(`runNote.${meta.note}`)}
+            </p>
           )}
           {run.error && (
             <p className="text-xs text-muted-foreground">{run.error}</p>
           )}
           {run.attempt > 0 && (
             <p className="text-xs text-muted-foreground">
-              Showing the last of {run.attempt + 1} attempts.
+              {t("history.lastOf", { count: run.attempt + 1 })}
             </p>
           )}
           {output ? (
@@ -156,8 +163,8 @@ function RunRow({
           ) : (
             <p className="text-xs text-muted-foreground">
               {run.status === "running"
-                ? "Output appears when the run ends."
-                : "No output."}
+                ? t("history.outputLater")
+                : t("history.noOutput")}
             </p>
           )}
         </div>
@@ -178,6 +185,7 @@ export function CronRunHistory({
   onRunNow?: () => void;
   runningNow?: boolean;
 }) {
+  const t = useTranslations("crons.history");
   const [runs, setRuns] = React.useState<CronRunDTO[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const alive = React.useRef(true);
@@ -191,10 +199,10 @@ export function CronRunHistory({
       })
       .catch((e: unknown) => {
         if (alive.current) {
-          setError(e instanceof Error ? e.message : "Could not load runs");
+          setError(e instanceof Error ? e.message : t("loadFailed"));
         }
       });
-  }, [jobId]);
+  }, [jobId, t]);
 
   React.useEffect(() => {
     alive.current = true;
@@ -213,14 +221,12 @@ export function CronRunHistory({
     return (
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <Loader2 className="size-3 animate-spin" />
-        Loading runs
+        {t("loading")}
       </p>
     );
   }
   if (runs.length === 0) {
-    return (
-      <p className="text-xs text-muted-foreground">This job has not run yet.</p>
-    );
+    return <p className="text-xs text-muted-foreground">{t("empty")}</p>;
   }
   return (
     <div className="space-y-2">

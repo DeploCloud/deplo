@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { serverIpForApp } from "@/lib/data/servers/roster";
 import { listDomains } from "@/lib/data/domains/crud";
@@ -20,7 +21,10 @@ import {
 } from "@/components/shared/pending-create";
 import { AppNoDomainsArt } from "@/components/art/apps";
 
-export const metadata = { title: "App domains" };
+export async function generateMetadata() {
+  const t = await getTranslations("domains.page");
+  return { title: t("metaTitle") };
+}
 
 export default async function AppDomainsPage(
   props: PageProps<"/[team]/apps/[slug]/domains">,
@@ -28,6 +32,7 @@ export default async function AppDomainsPage(
   const { slug } = await props.params;
   const project = await getAppBySlug(slug);
   if (!project) notFound();
+  const t = await getTranslations("domains.page");
   const [domains, serverIp, zones] = await Promise.all([
     listDomains(project.id),
     serverIpForApp(project.id),
@@ -55,8 +60,7 @@ export default async function AppDomainsPage(
           note={
             !serverIp && (
               <p className="mt-1 text-sm text-muted-foreground">
-                No generated address here: Deplo doesn’t know this server’s
-                address.
+                {t("noGeneratedAddress")}
               </p>
             )
           }
@@ -86,9 +90,9 @@ export default async function AppDomainsPage(
           emptyState={
             <EmptyState
               graphic={<AppNoDomainsArt />}
-              title="No domains"
+              title={t("emptyTitle")}
               docs="domains.overview"
-              description="Add a custom domain to this app."
+              description={t("emptyDescription")}
             />
           }
         >

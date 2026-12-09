@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -40,6 +41,7 @@ export function TeamAccess({
   onSelected: (ids: string[]) => void;
   onShared: (shared: boolean) => void;
 }) {
+  const t = useTranslations("domains.dns");
   const [query, setQuery] = React.useState("");
   const shown = matchTeams(teams, query);
   return (
@@ -51,8 +53,8 @@ export function TeamAccess({
             id={`${idPrefix}-team-search`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search teams"
-            aria-label="Search teams"
+            placeholder={t("searchTeams")}
+            aria-label={t("searchTeams")}
             autoComplete="off"
             className="pl-9"
           />
@@ -60,25 +62,21 @@ export function TeamAccess({
       )}
       <div
         role="group"
-        aria-label="Teams"
+        aria-label={t("teams")}
         className="max-h-56 divide-y divide-border overflow-y-auto rounded-lg border border-border"
       >
         {teams.length === 0 && (
-          <p className="p-3 text-sm text-muted-foreground">
-            You don&apos;t manage domains in any team.
-          </p>
+          <p className="p-3 text-sm text-muted-foreground">{t("noTeams")}</p>
         )}
         {teams.length > 0 && shown.length === 0 && (
-          <p className="p-3 text-sm text-muted-foreground">
-            No team matches your search.
-          </p>
+          <p className="p-3 text-sm text-muted-foreground">{t("noMatch")}</p>
         )}
-        {shown.map((t) => {
-          const id = `${idPrefix}-team-${t.id}`;
-          const checked = selected.includes(t.id);
+        {shown.map((team) => {
+          const id = `${idPrefix}-team-${team.id}`;
+          const checked = selected.includes(team.id);
           return (
             <label
-              key={t.id}
+              key={team.id}
               htmlFor={id}
               className="flex cursor-pointer items-center gap-3 p-3 transition-colors hover:bg-accent"
             >
@@ -88,13 +86,19 @@ export function TeamAccess({
                 onCheckedChange={(c) =>
                   onSelected(
                     c === true
-                      ? [...selected, t.id]
-                      : selected.filter((s) => s !== t.id),
+                      ? [...selected, team.id]
+                      : selected.filter((s) => s !== team.id),
                   )
                 }
               />
-              <TeamAvatar name={t.name} avatarUrl={t.avatarUrl} size="md" />
-              <span className="min-w-0 flex-1 truncate text-sm">{t.name}</span>
+              <TeamAvatar
+                name={team.name}
+                avatarUrl={team.avatarUrl}
+                size="md"
+              />
+              <span className="min-w-0 flex-1 truncate text-sm">
+                {team.name}
+              </span>
             </label>
           );
         })}
@@ -104,10 +108,10 @@ export function TeamAccess({
         <FieldLabel
           htmlFor={`${idPrefix}-shared`}
           className="cursor-pointer font-normal"
-          info="Off, only you get automatic DNS. On, every member of these teams who can add domains does too, with your API token."
+          info={t("sharedInfo")}
           docs="domains.automaticDnsAccess"
         >
-          Anyone in these teams can use it
+          {t("shared")}
         </FieldLabel>
         <Switch
           id={`${idPrefix}-shared`}
