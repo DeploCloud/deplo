@@ -29,6 +29,7 @@ import {
   teamsWhereUserHolds,
 } from "../membership";
 import { recordActivity } from "./activity";
+import { holdsAPasskey, meetsTwoFactorMandate } from "../passkey-policy";
 import { userError } from "../i18n/user-error";
 import { teamAvatarUrl } from "../avatar";
 import { isValidTeamAvatarValue } from "../apps/avatar-shared";
@@ -219,16 +220,8 @@ export async function updateTeam(input: {
   const { teamId, userId } = await requireCapability("manage_team");
   const name = input.name?.trim();
   if (name !== undefined && !name) throw userError("teams.nameRequired");
-  if (input.requireTwoFactor) {
-    const me = (
-      await getDb()
-        .select({ enabled: usersTable.twoFactorEnabled })
-        .from(usersTable)
-        .where(eq(usersTable.id, userId))
-        .limit(1)
-    )[0];
-    if (!me?.enabled) throw userError("teams.twoFactorSelfFirst");
-  }
+  if (input.requireTwoFactor && !(await meetsTwoFactorMandate(userId)))
+    throw userError("teams.twoFactorSelfFirst");
   const updated = await getDb().transaction(async (tx) => {
     const rows = await tx
       .select()
@@ -334,12 +327,15 @@ export async function membersWithoutTwoFactor(): Promise<{
 }> {
   const teamId = await requireActiveTeamId();
   const rows = await getDb()
-    .select({ enabled: usersTable.twoFactorEnabled })
+    .select({
+      enabled: usersTable.twoFactorEnabled,
+      hasPasskey: holdsAPasskey(usersTable.id),
+    })
     .from(membershipsTable)
     .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
     .where(eq(membershipsTable.teamId, teamId));
   return {
-    without: rows.filter((r) => !r.enabled).length,
+    without: rows.filter((r) => !r.enabled && !r.hasPasskey).length,
     total: rows.length,
   };
 }

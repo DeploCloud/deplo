@@ -7,9 +7,9 @@ import {
   memberships as membershipsTable,
   teamRoles as teamRolesTable,
 } from "../../db/schema/control-plane/access-control";
-import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { getCurrentUser } from "../../auth/current-user";
 import { userError } from "../../i18n/user-error";
+import { meetsTwoFactorMandate } from "../../passkey-policy";
 
 export type Db = ReturnType<typeof getDb> | DbTx;
 
@@ -91,16 +91,8 @@ export async function assertActorCanMandateTwoFactor(
   userId: string,
   roleId: string,
 ): Promise<void> {
-  const db = getDb();
-  const me = (
-    await db
-      .select({ enabled: usersTable.twoFactorEnabled })
-      .from(usersTable)
-      .where(eq(usersTable.id, userId))
-      .limit(1)
-  )[0];
-  if (me?.enabled) return;
-  const holds = await db
+  if (await meetsTwoFactorMandate(userId)) return;
+  const holds = await getDb()
     .select({ id: membershipsTable.id })
     .from(membershipsTable)
     .where(

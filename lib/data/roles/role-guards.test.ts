@@ -11,6 +11,10 @@ import {
   teamRoles,
 } from "../../db/schema/control-plane/access-control";
 import { users } from "../../db/schema/control-plane/identity";
+import { passkey, session } from "../../db/schema/auth";
+import { runWithIdentity } from "../../auth/request-context";
+import { setStoredPublicBaseUrl } from "../../public-url";
+import { membersWithoutTwoFactor } from "../teams";
 import {
   seedIdentity,
   TEAM_A,
@@ -79,6 +83,61 @@ test("an actor without two-factor cannot mandate it on a role they hold themselv
     .set({ twoFactorEnabled: true })
     .where(eq(users.id, USER_1));
   await assertActorCanMandateTwoFactor(USER_1, "role_deploy");
+});
+
+test("a passkey counts as the second factor, the way the member gate counts it", async () => {
+  setStoredPublicBaseUrl("https://deplo.example.com");
+  try {
+    await db
+      .update(memberships)
+      .set({ roleId: "role_deploy" })
+      .where(eq(memberships.userId, USER_1));
+    await db.insert(passkey).values({
+      id: "pk-1",
+      name: "Laptop",
+      userId: USER_1,
+      publicKey: "cHVibGljLWtleQ",
+      credentialID: "cred-pk-1",
+      counter: 0,
+      deviceType: "singleDevice",
+      backedUp: false,
+      transports: "internal",
+      createdAt: new Date(),
+      rpId: "deplo.example.com",
+    });
+    for (const authMethod of [null, "passkey"])
+      await db.insert(session).values({
+        id: `ses-${authMethod}`,
+        userId: USER_1,
+        token: `tok-${authMethod}`,
+        expiresAt: new Date(Date.now() + 3600_000),
+        authMethod,
+      });
+    const inSession = <T>(sessionId: string, fn: () => Promise<T>) =>
+      runWithIdentity({ userId: USER_1, teamId: TEAM_A, sessionId }, fn);
+
+    await assert.rejects(
+      () =>
+        inSession("ses-null", () =>
+          assertActorCanMandateTwoFactor(USER_1, "role_deploy"),
+        ),
+      /your own account first/,
+      "a password sign-in would be locked out by its own mandate",
+    );
+    await inSession("ses-passkey", () =>
+      assertActorCanMandateTwoFactor(USER_1, "role_deploy"),
+    );
+    const { without, total } = await inSession("ses-null", () =>
+      membersWithoutTwoFactor(),
+    );
+    assert.equal(
+      total - without,
+      1,
+      "the passkey holder is counted as covered",
+    );
+  } finally {
+    setStoredPublicBaseUrl(null);
+  }
 });
 
 test("a role name clashes with another role of the same team, whatever its case", async () => {
