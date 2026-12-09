@@ -4,6 +4,7 @@
     "unknownKind": "Unbekannter Kanaltyp",
     "unknownKindNamed": "Unbekannter Kanaltyp {kind}",
     "secretAgain": "Die Adresse hat sich geändert, also gib das Token oder Passwort dieses Kanals erneut ein",
+    "secretUnreadable": "Das Token oder Passwort dieses Kanals konnte nicht gelesen werden, also gib es erneut ein",
     "tooMany": "Ein Team kann {max} Kanäle haben. Entferne einen, um einen weiteren hinzuzufügen.",
     "testLimited": "Zu viele Testwarnungen. Warte eine Minute und versuche es erneut.",
     "returned": "{service} antwortete mit {status}",

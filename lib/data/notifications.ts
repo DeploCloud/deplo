@@ -5,7 +5,7 @@ import type { InferSelectModel } from "drizzle-orm";
 
 import { ALERT_META, DEFAULT_ALERTS } from "../alerts";
 import { assertUser } from "../auth/current-user";
-import { decryptSecret, encryptSecret } from "../crypto";
+import { encryptSecret, tryDecryptSecret } from "../crypto";
 import { getDb } from "../db/client";
 import {
   notificationAlerts,
@@ -309,14 +309,14 @@ function channelFor(
       return row.url
         ? { kind: "msteams", webhookUrl: row.url }
         : userError("integrations.notifications.missing.msteams");
-    case "telegram":
-      return row.target && row.secretEnc
-        ? {
-            kind: "telegram",
-            botToken: decryptSecret(row.secretEnc),
-            chatId: row.target,
-          }
-        : userError("integrations.notifications.missing.telegram");
+    case "telegram": {
+      if (!row.target || !row.secretEnc)
+        return userError("integrations.notifications.missing.telegram");
+      const botToken = openSecret(row.secretEnc);
+      return botToken instanceof UserError
+        ? botToken
+        : { kind: "telegram", botToken, chatId: row.target };
+    }
     case "email":
       return emailChannelFor(row);
     case "push":
@@ -330,24 +330,31 @@ function channelFor(
   }
 }
 
+function openSecret(enc: string): string | UserError {
+  const res = tryDecryptSecret(enc);
+  return res.ok
+    ? res.value
+    : userError("integrations.notifications.secretUnreadable");
+}
+
 function emailChannelFor(row: ChannelRow): AlertChannel | UserError {
   if (!row.target) return userError("integrations.notifications.missing.email");
   const from = row.emailFrom || row.target;
   if (row.emailProvider === "resend") {
     if (!row.secret2Enc)
       return userError("integrations.notifications.missing.resend");
+    const apiKey = openSecret(row.secret2Enc);
+    if (apiKey instanceof UserError) return apiKey;
     return {
       kind: "email",
       to: row.target,
-      config: {
-        provider: "resend",
-        apiKey: decryptSecret(row.secret2Enc),
-        from,
-      },
+      config: { provider: "resend", apiKey, from },
     };
   }
   if (!row.smtpHost)
     return userError("integrations.notifications.missing.smtp");
+  const password = row.secretEnc ? openSecret(row.secretEnc) : "";
+  if (password instanceof UserError) return password;
   return {
     kind: "email",
     to: row.target,
@@ -356,7 +363,7 @@ function emailChannelFor(row: ChannelRow): AlertChannel | UserError {
       host: row.smtpHost,
       port: row.smtpPort,
       user: row.smtpUser,
-      password: row.secretEnc ? decryptSecret(row.secretEnc) : "",
+      password,
       from,
     },
   };

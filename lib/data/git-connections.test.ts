@@ -109,6 +109,17 @@ test("the stored token is encrypted at rest and readable only internally", async
   assert.equal(cred?.username, "deploy");
 });
 
+test("a webhook secret that no longer opens is an error, never an empty secret", async () => {
+  const created = await asTeamA(() => connect());
+  await db
+    .update(gitConnectionsTable)
+    .set({ webhookSecretEnc: "v1.AAAA.AAAA.AAAA" });
+  await assert.rejects(
+    () => readGitCredential(created.id),
+    /webhook secret could not be decrypted/,
+  );
+});
+
 test("a connection is invisible to another team", async () => {
   const created = await asTeamA(() => connect());
   assert.deepEqual(await asTeamB(() => listGitConnections()), []);

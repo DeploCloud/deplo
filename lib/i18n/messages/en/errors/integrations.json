@@ -4,6 +4,7 @@
     "unknownKind": "Unknown channel type",
     "unknownKindNamed": "Unknown channel type {kind}",
     "secretAgain": "The address changed, so enter this channel's token or password again",
+    "secretUnreadable": "This channel's token or password could not be read, so enter it again",
     "tooMany": "A team can have {max} channels. Remove one to add another.",
     "testLimited": "Too many test alerts. Wait a minute and try again.",
     "returned": "{service} returned {status}",

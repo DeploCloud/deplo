@@ -1,0 +1,63 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
+import { gitConnections as gitConnectionsTable } from "../db/schema/control-plane/integrations";
+import { encryptSecret } from "../crypto";
+import { nowIso } from "../ids";
+import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
+import { runMaintenanceSweep } from "./maintenance";
+
+let db: TestDb;
+let pg: PGlite;
+const realFetch = globalThis.fetch;
+const dialed: string[] = [];
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    dialed.push(String(input instanceof Request ? input.url : input));
+    return new Response("{}", { status: 503 });
+  }) as typeof fetch;
+});
+
+after(async () => {
+  globalThis.fetch = realFetch;
+  __resetTestDb();
+  await pg.close();
+});
+
+test("a git token that no longer opens marks the connection failing, without dialing it empty", async () => {
+  await seedIdentity(db, {
+    users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
+  });
+  await db.insert(gitConnectionsTable).values({
+    id: "gitc_1",
+    teamId: TEAM_A,
+    provider: "gitlab",
+    label: "Acme GitLab",
+    baseUrl: "https://gitlab.acme.test",
+    username: "oauth2",
+    tokenEnc: "v1.AAAA.AAAA.AAAA",
+    webhookSecretEnc: encryptSecret("w"),
+    webhookToken: "wht_1",
+    accountLogin: "acme",
+    avatarUrl: "",
+    health: "ok",
+    healthError: "",
+    tokenExpiresAt: null,
+    createdAt: nowIso(),
+    createdBy: USER_1,
+  });
+
+  await runMaintenanceSweep();
+
+  const [row] = await db.select().from(gitConnectionsTable);
+  assert.equal(row.health, "failing");
+  assert.match(row.healthError, /token could not be decrypted/);
+  assert.ok(!dialed.some((u) => u.includes("gitlab.acme.test")));
+});

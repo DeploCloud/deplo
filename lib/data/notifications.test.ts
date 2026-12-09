@@ -27,6 +27,7 @@ import {
   parseChannelInput,
   deliveryReason,
   saveNotificationChannel,
+  sendTestNotification,
   subscribeWebPush,
   teamPushChannel,
 } from "./notifications";
@@ -440,6 +441,28 @@ test("a channel that is switched off is never dialed", async () => {
 test("a channel that is on but unconfigured is not dialed either", async () => {
   await asUser1(() => saveNotificationChannel(null, draft({ url: "" })));
   assert.deepEqual(await channelsForAlert(TEAM_A, "deployment_failed"), []);
+});
+
+test("a channel whose secret no longer opens is not dialed, and its test says why", async () => {
+  const id = (
+    await asUser1(() =>
+      saveNotificationChannel(
+        null,
+        draft({
+          kind: "telegram",
+          url: "",
+          target: "-100123",
+          secrets: { secret: "tok" },
+        }),
+      ),
+    )
+  ).id;
+  await db.update(notificationChannels).set({ secretEnc: "v1.AAAA.AAAA.AAAA" });
+  assert.deepEqual(await channelsForAlert(TEAM_A, "deployment_failed"), []);
+  await assert.rejects(
+    () => asUser1(() => sendTestNotification(id)),
+    /could not be read/,
+  );
 });
 
 test("a push endpoint takes the same outbound guard as a webhook", async () => {

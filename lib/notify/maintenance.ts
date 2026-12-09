@@ -9,7 +9,8 @@ import {
   githubApps as githubAppsTable,
 } from "../db/schema/control-plane/integrations";
 import { oauthClient, oauthConsent, verification } from "../db/schema/auth";
-import { decryptSecret } from "../crypto";
+import { decryptSecretOrThrow } from "../crypto";
+import { nowIso } from "../ids";
 import { sweepRateLimits } from "../security";
 import { probeCredential } from "../data/git-connections";
 import { readAppAccess } from "../github/app";
@@ -148,13 +149,24 @@ async function checkCustomCertificates(): Promise<void> {
 async function checkGitConnections(): Promise<void> {
   const rows = await getDb().select().from(gitConnectionsTable);
   for (const row of rows) {
-    const cred = {
-      provider: row.provider as GitProviderId,
-      baseUrl: row.baseUrl,
-      username: row.username,
-      token: decryptSecret(row.tokenEnc),
-    };
-    const patch = await probeCredential(cred);
+    let patch: Awaited<ReturnType<typeof probeCredential>>;
+    try {
+      patch = await probeCredential({
+        provider: row.provider as GitProviderId,
+        baseUrl: row.baseUrl,
+        username: row.username,
+        token: decryptSecretOrThrow(
+          row.tokenEnc,
+          "This git connection's token",
+        ),
+      });
+    } catch (e) {
+      patch = {
+        health: "failing",
+        healthError: (e as Error).message,
+        lastCheckedAt: nowIso(),
+      };
+    }
     await getDb()
       .update(gitConnectionsTable)
       .set(patch)

@@ -10,7 +10,7 @@ import {
 } from "../db/schema/control-plane/integrations";
 import { listInstallationRepos, listRepoBranches } from "../github/app";
 import { getCurrentUser } from "../auth/current-user";
-import { decryptSecret, decryptSecretOrThrow, encryptSecret } from "../crypto";
+import { decryptSecretOrThrow, encryptSecret } from "../crypto";
 import { newId, nowIso } from "../ids";
 import {
   requireActiveTeamId,
@@ -108,7 +108,10 @@ export async function readGitCredential(
     username: row.username,
     token: decryptSecretOrThrow(row.tokenEnc, "This git connection's token"),
     allowPrivate: row.allowPrivateEndpoint,
-    webhookSecret: decryptSecret(row.webhookSecretEnc),
+    webhookSecret: decryptSecretOrThrow(
+      row.webhookSecretEnc,
+      "This git connection's webhook secret",
+    ),
     teamId: row.teamId,
   };
 }
