@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Conta",
+    "description": "Os dados da sua conta pessoal.",
+    "loading": "Carregando a conta"
+  },
+  "profile": {
+    "title": "Perfil",
+    "info": "Seu nome e a imagem que as pessoas veem ao lado dele.",
+    "changePicture": "Trocar sua imagem",
+    "twoFactorOn": "2FA ativado",
+    "twoFactorOff": "2FA desativado",
+    "displayName": "Nome de exibição",
+    "nameEmpty": "Seu nome de exibição não pode ficar vazio",
+    "handle": "Nome de usuário",
+    "handleInfo": "Seu nome de usuário público em toda a instância. Letras minúsculas, números, - e _.",
+    "sampleName": "Seu nome",
+    "sampleHandle": "usuario"
+  },
+  "email": {
+    "info": "Para onde vão os alertas de login e as notificações. Para trocar, é preciso a sua senha atual.",
+    "update": "Atualizar email",
+    "updated": "Email atualizado"
+  },
+  "shortcuts": {
+    "changeHere": "Troque aqui",
+    "twoFactor": "Dois fatores",
+    "sessions": "Sessões",
+    "noPasskeys": "Nenhuma ainda",
+    "passkeys": "{count, plural, one {# registrada} other {# registradas}}",
+    "activeSessions": "{count, plural, one {# ativa} other {# ativas}}"
+  },
+  "preferences": {
+    "title": "Preferências",
+    "description": "Como o {brand} aparece e se comporta para você.",
+    "loading": "Carregando as preferências",
+    "appearance": "Aparência",
+    "appearanceHint": "Auto segue o seu sistema. Salvo só neste navegador.",
+    "theme": {
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Auto"
+    }
+  },
+  "art": {
+    "badge": "Um crachá fechado por um cadeado",
+    "twoFactor": "Um campo de senha e uma impressão digital, aprovados por um escudo"
+  },
+  "userEditor": {
+    "description": "Conta e permissões em toda a instância.",
+    "headerFallback": "Conta e permissões em toda a instância.",
+    "about": "Sobre {title}",
+    "reactivated": "Conta reativada",
+    "ownerLocked": "Esta conta é dona da instância. Só o proprietário pode alterá-la: nenhum outro admin pode rebaixar, suspender, redefinir ou excluir essa conta. A propriedade só muda quando o proprietário a transfere.",
+    "passwordInfo": "Opcional: deixe em branco para manter a atual. Uma senha nova vale assim que você salva, e ninguém recebe email, então entregue você mesmo.",
+    "passwordOwnerOnly": "Só o proprietário da instância pode redefinir a própria senha",
+    "passwordKeep": "Deixe em branco para manter a senha atual",
+    "saveChanges": "Salvar alterações",
+    "suspended": "Suspensa",
+    "signIn": "Login",
+    "blocked": "Bloqueado",
+    "allowed": "Permitido",
+    "rank": {
+      "owner": "proprietário",
+      "member": "membro",
+      "viewer": "leitor"
+    },
+    "permissions": {
+      "title": "Permissões",
+      "info": "Em toda a instância: valem em cada equipe e em cada servidor. O que essa pessoa pode fazer dentro de uma equipe se define à parte, na página Membros dessa equipe.",
+      "adminInfo": "Gerencia todos os usuários, cria links de cadastro e administra cada equipe e servidor. Também tem todas as permissões avançadas.",
+      "ownerAlwaysAdmin": "O proprietário da instância é sempre administrador: transfira a propriedade primeiro.",
+      "notYourOwn": "Você não pode mudar seu próprio status de administrador: outro administrador da instância precisa fazer isso.",
+      "advanced": "Permissões avançadas",
+      "adminNote": "Sempre ativa para um administrador da instância: passa a valer quando essa chave estiver desligada.",
+      "ports": "Publicar portas",
+      "portsInfo": "Deixa um stack de compose abrir uma porta no próprio servidor, com o ports: de um serviço. Domínios públicos e rotas não precisam disso.",
+      "foldersInfo": "Deixa esta conta apontar uma App para uma pasta que já existe no servidor (o tipo Bind nas configurações de Armazenamento de uma App).",
+      "traefik": "Configurar o Traefik",
+      "traefikInfo": "Permite labels de proxy personalizadas, incluindo rotas que podem afetar outras equipes no mesmo servidor."
+    },
+    "secondFactors": {
+      "title": "Segundos fatores",
+      "removePasskeys": "Remover chaves de acesso",
+      "removePasskeysInfo": "Para quem perdeu o dispositivo. Até ser removida, uma chave de acesso perdida ainda cumpre a regra de dois fatores da equipe."
+    },
+    "danger": {
+      "title": "Zona de perigo",
+      "info": "Ao contrário de tudo acima, isto vale assim que você confirma: não espera Salvar alterações.",
+      "resetTwoFactor": "Redefinir dois fatores",
+      "resetTwoFactorInfo": "Para quem perdeu o celular e os códigos de recuperação. A conta volta a usar só a senha.",
+      "reactivateInfo": "Deixa essa pessoa entrar de novo. Tudo o que ela tinha continua lá.",
+      "reactivate": "Reativar",
+      "suspendInfo": "Desconecta a pessoa e bloqueia o login. Equipes, Apps e dados são mantidos, e você pode desfazer aqui a qualquer momento.",
+      "suspend": "Suspender",
+      "delete": "Excluir conta",
+      "deleteInfo": "Remove essa pessoa para sempre e, se você quiser, o que ela possui. Não dá para desfazer; suspender é a opção reversível.",
+      "deleteButton": "Excluir"
+    },
+    "confirm": {
+      "suspendDescription": "A pessoa é desconectada na hora e não pode entrar de novo até você reativá-la.",
+      "suspendConsequence": "As equipes, as Apps e tudo o que ela possui são mantidos: nada é excluído.",
+      "resetTitle": "Redefinir os dois fatores de @{username}?",
+      "resetDescription": "O app autenticador e os códigos de recuperação param de funcionar, e o próximo login pede só a senha.",
+      "resetConsequence": "Confira se é mesmo a própria pessoa pedindo.",
+      "resetDone": "Dois fatores redefinidos",
+      "passkeysTitle": "{count, plural, one {Remover a chave de acesso de @{username}?} other {Remover as # chaves de acesso de @{username}?}}",
+      "passkeysDescription": "Nenhum dispositivo registrado faz mais login por ela, e a conta volta a usar só a senha.",
+      "passkeysConsequence": "Faça isso quando o dispositivo não existir mais e confira se é mesmo a própria pessoa pedindo.",
+      "passkeysDone": "Chaves de acesso removidas"
+    }
+  }
+}

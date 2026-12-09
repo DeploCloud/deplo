@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Bell, ChevronLeft, Plus, Send, Trash2 } from "lucide-react";
@@ -39,7 +40,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_ALERTS } from "@/lib/alerts";
-import { registerPush } from "./register-push";
+import { useRegisterPush } from "./register-push";
 import { ALL_CHANNELS } from "@/lib/types/notification";
 import { cn } from "@/lib/utils";
 import type {
@@ -62,6 +63,9 @@ export function NotificationsPanel({
   canManage: boolean;
   loading?: boolean;
 }) {
+  const t = useTranslations("integrations.notifications");
+  const tc = useTranslations("common");
+  const registerPush = useRegisterPush();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -143,7 +147,7 @@ export function NotificationsPanel({
         `mutation($id: ID, $input: NotificationChannelInput!) { saveNotificationChannel(id: $id, input: $input) { id } }`,
         { id: editingId, input: channelInput(draft, secrets) },
       );
-      if (res.ok) toast.success(editingId ? "Channel saved" : "Channel added");
+      if (res.ok) toast.success(editingId ? t("saved") : t("added"));
       else {
         setOpen(true);
         toast.error(res.error);
@@ -160,7 +164,7 @@ export function NotificationsPanel({
         `mutation($id: ID!) { testNotificationChannel(id: $id) }`,
         { id: editingId },
       );
-      if (res.ok) toast.success("Test alert sent");
+      if (res.ok) toast.success(t("testSent"));
       else toast.error(res.error);
     } finally {
       setTesting(false);
@@ -207,13 +211,13 @@ export function NotificationsPanel({
     <div className="space-y-6" aria-busy={loading || undefined}>
       <PageHeader
         docs="notifications.overview"
-        title="Notifications"
-        description="Pick a channel, then pick what it should tell you about."
+        title={t("title")}
+        description={t("description")}
         actions={
           canManage && (
             <Button size="sm" onClick={openAdd}>
               <Plus className="size-4" />
-              Add channel
+              {t("addChannel")}
             </Button>
           )
         }
@@ -231,25 +235,25 @@ export function NotificationsPanel({
               <EmptyState
                 graphic={<NoChannelsArt />}
                 className={loading ? "w-full py-12" : "py-12"}
-                title="No channels yet"
+                title={t("emptyTitle")}
                 docs="notifications.channels"
-                description="Add a channel, then pick what it should tell you about."
+                description={t("emptyDescription")}
               />
             </Bone>
           ) : (
             <div className="space-y-3">
               <div className="flex w-fit flex-wrap items-center gap-1.5 px-1 text-sm font-medium">
                 <Bell className="size-4" />
-                Alert channels
+                {t("alertChannels")}
                 <InfoTip
-                  content="Where alerts go. Each channel carries its own list of what it is told about."
+                  content={t("alertChannelsInfo")}
                   docs="notifications.channels"
                 />
                 <Badge
                   variant={onCount === 0 ? "muted" : "secondary"}
                   className="tabular-nums"
                 >
-                  {onCount} on
+                  {t("onCount", { count: onCount })}
                 </Badge>
               </div>
               <div className="grid items-start gap-3 sm:grid-cols-2">
@@ -297,22 +301,21 @@ export function NotificationsPanel({
                       {draft.name || brand.label}
                     </DialogTitle>
                     <DialogDescription className="mt-1">
-                      {brand.description}
+                      {t(`channels.${draft.kind}`)}
                     </DialogDescription>
                   </div>
                   <Switch
                     checked={draft.enabled}
                     disabled={!canManage}
-                    aria-label={`Turn ${brand.label} on`}
+                    aria-label={t("turnOn", { name: brand.label })}
                     onCheckedChange={(on) => void toggle(on)}
                   />
                 </>
               ) : (
                 <div className="min-w-0 flex-1">
-                  <DialogTitle>Add a channel</DialogTitle>
+                  <DialogTitle>{t("addTitle")}</DialogTitle>
                   <DialogDescription className="mt-1">
-                    Pick where these alerts should go. You can add the same one
-                    more than once.
+                    {t("addDescription")}
                   </DialogDescription>
                 </div>
               )}
@@ -333,7 +336,7 @@ export function NotificationsPanel({
                   </div>
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-muted-foreground">
-                      More channels
+                      {t("moreChannels")}
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {ALL_CHANNELS.filter((k) => !FEATURED.includes(k)).map(
@@ -351,7 +354,7 @@ export function NotificationsPanel({
                       htmlFor="channel-name"
                       className="text-xs text-muted-foreground"
                     >
-                      Name
+                      {t("name")}
                     </Label>
                     <Input
                       id="channel-name"
@@ -392,7 +395,7 @@ export function NotificationsPanel({
                     }}
                   >
                     <ChevronLeft className="size-3.5" />
-                    Back
+                    {tc("back")}
                   </Button>
                 )}
                 {editingId && (
@@ -411,11 +414,11 @@ export function NotificationsPanel({
                       onClick={() => void test()}
                     >
                       <Send className="size-3.5" />
-                      {testing ? "Sending" : "Send a test"}
+                      {testing ? t("sending") : t("sendTest")}
                     </Button>
                     {dirty && (
                       <span className="text-xs text-muted-foreground">
-                        Save to test
+                        {t("saveToTest")}
                       </span>
                     )}
                   </>
@@ -428,7 +431,7 @@ export function NotificationsPanel({
                   size="sm"
                   onClick={() => setOpen(false)}
                 >
-                  {dirty ? "Cancel" : "Close"}
+                  {dirty ? tc("cancel") : tc("close")}
                 </Button>
                 <Button
                   type="submit"
@@ -437,7 +440,11 @@ export function NotificationsPanel({
                     saving || !canManage || !draft || (!!editingId && !dirty)
                   }
                 >
-                  {saving ? "Saving" : editingId ? "Save" : "Add channel"}
+                  {saving
+                    ? t("saving")
+                    : editingId
+                      ? tc("save")
+                      : t("addChannel")}
                 </Button>
               </div>
             </DialogFooter>
@@ -448,10 +455,14 @@ export function NotificationsPanel({
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(v) => !v && setDeleting(null)}
-        title="Remove channel?"
-        description={`${deleting ? deleting.name || CHANNEL_BRAND[deleting.kind].label : "This channel"} stops receiving alerts, and what it was subscribed to is forgotten.`}
-        confirmLabel="Remove"
-        successMessage="Channel removed"
+        title={t("removeTitle")}
+        description={t("removeDescription", {
+          name: deleting
+            ? deleting.name || CHANNEL_BRAND[deleting.kind].label
+            : t("thisChannel"),
+        })}
+        confirmLabel={tc("remove")}
+        successMessage={t("removed")}
         optimistic
         onConfirm={async () => {
           const id = deleting!.id;
@@ -478,6 +489,7 @@ function KindTile({
   featured?: boolean;
   onPick: (kind: NotificationChannel) => void;
 }) {
+  const t = useTranslations("integrations.notifications");
   const brand = CHANNEL_BRAND[kind];
   const base =
     "rounded-xl border p-3 text-left transition-colors hover:border-ring hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -491,7 +503,7 @@ function KindTile({
         <ChannelMark channel={kind} className="size-10" />
         <span className="text-sm font-medium">{brand.label}</span>
         <span className="text-xs leading-snug text-muted-foreground">
-          {brand.description}
+          {t(`channels.${kind}`)}
         </span>
       </button>
     );
@@ -507,7 +519,7 @@ function KindTile({
           <span className="truncate text-sm font-medium">{brand.label}</span>
         </span>
         <span className="mt-1 block text-xs text-muted-foreground">
-          {brand.description}
+          {t(`channels.${kind}`)}
         </span>
       </span>
     </button>
@@ -527,6 +539,7 @@ function ChannelRow({
   onDelete: () => void;
   onToggle: (on: boolean) => void;
 }) {
+  const t = useTranslations("integrations.notifications");
   const brand = CHANNEL_BRAND[instance.kind];
   const ready = isChannelReady(instance, {});
   const target = channelTarget(instance);
@@ -534,9 +547,9 @@ function ChannelRow({
   const status = !instance.enabled
     ? ""
     : !ready
-      ? "Needs setup"
+      ? t("needsSetup")
       : noAlerts
-        ? "No alerts picked"
+        ? t("noAlerts")
         : "";
   return (
     <Card className="flex items-center gap-3 p-3 transition-colors hover:border-ring hover:bg-accent">
@@ -573,7 +586,9 @@ function ChannelRow({
       <Switch
         checked={instance.enabled}
         disabled={!canManage}
-        aria-label={`Turn ${instance.name || brand.label} ${instance.enabled ? "off" : "on"}`}
+        aria-label={t(instance.enabled ? "turnOff" : "turnOn", {
+          name: instance.name || brand.label,
+        })}
         onCheckedChange={onToggle}
       />
       {canManage && (
@@ -582,7 +597,7 @@ function ChannelRow({
           size="icon-sm"
           className="text-muted-foreground hover:text-destructive"
           onClick={onDelete}
-          aria-label={`Remove ${instance.name || brand.label}`}
+          aria-label={t("remove", { name: instance.name || brand.label })}
         >
           <Trash2 className="size-4" />
         </Button>

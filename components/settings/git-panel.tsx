@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import {
@@ -77,6 +78,8 @@ export function GitPanel({
   isInstanceAdmin: boolean;
   suggestNewRepos: boolean;
 }) {
+  const t = useTranslations("integrations.git");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [connectProviderId, setConnectProviderId] = React.useState<
     string | null
@@ -95,7 +98,7 @@ export function GitPanel({
       { id: conn.id },
     );
     setTestingId(null);
-    if (res.ok) toast.success(`${conn.label} is working`);
+    if (res.ok) toast.success(t("working", { name: conn.label }));
     else toast.error(res.error);
     router.refresh();
   }
@@ -119,8 +122,8 @@ export function GitPanel({
     <div className="space-y-6" aria-busy={loading || undefined}>
       <PageHeader
         docs="git.providers"
-        title="Git"
-        description="Connect the hosts your code lives on, for imports and auto-deploys."
+        title={t("page.title")}
+        description={t("page.description")}
         actions={
           <ConnectMenu
             providers={providers}
@@ -138,16 +141,16 @@ export function GitPanel({
           <HostCard
             loading
             provider="github"
-            title="Deplo GitHub App"
+            title={t("sampleApp")}
             href=""
-            subtitle="1 installation"
+            subtitle={t("installations", { count: 1 })}
             menu={null}
           >
             <div className="mt-3 flex flex-wrap gap-2">
               <Bone box>
                 <Badge variant="secondary" className="gap-1.5">
                   <CheckCircle2 className="size-3" />
-                  account
+                  {t("sampleAccount")}
                 </Badge>
               </Bone>
             </div>
@@ -156,9 +159,9 @@ export function GitPanel({
       ) : empty ? (
         <EmptyState
           graphic={<NoGitHostArt />}
-          title="No git host connected"
+          title={t("emptyTitle")}
           docs="git.providers"
-          description="Connect a host and its repositories are yours to import and deploy on every push."
+          description={t("emptyDescription")}
         />
       ) : (
         <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -198,10 +201,10 @@ export function GitPanel({
       <ConfirmAction
         open={deletingApp !== null}
         onOpenChange={(v) => !v && setDeletingApp(null)}
-        title="Remove GitHub App?"
-        description="Apps importing from this App will stop auto-deploying and private clones will fail until you reconnect."
-        confirmLabel="Remove"
-        successMessage="GitHub App removed"
+        title={t("removeAppTitle")}
+        description={t("removeAppDescription")}
+        confirmLabel={tc("remove")}
+        successMessage={t("appRemoved")}
         optimistic
         onConfirm={async () => {
           const id = deletingApp!.id;
@@ -218,26 +221,20 @@ export function GitPanel({
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(v) => !v && setDeleting(null)}
-        title="Remove this connection?"
+        title={t("removeTitle")}
         description={
-          deleting && deleting.appCount > 0 ? (
-            <>
-              <strong>
-                {deleting.appCount} app{deleting.appCount === 1 ? "" : "s"}
-              </strong>{" "}
-              deploy through it.
-            </>
-          ) : (
-            "Private clones through it will fail until you reconnect."
-          )
+          deleting && deleting.appCount > 0
+            ? t.rich("removeUsed", {
+                count: deleting.appCount,
+                strong: (c) => <strong>{c}</strong>,
+              })
+            : t("removeUnused")
         }
         consequence={
-          deleting && deleting.appCount > 0
-            ? "They stop auto-deploying, and private clones fail until you reconnect."
-            : undefined
+          deleting && deleting.appCount > 0 ? t("removeConsequence") : undefined
         }
-        confirmLabel="Remove"
-        successMessage="Connection removed"
+        confirmLabel={tc("remove")}
+        successMessage={t("removed")}
         optimistic
         onConfirm={async () => {
           const id = deleting!.id;
@@ -262,6 +259,7 @@ function ConnectMenu({
   providers: GitProviderChoice[];
   onPick: (id: string) => void;
 }) {
+  const t = useTranslations("integrations.git");
   const { items, dialog, pending } = useGithubOwnerConnect();
 
   return (
@@ -274,7 +272,7 @@ function ConnectMenu({
             ) : (
               <Plug className="size-4" />
             )}
-            Connect
+            {t("connect")}
             <ChevronDown className="size-3.5 opacity-70" />
           </Button>
         </DropdownMenuTrigger>
@@ -321,6 +319,8 @@ function HostCard({
   children?: React.ReactNode;
   loading?: boolean;
 }) {
+  const t = useTranslations("integrations.git");
+  const ts = useTranslations("shared");
   return (
     <Card className="p-4" inert={loading || undefined}>
       <div className="flex items-start gap-3">
@@ -343,7 +343,7 @@ function HostCard({
               variant="ghost"
               size="icon-sm"
               className="-mr-1 shrink-0 text-muted-foreground hover:text-foreground"
-              aria-label={`Actions for ${title}`}
+              aria-label={ts("actionsFor", { name: title })}
             >
               <MoreHorizontal className="size-4" />
             </Button>
@@ -352,7 +352,7 @@ function HostCard({
             <DropdownMenuItem asChild>
               <a href={href} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="size-4" />
-                Manage
+                {t("manage")}
               </a>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -374,25 +374,27 @@ function GithubAppCard({
   access?: GithubAppAccessDTO;
   onRemove: () => void;
 }) {
+  const t = useTranslations("integrations.git");
+  const tc = useTranslations("common");
   return (
     <HostCard
       provider="github"
       title={app.name}
       href={app.htmlUrl}
-      subtitle={`${app.installations.length} installation${app.installations.length === 1 ? "" : "s"}`}
+      subtitle={t("installations", { count: app.installations.length })}
       menu={
         <DropdownMenuItem variant="destructive" onSelect={onRemove}>
           <Trash2 className="size-4" />
-          Remove
+          {tc("remove")}
         </DropdownMenuItem>
       }
     >
       {access && access.missing.length > 0 && (
         <GitAccessNotice
           className="mt-3"
-          heading="Deplo is missing access on GitHub"
+          heading={t("appMissingAccess")}
           items={access.missing}
-          fix={{ href: access.settingsUrl, label: "Update on GitHub" }}
+          fix={{ href: access.settingsUrl, label: t("updateOnGithub") }}
         />
       )}
 
@@ -423,6 +425,8 @@ function ConnectionCard({
   onEdit: () => void;
   onRemove: () => void;
 }) {
+  const t = useTranslations("integrations.git");
+  const tc = useTranslations("common");
   return (
     <HostCard
       provider={conn.provider}
@@ -431,9 +435,7 @@ function ConnectionCard({
       subtitle={
         conn.baseUrl.replace(/^https?:\/\//, "") +
         (conn.accountLogin ? ` · ${conn.accountLogin}` : "") +
-        (conn.appCount > 0
-          ? ` · ${conn.appCount} app${conn.appCount === 1 ? "" : "s"}`
-          : "")
+        (conn.appCount > 0 ? ` · ${t("apps", { count: conn.appCount })}` : "")
       }
       menu={
         <>
@@ -444,17 +446,17 @@ function ConnectionCard({
               ) : (
                 <Plug className="size-4" />
               )}
-              Test connection
+              {t("test")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={onEdit}>
             <Pencil className="size-4" />
-            Edit
+            {t("edit")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={onRemove}>
             <Trash2 className="size-4" />
-            Remove
+            {tc("remove")}
           </DropdownMenuItem>
         </>
       }
@@ -463,38 +465,38 @@ function ConnectionCard({
         <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive-wash p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium">
             <AlertTriangle className="size-3.5 text-destructive" />
-            This connection stopped working
+            {t("failing")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {conn.healthError || "The provider rejected the stored token."}
+            {conn.healthError || t("failingFallback")}
           </p>
           <Button size="sm" className="mt-2" onClick={onEdit}>
-            Replace the token
+            {t("replaceToken")}
           </Button>
         </div>
       ) : conn.missingAccess.length > 0 ? (
         <GitAccessNotice
           className="mt-3"
-          heading={`This token is missing access on ${conn.label}`}
+          heading={t("tokenMissingAccess", { name: conn.label })}
           items={conn.missingAccess}
-          note="Mint a replacement token with these ticked, then swap it in here."
-          fix={{ label: "Replace the token", onClick: onEdit }}
+          note={t("tokenMissingNote")}
+          fix={{ label: t("replaceToken"), onClick: onEdit }}
         />
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1.5">
             <CheckCircle2 className="size-3 text-[var(--success)]" />
             {conn.lastCheckedAt
-              ? `Checked ${timeAgo(conn.lastCheckedAt)}`
-              : "Connected"}
+              ? t("checked", { when: timeAgo(conn.lastCheckedAt) })
+              : t("connected")}
           </Badge>
           {conn.tokenExpiresAt && (
             <Badge variant="muted">
-              Token expires {conn.tokenExpiresAt.slice(0, 10)}
+              {t("tokenExpires", { date: conn.tokenExpiresAt.slice(0, 10) })}
             </Badge>
           )}
           {conn.allowPrivateEndpoint && (
-            <Badge variant="muted">On your own network</Badge>
+            <Badge variant="muted">{t("ownNetwork")}</Badge>
           )}
         </div>
       )}
@@ -509,6 +511,8 @@ function EditDialog({
   connection: GitConnectionDTO;
   onClose: () => void;
 }) {
+  const t = useTranslations("integrations.git");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [label, setLabel] = React.useState(connection.label);
@@ -536,7 +540,7 @@ function EditDialog({
         toast.error(res.error);
         return;
       }
-      toast.success("Connection saved");
+      toast.success(t("saved"));
       onClose();
       router.refresh();
     });
@@ -546,17 +550,14 @@ function EditDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit connection</DialogTitle>
-          <DialogDescription>
-            Rename it, or paste a new token to replace the stored one. Leaving
-            the token empty keeps the current one.
-          </DialogDescription>
+          <DialogTitle>{t("editTitle")}</DialogTitle>
+          <DialogDescription>{t("editDescription")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <FieldLabel htmlFor="edit-git-label">Name</FieldLabel>
+                <FieldLabel htmlFor="edit-git-label">{t("name")}</FieldLabel>
                 <Input
                   id="edit-git-label"
                   value={label}
@@ -565,7 +566,9 @@ function EditDialog({
                 />
               </div>
               <div className="space-y-2">
-                <FieldLabel htmlFor="edit-git-username">Username</FieldLabel>
+                <FieldLabel htmlFor="edit-git-username">
+                  {t("username")}
+                </FieldLabel>
                 <Input
                   id="edit-git-username"
                   value={username}
@@ -574,24 +577,24 @@ function EditDialog({
               </div>
             </div>
             <div className="space-y-2">
-              <FieldLabel htmlFor="edit-git-token">New access token</FieldLabel>
+              <FieldLabel htmlFor="edit-git-token">{t("newToken")}</FieldLabel>
               <Input
                 id="edit-git-token"
                 type="password"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder="Leave empty to keep the current token"
+                placeholder={t("newTokenPlaceholder")}
                 autoComplete="off"
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={onClose} disabled={pending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Save
+              {tc("save")}
             </Button>
           </DialogFooter>
         </form>

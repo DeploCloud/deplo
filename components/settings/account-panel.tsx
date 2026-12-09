@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
@@ -79,13 +80,15 @@ export function AccountPanel({
 }
 
 function ProfileCard({ user }: { user: PublicUser }) {
+  const t = useTranslations("account.profile");
+  const tm = useTranslations("members");
   const draft = useSavedDraft(
     { name: user.name, handle: user.username },
     {
       anchor: "acct-profile",
       problem: (d) =>
         !d.name.trim()
-          ? "Your display name can't be empty"
+          ? t("nameEmpty")
           : validateUsername(normalizeUsername(d.handle)),
       save: (d) =>
         gqlAction(
@@ -107,7 +110,7 @@ function ProfileCard({ user }: { user: PublicUser }) {
   return (
     <ProfileFrame>
       <AvatarPicker
-        label="Change your picture"
+        label={t("changePicture")}
         hasImage={Boolean(avatar.url?.startsWith("data:"))}
         quiet
         sources={{
@@ -136,7 +139,7 @@ function ProfileCard({ user }: { user: PublicUser }) {
             {user.isInstanceAdmin && (
               <Badge variant="secondary" className="gap-1 px-1.5 py-0">
                 <ShieldCheck className="size-3" />
-                Instance admin
+                {tm("instanceAdmin")}
               </Badge>
             )}
             <Badge
@@ -144,7 +147,7 @@ function ProfileCard({ user }: { user: PublicUser }) {
               className="gap-1 px-1.5 py-0"
             >
               <KeyRound className="size-3" />
-              {user.twoFactorEnabled ? "2FA on" : "2FA off"}
+              {user.twoFactorEnabled ? t("twoFactorOn") : t("twoFactorOff")}
             </Badge>
           </div>
         </div>
@@ -153,7 +156,7 @@ function ProfileCard({ user }: { user: PublicUser }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="acct-name" className="flex items-center gap-2">
-              Display name
+              {t("displayName")}
               <ChangedDot show={draft.dirty} />
             </Label>
             <Input
@@ -198,6 +201,9 @@ function ProfileCard({ user }: { user: PublicUser }) {
 }
 
 function EmailCard({ user }: { user: PublicUser }) {
+  const t = useTranslations("account.email");
+  const tc = useTranslations("common");
+  const tp = useTranslations("security.password");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [email, setEmail] = React.useState(user.email);
@@ -212,7 +218,7 @@ function EmailCard({ user }: { user: PublicUser }) {
         { email, currentPassword: password },
       );
       if (res.ok) {
-        toast.success("Email updated");
+        toast.success(t("updated"));
         setPassword("");
         router.refresh();
       } else {
@@ -225,7 +231,7 @@ function EmailCard({ user }: { user: PublicUser }) {
     <EmailFrame>
       <form className="flex flex-1 flex-col gap-4" onSubmit={save}>
         <div className="space-y-2">
-          <Label htmlFor="acct-email">Email</Label>
+          <Label htmlFor="acct-email">{tc("email")}</Label>
           <Input
             id="acct-email"
             type="email"
@@ -235,11 +241,11 @@ function EmailCard({ user }: { user: PublicUser }) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="acct-email-pw">Current password</Label>
+          <Label htmlFor="acct-email-pw">{tp("current")}</Label>
           <RevealInput
             id="acct-email-pw"
             autoComplete="current-password"
-            placeholder="The one you sign in with"
+            placeholder={tp("currentPlaceholder")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -250,7 +256,7 @@ function EmailCard({ user }: { user: PublicUser }) {
             size="sm"
             disabled={pending || !dirty || !password}
           >
-            <PendingLabel pending={pending}>Update email</PendingLabel>
+            <PendingLabel pending={pending}>{t("update")}</PendingLabel>
           </Button>
         </div>
       </form>
@@ -267,49 +273,45 @@ function SecurityCard({
   passkeys: number;
   sessions: number;
 }) {
+  const t = useTranslations("account.shortcuts");
+  const tc = useTranslations("common");
+  const tp = useTranslations("security.passkeys");
   const shortcuts = [
-    { icon: KeyRound, label: "Password", status: "Change it here" },
+    { icon: KeyRound, label: tc("password.label"), status: t("changeHere") },
     {
       icon: ShieldCheck,
-      label: "Two-factor",
-      status: twoFactorEnabled ? "On" : "Off",
+      label: t("twoFactor"),
+      status: twoFactorEnabled ? tc("on") : tc("off"),
     },
     {
       icon: Fingerprint,
-      label: "Passkeys",
-      status: passkeys === 0 ? "None yet" : `${passkeys} registered`,
+      label: tp("title"),
+      status:
+        passkeys === 0 ? t("noPasskeys") : t("passkeys", { count: passkeys }),
     },
     {
       icon: MonitorSmartphone,
-      label: "Sessions",
-      status: `${sessions} active`,
+      label: t("sessions"),
+      status: t("activeSessions", { count: sessions }),
     },
   ];
 
   return <SecurityShortcuts shortcuts={shortcuts} />;
 }
 
-const SHORTCUTS = [
-  { icon: KeyRound, label: "Password", status: "Change it here" },
-  { icon: ShieldCheck, label: "Two-factor" },
-  { icon: Fingerprint, label: "Passkeys" },
-  { icon: MonitorSmartphone, label: "Sessions" },
-];
-
 function SecurityShortcuts({
   shortcuts,
 }: {
   shortcuts: { icon: typeof KeyRound; label: string; status?: string }[];
 }) {
+  const t = useTranslations("security.page");
+  const tc = useTranslations("common");
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Security
-          <InfoTip
-            content="How this account proves it is you, and where it is signed in."
-            docs="team.security"
-          />
+          {t("title")}
+          <InfoTip content={t("description")} docs="team.security" />
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
@@ -327,7 +329,7 @@ function SecurityShortcuts({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{s.label}</p>
                 <p className="mt-1 truncate text-xs text-muted-foreground">
-                  {s.status ?? <Bone>Loading</Bone>}
+                  {s.status ?? <Bone>{tc("loading")}</Bone>}
                 </p>
               </div>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -340,15 +342,13 @@ function SecurityShortcuts({
 }
 
 function ProfileFrame({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("account.profile");
   return (
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Profile
-          <InfoTip
-            content="Your name, and the picture people see next to it."
-            docs="team.security"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="team.security" />
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
@@ -359,15 +359,14 @@ function ProfileFrame({ children }: { children: React.ReactNode }) {
 }
 
 function EmailFrame({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("account.email");
+  const tc = useTranslations("common");
   return (
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Email
-          <InfoTip
-            content="Where sign-in alerts and notifications go. Changing it needs your current password."
-            docs="team.security"
-          />
+          {tc("email")}
+          <InfoTip content={t("info")} docs="team.security" />
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">{children}</CardContent>
@@ -376,18 +375,21 @@ function EmailFrame({ children }: { children: React.ReactNode }) {
 }
 
 function HandleLabel({ htmlFor }: { htmlFor?: string }) {
+  const t = useTranslations("account.profile");
   return (
-    <FieldLabel
-      htmlFor={htmlFor}
-      info="Your public handle across the instance. Lowercase letters, numbers, - and _."
-      docs="team.security"
-    >
-      Handle
+    <FieldLabel htmlFor={htmlFor} info={t("handleInfo")} docs="team.security">
+      {t("handle")}
     </FieldLabel>
   );
 }
 
 export function AccountPanelSkeleton() {
+  const t = useTranslations("account.profile");
+  const ts = useTranslations("account.shortcuts");
+  const te = useTranslations("account.email");
+  const tc = useTranslations("common");
+  const tp = useTranslations("security.password");
+  const tk = useTranslations("security.passkeys");
   return (
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
@@ -397,16 +399,16 @@ export function AccountPanelSkeleton() {
             <div className="col-start-2 row-start-1 min-w-0">
               <div className="min-w-0">
                 <p className="truncate text-base font-medium">
-                  <Bone>Your name</Bone>
+                  <Bone>{t("sampleName")}</Bone>
                 </p>
                 <p className="mt-1 truncate text-sm text-muted-foreground">
-                  <Bone>@handle</Bone>
+                  <Bone>@{t("sampleHandle")}</Bone>
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <Bone box>
                     <Badge className="gap-1 px-1.5 py-0">
                       <KeyRound className="size-3" />
-                      2FA on
+                      {t("twoFactorOn")}
                     </Badge>
                   </Bone>
                 </div>
@@ -416,8 +418,8 @@ export function AccountPanelSkeleton() {
           <div className="mt-auto space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Display name</Label>
-                <InputBone value="Your name" />
+                <Label>{t("displayName")}</Label>
+                <InputBone value={t("sampleName")} />
               </div>
               <div className="space-y-2">
                 <HandleLabel />
@@ -425,7 +427,10 @@ export function AccountPanelSkeleton() {
                   <span className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 font-mono text-sm text-muted-foreground">
                     @
                   </span>
-                  <InputBone value="handle" className="pl-7 font-mono" />
+                  <InputBone
+                    value={t("sampleHandle")}
+                    className="pl-7 font-mono"
+                  />
                 </div>
               </div>
             </div>
@@ -434,26 +439,37 @@ export function AccountPanelSkeleton() {
         <EmailFrame>
           <div className="flex flex-1 flex-col gap-4">
             <div className="space-y-2">
-              <Label>Email</Label>
+              <Label>{tc("email")}</Label>
               <InputBone value="name@example.com" />
             </div>
             <div className="space-y-2">
-              <Label>Current password</Label>
+              <Label>{tp("current")}</Label>
               <RevealInput
                 readOnly
                 tabIndex={-1}
-                placeholder="The one you sign in with"
+                placeholder={tp("currentPlaceholder")}
               />
             </div>
             <div className="mt-auto flex justify-end">
               <Button size="sm" disabled>
-                <PendingLabel pending={false}>Update email</PendingLabel>
+                <PendingLabel pending={false}>{te("update")}</PendingLabel>
               </Button>
             </div>
           </div>
         </EmailFrame>
       </div>
-      <SecurityShortcuts shortcuts={SHORTCUTS} />
+      <SecurityShortcuts
+        shortcuts={[
+          {
+            icon: KeyRound,
+            label: tc("password.label"),
+            status: ts("changeHere"),
+          },
+          { icon: ShieldCheck, label: ts("twoFactor") },
+          { icon: Fingerprint, label: tk("title") },
+          { icon: MonitorSmartphone, label: ts("sessions") },
+        ]}
+      />
     </div>
   );
 }

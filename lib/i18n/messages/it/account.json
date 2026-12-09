@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Account",
+    "description": "I dati del tuo account personale.",
+    "loading": "Caricamento dell'account"
+  },
+  "profile": {
+    "title": "Profilo",
+    "info": "Il tuo nome e l'immagine che le persone vedono accanto.",
+    "changePicture": "Cambia la tua immagine",
+    "twoFactorOn": "2FA attiva",
+    "twoFactorOff": "2FA disattivata",
+    "displayName": "Nome visualizzato",
+    "nameEmpty": "Il nome visualizzato non può essere vuoto",
+    "handle": "Nome utente",
+    "handleInfo": "Il tuo nome utente pubblico in tutta l'istanza. Lettere minuscole, numeri, - e _.",
+    "sampleName": "Il tuo nome",
+    "sampleHandle": "utente"
+  },
+  "email": {
+    "info": "Dove arrivano gli avvisi di accesso e le notifiche. Per cambiarla serve la password attuale.",
+    "update": "Aggiorna email",
+    "updated": "Email aggiornata"
+  },
+  "shortcuts": {
+    "changeHere": "Cambiala qui",
+    "twoFactor": "Due fattori",
+    "sessions": "Sessioni",
+    "noPasskeys": "Ancora nessuna",
+    "passkeys": "{count, plural, one {# registrata} other {# registrate}}",
+    "activeSessions": "{count, plural, one {# attiva} other {# attive}}"
+  },
+  "preferences": {
+    "title": "Preferenze",
+    "description": "Come {brand} appare e si comporta per te.",
+    "loading": "Caricamento delle preferenze",
+    "appearance": "Aspetto",
+    "appearanceHint": "Auto segue il tuo sistema. Salvato solo in questo browser.",
+    "theme": {
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "system": "Auto"
+    }
+  },
+  "art": {
+    "badge": "Un badge di riconoscimento chiuso da un lucchetto",
+    "twoFactor": "Un campo password e un'impronta digitale, approvati da uno scudo"
+  },
+  "userEditor": {
+    "description": "Account e permessi a livello di istanza.",
+    "headerFallback": "Account e permessi a livello di istanza.",
+    "about": "Informazioni su {title}",
+    "reactivated": "Account riattivato",
+    "ownerLocked": "Questo account possiede l'istanza. Solo il proprietario può modificarlo: nessun altro amministratore può declassarlo, sospenderlo, reimpostarlo o eliminarlo. La proprietà passa solo se il proprietario la trasferisce.",
+    "passwordInfo": "Facoltativa: lasciala vuota per tenere quella attuale. Una nuova password vale appena salvi e nessuno riceve un'email, quindi comunicala tu.",
+    "passwordOwnerOnly": "Solo il proprietario dell'istanza può reimpostare la propria password",
+    "passwordKeep": "Lascia vuoto per tenere la password attuale",
+    "saveChanges": "Salva modifiche",
+    "suspended": "Sospeso",
+    "signIn": "Accesso",
+    "blocked": "Bloccato",
+    "allowed": "Consentito",
+    "rank": {
+      "owner": "proprietario",
+      "member": "membro",
+      "viewer": "lettore"
+    },
+    "permissions": {
+      "title": "Permessi",
+      "info": "A livello di istanza: valgono in ogni team e su ogni server. Cosa può fare in un singolo team si imposta a parte, nella pagina Membri di quel team.",
+      "adminInfo": "Gestisce ogni utente, crea link di registrazione e amministra ogni team e server. Ha anche tutti i permessi avanzati.",
+      "ownerAlwaysAdmin": "Il proprietario dell'istanza è sempre amministratore: prima trasferisci la proprietà.",
+      "notYourOwn": "Non puoi cambiare il tuo stato di amministratore: deve farlo un altro amministratore dell'istanza.",
+      "advanced": "Permessi avanzati",
+      "adminNote": "Sempre attivo per un amministratore dell'istanza: vale quando quell'interruttore è spento.",
+      "ports": "Pubblicare porte",
+      "portsInfo": "Permette a uno stack compose di aprire una porta sul server stesso, con ports: di un servizio. Domini pubblici e route non ne hanno bisogno.",
+      "foldersInfo": "Permette a questo account di collegare un'App a una cartella che esiste già sul server (il tipo Bind nelle impostazioni Archiviazione dell'App).",
+      "traefik": "Configurare Traefik",
+      "traefikInfo": "Consente etichette personalizzate per il proxy, comprese route che possono toccare altri team sullo stesso server."
+    },
+    "secondFactors": {
+      "title": "Secondi fattori",
+      "removePasskeys": "Rimuovi passkey",
+      "removePasskeysInfo": "Per chi non ha più il dispositivo. Finché non viene rimossa, una passkey persa soddisfa ancora la regola a due fattori del suo team."
+    },
+    "danger": {
+      "title": "Zona pericolosa",
+      "info": "A differenza di tutto il resto, queste azioni valgono appena le confermi: non aspettano Salva modifiche.",
+      "resetTwoFactor": "Reimposta due fattori",
+      "resetTwoFactorInfo": "Per chi ha perso il telefono e i codici di recupero. Il suo account torna alla sola password.",
+      "reactivateInfo": "Permette a questa persona di accedere di nuovo. Tutto ciò che aveva è ancora lì.",
+      "reactivate": "Riattiva",
+      "suspendInfo": "La disconnette e blocca l'accesso. Team, App e dati restano tutti, e puoi annullare da qui in qualsiasi momento.",
+      "suspend": "Sospendi",
+      "delete": "Elimina account",
+      "deleteInfo": "Rimuove per sempre questa persona e, se lo scegli, ciò che possiede. Non si annulla; la sospensione è la scelta reversibile.",
+      "deleteButton": "Elimina"
+    },
+    "confirm": {
+      "suspendDescription": "Viene disconnessa subito e non può accedere di nuovo finché non la riattivi.",
+      "suspendConsequence": "I suoi team, le sue App e tutto ciò che possiede restano: non si elimina nulla.",
+      "resetTitle": "Reimpostare i due fattori di @{username}?",
+      "resetDescription": "L'app di autenticazione e i codici di recupero smettono di funzionare, e il prossimo accesso chiede solo la password.",
+      "resetConsequence": "Verifica che sia davvero lei a chiederlo.",
+      "resetDone": "Due fattori reimpostati",
+      "passkeysTitle": "{count, plural, one {Rimuovere la passkey di @{username}?} other {Rimuovere le # passkey di @{username}?}}",
+      "passkeysDescription": "Non può più accedere con i dispositivi che ha registrato, e il suo account torna alla sola password.",
+      "passkeysConsequence": "Fallo quando il dispositivo non c'è più: verifica che sia davvero lei a chiederlo.",
+      "passkeysDone": "Passkey rimosse"
+    }
+  }
+}

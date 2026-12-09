@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -34,6 +35,9 @@ export function ConnectGitProviderDialog({
   onClose: () => void;
   onConnected?: (id: string) => void;
 }) {
+  const t = useTranslations("integrations.git.connectDialog");
+  const tg = useTranslations("integrations.git");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [label, setLabel] = React.useState("");
@@ -71,7 +75,7 @@ export function ConnectGitProviderDialog({
         toast.error(res.error);
         return;
       }
-      toast.success("Provider connected");
+      toast.success(t("connected"));
       onClose();
       if (res.data) onConnected?.(res.data.id);
       if (next) router.push(next);
@@ -85,21 +89,19 @@ export function ConnectGitProviderDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2.5">
             <GitProviderMark provider={provider.id} className="size-7" />
-            Connect {provider.label}
+            {t("title", { provider: provider.label })}
           </DialogTitle>
-          <DialogDescription>
-            Paste a token once. Every app in this team can deploy from it.
-          </DialogDescription>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="git-base-url"
-                info="The address you open in a browser, not the API address. A bare domain becomes https://."
+                info={t("addressInfo")}
                 docs="git.connectionType"
               >
-                Address
+                {t("address")}
               </FieldLabel>
               <Input
                 id="git-base-url"
@@ -114,10 +116,10 @@ export function ConnectGitProviderDialog({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor="git-username"
-                  info="The account the token belongs to. Leave the suggested value unless your provider says otherwise."
+                  info={t("usernameInfo")}
                   docs="git.connectionType"
                 >
-                  Username
+                  {tg("username")}
                 </FieldLabel>
                 <Input
                   id="git-username"
@@ -127,7 +129,7 @@ export function ConnectGitProviderDialog({
                 />
               </div>
               <div className="space-y-2">
-                <FieldLabel htmlFor="git-label">Name</FieldLabel>
+                <FieldLabel htmlFor="git-label">{tg("name")}</FieldLabel>
                 <Input
                   id="git-label"
                   value={label}
@@ -138,7 +140,7 @@ export function ConnectGitProviderDialog({
             </div>
 
             <div className="space-y-2">
-              <FieldLabel htmlFor="git-token">Access token</FieldLabel>
+              <FieldLabel htmlFor="git-token">{t("token")}</FieldLabel>
               <Input
                 id="git-token"
                 type="password"
@@ -149,7 +151,7 @@ export function ConnectGitProviderDialog({
               />
               {provider.tokenScopes && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Needs {provider.tokenScopes}.{" "}
+                  {t("needs", { scopes: provider.tokenScopes })}{" "}
                   {provider.tokenHelpUrl && (
                     <a
                       href={provider.tokenHelpUrl}
@@ -157,7 +159,7 @@ export function ConnectGitProviderDialog({
                       rel="noopener noreferrer"
                       className="underline underline-offset-2 hover:text-foreground"
                     >
-                      Create one
+                      {t("createOne")}
                     </a>
                   )}
                 </p>
@@ -172,13 +174,9 @@ export function ConnectGitProviderDialog({
                   className="mt-0.5"
                 />
                 <span>
-                  <span className="font-medium">
-                    This git server is on my own network
-                  </span>
+                  <span className="font-medium">{t("privateTitle")}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">
-                    Allows a private address like 10.0.0.5 or a hostname that
-                    resolves to one. Off by default so a mistyped address cannot
-                    reach inside your network.
+                    {t("privateHint")}
                   </span>
                 </span>
               </label>
@@ -186,11 +184,11 @@ export function ConnectGitProviderDialog({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={onClose} disabled={pending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Connect
+              {tg("connect")}
             </Button>
           </DialogFooter>
         </form>

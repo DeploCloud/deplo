@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertCircle, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Switch } from "@/components/ui/switch";
 import type { DocsTopic } from "@/lib/docs";
@@ -34,6 +35,7 @@ export function Section({
   tone?: "default" | "destructive";
   children: React.ReactNode;
 }) {
+  const t = useTranslations("account.userEditor");
   const danger = tone === "destructive";
   return (
     <section className={sectionShell(tone)}>
@@ -46,7 +48,7 @@ export function Section({
         <Icon className="size-4 shrink-0" />
         {title}
         {info != null && (
-          <InfoTip content={info} docs={docs} label={`About ${title}`} />
+          <InfoTip content={info} docs={docs} label={t("about", { title })} />
         )}
       </h3>
       <div className="space-y-2">{children}</div>
@@ -67,11 +69,12 @@ export function Row({
   control: React.ReactNode;
   attached?: boolean;
 }) {
+  const t = useTranslations("account.userEditor");
   return (
     <div className={cn(ROW_SHELL, attached && "rounded-b-none")}>
       <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
         <span className="truncate">{title}</span>
-        <InfoTip content={info} docs={docs} label={`About ${title}`} />
+        <InfoTip content={info} docs={docs} label={t("about", { title })} />
       </p>
       <div className="flex shrink-0 items-center">{control}</div>
     </div>

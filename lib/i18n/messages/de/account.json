@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Konto",
+    "description": "Die Angaben deines persönlichen Kontos.",
+    "loading": "Konto wird geladen"
+  },
+  "profile": {
+    "title": "Profil",
+    "info": "Dein Name und das Bild, das andere daneben sehen.",
+    "changePicture": "Dein Bild ändern",
+    "twoFactorOn": "2FA an",
+    "twoFactorOff": "2FA aus",
+    "displayName": "Anzeigename",
+    "nameEmpty": "Dein Anzeigename darf nicht leer sein",
+    "handle": "Benutzername",
+    "handleInfo": "Dein öffentlicher Benutzername in der ganzen Instanz. Kleinbuchstaben, Ziffern, - und _.",
+    "sampleName": "Dein Name",
+    "sampleHandle": "benutzer"
+  },
+  "email": {
+    "info": "Wohin Anmeldewarnungen und Benachrichtigungen gehen. Zum Ändern brauchst du dein aktuelles Passwort.",
+    "update": "E-Mail ändern",
+    "updated": "E-Mail geändert"
+  },
+  "shortcuts": {
+    "changeHere": "Hier ändern",
+    "twoFactor": "Zwei-Faktor",
+    "sessions": "Sitzungen",
+    "noPasskeys": "Noch keine",
+    "passkeys": "{count, plural, other {# registriert}}",
+    "activeSessions": "{count, plural, other {# aktiv}}"
+  },
+  "preferences": {
+    "title": "Einstellungen",
+    "description": "Wie {brand} für dich aussieht und sich verhält.",
+    "loading": "Einstellungen werden geladen",
+    "appearance": "Darstellung",
+    "appearanceHint": "Auto folgt deinem System. Nur in diesem Browser gespeichert.",
+    "theme": {
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "Auto"
+    }
+  },
+  "art": {
+    "badge": "Ein Ausweis, verschlossen mit einem Vorhängeschloss",
+    "twoFactor": "Ein Passwortfeld und ein Fingerabdruck, bestätigt von einem Schild"
+  },
+  "userEditor": {
+    "description": "Konto und Berechtigungen für die ganze Instanz.",
+    "headerFallback": "Konto und Berechtigungen für die ganze Instanz.",
+    "about": "Über {title}",
+    "reactivated": "Konto reaktiviert",
+    "ownerLocked": "Diesem Konto gehört die Instanz. Nur sein Inhaber kann es ändern: Kein anderer Admin kann es herabstufen, sperren, zurücksetzen oder löschen. Die Inhaberschaft wechselt nur, wenn der Inhaber sie überträgt.",
+    "passwordInfo": "Optional: leer lassen, um das aktuelle zu behalten. Ein neues Passwort gilt sofort beim Speichern, und niemand bekommt eine E-Mail, also gib es selbst weiter.",
+    "passwordOwnerOnly": "Nur der Inhaber der Instanz kann sein eigenes Passwort zurücksetzen",
+    "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten",
+    "saveChanges": "Änderungen speichern",
+    "suspended": "Gesperrt",
+    "signIn": "Anmeldung",
+    "blocked": "Blockiert",
+    "allowed": "Erlaubt",
+    "rank": {
+      "owner": "Inhaber",
+      "member": "Mitglied",
+      "viewer": "Betrachter"
+    },
+    "permissions": {
+      "title": "Berechtigungen",
+      "info": "Für die ganze Instanz: Sie gelten in jedem Team und auf jedem Server. Was die Person in einem einzelnen Team darf, legt die Mitglieder-Seite dieses Teams fest.",
+      "adminInfo": "Verwaltet alle Benutzer, erstellt Registrierungslinks und administriert jedes Team und jeden Server. Hat außerdem alle erweiterten Rechte.",
+      "ownerAlwaysAdmin": "Der Inhaber der Instanz ist immer Instanz-Admin. Übertrage zuerst die Inhaberschaft.",
+      "notYourOwn": "Du kannst deinen eigenen Admin-Status nicht ändern. Das muss ein anderer Instanz-Admin tun.",
+      "advanced": "Erweiterte Rechte",
+      "adminNote": "Für einen Instanz-Admin immer an. Gilt, sobald dieser Schalter aus ist.",
+      "ports": "Ports veröffentlichen",
+      "portsInfo": "Erlaubt einem Compose-Stack, mit ports: eines Service einen Port direkt auf dem Server zu öffnen. Öffentliche Domains und Routen brauchen das nicht.",
+      "foldersInfo": "Erlaubt diesem Konto, eine App auf einen Ordner zu richten, der schon auf dem Server existiert (die Art Bind in den Speicher-Einstellungen einer App).",
+      "traefik": "Traefik konfigurieren",
+      "traefikInfo": "Erlaubt eigene Proxy-Labels, auch Routen, die andere Teams auf demselben Server betreffen können."
+    },
+    "secondFactors": {
+      "title": "Zweite Faktoren",
+      "removePasskeys": "Passkeys entfernen",
+      "removePasskeysInfo": "Für jemanden, dessen Gerät weg ist. Bis er entfernt ist, erfüllt ein toter Passkey weiter die Zwei-Faktor-Regel seines Teams."
+    },
+    "danger": {
+      "title": "Gefahrenzone",
+      "info": "Anders als alles darüber gilt das sofort nach deiner Bestätigung. Es wartet nicht auf Änderungen speichern.",
+      "resetTwoFactor": "Zwei-Faktor zurücksetzen",
+      "resetTwoFactorInfo": "Für jemanden, der Telefon und Wiederherstellungscodes verloren hat. Das Konto ist dann wieder nur per Passwort geschützt.",
+      "reactivateInfo": "Lässt diese Person wieder anmelden. Alles, was sie hatte, ist noch da.",
+      "reactivate": "Reaktivieren",
+      "suspendInfo": "Meldet die Person ab und sperrt die Anmeldung. Teams, Apps und Daten bleiben erhalten, und du kannst es hier jederzeit rückgängig machen.",
+      "suspend": "Sperren",
+      "delete": "Konto löschen",
+      "deleteInfo": "Entfernt diese Person endgültig und, wenn du willst, was ihr gehört. Nicht rückgängig zu machen; Sperren ist die umkehrbare Wahl.",
+      "deleteButton": "Löschen"
+    },
+    "confirm": {
+      "suspendDescription": "Die Person wird sofort abgemeldet und kann sich erst wieder anmelden, wenn du sie reaktivierst.",
+      "suspendConsequence": "Ihre Teams, Apps und alles, was ihr gehört, bleiben erhalten. Nichts wird gelöscht.",
+      "resetTitle": "Zwei-Faktor für @{username} zurücksetzen?",
+      "resetDescription": "Authenticator und Wiederherstellungscodes funktionieren nicht mehr, und die nächste Anmeldung fragt nur das Passwort ab.",
+      "resetConsequence": "Prüfe, dass wirklich die Person selbst fragt.",
+      "resetDone": "Zwei-Faktor zurückgesetzt",
+      "passkeysTitle": "{count, plural, one {Passkey von @{username} entfernen?} other {# Passkeys von @{username} entfernen?}}",
+      "passkeysDescription": "Kein registriertes Gerät meldet die Person mehr an, und das Konto ist wieder nur per Passwort geschützt.",
+      "passkeysConsequence": "Tu das, wenn das Gerät weg ist, und prüfe, dass wirklich die Person selbst fragt.",
+      "passkeysDone": "Passkeys entfernt"
+    }
+  }
+}

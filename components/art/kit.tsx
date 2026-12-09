@@ -1,7 +1,9 @@
 /* eslint-disable react/display-name -- a painter returns SVG for a face, it is not a component */
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
+import type { Messages } from "@/lib/i18n/catalog";
 import { cn } from "@/lib/utils";
 
 /** A point in grid steps: x runs down-right, y down-left, z up. */
@@ -688,10 +690,11 @@ export function draw(label: string, parts: Part[], className?: string) {
   );
 }
 
-/** A drawing as a component, for a drawing that never changes. */
-export function art(label: string, parts: Part[]) {
+/** A drawing as a component, for a drawing that never changes; `label` is its key in `art`. */
+export function art(label: keyof Messages["art"], parts: Part[]) {
   function Art({ className }: { className?: string }) {
-    return draw(label, parts, className);
+    const t = useTranslations("art");
+    return draw(t(label), parts, className);
   }
   return Art;
 }

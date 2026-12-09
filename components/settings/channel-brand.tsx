@@ -12,7 +12,6 @@ import type { NotificationChannel } from "@/lib/types/notification";
 
 export interface ChannelBrand {
   label: string;
-  description: string;
   bg: string;
   fg: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -22,49 +21,42 @@ export interface ChannelBrand {
 export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
   discord: {
     label: "Discord",
-    description: "Posts into a channel through an incoming webhook.",
     bg: "#5865F2",
     fg: "#FFFFFF",
     icon: DiscordIcon,
   },
   slack: {
     label: "Slack",
-    description: "Posts into a channel through an incoming webhook.",
     bg: "#4A154B",
     fg: "#FFFFFF",
     icon: SlackIcon,
   },
   telegram: {
     label: "Telegram",
-    description: "Sends to a chat through a bot you made with BotFather.",
     bg: "#26A5E4",
     fg: "#FFFFFF",
     icon: TelegramIcon,
   },
   msteams: {
     label: "Microsoft Teams",
-    description: "Posts into a channel through a Power Automate workflow.",
     bg: "#6264A7",
     fg: "#FFFFFF",
     icon: MicrosoftTeamsIcon,
   },
   email: {
     label: "Email",
-    description: "Through your own SMTP server or a Resend key.",
     bg: "#DC2626",
     fg: "#FFFFFF",
     icon: Mail,
   },
   webhook: {
     label: "Webhook",
-    description: "POSTs a small JSON body to any URL you own.",
     bg: "#059669",
     fg: "#FFFFFF",
     icon: Webhook,
   },
   push: {
     label: "Browser push",
-    description: "Alerts on the phones and browsers you turn on.",
     bg: "#7C3AED",
     fg: "#FFFFFF",
     icon: Bell,

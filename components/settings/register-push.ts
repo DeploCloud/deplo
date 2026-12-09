@@ -1,11 +1,18 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { gqlAction } from "@/lib/graphql-client";
 
 // Asks for permission, subscribes this browser and registers it in the active team. Null when it could not.
-export async function registerPush(
+export function useRegisterPush() {
+  const t = useTranslations("integrations.notifications.push");
+  return (vapidPublicKey: string) => registerPush(vapidPublicKey, t);
+}
+
+async function registerPush(
   vapidPublicKey: string,
+  t: (key: "insecure" | "blocked") => string,
 ): Promise<string | null> {
   if (
     typeof window === "undefined" ||
@@ -13,11 +20,11 @@ export async function registerPush(
     !("PushManager" in window) ||
     !window.isSecureContext
   ) {
-    toast.error("Browser push needs this panel to be served over https");
+    toast.error(t("insecure"));
     return null;
   }
   if ((await Notification.requestPermission()) !== "granted") {
-    toast.error("Your browser blocked notifications for this site");
+    toast.error(t("blocked"));
     return null;
   }
   try {

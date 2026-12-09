@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Account",
+    "description": "Your personal account details.",
+    "loading": "Loading account"
+  },
+  "profile": {
+    "title": "Profile",
+    "info": "Your name, and the picture people see next to it.",
+    "changePicture": "Change your picture",
+    "twoFactorOn": "2FA on",
+    "twoFactorOff": "2FA off",
+    "displayName": "Display name",
+    "nameEmpty": "Your display name can't be empty",
+    "handle": "Handle",
+    "handleInfo": "Your public handle across the instance. Lowercase letters, numbers, - and _.",
+    "sampleName": "Your name",
+    "sampleHandle": "handle"
+  },
+  "email": {
+    "info": "Where sign-in alerts and notifications go. Changing it needs your current password.",
+    "update": "Update email",
+    "updated": "Email updated"
+  },
+  "shortcuts": {
+    "changeHere": "Change it here",
+    "twoFactor": "Two-factor",
+    "sessions": "Sessions",
+    "noPasskeys": "None yet",
+    "passkeys": "{count, plural, other {# registered}}",
+    "activeSessions": "{count, plural, other {# active}}"
+  },
+  "preferences": {
+    "title": "Preferences",
+    "description": "How {brand} looks and behaves for you.",
+    "loading": "Loading preferences",
+    "appearance": "Appearance",
+    "appearanceHint": "Auto follows your system. Saved in this browser only.",
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Auto"
+    }
+  },
+  "art": {
+    "badge": "An identity badge closed by a padlock",
+    "twoFactor": "A password field and a fingerprint, approved by a shield"
+  },
+  "userEditor": {
+    "description": "Instance-wide account and permissions.",
+    "headerFallback": "Instance-wide account & permissions.",
+    "about": "About {title}",
+    "reactivated": "Account reactivated",
+    "ownerLocked": "This account owns the instance. Only its owner can change it - no other admin can demote, suspend, reset or delete them. Ownership moves only when the owner transfers it.",
+    "passwordInfo": "Optional: leave it blank to keep the current one. A new password applies the moment you save, and nobody is emailed about it, so hand it over yourself.",
+    "passwordOwnerOnly": "Only the instance owner can reset their own password",
+    "passwordKeep": "Leave blank to keep the current password",
+    "saveChanges": "Save changes",
+    "suspended": "Suspended",
+    "signIn": "Sign-in",
+    "blocked": "Blocked",
+    "allowed": "Allowed",
+    "rank": {
+      "owner": "owner",
+      "member": "member",
+      "viewer": "viewer"
+    },
+    "permissions": {
+      "title": "Permissions",
+      "info": "Instance-wide: they apply in every team and on every server. What this person may do inside a single team is a separate thing, set on that team's Members page.",
+      "adminInfo": "Manage every user, mint registration links, and administer every team and server. Instance admins also hold all advanced grants implicitly.",
+      "ownerAlwaysAdmin": "The instance owner is always an instance admin - transfer ownership first.",
+      "notYourOwn": "You can't change your own admin status - another instance admin has to.",
+      "advanced": "Advanced grants",
+      "adminNote": "Always on for an instance admin - it applies once that switch is off.",
+      "ports": "Publish ports",
+      "portsInfo": "Let a compose stack bind a port on the server itself, with a service's ports:. Public domains and routes don't need this.",
+      "foldersInfo": "Let this account point an app at a folder that already exists on the server (the Bind kind in an app's Storage settings).",
+      "traefik": "Configure Traefik",
+      "traefikInfo": "Allow custom proxy labels, including routes that can affect other teams on the same server."
+    },
+    "secondFactors": {
+      "title": "Second factors",
+      "removePasskeys": "Remove passkeys",
+      "removePasskeysInfo": "For someone whose device is gone. Until it is removed, a dead passkey still satisfies their team's two-factor policy."
+    },
+    "danger": {
+      "title": "Danger zone",
+      "info": "Unlike everything above, these apply the moment you confirm them - they don't wait for Save changes.",
+      "resetTwoFactor": "Reset two-factor",
+      "resetTwoFactorInfo": "For someone who lost their phone and their recovery codes. Their account goes back to password only.",
+      "reactivateInfo": "Let this person sign in again. Everything they had is still there.",
+      "reactivate": "Reactivate",
+      "suspendInfo": "Signs them out and blocks sign-in. Teams, apps and data are all kept, and you can undo it here at any time.",
+      "suspend": "Suspend",
+      "delete": "Delete account",
+      "deleteInfo": "Permanently removes this person and, if you say so, what they own. There is no undo; suspending is the reversible answer.",
+      "deleteButton": "Delete"
+    },
+    "confirm": {
+      "suspendDescription": "They are signed out immediately and can't sign back in until you reactivate them.",
+      "suspendConsequence": "Their teams, apps and everything they own are kept - nothing is deleted.",
+      "resetTitle": "Reset two-factor for @{username}?",
+      "resetDescription": "Their authenticator and recovery codes stop working, and the next sign-in is password only.",
+      "resetConsequence": "Check it is really them asking.",
+      "resetDone": "Two-factor reset",
+      "passkeysTitle": "{count, plural, one {Remove @{username}'s passkey?} other {Remove @{username}'s # passkeys?}}",
+      "passkeysDescription": "They stop signing in with any device they registered, and their account goes back to password only.",
+      "passkeysConsequence": "Do this when the device is gone - check it is really them asking.",
+      "passkeysDone": "Passkeys removed"
+    }
+  }
+}

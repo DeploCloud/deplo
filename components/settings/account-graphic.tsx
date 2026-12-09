@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -18,11 +19,12 @@ const LOCK: BoxShape = { at: [1.5, 0.4, 0], size: [0.9, 0.6, 0.75] };
 const SHACKLE = 0.7 * UNIT;
 
 export function AccountGraphic({ className }: { className?: string }) {
+  const t = useTranslations("account.art");
   const [lx, ly, lz] = LOCK.at;
   const w = LOCK.size[0] * UNIT;
   return (
     <IsoArt
-      label="An identity badge closed by a padlock"
+      label={t("badge")}
       view={fit([FLOOR, BADGE, CLIP, LOCK], 8)}
       className={cn("size-24", className)}
     >

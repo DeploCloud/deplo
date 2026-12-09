@@ -316,8 +316,19 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   },
 };
 
+export type AlertCategoryKey =
+  | "deployments"
+  | "apps"
+  | "crons"
+  | "databases"
+  | "backups"
+  | "servers"
+  | "instance"
+  | "security"
+  | "domains";
+
 export const ALERT_CATEGORIES: {
-  key: string;
+  key: AlertCategoryKey;
   label: string;
   description: string;
   alerts: AlertKey[];

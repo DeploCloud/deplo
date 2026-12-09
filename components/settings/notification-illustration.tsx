@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { CHANNEL_BRAND } from "@/components/settings/channel-brand";
 import {
   Box,
@@ -14,28 +16,12 @@ import type { NotificationChannel } from "@/lib/types/notification";
 
 const INBOX: {
   channel: NotificationChannel;
-  title: string;
-  body: string;
+  title: "deployFailed" | "diskFull" | "backedUp";
   delay: string;
 }[] = [
-  {
-    channel: "discord",
-    title: "api failed to deploy",
-    body: "The build log has the error.",
-    delay: "0s",
-  },
-  {
-    channel: "telegram",
-    title: "eu-main-1 disk at 92%",
-    body: "Deploys fail when it fills.",
-    delay: "-5.2s",
-  },
-  {
-    channel: "slack",
-    title: "Backed up quotedb",
-    body: "412 MB uploaded.",
-    delay: "-2.6s",
-  },
+  { channel: "discord", title: "deployFailed", delay: "0s" },
+  { channel: "telegram", title: "diskFull", delay: "-5.2s" },
+  { channel: "slack", title: "backedUp", delay: "-2.6s" },
 ];
 
 // A phone standing on its end, screen forward; each alert is a card floating on it.
@@ -49,12 +35,13 @@ export function NotificationIllustration({
 }: {
   caption?: boolean;
 } = {}) {
+  const t = useTranslations("integrations.notifications.illustration");
   const W = CARD.w * UNIT;
   const H = CARD.h * UNIT;
   return (
     <div aria-hidden className="pointer-events-none select-none">
       <IsoArt
-        label="Alerts from three channels landing on a phone"
+        label={t("art")}
         view={fit([PAD, PHONE, { at: [-0.1, 0, 0], size: [3.2, 0.6, 3.6] }], 8)}
         className="mx-auto h-auto w-full max-w-[240px]"
       >
@@ -123,7 +110,7 @@ export function NotificationIllustration({
                     fill="var(--foreground)"
                     stroke="none"
                   >
-                    {n.title}
+                    {t(n.title)}
                   </text>
                   <text
                     x={44}
@@ -132,7 +119,7 @@ export function NotificationIllustration({
                     fill="var(--muted-foreground)"
                     stroke="none"
                   >
-                    {n.body}
+                    {t(`${n.title}Body`)}
                   </text>
                   <circle
                     cx={W - 9}
@@ -152,8 +139,7 @@ export function NotificationIllustration({
 
       {caption && (
         <p className="mt-4 text-center text-xs leading-snug text-muted-foreground">
-          Deplo tells you what happened, on the channels you pick, wherever you
-          are.
+          {t("caption")}
         </p>
       )}
     </div>

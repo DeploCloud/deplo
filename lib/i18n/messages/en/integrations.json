@@ -1,0 +1,410 @@
+{
+  "git": {
+    "page": {
+      "title": "Git",
+      "description": "Connect the hosts your code lives on, for imports and auto-deploys.",
+      "outsideWhat": "Git connections"
+    },
+    "connect": "Connect",
+    "working": "{name} is working",
+    "sampleApp": "{brand} GitHub App",
+    "sampleAccount": "account",
+    "emptyTitle": "No git host connected",
+    "emptyDescription": "Connect a host and its repositories are yours to import and deploy on every push.",
+    "removeAppTitle": "Remove GitHub App?",
+    "removeAppDescription": "Apps importing from this App will stop auto-deploying and private clones will fail until you reconnect.",
+    "appRemoved": "GitHub App removed",
+    "removeTitle": "Remove this connection?",
+    "removeUsed": "{count, plural, one {<strong># app</strong> deploys through it.} other {<strong># apps</strong> deploy through it.}}",
+    "removeUnused": "Private clones through it will fail until you reconnect.",
+    "removeConsequence": "They stop auto-deploying, and private clones fail until you reconnect.",
+    "removed": "Connection removed",
+    "manage": "Manage",
+    "installations": "{count, plural, one {# installation} other {# installations}}",
+    "appMissingAccess": "{brand} is missing access on GitHub",
+    "updateOnGithub": "Update on GitHub",
+    "apps": "{count, plural, one {# app} other {# apps}}",
+    "test": "Test connection",
+    "edit": "Edit",
+    "failing": "This connection stopped working",
+    "failingFallback": "The provider rejected the stored token.",
+    "replaceToken": "Replace the token",
+    "tokenMissingAccess": "This token is missing access on {name}",
+    "tokenMissingNote": "Mint a replacement token with these ticked, then swap it in here.",
+    "checked": "Checked {when}",
+    "connected": "Connected",
+    "tokenExpires": "Token expires {date}",
+    "ownNetwork": "On your own network",
+    "saved": "Connection saved",
+    "editTitle": "Edit connection",
+    "editDescription": "Rename it, or paste a new token to replace the stored one. Leaving the token empty keeps the current one.",
+    "name": "Name",
+    "username": "Username",
+    "newToken": "New access token",
+    "newTokenPlaceholder": "Leave empty to keep the current token",
+    "connectDialog": {
+      "connected": "Provider connected",
+      "title": "Connect {provider}",
+      "description": "Paste a token once. Every app in this team can deploy from it.",
+      "address": "Address",
+      "addressInfo": "The address you open in a browser, not the API address. A bare domain becomes https://.",
+      "usernameInfo": "The account the token belongs to. Leave the suggested value unless your provider says otherwise.",
+      "token": "Access token",
+      "needs": "Needs {scopes}.",
+      "createOne": "Create one",
+      "privateTitle": "This git server is on my own network",
+      "privateHint": "Allows a private address like 10.0.0.5 or a hostname that resolves to one. Off by default so a mistyped address cannot reach inside your network."
+    }
+  },
+  "registries": {
+    "title": "Registries",
+    "description": "Container image registries used to pull and push images.",
+    "add": "Add registry",
+    "emptyTitle": "No registry connected",
+    "emptyDescription": "Connect one and its private images are yours to deploy, with the credentials kept here.",
+    "removeTitle": "Remove registry?",
+    "removeDescription": "Deployments using private images from this registry will no longer authenticate.",
+    "removed": "Registry removed",
+    "adding": "Adding registry",
+    "added": "Registry added",
+    "dialogDescription": "{brand} authenticates with it whenever a deploy pulls a private image.",
+    "name": "Name",
+    "namePlaceholder": "My registry",
+    "type": "Type",
+    "typeInfo": "The registry provider. Selecting one sets the default host and a matching username placeholder.",
+    "host": "Registry host",
+    "hostInfo": "Hostname of the registry to authenticate against, such as <code>ghcr.io</code>. Leave blank to use the selected provider's default host.",
+    "username": "Username",
+    "usernameInfo": "The account name used to sign in to the selected registry.",
+    "types": {
+      "ghcr": "GitHub (ghcr.io)",
+      "dockerhub": "Docker Hub",
+      "gitlab": "GitLab",
+      "generic": "Generic / self-hosted"
+    },
+    "secretLabel": {
+      "ghcr": "Token",
+      "dockerhub": "Token",
+      "gitlab": "Token",
+      "generic": "Password or access token"
+    },
+    "secretInfo": {
+      "ghcr": "A <strong>classic</strong> personal access token with the <code>read:packages</code> scope. A fine-grained token or an account password will not pull.",
+      "dockerhub": "An access token with Read permission, created in your Docker Hub account settings. Use it instead of your password.",
+      "gitlab": "A deploy token with the <code>read_registry</code> scope, with the username GitLab showed when it was created.",
+      "generic": "Whatever this registry issues for read-only pulls: a robot account, an IAM token, or a password."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Pick a channel, then pick what it should tell you about.",
+    "outsideWhat": "The team's notification channels",
+    "addChannel": "Add channel",
+    "saved": "Channel saved",
+    "added": "Channel added",
+    "testSent": "Test alert sent",
+    "emptyTitle": "No channels yet",
+    "emptyDescription": "Add a channel, then pick what it should tell you about.",
+    "alertChannels": "Alert channels",
+    "alertChannelsInfo": "Where alerts go. Each channel carries its own list of what it is told about.",
+    "onCount": "{count} on",
+    "turnOn": "Turn {name} on",
+    "turnOff": "Turn {name} off",
+    "addTitle": "Add a channel",
+    "addDescription": "Pick where these alerts should go. You can add the same one more than once.",
+    "moreChannels": "More channels",
+    "name": "Name",
+    "sending": "Sending",
+    "sendTest": "Send a test",
+    "saveToTest": "Save to test",
+    "saving": "Saving",
+    "removeTitle": "Remove channel?",
+    "removeDescription": "{name} stops receiving alerts, and what it was subscribed to is forgotten.",
+    "thisChannel": "This channel",
+    "removed": "Channel removed",
+    "needsSetup": "Needs setup",
+    "noAlerts": "No alerts picked",
+    "remove": "Remove {name}",
+    "channels": {
+      "discord": "Posts into a channel through an incoming webhook.",
+      "slack": "Posts into a channel through an incoming webhook.",
+      "telegram": "Sends to a chat through a bot you made with BotFather.",
+      "msteams": "Posts into a channel through a Power Automate workflow.",
+      "email": "Through your own SMTP server or a Resend key.",
+      "webhook": "POSTs a small JSON body to any URL you own.",
+      "push": "Alerts on the phones and browsers you turn on."
+    },
+    "push": {
+      "insecure": "Browser push needs this panel to be served over https",
+      "blocked": "Your browser blocked notifications for this site"
+    },
+    "config": {
+      "stored": "Stored - leave blank to keep it",
+      "pushHint": "Nothing to configure. Turning this on asks this browser for permission, once per device.",
+      "sendTo": "Send alerts to",
+      "transport": "Transport",
+      "smtpServer": "SMTP server",
+      "from": "From address",
+      "smtpHost": "SMTP host",
+      "port": "Port",
+      "username": "Username",
+      "smtpPassword": "Your SMTP password",
+      "resendKey": "Resend API key",
+      "resendKeyPlaceholder": "Your Resend API key",
+      "webhookUrl": "Webhook URL",
+      "url": "URL",
+      "workflowUrl": "Workflow URL",
+      "botToken": "Bot token",
+      "chatId": "Chat id"
+    },
+    "illustration": {
+      "art": "Alerts from three channels landing on a phone",
+      "caption": "{brand} tells you what happened, on the channels you pick, wherever you are.",
+      "deployFailed": "api failed to deploy",
+      "deployFailedBody": "The build log has the error.",
+      "diskFull": "eu-main-1 disk at 92%",
+      "diskFullBody": "Deploys fail when it fills.",
+      "backedUp": "Backed up quotedb",
+      "backedUpBody": "412 MB uploaded."
+    }
+  },
+  "alerts": {
+    "hint": "Everything {brand} can tell you about. Tick what is worth interrupting you for - the rest stays in Activity.",
+    "title": "Alerts",
+    "resetDefaults": "Reset to defaults",
+    "selectAll": "Select all",
+    "unselectAll": "Unselect all",
+    "search": "Search alerts",
+    "clearSearch": "Clear the search",
+    "noMatch": "No alert matches your search.",
+    "matches": "{count, plural, one {# alert matches “{query}”.} other {# alerts match “{query}”.}}",
+    "categories": {
+      "deployments": {
+        "label": "Deployments",
+        "description": "Shipping code to your apps."
+      },
+      "apps": {
+        "label": "Apps",
+        "description": "How your running apps behave."
+      },
+      "crons": {
+        "label": "Cron jobs",
+        "description": "Scheduled commands running inside your containers."
+      },
+      "databases": {
+        "label": "Databases",
+        "description": "Managed databases on your servers."
+      },
+      "backups": {
+        "label": "Backups & restore",
+        "description": "Backups and the restores that use them."
+      },
+      "servers": {
+        "label": "Servers",
+        "description": "The servers {brand} runs your apps on."
+      },
+      "instance": {
+        "label": "This {brand} instance",
+        "description": "The panel itself, not the apps it runs."
+      },
+      "security": {
+        "label": "Security & team",
+        "description": "Who can reach this team and what they can do."
+      },
+      "domains": {
+        "label": "Domains & TLS",
+        "description": "Where your apps answer and the certificates they use."
+      }
+    },
+    "catalog": {
+      "deployment_failed": {
+        "label": "Deployment failed",
+        "description": "A deployment did not finish."
+      },
+      "deployment_succeeded": {
+        "label": "Deployment succeeded",
+        "description": "A deployment finished and the new version is live."
+      },
+      "deployment_interrupted": {
+        "label": "Deployment interrupted",
+        "description": "A deployment was cut short when {brand} restarted."
+      },
+      "app_crash_loop": {
+        "label": "App keeps restarting",
+        "description": "An app starts, dies and starts again."
+      },
+      "app_unresponsive": {
+        "label": "App stopped answering",
+        "description": "An app was up but stopped answering, so {brand} restarted it. You hear about the first restart, then when it answers again."
+      },
+      "app_restarts_paused": {
+        "label": "App still not answering",
+        "description": "{brand} restarted an app several times and it still does not answer, so it stopped restarting it."
+      },
+      "security_update_available": {
+        "label": "Security update available",
+        "description": "An app or database needs a security fix for a critical flaw, or one already used in attacks."
+      },
+      "app_out_of_memory": {
+        "label": "App ran out of memory",
+        "description": "An app used all the memory it may use and was killed."
+      },
+      "database_ready": {
+        "label": "Database ready",
+        "description": "A new database finished setting up."
+      },
+      "database_failed": {
+        "label": "Database setup failed",
+        "description": "A database could not be set up."
+      },
+      "database_rebuilt": {
+        "label": "Database rebuilt",
+        "description": "A database was wiped and set up again from scratch."
+      },
+      "database_deleted": {
+        "label": "Database deleted",
+        "description": "A database and its data were removed."
+      },
+      "cron_job_failed": {
+        "label": "Cron job failed",
+        "description": "A scheduled command exited with an error, or its outcome is unknown."
+      },
+      "cron_job_succeeded": {
+        "label": "Cron job finished",
+        "description": "A scheduled command completed successfully."
+      },
+      "cron_run_lost": {
+        "label": "Cron job lost with its server",
+        "description": "The server running a scheduled command stopped before it finished. {brand} does not run it again on its own. You hear once per run."
+      },
+      "backup_succeeded": {
+        "label": "Backup finished",
+        "description": "A backup completed and was uploaded."
+      },
+      "backup_failed": {
+        "label": "Backup failed",
+        "description": "A backup did not complete."
+      },
+      "restore_succeeded": {
+        "label": "Restore finished",
+        "description": "A restore completed and the data is back."
+      },
+      "restore_failed": {
+        "label": "Restore failed",
+        "description": "A restore did not complete."
+      },
+      "server_offline": {
+        "label": "Server offline",
+        "description": "A server stopped answering."
+      },
+      "server_online": {
+        "label": "Server back online",
+        "description": "A server started answering again."
+      },
+      "server_unmanageable": {
+        "label": "Server cannot run apps",
+        "description": "{brand} reached a server but cannot start or stop anything on it."
+      },
+      "server_trust_changed": {
+        "label": "Server identity changed",
+        "description": "A server presented a different identity than the one {brand} trusts."
+      },
+      "server_identity_copied": {
+        "label": "Server copied",
+        "description": "Two machines use one server's identity, usually a virtual machine copied with {brand}'s agent inside."
+      },
+      "agent_incompatible": {
+        "label": "Server unusable until it updates",
+        "description": "A server is too far behind this version of {brand}, and updating it failed."
+      },
+      "server_resources_high": {
+        "label": "Server running hot",
+        "description": "A server's CPU or memory has been near full for a while."
+      },
+      "server_disk_low": {
+        "label": "Server disk almost full",
+        "description": "A server is close to running out of disk space."
+      },
+      "agent_certificate_failed": {
+        "label": "Server agent key not renewed",
+        "description": "{brand} could not give a server's agent its new key. The server keeps working."
+      },
+      "cleanup_failed": {
+        "label": "Cleanup failed",
+        "description": "Scheduled disk cleanup did not finish on a server."
+      },
+      "teardown_abandoned": {
+        "label": "Leftovers after a delete",
+        "description": "{brand} could not remove the containers or backups of something you deleted."
+      },
+      "deplo_update_available": {
+        "label": "{brand} update available",
+        "description": "A newer version of {brand} can be installed."
+      },
+      "deplo_security_fix": {
+        "label": "{brand} security fix",
+        "description": "A newer {brand} fixes a security flaw this instance has. Repeats every 3 days until you update."
+      },
+      "deplo_auto_updated": {
+        "label": "{brand} updated itself",
+        "description": "An automatic update installed a new version of {brand}."
+      },
+      "deplo_auto_update_stopped": {
+        "label": "Automatic update stopped",
+        "description": "An automatic update did not take, or a new version has to be installed by hand."
+      },
+      "member_joined": {
+        "label": "Member joined",
+        "description": "Someone was added to the team."
+      },
+      "member_removed": {
+        "label": "Member removed",
+        "description": "Someone was removed from the team."
+      },
+      "member_access_changed": {
+        "label": "Member access changed",
+        "description": "Someone's role or permissions changed."
+      },
+      "token_created": {
+        "label": "API token created",
+        "description": "A new API token can now act on this team."
+      },
+      "token_rotated": {
+        "label": "API token rerolled",
+        "description": "An API token got a new secret, and its old secret stopped working."
+      },
+      "token_revoked": {
+        "label": "API token revoked",
+        "description": "An API token was revoked."
+      },
+      "two_factor_policy_changed": {
+        "label": "Two-factor requirement changed",
+        "description": "The team's two-factor sign-in requirement changed."
+      },
+      "team_ownership_changed": {
+        "label": "Team owner changed",
+        "description": "The team was handed to a different owner."
+      },
+      "failed_logins": {
+        "label": "Repeated failed sign-ins",
+        "description": "An account was hit with repeated wrong passwords."
+      },
+      "certificate_expiring": {
+        "label": "Certificate expiring",
+        "description": "A certificate is close to expiring and has not renewed."
+      },
+      "git_connection_failing": {
+        "label": "Git connection stopped working",
+        "description": "A stored access token was revoked or expired."
+      },
+      "git_access_missing": {
+        "label": "Git provider is missing access",
+        "description": "A git host no longer allows something {brand} needs."
+      },
+      "domain_dns_drift": {
+        "label": "Domain points elsewhere",
+        "description": "A domain no longer points at the server that serves it."
+      }
+    }
+  }
+}

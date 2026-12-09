@@ -1,10 +1,17 @@
+import { getTranslations } from "next-intl/server";
+
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { listMyPasskeys } from "@/lib/data/passkeys";
 import { listMySessions } from "@/lib/data/sessions";
 import { PageHeader } from "@/components/shared/page-header";
 import { AccountPanel } from "@/components/settings/account-panel";
 
-export const metadata = { title: "Settings · Account" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.account") }),
+  };
+}
 
 export default async function SettingsAccountPage() {
   const [user, passkeys, sessions] = await Promise.all([
@@ -12,13 +19,14 @@ export default async function SettingsAccountPage() {
     listMyPasskeys(),
     listMySessions(),
   ]);
+  const t = await getTranslations("account.page");
 
   return (
     <div className="space-y-6">
       <PageHeader
         docs="team.security"
-        title="Account"
-        description="Your personal account details."
+        title={t("title")}
+        description={t("description")}
       />
       {user && (
         <AccountPanel

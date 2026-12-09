@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   ALERT_CATEGORIES,
-  ALERT_META,
   DEFAULT_ALERTS,
   alertSearchText,
 } from "@/lib/alerts";
@@ -20,19 +20,24 @@ export function AlertPicker({
   alerts,
   onChange,
   disabled = false,
-  hint = "Everything Deplo can tell you about. Tick what is worth interrupting you for - the rest stays in Activity.",
+  hint,
 }: {
   alerts: AlertKey[];
   onChange: (next: AlertKey[]) => void;
   disabled?: boolean;
   hint?: string;
 }) {
+  const t = useTranslations("integrations.alerts");
   const [query, setQuery] = React.useState("");
   const enabled = React.useMemo(() => new Set(alerts), [alerts]);
 
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = React.useCallback(
-    (alert: AlertKey) => terms.every((t) => alertSearchText(alert).includes(t)),
+    (alert: AlertKey) => {
+      const text =
+        `${alertSearchText(alert)} ${t(`catalog.${alert}.label`)} ${t(`catalog.${alert}.description`)}`.toLowerCase();
+      return terms.every((term) => text.includes(term));
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [query],
   );
@@ -71,12 +76,12 @@ export function AlertPicker({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <h3 className="text-sm font-medium">
-            Alerts{" "}
+            {t("title")}{" "}
             <span className="font-normal text-muted-foreground tabular-nums">
               ({alerts.length}/{ALL_ALERTS.length})
             </span>
           </h3>
-          <InfoTip content={hint} docs="notifications.events" />
+          <InfoTip content={hint ?? t("hint")} docs="notifications.events" />
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {!disabled && (
@@ -85,7 +90,7 @@ export function AlertPicker({
               onClick={() => write(new Set(DEFAULT_ALERTS))}
               className="rounded font-medium transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              Reset to defaults
+              {t("resetDefaults")}
             </button>
           )}
           {!disabled && shown.some((a) => enabled.has(a)) && (
@@ -94,7 +99,7 @@ export function AlertPicker({
               onClick={() => setMany(shown, false)}
               className="rounded font-medium transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              Unselect all
+              {t("unselectAll")}
             </button>
           )}
         </div>
@@ -105,15 +110,15 @@ export function AlertPicker({
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search alerts"
-          aria-label="Search alerts"
+          placeholder={t("search")}
+          aria-label={t("search")}
           className="pr-9 pl-9"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="Clear the search"
+            aria-label={t("clearSearch")}
             className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-0.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <X className="size-4" />
@@ -123,7 +128,7 @@ export function AlertPicker({
 
       {sections.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
-          No alert matches your search.
+          {t("noMatch")}
         </p>
       ) : (
         <div className="space-y-3">
@@ -136,7 +141,9 @@ export function AlertPicker({
                 className="overflow-hidden rounded-lg border border-border"
               >
                 <header className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
-                  <h4 className="text-sm font-medium">{cat.label}</h4>
+                  <h4 className="text-sm font-medium">
+                    {t(`categories.${cat.key}.label`)}
+                  </h4>
                   <Badge
                     variant={on === 0 ? "muted" : "secondary"}
                     className="tabular-nums"
@@ -144,7 +151,7 @@ export function AlertPicker({
                     {on}/{cat.alerts.length}
                   </Badge>
                   <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">
-                    {cat.description}
+                    {t(`categories.${cat.key}.description`)}
                   </span>
                   {!disabled && (
                     <button
@@ -152,13 +159,12 @@ export function AlertPicker({
                       onClick={() => setMany(cat.shown, !allShownOn)}
                       className="ml-auto shrink-0 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                      {allShownOn ? "Unselect all" : "Select all"}
+                      {allShownOn ? t("unselectAll") : t("selectAll")}
                     </button>
                   )}
                 </header>
                 <div className="divide-y divide-border/60">
                   {cat.shown.map((alert) => {
-                    const meta = ALERT_META[alert];
                     const id = `alert-${alert}`;
                     return (
                       <label
@@ -180,10 +186,10 @@ export function AlertPicker({
                         />
                         <span className="min-w-0">
                           <span className="block text-sm leading-tight font-medium">
-                            {meta.label}
+                            {t(`catalog.${alert}.label`)}
                           </span>
                           <span className="mt-1 block text-xs leading-snug text-muted-foreground">
-                            {meta.description}
+                            {t(`catalog.${alert}.description`)}
                           </span>
                         </span>
                       </label>
@@ -198,7 +204,7 @@ export function AlertPicker({
 
       {query && shownCount > 0 && (
         <p aria-live="polite" className="text-xs text-muted-foreground">
-          {shownCount} alert{shownCount === 1 ? "" : "s"} match “{query}”.
+          {t("matches", { count: shownCount, query })}
         </p>
       )}
     </div>

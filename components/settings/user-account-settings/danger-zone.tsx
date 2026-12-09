@@ -8,6 +8,7 @@ import {
   Trash2,
   UserCheck,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DeleteUserDialog } from "@/components/settings/delete-user-dialog";
@@ -21,11 +22,13 @@ export function SecondFactorsSection({
   pending: boolean;
   onRemovePasskeys: () => void;
 }) {
+  const t = useTranslations("account.userEditor.secondFactors");
+  const tc = useTranslations("common");
   return (
-    <Section icon={ShieldOff} title="Second factors">
+    <Section icon={ShieldOff} title={t("title")}>
       <ActionRow
-        title="Remove passkeys"
-        info="For someone whose device is gone. Until it is removed, a dead passkey still satisfies their team's two-factor policy."
+        title={t("removePasskeys")}
+        info={t("removePasskeysInfo")}
         docs="team.passkeys"
         action={
           <Button
@@ -35,7 +38,7 @@ export function SecondFactorsSection({
             onClick={onRemovePasskeys}
           >
             <Fingerprint className="size-4" />
-            Remove
+            {tc("remove")}
           </Button>
         }
       />
@@ -60,18 +63,21 @@ export function DangerZone({
   onReactivate: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("account.userEditor.danger");
+  const tm = useTranslations("members.users");
+  const tc = useTranslations("common");
   return (
     <Section
       icon={AlertTriangle}
-      title="Danger zone"
+      title={t("title")}
       tone="destructive"
-      info="Unlike everything above, these apply the moment you confirm them - they don't wait for Save changes."
+      info={t("info")}
       docs="instance.users"
     >
       {twoFactorEnabled && (
         <ActionRow
-          title="Reset two-factor"
-          info="For someone who lost their phone and their recovery codes. Their account goes back to password only."
+          title={t("resetTwoFactor")}
+          info={t("resetTwoFactorInfo")}
           docs="team.twoFactor"
           action={
             <Button
@@ -82,18 +88,14 @@ export function DangerZone({
               onClick={onResetTwoFactor}
             >
               <ShieldOff className="size-4" />
-              Reset
+              {tc("reset")}
             </Button>
           }
         />
       )}
       <ActionRow
-        title={suspended ? "Reactivate account" : "Suspend account"}
-        info={
-          suspended
-            ? "Let this person sign in again. Everything they had is still there."
-            : "Signs them out and blocks sign-in. Teams, apps and data are all kept, and you can undo it here at any time."
-        }
+        title={suspended ? tm("reactivate") : tm("suspend")}
+        info={suspended ? t("reactivateInfo") : t("suspendInfo")}
         docs="instance.users"
         action={
           suspended ? (
@@ -104,7 +106,7 @@ export function DangerZone({
               onClick={onReactivate}
             >
               <UserCheck className="size-4" />
-              Reactivate
+              {t("reactivate")}
             </Button>
           ) : (
             <Button
@@ -115,14 +117,14 @@ export function DangerZone({
               onClick={onSuspend}
             >
               <Ban className="size-4" />
-              Suspend
+              {t("suspend")}
             </Button>
           )
         }
       />
       <ActionRow
-        title="Delete account"
-        info="Permanently removes this person and, if you say so, what they own. There is no undo; suspending is the reversible answer."
+        title={t("delete")}
+        info={t("deleteInfo")}
         docs="instance.users"
         action={
           <Button
@@ -132,7 +134,7 @@ export function DangerZone({
             onClick={onDelete}
           >
             <Trash2 className="size-4" />
-            Delete
+            {t("deleteButton")}
           </Button>
         }
       />
@@ -173,42 +175,42 @@ export function AccountConfirmDialogs({
   onConfirmDeleteChange: (v: boolean) => void;
   onDeleted: () => void;
 }) {
+  const t = useTranslations("account.userEditor.confirm");
+  const tm = useTranslations("members.users");
+  const td = useTranslations("account.userEditor.danger");
+  const ts = useTranslations("account.userEditor.secondFactors");
   return (
     <>
       <ConfirmAction
         open={confirmSuspend}
         onOpenChange={onConfirmSuspendChange}
-        title={`Suspend @${username}?`}
-        description="They are signed out immediately and can't sign back in until you reactivate them."
-        consequence="Their teams, apps and everything they own are kept - nothing is deleted."
-        confirmLabel="Suspend account"
-        successMessage="Account suspended"
+        title={tm("suspendTitle", { username })}
+        description={t("suspendDescription")}
+        consequence={t("suspendConsequence")}
+        confirmLabel={tm("suspend")}
+        successMessage={tm("suspended")}
         onConfirm={onSuspend}
       />
       <ConfirmAction
         open={confirmResetTwoFactor}
         onOpenChange={onConfirmResetTwoFactorChange}
-        title={`Reset two-factor for @${username}?`}
-        description="Their authenticator and recovery codes stop working, and the next sign-in is password only."
-        consequence="Check it is really them asking."
-        confirmLabel="Reset two-factor"
-        successMessage="Two-factor reset"
+        title={t("resetTitle", { username })}
+        description={t("resetDescription")}
+        consequence={t("resetConsequence")}
+        confirmLabel={td("resetTwoFactor")}
+        successMessage={t("resetDone")}
         optimistic
         onConfirm={onResetTwoFactor}
       />
       <ConfirmAction
         open={confirmResetPasskeys}
         onOpenChange={onConfirmResetPasskeysChange}
-        title={
-          passkeyCount === 1
-            ? `Remove @${username}'s passkey?`
-            : `Remove @${username}'s ${passkeyCount} passkeys?`
-        }
-        description="They stop signing in with any device they registered, and their account goes back to password only."
-        consequence="Do this when the device is gone - check it is really them asking."
-        confirmLabel="Remove passkeys"
+        title={t("passkeysTitle", { count: passkeyCount, username })}
+        description={t("passkeysDescription")}
+        consequence={t("passkeysConsequence")}
+        confirmLabel={ts("removePasskeys")}
         variant="default"
-        successMessage="Passkeys removed"
+        successMessage={t("passkeysDone")}
         optimistic
         onConfirm={onResetPasskeys}
       />

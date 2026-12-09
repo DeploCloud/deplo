@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
 import {
   getWebPushPublicKey,
@@ -7,17 +9,23 @@ import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { NotificationsPanel } from "@/components/settings/notifications-panel";
 import { NotificationsLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Settings · Notifications" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.notifications") }),
+  };
+}
 
 export default async function SettingsNotificationsPage() {
   const canManage = await hasCapability("manage_notifications");
+  const t = await getTranslations("integrations.notifications");
   if (!(await reachesWholeTeam()) || !canManage)
     return (
       <OutsideYourAccess
         graphic={<NotificationsLockedArt />}
-        title="Notifications"
-        description="Pick a channel, then pick what it should tell you about."
-        what="The team's notification channels"
+        title={t("title")}
+        description={t("description")}
+        what={t("outsideWhat")}
       />
     );
   const [channels, vapidPublicKey] = await Promise.all([

@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { registerPush } from "@/components/settings/register-push";
+import { useRegisterPush } from "@/components/settings/register-push";
 import { DEFAULT_ALERTS } from "@/lib/alerts";
 import { gqlAction } from "@/lib/graphql-client";
 import {
@@ -76,6 +76,7 @@ function PushRow({
   Row: Parameters<typeof PhoneRows>[0]["Row"];
 }) {
   const t = useTranslations("shell.phone");
+  const registerPush = useRegisterPush();
   const storeKey = `deplo.push.${team.id}`;
   const [info, setInfo] = React.useState<{ channel: Channel; key: string }>();
   const [on, setOn] = React.useState(false);

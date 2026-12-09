@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Bell, Server } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { CHANNEL_BRAND } from "@/components/settings/channel-brand";
 import { ResendIcon } from "@/components/shared/brand-icons";
@@ -95,6 +96,8 @@ function trimSecret(url: string): string {
 }
 
 export function ChannelConfig(props: ChannelConfigProps) {
+  const t = useTranslations("integrations.notifications.config");
+  const tc = useTranslations("common");
   const { draft: i, secrets: s, onPatch, onSecret, readOnly } = props;
   const text = (
     label: string,
@@ -125,7 +128,7 @@ export function ChannelConfig(props: ChannelConfigProps) {
         disabled={readOnly}
         onChange={(e) => onSecret(key, e.target.value)}
         autoComplete="off"
-        placeholder={stored ? "Stored - leave blank to keep it" : placeholder}
+        placeholder={stored ? t("stored") : placeholder}
         className="font-mono text-sm"
       />
     </Field>
@@ -148,10 +151,7 @@ export function ChannelConfig(props: ChannelConfigProps) {
             className="mt-0.5 size-4 shrink-0"
             style={{ color: brand.bg }}
           />
-          <p className="text-sm leading-snug">
-            Nothing to configure. Turning this on asks this browser for
-            permission, once per device.
-          </p>
+          <p className="text-sm leading-snug">{t("pushHint")}</p>
         </div>
       );
     }
@@ -161,12 +161,12 @@ export function ChannelConfig(props: ChannelConfigProps) {
       return (
         <div className="grid gap-3 sm:grid-cols-2">
           {text(
-            "Send alerts to",
+            t("sendTo"),
             i.target,
             (v) => onPatch({ target: v }),
             "alerts@example.com",
           )}
-          <Field label="Transport">
+          <Field label={t("transport")}>
             <Select
               disabled={readOnly}
               value={i.emailProvider}
@@ -187,14 +187,14 @@ export function ChannelConfig(props: ChannelConfigProps) {
                 <SelectItem value="smtp">
                   <span className="flex items-center gap-2">
                     <Server className="size-3.5 text-muted-foreground" />
-                    SMTP server
+                    {t("smtpServer")}
                   </span>
                 </SelectItem>
               </SelectContent>
             </Select>
           </Field>
           {text(
-            "From address",
+            t("from"),
             i.emailFrom,
             (v) => onPatch({ emailFrom: v }),
             "deplo@example.com",
@@ -202,12 +202,12 @@ export function ChannelConfig(props: ChannelConfigProps) {
           {smtp ? (
             <>
               {text(
-                "SMTP host",
+                t("smtpHost"),
                 i.smtpHost,
                 (v) => onPatch({ smtpHost: v }),
                 "smtp.example.com",
               )}
-              <Field label="Port">
+              <Field label={t("port")}>
                 <Input
                   type="number"
                   value={i.smtpPort}
@@ -219,19 +219,24 @@ export function ChannelConfig(props: ChannelConfigProps) {
                 />
               </Field>
               {text(
-                "Username",
+                t("username"),
                 i.smtpUser,
                 (v) => onPatch({ smtpUser: v }),
                 "",
               )}
-              {secret("Password", "secret", i.secretSet, "Your SMTP password")}
+              {secret(
+                tc("password.label"),
+                "secret",
+                i.secretSet,
+                t("smtpPassword"),
+              )}
             </>
           ) : (
             secret(
-              "Resend API key",
+              t("resendKey"),
               "secret2",
               i.secret2Set,
-              "Your Resend API key",
+              t("resendKeyPlaceholder"),
             )
           )}
         </div>
@@ -239,23 +244,23 @@ export function ChannelConfig(props: ChannelConfigProps) {
     }
 
     case "discord":
-      return webhook("Webhook URL", "https://discord.com/api/webhooks/");
+      return webhook(t("webhookUrl"), "https://discord.com/api/webhooks/");
     case "slack":
-      return webhook("Webhook URL", "https://hooks.slack.com/services/");
+      return webhook(t("webhookUrl"), "https://hooks.slack.com/services/");
     case "webhook":
-      return webhook("URL", "https://example.com/hooks/deplo");
+      return webhook(t("url"), "https://example.com/hooks/deplo");
     case "msteams":
       return webhook(
-        "Workflow URL",
+        t("workflowUrl"),
         "https://prod-00.westeurope.logic.azure.com/workflows/",
       );
 
     case "telegram":
       return (
         <div className="grid gap-3 sm:grid-cols-2">
-          {secret("Bot token", "secret", i.secretSet, "123456:ABC-DEF")}
+          {secret(t("botToken"), "secret", i.secretSet, "123456:ABC-DEF")}
           {text(
-            "Chat id",
+            t("chatId"),
             i.target,
             (v) => onPatch({ target: v }),
             "-1001234567890",

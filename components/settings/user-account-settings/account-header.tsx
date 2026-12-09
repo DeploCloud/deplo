@@ -1,6 +1,7 @@
 "use client";
 
 import { Ban, Crown, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,6 +22,8 @@ export function AccountHeader({
   suspended: boolean;
   email?: string;
 }) {
+  const t = useTranslations("account.userEditor");
+  const tm = useTranslations("members.users");
   return (
     <div className="flex items-center gap-3">
       <UserAvatar
@@ -36,26 +39,26 @@ export function AccountHeader({
           {isOwner ? (
             <Badge variant="secondary" className="gap-1 px-1.5 py-0">
               <Crown className="size-3" />
-              Owner
+              {tm("owner")}
             </Badge>
           ) : (
             isAdmin && (
               <Badge variant="secondary" className="gap-1 px-1.5 py-0">
                 <ShieldCheck className="size-3" />
-                Admin
+                {tm("admin")}
               </Badge>
             )
           )}
           {suspended && (
             <Badge variant="destructive" className="gap-1 px-1.5 py-0">
               <Ban className="size-3" />
-              Suspended
+              {t("suspended")}
             </Badge>
           )}
         </h2>
         <p className="mt-1 truncate text-sm text-muted-foreground">
           {user.name && user.name !== user.username ? `${user.name} · ` : ""}
-          {email ?? "Instance-wide account & permissions."}
+          {email ?? t("headerFallback")}
         </p>
       </div>
     </div>
@@ -73,12 +76,20 @@ export function AccountMeta({
   suspended: boolean;
   teams: UserDetailDTO["teams"] | null;
 }) {
+  const t = useTranslations("account.userEditor");
+  const tm = useTranslations("members.users.columns");
   return (
     <>
       <div className="grid grid-cols-3 gap-2 rounded-xl border border-border p-3">
-        <Meta label="Joined" value={createdAt ? timeAgo(createdAt) : "—"} />
-        <Meta label="Teams" value={String(teamCount)} />
-        <Meta label="Sign-in" value={suspended ? "Blocked" : "Allowed"} />
+        <Meta
+          label={tm("joined")}
+          value={createdAt ? timeAgo(createdAt) : "—"}
+        />
+        <Meta label={tm("teams")} value={String(teamCount)} />
+        <Meta
+          label={t("signIn")}
+          value={suspended ? t("blocked") : t("allowed")}
+        />
       </div>
       {teams == null && teamCount > 0 && (
         <div className="flex flex-wrap gap-1.5">
@@ -87,18 +98,20 @@ export function AccountMeta({
       )}
       {teams && teams.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {teams.map((t) => (
+          {teams.map((team) => (
             <span
-              key={t.teamId}
+              key={team.teamId}
               className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs"
             >
               <TeamAvatar
-                name={t.teamName}
-                avatarUrl={t.teamAvatarUrl}
+                name={team.teamName}
+                avatarUrl={team.teamAvatarUrl}
                 size="xs"
               />
-              <span className="font-medium">{t.teamName}</span>
-              <span className="text-muted-foreground capitalize">{t.role}</span>
+              <span className="font-medium">{team.teamName}</span>
+              <span className="text-muted-foreground capitalize">
+                {t(`rank.${team.role}`)}
+              </span>
             </span>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -35,10 +36,11 @@ function Glyph({ at, d }: { at: P; d: string }) {
 }
 
 export function TwoFactorGraphic({ className }: { className?: string }) {
+  const t = useTranslations("account.art");
   const shield = `M${u(0.55)} 0L${u(1.1)} ${u(0.18)}V${u(0.62)}C${u(1.1)} ${u(0.95)} ${u(0.82)} ${u(1.15)} ${u(0.55)} ${u(1.27)}C${u(0.28)} ${u(1.15)} 0 ${u(0.95)} 0 ${u(0.62)}V${u(0.18)}Z`;
   return (
     <IsoArt
-      label="A password field and a fingerprint, approved by a shield"
+      label={t("twoFactor")}
       view={fit(
         [
           PASSWORD,

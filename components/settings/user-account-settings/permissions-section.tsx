@@ -1,6 +1,7 @@
 "use client";
 
 import { ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Accordion,
   AccordionContent,
@@ -38,13 +39,14 @@ export function PermissionsSection({
   advancedOpen: boolean;
   onAdvancedOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("account.userEditor.permissions");
+  const tm = useTranslations("members");
+  const tg = useTranslations("permissions.grants");
   const withAdminNote = (text: string) =>
     admin ? (
       <>
         {text}
-        <span className="mt-1.5 block">
-          Always on for an instance admin - it applies once that switch is off.
-        </span>
+        <span className="mt-1.5 block">{t("adminNote")}</span>
       </>
     ) : (
       text
@@ -53,20 +55,14 @@ export function PermissionsSection({
   return (
     <Section
       icon={ShieldCheck}
-      title="Permissions"
-      info={
-        <>
-          Instance-wide: they apply in every team and on every server. What this
-          person may do inside a single team is a separate thing, set on that
-          team&apos;s Members page.
-        </>
-      }
+      title={t("title")}
+      info={t("info")}
       docs="instance.admin"
     >
       <div>
         <ToggleRow
-          title="Instance admin"
-          info="Manage every user, mint registration links, and administer every team and server. Instance admins also hold all advanced grants implicitly."
+          title={tm("instanceAdmin")}
+          info={t("adminInfo")}
           docs="instance.admin"
           checked={admin}
           disabled={isSelf || ownerFlagsLocked}
@@ -75,9 +71,7 @@ export function PermissionsSection({
         />
         {(ownerFlagsLocked || isSelf) && (
           <RowNotice tone={ownerFlagsLocked ? "warning" : "muted"}>
-            {ownerFlagsLocked
-              ? "The instance owner is always an instance admin - transfer ownership first."
-              : "You can't change your own admin status - another instance admin has to."}
+            {ownerFlagsLocked ? t("ownerAlwaysAdmin") : t("notYourOwn")}
           </RowNotice>
         )}
       </div>
@@ -90,34 +84,28 @@ export function PermissionsSection({
       >
         <AccordionItem value="advanced" className="border-none">
           <AccordionTrigger className="py-1 text-xs text-muted-foreground hover:no-underline">
-            Advanced grants
+            {t("advanced")}
           </AccordionTrigger>
           <AccordionContent className="space-y-2 pt-1 pb-1">
             <ToggleRow
-              title="Publish ports"
-              info={withAdminNote(
-                "Let a compose stack bind a port on the server itself, with a service's ports:. Public domains and routes don't need this.",
-              )}
+              title={t("ports")}
+              info={withAdminNote(t("portsInfo"))}
               docs="hostAccess.ports"
               checked={admin || exposePorts}
               disabled={admin || ownerLocked}
               onChange={onExposePortsChange}
             />
             <ToggleRow
-              title="Bind server folders"
-              info={withAdminNote(
-                "Let this account point an app at a folder that already exists on the server (the Bind kind in an app's Storage settings).",
-              )}
+              title={tg("mountHostVolumes")}
+              info={withAdminNote(t("foldersInfo"))}
               docs="hostAccess.gated"
               checked={admin || mountHostVolumes}
               disabled={admin || ownerLocked}
               onChange={onMountHostVolumesChange}
             />
             <ToggleRow
-              title="Configure Traefik"
-              info={withAdminNote(
-                "Allow custom proxy labels, including routes that can affect other teams on the same server.",
-              )}
+              title={t("traefik")}
+              info={withAdminNote(t("traefikInfo"))}
               docs="instance.admin"
               checked={admin || configureTraefik}
               disabled={admin || ownerLocked}

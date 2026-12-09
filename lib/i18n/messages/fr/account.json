@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Compte",
+    "description": "Les informations de votre compte personnel.",
+    "loading": "Chargement du compte"
+  },
+  "profile": {
+    "title": "Profil",
+    "info": "Votre nom, et l'image que les autres voient à côté.",
+    "changePicture": "Changer votre image",
+    "twoFactorOn": "2FA activée",
+    "twoFactorOff": "2FA désactivée",
+    "displayName": "Nom affiché",
+    "nameEmpty": "Votre nom affiché ne peut pas être vide",
+    "handle": "Identifiant",
+    "handleInfo": "Votre identifiant public dans toute l'instance. Minuscules, chiffres, - et _.",
+    "sampleName": "Votre nom",
+    "sampleHandle": "identifiant"
+  },
+  "email": {
+    "info": "Là où arrivent les alertes de connexion et les notifications. Le changer demande votre mot de passe actuel.",
+    "update": "Mettre à jour l'email",
+    "updated": "Email mis à jour"
+  },
+  "shortcuts": {
+    "changeHere": "Le changer ici",
+    "twoFactor": "Double facteur",
+    "sessions": "Sessions",
+    "noPasskeys": "Aucune pour l'instant",
+    "passkeys": "{count, plural, one {# enregistrée} other {# enregistrées}}",
+    "activeSessions": "{count, plural, one {# active} other {# actives}}"
+  },
+  "preferences": {
+    "title": "Préférences",
+    "description": "L'apparence et le comportement de {brand} pour vous.",
+    "loading": "Chargement des préférences",
+    "appearance": "Apparence",
+    "appearanceHint": "Auto suit votre système. Enregistré dans ce navigateur uniquement.",
+    "theme": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Auto"
+    }
+  },
+  "art": {
+    "badge": "Un badge d'identité fermé par un cadenas",
+    "twoFactor": "Un champ de mot de passe et une empreinte, validés par un bouclier"
+  },
+  "userEditor": {
+    "description": "Compte et autorisations pour toute l'instance.",
+    "headerFallback": "Compte et autorisations pour toute l'instance.",
+    "about": "À propos de {title}",
+    "reactivated": "Compte réactivé",
+    "ownerLocked": "Ce compte possède l'instance. Seul son propriétaire peut le modifier : aucun autre admin ne peut le rétrograder, le suspendre, le réinitialiser ou le supprimer. La propriété ne change que si le propriétaire la transfère.",
+    "passwordInfo": "Facultatif : laissez vide pour garder l'actuel. Un nouveau mot de passe s'applique dès l'enregistrement, sans email à personne : transmettez-le vous-même.",
+    "passwordOwnerOnly": "Seul le propriétaire de l'instance peut réinitialiser son propre mot de passe",
+    "passwordKeep": "Laissez vide pour garder le mot de passe actuel",
+    "saveChanges": "Enregistrer les modifications",
+    "suspended": "Suspendu",
+    "signIn": "Connexion",
+    "blocked": "Bloquée",
+    "allowed": "Autorisée",
+    "rank": {
+      "owner": "propriétaire",
+      "member": "membre",
+      "viewer": "lecteur"
+    },
+    "permissions": {
+      "title": "Autorisations",
+      "info": "Pour toute l'instance : elles valent dans chaque équipe et sur chaque serveur. Ce que cette personne peut faire dans une équipe se règle sur la page Membres de cette équipe.",
+      "adminInfo": "Gère tous les utilisateurs, crée des liens d'inscription et administre chaque équipe et serveur. Détient aussi tous les droits avancés.",
+      "ownerAlwaysAdmin": "Le propriétaire de l'instance est toujours admin de l'instance : transférez d'abord la propriété.",
+      "notYourOwn": "Vous ne pouvez pas changer votre propre statut d'admin : un autre admin de l'instance doit le faire.",
+      "advanced": "Droits avancés",
+      "adminNote": "Toujours actif pour un admin de l'instance : s'applique une fois cet interrupteur désactivé.",
+      "ports": "Publier des ports",
+      "portsInfo": "Permet à un stack compose d'ouvrir un port sur le serveur lui-même, avec le ports: d'un service. Les domaines publics et les routes n'en ont pas besoin.",
+      "foldersInfo": "Permet à ce compte de relier une App à un dossier qui existe déjà sur le serveur (le type Bind dans les réglages Stockage d'une App).",
+      "traefik": "Configurer Traefik",
+      "traefikInfo": "Autorise des labels de proxy personnalisés, y compris des routes qui peuvent toucher d'autres équipes sur le même serveur."
+    },
+    "secondFactors": {
+      "title": "Seconds facteurs",
+      "removePasskeys": "Retirer les clés d'accès",
+      "removePasskeysInfo": "Pour quelqu'un qui n'a plus son appareil. Tant qu'elle n'est pas retirée, une clé d'accès perdue satisfait encore la règle de double facteur de son équipe."
+    },
+    "danger": {
+      "title": "Zone de danger",
+      "info": "Contrairement à tout ce qui précède, ces actions s'appliquent dès votre confirmation : elles n'attendent pas Enregistrer les modifications.",
+      "resetTwoFactor": "Réinitialiser le double facteur",
+      "resetTwoFactorInfo": "Pour quelqu'un qui a perdu son téléphone et ses codes de récupération. Son compte revient au seul mot de passe.",
+      "reactivateInfo": "Permet à cette personne de se reconnecter. Tout ce qu'elle avait est toujours là.",
+      "reactivate": "Réactiver",
+      "suspendInfo": "La déconnecte et bloque la connexion. Équipes, Apps et données sont conservées, et vous pouvez annuler ici à tout moment.",
+      "suspend": "Suspendre",
+      "delete": "Supprimer le compte",
+      "deleteInfo": "Supprime définitivement cette personne et, si vous le choisissez, ce qu'elle possède. Irréversible ; la suspension est l'option réversible.",
+      "deleteButton": "Supprimer"
+    },
+    "confirm": {
+      "suspendDescription": "Cette personne est déconnectée tout de suite et ne peut plus se connecter tant que vous ne la réactivez pas.",
+      "suspendConsequence": "Ses équipes, ses Apps et tout ce qu'elle possède sont conservés : rien n'est supprimé.",
+      "resetTitle": "Réinitialiser le double facteur de @{username} ?",
+      "resetDescription": "Son application d'authentification et ses codes de récupération cessent de fonctionner, et la prochaine connexion ne demande que le mot de passe.",
+      "resetConsequence": "Vérifiez que c'est bien elle qui le demande.",
+      "resetDone": "Double facteur réinitialisé",
+      "passkeysTitle": "{count, plural, one {Retirer la clé d'accès de @{username} ?} other {Retirer les # clés d'accès de @{username} ?}}",
+      "passkeysDescription": "Plus aucun appareil enregistré ne la connecte, et son compte revient au seul mot de passe.",
+      "passkeysConsequence": "Faites-le quand l'appareil n'est plus là, et vérifiez que c'est bien elle qui le demande.",
+      "passkeysDone": "Clés d'accès retirées"
+    }
+  }
+}

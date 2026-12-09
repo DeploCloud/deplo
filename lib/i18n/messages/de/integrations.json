@@ -1,0 +1,410 @@
+{
+  "git": {
+    "page": {
+      "title": "Git",
+      "description": "Verbinde die Hosts, auf denen dein Code liegt, für Importe und automatische Deployments.",
+      "outsideWhat": "Git-Verbindungen"
+    },
+    "connect": "Verbinden",
+    "working": "{name} funktioniert",
+    "sampleApp": "{brand} GitHub App",
+    "sampleAccount": "konto",
+    "emptyTitle": "Kein Git-Host verbunden",
+    "emptyDescription": "Verbinde einen Host, und seine Repositorys lassen sich importieren und bei jedem Push deployen.",
+    "removeAppTitle": "GitHub App entfernen?",
+    "removeAppDescription": "Apps, die von hier importieren, deployen nicht mehr automatisch, und private Klone scheitern bis zum erneuten Verbinden.",
+    "appRemoved": "GitHub App entfernt",
+    "removeTitle": "Diese Verbindung entfernen?",
+    "removeUsed": "{count, plural, one {<strong># App</strong> deployt darüber.} other {<strong># Apps</strong> deployen darüber.}}",
+    "removeUnused": "Private Klone darüber scheitern, bis du sie erneut verbindest.",
+    "removeConsequence": "Sie deployen nicht mehr automatisch, und private Klone scheitern bis zum erneuten Verbinden.",
+    "removed": "Verbindung entfernt",
+    "manage": "Verwalten",
+    "installations": "{count, plural, one {# Installation} other {# Installationen}}",
+    "appMissingAccess": "{brand} fehlen Rechte auf GitHub",
+    "updateOnGithub": "Auf GitHub aktualisieren",
+    "apps": "{count, plural, one {# App} other {# Apps}}",
+    "test": "Verbindung testen",
+    "edit": "Bearbeiten",
+    "failing": "Diese Verbindung funktioniert nicht mehr",
+    "failingFallback": "Der Anbieter hat das gespeicherte Token abgelehnt.",
+    "replaceToken": "Token ersetzen",
+    "tokenMissingAccess": "Diesem Token fehlen Rechte auf {name}",
+    "tokenMissingNote": "Erstelle ein neues Token mit diesen Häkchen und tausche es hier aus.",
+    "checked": "Geprüft {when}",
+    "connected": "Verbunden",
+    "tokenExpires": "Token läuft ab am {date}",
+    "ownNetwork": "In deinem eigenen Netz",
+    "saved": "Verbindung gespeichert",
+    "editTitle": "Verbindung bearbeiten",
+    "editDescription": "Benenne sie um oder füge ein neues Token ein, um das gespeicherte zu ersetzen. Bleibt das Feld leer, gilt das aktuelle.",
+    "name": "Name",
+    "username": "Benutzername",
+    "newToken": "Neues Zugriffstoken",
+    "newTokenPlaceholder": "Leer lassen, um das aktuelle Token zu behalten",
+    "connectDialog": {
+      "connected": "Anbieter verbunden",
+      "title": "{provider} verbinden",
+      "description": "Füge einmal ein Token ein. Jede App in diesem Team kann damit deployen.",
+      "address": "Adresse",
+      "addressInfo": "Die Adresse, die du im Browser öffnest, nicht die API-Adresse. Aus einer reinen Domain wird https://.",
+      "usernameInfo": "Das Konto, zu dem das Token gehört. Lass den vorgeschlagenen Wert, außer dein Anbieter sagt etwas anderes.",
+      "token": "Zugriffstoken",
+      "needs": "Braucht {scopes}.",
+      "createOne": "Eins erstellen",
+      "privateTitle": "Dieser Git-Server ist in meinem eigenen Netz",
+      "privateHint": "Erlaubt eine private Adresse wie 10.0.0.5 oder einen Hostnamen, der auf eine zeigt. Standardmäßig aus, damit eine vertippte Adresse nicht in dein Netz gelangt."
+    }
+  },
+  "registries": {
+    "title": "Registries",
+    "description": "Image-Registries, aus denen Images geladen und in die sie hochgeladen werden.",
+    "add": "Registry hinzufügen",
+    "emptyTitle": "Keine Registry verbunden",
+    "emptyDescription": "Verbinde eine, und ihre privaten Images lassen sich deployen, mit den Zugangsdaten hier gespeichert.",
+    "removeTitle": "Registry entfernen?",
+    "removeDescription": "Deployments mit privaten Images aus dieser Registry können sich nicht mehr anmelden.",
+    "removed": "Registry entfernt",
+    "adding": "Registry wird hinzugefügt",
+    "added": "Registry hinzugefügt",
+    "dialogDescription": "{brand} meldet sich dort an, sobald ein Deployment ein privates Image lädt.",
+    "name": "Name",
+    "namePlaceholder": "Meine Registry",
+    "type": "Typ",
+    "typeInfo": "Der Anbieter der Registry. Die Auswahl setzt den Standard-Host und einen passenden Beispiel-Benutzernamen.",
+    "host": "Registry-Host",
+    "hostInfo": "Hostname der Registry, bei der du dich anmeldest, etwa <code>ghcr.io</code>. Leer lassen für den Standard-Host des gewählten Anbieters.",
+    "username": "Benutzername",
+    "usernameInfo": "Der Kontoname, mit dem du dich bei der gewählten Registry anmeldest.",
+    "types": {
+      "ghcr": "GitHub (ghcr.io)",
+      "dockerhub": "Docker Hub",
+      "gitlab": "GitLab",
+      "generic": "Generisch / selbst gehostet"
+    },
+    "secretLabel": {
+      "ghcr": "Token",
+      "dockerhub": "Token",
+      "gitlab": "Token",
+      "generic": "Passwort oder Zugriffstoken"
+    },
+    "secretInfo": {
+      "ghcr": "Ein <strong>klassisches</strong> persönliches Zugriffstoken mit dem Scope <code>read:packages</code>. Ein Fine-grained-Token oder ein Kontopasswort kann nichts laden.",
+      "dockerhub": "Ein Zugriffstoken mit Read-Berechtigung, erstellt in deinen Docker-Hub-Kontoeinstellungen. Nutze es statt deines Passworts.",
+      "gitlab": "Ein Deploy-Token mit dem Scope <code>read_registry</code>, mit dem Benutzernamen, den GitLab beim Erstellen angezeigt hat.",
+      "generic": "Was diese Registry für reine Lesezugriffe ausgibt: ein Robot-Konto, ein IAM-Token oder ein Passwort."
+    }
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "description": "Wähle einen Kanal und dann, worüber er dich informieren soll.",
+    "outsideWhat": "Die Benachrichtigungskanäle des Teams",
+    "addChannel": "Kanal hinzufügen",
+    "saved": "Kanal gespeichert",
+    "added": "Kanal hinzugefügt",
+    "testSent": "Testwarnung gesendet",
+    "emptyTitle": "Noch keine Kanäle",
+    "emptyDescription": "Füge einen Kanal hinzu und wähle dann, worüber er dich informieren soll.",
+    "alertChannels": "Warnkanäle",
+    "alertChannelsInfo": "Wohin Warnungen gehen. Jeder Kanal hat seine eigene Liste, worüber er informiert wird.",
+    "onCount": "{count} an",
+    "turnOn": "{name} einschalten",
+    "turnOff": "{name} ausschalten",
+    "addTitle": "Kanal hinzufügen",
+    "addDescription": "Wähle, wohin diese Warnungen gehen sollen. Denselben Kanal kannst du mehrmals hinzufügen.",
+    "moreChannels": "Weitere Kanäle",
+    "name": "Name",
+    "sending": "Wird gesendet",
+    "sendTest": "Test senden",
+    "saveToTest": "Zum Testen speichern",
+    "saving": "Wird gespeichert",
+    "removeTitle": "Kanal entfernen?",
+    "removeDescription": "{name} erhält keine Warnungen mehr, und was er abonniert hatte, wird vergessen.",
+    "thisChannel": "Dieser Kanal",
+    "removed": "Kanal entfernt",
+    "needsSetup": "Muss eingerichtet werden",
+    "noAlerts": "Keine Warnungen gewählt",
+    "remove": "{name} entfernen",
+    "channels": {
+      "discord": "Postet über einen eingehenden Webhook in einen Kanal.",
+      "slack": "Postet über einen eingehenden Webhook in einen Kanal.",
+      "telegram": "Sendet über einen mit BotFather erstellten Bot an einen Chat.",
+      "msteams": "Postet über einen Power-Automate-Workflow in einen Kanal.",
+      "email": "Über deinen eigenen SMTP-Server oder einen Resend-Schlüssel.",
+      "webhook": "Sendet einen kleinen JSON-Body per POST an eine URL deiner Wahl.",
+      "push": "Warnungen auf den Telefonen und Browsern, die du einschaltest."
+    },
+    "push": {
+      "insecure": "Browser-Push braucht dieses Panel über https",
+      "blocked": "Dein Browser hat Benachrichtigungen für diese Seite blockiert"
+    },
+    "config": {
+      "stored": "Gespeichert: leer lassen, um es zu behalten",
+      "pushHint": "Nichts einzurichten. Beim Einschalten fragt dieser Browser einmal pro Gerät um Erlaubnis.",
+      "sendTo": "Warnungen senden an",
+      "transport": "Versand",
+      "smtpServer": "SMTP-Server",
+      "from": "Absenderadresse",
+      "smtpHost": "SMTP-Host",
+      "port": "Port",
+      "username": "Benutzername",
+      "smtpPassword": "Dein SMTP-Passwort",
+      "resendKey": "Resend-API-Schlüssel",
+      "resendKeyPlaceholder": "Dein Resend-API-Schlüssel",
+      "webhookUrl": "Webhook-URL",
+      "url": "URL",
+      "workflowUrl": "Workflow-URL",
+      "botToken": "Bot-Token",
+      "chatId": "Chat-ID"
+    },
+    "illustration": {
+      "art": "Warnungen aus drei Kanälen, die auf einem Telefon ankommen",
+      "caption": "{brand} sagt dir, was passiert ist, auf den Kanälen deiner Wahl, wo du auch bist.",
+      "deployFailed": "api nicht deployt",
+      "deployFailedBody": "Fehler steht im Build-Log.",
+      "diskFull": "eu-main-1 zu 92% voll",
+      "diskFullBody": "Voll blockiert Deployments.",
+      "backedUp": "quotedb gesichert",
+      "backedUpBody": "412 MB hochgeladen."
+    }
+  },
+  "alerts": {
+    "hint": "Alles, worüber {brand} dich informieren kann. Hake an, was eine Unterbrechung wert ist; der Rest bleibt in Aktivität.",
+    "title": "Warnungen",
+    "resetDefaults": "Auf Standard zurücksetzen",
+    "selectAll": "Alle auswählen",
+    "unselectAll": "Auswahl aufheben",
+    "search": "Warnungen suchen",
+    "clearSearch": "Suche leeren",
+    "noMatch": "Keine Warnung passt zu deiner Suche.",
+    "matches": "{count, plural, one {# Warnung passt zu „{query}“.} other {# Warnungen passen zu „{query}“.}}",
+    "categories": {
+      "deployments": {
+        "label": "Deployments",
+        "description": "Code, der zu deinen Apps ausgeliefert wird."
+      },
+      "apps": {
+        "label": "Apps",
+        "description": "Wie sich deine laufenden Apps verhalten."
+      },
+      "crons": {
+        "label": "Cronjobs",
+        "description": "Geplante Befehle, die in deinen Apps laufen."
+      },
+      "databases": {
+        "label": "Datenbanken",
+        "description": "Verwaltete Datenbanken auf deinen Servern."
+      },
+      "backups": {
+        "label": "Backups und Wiederherstellung",
+        "description": "Backups und die Wiederherstellungen, die sie nutzen."
+      },
+      "servers": {
+        "label": "Server",
+        "description": "Die Server, auf denen {brand} deine Apps ausführt."
+      },
+      "instance": {
+        "label": "Diese {brand}-Instanz",
+        "description": "Das Panel selbst, nicht die Apps, die es ausführt."
+      },
+      "security": {
+        "label": "Sicherheit und Team",
+        "description": "Wer dieses Team erreicht und was er tun darf."
+      },
+      "domains": {
+        "label": "Domains und TLS",
+        "description": "Wo deine Apps antworten und welche Zertifikate sie nutzen."
+      }
+    },
+    "catalog": {
+      "deployment_failed": {
+        "label": "Deployment fehlgeschlagen",
+        "description": "Ein Deployment wurde nicht fertig."
+      },
+      "deployment_succeeded": {
+        "label": "Deployment erfolgreich",
+        "description": "Ein Deployment ist fertig und die neue Version ist live."
+      },
+      "deployment_interrupted": {
+        "label": "Deployment unterbrochen",
+        "description": "Ein Deployment brach ab, weil {brand} neu gestartet ist."
+      },
+      "app_crash_loop": {
+        "label": "App startet ständig neu",
+        "description": "Eine App startet, stürzt ab und startet wieder."
+      },
+      "app_unresponsive": {
+        "label": "App antwortet nicht mehr",
+        "description": "Eine App lief, antwortete aber nicht mehr, also hat {brand} sie neu gestartet. Du hörst vom ersten Neustart und dann, wenn sie wieder antwortet."
+      },
+      "app_restarts_paused": {
+        "label": "App antwortet immer noch nicht",
+        "description": "{brand} hat eine App mehrmals neu gestartet und sie antwortet immer noch nicht, also werden keine Neustarts mehr versucht."
+      },
+      "security_update_available": {
+        "label": "Sicherheitsupdate verfügbar",
+        "description": "Eine App oder Datenbank braucht einen Fix für eine kritische Lücke oder eine, die schon für Angriffe genutzt wird."
+      },
+      "app_out_of_memory": {
+        "label": "App hatte keinen Speicher mehr",
+        "description": "Eine App hat ihren ganzen erlaubten Arbeitsspeicher verbraucht und wurde beendet."
+      },
+      "database_ready": {
+        "label": "Datenbank bereit",
+        "description": "Eine neue Datenbank ist fertig eingerichtet."
+      },
+      "database_failed": {
+        "label": "Einrichtung der Datenbank fehlgeschlagen",
+        "description": "Eine Datenbank konnte nicht eingerichtet werden."
+      },
+      "database_rebuilt": {
+        "label": "Datenbank neu aufgebaut",
+        "description": "Eine Datenbank wurde geleert und von Grund auf neu eingerichtet."
+      },
+      "database_deleted": {
+        "label": "Datenbank gelöscht",
+        "description": "Eine Datenbank und ihre Daten wurden entfernt."
+      },
+      "cron_job_failed": {
+        "label": "Cronjob fehlgeschlagen",
+        "description": "Ein geplanter Befehl endete mit einem Fehler, oder sein Ergebnis ist unbekannt."
+      },
+      "cron_job_succeeded": {
+        "label": "Cronjob abgeschlossen",
+        "description": "Ein geplanter Befehl wurde erfolgreich beendet."
+      },
+      "cron_run_lost": {
+        "label": "Cronjob mit seinem Server verloren",
+        "description": "Der Server eines geplanten Befehls stoppte, bevor er fertig war. {brand} führt ihn nicht selbst erneut aus. Du hörst einmal pro Lauf davon."
+      },
+      "backup_succeeded": {
+        "label": "Backup abgeschlossen",
+        "description": "Ein Backup wurde fertig und hochgeladen."
+      },
+      "backup_failed": {
+        "label": "Backup fehlgeschlagen",
+        "description": "Ein Backup wurde nicht fertig."
+      },
+      "restore_succeeded": {
+        "label": "Wiederherstellung abgeschlossen",
+        "description": "Eine Wiederherstellung ist fertig und die Daten sind zurück."
+      },
+      "restore_failed": {
+        "label": "Wiederherstellung fehlgeschlagen",
+        "description": "Eine Wiederherstellung wurde nicht fertig."
+      },
+      "server_offline": {
+        "label": "Server offline",
+        "description": "Ein Server antwortet nicht mehr."
+      },
+      "server_online": {
+        "label": "Server wieder online",
+        "description": "Ein Server antwortet wieder."
+      },
+      "server_unmanageable": {
+        "label": "Server kann keine Apps ausführen",
+        "description": "{brand} erreicht einen Server, kann dort aber nichts starten oder stoppen."
+      },
+      "server_trust_changed": {
+        "label": "Serveridentität geändert",
+        "description": "Ein Server zeigte eine andere Identität als die, der {brand} vertraut."
+      },
+      "server_identity_copied": {
+        "label": "Server kopiert",
+        "description": "Zwei Maschinen nutzen die Identität eines Servers, meist eine kopierte virtuelle Maschine mit dem Agent von {brand} darin."
+      },
+      "agent_incompatible": {
+        "label": "Server bis zum Update unbrauchbar",
+        "description": "Ein Server liegt zu weit hinter dieser {brand}-Version zurück, und das Update ist fehlgeschlagen."
+      },
+      "server_resources_high": {
+        "label": "Server unter Last",
+        "description": "CPU oder Arbeitsspeicher eines Servers sind seit einer Weile fast voll."
+      },
+      "server_disk_low": {
+        "label": "Serverfestplatte fast voll",
+        "description": "Einem Server geht bald der Speicherplatz aus."
+      },
+      "agent_certificate_failed": {
+        "label": "Schlüssel des Server-Agents nicht erneuert",
+        "description": "{brand} konnte dem Agent eines Servers seinen neuen Schlüssel nicht geben. Der Server läuft weiter."
+      },
+      "cleanup_failed": {
+        "label": "Aufräumen fehlgeschlagen",
+        "description": "Das geplante Aufräumen der Festplatte wurde auf einem Server nicht fertig."
+      },
+      "teardown_abandoned": {
+        "label": "Reste nach dem Löschen",
+        "description": "{brand} konnte Laufendes oder Backups von etwas, das du gelöscht hast, nicht entfernen."
+      },
+      "deplo_update_available": {
+        "label": "{brand}-Update verfügbar",
+        "description": "Eine neuere Version von {brand} kann installiert werden."
+      },
+      "deplo_security_fix": {
+        "label": "{brand}-Sicherheitsfix",
+        "description": "Ein neueres {brand} behebt eine Sicherheitslücke dieser Instanz. Wiederholt sich alle 3 Tage, bis du aktualisierst."
+      },
+      "deplo_auto_updated": {
+        "label": "{brand} hat sich selbst aktualisiert",
+        "description": "Ein automatisches Update hat eine neue Version von {brand} installiert."
+      },
+      "deplo_auto_update_stopped": {
+        "label": "Automatisches Update gestoppt",
+        "description": "Ein automatisches Update hat nicht gegriffen, oder eine neue Version muss von Hand installiert werden."
+      },
+      "member_joined": {
+        "label": "Mitglied beigetreten",
+        "description": "Jemand wurde dem Team hinzugefügt."
+      },
+      "member_removed": {
+        "label": "Mitglied entfernt",
+        "description": "Jemand wurde aus dem Team entfernt."
+      },
+      "member_access_changed": {
+        "label": "Zugriff eines Mitglieds geändert",
+        "description": "Rolle oder Berechtigungen von jemandem haben sich geändert."
+      },
+      "token_created": {
+        "label": "API-Token erstellt",
+        "description": "Ein neues API-Token kann jetzt in diesem Team handeln."
+      },
+      "token_rotated": {
+        "label": "API-Token neu erzeugt",
+        "description": "Ein API-Token hat ein neues Secret bekommen, und das alte funktioniert nicht mehr."
+      },
+      "token_revoked": {
+        "label": "API-Token widerrufen",
+        "description": "Ein API-Token wurde widerrufen."
+      },
+      "two_factor_policy_changed": {
+        "label": "Zwei-Faktor-Pflicht geändert",
+        "description": "Die Zwei-Faktor-Pflicht des Teams für die Anmeldung hat sich geändert."
+      },
+      "team_ownership_changed": {
+        "label": "Teaminhaber geändert",
+        "description": "Das Team wurde an einen anderen Inhaber übergeben."
+      },
+      "failed_logins": {
+        "label": "Wiederholt fehlgeschlagene Anmeldungen",
+        "description": "Ein Konto bekam wiederholt falsche Passwörter."
+      },
+      "certificate_expiring": {
+        "label": "Zertifikat läuft ab",
+        "description": "Ein Zertifikat läuft bald ab und wurde nicht erneuert."
+      },
+      "git_connection_failing": {
+        "label": "Git-Verbindung funktioniert nicht mehr",
+        "description": "Ein gespeichertes Zugriffstoken wurde widerrufen oder ist abgelaufen."
+      },
+      "git_access_missing": {
+        "label": "Git-Anbieter fehlen Rechte",
+        "description": "Ein Git-Host erlaubt etwas nicht mehr, das {brand} braucht."
+      },
+      "domain_dns_drift": {
+        "label": "Domain zeigt woandershin",
+        "description": "Eine Domain zeigt nicht mehr auf den Server, der sie bereitstellt."
+      }
+    }
+  }
+}

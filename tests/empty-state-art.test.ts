@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { createElement, type FC } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { withIntl } from "../lib/i18n/render-test-helpers";
+
 const ROOT = new URL("..", import.meta.url).pathname;
 const ART = join(ROOT, "components/art");
 
@@ -26,7 +28,7 @@ describe("empty state art", async () => {
         arts.set(name, c as FC);
   const drawn = [...arts].map(([n, C]) => [
     n,
-    renderToStaticMarkup(createElement(C)),
+    renderToStaticMarkup(withIntl(createElement(C))),
   ]);
 
   test("no two drawings are the same picture", () => {

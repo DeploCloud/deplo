@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import {
@@ -42,59 +43,23 @@ import {
 } from "@/components/shared/pending-create";
 import { gqlAction } from "@/lib/graphql-client";
 import type { RegistryDTO } from "@/lib/data/registries";
-import {
-  REGISTRY_SECRET_LABEL,
-  type RegistryType,
-} from "@/lib/types/integration";
+import type { RegistryType } from "@/lib/types/integration";
 import { NoRegistryArt } from "@/components/art/settings";
 
 const TYPE_META: Record<
   RegistryType,
-  {
-    label: string;
-    host: string;
-    userPlaceholder: string;
-    secretInfo: React.ReactNode;
-  }
+  { host: string; userPlaceholder: string }
 > = {
-  ghcr: {
-    label: "GitHub (ghcr.io)",
-    host: "ghcr.io",
-    userPlaceholder: "github-username",
-    secretInfo: (
-      <>
-        A <strong>classic</strong> personal access token with the{" "}
-        <code className="font-mono">read:packages</code> scope. A fine-grained
-        token or an account password will not pull.
-      </>
-    ),
-  },
-  dockerhub: {
-    label: "Docker Hub",
-    host: "docker.io",
-    userPlaceholder: "docker-username",
-    secretInfo:
-      "An access token with Read permission, created in your Docker Hub account settings. Use it instead of your password.",
-  },
+  ghcr: { host: "ghcr.io", userPlaceholder: "github-username" },
+  dockerhub: { host: "docker.io", userPlaceholder: "docker-username" },
   gitlab: {
-    label: "GitLab",
     host: "registry.gitlab.com",
     userPlaceholder: "deploy-token-username",
-    secretInfo: (
-      <>
-        A deploy token with the <code className="font-mono">read_registry</code>{" "}
-        scope, with the username GitLab showed when it was created.
-      </>
-    ),
   },
-  generic: {
-    label: "Generic / self-hosted",
-    host: "",
-    userPlaceholder: "username",
-    secretInfo:
-      "Whatever this registry issues for read-only pulls: a robot account, an IAM token, or a password.",
-  },
+  generic: { host: "", userPlaceholder: "username" },
 };
+
+const code = (c: React.ReactNode) => <code className="font-mono">{c}</code>;
 
 export function RegistriesPanel({
   registries,
@@ -117,6 +82,8 @@ function RegistriesBody({
   registries: RegistryDTO[];
   loading: boolean;
 }) {
+  const t = useTranslations("integrations.registries");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [addOpen, setAddOpen] = React.useState(false);
   const [addKey, setAddKey] = React.useState(0);
@@ -132,12 +99,12 @@ function RegistriesBody({
     <div className="space-y-6" aria-busy={loading || undefined}>
       <PageHeader
         docs="registries.overview"
-        title="Registries"
-        description="Container image registries used to pull and push images."
+        title={t("title")}
+        description={t("description")}
         actions={
           <Button size="sm" onClick={() => setAddOpen(true)}>
             <Plus className="size-4" />
-            Add registry
+            {t("add")}
           </Button>
         }
       />
@@ -147,9 +114,9 @@ function RegistriesBody({
           <EmptyState
             className={loading ? "w-full" : undefined}
             graphic={<NoRegistryArt />}
-            title="No registry connected"
+            title={t("emptyTitle")}
             docs="registries.add"
-            description="Connect one and its private images are yours to deploy, with the credentials kept here."
+            description={t("emptyDescription")}
           />
         </Bone>
       ) : (
@@ -175,10 +142,10 @@ function RegistriesBody({
       <ConfirmAction
         open={deleting !== null}
         onOpenChange={(v) => !v && setDeleting(null)}
-        title="Remove registry?"
-        description="Deployments using private images from this registry will no longer authenticate."
-        confirmLabel="Remove"
-        successMessage="Registry removed"
+        title={t("removeTitle")}
+        description={t("removeDescription")}
+        confirmLabel={tc("remove")}
+        successMessage={t("removed")}
         optimistic
         onConfirm={async () => {
           const id = deleting!.id;
@@ -203,6 +170,8 @@ function RegistryCard({
   registry: RegistryDTO;
   onRemove: () => void;
 }) {
+  const tc = useTranslations("common");
+  const ts = useTranslations("shared");
   return (
     <Card className="p-4">
       <div className="flex items-start gap-3">
@@ -219,7 +188,7 @@ function RegistryCard({
               variant="ghost"
               size="icon-sm"
               className="-mr-1 shrink-0 text-muted-foreground hover:text-foreground"
-              aria-label={`Actions for ${registry.name}`}
+              aria-label={ts("actionsFor", { name: registry.name })}
             >
               <MoreHorizontal className="size-4" />
             </Button>
@@ -227,7 +196,7 @@ function RegistryCard({
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem variant="destructive" onSelect={onRemove}>
               <Trash2 className="size-4" />
-              Remove
+              {tc("remove")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -245,6 +214,8 @@ function AddRegistryDialog({
   onOpenChange: (o: boolean) => void;
   onCreated: () => void;
 }) {
+  const t = useTranslations("integrations.registries");
+  const tc = useTranslations("common");
   const { create } = usePendingCreate();
   const [name, setName] = React.useState("");
   const [type, setType] = React.useState<RegistryType>("ghcr");
@@ -269,14 +240,14 @@ function AddRegistryDialog({
     };
     onOpenChange(false);
     create(
-      { label: name || meta.label, note: "Adding registry" },
+      { label: name || t(`types.${type}`), note: t("adding") },
       () =>
         gqlAction(
           `mutation($input: AddRegistryInput!) { addRegistry(input: $input) }`,
           { input },
         ),
       {
-        success: "Registry added",
+        success: t("added"),
         onSuccess: onCreated,
         onError: () => onOpenChange(true),
       },
@@ -287,28 +258,23 @@ function AddRegistryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add registry</DialogTitle>
-          <DialogDescription>
-            Deplo authenticates with it whenever a deploy pulls a private image.
-          </DialogDescription>
+          <DialogTitle>{t("add")}</DialogTitle>
+          <DialogDescription>{t("dialogDescription")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Name</Label>
+              <Label>{t("name")}</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="My registry"
+                placeholder={t("namePlaceholder")}
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <FieldLabel
-                  info="The registry provider. Selecting one sets the default host and a matching username placeholder."
-                  docs="registries.add"
-                >
-                  Type
+                <FieldLabel info={t("typeInfo")} docs="registries.add">
+                  {t("type")}
                 </FieldLabel>
                 <Select
                   value={type}
@@ -318,11 +284,11 @@ function AddRegistryDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(Object.keys(TYPE_META) as RegistryType[]).map((t) => (
-                      <SelectItem key={t} value={t}>
+                    {(Object.keys(TYPE_META) as RegistryType[]).map((k) => (
+                      <SelectItem key={k} value={k}>
                         <span className="flex items-center gap-2">
-                          <RegistryMark type={t} className="size-5" />
-                          {TYPE_META[t].label}
+                          <RegistryMark type={k} className="size-5" />
+                          {t(`types.${k}`)}
                         </span>
                       </SelectItem>
                     ))}
@@ -331,16 +297,10 @@ function AddRegistryDialog({
               </div>
               <div className="space-y-2">
                 <FieldLabel
-                  info={
-                    <>
-                      Hostname of the registry to authenticate against, such as{" "}
-                      <code className="font-mono">ghcr.io</code>. Leave blank to
-                      use the selected provider&apos;s default host.
-                    </>
-                  }
+                  info={t.rich("hostInfo", { code })}
                   docs="registries.add"
                 >
-                  Registry host
+                  {t("host")}
                 </FieldLabel>
                 <Input
                   value={registryUrl}
@@ -351,11 +311,8 @@ function AddRegistryDialog({
               </div>
             </div>
             <div className="space-y-2">
-              <FieldLabel
-                info="The account name used to sign in to the selected registry."
-                docs="registries.add"
-              >
-                Username
+              <FieldLabel info={t("usernameInfo")} docs="registries.add">
+                {t("username")}
               </FieldLabel>
               <Input
                 value={username}
@@ -365,8 +322,14 @@ function AddRegistryDialog({
               />
             </div>
             <div className="space-y-2">
-              <FieldLabel info={meta.secretInfo} docs="registries.add">
-                {REGISTRY_SECRET_LABEL[type]}
+              <FieldLabel
+                info={t.rich(`secretInfo.${type}`, {
+                  code,
+                  strong: (c) => <strong>{c}</strong>,
+                })}
+                docs="registries.add"
+              >
+                {t(`secretLabel.${type}`)}
               </FieldLabel>
               <Input
                 type="password"
@@ -379,13 +342,13 @@ function AddRegistryDialog({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"
               disabled={!name.trim() || !username.trim() || !password}
             >
-              Add registry
+              {t("add")}
             </Button>
           </DialogFooter>
         </form>

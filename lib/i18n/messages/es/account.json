@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Cuenta",
+    "description": "Los datos de tu cuenta personal.",
+    "loading": "Cargando la cuenta"
+  },
+  "profile": {
+    "title": "Perfil",
+    "info": "Tu nombre y la imagen que la gente ve a su lado.",
+    "changePicture": "Cambiar tu imagen",
+    "twoFactorOn": "2FA activada",
+    "twoFactorOff": "2FA desactivada",
+    "displayName": "Nombre visible",
+    "nameEmpty": "Tu nombre visible no puede estar vacío",
+    "handle": "Nombre de usuario",
+    "handleInfo": "Tu nombre de usuario público en toda la instancia. Minúsculas, números, - y _.",
+    "sampleName": "Tu nombre",
+    "sampleHandle": "usuario"
+  },
+  "email": {
+    "info": "Adonde llegan los avisos de inicio de sesión y las notificaciones. Para cambiarlo hace falta tu contraseña actual.",
+    "update": "Actualizar email",
+    "updated": "Email actualizado"
+  },
+  "shortcuts": {
+    "changeHere": "Cámbiala aquí",
+    "twoFactor": "Dos pasos",
+    "sessions": "Sesiones",
+    "noPasskeys": "Ninguna todavía",
+    "passkeys": "{count, plural, one {# registrada} other {# registradas}}",
+    "activeSessions": "{count, plural, one {# activa} other {# activas}}"
+  },
+  "preferences": {
+    "title": "Preferencias",
+    "description": "Cómo se ve y se comporta {brand} para ti.",
+    "loading": "Cargando las preferencias",
+    "appearance": "Apariencia",
+    "appearanceHint": "Auto sigue a tu sistema. Se guarda solo en este navegador.",
+    "theme": {
+      "light": "Claro",
+      "dark": "Oscuro",
+      "system": "Auto"
+    }
+  },
+  "art": {
+    "badge": "Una credencial cerrada con un candado",
+    "twoFactor": "Un campo de contraseña y una huella, aprobados por un escudo"
+  },
+  "userEditor": {
+    "description": "Cuenta y permisos en toda la instancia.",
+    "headerFallback": "Cuenta y permisos en toda la instancia.",
+    "about": "Acerca de {title}",
+    "reactivated": "Cuenta reactivada",
+    "ownerLocked": "Esta cuenta es la dueña de la instancia. Solo su propietario puede cambiarla: ningún otro administrador puede degradarla, suspenderla, restablecerla ni eliminarla. La propiedad solo cambia si el propietario la transfiere.",
+    "passwordInfo": "Opcional: déjala en blanco para conservar la actual. Una contraseña nueva vale en cuanto guardas y nadie recibe un email, así que entrégala tú.",
+    "passwordOwnerOnly": "Solo el propietario de la instancia puede restablecer su propia contraseña",
+    "passwordKeep": "Déjala en blanco para conservar la contraseña actual",
+    "saveChanges": "Guardar cambios",
+    "suspended": "Suspendida",
+    "signIn": "Inicio de sesión",
+    "blocked": "Bloqueado",
+    "allowed": "Permitido",
+    "rank": {
+      "owner": "propietario",
+      "member": "miembro",
+      "viewer": "lector"
+    },
+    "permissions": {
+      "title": "Permisos",
+      "info": "En toda la instancia: valen en cada equipo y en cada servidor. Lo que esta persona puede hacer en un equipo se define aparte, en la página Miembros de ese equipo.",
+      "adminInfo": "Gestiona a todos los usuarios, crea enlaces de registro y administra cada equipo y servidor. También tiene todos los permisos avanzados.",
+      "ownerAlwaysAdmin": "El propietario de la instancia siempre es administrador: primero transfiere la propiedad.",
+      "notYourOwn": "No puedes cambiar tu propio estado de administrador: tiene que hacerlo otro administrador de la instancia.",
+      "advanced": "Permisos avanzados",
+      "adminNote": "Siempre activo para un administrador de la instancia: se aplica cuando ese interruptor está apagado.",
+      "ports": "Publicar puertos",
+      "portsInfo": "Deja que un stack de compose abra un puerto en el propio servidor, con el ports: de un servicio. Los dominios públicos y las rutas no lo necesitan.",
+      "foldersInfo": "Deja que esta cuenta apunte una App a una carpeta que ya existe en el servidor (el tipo Bind en los ajustes de Almacenamiento de una App).",
+      "traefik": "Configurar Traefik",
+      "traefikInfo": "Permite etiquetas de proxy personalizadas, incluidas rutas que pueden afectar a otros equipos del mismo servidor."
+    },
+    "secondFactors": {
+      "title": "Segundos factores",
+      "removePasskeys": "Quitar llaves de acceso",
+      "removePasskeysInfo": "Para quien ya no tiene su dispositivo. Hasta que se quite, una llave de acceso perdida sigue cumpliendo la regla de dos pasos de su equipo."
+    },
+    "danger": {
+      "title": "Zona de peligro",
+      "info": "A diferencia de todo lo anterior, esto se aplica en cuanto lo confirmas: no espera a Guardar cambios.",
+      "resetTwoFactor": "Restablecer dos pasos",
+      "resetTwoFactorInfo": "Para quien perdió el teléfono y los códigos de recuperación. Su cuenta vuelve a usar solo la contraseña.",
+      "reactivateInfo": "Deja que esta persona vuelva a iniciar sesión. Todo lo que tenía sigue ahí.",
+      "reactivate": "Reactivar",
+      "suspendInfo": "Cierra su sesión y bloquea el inicio de sesión. Equipos, Apps y datos se conservan, y puedes deshacerlo aquí cuando quieras.",
+      "suspend": "Suspender",
+      "delete": "Eliminar cuenta",
+      "deleteInfo": "Elimina para siempre a esta persona y, si lo indicas, lo que posee. No se puede deshacer; suspender es la opción reversible.",
+      "deleteButton": "Eliminar"
+    },
+    "confirm": {
+      "suspendDescription": "Su sesión se cierra al instante y no puede volver a entrar hasta que la reactives.",
+      "suspendConsequence": "Sus equipos, Apps y todo lo que posee se conservan: no se elimina nada.",
+      "resetTitle": "¿Restablecer la verificación en dos pasos de @{username}?",
+      "resetDescription": "Su app de autenticación y sus códigos de recuperación dejan de funcionar, y el próximo inicio de sesión pide solo la contraseña.",
+      "resetConsequence": "Comprueba que sea realmente esa persona quien lo pide.",
+      "resetDone": "Verificación en dos pasos restablecida",
+      "passkeysTitle": "{count, plural, one {¿Quitar la llave de acceso de @{username}?} other {¿Quitar las # llaves de acceso de @{username}?}}",
+      "passkeysDescription": "Ya no puede iniciar sesión con ningún dispositivo que registró, y su cuenta vuelve a usar solo la contraseña.",
+      "passkeysConsequence": "Hazlo cuando el dispositivo ya no esté: comprueba que sea realmente esa persona quien lo pide.",
+      "passkeysDone": "Llaves de acceso quitadas"
+    }
+  }
+}

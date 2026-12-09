@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { useTheme, type Theme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
@@ -9,11 +10,7 @@ import { useHydrated } from "@/components/shared/use-hydrated";
 import { MyLanguageSection } from "@/components/settings/language-select";
 import type { Locale } from "@/lib/i18n/locales";
 
-const THEMES: { value: Theme; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "Auto" },
-];
+const THEMES: Theme[] = ["light", "dark", "system"];
 
 // A thumbnail paints the theme it stands for, whatever the page's own theme is.
 const PALETTE = {
@@ -41,13 +38,14 @@ export function PreferencesPanel({
   /** Absent while the page loads. */
   language?: { locale: Locale | null; automatic: Locale };
 }) {
+  const t = useTranslations("account.preferences");
   return (
     <div className="space-y-7">
       <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold">Appearance</h2>
+        <h2 className="px-1 text-sm font-semibold">{t("appearance")}</h2>
         <ThemePicker />
         <p className="px-1 text-xs text-muted-foreground">
-          Auto follows your system. Saved in this browser only.
+          {t("appearanceHint")}
         </p>
       </section>
       {language && <MyLanguageSection {...language} />}
@@ -56,16 +54,17 @@ export function PreferencesPanel({
 }
 
 function ThemePicker() {
+  const t = useTranslations("account.preferences");
   const { theme, setTheme } = useTheme();
   // The server only knows the resolved colour, so no choice is marked until hydration.
   const hydrated = useHydrated();
   return (
     <div
       role="group"
-      aria-label="Appearance"
+      aria-label={t("appearance")}
       className="grid grid-cols-3 gap-3 sm:gap-4"
     >
-      {THEMES.map(({ value, label }) => {
+      {THEMES.map((value) => {
         const on = hydrated && theme === value;
         return (
           <button
@@ -90,7 +89,7 @@ function ThemePicker() {
                   on ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                {label}
+                {t(`theme.${value}`)}
               </span>
               <span
                 className={cn(

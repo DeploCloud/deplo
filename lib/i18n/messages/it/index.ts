@@ -1,5 +1,7 @@
+import account from "./account.json";
 import app from "./app.json";
 import appSettings from "./app-settings.json";
+import art from "./art.json";
 import auth from "./auth.json";
 import backups from "./backups.json";
 import common from "./common.json";
@@ -9,6 +11,7 @@ import deployments from "./deployments.json";
 import domains from "./domains.json";
 import env from "./env.json";
 import errors from "./errors.json";
+import integrations from "./integrations.json";
 import mcp from "./mcp.json";
 import members from "./members.json";
 import migrations from "./migrations.json";
@@ -25,8 +28,10 @@ import teams from "./teams.json";
 import tokens from "./tokens.json";
 
 const messages = {
+  account,
   app,
   appSettings,
+  art,
   auth,
   backups,
   common,
@@ -36,6 +41,7 @@ const messages = {
   domains,
   env,
   errors,
+  integrations,
   mcp,
   members,
   migrations,

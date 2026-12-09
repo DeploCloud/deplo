@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import { isInstanceAdmin, reachesWholeTeam } from "@/lib/membership";
 import {
   githubAppsAccess,
@@ -14,20 +16,24 @@ import { safeReturnPath } from "@/lib/utils";
 import { GitPanel } from "@/components/settings/git-panel";
 import { GitLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Settings · Git" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return { title: t("group.settingsSection", { section: t("label.git") }) };
+}
 
 export default async function SettingsGitPage(props: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const sp = await props.searchParams;
   const next = safeReturnPath(Array.isArray(sp.next) ? sp.next[0] : sp.next);
+  const t = await getTranslations("integrations.git.page");
   if (!(await reachesWholeTeam()))
     return (
       <OutsideYourAccess
         graphic={<GitLockedArt />}
-        title="Git"
-        description="Connect the hosts your code lives on, for imports and auto-deploys."
-        what="Git connections"
+        title={t("title")}
+        description={t("description")}
+        what={t("outsideWhat")}
       />
     );
   const githubApps = await listGithubApps();

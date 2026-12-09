@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { KeyRound, Loader2 } from "lucide-react";
@@ -71,6 +72,9 @@ export function UserAccountSettings({
   onSaved?: () => void;
   onDeleted?: () => void;
 }) {
+  const t = useTranslations("account.userEditor");
+  const tm = useTranslations("members.users");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [detail, setDetail] = React.useState<UserDetailDTO | null>(null);
   const [pending, startTransition] = React.useTransition();
@@ -226,7 +230,7 @@ export function UserAccountSettings({
       if (res.ok) {
         setSavedGrants(grants);
         setPassword("");
-        toast.success("User updated");
+        toast.success(tm("updated"));
         onSaved?.();
         router.refresh();
       } else {
@@ -279,7 +283,7 @@ export function UserAccountSettings({
       const res = await commit({ suspended: false });
       if (res.ok) {
         setSuspended(false);
-        toast.success("Account reactivated");
+        toast.success(t("reactivated"));
         router.refresh();
       } else {
         toast.error(res.error);
@@ -306,9 +310,7 @@ export function UserAccountSettings({
           <>
             {ownerLocked && (
               <p className="rounded-xl border border-border bg-surface-strong p-3 text-xs text-muted-foreground">
-                This account owns the instance. Only its owner can change it -
-                no other admin can demote, suspend, reset or delete them.
-                Ownership moves only when the owner transfers it.
+                {t("ownerLocked")}
               </p>
             )}
 
@@ -337,8 +339,8 @@ export function UserAccountSettings({
 
             <Section
               icon={KeyRound}
-              title="Password"
-              info="Optional: leave it blank to keep the current one. A new password applies the moment you save, and nobody is emailed about it, so hand it over yourself."
+              title={tc("password.label")}
+              info={t("passwordInfo")}
               docs="team.password"
             >
               <PasswordField
@@ -348,9 +350,7 @@ export function UserAccountSettings({
                 onChange={setPassword}
                 disabled={ownerLocked}
                 placeholder={
-                  ownerLocked
-                    ? "Only the instance owner can reset their own password"
-                    : "Leave blank to keep the current password"
+                  ownerLocked ? t("passwordOwnerOnly") : t("passwordKeep")
                 }
               />
             </Section>
@@ -379,7 +379,7 @@ export function UserAccountSettings({
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {onCancel && (
             <Button variant="outline" onClick={onCancel} disabled={pending}>
-              Cancel
+              {tc("cancel")}
             </Button>
           )}
           <Button
@@ -400,7 +400,7 @@ export function UserAccountSettings({
                   pending && "invisible",
                 )}
               >
-                Save changes
+                {t("saveChanges")}
               </span>
               {pending && (
                 <Loader2 className="col-start-1 row-start-1 size-4 animate-spin" />
