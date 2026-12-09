@@ -35,7 +35,6 @@
     "description": "Como o {brand} aparece e se comporta para você.",
     "loading": "Carregando as preferências",
     "appearance": "Aparência",
-    "appearanceHint": "Auto segue o seu sistema. Salvo só neste navegador.",
     "theme": {
       "light": "Claro",
       "dark": "Escuro",

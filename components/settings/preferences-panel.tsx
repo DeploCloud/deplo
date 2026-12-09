@@ -44,9 +44,6 @@ export function PreferencesPanel({
       <section className="space-y-2">
         <h2 className="px-1 text-sm font-semibold">{t("appearance")}</h2>
         <ThemePicker />
-        <p className="px-1 text-xs text-muted-foreground">
-          {t("appearanceHint")}
-        </p>
       </section>
       {language && <MyLanguageSection {...language} />}
     </div>

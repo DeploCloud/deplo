@@ -35,7 +35,6 @@
     "description": "How {brand} looks and behaves for you.",
     "loading": "Loading preferences",
     "appearance": "Appearance",
-    "appearanceHint": "Auto follows your system. Saved in this browser only.",
     "theme": {
       "light": "Light",
       "dark": "Dark",

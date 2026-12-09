@@ -1,7 +1,6 @@
 {
   "language": {
-    "label": "Langue",
-    "automatic": "Automatique ({language})"
+    "label": "Langue"
   },
   "back": "Retour",
   "continue": "Continuer",

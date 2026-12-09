@@ -2,6 +2,7 @@
   "language": {
     "accountHint": "Enregistrée dans votre compte, sur tous vos appareils.",
     "defaultTitle": "Langue par défaut",
-    "defaultDescription": "Pour ceux qui n'en ont pas choisi et pour les notifications de l'équipe."
+    "defaultDescription": "Pour ceux qui n'en ont pas choisi et pour les notifications de l'équipe.",
+    "defaultMark": "(par défaut)"
   }
 }

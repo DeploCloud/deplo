@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { Check, Languages } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -13,9 +13,9 @@ import {
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
+import { cn } from "@/lib/utils";
+import { LocaleFlag } from "@/components/settings/locale-flag";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
-
-const AUTO = "auto";
 
 // GraphQL enum values cannot hold a hyphen.
 const enumValue = (locale: Locale) => locale.replace("-", "_");
@@ -24,29 +24,17 @@ export function LanguageSelect({
   id,
   value,
   onChange,
-  automatic,
 }: {
   id?: string;
   value: Locale | null;
-  onChange: (locale: Locale | null) => void;
-  /** Offers "Automatic" and names what it resolves to. */
-  automatic?: Locale;
+  onChange: (locale: Locale) => void;
 }) {
-  const t = useTranslations("common.language");
   return (
-    <Select
-      value={value ?? AUTO}
-      onValueChange={(v) => onChange(v === AUTO ? null : (v as Locale))}
-    >
+    <Select value={value ?? undefined} onValueChange={onChange}>
       <SelectTrigger id={id} className="w-full sm:w-64">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {automatic && (
-          <SelectItem value={AUTO}>
-            {t("automatic", { language: LOCALE_NAMES[automatic] })}
-          </SelectItem>
-        )}
         {LOCALES.map((l) => (
           <SelectItem key={l} value={l} lang={l}>
             {LOCALE_NAMES[l]}
@@ -73,17 +61,60 @@ export function MyLanguageSection({
         locale: value && enumValue(value),
       }),
   });
+  const current = draft.value ?? automatic;
   return (
     <section id="my-language" className="space-y-2">
-      <h2 className="px-1 text-sm font-semibold">
-        <label htmlFor="my-language-select">{label("label")}</label>
-      </h2>
-      <LanguageSelect
-        id="my-language-select"
-        value={draft.value}
-        onChange={draft.set}
-        automatic={automatic}
-      />
+      <h2 className="px-1 text-sm font-semibold">{label("label")}</h2>
+      <div
+        role="group"
+        aria-label={label("label")}
+        className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
+      >
+        {LOCALES.map((l) => {
+          const on = l === current;
+          return (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={on}
+              // Picking the default again goes back to following it.
+              onClick={() => !on && draft.set(l === automatic ? null : l)}
+              className={cn(
+                "flex cursor-pointer items-center gap-3 rounded-xl border bg-card px-3 py-2.5 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4 sm:py-3",
+                on
+                  ? "border-foreground ring-1 ring-foreground"
+                  : "border-border hover:border-muted-foreground",
+              )}
+            >
+              <LocaleFlag locale={l} />
+              <span
+                className={cn(
+                  "min-w-0 flex-1 text-sm font-medium text-balance",
+                  on ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                <span lang={l}>{LOCALE_NAMES[l]}</span>
+                {l === automatic && (
+                  <span className="font-normal text-muted-foreground">
+                    {" "}
+                    {t("defaultMark")}
+                  </span>
+                )}
+              </span>
+              <span
+                className={cn(
+                  "grid size-5 shrink-0 place-items-center rounded-full border",
+                  on
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border",
+                )}
+              >
+                {on && <Check className="size-3" strokeWidth={3} />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
       <p className="px-1 text-xs text-muted-foreground">{t("accountHint")}</p>
     </section>
   );

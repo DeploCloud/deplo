@@ -2,6 +2,7 @@
   "language": {
     "accountHint": "Saved to your account, on every device.",
     "defaultTitle": "Default language",
-    "defaultDescription": "For everyone who hasn't picked one, and for team notifications."
+    "defaultDescription": "For everyone who hasn't picked one, and for team notifications.",
+    "defaultMark": "(default)"
   }
 }
