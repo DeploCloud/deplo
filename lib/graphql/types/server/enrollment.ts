@@ -128,8 +128,18 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Mint a fresh install command for a server still provisioning (the original token expired or was lost).",
-    args: { id: t.arg.id({ required: true }) },
-    resolve: (_r, { id }) => reissueBootstrap(id),
+    args: {
+      id: t.arg.id({ required: true }),
+      acceptUnencrypted: t.arg.boolean({
+        required: false,
+        description:
+          "Required when this Deplo is on an http address and the server is another machine: the admin accepts that the install command and its token travel unencrypted.",
+      }),
+    },
+    resolve: (_r, { id, acceptUnencrypted }) =>
+      reissueBootstrap(id, {
+        acceptUnencrypted: acceptUnencrypted ?? undefined,
+      }),
   }),
   removeServer: t.field({
     type: ServerRemovalRef,

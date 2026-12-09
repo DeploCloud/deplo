@@ -45,6 +45,8 @@ export type ServerSummary = {
   expectedAgentVersion: string;
   agentReach: AgentReach;
   agentUpdate: AgentUpdateDTO | null;
+  /** A new install command travels over plain http, so the admin accepts that first. */
+  installUnencrypted?: boolean;
 };
 
 export type HostReading = {

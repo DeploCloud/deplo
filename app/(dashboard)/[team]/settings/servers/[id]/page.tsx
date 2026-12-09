@@ -30,6 +30,7 @@ import { LeftByAnotherDeploNote } from "./left-by-another-deplo";
 import { leftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 import { diskWarnings } from "@/lib/data/servers/disk-full";
 import { serverWildcardIp } from "@/lib/data/servers/addresses";
+import { installTravelsUnencrypted } from "@/lib/data/servers/enrollment";
 
 export async function generateMetadata(
   props: PageProps<"/[team]/settings/servers/[id]">,
@@ -124,6 +125,7 @@ export default async function ServerDetailPage(
       ? agentReach(hydrated)
       : "usable",
     agentUpdate,
+    installUnencrypted: await installTravelsUnencrypted(hydrated),
   };
 
   return (

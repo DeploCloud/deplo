@@ -20,8 +20,6 @@ import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Label } from "@/components/ui/label";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { CommandLine } from "@/components/shared/code-block";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import {
@@ -31,6 +29,7 @@ import {
   type TeamOption,
 } from "./server-team-access";
 import { ServerRoleOptions } from "./server-role-options";
+import { UnencryptedConsent } from "./unencrypted-consent";
 
 export function AddServer({
   autoOpen = false,
@@ -189,22 +188,11 @@ export function AddServer({
                   />
                 </div>
                 {unencrypted && (
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-wash-strong p-3 text-sm leading-relaxed">
-                    <Checkbox
-                      checked={accepted}
-                      onCheckedChange={(v) => setAccepted(v === true)}
-                      disabled={pending}
-                      className="mt-0.5"
-                    />
-                    <span>
-                      <span className="font-medium">
-                        {t("unencryptedLabel")}
-                      </span>
-                      <span className="mt-1 block text-xs text-muted-foreground">
-                        {t("unencryptedHint")} <DocsLink topic="servers.add" />
-                      </span>
-                    </span>
-                  </label>
+                  <UnencryptedConsent
+                    checked={accepted}
+                    onCheckedChange={setAccepted}
+                    disabled={pending}
+                  />
                 )}
               </div>
             )}

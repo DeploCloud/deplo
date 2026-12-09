@@ -91,3 +91,24 @@ test("another machine still calls home to the address it can reach", async () =>
     /'https:\/\/deplo-cb00710b\.invalid:8443\/install-agent\.sh'/,
   );
 });
+
+test("an http Deplo mints a new command for another machine only once the admin accepts it travels unencrypted", async () => {
+  process.env.DEPLO_PUBLIC_URL = "http://deplo-cb00710b.invalid:3000";
+  await assert.rejects(
+    asOwner(() => reissueBootstrap("srv_far")),
+    /unencrypted/i,
+  );
+  const res = await asOwner(() =>
+    reissueBootstrap("srv_far", { acceptUnencrypted: true }),
+  );
+  assert.match(
+    res.installCommand,
+    /'http:\/\/deplo-cb00710b\.invalid:3000\/install-agent\.sh'/,
+  );
+});
+
+test("this host's own command needs no such consent: it never leaves the machine", async () => {
+  process.env.DEPLO_PUBLIC_URL = "http://deplo-cb00710b.invalid:3000";
+  const res = await asOwner(() => reissueBootstrap("srv_host"));
+  assert.match(res.installCommand, /'http:\/\/127\.0\.0\.1:3001'$/);
+});

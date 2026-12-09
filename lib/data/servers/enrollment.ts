@@ -278,8 +278,22 @@ export async function ensureDeploHostServer(): Promise<void> {
   await getDb().insert(serversTable).values(serverToRow(server));
 }
 
-export async function reissueBootstrap(id: string): Promise<AddServerResult> {
+/** The install reaches this server over plain http: the admin accepts that before a command is minted. */
+export async function installTravelsUnencrypted(
+  server: Pick<Server, "importOnly" | "deploHost">,
+): Promise<boolean> {
+  // The host's own install runs over loopback; a migration source is never asked, as in addServer.
+  if (server.importOnly || isDeploHostServer(server)) return false;
+  return (await bootstrapBaseUrl(server)).startsWith("http://");
+}
+
+export async function reissueBootstrap(
+  id: string,
+  opts: { acceptUnencrypted?: boolean } = {},
+): Promise<AddServerResult> {
   const { teamId, user, server } = await requireAdminServer(id);
+  if ((await installTravelsUnencrypted(server)) && !opts.acceptUnencrypted)
+    throw userError("servers.enroll.unencrypted");
 
   const { rawToken, stored } = mintBootstrap();
   const baseUrl = await bootstrapBaseUrl(server);
