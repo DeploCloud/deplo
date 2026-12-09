@@ -28,6 +28,7 @@ import {
   LogRow,
 } from "@/components/shared/log-line-row";
 import { LogsDisplayMenu } from "@/components/shared/logs-display";
+import { closeStreamSession } from "@/components/apps/stream-session";
 import {
   LogSearch,
   LogLevelFilter,
@@ -214,6 +215,10 @@ export function ContainerLogs({
     () => instances.find((i) => i.name === initialContainer) ?? instances[0],
   );
   const [status, setStatus] = React.useState<Status>("connecting");
+  const statusRef = React.useRef(status);
+  React.useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
   const [timeline, setTimeline] = React.useState<LogTimeline>(() =>
     defaultTimeline(logMaxDays),
   );
@@ -361,29 +366,25 @@ export function ContainerLogs({
     });
 
     es.onerror = () => {
-      setStatus((s) => {
-        if (s !== "live") return "error";
-        if (comingBackRef.current && reattachCount.current < MAX_REATTACHES) {
-          reattachCount.current += 1;
-          reattachTimer = setTimeout(() => setAttempt((n) => n + 1), 2_000);
-          return "reattaching";
-        }
-        return "ended";
-      });
       es.close();
+      if (statusRef.current !== "live") {
+        setStatus("error");
+      } else if (
+        comingBackRef.current &&
+        reattachCount.current < MAX_REATTACHES
+      ) {
+        reattachCount.current += 1;
+        reattachTimer = setTimeout(() => setAttempt((n) => n + 1), 2_000);
+        setStatus("reattaching");
+      } else {
+        setStatus("ended");
+      }
     };
 
     return () => {
       clearTimeout(reattachTimer);
       es.close();
-      const id = sessionId.current;
-      if (id) {
-        const delUrl = `${base}?sessionId=${encodeURIComponent(id)}`;
-        const beaconed = navigator.sendBeacon?.(delUrl);
-        if (!beaconed) {
-          fetch(delUrl, { method: "DELETE", keepalive: true }).catch(() => {});
-        }
-      }
+      if (sessionId.current) closeStreamSession(base, sessionId.current);
       sessionId.current = null;
     };
   }, [

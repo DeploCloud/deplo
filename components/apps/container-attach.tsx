@@ -6,6 +6,7 @@ import { RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { XtermView, type XtermApi } from "@/components/apps/xterm-lazy";
 import type { ConsoleControls } from "@/components/console/console-controls";
+import { closeStreamSession } from "@/components/apps/stream-session";
 
 export type AttachStatus = "connecting" | "live" | "ended" | "error";
 
@@ -77,14 +78,7 @@ export function ContainerAttach({
 
     return () => {
       es.close();
-      const id = sessionId.current;
-      if (id) {
-        const delUrl = `${base}?sessionId=${encodeURIComponent(id)}`;
-        const beaconed = navigator.sendBeacon?.(delUrl);
-        if (!beaconed) {
-          fetch(delUrl, { method: "DELETE", keepalive: true }).catch(() => {});
-        }
-      }
+      if (sessionId.current) closeStreamSession(base, sessionId.current);
       sessionId.current = null;
     };
   }, [ready, base, containerName, attempt]);
