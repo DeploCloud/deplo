@@ -5,12 +5,14 @@ import { and, eq, inArray } from "drizzle-orm";
 import { getDb, type DbTx } from "../db/client";
 import {
   appGrants as appGrantsTable,
+  environmentGrants as environmentGrantsTable,
   folderGrants as folderGrantsTable,
   projectGrants as projectGrantsTable,
 } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { users as usersTable } from "../db/schema/control-plane/identity";
 import {
+  environments as environmentsTable,
   folders as foldersTable,
   projects as projectsTable,
 } from "../db/schema/control-plane/projects";
@@ -34,6 +36,10 @@ export async function clearNodeGrants(
     .select({ id: appsTable.id })
     .from(appsTable)
     .where(eq(appsTable.teamId, teamId));
+  const environmentIds = tx
+    .select({ id: environmentsTable.id })
+    .from(environmentsTable)
+    .where(inArray(environmentsTable.projectId, projectIds));
   await tx
     .delete(projectGrantsTable)
     .where(
@@ -56,6 +62,14 @@ export async function clearNodeGrants(
       and(
         eq(appGrantsTable.userId, userId),
         inArray(appGrantsTable.appId, appIds),
+      ),
+    );
+  await tx
+    .delete(environmentGrantsTable)
+    .where(
+      and(
+        eq(environmentGrantsTable.userId, userId),
+        inArray(environmentGrantsTable.environmentId, environmentIds),
       ),
     );
 }

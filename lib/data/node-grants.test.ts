@@ -5,11 +5,16 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db/client";
 import {
   appGrants,
+  environmentGrants,
   folderGrants,
   projectGrants,
 } from "../db/schema/control-plane/access-control";
 import { activities } from "../db/schema/control-plane/activity";
-import { folders, projects } from "../db/schema/control-plane/projects";
+import {
+  environments,
+  folders,
+  projects,
+} from "../db/schema/control-plane/projects";
 import { seedApp } from "./app-graph-test-helpers";
 import { TEAM_A, TEAM_B } from "./identity-test-helpers";
 import {
@@ -71,6 +76,23 @@ test("clearing a member's grants in one team leaves their other teams and other 
     { ...grant, appId: APP_IN_PRC },
     { ...grant, appId: "prj_b" },
   ]);
+  const env = (id: string, projectId: string) => ({
+    id,
+    projectId,
+    name: id,
+    slug: id,
+    kind: "production",
+    position: 0,
+    createdAt: T0,
+    updatedAt: T0,
+  });
+  await h.db
+    .insert(environments)
+    .values([env("environ_in", PRC_IN), env("environ_b", "prc_b")]);
+  await h.db.insert(environmentGrants).values([
+    { ...grant, environmentId: "environ_in" },
+    { ...grant, environmentId: "environ_b" },
+  ]);
 
   await getDb().transaction((tx) => clearNodeGrants(tx, DEV, TEAM_A));
 
@@ -85,6 +107,9 @@ test("clearing a member's grants in one team leaves their other teams and other 
   ]);
   assert.deepEqual(await left(h.db.select().from(appGrants)), [
     `prj_b:${DEV}:view`,
+  ]);
+  assert.deepEqual(await left(h.db.select().from(environmentGrants)), [
+    `environ_b:${DEV}:view`,
   ]);
 });
 
