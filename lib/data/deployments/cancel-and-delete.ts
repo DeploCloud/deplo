@@ -10,6 +10,7 @@ import { nowIso } from "../../ids";
 import { requireCapability, requireMembership } from "../../membership";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { statusAfterStoppedBuild } from "../../deploy/build/deployment-state";
+import { cancelAgentDeploys } from "../../deploy/agent-deploy";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { loadDeployment } from "../app-graph-load";
@@ -39,6 +40,8 @@ export async function cancelDeployment(id: string): Promise<boolean> {
     )
     .returning({ id: deploymentsTable.id });
   if (stopped.length === 0) return false;
+  // Not awaited: an unreachable server would hold the answer, and its agent then finishes the deploy as before.
+  void cancelAgentDeploys(id);
   await settleAppAfterCancel(dep.appId);
   publishAppChanged(dep.appId);
   await recordActivity(
@@ -237,6 +240,7 @@ async function cancelDeploymentRows(
       ),
     )
     .returning({ id: deploymentsTable.id, appId: deploymentsTable.appId });
+  for (const d of stopped) void cancelAgentDeploys(d.id);
   const apps = new Set(stopped.map((d) => d.appId));
   for (const sid of apps) await settleAppAfterCancel(sid);
   for (const sid of apps) publishAppChanged(sid);

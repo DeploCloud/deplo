@@ -151,6 +151,8 @@ export interface AgentConnection {
     context: AsyncIterable<Buffer>,
   ): AsyncGenerator<DeployEvent, void, unknown>;
   reattach(req: ReattachRequest): AsyncGenerator<DeployEvent, void, unknown>;
+  // Needs the `deploy.cancel` capability; false when no such deploy runs there.
+  cancelDeploy(deployId: string): Promise<boolean>;
   stopStack(
     slug: string,
     services?: string[],

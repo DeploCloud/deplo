@@ -15,6 +15,7 @@ import type { AgentConnection } from "../infra/agent-client/connection";
 import { agentPreflight } from "../infra/agent-client/preflight";
 import { serverErrorText } from "../infra/server-health";
 import {
+  DEPLOY_CANCEL_CAPABILITY,
   DEPLOY_PULL_BASE_CAPABILITY,
   FILES_BIND_CHECK_CAPABILITY,
   RESTART_CAPABILITY,
@@ -126,7 +127,50 @@ export async function ensureFileBinds(
   }
 }
 
-export async function runAgentDeploy(opts: {
+// The agent deploys running from this process, by the id the agent knows each by, with the server it runs on.
+const RUNNING_KEY = Symbol.for("deplo.agent-deploy.running");
+function runningDeploys(): Map<string, string> {
+  const g = globalThis as { [RUNNING_KEY]?: Map<string, string> };
+  return (g[RUNNING_KEY] ??= new Map());
+}
+
+/** Deploys on a server agent; while it runs, cancelAgentDeploys can stop it before it goes live. */
+export async function runAgentDeploy(
+  opts: Parameters<typeof deployOnAgent>[0],
+): Promise<AgentDeployResult> {
+  runningDeploys().set(opts.deployId, opts.serverId);
+  try {
+    return await deployOnAgent(opts);
+  } finally {
+    runningDeploys().delete(opts.deployId);
+  }
+}
+
+/** Tells the server agent running any of this deployment's deploys to stop it; an older agent finishes it. */
+export async function cancelAgentDeploys(deploymentId: string): Promise<void> {
+  // A deployment's agent deploys are its id, alone or with a suffix (`-stack`, `-volumes`).
+  const mine = [...runningDeploys()].filter(
+    ([id]) => id === deploymentId || id.startsWith(`${deploymentId}-`),
+  );
+  await Promise.all(
+    mine.map(async ([deployId, serverId]) => {
+      try {
+        const conn = await connectAgent(serverId);
+        try {
+          const { capabilities } = await conn.hello();
+          if (capabilities.includes(DEPLOY_CANCEL_CAPABILITY))
+            await conn.cancelDeploy(deployId);
+        } finally {
+          conn.close();
+        }
+      } catch (e) {
+        console.error(`[deplo] could not stop deploy ${deployId}:`, e);
+      }
+    }),
+  );
+}
+
+async function deployOnAgent(opts: {
   serverId: string;
   deployId: string;
   slug: string;

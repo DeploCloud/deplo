@@ -3,6 +3,7 @@ import "server-only";
 export const HELLO_TIMEOUT_MS = 8_000;
 export const HEALTH_HELLO_TIMEOUT_MS = 3_000;
 export const DEPLOY_DEADLINE_MS = 30 * 60_000;
+export const CANCEL_DEPLOY_DEADLINE_MS = 10_000;
 export const CONSOLE_TIMEOUT_MS = 30_000;
 export const CRON_START_TIMEOUT_MS = 15_000;
 export const CRON_POLL_TIMEOUT_MS = 10_000;

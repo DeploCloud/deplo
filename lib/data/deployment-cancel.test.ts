@@ -30,6 +30,8 @@ import {
   settleIfCanceled,
   statusBeforeDeploy,
 } from "../deploy/build/deployment-state";
+import { holdingAgent, until } from "../deploy/agent-deploy-test-helpers";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 
 let db: TestDb;
 let pg: PGlite;
@@ -356,4 +358,17 @@ test("listDeployments decorates each row with its owning server", async () => {
     SERVER_2,
     "the row's own server_id wins when present",
   );
+});
+
+test("stopping a build tells the server agent running it to stop too", async (t) => {
+  const agent = holdingAgent();
+  t.after(() => __setAgentConnectorForTest());
+  const run = await agent.start("dep_building");
+
+  assert.equal(
+    await as(OWNER, TEAM_A, () => cancelDeployment("dep_building")),
+    true,
+  );
+  await until(() => agent.canceled.includes("dep_building"));
+  assert.equal((await run.result).ready, false);
 });

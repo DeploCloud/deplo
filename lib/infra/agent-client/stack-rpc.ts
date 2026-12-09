@@ -11,6 +11,7 @@ import { filesBindSources } from "../../deploy/file-binds";
 import { pumpClientStream, streamEvents } from "../stream-events";
 import type { AgentConnection } from "./connection";
 import {
+  CANCEL_DEPLOY_DEADLINE_MS,
   DEPLOY_DEADLINE_MS,
   REROUTE_PULL_DEADLINE_MS,
   STACK_DEADLINE_MS,
@@ -25,6 +26,7 @@ export function stackRpc(
   | "deploy"
   | "deployStream"
   | "reattach"
+  | "cancelDeploy"
   | "stopStack"
   | "startStack"
   | "destroyStack"
@@ -81,6 +83,17 @@ export function stackRpc(
         }),
         { normalise: toAgentError },
       );
+    },
+    cancelDeploy(deployId: string) {
+      return new Promise<boolean>((resolve, reject) => {
+        client.cancelDeploy(
+          { deployId },
+          new Metadata(),
+          { deadline: new Date(Date.now() + CANCEL_DEPLOY_DEADLINE_MS) },
+          (err, resp) =>
+            err ? reject(toAgentError(err)) : resolve(resp.found),
+        );
+      });
     },
     stopStack(slug: string, services: string[] = []) {
       return new Promise<{ ok: boolean; error: string }>((resolve, reject) => {

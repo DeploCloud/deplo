@@ -87,6 +87,9 @@ export const IMAGE_DIRECT_CAPABILITY = "image-inventory.direct";
 
 export const DEPLOY_PULL_BASE_CAPABILITY = "deploy.pull-base";
 
+// CancelDeploy: a canceled deployment stops on its server agent too, before its new version goes live.
+export const DEPLOY_CANCEL_CAPABILITY = "deploy.cancel";
+
 // Without it a reroute pulls only missing images, so a database Update would change nothing.
 export const REROUTE_PULL_CAPABILITY = "reroute.pull";
 // Without it a reroute brings the whole stack up: a stopped service starts, and its health is waited on.
