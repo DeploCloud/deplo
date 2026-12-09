@@ -12,7 +12,7 @@ import {
   assembleGithubApp,
   assembleGithubInstallation,
 } from "../data/infra-rows";
-import { decryptSecret } from "../crypto";
+import { b64url, decryptSecret } from "../crypto";
 import {
   githubGranted,
   missingAccess,
@@ -33,14 +33,6 @@ import { UserError, userError } from "../i18n/user-error";
 const API = "https://api.github.com";
 const UA = "Deplo";
 const REQUEST_TIMEOUT_MS = 15_000;
-
-function b64url(input: Buffer | string): string {
-  return Buffer.from(input)
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-}
 
 function appJwt(app: GithubApp): string {
   const pem = decryptSecret(app.privateKeyEnc);

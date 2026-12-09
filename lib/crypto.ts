@@ -194,12 +194,8 @@ export function decryptSecretOrThrow(payload: string, what: string): string {
   return res.value;
 }
 
-function b64url(buf: Buffer): string {
-  return buf
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+export function b64url(input: Buffer | string): string {
+  return Buffer.from(input).toString("base64url");
 }
 
 function fromB64url(s: string): Buffer {
