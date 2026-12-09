@@ -65,6 +65,7 @@ export const databases = pgTable(
   (t) => [
     uniqueIndex("databases_team_name_uq").on(t.teamId, t.name),
     index("databases_environment_idx").on(t.environmentId),
+    index("databases_server_idx").on(t.serverId),
   ],
 );
 

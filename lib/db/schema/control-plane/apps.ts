@@ -154,6 +154,7 @@ export const apps = pgTable(
     index("apps_folder_idx").on(t.folderId),
     index("apps_project_idx").on(t.projectId),
     index("apps_environment_idx").on(t.environmentId),
+    index("apps_server_idx").on(t.serverId),
     index("apps_created_by_idx").on(t.createdByUserId),
   ],
 );
