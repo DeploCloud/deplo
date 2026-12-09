@@ -11,7 +11,15 @@ const MigrationRunPhaseEnum = builder.enumType("MigrationRunPhase", {
   values: ["config", "data", "done"] as const,
 });
 const MigrationRunStatusEnum = builder.enumType("MigrationRunStatus", {
-  values: ["running", "done", "failed"] as const,
+  values: {
+    queued: { value: "queued" },
+    running: { value: "running" },
+    done: { value: "done" },
+    failed: { value: "failed" },
+    stopped: { value: "stopped" },
+    reverted: { value: "reverted" },
+    partly_reverted: { value: "partly-reverted" },
+  } as const,
 });
 
 export const ImportItemRef = builder
@@ -103,7 +111,7 @@ export const ImportRunRef = builder
       status: t.field({
         type: MigrationRunStatusEnum,
         description:
-          "running | done | failed. A run left open by a closed tab is failed as `Interrupted` by the next one.",
+          "Where the run is: queued, running, then done, failed or stopped; reverted once undone, partly_reverted when the undo left something behind. A run left open by a closed tab is failed as `Interrupted` by the next one.",
         resolve: (x) => x.status as never,
       }),
       created: t.exposeInt("created"),
