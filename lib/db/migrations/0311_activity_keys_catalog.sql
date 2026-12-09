@@ -1,0 +1,1 @@
+ALTER TABLE "instance_settings" ADD COLUMN "activity_keys_catalog" text;

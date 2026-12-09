@@ -51,6 +51,7 @@
     "@escape.tech/graphql-armor-cost-limit": "^2.4.4",
     "@escape.tech/graphql-armor-max-aliases": "^2.6.3",
     "@escape.tech/graphql-armor-max-depth": "^2.4.3",
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@grpc/grpc-js": "^1.14.7",
     "@gsap/react": "^2.1.2",
     "@lezer/highlight": "^1.2.5",

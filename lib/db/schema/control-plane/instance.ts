@@ -75,6 +75,8 @@ export const instanceSettings = pgTable("instance_settings", {
   kevFetchedAt: isoTimestamptz("kev_fetched_at"),
   // Unread: tunnels left Experiments. Kept while the rollback stable still reads it.
   experimentTunnels: boolean("experiment_tunnels").notNull().default(true),
+  // The English Activity catalog old entries were last keyed against (lib/data/activity-backfill.ts).
+  activityKeysCatalog: text("activity_keys_catalog"),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

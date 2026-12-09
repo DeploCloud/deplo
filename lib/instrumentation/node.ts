@@ -147,6 +147,12 @@ export async function register(): Promise<void> {
   const frozenAtBoot = await import("@/lib/data/deplo-move/freeze")
     .then((m) => m.instanceFrozen())
     .catch(() => null);
+  if (!frozenAtBoot)
+    void import("@/lib/data/activity-backfill")
+      .then((m) => m.backfillActivityKeys())
+      .catch((e) =>
+        console.error("[deplo] old activity entries could not be keyed:", e),
+      );
   try {
     const { resumeAppDeletes } = await import("@/lib/data/apps/delete");
     if (!frozenAtBoot)
