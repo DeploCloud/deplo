@@ -32,6 +32,7 @@ import { loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { assertNotMigrating } from "../migration-guard";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import {
   assertComposeSavable,
   assertGitRepo,
@@ -323,9 +324,13 @@ async function applyAppSource(
   await recordActivity(
     "app",
     move
-      ? `Moved ${current?.name ?? "app"} to ${serversById.get(input.serverId!)?.name ?? "another server"}` +
-          (move.why ? `: ${move.why}` : "")
-      : `Updated deploy source`,
+      ? activityText("apps.moved", {
+          app: current?.name ?? id,
+          server:
+            serversById.get(input.serverId!)?.name ?? input.serverId ?? "",
+          why: move.why || "none",
+        })
+      : activityText("apps.sourceUpdated"),
     user.name,
     id,
     null,

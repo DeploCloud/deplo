@@ -14,6 +14,7 @@ import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { appInTeam, loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 
 export async function updateAppLogo(
@@ -47,7 +48,7 @@ export async function updateAppLogo(
     if (!exists) throw userError("apps.notFound");
     return;
   }
-  await recordActivity("app", `Updated app logo`, user.name, id);
+  await recordActivity("app", activityText("apps.logo"), user.name, id);
 }
 
 async function detectLogo(id: string, teamId: string): Promise<string> {

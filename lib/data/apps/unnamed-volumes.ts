@@ -18,6 +18,7 @@ import { dockerConfigKey, loadRegistryAuthsForApp } from "../registries";
 import type { VolumeMount } from "../../types/container";
 import { hostVolumeName, usesComposeStack } from "../../utils";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../app-graph-load";
 import { volumesToRows } from "../app-graph-rows/app";
 import { hostNameClaims, volumeNameClash } from "../host-name-claims";
@@ -102,7 +103,11 @@ export async function keepUnnamedVolumes(
   );
   await recordActivity(
     "app",
-    `${app.name} keeps ${what} as ${added.length === 1 ? "a Volume" : "Volumes"} now, so its data survives a redeploy and moves with it`,
+    activityText("apps.volumesKept", {
+      app: app.name,
+      what,
+      count: added.length,
+    }),
     "Deplo",
     app.id,
     app.teamId,

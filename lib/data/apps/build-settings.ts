@@ -16,6 +16,7 @@ import { loadAppGraph } from "../app-graph-load";
 import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { markPendingChanges } from "../pending-changes";
 import type { BuildConfig } from "../../types/build";
 import { userError } from "../../i18n/user-error";
@@ -66,13 +67,21 @@ export async function updateAppBuild(
     if (moved.length > 0)
       await recordActivity(
         "app",
-        `Moved ${moved.length === 1 ? "1 domain" : `${moved.length} domains`} to port ${build.port}`,
+        activityText("apps.movedDomains", {
+          count: moved.length,
+          port: build.port,
+        }),
         user.name,
         id,
       );
   }
   await markPendingChanges([id]);
-  await recordActivity("app", `Updated build settings`, user.name, id);
+  await recordActivity(
+    "app",
+    activityText("apps.buildSettings"),
+    user.name,
+    id,
+  );
 }
 
 export async function clearAppBuildCache(id: string): Promise<void> {
@@ -91,7 +100,7 @@ export async function clearAppBuildCache(id: string): Promise<void> {
     .where(eq(appsTable.id, id));
   await recordActivity(
     "app",
-    `Cleared the build cache for ${project.name}`,
+    activityText("apps.buildCacheCleared", { app: project.name }),
     user.name,
     id,
   );
@@ -129,16 +138,14 @@ export async function setAppBuildServer(
     })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
 
-  const where =
+  const text =
     buildServerId === null
-      ? "automatically"
+      ? activityText("apps.buildAuto", { app: project.name })
       : buildServerId === project.serverId
-        ? "on its own server"
-        : `on ${(await getServerById(buildServerId))?.name ?? buildServerId}`;
-  await recordActivity(
-    "app",
-    `Set ${project.name} to build ${where}`,
-    user.name,
-    id,
-  );
+        ? activityText("apps.buildOwnServer", { app: project.name })
+        : activityText("apps.buildOn", {
+            app: project.name,
+            server: (await getServerById(buildServerId))?.name ?? buildServerId,
+          });
+  await recordActivity("app", text, user.name, id);
 }

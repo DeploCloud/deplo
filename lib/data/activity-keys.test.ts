@@ -8,7 +8,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { TRUNCATE_INFRA } from "./infra-test-helpers";
-import { activityText } from "../i18n/activity-text";
+import { activityText, localizeActivityText } from "../i18n/activity-text";
 import { listActivity, localizeActivity, recordActivity } from "./activity";
 import { decodeActivityParams, encodeActivityParams } from "./activity-params";
 
@@ -84,4 +84,11 @@ test("params round-trip, a quoted error with its own params included", () => {
     "why:e",
   ]);
   assert.deepEqual(decodeActivityParams(rows), params);
+});
+
+test("the link lands on the App's name, even when the name is also a word of the sentence", () => {
+  const en = localizeActivityText("en", "apps.created", { app: "Created" });
+  assert.deepEqual(en, { message: "Created app Created", mentionAt: 12 });
+  const it = localizeActivityText("it", "apps.created", { app: "web" });
+  assert.deepEqual(it, { message: "Creata l'App web", mentionAt: 13 });
 });

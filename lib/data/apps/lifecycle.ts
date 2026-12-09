@@ -17,6 +17,7 @@ import { requireAppCapability } from "../node-access";
 import { assertDataCopyIntact } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { serverErrorText } from "../../infra/server-health";
 import type { AppStatus, DeploySource } from "../../types/app";
@@ -45,7 +46,12 @@ export async function stopApp(id: string): Promise<void> {
   await assertNotPausedForMove("app", id);
 
   await setAppStatus(id, "stopping");
-  await recordActivity("app", `Stopping ${project.name}`, user.name, id);
+  await recordActivity(
+    "app",
+    activityText("apps.stopping", { app: project.name }),
+    user.name,
+    id,
+  );
   try {
     await stopContainer(project.slug);
   } catch (e) {
@@ -90,7 +96,12 @@ export async function startApp(id: string): Promise<void> {
     });
   }
   await setAppStatus(id, "active");
-  await recordActivity("app", `Started ${project.name}`, user.name, id);
+  await recordActivity(
+    "app",
+    activityText("apps.started", { app: project.name }),
+    user.name,
+    id,
+  );
 }
 
 const REBUILD_MESSAGE: Record<DeploySource, string> = {

@@ -20,6 +20,7 @@ import { hostPortClaimed } from "../host-ports";
 import { portsToRows } from "../app-graph-rows/app";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import type { PublishedPort } from "../../types/container";
 import { userError } from "../../i18n/user-error";
 
@@ -88,5 +89,5 @@ export async function setAppPorts(
       .set({ pendingChangesAt: nowIso(), updatedAt: nowIso() })
       .where(eq(appsTable.id, id));
   });
-  await recordActivity("app", "Updated published ports", user.name, id);
+  await recordActivity("app", activityText("apps.ports"), user.name, id);
 }

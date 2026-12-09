@@ -41,6 +41,7 @@ import { DEFAULT_ROLLBACK_KEEP } from "../../types/app";
 import { encryptSecret } from "../../crypto";
 import type { EnvEntryType } from "../../deploy/env-resolve";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { autoLinkAppEnv } from "../database-autolink";
 import { setSharedVarAppLink } from "../shared-vars/app-links";
 import { imageExposedPort } from "../../registry/client";
@@ -505,7 +506,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   );
   await recordActivity(
     "app",
-    `Created app ${project.name}`,
+    activityText("apps.created", { app: project.name }),
     user.name,
     project.id,
   );

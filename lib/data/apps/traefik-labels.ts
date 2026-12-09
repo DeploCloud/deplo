@@ -16,6 +16,7 @@ import { nowIso } from "../../ids";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { getCurrentUser } from "../../auth/current-user";
 import { userError } from "../../i18n/user-error";
 
@@ -104,7 +105,7 @@ export async function setAppTraefikLabels(
   });
   await recordActivity(
     "app",
-    "Updated Traefik labels",
+    activityText("apps.traefikLabels"),
     (await getCurrentUser())!.name,
     appId,
   );

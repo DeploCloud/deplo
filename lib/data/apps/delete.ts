@@ -17,6 +17,7 @@ import { removeUploads } from "../../deploy/upload";
 import { appOwnVolumeNames } from "../project-backup-descriptor";
 import { teardownOrQueue } from "../teardown-queue";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { cancelBackupsOfDeleted } from "../backups/execute-backup";
 import { mapLimit } from "../../utils";
@@ -105,7 +106,10 @@ async function reportMissed(
   if (missed.length === 0) return;
   await recordActivity(
     "app",
-    `Deleted ${project.name}, but Deplo could not remove ${missed.join("; ")}.`,
+    activityText("apps.deletedMissed", {
+      app: project.name,
+      missed: missed.join("; "),
+    }),
     actor,
     null,
     project.teamId,
@@ -124,8 +128,10 @@ async function destroyApp(project: App, actor: string): Promise<void> {
   if (!tornDown) {
     await recordActivity(
       "app",
-      `Deleted ${project.name}, but ${server?.name ?? "its server"} did not answer. ` +
-        `Deplo will retry the teardown until it succeeds.`,
+      activityText("apps.deletedUnreachable", {
+        app: project.name,
+        server: server?.name ?? project.serverId,
+      }),
       actor,
       null,
       project.teamId,
@@ -133,7 +139,7 @@ async function destroyApp(project: App, actor: string): Promise<void> {
   }
   await recordActivity(
     "app",
-    `Deleted ${project.name}`,
+    activityText("apps.deleted", { app: project.name }),
     actor,
     null,
     project.teamId,
@@ -214,7 +220,7 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
 
   await recordActivity(
     "app",
-    `Deleted ${apps.length} app${apps.length === 1 ? "" : "s"}`,
+    activityText("apps.deletedMany", { count: apps.length }),
     actor,
     null,
     apps[0]!.teamId,
@@ -222,8 +228,7 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
   if (unreachable.length) {
     await recordActivity(
       "app",
-      `Some servers did not answer during the delete. Deplo will retry the ` +
-        `teardown of: ${unreachable.join(", ")}.`,
+      activityText("apps.teardownRetry", { apps: unreachable.join(", ") }),
       actor,
       null,
       apps[0]!.teamId,

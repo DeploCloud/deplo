@@ -23,6 +23,7 @@ import { loadAppGraph } from "../app-graph-load";
 import { volumesToRows } from "../app-graph-rows/app";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { hostNameClaims, volumeNameClash } from "../host-name-claims";
 import { usesComposeStack } from "../../utils";
 import type { VolumeMount } from "../../types/container";
@@ -246,5 +247,5 @@ export async function setAppVolumes(
       .set({ updatedAt: nowIso() })
       .where(eq(appsTable.id, id));
   });
-  await recordActivity("app", `Updated volumes`, user.name, id);
+  await recordActivity("app", activityText("apps.volumes"), user.name, id);
 }

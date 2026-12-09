@@ -6,6 +6,7 @@ import { requireMountHostVolumes } from "../../membership";
 import { resourceLimitsToRow } from "../app-graph-rows/resource-limits";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { updateAppOwned } from "./settings";
 import type { ResourceLimits } from "../../types/container";
 import type { Locale } from "../../i18n/locales";
@@ -123,5 +124,5 @@ export async function updateAppResources(
     pendingChangesAt: nowIso(),
     updatedAt: nowIso(),
   });
-  await recordActivity("app", "Updated resource limits", user.name, id);
+  await recordActivity("app", activityText("apps.resources"), user.name, id);
 }

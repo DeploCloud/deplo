@@ -31,6 +31,7 @@ import { healthCheckToRow } from "../app-graph-rows/health-check";
 import { requireAppCapability } from "../node-access";
 import { listGithubInstallations } from "../github";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../app-graph-load";
 import { usesComposeStack } from "../../utils";
 import {
@@ -81,7 +82,7 @@ export async function updateAppHealthCheck(
   });
   await recordActivity(
     "app",
-    input ? "Turned on the health check" : "Turned off the health check",
+    activityText(input ? "apps.healthCheckOn" : "apps.healthCheckOff"),
     user.name,
     id,
   );
@@ -101,7 +102,9 @@ export async function setAppRestartLoopGuard(
   if (rows.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
-    `${enabled ? "Turned on" : "Turned off"} restart loop protection for ${rows[0].name}`,
+    activityText(enabled ? "apps.restartLoopOn" : "apps.restartLoopOff", {
+      app: rows[0].name,
+    }),
     user.name,
     id,
   );
@@ -126,7 +129,10 @@ export async function setAppRestartWhenUnresponsive(
   if (rows.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
-    `${enabled ? "Turned on" : "Turned off"} restarting ${rows[0].name} when it stops answering`,
+    activityText(
+      enabled ? "apps.restartUnresponsiveOn" : "apps.restartUnresponsiveOff",
+      { app: rows[0].name },
+    ),
     user.name,
     id,
   );
@@ -153,7 +159,7 @@ export async function setAppReplicas(
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
   await recordActivity(
     "app",
-    `Set ${app.name} to ${n} ${n === 1 ? "replica" : "replicas"}`,
+    activityText("apps.replicas", { app: app.name, count: n }),
     user.name,
     id,
   );
@@ -180,7 +186,9 @@ export async function setAppStickySessions(
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
   await recordActivity(
     "app",
-    `${enabled ? "Kept" : "Stopped keeping"} each visitor on the same replica for ${app.name}`,
+    activityText(enabled ? "apps.stickyOn" : "apps.stickyOff", {
+      app: app.name,
+    }),
     user.name,
     id,
   );
@@ -215,7 +223,9 @@ export async function setAppScreenshots(
   }
   await recordActivity(
     "app",
-    `${enabled ? "Turned on" : "Turned off"} screenshots for ${rows[0].name}`,
+    activityText(enabled ? "apps.screenshotsOn" : "apps.screenshotsOff", {
+      app: rows[0].name,
+    }),
     user.name,
     id,
   );
@@ -248,7 +258,12 @@ export async function setAppUpload(
     dockerImage: null,
     updatedAt: nowIso(),
   });
-  await recordActivity("app", `Uploaded ${upload.filename}`, user.name, id);
+  await recordActivity(
+    "app",
+    activityText("apps.uploaded", { file: upload.filename }),
+    user.name,
+    id,
+  );
 }
 
 export async function setAutoDeploy(id: string, value: boolean): Promise<void> {
@@ -272,7 +287,12 @@ export async function renameApp(id: string, name: string): Promise<void> {
     name: clean,
     updatedAt: nowIso(),
   });
-  await recordActivity("app", `Renamed app to ${clean}`, user.name, id);
+  await recordActivity(
+    "app",
+    activityText("apps.renamed", { app: clean }),
+    user.name,
+    id,
+  );
 }
 
 export async function previewRepoFramework(input: {
@@ -331,8 +351,10 @@ export async function setAppFramework(
   await recordActivity(
     "app",
     value
-      ? `Set framework to ${frameworkById(value)?.name ?? value}`
-      : `Reset framework to what Deplo detects`,
+      ? activityText("apps.frameworkSet", {
+          framework: frameworkById(value)?.name ?? value,
+        })
+      : activityText("apps.frameworkReset"),
     user.name,
     id,
   );
@@ -369,8 +391,10 @@ export async function setAppComposeUpArgs(
   await recordActivity(
     "app",
     raw
-      ? `Set extra compose flags to ${parseComposeUpArgs(raw).join(" ")}`
-      : "Cleared the extra compose flags",
+      ? activityText("apps.composeFlagsSet", {
+          flags: parseComposeUpArgs(raw).join(" "),
+        })
+      : activityText("apps.composeFlagsCleared"),
     user.name,
     id,
   );
@@ -395,7 +419,9 @@ export async function setAppRollbackKeep(
   if (updated.length === 0) throw userError("apps.notFound");
   await recordActivity(
     "app",
-    keep === 0 ? "Turned rollbacks off" : `Set rollbacks kept to ${keep}`,
+    keep === 0
+      ? activityText("apps.rollbacksOff")
+      : activityText("apps.rollbacksKept", { count: keep }),
     user.name,
     id,
   );
