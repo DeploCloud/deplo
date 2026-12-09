@@ -41,12 +41,12 @@ export const POST = withRequestLocale(async function POST(
   if (!project) return errorResponse("apps.notFound", 404);
 
   try {
-    // Gate BEFORE any bytes hit disk: setAppUpload re-checks deploy only once the whole stream is written.
-    await requireAppCapability(appId, "deploy_apps");
+    // Gate BEFORE any bytes hit disk: setAppUpload re-checks only once the whole stream is written.
+    await requireAppCapability(appId, "configure_apps");
   } catch (err) {
     const message =
       userFacingMessage(err) ??
-      translateError(currentLocale(), "routes.deployPermission");
+      translateError(currentLocale(), "routes.forbidden");
     return Response.json({ error: message }, { status: 403 });
   }
 

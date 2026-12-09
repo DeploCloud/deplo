@@ -1,7 +1,6 @@
 {
   "crossSite": "Cross-site request refused",
   "forbidden": "Forbidden",
-  "deployPermission": "You don't have permission to deploy",
   "deployRunning": "A deploy is already running - wait for it to finish",
   "uploadRunning": "An upload is already in progress - wait for it to finish",
   "unsupportedArchive": "Unsupported archive: use .tar.gz, .tgz, .tar or .zip",

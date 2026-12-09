@@ -1,7 +1,6 @@
 {
   "crossSite": "Richiesta da un altro sito rifiutata",
   "forbidden": "Accesso negato",
-  "deployPermission": "Non hai il permesso di fare il deploy",
   "deployRunning": "C'è già un deploy in corso - aspetta che finisca",
   "uploadRunning": "C'è già un caricamento in corso - aspetta che finisca",
   "unsupportedArchive": "Archivio non supportato: usa .tar.gz, .tgz, .tar o .zip",

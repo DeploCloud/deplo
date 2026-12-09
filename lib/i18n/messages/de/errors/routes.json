@@ -1,7 +1,6 @@
 {
   "crossSite": "Anfrage von einer anderen Website abgelehnt",
   "forbidden": "Zugriff verweigert",
-  "deployPermission": "Du hast keine Berechtigung zum Deployen",
   "deployRunning": "Ein Deployment läuft bereits - warte, bis es fertig ist",
   "uploadRunning": "Ein Upload läuft bereits - warte, bis er fertig ist",
   "unsupportedArchive": "Archiv nicht unterstützt: verwende .tar.gz, .tgz, .tar oder .zip",

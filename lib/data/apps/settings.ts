@@ -40,7 +40,7 @@ import {
   scaleConflicts,
   validReplicas,
 } from "../../deploy/replicas";
-import { syncAppWebhook } from "../git-connections";
+import { dropAppWebhook, syncAppWebhook } from "../git-connections";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { cleanAppName } from "./create";
 import type { UploadArchive } from "../../types/app";
@@ -235,8 +235,9 @@ export async function setAppUpload(
   id: string,
   upload: UploadArchive,
 ): Promise<void> {
-  const { membership } = await requireAppCapability(id, "deploy_apps");
+  const { membership } = await requireAppCapability(id, "configure_apps");
   const user = (await getCurrentUser())!;
+  const before = await loadAppGraph(id);
   await updateAppOwned(id, membership.teamId, {
     source: "upload",
     // A stack the old source carried is re-read from the new archive on the next deploy.
@@ -258,6 +259,7 @@ export async function setAppUpload(
     dockerImage: null,
     updatedAt: nowIso(),
   });
+  await dropAppWebhook(before?.repo ?? null).catch(() => {});
   await recordActivity(
     "app",
     activityText("apps.uploaded", { file: upload.filename }),
