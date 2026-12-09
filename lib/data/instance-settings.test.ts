@@ -749,7 +749,7 @@ test("`deplo recover panel-address` reaches no server: it leaves the move for th
 
 test("the running panel makes the move over its own server's link, says so, and forgets the request", async (t) => {
   await withSelfServer(t, async () => {
-    await pg.exec(`truncate table activities;`);
+    await pg.exec(`truncate table activities cascade;`);
     const host = fakeHost(panelStack());
     await requestPanelAddress("recovered.example.com");
 

@@ -42,7 +42,7 @@ after(async () => {
 
 beforeEach(async () => {
   await seedBase(db, pg);
-  await pg.exec("truncate table activities");
+  await pg.exec("truncate table activities cascade");
   await db.insert(appVolumes).values({
     appId: "prj_1",
     position: 0,
@@ -211,7 +211,7 @@ test("a running App whose data holds no file yet is skipped, said once, with no 
     { running: true, archive: FULL, error: NO_FILE },
     { running: true, archive: EMPTY, deleted: [] as string[] },
   ]) {
-    await pg.exec("truncate table activities");
+    await pg.exec("truncate table activities cascade");
     agent(a);
     await asUser1(async () => {
       for (let i = 0; i < 2; i++)

@@ -224,7 +224,7 @@ test("a backup that fails before it reaches the server still names what it was b
     throw new AgentUnreachableError("offline", GrpcStatus.UNAVAILABLE);
   });
   t.after(() => __setAgentConnectorForTest());
-  await pg.exec("truncate table activities");
+  await pg.exec("truncate table activities cascade");
   await asUser1(async () => {
     await runAppBackup("prj_1", "s3_1").catch(() => {});
     await runDatabaseBackup("db_1", "s3_1").catch(() => {});
@@ -270,7 +270,7 @@ test("a backup cut by its App's move says so, not the agent's words", async (t) 
     return conn as unknown as AgentConnection;
   });
   t.after(() => __setAgentConnectorForTest());
-  await pg.exec("truncate table activities");
+  await pg.exec("truncate table activities cascade");
   await asUser1(() => runAppBackup("prj_1", "s3_1").catch(() => {}));
   const said = (
     await db.select({ m: activities.message }).from(activities)
