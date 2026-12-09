@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { gqlAction } from "@/lib/graphql-client";
+import { usePoll } from "@/components/shared/use-poll";
 import {
   alertFingerprint,
   exploitedLine,
@@ -57,21 +58,19 @@ export function SecurityAlertPill({ teamId }: { teamId: string }) {
     } catch {
       setDismissed(null);
     }
-    let active = true;
-    const load = () =>
-      void gqlAction<
+  }, [teamId]);
+
+  usePoll(
+    async (signal) => {
+      const res = await gqlAction<
         { securityUpdatesOverview: SecuritySubject[] },
         SecuritySubject[]
-      >(QUERY, undefined, (d) => d.securityUpdatesOverview).then((res) => {
-        if (active && res.ok) setSubjects(res.data ?? []);
-      });
-    load();
-    const timer = setInterval(load, REFRESH_MS);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [teamId]);
+      >(QUERY, undefined, (d) => d.securityUpdatesOverview, { signal });
+      if (res.ok) setSubjects(res.data ?? []);
+    },
+    REFRESH_MS,
+    { key: teamId },
+  );
 
   if (subjects.length === 0) return null;
   const fingerprint = alertFingerprint(subjects);
