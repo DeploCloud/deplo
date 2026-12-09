@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DatabaseLogo } from "@/components/storage/database-logo";
@@ -26,6 +27,7 @@ export function BackupTarget({
   linked?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("backups.card");
   const isApp = backup.targetKind === "app";
   const name = isApp ? backup.serviceName : backup.databaseName;
   const href = targetHref(backup);
@@ -42,7 +44,7 @@ export function BackupTarget({
         />
       )}
       <span className="min-w-0 truncate">
-        {name ?? <span className="italic">deleted</span>}
+        {name ?? <span className="italic">{t("deletedTarget")}</span>}
       </span>
     </>
   );

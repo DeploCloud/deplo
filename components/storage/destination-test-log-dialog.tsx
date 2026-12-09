@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, CircleDashed, Loader2, PlugZap, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -56,6 +57,7 @@ export function DestinationTestLogDialog({
   destinationName: string;
   onTested?: (report: S3TestReportView) => void;
 }) {
+  const t = useTranslations("backups");
   const [report, setReport] = React.useState<S3TestReportView | null>(null);
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [runError, setRunError] = React.useState<string | null>(null);
@@ -72,10 +74,10 @@ export function DestinationTestLogDialog({
       .then((d) => setReport(d.destinationTestReport))
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
-        setLoadError(e instanceof Error ? e.message : "Failed to load the log");
+        setLoadError(e instanceof Error ? e.message : t("testLog.loadFailed"));
       });
     return () => controller.abort();
-  }, [open, destinationId]);
+  }, [open, destinationId, t]);
 
   function handleOpenChange(v: boolean) {
     if (!v) {
@@ -98,7 +100,9 @@ export function DestinationTestLogDialog({
         onTested?.(d.testDestination.report);
       })
       .catch((e: unknown) =>
-        setRunError(e instanceof Error ? e.message : "The test could not run"),
+        setRunError(
+          e instanceof Error ? e.message : t("destination.testFailed"),
+        ),
       )
       .finally(() => setRunning(false));
   }
@@ -107,10 +111,9 @@ export function DestinationTestLogDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Connection log</DialogTitle>
+          <DialogTitle>{t("destination.log")}</DialogTitle>
           <DialogDescription>
-            Everything Deplo checked on {destinationName}, in order, with the
-            answer it got back.
+            {t("testLog.description", { name: destinationName })}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,7 +123,7 @@ export function DestinationTestLogDialog({
           ) : report === null ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Loading the last test
+              {t("testLog.loading")}
             </div>
           ) : (
             <>
@@ -131,7 +134,7 @@ export function DestinationTestLogDialog({
               )}
               <Verdict report={report} />
               {report.steps.length > 0 && <Steps steps={report.steps} />}
-              <Section title="Full output">
+              <Section title={t("testLog.fullOutput")}>
                 <LogLines className="max-h-72 rounded-lg border border-border">
                   {report.lines.map((l, i) => (
                     <LogRow key={i} level={l.level as LogLevel} text={l.text} />
@@ -139,8 +142,8 @@ export function DestinationTestLogDialog({
                 </LogLines>
               </Section>
               <Section
-                title="Reproduce this check"
-                hint="Deplo runs it inside the server's agent - these are the same calls for a shell"
+                title={t("testLog.reproduce")}
+                hint={t("testLog.reproduceHint")}
               >
                 <CodeBlock code={report.command} />
               </Section>
@@ -155,7 +158,7 @@ export function DestinationTestLogDialog({
             ) : (
               <PlugZap className="size-4" />
             )}
-            {report?.never ? "Test connection" : "Test again"}
+            {report?.never ? t("destination.test") : t("testLog.testAgain")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -164,17 +167,18 @@ export function DestinationTestLogDialog({
 }
 
 function Verdict({ report }: { report: S3TestReportView }) {
+  const t = useTranslations("backups.testLog");
   const facts: { label: string; value: string }[] = [
     {
-      label: "Ran on",
-      value: report.serverName || "no server answered",
+      label: t("ranOn"),
+      value: report.serverName || t("noServer"),
     },
     {
-      label: "When",
-      value: report.startedAt ? timeAgo(report.startedAt) : "never",
+      label: t("when"),
+      value: report.startedAt ? timeAgo(report.startedAt) : t("never"),
     },
     {
-      label: "Took",
+      label: t("took"),
       value: report.durationMs
         ? `${(report.durationMs / 1000).toFixed(2)}s`
         : "—",
@@ -183,14 +187,18 @@ function Verdict({ report }: { report: S3TestReportView }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-surface p-4">
       <div>
-        <p className="text-xs text-muted-foreground">Result</p>
+        <p className="text-xs text-muted-foreground">{t("result")}</p>
         <Badge
           variant={
             report.never ? "warning" : report.ok ? "success" : "destructive"
           }
           className="mt-1"
         >
-          {report.never ? "Not tested yet" : report.ok ? "Reachable" : "Failed"}
+          {report.never
+            ? t("notTested")
+            : report.ok
+              ? t("reachable")
+              : t("failed")}
         </Badge>
       </div>
       {!report.never &&
@@ -217,8 +225,9 @@ const STEP_CLASS = {
 } as const;
 
 function Steps({ steps }: { steps: S3TestReportView["steps"] }) {
+  const t = useTranslations("backups.testLog");
   return (
-    <Section title="What Deplo checked">
+    <Section title={t("checked")}>
       <ol className="space-y-2">
         {steps.map((s) => {
           const Icon = STEP_ICON[s.status];

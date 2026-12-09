@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { KeyRound, Logs, MoreHorizontal, PlugZap, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -59,17 +60,12 @@ export const PROVIDER_LABEL: Record<string, string> = {
   digitalocean: "DigitalOcean Spaces",
   wasabi: "Wasabi",
   minio: "MinIO",
-  other: "S3-compatible",
 };
 
 interface RemovalImpact {
   schedules: number;
   runs: number;
   artifacts: number;
-}
-
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
 }
 
 export function firstLine(text: string): string {
@@ -90,6 +86,9 @@ export function useDestinationActions({
   menu: React.ReactNode;
   dialogs: React.ReactNode;
 } {
+  const t = useTranslations("backups.destination");
+  const tk = useTranslations("backups.recoveryKey");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -113,30 +112,30 @@ export function useDestinationActions({
         router.refresh();
         if (report.ok) {
           toast.success(
-            `${dest.name} is reachable and writable${
-              report.serverName ? ` from ${report.serverName}` : ""
-            }`,
+            report.serverName
+              ? t("reachableFrom", {
+                  name: dest.name,
+                  server: report.serverName,
+                })
+              : t("reachable", { name: dest.name }),
           );
           return;
         }
-        toast.error(
-          firstLine(report.error) || "The destination could not be reached",
-          {
-            description: "Open the connection log for the full output",
-            action: { label: "Open log", onClick: () => setLogOpen(true) },
-          },
-        );
+        toast.error(firstLine(report.error) || t("unreachable"), {
+          description: t("openLogHint"),
+          action: { label: t("openLog"), onClick: () => setLogOpen(true) },
+        });
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "The test could not run");
+        toast.error(e instanceof Error ? e.message : t("testFailed"));
       }
     });
-  }, [dest.id, dest.name, router]);
+  }, [dest.id, dest.name, router, t]);
 
   const saveRecoveryKey = React.useCallback(() => {
     startTransition(async () => {
-      if (await downloadRecoveryKey(dest.id)) router.refresh();
+      if (await downloadRecoveryKey(dest.id, tk)) router.refresh();
     });
-  }, [dest.id, router]);
+  }, [dest.id, router, tk]);
 
   function onConfirmOpenChange(next: boolean) {
     if (!next) {
@@ -169,58 +168,46 @@ export function useDestinationActions({
   const menu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Destination menu">
+        <Button variant="ghost" size="icon-sm" aria-label={t("menu")}>
           <MoreHorizontal className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <SimpleTooltip
-          content="Verify this destination is reachable and writable"
-          side="left"
-        >
+        <SimpleTooltip content={t("testTip")} side="left">
           <DropdownMenuItem onClick={test} disabled={pending || !canManage}>
             <PlugZap className="size-4" />
-            Test connection
+            {t("test")}
           </DropdownMenuItem>
         </SimpleTooltip>
-        <SimpleTooltip
-          content="Read the full output of the last connection test, and the commands that reproduce it"
-          side="left"
-        >
+        <SimpleTooltip content={t("logTip")} side="left">
           <DropdownMenuItem
             disabled={!canManage}
             onSelect={() => setLogOpen(true)}
           >
             <Logs className="size-4" />
-            Connection log
+            {t("log")}
           </DropdownMenuItem>
         </SimpleTooltip>
         {encrypted && (
-          <SimpleTooltip
-            content="The key that decrypts these backups. Keep it outside Deplo."
-            side="left"
-          >
+          <SimpleTooltip content={t("keyTip")} side="left">
             <DropdownMenuItem
               onClick={saveRecoveryKey}
               disabled={pending || !canManage}
             >
               <KeyRound className="size-4" />
-              Download recovery key
+              {t("downloadKey")}
             </DropdownMenuItem>
           </SimpleTooltip>
         )}
         <DropdownMenuSeparator />
-        <SimpleTooltip
-          content="Remove this destination - the backup files themselves are not deleted"
-          side="left"
-        >
+        <SimpleTooltip content={t("removeTip")} side="left">
           <DropdownMenuItem
             variant="destructive"
             disabled={!canManage}
             onSelect={() => setConfirmOpen(true)}
           >
             <Trash2 className="size-4" />
-            Remove
+            {tc("remove")}
           </DropdownMenuItem>
         </SimpleTooltip>
       </DropdownMenuContent>
@@ -240,36 +227,38 @@ export function useDestinationActions({
       <ConfirmAction
         open={confirmOpen}
         onOpenChange={onConfirmOpenChange}
-        title="Remove destination?"
+        title={t("removeTitle")}
         description={
           <>
-            Removing <strong>{dest.name}</strong> deletes{" "}
             {impact && (impact.schedules > 0 || impact.runs > 0)
-              ? `${plural(impact.schedules, "backup schedule")} and ${plural(impact.runs, "restore point")}`
-              : "the backup schedules and restore points that use it"}
-            .{" "}
+              ? t.rich("removeCounted", {
+                  name: dest.name,
+                  schedules: impact.schedules,
+                  runs: impact.runs,
+                  strong: (c) => <strong>{c}</strong>,
+                })
+              : t.rich("removeAll", {
+                  name: dest.name,
+                  strong: (c) => <strong>{c}</strong>,
+                })}{" "}
             {!alsoDeleteFiles &&
-              (isServer
-                ? "The backup files stay on the server."
-                : "Your bucket contents are not affected.")}{" "}
+              (isServer ? t("filesStayServer") : t("filesStayBucket"))}{" "}
             {!alsoDeleteFiles && encrypted && (
               <DocsLink topic="backups.recoveryKey" />
             )}
           </>
         }
-        consequence={
-          alsoDeleteFiles
-            ? "The backup files are deleted too, and nothing can be restored from them afterwards."
-            : undefined
-        }
+        consequence={alsoDeleteFiles ? t("filesDeleted") : undefined}
         extra={
           impact && impact.artifacts > 0 ? (
             <div className="grid gap-3">
               {encrypted && !alsoDeleteFiles && !dest.recoveryKeySavedAt && (
                 <RecoveryKeyNudge
                   destinationId={dest.id}
-                  title="Take the recovery key first"
-                  description={`The ${plural(impact.artifacts, "backup file")} you keep are encrypted, and removing this destination deletes the only key that opens them.`}
+                  title={t("keyFirstTitle")}
+                  description={t("keyFirstDescription", {
+                    count: impact.artifacts,
+                  })}
                   onSaved={() => router.refresh()}
                 />
               )}
@@ -281,12 +270,10 @@ export function useDestinationActions({
                 />
                 <span>
                   <span className="font-medium">
-                    Also delete the {plural(impact.artifacts, "backup file")}
+                    {t("alsoDelete", { count: impact.artifacts })}
                   </span>
                   <span className="mt-1 block text-xs text-muted-foreground">
-                    {isServer
-                      ? "Frees the space on the server. Without this they stay on disk and Deplo can no longer reach them."
-                      : "Removes the objects from your bucket. Without this they stay there for you to manage yourself."}
+                    {isServer ? t("alsoDeleteServer") : t("alsoDeleteBucket")}
                   </span>
                 </span>
               </label>
@@ -294,8 +281,8 @@ export function useDestinationActions({
           ) : undefined
         }
         confirmText={dest.name}
-        confirmLabel="Remove destination"
-        successMessage="Destination removed"
+        confirmLabel={t("removeConfirm")}
+        successMessage={t("removed")}
         optimistic
         onConfirm={async () => {
           hide();

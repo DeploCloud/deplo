@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { hasCapability } from "@/lib/membership";
 import { listBackupRuns } from "@/lib/data/backups/run-listing";
@@ -9,7 +10,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { BackupsPanel } from "@/components/storage/backups-panel/backups-panel";
 import { DbBackupsLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Backups" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("backups") };
+}
 
 export default async function DatabaseBackupsPage(
   props: PageProps<"/[team]/storage/databases/[id]/backups">,
@@ -19,12 +23,13 @@ export default async function DatabaseBackupsPage(
   if (!db) notFound();
 
   if (!(await hasCapability("manage_backups"))) {
+    const t = await getTranslations("backups.page");
     return (
       <EmptyState
         graphic={<DbBackupsLockedArt />}
-        title="No access to backups"
+        title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description="You don't have permission to manage this database's backups. Ask a team admin for the “Manage backups” permission."
+        description={t("databaseLocked")}
       />
     );
   }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2, MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,26 +28,27 @@ import { MenuAction } from "./menu-action";
 import { EditScheduleDialog } from "./edit-schedule-dialog";
 
 export function ScheduleRowSkeleton() {
+  const t = useTranslations("backups");
   return (
     <TableRow>
       <TableCell className="font-medium">
-        <Bone>Nightly backup</Bone>
+        <Bone>{t("skeleton.name")}</Bone>
       </TableCell>
       <TableCell className="text-muted-foreground">
-        <Bone>Backup storage</Bone>
+        <Bone>{t("skeleton.destination")}</Bone>
       </TableCell>
       <TableCell>
-        <Bone className="text-xs">Daily, 03:00 Europe/Rome</Bone>
+        <Bone className="text-xs">{t("skeleton.schedule")}</Bone>
       </TableCell>
       <TableCell className="text-muted-foreground">
-        <Bone>7 backups</Bone>
+        <Bone>{t("skeleton.retention")}</Bone>
       </TableCell>
       <TableCell>
         <span className="flex items-center gap-1.5 text-xs">
           <Bone box className="rounded-full">
             <StatusDot status="success" />
           </Bone>
-          <Bone>1 day ago</Bone>
+          <Bone>{t("skeleton.ago")}</Bone>
         </span>
       </TableCell>
       <TableCell>
@@ -59,7 +61,7 @@ export function ScheduleRowSkeleton() {
           variant="ghost"
           size="icon-sm"
           disabled
-          aria-label="Schedule menu"
+          aria-label={t("schedule.menu")}
         >
           <MoreHorizontal className="size-4" />
         </Button>
@@ -83,6 +85,7 @@ export function ScheduleRow({
   canTestDestinations: boolean;
   onStart: (destinationId: string, run: () => Promise<unknown>) => void;
 }) {
+  const t = useTranslations("backups");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -98,7 +101,7 @@ export function ScheduleRow({
         id: schedule.id,
       }).then((res) => {
         setRunning(false);
-        if (res.ok) toast.success("Backup finished");
+        if (res.ok) toast.success(t("now.finished"));
         else toast.error(res.error);
         router.refresh();
       }),
@@ -126,17 +129,18 @@ export function ScheduleRow({
         <ScheduleLabel cron={schedule.schedule} timezone={schedule.timezone} />
       </TableCell>
       <TableCell className="text-muted-foreground">
-        {schedule.retentionCount}{" "}
-        {schedule.retentionCount === 1 ? "backup" : "backups"}
+        {t("schedule.retention", { count: schedule.retentionCount })}
       </TableCell>
       <TableCell>
         {isRunning ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin" />
-            Running
+            {t("lastStatus.running")}
           </span>
         ) : schedule.lastStatus === "never" ? (
-          <span className="text-xs text-muted-foreground">Never run</span>
+          <span className="text-xs text-muted-foreground">
+            {t("lastStatus.never")}
+          </span>
         ) : (
           <span className="flex items-center gap-1.5 text-xs">
             <StatusDot status={schedule.lastStatus} />
@@ -154,7 +158,11 @@ export function ScheduleRow({
       <TableCell className="text-right">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Schedule menu">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("schedule.menu")}
+            >
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -163,10 +171,10 @@ export function ScheduleRow({
               disabled={pending || isRunning || !canManage}
               tooltip={
                 !canManage
-                  ? "You don't have permission to run backups"
+                  ? t("denied.run")
                   : isRunning
-                    ? "This backup is already running"
-                    : "Run this backup now"
+                    ? t("actions.alreadyRunning")
+                    : t("actions.runNowTip")
               }
             >
               <DropdownMenuItem
@@ -174,15 +182,13 @@ export function ScheduleRow({
                 disabled={pending || isRunning || !canManage}
               >
                 <Play className="size-4" />
-                Run now
+                {t("actions.runNow")}
               </DropdownMenuItem>
             </MenuAction>
             <MenuAction
               disabled={!canManage}
               tooltip={
-                canManage
-                  ? "Edit this schedule"
-                  : "You don't have permission to edit backup schedules"
+                canManage ? t("schedule.editTip") : t("denied.editSchedule")
               }
             >
               <DropdownMenuItem
@@ -190,16 +196,14 @@ export function ScheduleRow({
                 onSelect={() => setEditOpen(true)}
               >
                 <Pencil className="size-4" />
-                Edit
+                {t("actions.edit")}
               </DropdownMenuItem>
             </MenuAction>
             <DropdownMenuSeparator />
             <MenuAction
               disabled={!canManage}
               tooltip={
-                canManage
-                  ? "Delete this schedule"
-                  : "You don't have permission to delete backup schedules"
+                canManage ? t("schedule.deleteTip") : t("denied.deleteSchedule")
               }
             >
               <DropdownMenuItem
@@ -208,7 +212,7 @@ export function ScheduleRow({
                 onSelect={() => setConfirmOpen(true)}
               >
                 <Trash2 className="size-4" />
-                Delete
+                {t("actions.delete")}
               </DropdownMenuItem>
             </MenuAction>
           </DropdownMenuContent>
@@ -225,10 +229,10 @@ export function ScheduleRow({
         <ConfirmAction
           open={confirmOpen}
           onOpenChange={setConfirmOpen}
-          title="Delete backup schedule?"
-          description={`${schedule.name} stops running. Backups it already made are kept.`}
-          confirmLabel="Delete schedule"
-          successMessage="Backup schedule deleted"
+          title={t("schedule.deleteTitle")}
+          description={t("schedule.deleteKept", { name: schedule.name })}
+          confirmLabel={t("schedule.deleteConfirm")}
+          successMessage={t("schedule.deleted")}
           optimistic
           onConfirm={async () => {
             hide();

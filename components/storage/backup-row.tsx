@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import { StatusDot } from "@/components/shared/status-badge";
@@ -30,6 +31,7 @@ export function BackupRow({
     e: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean },
   ) => boolean;
 }) {
+  const t = useTranslations("backups");
   const { toggle, pending, menu, dialogs } = useBackupActions({
     backup,
     destinations,
@@ -57,16 +59,17 @@ export function BackupRow({
         <ScheduleLabel cron={backup.schedule} timezone={backup.timezone} />
       </TableCell>
       <TableCell className="text-muted-foreground">
-        {backup.retentionCount}{" "}
-        {backup.retentionCount === 1 ? "backup" : "backups"}
+        {t("schedule.retention", { count: backup.retentionCount })}
       </TableCell>
       <TableCell>
         {backup.lastStatus === "never" ? (
-          <span className="text-xs text-muted-foreground">Never run</span>
+          <span className="text-xs text-muted-foreground">
+            {t("lastStatus.never")}
+          </span>
         ) : backup.lastStatus === "running" ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin" />
-            Running
+            {t("lastStatus.running")}
           </span>
         ) : (
           <span className="flex items-center gap-1.5 text-xs">

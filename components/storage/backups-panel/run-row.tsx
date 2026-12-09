@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Bone } from "@/components/ui/skeleton";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { StatusDot } from "@/components/shared/status-badge";
+import { StatusDot, statusLabel } from "@/components/shared/status-badge";
 import { DocsLink } from "@/components/ui/docs-link";
 import { formatBytes, formatDateTime, timeAgo } from "@/lib/utils";
 import type { BackupRun } from "@/lib/types/backup";
-import { heldLabel } from "@/lib/backup-hold";
+import { heldParts } from "@/lib/backup-hold";
 import type { BackupTarget } from "./target";
 import { RunMenu } from "./run-menu";
 import {
@@ -25,15 +26,16 @@ export function PendingRunRow({
   destinationName: string;
   canRestore: boolean;
 }) {
+  const t = useTranslations("backups");
   return (
     <TableRow aria-busy className="animate-pulse select-none">
       <TableCell>
         <div className="flex items-center gap-2">
           <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" />
-          <span className="text-sm font-medium">Running</span>
+          <span className="text-sm font-medium">{t("lastStatus.running")}</span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          just now · {destinationName}
+          {t("run.justNow", { destination: destinationName })}
         </p>
       </TableCell>
       <TableCell className="text-right text-muted-foreground">-</TableCell>
@@ -46,6 +48,7 @@ export function PendingRunRow({
 
 /** A restore point still loading: a finished run's two lines, size and menu. */
 export function RunRowSkeleton() {
+  const t = useTranslations("backups.skeleton");
   return (
     <TableRow>
       <TableCell>
@@ -54,15 +57,15 @@ export function RunRowSkeleton() {
             <StatusDot status="success" />
           </Bone>
           <span className="text-sm font-medium">
-            <Bone>1 day ago</Bone>
+            <Bone>{t("ago")}</Bone>
           </span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          <Bone>3 Nov, 03:00 · Backup storage</Bone>
+          <Bone>{t("runLine")}</Bone>
         </p>
       </TableCell>
       <TableCell className="text-right text-muted-foreground">
-        <Bone>12 MB</Bone>
+        <Bone>{t("size")}</Bone>
       </TableCell>
       <TableCell className="w-px text-right">
         <Bone box className="ml-auto">
@@ -88,11 +91,14 @@ export function RunRow({
   canDelete: boolean;
   canManage: boolean;
 }) {
+  const t = useTranslations("backups");
+  const ts = useTranslations("shared.status");
   const [restoreOpen, setRestoreOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [cancelOpen, setCancelOpen] = React.useState(false);
   const ok = run.status === "success";
   const running = run.status === "running";
+  const held = heldParts(run.heldMs);
 
   return (
     <TableRow>
@@ -104,17 +110,17 @@ export function RunRow({
             <StatusDot status={run.status} />
           )}
           <span className="text-sm font-medium">
-            {running ? "Running" : timeAgo(run.startedAt)}
+            {running ? t("lastStatus.running") : timeAgo(run.startedAt)}
           </span>
           {!running && !ok && (
             <span className="text-xs text-muted-foreground capitalize">
-              {run.status}
+              {statusLabel(run.status, ts)}
             </span>
           )}
           {run.status === "failed" && (
             <DocsLink
               topic="troubleshooting.backups"
-              label="What to do"
+              label={t("run.whatToDo")}
               className="text-xs"
             />
           )}
@@ -124,12 +130,10 @@ export function RunRow({
           suppressHydrationWarning
         >
           {formatDateTime(run.startedAt)} · {destinationName}
-          {ok && heldLabel(run.heldMs) && (
-            <span> · {heldLabel(run.heldMs)}</span>
-          )}
+          {ok && held && <span> · {t("run.held", held)}</span>}
           {ok && !run.sha256 && (
-            <SimpleTooltip content="Taken before Deplo recorded checksums, so it cannot prove this file is unchanged">
-              <span> · not checksummed</span>
+            <SimpleTooltip content={t("run.notChecksummedTip")}>
+              <span> · {t("run.notChecksummed")}</span>
             </SimpleTooltip>
           )}
         </p>

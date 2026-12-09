@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Play,
   Pencil,
@@ -62,6 +63,7 @@ export function useBackupActions({
   menu: React.ReactNode;
   dialogs: React.ReactNode;
 } {
+  const t = useTranslations("backups");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -82,7 +84,7 @@ export function useBackupActions({
       id: backup.id,
     }).then((res) => {
       setRunning(false);
-      if (res.ok) toast.success("Backup finished");
+      if (res.ok) toast.success(t("now.finished"));
       else toast.error(res.error);
       router.refresh();
     });
@@ -102,7 +104,7 @@ export function useBackupActions({
   const menu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Backup menu">
+        <Button variant="ghost" size="icon-sm" aria-label={t("actions.menu")}>
           <MoreHorizontal className="size-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -110,10 +112,10 @@ export function useBackupActions({
         <SimpleTooltip
           content={
             !canManage
-              ? "You don't have permission to run backups"
+              ? t("denied.run")
               : isRunning
-                ? "This backup is already running"
-                : "Run this backup now"
+                ? t("actions.alreadyRunning")
+                : t("actions.runNowTip")
           }
           side="left"
         >
@@ -122,14 +124,12 @@ export function useBackupActions({
             disabled={pending || isRunning || !canManage}
           >
             <Play className="size-4" />
-            Run now
+            {t("actions.runNow")}
           </DropdownMenuItem>
         </SimpleTooltip>
         <SimpleTooltip
           content={
-            canManage
-              ? "Edit this backup schedule"
-              : "You don't have permission to edit backup schedules"
+            canManage ? t("schedule.editBackupTip") : t("denied.editSchedule")
           }
           side="left"
         >
@@ -138,15 +138,11 @@ export function useBackupActions({
             onSelect={() => setEditOpen(true)}
           >
             <Pencil className="size-4" />
-            Edit
+            {t("actions.edit")}
           </DropdownMenuItem>
         </SimpleTooltip>
         <SimpleTooltip
-          content={
-            canRestore
-              ? "Restore from a recent backup"
-              : "You don't have permission to restore backups"
-          }
+          content={canRestore ? t("schedule.restoreTip") : t("denied.restore")}
           side="left"
         >
           <DropdownMenuItem
@@ -154,15 +150,15 @@ export function useBackupActions({
             onSelect={() => setRestoreOpen(true)}
           >
             <RotateCcw className="size-4" />
-            Restore
+            {t("actions.restore")}
           </DropdownMenuItem>
         </SimpleTooltip>
         <DropdownMenuSeparator />
         <SimpleTooltip
           content={
             canManage
-              ? "Delete this backup schedule"
-              : "You don't have permission to delete backup schedules"
+              ? t("schedule.deleteBackupTip")
+              : t("denied.deleteSchedule")
           }
           side="left"
         >
@@ -172,7 +168,7 @@ export function useBackupActions({
             onSelect={() => setConfirmOpen(true)}
           >
             <Trash2 className="size-4" />
-            Delete
+            {t("actions.delete")}
           </DropdownMenuItem>
         </SimpleTooltip>
       </DropdownMenuContent>
@@ -184,10 +180,10 @@ export function useBackupActions({
       <ConfirmAction
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Delete backup schedule?"
-        description={`${backup.name} stops running. Backups it already made are not deleted.`}
-        confirmLabel="Delete schedule"
-        successMessage="Backup schedule deleted"
+        title={t("schedule.deleteTitle")}
+        description={t("schedule.deleteNotDeleted", { name: backup.name })}
+        confirmLabel={t("schedule.deleteConfirm")}
+        successMessage={t("schedule.deleted")}
         optimistic
         onConfirm={async () => {
           hide();
@@ -236,6 +232,8 @@ function EditBackupDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("backups");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [name, setName] = React.useState(backup.name);
@@ -267,7 +265,7 @@ function EditBackupDialog({
           },
         },
       );
-      if (res.ok) toast.success("Backup schedule updated");
+      if (res.ok) toast.success(t("schedule.updated"));
       else {
         onOpenChange(true);
         toast.error(res.error);
@@ -280,17 +278,15 @@ function EditBackupDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit schedule</DialogTitle>
+          <DialogTitle>{t("schedule.editTitle")}</DialogTitle>
           <DialogDescription>
-            Change this schedule&apos;s name, destination, frequency and
-            retention. The {backup.targetKind === "app" ? "app" : "database"} it
-            backs up can&apos;t be changed.
+            {t("schedule.editDescription", { kind: backup.targetKind })}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="grid gap-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-backup-name">Name</Label>
+              <Label htmlFor="edit-backup-name">{t("fields.name")}</Label>
               <Input
                 id="edit-backup-name"
                 value={name}
@@ -300,10 +296,10 @@ function EditBackupDialog({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="edit-backup-destination"
-                info="Where the backups are kept. Each one shows whether Deplo could reach it."
+                info={t("fields.destinationInfo.kept")}
                 docs="backups.destinations"
               >
-                Destination
+                {t("fields.destination")}
               </FieldLabel>
               <DestinationCombobox
                 id="edit-backup-destination"
@@ -331,7 +327,7 @@ function EditBackupDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"
@@ -345,7 +341,7 @@ function EditBackupDialog({
               {pending ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
-                "Save changes"
+                t("schedule.saveChanges")
               )}
             </Button>
           </DialogFooter>

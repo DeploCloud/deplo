@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Cloud, Plus, Server } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -46,7 +47,8 @@ import { offerRecoveryKey } from "@/components/storage/recovery-key";
 import { S3_ARGS_ALLOWED, validateS3Args } from "@/lib/backups/s3-args";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
 
-const PROVIDERS: { id: S3Provider; name: string; endpointHint: string }[] = [
+// minio and other carry a description, not a product name: backups.create.providers.
+const PROVIDERS: { id: S3Provider; name?: string; endpointHint: string }[] = [
   {
     id: "aws",
     name: "Amazon S3",
@@ -72,12 +74,8 @@ const PROVIDERS: { id: S3Provider; name: string; endpointHint: string }[] = [
     name: "Wasabi",
     endpointHint: "https://s3.eu-central-1.wasabisys.com",
   },
-  {
-    id: "minio",
-    name: "MinIO (self-hosted)",
-    endpointHint: "https://minio.example.com",
-  },
-  { id: "other", name: "Other S3-compatible", endpointHint: "https://..." },
+  { id: "minio", endpointHint: "https://minio.example.com" },
+  { id: "other", endpointHint: "https://..." },
 ];
 
 // "https://..." is a placeholder, not a URL: it used to be saved as an unusable destination.
@@ -114,6 +112,10 @@ export function CreateDestination({
   autoOpen?: boolean;
   size?: "sm" | "default";
 }) {
+  const t = useTranslations("backups.create");
+  const tb = useTranslations("backups");
+  const tc = useTranslations("common");
+  const tk = useTranslations("backups.recoveryKey");
   const router = useRouter();
   const [open, setOpen] = React.useState(autoOpen && canCreate);
   const { create } = usePendingCreate();
@@ -134,13 +136,13 @@ export function CreateDestination({
   const argsError = validateS3Args(s3Args);
   const advancedSummary =
     kind === "server"
-      ? path.trim() || "Managed folder"
+      ? path.trim() || t("summary.managedFolder")
       : [
-          allowPrivate ? "Own network" : null,
-          s3Args.trim() ? "Custom flags" : null,
+          allowPrivate ? t("summary.ownNetwork") : null,
+          s3Args.trim() ? t("summary.customFlags") : null,
         ]
           .filter(Boolean)
-          .join(" · ") || "Nothing set";
+          .join(" · ") || t("summary.nothingSet");
 
   const hint = PROVIDERS.find((p) => p.id === provider)!.endpointHint;
   const setField =
@@ -188,7 +190,7 @@ export function CreateDestination({
       {
         label:
           typed.name || (typed.kind === "server" ? serverName : typed.bucket),
-        note: "Checking destination",
+        note: t("checking"),
       },
       () =>
         gqlAction<{ createDestination: { id: string } }>(
@@ -217,13 +219,14 @@ export function CreateDestination({
           },
         ),
       {
-        success: "Backup destination added",
+        success: t("added"),
         onSuccess: (data) => {
           if (data?.createDestination.id)
             offerRecoveryKey(
               data.createDestination.id,
               typed.name ||
                 (typed.kind === "server" ? serverName : typed.bucket),
+              tk,
             );
         },
         onError: () => {
@@ -255,63 +258,61 @@ export function CreateDestination({
             <DialogTrigger asChild>
               <Button size={size}>
                 <Plus className="size-4" />
-                Add destination
+                {t("add")}
               </Button>
             </DialogTrigger>
           ) : (
             <span tabIndex={0}>
               <Button size={size} disabled>
                 <Plus className="size-4" />
-                Add destination
+                {t("add")}
               </Button>
             </span>
           )}
         </TooltipTrigger>
         <TooltipContent>
-          {canCreate
-            ? "Add somewhere to keep backups"
-            : "You don't have permission to add backup destinations"}
+          {canCreate ? t("addTip") : tb("denied.addDestination")}
         </TooltipContent>
       </Tooltip>
       <DialogContent selfManaged className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add backup destination</DialogTitle>
-          <DialogDescription>
-            Where this team&apos;s backups are kept.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <AnimatedHeight className="space-y-4">
             <div
               role="radiogroup"
-              aria-label="Destination type"
+              aria-label={t("type")}
               className="grid grid-cols-2 gap-3"
             >
               <KindCard
                 selected={kind === "server"}
                 onSelect={() => setKind("server")}
                 icon={<Server className="size-4" />}
-                title="Server"
-                caption="A folder on one of your servers"
+                title={t("server")}
+                caption={t("serverCaption")}
                 badge={<BetaChip />}
               />
               <KindCard
                 selected={kind === "s3"}
                 onSelect={() => setKind("s3")}
                 icon={<Cloud className="size-4" />}
-                title="S3 bucket"
-                caption="Any S3-compatible storage"
+                title={t("s3")}
+                caption={t("s3Caption")}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="destination-name">Name</Label>
+              <Label htmlFor="destination-name">{tb("fields.name")}</Label>
               <Input
                 id="destination-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={
-                  kind === "server" ? "Nightly backups" : "Backups bucket"
+                  kind === "server"
+                    ? t("namePlaceholderServer")
+                    : t("namePlaceholderS3")
                 }
               />
             </div>
@@ -326,10 +327,10 @@ export function CreateDestination({
               <>
                 <div className="space-y-2">
                   <FieldLabel
-                    info="Picks the S3-compatible service. Choosing one pre-fills the matching endpoint format below."
+                    info={t("providerInfo")}
                     docs="backups.destinations"
                   >
-                    Provider
+                    {t("provider")}
                   </FieldLabel>
                   <Select
                     value={provider}
@@ -341,7 +342,12 @@ export function CreateDestination({
                     <SelectContent>
                       {PROVIDERS.map((p) => (
                         <SelectItem key={p.id} value={p.id}>
-                          {p.name}
+                          {p.name ??
+                            t(
+                              p.id === "minio"
+                                ? "providers.minio"
+                                : "providers.other",
+                            )}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -349,10 +355,10 @@ export function CreateDestination({
                 </div>
                 <div className="space-y-2">
                   <FieldLabel
-                    info="The S3 API URL for your bucket. Leave blank to use the default endpoint for the selected provider."
+                    info={t("endpointInfo")}
                     docs="backups.destinations"
                   >
-                    Endpoint
+                    {t("endpoint")}
                   </FieldLabel>
                   <Input
                     value={s3.endpoint}
@@ -364,17 +370,12 @@ export function CreateDestination({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <FieldLabel
-                      info={
-                        <>
-                          The bucket&apos;s region. Use{" "}
-                          <code className="font-mono">auto</code> for providers
-                          like Cloudflare R2 that don&apos;t require a specific
-                          region.
-                        </>
-                      }
+                      info={t.rich("regionInfo", {
+                        code: (c) => <code className="font-mono">{c}</code>,
+                      })}
                       docs="backups.destinations"
                     >
-                      Region
+                      {t("region")}
                     </FieldLabel>
                     <Input
                       value={s3.region}
@@ -383,7 +384,7 @@ export function CreateDestination({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Bucket</Label>
+                    <Label>{t("bucket")}</Label>
                     <Input
                       value={s3.bucket}
                       onChange={setField("bucket")}
@@ -392,7 +393,7 @@ export function CreateDestination({
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Access Key ID</Label>
+                  <Label>{t("accessKey")}</Label>
                   <Input
                     value={s3.accessKey}
                     onChange={setField("accessKey")}
@@ -401,7 +402,7 @@ export function CreateDestination({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Secret Access Key</Label>
+                  <Label>{t("secretKey")}</Label>
                   <Input
                     type="password"
                     value={s3.secretKey}
@@ -418,7 +419,7 @@ export function CreateDestination({
                 <AccordionItem value="advanced" className="border-none">
                   <AccordionTrigger className="group py-2 text-sm">
                     <span className="flex min-w-0 flex-1 items-center justify-between gap-2 pr-2">
-                      Advanced
+                      {tc("advanced")}
                       <span className="truncate text-xs font-normal text-muted-foreground group-data-[state=open]:hidden">
                         {advancedSummary}
                       </span>
@@ -428,10 +429,10 @@ export function CreateDestination({
                     {kind === "server" ? (
                       <div className="space-y-2">
                         <FieldLabel
-                          info="An absolute path that already exists on that server and is empty the first time. Leave blank to let Deplo manage it."
+                          info={t("folderInfo")}
                           docs="backups.destinations"
                         >
-                          Folder
+                          {t("folder")}
                         </FieldLabel>
                         <Input
                           value={path}
@@ -453,29 +454,20 @@ export function CreateDestination({
                             />
                             <span>
                               <span className="font-medium">
-                                This bucket is on my own network
+                                {t("ownNetwork")}
                               </span>
                               <span className="mt-1 block text-xs text-muted-foreground">
-                                Allows a private address like 10.0.0.5 or a
-                                hostname that resolves to one. Off by default so
-                                a mistyped endpoint cannot reach inside your
-                                network.
+                                {t("ownNetworkHint")}
                               </span>
                             </span>
                           </label>
                         )}
                         <div className="space-y-2">
                           <FieldLabel
-                            info={
-                              <>
-                                Workarounds for a store that needs one. Deplo
-                                applies the flags it knows and refuses the rest,
-                                so nothing here can be set and quietly ignored.
-                              </>
-                            }
+                            info={t("flagsInfo")}
                             docs="backups.destinations"
                           >
-                            Additional flags
+                            {t("flags")}
                             <BetaChip className="px-1.5 py-0" />
                           </FieldLabel>
                           <Input
@@ -492,12 +484,12 @@ export function CreateDestination({
                             </p>
                           ) : (
                             <p className="text-xs text-muted-foreground">
-                              {Object.keys(S3_ARGS_ALLOWED).length} flags are
-                              understood, and a server applies them once its
-                              agent is new enough. Example:{" "}
-                              <code className="font-mono">
-                                --s3-force-path-style=true
-                              </code>
+                              {t.rich("flagsHint", {
+                                count: Object.keys(S3_ARGS_ALLOWED).length,
+                                code: (c) => (
+                                  <code className="font-mono">{c}</code>
+                                ),
+                              })}
                             </p>
                           )}
                         </div>
@@ -514,10 +506,10 @@ export function CreateDestination({
               variant="outline"
               onClick={() => setOpen(false)}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!valid}>
-              Add destination
+              {t("add")}
             </Button>
           </DialogFooter>
         </form>
@@ -535,24 +527,22 @@ function ServerFields({
   serverId: string;
   onServerChange: (v: string) => void;
 }) {
+  const t = useTranslations("backups.create");
   if (servers.length === 0) {
     return (
       <p className="rounded-xl border border-border bg-surface p-3 text-xs text-muted-foreground">
-        No server is connected yet. Connect one first, or use an S3 bucket.
+        {t("noServer")}
       </p>
     );
   }
   return (
     <div className="space-y-2">
-      <FieldLabel
-        info="The server whose disk holds the backup files. Backups of apps on other servers are copied here."
-        docs="backups.destinations"
-      >
-        Server
+      <FieldLabel info={t("serverInfo")} docs="backups.destinations">
+        {t("server")}
       </FieldLabel>
       <Select value={serverId} onValueChange={onServerChange}>
         <SelectTrigger>
-          <SelectValue placeholder="Select a server" />
+          <SelectValue placeholder={t("selectServer")} />
         </SelectTrigger>
         <SelectContent>
           {servers.map((s) => (
@@ -563,7 +553,7 @@ function ServerFields({
                 <ServerRoleHint isDeploHost={s.isDeploHost} />
                 {s.storageOnly && (
                   <Badge variant="muted" className="text-[10px] font-normal">
-                    Storage only
+                    {t("storageOnly")}
                   </Badge>
                 )}
               </span>

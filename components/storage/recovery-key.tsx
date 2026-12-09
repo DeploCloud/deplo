@@ -3,8 +3,15 @@
 import * as React from "react";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations, type createTranslator } from "next-intl";
 import { gql } from "@/lib/graphql-client";
+import type { Messages } from "@/lib/i18n/catalog";
 import { cn } from "@/lib/utils";
+
+// backups.recoveryKey, from useTranslations.
+type RecoveryKeyWords = ReturnType<
+  typeof createTranslator<Messages, "backups.recoveryKey">
+>;
 
 function keyFileSlug(name: string): string {
   return (
@@ -18,7 +25,10 @@ function keyFileSlug(name: string): string {
   );
 }
 
-export async function downloadRecoveryKey(id: string): Promise<boolean> {
+export async function downloadRecoveryKey(
+  id: string,
+  t: RecoveryKeyWords,
+): Promise<boolean> {
   try {
     const data = await gql<{
       destinationRecoveryKey: {
@@ -53,22 +63,18 @@ export async function downloadRecoveryKey(id: string): Promise<boolean> {
     a.download = `deplo-backups-recovery-key-${keyFileSlug(key.name)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Recovery key downloaded", {
-      description: "Keep it somewhere outside Deplo",
-    });
+    toast.success(t("downloaded"), { description: t("downloadedHint") });
     return true;
   } catch (e) {
-    toast.error(
-      e instanceof Error ? e.message : "The recovery key could not be read",
-    );
+    toast.error(e instanceof Error ? e.message : t("readFailed"));
     return false;
   }
 }
 
 export function RecoveryKeyNudge({
   destinationId,
-  title = "Save your recovery key",
-  description = "These backups are encrypted. Without this key they cannot be read if you lose this instance.",
+  title,
+  description,
   onSaved,
   className,
 }: {
@@ -78,6 +84,7 @@ export function RecoveryKeyNudge({
   onSaved?: () => void;
   className?: string;
 }) {
+  const t = useTranslations("backups.recoveryKey");
   const [pending, startTransition] = React.useTransition();
   const [saved, setSaved] = React.useState(false);
   if (saved) return null;
@@ -87,7 +94,7 @@ export function RecoveryKeyNudge({
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
-          if (!(await downloadRecoveryKey(destinationId))) return;
+          if (!(await downloadRecoveryKey(destinationId, t))) return;
           setSaved(true);
           onSaved?.();
         })
@@ -99,23 +106,28 @@ export function RecoveryKeyNudge({
     >
       <KeyRound className="mt-0.5 size-3.5 shrink-0 text-[var(--warning)]" />
       <span className="min-w-0 flex-1 space-y-0.5">
-        <span className="block text-xs font-medium">{title}</span>
+        <span className="block text-xs font-medium">
+          {title ?? t("nudgeTitle")}
+        </span>
         <span className="block text-xs text-muted-foreground">
-          {description}
+          {description ?? t("nudgeDescription")}
         </span>
       </span>
     </button>
   );
 }
 
-export function offerRecoveryKey(id: string, name: string): void {
-  toast.warning(`Save the recovery key for ${name}`, {
-    description:
-      "Backups here are encrypted. This key is the only way to read them if you lose this instance.",
+export function offerRecoveryKey(
+  id: string,
+  name: string,
+  t: RecoveryKeyWords,
+): void {
+  toast.warning(t("saveFor", { name }), {
+    description: t("offerDescription"),
     duration: Infinity,
     action: {
-      label: "Download",
-      onClick: () => void downloadRecoveryKey(id),
+      label: t("download"),
+      onClick: () => void downloadRecoveryKey(id, t),
     },
   });
 }

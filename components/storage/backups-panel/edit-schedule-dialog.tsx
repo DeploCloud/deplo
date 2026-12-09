@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +18,7 @@ import { BackupScheduleFields } from "@/components/storage/backup-schedule-field
 import { gqlAction } from "@/lib/graphql-client";
 import { isValidSchedule } from "@/lib/schedule";
 import type { BackupDTO } from "@/lib/data/backups/schedules";
-import { noun, type BackupTarget, type Destination } from "./target";
+import type { BackupTarget, Destination } from "./target";
 import {
   DestinationField,
   NameField,
@@ -39,6 +40,8 @@ export function EditScheduleDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("backups.schedule");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [fields, setFields] = React.useState<ScheduleFields>({
@@ -70,7 +73,7 @@ export function EditScheduleDialog({
           },
         },
       );
-      if (res.ok) toast.success("Backup schedule updated");
+      if (res.ok) toast.success(t("updated"));
       else {
         onOpenChange(true);
         toast.error(res.error);
@@ -83,10 +86,9 @@ export function EditScheduleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit schedule</DialogTitle>
+          <DialogTitle>{t("editTitle")}</DialogTitle>
           <DialogDescription>
-            Change this schedule&apos;s name, destination, frequency and
-            retention. The {noun(target)} it backs up can&apos;t be changed.
+            {t("editDescription", { kind: target.kind })}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
@@ -123,7 +125,7 @@ export function EditScheduleDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               type="submit"
@@ -137,7 +139,7 @@ export function EditScheduleDialog({
               {pending ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
-                "Save changes"
+                t("saveChanges")
               )}
             </Button>
           </DialogFooter>

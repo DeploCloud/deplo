@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { hasCapability } from "@/lib/membership";
@@ -10,7 +11,10 @@ import { BackupsPanel } from "@/components/storage/backups-panel/backups-panel";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AppBackupsLockedArt } from "@/components/art/access";
 
-export const metadata = { title: "Backups" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav.label");
+  return { title: t("backups") };
+}
 
 export default async function AppBackupsPage(
   props: PageProps<"/[team]/apps/[slug]/backups">,
@@ -20,12 +24,13 @@ export default async function AppBackupsPage(
   if (!project) notFound();
 
   if (!(await hasAppCapability(project.id, "manage_backups"))) {
+    const t = await getTranslations("backups.page");
     return (
       <EmptyState
         graphic={<AppBackupsLockedArt />}
-        title="No access to backups"
+        title={t("lockedTitle")}
         docs="roles.floorCeiling"
-        description="You don't have permission to manage this app's backups. Ask a team admin for the “Manage backups” permission."
+        description={t("appLocked")}
       />
     );
   }

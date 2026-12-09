@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Ban, Boxes, CircleDot, HardDrive, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
@@ -32,20 +33,7 @@ import type { BackupDTO } from "@/lib/data/backups/schedules";
 import type { DestinationOption } from "@/lib/data/destinations/dto";
 import { NoMatchingBackupsArt } from "@/components/art/data";
 
-const STATUS_LABELS: Record<string, string> = {
-  success: "Succeeded",
-  failed: "Failed",
-  running: "Running",
-  never: "Never run",
-};
-const STATUS_OPTIONS = Object.entries(STATUS_LABELS).map(([value, label]) => ({
-  value,
-  label,
-}));
-const TARGET_OPTIONS = [
-  { value: "app", label: "Apps" },
-  { value: "database", label: "Databases" },
-];
+const STATUSES = ["success", "failed", "running", "never"] as const;
 
 const BACKUP_SORT = {
   name: (b: BackupDTO) => b.name,
@@ -74,6 +62,7 @@ export function BackupsView({
   canTestDestinations: boolean;
   createButton: React.ReactNode;
 }) {
+  const t = useTranslations("backups");
   const [query, setQuery] = React.useState("");
   const [targets, setTargets] = React.useState<string[]>([]);
   const [statuses, setStatuses] = React.useState<string[]>([]);
@@ -115,7 +104,7 @@ export function BackupsView({
     onDelete: canManage ? () => setBulkDeleteOpen(true) : undefined,
   });
 
-  const selectionNoun = `${selectionCount} schedule${selectionCount === 1 ? "" : "s"}`;
+  const n = { count: selectionCount };
 
   async function bulkRun(
     mutation: string,
@@ -140,29 +129,35 @@ export function BackupsView({
       <ListToolbar
         query={query}
         onQuery={setQuery}
-        placeholder="Search backups"
+        placeholder={t("view.search")}
         facets={[
           {
             id: "target",
-            label: "Target",
+            label: t("columns.target"),
             icon: Boxes,
-            options: TARGET_OPTIONS,
+            options: [
+              { value: "app", label: t("view.apps") },
+              { value: "database", label: t("view.databases") },
+            ],
             values: targets,
             counts: countBy(backups, (b) => b.targetKind),
             onChange: setTargets,
           },
           {
             id: "status",
-            label: "Last run",
+            label: t("columns.lastRun"),
             icon: CircleDot,
-            options: STATUS_OPTIONS,
+            options: STATUSES.map((s) => ({
+              value: s,
+              label: t(`lastStatus.${s}`),
+            })),
             values: statuses,
             counts: countBy(backups, (b) => b.lastStatus),
             onChange: setStatuses,
           },
           {
             id: "destination",
-            label: "Destination",
+            label: t("columns.destination"),
             icon: HardDrive,
             options: destinations.map((d) => ({ value: d.id, label: d.name })),
             values: picked,
@@ -173,7 +168,7 @@ export function BackupsView({
         ]}
         view={view}
         onView={setView}
-        listLabel="Table view"
+        listLabel={t("view.tableView")}
         action={createButton}
       />
 
@@ -181,8 +176,8 @@ export function BackupsView({
         {filtered.length === 0 ? (
           <EmptyState
             graphic={<NoMatchingBackupsArt />}
-            title="No matching backups"
-            description="No backup schedule matches the current search and filters."
+            title={t("view.noMatchTitle")}
+            description={t("view.noMatchDescription")}
           />
         ) : view === "grid" ? (
           <div className="deplo-cards grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -209,51 +204,53 @@ export function BackupsView({
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Name
+                    {t("columns.name")}
                   </SortableHead>
                   <SortableHead
                     column="target"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Target
+                    {t("columns.target")}
                   </SortableHead>
                   <SortableHead
                     column="destination"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Destination
+                    {t("columns.destination")}
                   </SortableHead>
                   <SortableHead
                     column="schedule"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Schedule
+                    {t("columns.schedule")}
                   </SortableHead>
                   <SortableHead
                     column="retention"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Retention
+                    {t("columns.retention")}
                   </SortableHead>
                   <SortableHead
                     column="lastRun"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Last run
+                    {t("columns.lastRun")}
                   </SortableHead>
                   <SortableHead
                     column="enabled"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Enabled
+                    {t("columns.enabled")}
                   </SortableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">
+                    {t("columns.actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -288,12 +285,12 @@ export function BackupsView({
                 void bulkRun(
                   TOGGLE_BACKUP,
                   (id) => ({ id, enabled: true }),
-                  `${selectionNoun} enabled`,
+                  t("view.enabled", n),
                 )
               }
             >
               <Play className="size-4" />
-              Enable
+              {t("actions.enable")}
             </Button>
             <Button
               variant="ghost"
@@ -302,12 +299,12 @@ export function BackupsView({
                 void bulkRun(
                   TOGGLE_BACKUP,
                   (id) => ({ id, enabled: false }),
-                  `${selectionNoun} disabled`,
+                  t("view.disabled", n),
                 )
               }
             >
               <Ban className="size-4" />
-              Disable
+              {t("actions.disable")}
             </Button>
             <Button
               variant="ghost"
@@ -316,7 +313,7 @@ export function BackupsView({
               onClick={() => setBulkDeleteOpen(true)}
             >
               <Trash2 className="size-4" />
-              Delete
+              {t("actions.delete")}
             </Button>
           </>
         )}
@@ -325,14 +322,14 @@ export function BackupsView({
       <ConfirmAction
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
-        title={`Delete ${selectionNoun}?`}
-        description={`${selectionCount === 1 ? "It stops" : "They stop"} running. Backups already made are not deleted.`}
-        confirmLabel={`Delete ${selectionCount === 1 ? "schedule" : "schedules"}`}
+        title={t("view.deleteTitle", n)}
+        description={t("view.deleteDescription", n)}
+        confirmLabel={t("view.deleteConfirm", n)}
         onConfirm={() =>
           bulkRun(
             `mutation($id: ID!) { deleteBackupSchedule(id: $id) }`,
             (id) => ({ id }),
-            `${selectionNoun} deleted`,
+            t("view.deleted", n),
           )
         }
       />

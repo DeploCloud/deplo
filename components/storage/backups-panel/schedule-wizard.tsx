@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Archive,
   CalendarClock,
@@ -26,11 +27,11 @@ import {
   BackupScheduleFields,
   DEFAULT_RETENTION,
   browserTimezone,
-  suggestScheduleName,
+  useSuggestScheduleName,
 } from "@/components/storage/backup-schedule-fields";
 import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_SCHEDULE, isValidSchedule } from "@/lib/schedule";
-import { noun, type BackupTarget, type Destination } from "./target";
+import type { BackupTarget, Destination } from "./target";
 import {
   DestinationField,
   NameField,
@@ -39,31 +40,11 @@ import {
 
 type StepId = "destination" | "schedule";
 
-const STEPS: { id: StepId; label: string }[] = [
-  { id: "destination", label: "Destination" },
-  { id: "schedule", label: "Schedule" },
-];
+const STEPS: { id: StepId }[] = [{ id: "destination" }, { id: "schedule" }];
 
-const STEP_COPY: Record<
-  StepId,
-  {
-    icon: React.ComponentType<{ className?: string }>;
-    title: string;
-    blurb: string;
-  }
-> = {
-  destination: {
-    icon: Archive,
-    title: "Where should it go?",
-    blurb:
-      "A folder on one of your servers, or any S3 bucket. Each one shows whether Deplo could reach it.",
-  },
-  schedule: {
-    icon: CalendarClock,
-    title: "When should it run?",
-    blurb:
-      "Pick how often, and how many backups to keep. Older ones are removed after each successful run.",
-  },
+const STEP_ICON: Record<StepId, React.ComponentType<{ className?: string }>> = {
+  destination: Archive,
+  schedule: CalendarClock,
 };
 
 export function ScheduleBackup({
@@ -79,6 +60,9 @@ export function ScheduleBackup({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("backups");
+  const tc = useTranslations("common");
+  const suggestScheduleName = useSuggestScheduleName();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [step, setStep] = React.useState<StepId>("destination");
@@ -95,7 +79,10 @@ export function ScheduleBackup({
     schedule: !!fields.name.trim() && isValidSchedule(fields.schedule),
   };
   const index = STEPS.findIndex((s) => s.id === step);
-  const { icon: StepIcon, title, blurb } = STEP_COPY[step];
+  const steps = STEPS.map((s) => ({ ...s, label: t(`wizard.steps.${s.id}`) }));
+  const StepIcon = STEP_ICON[step];
+  const title = t(`wizard.${step}.title`);
+  const blurb = t(`wizard.${step}.blurb`);
 
   function close() {
     onOpenChange(false);
@@ -128,7 +115,7 @@ export function ScheduleBackup({
         },
       );
       if (res.ok) {
-        toast.success("Backup schedule created");
+        toast.success(t("wizard.created"));
         close();
       } else {
         onOpenChange(true);
@@ -145,13 +132,12 @@ export function ScheduleBackup({
     >
       <DialogContent selfManaged className="sm:max-w-lg">
         <DialogHeader className="space-y-0 pr-8">
-          <DialogTitle className="sr-only">Schedule a backup</DialogTitle>
+          <DialogTitle className="sr-only">{t("wizard.title")}</DialogTitle>
           <DialogDescription className="sr-only">
-            Periodically back up this {noun(target)} to a backup destination, in
-            two steps.
+            {t("wizard.targetDescription", { kind: target.kind })}
           </DialogDescription>
           <WizardStepper
-            steps={STEPS}
+            steps={steps}
             current={step}
             reachable={(s) =>
               STEPS.slice(
@@ -224,7 +210,7 @@ export function ScheduleBackup({
               className={cn(index === 0 && "invisible")}
             >
               <ChevronLeft className="size-4" />
-              Back
+              {tc("back")}
             </Button>
             <div className="flex gap-2">
               <Button
@@ -233,19 +219,19 @@ export function ScheduleBackup({
                 onClick={close}
                 disabled={pending}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               {step === "schedule" ? (
                 <Button type="submit" disabled={pending || !complete.schedule}>
                   {pending ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
-                    "Create schedule"
+                    t("wizard.create")
                   )}
                 </Button>
               ) : (
                 <Button type="submit" disabled={!complete.destination}>
-                  Continue
+                  {tc("continue")}
                   <ChevronRight className="size-4" />
                 </Button>
               )}

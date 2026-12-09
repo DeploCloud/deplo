@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Archive,
   Boxes,
@@ -37,7 +38,7 @@ import {
   BackupScheduleFields,
   DEFAULT_RETENTION,
   browserTimezone,
-  suggestScheduleName,
+  useSuggestScheduleName,
 } from "@/components/storage/backup-schedule-fields";
 import { DestinationCombobox } from "@/components/storage/destination-combobox";
 import {
@@ -57,38 +58,16 @@ type TargetKind = "database" | "app";
 
 type StepId = "target" | "destination" | "schedule";
 
-const STEPS: { id: StepId; label: string }[] = [
-  { id: "target", label: "Target" },
-  { id: "destination", label: "Destination" },
-  { id: "schedule", label: "Schedule" },
+const STEPS: { id: StepId }[] = [
+  { id: "target" },
+  { id: "destination" },
+  { id: "schedule" },
 ];
 
-const COPY: Record<
-  StepId,
-  {
-    icon: React.ComponentType<{ className?: string }>;
-    title: string;
-    blurb: string;
-  }
-> = {
-  target: {
-    icon: Boxes,
-    title: "What are you backing up?",
-    blurb:
-      "An app backup captures its volumes, files and settings. A database backup is a dump of that database alone.",
-  },
-  destination: {
-    icon: Archive,
-    title: "Where should it go?",
-    blurb:
-      "A folder on one of your servers, or any S3 bucket. Each one shows whether Deplo could reach it.",
-  },
-  schedule: {
-    icon: CalendarClock,
-    title: "When should it run?",
-    blurb:
-      "Pick how often, and how many backups to keep. Older ones are removed after each successful run.",
-  },
+const STEP_ICON: Record<StepId, React.ComponentType<{ className?: string }>> = {
+  target: Boxes,
+  destination: Archive,
+  schedule: CalendarClock,
 };
 
 export function CreateBackup({
@@ -108,6 +87,9 @@ export function CreateBackup({
   autoOpen?: boolean;
   size?: "sm" | "default";
 }) {
+  const t = useTranslations("backups");
+  const tc = useTranslations("common");
+  const suggestScheduleName = useSuggestScheduleName();
   const router = useRouter();
   const [open, setOpen] = React.useState(autoOpen && canCreate);
   const [pending, startTransition] = React.useTransition();
@@ -139,9 +121,9 @@ export function CreateBackup({
 
   const noDeps = destinations.length === 0;
   const blocked = !canCreate
-    ? "You don't have permission to schedule backups"
+    ? t("denied.schedule")
     : noDeps
-      ? "Add a backup destination first"
+      ? t("menu.addDestinationFirst")
       : null;
   const targetId = targetKind === "database" ? databaseId : appId;
   const targetServerId =
@@ -155,7 +137,10 @@ export function CreateBackup({
     schedule: !!name.trim() && isValidSchedule(schedule),
   };
   const index = STEPS.findIndex((s) => s.id === step);
-  const { icon: StepIcon, title, blurb } = COPY[step];
+  const steps = STEPS.map((s) => ({ ...s, label: t(`wizard.steps.${s.id}`) }));
+  const StepIcon = STEP_ICON[step];
+  const title = t(`wizard.${step}.title`);
+  const blurb = t(`wizard.${step}.blurb`);
 
   function close() {
     setOpen(false);
@@ -188,7 +173,7 @@ export function CreateBackup({
         },
       );
       if (res.ok) {
-        toast.success("Backup schedule created");
+        toast.success(t("wizard.created"));
         close();
       } else {
         setOpen(true);
@@ -206,29 +191,28 @@ export function CreateBackup({
             <span tabIndex={0}>
               <Button size={size} disabled>
                 <Plus className="size-4" />
-                New backup
+                {t("wizard.newBackup")}
               </Button>
             </span>
           ) : (
             <DialogTrigger asChild>
               <Button size={size}>
                 <Plus className="size-4" />
-                New backup
+                {t("wizard.newBackup")}
               </Button>
             </DialogTrigger>
           )}
         </TooltipTrigger>
-        <TooltipContent>{blocked ?? "Schedule a backup"}</TooltipContent>
+        <TooltipContent>{blocked ?? t("wizard.title")}</TooltipContent>
       </Tooltip>
       <DialogContent selfManaged className="sm:max-w-lg">
         <DialogHeader className="space-y-0 pr-8">
-          <DialogTitle className="sr-only">Schedule a backup</DialogTitle>
+          <DialogTitle className="sr-only">{t("wizard.title")}</DialogTitle>
           <DialogDescription className="sr-only">
-            Periodically back up a database or an app to a backup destination,
-            in three steps.
+            {t("wizard.anyDescription")}
           </DialogDescription>
           <WizardStepper
-            steps={STEPS}
+            steps={steps}
             current={step}
             reachable={(s) =>
               STEPS.slice(
@@ -256,25 +240,25 @@ export function CreateBackup({
               <div className="space-y-4">
                 <div
                   role="radiogroup"
-                  aria-label="What to back up"
+                  aria-label={t("wizard.whatToBackUp")}
                   className="grid gap-3 sm:grid-cols-2"
                 >
                   <KindCard
-                    title="App"
-                    caption="Volumes, files and settings"
+                    title={t("wizard.app")}
+                    caption={t("wizard.appCaption")}
                     icon={<Boxes className="size-4" />}
                     selected={targetKind === "app"}
                     disabled={services.length === 0}
-                    disabledNote="No apps in this team yet"
+                    disabledNote={t("wizard.noApps")}
                     onSelect={() => setTargetKind("app")}
                   />
                   <KindCard
-                    title="Database"
-                    caption="A dump of one database"
+                    title={t("wizard.database")}
+                    caption={t("wizard.databaseCaption")}
                     icon={<DatabaseIcon className="size-4" />}
                     selected={targetKind === "database"}
                     disabled={databases.length === 0}
-                    disabledNote="No databases in this team yet"
+                    disabledNote={t("wizard.noDatabases")}
                     onSelect={() => setTargetKind("database")}
                   />
                 </div>
@@ -282,7 +266,7 @@ export function CreateBackup({
                   {targetKind === "database" ? (
                     <>
                       <FieldLabel htmlFor="new-backup-database">
-                        Database
+                        {t("wizard.database")}
                       </FieldLabel>
                       <TargetCombobox
                         id="new-backup-database"
@@ -294,7 +278,9 @@ export function CreateBackup({
                     </>
                   ) : (
                     <>
-                      <FieldLabel htmlFor="new-backup-app">App</FieldLabel>
+                      <FieldLabel htmlFor="new-backup-app">
+                        {t("wizard.app")}
+                      </FieldLabel>
                       <TargetCombobox
                         id="new-backup-app"
                         kind="app"
@@ -312,10 +298,10 @@ export function CreateBackup({
               <div className="space-y-2">
                 <FieldLabel
                   htmlFor="new-backup-destination"
-                  info="Where backup archives are written and kept. Each one shows whether Deplo could reach it."
+                  info={t("fields.destinationInfo.archives")}
                   docs="backups.destinations"
                 >
-                  Destination
+                  {t("fields.destination")}
                 </FieldLabel>
                 <DestinationCombobox
                   id="new-backup-destination"
@@ -334,10 +320,10 @@ export function CreateBackup({
                 <div className="space-y-2">
                   <FieldLabel
                     htmlFor="new-backup-name"
-                    info="What this schedule is called in the list. Follows the frequency until you change it."
+                    info={t("fields.nameInfo")}
                     docs="backups.schedule"
                   >
-                    Name
+                    {t("fields.name")}
                   </FieldLabel>
                   <Input
                     id="new-backup-name"
@@ -373,7 +359,7 @@ export function CreateBackup({
               className={cn(index === 0 && "invisible")}
             >
               <ChevronLeft className="size-4" />
-              Back
+              {tc("back")}
             </Button>
             <div className="flex gap-2">
               <Button
@@ -382,19 +368,19 @@ export function CreateBackup({
                 onClick={close}
                 disabled={pending}
               >
-                Cancel
+                {tc("cancel")}
               </Button>
               {step === "schedule" ? (
                 <Button type="submit" disabled={pending || !complete.schedule}>
                   {pending ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
-                    "Create schedule"
+                    t("wizard.create")
                   )}
                 </Button>
               ) : (
                 <Button type="submit" disabled={!complete[step]}>
-                  Continue
+                  {tc("continue")}
                   <ChevronRight className="size-4" />
                 </Button>
               )}

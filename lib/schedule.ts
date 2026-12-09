@@ -37,9 +37,8 @@ const FIXED_CRON: Record<FixedMode, string> = {
 
 export interface ScheduleOption {
   mode: Exclude<ScheduleMode, "custom">;
-  // Its copy in shared.schedule.modes; `label` stays for the backup name until storage reads them too.
+  // Its copy in shared.schedule.modes.
   key: keyof Messages["shared"]["schedule"]["modes"];
-  label: string;
   group: "minutes" | "hours" | "days";
 }
 
@@ -52,49 +51,42 @@ export const SCHEDULE_OPTIONS: readonly ScheduleOption[] = [
   {
     mode: "every-minute",
     key: "everyMinute",
-    label: "Every minute",
     group: "minutes",
   },
   {
     mode: "every-5-minutes",
     key: "every5Minutes",
-    label: "Every 5 minutes",
     group: "minutes",
   },
   {
     mode: "every-15-minutes",
     key: "every15Minutes",
-    label: "Every 15 minutes",
     group: "minutes",
   },
   {
     mode: "every-30-minutes",
     key: "every30Minutes",
-    label: "Every 30 minutes",
     group: "minutes",
   },
-  { mode: "hourly", key: "hourly", label: "Every hour", group: "hours" },
+  { mode: "hourly", key: "hourly", group: "hours" },
   {
     mode: "every-2-hours",
     key: "every2Hours",
-    label: "Every 2 hours",
     group: "hours",
   },
   {
     mode: "every-6-hours",
     key: "every6Hours",
-    label: "Every 6 hours",
     group: "hours",
   },
   {
     mode: "every-12-hours",
     key: "every12Hours",
-    label: "Every 12 hours",
     group: "hours",
   },
-  { mode: "daily", key: "daily", label: "Every day", group: "days" },
-  { mode: "weekly", key: "weekly", label: "Every week", group: "days" },
-  { mode: "monthly", key: "monthly", label: "Every month", group: "days" },
+  { mode: "daily", key: "daily", group: "days" },
+  { mode: "weekly", key: "weekly", group: "days" },
+  { mode: "monthly", key: "monthly", group: "days" },
 ];
 
 // Sunday first, as cron counts them; the names are in shared.schedule.weekdays.

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Cloud, Loader2, Server } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -16,12 +17,6 @@ import { BackupTarget, targetHref } from "@/components/storage/backup-target";
 import { OverlayLink } from "@/components/shared/overlay-link";
 import { formatBytes, timeAgo } from "@/lib/utils";
 
-const OUTCOME: Record<string, string> = {
-  success: "Succeeded",
-  failed: "Failed",
-  canceled: "Canceled",
-};
-
 export function BackupCard({
   backup,
   destinations,
@@ -29,6 +24,7 @@ export function BackupCard({
   canRestore,
   canTestDestinations,
 }: BackupActionProps) {
+  const t = useTranslations("backups");
   const { isRunning, toggle, pending, menu, dialogs } = useBackupActions({
     backup,
     destinations,
@@ -37,7 +33,6 @@ export function BackupCard({
     canTestDestinations,
   });
 
-  const isApp = backup.targetKind === "app";
   const href = targetHref(backup);
   const onAServer =
     destinations.find((d) => d.id === backup.destinationId)?.kind === "server";
@@ -55,7 +50,9 @@ export function BackupCard({
               <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <BackupTarget backup={backup} size={18} linked={false} />
                 <span className="shrink-0 text-muted-foreground/40">·</span>
-                <span className="shrink-0">{isApp ? "app" : "database"}</span>
+                <span className="shrink-0">
+                  {t("card.targetKind", { kind: backup.targetKind })}
+                </span>
               </div>
             </div>
             <div
@@ -63,13 +60,19 @@ export function BackupCard({
               className="pointer-events-auto relative z-10 flex shrink-0 items-center gap-2"
               onPointerDown={(e) => e.stopPropagation()}
             >
-              <SimpleTooltip content={backup.enabled ? "Enabled" : "Disabled"}>
+              <SimpleTooltip
+                content={
+                  backup.enabled ? t("card.enabled") : t("card.disabled")
+                }
+              >
                 <span>
                   <Switch
                     checked={backup.enabled}
                     onCheckedChange={toggle}
                     disabled={pending || !canManage}
-                    aria-label={backup.enabled ? "Enabled" : "Disabled"}
+                    aria-label={
+                      backup.enabled ? t("card.enabled") : t("card.disabled")
+                    }
                   />
                 </span>
               </SimpleTooltip>
@@ -81,15 +84,15 @@ export function BackupCard({
             {isRunning ? (
               <p className="flex items-center gap-1.5 text-muted-foreground">
                 <Loader2 className="size-3.5 animate-spin" />
-                Running now
+                {t("card.runningNow")}
               </p>
             ) : backup.lastStatus === "never" ? (
-              <p className="text-muted-foreground">Never run</p>
+              <p className="text-muted-foreground">{t("lastStatus.never")}</p>
             ) : (
               <p className="flex items-center gap-1.5">
                 <StatusDot status={backup.lastStatus} />
                 <span>
-                  {OUTCOME[backup.lastStatus] ?? backup.lastStatus}
+                  {t(`lastStatus.${backup.lastStatus}`)}
                   {backup.lastRunAt ? ` ${timeAgo(backup.lastRunAt)}` : ""}
                 </span>
                 {backup.lastStatus === "success" &&
@@ -108,7 +111,7 @@ export function BackupCard({
               <span className="min-w-0 truncate">{backup.destinationName}</span>
               <span className="text-muted-foreground/40">·</span>
               <span className="shrink-0">
-                {`keeps ${backup.retentionCount} ${backup.retentionCount === 1 ? "backup" : "backups"}`}
+                {t("card.keeps", { count: backup.retentionCount })}
               </span>
             </p>
           </div>

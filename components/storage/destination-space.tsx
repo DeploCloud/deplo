@@ -1,9 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations, type createTranslator } from "next-intl";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn, formatBytes } from "@/lib/utils";
 import type { DestinationCardView } from "@/components/storage/destination-actions";
+import type { Messages } from "@/lib/i18n/catalog";
+
+// backups.space, from useTranslations.
+type SpaceWords = ReturnType<
+  typeof createTranslator<Messages, "backups.space">
+>;
 
 const FULL_PCT = 80;
 
@@ -66,6 +73,7 @@ function Bar({ shares, className }: { shares: Shares; className?: string }) {
 }
 
 export function DestinationBar({ dest }: { dest: DestinationCardView }) {
+  const t = useTranslations("backups.space");
   if (!measured(dest)) return null;
   const shares = spaceShares(
     dest.storedBytes,
@@ -74,29 +82,41 @@ export function DestinationBar({ dest }: { dest: DestinationCardView }) {
   );
   return (
     <SimpleTooltip
-      content={`${formatBytes(shares.backupBytes)} of backups · ${formatBytes(shares.otherBytes)} used by other things · ${formatBytes(dest.freeBytes!)} free`}
+      content={t("barTip", {
+        backups: formatBytes(shares.backupBytes),
+        other: formatBytes(shares.otherBytes),
+        free: formatBytes(dest.freeBytes!),
+      })}
     >
       <Bar shares={shares} />
     </SimpleTooltip>
   );
 }
 
-export function spaceLabel(dest: DestinationCardView): string {
-  if (!measured(dest)) return "Measured when tested";
+export function spaceLabel(dest: DestinationCardView, t: SpaceWords): string {
+  if (!measured(dest)) return t("notMeasured");
   const shares = spaceShares(
     dest.storedBytes,
     dest.freeBytes!,
     dest.totalBytes!,
   );
-  return `${formatBytes(dest.freeBytes!)} free of ${formatBytes(dest.totalBytes!)} · ${Math.round(shares.usedPct)}% used`;
+  return t("label", {
+    free: formatBytes(dest.freeBytes!),
+    total: formatBytes(dest.totalBytes!),
+    pct: Math.round(shares.usedPct),
+  });
 }
 
-export function storedLabel(dest: DestinationCardView): string {
-  if (dest.storedCount === 0) return "None yet";
-  return `${formatBytes(dest.storedBytes)} in ${dest.storedCount} ${dest.storedCount === 1 ? "backup" : "backups"}`;
+export function storedLabel(dest: DestinationCardView, t: SpaceWords): string {
+  if (dest.storedCount === 0) return t("none");
+  return t("stored", {
+    size: formatBytes(dest.storedBytes),
+    count: dest.storedCount,
+  });
 }
 
 export function DestinationSpaceCell({ dest }: { dest: DestinationCardView }) {
+  const t = useTranslations("backups.space");
   if (dest.kind !== "server")
     return (
       <span className="text-muted-foreground">
@@ -104,7 +124,9 @@ export function DestinationSpaceCell({ dest }: { dest: DestinationCardView }) {
       </span>
     );
   if (!measured(dest))
-    return <span className="text-muted-foreground">Not measured</span>;
+    return (
+      <span className="text-muted-foreground">{t("notMeasuredCell")}</span>
+    );
   const shares = spaceShares(
     dest.storedBytes,
     dest.freeBytes!,
@@ -112,7 +134,11 @@ export function DestinationSpaceCell({ dest }: { dest: DestinationCardView }) {
   );
   return (
     <SimpleTooltip
-      content={`${formatBytes(shares.backupBytes)} of backups · ${formatBytes(dest.freeBytes!)} free of ${formatBytes(dest.totalBytes!)}`}
+      content={t("cellTip", {
+        backups: formatBytes(shares.backupBytes),
+        free: formatBytes(dest.freeBytes!),
+        total: formatBytes(dest.totalBytes!),
+      })}
     >
       <span className="flex items-center gap-2">
         <Bar shares={shares} className="w-24" />

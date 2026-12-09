@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { Combobox } from "@/components/shared/combobox";
 import { AppLogo } from "@/components/shared/project-logo";
@@ -31,7 +32,7 @@ export function TargetCombobox({
   id?: string;
   disabled?: boolean;
 }) {
-  const noun = kind === "app" ? "app" : "database";
+  const tr = useTranslations("backups.targetPicker");
   const mark = (t: BackupTargetOption) =>
     kind === "app" ? (
       <AppLogo logo={t.logo ?? null} size={20} />
@@ -54,10 +55,10 @@ export function TargetCombobox({
         (t.detail ?? "").toLowerCase().includes(q)
       }
       displayValue={(t) => t.name}
-      placeholder={`Select ${kind === "app" ? "an app" : "a database"}`}
-      searchPlaceholder={`Search ${noun}s`}
+      placeholder={tr("placeholder", { kind })}
+      searchPlaceholder={tr("search", { kind })}
       emptyLabel={(hasItems) =>
-        hasItems ? `No ${noun} matches that` : `No ${noun}s in this team yet`
+        hasItems ? tr("noMatch", { kind }) : tr("empty", { kind })
       }
       disabled={disabled}
       renderLeading={mark}

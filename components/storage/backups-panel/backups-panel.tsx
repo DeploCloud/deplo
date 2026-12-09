@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Archive, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ import { RestoreFromFile } from "@/components/storage/restore-from-file";
 import { OptimisticList } from "@/components/shared/optimistic-list";
 import type { BackupDTO } from "@/lib/data/backups/schedules";
 import type { BackupRun } from "@/lib/types/backup";
-import { noun, type BackupTarget, type Destination } from "./target";
+import type { BackupTarget, Destination } from "./target";
 import { BackUpMenu } from "./back-up-menu";
 import { BackUpNow } from "./back-up-now";
 import { ScheduleBackup } from "./schedule-wizard";
@@ -69,6 +70,7 @@ export function BackupsPanel({
   canDelete: boolean;
   canTestDestinations: boolean;
 }) {
+  const t = useTranslations("backups");
   const router = useRouter();
   const noDeps = destinations.length === 0;
   const [runOpen, setRunOpen] = React.useState(false);
@@ -153,21 +155,23 @@ export function BackupsPanel({
         <RecoveryKeyNudge
           key={d.id}
           destinationId={d.id}
-          title={`Save the recovery key for ${d.name}`}
-          description="These backups are encrypted. Without this key they cannot be read if you lose this instance."
+          title={t("recoveryKey.saveFor", { name: d.name })}
+          description={t("recoveryKey.nudgeDescription")}
           onSaved={() => router.refresh()}
         />
       ))}
 
       {(schedules.length > 0 || runs.length > 0 || pending.length > 0) && (
         <section className="space-y-3">
-          <h2 className="text-sm font-medium">Schedules</h2>
+          <h2 className="text-sm font-medium">{t("panel.schedules")}</h2>
           {schedules.length === 0 ? (
             <EmptyState
               graphic={<NoSchedulesArt />}
-              title="No schedules yet"
+              title={t("panel.noSchedulesTitle")}
               docs="backups.schedule"
-              description={`Deplo can back this ${noun(target)} up on its own, on a schedule you pick.`}
+              description={t("panel.noSchedulesDescription", {
+                kind: target.kind,
+              })}
             />
           ) : (
             <div className="rounded-xl border border-border">
@@ -195,13 +199,13 @@ export function BackupsPanel({
       )}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Restore points</h2>
+        <h2 className="text-sm font-medium">{t("panel.restorePoints")}</h2>
         {runs.length === 0 && pending.length === 0 ? (
           <EmptyState
             graphic={<NoBackupsArt />}
-            title="No backups yet"
+            title={t("panel.noBackupsTitle")}
             docs="backups.schedule"
-            description="Run a backup or set up a schedule - completed runs and their restore points appear here."
+            description={t("panel.noBackupsDescription")}
           />
         ) : (
           <div className="rounded-xl border border-border">
@@ -212,7 +216,8 @@ export function BackupsPanel({
                   <PendingRunRow
                     key={p.id}
                     destinationName={
-                      destName.get(p.destinationId) ?? "Unknown destination"
+                      destName.get(p.destinationId) ??
+                      t("panel.unknownDestination")
                     }
                     canRestore={canRestore}
                   />
@@ -227,7 +232,8 @@ export function BackupsPanel({
                       canDelete={canDelete}
                       canManage={canManage}
                       destinationName={
-                        destName.get(run.destinationId) ?? "Unknown destination"
+                        destName.get(run.destinationId) ??
+                        t("panel.unknownDestination")
                       }
                     />
                   ))}
@@ -248,12 +254,13 @@ function BackupsHeader({
   kind: BackupTarget["kind"];
   actions: React.ReactNode;
 }) {
+  const t = useTranslations("backups.panel");
   return (
     <PageHeader
       level="section"
       docs="backups.overview"
-      title="Backups"
-      description={`Scheduled backups of this ${kind === "app" ? "app" : "database"} to a backup destination, and restore.`}
+      title={t("title")}
+      description={t("description", { kind })}
       actions={actions}
     />
   );
@@ -282,16 +289,17 @@ function SchedulesHead({
 }: {
   sorted?: Sorted<keyof typeof SCHEDULE_SORT>;
 }) {
+  const t = useTranslations("backups.columns");
   const head = headOf(sorted);
   return (
     <TableHeader>
       <TableRow>
-        {head("name", "Name")}
-        {head("destination", "Destination")}
-        {head("schedule", "Schedule")}
-        {head("retention", "Retention")}
-        {head("lastRun", "Last run")}
-        {head("enabled", "Enabled")}
+        {head("name", t("name"))}
+        {head("destination", t("destination"))}
+        {head("schedule", t("schedule"))}
+        {head("retention", t("retention"))}
+        {head("lastRun", t("lastRun"))}
+        {head("enabled", t("enabled"))}
         <TableHead className="text-right" />
       </TableRow>
     </TableHeader>
@@ -299,12 +307,13 @@ function SchedulesHead({
 }
 
 function RunsHead({ sorted }: { sorted?: Sorted<keyof typeof RUN_SORT> }) {
+  const t = useTranslations("backups.columns");
   const head = headOf(sorted);
   return (
     <TableHeader>
       <TableRow>
-        {head("backup", "Backup")}
-        {head("size", "Size", "text-right")}
+        {head("backup", t("backup"))}
+        {head("size", t("size"), "text-right")}
         <TableHead className="w-px" />
       </TableRow>
     </TableHeader>
@@ -313,6 +322,7 @@ function RunsHead({ sorted }: { sorted?: Sorted<keyof typeof RUN_SORT> }) {
 
 /** The panel while its schedules and restore points load: one schedule, three runs. */
 export function BackupsPanelSkeleton({ kind }: { kind: BackupTarget["kind"] }) {
+  const t = useTranslations("backups");
   return (
     <div className="space-y-8" aria-busy>
       <BackupsHeader
@@ -320,13 +330,13 @@ export function BackupsPanelSkeleton({ kind }: { kind: BackupTarget["kind"] }) {
         actions={
           <Button size="sm" disabled>
             <Archive className="size-4" />
-            Back up
+            {t("menu.backUp")}
             <ChevronDown className="size-3.5 opacity-70" />
           </Button>
         }
       />
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Schedules</h2>
+        <h2 className="text-sm font-medium">{t("panel.schedules")}</h2>
         <div className="rounded-xl border border-border">
           <Table>
             <SchedulesHead />
@@ -337,7 +347,7 @@ export function BackupsPanelSkeleton({ kind }: { kind: BackupTarget["kind"] }) {
         </div>
       </section>
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Restore points</h2>
+        <h2 className="text-sm font-medium">{t("panel.restorePoints")}</h2>
         <div className="rounded-xl border border-border">
           <Table>
             <RunsHead />

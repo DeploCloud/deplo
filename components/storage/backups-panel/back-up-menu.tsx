@@ -7,6 +7,7 @@ import {
   Play,
   Upload,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,61 +33,56 @@ export function BackUpMenu({
   onNewSchedule: () => void;
   onRestoreFromFile: () => void;
 }) {
+  const t = useTranslations("backups");
   const blocked = !canManage
     ? null
     : noDestinations
-      ? "Add a backup destination first"
+      ? t("menu.addDestinationFirst")
       : null;
-  const runBlocked = !canManage
-    ? "You don't have permission to run backups"
-    : blocked;
-  const scheduleBlocked = !canManage
-    ? "You don't have permission to schedule backups"
-    : blocked;
+  const runBlocked = !canManage ? t("denied.run") : blocked;
+  const scheduleBlocked = !canManage ? t("denied.schedule") : blocked;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size="sm">
           <Archive className="size-4" />
-          Back up
+          {t("menu.backUp")}
           <ChevronDown className="size-3.5 opacity-70" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <MenuAction
           disabled={!!runBlocked}
-          tooltip={runBlocked ?? "Run a one-off backup now"}
+          tooltip={runBlocked ?? t("menu.backUpNowTip")}
         >
           <DropdownMenuItem disabled={!!runBlocked} onSelect={onRunNow}>
             <Play className="size-4" />
-            Back up now
+            {t("menu.backUpNow")}
           </DropdownMenuItem>
         </MenuAction>
         <MenuAction
           disabled={!!scheduleBlocked}
-          tooltip={scheduleBlocked ?? "Schedule recurring backups"}
+          tooltip={scheduleBlocked ?? t("menu.newScheduleTip")}
         >
           <DropdownMenuItem
             disabled={!!scheduleBlocked}
             onSelect={onNewSchedule}
           >
             <CalendarClock className="size-4" />
-            New schedule
+            {t("menu.newSchedule")}
           </DropdownMenuItem>
         </MenuAction>
         <DropdownMenuSeparator />
         <MenuAction
           disabled={!canRestore}
           tooltip={
-            canRestore
-              ? "Restore from a backup file on your own machine"
-              : "You don't have permission to restore backups"
+            canRestore ? t("menu.restoreFromFileTip") : t("denied.restore")
           }
         >
           <DropdownMenuItem disabled={!canRestore} onSelect={onRestoreFromFile}>
             <Upload className="size-4" />
-            Restore from file
+            {t("menu.restoreFromFile")}
           </DropdownMenuItem>
         </MenuAction>
       </DropdownMenuContent>

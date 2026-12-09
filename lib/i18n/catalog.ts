@@ -29,6 +29,7 @@ export const CLIENT_AREAS = [
   "app",
   "appSettings",
   "auth",
+  "backups",
   "common",
   "databases",
   "deployments",

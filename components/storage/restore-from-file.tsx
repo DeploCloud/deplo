@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ export function RestoreFromFile({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("backups");
   const router = useRouter();
   const fileId = React.useId();
   const keyId = React.useId();
@@ -32,7 +34,6 @@ export function RestoreFromFile({
   const [recoveryKey, setRecoveryKey] = React.useState("");
   const [percent, setPercent] = React.useState<number | null>(null);
   const [lines, setLines] = React.useState<string[]>([]);
-  const noun = target.kind === "app" ? "app" : "database";
 
   async function pick(picked: File | null) {
     setFile(picked);
@@ -57,7 +58,7 @@ export function RestoreFromFile({
   }
 
   async function run(): Promise<ActionResult> {
-    if (!file) return { ok: false, error: "Pick a backup file to restore" };
+    if (!file) return { ok: false, error: t("restore.pickFile") };
     setLines([]);
     setPercent(0);
     try {
@@ -76,7 +77,7 @@ export function RestoreFromFile({
     } catch (e) {
       return {
         ok: false,
-        error: e instanceof Error ? e.message : "Restore failed",
+        error: e instanceof Error ? e.message : t("restore.failed"),
       };
     } finally {
       setPercent(null);
@@ -90,23 +91,22 @@ export function RestoreFromFile({
         if (!next) reset();
         onOpenChange(next);
       }}
-      title="Restore from a file"
-      confirmLabel="Restore"
-      successMessage="Restore finished"
+      title={t("restore.fileTitle")}
+      confirmLabel={t("actions.restore")}
+      successMessage={t("restore.finished")}
       confirmText={target.name}
       confirmDisabled={!file || (encrypted && !recoveryKey.trim())}
-      consequence={`The ${noun} is stopped and its current data is wiped. The current state is not recoverable.`}
+      consequence={t("run.restoreConsequence", { kind: target.kind })}
       description={
         <span className="flex flex-col gap-2">
           <span>
-            This overwrites <strong>{target.name}</strong> in place with the
-            file you upload.
+            {t.rich("restore.fileDescription", {
+              name: target.name,
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </span>
           {target.kind === "app" && (
-            <span>
-              The volumes and files come from the file. The app keeps its
-              current settings.
-            </span>
+            <span>{t("restore.appKeepsSettings")}</span>
           )}
         </span>
       }
@@ -115,10 +115,10 @@ export function RestoreFromFile({
           <div className="space-y-2">
             <FieldLabel
               htmlFor={fileId}
-              info="The file a backup produced: the one Deplo downloads, or the .age artifact kept at the destination."
+              info={t("restore.backupFileInfo")}
               docs="backups.restore"
             >
-              Backup file
+              {t("restore.backupFile")}
             </FieldLabel>
             <Input
               id={fileId}
@@ -129,7 +129,7 @@ export function RestoreFromFile({
             {file && (
               <p className="text-xs text-muted-foreground">
                 {file.name} · {formatBytes(file.size)}
-                {encrypted ? " · encrypted" : ""}
+                {encrypted ? ` · ${t("restore.encrypted")}` : ""}
               </p>
             )}
           </div>
@@ -138,10 +138,10 @@ export function RestoreFromFile({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor={keyId}
-                info="The recovery key of the destination this file came from. Take it from Storage → Destinations, or from the key file you saved."
+                info={t("restore.recoveryKeyInfo")}
                 docs="backups.recoveryKey"
               >
-                Recovery key
+                {t("restore.recoveryKey")}
               </FieldLabel>
               <Input
                 id={keyId}
@@ -159,8 +159,8 @@ export function RestoreFromFile({
               <Progress value={percent} />
               <p className="text-xs text-muted-foreground">
                 {percent < 100
-                  ? `Uploading ${percent}%`
-                  : `Restoring the ${noun} on its server`}
+                  ? t("restore.uploading", { percent })
+                  : t("restore.restoring", { kind: target.kind })}
               </p>
               {lines.length > 0 && (
                 <pre className="max-h-32 overflow-auto rounded-xl border border-border bg-surface p-2 text-[11px] leading-relaxed text-muted-foreground">

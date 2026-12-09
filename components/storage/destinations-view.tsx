@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { CircleDot, HardDrive, PlugZap, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -34,18 +35,7 @@ type Live = Pick<
   "status" | "lastTestError" | "lastTestAt" | "freeBytes" | "totalBytes"
 >;
 
-const STATUS_LABELS: Record<DestinationStatus, string> = {
-  connected: "Connected",
-  error: "Error",
-  unverified: "Unverified",
-};
-const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as DestinationStatus[]).map(
-  (s) => ({ value: s, label: STATUS_LABELS[s] }),
-);
-const KIND_OPTIONS = [
-  { value: "server", label: "Server" },
-  { value: "s3", label: "S3 bucket" },
-];
+const STATUSES: DestinationStatus[] = ["connected", "error", "unverified"];
 
 export function DestinationsView({
   destinations,
@@ -56,6 +46,9 @@ export function DestinationsView({
   canManage: boolean;
   createButton: React.ReactNode;
 }) {
+  const t = useTranslations("backups");
+  const ts = useTranslations("shared.status");
+  const tc = useTranslations("common");
   const { pending } = usePendingCreate();
   const [query, setQuery] = React.useState("");
   const [kinds, setKinds] = React.useState<string[]>([]);
@@ -120,7 +113,7 @@ export function DestinationsView({
     onDelete: canManage ? () => setBulkRemoveOpen(true) : undefined,
   });
 
-  const selectionNoun = `${selectionCount} destination${selectionCount === 1 ? "" : "s"}`;
+  const n = { count: selectionCount };
 
   async function bulkRun(
     mutation: string,
@@ -145,22 +138,25 @@ export function DestinationsView({
       <ListToolbar
         query={query}
         onQuery={setQuery}
-        placeholder="Search destinations"
+        placeholder={t("destinationPicker.search")}
         facets={[
           {
             id: "kind",
-            label: "Kind",
+            label: t("columns.kind"),
             icon: HardDrive,
-            options: KIND_OPTIONS,
+            options: [
+              { value: "server", label: t("create.server") },
+              { value: "s3", label: t("create.s3") },
+            ],
             values: kinds,
             counts: countBy(fresh, (d) => d.kind),
             onChange: setKinds,
           },
           {
             id: "status",
-            label: "Status",
+            label: t("columns.status"),
             icon: CircleDot,
-            options: STATUS_OPTIONS,
+            options: STATUSES.map((s) => ({ value: s, label: ts(s) })),
             values: statuses,
             counts: countBy(fresh, (d) => d.status),
             onChange: setStatuses,
@@ -168,7 +164,7 @@ export function DestinationsView({
         ]}
         view={view}
         onView={setView}
-        listLabel="Table view"
+        listLabel={t("view.tableView")}
         action={createButton}
       />
 
@@ -176,8 +172,8 @@ export function DestinationsView({
         {filtered.length === 0 && pending.length === 0 ? (
           <EmptyState
             graphic={<NoMatchingDestinationsArt />}
-            title="No matching destinations"
-            description="No destination matches the current search and filters."
+            title={t("destinations.noMatchTitle")}
+            description={t("destinations.noMatchDescription")}
           />
         ) : view === "list" ? (
           <DestinationsTable
@@ -219,12 +215,12 @@ export function DestinationsView({
                 void bulkRun(
                   `mutation($id: ID!) { testDestination(id: $id) { report { ok } } }`,
                   (id) => ({ id }),
-                  `${selectionNoun} tested`,
+                  t("destinations.tested", n),
                 )
               }
             >
               <PlugZap className="size-4" />
-              Test connection
+              {t("destination.test")}
             </Button>
             <Button
               variant="ghost"
@@ -233,7 +229,7 @@ export function DestinationsView({
               onClick={() => setBulkRemoveOpen(true)}
             >
               <Trash2 className="size-4" />
-              Remove
+              {tc("remove")}
             </Button>
           </>
         )}
@@ -242,15 +238,15 @@ export function DestinationsView({
       <ConfirmAction
         open={bulkRemoveOpen}
         onOpenChange={setBulkRemoveOpen}
-        title={`Remove ${selectionNoun}?`}
-        description={`Every backup schedule and restore point using ${selectionCount === 1 ? "it" : "them"} is deleted.`}
-        consequence="The backup files themselves are kept, and only a recovery key can read them afterwards."
-        confirmLabel={`Remove ${selectionCount === 1 ? "destination" : "destinations"}`}
+        title={t("destinations.removeTitle", n)}
+        description={t("destinations.removeDescription", n)}
+        consequence={t("destinations.removeConsequence")}
+        confirmLabel={t("destinations.removeConfirm", n)}
         onConfirm={() =>
           bulkRun(
             `mutation($id: ID!) { deleteDestination(id: $id) }`,
             (id) => ({ id }),
-            `${selectionNoun} removed`,
+            t("destinations.removed", n),
           )
         }
       />

@@ -7,6 +7,7 @@ import {
   Square,
   Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -38,34 +39,36 @@ export function RunMenu({
   onDelete?: () => void;
   onCancel?: () => void;
 }) {
+  const t = useTranslations("backups");
+  const ts = useTranslations("shared");
   const canDownload = ok && canRestore && href !== null;
   function reason(verb: "download" | "restore") {
-    if (!canRestore) return `You don't have permission to ${verb} backups`;
-    if (running) return "This backup is still running";
+    if (!canRestore) return t(`denied.${verb}`);
+    if (running) return t("actions.stillRunning");
     if (!ok)
       return verb === "download"
-        ? "Only a successful backup can be downloaded"
-        : "Only a successful backup can be restored";
+        ? t("actions.onlySuccessDownload")
+        : t("actions.onlySuccessRestore");
     return verb === "restore"
-      ? "Restore this backup in place"
-      : "Download this backup file";
+      ? t("actions.restoreTip")
+      : t("actions.downloadTip");
   }
   function deleteReason() {
-    if (!canDelete) return "You don't have permission to delete backups";
-    if (running) return "This backup is still running";
-    return "Delete this backup permanently";
+    if (!canDelete) return t("denied.delete");
+    if (running) return t("actions.stillRunning");
+    return t("actions.deleteTip");
   }
   const downloadLabel = (
     <>
       <Download className="size-4" />
-      Download
+      {ts("download")}
     </>
   );
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Backup menu">
+        <Button variant="ghost" size="icon-sm" aria-label={t("actions.menu")}>
           <MoreHorizontal className="size-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -87,21 +90,17 @@ export function RunMenu({
             onSelect={() => onRestore?.()}
           >
             <RotateCcw className="size-4" />
-            Restore
+            {t("actions.restore")}
           </DropdownMenuItem>
         </MenuAction>
         {running && onCancel && (
           <MenuAction
             disabled={!canManage}
-            tooltip={
-              canManage
-                ? "Stop this backup and discard what it has written"
-                : "You don't have permission to stop backups"
-            }
+            tooltip={canManage ? t("actions.stopTip") : t("denied.stop")}
           >
             <DropdownMenuItem disabled={!canManage} onSelect={onCancel}>
               <Square className="size-4" />
-              Stop
+              {t("actions.stop")}
             </DropdownMenuItem>
           </MenuAction>
         )}
@@ -113,7 +112,7 @@ export function RunMenu({
             onSelect={() => onDelete?.()}
           >
             <Trash2 className="size-4" />
-            Delete
+            {t("actions.delete")}
           </DropdownMenuItem>
         </MenuAction>
       </DropdownMenuContent>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { SchedulePicker } from "@/components/shared/schedule-picker";
@@ -21,10 +22,19 @@ const TOO_FREQUENT = SCHEDULE_OPTIONS.filter((o) =>
 
 export const DEFAULT_RETENTION = 7;
 
-export function suggestScheduleName(cron: string): string {
-  const mode = partsFromCron(cron)?.mode;
-  const label = SCHEDULE_OPTIONS.find((o) => o.mode === mode)?.label;
-  return label ? `Backup ${label.toLowerCase()}` : "Scheduled backup";
+// A new schedule's name follows its frequency: "Backup every day".
+export function useSuggestScheduleName(): (cron: string) => string {
+  const t = useTranslations("backups.fields");
+  const tm = useTranslations("shared.schedule.modes");
+  return (cron) => {
+    const mode = partsFromCron(cron)?.mode;
+    const key = SCHEDULE_OPTIONS.find((o) => o.mode === mode)?.key;
+    if (!key) return t("fallbackName");
+    const label = tm(key);
+    return t("suggestedName", {
+      frequency: label.charAt(0).toLowerCase() + label.slice(1),
+    });
+  };
 }
 
 export function BackupScheduleFields({
@@ -44,6 +54,7 @@ export function BackupScheduleFields({
   retention: number;
   onRetentionChange: (count: number) => void;
 }) {
+  const t = useTranslations("backups.fields");
   const [pickerNow] = React.useState(() => Date.now());
   const dstWarning = dstSkipWarning(schedule, timezone);
 
@@ -56,16 +67,16 @@ export function BackupScheduleFields({
         timezone={timezone}
         summary={false}
         omitModes={TOO_FREQUENT}
-        info="How often this backup runs. Pick a frequency - the details it needs appear next to it. Writing a cron expression by hand is the last option in the list."
+        info={t("scheduleInfo")}
         docs="backups.schedule"
         trailing={
           <div className="space-y-2">
             <FieldLabel
               htmlFor={`${idPrefix}-timezone`}
-              info="The clock this schedule is read on. Defaults to yours, so 03:00 means 03:00 where you are."
+              info={t("timezoneInfo")}
               docs="backups.schedule"
             >
-              Timezone
+              {t("timezone")}
             </FieldLabel>
             <TimezonePicker
               id={`${idPrefix}-timezone`}
@@ -80,10 +91,10 @@ export function BackupScheduleFields({
       <div className="space-y-2">
         <FieldLabel
           htmlFor={`${idPrefix}-retention`}
-          info="How many backups to keep here. After each successful run the older ones are removed, and the newest one is never removed."
+          info={t("keepInfo")}
           docs="backups.retention"
         >
-          Keep
+          {t("keep")}
         </FieldLabel>
         <div className="relative">
           <Input
@@ -102,7 +113,7 @@ export function BackupScheduleFields({
             )}
           />
           <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-medium text-muted-foreground">
-            {retention === 1 ? "backup" : "backups"}
+            {t("keepUnit", { count: retention })}
           </span>
         </div>
       </div>

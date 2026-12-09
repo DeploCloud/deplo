@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertTriangle, Cloud, Loader2, Server } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Combobox } from "@/components/shared/combobox";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -33,6 +34,7 @@ export function DestinationCombobox({
   sameDiskNoun?: "app" | "database";
   canProbe?: boolean;
 }) {
+  const t = useTranslations("backups.destinationPicker");
   const [live, setLive] = React.useState<Record<string, LiveStatus>>({});
   const [probing, setProbing] = React.useState(false);
 
@@ -71,11 +73,9 @@ export function DestinationCombobox({
         d.name.toLowerCase().includes(q) || d.where.toLowerCase().includes(q)
       }
       displayValue={(d) => d.name}
-      placeholder="Select a destination"
-      searchPlaceholder="Search destinations"
-      emptyLabel={(hasItems) =>
-        hasItems ? "No destination matches that" : "No backup destinations yet"
-      }
+      placeholder={t("placeholder")}
+      searchPlaceholder={t("search")}
+      emptyLabel={(hasItems) => (hasItems ? t("noMatch") : t("empty"))}
       disabled={disabled}
       busy={probing}
       onOpen={probe}
@@ -98,7 +98,7 @@ export function DestinationCombobox({
               ) : (
                 <StatusBadge
                   status={status}
-                  labels={{ unverified: "Not tested" }}
+                  labels={{ unverified: t("notTested") }}
                 />
               )}
             </span>
@@ -119,11 +119,10 @@ export function DestinationCombobox({
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-[var(--warning)]" />
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-xs font-medium">
-                Same disk as this {sameDiskNoun}
+                {t("sameDiskTitle", { kind: sameDiskNoun })}
               </p>
               <p className="text-xs text-muted-foreground">
-                {selected.name} is on the server this {sameDiskNoun} runs on. It
-                protects against a mistake, not against a disk failure.
+                {t("sameDiskBody", { kind: sameDiskNoun, name: selected.name })}
               </p>
             </div>
           </div>

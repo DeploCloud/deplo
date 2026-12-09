@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
+import { useTranslations } from "next-intl";
 import { Cloud, KeyRound, Lock, Logs, Server, ShieldOff } from "lucide-react";
 import {
   Table,
@@ -49,6 +50,7 @@ export function DestinationsTable({
     e: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean },
   ) => boolean;
 }) {
+  const t = useTranslations("backups.columns");
   const { rows, sort, toggle } = useTableSort(destinations, DESTINATION_SORT);
   return (
     <div className="rounded-xl border border-border">
@@ -56,21 +58,21 @@ export function DestinationsTable({
         <TableHeader>
           <TableRow>
             <SortableHead column="name" sort={sort} onSort={toggle}>
-              Name
+              {t("name")}
             </SortableHead>
             <SortableHead column="kind" sort={sort} onSort={toggle}>
-              Kind
+              {t("kind")}
             </SortableHead>
             <SortableHead column="where" sort={sort} onSort={toggle}>
-              Where
+              {t("where")}
             </SortableHead>
             <SortableHead column="space" sort={sort} onSort={toggle}>
-              Space
+              {t("space")}
             </SortableHead>
             <SortableHead column="lastTest" sort={sort} onSort={toggle}>
-              Last test
+              {t("lastTest")}
             </SortableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead className="text-right">{t("actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -106,6 +108,8 @@ function DestinationRow({
     e: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean },
   ) => boolean;
 }) {
+  const t = useTranslations("backups");
+  const tk = useTranslations("backups.recoveryKey");
   const router = useRouter();
   const { openLog, menu, dialogs } = useDestinationActions({ dest, canManage });
   const isServer = dest.kind === "server";
@@ -122,17 +126,17 @@ function DestinationRow({
           <StatusDot status={dest.status} />
           <span className="truncate">{dest.name}</span>
           {!dest.encrypted && (
-            <SimpleTooltip content="Backups here are not encrypted. Add this destination again to get an encrypted one.">
+            <SimpleTooltip content={t("destination.notEncryptedTip")}>
               <ShieldOff className="size-3.5 shrink-0 text-[var(--warning)]" />
             </SimpleTooltip>
           )}
           {dest.encrypted && canManage && !dest.recoveryKeySavedAt && (
-            <SimpleTooltip content="The recovery key has never been downloaded. Click to save it outside Deplo.">
+            <SimpleTooltip content={t("destination.keyNotSavedTip")}>
               <button
                 type="button"
-                aria-label="Download recovery key"
+                aria-label={t("destination.downloadKey")}
                 onClick={() =>
-                  void downloadRecoveryKey(dest.id).then(
+                  void downloadRecoveryKey(dest.id, tk).then(
                     (ok) => ok && router.refresh(),
                   )
                 }
@@ -145,7 +149,7 @@ function DestinationRow({
             <SimpleTooltip content={firstLine(dest.lastTestError)}>
               <button
                 type="button"
-                aria-label="Open connection log"
+                aria-label={t("destination.openLogLabel")}
                 onClick={openLog}
               >
                 <Logs className="size-3.5 shrink-0 text-destructive" />
@@ -153,7 +157,7 @@ function DestinationRow({
             </SimpleTooltip>
           )}
           {dest.encrypted && dest.recoveryKeySavedAt && (
-            <SimpleTooltip content="Backups here are encrypted, and the recovery key has been saved.">
+            <SimpleTooltip content={t("destination.keySavedTip")}>
               <Lock className="size-3.5 shrink-0 text-muted-foreground" />
             </SimpleTooltip>
           )}
@@ -166,7 +170,7 @@ function DestinationRow({
           ) : (
             <Cloud className="size-3.5 shrink-0" />
           )}
-          {isServer ? "Server" : "S3"}
+          {isServer ? t("create.server") : "S3"}
         </span>
       </TableCell>
       <TableCell className="max-w-[22rem] truncate font-mono text-xs text-muted-foreground">
@@ -176,7 +180,7 @@ function DestinationRow({
         <DestinationSpaceCell dest={dest} />
       </TableCell>
       <TableCell className="text-xs text-muted-foreground">
-        {dest.lastTestAt ? timeAgo(dest.lastTestAt) : "Never"}
+        {dest.lastTestAt ? timeAgo(dest.lastTestAt) : t("destination.never")}
       </TableCell>
       <TableCell className="text-right">
         {menu}

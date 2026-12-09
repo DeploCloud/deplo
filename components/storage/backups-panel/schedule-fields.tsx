@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { DestinationCombobox } from "@/components/storage/destination-combobox";
@@ -22,14 +23,15 @@ export function NameField({
   onChange: (value: string) => void;
   autoFocus?: boolean;
 }) {
+  const t = useTranslations("backups.fields");
   return (
     <div className="space-y-2">
       <FieldLabel
         htmlFor="backup-name"
-        info="What this schedule is called in the list. Follows the frequency until you change it."
+        info={t("nameInfo")}
         docs="backups.schedule"
       >
-        Name
+        {t("name")}
       </FieldLabel>
       <Input
         id="backup-name"
@@ -54,14 +56,15 @@ export function DestinationField({
   destinations: Destination[];
   canTestDestinations: boolean;
 }) {
+  const t = useTranslations("backups.fields");
   return (
     <div className="space-y-2">
       <FieldLabel
         htmlFor="backup-destination"
-        info="Where scheduled backups are written. Each one shows whether Deplo could reach it."
+        info={t("destinationInfo.scheduled")}
         docs="backups.destinations"
       >
-        Destination
+        {t("destination")}
       </FieldLabel>
       <DestinationCombobox
         id="backup-destination"

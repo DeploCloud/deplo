@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
+import { useTranslations } from "next-intl";
 import { Cloud, Lock, Logs, RotateCw, Server, ShieldOff } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,8 @@ export function DestinationCard({
   dest: DestinationCardView;
   canManage: boolean;
 }) {
+  const t = useTranslations("backups.destination");
+  const tsp = useTranslations("backups.space");
   const router = useRouter();
   const { pending, test, openLog, menu, dialogs } = useDestinationActions({
     dest,
@@ -56,18 +59,21 @@ export function DestinationCard({
                 <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="truncate">
                     {isServer
-                      ? (dest.serverName ?? "A removed server")
-                      : (PROVIDER_LABEL[dest.provider ?? ""] ?? dest.provider)}
+                      ? (dest.serverName ?? t("removedServer"))
+                      : dest.provider === "other"
+                        ? t("s3Compatible")
+                        : (PROVIDER_LABEL[dest.provider ?? ""] ??
+                          dest.provider)}
                   </span>
                   {isServer && <BetaChip className="px-1.5 py-0" />}
                   {encrypted && (
-                    <SimpleTooltip content="Backups here are encrypted before they leave the server. Only this destination's recovery key can open them.">
+                    <SimpleTooltip content={t("encryptedTip")}>
                       <Badge
                         variant="muted"
                         className="px-1.5 py-0 text-[10px] font-normal"
                       >
                         <Lock className="size-3" />
-                        Encrypted
+                        {t("encrypted")}
                       </Badge>
                     </SimpleTooltip>
                   )}
@@ -85,16 +91,16 @@ export function DestinationCard({
           <dl className="grid gap-1 text-xs">
             {isServer ? (
               <>
-                <Row label="Folder">
+                <Row label={t("folder")}>
                   <span className="truncate font-mono">
-                    {dest.resolvedPath ?? "Not set up yet"}
+                    {dest.resolvedPath ?? t("notSetUp")}
                   </span>
                 </Row>
-                <Row label="Space">{spaceLabel(dest)}</Row>
+                <Row label={t("space")}>{spaceLabel(dest, tsp)}</Row>
               </>
             ) : (
               <>
-                <Row label="Bucket">
+                <Row label={t("bucket")}>
                   <span className="truncate font-mono">
                     {dest.bucket}
                     <span className="text-muted-foreground">
@@ -102,23 +108,23 @@ export function DestinationCard({
                     </span>
                   </span>
                 </Row>
-                <Row label="Endpoint">
+                <Row label={t("endpoint")}>
                   <span className="truncate font-mono">{dest.endpoint}</span>
                 </Row>
               </>
             )}
-            <Row label="Backups">{storedLabel(dest)}</Row>
-            <Row label={isServer ? "Measured" : "Tested"}>
+            <Row label={t("backups")}>{storedLabel(dest, tsp)}</Row>
+            <Row label={isServer ? t("measured") : t("tested")}>
               <span className="flex min-w-0 items-center gap-1">
                 <span className="truncate">
-                  {dest.lastTestAt ? timeAgo(dest.lastTestAt) : "Never"}
+                  {dest.lastTestAt ? timeAgo(dest.lastTestAt) : t("never")}
                 </span>
                 {canManage && (
-                  <SimpleTooltip content="Test this destination and measure it again">
+                  <SimpleTooltip content={t("measureTip")}>
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Test connection"
+                      aria-label={t("test")}
                       className="-my-1 size-6"
                       disabled={pending}
                       onClick={test}
@@ -131,7 +137,7 @@ export function DestinationCard({
                 )}
               </span>
             </Row>
-            <Row label="Added">{timeAgo(dest.createdAt)}</Row>
+            <Row label={t("added")}>{timeAgo(dest.createdAt)}</Row>
           </dl>
 
           {!encrypted && (
@@ -139,12 +145,10 @@ export function DestinationCard({
               <ShieldOff className="mt-0.5 size-3.5 shrink-0 text-[var(--warning)]" />
               <span className="min-w-0 flex-1 space-y-0.5">
                 <span className="block text-xs font-medium">
-                  Backups here are not encrypted
+                  {t("notEncryptedTitle")}
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  This destination was added before encryption, so anyone who
-                  can read the bucket can read these backups. Add it again to
-                  get an encrypted one, then point your schedules at it.
+                  {t("notEncryptedBody")}
                 </span>
               </span>
             </div>
@@ -170,8 +174,8 @@ export function DestinationCard({
                 </span>
                 <span className="block text-xs text-muted-foreground">
                   {dest.lastTestAt
-                    ? `Last tested ${timeAgo(dest.lastTestAt)} - open the connection log`
-                    : "Open the connection log"}
+                    ? t("lastTested", { when: timeAgo(dest.lastTestAt) })
+                    : t("openConnectionLog")}
                 </span>
               </span>
             </button>

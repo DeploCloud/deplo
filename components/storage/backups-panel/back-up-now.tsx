@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { FieldLabel } from "@/components/ui/info-tip";
 import {
@@ -32,6 +33,8 @@ export function BackUpNow({
   onOpenChange: (open: boolean) => void;
   onStart: (destinationId: string, run: () => Promise<unknown>) => void;
 }) {
+  const t = useTranslations("backups");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [destinationId, setDestinationId] = React.useState(
     destinations[0]?.id ?? "",
@@ -54,7 +57,7 @@ export function BackUpNow({
            }`;
     onStart(destinationId, () =>
       gqlAction(mutation, { id: target.id, destinationId }).then((res) => {
-        if (res.ok) toast.success("Backup finished");
+        if (res.ok) toast.success(t("now.finished"));
         else {
           toast.error(res.error);
           onOpenChange(true);
@@ -68,21 +71,21 @@ export function BackUpNow({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Back up now</DialogTitle>
+          <DialogTitle>{t("menu.backUpNow")}</DialogTitle>
           <DialogDescription>
             {target.kind === "app"
-              ? "Dump this app's volumes, files and compose/env snapshot to a destination now - no schedule needed."
-              : "Dump this database to a destination now - no schedule needed."}
+              ? t("now.appDescription")
+              : t("now.databaseDescription")}
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <div className="space-y-2">
             <FieldLabel
               htmlFor="backup-now-destination"
-              info="Where this backup is written. Each one shows whether Deplo could reach it."
+              info={t("fields.destinationInfo.now")}
               docs="backups.destinations"
             >
-              Destination
+              {t("fields.destination")}
             </FieldLabel>
             <DestinationCombobox
               id="backup-now-destination"
@@ -96,10 +99,10 @@ export function BackUpNow({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!destinationId}>
-              Start backup
+              {t("now.start")}
             </Button>
           </DialogFooter>
         </form>

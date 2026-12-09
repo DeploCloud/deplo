@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Loader2, RotateCcw } from "lucide-react";
 import {
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { StatusDot } from "@/components/shared/status-badge";
+import { StatusDot, statusLabel } from "@/components/shared/status-badge";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { formatBytes, timeAgo } from "@/lib/utils";
 import { gql, gqlAction } from "@/lib/graphql-client";
@@ -55,6 +56,7 @@ export function RestoreRunsDialog({
   targetId: string;
   targetName: string;
 }) {
+  const t = useTranslations("backups");
   const router = useRouter();
   const [runs, setRuns] = React.useState<BackupRunLite[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -75,10 +77,10 @@ export function RestoreRunsDialog({
       .then((d) => setRuns(d.backupRuns))
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
-        setError(e instanceof Error ? e.message : "Failed to load runs");
+        setError(e instanceof Error ? e.message : t("restore.loadFailed"));
       });
     return () => controller.abort();
-  }, [open, targetKind, targetId]);
+  }, [open, targetKind, targetId, t]);
 
   const handleOpenChange = (v: boolean) => {
     if (!v) {
@@ -95,10 +97,12 @@ export function RestoreRunsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Restore {targetName}</DialogTitle>
+          <DialogTitle>{t("restore.title", { name: targetName })}</DialogTitle>
           <DialogDescription>
-            Pick a backup to restore in place. It{" "}
-            <strong>overwrites the live {targetKind}</strong>.{" "}
+            {t.rich("restore.pickDescription", {
+              kind: targetKind,
+              strong: (c) => <strong>{c}</strong>,
+            })}{" "}
             <DocsLink topic="backups.restore" />
           </DialogDescription>
         </DialogHeader>
@@ -106,13 +110,13 @@ export function RestoreRunsDialog({
         {runs === null && !error ? (
           <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            Loading backups
+            {t("restore.loading")}
           </div>
         ) : error ? (
           <p className="py-6 text-sm text-destructive">{error}</p>
         ) : successfulRuns.length === 0 ? (
           <p className="py-6 text-sm text-muted-foreground">
-            No completed backups to restore yet.
+            {t("restore.none")}
           </p>
         ) : (
           <div className="max-h-80 overflow-y-auto rounded-xl border border-border">
@@ -124,21 +128,21 @@ export function RestoreRunsDialog({
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    When
+                    {t("columns.when")}
                   </SortableHead>
                   <SortableHead
                     column="size"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Size
+                    {t("columns.size")}
                   </SortableHead>
                   <SortableHead
                     column="status"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Status
+                    {t("columns.status")}
                   </SortableHead>
                   <TableHead className="text-right" />
                 </TableRow>
@@ -176,6 +180,8 @@ function RestoreRunRow({
   targetName: string;
   onRestored: () => void;
 }) {
+  const t = useTranslations("backups");
+  const ts = useTranslations("shared.status");
   const [confirmOpen, setConfirmOpen] = React.useState(false);
 
   return (
@@ -187,41 +193,40 @@ function RestoreRunRow({
       <TableCell>
         <span className="flex items-center gap-1.5 text-xs capitalize">
           <StatusDot status={run.status} />
-          {run.status}
+          {statusLabel(run.status, ts)}
         </span>
         {!run.verified && (
-          <SimpleTooltip content="Taken before Deplo recorded checksums, so it cannot prove this file is unchanged">
+          <SimpleTooltip content={t("run.notChecksummedTip")}>
             <span className="mt-1 block text-[10px] text-muted-foreground">
-              Not checksummed
+              {t("run.notChecksummedShort")}
             </span>
           </SimpleTooltip>
         )}
       </TableCell>
       <TableCell className="text-right">
-        <SimpleTooltip content="Restore this backup in place">
+        <SimpleTooltip content={t("actions.restoreTip")}>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setConfirmOpen(true)}
           >
             <RotateCcw className="size-4" />
-            Restore
+            {t("actions.restore")}
           </Button>
         </SimpleTooltip>
         <ConfirmAction
           open={confirmOpen}
           onOpenChange={setConfirmOpen}
-          title="Restore this backup?"
-          confirmLabel="Restore"
-          successMessage="Restore started"
+          title={t("run.restoreTitle")}
+          confirmLabel={t("actions.restore")}
+          successMessage={t("run.restoreStarted")}
           confirmText={targetName}
-          description={
-            <>
-              This overwrites <strong>{targetName}</strong> in place with the
-              backup from {timeAgo(run.startedAt)}.
-            </>
-          }
-          consequence={`The ${targetKind} is taken offline while it restores, and its current state is not recoverable.`}
+          description={t.rich("run.restoreDescription", {
+            name: targetName,
+            when: timeAgo(run.startedAt),
+            strong: (c) => <strong>{c}</strong>,
+          })}
+          consequence={t("run.offlineConsequence", { kind: targetKind })}
           onConfirm={async () => {
             const res = await gqlAction(
               `mutation($runId: ID!) { restoreBackup(runId: $runId) }`,

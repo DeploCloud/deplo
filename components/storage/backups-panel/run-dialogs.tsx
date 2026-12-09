@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
@@ -7,7 +8,7 @@ import { useOptimisticRow } from "@/components/shared/optimistic-list";
 import { formatBytes, timeAgo } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import type { BackupRun } from "@/lib/types/backup";
-import { noun, type BackupTarget } from "./target";
+import type { BackupTarget } from "./target";
 
 export function CancelRunDialog({
   runId,
@@ -18,15 +19,16 @@ export function CancelRunDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("backups.run");
   const router = useRouter();
   return (
     <ConfirmAction
       open={open}
       onOpenChange={onOpenChange}
-      title="Stop this backup?"
-      confirmLabel="Stop backup"
-      successMessage="Backup stopped"
-      description="The dump stops on the server and nothing is kept: the half-written file is removed, so this leaves no backup behind."
+      title={t("cancelTitle")}
+      confirmLabel={t("cancelConfirm")}
+      successMessage={t("canceled")}
+      description={t("cancelDescription")}
       onConfirm={async () => {
         const res = await gqlAction(
           `mutation($runId: ID!) { cancelBackupRun(runId: $runId) }`,
@@ -50,23 +52,27 @@ export function RestoreRunDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("backups");
   const router = useRouter();
   return (
     <ConfirmAction
       open={open}
       onOpenChange={onOpenChange}
-      title="Restore this backup?"
-      confirmLabel="Restore"
-      successMessage="Restore started"
+      title={t("run.restoreTitle")}
+      confirmLabel={t("actions.restore")}
+      successMessage={t("run.restoreStarted")}
       confirmText={target.name}
       description={
         <>
-          This overwrites <strong>{target.name}</strong> in place with the
-          backup from {timeAgo(run.startedAt)}.{" "}
+          {t.rich("run.restoreDescription", {
+            name: target.name,
+            when: timeAgo(run.startedAt),
+            strong: (c) => <strong>{c}</strong>,
+          })}{" "}
           <DocsLink topic="backups.restore" />
         </>
       }
-      consequence={`The ${noun(target)} is stopped and its current data is wiped. The current state is not recoverable.`}
+      consequence={t("run.restoreConsequence", { kind: target.kind })}
       onConfirm={async () => {
         const res = await gqlAction(
           `mutation($runId: ID!) { restoreBackup(runId: $runId) }`,
@@ -92,6 +98,7 @@ export function DeleteRunDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("backups.run");
   const router = useRouter();
   const { hide, restore } = useOptimisticRow(run.id);
   const ok = run.status === "success";
@@ -99,21 +106,21 @@ export function DeleteRunDialog({
     <ConfirmAction
       open={open}
       onOpenChange={onOpenChange}
-      title="Delete this backup?"
-      confirmLabel="Delete backup"
-      successMessage="Backup deleted"
+      title={t("deleteTitle")}
+      confirmLabel={t("deleteConfirm")}
+      successMessage={t("deleted")}
       description={
-        ok ? (
-          <>
-            The {formatBytes(run.sizeBytes)} file from {timeAgo(run.startedAt)}{" "}
-            is deleted from <strong>{destinationName}</strong>.
-          </>
-        ) : (
-          "This run failed and left no file, so only its record is removed."
-        )
+        ok
+          ? t.rich("deleteDescription", {
+              size: formatBytes(run.sizeBytes),
+              when: timeAgo(run.startedAt),
+              destination: destinationName,
+              strong: (c) => <strong>{c}</strong>,
+            })
+          : t("deleteFailedDescription")
       }
       consequence={
-        ok ? `You can't restore ${target.name} from it afterwards.` : undefined
+        ok ? t("deleteConsequence", { name: target.name }) : undefined
       }
       optimistic
       onConfirm={async () => {
