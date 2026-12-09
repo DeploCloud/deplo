@@ -127,7 +127,7 @@ test("servers are offered only to the instance admin who has their pages", () =>
 });
 
 test("a template shows its own logo, on a plate when it is one flat tone", () => {
-  const hits = toHits(data, ctx);
+  const hits = toHits(data, ctx, t);
   const ghost = hits.find((h) => h.id === "template:ghost");
   assert.deepEqual(ghost?.logo, {
     kind: "app",

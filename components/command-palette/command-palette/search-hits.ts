@@ -230,8 +230,8 @@ export function toHits(data: SearchData, ctx: HitContext, t: HitWords): Hit[] {
       group: t("templates"),
       href: templateHref(tpl.slug),
       team: null,
-      logo: t.logo
-        ? { kind: "app" as const, logo: t.logo, tone: t.logoTone }
+      logo: tpl.logo
+        ? { kind: "app" as const, logo: tpl.logo, tone: tpl.logoTone }
         : undefined,
       icon: LayoutTemplate,
     })),
