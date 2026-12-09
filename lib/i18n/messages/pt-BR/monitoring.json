@@ -182,7 +182,7 @@
     "emptyDescription": "Faça deploy de uma App ou crie um banco de dados, e os logs aparecem aqui."
   },
   "console": {
-    "distroless": "! Não há shell neste contêiner. Os comandos rodam como exec direto: a primeira palavra é o binário, o resto são argumentos literais - sem pipes, globs, redirecionamentos ou builtins.",
+    "distroless": "! Não há shell aqui. Os comandos rodam como exec direto: a primeira palavra é o binário, o resto são argumentos literais - sem pipes, globs, redirecionamentos ou builtins.",
     "attach": {
       "connecting": "conectando",
       "live": "conectado",
@@ -199,11 +199,11 @@
     "shellTip": "Roda cada linha em um shell para que pipes, redirecionamentos e builtins funcionem. 'auto' roda direto: a primeira palavra é o binário.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Acompanhe o processo principal (PID 1) ao vivo e digite no stdin dele. Ctrl-C chega à App; desconectar nunca para o contêiner.",
-    "attachDisabled": "O contêiner não está rodando, então não há processo ao qual se conectar.",
+    "attachTip": "Acompanhe o processo principal (PID 1) ao vivo e digite no stdin dele. Ctrl-C chega ao processo; desconectar nunca o para.",
+    "attachDisabled": "Nada está rodando, então não há processo ao qual se conectar.",
     "gate": {
-      "title": "Abrir o console do contêiner?",
-      "description": "Um terminal ao vivo dentro do contêiner em execução. <strong>Os comandos têm efeito de verdade.</strong>",
+      "title": "Abrir o console?",
+      "description": "Um terminal ao vivo dentro da App ou do banco de dados em execução. <strong>Os comandos têm efeito de verdade.</strong>",
       "leave": "Sair da página",
       "understand": "Entendi"
     }

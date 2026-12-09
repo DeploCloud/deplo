@@ -93,9 +93,9 @@
     "execClosed": "Die Exec-Sitzung wurde beendet.",
     "newSession": "Neue Sitzung",
     "attach": {
-      "noStdin": "Dieser Container wurde ohne offenes stdin gestartet, er liest also keine Eingabe: Attach zeigt nur seine Live-Ausgabe. Nutze die Shell für Befehle.",
-      "failed": "Verbindung zu diesem Container fehlgeschlagen.",
-      "detached": "Vom Container getrennt.",
+      "noStdin": "Der Hauptprozess wurde ohne offenes stdin gestartet, er liest also keine Eingabe: Attach zeigt nur seine Live-Ausgabe. Nutze die Shell für Befehle.",
+      "failed": "Verbindung zum Hauptprozess fehlgeschlagen.",
+      "detached": "Vom Hauptprozess getrennt.",
       "reattach": "Neu verbinden"
     },
     "connectingTitle": "Verbindung zur Konsole",

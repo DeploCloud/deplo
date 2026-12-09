@@ -198,7 +198,7 @@
       },
       "crons": {
         "label": "Cron jobs",
-        "description": "Scheduled commands running inside your containers."
+        "description": "Scheduled commands running inside your apps."
       },
       "databases": {
         "label": "Databases",
@@ -344,7 +344,7 @@
       },
       "teardown_abandoned": {
         "label": "Leftovers after a delete",
-        "description": "{brand} could not remove the containers or backups of something you deleted."
+        "description": "{brand} could not remove what was still running, or the backups, of something you deleted."
       },
       "deplo_update_available": {
         "label": "{brand} update available",

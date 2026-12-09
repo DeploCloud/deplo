@@ -93,9 +93,9 @@
     "execClosed": "The exec session was closed.",
     "newSession": "New session",
     "attach": {
-      "noStdin": "This container was started without stdin open, so it won't read input - attach is streaming its live output only. Use the shell to run commands.",
-      "failed": "Couldn't attach to this container.",
-      "detached": "Detached from the container.",
+      "noStdin": "The main process was started without stdin open, so it won't read input: attach is streaming its live output only. Use the shell to run commands.",
+      "failed": "Couldn't attach to the main process.",
+      "detached": "Detached from the main process.",
       "reattach": "Reattach"
     },
     "connectingTitle": "Connecting to the console",

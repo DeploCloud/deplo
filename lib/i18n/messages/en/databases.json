@@ -47,10 +47,10 @@
     },
     "cronJobs": {
       "lockedTitle": "You cannot manage cron jobs here",
-      "lockedDescription": "A cron job runs commands inside the database container, so it needs both \"{cron}\" and \"{console}\". Ask a team admin."
+      "lockedDescription": "A cron job runs commands inside the database, so it needs both \"{cron}\" and \"{console}\". Ask a team admin."
     },
     "advancedInfo": "Turn on the advanced features, override the engine image or command, rebuild the database from scratch, or delete it.",
-    "consoleFeature": "Open a terminal in the database's container and run <mono>psql</mono>, <mono>redis-cli</mono> or any other client. No SSH needed.",
+    "consoleFeature": "Open a terminal in the database and run <mono>psql</mono>, <mono>redis-cli</mono> or any other client. No SSH needed.",
     "connectionInfo": "Public exposure and password rotation.",
     "resourcesInfo": "Cap how much RAM, CPU, disk and processes this database may use. Applied on the next redeploy.",
     "mysqlMemory": "{engine} generally needs at least <strong>512 MB</strong> of memory - a smaller limit can send InnoDB into a restart loop."
@@ -123,16 +123,16 @@
     "subtitle": "{engine} database · v{version}"
   },
   "controls": {
-    "stopTip": "Stop this database's container",
-    "startTip": "Start this database's stopped container",
-    "restartTip": "Restart the container (stop then start), no config change",
+    "stopTip": "Stop this database",
+    "startTip": "Start this stopped database",
+    "restartTip": "Restart the database (stop then start), no config change",
     "stopped": "Database stopped",
     "started": "Database started",
     "restarted": "Database restarted"
   },
   "redeploy": {
     "done": "Database redeployed",
-    "tip": "Re-apply settings by recreating the container - brief downtime, data volume preserved",
+    "tip": "Re-apply settings by recreating the database - brief downtime, data volume preserved",
     "redeploying": "Redeploying"
   },
   "status": {
@@ -280,21 +280,21 @@
     "rebuildDescription": "Wipe the data volume and provision a fresh, empty database. Engine, version and credentials stay, so the connection string keeps working.",
     "rebuild": "Rebuild",
     "rebuildConfirmTitle": "Rebuild {name}?",
-    "rebuildConfirmBody": "The container and its data volume are destroyed, then a <strong>fresh, empty database</strong> is provisioned with the same settings.",
+    "rebuildConfirmBody": "The database and its data volume are destroyed, then a <strong>fresh, empty database</strong> is provisioned with the same settings.",
     "rebuildConsequence": "All data is erased. Restore a backup afterwards to bring it back.",
     "rebuilt": "Database rebuilt from scratch",
-    "deleteDescription": "Permanently destroy this database container and all its data, including any backup schedules attached to it."
+    "deleteDescription": "Permanently destroy this database and all its data, including any backup schedules attached to it."
   },
   "delete": {
     "title": "Delete database?",
-    "description": "{name} is stopped, and its container, all its data and every backup it has stored are permanently destroyed.",
+    "description": "{name} is stopped, and all its data and every backup it has stored are permanently destroyed.",
     "consequence": "{apps} also {count, plural, one {loses its} other {lose their}} connection to it.",
     "confirm": "Delete database",
     "deleted": "Database deleted",
     "forceLabel": "Delete it from {brand} anyway",
-    "forceDescription": "The database disappears from {brand} now, and {brand} keeps retrying to remove its container and data volume from the server.",
+    "forceDescription": "The database disappears from {brand} now, and {brand} keeps retrying to remove it and its data volume from the server.",
     "forceConfirm": "Delete anyway",
-    "forceDeleted": "Removed from {brand}, its container will be cleaned up"
+    "forceDeleted": "Removed from {brand}, the server will be cleaned up"
   },
   "disconnect": {
     "title": "Disconnect apps first",
@@ -343,6 +343,6 @@
     "notRunningDescription": "Start the database, then come back to open a console in it."
   },
   "logs": {
-    "noContainer": "No container on the host to stream logs from. Redeploy the database to recreate it."
+    "noContainer": "Nothing on the server to stream logs from. Redeploy the database to recreate it."
   }
 }

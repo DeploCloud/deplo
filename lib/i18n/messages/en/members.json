@@ -249,7 +249,7 @@
     "folders": "{count, plural, one {# folder} other {# folders}}",
     "projects": "{count, plural, one {# Project} other {# Projects}}",
     "createdApps": "{count, plural, one {Also delete the # app they created} other {Also delete the # apps they created}}",
-    "createdAppsDetail": "In teams that stay. Containers, volumes, domains and deploy history go with them. Off ⇒ the apps keep running and simply lose their creator.",
+    "createdAppsDetail": "In teams that stay. Volumes, domains and deploy history go with them. Off ⇒ the apps keep running and simply lose their creator.",
     "owned": "Also delete the {owned} they own",
     "ownedApps": "{count, plural, one {Takes the # app inside with them.} other {Takes the # apps inside with them.}} Off ⇒ they are kept and become team-managed.",
     "ownedEmpty": "{count, plural, one {It is empty.} other {They are empty.}} Off ⇒ kept, and team-managed from now on.",

@@ -182,7 +182,7 @@
     "emptyDescription": "Deploy an app or create a database, and its logs show up here."
   },
   "console": {
-    "distroless": "! No shell in this container. Commands run as raw exec: the first word is the binary, the rest are literal arguments - no pipes, globbing, redirects or builtins.",
+    "distroless": "! No shell here. Commands run as raw exec: the first word is the binary, the rest are literal arguments - no pipes, globbing, redirects or builtins.",
     "attach": {
       "connecting": "connecting",
       "live": "attached",
@@ -199,11 +199,11 @@
     "shellTip": "Run each line through a shell so pipes, redirects and builtins work. 'auto' runs it raw - the first word is the binary.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Watch the main process (PID 1) live and type to its stdin. Ctrl-C reaches the app; detaching never stops the container.",
-    "attachDisabled": "The container isn't running, so there's no process to attach to.",
+    "attachTip": "Watch the main process (PID 1) live and type to its stdin. Ctrl-C reaches the process; detaching never stops it.",
+    "attachDisabled": "Nothing is running, so there's no process to attach to.",
     "gate": {
-      "title": "Open the container console?",
-      "description": "A live terminal inside the running container. <strong>Commands take effect for real.</strong>",
+      "title": "Open the console?",
+      "description": "A live terminal inside the running app or database. <strong>Commands take effect for real.</strong>",
       "leave": "Leave page",
       "understand": "I understand"
     }

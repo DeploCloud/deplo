@@ -182,7 +182,7 @@
     "emptyDescription": "Faites un deploy d'une App ou créez une base de données, et ses logs apparaissent ici."
   },
   "console": {
-    "distroless": "! Pas de shell dans ce conteneur. Les commandes tournent en exec direct : le premier mot est le binaire, le reste des arguments littéraux - pas de pipes, globs, redirections ni builtins.",
+    "distroless": "! Pas de shell ici. Les commandes tournent en exec direct : le premier mot est le binaire, le reste des arguments littéraux - pas de pipes, globs, redirections ni builtins.",
     "attach": {
       "connecting": "connexion",
       "live": "rattaché",
@@ -199,11 +199,11 @@
     "shellTip": "Exécute chaque ligne dans un shell pour que pipes, redirections et builtins fonctionnent. 'auto' l'exécute en direct : le premier mot est le binaire.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Suivez le processus principal (PID 1) en direct et tapez dans son stdin. Ctrl-C atteint l'App ; se détacher n'arrête jamais le conteneur.",
-    "attachDisabled": "Le conteneur ne tourne pas, il n'y a donc aucun processus auquel se rattacher.",
+    "attachTip": "Suivez le processus principal (PID 1) en direct et tapez dans son stdin. Ctrl-C atteint le processus ; se détacher ne l'arrête jamais.",
+    "attachDisabled": "Rien ne tourne, il n'y a donc aucun processus auquel se rattacher.",
     "gate": {
-      "title": "Ouvrir la console du conteneur ?",
-      "description": "Un terminal en direct dans le conteneur en cours d'exécution. <strong>Les commandes ont un effet réel.</strong>",
+      "title": "Ouvrir la console ?",
+      "description": "Un terminal en direct dans l'App ou la base de données en cours d'exécution. <strong>Les commandes ont un effet réel.</strong>",
       "leave": "Quitter la page",
       "understand": "J'ai compris"
     }

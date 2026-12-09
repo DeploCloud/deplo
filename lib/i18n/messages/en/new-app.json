@@ -111,8 +111,8 @@
     "envCount": "{typed} typed, {shared} shared",
     "editVariables": "Edit variables",
     "port": "Port",
-    "containerPort": "Container port",
-    "portInfo": "The port the image listens on inside the container (Traefik routes here). Filled in from the image when it declares one.",
+    "containerPort": "Internal port",
+    "portInfo": "The port the image listens on. The app's domains route here. Filled in from the image when it declares one.",
     "buildPath": "Build path",
     "buildOn": "Build on",
     "buildServer": "Build server",
@@ -194,14 +194,14 @@
     "buildCommand": "Build command",
     "buildCommandInfo": "Overrides the command that builds your app. Leave blank to let the builder detect it.",
     "startCommand": "Start command",
-    "startCommandInfo": "Overrides the command that starts your app inside the container.",
+    "startCommandInfo": "Overrides the command that starts your app.",
     "autoDetected": "(auto-detected)",
     "runtime": "Runtime",
     "nodeVersion": "Node.js version",
     "nodeVersionInfo": "Pins the Node.js major, kept in sync with the real Node releases. Leave blank to read it from your project.",
     "nodeVersionPlaceholder": "Default (auto-detect)",
-    "containerPort": "Container port",
-    "portInfo": "The port your app listens on inside the container (Traefik routes here)."
+    "containerPort": "Internal port",
+    "portInfo": "The port your app listens on. Its domains route here."
   },
   "buildMethod": {
     "label": "Build method",

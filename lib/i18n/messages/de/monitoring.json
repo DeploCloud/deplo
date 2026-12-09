@@ -182,7 +182,7 @@
     "emptyDescription": "Deploye eine App oder lege eine Datenbank an, dann erscheinen ihre Logs hier."
   },
   "console": {
-    "distroless": "! Keine Shell in diesem Container. Befehle laufen als direkter exec: Das erste Wort ist das Binary, der Rest sind wörtliche Argumente - keine Pipes, Globs, Umleitungen oder Builtins.",
+    "distroless": "! Hier gibt es keine Shell. Befehle laufen als direkter exec: Das erste Wort ist das Binary, der Rest sind wörtliche Argumente - keine Pipes, Globs, Umleitungen oder Builtins.",
     "attach": {
       "connecting": "verbinde",
       "live": "verbunden",
@@ -199,11 +199,11 @@
     "shellTip": "Führt jede Zeile in einer Shell aus, damit Pipes, Umleitungen und Builtins funktionieren. 'auto' führt sie direkt aus: Das erste Wort ist das Binary.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Verfolge den Hauptprozess (PID 1) live und tippe in sein stdin. Strg-C erreicht die App; Trennen stoppt den Container nie.",
-    "attachDisabled": "Der Container läuft nicht, also gibt es keinen Prozess zum Verbinden.",
+    "attachTip": "Verfolge den Hauptprozess (PID 1) live und tippe in sein stdin. Strg-C erreicht den Prozess; Trennen stoppt ihn nie.",
+    "attachDisabled": "Es läuft nichts, also gibt es keinen Prozess zum Verbinden.",
     "gate": {
-      "title": "Container-Konsole öffnen?",
-      "description": "Ein Live-Terminal im laufenden Container. <strong>Befehle wirken wirklich.</strong>",
+      "title": "Konsole öffnen?",
+      "description": "Ein Live-Terminal in der laufenden App oder Datenbank. <strong>Befehle wirken wirklich.</strong>",
       "leave": "Seite verlassen",
       "understand": "Verstanden"
     }

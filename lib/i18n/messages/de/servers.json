@@ -294,7 +294,7 @@
       "traefikTitle": "Routing auf {name} neu starten?",
       "panelTitle": "{brand} neu starten?",
       "workloads": "Jede App und Datenbank auf diesem Server wird gestoppt und wieder gestartet, eine nach der anderen. <strong>Jede ist kurz nicht erreichbar.</strong>",
-      "traefik": "<strong>Jede Website auf diesem Server ist nicht erreichbar</strong>, für die paar Sekunden, die Traefik zum Zurückkommen braucht. Die Container laufen weiter.",
+      "traefik": "<strong>Jede Website auf diesem Server ist nicht erreichbar</strong>, für die paar Sekunden, die Traefik zum Zurückkommen braucht. Deine Apps laufen weiter.",
       "panel": "Dieses Dashboard ist ein paar Sekunden weg und kommt von selbst zurück. <strong>Deine Apps und Datenbanken bedienen weiter Traffic.</strong>"
     },
     "report": {

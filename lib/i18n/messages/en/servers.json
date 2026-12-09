@@ -294,7 +294,7 @@
       "traefikTitle": "Restart routing on {name}?",
       "panelTitle": "Restart {brand}?",
       "workloads": "Every app and database on this server is stopped and started again, one at a time. <strong>Each is briefly unreachable.</strong>",
-      "traefik": "<strong>Every site on this server is unreachable</strong> for the few seconds Traefik takes to come back. The containers keep running.",
+      "traefik": "<strong>Every site on this server is unreachable</strong> for the few seconds Traefik takes to come back. Your apps keep running.",
       "panel": "This dashboard goes away for a few seconds and comes back on its own. <strong>Your apps and databases keep serving traffic.</strong>"
     },
     "report": {

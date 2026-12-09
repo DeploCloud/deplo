@@ -294,7 +294,7 @@
       "traefikTitle": "Redémarrer le routage sur {name} ?",
       "panelTitle": "Redémarrer {brand} ?",
       "workloads": "Chaque App et base de données de ce serveur est arrêtée puis relancée, une à la fois. <strong>Chacune est brièvement injoignable.</strong>",
-      "traefik": "<strong>Tous les sites de ce serveur sont injoignables</strong> pendant les quelques secondes où Traefik redémarre. Les conteneurs continuent de tourner.",
+      "traefik": "<strong>Tous les sites de ce serveur sont injoignables</strong> pendant les quelques secondes où Traefik redémarre. Vos Apps continuent de tourner.",
       "panel": "Ce tableau de bord disparaît quelques secondes et revient tout seul. <strong>Vos Apps et bases de données continuent de servir le trafic.</strong>"
     },
     "report": {

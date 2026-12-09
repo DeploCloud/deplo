@@ -294,7 +294,7 @@
       "traefikTitle": "Reiniciar o roteamento em {name}?",
       "panelTitle": "Reiniciar o {brand}?",
       "workloads": "Cada App e banco de dados deste servidor é parado e iniciado de novo, um de cada vez. <strong>Cada um fica fora do ar por um instante.</strong>",
-      "traefik": "<strong>Todos os sites deste servidor ficam fora do ar</strong> pelos poucos segundos que o Traefik leva para voltar. Os contêineres continuam rodando.",
+      "traefik": "<strong>Todos os sites deste servidor ficam fora do ar</strong> pelos poucos segundos que o Traefik leva para voltar. Suas Apps continuam rodando.",
       "panel": "Este painel some por alguns segundos e volta sozinho. <strong>Suas Apps e bancos de dados continuam atendendo o tráfego.</strong>"
     },
     "report": {

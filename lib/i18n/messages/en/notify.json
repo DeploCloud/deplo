@@ -14,7 +14,7 @@
   "apps": {
     "crashLoop": {
       "title": "{name} keeps restarting",
-      "body": "Its container starts, exits and starts again. The logs have why."
+      "body": "It starts, exits and starts again. The logs have why."
     },
     "crashRecovered": {
       "title": "{name} is running again",
@@ -118,7 +118,7 @@
     },
     "unmanageable": {
       "title": "{name} cannot run apps",
-      "body": "{brand} reached the server but not its container runtime."
+      "body": "{brand} reached the server, but not the part that runs apps."
     },
     "offline": {
       "title": "{name} is offline",
@@ -146,7 +146,7 @@
       "body": "Now at {value}%."
     },
     "cleanupFailed": "Cleanup failed on {name}",
-    "leftovers": "Leftover containers"
+    "leftovers": "Leftovers after a delete"
   },
   "domains": {
     "drift": {

@@ -55,8 +55,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
   open_app_console: {
     label: "Open an app's console",
-    description:
-      "Run a shell inside a running app's container and attach to its process.",
+    description: "Run a shell inside a running app and attach to its process.",
     keywords: "terminal shell exec attach ssh",
     sensitive: true,
   },
@@ -69,7 +68,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   manage_crons: {
     label: "Manage cron jobs",
     description:
-      "Create, edit and run scheduled commands inside an app or database container.",
+      "Create, edit and run scheduled commands inside an app or database.",
     keywords: "cron schedule scheduled task job timer recurring command",
     sensitive: true,
   },

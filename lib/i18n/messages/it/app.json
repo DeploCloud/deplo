@@ -93,9 +93,9 @@
     "execClosed": "La sessione exec è stata chiusa.",
     "newSession": "Nuova sessione",
     "attach": {
-      "noStdin": "Questo container è stato avviato senza stdin aperto, quindi non legge input: attach mostra solo il suo output in diretta. Usa la shell per eseguire comandi.",
-      "failed": "Impossibile collegarsi a questo container.",
-      "detached": "Scollegato dal container.",
+      "noStdin": "Il processo principale è stato avviato senza stdin aperto, quindi non legge input: attach mostra solo il suo output in diretta. Usa la shell per eseguire comandi.",
+      "failed": "Impossibile collegarsi al processo principale.",
+      "detached": "Scollegato dal processo principale.",
       "reattach": "Ricollega"
     },
     "connectingTitle": "Connessione alla console",

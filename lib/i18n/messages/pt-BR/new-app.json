@@ -112,7 +112,7 @@
     "editVariables": "Editar variáveis",
     "port": "Porta",
     "containerPort": "Porta interna",
-    "portInfo": "A porta em que a imagem escuta internamente (o Traefik roteia para cá). Preenchida pela imagem quando ela declara uma.",
+    "portInfo": "A porta em que a imagem escuta internamente. Os domínios da App chegam aqui. Preenchida pela imagem quando ela declara uma.",
     "buildPath": "Caminho do build",
     "buildOn": "Build em",
     "buildServer": "Servidor de build",
@@ -201,7 +201,7 @@
     "nodeVersionInfo": "Fixa a versão principal do Node.js, sincronizada com as versões reais do Node. Deixe em branco para ler do seu projeto.",
     "nodeVersionPlaceholder": "Padrão (detecção automática)",
     "containerPort": "Porta interna",
-    "portInfo": "A porta em que a sua App escuta (o Traefik roteia para cá)."
+    "portInfo": "A porta em que a sua App escuta. Os domínios dela chegam aqui."
   },
   "buildMethod": {
     "label": "Método de build",

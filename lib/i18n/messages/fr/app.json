@@ -93,9 +93,9 @@
     "execClosed": "La session exec a été fermée.",
     "newSession": "Nouvelle session",
     "attach": {
-      "noStdin": "Ce conteneur a démarré sans stdin ouvert, il ne lit donc aucune entrée : attach ne fait que diffuser sa sortie en direct. Utilisez le shell pour lancer des commandes.",
-      "failed": "Impossible de se rattacher à ce conteneur.",
-      "detached": "Détaché du conteneur.",
+      "noStdin": "Le processus principal a démarré sans stdin ouvert, il ne lit donc aucune entrée : attach ne fait que diffuser sa sortie en direct. Utilisez le shell pour lancer des commandes.",
+      "failed": "Impossible de se rattacher au processus principal.",
+      "detached": "Détaché du processus principal.",
       "reattach": "Se rattacher"
     },
     "connectingTitle": "Connexion à la console",

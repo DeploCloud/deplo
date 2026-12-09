@@ -9,7 +9,7 @@
   "sections": {
     "resourcesInfo": "Cap how much RAM, CPU, disk and processes this app may use. Applied on the next deploy.",
     "pullRequestsInfo": "Give every open pull request its own deploy, on its own URL, torn down when the pull request closes.",
-    "advancedInfo": "Turn on the advanced features, rebuild the container from scratch, hand the app to another team, or permanently delete it.",
+    "advancedInfo": "Turn on the advanced features, rebuild the app from scratch, hand it to another team, or permanently delete it.",
     "features": "Features",
     "featuresInfo": "Powerful extras, off the everyday path until you need them.",
     "buildTriggers": "Build & triggers",
@@ -17,7 +17,7 @@
   },
   "pullRequests": {
     "needsGithub": "Pull request previews need a GitHub repository",
-    "deploysFrom": "This app deploys from {source, select, image {a container image} upload {an uploaded archive} compose {a compose file} other {a plain Git URL}}, so {brand} never receives its pull requests. Connect it to a GitHub repository and these settings turn on."
+    "deploysFrom": "This app deploys from {source, select, image {a ready-made image} upload {an uploaded archive} compose {a compose file} other {a plain Git URL}}, so {brand} never receives its pull requests. Connect it to a GitHub repository and these settings turn on."
   },
   "general": {
     "nameRequired": "The app needs a name",
@@ -93,8 +93,8 @@
   },
   "restartLoop": {
     "title": "Restart loop protection",
-    "info": "A container that crashes and restarts forever burns the server's CPU and fills its disk with logs.",
-    "description": "Stops the container after 10 restarts in 30 minutes."
+    "info": "An app that crashes and restarts forever burns the server's CPU and fills its disk with logs.",
+    "description": "Stops the app after 10 restarts in 30 minutes."
   },
   "restartUnresponsive": {
     "title": "Restart when it stops answering",
@@ -111,10 +111,10 @@
     "warning": "These labels can affect other apps on this server. Image labels stay blocked; previews use automatic routing."
   },
   "console": {
-    "description": "Open a terminal inside the running container, as its own user and with no sandbox. No SSH needed.",
+    "description": "Open a terminal inside the running app, as its own user and with no sandbox. No SSH needed.",
     "open": "Open console",
     "confirmTitle": "Turn on the console?",
-    "confirmBody": "Anyone with the console permission gets a <strong>shell inside this app's container</strong>, with the container's own privileges.",
+    "confirmBody": "Anyone with the console permission gets a <strong>shell inside this app</strong>, with its own privileges.",
     "confirm": "Turn it on"
   },
   "replicas": {
@@ -181,12 +181,12 @@
     "title": "Health check",
     "description": "Ask the app whether it is really working, not just running.",
     "type": "Check",
-    "typeInfo": "HTTP asks the app for a path, from the server, so it works on any image. Command runs a shell line inside the container and reads its exit code.",
+    "typeInfo": "HTTP asks the app for a path, from the server, so it works on any image. Command runs a shell line inside the app and reads its exit code.",
     "http": "HTTP request",
     "command": "Command",
     "path": "Path",
     "pathInfo": "The path {brand} asks for. Anything under 400 is healthy.",
-    "portInfo": "The port inside the container. Leave it empty to use the app's own port.",
+    "portInfo": "The port inside the app. Leave it empty to use the app's own port.",
     "portPlaceholder": "The app's port",
     "commandInfo": "Runs through a shell, so a pipe or a fallback works. Exit 0 means healthy.",
     "fields": {
@@ -210,11 +210,11 @@
   },
   "ports": {
     "publishedRange": "A published port must be between {min} and {max}.",
-    "targetRange": "The container port must be between 1 and 65535.",
+    "targetRange": "The internal port must be between 1 and 65535.",
     "duplicate": "This app publishes {port} twice.",
     "add": "Add port",
     "title": "Published ports",
-    "info": "A port of the server bound straight to a port of the container. No certificate and no proxy: use a domain whenever the app speaks HTTP.",
+    "info": "A port of the server bound straight to a port of the app. No certificate and no proxy: use a domain whenever the app speaks HTTP.",
     "description": "Reach this app on a port of the server, for anything that is not a website.",
     "noPermission": "You don't have permission to publish ports",
     "hostPort": "Host port",
@@ -292,8 +292,8 @@
     "notRunning": "Not running",
     "usingSkeleton": "Using 128 MB · peak 256 MB",
     "memory": "Memory limit",
-    "memoryInfo": "Hard RAM ceiling. The container is restarted (OOM-killed) if it exceeds this. In MB - 1024 = 1 GB, 2048 = 2 GB.",
-    "memoryBelowPeak": "Below the recent peak - the container would be killed at this size.",
+    "memoryInfo": "Hard RAM ceiling. The app is restarted (OOM-killed) if it exceeds this. In MB - 1024 = 1 GB, 2048 = 2 GB.",
+    "memoryBelowPeak": "Below the recent peak - the app would be killed at this size.",
     "cpu": "CPU limit",
     "cpuInfo": "Maximum CPU cores. 0.5 = half a core, 2 = two cores. Fractions allowed.",
     "cpuBelowPeak": "Below the recent peak - the {noun, select, database {database} other {app}} would be throttled.",
@@ -317,7 +317,7 @@
       "cpuset": "CPU pinning",
       "cpusetInfo": "Pin the app to specific host cores, e.g. \"0\", \"0,1\" or \"0-3\". Leave empty to run on any core.",
       "pids": "Process limit",
-      "pidsInfo": "Maximum number of processes/threads the container may spawn - a guard against fork bombs and runaway workers.",
+      "pidsInfo": "Maximum number of processes/threads the app may spawn - a guard against fork bombs and runaway workers.",
       "nofile": "Open files",
       "nofileInfo": "Maximum open file descriptors (ulimit nofile). Raise it for high-connection servers hitting 'too many open files'.",
       "nproc": "User processes",

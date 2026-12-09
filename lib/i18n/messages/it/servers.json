@@ -294,7 +294,7 @@
       "traefikTitle": "Riavviare il routing su {name}?",
       "panelTitle": "Riavviare {brand}?",
       "workloads": "Ogni App e database su questo server viene fermato e riavviato, uno alla volta. <strong>Ognuno è irraggiungibile per poco.</strong>",
-      "traefik": "<strong>Ogni sito su questo server è irraggiungibile</strong> per i pochi secondi che servono a Traefik per tornare. I container restano attivi.",
+      "traefik": "<strong>Ogni sito su questo server è irraggiungibile</strong> per i pochi secondi che servono a Traefik per tornare. Le tue App restano attive.",
       "panel": "Questa dashboard sparisce per qualche secondo e torna da sola. <strong>Le tue App e i tuoi database continuano a servire traffico.</strong>"
     },
     "report": {

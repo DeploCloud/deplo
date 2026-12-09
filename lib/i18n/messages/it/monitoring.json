@@ -182,7 +182,7 @@
     "emptyDescription": "Fai il deploy di un'App o crea un database, e i suoi log compaiono qui."
   },
   "console": {
-    "distroless": "! Nessuna shell in questo container. I comandi girano come exec diretto: la prima parola è il binario, il resto sono argomenti letterali - niente pipe, glob, redirect o builtin.",
+    "distroless": "! Nessuna shell qui. I comandi girano come exec diretto: la prima parola è il binario, il resto sono argomenti letterali - niente pipe, glob, redirect o builtin.",
     "attach": {
       "connecting": "connessione",
       "live": "collegato",
@@ -199,11 +199,11 @@
     "shellTip": "Esegue ogni riga in una shell, così pipe, redirect e builtin funzionano. 'auto' la esegue diretta: la prima parola è il binario.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Segui il processo principale (PID 1) dal vivo e scrivi sul suo stdin. Ctrl-C arriva all'App; scollegarsi non ferma mai il container.",
-    "attachDisabled": "Il container non è in esecuzione, quindi non c'è nessun processo a cui collegarsi.",
+    "attachTip": "Segui il processo principale (PID 1) dal vivo e scrivi sul suo stdin. Ctrl-C arriva al processo; scollegarsi non lo ferma mai.",
+    "attachDisabled": "Non c'è niente in esecuzione, quindi nessun processo a cui collegarsi.",
     "gate": {
-      "title": "Aprire la console del container?",
-      "description": "Un terminale dal vivo dentro il container in esecuzione. <strong>I comandi hanno effetto davvero.</strong>",
+      "title": "Aprire la console?",
+      "description": "Un terminale dal vivo dentro l'App o il database in esecuzione. <strong>I comandi hanno effetto davvero.</strong>",
       "leave": "Esci dalla pagina",
       "understand": "Ho capito"
     }

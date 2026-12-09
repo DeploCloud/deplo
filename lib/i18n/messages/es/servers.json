@@ -294,7 +294,7 @@
       "traefikTitle": "¿Reiniciar el enrutamiento en {name}?",
       "panelTitle": "¿Reiniciar {brand}?",
       "workloads": "Cada App y base de datos de este servidor se detiene y se vuelve a iniciar, de una en una. <strong>Cada una queda inaccesible un momento.</strong>",
-      "traefik": "<strong>Todos los sitios de este servidor quedan inaccesibles</strong> durante los pocos segundos que tarda Traefik en volver. Los contenedores siguen en marcha.",
+      "traefik": "<strong>Todos los sitios de este servidor quedan inaccesibles</strong> durante los pocos segundos que tarda Traefik en volver. Tus Apps siguen en marcha.",
       "panel": "Este panel desaparece unos segundos y vuelve solo. <strong>Tus Apps y bases de datos siguen atendiendo tráfico.</strong>"
     },
     "report": {

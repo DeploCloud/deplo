@@ -60,10 +60,10 @@
   "password": {
     "unsafe": "Password may not contain $ or whitespace",
     "notRunning": "Start the database before rotating its password.",
-    "runFailed": "Could not run the rotation inside the container: {error}",
+    "runFailed": "Could not change the password inside the database: {error}",
     "rejected": "The engine rejected the password change: {error}",
     "rejectedExit": "The engine rejected the password change (exit {code})",
-    "notSynced": "The password was rotated but the container config could not be updated ({error}). Run Redeploy to bring it in sync."
+    "notSynced": "The password was changed but the database's config could not be updated ({error}). Run Redeploy to bring it in sync."
   },
   "move": {
     "clash": "{db} cannot move to {server}: {clash}.",

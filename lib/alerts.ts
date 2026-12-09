@@ -201,7 +201,7 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   teardown_abandoned: {
     label: "Leftovers after a delete",
     description:
-      "Deplo could not remove the containers or backups of something you deleted.",
+      "Deplo could not remove what was still running, or the backups, of something you deleted.",
     keywords: "orphan teardown delete stack volumes leftover",
     defaultOn: true,
   },
@@ -360,7 +360,7 @@ export const ALERT_CATEGORIES: {
   {
     key: "crons",
     label: "Cron jobs",
-    description: "Scheduled commands running inside your containers.",
+    description: "Scheduled commands running inside your apps.",
     alerts: ["cron_job_failed", "cron_job_succeeded", "cron_run_lost"],
   },
   {

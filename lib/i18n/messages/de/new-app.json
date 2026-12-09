@@ -112,7 +112,7 @@
     "editVariables": "Variablen bearbeiten",
     "port": "Port",
     "containerPort": "Interner Port",
-    "portInfo": "Der Port, auf dem das Image intern lauscht (Traefik leitet hierhin). Wird aus dem Image übernommen, wenn es einen angibt.",
+    "portInfo": "Der Port, auf dem das Image intern lauscht. Die Domains der App kommen hier an. Wird aus dem Image übernommen, wenn es einen angibt.",
     "buildPath": "Build-Pfad",
     "buildOn": "Bauen auf",
     "buildServer": "Build-Server",
@@ -201,7 +201,7 @@
     "nodeVersionInfo": "Legt die Node.js-Hauptversion fest, synchron mit den echten Node-Releases. Leer lassen, um sie aus deinem Projekt zu lesen.",
     "nodeVersionPlaceholder": "Standard (automatisch erkannt)",
     "containerPort": "Interner Port",
-    "portInfo": "Der Port, auf dem deine App lauscht (Traefik leitet hierhin)."
+    "portInfo": "Der Port, auf dem deine App lauscht. Ihre Domains kommen hier an."
   },
   "buildMethod": {
     "label": "Build-Methode",

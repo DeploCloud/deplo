@@ -93,9 +93,9 @@
     "execClosed": "La sesión exec se cerró.",
     "newSession": "Nueva sesión",
     "attach": {
-      "noStdin": "Este contenedor se inició sin stdin abierto, así que no lee entrada: attach solo muestra su salida en vivo. Usa la shell para ejecutar comandos.",
-      "failed": "No se pudo conectar a este contenedor.",
-      "detached": "Desconectado del contenedor.",
+      "noStdin": "El proceso principal se inició sin stdin abierto, así que no lee entrada: attach solo muestra su salida en vivo. Usa la shell para ejecutar comandos.",
+      "failed": "No se pudo conectar al proceso principal.",
+      "detached": "Desconectado del proceso principal.",
       "reattach": "Volver a conectar"
     },
     "connectingTitle": "Conectando a la consola",

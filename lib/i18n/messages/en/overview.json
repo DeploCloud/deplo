@@ -117,7 +117,7 @@
     "rename": "Rename",
     "changeColour": "Change colour",
     "delete": "Delete",
-    "deleteConsequence": "Their containers and volumes go with them. This cannot be undone."
+    "deleteConsequence": "Their data and volumes go with them. This cannot be undone."
   },
   "projectCard": {
     "renamed": "Project renamed",
