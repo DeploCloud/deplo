@@ -5,6 +5,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
+import { withRequestCache } from "../request-cache";
 import {
   seedIdentity,
   TRUNCATE_IDENTITY,
@@ -488,4 +489,23 @@ test("a clean takeover is still an instance admin's", async () => {
     asUser(MEMBER, () => requestTakeover(null, { discardData: true })),
   );
   assert.equal((await read())?.state, "pending");
+});
+
+test("backing out never overwrites a cutover the host finished meanwhile", async () => {
+  await seedPending();
+  await seedFinishedRun("run_1");
+  await asUser(ADMIN, () => requestTakeover("run_1"));
+  await assert.rejects(
+    withRequestCache(() =>
+      asUser(ADMIN, async () => {
+        assert.equal((await takeoverStatus())?.state, "ready");
+        await pg.query(
+          `update instance_settings set takeover_state = 'done' where id = 'default'`,
+        );
+        return cancelTakeover();
+      }),
+    ),
+    /already moved on/,
+  );
+  assert.equal((await read())?.state, "done");
 });

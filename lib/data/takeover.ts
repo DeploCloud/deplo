@@ -138,11 +138,23 @@ async function advance(
         : "takeover.movedOn",
     );
   const error = to === "failed" ? (opts.error ?? "") : null;
-  await writeState({
-    takeoverState: to,
-    takeoverError: error,
-    ...(opts.runId ? { takeoverRunId: opts.runId } : {}),
-  });
+  // Only from the state just checked: that read may be this request's cached copy, and the host's unit moves it too.
+  const moved = await getDb()
+    .update(instanceSettings)
+    .set({
+      takeoverState: to,
+      takeoverError: error,
+      ...(opts.runId ? { takeoverRunId: opts.runId } : {}),
+      updatedAt: nowIso(),
+    })
+    .where(
+      and(
+        eq(instanceSettings.id, SETTINGS_ID),
+        eq(instanceSettings.takeoverState, current.state),
+      ),
+    )
+    .returning({ id: instanceSettings.id });
+  if (moved.length === 0) throw userError("takeover.movedOn");
   return { ...current, state: to, runId: opts.runId ?? current.runId, error };
 }
 
