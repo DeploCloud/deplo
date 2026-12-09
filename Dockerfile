@@ -59,7 +59,7 @@ RUN node scripts/third-party-notices.mjs && \
 RUN node scripts/build-recover.mjs
 
 # Developer mode builds the server agent of the same branch on the panel's host; a release ships no Go.
-FROM golang:1.26-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS go-dev1
+FROM golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS go-dev1
 FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS go-dev
 RUN mkdir -p /usr/local/go
 FROM go-dev${DEPLO_DEV_BUILD} AS go
