@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { useRouter } from "@/lib/nav";
+import { usePoll } from "@/components/shared/use-poll";
 
 const DEFAULT_INTERVAL_MS = 5_000;
 
@@ -15,12 +15,9 @@ export function AutoRefresh({
   intervalMs?: number;
 }) {
   const router = useRouter();
-  React.useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(() => {
-      if (!document.hidden) router.refresh();
-    }, intervalMs);
-    return () => clearInterval(timer);
-  }, [active, intervalMs, router]);
+  usePoll(() => router.refresh(), intervalMs, {
+    enabled: active,
+    immediate: false,
+  });
   return null;
 }
