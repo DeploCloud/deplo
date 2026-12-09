@@ -22,6 +22,7 @@ import type {
 } from "../infra/server-readiness/types";
 import { requireInstanceAdmin } from "../membership";
 import { nowIso } from "../ids";
+import { DeadlineError, withDeadline } from "../utils";
 import { userError } from "../i18n/user-error";
 import { getServerById } from "./servers/roster";
 import { getServerTeamIds } from "./servers/team-access";
@@ -31,19 +32,6 @@ import type { Server } from "../types/server";
 export const READINESS_DEADLINE_MS = 12_000;
 
 export const READINESS_PHASE_DEADLINE_MS = 8_000;
-
-class ProbeTimeout extends Error {}
-
-function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout>;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new ProbeTimeout("readiness probe timed out")),
-      ms,
-    );
-  });
-  return Promise.race([p.finally(() => clearTimeout(timer)), timeout]);
-}
 
 const SKIPPED: PortProbe = { kind: "skipped" };
 
@@ -102,7 +90,7 @@ export async function checkServerReadiness(
     probeAgent(server),
     READINESS_DEADLINE_MS,
   ).catch((e: unknown) => {
-    if (e instanceof ProbeTimeout) {
+    if (e instanceof DeadlineError) {
       console.error(`[deplo] readiness check for ${server.name} timed out`);
       return TIMED_OUT;
     }
@@ -158,7 +146,7 @@ async function probeAgent(server: Server): Promise<DialedProbe> {
       ]),
       READINESS_PHASE_DEADLINE_MS,
     ).catch((e: unknown) => {
-      if (e instanceof ProbeTimeout) {
+      if (e instanceof DeadlineError) {
         console.error(
           `[deplo] readiness check for ${server.name}: port/metrics phase timed out`,
         );

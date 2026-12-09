@@ -12,6 +12,7 @@ import { healthFromHello, recordServerHealth } from "./server-health";
 import { reportedAgentVersion } from "../version";
 import { AGENT_VERSION } from "../version";
 import { nowIso } from "../ids";
+import { withDeadline } from "../utils";
 import { userError } from "../i18n/user-error";
 import {
   getMetricsHistory,
@@ -229,14 +230,6 @@ export async function getFleetMetrics(): Promise<FleetServerMetrics[]> {
 
 export const measureServerForCollector = metricsFor;
 
-function withSpecTimeout<T>(p: Promise<T>, ms = 4000): Promise<T> {
-  let timer: ReturnType<typeof setTimeout>;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("spec measure timed out")), ms);
-  });
-  return Promise.race([p.finally(() => clearTimeout(timer)), timeout]);
-}
-
 export async function hydrateServerSpecs(servers: Server[]): Promise<Server[]> {
   const measurable = (s: Server) =>
     s.cpuCores === 0 && Boolean(s.agent?.certFingerprint) && !s.importOnly;
@@ -246,7 +239,7 @@ export async function hydrateServerSpecs(servers: Server[]): Promise<Server[]> {
       if (!measurable(s)) return s;
       try {
         const expected = AGENT_VERSION;
-        const m = await withSpecTimeout(measureRemote(s, expected));
+        const m = await withDeadline(measureRemote(s, expected), 4000);
         if (m.cpuCores <= 0) return s;
         return {
           ...s,

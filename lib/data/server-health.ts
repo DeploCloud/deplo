@@ -32,6 +32,7 @@ import { requireInstanceAdmin } from "../membership";
 import { dispatchServerAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { nowIso } from "../ids";
+import { DeadlineError, withDeadline } from "../utils";
 import { userError } from "../i18n/user-error";
 import { instanceFrozen } from "./deplo-move/freeze";
 import { recordAgentHello } from "./servers/agent-capabilities";
@@ -53,19 +54,6 @@ const FORCE_FLOOR_MS = 5_000;
 const PROBE_DEADLINE_MS = 3_500;
 
 const inFlight = new Map<string, Promise<Server | null>>();
-
-class ProbeTimeout extends Error {}
-
-function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout>;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new ProbeTimeout("health probe timed out")),
-      ms,
-    );
-  });
-  return Promise.race([p.finally(() => clearTimeout(timer)), timeout]);
-}
 
 const HAS_LIVE_AGENT = and(
   isNotNull(serversTable.agentCertFingerprint),
@@ -199,7 +187,7 @@ async function probeServer(
       hello = await withDeadline(askHello(server.id), PROBE_DEADLINE_MS);
     } catch (e) {
       // Only a missing link means offline: a Hello lost on a live one settles nothing.
-      if (e instanceof ProbeTimeout || e instanceof AgentUnreachableError)
+      if (e instanceof DeadlineError || e instanceof AgentUnreachableError)
         return null;
       console.error(`[deplo] health probe for ${server.name}: ${String(e)}`);
       health = classifyServerHealth(null, e);

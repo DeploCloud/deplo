@@ -3,7 +3,7 @@ import "server-only";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import { count, eq, inArray, sql } from "drizzle-orm";
 
-import { plural } from "../../utils";
+import { plural, withDeadline } from "../../utils";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
@@ -267,15 +267,6 @@ async function confirmUpdated(
   return { version: null, back: false, seconds: seconds() };
 }
 
-function within<T>(p: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([
-    p,
-    new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("no answer in time")), ms).unref?.(),
-    ),
-  ]);
-}
-
 /** Why the server did not hold on `version` for its first minute, or null: it answers on it. */
 async function heldOn(server: Server, version: string): Promise<string | null> {
   let silent = 0;
@@ -283,7 +274,7 @@ async function heldOn(server: Server, version: string): Promise<string | null> {
   while (Date.now() < end) {
     await rolloutTiming.holdWait(rolloutTiming.holdEveryMs);
     try {
-      const now = await within(helloVersion(server.id), 5000);
+      const now = await withDeadline(helloVersion(server.id), 5000);
       if (now !== version) return `it answered on v${now}, not v${version}`;
       silent = 0;
     } catch {

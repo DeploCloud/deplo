@@ -294,11 +294,16 @@ export async function mapLimit<T>(
   );
 }
 
-/** Rejects once `ms` pass without `p` settling; `p` itself keeps running. */
+export class DeadlineError extends Error {}
+
+/** Rejects with a DeadlineError once `ms` pass without `p` settling; `p` itself keeps running. */
 export function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms);
+    timer = setTimeout(
+      () => reject(new DeadlineError(`timed out after ${ms} ms`)),
+      ms,
+    );
   });
   return Promise.race([p.finally(() => clearTimeout(timer)), timeout]);
 }
