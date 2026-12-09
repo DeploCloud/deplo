@@ -122,11 +122,16 @@ export function SidebarNav({
             rendered[i - 1]?.backLink && "pt-0.5",
           )}
         >
-          {i > 0 && !rendered[i - 1]?.backLink && (
+          {i > 0 && !rendered[i - 1]?.backLink && !section.title && (
             <hr className="my-2 border-t border-sidebar-border" />
           )}
           {section.title && (
-            <p className="px-3 pt-1 pb-1 text-xs whitespace-nowrap text-muted-foreground">
+            <p
+              className={cn(
+                "px-3 pb-1 text-xs whitespace-nowrap text-muted-foreground",
+                i > 0 && !rendered[i - 1]?.backLink ? "pt-5" : "pt-1",
+              )}
+            >
               <NavLabel hidden={collapsed}>
                 {t(`section.${section.title}`)}
               </NavLabel>
