@@ -19,6 +19,8 @@ export const SECURITY_UPDATES_LEASE = "security-updates";
 
 export const AUTO_UPDATE_LEASE = "auto-updates";
 
+export const MAINTENANCE_SWEEP_LEASE = "maintenance-sweep";
+
 export interface LeaseRow {
   owner: string;
   heartbeatAt: Date;

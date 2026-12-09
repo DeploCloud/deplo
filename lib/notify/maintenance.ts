@@ -1,5 +1,8 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
+import { hostname } from "node:os";
+
 import { and, eq, lt, notExists, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
@@ -42,9 +45,25 @@ import { localized, type NotifyKey } from "./text";
 import { allTeamIds } from "./server-teams";
 import type { GitProviderId } from "../types/git";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import {
+  acquireLease,
+  MAINTENANCE_SWEEP_LEASE,
+  releaseLease,
+} from "../backups/lease";
 
 export async function runMaintenanceSweep(): Promise<void> {
   if (await instanceFrozen()) return;
+  // One owner per run: a second instance, or a tick that overlaps a slow one, finds it held.
+  const owner = `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
+  if (!(await acquireLease(MAINTENANCE_SWEEP_LEASE, owner))) return;
+  try {
+    await sweepAll();
+  } finally {
+    await releaseLease(MAINTENANCE_SWEEP_LEASE, owner);
+  }
+}
+
+async function sweepAll(): Promise<void> {
   await settle("Deplo update", checkDeploUpdate);
   await settle("certificates", checkCustomCertificates);
   await settle("domain dns", sweepDomainDns);
