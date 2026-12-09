@@ -32,6 +32,7 @@ export function compactNumber(f: Formats, n: number): string {
 
 export async function imageCompletionSource(
   f: Formats,
+  officialLabel: string,
   context: CompletionContext,
 ): Promise<CompletionResult | null> {
   const line = context.state.doc.lineAt(context.pos);
@@ -84,7 +85,7 @@ export async function imageCompletionSource(
       apply: `${n.name}:`,
       type: "class",
       detail: n.official
-        ? "official"
+        ? officialLabel
         : n.stars != null
           ? `★ ${compactNumber(f, n.stars)}`
           : undefined,

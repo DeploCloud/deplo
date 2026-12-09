@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   EditorView,
   keymap,
@@ -94,6 +95,7 @@ export function ComposeEditor({
 
   const [heightComp] = React.useState(() => new Compartment());
   const f = useFormats();
+  const official = useTranslations("app.image")("official");
 
   React.useEffect(() => {
     if (!hostRef.current) return;
@@ -121,7 +123,7 @@ export function ComposeEditor({
         autocompletion({
           override: [
             ((context) =>
-              imageCompletionSource(f, context)) as CompletionSource,
+              imageCompletionSource(f, official, context)) as CompletionSource,
           ],
           icons: false,
           activateOnTyping: true,

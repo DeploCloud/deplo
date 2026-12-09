@@ -14,6 +14,7 @@ export class GraphQLRequestError extends Error {
 }
 
 import type { ActionResult } from "./result";
+import { clientText } from "./i18n/client-text";
 import {
   isServerDisconnected,
   reportServerUnreachable,
@@ -84,7 +85,7 @@ export async function gqlAction<TData = unknown, TPick = TData>(
         ? e.message
         : e instanceof Error
           ? e.message
-          : "Something went wrong";
+          : clientText("somethingWrong");
     return { ok: false, error, retryAt: retryAtOf(e) };
   }
 }
@@ -124,7 +125,10 @@ export async function gql<TData = unknown>(
     throw new GraphQLRequestError(json.errors[0].message, json.errors);
   }
   if (!res.ok) {
-    throw new GraphQLRequestError(`Request failed (${res.status})`, []);
+    throw new GraphQLRequestError(
+      clientText("requestFailed", { status: res.status }),
+      [],
+    );
   }
   return json.data as TData;
 }
@@ -163,7 +167,10 @@ export function gqlSubscribe<TData = unknown>(
         "text/html",
       );
       if (res.status >= 500 || html || !res.body) throw unreachable();
-      throw new GraphQLRequestError(`Subscription failed (${res.status})`, []);
+      throw new GraphQLRequestError(
+        clientText("subscriptionFailed", { status: res.status }),
+        [],
+      );
     }
 
     const reader = res.body.getReader();

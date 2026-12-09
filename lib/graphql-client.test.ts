@@ -2,8 +2,8 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 
 import { gql, gqlAction, GraphQLRequestError } from "./graphql-client";
+import { clientText } from "./i18n/client-text";
 import {
-  SERVER_UNREACHABLE_MESSAGE,
   ServerUnreachableError,
   __resetServerConnectionForTests,
   checkServerConnection,
@@ -57,7 +57,7 @@ test("a proxy's HTML error page never surfaces as a JSON parse error", async () 
     () => gql("{ me { id } }"),
     (e: unknown) => {
       assert.ok(e instanceof ServerUnreachableError, `got ${String(e)}`);
-      assert.equal(e.message, SERVER_UNREACHABLE_MESSAGE);
+      assert.equal(e.message, clientText("serverUnreachable"));
       assert.doesNotMatch(e.message, /DOCTYPE|JSON|token/i);
       return true;
     },
@@ -78,7 +78,7 @@ test("a network-level failure carries the custom message", async () => {
     () => gql("{ me { id } }"),
     (e: unknown) =>
       e instanceof ServerUnreachableError &&
-      e.message === SERVER_UNREACHABLE_MESSAGE,
+      e.message === clientText("serverUnreachable"),
   );
 });
 
@@ -106,7 +106,7 @@ test("once paused, an interaction is refused without touching the network", asyn
     () => gql('mutation { redeploy(id: "prj_1") { id } }'),
     (e: unknown) =>
       e instanceof ServerUnreachableError &&
-      e.message === SERVER_UNREACHABLE_MESSAGE,
+      e.message === clientText("serverUnreachable"),
   );
   assert.equal(requested.length, before, "no request may leave while paused");
 });
@@ -116,7 +116,7 @@ test("gqlAction boxes the paused message for the toast call sites", async () => 
 
   const res = await gqlAction('mutation { deleteApp(id: "prj_1") }');
   assert.equal(res.ok, false);
-  assert.equal(res.ok === false && res.error, SERVER_UNREACHABLE_MESSAGE);
+  assert.equal(res.ok === false && res.error, clientText("serverUnreachable"));
 });
 
 test("a real GraphQL error still reaches the user verbatim", async () => {

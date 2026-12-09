@@ -1,0 +1,11 @@
+{
+  "archiveTooLarge": "Archive too large (max {max})",
+  "archiveUnsupported": "Unsupported archive - use .tar.gz, .tgz, .tar or .zip",
+  "requestFailed": "Request failed ({status})",
+  "restoreDropped": "The connection dropped before the restore reported its result. Check the app's status before trying again.",
+  "restoreFailed": "Restore failed",
+  "serverUnreachable": "Can’t reach the server - navigation and actions are paused until the connection is back.",
+  "somethingWrong": "Something went wrong",
+  "subscriptionFailed": "Subscription failed ({status})",
+  "uploadFailed": "Upload failed"
+}

@@ -1,3 +1,4 @@
+import { clientText } from "@/lib/i18n/client-text";
 import {
   isServerDisconnected,
   reportServerUnreachable,
@@ -67,13 +68,7 @@ export function uploadRestore(
           resolve();
           return;
         }
-        reject(
-          new Error(
-            verdict?.error ||
-              "The connection dropped before the restore reported its result. " +
-                "Check the app's status before trying again.",
-          ),
-        );
+        reject(new Error(verdict?.error || clientText("restoreDropped")));
         return;
       }
       try {
@@ -89,7 +84,7 @@ export function uploadRestore(
         reject(new ServerUnreachableError());
         return;
       }
-      reject(new Error("Restore failed"));
+      reject(new Error(clientText("restoreFailed")));
     };
 
     xhr.onerror = () => {

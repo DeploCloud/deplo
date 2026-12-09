@@ -1,4 +1,6 @@
-import { formatBytes } from "@/lib/utils";
+import prettyBytes from "pretty-bytes";
+
+import { clientText, pageLocale } from "@/lib/i18n/client-text";
 import { MAX_UPLOAD_BYTES, ACCEPT_RE } from "@/lib/deploy/upload-shared";
 import {
   isServerDisconnected,
@@ -8,10 +10,14 @@ import {
 
 export function validateArchive(file: File): string | null {
   if (!ACCEPT_RE.test(file.name)) {
-    return "Unsupported archive - use .tar.gz, .tgz, .tar or .zip";
+    return clientText("archiveUnsupported");
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return `Archive too large (max ${formatBytes(MAX_UPLOAD_BYTES)})`;
+    const max = prettyBytes(MAX_UPLOAD_BYTES, {
+      binary: true,
+      locale: pageLocale(),
+    });
+    return clientText("archiveTooLarge", { max });
   }
   return null;
 }
@@ -54,7 +60,7 @@ export function uploadArchive(
           reject(new ServerUnreachableError());
           return;
         }
-        reject(new Error("Upload failed"));
+        reject(new Error(clientText("uploadFailed")));
       }
     };
     xhr.onerror = () => {

@@ -1,0 +1,11 @@
+{
+  "archiveTooLarge": "Archive trop volumineuse (max. {max})",
+  "archiveUnsupported": "Archive non prise en charge - utilisez .tar.gz, .tgz, .tar ou .zip",
+  "requestFailed": "La requête a échoué ({status})",
+  "restoreDropped": "La connexion a été coupée avant que la restauration ne donne son résultat. Vérifiez l'état de l'App avant de réessayer.",
+  "restoreFailed": "La restauration a échoué",
+  "serverUnreachable": "Le serveur est injoignable - la navigation et les actions sont en pause jusqu'au retour de la connexion.",
+  "somethingWrong": "Une erreur est survenue",
+  "subscriptionFailed": "Les mises à jour en direct ont échoué ({status})",
+  "uploadFailed": "Le téléversement a échoué"
+}

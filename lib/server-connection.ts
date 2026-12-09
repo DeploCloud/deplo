@@ -1,12 +1,11 @@
 "use client";
 
+import { clientText } from "@/lib/i18n/client-text";
+
 export type ServerConnectionState = "connected" | "disconnected";
 
-export const SERVER_UNREACHABLE_MESSAGE =
-  "Can’t reach the server - navigation and actions are paused until the connection is back.";
-
 export class ServerUnreachableError extends Error {
-  constructor(message: string = SERVER_UNREACHABLE_MESSAGE) {
+  constructor(message: string = clientText("serverUnreachable")) {
     super(message);
     this.name = "ServerUnreachableError";
   }

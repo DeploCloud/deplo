@@ -4,6 +4,7 @@ import appSettings from "./app-settings.json";
 import art from "./art.json";
 import auth from "./auth.json";
 import backups from "./backups.json";
+import clientErrors from "./client-errors.json";
 import common from "./common.json";
 import crons from "./crons.json";
 import databases from "./databases.json";
@@ -66,6 +67,7 @@ const messages = {
   art,
   auth,
   backups,
+  clientErrors,
   common,
   crons,
   databases,

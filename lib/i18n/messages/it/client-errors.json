@@ -1,0 +1,11 @@
+{
+  "archiveTooLarge": "Archivio troppo grande (max {max})",
+  "archiveUnsupported": "Archivio non supportato - usa .tar.gz, .tgz, .tar o .zip",
+  "requestFailed": "Richiesta non riuscita ({status})",
+  "restoreDropped": "La connessione si è interrotta prima dell'esito del ripristino. Controlla lo stato dell'App prima di riprovare.",
+  "restoreFailed": "Ripristino non riuscito",
+  "serverUnreachable": "Il server non è raggiungibile - navigazione e azioni sono in pausa finché la connessione non torna.",
+  "somethingWrong": "Qualcosa è andato storto",
+  "subscriptionFailed": "Aggiornamenti in tempo reale non riusciti ({status})",
+  "uploadFailed": "Caricamento non riuscito"
+}
