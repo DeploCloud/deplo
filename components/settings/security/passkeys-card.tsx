@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Cloud, Fingerprint, Pencil, Plus, Trash2, Usb } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -42,22 +43,23 @@ const FINISH = /* GraphQL */ `
   }
 `;
 
-const KIND: Record<
+// The label of each kind is security.passkeys.kind.<kind>.
+const KIND_ICON: Record<
   PasskeyKind,
-  { label: string; icon: React.ComponentType<{ className?: string }> }
+  React.ComponentType<{ className?: string }>
 > = {
-  synced: { label: "Synced", icon: Cloud },
-  device: { label: "This device", icon: Fingerprint },
-  securityKey: { label: "Security key", icon: Usb },
+  synced: Cloud,
+  device: Fingerprint,
+  securityKey: Usb,
 };
 
+// A key under security.passkeys.blocked, or null when a passkey can be added.
 export function passkeyBlockedReason(
   panelUrl: string | null,
   rpId: string | null,
-): string | null {
-  if (!panelUrl)
-    return "Set this instance's address in Settings -> Deplo before adding a passkey.";
-  if (!rpId) return `Passkeys need https. This panel answers on ${panelUrl}.`;
+): "noAddress" | "noHttps" | null {
+  if (!panelUrl) return "noAddress";
+  if (!rpId) return "noHttps";
   return null;
 }
 
@@ -76,13 +78,16 @@ export function PasskeysCard({
   addOpen: boolean;
   onAddOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("security.passkeys");
   const router = useRouter();
-  const blocked = passkeyBlockedReason(panelUrl, rpId);
+  const blockedKey = passkeyBlockedReason(panelUrl, rpId);
+  const blocked =
+    blockedKey && t(`blocked.${blockedKey}`, { url: panelUrl ?? "" });
 
   const addButton = (
     <Button size="sm" disabled={blocked !== null}>
       <Plus className="size-4" />
-      Add passkey
+      {t("add")}
     </Button>
   );
 
@@ -90,11 +95,8 @@ export function PasskeysCard({
     <Card className="flex flex-col">
       <CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Passkeys
-          <InfoTip
-            content="Sign in with your fingerprint, face or device PIN instead of a password, and it counts as your second factor."
-            docs="team.passkeys"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="team.passkeys" />
         </CardTitle>
         {loading ? (
           <Bone box>{addButton}</Bone>
@@ -118,22 +120,22 @@ export function PasskeysCard({
             <EmptyState
               className={loading ? "w-full flex-1 py-10" : "flex-1 py-10"}
               graphic={<NoPasskeysArt />}
-              title="No passkeys yet"
+              title={t("emptyTitle")}
               docs="team.passkeys"
-              description="Add one and this device signs you in without a password."
+              description={t("emptyDescription")}
             />
           </Bone>
         ) : (
           <ul className="space-y-2">
             {passkeys.map((p) => {
-              const kind = KIND[p.kind];
+              const KindIcon = KIND_ICON[p.kind];
               return (
                 <li
                   key={p.id}
                   className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border p-3"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-secondary">
-                    <kind.icon className="size-4 text-muted-foreground" />
+                    <KindIcon className="size-4 text-muted-foreground" />
                   </span>
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="flex items-center gap-2">
@@ -141,14 +143,16 @@ export function PasskeysCard({
                         {p.name}
                       </span>
                       {!p.usableHere && (
-                        <SimpleTooltip content="Registered for a different address of this panel, so this browser will not offer it. Remove it.">
-                          <Badge variant="secondary">Not usable here</Badge>
+                        <SimpleTooltip content={t("elsewhereHint")}>
+                          <Badge variant="secondary">{t("elsewhere")}</Badge>
                         </SimpleTooltip>
                       )}
                     </p>
                     <p className="mt-1 truncate text-xs text-muted-foreground">
-                      {kind.label}
-                      {p.createdAt ? ` · added ${timeAgo(p.createdAt)}` : ""}
+                      {t(`kind.${p.kind}`)}
+                      {p.createdAt
+                        ? ` · ${t("added", { when: timeAgo(p.createdAt) })}`
+                        : ""}
                     </p>
                   </div>
                   <PasskeyActions passkey={p} onDone={() => router.refresh()} />
@@ -175,6 +179,8 @@ function AddPasskeyDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("security.passkeys");
+  const tp = useTranslations("security.passkeyError");
   const router = useRouter();
   const [password, setPassword] = React.useState("");
   const [name, setName] = React.useState("");
@@ -189,10 +195,13 @@ function AddPasskeyDialog({
     if (rpId && window.location.hostname !== rpId)
       return {
         ok: false as const,
-        error: `Passkeys only work on ${panelUrl}. You are on ${window.location.host}.`,
+        error: t("wrongHost", {
+          url: panelUrl ?? "",
+          host: window.location.host,
+        }),
       };
     if (!passkeysSupported())
-      return { ok: false as const, error: "This browser can't use passkeys." };
+      return { ok: false as const, error: t("unsupported") };
     const options = await gqlAction<
       { startPasskeyRegistration: unknown },
       unknown
@@ -202,11 +211,11 @@ function AddPasskeyDialog({
     try {
       response = await createPasskeyCredential(options.data);
     } catch (e) {
-      return { ok: false as const, error: passkeyError(e, panelUrl) };
+      return { ok: false as const, error: passkeyError(tp, e, panelUrl) };
     }
     const saved = await gqlAction(FINISH, { response, name });
     if (!saved.ok) return saved;
-    toast.success("Passkey added");
+    toast.success(t("addedToast"));
     router.refresh();
     return { ok: true as const };
   }
@@ -216,15 +225,15 @@ function AddPasskeyDialog({
       trigger={trigger}
       open={open}
       onOpenChange={onOpenChange}
-      title="Add passkey"
-      description="Your device will ask for your fingerprint, face or PIN. Nothing leaves it but a public key."
-      confirmLabel="Add passkey"
+      title={t("add")}
+      description={t("addDescription")}
+      confirmLabel={t("add")}
       variant="default"
       confirmDisabled={!password || !name.trim()}
       extra={
         <>
           <div className="space-y-2">
-            <Label htmlFor="passkey-password">Current password</Label>
+            <Label htmlFor="passkey-password">{t("currentPassword")}</Label>
             <RevealInput
               id="passkey-password"
               value={password}
@@ -236,10 +245,10 @@ function AddPasskeyDialog({
           <div className="space-y-2">
             <FieldLabel
               htmlFor="passkey-name"
-              info="Only you see this. Name it after the device holding it, so you know which one to remove later."
+              info={t("nameInfo")}
               docs="team.passkeys"
             >
-              Name
+              {t("name")}
             </FieldLabel>
             <Input
               id="passkey-name"
@@ -262,6 +271,7 @@ function PasskeyActions({
   passkey: PasskeyDTO;
   onDone: () => void;
 }) {
+  const t = useTranslations("security.passkeys");
   const [dialog, setDialog] = React.useState<"rename" | "remove" | null>(null);
   const opener = (which: "rename" | "remove") => (next: boolean) =>
     setDialog(next ? which : null);
@@ -269,9 +279,13 @@ function PasskeyActions({
     <RowActions
       title={passkey.name}
       actions={[
-        { label: "Rename", icon: Pencil, onSelect: () => setDialog("rename") },
         {
-          label: "Remove",
+          label: t("rename"),
+          icon: Pencil,
+          onSelect: () => setDialog("rename"),
+        },
+        {
+          label: t("remove"),
           icon: Trash2,
           destructive: true,
           onSelect: () => setDialog("remove"),
@@ -307,6 +321,7 @@ function RenamePasskey({
   open: boolean;
   onOpenChange: (next: boolean) => void;
 }) {
+  const t = useTranslations("security.passkeys");
   const [name, setName] = React.useState(passkey.name);
   const [wasOpen, setWasOpen] = React.useState(open);
   // Opened from the button or the kebab, the field starts from the saved name.
@@ -319,20 +334,20 @@ function RenamePasskey({
     <ConfirmAction
       trigger={
         <Button variant="ghost" size="sm">
-          Rename
+          {t("rename")}
         </Button>
       }
       open={open}
       onOpenChange={onOpenChange}
-      title={`Rename ${passkey.name}`}
-      description="Only you see this name."
-      confirmLabel="Rename"
+      title={t("renameTitle", { name: passkey.name })}
+      description={t("renameDescription")}
+      confirmLabel={t("rename")}
       variant="default"
       confirmDisabled={!name.trim()}
-      successMessage="Passkey renamed"
+      successMessage={t("renamed")}
       extra={
         <div className="space-y-2">
-          <Label htmlFor={`passkey-rename-${passkey.id}`}>Name</Label>
+          <Label htmlFor={`passkey-rename-${passkey.id}`}>{t("name")}</Label>
           <Input
             id={`passkey-rename-${passkey.id}`}
             value={name}
@@ -365,13 +380,14 @@ function DeletePasskey({
   open: boolean;
   onOpenChange: (next: boolean) => void;
 }) {
+  const t = useTranslations("security.passkeys");
   const [password, setPassword] = React.useState("");
 
   return (
     <ConfirmAction
       trigger={
         <Button variant="ghost" size="sm">
-          Remove
+          {t("remove")}
         </Button>
       }
       open={open}
@@ -379,16 +395,16 @@ function DeletePasskey({
         if (!next) setPassword("");
         onOpenChange(next);
       }}
-      title="Remove passkey?"
-      description={`${passkey.name} stops signing you in. The passkey stays on that device until you delete it there too.`}
-      confirmLabel="Remove"
+      title={t("removeTitle")}
+      description={t("removeDescription", { name: passkey.name })}
+      confirmLabel={t("remove")}
       variant="destructive"
       confirmDisabled={!password}
-      successMessage="Passkey removed"
+      successMessage={t("removed")}
       extra={
         <div className="space-y-2">
           <Label htmlFor={`passkey-delete-${passkey.id}`}>
-            Current password
+            {t("currentPassword")}
           </Label>
           <RevealInput
             id={`passkey-delete-${passkey.id}`}

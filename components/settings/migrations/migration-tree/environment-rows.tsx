@@ -1,6 +1,7 @@
 "use client";
 
 import { Boxes } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   isImportable,
@@ -43,6 +44,7 @@ export function EnvironmentRows({
   portConflicts: Record<string, PortConflict>;
   showPorts: boolean;
 }) {
+  const t = useTranslations("migrations.tree");
   const pickable = environment.services.filter(isImportable);
   const on = pickable.filter((s) => chosen.has(s.sourceId)).length;
   return (
@@ -54,8 +56,8 @@ export function EnvironmentRows({
         mark={<Boxes className="size-3.5 text-muted-foreground" />}
         meta={
           environment.services.length === 0
-            ? "Empty"
-            : countLabel(on, pickable.length)
+            ? t("empty")
+            : countLabel(t, on, pickable.length)
         }
         expandable={environment.services.length > 0}
         expanded={expanded}

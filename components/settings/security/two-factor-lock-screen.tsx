@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "@/components/ui/link";
 import { ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { TeamAvatar } from "@/components/shared/user-avatar";
@@ -31,6 +32,8 @@ export function TwoFactorLockScreen({
   }[];
   hasPasskey?: boolean;
 }) {
+  const t = useTranslations("security.lock");
+  const tc = useTranslations("common");
   const [wizard, setWizard] = React.useState(false);
 
   return (
@@ -40,48 +43,44 @@ export function TwoFactorLockScreen({
           <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-[var(--warning)]/10">
             <ShieldAlert className="size-5 text-[var(--warning)]" />
           </div>
-          <CardTitle>Two-factor authentication required</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            {reason} requires every member to have a second factor. Add one to
-            continue. <DocsLink topic="team.requireTwoFactor" />
+            {t("description", { team: reason })}{" "}
+            <DocsLink topic="team.requireTwoFactor" />
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button className="w-full" onClick={() => setWizard(true)}>
-            Turn on two-factor authentication
+            {t("turnOn")}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            {hasPasskey ? (
-              <>Or sign out and sign back in with your passkey.</>
-            ) : (
-              <>
-                Or{" "}
-                <Link
-                  href="/settings/security"
-                  className="underline underline-offset-4 hover:text-foreground"
-                >
-                  add a passkey
-                </Link>{" "}
-                - that counts too.
-              </>
-            )}
+            {hasPasskey
+              ? t("usePasskey")
+              : t.rich("addPasskey", {
+                  link: (c) => (
+                    <Link
+                      href="/settings/security"
+                      className="underline underline-offset-4 hover:text-foreground"
+                    >
+                      {c}
+                    </Link>
+                  ),
+                })}
           </p>
 
           {otherTeams.length > 0 && (
             <div className="space-y-2 border-t border-border pt-4">
-              <p className="text-sm text-muted-foreground">
-                Or switch to a team that does not require it:
-              </p>
+              <p className="text-sm text-muted-foreground">{t("switchTeam")}</p>
               <div className="flex flex-wrap gap-2">
-                {otherTeams.map((t) => (
-                  <Button key={t.id} asChild variant="outline" size="sm">
-                    <Link href={`/${t.slug}`}>
+                {otherTeams.map((team) => (
+                  <Button key={team.id} asChild variant="outline" size="sm">
+                    <Link href={`/${team.slug}`}>
                       <TeamAvatar
-                        name={t.name}
-                        avatarUrl={t.avatarUrl}
+                        name={team.name}
+                        avatarUrl={team.avatarUrl}
                         size="sm"
                       />
-                      {t.name}
+                      {team.name}
                     </Link>
                   </Button>
                 ))}
@@ -99,7 +98,7 @@ export function TwoFactorLockScreen({
                 window.location.assign("/login");
               }}
             >
-              Sign out
+              {tc("signOut")}
             </Button>
           </div>
         </CardContent>

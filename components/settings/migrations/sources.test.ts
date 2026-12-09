@@ -2,21 +2,30 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as React from "react";
+import { createTranslator } from "next-intl";
 
 import { graphicSource, MigrationGraphic } from "./migration-graphic";
 import { MARK_PATH } from "@/components/logo";
+import { messagesFor } from "@/lib/i18n/catalog";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 import {
-  copyFor,
   PICKABLE_KINDS,
   SOURCE_ART,
-  SOURCE_COPY,
   SOURCE_KINDS,
   SWAP_HALF_MS,
+  sourceCopy,
   stepDocs,
 } from "./sources";
 
 const html = (props: Parameters<typeof MigrationGraphic>[0]) =>
-  renderToStaticMarkup(React.createElement(MigrationGraphic, props));
+  renderToStaticMarkup(withIntl(React.createElement(MigrationGraphic, props)));
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "migrations.source",
+});
+const copyFor = (kind: Parameters<typeof sourceCopy>[1]) => sourceCopy(t, kind);
 
 test("every mark is real path data, not a bad paste", () => {
   for (const [kind, art] of Object.entries(SOURCE_ART)) {
@@ -33,8 +42,8 @@ test("before the scan, nothing is named a product", () => {
   assert.notEqual(unknown, "Coolify");
   assert.equal(copyFor("coolify").name, "Coolify");
   assert.equal(copyFor("dokploy").name, "Dokploy");
-  assert.match(SOURCE_COPY.unknown.tokenInfo, /Dokploy/);
-  assert.match(SOURCE_COPY.unknown.tokenInfo, /Coolify/);
+  assert.match(copyFor(null).tokenInfo, /Dokploy/);
+  assert.match(copyFor(null).tokenInfo, /Coolify/);
 });
 
 test("before a source is picked, the illustration names no product", () => {
@@ -109,15 +118,19 @@ test("a switched-off mark drops its brand colour and its layering", () => {
 });
 
 test("the token help says a token reads one team", () => {
-  for (const kind of [...SOURCE_KINDS, "unknown" as const]) {
-    const copy = SOURCE_COPY[kind];
+  for (const kind of [...SOURCE_KINDS, null]) {
+    const copy = copyFor(kind);
     assert.match(
       copy.tokenInfo,
       new RegExp(`(one|second) ${copy.teamLabel}`, "i"),
-      kind,
+      String(kind),
     );
-    assert.doesNotMatch(copy.tokenInfo, /whatever its owner can see/i, kind);
-    assert.ok(copy.teamLabel.length > 0, kind);
+    assert.doesNotMatch(
+      copy.tokenInfo,
+      /whatever its owner can see/i,
+      String(kind),
+    );
+    assert.ok(copy.teamLabel.length > 0, String(kind));
   }
 });
 
@@ -135,6 +148,6 @@ test("a Deplo is only shown once the address turns out to be one", () => {
   assert.match(deplo, /from the old Deplo server toward Deplo/);
   assert.equal(copyFor("deplo").name, "Deplo");
   assert.equal(copyFor("deplo").mention, "the other Deplo");
-  assert.match(SOURCE_COPY.deplo.tokenInfo, /Reveal secret values/);
+  assert.match(copyFor("deplo").tokenInfo, /Reveal secret values/);
   assert.equal(stepDocs("deplo", "changes"), "migration.deplo.changes");
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ export function PortConflictRow({
   port: number | null;
   onPlace: (patch: Partial<Placement>) => void;
 }) {
+  const t = useTranslations("migrations.tree");
   const exposed = port != null;
   const portField = `imp-port-${service.sourceId}`;
   const toggleField = `imp-expose-${service.sourceId}`;
@@ -35,7 +37,10 @@ export function PortConflictRow({
       <span className="flex items-start gap-2">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
         <span className="min-w-0">
-          Port {conflict.takenPort} is taken on {conflict.serverName}.
+          {t("portTaken", {
+            port: String(conflict.takenPort),
+            server: conflict.serverName,
+          })}
         </span>
       </span>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:ml-auto">
@@ -56,7 +61,7 @@ export function PortConflictRow({
             htmlFor={toggleField}
             className="cursor-pointer text-foreground"
           >
-            Expose publicly
+            {t("expose")}
           </label>
         </span>
         {exposed && (
@@ -64,10 +69,10 @@ export function PortConflictRow({
             <FieldLabel
               htmlFor={portField}
               className="text-xs"
-              info="The port on the server clients connect to. Use a free unprivileged port (1024-65535)."
+              info={t("hostPortInfo")}
               docs="databases.hostPort"
             >
-              Host port
+              {t("hostPort")}
             </FieldLabel>
             <Input
               id={portField}

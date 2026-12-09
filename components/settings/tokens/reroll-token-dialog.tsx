@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -32,6 +33,8 @@ export function RerollTokenDialog({
   onOpenChange: (open: boolean) => void;
   onRerolled: (raw: string) => void;
 }) {
+  const t = useTranslations("tokens.reroll");
+  const te = useTranslations("tokens.editor");
   const [expiry, setExpiry] = React.useState<string>(DEFAULT_TOKEN_EXPIRY);
   const selectId = React.useId();
 
@@ -42,23 +45,26 @@ export function RerollTokenDialog({
         if (next) setExpiry(DEFAULT_TOKEN_EXPIRY);
         onOpenChange(next);
       }}
-      title="Reroll token?"
+      title={t("title")}
       description={
         <>
-          <strong>{tokenName}</strong> gets a new secret. Its name, permissions
-          and access stay the same. <DocsLink topic="tokens.reroll" />
+          {t.rich("body", {
+            name: tokenName,
+            strong: (c) => <strong>{c}</strong>,
+          })}{" "}
+          <DocsLink topic="tokens.reroll" />
         </>
       }
-      consequence="The current secret stops working immediately, everywhere it is used."
-      confirmLabel="Reroll"
+      consequence={t("consequence")}
+      confirmLabel={t("confirm")}
       extra={
         <div className="space-y-2">
           <FieldLabel
             htmlFor={selectId}
-            info="The new secret's expiry, counted from now. Rerolling an expired token brings it back."
+            info={t("expiresInfo")}
             docs="tokens.reroll"
           >
-            Expires
+            {te("expires")}
           </FieldLabel>
           <Select value={expiry} onValueChange={setExpiry}>
             <SelectTrigger id={selectId} className="w-full">
@@ -67,7 +73,7 @@ export function RerollTokenDialog({
             <SelectContent>
               {TOKEN_EXPIRY_CHOICES.map((choice) => (
                 <SelectItem key={choice.value} value={choice.value}>
-                  {choice.label}
+                  {te(`expiry.${choice.key}`)}
                 </SelectItem>
               ))}
             </SelectContent>

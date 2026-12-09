@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Globe, Loader2, Pencil, TriangleAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -123,6 +124,7 @@ export function ConsentForm({
     window.location.origin !== publicOrigin;
 
   const [pending, setPending] = useState(false);
+  const tScope = useTranslations("tokens.scope");
   const presetId = useMemo(() => presetIdFor(capabilities), [capabilities]);
   const preset = TOKEN_PRESETS.find((p) => p.id === presetId);
 
@@ -137,7 +139,7 @@ export function ConsentForm({
     [tree],
   );
   const accessLabel = scoped
-    ? scopeLabel({ scoped: true, ...selection }, teamNames)
+    ? scopeLabel(tScope, { scoped: true, ...selection }, teamNames)
     : {
         text:
           connectableTeamIds.length === 1

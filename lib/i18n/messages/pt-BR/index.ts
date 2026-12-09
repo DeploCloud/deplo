@@ -9,13 +9,17 @@ import deployments from "./deployments.json";
 import domains from "./domains.json";
 import env from "./env.json";
 import errors from "./errors.json";
+import mcp from "./mcp.json";
+import migrations from "./migrations.json";
 import newApp from "./new-app.json";
 import overview from "./overview.json";
+import security from "./security.json";
 import settings from "./settings.json";
 import shared from "./shared.json";
 import shell from "./shell.json";
 import takeover from "./takeover.json";
 import teams from "./teams.json";
+import tokens from "./tokens.json";
 
 const messages = {
   app,
@@ -29,13 +33,17 @@ const messages = {
   domains,
   env,
   errors,
+  mcp,
+  migrations,
   newApp,
   overview,
+  security,
   settings,
   shared,
   shell,
   takeover,
   teams,
+  tokens,
 };
 
 export default messages;

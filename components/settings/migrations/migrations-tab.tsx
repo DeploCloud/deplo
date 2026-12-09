@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { History } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -63,12 +64,13 @@ export function MigrationsTab({
 }
 
 function PastMigrations({ runs }: { runs: ImportRun[] }) {
+  const t = useTranslations("migrations.past");
   const [open, setOpen] = React.useState(false);
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <History className="size-4" />
-        Past migrations
+        {t("title")}
         <Badge variant="secondary" className="tabular-nums">
           {runs.length}
         </Badge>
@@ -76,10 +78,8 @@ function PastMigrations({ runs }: { runs: ImportRun[] }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="md:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Past migrations</DialogTitle>
-            <DialogDescription>
-              Every run of the last 90 days. Open one for its report and log.
-            </DialogDescription>
+            <DialogTitle>{t("title")}</DialogTitle>
+            <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
           <MigrationsHistory runs={runs} />
         </DialogContent>

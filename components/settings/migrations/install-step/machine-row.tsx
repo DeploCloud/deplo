@@ -6,13 +6,13 @@ import {
   Server as ServerIcon,
   TriangleAlert,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { CommandLine } from "@/components/shared/code-block";
 import { Button } from "@/components/ui/button";
 import { LINK_OFFLINE_MESSAGE } from "@/lib/agent-reachability";
 import type { PlanServer } from "../types";
 import { AddressForm } from "./address-form";
-import { AGENT_UNREACHABLE } from "./machine-state";
 import type { MachineInstall } from "./use-machine-install";
 
 export function MachineRow({
@@ -24,6 +24,8 @@ export function MachineRow({
   canAddServers: boolean;
   install: MachineInstall;
 }) {
+  const t = useTranslations("migrations.install");
+  const tc = useTranslations("common");
   const {
     adoptable,
     draft,
@@ -55,7 +57,7 @@ export function MachineRow({
           <span className="flex shrink-0 items-center gap-3">
             <span className="flex items-center gap-1.5 text-xs text-success">
               <Check className="size-3.5" />
-              Connected
+              {t("connected")}
             </span>
             {canAddServers && (
               <button
@@ -68,13 +70,13 @@ export function MachineRow({
                   }))
                 }
               >
-                Change address
+                {t("changeAddress")}
               </button>
             )}
           </span>
         ) : adoptable[m.sourceId] ? (
           <span className="shrink-0 text-xs text-muted-foreground">
-            Already reachable
+            {t("alreadyReachable")}
           </span>
         ) : error ? (
           <span className="flex min-w-0 items-start gap-1.5 text-xs text-destructive">
@@ -84,24 +86,20 @@ export function MachineRow({
         ) : bad ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-destructive">
             <TriangleAlert className="size-3.5" />
-            {bad.status === "offline"
-              ? "Cannot connect"
-              : "Cannot use this machine"}
+            {bad.status === "offline" ? t("cannotConnect") : t("cannotUse")}
           </span>
         ) : p ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin" />
-            Waiting for the server agent
+            {t("waiting")}
           </span>
         ) : canAddServers ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin" />
-            Registering
+            {t("registering")}
           </span>
         ) : (
-          <span className="shrink-0 text-xs text-warning">
-            Ask an instance admin to add this machine
-          </span>
+          <span className="shrink-0 text-xs text-warning">{t("askAdmin")}</span>
         )}
       </div>
 
@@ -120,7 +118,7 @@ export function MachineRow({
             {working ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
-              "Check again"
+              t("checkAgain")
             )}
           </Button>
         </div>
@@ -129,7 +127,7 @@ export function MachineRow({
       {p && bad && bad.status === "offline" && (
         <div className="space-y-2">
           <p className="text-xs text-destructive">
-            {AGENT_UNREACHABLE} {LINK_OFFLINE_MESSAGE}
+            {t("agentUnreachable")} {LINK_OFFLINE_MESSAGE}
           </p>
           <CommandLine command={p.installCommand} truncate />
           {canAddServers ? (
@@ -139,25 +137,20 @@ export function MachineRow({
                 setDraft((prev) => ({ ...prev, [m.sourceId]: v }))
               }
               onSubmit={() => void saveAddress(m.sourceId, p)}
-              submitLabel="Save"
+              submitLabel={tc("save")}
               onSecondary={() => void checkAgain(m.sourceId, p)}
-              secondaryLabel="Check again"
+              secondaryLabel={t("checkAgain")}
               working={working}
             />
           ) : (
-            <p className="text-xs text-warning">
-              Ask an instance admin to change its address.
-            </p>
+            <p className="text-xs text-warning">{t("askAdminAddress")}</p>
           )}
         </div>
       )}
 
       {m.deploServerOnline && editing[m.sourceId] && m.deploServerId && (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground">
-            A machine that answers can still be the wrong one. Every volume of
-            the services on it would arrive empty.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("wrongMachine")}</p>
           <AddressForm
             value={draft[m.sourceId] ?? ""}
             onChange={(v) => setDraft((prev) => ({ ...prev, [m.sourceId]: v }))}
@@ -169,7 +162,7 @@ export function MachineRow({
                 address: m.ipAddress ?? "",
               })
             }
-            submitLabel="Save"
+            submitLabel={tc("save")}
             working={working}
           />
         </div>
@@ -178,8 +171,7 @@ export function MachineRow({
       {!p && !m.deploServerOnline && adoptable[m.sourceId] && (
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">
-            Deplo already reaches this machine as {adoptable[m.sourceId].name}.
-            Nothing to install.
+            {t("adoptable", { name: adoptable[m.sourceId].name })}
           </p>
           <Button
             type="button"
@@ -189,7 +181,7 @@ export function MachineRow({
             {working ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
-              `Use ${adoptable[m.sourceId].name}`
+              t("use", { name: adoptable[m.sourceId].name })
             )}
           </Button>
         </div>
@@ -204,13 +196,11 @@ export function MachineRow({
                 setDraft((prev) => ({ ...prev, [m.sourceId]: v }))
               }
               onSubmit={() => void registerManually(m)}
-              submitLabel="Register"
+              submitLabel={t("register")}
               working={working}
             />
           ) : (
-            <p className="text-xs text-warning">
-              Ask an instance admin to add it.
-            </p>
+            <p className="text-xs text-warning">{t("askAdminAdd")}</p>
           )}
         </div>
       )}

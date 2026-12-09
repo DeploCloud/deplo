@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { setSearchParam, useInitialParam, useUrlStep } from "@/lib/wizard-step";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { TOKEN_PRESETS, tokenPreset } from "@/lib/token-presets";
 import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
-import { AGENTS, type AgentId } from "../agents";
+import { AGENTS, useAgentLabel, type AgentId } from "../agents";
 import { ConnectGraphic, type ConnectState } from "../connect-graphic";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
 import { ConfirmAction } from "@/components/shared/confirm-action";
@@ -24,14 +25,6 @@ import { PermissionsStep } from "./permissions-step";
 import { AccessDialog, PermissionsDialog } from "./token-dialogs";
 
 type StepId = "enable" | "agent" | "permissions" | "connect" | "done";
-
-const STEP_LABEL: Record<StepId, string> = {
-  enable: "Turn on",
-  agent: "Agent",
-  permissions: "Permissions",
-  connect: "Connect",
-  done: "Done",
-};
 
 const MCP_PRESET = TOKEN_PRESETS.find((p) => p.id === "mcp")!;
 
@@ -103,6 +96,8 @@ function WizardRun({
   onRestart: () => void;
   onRefresh: () => void;
 }) {
+  const t = useTranslations("mcp");
+  const label = useAgentLabel();
   const [enabled, setEnabled] = React.useState(mcpEnabled);
   const { step, setStep, settle } = useUrlStep<StepId>(
     mcpEnabled ? "agent" : "enable",
@@ -114,9 +109,10 @@ function WizardRun({
   React.useEffect(() => setSearchParam("agent", agentId), [agentId]);
   const [pending, setPending] = React.useState(false);
 
-  const [name, setName] = React.useState(
-    () => AGENTS.find((a) => a.id === agentId)?.label ?? "",
-  );
+  const [name, setName] = React.useState(() => {
+    const picked = AGENTS.find((a) => a.id === agentId);
+    return picked ? label(picked) : "";
+  });
   const presetParam = useInitialParam("preset");
   // A link may preselect a template, never Root access.
   const [caps, setCaps] = React.useState<Capability[]>(() => {
@@ -237,8 +233,8 @@ function WizardRun({
     const next = AGENTS.find((a) => a.id === id)!;
     setAgentId(id);
     setName((current) =>
-      current === "" || AGENTS.some((a) => a.label === current)
-        ? next.label
+      current === "" || AGENTS.some((a) => label(a) === current)
+        ? label(next)
         : current,
     );
     setStep(next.kind === "web" ? "connect" : "permissions");
@@ -341,7 +337,7 @@ function WizardRun({
     >
       <div className="max-w-xl min-w-0 space-y-6">
         <WizardStepper
-          steps={steps.map((id) => ({ id, label: STEP_LABEL[id] }))}
+          steps={steps.map((id) => ({ id, label: t(`steps.${id}`) }))}
           current={step}
           reachable={reach}
           onSelect={setStep}
@@ -402,25 +398,22 @@ function WizardRun({
       <ConfirmAction
         open={discarding}
         onOpenChange={setDiscarding}
-        title="Go back and delete this token?"
-        description={
-          <>
-            The token is shown only once, so going back{" "}
-            <strong>deletes it</strong>.
-          </>
-        }
-        consequence="An agent you already gave it to stops working. Create token makes a new one."
-        confirmLabel="Delete and go back"
-        successMessage="Token deleted"
+        title={t("discard.title")}
+        description={t.rich("discard.body", {
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={t("discard.consequence")}
+        confirmLabel={t("discard.confirm")}
+        successMessage={t("discard.done")}
         onConfirm={discardToken}
       />
 
       <UnsavedChangesGuard
         when={minted && !connected}
-        title="Leave before the agent connects?"
-        description="Deplo shows this token once. If you leave now you'll have to create a new one for this agent."
-        confirmLabel="Leave anyway"
-        cancelLabel="Stay on this page"
+        title={t("leave.title")}
+        description={t("leave.description")}
+        confirmLabel={t("leave.confirm")}
+        cancelLabel={t("leave.cancel")}
       />
 
       <PermissionsDialog
@@ -464,6 +457,7 @@ const SKELETON_STEPS: StepId[] = ["agent", "connect", "done"];
 
 // MCP is on for a new team, so the agent picker is the step most visits land on.
 export function ConnectWizardSkeleton() {
+  const t = useTranslations("mcp.steps");
   return (
     <WizardFrame
       graphic={
@@ -472,7 +466,7 @@ export function ConnectWizardSkeleton() {
     >
       <div inert className="max-w-xl min-w-0 space-y-6">
         <WizardStepper
-          steps={SKELETON_STEPS.map((id) => ({ id, label: STEP_LABEL[id] }))}
+          steps={SKELETON_STEPS.map((id) => ({ id, label: t(id) }))}
           current="agent"
           reachable={(s) => s === "agent"}
           onSelect={() => {}}

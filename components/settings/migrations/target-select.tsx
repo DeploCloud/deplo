@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Select,
@@ -30,6 +31,7 @@ export function TargetSelect({
   disabled: boolean;
   onChange: (target: TeamTarget) => void;
 }) {
+  const t = useTranslations("migrations.target");
   return (
     <Select
       value={value.kind === "new" ? NEW_TEAM : value.teamId}
@@ -42,19 +44,23 @@ export function TargetSelect({
     >
       <SelectTrigger
         className="w-[10rem]"
-        aria-label={`Where ${sourceName} lands`}
+        aria-label={t("label", { name: sourceName })}
       >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {teams.length > 0 && (
           <SelectGroup>
-            <SelectLabel>Existing teams</SelectLabel>
-            {teams.map((t) => (
-              <SelectItem key={t.id} value={t.id}>
+            <SelectLabel>{t("existing")}</SelectLabel>
+            {teams.map((team) => (
+              <SelectItem key={team.id} value={team.id}>
                 <span className="flex items-center gap-2">
-                  <TeamAvatar name={t.name} avatarUrl={t.avatarUrl} size="xs" />
-                  <span className="truncate">{t.name}</span>
+                  <TeamAvatar
+                    name={team.name}
+                    avatarUrl={team.avatarUrl}
+                    size="xs"
+                  />
+                  <span className="truncate">{team.name}</span>
                 </span>
               </SelectItem>
             ))}
@@ -63,7 +69,7 @@ export function TargetSelect({
         <SelectItem value={NEW_TEAM}>
           <span className="flex items-center gap-2">
             <Plus className="size-4 text-muted-foreground" />
-            <span className="truncate">New team</span>
+            <span className="truncate">{t("new")}</span>
           </span>
         </SelectItem>
       </SelectContent>

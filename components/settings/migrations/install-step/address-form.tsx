@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,7 @@ export function AddressForm({
   secondaryLabel?: string;
   working: boolean;
 }) {
+  const t = useTranslations("migrations.install");
   return (
     <>
       <form
@@ -56,9 +58,7 @@ export function AddressForm({
           </Button>
         )}
       </form>
-      <p className="text-xs text-muted-foreground">
-        The machine&rsquo;s own IP address, not the panel&rsquo;s.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("addressHint")}</p>
     </>
   );
 }

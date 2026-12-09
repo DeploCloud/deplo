@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ChevronRight, Box } from "lucide-react";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -60,6 +61,7 @@ export function Row({
   id: string;
   right?: React.ReactNode;
 }) {
+  const t = useTranslations("tokens.picker");
   return (
     <div
       className={cn(
@@ -72,7 +74,7 @@ export function Row({
         <button
           type="button"
           onClick={onToggleExpand}
-          aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
+          aria-label={t(expanded ? "collapse" : "expand", { label })}
           aria-expanded={expanded}
           className="rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >

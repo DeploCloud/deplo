@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -14,9 +15,14 @@ export async function generateMetadata(
   props: PageProps<"/[team]/settings/tokens/[id]">,
 ) {
   const { id } = await props.params;
-  const token = await getToken(id).catch(() => null);
+  const [token, t] = await Promise.all([
+    getToken(id).catch(() => null),
+    getTranslations("shell.nav"),
+  ]);
   return {
-    title: token ? `Settings · ${token.name}` : "Settings · API tokens",
+    title: t("group.settingsSection", {
+      section: token ? token.name : t("label.apiTokens"),
+    }),
   };
 }
 
@@ -31,6 +37,7 @@ export default async function TokenPage(
     requireActiveTeamId(),
   ]);
   if (!token) notFound();
+  const t = await getTranslations("tokens.page");
 
   return (
     <div className="space-y-6">
@@ -40,7 +47,7 @@ export default async function TokenPage(
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
-          All tokens
+          {t("allTokens")}
         </Link>
         <PageHeader
           docs="tokens.overview"
@@ -48,20 +55,20 @@ export default async function TokenPage(
           description={
             <>
               <code className="font-mono">{`${token.prefix}${"•".repeat(8)}`}</code>
-              {" · created "}
-              {timeAgo(token.createdAt)}
               {" · "}
               {token.lastUsedAt
-                ? `last used ${timeAgo(token.lastUsedAt)}`
-                : "never used"}
+                ? t("used", {
+                    created: timeAgo(token.createdAt),
+                    used: timeAgo(token.lastUsedAt),
+                  })
+                : t("unused", { created: timeAgo(token.createdAt) })}
             </>
           }
         />
       </div>
       {token.oauthClientName ? (
         <p className="rounded-xl border border-border bg-surface p-3 text-sm text-muted-foreground">
-          Created by connecting {token.oauthClientName}. Changes take effect on
-          its next call, without connecting it again.
+          {t("oauthNote", { client: token.oauthClientName })}
         </p>
       ) : null}
       <TokenEditor

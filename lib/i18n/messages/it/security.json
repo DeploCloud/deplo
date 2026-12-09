@@ -1,0 +1,208 @@
+{
+  "page": {
+    "title": "Sicurezza",
+    "description": "Come questo account dimostra che sei tu, e dove è connesso."
+  },
+  "tabs": {
+    "signin": "Accesso",
+    "devices": "Dispositivi",
+    "signedIn": "{count, plural, one {# dispositivo connesso} other {# dispositivi connessi}}"
+  },
+  "hero": {
+    "headline": {
+      "strong": "Questo account è ben protetto",
+      "good": "Questo account ha un secondo fattore",
+      "weak": "La password è l'unica cosa che protegge questo account"
+    },
+    "blurb": {
+      "strong": "Password, un'app di autenticazione e una passkey.",
+      "app": "Password e un'app di autenticazione.",
+      "passkey": "Password e una passkey.",
+      "weak": "Chiunque la scopra può accedere al posto tuo."
+    },
+    "title": "Protezione dell'account",
+    "info": "Cosa può dimostrare questo account su di te: una password che conosci, un codice dal telefono e una passkey che solo il tuo dispositivo può produrre.",
+    "next": {
+      "twoFactor": {
+        "label": "Attiva l'autenticazione a due fattori",
+        "hint": "Un codice dal telefono, in aggiunta alla password."
+      },
+      "passkey": {
+        "label": "Aggiungi una passkey",
+        "hint": "Accedi con l'impronta, il volto o il PIN del dispositivo."
+      },
+      "devices": {
+        "label": "Controlla i dispositivi connessi",
+        "hint": "Disconnetti tutto ciò che non riconosci."
+      }
+    }
+  },
+  "password": {
+    "mismatch": "Le nuove password non coincidono",
+    "changedSignIn": "Password cambiata. Accedi di nuovo con quella nuova.",
+    "changedOthers": "Password cambiata. Tutti gli altri dispositivi sono stati disconnessi.",
+    "title": "Password",
+    "infoAll": "Cambiarla disconnette tutti i dispositivi, compreso questo - ti verrà chiesto di accedere di nuovo.",
+    "infoOthers": "Cambiarla disconnette tutti gli altri dispositivi. Questo resta connesso.",
+    "current": "Password attuale",
+    "currentPlaceholder": "Quella con cui accedi",
+    "new": "Nuova password",
+    "confirm": "Conferma la nuova password",
+    "confirmPlaceholder": "Scrivila di nuovo",
+    "change": "Cambia password"
+  },
+  "twoFactor": {
+    "currentPassword": "Password attuale",
+    "codePlaceholder": "Codice dell'app di autenticazione, o un codice di recupero",
+    "title": "Autenticazione a due fattori",
+    "info": "Un codice dal telefono, in aggiunta alla password. Chi scopre la tua password non riesce comunque ad accedere.",
+    "on": "Attivata",
+    "off": "Disattivata",
+    "app": "App di autenticazione",
+    "enabledHint": "L'accesso chiede un codice dalla tua app di autenticazione.",
+    "passkeyCarrying": "La tua passkey è già il tuo secondo fattore. Un'app di autenticazione è una riserva.",
+    "passkeyIdle": "La tua passkey vale come secondo fattore, ma questa sessione è entrata con la password.",
+    "passwordOnly": "La password è l'unica cosa che protegge questo account.",
+    "turnOn": "Attiva",
+    "newCodes": "Nuovi codici di recupero",
+    "newCodesTitle": "Genera nuovi codici di recupero",
+    "newCodesBody": "I codici di recupero attuali smettono subito di funzionare. Quelli nuovi vengono mostrati una volta sola.",
+    "generate": "Genera",
+    "turnOff": "Disattiva",
+    "turnOffTitle": "Disattiva l'autenticazione a due fattori",
+    "requiredBy": "{team} richiede l'autenticazione a due fattori, quindi non puoi disattivarla finché ne sei membro.",
+    "turnOffBody": "Il tuo account torna a essere protetto solo da una password.",
+    "codesTitle": "I tuoi nuovi codici di recupero",
+    "codesHint": "Ognuno ti fa accedere una volta. È l'unica volta che vengono mostrati.",
+    "codesCopied": "Codici di recupero copiati",
+    "saved": "Li ho salvati"
+  },
+  "wizard": {
+    "steps": {
+      "password": {
+        "label": "Conferma",
+        "title": "Conferma che sei tu",
+        "blurb": "Solo tu puoi aggiungere un secondo fattore al tuo account."
+      },
+      "scan": {
+        "label": "Scansione",
+        "title": "Inquadralo con il telefono",
+        "blurb": "Apri la tua app di autenticazione e punta qui la fotocamera."
+      },
+      "verify": {
+        "label": "Verifica",
+        "title": "Inserisci il codice che mostra",
+        "blurb": "Così hai la prova che l'app funziona prima che qualcosa dipenda da lei."
+      },
+      "codes": {
+        "label": "Recupero",
+        "title": "Salva i codici di recupero",
+        "blurb": "Mostrati una volta e mai più - solo sostituiti. Ognuno ti fa accedere una sola volta se perdi il telefono."
+      }
+    },
+    "enrolmentFailed": "Attivazione non riuscita",
+    "enabled": "L'autenticazione a due fattori è attiva",
+    "codesCopied": "Codici di recupero copiati",
+    "fileTitle": "Codici di recupero di {brand}",
+    "fileHint": "Ogni codice funziona una volta. Tienili in un posto raggiungibile senza questo account.",
+    "title": "Attiva l'autenticazione a due fattori",
+    "description": "Configura un'app di autenticazione in quattro passaggi.",
+    "passwordPlaceholder": "La tua password",
+    "needApp": "Ti serve un'app di autenticazione sul telefono",
+    "byHand": "Oppure inseriscilo a mano",
+    "codeLabel": "Codice di autenticazione",
+    "codeHint": "Il codice cambia ogni 30 secondi. Se viene rifiutato, aspetta il successivo.",
+    "savedCheck": "Ho salvato i miei codici di recupero in un posto sicuro",
+    "scanned": "L'ho inquadrato",
+    "turnOn": "Attiva"
+  },
+  "passkeys": {
+    "kind": {
+      "synced": "Sincronizzata",
+      "device": "Questo dispositivo",
+      "securityKey": "Chiave di sicurezza"
+    },
+    "blocked": {
+      "noAddress": "Imposta l'indirizzo di questa istanza in Impostazioni -> {brand} prima di aggiungere una passkey.",
+      "noHttps": "Le passkey richiedono https. Questo pannello risponde su {url}."
+    },
+    "add": "Aggiungi passkey",
+    "title": "Passkey",
+    "info": "Accedi con l'impronta, il volto o il PIN del dispositivo invece della password, e vale come secondo fattore.",
+    "emptyTitle": "Ancora nessuna passkey",
+    "emptyDescription": "Aggiungine una e questo dispositivo ti fa accedere senza password.",
+    "elsewhereHint": "Registrata per un altro indirizzo di questo pannello, quindi questo browser non la proporrà. Rimuovila.",
+    "elsewhere": "Non utilizzabile qui",
+    "added": "aggiunta {when}",
+    "wrongHost": "Le passkey funzionano solo su {url}. Tu sei su {host}.",
+    "unsupported": "Questo browser non può usare le passkey.",
+    "addedToast": "Passkey aggiunta",
+    "addDescription": "Il dispositivo ti chiederà impronta, volto o PIN. Non ne esce altro che una chiave pubblica.",
+    "currentPassword": "Password attuale",
+    "nameInfo": "La vedi solo tu. Dagli il nome del dispositivo che la contiene, così saprai quale rimuovere più avanti.",
+    "name": "Nome",
+    "rename": "Rinomina",
+    "remove": "Rimuovi",
+    "renameTitle": "Rinomina {name}",
+    "renameDescription": "Questo nome lo vedi solo tu.",
+    "renamed": "Passkey rinominata",
+    "removeTitle": "Rimuovere la passkey?",
+    "removeDescription": "{name} non ti farà più accedere. La passkey resta su quel dispositivo finché non la elimini anche lì.",
+    "removed": "Passkey rimossa"
+  },
+  "passkeyError": {
+    "wrongPlaceUrl": "Le passkey funzionano solo su {url}. Apri lì il pannello e riprova.",
+    "wrongPlace": "Le passkey funzionano solo sull'indirizzo del pannello, in https.",
+    "cancelled": "Annullato, o è scaduto il tempo. Riprova.",
+    "alreadyRegistered": "Quel dispositivo ha già una passkey per questo account.",
+    "unusableDevice": "Quel dispositivo non può contenere una passkey utilizzabile da {brand}. Prova con il telefono, o con una chiave di sicurezza con PIN.",
+    "refused": "Il dispositivo ha rifiutato di creare la passkey. Provane un altro.",
+    "unsupported": "Questo browser o dispositivo non può creare una passkey.",
+    "failed": "Non ha funzionato. Riprova."
+  },
+  "art": {
+    "shield": "Uno scudo di tre piastre, {count} delle quali chiuse",
+    "phone": "Un telefono che mostra un codice a sei cifre e il suo conto alla rovescia"
+  },
+  "devices": {
+    "signedOut": "Dispositivo disconnesso",
+    "noneSignedIn": "Nessun altro dispositivo era connesso",
+    "signedOutOthers": "{count, plural, one {Disconnesso # altro dispositivo} other {Disconnessi # altri dispositivi}}",
+    "others": "Altri dispositivi",
+    "othersInfo": "Ogni altro browser o client con una sessione per questo account. Disconnettine uno e la sua richiesta successiva viene rifiutata.",
+    "signOutOthers": "Esci ovunque tranne qui",
+    "signOutOthersTitle": "Disconnetti tutti gli altri dispositivi",
+    "signOutOthersBody": "{count, plural, one {Un altro dispositivo è connesso e dovrà} other {# altri dispositivi sono connessi e dovranno}} accedere di nuovo. <strong>Questo dispositivo resta connesso.</strong>",
+    "signThemOut": "Disconnettili",
+    "emptyTitle": "Nessun altro dispositivo",
+    "emptyDescription": "È l'unico ad avere una sessione per il tuo account.",
+    "device": "Dispositivo",
+    "ip": "Indirizzo IP",
+    "lastSeen": "Ultimo accesso",
+    "lastSeenInfo": "Le sessioni si aggiornano mentre vengono usate, quindi il dato è preciso a circa quindici minuti, non al secondo.",
+    "signedIn": "Connesso",
+    "unknown": "Sconosciuto",
+    "signOut": "Disconnetti",
+    "signOutTitle": "Disconnettere il dispositivo?",
+    "signOutBody": "{device} dovrà accedere di nuovo. Se non lo riconosci, cambia anche la password.",
+    "signItOut": "Disconnettilo",
+    "thisDevice": "Questo dispositivo",
+    "signedInAgo": "connesso {when}"
+  },
+  "lock": {
+    "title": "Autenticazione a due fattori obbligatoria",
+    "description": "{team} richiede che ogni membro abbia un secondo fattore. Aggiungine uno per continuare.",
+    "turnOn": "Attiva l'autenticazione a due fattori",
+    "usePasskey": "Oppure esci e accedi di nuovo con la tua passkey.",
+    "addPasskey": "Oppure <link>aggiungi una passkey</link> - vale anche quella.",
+    "switchTeam": "Oppure passa a un team che non la richiede:"
+  },
+  "setupKey": {
+    "copied": "Chiave di configurazione copiata",
+    "title": "Chiave di configurazione TOTP",
+    "info": "La tua app di autenticazione potrebbe chiamarla segreto, chiave o codice di configurazione. È ciò che contiene il codice QR.",
+    "hidden": "Chiave di configurazione nascosta",
+    "hide": "Nascondi",
+    "show": "Mostra"
+  }
+}

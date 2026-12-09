@@ -1,0 +1,208 @@
+{
+  "page": {
+    "title": "Sicherheit",
+    "description": "Wie dieses Konto beweist, dass du es bist, und wo es angemeldet ist."
+  },
+  "tabs": {
+    "signin": "Anmeldung",
+    "devices": "Geräte",
+    "signedIn": "{count, plural, one {# Gerät angemeldet} other {# Geräte angemeldet}}"
+  },
+  "hero": {
+    "headline": {
+      "strong": "Dieses Konto ist gut geschützt",
+      "good": "Dieses Konto hat einen zweiten Faktor",
+      "weak": "Dein Passwort ist das Einzige, was dieses Konto schützt"
+    },
+    "blurb": {
+      "strong": "Passwort, eine Authenticator-App und ein Passkey.",
+      "app": "Passwort und eine Authenticator-App.",
+      "passkey": "Passwort und ein Passkey.",
+      "weak": "Wer es herausfindet, kann sich als du anmelden."
+    },
+    "title": "Kontoschutz",
+    "info": "Was dieses Konto über dich beweisen kann: ein Passwort, das du kennst, ein Code von deinem Handy und ein Passkey, den nur dein Gerät erzeugen kann.",
+    "next": {
+      "twoFactor": {
+        "label": "Zwei-Faktor-Authentifizierung aktivieren",
+        "hint": "Ein Code von deinem Handy, zusätzlich zum Passwort."
+      },
+      "passkey": {
+        "label": "Passkey hinzufügen",
+        "hint": "Melde dich mit Fingerabdruck, Gesicht oder Geräte-PIN an."
+      },
+      "devices": {
+        "label": "Angemeldete Geräte prüfen",
+        "hint": "Melde alles ab, was du nicht wiedererkennst."
+      }
+    }
+  },
+  "password": {
+    "mismatch": "Die neuen Passwörter stimmen nicht überein",
+    "changedSignIn": "Passwort geändert. Melde dich mit dem neuen wieder an.",
+    "changedOthers": "Passwort geändert. Alle anderen Geräte wurden abgemeldet.",
+    "title": "Passwort",
+    "infoAll": "Eine Änderung meldet jedes Gerät ab, auch dieses - du wirst gebeten, dich erneut anzumelden.",
+    "infoOthers": "Eine Änderung meldet jedes andere Gerät ab. Dieses bleibt angemeldet.",
+    "current": "Aktuelles Passwort",
+    "currentPlaceholder": "Das, mit dem du dich anmeldest",
+    "new": "Neues Passwort",
+    "confirm": "Neues Passwort bestätigen",
+    "confirmPlaceholder": "Noch einmal eingeben",
+    "change": "Passwort ändern"
+  },
+  "twoFactor": {
+    "currentPassword": "Aktuelles Passwort",
+    "codePlaceholder": "Code der Authenticator-App oder ein Wiederherstellungscode",
+    "title": "Zwei-Faktor-Authentifizierung",
+    "info": "Ein Code von deinem Handy, zusätzlich zum Passwort. Wer dein Passwort kennt, kann sich trotzdem nicht anmelden.",
+    "on": "Aktiv",
+    "off": "Aus",
+    "app": "Authenticator-App",
+    "enabledHint": "Bei der Anmeldung wird ein Code aus deiner Authenticator-App abgefragt.",
+    "passkeyCarrying": "Dein Passkey ist schon dein zweiter Faktor. Eine Authenticator-App ist eine Reserve.",
+    "passkeyIdle": "Dein Passkey zählt als zweiter Faktor, aber diese Sitzung wurde mit deinem Passwort angemeldet.",
+    "passwordOnly": "Dein Passwort ist das Einzige, was dieses Konto schützt.",
+    "turnOn": "Aktivieren",
+    "newCodes": "Neue Wiederherstellungscodes",
+    "newCodesTitle": "Neue Wiederherstellungscodes erzeugen",
+    "newCodesBody": "Deine bisherigen Wiederherstellungscodes funktionieren sofort nicht mehr. Die neuen werden einmal angezeigt.",
+    "generate": "Erzeugen",
+    "turnOff": "Deaktivieren",
+    "turnOffTitle": "Zwei-Faktor-Authentifizierung deaktivieren",
+    "requiredBy": "{team} verlangt Zwei-Faktor-Authentifizierung, daher kannst du sie nicht deaktivieren, solange du Mitglied bist.",
+    "turnOffBody": "Dein Konto ist dann wieder nur durch ein Passwort geschützt.",
+    "codesTitle": "Deine neuen Wiederherstellungscodes",
+    "codesHint": "Jeder meldet dich einmal an. Nur jetzt werden sie angezeigt.",
+    "codesCopied": "Wiederherstellungscodes kopiert",
+    "saved": "Ich habe sie gespeichert"
+  },
+  "wizard": {
+    "steps": {
+      "password": {
+        "label": "Bestätigen",
+        "title": "Bestätige, dass du es bist",
+        "blurb": "Nur du fügst deinem Konto einen zweiten Faktor hinzu."
+      },
+      "scan": {
+        "label": "Scannen",
+        "title": "Scanne das mit deinem Handy",
+        "blurb": "Öffne deine Authenticator-App und richte die Kamera hierauf."
+      },
+      "verify": {
+        "label": "Prüfen",
+        "title": "Gib den angezeigten Code ein",
+        "blurb": "So steht fest, dass die App funktioniert, bevor etwas von ihr abhängt."
+      },
+      "codes": {
+        "label": "Wiederherstellung",
+        "title": "Speichere deine Wiederherstellungscodes",
+        "blurb": "Einmal angezeigt und nie wieder - nur ersetzt. Jeder meldet dich ein einziges Mal an, falls du dein Handy verlierst."
+      }
+    },
+    "enrolmentFailed": "Einrichtung fehlgeschlagen",
+    "enabled": "Zwei-Faktor-Authentifizierung ist aktiv",
+    "codesCopied": "Wiederherstellungscodes kopiert",
+    "fileTitle": "{brand}-Wiederherstellungscodes",
+    "fileHint": "Jeder Code funktioniert einmal. Bewahre sie dort auf, wo du ohne dieses Konto herankommst.",
+    "title": "Zwei-Faktor-Authentifizierung aktivieren",
+    "description": "Richte in vier Schritten eine Authenticator-App ein.",
+    "passwordPlaceholder": "Dein Passwort",
+    "needApp": "Du brauchst eine Authenticator-App auf deinem Handy",
+    "byHand": "Oder gib es von Hand ein",
+    "codeLabel": "Authentifizierungscode",
+    "codeHint": "Der Code ändert sich alle 30 Sekunden. Wird er abgelehnt, warte auf den nächsten.",
+    "savedCheck": "Ich habe meine Wiederherstellungscodes sicher gespeichert",
+    "scanned": "Ich habe es gescannt",
+    "turnOn": "Aktivieren"
+  },
+  "passkeys": {
+    "kind": {
+      "synced": "Synchronisiert",
+      "device": "Dieses Gerät",
+      "securityKey": "Sicherheitsschlüssel"
+    },
+    "blocked": {
+      "noAddress": "Lege die Adresse dieser Instanz unter Einstellungen -> {brand} fest, bevor du einen Passkey hinzufügst.",
+      "noHttps": "Passkeys brauchen https. Dieses Panel antwortet unter {url}."
+    },
+    "add": "Passkey hinzufügen",
+    "title": "Passkeys",
+    "info": "Melde dich mit Fingerabdruck, Gesicht oder Geräte-PIN statt mit einem Passwort an, und es zählt als dein zweiter Faktor.",
+    "emptyTitle": "Noch keine Passkeys",
+    "emptyDescription": "Füge einen hinzu, und dieses Gerät meldet dich ohne Passwort an.",
+    "elsewhereHint": "Für eine andere Adresse dieses Panels registriert, daher bietet dieser Browser ihn nicht an. Entferne ihn.",
+    "elsewhere": "Hier nicht nutzbar",
+    "added": "hinzugefügt {when}",
+    "wrongHost": "Passkeys funktionieren nur unter {url}. Du bist auf {host}.",
+    "unsupported": "Dieser Browser kann keine Passkeys verwenden.",
+    "addedToast": "Passkey hinzugefügt",
+    "addDescription": "Dein Gerät fragt nach Fingerabdruck, Gesicht oder PIN. Nur ein öffentlicher Schlüssel verlässt es.",
+    "currentPassword": "Aktuelles Passwort",
+    "nameInfo": "Nur du siehst ihn. Benenne ihn nach dem Gerät, auf dem er liegt, damit du später weißt, welchen du entfernst.",
+    "name": "Name",
+    "rename": "Umbenennen",
+    "remove": "Entfernen",
+    "renameTitle": "{name} umbenennen",
+    "renameDescription": "Nur du siehst diesen Namen.",
+    "renamed": "Passkey umbenannt",
+    "removeTitle": "Passkey entfernen?",
+    "removeDescription": "{name} meldet dich nicht mehr an. Der Passkey bleibt auf dem Gerät, bis du ihn auch dort löschst.",
+    "removed": "Passkey entfernt"
+  },
+  "passkeyError": {
+    "wrongPlaceUrl": "Passkeys funktionieren nur unter {url}. Öffne das Panel dort und versuch es noch einmal.",
+    "wrongPlace": "Passkeys funktionieren nur unter der eigenen Adresse des Panels, über https.",
+    "cancelled": "Abgebrochen oder abgelaufen. Versuch es noch einmal.",
+    "alreadyRegistered": "Dieses Gerät hat schon einen Passkey für dieses Konto.",
+    "unusableDevice": "Dieses Gerät kann keinen Passkey speichern, den {brand} nutzen kann. Probier dein Handy oder einen Sicherheitsschlüssel mit PIN.",
+    "refused": "Dein Gerät hat das Erstellen des Passkeys abgelehnt. Probier ein anderes.",
+    "unsupported": "Dieser Browser oder dieses Gerät kann keinen Passkey erstellen.",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+  },
+  "art": {
+    "shield": "Ein Schild aus drei Platten, {count} davon geschlossen",
+    "phone": "Ein Handy mit einem sechsstelligen Code und seinem Countdown"
+  },
+  "devices": {
+    "signedOut": "Gerät abgemeldet",
+    "noneSignedIn": "Es waren keine anderen Geräte angemeldet",
+    "signedOutOthers": "{count, plural, one {# anderes Gerät abgemeldet} other {# andere Geräte abgemeldet}}",
+    "others": "Andere Geräte",
+    "othersInfo": "Jeder andere Browser oder Client mit einer Sitzung für dieses Konto. Meldest du einen ab, wird seine nächste Anfrage abgelehnt.",
+    "signOutOthers": "Überall sonst abmelden",
+    "signOutOthersTitle": "Alle anderen Geräte abmelden",
+    "signOutOthersBody": "{count, plural, one {Ein anderes Gerät ist angemeldet und muss} other {# andere Geräte sind angemeldet und müssen}} sich neu anmelden. <strong>Dieses Gerät bleibt angemeldet.</strong>",
+    "signThemOut": "Abmelden",
+    "emptyTitle": "Keine anderen Geräte",
+    "emptyDescription": "Nur dieses hier hat eine Sitzung für dein Konto.",
+    "device": "Gerät",
+    "ip": "IP-Adresse",
+    "lastSeen": "Zuletzt gesehen",
+    "lastSeenInfo": "Sitzungen werden bei Benutzung aufgefrischt, daher ist das auf etwa fünfzehn Minuten genau, nicht auf die Sekunde.",
+    "signedIn": "Angemeldet",
+    "unknown": "Unbekannt",
+    "signOut": "Abmelden",
+    "signOutTitle": "Gerät abmelden?",
+    "signOutBody": "{device} muss sich neu anmelden. Wenn du es nicht erkennst, ändere auch dein Passwort.",
+    "signItOut": "Abmelden",
+    "thisDevice": "Dieses Gerät",
+    "signedInAgo": "angemeldet {when}"
+  },
+  "lock": {
+    "title": "Zwei-Faktor-Authentifizierung erforderlich",
+    "description": "{team} verlangt von jedem Mitglied einen zweiten Faktor. Füge einen hinzu, um fortzufahren.",
+    "turnOn": "Zwei-Faktor-Authentifizierung aktivieren",
+    "usePasskey": "Oder melde dich ab und mit deinem Passkey wieder an.",
+    "addPasskey": "Oder <link>füge einen Passkey hinzu</link> - der zählt auch.",
+    "switchTeam": "Oder wechsle zu einem Team, das es nicht verlangt:"
+  },
+  "setupKey": {
+    "copied": "Einrichtungsschlüssel kopiert",
+    "title": "TOTP-Einrichtungsschlüssel",
+    "info": "Deine Authenticator-App nennt ihn vielleicht Secret, Schlüssel oder Einrichtungscode. Er steckt im QR-Code.",
+    "hidden": "Einrichtungsschlüssel verborgen",
+    "hide": "Verbergen",
+    "show": "Anzeigen"
+  }
+}

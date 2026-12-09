@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { FolderTree, Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,7 @@ export function MigrationTree({
   portConflicts: Record<string, PortConflict>;
   showPorts: boolean;
 }) {
+  const t = useTranslations("migrations.tree");
   const { query, setQuery, shown, isOpen, toggleOpen } =
     useTreeSearch(projects);
 
@@ -79,15 +81,15 @@ export function MigrationTree({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search apps and databases"
-            aria-label="Search what will come over"
+            placeholder={t("search")}
+            aria-label={t("searchLabel")}
             className="pr-9 pl-9"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="Clear the search"
+              aria-label={t("clearSearch")}
               className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <X className="size-3.5" />
@@ -96,14 +98,14 @@ export function MigrationTree({
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           {showBuild && (
-            <SimpleTooltip content="Build every app on this server">
+            <SimpleTooltip content={t("buildAllHint")}>
               <span className="inline-flex">
                 <BuildSelect
                   servers={buildServers}
                   value={buildIds.length === 0 ? undefined : commonBuild}
                   onChange={(v) => place(buildIds, { buildServerId: v })}
-                  placeholder="Build all on"
-                  label="Build everything on"
+                  placeholder={t("buildAll")}
+                  label={t("buildAllLabel")}
                   className="h-9 w-44"
                 />
               </span>
@@ -114,7 +116,7 @@ export function MigrationTree({
 
       {rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-          Nothing matches &ldquo;{query}&rdquo;.
+          {t("noMatch", { query })}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
@@ -137,8 +139,8 @@ export function MigrationTree({
                       }
                       meta={
                         empty
-                          ? "Empty project"
-                          : countLabel(on, pickable.length)
+                          ? t("emptyProject")
+                          : countLabel(t, on, pickable.length)
                       }
                       expandable
                       expanded={isOpen(p.sourceId)}
@@ -155,7 +157,7 @@ export function MigrationTree({
                       showBuild={showBuild}
                       status={
                         p.exists ? (
-                          <Badge variant="info">Already here</Badge>
+                          <Badge variant="info">{t("status.exists")}</Badge>
                         ) : null
                       }
                     />

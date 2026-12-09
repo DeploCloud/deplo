@@ -36,13 +36,17 @@ export const CLIENT_AREAS = [
   "deployments",
   "domains",
   "env",
+  "mcp",
+  "migrations",
   "newApp",
   "overview",
+  "security",
   "settings",
   "shared",
   "shell",
   "takeover",
   "teams",
+  "tokens",
 ] as const satisfies readonly Area[];
 
 // ponytail: the product's own name until white-label (DEP-297) gives each instance one.

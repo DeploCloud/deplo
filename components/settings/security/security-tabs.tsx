@@ -9,6 +9,7 @@ import {
   MonitorSmartphone,
   ShieldCheck,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Tabs,
@@ -50,6 +51,7 @@ export function SecurityTabs({
   panelUrl: string | null;
   rpId: string | null;
 }) {
+  const t = useTranslations("security.tabs");
   const params = useSearchParams();
   const [wizard, setWizard] = React.useState(false);
   const [addPasskey, setAddPasskey] = React.useState(false);
@@ -77,11 +79,11 @@ export function SecurityTabs({
         <UnderlineTabsList>
           <UnderlineTabsTrigger value="signin">
             <KeyRound />
-            Sign-in
+            {t("signin")}
           </UnderlineTabsTrigger>
           <UnderlineTabsTrigger value="devices">
             <MonitorSmartphone />
-            Devices
+            {t("devices")}
           </UnderlineTabsTrigger>
         </UnderlineTabsList>
         <SignedInCount
@@ -138,6 +140,7 @@ function SignedInCount({
   onOpen: () => void;
   loading: boolean;
 }) {
+  const t = useTranslations("security.tabs");
   return (
     <button
       type="button"
@@ -150,40 +153,23 @@ function SignedInCount({
     >
       <MonitorSmartphone className="size-4" />
       <Bone loading={loading}>
-        {loading
-          ? "1 device"
-          : `${count} ${count === 1 ? "device" : "devices"}`}{" "}
-        signed in
+        {t("signedIn", { count: loading ? 1 : count })}
       </Bone>
     </button>
   );
 }
 
+// The key also names the step's copy under security.hero.next.
 function nextStep(args: {
   twoFactorEnabled: boolean;
   passkeys: number;
   passkeysBlocked: boolean;
 }) {
   if (!args.twoFactorEnabled)
-    return {
-      key: "twoFactor" as const,
-      icon: ShieldCheck,
-      label: "Turn on two-factor authentication",
-      hint: "A code from your phone, on top of your password.",
-    };
+    return { key: "twoFactor" as const, icon: ShieldCheck };
   if (args.passkeys === 0 && !args.passkeysBlocked)
-    return {
-      key: "passkey" as const,
-      icon: Fingerprint,
-      label: "Add a passkey",
-      hint: "Sign in with your fingerprint, face or device PIN.",
-    };
-  return {
-    key: "devices" as const,
-    icon: MonitorSmartphone,
-    label: "Review your signed-in devices",
-    hint: "Sign out anything you do not recognise.",
-  };
+    return { key: "passkey" as const, icon: Fingerprint };
+  return { key: "devices" as const, icon: MonitorSmartphone };
 }
 
 function SecurityHero({
@@ -203,23 +189,19 @@ function SecurityHero({
   onAddPasskey: () => void;
   onReviewDevices: () => void;
 }) {
+  const t = useTranslations("security.hero");
   const factors = (twoFactorEnabled ? 1 : 0) + (passkeys > 0 ? 1 : 0);
   const level: SecurityLevel =
     factors === 2 ? "strong" : factors === 1 ? "good" : "weak";
-  const headline =
-    level === "strong"
-      ? "This account is well protected"
-      : level === "good"
-        ? "This account has a second factor"
-        : "Your password is the only thing protecting this account";
+  const headline = t(`headline.${level}`);
   const blurb =
     level === "strong"
-      ? "Password, an authenticator app and a passkey."
+      ? t("blurb.strong")
       : twoFactorEnabled
-        ? "Password and an authenticator app."
+        ? t("blurb.app")
         : passkeys > 0
-          ? "Password and a passkey."
-          : "Anyone who learns it can sign in as you.";
+          ? t("blurb.passkey")
+          : t("blurb.weak");
 
   const step = nextStep({ twoFactorEnabled, passkeys, passkeysBlocked });
   const act =
@@ -233,11 +215,8 @@ function SecurityHero({
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Account protection
-          <InfoTip
-            content="What this account can prove about you: a password you know, a code from your phone, and a passkey only your device can produce."
-            docs="team.security"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="team.security" />
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
@@ -268,10 +247,10 @@ function SecurityHero({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">
-              <Bone loading={loading}>{step.label}</Bone>
+              <Bone loading={loading}>{t(`next.${step.key}.label`)}</Bone>
             </span>
             <span className="mt-1 block text-xs text-muted-foreground">
-              <Bone loading={loading}>{step.hint}</Bone>
+              <Bone loading={loading}>{t(`next.${step.key}.hint`)}</Bone>
             </span>
           </span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" />

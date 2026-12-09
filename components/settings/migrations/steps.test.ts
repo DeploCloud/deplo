@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
+import { messagesFor } from "@/lib/i18n/catalog";
 import {
   needsYou,
   reportBadges,
@@ -16,11 +18,17 @@ import {
   type TakeoverMode,
 } from "./steps";
 
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "migrations.steps",
+});
+
 const ids = (
   canInvite: boolean,
   canTakeOver: boolean,
   mode: TakeoverMode | null = "migrate",
-) => stepsFor(canInvite, canTakeOver, mode).map((s) => s.id);
+) => stepsFor(t, canInvite, canTakeOver, mode).map((s) => s.id);
 
 test("the plain migration starts on its source and ends on the report", () => {
   assert.deepEqual(ids(true, false), [
@@ -45,7 +53,7 @@ test("People is an instance admin's step", () => {
 
 test("a whole Deplo moving here is a source, a code and its preview", () => {
   assert.deepEqual(
-    stepsFor(true, false, "migrate", "move").map((s) => s.id),
+    stepsFor(t, true, false, "migrate", "move").map((s) => s.id),
     ["source", "connect", "review"],
   );
 });
@@ -76,10 +84,13 @@ test("nothing has been chosen yet, so the rail shows the migration", () => {
 });
 
 test("every step is labelled", () => {
-  for (const s of [...stepsFor(true, true), ...stepsFor(true, true, "clean")])
+  for (const s of [
+    ...stepsFor(t, true, true),
+    ...stepsFor(t, true, true, "clean"),
+  ])
     assert.ok(s.label.length > 0, `${s.id} has no label`);
   assert.equal(
-    stepsFor(true, true).find((s) => s.id === "takeover")?.label,
+    stepsFor(t, true, true).find((s) => s.id === "takeover")?.label,
     "Take over",
   );
 });
@@ -210,7 +221,7 @@ test("People opens on a reload with no plan", () => {
 test("an empty People step is hidden, unreachable and skipped after the report", () => {
   for (const isTakeover of [false, true]) {
     assert.ok(
-      !stepsFor(false, isTakeover).some((step) => step.id === "people"),
+      !stepsFor(t, false, isTakeover).some((step) => step.id === "people"),
     );
     assert.equal(
       stepReachable("people", { ...NOTHING, isTakeover, reportDone: true }),
@@ -274,14 +285,14 @@ test("the report wins over the run that produced it", () => {
 });
 
 test("a single item needing a person is not plural", () => {
-  assert.equal(needsYou(1), "1 needs you");
-  assert.equal(needsYou(0), "0 need you");
-  assert.equal(needsYou(3), "3 need you");
+  assert.equal(needsYou(t, 1), "1 needs you");
+  assert.equal(needsYou(t, 0), "0 need you");
+  assert.equal(needsYou(t, 3), "3 need you");
 });
 
 test("the summary leads with what keeps an app from running", () => {
-  const said = (r: Parameters<typeof reportBadges>[0]) =>
-    reportBadges(r).map((b) => b.label);
+  const said = (r: Parameters<typeof reportBadges>[1]) =>
+    reportBadges(t, r).map((b) => b.label);
   assert.deepEqual(
     said({ created: 4, skipped: 1, failed: 1, manual: 12, blocking: 2 }),
     ["2 need you", "1 failed", "4 created", "1 already here", "12 notes"],
@@ -311,7 +322,7 @@ test("a source with no machines to install on goes straight to Review", () => {
 
 test("a past run shows one state: the worst thing about it, else Done", () => {
   const said = (status: string, blocking = 0, failed = 0) =>
-    runOutcome({ status, blocking, failed }).label;
+    runOutcome(t, { status, blocking, failed }).label;
   assert.equal(said("running", 2, 3), "Running");
   assert.equal(said("done", 1, 2), "Needs you");
   assert.equal(said("done", 0, 2), "2 failed");

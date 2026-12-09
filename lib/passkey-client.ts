@@ -1,3 +1,4 @@
+import type { useTranslations } from "next-intl";
 import {
   browserSupportsWebAuthn,
   startAuthentication,
@@ -29,37 +30,38 @@ export async function getPasskeyAssertion(
   });
 }
 
-export function passkeyError(e: unknown, panelUrl?: string | null): string {
+export function passkeyError(
+  t: ReturnType<typeof useTranslations<"security.passkeyError">>,
+  e: unknown,
+  panelUrl?: string | null,
+): string {
   const wrongPlace = panelUrl
-    ? `Passkeys only work on ${panelUrl}. Open the panel there and try again.`
-    : "Passkeys only work on the panel's own address, over https.";
+    ? t("wrongPlaceUrl", { url: panelUrl })
+    : t("wrongPlace");
 
   if (e instanceof WebAuthnError) {
     switch (e.code) {
       case "ERROR_CEREMONY_ABORTED":
-        return "Cancelled, or it timed out. Try again.";
+        return t("cancelled");
       case "ERROR_INVALID_DOMAIN":
       case "ERROR_INVALID_RP_ID":
         return wrongPlace;
       case "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED":
-        return "That device already has a passkey for this account.";
+        return t("alreadyRegistered");
       case "ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT":
       case "ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT":
-        return "That device can't hold a passkey Deplo can use. Try your phone, or a security key with a PIN.";
+        return t("unusableDevice");
       case "ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG":
       case "ERROR_AUTHENTICATOR_GENERAL_ERROR":
-        return "Your device refused to create the passkey. Try a different one.";
+        return t("refused");
     }
   }
   if (e instanceof Error) {
-    if (e.name === "NotAllowedError")
-      return "Cancelled, or it timed out. Try again.";
-    if (e.name === "InvalidStateError")
-      return "That device already has a passkey for this account.";
+    if (e.name === "NotAllowedError") return t("cancelled");
+    if (e.name === "InvalidStateError") return t("alreadyRegistered");
     if (e.name === "SecurityError") return wrongPlace;
-    if (e.name === "NotSupportedError")
-      return "This browser or device can't create a passkey.";
+    if (e.name === "NotSupportedError") return t("unsupported");
     if (e.message) return e.message;
   }
-  return "That did not work. Try again.";
+  return t("failed");
 }

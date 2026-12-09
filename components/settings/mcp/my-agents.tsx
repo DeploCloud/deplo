@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -29,10 +30,12 @@ const OTHER = AGENTS.find((a) => a.id === "other")!;
 
 // Most visits come back to see what is connected, so the bone is the button.
 export function MyAgentsSkeleton() {
+  const t = useTranslations("mcp.mine");
   return (
     <Bone box>
       <Button variant="outline" size="sm" disabled aria-hidden>
-        <RobotMark />2 agents connected
+        <RobotMark />
+        {t("count", { count: 2 })}
       </Button>
     </Bone>
   );
@@ -44,34 +47,35 @@ export function MyAgents({ agents }: { agents: MyMcpAgentDTO[] }) {
   const [removing, setRemoving] = React.useState<MyMcpAgentDTO | null>(null);
   const { visible, remove, restore } = useOptimisticRemove(agents, (a) => a.id);
   const count = visible.length;
+  const t = useTranslations("mcp.mine");
+  const tc = useTranslations("common");
 
   return (
     <>
       {count === 0 ? (
         <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
           <RobotMark />
-          No agents connected
+          {t("none")}
         </span>
       ) : (
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
           <RobotMark />
-          {count} {count === 1 ? "agent" : "agents"} connected
+          {t("count", { count })}
         </Button>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Your connected agents</DialogTitle>
+            <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>
-              Only you see these. <strong>Remove</strong> cuts an agent off at
-              once.
+              {t.rich("description", {
+                strong: (c) => <strong>{c}</strong>,
+              })}
             </DialogDescription>
           </DialogHeader>
           {count === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No agents connected.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("noneYet")}</p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {visible.map((a) => (
@@ -89,16 +93,14 @@ export function MyAgents({ agents }: { agents: MyMcpAgentDTO[] }) {
       <ConfirmAction
         open={removing !== null}
         onOpenChange={(v) => !v && setRemoving(null)}
-        title={`Remove ${removing?.name ?? "this agent"}?`}
-        description={
-          <>
-            <strong>{removing?.name}</strong> is disconnected and its token
-            deleted.
-          </>
-        }
-        consequence="It stops working at once, in every team it reached. This can't be undone."
-        confirmLabel="Remove"
-        successMessage="Agent removed"
+        title={t("removeTitle", { name: removing?.name ?? "" })}
+        description={t.rich("removeBody", {
+          name: removing?.name ?? "",
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={t("removeConsequence")}
+        confirmLabel={tc("remove")}
+        successMessage={t("removed")}
         optimistic
         onConfirm={async () => {
           const id = removing!.id;
@@ -127,6 +129,10 @@ function AgentRow({
   agent: MyMcpAgentDTO;
   onRemove: () => void;
 }) {
+  const t = useTranslations("mcp.mine");
+  const tc = useTranslations("common");
+  const tl = useTranslations("tokens.list");
+  const edit = tl("edit");
   const def =
     AGENTS.find((d) => d.id === agent.agent) ??
     AGENTS.find((d) => d.label === agent.name) ??
@@ -138,16 +144,16 @@ function AgentRow({
         <p className="truncate text-sm font-medium">{agent.name}</p>
         <p className="mt-1 truncate text-xs text-muted-foreground">
           {agent.lastUsedAt
-            ? `Last used ${timeAgo(agent.lastUsedAt)}`
-            : "Not used yet"}
+            ? t("lastUsed", { when: timeAgo(agent.lastUsedAt) })
+            : t("notUsed")}
         </p>
       </div>
       <RowActions
         title={agent.name}
         actions={[
-          { label: "Edit", icon: Pencil, href: `/settings/tokens/${agent.id}` },
+          { label: edit, icon: Pencil, href: `/settings/tokens/${agent.id}` },
           {
-            label: "Remove",
+            label: tc("remove"),
             icon: Trash2,
             destructive: true,
             onSelect: onRemove,
@@ -157,14 +163,14 @@ function AgentRow({
         <Button variant="outline" size="sm" asChild>
           <Link href={`/settings/tokens/${agent.id}`}>
             <Pencil className="size-3.5" />
-            Edit
+            {edit}
           </Link>
         </Button>
-        <SimpleTooltip content="Remove">
+        <SimpleTooltip content={tc("remove")}>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Remove ${agent.name}`}
+            aria-label={t("removeName", { name: agent.name })}
             className="text-muted-foreground hover:text-destructive"
             onClick={onRemove}
           >

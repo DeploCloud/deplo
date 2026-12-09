@@ -9,9 +9,3 @@ export interface PendingMachine {
   installCommand: string;
   address: string;
 }
-
-export const AGENT_UNREACHABLE =
-  "Deplo cannot reach the agent on this machine.";
-
-export const CLOUDFLARE_ADDRESS_NOTICE =
-  "This address is Cloudflare's, not the machine's.";

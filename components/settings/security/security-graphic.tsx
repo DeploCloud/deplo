@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -95,12 +96,13 @@ export function SecurityGraphic({
   level: SecurityLevel;
   className?: string;
 }) {
+  const t = useTranslations("security.art");
   const lit = LIT[level];
   const color = level === "strong" ? "var(--success)" : "var(--chart-1)";
 
   return (
     <IsoArt
-      label={`A shield of three plates, ${lit} of them closed`}
+      label={t("shield", { count: lit })}
       view={fit([...slots, ...pads], 6)}
       className={cn("h-full w-full", className)}
     >

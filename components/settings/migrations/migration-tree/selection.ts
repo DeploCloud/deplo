@@ -1,3 +1,5 @@
+import type { useTranslations } from "next-intl";
+
 import { isImportable, type Placement, type PlanService } from "../types";
 
 export function tickAll(
@@ -39,7 +41,11 @@ export function tristate(on: number, total: number): boolean | "indeterminate" {
   return on === total ? true : "indeterminate";
 }
 
-export function countLabel(on: number, total: number): string {
-  if (total === 0) return "Nothing to import";
-  return `${on} of ${total} selected`;
+export function countLabel(
+  t: ReturnType<typeof useTranslations<"migrations.tree">>,
+  on: number,
+  total: number,
+): string {
+  if (total === 0) return t("nothingToImport");
+  return t("selected", { on, total });
 }

@@ -61,6 +61,7 @@ const VERIFY_2FA = /* GraphQL */ `
 export default function LoginPage() {
   const t = useTranslations("auth.login");
   const tc = useTranslations("common");
+  const tp = useTranslations("security.passkeyError");
   const next = useSearchParams().get("next");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -117,7 +118,7 @@ export default function LoginPage() {
         await gql(VERIFY_PASSKEY, { response });
         done();
       } catch (err) {
-        setError(passkeyError(err));
+        setError(passkeyError(tp, err));
       }
     });
   }

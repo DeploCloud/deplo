@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
@@ -5,6 +6,7 @@ import { Bone } from "@/components/ui/skeleton";
 import { TokenEditorSkeleton } from "@/components/settings/tokens/token-editor";
 
 export default function Loading() {
+  const t = useTranslations("tokens.page");
   return (
     <div className="space-y-6" aria-busy>
       <div className="space-y-3">
@@ -13,17 +15,12 @@ export default function Loading() {
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
-          All tokens
+          {t("allTokens")}
         </Link>
         <PageHeader
           docs="tokens.overview"
-          title="New API token"
-          description={
-            <Bone>
-              Pick exactly what this token should be able to do. Nothing is
-              granted by default.
-            </Bone>
-          }
+          title={t("newTitle")}
+          description={<Bone>{t("blank")}</Bone>}
         />
       </div>
       <TokenEditorSkeleton mode="create" />

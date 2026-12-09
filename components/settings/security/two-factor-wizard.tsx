@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { QRCodeSVG } from "qrcode.react";
+import { useTranslations } from "next-intl";
 import {
   Check,
   ChevronLeft,
@@ -57,42 +58,14 @@ const CONFIRM_ENROLMENT = /* GraphQL */ `
 
 type StepId = "password" | "scan" | "verify" | "codes";
 
-const STEPS: { id: StepId; label: string }[] = [
-  { id: "password", label: "Confirm" },
-  { id: "scan", label: "Scan" },
-  { id: "verify", label: "Verify" },
-  { id: "codes", label: "Recovery" },
-];
+const STEP_IDS: StepId[] = ["password", "scan", "verify", "codes"];
 
-const COPY: Record<
-  StepId,
-  {
-    icon: React.ComponentType<{ className?: string }>;
-    title: string;
-    blurb: string;
-  }
-> = {
-  password: {
-    icon: Lock,
-    title: "Confirm it's you",
-    blurb: "Nobody but you adds a second factor to your account.",
-  },
-  scan: {
-    icon: ScanLine,
-    title: "Scan this with your phone",
-    blurb: "Open your authenticator app and point the camera here.",
-  },
-  verify: {
-    icon: Smartphone,
-    title: "Enter the code it shows",
-    blurb: "This proves the app works before anything starts depending on it.",
-  },
-  codes: {
-    icon: KeyRound,
-    title: "Save your recovery codes",
-    blurb:
-      "Shown once and never again - only replaced. Each one signs you in a single time if you lose your phone.",
-  },
+// Each step's title and blurb live in security.wizard.steps.<id>.
+const ICON: Record<StepId, React.ComponentType<{ className?: string }>> = {
+  password: Lock,
+  scan: ScanLine,
+  verify: Smartphone,
+  codes: KeyRound,
 };
 
 const APPS = ["1Password", "Bitwarden", "Google Authenticator", "Aegis"];
@@ -112,6 +85,9 @@ export function TwoFactorWizard({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("security.wizard");
+  const tc = useTranslations("common");
+  const ts = useTranslations("shared");
   const router = useRouter();
   const [step, setStep] = React.useState<StepId>("password");
   const [pending, setPending] = React.useState(false);
@@ -123,8 +99,11 @@ export function TwoFactorWizard({
   const [code, setCode] = React.useState("");
   const [saved, setSaved] = React.useState(false);
 
+  const STEPS = STEP_IDS.map((id) => ({ id, label: t(`steps.${id}.label`) }));
   const index = STEPS.findIndex((s) => s.id === step);
-  const { icon: StepIcon, title, blurb } = COPY[step];
+  const StepIcon = ICON[step];
+  const title = t(`steps.${step}.title`);
+  const blurb = t(`steps.${step}.blurb`);
 
   function reset() {
     setStep("password");
@@ -151,7 +130,7 @@ export function TwoFactorWizard({
     >(START_ENROLMENT, { password }, (d) => d.startTwoFactorEnrolment);
     setPending(false);
     if (!res.ok || !res.data) {
-      setError(res.ok ? "Enrolment failed" : res.error);
+      setError(res.ok ? t("enrolmentFailed") : res.error);
       return;
     }
     setTotpUri(res.data.totpUri);
@@ -174,7 +153,7 @@ export function TwoFactorWizard({
   }
 
   function finish() {
-    toast.success("Two-factor authentication is on");
+    toast.success(t("enabled"));
     close();
     router.refresh();
   }
@@ -190,14 +169,14 @@ export function TwoFactorWizard({
 
   async function copyCodes() {
     if (!(await copyText(backupCodes.join("\n")))) return;
-    toast.success("Recovery codes copied");
+    toast.success(t("codesCopied"));
   }
 
   function downloadCodes() {
     const blob = new Blob(
       [
-        "Deplo recovery codes\n\n",
-        "Each code works once. Keep them somewhere you can reach without this account.\n\n",
+        `${t("fileTitle")}\n\n`,
+        `${t("fileHint")}\n\n`,
         backupCodes.join("\n"),
         "\n",
       ],
@@ -226,11 +205,9 @@ export function TwoFactorWizard({
         onEscapeKeyDown={(e) => locked && e.preventDefault()}
       >
         <DialogHeader className="space-y-0 pr-8">
-          <DialogTitle className="sr-only">
-            Turn on two-factor authentication
-          </DialogTitle>
+          <DialogTitle className="sr-only">{t("title")}</DialogTitle>
           <DialogDescription className="sr-only">
-            Set up an authenticator app in four steps.
+            {t("description")}
           </DialogDescription>
           <WizardStepper
             steps={STEPS}
@@ -278,7 +255,7 @@ export function TwoFactorWizard({
                 <Field error={error}>
                   <RevealInput
                     autoComplete="current-password"
-                    placeholder="Your password"
+                    placeholder={t("passwordPlaceholder")}
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -292,9 +269,7 @@ export function TwoFactorWizard({
                 <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
                   <AuthenticatorAppGraphic className="size-12 shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs font-medium">
-                      You need an authenticator app on your phone
-                    </p>
+                    <p className="text-xs font-medium">{t("needApp")}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {APPS.map((a) => (
                         <span
@@ -329,9 +304,7 @@ export function TwoFactorWizard({
                   />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-muted-foreground">
-                    Or type it in by hand
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t("byHand")}</p>
                   <SetupKey secret={secretOf(totpUri)} />
                 </div>
               </div>
@@ -346,11 +319,10 @@ export function TwoFactorWizard({
                   disabled={pending}
                   invalid={!!error}
                   autoFocus
-                  label="Authentication code"
+                  label={t("codeLabel")}
                 />
                 <p className="text-center text-xs text-muted-foreground">
-                  The code changes every 30 seconds. If it is rejected, wait for
-                  the next one.
+                  {t("codeHint")}
                 </p>
               </div>
             )}
@@ -378,7 +350,7 @@ export function TwoFactorWizard({
                     onClick={copyCodes}
                   >
                     <Copy className="size-4" />
-                    Copy
+                    {tc("copy")}
                   </Button>
                   <Button
                     type="button"
@@ -387,7 +359,7 @@ export function TwoFactorWizard({
                     onClick={downloadCodes}
                   >
                     <Download className="size-4" />
-                    Download
+                    {ts("download")}
                   </Button>
                 </div>
                 <label className="flex items-start gap-2 rounded-xl border border-border p-3 text-sm">
@@ -396,7 +368,7 @@ export function TwoFactorWizard({
                     onCheckedChange={(v) => setSaved(v === true)}
                     className="mt-0.5"
                   />
-                  I have saved my recovery codes somewhere safe
+                  {t("savedCheck")}
                 </label>
               </div>
             )}
@@ -411,23 +383,23 @@ export function TwoFactorWizard({
               className={cn(step !== "verify" && "invisible")}
             >
               <ChevronLeft className="size-4" />
-              Back
+              {tc("back")}
             </Button>
             <div className="flex gap-2">
               {step !== "codes" && (
                 <Button type="button" variant="outline" onClick={close}>
-                  Cancel
+                  {tc("cancel")}
                 </Button>
               )}
               {step === "password" && (
                 <Button type="submit" disabled={pending || !password}>
                   {pending && <Loader2 className="size-4 animate-spin" />}
-                  Continue
+                  {tc("continue")}
                 </Button>
               )}
               {step === "scan" && (
                 <Button type="submit">
-                  I have scanned it
+                  {t("scanned")}
                   <ChevronRight className="size-4" />
                 </Button>
               )}
@@ -438,13 +410,13 @@ export function TwoFactorWizard({
                   ) : (
                     <ShieldCheck className="size-4" />
                   )}
-                  Turn on
+                  {t("turnOn")}
                 </Button>
               )}
               {step === "codes" && (
                 <Button type="submit" disabled={!saved}>
                   <Check className="size-4" />
-                  Done
+                  {tc("done")}
                 </Button>
               )}
             </div>

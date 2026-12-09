@@ -36,21 +36,21 @@ export function defaultTarget(
   return home ? { kind: "existing", teamId: home.id } : { kind: "new" };
 }
 
+// Keys under migrations.queue; teamListed names the team.
+export type QueueError = "pasteKey" | "keyListed" | "teamListed";
+
 export function addTeam(
   queue: QueuedTeam[],
   team: SourceTeam,
   apiKey: string,
   teams: { id: string; name: string }[] = [],
-): { queue: QueuedTeam[]; error: null } | { queue: null; error: string } {
+): { queue: QueuedTeam[]; error: null } | { queue: null; error: QueueError } {
   const key = apiKey.trim();
-  if (!key) return { queue: null, error: "Paste the key first." };
+  if (!key) return { queue: null, error: "pasteKey" };
   if (queue.some((q) => q.apiKey === key))
-    return { queue: null, error: "That key is already on the list." };
+    return { queue: null, error: "keyListed" };
   if (team.teamId && queue.some((q) => q.sourceTeamId === team.teamId))
-    return {
-      queue: null,
-      error: `${teamLabel(team)} is already on the list. Another team needs its own token.`,
-    };
+    return { queue: null, error: "teamListed" };
   const name = teamLabel(team);
   return {
     error: null,

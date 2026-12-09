@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function PasswordCard({
 }: {
   twoFactorEnabled: boolean;
 }) {
+  const t = useTranslations("security.password");
   const [pending, startTransition] = React.useTransition();
   const [current, setCurrent] = React.useState("");
   const [next, setNext] = React.useState("");
@@ -32,7 +34,7 @@ export function PasswordCard({
     e.preventDefault();
     if (pending) return;
     if (next !== confirm) {
-      toast.error("New passwords don't match");
+      toast.error(t("mismatch"));
       return;
     }
     startTransition(async () => {
@@ -44,11 +46,7 @@ export function PasswordCard({
         toast.error(res.error);
         return;
       }
-      toast.success(
-        twoFactorEnabled
-          ? "Password changed. Sign in again with the new one."
-          : "Password changed. Every other device has been signed out.",
-      );
+      toast.success(twoFactorEnabled ? t("changedSignIn") : t("changedOthers"));
       setCurrent("");
       setNext("");
       setConfirm("");
@@ -59,13 +57,9 @@ export function PasswordCard({
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Password
+          {t("title")}
           <InfoTip
-            content={
-              twoFactorEnabled
-                ? "Changing it signs out every device, this one included - you will be asked to sign in again."
-                : "Changing it signs out every other device. This one stays signed in."
-            }
+            content={twoFactorEnabled ? t("infoAll") : t("infoOthers")}
             docs="team.password"
           />
         </CardTitle>
@@ -77,12 +71,12 @@ export function PasswordCard({
           className="flex flex-1 flex-col gap-4"
         >
           <div className="space-y-2">
-            <Label htmlFor="acct-current">Current password</Label>
+            <Label htmlFor="acct-current">{t("current")}</Label>
             <RevealInput
               id="acct-current"
               name="currentPassword"
               autoComplete="current-password"
-              placeholder="The one you sign in with"
+              placeholder={t("currentPlaceholder")}
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
             />
@@ -91,17 +85,17 @@ export function PasswordCard({
             <PasswordField
               id="acct-new"
               name="newPassword"
-              label="New password"
+              label={t("new")}
               value={next}
               onChange={setNext}
             />
             <div className="space-y-2">
-              <Label htmlFor="acct-confirm">Confirm new password</Label>
+              <Label htmlFor="acct-confirm">{t("confirm")}</Label>
               <RevealInput
                 id="acct-confirm"
                 name="confirmPassword"
                 autoComplete="new-password"
-                placeholder="Type it again"
+                placeholder={t("confirmPlaceholder")}
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
               />
@@ -114,7 +108,7 @@ export function PasswordCard({
               disabled={pending || !current || !passwordMeetsPolicy(next)}
             >
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Change password
+              {t("change")}
             </Button>
           </div>
         </form>

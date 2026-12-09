@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 
@@ -38,6 +39,7 @@ export function useMigrationRun({
   setStep: React.Dispatch<React.SetStateAction<StepId>>;
   afterRun: (hasPeople: boolean) => StepId;
 }) {
+  const t = useTranslations("migrations.run");
   const router = useRouter();
   const {
     url,
@@ -92,7 +94,7 @@ export function useMigrationRun({
     const fleet = fleetsRef.current[opts.home] ?? ownFleet;
     const { targets, servers } = targetsOf(opts.from, fleet);
     if (targets.length === 0) {
-      setFailure("Nothing is selected, so there is nothing to migrate.");
+      setFailure(t("nothingSelected"));
       return;
     }
 
@@ -118,7 +120,7 @@ export function useMigrationRun({
       return;
     }
     if (!res.data) {
-      setFailure("Deplo could not start the migration.");
+      setFailure(t("startFailed"));
       return;
     }
     setRunId(res.data);
@@ -142,7 +144,7 @@ export function useMigrationRun({
   async function startFirstTeam() {
     const i = queueRef.current.findIndex((_, j) => hasWork(j));
     if (i === -1) {
-      setFailure("Nothing is selected, so there is nothing to migrate.");
+      setFailure(t("nothingSelected"));
       return;
     }
     const walking = queuedAfter(i);
@@ -169,9 +171,7 @@ export function useMigrationRun({
         (d) => d.createTeam.id,
       );
       if (!made.ok || !made.data)
-        return toast.error(
-          made.ok ? "Deplo could not create the team." : made.error,
-        );
+        return toast.error(made.ok ? t("teamFailed") : made.error);
       home = made.data;
       madeTeams.current[i] = home;
       router.refresh();
@@ -253,10 +253,7 @@ export function useMigrationRun({
       if (landed.length === 0) {
         const why = badly.find((r) => r.error)?.error;
         if (why) toast.error(why);
-        else
-          toast.success(
-            "The migration was stopped. Its report is under History",
-          );
+        else toast.success(t("stopped"));
         setSessionRuns([]);
         forgetQueue();
         resetToStart();
@@ -276,7 +273,7 @@ export function useMigrationRun({
         at2 === "review" ? afterRun(hasMigrationPeople(runs)) : at2,
       );
     },
-    [afterRun, forgetQueue, resetToStart],
+    [afterRun, forgetQueue, resetToStart, t],
   );
   const settleFinished = React.useCallback(
     async (id: string) => {

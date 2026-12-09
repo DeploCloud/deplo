@@ -1,0 +1,208 @@
+{
+  "page": {
+    "title": "Seguridad",
+    "description": "Cómo demuestra esta cuenta que eres tú, y dónde tiene la sesión iniciada."
+  },
+  "tabs": {
+    "signin": "Inicio de sesión",
+    "devices": "Dispositivos",
+    "signedIn": "{count, plural, one {# dispositivo con sesión iniciada} other {# dispositivos con sesión iniciada}}"
+  },
+  "hero": {
+    "headline": {
+      "strong": "Esta cuenta está bien protegida",
+      "good": "Esta cuenta tiene un segundo factor",
+      "weak": "Tu contraseña es lo único que protege esta cuenta"
+    },
+    "blurb": {
+      "strong": "Contraseña, una app de autenticación y una llave de acceso.",
+      "app": "Contraseña y una app de autenticación.",
+      "passkey": "Contraseña y una llave de acceso.",
+      "weak": "Cualquiera que la descubra puede iniciar sesión como tú."
+    },
+    "title": "Protección de la cuenta",
+    "info": "Lo que esta cuenta puede demostrar sobre ti: una contraseña que conoces, un código de tu teléfono y una llave de acceso que solo tu dispositivo puede generar.",
+    "next": {
+      "twoFactor": {
+        "label": "Activar la verificación en dos pasos",
+        "hint": "Un código de tu teléfono, además de tu contraseña."
+      },
+      "passkey": {
+        "label": "Añadir una llave de acceso",
+        "hint": "Inicia sesión con tu huella, tu cara o el PIN del dispositivo."
+      },
+      "devices": {
+        "label": "Revisar los dispositivos con sesión iniciada",
+        "hint": "Cierra la sesión de todo lo que no reconozcas."
+      }
+    }
+  },
+  "password": {
+    "mismatch": "Las contraseñas nuevas no coinciden",
+    "changedSignIn": "Contraseña cambiada. Vuelve a iniciar sesión con la nueva.",
+    "changedOthers": "Contraseña cambiada. Se cerró la sesión en todos los demás dispositivos.",
+    "title": "Contraseña",
+    "infoAll": "Cambiarla cierra la sesión en todos los dispositivos, incluido este - tendrás que volver a iniciar sesión.",
+    "infoOthers": "Cambiarla cierra la sesión en todos los demás dispositivos. Este sigue con la sesión iniciada.",
+    "current": "Contraseña actual",
+    "currentPlaceholder": "La que usas para iniciar sesión",
+    "new": "Contraseña nueva",
+    "confirm": "Confirma la contraseña nueva",
+    "confirmPlaceholder": "Escríbela otra vez",
+    "change": "Cambiar contraseña"
+  },
+  "twoFactor": {
+    "currentPassword": "Contraseña actual",
+    "codePlaceholder": "Código de la app de autenticación, o un código de recuperación",
+    "title": "Verificación en dos pasos",
+    "info": "Un código de tu teléfono, además de tu contraseña. Quien descubra tu contraseña sigue sin poder iniciar sesión.",
+    "on": "Activada",
+    "off": "Desactivada",
+    "app": "App de autenticación",
+    "enabledHint": "Al iniciar sesión se pide un código de tu app de autenticación.",
+    "passkeyCarrying": "Tu llave de acceso ya es tu segundo factor. Una app de autenticación es un repuesto.",
+    "passkeyIdle": "Tu llave de acceso cuenta como segundo factor, pero esta sesión se inició con tu contraseña.",
+    "passwordOnly": "Tu contraseña es lo único que protege esta cuenta.",
+    "turnOn": "Activar",
+    "newCodes": "Nuevos códigos de recuperación",
+    "newCodesTitle": "Generar nuevos códigos de recuperación",
+    "newCodesBody": "Tus códigos de recuperación actuales dejan de funcionar de inmediato. Los nuevos se muestran una sola vez.",
+    "generate": "Generar",
+    "turnOff": "Desactivar",
+    "turnOffTitle": "Desactivar la verificación en dos pasos",
+    "requiredBy": "{team} exige la verificación en dos pasos, así que no puedes desactivarla mientras seas miembro.",
+    "turnOffBody": "Tu cuenta vuelve a estar protegida solo por una contraseña.",
+    "codesTitle": "Tus nuevos códigos de recuperación",
+    "codesHint": "Cada uno te permite iniciar sesión una vez. Es la única vez que se muestran.",
+    "codesCopied": "Códigos de recuperación copiados",
+    "saved": "Ya los guardé"
+  },
+  "wizard": {
+    "steps": {
+      "password": {
+        "label": "Confirmar",
+        "title": "Confirma que eres tú",
+        "blurb": "Nadie más que tú añade un segundo factor a tu cuenta."
+      },
+      "scan": {
+        "label": "Escanear",
+        "title": "Escanéalo con tu teléfono",
+        "blurb": "Abre tu app de autenticación y apunta la cámara aquí."
+      },
+      "verify": {
+        "label": "Verificar",
+        "title": "Introduce el código que muestra",
+        "blurb": "Así compruebas que la app funciona antes de que algo dependa de ella."
+      },
+      "codes": {
+        "label": "Recuperación",
+        "title": "Guarda tus códigos de recuperación",
+        "blurb": "Se muestran una vez y nunca más - solo se sustituyen. Cada uno te permite iniciar sesión una sola vez si pierdes el teléfono."
+      }
+    },
+    "enrolmentFailed": "No se pudo activar",
+    "enabled": "La verificación en dos pasos está activada",
+    "codesCopied": "Códigos de recuperación copiados",
+    "fileTitle": "Códigos de recuperación de {brand}",
+    "fileHint": "Cada código funciona una vez. Guárdalos en un lugar al que puedas llegar sin esta cuenta.",
+    "title": "Activar la verificación en dos pasos",
+    "description": "Configura una app de autenticación en cuatro pasos.",
+    "passwordPlaceholder": "Tu contraseña",
+    "needApp": "Necesitas una app de autenticación en tu teléfono",
+    "byHand": "O escríbelo a mano",
+    "codeLabel": "Código de autenticación",
+    "codeHint": "El código cambia cada 30 segundos. Si se rechaza, espera al siguiente.",
+    "savedCheck": "Guardé mis códigos de recuperación en un lugar seguro",
+    "scanned": "Ya lo escaneé",
+    "turnOn": "Activar"
+  },
+  "passkeys": {
+    "kind": {
+      "synced": "Sincronizada",
+      "device": "Este dispositivo",
+      "securityKey": "Llave de seguridad"
+    },
+    "blocked": {
+      "noAddress": "Configura la dirección de esta instancia en Configuración -> {brand} antes de añadir una llave de acceso.",
+      "noHttps": "Las llaves de acceso necesitan https. Este panel responde en {url}."
+    },
+    "add": "Añadir llave de acceso",
+    "title": "Llaves de acceso",
+    "info": "Inicia sesión con tu huella, tu cara o el PIN del dispositivo en lugar de una contraseña, y cuenta como tu segundo factor.",
+    "emptyTitle": "Todavía no hay llaves de acceso",
+    "emptyDescription": "Añade una y este dispositivo iniciará tu sesión sin contraseña.",
+    "elsewhereHint": "Registrada para otra dirección de este panel, así que este navegador no la ofrecerá. Quítala.",
+    "elsewhere": "No se puede usar aquí",
+    "added": "añadida {when}",
+    "wrongHost": "Las llaves de acceso solo funcionan en {url}. Estás en {host}.",
+    "unsupported": "Este navegador no puede usar llaves de acceso.",
+    "addedToast": "Llave de acceso añadida",
+    "addDescription": "Tu dispositivo te pedirá la huella, la cara o el PIN. De él solo sale una clave pública.",
+    "currentPassword": "Contraseña actual",
+    "nameInfo": "Solo lo ves tú. Ponle el nombre del dispositivo que la guarda, para saber cuál quitar más adelante.",
+    "name": "Nombre",
+    "rename": "Cambiar nombre",
+    "remove": "Quitar",
+    "renameTitle": "Cambiar el nombre de {name}",
+    "renameDescription": "Solo tú ves este nombre.",
+    "renamed": "Nombre de la llave de acceso cambiado",
+    "removeTitle": "¿Quitar la llave de acceso?",
+    "removeDescription": "{name} deja de iniciar tu sesión. La llave de acceso sigue en ese dispositivo hasta que también la borres allí.",
+    "removed": "Llave de acceso quitada"
+  },
+  "passkeyError": {
+    "wrongPlaceUrl": "Las llaves de acceso solo funcionan en {url}. Abre allí el panel y vuelve a intentarlo.",
+    "wrongPlace": "Las llaves de acceso solo funcionan en la dirección propia del panel, con https.",
+    "cancelled": "Se canceló o se agotó el tiempo. Vuelve a intentarlo.",
+    "alreadyRegistered": "Ese dispositivo ya tiene una llave de acceso para esta cuenta.",
+    "unusableDevice": "Ese dispositivo no puede guardar una llave de acceso que {brand} pueda usar. Prueba con tu teléfono, o con una llave de seguridad con PIN.",
+    "refused": "Tu dispositivo se negó a crear la llave de acceso. Prueba con otro.",
+    "unsupported": "Este navegador o dispositivo no puede crear una llave de acceso.",
+    "failed": "No funcionó. Vuelve a intentarlo."
+  },
+  "art": {
+    "shield": "Un escudo de tres placas, {count} de ellas cerradas",
+    "phone": "Un teléfono que muestra un código de seis dígitos y su cuenta atrás"
+  },
+  "devices": {
+    "signedOut": "Sesión del dispositivo cerrada",
+    "noneSignedIn": "No había otros dispositivos con sesión iniciada",
+    "signedOutOthers": "{count, plural, one {Se cerró la sesión en # dispositivo más} other {Se cerró la sesión en # dispositivos más}}",
+    "others": "Otros dispositivos",
+    "othersInfo": "Cada navegador o cliente con una sesión de esta cuenta. Cierra la de uno y su siguiente solicitud se rechaza.",
+    "signOutOthers": "Cerrar sesión en todos los demás",
+    "signOutOthersTitle": "Cerrar sesión en todos los demás dispositivos",
+    "signOutOthersBody": "{count, plural, one {Otro dispositivo tiene la sesión iniciada y tendrá} other {# dispositivos más tienen la sesión iniciada y tendrán}} que volver a iniciarla. <strong>Este dispositivo sigue con la sesión iniciada.</strong>",
+    "signThemOut": "Cerrar sus sesiones",
+    "emptyTitle": "No hay otros dispositivos",
+    "emptyDescription": "Este es el único que tiene una sesión de tu cuenta.",
+    "device": "Dispositivo",
+    "ip": "Dirección IP",
+    "lastSeen": "Última actividad",
+    "lastSeenInfo": "Las sesiones se renuevan a medida que se usan, así que este dato es preciso a unos quince minutos, no al segundo.",
+    "signedIn": "Sesión iniciada",
+    "unknown": "Desconocido",
+    "signOut": "Cerrar sesión",
+    "signOutTitle": "¿Cerrar la sesión del dispositivo?",
+    "signOutBody": "{device} tendrá que volver a iniciar sesión. Si no lo reconoces, cambia también tu contraseña.",
+    "signItOut": "Cerrar su sesión",
+    "thisDevice": "Este dispositivo",
+    "signedInAgo": "sesión iniciada {when}"
+  },
+  "lock": {
+    "title": "Verificación en dos pasos obligatoria",
+    "description": "{team} exige que cada miembro tenga un segundo factor. Añade uno para continuar.",
+    "turnOn": "Activar la verificación en dos pasos",
+    "usePasskey": "O cierra sesión y vuelve a entrar con tu llave de acceso.",
+    "addPasskey": "O <link>añade una llave de acceso</link> - también cuenta.",
+    "switchTeam": "O cambia a un equipo que no la exija:"
+  },
+  "setupKey": {
+    "copied": "Clave de configuración copiada",
+    "title": "Clave de configuración TOTP",
+    "info": "Tu app de autenticación puede llamarla secreto, clave o código de configuración. Es lo que lleva el código QR.",
+    "hidden": "Clave de configuración oculta",
+    "hide": "Ocultar",
+    "show": "Mostrar"
+  }
+}

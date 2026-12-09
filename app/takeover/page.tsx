@@ -25,7 +25,7 @@ import { panelFallbackHost, sameMachineHost } from "@/lib/deploy/domains";
 import { MigrationWizard } from "@/components/settings/migrations/migration-wizard/wizard";
 import { TakeoverCancel } from "@/components/takeover/takeover-actions";
 import { TakeoverPreflight } from "@/components/takeover/takeover-preflight";
-import { SOURCE_COPY } from "@/components/settings/migrations/sources";
+import { sourceCopy } from "@/components/settings/migrations/sources";
 import { DeploLogo } from "@/components/logo";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { formatHostPort } from "@/lib/host-address";
@@ -38,15 +38,16 @@ export async function generateMetadata() {
 export default async function TakeoverPage() {
   const status = await takeoverStatus();
   if (!status || status.state === "cancelled") redirect("/");
+  const copy = sourceCopy(
+    await getTranslations("migrations.source"),
+    status.platform,
+  );
   if (status.state === "removed")
-    redirect(
-      `/?welcome=1&takeover=${encodeURIComponent(SOURCE_COPY[status.platform].name)}`,
-    );
+    redirect(`/?welcome=1&takeover=${encodeURIComponent(copy.name)}`);
 
   await requireUser();
   await noteBrowserReached();
 
-  const copy = SOURCE_COPY[status.platform];
   const sourceUrl = takeoverSourceUrl(status.platform);
 
   const admin = await isInstanceAdmin();

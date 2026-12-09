@@ -13,6 +13,7 @@ import {
   Info,
   X,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
@@ -67,50 +68,30 @@ interface RunLog {
 }
 
 const LEVELS = {
-  blocking: {
-    label: "Needs you",
-    icon: TriangleAlert,
-    tone: "text-warning",
-  },
-  failed: {
-    label: "Failed",
-    icon: TriangleAlert,
-    tone: "text-destructive",
-  },
-  created: {
-    label: "Created",
-    icon: Check,
-    tone: "text-success",
-  },
-  skipped: {
-    label: "Already here",
-    icon: SkipForward,
-    tone: "text-muted-foreground",
-  },
-  unsupported: {
-    label: "No equivalent",
-    icon: CircleSlash,
-    tone: "text-muted-foreground",
-  },
-  manual: {
-    label: "Notes",
-    icon: Info,
-    tone: "text-muted-foreground",
-  },
+  blocking: { icon: TriangleAlert, tone: "text-warning" },
+  failed: { icon: TriangleAlert, tone: "text-destructive" },
+  created: { icon: Check, tone: "text-success" },
+  skipped: { icon: SkipForward, tone: "text-muted-foreground" },
+  unsupported: { icon: CircleSlash, tone: "text-muted-foreground" },
+  manual: { icon: Info, tone: "text-muted-foreground" },
 } as const satisfies Record<ReportLevel, unknown>;
 
-const LEVEL_FACET: EnvFacet<ReportItem> = {
-  id: "outcome",
-  label: "Outcome",
-  allLabel: "All outcomes",
-  icon: SlidersHorizontal,
-  options: (Object.keys(LEVELS) as ReportLevel[]).map((value) => ({
-    value,
-    label: LEVELS[value].label,
-    labelClassName: LEVELS[value].tone,
-  })),
-  match: (row, value) => reportLevel(row) === value,
-};
+function levelFacet(
+  t: ReturnType<typeof useTranslations<"migrations.log">>,
+): EnvFacet<ReportItem> {
+  return {
+    id: "outcome",
+    label: t("outcome"),
+    allLabel: t("allOutcomes"),
+    icon: SlidersHorizontal,
+    options: (Object.keys(LEVELS) as ReportLevel[]).map((value) => ({
+      value,
+      label: t(`level.${value}`),
+      labelClassName: LEVELS[value].tone,
+    })),
+    match: (row, value) => reportLevel(row) === value,
+  };
+}
 
 function clock(at: string | null | undefined): string {
   if (!at) return "--:--:--";
@@ -136,6 +117,8 @@ export function MigrationConsole({
   onOpenChange: (open: boolean) => void;
   live: boolean;
 }) {
+  const t = useTranslations("migrations.log");
+  const tc = useTranslations("common");
   const key = runs.map((r) => `${r.id}@${r.teamId ?? ""}`).join(",");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const list = React.useMemo(() => runs, [key]);
@@ -240,7 +223,7 @@ export function MigrationConsole({
         )
         .join("\n"),
     );
-    if (ok) toast.success("Log copied");
+    if (ok) toast.success(t("copied"));
   }
 
   return (
@@ -250,12 +233,18 @@ export function MigrationConsole({
         className="flex h-[85dvh] max-w-4xl flex-col gap-3"
       >
         <DialogHeader>
-          <DialogTitle>Migration log</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
             {running
-              ? `${running.phase === "data" ? "Copying data" : "Importing"}${running.stepLabel ? `: ${running.stepLabel}` : ""}`
-              : (logs?.find((l) => l?.error)?.error ??
-                "Every line this migration wrote.")}
+              ? running.stepLabel
+                ? t(
+                    running.phase === "data" ? "copyingStep" : "importingStep",
+                    {
+                      step: running.stepLabel,
+                    },
+                  )
+                : t(running.phase === "data" ? "copying" : "importing")
+              : (logs?.find((l) => l?.error)?.error ?? t("description"))}
           </DialogDescription>
         </DialogHeader>
 
@@ -265,13 +254,13 @@ export function MigrationConsole({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search"
+              placeholder={t("search")}
               className="pl-8"
             />
           </div>
           <div className="flex w-44 shrink-0 items-center">
             <FacetMenu
-              facet={LEVEL_FACET}
+              facet={levelFacet(t)}
               values={levels}
               counts={counts}
               onChange={setLevels}
@@ -282,10 +271,10 @@ export function MigrationConsole({
               type="button"
               variant={follow ? "secondary" : "outline"}
               onClick={() => setFollow((f) => !f)}
-              title="Keep the newest line in view"
+              title={t("followHint")}
             >
               <ArrowDownToLine className="size-4" />
-              Follow
+              {t("follow")}
             </Button>
           )}
         </div>
@@ -300,10 +289,10 @@ export function MigrationConsole({
           {!error && shown.length === 0 && (
             <p className="p-3 text-muted-foreground">
               {logs?.every((l) => l === null)
-                ? "That migration is no longer here."
+                ? t("gone")
                 : items.length === 0
-                  ? "Nothing yet."
-                  : "Nothing matches that filter."}
+                  ? t("empty")
+                  : t("noMatch")}
             </p>
           )}
           <ul className="divide-y divide-border/40">
@@ -341,8 +330,8 @@ export function MigrationConsole({
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
             {shown.length === items.length
-              ? `${items.length} line(s)`
-              : `${shown.length} of ${items.length} line(s)`}
+              ? t("lines", { count: items.length })
+              : t("linesShown", { shown: shown.length, count: items.length })}
           </span>
           <div className="flex items-center gap-1">
             <Button
@@ -351,11 +340,11 @@ export function MigrationConsole({
               disabled={shown.length === 0}
             >
               <Copy className="size-4" />
-              Copy
+              {tc("copy")}
             </Button>
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
               <X className="size-4" />
-              Close
+              {tc("close")}
             </Button>
           </div>
         </div>

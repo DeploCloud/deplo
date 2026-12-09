@@ -1,0 +1,208 @@
+{
+  "page": {
+    "title": "Security",
+    "description": "How this account proves it is you, and where it is signed in."
+  },
+  "tabs": {
+    "signin": "Sign-in",
+    "devices": "Devices",
+    "signedIn": "{count, plural, one {# device signed in} other {# devices signed in}}"
+  },
+  "hero": {
+    "headline": {
+      "strong": "This account is well protected",
+      "good": "This account has a second factor",
+      "weak": "Your password is the only thing protecting this account"
+    },
+    "blurb": {
+      "strong": "Password, an authenticator app and a passkey.",
+      "app": "Password and an authenticator app.",
+      "passkey": "Password and a passkey.",
+      "weak": "Anyone who learns it can sign in as you."
+    },
+    "title": "Account protection",
+    "info": "What this account can prove about you: a password you know, a code from your phone, and a passkey only your device can produce.",
+    "next": {
+      "twoFactor": {
+        "label": "Turn on two-factor authentication",
+        "hint": "A code from your phone, on top of your password."
+      },
+      "passkey": {
+        "label": "Add a passkey",
+        "hint": "Sign in with your fingerprint, face or device PIN."
+      },
+      "devices": {
+        "label": "Review your signed-in devices",
+        "hint": "Sign out anything you do not recognise."
+      }
+    }
+  },
+  "password": {
+    "mismatch": "New passwords don't match",
+    "changedSignIn": "Password changed. Sign in again with the new one.",
+    "changedOthers": "Password changed. Every other device has been signed out.",
+    "title": "Password",
+    "infoAll": "Changing it signs out every device, this one included - you will be asked to sign in again.",
+    "infoOthers": "Changing it signs out every other device. This one stays signed in.",
+    "current": "Current password",
+    "currentPlaceholder": "The one you sign in with",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "confirmPlaceholder": "Type it again",
+    "change": "Change password"
+  },
+  "twoFactor": {
+    "currentPassword": "Current password",
+    "codePlaceholder": "Authenticator code, or a recovery code",
+    "title": "Two-factor authentication",
+    "info": "A code from your phone, on top of your password. Someone who learns your password still cannot sign in.",
+    "on": "On",
+    "off": "Off",
+    "app": "Authenticator app",
+    "enabledHint": "Sign-in asks for a code from your authenticator app.",
+    "passkeyCarrying": "Your passkey is already your second factor. An authenticator app is a spare.",
+    "passkeyIdle": "Your passkey counts as a second factor, but this session signed in with your password.",
+    "passwordOnly": "Your password is the only thing protecting this account.",
+    "turnOn": "Turn on",
+    "newCodes": "New recovery codes",
+    "newCodesTitle": "Generate new recovery codes",
+    "newCodesBody": "Your existing recovery codes stop working immediately. The new set is shown once.",
+    "generate": "Generate",
+    "turnOff": "Turn off",
+    "turnOffTitle": "Turn off two-factor authentication",
+    "requiredBy": "{team} requires two-factor authentication, so it cannot be turned off while you are a member.",
+    "turnOffBody": "Your account goes back to being protected by a password alone.",
+    "codesTitle": "Your new recovery codes",
+    "codesHint": "Each one signs you in once. This is the only time they are shown.",
+    "codesCopied": "Recovery codes copied",
+    "saved": "I have saved them"
+  },
+  "wizard": {
+    "steps": {
+      "password": {
+        "label": "Confirm",
+        "title": "Confirm it's you",
+        "blurb": "Nobody but you adds a second factor to your account."
+      },
+      "scan": {
+        "label": "Scan",
+        "title": "Scan this with your phone",
+        "blurb": "Open your authenticator app and point the camera here."
+      },
+      "verify": {
+        "label": "Verify",
+        "title": "Enter the code it shows",
+        "blurb": "This proves the app works before anything starts depending on it."
+      },
+      "codes": {
+        "label": "Recovery",
+        "title": "Save your recovery codes",
+        "blurb": "Shown once and never again - only replaced. Each one signs you in a single time if you lose your phone."
+      }
+    },
+    "enrolmentFailed": "Enrolment failed",
+    "enabled": "Two-factor authentication is on",
+    "codesCopied": "Recovery codes copied",
+    "fileTitle": "{brand} recovery codes",
+    "fileHint": "Each code works once. Keep them somewhere you can reach without this account.",
+    "title": "Turn on two-factor authentication",
+    "description": "Set up an authenticator app in four steps.",
+    "passwordPlaceholder": "Your password",
+    "needApp": "You need an authenticator app on your phone",
+    "byHand": "Or type it in by hand",
+    "codeLabel": "Authentication code",
+    "codeHint": "The code changes every 30 seconds. If it is rejected, wait for the next one.",
+    "savedCheck": "I have saved my recovery codes somewhere safe",
+    "scanned": "I have scanned it",
+    "turnOn": "Turn on"
+  },
+  "passkeys": {
+    "kind": {
+      "synced": "Synced",
+      "device": "This device",
+      "securityKey": "Security key"
+    },
+    "blocked": {
+      "noAddress": "Set this instance's address in Settings -> {brand} before adding a passkey.",
+      "noHttps": "Passkeys need https. This panel answers on {url}."
+    },
+    "add": "Add passkey",
+    "title": "Passkeys",
+    "info": "Sign in with your fingerprint, face or device PIN instead of a password, and it counts as your second factor.",
+    "emptyTitle": "No passkeys yet",
+    "emptyDescription": "Add one and this device signs you in without a password.",
+    "elsewhereHint": "Registered for a different address of this panel, so this browser will not offer it. Remove it.",
+    "elsewhere": "Not usable here",
+    "added": "added {when}",
+    "wrongHost": "Passkeys only work on {url}. You are on {host}.",
+    "unsupported": "This browser can't use passkeys.",
+    "addedToast": "Passkey added",
+    "addDescription": "Your device will ask for your fingerprint, face or PIN. Nothing leaves it but a public key.",
+    "currentPassword": "Current password",
+    "nameInfo": "Only you see this. Name it after the device holding it, so you know which one to remove later.",
+    "name": "Name",
+    "rename": "Rename",
+    "remove": "Remove",
+    "renameTitle": "Rename {name}",
+    "renameDescription": "Only you see this name.",
+    "renamed": "Passkey renamed",
+    "removeTitle": "Remove passkey?",
+    "removeDescription": "{name} stops signing you in. The passkey stays on that device until you delete it there too.",
+    "removed": "Passkey removed"
+  },
+  "passkeyError": {
+    "wrongPlaceUrl": "Passkeys only work on {url}. Open the panel there and try again.",
+    "wrongPlace": "Passkeys only work on the panel's own address, over https.",
+    "cancelled": "Cancelled, or it timed out. Try again.",
+    "alreadyRegistered": "That device already has a passkey for this account.",
+    "unusableDevice": "That device can't hold a passkey {brand} can use. Try your phone, or a security key with a PIN.",
+    "refused": "Your device refused to create the passkey. Try a different one.",
+    "unsupported": "This browser or device can't create a passkey.",
+    "failed": "That did not work. Try again."
+  },
+  "art": {
+    "shield": "A shield of three plates, {count} of them closed",
+    "phone": "A phone showing a six-digit code and its countdown"
+  },
+  "devices": {
+    "signedOut": "Device signed out",
+    "noneSignedIn": "No other devices were signed in",
+    "signedOutOthers": "{count, plural, one {Signed out # other device} other {Signed out # other devices}}",
+    "others": "Other devices",
+    "othersInfo": "Every other browser or client holding a session for this account. Sign one out and its next request is rejected.",
+    "signOutOthers": "Sign out everywhere else",
+    "signOutOthersTitle": "Sign out every other device",
+    "signOutOthersBody": "{count, plural, one {One other device is signed in and has} other {# other devices are signed in and have}} to sign in again. <strong>This device stays signed in.</strong>",
+    "signThemOut": "Sign them out",
+    "emptyTitle": "No other devices",
+    "emptyDescription": "This is the only thing holding a session for your account.",
+    "device": "Device",
+    "ip": "IP address",
+    "lastSeen": "Last seen",
+    "lastSeenInfo": "Sessions refresh as they are used, so this is accurate to about fifteen minutes rather than to the second.",
+    "signedIn": "Signed in",
+    "unknown": "Unknown",
+    "signOut": "Sign out",
+    "signOutTitle": "Sign out device?",
+    "signOutBody": "{device} will have to sign in again. If you do not recognise it, change your password too.",
+    "signItOut": "Sign it out",
+    "thisDevice": "This device",
+    "signedInAgo": "signed in {when}"
+  },
+  "lock": {
+    "title": "Two-factor authentication required",
+    "description": "{team} requires every member to have a second factor. Add one to continue.",
+    "turnOn": "Turn on two-factor authentication",
+    "usePasskey": "Or sign out and sign back in with your passkey.",
+    "addPasskey": "Or <link>add a passkey</link> - that counts too.",
+    "switchTeam": "Or switch to a team that does not require it:"
+  },
+  "setupKey": {
+    "copied": "Setup key copied",
+    "title": "TOTP setup key",
+    "info": "Your authenticator app may call this the secret, the key or the setup code. It is what the QR code carries.",
+    "hidden": "Setup key hidden",
+    "hide": "Hide",
+    "show": "Show"
+  }
+}

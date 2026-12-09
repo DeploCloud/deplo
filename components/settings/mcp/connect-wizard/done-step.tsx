@@ -2,10 +2,11 @@
 
 import Link from "@/components/ui/link";
 import { Check, KeyRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
 import { ConnectGraphic } from "../connect-graphic";
-import type { AgentDef } from "../agents";
+import { useAgentLabel, type AgentDef } from "../agents";
 
 export function DoneStep({
   agent,
@@ -16,6 +17,10 @@ export function DoneStep({
   connected: boolean;
   onRestart: () => void;
 }) {
+  const t = useTranslations("mcp.done");
+  const nav = useTranslations("shell.nav.label");
+  const tc = useTranslations("common");
+  const name = useAgentLabel()(agent);
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-6 text-center">
       {connected && <ConfettiBurst rain className="z-50" count={60} />}
@@ -28,12 +33,10 @@ export function DoneStep({
 
       <div>
         <h2 className="text-xl font-semibold">
-          {connected ? "Connected successfully!" : `${agent.label} is set up`}
+          {connected ? t("connected") : t("setUp", { agent: name })}
         </h2>
         <p className="mt-1 text-sm text-balance text-muted-foreground">
-          {connected
-            ? "It made its first call to Deplo. Change or remove it any time from this page."
-            : `Deplo has not heard from ${agent.label} yet. It appears here as soon as it makes its first call.`}
+          {connected ? t("connectedLead") : t("waitingLead", { agent: name })}
         </p>
       </div>
 
@@ -41,12 +44,12 @@ export function DoneStep({
         <Button asChild variant="outline" className="mr-auto">
           <Link href="/settings/tokens">
             <KeyRound className="size-4" />
-            API tokens
+            {nav("apiTokens")}
           </Link>
         </Button>
         <Button onClick={onRestart}>
           <Check className="size-4" />
-          Done
+          {tc("done")}
         </Button>
       </div>
     </div>

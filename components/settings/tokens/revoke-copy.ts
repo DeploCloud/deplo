@@ -1,4 +1,7 @@
+import type { createTranslator } from "next-intl";
+
 import type { TokenTeam } from "@/lib/data/tokens/reach";
+import type { Messages } from "@/lib/i18n/catalog";
 import { joinNames } from "@/lib/utils";
 
 interface RevokeCopyInput {
@@ -12,11 +15,12 @@ function othersOf({ teams, activeTeamId, scoped }: RevokeCopyInput): string[] {
   return teams.filter((t) => t.id !== activeTeamId).map((t) => t.name);
 }
 
-export function revokeDescription(input: RevokeCopyInput): string {
+export function revokeDescription(
+  t: ReturnType<typeof createTranslator<Messages, "tokens.revoke">>,
+  input: RevokeCopyInput,
+): string {
   const others = othersOf(input);
-  const first =
-    others.length > 0
-      ? `Every client using it loses access immediately, in ${joinNames(others)} too.`
-      : "Every client using it loses access immediately, including any deploy hook that sends it.";
-  return `${first} This can't be undone.`;
+  return others.length > 0
+    ? t("consequenceTeams", { teams: joinNames(others) })
+    : t("consequence");
 }

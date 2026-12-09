@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Link2, Loader2, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +14,7 @@ import { DownloadButton } from "@/components/shared/download-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { StepShell } from "./step-shell";
-import { copyFor, type SourceKind, stepDocs } from "./sources";
+import { useSourceCopy, type SourceKind, stepDocs } from "./sources";
 import {
   filterPeople,
   hasLink,
@@ -47,23 +48,25 @@ export function PeopleStep({
   groups: PeopleGroup[];
   onContinue: () => void;
 }) {
+  const t = useTranslations("migrations.people");
+  const tc = useTranslations("common");
   const [query, setQuery] = React.useState("");
   const [picked, setPicked] = React.useState<string[]>([]);
 
-  const panel = copyFor(kind).mention;
+  const panel = useSourceCopy(kind).mention;
   const people = React.useMemo(() => mergePeople(groups), [groups]);
   const teams = teamsOf(people);
   const shown = filterPeople(people, query, picked);
   const avatars = new Map(groups.map((g) => [g.team.name, g.team.avatarUrl]));
-  const teamOptions = teams.map((t) => ({
-    value: t,
-    label: t,
-    leading: <TeamAvatar name={t} avatarUrl={avatars.get(t)} size="xs" />,
+  const teamOptions = teams.map((team) => ({
+    value: team,
+    label: team,
+    leading: <TeamAvatar name={team} avatarUrl={avatars.get(team)} size="xs" />,
   }));
   const teamCounts = Object.fromEntries(
-    teams.map((t) => [
-      t,
-      people.filter((p) => p.landings.some((l) => l.team === t)).length,
+    teams.map((team) => [
+      team,
+      people.filter((p) => p.landings.some((l) => l.team === team)).length,
     ]),
   );
   const anyLink = people.some(hasLink);
@@ -72,15 +75,19 @@ export function PeopleStep({
   return (
     <StepShell
       hero
-      title={`The people who were on ${panel}`}
+      title={t("title", { panel })}
       docs={stepDocs(kind, "people")}
-      lead="Everyone joins with a single-use link and arrives as a plain member, whatever they were over there. You can invite anyone else later from Members."
+      lead={t("lead")}
     >
       {people.length === 0 ? (
         <EmptyState
           graphic={<NobodyToBringArt />}
-          title="Nobody else to bring over"
-          description={`Nobody else is listed on ${panel}${single ? " for this team" : ""}.`}
+          title={t("emptyTitle")}
+          description={
+            single
+              ? t("emptyOneTeam", { panel })
+              : t("emptyDescription", { panel })
+          }
         />
       ) : (
         <>
@@ -88,11 +95,11 @@ export function PeopleStep({
             <ListToolbar
               query={query}
               onQuery={setQuery}
-              placeholder="Search people"
+              placeholder={t("search")}
               facets={[
                 {
                   id: "team",
-                  label: "Team",
+                  label: t("team"),
                   icon: Users,
                   options: teamOptions,
                   counts: teamCounts,
@@ -105,7 +112,7 @@ export function PeopleStep({
                 anyLink && (
                   <div className="flex gap-2">
                     <CopyButton
-                      label="Copy all links"
+                      label={t("copyAll")}
                       value={() => linksTsv(shown)}
                       className="h-9 px-4 text-sm"
                     />
@@ -137,8 +144,8 @@ export function PeopleStep({
           {shown.length === 0 ? (
             <EmptyState
               graphic={<NoPeopleMatchArt />}
-              title="No matching people"
-              description="Nobody here matches the current search and filter."
+              title={t("noMatchTitle")}
+              description={t("noMatchDescription")}
             />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -150,7 +157,7 @@ export function PeopleStep({
                   activeTeams={picked}
                   onPickTeam={
                     teams.length > 1
-                      ? (t) => setPicked((v) => toggleValue(v, t))
+                      ? (team) => setPicked((v) => toggleValue(v, team))
                       : null
                   }
                 />
@@ -164,7 +171,7 @@ export function PeopleStep({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         {single ? <ExtraLink group={groups[0]!} /> : <span />}
-        <Button onClick={onContinue}>Continue</Button>
+        <Button onClick={onContinue}>{tc("continue")}</Button>
       </div>
     </StepShell>
   );
@@ -181,6 +188,7 @@ function PersonCard({
   activeTeams: string[];
   onPickTeam: ((team: string) => void) | null;
 }) {
+  const t = useTranslations("migrations.people");
   const links = linkGroups(person);
   const notes = notesFor(person);
   const named = person.name.trim().length > 0;
@@ -205,14 +213,14 @@ function PersonCard({
           )}
           {person.sourceRole && (
             <p className="mt-1 truncate text-xs text-muted-foreground">
-              {person.sourceRole} on {panel}
+              {t("roleOn", { role: person.sourceRole, panel })}
             </p>
           )}
         </div>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {person.hasAccount && <Badge variant="info">Has an account</Badge>}
+        {person.hasAccount && <Badge variant="info">{t("hasAccount")}</Badge>}
         {onPickTeam &&
           person.landings.map((l) => (
             <TeamChip
@@ -285,9 +293,10 @@ function ExtraLinks({
   groups: PeopleGroup[];
   panel: string;
 }) {
+  const t = useTranslations("migrations.people");
   return (
     <section className="space-y-3 rounded-xl border border-border bg-background p-3">
-      <p className="text-sm font-medium">Somebody who wasn&apos;t on {panel}</p>
+      <p className="text-sm font-medium">{t("somebodyElse", { panel })}</p>
       {groups.map((g) => (
         <div
           key={g.key}
@@ -309,6 +318,7 @@ function ExtraLinks({
 }
 
 function ExtraLink({ group: g }: { group: PeopleGroup }) {
+  const t = useTranslations("migrations.people");
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       <Button
@@ -322,7 +332,7 @@ function ExtraLink({ group: g }: { group: PeopleGroup }) {
         ) : (
           <Link2 className="size-4" />
         )}
-        {g.inviteLink ? "Create another link" : "Create an extra invite link"}
+        {g.inviteLink ? t("anotherLink") : t("extraLink")}
       </Button>
       {g.inviteLink && (
         <div className="flex min-w-0 flex-1 items-center gap-2">

@@ -1,0 +1,136 @@
+{
+  "page": {
+    "description": "Verbinde deine KI-Agenten mit {brand}, über eine Verbindung, die nur du kontrollierst. Sie erreicht jedes Team, das es erlaubt.",
+    "what": "Die MCP-Verbindung"
+  },
+  "agents": {
+    "claude-web": {
+      "blurb": "claude.ai oder die Desktop-App.",
+      "hint": "Öffne in Claude Customize → Connectors, drück + und wähle Add custom connector."
+    },
+    "chatgpt": {
+      "blurb": "chatgpt.com, im Developer Mode.",
+      "hint": "Öffne in ChatGPT Settings → Apps & Connectors → Advanced settings, schalte Developer mode ein und drück dann Create."
+    },
+    "claude-code": {
+      "blurb": "Ein Befehl im Terminal.",
+      "hint": "Einmal ausführen, in einem beliebigen Ordner. Ersetzt du einen älteren Token? Führe zuerst claude mcp remove {server} -s user aus."
+    },
+    "cursor": {
+      "blurb": "Einmal für alle Projekte.",
+      "hint": "Füge es in die Datei ein, dann kann jedes Projekt, das du in Cursor öffnest, {brand} nutzen."
+    },
+    "vscode": {
+      "blurb": "Copilot Agent Mode, überall.",
+      "hint": "Führe MCP: Open User Configuration aus der Command Palette aus, füge es ein und starte es dann über MCP: List Servers."
+    },
+    "windsurf": {
+      "blurb": "Einmal für den ganzen Rechner.",
+      "hint": "Speichere es und öffne dann das MCPs-Symbol im Menü oben rechts in Cascade."
+    },
+    "antigravity": {
+      "blurb": "Googles Agenten-Editor.",
+      "hint": "Öffne im Menü des Agent-Panels MCP Servers → Manage MCP Servers → View raw config und füge es dort ein."
+    },
+    "gemini-cli": {
+      "blurb": "Ein Eintrag in der Settings-Datei.",
+      "hint": "Füge es in die Datei ein und führe dann /mcp in der CLI aus, um zu prüfen, dass {brand} aufgeführt ist."
+    },
+    "codex-cli": {
+      "blurb": "Ein Eintrag in der Config-Datei.",
+      "hint": "Hänge es an die Datei an und führe dann /mcp in einer Codex-Sitzung aus, um zu prüfen, dass {brand} verbunden ist."
+    },
+    "other": {
+      "label": "Etwas anderes",
+      "blurb": "Jeder andere MCP-Client, von Hand.",
+      "hint": "Zwei Zeilen, die jeder MCP-Client verlangt. {brand} spricht Streamable HTTP, Protokollrevision 2026-07-28."
+    }
+  },
+  "art": {
+    "idle": "KI-Agenten warten rund um {brand}",
+    "picked": "Ein Agent tritt vor, um sich mit {brand} zu verbinden",
+    "reaching": "Ein Kabel von einem Agenten zu {brand}",
+    "connected": "Ein Agent ist mit {brand} verbunden, Daten fließen zwischen ihnen"
+  },
+  "mine": {
+    "count": "{count, plural, one {# Agent verbunden} other {# Agenten verbunden}}",
+    "none": "Keine Agenten verbunden",
+    "noneYet": "Keine Agenten verbunden.",
+    "title": "Deine verbundenen Agenten",
+    "description": "Nur du siehst sie. <strong>Entfernen</strong> trennt einen Agenten sofort.",
+    "removeTitle": "{name} entfernen?",
+    "removeBody": "<strong>{name}</strong> wird getrennt und sein Token gelöscht.",
+    "removeConsequence": "Er funktioniert sofort nicht mehr, in jedem Team, das er erreichte. Das lässt sich nicht rückgängig machen.",
+    "removed": "Agent entfernt",
+    "removeName": "{name} entfernen",
+    "lastUsed": "Zuletzt genutzt {when}",
+    "notUsed": "Noch nicht genutzt"
+  },
+  "steps": {
+    "enable": "Aktivieren",
+    "agent": "Agent",
+    "permissions": "Berechtigungen",
+    "connect": "Verbinden",
+    "done": "Fertig"
+  },
+  "discard": {
+    "title": "Zurückgehen und diesen Token löschen?",
+    "body": "Der Token wird nur einmal angezeigt, Zurückgehen <strong>löscht ihn</strong> also.",
+    "consequence": "Ein Agent, dem du ihn schon gegeben hast, funktioniert nicht mehr. Token erstellen erzeugt einen neuen.",
+    "confirm": "Löschen und zurück",
+    "done": "Token gelöscht"
+  },
+  "leave": {
+    "title": "Gehen, bevor sich der Agent verbindet?",
+    "description": "{brand} zeigt diesen Token nur einmal. Wenn du jetzt gehst, musst du für diesen Agenten einen neuen erstellen.",
+    "confirm": "Trotzdem gehen",
+    "cancel": "Auf dieser Seite bleiben"
+  },
+  "enable": {
+    "title": "KI-Agenten sind in {team} ausgeschaltet",
+    "lead": "Danach können Mitglieder ihre eigenen Agenten verbinden. Jeder tut nur, was sein Token erlaubt.",
+    "turnOn": "KI-Agenten für dieses Team aktivieren",
+    "askAdmin": "Ein Team-Admin muss sie einschalten, bevor sich ein Agent verbinden kann."
+  },
+  "picker": {
+    "title": "Welchen Agenten verbindest du?",
+    "lead": "{brand} schreibt die Einrichtung für den, den du wählst.",
+    "blocked": "Braucht die Berechtigung, KI-Agenten mit diesem Team zu verbinden."
+  },
+  "permissions": {
+    "title": "Was darf {agent} tun?",
+    "lead": "Er bekommt einen eigenen Token. Ändere oder entferne ihn jederzeit.",
+    "nameInfo": "So erscheint diese Verbindung unter Einstellungen → API-Tokens, wo du sie ändern oder widerrufen kannst.",
+    "selected": "{count} ausgewählt",
+    "changePermissions": "Berechtigungen ändern",
+    "changeAccess": "Zugriff ändern"
+  },
+  "connect": {
+    "webTitle": "{brand} als Connector in {agent} hinzufügen",
+    "tokenTitle": "Füge das deinem Agenten hinzu",
+    "tokenLead": "Der Token steckt schon darin. Nur jetzt kann {brand} dieses Secret anzeigen.",
+    "checkAgain": "Erneut prüfen",
+    "waiting": "Warte darauf, dass {agent} {brand} aufruft",
+    "webNote": "Danach bittet {brand} dich, dich anzumelden und festzulegen, was es tun darf. Nichts wird geteilt, bevor du zustimmst.",
+    "httpsOnly": "{agent} erreicht nur Adressen über https. Lege eine unter Einstellungen → Allgemein fest.",
+    "docs": "Dokumentation von {agent}",
+    "notHeard": "{brand} hat noch nichts von {agent} gehört. Starte es oder bitte es, seine Tools aufzulisten."
+  },
+  "done": {
+    "connected": "Erfolgreich verbunden!",
+    "setUp": "{agent} ist eingerichtet",
+    "connectedLead": "Es hat {brand} zum ersten Mal aufgerufen. Ändere oder entferne es jederzeit auf dieser Seite.",
+    "waitingLead": "{brand} hat noch nichts von {agent} gehört. Es erscheint hier, sobald es zum ersten Mal aufruft."
+  },
+  "dialogs": {
+    "permissionsTitle": "Was {agent} tun darf",
+    "permissionsTitleAny": "Was dieser Agent tun darf",
+    "permissionsLead": "Beginne mit einer Vorlage und hake dann genau an, was er braucht.",
+    "templateInfo": "Ein Ausgangsset, das du danach anpassen kannst. Benutzerdefiniert erscheint, sobald die Häkchen zu keinem mehr passen.",
+    "permissionsHint": "Hake genau an, was dieser Agent können soll. Ein Secret ist über MCP nie lesbar, egal was hier angehakt ist.",
+    "accessTitle": "Was {agent} erreichen kann",
+    "accessTitleAny": "Was dieser Agent erreichen kann",
+    "accessBody": "<strong>Nichts angehakt heißt jedes Team</strong>, mit dem du Agenten verbinden kannst. Hake eins an, um ihn zu beschränken.",
+    "accessInfo": "Wo dieser Agent arbeiten darf. Nichts angehakt ist jedes Team, mit dem du Agenten verbinden kannst; ein Häkchen beschränkt ihn darauf."
+  }
+}

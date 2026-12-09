@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { DownloadCloud } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ interface Source {
 }
 
 export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
+  const t = useTranslations("migrations.removeSources");
   const router = useRouter();
   const opts = React.useMemo(() => (teamId ? { teamId } : undefined), [teamId]);
   const [sources, setSources] = React.useState<Source[]>([]);
@@ -121,14 +123,13 @@ export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
       for (const f of failures) toast.error(f);
       return {
         ok: false as const,
-        error: `${failures.length} could not be removed`,
+        error: t("failed", { count: failures.length }),
       };
     }
     return { ok: true as const, data: null };
   }
 
   const names = sources.map((s) => s.name).join(", ");
-  const one = sources.length === 1;
   const done = sources.length === 0;
   return (
     <Card>
@@ -136,32 +137,27 @@ export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
         <div className="min-w-0">
           <CardTitle className="flex items-center gap-2">
             <DownloadCloud className="size-4 text-muted-foreground" />
-            Agent still installed
+            {t("title")}
           </CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            {done
-              ? "Deplo has stopped tracking these machines and can no longer remove their agents for you."
-              : one
-                ? "Deplo tried three times to take its server agent off the machine it imported from, and could not."
-                : "Deplo tried three times to take its server agent off the machines it imported from, and could not."}
+            {done ? t("untracked") : t("stuck", { count: sources.length })}
           </p>
         </div>
         {!done && (
           <ConfirmAction
             trigger={
               <Button variant="outline" size="sm">
-                Remove from Deplo
+                {t("remove")}
               </Button>
             }
-            title={one ? "Remove server?" : "Remove servers?"}
-            description={
-              <>
-                Deplo uninstalls itself from <strong>{names}</strong> and stops
-                tracking {one ? "that machine" : "those machines"}.
-              </>
-            }
-            consequence="Data still there can no longer be copied, so finish importing first. Where a host cannot be reached, the command below is left for you."
-            confirmLabel="Remove from Deplo"
+            title={t("confirmTitle", { count: sources.length })}
+            description={t.rich("confirmBody", {
+              names,
+              count: sources.length,
+              strong: (c) => <strong>{c}</strong>,
+            })}
+            consequence={t("consequence")}
+            confirmLabel={t("remove")}
             onConfirm={finish}
           />
         )}
@@ -180,17 +176,14 @@ export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
             <li key={name}>
               <p className="font-medium">{name}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                No longer tracked. Its server agent is still on that machine.
+                {t("leftover")}
               </p>
             </li>
           ))}
         </ul>
         {command && (
           <div className="mt-4 space-y-2">
-            <p className="text-xs text-muted-foreground">
-              Run this on each of those hosts, as root, to take the server agent
-              off.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("command")}</p>
             <CommandLine command={command} />
           </div>
         )}

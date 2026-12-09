@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StepShell } from "../step-shell";
-import { copyFor, type SourceKind } from "../sources";
+import { useSourceCopy, type SourceKind } from "../sources";
 import type { PlanServer } from "../types";
 import { MachineRow } from "./machine-row";
 import type { PendingMachine } from "./machine-state";
@@ -43,6 +44,9 @@ export function InstallStep({
   onDone: () => void;
   onBack?: () => void;
 }) {
+  const t = useTranslations("migrations.install");
+  const tc = useTranslations("common");
+  const mention = useSourceCopy(kind).mention;
   const install = useMachineInstall({
     kind,
     sourceUrl,
@@ -58,24 +62,24 @@ export function InstallStep({
   const settledOnMount = React.useRef(settled);
   React.useEffect(() => {
     if (!settled || settledOnMount.current) return;
-    const t = setTimeout(onDone, SETTLE_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(onDone, SETTLE_MS);
+    return () => clearTimeout(timer);
   }, [settled, onDone]);
 
   if (machines.length === 0)
     return (
       <StepShell
         hero
-        title="Nothing to install"
-        lead={`The data comes straight from ${copyFor(kind).mention}.`}
+        title={t("nothingTitle")}
+        lead={t("nothingLead", { panel: mention })}
       >
         <div className={cn("flex", onBack ? "justify-between" : "justify-end")}>
           {onBack && (
             <Button variant="outline" onClick={onBack}>
-              Back
+              {tc("back")}
             </Button>
           )}
-          <Button onClick={onDone}>Continue</Button>
+          <Button onClick={onDone}>{tc("continue")}</Button>
         </div>
       </StepShell>
     );
@@ -83,14 +87,8 @@ export function InstallStep({
   return (
     <StepShell
       hero
-      title={
-        settled ? "Every machine is connected" : "Run one line on each machine"
-      }
-      lead={
-        settled
-          ? "Deplo can read the disks it needs."
-          : "Sign in to each machine as root and paste its line. Deplo needs its server agent there to read your data, and takes it back off when the migration is done."
-      }
+      title={settled ? t("settledTitle") : t("title")}
+      lead={settled ? t("settledLead") : t("lead")}
     >
       <div className="divide-y divide-border/60 rounded-lg border border-border bg-background">
         {machines.map((m) => (
@@ -107,10 +105,10 @@ export function InstallStep({
         <div className={cn("flex", onBack ? "justify-between" : "justify-end")}>
           {onBack && (
             <Button variant="outline" onClick={onBack}>
-              Back
+              {tc("back")}
             </Button>
           )}
-          <Button onClick={onDone}>Continue</Button>
+          <Button onClick={onDone}>{tc("continue")}</Button>
         </div>
       )}
     </StepShell>

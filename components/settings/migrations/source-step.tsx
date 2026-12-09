@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDownToLine, ArrowUpFromLine, Truck, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,8 @@ export function SourceStep({
   onViewChange: (view: SourceView) => void;
   onPick: (pick: SourcePick) => void;
 }) {
+  const t = useTranslations("migrations.sourceStep");
+  const tc = useTranslations("common");
   const incoming = move.activeTargetId !== null;
   const back = (
     <Button
@@ -52,32 +55,28 @@ export function SourceStep({
         onViewChange(view === "direction" ? "sources" : "direction")
       }
     >
-      Back
+      {tc("back")}
     </Button>
   );
 
   if (view === "direction")
     return (
-      <StepShell
-        hero
-        title="Which way?"
-        lead="Choose where the copy should go. The source keeps running."
-      >
+      <StepShell hero title={t("direction.title")} lead={t("direction.lead")}>
         <div className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <ChoiceCard
               icon={ArrowUpFromLine}
               arrow
-              title="This Deplo to another Deplo"
-              blurb="Copy everything to a fresh Deplo. Create a move code here, then enter it there."
+              title={t("out.title")}
+              blurb={t("direction.outBlurb")}
               disabled={incoming}
               onSelect={() => onViewChange("out")}
             />
             <ChoiceCard
               icon={ArrowDownToLine}
               arrow
-              title="Another Deplo to this Deplo"
-              blurb="Bring everything here, or choose only some teams."
+              title={t("direction.in")}
+              blurb={t("direction.inBlurb")}
               disabled={incoming}
               onSelect={() => onViewChange("deplo")}
             />
@@ -91,8 +90,8 @@ export function SourceStep({
     return (
       <StepShell
         hero
-        title="This Deplo to another Deplo"
-        lead="Copies everything to a fresh Deplo on another machine. This one keeps running as it is."
+        title={t("out.title")}
+        lead={t("out.lead")}
         docs="deplo.move"
       >
         <div className="grid gap-4">
@@ -104,18 +103,14 @@ export function SourceStep({
 
   if (view === "deplo")
     return (
-      <StepShell
-        hero
-        title="What comes over?"
-        lead="A whole Deplo, or only some of its teams."
-      >
+      <StepShell hero title={t("deplo.title")} lead={t("deplo.lead")}>
         <div className="grid gap-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <ChoiceCard
               icon={Truck}
               arrow
-              title="Everything"
-              blurb="Every team, person, app and database, data included. Only into an empty Deplo."
+              title={t("deplo.everything")}
+              blurb={t("deplo.everythingBlurb")}
               disabled={incoming || !move.readiness.ready}
               disabledNote={move.readiness.reason ?? undefined}
               onSelect={() => onPick("deplo-move")}
@@ -123,8 +118,8 @@ export function SourceStep({
             <ChoiceCard
               icon={Users}
               arrow
-              title="Only some teams"
-              blurb="Copies the teams you pick onto this Deplo's servers. The rest of the other Deplo stays as it is."
+              title={t("deplo.some")}
+              blurb={t("deplo.someBlurb")}
               disabled={incoming}
               onSelect={() => onPick("deplo-teams")}
             />
@@ -135,17 +130,15 @@ export function SourceStep({
     );
 
   return (
-    <StepShell
-      hero
-      title="What are you migrating?"
-      lead="Copy between Deplo instances, or bring apps here from another panel."
-    >
+    <StepShell hero title={t("title")} lead={t("lead")}>
       <div className="grid gap-4">
         {incoming && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">
-            <p className="text-sm">A move into this Deplo is under way.</p>
+            <p className="text-sm">{t("incoming")}</p>
             <Button size="sm" asChild>
-              <Link href={`/moving/${move.activeTargetId}`}>Show progress</Link>
+              <Link href={`/moving/${move.activeTargetId}`}>
+                {t("showProgress")}
+              </Link>
             </Button>
           </div>
         )}
@@ -153,16 +146,16 @@ export function SourceStep({
           <ChoiceCard
             icon={DeploIcon}
             arrow
-            title="Between Deplo"
-            blurb="Copy this Deplo to another one, or bring another Deplo here."
+            title={t("between")}
+            blurb={t("betweenBlurb")}
             disabled={incoming}
             onSelect={() => onViewChange("direction")}
           />
           <ChoiceCard
             icon={PanelIcon}
             arrow
-            title="Other panels"
-            blurb="Their projects, apps and databases, into teams here."
+            title={t("panels")}
+            blurb={t("panelsBlurb")}
             disabled={incoming}
             onSelect={() => onPick("panel")}
           />

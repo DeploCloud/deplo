@@ -11,6 +11,7 @@ import {
   Bot,
   Pencil,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import {
   Table,
@@ -36,7 +37,7 @@ import {
 import { gqlAction } from "@/lib/graphql-client";
 import { timeAgo } from "@/lib/utils";
 import { CAPABILITY_META } from "@/lib/capabilities";
-import { TOKEN_PRESETS, presetIdFor } from "@/lib/token-presets";
+import { presetIdFor } from "@/lib/token-presets";
 import { scopeLabel } from "@/components/settings/tokens/scope-label";
 import { revokeDescription } from "@/components/settings/tokens/revoke-copy";
 import type { ApiTokenDTO } from "@/lib/data/tokens/listing";
@@ -52,6 +53,11 @@ export function TokensList({
   names: Record<string, string>;
   activeTeamId: string;
 }) {
+  const tl = useTranslations("tokens.list");
+  const ts = useTranslations("tokens.scope");
+  const tp = useTranslations("tokens.presets");
+  const tr = useTranslations("tokens.revoke");
+  const te = useTranslations("tokens.editor");
   const router = useRouter();
   const [revoke, setRevoke] = React.useState<ApiTokenDTO | null>(null);
   const {
@@ -61,10 +67,11 @@ export function TokensList({
   } = useOptimisticRemove(tokens, (t) => t.id);
   const sorted = useTableSort(rows, {
     name: (t: ApiTokenDTO) => t.name,
-    permissions: (t: ApiTokenDTO) =>
-      TOKEN_PRESETS.find((p) => p.id === presetIdFor(t.capabilities))?.name ??
-      "Custom",
-    access: (t: ApiTokenDTO) => scopeLabel(t, names).text,
+    permissions: (t: ApiTokenDTO) => {
+      const id = presetIdFor(t.capabilities);
+      return id ? tp(`${id}.name`) : te("custom");
+    },
+    access: (t: ApiTokenDTO) => scopeLabel(ts, t, names).text,
     lastUsed: (t: ApiTokenDTO) =>
       t.lastUsedAt ? Date.parse(t.lastUsedAt) : null,
   });
@@ -84,38 +91,37 @@ export function TokensList({
               sort={sorted.sort}
               onSort={sorted.toggle}
             >
-              Name
+              {te("name")}
             </SortableHead>
             <SortableHead
               column="permissions"
               sort={sorted.sort}
               onSort={sorted.toggle}
             >
-              Permissions
+              {te("permissions")}
             </SortableHead>
             <SortableHead
               column="access"
               sort={sorted.sort}
               onSort={sorted.toggle}
             >
-              Access
+              {te("access")}
             </SortableHead>
             <SortableHead
               column="lastUsed"
               sort={sorted.sort}
               onSort={sorted.toggle}
             >
-              Last used
+              {tl("lastUsed")}
             </SortableHead>
             <TableHead className="text-right">
-              <span className="max-md:sr-only">Actions</span>
+              <span className="max-md:sr-only">{tl("actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody inert={loading || undefined}>
           {sorted.rows.map((t) => {
             const presetId = presetIdFor(t.capabilities);
-            const preset = TOKEN_PRESETS.find((p) => p.id === presetId);
             const Icon = presetId
               ? TOKEN_PRESET_ICON[presetId]
               : CUSTOM_TOKEN_ICON;
@@ -123,20 +129,20 @@ export function TokensList({
             const sensitive = t.capabilities.some(
               (c) => CAPABILITY_META[c]?.sensitive,
             );
-            const scope = scopeLabel(t, names);
+            const scope = scopeLabel(ts, t, names);
             const BadgeIcon = sensitive ? ShieldAlert : Icon;
             const badge = (
               <Badge variant="secondary" className="gap-1">
                 <BadgeIcon
                   className="size-3"
-                  aria-label={sensitive ? "Sensitive permission" : undefined}
+                  aria-label={sensitive ? tl("sensitive") : undefined}
                   aria-hidden={!sensitive}
                 />
-                {preset
-                  ? preset.name
+                {presetId
+                  ? tp(`${presetId}.name`)
                   : granted === 0
-                    ? "View only"
-                    : `${granted} permissions`}
+                    ? tl("viewOnly")
+                    : tl("permissions", { count: granted })}
               </Badge>
             );
             return (
@@ -160,7 +166,7 @@ export function TokensList({
                   <span className="flex flex-wrap items-center gap-1.5">
                     <Bone box loading={loading}>
                       {sensitive ? (
-                        <SimpleTooltip content="Holds a permission that can destroy data or hand over access">
+                        <SimpleTooltip content={tl("sensitiveHint")}>
                           {badge}
                         </SimpleTooltip>
                       ) : (
@@ -170,15 +176,13 @@ export function TokensList({
                     {t.instanceAdmin && (
                       <Badge variant="outline" className="gap-1">
                         <ServerCog className="size-3" aria-hidden />
-                        Instance admin
+                        {te("instanceAdmin")}
                       </Badge>
                     )}
                     {t.mcp && (
                       <SimpleTooltip
                         content={
-                          t.oauthClientName
-                            ? "An AI client connected over OAuth. Edit or revoke it here."
-                            : "This token drives an AI agent over MCP. Edit or revoke it here."
+                          t.oauthClientName ? tl("oauthHint") : tl("mcpHint")
                         }
                       >
                         <Badge variant="outline" className="max-w-40 gap-1">
@@ -197,7 +201,7 @@ export function TokensList({
                   ) : !t.scoped ? (
                     scope.text
                   ) : scope.empty ? (
-                    <SimpleTooltip content="Every team, project and app it was limited to has been deleted, so it reaches nothing and no longer authenticates. Edit it to pick another, or revoke it.">
+                    <SimpleTooltip content={tl("emptyScopeHint")}>
                       <span className="flex w-fit items-center gap-1 text-amber-500">
                         <FolderTree className="size-3.5" aria-hidden />
                         {scope.text}
@@ -212,19 +216,21 @@ export function TokensList({
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   <Bone loading={loading}>
-                    {t.lastUsedAt ? timeAgo(t.lastUsedAt) : "Never used"}
+                    {t.lastUsedAt ? timeAgo(t.lastUsedAt) : tl("neverUsed")}
                   </Bone>
                   {t.expiresAt &&
                     (t.expired ? (
-                      <SimpleTooltip content="This token has expired and no longer authenticates anywhere. Edit it to move the date, or revoke it.">
+                      <SimpleTooltip content={tl("expiredHint")}>
                         <span className="mt-1 block w-fit text-xs text-amber-500">
-                          Expired {timeAgo(t.expiresAt)}
+                          {tl("expired", { when: timeAgo(t.expiresAt) })}
                         </span>
                       </SimpleTooltip>
                     ) : (
                       <span className="mt-1 block text-xs">
                         <Bone loading={loading}>
-                          Expires {new Date(t.expiresAt).toLocaleDateString()}
+                          {tl("expires", {
+                            date: new Date(t.expiresAt).toLocaleDateString(),
+                          })}
                         </Bone>
                       </span>
                     ))}
@@ -234,12 +240,12 @@ export function TokensList({
                     title={t.name}
                     actions={[
                       {
-                        label: "Edit",
+                        label: tl("edit"),
                         icon: Pencil,
                         href: `/settings/tokens/${t.id}`,
                       },
                       {
-                        label: "Revoke",
+                        label: tl("revoke"),
                         icon: Trash2,
                         destructive: true,
                         onSelect: () => setRevoke(t),
@@ -250,7 +256,7 @@ export function TokensList({
                       <Button asChild variant="ghost" size="icon-sm">
                         <Link
                           href={`/settings/tokens/${t.id}`}
-                          aria-label={`Edit ${t.name}`}
+                          aria-label={tl("editName", { name: t.name })}
                         >
                           <Pencil className="size-4" />
                         </Link>
@@ -260,7 +266,7 @@ export function TokensList({
                         size="icon-sm"
                         className="text-muted-foreground hover:text-destructive"
                         onClick={() => setRevoke(t)}
-                        aria-label={`Revoke ${t.name}`}
+                        aria-label={tl("revokeName", { name: t.name })}
                       >
                         <Trash2 className="size-4" />
                       </Button>
@@ -276,19 +282,20 @@ export function TokensList({
       <ConfirmAction
         open={revoke !== null}
         onOpenChange={(v) => !v && setRevoke(null)}
-        title="Revoke token?"
+        title={tr("title")}
         description={
-          revoke ? (
-            <>
-              <strong>{revoke.name}</strong> is deleted.
-            </>
-          ) : (
-            "The token is deleted."
-          )
+          revoke
+            ? tr.rich("body", {
+                name: revoke.name,
+                strong: (c) => <strong>{c}</strong>,
+              })
+            : tr("bodyNoName")
         }
-        consequence={revoke ? revokeDescription(copyFor(revoke)) : undefined}
-        confirmLabel="Revoke token"
-        successMessage="Token revoked"
+        consequence={
+          revoke ? revokeDescription(tr, copyFor(revoke)) : undefined
+        }
+        confirmLabel={tr("action")}
+        successMessage={tr("done")}
         optimistic
         onConfirm={async () => {
           const id = revoke!.id;

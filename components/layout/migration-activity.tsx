@@ -192,6 +192,7 @@ function FinishedChip({
   canOpen: boolean;
 }) {
   const t = useTranslations("shell.migration");
+  const ts = useTranslations("migrations.steps");
   const label = t("finished");
   const body = (
     <span className="flex items-center gap-1.5">
@@ -199,7 +200,7 @@ function FinishedChip({
       <span className="hidden sm:inline">{label}</span>
     </span>
   );
-  const counts = `${reportBadges(run)
+  const counts = `${reportBadges(ts, run)
     .map((b) => b.label)
     .join(", ")}.`;
   return (

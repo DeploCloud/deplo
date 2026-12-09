@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -19,13 +20,6 @@ import { cn } from "@/lib/utils";
 import { AGENTS, type AgentDef, type AgentId } from "./agents";
 
 export type ConnectState = "idle" | "picked" | "reaching" | "connected";
-
-const LABEL: Record<ConnectState, string> = {
-  idle: "AI agents waiting around Deplo",
-  picked: "One agent stepping forward to connect to Deplo",
-  reaching: "A cable running from an agent to Deplo",
-  connected: "An agent connected to Deplo, data flowing between them",
-};
 
 const LIVE = "var(--success)";
 // Every footprint sits on whole grid steps, so the backdrop's lines run along its edges.
@@ -113,6 +107,7 @@ export function ConnectGraphic({
   agent?: AgentDef | null;
   className?: string;
 }) {
+  const t = useTranslations("mcp.art");
   const picked = state !== "idle" && agent ? agent : null;
   const others = SEEN.filter((id) => id !== picked?.id)
     .slice(0, picked ? 3 : 4)
@@ -123,7 +118,7 @@ export function ConnectGraphic({
 
   return (
     <IsoArt
-      label={LABEL[state]}
+      label={t(state)}
       view={fit([
         CUBE,
         ...SLOTS.map((at) => ({

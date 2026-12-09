@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import {
   Plus,
@@ -36,13 +37,15 @@ export const TOKEN_PRESET_ICON: Record<TokenPresetId, LucideIcon> = {
 export const CUSTOM_TOKEN_ICON = KeyRound;
 
 export function NewTokenMenu() {
+  const t = useTranslations("tokens.newMenu");
+  const tp = useTranslations("tokens.presets");
   const router = useRouter();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size="sm">
           <Plus className="size-4" />
-          New token
+          {t("button")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
@@ -52,14 +55,14 @@ export function NewTokenMenu() {
         >
           <FileText className="size-4" />
           <span className="flex flex-col">
-            <span>Start from scratch</span>
+            <span>{t("scratch")}</span>
             <span className="text-xs leading-relaxed text-muted-foreground">
-              View access only, then pick what to add
+              {t("scratchHint")}
             </span>
           </span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Start from a template</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("template")}</DropdownMenuLabel>
         {TOKEN_PRESETS.map((p) => {
           const Icon = TOKEN_PRESET_ICON[p.id];
           return (
@@ -72,9 +75,9 @@ export function NewTokenMenu() {
             >
               <Icon className="size-4 self-start" />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate">{p.name}</span>
+                <span className="truncate">{tp(`${p.id}.name`)}</span>
                 <span className="text-xs leading-relaxed text-muted-foreground">
-                  {p.description}
+                  {tp(`${p.id}.description`)}
                 </span>
               </span>
               <span className="shrink-0 self-start text-xs text-muted-foreground tabular-nums">

@@ -3,13 +3,14 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { CircleStop, Loader2, Logs } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { formatBuildDuration } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { isDriven } from "@/components/layout/migration-activity";
-import { copyFor, type SourceKind } from "../sources";
+import { useSourceCopy, type SourceKind } from "../sources";
 import { StepShell } from "../step-shell";
 import type { MigrationProgress } from "../types";
 
@@ -40,21 +41,22 @@ export function MovingPanel({
   onBack: () => void;
   isTakeover?: boolean;
 }) {
+  const t = useTranslations("migrations.moving");
   const pct = progress.total === 0 ? 0 : (progress.done / progress.total) * 100;
   const now = useNow(startedAt != null || heartbeatAt != null);
   const driven = isDriven({ heartbeatAt }, now);
-  const panelName = copyFor(kind).mention;
+  const panelName = useSourceCopy(kind).mention;
 
   if (!running && !undoing)
     return (
       <StepShell
         hero
-        title="The migration could not start"
-        lead={failure ?? "Deplo could not start the migration."}
+        title={t("failedTitle")}
+        lead={failure ?? t("failedLead")}
       >
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={onBack}>
-            Back to the review
+            {t("backToReview")}
           </Button>
         </div>
       </StepShell>
@@ -65,19 +67,19 @@ export function MovingPanel({
       hero
       title={
         undoing
-          ? "Undoing the migration"
+          ? t("undoingTitle")
           : driven
-            ? "Migration in progress"
-            : "Waiting to start"
+            ? t("runningTitle")
+            : t("waitingTitle")
       }
       lead={
         undoing
-          ? "Deplo is removing everything this migration created and taking its server agent back off the machines it was reading. Nothing is left half moved."
+          ? t("undoingLead")
           : driven
             ? isTakeover
-              ? "Deplo is doing this on the server. Reload this page any time to come back to it."
-              : "Deplo is doing this on the server. Close the page if you like - the chip in the header brings you back."
-            : "Deplo has not started this migration yet. It starts on its own within a minute or two. Stop it if you would rather start again."
+              ? t("runningTakeoverLead")
+              : t("runningLead")
+            : t("waitingLead")
       }
     >
       <div className="space-y-2 text-center">
@@ -85,7 +87,7 @@ export function MovingPanel({
           <p className="text-sm">
             <span className="font-medium">{team.name}</span>
             <span className="text-muted-foreground">
-              {` · team ${team.at} of ${team.of}`}
+              {` · ${t("team", { at: team.at, of: team.of })}`}
             </span>
           </p>
         )}
@@ -100,12 +102,15 @@ export function MovingPanel({
         </div>
         <p className="text-sm text-muted-foreground">
           {undoing
-            ? "Removing what came over"
+            ? t("removing")
             : !driven
-              ? "Not started yet"
+              ? t("notStarted")
               : [
                   progress.total > 0 &&
-                    `Project ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`,
+                    t("project", {
+                      at: Math.min(progress.done + 1, progress.total),
+                      of: progress.total,
+                    }),
                   progress.current,
                 ]
                   .filter(Boolean)
@@ -125,19 +130,15 @@ export function MovingPanel({
             trigger={
               <Button variant="outline">
                 <CircleStop className="size-4" />
-                Stop
+                {t("stop")}
               </Button>
             }
-            title="Stop the migration and undo it?"
-            confirmLabel="Stop and undo"
-            description={
-              <>
-                Deplo undoes this migration and takes its server agent back off
-                the machines it was reading.{" "}
-                <strong>There is no half-migrated state to keep.</strong>
-              </>
-            }
-            consequence={`Every app, database and project it created here is removed with its data, and anything it stopped on ${panelName} is started again.`}
+            title={t("stopTitle")}
+            confirmLabel={t("stopConfirm")}
+            description={t.rich("stopBody", {
+              strong: (c) => <strong>{c}</strong>,
+            })}
+            consequence={t("stopConsequence", { panel: panelName })}
             onConfirm={async () => {
               onStop();
               return { ok: true as const, data: null };
@@ -146,7 +147,7 @@ export function MovingPanel({
         )}
         <Button variant="ghost" onClick={onShowLog}>
           <Logs className="size-4" />
-          Show log
+          {t("showLog")}
         </Button>
       </div>
     </StepShell>
@@ -157,8 +158,8 @@ function useNow(active: boolean): number {
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
     if (!active) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, [active]);
   return now;
 }
@@ -172,6 +173,7 @@ function ElapsedLine({
   progress: MigrationProgress;
   now: number;
 }) {
+  const t = useTranslations("migrations.moving");
   if (startedAt == null) return null;
   const elapsed = Math.max(0, now - startedAt);
   const left =
@@ -181,8 +183,9 @@ function ElapsedLine({
 
   return (
     <p className="text-xs text-muted-foreground">
-      Running for {formatBuildDuration(elapsed)}
-      {left != null && ` \u00b7 about ${formatBuildDuration(left)} left`}
+      {t("runningFor", { time: formatBuildDuration(elapsed) })}
+      {left != null &&
+        ` \u00b7 ${t("timeLeft", { time: formatBuildDuration(left) })}`}
     </p>
   );
 }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Check, Copy, Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -10,6 +11,8 @@ import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
 export function SetupKey({ secret }: { secret: string }) {
+  const t = useTranslations("security.setupKey");
+  const tc = useTranslations("common");
   const [revealed, setRevealed] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
 
@@ -28,7 +31,7 @@ export function SetupKey({ secret }: { secret: string }) {
   async function copy() {
     if (!(await copyText(secret))) return;
     setCopied(true);
-    toast.success("Setup key copied");
+    toast.success(t("copied"));
     setTimeout(() => setCopied(false), 1600);
   }
 
@@ -36,12 +39,9 @@ export function SetupKey({ secret }: { secret: string }) {
     <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
       <div className="flex items-center gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">
-          TOTP setup key
+          {t("title")}
         </span>
-        <InfoTip
-          content="Your authenticator app may call this the secret, the key or the setup code. It is what the QR code carries."
-          docs="team.twoFactor"
-        />
+        <InfoTip content={t("info")} docs="team.twoFactor" />
       </div>
 
       {revealed ? (
@@ -59,7 +59,7 @@ export function SetupKey({ secret }: { secret: string }) {
           {cover}
         </code>
       )}
-      {!revealed && <span className="sr-only">Setup key hidden</span>}
+      {!revealed && <span className="sr-only">{t("hidden")}</span>}
 
       <div className="flex items-center gap-1">
         <Button
@@ -75,7 +75,7 @@ export function SetupKey({ secret }: { secret: string }) {
           ) : (
             <Eye className="size-3.5" />
           )}
-          {revealed ? "Hide" : "Show"}
+          {revealed ? t("hide") : t("show")}
         </Button>
         <Button
           type="button"
@@ -89,7 +89,7 @@ export function SetupKey({ secret }: { secret: string }) {
           ) : (
             <Copy className="size-3.5" />
           )}
-          Copy
+          {tc("copy")}
         </Button>
       </div>
     </div>

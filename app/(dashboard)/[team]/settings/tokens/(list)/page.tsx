@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { reachesWholeTeam, requireActiveTeamId } from "@/lib/membership";
 import { listTokens } from "@/lib/data/tokens/listing";
 import { listProjects } from "@/lib/data/projects/read";
@@ -12,16 +13,25 @@ import { TokensList } from "@/components/settings/tokens/tokens-list";
 import { TokensLockedArt } from "@/components/art/access";
 import { NoTokensArt } from "@/components/art/team";
 
-export const metadata = { title: "Settings · API tokens" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.apiTokens") }),
+  };
+}
 
 export default async function TokensPage() {
+  const [t, nav] = await Promise.all([
+    getTranslations("tokens.page"),
+    getTranslations("shell.nav.label"),
+  ]);
   if (!(await reachesWholeTeam()))
     return (
       <OutsideYourAccess
         graphic={<TokensLockedArt />}
-        title="API tokens"
-        description="Your personal tokens that let scripts, CI jobs and AI agents call the API. Each one carries its own permissions."
-        what="API tokens"
+        title={nav("apiTokens")}
+        description={t("description")}
+        what={nav("apiTokens")}
       />
     );
 
@@ -42,17 +52,17 @@ export default async function TokensPage() {
     <div className="space-y-6">
       <PageHeader
         docs="tokens.overview"
-        title="API tokens"
-        description="Your personal tokens that let scripts, CI jobs and AI agents call the API. Each one carries its own permissions."
+        title={nav("apiTokens")}
+        description={t("description")}
         actions={<NewTokenMenu />}
       />
 
       {tokens.length === 0 ? (
         <EmptyState
           graphic={<NoTokensArt />}
-          title="No API tokens yet"
+          title={t("emptyTitle")}
           docs="tokens.overview"
-          description="A token lets a script, a CI job or an AI agent act as you, in the teams that allow it. Start from a template and give it only the permissions it needs."
+          description={t("emptyDescription")}
         />
       ) : (
         <TokensList tokens={tokens} names={names} activeTeamId={activeTeamId} />

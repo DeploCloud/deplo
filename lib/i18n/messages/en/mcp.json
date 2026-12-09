@@ -1,0 +1,136 @@
+{
+  "page": {
+    "description": "Connect your AI agents to {brand}, with a connection only you control. It reaches every team that allows it.",
+    "what": "The MCP connect flow"
+  },
+  "agents": {
+    "claude-web": {
+      "blurb": "claude.ai or the desktop app.",
+      "hint": "In Claude, open Customize → Connectors, press + and choose Add custom connector."
+    },
+    "chatgpt": {
+      "blurb": "chatgpt.com, in developer mode.",
+      "hint": "In ChatGPT, open Settings → Apps & Connectors → Advanced settings, turn on Developer mode, then press Create."
+    },
+    "claude-code": {
+      "blurb": "One command in your terminal.",
+      "hint": "Run it once, from any folder. Replacing an older token? Run claude mcp remove {server} -s user first."
+    },
+    "cursor": {
+      "blurb": "Set up once for every project.",
+      "hint": "Merge it into the file, and every project you open in Cursor can use {brand}."
+    },
+    "vscode": {
+      "blurb": "Copilot agent mode, all workspaces.",
+      "hint": "Run MCP: Open User Configuration from the Command Palette, merge it in, then start it from MCP: List Servers."
+    },
+    "windsurf": {
+      "blurb": "Set up once for your whole machine.",
+      "hint": "Save it, then open the MCPs icon in Cascade's top-right menu."
+    },
+    "antigravity": {
+      "blurb": "Google's agent editor.",
+      "hint": "From the agent panel's menu open MCP Servers → Manage MCP Servers → View raw config, and paste it there."
+    },
+    "gemini-cli": {
+      "blurb": "One entry in its settings file.",
+      "hint": "Merge it into the file, then run /mcp in the CLI to check {brand} is listed."
+    },
+    "codex-cli": {
+      "blurb": "One entry in its config file.",
+      "hint": "Append it to the file, then run /mcp in a Codex session to check {brand} is connected."
+    },
+    "other": {
+      "label": "Something else",
+      "blurb": "Any other MCP client, set up by hand.",
+      "hint": "Two lines every MCP client asks for. {brand} speaks Streamable HTTP, protocol revision 2026-07-28."
+    }
+  },
+  "art": {
+    "idle": "AI agents waiting around {brand}",
+    "picked": "One agent stepping forward to connect to {brand}",
+    "reaching": "A cable running from an agent to {brand}",
+    "connected": "An agent connected to {brand}, data flowing between them"
+  },
+  "mine": {
+    "count": "{count, plural, one {# agent connected} other {# agents connected}}",
+    "none": "No agents connected",
+    "noneYet": "No agents connected.",
+    "title": "Your connected agents",
+    "description": "Only you see these. <strong>Remove</strong> cuts an agent off at once.",
+    "removeTitle": "Remove {name}?",
+    "removeBody": "<strong>{name}</strong> is disconnected and its token deleted.",
+    "removeConsequence": "It stops working at once, in every team it reached. This can't be undone.",
+    "removed": "Agent removed",
+    "removeName": "Remove {name}",
+    "lastUsed": "Last used {when}",
+    "notUsed": "Not used yet"
+  },
+  "steps": {
+    "enable": "Turn on",
+    "agent": "Agent",
+    "permissions": "Permissions",
+    "connect": "Connect",
+    "done": "Done"
+  },
+  "discard": {
+    "title": "Go back and delete this token?",
+    "body": "The token is shown only once, so going back <strong>deletes it</strong>.",
+    "consequence": "An agent you already gave it to stops working. Create token makes a new one.",
+    "confirm": "Delete and go back",
+    "done": "Token deleted"
+  },
+  "leave": {
+    "title": "Leave before the agent connects?",
+    "description": "{brand} shows this token once. If you leave now you'll have to create a new one for this agent.",
+    "confirm": "Leave anyway",
+    "cancel": "Stay on this page"
+  },
+  "enable": {
+    "title": "AI agents are off in {team}",
+    "lead": "Members can then connect their own agents. Each one does only what its token allows.",
+    "turnOn": "Turn on AI agents for this team",
+    "askAdmin": "A team admin has to switch it on before an agent can connect."
+  },
+  "picker": {
+    "title": "Which agent are you connecting?",
+    "lead": "{brand} writes the setup for the one you pick.",
+    "blocked": "Needs the permission to connect AI agents to this team."
+  },
+  "permissions": {
+    "title": "What may {agent} do?",
+    "lead": "It gets its own token. Change or remove it any time.",
+    "nameInfo": "How this connection is listed in Settings → API tokens, where you can change or revoke it.",
+    "selected": "{count} selected",
+    "changePermissions": "Change permissions",
+    "changeAccess": "Change access"
+  },
+  "connect": {
+    "webTitle": "Add {brand} as a connector in {agent}",
+    "tokenTitle": "Add this to your agent",
+    "tokenLead": "The token is already in it. This is the only time {brand} can show that secret.",
+    "checkAgain": "Check again",
+    "waiting": "Waiting for {agent} to call {brand}",
+    "webNote": "{brand} then asks you to sign in and choose what it may do. Nothing is shared until you approve it.",
+    "httpsOnly": "{agent} can only reach an address served over https. Set one under Settings → General.",
+    "docs": "{agent} documentation",
+    "notHeard": "{brand} has not heard from {agent} yet. Start it, or ask it to list its tools."
+  },
+  "done": {
+    "connected": "Connected successfully!",
+    "setUp": "{agent} is set up",
+    "connectedLead": "It made its first call to {brand}. Change or remove it any time from this page.",
+    "waitingLead": "{brand} has not heard from {agent} yet. It appears here as soon as it makes its first call."
+  },
+  "dialogs": {
+    "permissionsTitle": "What {agent} may do",
+    "permissionsTitleAny": "What this agent may do",
+    "permissionsLead": "Start from a template, then tick exactly what it needs.",
+    "templateInfo": "A starting set you can then adjust. Custom appears once the ticks stop matching one.",
+    "permissionsHint": "Tick exactly what this agent should be able to do. A secret can never be read over MCP, whatever is ticked here.",
+    "accessTitle": "What {agent} can reach",
+    "accessTitleAny": "What this agent can reach",
+    "accessBody": "<strong>Nothing ticked means every team</strong> you can connect agents to. Tick one to limit it.",
+    "accessInfo": "Where this agent may work. Nothing ticked is every team you can connect agents to; a tick limits it to that."
+  }
+}

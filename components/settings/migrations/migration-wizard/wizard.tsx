@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { useUrlStep } from "@/lib/wizard-step";
 import { cn } from "@/lib/utils";
@@ -100,6 +101,8 @@ export function MigrationWizard({
   startOnTakeover?: boolean;
   move?: MoveContext | null;
 }) {
+  const t = useTranslations("migrations.wizard");
+  const ts = useTranslations("migrations.steps");
   const router = useRouter();
   const isTakeover = takeover != null;
   const [mode, setMode] = React.useState<TakeoverMode | null>(() => {
@@ -228,8 +231,8 @@ export function MigrationWizard({
 
   const showPeople = isInstanceAdmin && hasMigrationPeople(sessionRuns);
   const STEPS = React.useMemo(
-    () => stepsFor(showPeople, isTakeover, mode, path),
-    [showPeople, isTakeover, mode, path],
+    () => stepsFor(ts, showPeople, isTakeover, mode, path),
+    [ts, showPeople, isTakeover, mode, path],
   );
 
   function pickSource(pick: SourcePick) {
@@ -360,14 +363,10 @@ export function MigrationWizard({
     <>
       <UnsavedChangesGuard
         when={guarded}
-        title={starting ? "The migration is starting" : "Leave the migration?"}
-        description={
-          starting
-            ? "Nothing is written down until it has started. Leaving now can lose what you chose."
-            : "Deplo takes its server agent back off the machines it installed one on if you do not come back within ten minutes."
-        }
-        confirmLabel="Leave anyway"
-        cancelLabel="Stay on this page"
+        title={starting ? t("startingTitle") : t("leaveTitle")}
+        description={starting ? t("startingBody") : t("leaveBody")}
+        confirmLabel={t("leave")}
+        cancelLabel={t("stay")}
       />
 
       {step === "done" ? (

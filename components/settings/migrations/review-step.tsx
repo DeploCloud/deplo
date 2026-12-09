@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ArrowRight, Loader2, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { gqlAction } from "@/lib/graphql-client";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { StepShell } from "./step-shell";
 import { TargetSelect } from "./target-select";
 import { TeamImagePicker } from "./team-image-picker";
 import type { TeamTarget } from "./queue";
-import { copyFor, type SourceKind, stepDocs } from "./sources";
+import { useSourceCopy, type SourceKind, stepDocs } from "./sources";
 import {
   emptyPicked,
   importableOf,
@@ -70,6 +71,7 @@ function usePortConflicts({
   servers: ServerChoice[];
   enabled: boolean;
 }) {
+  const t = useTranslations("migrations.review");
   const [checks, setChecks] = React.useState<Record<string, PortCheck>>({});
 
   const dbs = React.useMemo(() => databasesWithPorts(plan), [plan]);
@@ -111,7 +113,7 @@ function usePortConflicts({
     const ask: [string, number[]][] = JSON.parse(askKey);
     if (ask.length === 0) return;
     let cancelled = false;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const answers = await Promise.all(
         ask.map(async ([serverId, ports]) => {
           const res = await gqlAction<{ hostPortsInUse: PortCheck }, PortCheck>(
@@ -135,7 +137,7 @@ function usePortConflicts({
     }, 350);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [askKey, enabled, dbs.length]);
 
@@ -168,7 +170,7 @@ function usePortConflicts({
       out[s.sourceId] = {
         takenPort: s.exposedPort,
         serverName:
-          servers.find((v) => v.id === serverId)?.name ?? "that server",
+          servers.find((v) => v.id === serverId)?.name ?? t("thatServer"),
         invalid: clashes(
           s.sourceId,
           s.sourceServerId,
@@ -177,7 +179,7 @@ function usePortConflicts({
       };
     }
     return out;
-  }, [dbs, chosen, clashes, placements, servers, chosenPort]);
+  }, [dbs, chosen, clashes, placements, servers, chosenPort, t]);
 
   React.useEffect(() => {
     const open = dbs
@@ -301,6 +303,8 @@ export function ReviewStep({
   liveCopy?: boolean;
   setLiveCopy?: (v: boolean) => void;
 }) {
+  const t = useTranslations("migrations.review");
+  const tc = useTranslations("common");
   const all = React.useMemo(() => mergedPlan(groups), [groups]);
   const servers = React.useMemo(() => everyServer(groups), [groups]);
   const ports = usePortConflicts({
@@ -315,7 +319,7 @@ export function ReviewStep({
   const chosenNames = pickable
     .filter((s) => chosen.has(s.sourceId))
     .map((s) => s.name);
-  const panel = copyFor(kind).mention;
+  const panel = useSourceCopy(kind).mention;
   const picked = (g: ReviewGroup) =>
     g.plan.projects
       .flatMap((p) => importableOf(p))
@@ -326,37 +330,30 @@ export function ReviewStep({
   return (
     <StepShell
       hero
-      title="What comes over"
+      title={t("title")}
       docs={stepDocs(kind, "changes")}
-      lead="Pick what to bring and where it lands. Nothing is deployed yet."
+      lead={t("lead")}
     >
       {!canExposePorts && ports.count > 0 && (
-        <PortsNotice>
-          You can&rsquo;t publish ports, so{" "}
-          {ports.count === 1
-            ? "1 database comes"
-            : `${ports.count} databases come`}{" "}
-          over without public access.
-        </PortsNotice>
+        <PortsNotice>{t("noPorts", { count: ports.count })}</PortsNotice>
       )}
       {ports.unreachable.length > 0 && (
         <PortsNotice>
-          Deplo can&rsquo;t check ports on {ports.unreachable.join(", ")}.
-          Update the server agent there, or check them after the migration.
+          {t("portsUnchecked", { servers: ports.unreachable.join(", ") })}
         </PortsNotice>
       )}
 
       {servers.length === 0 ? (
         <EmptyState
           graphic={<NoServerToDeployArt />}
-          title="No server to deploy to"
-          description="Add a server under Settings, Servers before migrating."
+          title={t("noServerTitle")}
+          description={t("noServerDescription")}
         />
       ) : all.projects.length === 0 ? (
         <EmptyState
           graphic={<NothingToBringArt />}
-          title="Nothing to bring over"
-          description={`There are no projects on ${panel}, or the token cannot see them.`}
+          title={t("nothingTitle")}
+          description={t("nothingDescription", { panel })}
         />
       ) : (
         <fieldset disabled={starting} className="contents">
@@ -376,7 +373,9 @@ export function ReviewStep({
                     <span className="max-w-56 truncate font-medium">
                       {g.team.name}
                     </span>
-                    <span className="text-muted-foreground">on {panel}</span>
+                    <span className="text-muted-foreground">
+                      {t("onPanel", { panel })}
+                    </span>
                     <ArrowRight className="size-3.5 text-muted-foreground" />
                     <span className="max-w-56 truncate font-medium">
                       {g.landsIn.name}
@@ -398,18 +397,16 @@ export function ReviewStep({
                         teams={targetTeams}
                         sourceName={g.team.name}
                         disabled={starting || g.rescanning === true}
-                        onChange={(t) => onRetarget(g.key, t)}
+                        onChange={(target) => onRetarget(g.key, target)}
                       />
                     </span>
                   </div>
                   {!picked(g) && g.plan.projects.length > 0 && (
-                    <p className="text-sm text-warning">
-                      Nothing is ticked here, so this team is skipped.
-                    </p>
+                    <p className="text-sm text-warning">{t("teamSkipped")}</p>
                   )}
                   {g.plan.projects.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      Nothing to bring over from this team.
+                      {t("teamEmpty")}
                     </p>
                   ) : (
                     <MigrationTree
@@ -432,17 +429,14 @@ export function ReviewStep({
       )}
 
       {kind === "deplo" && setLiveCopy && (
-        <AdvancedSection summary={liveCopy ? "Keep it running" : undefined}>
+        <AdvancedSection summary={liveCopy ? t("liveCopySummary") : undefined}>
           <label className="flex items-start justify-between gap-4">
             <span className="min-w-0 space-y-1">
               <span className="block text-sm font-medium">
-                Keep everything running on {panel}
+                {t("liveCopy", { panel })}
               </span>
               <span className="block text-sm text-muted-foreground">
-                Makes a copy for testing or staging. Databases come over as a
-                snapshot, files are copied while the apps keep writing, and
-                crons, backups and deploy on push arrive switched off. You
-                choose when to switch.
+                {t("liveCopyHint")}
               </span>
             </span>
             <Switch
@@ -458,20 +452,24 @@ export function ReviewStep({
         <div className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-wash-strong px-3 py-2 text-sm leading-relaxed">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
           <p className="min-w-0 text-muted-foreground">
-            <SimpleTooltip content={chosenNames.join(", ")}>
-              <span className="font-medium text-warning underline decoration-dotted underline-offset-4">
-                {chosenNames.length}
-              </span>
-            </SimpleTooltip>{" "}
-            {chosenNames.length === 1 ? "service is" : "services are"} stopped
-            on {panel} when this starts, and not started again.
+            {t.rich("stopped", {
+              count: chosenNames.length,
+              panel,
+              n: (c) => (
+                <SimpleTooltip content={chosenNames.join(", ")}>
+                  <span className="font-medium text-warning underline decoration-dotted underline-offset-4">
+                    {c}
+                  </span>
+                </SimpleTooltip>
+              ),
+            })}
           </p>
         </div>
       )}
 
       <div className="flex justify-between">
         <Button variant="outline" onClick={onBack} disabled={starting}>
-          Back
+          {tc("back")}
         </Button>
         <Button
           onClick={onStart}
@@ -483,7 +481,7 @@ export function ReviewStep({
           }
         >
           {starting && <Loader2 className="size-4 animate-spin" />}
-          {running > 1 ? `Migrate ${running} teams` : "Start migration"}
+          {running > 1 ? t("migrateTeams", { count: running }) : t("start")}
         </Button>
       </div>
     </StepShell>

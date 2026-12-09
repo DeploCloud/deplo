@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { ShieldCheck, ShieldOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +45,8 @@ export function TwoFactorCard({
   wizardOpen: boolean;
   onWizardOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("security.twoFactor");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [password, setPassword] = React.useState("");
   const [code, setCode] = React.useState("");
@@ -74,14 +77,14 @@ export function TwoFactorCard({
     <div className="space-y-2">
       <RevealInput
         autoComplete="current-password"
-        placeholder="Current password"
+        placeholder={t("currentPassword")}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
       <Input
         autoComplete="one-time-code"
         inputMode="text"
-        placeholder="Authenticator code, or a recovery code"
+        placeholder={t("codePlaceholder")}
         className="font-mono"
         value={code}
         onChange={(e) => setCode(e.target.value)}
@@ -93,11 +96,8 @@ export function TwoFactorCard({
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex w-fit items-center gap-2 text-base">
-          Two-factor authentication
-          <InfoTip
-            content="A code from your phone, on top of your password. Someone who learns your password still cannot sign in."
-            docs="team.twoFactor"
-          />
+          {t("title")}
+          <InfoTip content={t("info")} docs="team.twoFactor" />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -112,27 +112,27 @@ export function TwoFactorCard({
             )}
             <div>
               <div className="flex items-center gap-2 text-sm font-medium">
-                <Bone loading={loading}>{enabled ? "On" : "Off"}</Bone>
-                {enabled && (
-                  <Badge variant="secondary">Authenticator app</Badge>
-                )}
+                <Bone loading={loading}>{enabled ? t("on") : t("off")}</Bone>
+                {enabled && <Badge variant="secondary">{t("app")}</Badge>}
               </div>
               <p className="mt-1 text-sm text-balance text-muted-foreground">
                 <Bone loading={loading}>
                   {enabled
-                    ? "Sign-in asks for a code from your authenticator app."
+                    ? t("enabledHint")
                     : passkeyStanding === "carrying"
-                      ? "Your passkey is already your second factor. An authenticator app is a spare."
+                      ? t("passkeyCarrying")
                       : passkeyStanding === "idle"
-                        ? "Your passkey counts as a second factor, but this session signed in with your password."
-                        : "Your password is the only thing protecting this account."}
+                        ? t("passkeyIdle")
+                        : t("passwordOnly")}
                 </Bone>
               </p>
             </div>
           </div>
           {!enabled && (
             <Bone box loading={loading}>
-              <Button onClick={() => onWizardOpenChange(true)}>Turn on</Button>
+              <Button onClick={() => onWizardOpenChange(true)}>
+                {t("turnOn")}
+              </Button>
             </Bone>
           )}
         </div>
@@ -140,10 +140,10 @@ export function TwoFactorCard({
         {enabled && (
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
             <ConfirmAction
-              trigger={<Button variant="outline">New recovery codes</Button>}
-              title="Generate new recovery codes"
-              description="Your existing recovery codes stop working immediately. The new set is shown once."
-              confirmLabel="Generate"
+              trigger={<Button variant="outline">{t("newCodes")}</Button>}
+              title={t("newCodesTitle")}
+              description={t("newCodesBody")}
+              confirmLabel={t("generate")}
               onConfirm={regenerate}
               confirmDisabled={!password || !code.trim()}
               extra={stepUpFields}
@@ -151,16 +151,16 @@ export function TwoFactorCard({
             <ConfirmAction
               trigger={
                 <Button variant="outline" disabled={!!requiredBy}>
-                  Turn off
+                  {t("turnOff")}
                 </Button>
               }
-              title="Turn off two-factor authentication"
+              title={t("turnOffTitle")}
               description={
                 requiredBy
-                  ? `${requiredBy} requires two-factor authentication, so it cannot be turned off while you are a member.`
-                  : "Your account goes back to being protected by a password alone."
+                  ? t("requiredBy", { team: requiredBy })
+                  : t("turnOffBody")
               }
-              confirmLabel="Turn off"
+              confirmLabel={t("turnOff")}
               variant="destructive"
               onConfirm={disable}
               confirmDisabled={!password || !code.trim() || !!requiredBy}
@@ -171,10 +171,8 @@ export function TwoFactorCard({
 
         {codes && (
           <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
-            <p className="text-sm font-medium">Your new recovery codes</p>
-            <p className="text-sm text-muted-foreground">
-              Each one signs you in once. This is the only time they are shown.
-            </p>
+            <p className="text-sm font-medium">{t("codesTitle")}</p>
+            <p className="text-sm text-muted-foreground">{t("codesHint")}</p>
             <ul className="grid grid-cols-2 gap-2 pt-1 font-mono text-xs">
               {codes.map((c) => (
                 <li key={c} className="text-center">
@@ -188,13 +186,13 @@ export function TwoFactorCard({
                 size="sm"
                 onClick={async () => {
                   if (!(await copyText(codes.join("\n")))) return;
-                  toast.success("Recovery codes copied");
+                  toast.success(t("codesCopied"));
                 }}
               >
-                Copy
+                {tc("copy")}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setCodes(null)}>
-                I have saved them
+                {t("saved")}
               </Button>
             </div>
           </div>

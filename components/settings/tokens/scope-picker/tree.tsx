@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Boxes, FolderTree, Folder } from "lucide-react";
 import { TintedMark } from "@/components/shared/tinted-mark";
 import type {
   ScopeTreeApp,
   ScopeTreeFolder,
 } from "@/lib/data/tokens/scope-tree";
-import { envMeta, folderMeta, projectMeta, teamMeta } from "./app-counts";
+import { countApps, teamApps } from "./app-counts";
 import { AppMark, Row, TeamMark } from "./row";
 import type { ScopeNode } from "./selection";
 import type { ScopePickerState } from "./use-scope-picker";
@@ -17,6 +18,7 @@ const TREE_BOX =
 
 /** One team with a handful of apps, the tree most teams have. */
 export function ScopeTreeSkeleton() {
+  const t = useTranslations("tokens");
   return (
     <div className={TREE_BOX}>
       <div>
@@ -26,8 +28,8 @@ export function ScopeTreeSkeleton() {
             loading
             depth={i === 0 ? 0 : 1}
             mark={null}
-            label={i === 0 ? "Team name" : "app-name"}
-            meta={i === 0 ? "10 apps" : "app-slug"}
+            label={i === 0 ? t("picker.teamName") : "app-name"}
+            meta={i === 0 ? t("scope.apps", { count: 10 }) : "app-slug"}
             checked={false}
             onCheckedChange={() => {}}
             id={`scope-skeleton-${i}`}
@@ -66,6 +68,13 @@ export function ScopeTree({
     toggleEnvironment,
     toggleApp,
   } = state;
+  const t = useTranslations("tokens");
+  const appCount = (count: number) => t("scope.apps", { count });
+  const envMeta = (e: { isDefault: boolean; apps: unknown[] }) => {
+    const n =
+      e.apps.length === 0 ? t("picker.noApps") : appCount(e.apps.length);
+    return e.isDefault ? t("picker.defaultEnv", { apps: n }) : n;
+  };
 
   function appRow(
     app: ScopeTreeApp,
@@ -113,7 +122,7 @@ export function ScopeTree({
           depth={depth}
           mark={<TintedMark icon={Folder} color={folder.color} />}
           label={folder.name}
-          meta={folderMeta(folder)}
+          meta={appCount(countApps(folder))}
           checked={on}
           disabled={disabled || covered}
           onCheckedChange={(v) => toggleFolder(folder, v, covered)}
@@ -153,7 +162,7 @@ export function ScopeTree({
               depth={0}
               mark={<TeamMark name={team.name} avatarUrl={team.avatarUrl} />}
               label={team.name}
-              meta={teamMeta(team)}
+              meta={appCount(teamApps(team))}
               checkbox={teamPickable}
               checked={teamOn}
               disabled={disabled}
@@ -184,7 +193,7 @@ export function ScopeTree({
                           <TintedMark icon={FolderTree} color={project.color} />
                         }
                         label={project.name}
-                        meta={projectMeta(project)}
+                        meta={appCount(countApps(project))}
                         checked={projOn}
                         disabled={disabled || teamOn}
                         onCheckedChange={(v) =>

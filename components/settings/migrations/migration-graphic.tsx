@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -22,7 +23,6 @@ import {
   markPaths,
   SOURCE_ART,
   PICKABLE_KINDS,
-  SOURCE_COPY,
   SWAP_HALF_MS,
   type MarkKind,
   type SourceKind,
@@ -52,26 +52,20 @@ export function graphicSource({
   return kind ?? (!resumed && step === "connect" ? "unknown" : null);
 }
 
-function graphicLabel(state: MigrationState, kind: GraphicSource): string {
-  if (kind === "unknown")
-    return "A Dokploy or a Coolify server and a Deplo server, not yet linked";
-  const n = !kind
-    ? "panel"
+type GraphicWords = ReturnType<typeof useTranslations<"migrations">>;
+
+function graphicLabel(
+  t: GraphicWords,
+  state: MigrationState,
+  kind: GraphicSource,
+): string {
+  if (kind === "unknown") return t("graphic.unknown");
+  const source = !kind
+    ? t("graphic.panel")
     : kind === "deplo"
-      ? "old Deplo"
-      : SOURCE_COPY[kind].name;
-  switch (state) {
-    case "connect":
-      return `The ${n} server and a Deplo server, not yet linked`;
-    case "install":
-      return `A cable being run from the ${n} server toward Deplo`;
-    case "review":
-      return `The cable from ${n} to Deplo, nearly complete`;
-    case "moving":
-      return `Data travelling along the cable from ${n} to Deplo`;
-    case "done":
-      return `The Deplo server lit up, the ${n} server switched off`;
-  }
+      ? t("graphic.oldDeplo")
+      : t(`source.${kind}.name`);
+  return t(`graphic.${state}`, { source });
 }
 
 const CABLE_LEFT: Record<MigrationState, number> = {
@@ -104,12 +98,13 @@ export function MigrationGraphic({
   grid?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("migrations");
   const done = state === "done";
   const moving = state === "moving";
   const cable = done ? "var(--success)" : "var(--info)";
   return (
     <IsoArt
-      label={graphicLabel(state, kind)}
+      label={graphicLabel(t, state, kind)}
       view={fit([SOURCE, TARGET, { at: [0, 0, 0], size: [4.3, 4.3, 0] }])}
       className={cn("h-32 w-auto", className)}
     >

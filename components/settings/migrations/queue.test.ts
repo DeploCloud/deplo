@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
+import { messagesFor } from "@/lib/i18n/catalog";
 import {
   addTeam,
   defaultTarget,
@@ -10,6 +12,15 @@ import {
   type QueuedTeam,
   type SourceTeam,
 } from "./queue";
+
+const say = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "migrations.queue",
+});
+// What the connect step shows for a refused key.
+const refused = (res: ReturnType<typeof addTeam>, name = "Acme Corp") =>
+  res.error ? say(res.error, { name }) : "";
 
 const team = (over: Partial<SourceTeam> = {}): SourceTeam => ({
   platform: "coolify",
@@ -79,18 +90,18 @@ test("a row starts with no picture of its own", () => {
 test("the same team twice is refused by its id", () => {
   const q = added([], team(), "tok-a");
   const again = addTeam(q, team({ teamName: "Acme" }), "tok-b");
-  assert.match(again.error ?? "", /already on the list/);
+  assert.match(refused(again), /already on the list/);
 });
 
 test("the same key twice is refused even with no id", () => {
   const q = added([], team({ teamId: null, teamName: null }), "tok-a");
   assert.equal(q[0]?.name, "");
-  assert.match(addTeam(q, team({ teamId: null }), "tok-a").error ?? "", /key/);
+  assert.match(refused(addTeam(q, team({ teamId: null }), "tok-a")), /key/);
   assert.equal(addTeam(q, team({ teamId: null }), "tok-b").error, null);
 });
 
 test("a blank key is not a team", () => {
-  assert.match(addTeam([], team(), "  ").error ?? "", /Paste the key/);
+  assert.match(refused(addTeam([], team(), "  ")), /Paste the key/);
 });
 
 test("only the teams no token covers are named", () => {

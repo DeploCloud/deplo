@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { gqlAction } from "@/lib/graphql-client";
@@ -8,11 +9,7 @@ import type { SourceKind } from "../sources";
 import type { PlanServer } from "../types";
 import { twinAt } from "../machines";
 import { ADD_SERVER, CHANGE_ADDRESS, CHECK_HEALTH, REISSUE } from "./mutations";
-import {
-  CLOUDFLARE_ADDRESS_NOTICE,
-  type PendingMachine,
-  type Unreachable,
-} from "./machine-state";
+import type { PendingMachine, Unreachable } from "./machine-state";
 
 const POLL_MS = 6000;
 
@@ -62,6 +59,7 @@ export function useMachineInstall({
     address?: string,
   ) => void;
 }): MachineInstall {
+  const t = useTranslations("migrations.install");
   const [failed, setFailed] = React.useState<Record<string, string>>({});
   const [adoptable, setAdoptable] = React.useState<
     Record<string, { serverId: string; name: string }>
@@ -129,7 +127,7 @@ export function useMachineInstall({
         attempted.current.delete(m.sourceId);
         setFailed((p) => ({
           ...p,
-          [m.sourceId]: res.ok ? "Deplo could not register it." : res.error,
+          [m.sourceId]: res.ok ? t("registerFailed") : res.error,
         }));
         return;
       }
@@ -161,7 +159,7 @@ export function useMachineInstall({
         },
       }));
     },
-    [attempted, setPending, kind, claim],
+    [attempted, setPending, kind, claim, t],
   );
 
   const reclaimMachine = React.useCallback(
@@ -179,9 +177,7 @@ export function useMachineInstall({
         attempted.current.delete(m.sourceId);
         setFailed((p) => ({
           ...p,
-          [m.sourceId]: res.ok
-            ? "Deplo could not mint a new install command."
-            : res.error,
+          [m.sourceId]: res.ok ? t("reissueFailed") : res.error,
         }));
         return;
       }
@@ -195,7 +191,7 @@ export function useMachineInstall({
         },
       }));
     },
-    [attempted, setPending],
+    [attempted, setPending, t],
   );
 
   React.useEffect(() => {
@@ -227,9 +223,7 @@ export function useMachineInstall({
           attempted.current.delete(id);
           setFailed((p) => ({
             ...p,
-            [id]: m.cloudflare
-              ? CLOUDFLARE_ADDRESS_NOTICE
-              : "Deplo could not work out that machine's address.",
+            [id]: m.cloudflare ? t("cloudflareAddress") : t("noAddress"),
           }));
           continue;
         }
@@ -262,6 +256,7 @@ export function useMachineInstall({
     failed,
     adoptable,
     unreachable,
+    t,
   ]);
 
   const probe = React.useCallback(
@@ -313,11 +308,11 @@ export function useMachineInstall({
         ...prev,
         [sourceId]: {
           status,
-          message: statusMessage || "The agent did not answer.",
+          message: statusMessage || t("noAnswer"),
         },
       }));
     },
-    [onResolved, setPending, attempted],
+    [onResolved, setPending, attempted, t],
   );
 
   React.useEffect(() => {
@@ -366,7 +361,7 @@ export function useMachineInstall({
         return;
       }
       if (!pending[sourceId])
-        toast.success(`${p.name}'s address is now ${address}.`);
+        toast.success(t("addressSaved", { name: p.name, address }));
       if (res.data) toast.warning(res.data);
       setEditing((prev) => {
         const next = { ...prev };

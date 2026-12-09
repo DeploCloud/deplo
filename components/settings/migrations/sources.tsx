@@ -1,7 +1,9 @@
 import * as React from "react";
+import { useTranslations, type createTranslator } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import type { DocsTopic } from "@/lib/docs";
+import type { Messages } from "@/lib/i18n/catalog";
 import { MARK_PATH, MARK_VIEWBOX } from "@/components/logo";
 
 export const SOURCE_KINDS = ["dokploy", "coolify", "deplo"] as const;
@@ -109,6 +111,11 @@ export function SourceMark({
   );
 }
 
+type SourceKey = SourceKind | "unknown";
+type SourceWords = ReturnType<
+  typeof createTranslator<Messages, "migrations.source">
+>;
+
 interface SourceCopy {
   name: string;
   // The source inside a sentence: "on the other Deplo", never an ambiguous "on Deplo".
@@ -120,85 +127,68 @@ interface SourceCopy {
   tokenLabel: string;
   tokenInfo: string;
   teamLabel: string;
+  // What one token reads, for a select inside a sentence.
+  unit: "organization" | "team";
   privatePort: number;
   scanIdle: string;
   scanBusy: string;
   docs: DocsTopic;
 }
 
-export const SOURCE_COPY: Record<SourceKind | "unknown", SourceCopy> = {
+// The words live in migrations.source.<kind>; the rest is the same in every language.
+export const SOURCE_COPY: Record<
+  SourceKey,
+  Pick<SourceCopy, "urlPlaceholder" | "unit" | "privatePort" | "docs">
+> = {
   unknown: {
-    name: "the panel",
-    mention: "the panel",
-    connectTitle: "Connect to other panels",
-    urlLabel: "Panel address",
-    urlInfo:
-      "The address you open Dokploy or Coolify on. Not the machine's address - the next step asks for that.",
     urlPlaceholder: "https://panel.acme.com",
-    tokenLabel: "API token",
-    tokenInfo:
-      "In Dokploy: Settings, Profile, API/CLI. In Coolify: Keys & Tokens, API tokens, with root ticked. One token reads one team, so add one for each.",
-    teamLabel: "team",
+    unit: "team",
     privatePort: 3000,
-    scanIdle: "Check this panel",
-    scanBusy: "Reading the panel",
     docs: "migration.run",
   },
   dokploy: {
-    name: "Dokploy",
-    mention: "Dokploy",
-    connectTitle: "Connect to Dokploy",
-    urlLabel: "Panel address",
-    urlInfo:
-      "The address you open Dokploy on. Deplo adds /api. Not the machine's address - the next step asks for that.",
     urlPlaceholder: "https://dokploy.acme.com",
-    tokenLabel: "API key",
-    tokenInfo:
-      "In Dokploy: Settings, Profile, API/CLI. A key is minted FOR one organization and reads only that one, so a second organization needs a second key - add one for each.",
-    teamLabel: "organization",
+    unit: "organization",
     privatePort: 3000,
-    scanIdle: "Check this Dokploy",
-    scanBusy: "Reading Dokploy",
     docs: "migration.dokploy",
   },
   coolify: {
-    name: "Coolify",
-    mention: "Coolify",
-    connectTitle: "Connect to Coolify",
-    urlLabel: "Panel address",
-    urlInfo:
-      "The address you open Coolify on. Deplo adds /api/v1. Not the machine's address - the next step asks for that.",
     urlPlaceholder: "https://coolify.acme.com",
-    tokenLabel: "API token",
-    tokenInfo:
-      "In Coolify: Keys & Tokens, API tokens, with root ticked, from an owner or admin. One token reads one team, so add one for each.",
-    teamLabel: "team",
+    unit: "team",
     privatePort: 8000,
-    scanIdle: "Check this Coolify",
-    scanBusy: "Reading Coolify",
     docs: "migration.coolify",
   },
   deplo: {
-    name: "Deplo",
-    mention: "the other Deplo",
-    connectTitle: "Connect to your other Deplo",
-    urlLabel: "Deplo address",
-    urlInfo:
-      "The address you open that Deplo on. Its data comes across through it, so nothing is installed over there.",
     urlPlaceholder: "https://deplo.acme.com",
-    tokenLabel: "API token",
-    tokenInfo:
-      "In that Deplo: Settings, API tokens, limited to one team, with Reveal secret values. One token reads one team, so add one for each.",
-    teamLabel: "team",
+    unit: "team",
     privatePort: 3000,
-    scanIdle: "Check this Deplo",
-    scanBusy: "Reading that Deplo",
     docs: "migration.deplo",
   },
 };
 
-export function copyFor(kind: SourceKind | null): SourceCopy {
-  return SOURCE_COPY[kind ?? "unknown"];
+// migrations.source, from useTranslations or getTranslations.
+export function sourceCopy(
+  t: SourceWords,
+  kind: SourceKind | null,
+): SourceCopy {
+  const k = kind ?? "unknown";
+  return {
+    ...SOURCE_COPY[k],
+    name: t(`${k}.name`),
+    mention: t(`${k}.mention`),
+    connectTitle: t(`${k}.connectTitle`),
+    urlLabel: t(`${k}.urlLabel`),
+    urlInfo: t(`${k}.urlInfo`),
+    tokenLabel: t(`${k}.tokenLabel`),
+    tokenInfo: t(`${k}.tokenInfo`),
+    teamLabel: t(`${k}.teamLabel`),
+    scanIdle: t(`${k}.scanIdle`),
+    scanBusy: t(`${k}.scanBusy`),
+  };
+}
+
+export function useSourceCopy(kind: SourceKind | null): SourceCopy {
+  return sourceCopy(useTranslations("migrations.source"), kind);
 }
 
 export function stepDocs(

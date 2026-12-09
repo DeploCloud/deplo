@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,9 +18,9 @@ export function ScopePicker({
   selection,
   onChange,
   disabled = false,
-  info = "What this token can reach. Tick a team for all of it, a project or a folder for everything inside it, or single apps. Tick nothing and it reaches everything you can.",
+  info,
   docs = "tokens.scope",
-  emptyNote = "You aren't in any team yet, so there is nothing to narrow this token to.",
+  emptyNote,
   notice,
   renderMeta,
   teamPickable = true,
@@ -37,6 +38,7 @@ export function ScopePicker({
   notice?: React.ReactNode;
   renderMeta?: (node: ScopeNode) => React.ReactNode;
 }) {
+  const t = useTranslations("tokens.picker");
   const state = useScopePicker({
     tree,
     selection,
@@ -49,8 +51,8 @@ export function ScopePicker({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-1.5">
-        <h3 className="text-sm font-medium">Access</h3>
-        <InfoTip content={info} docs={docs} />
+        <h3 className="text-sm font-medium">{t("access")}</h3>
+        <InfoTip content={info ?? t("info")} docs={docs} />
         {(loading || tree.length > 0) && (
           <Bone box loading={loading} className="ml-auto">
             <Button
@@ -61,14 +63,16 @@ export function ScopePicker({
               onClick={() => tickAll(!allOn)}
               className="ml-auto h-7 text-xs"
             >
-              {allOn ? "Unselect all" : "Select all"}
+              {t(allOn ? "unselectAll" : "selectAll")}
             </Button>
           </Bone>
         )}
       </div>
 
       {!loading && tree.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{emptyNote}</p>
+        <p className="text-sm text-muted-foreground">
+          {emptyNote ?? t("emptyNote")}
+        </p>
       ) : (
         <>
           <div className="relative">
@@ -76,15 +80,15 @@ export function ScopePicker({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search teams, projects, folders and apps"
-              aria-label="Search what this can access"
+              placeholder={t("search")}
+              aria-label={t("searchLabel")}
               className="pr-9 pl-9"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear the search"
+                aria-label={t("clearSearch")}
                 className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <X className="size-3.5" />
@@ -103,7 +107,7 @@ export function ScopePicker({
             <ScopeTreeSkeleton />
           ) : shown.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-              Nothing matches &ldquo;{query}&rdquo;.
+              {t("noMatch", { query })}
             </div>
           ) : (
             <ScopeTree

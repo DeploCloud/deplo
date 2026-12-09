@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { veilProps } from "@/components/templates/veil";
-import { AGENTS, type AgentDef, type AgentId } from "../agents";
+import { AGENTS, useAgentLabel, type AgentDef, type AgentId } from "../agents";
 import { StepShell } from "./step-shell";
 
 export function AgentStep({
@@ -14,14 +15,12 @@ export function AgentStep({
   canConnect: boolean;
   onPick: (id: AgentId) => void;
 }) {
+  const t = useTranslations("mcp");
   return (
-    <StepShell
-      title="Which agent are you connecting?"
-      lead="Deplo writes the setup for the one you pick."
-    >
+    <StepShell title={t("picker.title")} lead={t("picker.lead")}>
       <div
         role="radiogroup"
-        aria-label="Agent"
+        aria-label={t("steps.agent")}
         className="grid w-full gap-2 sm:grid-cols-2"
       >
         {AGENTS.map((a) => (
@@ -79,8 +78,9 @@ export function AgentCard({
   // The hand-configured fallback: dashed, so it does not read as one more product.
   manual?: boolean;
 }) {
+  const t = useTranslations("mcp");
+  const label = useAgentLabel();
   const blocked = !canConnect;
-  const note = "Needs the permission to connect AI agents to this team.";
   const veil = veilProps(agent.veil, selected ? "on" : "hover");
 
   return (
@@ -104,9 +104,9 @@ export function AgentCard({
     >
       <AgentMark agent={agent} />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">{agent.label}</span>
+        <span className="block text-sm font-medium">{label(agent)}</span>
         <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">
-          {blocked ? note : agent.blurb}
+          {blocked ? t("picker.blocked") : t(`agents.${agent.id}.blurb`)}
         </span>
       </span>
     </button>

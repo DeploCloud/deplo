@@ -1,6 +1,7 @@
 "use client";
 
 import { Layers } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -17,11 +18,11 @@ import { BuildSelect, NothingToBuild, RunSelect } from "./placement-selects";
 import { PortConflictRow, type PortConflict } from "./port-conflict-row";
 import { Row } from "./row";
 
-const STATUS_LABEL: Partial<Record<PlanService["status"], string>> = {
-  exists: "Already here",
-  unsupported: "Not supported",
-  needs_grant: "Needs a permission",
-};
+const STATUS_KEY = {
+  exists: "exists",
+  unsupported: "unsupported",
+  needs_grant: "needsGrant",
+} as const satisfies Partial<Record<PlanService["status"], string>>;
 
 export function ServiceRows({
   service,
@@ -46,6 +47,10 @@ export function ServiceRows({
   conflict: PortConflict | undefined;
   showPorts: boolean;
 }) {
+  const t = useTranslations("migrations.tree");
+  const statusKey =
+    STATUS_KEY[service.status as keyof typeof STATUS_KEY] ?? null;
+  const statusLabel = statusKey && t(`status.${statusKey}`);
   const placeable = isImportable(service) && placement != null;
   const port =
     placement?.exposedPort !== undefined
@@ -60,7 +65,7 @@ export function ServiceRows({
         mark={<ServiceMark service={service} />}
         meta={
           showPorts && port != null && !conflict
-            ? `${service.kind} · Publishes ${port}`
+            ? t("publishes", { kind: service.kind, port: String(port) })
             : (service.domains[0] ?? service.kind)
         }
         expandable={false}
@@ -71,21 +76,19 @@ export function ServiceRows({
         onCheckedChange={onCheckedChange}
         showBuild={showBuild}
         status={
-          STATUS_LABEL[service.status] ? (
-            <SimpleTooltip
-              content={service.notes.join(" ") || STATUS_LABEL[service.status]}
-            >
+          statusLabel ? (
+            <SimpleTooltip content={service.notes.join(" ") || statusLabel}>
               <Badge
                 className="whitespace-nowrap"
                 variant={service.status === "exists" ? "info" : "warning"}
               >
-                {STATUS_LABEL[service.status]}
+                {statusLabel}
               </Badge>
             </SimpleTooltip>
           ) : service.notes.length > 0 ? (
             <SimpleTooltip content={service.notes.join(" ")}>
               <Badge className="whitespace-nowrap" variant="secondary">
-                Note
+                {t("note")}
               </Badge>
             </SimpleTooltip>
           ) : null
@@ -97,7 +100,7 @@ export function ServiceRows({
               servers={buildServers}
               value={placement.buildServerId}
               onChange={(buildServerId) => onPlace({ buildServerId })}
-              label={`Where ${service.name} is built`}
+              label={t("whereBuilt", { name: service.name })}
             />
           ) : (
             <NothingToBuild service={service} />
@@ -110,7 +113,7 @@ export function ServiceRows({
               servers={servers}
               value={placement.serverId}
               onChange={(serverId) => onPlace({ serverId })}
-              label={`Where ${service.name} runs`}
+              label={t("whereRuns", { name: service.name })}
             />
           )
         }

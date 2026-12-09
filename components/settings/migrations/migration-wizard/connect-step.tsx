@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Loader2, Server as ServerIcon, TriangleAlert, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { SELF_PANEL_REFUSAL } from "@/lib/migration/self";
 import { docsUrl } from "@/lib/docs";
@@ -24,10 +25,9 @@ import { FieldLabel } from "@/components/ui/info-tip";
 import { TargetSelect } from "../target-select";
 import { TeamImagePicker } from "../team-image-picker";
 import {
-  copyFor,
   PICKABLE_KINDS,
-  SOURCE_COPY,
   SourceMark,
+  useSourceCopy,
   type SourceKind,
 } from "../sources";
 import { StepShell } from "../step-shell";
@@ -35,6 +35,7 @@ import type { QueuedTeam, TeamTarget } from "../queue";
 import type { TargetTeam } from "../types";
 
 function ScanErrorLog({ log }: { log: string }) {
+  const t = useTranslations("migrations.connect");
   const [open, setOpen] = React.useState(false);
   return (
     <>
@@ -43,16 +44,13 @@ function ScanErrorLog({ log }: { log: string }) {
         className="justify-self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
         onClick={() => setOpen(true)}
       >
-        View logs
+        {t("viewLogs")}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>What each panel answered</DialogTitle>
-            <DialogDescription>
-              Deplo asks both products in turn. Neither one recognised this
-              address.
-            </DialogDescription>
+            <DialogTitle>{t("logTitle")}</DialogTitle>
+            <DialogDescription>{t("logDescription")}</DialogDescription>
           </DialogHeader>
           <CodeBlock code={log} />
         </DialogContent>
@@ -104,7 +102,11 @@ export function ConnectStep({
   onSubmit: (e: React.FormEvent) => void;
   onBack?: () => void;
 }) {
-  const copy = copyFor(kind);
+  const t = useTranslations("migrations.connect");
+  const tc = useTranslations("common");
+  const ts = useTranslations("migrations.source");
+  const copy = useSourceCopy(kind);
+  const unit = copy.unit;
   const [scanHeadline, ...scanLines] = (scanError ?? "").split("\n");
   const scanLog = scanLines.join("\n\n");
   const busy = scanning || adding;
@@ -113,13 +115,13 @@ export function ConnectStep({
     : queue.length === 0
       ? copy.scanIdle
       : apiKey.trim()
-        ? `Add this ${copy.teamLabel}`
-        : `Continue with ${queue.length} ${copy.teamLabel}${queue.length === 1 ? "" : "s"}`;
+        ? t("addThis", { unit })
+        : t("continueWith", { unit, count: queue.length });
   return (
     <StepShell
       hero
       title={copy.connectTitle}
-      lead="Nothing is written on either side until you have seen what would come over."
+      lead={t("lead")}
       stagger={takeover}
     >
       <form
@@ -130,17 +132,15 @@ export function ConnectStep({
           <FieldLabel
             htmlFor="source-url"
             info={
-              takeover ? (
-                `Where ${copy.name} answers on this machine. There is no other panel to point at from here.`
-              ) : kind === "deplo" ? (
-                copy.urlInfo
-              ) : (
-                <>
-                  {copy.urlInfo} On the same machine as Deplo, that is{" "}
-                  <code>{`http://${sameMachineHost}:${copy.privatePort}`}</code>
-                  .
-                </>
-              )
+              takeover
+                ? t("takeoverUrlInfo", { name: copy.name })
+                : kind === "deplo"
+                  ? copy.urlInfo
+                  : t.rich("sameMachine", {
+                      info: copy.urlInfo,
+                      url: `http://${sameMachineHost}:${copy.privatePort}`,
+                      code: (c) => <code>{c}</code>,
+                    })
             }
             docs={copy.docs}
           >
@@ -172,7 +172,7 @@ export function ConnectStep({
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder="Paste the key"
+              placeholder={t("pasteKey")}
               autoComplete="off"
               spellCheck={false}
               className="flex-1"
@@ -185,14 +185,14 @@ export function ConnectStep({
               onClick={onAdd}
             >
               {adding && <Loader2 className="size-4 animate-spin" />}
-              Add
+              {t("add")}
             </Button>
           </div>
         </div>
 
         {queue.length > 0 && (
           <div>
-            <p className="text-sm font-medium">Teams to bring over</p>
+            <p className="text-sm font-medium">{t("teams")}</p>
             <ul className="mt-1 divide-y divide-border rounded-lg border border-border bg-background">
               {queue.map((q, i) => (
                 <li
@@ -214,32 +214,40 @@ export function ConnectStep({
                     />
                   )}
                   <span className="min-w-0 flex-1 truncate">
-                    {q.name || `An unnamed ${copy.teamLabel}`}
+                    {q.name || t("unnamed", { unit })}
                   </span>
-                  {q.status === "done" && <Badge variant="success">Done</Badge>}
+                  {q.status === "done" && (
+                    <Badge variant="success">{t("status.done")}</Badge>
+                  )}
                   {q.status === "skipped" && (
-                    <Badge variant="secondary">Skipped</Badge>
+                    <Badge variant="secondary">{t("status.skipped")}</Badge>
                   )}
                   {q.status === "stopped" && (
-                    <Badge variant="secondary">Stopped</Badge>
+                    <Badge variant="secondary">{t("status.stopped")}</Badge>
                   )}
                   {q.status === "failed" && (
-                    <Badge variant="destructive">Failed</Badge>
+                    <Badge variant="destructive">{t("status.failed")}</Badge>
                   )}
                   {q.status === "waiting" && (
                     <>
-                      <span className="text-muted-foreground">lands in</span>
+                      <span className="text-muted-foreground">
+                        {t("landsIn")}
+                      </span>
                       <TargetSelect
                         value={q.target}
                         teams={targetTeams}
-                        sourceName={q.name || `an unnamed ${copy.teamLabel}`}
+                        sourceName={q.name || t("unnamedInline", { unit })}
                         disabled={busy}
                         onChange={(target) => onRetarget(i, target)}
                       />
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Remove ${q.name || `this ${copy.teamLabel}`}`}
+                        aria-label={
+                          q.name
+                            ? t("remove", { name: q.name })
+                            : t("removeThis", { unit })
+                        }
                         onClick={() => onRemove(i)}
                       >
                         <X className="size-4" />
@@ -257,12 +265,11 @@ export function ConnectStep({
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <ServerIcon className="size-4 text-muted-foreground" />
-                Take over your VPS
+                {t("takeoverTitle")}
                 <BetaChip />
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Putting Deplo on the machine {copy.name} already runs on? The
-                installer brings everything across and takes the ports for you.
+                {t("takeoverHint", { name: copy.name })}
               </p>
             </div>
             <Button variant="secondary" size="sm" className="shrink-0" asChild>
@@ -271,7 +278,7 @@ export function ConnectStep({
                 target="_blank"
                 rel="noreferrer"
               >
-                Read the docs
+                {t("readDocs")}
               </a>
             </Button>
           </div>
@@ -295,7 +302,7 @@ export function ConnectStep({
                 /^deplo_/.test(apiKey.trim())
               }
             >
-              <p className="text-sm font-medium">Which one is this?</p>
+              <p className="text-sm font-medium">{t("whichOne")}</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {PICKABLE_KINDS.map((k) => (
                   <KindCard
@@ -303,12 +310,8 @@ export function ConnectStep({
                     selected={forcedKind === k}
                     onSelect={() => setForcedKind(k)}
                     icon={<SourceMark kind={k} />}
-                    title={SOURCE_COPY[k].name}
-                    caption={
-                      k === "dokploy"
-                        ? "Its key comes from Settings, Profile, API/CLI."
-                        : "Its token comes from Keys & Tokens."
-                    }
+                    title={ts(`${k}.name`)}
+                    caption={t(`caption.${k}`)}
                   />
                 ))}
               </div>
@@ -319,7 +322,7 @@ export function ConnectStep({
         <div className={cn("flex", onBack ? "justify-between" : "justify-end")}>
           {onBack && (
             <Button type="button" variant="outline" onClick={onBack}>
-              Back
+              {tc("back")}
             </Button>
           )}
           <Button

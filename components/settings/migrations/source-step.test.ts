@@ -2,10 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   Children,
+  createElement,
   isValidElement,
   type ReactNode,
   type ReactElement,
 } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { ChoiceCard } from "@/components/shared/choice-card";
 import { Button } from "@/components/ui/button";
 import { MoveOutCard } from "@/components/deplo-move/move-out-card";
@@ -15,6 +18,17 @@ import {
   type SourcePick,
   type SourceView,
 } from "./source-step";
+
+// Calls SourceStep inside a real render, so its translations resolve.
+function call(props: Parameters<typeof SourceStep>[0]) {
+  let tree: ReturnType<typeof SourceStep> | undefined;
+  function Capture() {
+    tree = SourceStep(props);
+    return null;
+  }
+  renderToStaticMarkup(withIntl(createElement(Capture)));
+  return tree!;
+}
 
 const move: MoveContext = {
   source: null,
@@ -27,7 +41,7 @@ function setup(context = move) {
   let view: SourceView = "sources";
   let picked: SourcePick | undefined;
   const render = () =>
-    SourceStep({
+    call({
       move: context,
       view,
       onViewChange: (next) => {
@@ -136,7 +150,7 @@ test("a nonempty destination blocks a whole move but still allows selected teams
 
 test("an incoming move blocks new flows on every selection screen", () => {
   for (const view of ["sources", "direction", "deplo"] as const) {
-    const element = SourceStep({
+    const element = call({
       move: { ...move, activeTargetId: "move-active" },
       view,
       onViewChange() {},

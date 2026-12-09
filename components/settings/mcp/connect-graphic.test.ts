@@ -6,11 +6,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { DEPLO } from "../../iso/parts";
 import { AGENTS } from "./agents";
 import { ConnectGraphic } from "./connect-graphic";
+import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 test("the cable is drawn over Deplo's right face, so it reaches the port", () => {
   const agent = AGENTS.find((a) => a.id === "claude-code")!;
   const svg = renderToStaticMarkup(
-    createElement(ConnectGraphic, { state: "connected", agent }),
+    withIntl(createElement(ConnectGraphic, { state: "connected", agent })),
   );
   const cube = svg.indexOf(`fill="${DEPLO.right}"`);
   const cable = svg.indexOf("iso-mcp-cable");

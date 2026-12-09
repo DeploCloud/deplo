@@ -12,6 +12,7 @@ import {
   RefreshCw,
   ServerCog,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,10 @@ import {
   TOKEN_EXPIRY_CHOICES,
   expiresAtFor,
 } from "@/components/settings/tokens/token-expiry";
+import {
+  scopeCounts,
+  type ScopeWords,
+} from "@/components/settings/tokens/scope-label";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
@@ -74,6 +79,10 @@ export function TokenEditor({
   canGrantInstanceAdmin: boolean;
   publicUrl: string;
 }) {
+  const t = useTranslations("tokens.editor");
+  const ts = useTranslations("tokens.scope");
+  const tp = useTranslations("tokens.presets");
+  const tr = useTranslations("tokens.revoke");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [revokeOpen, setRevokeOpen] = React.useState(false);
@@ -127,6 +136,10 @@ export function TokenEditor({
     scope.folderIds.length +
     scope.appIds.length;
   const scoped = picked > 0;
+  const presetName = (c: Capability[]) => {
+    const id = presetIdFor(c);
+    return id ? tp(`${id}.name`) : null;
+  };
   const granted = caps.filter((c) => c !== "view").length;
   const sensitive = caps.filter((c) => CAPABILITY_META[c].sensitive).length;
   const dirty =
@@ -148,7 +161,7 @@ export function TokenEditor({
     setScope(next);
   }
 
-  const scopeLabel = describeScope(scope, tree);
+  const scopeLabel = describeScope(ts, scope, tree);
 
   const input = {
     name,
@@ -163,7 +176,7 @@ export function TokenEditor({
 
   useSaveBarSection({
     dirty: mode === "edit" && dirty,
-    problem: name.trim() ? null : "The token needs a name",
+    problem: name.trim() ? null : t("nameRequired"),
     anchor: "token-name",
     discard: () => {
       setName(baseline.name);
@@ -217,7 +230,7 @@ export function TokenEditor({
   if (created)
     return (
       <TokenCreated
-        title={rerolled ? "Token rerolled" : undefined}
+        title={rerolled ? t("rerolled") : undefined}
         raw={created}
         name={name.trim()}
         granted={granted}
@@ -234,25 +247,25 @@ export function TokenEditor({
       <div className="min-w-0 space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Details</CardTitle>
+            <CardTitle className="text-base">{t("details")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="token-name"
-                info="Shown in this list and in the activity log. Name it after the thing that will use it, so you know what you are revoking later."
+                info={t("nameInfo")}
                 docs="tokens.overview"
               >
-                Name
+                {t("name")}
               </FieldLabel>
               {loading && mode === "edit" ? (
-                <InputBone value="GitHub Actions deploy" />
+                <InputBone value={t("namePlaceholder")} />
               ) : (
                 <Input
                   id="token-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="GitHub Actions deploy"
+                  placeholder={t("namePlaceholder")}
                   maxLength={40}
                   autoFocus={mode === "create" && !loading}
                 />
@@ -262,15 +275,15 @@ export function TokenEditor({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="token-expiry"
-                info="After this, the token stops working everywhere and whatever uses it starts failing. Pick the shortest span the job actually needs."
+                info={t("expiresInfo")}
                 docs="tokens.expiry"
               >
-                Expires
+                {t("expires")}
               </FieldLabel>
               <Select value={expiry} onValueChange={setExpiry}>
                 <SelectTrigger id="token-expiry" className="w-full">
                   {loading && mode === "edit" ? (
-                    <Bone>Keep no expiry</Bone>
+                    <Bone>{t("keepNoExpiry")}</Bone>
                   ) : (
                     <SelectValue />
                   )}
@@ -279,13 +292,17 @@ export function TokenEditor({
                   {mode === "edit" && (
                     <SelectItem value="keep">
                       {token?.expiresAt
-                        ? `Keep ${new Date(token.expiresAt).toLocaleDateString()}`
-                        : "Keep no expiry"}
+                        ? t("keepDate", {
+                            date: new Date(
+                              token.expiresAt,
+                            ).toLocaleDateString(),
+                          })
+                        : t("keepNoExpiry")}
                     </SelectItem>
                   )}
                   {TOKEN_EXPIRY_CHOICES.map((choice) => (
                     <SelectItem key={choice.value} value={choice.value}>
-                      {choice.label}
+                      {t(`expiry.${choice.key}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -297,17 +314,14 @@ export function TokenEditor({
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-sm font-medium">
                     <ServerCog className="size-3.5 text-muted-foreground" />
-                    Instance admin
+                    {t("instanceAdmin")}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Lets this token administer the whole instance - every user,
-                    every team and every server, not just this team. Only turn
-                    it on for a token that manages Deplo itself.
+                    {t("instanceAdminHint")}
                   </p>
                   {scoped && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      A token limited to projects can&apos;t administer the
-                      instance.
+                      {t("instanceAdminScoped")}
                     </p>
                   )}
                 </div>
@@ -315,7 +329,7 @@ export function TokenEditor({
                   checked={instanceAdmin}
                   onCheckedChange={setInstanceAdmin}
                   disabled={scoped}
-                  aria-label="Instance admin"
+                  aria-label={t("instanceAdmin")}
                 />
               </div>
             )}
@@ -338,10 +352,10 @@ export function TokenEditor({
             <div className="space-y-2">
               <FieldLabel
                 htmlFor="token-preset"
-                info="A ready-made set you can then adjust. Picking one replaces every tick below. Custom appears once the ticks stop matching a template."
+                info={t("templateInfo")}
                 docs="tokens.capabilities"
               >
-                Template
+                {t("template")}
               </FieldLabel>
               <Select
                 value={presetIdFor(caps) ?? CUSTOM}
@@ -351,17 +365,17 @@ export function TokenEditor({
                 }}
               >
                 <SelectTrigger id="token-preset" className="w-full">
-                  {loading ? <Bone>Custom</Bone> : <SelectValue />}
+                  {loading ? <Bone>{t("custom")}</Bone> : <SelectValue />}
                 </SelectTrigger>
                 <SelectContent>
                   {TOKEN_PRESETS.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name}
+                      {tp(`${p.id}.name`)}
                     </SelectItem>
                   ))}
                   {presetIdFor(caps) ? null : (
                     <SelectItem value={CUSTOM} disabled>
-                      Custom
+                      {t("custom")}
                     </SelectItem>
                   )}
                 </SelectContent>
@@ -371,7 +385,7 @@ export function TokenEditor({
               loading={loading}
               capabilities={caps}
               onChange={setCaps}
-              hint="Every action Deplo can gate, one permission each. Tick exactly what this token should be able to do - search by what you want it to reach."
+              hint={t("permissionsHint")}
             />
           </CardContent>
         </Card>
@@ -381,39 +395,42 @@ export function TokenEditor({
         <Card>
           <CardHeader>
             <CardTitle className="flex w-fit items-center gap-2 text-base">
-              Summary
-              <InfoTip
-                content="Exactly what a client holding this token will be able to do."
-                docs="tokens.capabilities"
-              />
+              {t("summary")}
+              <InfoTip content={t("summaryInfo")} docs="tokens.capabilities" />
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <dl className="space-y-2.5 text-sm">
               <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">Name</dt>
+                <dt className="shrink-0 text-muted-foreground">{t("name")}</dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium">
                   {loading && mode === "edit" ? (
-                    <Bone>Token name</Bone>
+                    <Bone>{t("tokenName")}</Bone>
                   ) : (
                     name.trim() || "—"
                   )}
                 </dd>
               </div>
               <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">Template</dt>
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("template")}
+                </dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium">
                   <Bone loading={loading}>
-                    {TOKEN_PRESETS.find((p) => p.id === presetIdFor(caps))
-                      ?.name ?? "Custom"}
+                    {presetName(caps) ?? t("custom")}
                   </Bone>
                 </dd>
               </div>
               <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">Permissions</dt>
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("permissions")}
+                </dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
                   <Bone loading={loading}>
-                    {granted} of {ALL_CAPABILITIES.length - 1}
+                    {t("granted", {
+                      granted,
+                      total: ALL_CAPABILITIES.length - 1,
+                    })}
                   </Bone>
                 </dd>
               </div>
@@ -421,7 +438,7 @@ export function TokenEditor({
                 <div className="flex items-center gap-3">
                   <dt className="flex shrink-0 items-center gap-1 text-muted-foreground">
                     <ShieldAlert className="size-3.5 text-amber-500" />
-                    Sensitive
+                    {t("sensitive")}
                   </dt>
                   <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
                     <Bone loading={loading}>{sensitive}</Bone>
@@ -429,7 +446,9 @@ export function TokenEditor({
                 </div>
               )}
               <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">Access</dt>
+                <dt className="shrink-0 text-muted-foreground">
+                  {t("access")}
+                </dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium">
                   <Bone loading={loading}>{scopeLabel}</Bone>
                 </dd>
@@ -472,7 +491,7 @@ export function TokenEditor({
                 className="w-full justify-center gap-1.5"
               >
                 <FolderTree className="size-3" />
-                Limited access
+                {t("limited")}
               </Badge>
             )}
             {instanceAdmin && (
@@ -481,7 +500,7 @@ export function TokenEditor({
                 className="w-full justify-center gap-1.5"
               >
                 <ServerCog className="size-3" />
-                Instance admin
+                {t("instanceAdmin")}
               </Badge>
             )}
 
@@ -497,14 +516,12 @@ export function TokenEditor({
                 ) : (
                   <Check className="size-4" />
                 )}
-                Create token
+                {t("create")}
               </Button>
             )}
 
             {mode === "edit" && (
-              <p className="text-xs text-muted-foreground">
-                Changes take effect on the token&apos;s next call.
-              </p>
+              <p className="text-xs text-muted-foreground">{t("nextCall")}</p>
             )}
 
             {mode === "edit" && token && !token.oauthClientName && (
@@ -515,7 +532,7 @@ export function TokenEditor({
                 onClick={() => setRerollOpen(true)}
               >
                 <RefreshCw className="size-4" />
-                Reroll token
+                {t("reroll")}
               </Button>
             )}
 
@@ -527,7 +544,7 @@ export function TokenEditor({
                 onClick={() => setRevokeOpen(true)}
               >
                 <Trash2 className="size-4" />
-                Revoke token
+                {tr("action")}
               </Button>
             )}
           </CardContent>
@@ -552,15 +569,14 @@ export function TokenEditor({
         <ConfirmAction
           open={revokeOpen}
           onOpenChange={setRevokeOpen}
-          title="Revoke token?"
-          description={
-            <>
-              <strong>{token.name}</strong> is deleted.
-            </>
-          }
-          consequence={revokeDescription(revokeCopy)}
-          confirmLabel="Revoke token"
-          successMessage="Token revoked"
+          title={tr("title")}
+          description={tr.rich("body", {
+            name: token.name,
+            strong: (c) => <strong>{c}</strong>,
+          })}
+          consequence={revokeDescription(tr, revokeCopy)}
+          confirmLabel={tr("action")}
+          successMessage={tr("done")}
           onConfirm={async () => {
             const res = await gqlAction(
               `mutation($id: ID!) { revokeToken(id: $id) }`,
@@ -589,29 +605,26 @@ function sameScope(a: ScopeSelection, b: ScopeSelection): boolean {
   );
 }
 
-function describeScope(scope: ScopeSelection, tree: ScopeTreeTeam[]): string {
+function describeScope(
+  t: ScopeWords,
+  scope: ScopeSelection,
+  tree: ScopeTreeTeam[],
+): string {
   const total =
     scope.teamIds.length +
     scope.projectIds.length +
     scope.folderIds.length +
     scope.appIds.length;
-  if (total === 0) return "Everything I can access";
+  if (total === 0) return t("everything");
   if (total === 1) {
     const only =
       scope.teamIds[0] ??
       scope.projectIds[0] ??
       scope.folderIds[0] ??
       scope.appIds[0];
-    return nameOf(tree, only) ?? "1 item";
+    return nameOf(tree, only) ?? t("oneItem");
   }
-  const parts: string[] = [];
-  const n = (v: number, one: string) => `${v} ${v === 1 ? one : `${one}s`}`;
-  if (scope.teamIds.length) parts.push(n(scope.teamIds.length, "team"));
-  if (scope.projectIds.length)
-    parts.push(n(scope.projectIds.length, "project"));
-  if (scope.folderIds.length) parts.push(n(scope.folderIds.length, "folder"));
-  if (scope.appIds.length) parts.push(n(scope.appIds.length, "app"));
-  return parts.join(", ");
+  return scopeCounts(t, scope);
 }
 
 function nameOf(tree: ScopeTreeTeam[], id: string): string | null {

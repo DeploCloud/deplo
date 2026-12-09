@@ -1,16 +1,18 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { gqlAction } from "@/lib/graphql-client";
 import type { PendingMachine } from "../install-step/machine-state";
-import { copyFor, type SourceKind } from "../sources";
+import { useSourceCopy, type SourceKind } from "../sources";
 import { type ReviewGroup } from "../review-step";
 import { stepAfterScan, type StepId } from "../steps";
 import {
   addTeam,
   retarget,
+  teamLabel,
   uncoveredTeams,
   type QueuedTeam,
   type SourceTeam,
@@ -54,6 +56,7 @@ export function useSourceQueue({
   resumable: ImportRun | null;
   setStep: (s: StepId) => void;
 }) {
+  const t = useTranslations("migrations");
   const [url, setUrl] = React.useState(prefill?.url ?? "");
   const [apiKey, setApiKey] = React.useState("");
   const [scanning, setScanning] = React.useState(false);
@@ -109,7 +112,8 @@ export function useSourceQueue({
 
   const kind: SourceKind | null = plan?.platform ?? forcedKind;
 
-  const sourceLabel = `An unnamed ${copyFor(kind).teamLabel}`;
+  const unit = useSourceCopy(kind).unit;
+  const sourceLabel = t("connect.unnamed", { unit });
   const sourceTeamName = (q: QueuedTeam) => q.name || sourceLabel;
   const ownFleet = React.useMemo<Fleet>(
     () => ({ servers, buildServers }),
@@ -166,7 +170,7 @@ export function useSourceQueue({
     if (!res.data) return;
     const next = addTeam(queue, res.data, apiKey, targetTeams);
     if (next.error !== null) {
-      setScanError(next.error);
+      setScanError(t(`queue.${next.error}`, { name: teamLabel(res.data) }));
       return;
     }
     setQueue(next.queue);
@@ -194,7 +198,7 @@ export function useSourceQueue({
       if (!res.ok || !res.data) {
         setScanning(false);
         setScanError(
-          `${team.name}: ${res.ok ? "Deplo could not read the panel." : res.error}`,
+          `${team.name}: ${res.ok ? t("queue.unreadable") : res.error}`,
         );
         return;
       }
@@ -246,7 +250,7 @@ export function useSourceQueue({
       { teamId: home },
     );
     if (!again.ok) return again.error;
-    if (!again.data) return "Deplo could not read the panel again.";
+    if (!again.data) return t("queue.unreadableAgain");
     const fresh = again.data;
     setPlan(fresh);
     latestPlan.current = fresh;
@@ -288,7 +292,7 @@ export function useSourceQueue({
       return next;
     });
     if (!res.ok || !res.data) {
-      toast.error(res.ok ? "Deplo could not read the panel again." : res.error);
+      toast.error(res.ok ? t("queue.unreadableAgain") : res.error);
       return;
     }
     const fresh = res.data;

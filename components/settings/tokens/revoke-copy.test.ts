@@ -1,8 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTranslator } from "next-intl";
 
+import { messagesFor } from "@/lib/i18n/catalog";
 import { joinNames } from "@/lib/utils";
-import { revokeDescription } from "./revoke-copy";
+import { revokeDescription as describe } from "./revoke-copy";
+
+const t = createTranslator({
+  locale: "en",
+  messages: messagesFor("en"),
+  namespace: "tokens.revoke",
+});
+const revokeDescription = (input: Parameters<typeof describe>[1]) =>
+  describe(t, input);
 
 const A = { id: "team_a", name: "Acme" };
 const B = { id: "team_b", name: "Beta" };

@@ -1,15 +1,22 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { AGENTS } from "./agents";
+import { messagesFor } from "@/lib/i18n/catalog";
+import { LOCALES } from "@/lib/i18n/locales";
 
 const args = { url: "https://deplo.example.com/api/mcp", token: "deplo_x" };
 
 describe("MCP agent setup", () => {
   // The picker's cards are narrow: the longest blurb that still fits is "Something else"'s.
   it("keeps every blurb to one line of the agent picker", () => {
-    const fits = AGENTS.find((a) => a.id === "other")!.blurb.length;
-    for (const a of AGENTS)
-      assert.ok(a.blurb.length <= fits, `${a.id}: "${a.blurb}"`);
+    for (const locale of LOCALES) {
+      const words = messagesFor(locale).mcp.agents;
+      const fits = words.other.blurb.length;
+      for (const a of AGENTS) {
+        const blurb = words[a.id].blurb;
+        assert.ok(blurb.length <= fits, `${locale} ${a.id}: "${blurb}"`);
+      }
+    }
   });
 
   // A per-project setup vanishes in every other folder and leaks the token into a repo.

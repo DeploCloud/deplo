@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   ariaSort,
@@ -40,6 +41,7 @@ const DEVICE_SORT = {
 };
 
 export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
+  const t = useTranslations("security.devices");
   const router = useRouter();
   const {
     visible: rows,
@@ -64,7 +66,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
       restore(id);
       return res;
     }
-    toast.success("Device signed out");
+    toast.success(t("signedOut"));
     router.refresh();
     return { ok: true };
   }
@@ -85,9 +87,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
     }
     const n = res.data ?? 0;
     toast.success(
-      n === 0
-        ? "No other devices were signed in"
-        : `Signed out ${n} other device${n === 1 ? "" : "s"}`,
+      n === 0 ? t("noneSignedIn") : t("signedOutOthers", { count: n }),
     );
     router.refresh();
     return { ok: true };
@@ -101,11 +101,8 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className={titleClass.section}>
             <span className="inline-flex items-center gap-2">
-              Other devices
-              <InfoTip
-                content="Every other browser or client holding a session for this account. Sign one out and its next request is rejected."
-                docs="team.sessions"
-              />
+              {t("others")}
+              <InfoTip content={t("othersInfo")} docs="team.sessions" />
             </span>
           </h2>
           <ConfirmAction
@@ -116,19 +113,15 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                 disabled={others.length === 0}
               >
                 <LogOut className="size-4" />
-                Sign out everywhere else
+                {t("signOutOthers")}
               </Button>
             }
-            title="Sign out every other device"
-            description={
-              <>
-                {others.length === 1
-                  ? "One other device is signed in and has"
-                  : `${others.length} other devices are signed in and have`}{" "}
-                to sign in again. <strong>This device stays signed in.</strong>
-              </>
-            }
-            confirmLabel="Sign them out"
+            title={t("signOutOthersTitle")}
+            description={t.rich("signOutOthersBody", {
+              count: others.length,
+              strong: (c) => <strong>{c}</strong>,
+            })}
+            confirmLabel={t("signThemOut")}
             variant="destructive"
             confirmDisabled={others.length === 0}
             optimistic
@@ -139,9 +132,9 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
         {others.length === 0 ? (
           <EmptyState
             graphic={<NoDevicesArt />}
-            title="No other devices"
+            title={t("emptyTitle")}
             docs="team.sessions"
-            description="This is the only thing holding a session for your account."
+            description={t("emptyDescription")}
           />
         ) : (
           <div className="rounded-xl border border-border">
@@ -153,14 +146,14 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Device
+                    {t("device")}
                   </SortableHead>
                   <SortableHead
                     column="ip"
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    IP address
+                    {t("ip")}
                   </SortableHead>
                   <TableHead aria-sort={ariaSort(sorted.sort, "lastSeen")}>
                     <span className="inline-flex items-center gap-1">
@@ -169,10 +162,10 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                         sort={sorted.sort}
                         onSort={sorted.toggle}
                       >
-                        Last seen
+                        {t("lastSeen")}
                       </SortButton>
                       <InfoTip
-                        content="Sessions refresh as they are used, so this is accurate to about fifteen minutes rather than to the second."
+                        content={t("lastSeenInfo")}
                         docs="team.sessions"
                       />
                     </span>
@@ -182,7 +175,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                     sort={sorted.sort}
                     onSort={sorted.toggle}
                   >
-                    Signed in
+                    {t("signedIn")}
                   </SortableHead>
                   <TableHead className="w-0" />
                 </TableRow>
@@ -197,7 +190,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                       </span>
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
-                      {s.ipAddress ?? "Unknown"}
+                      {s.ipAddress ?? t("unknown")}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {timeAgo(s.lastSeenAt)}
@@ -209,12 +202,12 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                       <ConfirmAction
                         trigger={
                           <Button variant="ghost" size="sm">
-                            Sign out
+                            {t("signOut")}
                           </Button>
                         }
-                        title="Sign out device?"
-                        description={`${s.label} will have to sign in again. If you do not recognise it, change your password too.`}
-                        confirmLabel="Sign it out"
+                        title={t("signOutTitle")}
+                        description={t("signOutBody", { device: s.label })}
+                        confirmLabel={t("signItOut")}
                         variant="destructive"
                         optimistic
                         onConfirm={() => revoke(s.id)}
@@ -232,17 +225,18 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
 }
 
 function ThisDevice({ session }: { session: UserSessionDTO }) {
+  const t = useTranslations("security.devices");
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center">
       <DeviceMark os={session.os} browser={session.browser} size="lg" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2">
           <span className="truncate text-sm font-medium">{session.label}</span>
-          <Badge variant="secondary">This device</Badge>
+          <Badge variant="secondary">{t("thisDevice")}</Badge>
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {session.ipAddress ? `${session.ipAddress} · ` : ""}
-          signed in {timeAgo(session.createdAt)}
+          {t("signedInAgo", { when: timeAgo(session.createdAt) })}
         </p>
       </div>
     </div>

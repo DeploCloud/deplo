@@ -1,0 +1,208 @@
+{
+  "page": {
+    "title": "Segurança",
+    "description": "Como esta conta prova que é você, e onde ela está conectada."
+  },
+  "tabs": {
+    "signin": "Acesso",
+    "devices": "Dispositivos",
+    "signedIn": "{count, plural, one {# dispositivo conectado} other {# dispositivos conectados}}"
+  },
+  "hero": {
+    "headline": {
+      "strong": "Esta conta está bem protegida",
+      "good": "Esta conta tem um segundo fator",
+      "weak": "Sua senha é a única coisa que protege esta conta"
+    },
+    "blurb": {
+      "strong": "Senha, um app autenticador e uma chave de acesso.",
+      "app": "Senha e um app autenticador.",
+      "passkey": "Senha e uma chave de acesso.",
+      "weak": "Qualquer pessoa que a descobrir pode entrar como você."
+    },
+    "title": "Proteção da conta",
+    "info": "O que esta conta pode provar sobre você: uma senha que você sabe, um código do seu celular e uma chave de acesso que só o seu dispositivo consegue gerar.",
+    "next": {
+      "twoFactor": {
+        "label": "Ativar a autenticação de dois fatores",
+        "hint": "Um código do seu celular, além da sua senha."
+      },
+      "passkey": {
+        "label": "Adicionar uma chave de acesso",
+        "hint": "Entre com sua digital, seu rosto ou o PIN do dispositivo."
+      },
+      "devices": {
+        "label": "Revisar os dispositivos conectados",
+        "hint": "Desconecte tudo o que você não reconhecer."
+      }
+    }
+  },
+  "password": {
+    "mismatch": "As novas senhas não coincidem",
+    "changedSignIn": "Senha alterada. Entre de novo com a nova.",
+    "changedOthers": "Senha alterada. Todos os outros dispositivos foram desconectados.",
+    "title": "Senha",
+    "infoAll": "Alterá-la desconecta todos os dispositivos, inclusive este - você terá que entrar de novo.",
+    "infoOthers": "Alterá-la desconecta todos os outros dispositivos. Este continua conectado.",
+    "current": "Senha atual",
+    "currentPlaceholder": "A que você usa para entrar",
+    "new": "Nova senha",
+    "confirm": "Confirme a nova senha",
+    "confirmPlaceholder": "Digite de novo",
+    "change": "Alterar senha"
+  },
+  "twoFactor": {
+    "currentPassword": "Senha atual",
+    "codePlaceholder": "Código do app autenticador, ou um código de recuperação",
+    "title": "Autenticação de dois fatores",
+    "info": "Um código do seu celular, além da sua senha. Quem descobrir sua senha ainda assim não consegue entrar.",
+    "on": "Ativada",
+    "off": "Desativada",
+    "app": "App autenticador",
+    "enabledHint": "O acesso pede um código do seu app autenticador.",
+    "passkeyCarrying": "Sua chave de acesso já é seu segundo fator. Um app autenticador é uma reserva.",
+    "passkeyIdle": "Sua chave de acesso conta como segundo fator, mas esta sessão entrou com sua senha.",
+    "passwordOnly": "Sua senha é a única coisa que protege esta conta.",
+    "turnOn": "Ativar",
+    "newCodes": "Novos códigos de recuperação",
+    "newCodesTitle": "Gerar novos códigos de recuperação",
+    "newCodesBody": "Seus códigos de recuperação atuais param de funcionar na hora. Os novos são mostrados uma única vez.",
+    "generate": "Gerar",
+    "turnOff": "Desativar",
+    "turnOffTitle": "Desativar a autenticação de dois fatores",
+    "requiredBy": "{team} exige a autenticação de dois fatores, então você não pode desativá-la enquanto for membro.",
+    "turnOffBody": "Sua conta volta a ser protegida só por uma senha.",
+    "codesTitle": "Seus novos códigos de recuperação",
+    "codesHint": "Cada um permite entrar uma vez. Esta é a única vez que eles aparecem.",
+    "codesCopied": "Códigos de recuperação copiados",
+    "saved": "Já salvei"
+  },
+  "wizard": {
+    "steps": {
+      "password": {
+        "label": "Confirmar",
+        "title": "Confirme que é você",
+        "blurb": "Só você pode adicionar um segundo fator à sua conta."
+      },
+      "scan": {
+        "label": "Escanear",
+        "title": "Escaneie isto com o celular",
+        "blurb": "Abra seu app autenticador e aponte a câmera para cá."
+      },
+      "verify": {
+        "label": "Verificar",
+        "title": "Digite o código que aparece",
+        "blurb": "Isso prova que o app funciona antes que algo passe a depender dele."
+      },
+      "codes": {
+        "label": "Recuperação",
+        "title": "Salve seus códigos de recuperação",
+        "blurb": "Mostrados uma vez e nunca mais - só substituídos. Cada um permite entrar uma única vez se você perder o celular."
+      }
+    },
+    "enrolmentFailed": "Não foi possível ativar",
+    "enabled": "A autenticação de dois fatores está ativada",
+    "codesCopied": "Códigos de recuperação copiados",
+    "fileTitle": "Códigos de recuperação do {brand}",
+    "fileHint": "Cada código funciona uma vez. Guarde-os em um lugar que você alcance sem esta conta.",
+    "title": "Ativar a autenticação de dois fatores",
+    "description": "Configure um app autenticador em quatro etapas.",
+    "passwordPlaceholder": "Sua senha",
+    "needApp": "Você precisa de um app autenticador no celular",
+    "byHand": "Ou digite à mão",
+    "codeLabel": "Código de autenticação",
+    "codeHint": "O código muda a cada 30 segundos. Se for recusado, espere o próximo.",
+    "savedCheck": "Salvei meus códigos de recuperação em um lugar seguro",
+    "scanned": "Já escaneei",
+    "turnOn": "Ativar"
+  },
+  "passkeys": {
+    "kind": {
+      "synced": "Sincronizada",
+      "device": "Este dispositivo",
+      "securityKey": "Chave de segurança"
+    },
+    "blocked": {
+      "noAddress": "Defina o endereço desta instância em Configurações -> {brand} antes de adicionar uma chave de acesso.",
+      "noHttps": "Chaves de acesso precisam de https. Este painel responde em {url}."
+    },
+    "add": "Adicionar chave de acesso",
+    "title": "Chaves de acesso",
+    "info": "Entre com sua digital, seu rosto ou o PIN do dispositivo em vez de uma senha, e isso conta como seu segundo fator.",
+    "emptyTitle": "Nenhuma chave de acesso ainda",
+    "emptyDescription": "Adicione uma e este dispositivo faz você entrar sem senha.",
+    "elsewhereHint": "Registrada para outro endereço deste painel, então este navegador não vai oferecê-la. Remova-a.",
+    "elsewhere": "Não pode ser usada aqui",
+    "added": "adicionada {when}",
+    "wrongHost": "Chaves de acesso só funcionam em {url}. Você está em {host}.",
+    "unsupported": "Este navegador não pode usar chaves de acesso.",
+    "addedToast": "Chave de acesso adicionada",
+    "addDescription": "Seu dispositivo vai pedir sua digital, seu rosto ou o PIN. Nada sai dele além de uma chave pública.",
+    "currentPassword": "Senha atual",
+    "nameInfo": "Só você vê isto. Dê o nome do dispositivo que a guarda, para saber qual remover depois.",
+    "name": "Nome",
+    "rename": "Renomear",
+    "remove": "Remover",
+    "renameTitle": "Renomear {name}",
+    "renameDescription": "Só você vê este nome.",
+    "renamed": "Chave de acesso renomeada",
+    "removeTitle": "Remover a chave de acesso?",
+    "removeDescription": "{name} deixa de fazer você entrar. A chave de acesso continua naquele dispositivo até você excluí-la lá também.",
+    "removed": "Chave de acesso removida"
+  },
+  "passkeyError": {
+    "wrongPlaceUrl": "Chaves de acesso só funcionam em {url}. Abra o painel lá e tente novamente.",
+    "wrongPlace": "Chaves de acesso só funcionam no endereço do próprio painel, com https.",
+    "cancelled": "Cancelado, ou o tempo acabou. Tente novamente.",
+    "alreadyRegistered": "Esse dispositivo já tem uma chave de acesso para esta conta.",
+    "unusableDevice": "Esse dispositivo não consegue guardar uma chave de acesso que o {brand} possa usar. Tente seu celular, ou uma chave de segurança com PIN.",
+    "refused": "Seu dispositivo se recusou a criar a chave de acesso. Tente outro.",
+    "unsupported": "Este navegador ou dispositivo não consegue criar uma chave de acesso.",
+    "failed": "Não funcionou. Tente novamente."
+  },
+  "art": {
+    "shield": "Um escudo de três placas, {count} delas fechadas",
+    "phone": "Um celular mostrando um código de seis dígitos e a contagem regressiva"
+  },
+  "devices": {
+    "signedOut": "Dispositivo desconectado",
+    "noneSignedIn": "Nenhum outro dispositivo estava conectado",
+    "signedOutOthers": "{count, plural, one {# outro dispositivo desconectado} other {# outros dispositivos desconectados}}",
+    "others": "Outros dispositivos",
+    "othersInfo": "Cada outro navegador ou cliente com uma sessão desta conta. Desconecte um e a próxima solicitação dele é recusada.",
+    "signOutOthers": "Sair de todos os outros",
+    "signOutOthersTitle": "Desconectar todos os outros dispositivos",
+    "signOutOthersBody": "{count, plural, one {Outro dispositivo está conectado e precisa} other {# outros dispositivos estão conectados e precisam}} entrar de novo. <strong>Este dispositivo continua conectado.</strong>",
+    "signThemOut": "Desconectá-los",
+    "emptyTitle": "Nenhum outro dispositivo",
+    "emptyDescription": "Este é o único com uma sessão da sua conta.",
+    "device": "Dispositivo",
+    "ip": "Endereço IP",
+    "lastSeen": "Última atividade",
+    "lastSeenInfo": "As sessões se renovam conforme são usadas, então isto tem precisão de uns quinze minutos, não de segundos.",
+    "signedIn": "Conectado",
+    "unknown": "Desconhecido",
+    "signOut": "Desconectar",
+    "signOutTitle": "Desconectar o dispositivo?",
+    "signOutBody": "{device} vai precisar entrar de novo. Se você não o reconhece, altere também sua senha.",
+    "signItOut": "Desconectar",
+    "thisDevice": "Este dispositivo",
+    "signedInAgo": "conectado {when}"
+  },
+  "lock": {
+    "title": "Autenticação de dois fatores obrigatória",
+    "description": "{team} exige que cada membro tenha um segundo fator. Adicione um para continuar.",
+    "turnOn": "Ativar a autenticação de dois fatores",
+    "usePasskey": "Ou saia e entre de novo com sua chave de acesso.",
+    "addPasskey": "Ou <link>adicione uma chave de acesso</link> - ela também conta.",
+    "switchTeam": "Ou troque para uma equipe que não exige isso:"
+  },
+  "setupKey": {
+    "copied": "Chave de configuração copiada",
+    "title": "Chave de configuração TOTP",
+    "info": "Seu app autenticador pode chamá-la de segredo, chave ou código de configuração. É o que o código QR carrega.",
+    "hidden": "Chave de configuração oculta",
+    "hide": "Ocultar",
+    "show": "Mostrar"
+  }
+}

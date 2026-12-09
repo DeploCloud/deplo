@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Logs, Repeat } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
@@ -36,10 +37,11 @@ export function DoneStep({
   onAgain: (() => void) | null;
   onFinish: () => void;
 }) {
+  const t = useTranslations("migrations.done");
   React.useEffect(() => {
     if (!panelUrl) return;
-    const t = setTimeout(onFinish, REDIRECT_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(onFinish, REDIRECT_MS);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panelUrl]);
 
@@ -57,12 +59,8 @@ export function DoneStep({
       <div className="w-full max-w-xl min-w-0">
         <StepShell
           hero
-          title={panelUrl ? "This machine is Deplo's" : "You're on Deplo"}
-          lead={
-            panelUrl
-              ? `Opening ${panelUrl}`
-              : "Nothing is deployed yet. Open an app, check it over, and press Deploy when you want the traffic."
-          }
+          title={panelUrl ? t("takenOverTitle") : t("title")}
+          lead={panelUrl ? t("opening", { url: panelUrl }) : t("lead")}
         >
           {report && (
             <ReportBody
@@ -77,18 +75,18 @@ export function DoneStep({
               {onShowLog && (
                 <Button variant="outline" onClick={onShowLog}>
                   <Logs className="size-4" />
-                  Show log
+                  {t("showLog")}
                 </Button>
               )}
               {onAgain && (
                 <Button variant="outline" onClick={onAgain}>
                   <Repeat className="size-4" />
-                  Migrate another
+                  {t("again")}
                 </Button>
               )}
             </div>
             <Button onClick={onFinish}>
-              {panelUrl ? "Open Deplo" : "Finish"}
+              {panelUrl ? t("open") : t("finish")}
             </Button>
           </div>
 

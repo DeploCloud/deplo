@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { twoFactorMandateForCurrentUser } from "@/lib/membership";
 import {
@@ -10,7 +12,12 @@ import { listMyPasskeys } from "@/lib/data/passkeys";
 import { PageHeader } from "@/components/shared/page-header";
 import { SecurityTabs } from "@/components/settings/security/security-tabs";
 
-export const metadata = { title: "Settings · Security" };
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.security") }),
+  };
+}
 
 export default async function SettingsSecurityPage() {
   const [user, requiredBy, sessions, passkeys] = await Promise.all([
@@ -26,13 +33,14 @@ export default async function SettingsSecurityPage() {
       ? ("carrying" as const)
       : ("idle" as const);
   const rp = passkeyRelyingParty();
+  const t = await getTranslations("security.page");
 
   return (
     <div className="space-y-3">
       <PageHeader
         docs="team.security"
-        title="Security"
-        description="How this account proves it is you, and where it is signed in."
+        title={t("title")}
+        description={t("description")}
       />
       {user && (
         <SecurityTabs

@@ -1,0 +1,208 @@
+{
+  "page": {
+    "title": "Sécurité",
+    "description": "Comment ce compte prouve que c'est bien vous, et où il est connecté."
+  },
+  "tabs": {
+    "signin": "Connexion",
+    "devices": "Appareils",
+    "signedIn": "{count, plural, one {# appareil connecté} other {# appareils connectés}}"
+  },
+  "hero": {
+    "headline": {
+      "strong": "Ce compte est bien protégé",
+      "good": "Ce compte a un second facteur",
+      "weak": "Votre mot de passe est la seule protection de ce compte"
+    },
+    "blurb": {
+      "strong": "Mot de passe, une application d'authentification et une clé d'accès.",
+      "app": "Mot de passe et une application d'authentification.",
+      "passkey": "Mot de passe et une clé d'accès.",
+      "weak": "Quiconque le découvre peut se connecter à votre place."
+    },
+    "title": "Protection du compte",
+    "info": "Ce que ce compte peut prouver sur vous : un mot de passe que vous connaissez, un code de votre téléphone et une clé d'accès que seul votre appareil peut produire.",
+    "next": {
+      "twoFactor": {
+        "label": "Activer l'authentification à deux facteurs",
+        "hint": "Un code de votre téléphone, en plus de votre mot de passe."
+      },
+      "passkey": {
+        "label": "Ajouter une clé d'accès",
+        "hint": "Connectez-vous avec votre empreinte, votre visage ou le code PIN de l'appareil."
+      },
+      "devices": {
+        "label": "Vérifier vos appareils connectés",
+        "hint": "Déconnectez tout ce que vous ne reconnaissez pas."
+      }
+    }
+  },
+  "password": {
+    "mismatch": "Les nouveaux mots de passe ne correspondent pas",
+    "changedSignIn": "Mot de passe modifié. Reconnectez-vous avec le nouveau.",
+    "changedOthers": "Mot de passe modifié. Tous les autres appareils ont été déconnectés.",
+    "title": "Mot de passe",
+    "infoAll": "Le modifier déconnecte tous les appareils, y compris celui-ci - vous devrez vous reconnecter.",
+    "infoOthers": "Le modifier déconnecte tous les autres appareils. Celui-ci reste connecté.",
+    "current": "Mot de passe actuel",
+    "currentPlaceholder": "Celui avec lequel vous vous connectez",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "confirmPlaceholder": "Saisissez-le à nouveau",
+    "change": "Modifier le mot de passe"
+  },
+  "twoFactor": {
+    "currentPassword": "Mot de passe actuel",
+    "codePlaceholder": "Code de l'application d'authentification, ou un code de récupération",
+    "title": "Authentification à deux facteurs",
+    "info": "Un code de votre téléphone, en plus de votre mot de passe. Quelqu'un qui découvre votre mot de passe ne peut toujours pas se connecter.",
+    "on": "Activée",
+    "off": "Désactivée",
+    "app": "Application d'authentification",
+    "enabledHint": "La connexion demande un code de votre application d'authentification.",
+    "passkeyCarrying": "Votre clé d'accès est déjà votre second facteur. Une application d'authentification sert de secours.",
+    "passkeyIdle": "Votre clé d'accès compte comme second facteur, mais cette session s'est connectée avec votre mot de passe.",
+    "passwordOnly": "Votre mot de passe est la seule protection de ce compte.",
+    "turnOn": "Activer",
+    "newCodes": "Nouveaux codes de récupération",
+    "newCodesTitle": "Générer de nouveaux codes de récupération",
+    "newCodesBody": "Vos codes de récupération actuels cessent immédiatement de fonctionner. Les nouveaux ne sont affichés qu'une fois.",
+    "generate": "Générer",
+    "turnOff": "Désactiver",
+    "turnOffTitle": "Désactiver l'authentification à deux facteurs",
+    "requiredBy": "{team} exige l'authentification à deux facteurs, vous ne pouvez donc pas la désactiver tant que vous en êtes membre.",
+    "turnOffBody": "Votre compte n'est de nouveau protégé que par un mot de passe.",
+    "codesTitle": "Vos nouveaux codes de récupération",
+    "codesHint": "Chacun vous connecte une fois. C'est la seule fois qu'ils sont affichés.",
+    "codesCopied": "Codes de récupération copiés",
+    "saved": "Je les ai enregistrés"
+  },
+  "wizard": {
+    "steps": {
+      "password": {
+        "label": "Confirmer",
+        "title": "Confirmez que c'est vous",
+        "blurb": "Personne d'autre que vous n'ajoute un second facteur à votre compte."
+      },
+      "scan": {
+        "label": "Scanner",
+        "title": "Scannez ceci avec votre téléphone",
+        "blurb": "Ouvrez votre application d'authentification et pointez l'appareil photo ici."
+      },
+      "verify": {
+        "label": "Vérifier",
+        "title": "Saisissez le code affiché",
+        "blurb": "Cela prouve que l'application fonctionne avant que quoi que ce soit en dépende."
+      },
+      "codes": {
+        "label": "Récupération",
+        "title": "Enregistrez vos codes de récupération",
+        "blurb": "Affichés une fois et plus jamais - seulement remplacés. Chacun vous connecte une seule fois si vous perdez votre téléphone."
+      }
+    },
+    "enrolmentFailed": "L'activation a échoué",
+    "enabled": "L'authentification à deux facteurs est activée",
+    "codesCopied": "Codes de récupération copiés",
+    "fileTitle": "Codes de récupération {brand}",
+    "fileHint": "Chaque code fonctionne une fois. Gardez-les dans un endroit accessible sans ce compte.",
+    "title": "Activer l'authentification à deux facteurs",
+    "description": "Configurez une application d'authentification en quatre étapes.",
+    "passwordPlaceholder": "Votre mot de passe",
+    "needApp": "Il vous faut une application d'authentification sur votre téléphone",
+    "byHand": "Ou saisissez-le à la main",
+    "codeLabel": "Code d'authentification",
+    "codeHint": "Le code change toutes les 30 secondes. S'il est refusé, attendez le suivant.",
+    "savedCheck": "J'ai enregistré mes codes de récupération en lieu sûr",
+    "scanned": "Je l'ai scanné",
+    "turnOn": "Activer"
+  },
+  "passkeys": {
+    "kind": {
+      "synced": "Synchronisée",
+      "device": "Cet appareil",
+      "securityKey": "Clé de sécurité"
+    },
+    "blocked": {
+      "noAddress": "Définissez l'adresse de cette instance dans Paramètres -> {brand} avant d'ajouter une clé d'accès.",
+      "noHttps": "Les clés d'accès exigent https. Ce panneau répond sur {url}."
+    },
+    "add": "Ajouter une clé d'accès",
+    "title": "Clés d'accès",
+    "info": "Connectez-vous avec votre empreinte, votre visage ou le code PIN de l'appareil au lieu d'un mot de passe, et cela compte comme second facteur.",
+    "emptyTitle": "Aucune clé d'accès pour l'instant",
+    "emptyDescription": "Ajoutez-en une et cet appareil vous connecte sans mot de passe.",
+    "elsewhereHint": "Enregistrée pour une autre adresse de ce panneau, ce navigateur ne la proposera donc pas. Retirez-la.",
+    "elsewhere": "Inutilisable ici",
+    "added": "ajoutée {when}",
+    "wrongHost": "Les clés d'accès ne fonctionnent que sur {url}. Vous êtes sur {host}.",
+    "unsupported": "Ce navigateur ne peut pas utiliser de clés d'accès.",
+    "addedToast": "Clé d'accès ajoutée",
+    "addDescription": "Votre appareil demandera votre empreinte, votre visage ou votre code PIN. Seule une clé publique en sort.",
+    "currentPassword": "Mot de passe actuel",
+    "nameInfo": "Vous seul le voyez. Donnez-lui le nom de l'appareil qui la contient, pour savoir laquelle retirer plus tard.",
+    "name": "Nom",
+    "rename": "Renommer",
+    "remove": "Retirer",
+    "renameTitle": "Renommer {name}",
+    "renameDescription": "Vous seul voyez ce nom.",
+    "renamed": "Clé d'accès renommée",
+    "removeTitle": "Retirer la clé d'accès ?",
+    "removeDescription": "{name} ne vous connecte plus. La clé d'accès reste sur cet appareil jusqu'à ce que vous l'y supprimiez aussi.",
+    "removed": "Clé d'accès retirée"
+  },
+  "passkeyError": {
+    "wrongPlaceUrl": "Les clés d'accès ne fonctionnent que sur {url}. Ouvrez-y le panneau et réessayez.",
+    "wrongPlace": "Les clés d'accès ne fonctionnent que sur l'adresse propre du panneau, en https.",
+    "cancelled": "Annulé, ou le délai a expiré. Réessayez.",
+    "alreadyRegistered": "Cet appareil a déjà une clé d'accès pour ce compte.",
+    "unusableDevice": "Cet appareil ne peut pas contenir de clé d'accès utilisable par {brand}. Essayez votre téléphone, ou une clé de sécurité avec code PIN.",
+    "refused": "Votre appareil a refusé de créer la clé d'accès. Essayez-en un autre.",
+    "unsupported": "Ce navigateur ou cet appareil ne peut pas créer de clé d'accès.",
+    "failed": "Cela n'a pas fonctionné. Réessayez."
+  },
+  "art": {
+    "shield": "Un bouclier de trois plaques, dont {count} fermées",
+    "phone": "Un téléphone affichant un code à six chiffres et son compte à rebours"
+  },
+  "devices": {
+    "signedOut": "Appareil déconnecté",
+    "noneSignedIn": "Aucun autre appareil n'était connecté",
+    "signedOutOthers": "{count, plural, one {# autre appareil déconnecté} other {# autres appareils déconnectés}}",
+    "others": "Autres appareils",
+    "othersInfo": "Chaque autre navigateur ou client ayant une session pour ce compte. Déconnectez-en un et sa requête suivante est refusée.",
+    "signOutOthers": "Se déconnecter partout ailleurs",
+    "signOutOthersTitle": "Déconnecter tous les autres appareils",
+    "signOutOthersBody": "{count, plural, one {Un autre appareil est connecté et devra} other {# autres appareils sont connectés et devront}} se reconnecter. <strong>Cet appareil reste connecté.</strong>",
+    "signThemOut": "Les déconnecter",
+    "emptyTitle": "Aucun autre appareil",
+    "emptyDescription": "C'est le seul à avoir une session pour votre compte.",
+    "device": "Appareil",
+    "ip": "Adresse IP",
+    "lastSeen": "Dernière activité",
+    "lastSeenInfo": "Les sessions se rafraîchissent à l'usage, cette valeur est donc précise à une quinzaine de minutes près, pas à la seconde.",
+    "signedIn": "Connecté",
+    "unknown": "Inconnu",
+    "signOut": "Déconnecter",
+    "signOutTitle": "Déconnecter l'appareil ?",
+    "signOutBody": "{device} devra se reconnecter. Si vous ne le reconnaissez pas, changez aussi votre mot de passe.",
+    "signItOut": "Le déconnecter",
+    "thisDevice": "Cet appareil",
+    "signedInAgo": "connecté {when}"
+  },
+  "lock": {
+    "title": "Authentification à deux facteurs obligatoire",
+    "description": "{team} exige que chaque membre ait un second facteur. Ajoutez-en un pour continuer.",
+    "turnOn": "Activer l'authentification à deux facteurs",
+    "usePasskey": "Ou déconnectez-vous et reconnectez-vous avec votre clé d'accès.",
+    "addPasskey": "Ou <link>ajoutez une clé d'accès</link> - cela compte aussi.",
+    "switchTeam": "Ou passez à une équipe qui ne l'exige pas :"
+  },
+  "setupKey": {
+    "copied": "Clé de configuration copiée",
+    "title": "Clé de configuration TOTP",
+    "info": "Votre application d'authentification peut l'appeler secret, clé ou code de configuration. C'est ce que contient le code QR.",
+    "hidden": "Clé de configuration masquée",
+    "hide": "Masquer",
+    "show": "Afficher"
+  }
+}

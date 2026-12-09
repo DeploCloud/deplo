@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { AvatarPicker } from "@/components/shared/avatar-picker";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import {
@@ -19,11 +21,12 @@ export function TeamImagePicker({
   onChange: (image: string | null) => void;
   disabled?: boolean;
 }) {
+  const t = useTranslations("migrations.target");
   return (
     <AvatarPicker
       quiet
       disabled={disabled}
-      label={`Picture for ${name}`}
+      label={t("picture", { name })}
       hasImage={Boolean(image)}
       sources={{
         team: true,

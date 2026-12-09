@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   Box,
   Decal,
@@ -14,9 +15,10 @@ const W = 1.1 * UNIT;
 const H = 1.9 * UNIT;
 
 export function AuthenticatorAppGraphic({ className }: { className?: string }) {
+  const t = useTranslations("security.art");
   return (
     <IsoArt
-      label="A phone showing a six-digit code and its countdown"
+      label={t("phone")}
       view={fit([PHONE], 4)}
       className={cn("size-12", className)}
     >

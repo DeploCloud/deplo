@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -32,6 +34,7 @@ export function RunSelect({
   className?: string;
   label?: string;
 }) {
+  const t = useTranslations("migrations.tree");
   return (
     <Select value={value ?? ""} onValueChange={onChange}>
       <SelectTrigger
@@ -39,7 +42,7 @@ export function RunSelect({
         aria-label={label}
         className={cn("h-8 w-full [&_[data-hint]]:hidden", className)}
       >
-        <SelectValue placeholder={placeholder ?? "Choose a server"} />
+        <SelectValue placeholder={placeholder ?? t("chooseServer")} />
       </SelectTrigger>
       <SelectContent>
         {servers.map((s) => (
@@ -72,6 +75,7 @@ export function BuildSelect({
   className?: string;
   label?: string;
 }) {
+  const t = useTranslations("migrations.tree");
   return (
     <Select
       value={value === undefined ? "" : (value ?? AUTOMATIC)}
@@ -82,10 +86,10 @@ export function BuildSelect({
         aria-label={label}
         className={cn("h-8 w-full [&_[data-hint]]:hidden", className)}
       >
-        <SelectValue placeholder={placeholder ?? "Automatic"} />
+        <SelectValue placeholder={placeholder ?? t("automatic")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={AUTOMATIC}>Automatic</SelectItem>
+        <SelectItem value={AUTOMATIC}>{t("automatic")}</SelectItem>
         <SelectSeparator />
         {servers.map((s) => (
           <SelectItem key={s.id} value={s.id}>
@@ -94,7 +98,7 @@ export function BuildSelect({
               <ServerRoleHint isDeploHost={s.isDeploHost} />
               {s.buildOnly && (
                 <span data-hint className="text-xs text-muted-foreground">
-                  Build only
+                  {t("buildOnly")}
                 </span>
               )}
             </span>
@@ -106,12 +110,13 @@ export function BuildSelect({
 }
 
 export function NothingToBuild({ service }: { service: PlanService }) {
+  const t = useTranslations("migrations.tree");
   return (
     <SimpleTooltip
       content={
         service.kind === "compose"
-          ? "A compose stack runs the images it names, so Deplo builds nothing for it."
-          : "Deployed from a prebuilt image, so Deplo builds nothing for it."
+          ? t("nothingToBuildStack")
+          : t("nothingToBuild")
       }
     >
       <span

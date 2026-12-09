@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Loader2, Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,10 +15,10 @@ import {
 import { FieldLabel } from "@/components/ui/info-tip";
 import type { ScopeSelection } from "@/components/settings/tokens/scope-picker/selection";
 import { scopeLabel } from "@/components/settings/tokens/scope-label";
-import { presetIdFor, TOKEN_PRESETS } from "@/lib/token-presets";
+import { presetIdFor } from "@/lib/token-presets";
 import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
-import type { AgentDef } from "../agents";
+import { useAgentLabel, type AgentDef } from "../agents";
 import { StepShell } from "./step-shell";
 
 export function PermissionsStep({
@@ -49,21 +50,26 @@ export function PermissionsStep({
   onCreate: () => void;
   onBack: () => void;
 }) {
+  const t = useTranslations("mcp.permissions");
+  const tt = useTranslations("tokens");
+  const ts = useTranslations("tokens.scope");
+  const tc = useTranslations("common");
+  const presetId = presetIdFor(caps);
   return (
     <StepShell
-      title={`What may ${agent.label} do?`}
-      lead="It gets its own token. Change or remove it any time."
+      title={t("title", { agent: useAgentLabel()(agent) })}
+      lead={t("lead")}
       action={
         <>
           <Button variant="outline" className="mr-auto" onClick={onBack}>
-            Back
+            {tc("back")}
           </Button>
           <Button
             onClick={onCreate}
             disabled={pending || !name.trim() || !canConnect}
           >
             {pending && <Loader2 className="size-4 animate-spin" />}
-            Create token
+            {tt("editor.create")}
           </Button>
         </>
       }
@@ -72,10 +78,10 @@ export function PermissionsStep({
         <div className="grid gap-2">
           <FieldLabel
             htmlFor="mcp-token-name"
-            info="How this connection is listed in Settings → API tokens, where you can change or revoke it."
+            info={t("nameInfo")}
             docs="mcp.connect"
           >
-            Name
+            {tt("editor.name")}
           </FieldLabel>
           <Input
             id="mcp-token-name"
@@ -86,17 +92,26 @@ export function PermissionsStep({
         </div>
 
         <div className="divide-y divide-border rounded-lg border border-border">
-          <SummaryRow label="Permissions" onClick={() => onEdit("permissions")}>
+          <SummaryRow
+            label={tt("editor.permissions")}
+            action={t("changePermissions")}
+            onClick={() => onEdit("permissions")}
+          >
             <span className="truncate text-sm">
-              {presetIdFor(caps)
-                ? TOKEN_PRESETS.find((p) => p.id === presetIdFor(caps))!.name
-                : `${caps.length} selected`}
+              {presetId
+                ? tt(`presets.${presetId}.name`)
+                : t("selected", { count: caps.length })}
             </span>
           </SummaryRow>
-          <SummaryRow label="Access" onClick={() => onEdit("access")}>
+          <SummaryRow
+            label={tt("picker.access")}
+            action={t("changeAccess")}
+            onClick={() => onEdit("access")}
+          >
             <span className="truncate text-sm">
               {
                 scopeLabel(
+                  ts,
                   {
                     scoped:
                       scope.teamIds.length +
@@ -113,7 +128,7 @@ export function PermissionsStep({
           </SummaryRow>
           <div className="flex items-center gap-3 p-3">
             <span className="shrink-0 text-sm text-muted-foreground">
-              Expires
+              {tt("editor.expires")}
             </span>
             <div className="ml-auto">
               <Select value={expiry} onValueChange={onExpiry}>
@@ -121,10 +136,18 @@ export function PermissionsStep({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="30">In 30 days</SelectItem>
-                  <SelectItem value="90">In 90 days</SelectItem>
-                  <SelectItem value="365">In a year</SelectItem>
-                  <SelectItem value="never">Never</SelectItem>
+                  <SelectItem value="30">
+                    {tt("editor.expiry.days30")}
+                  </SelectItem>
+                  <SelectItem value="90">
+                    {tt("editor.expiry.days90")}
+                  </SelectItem>
+                  <SelectItem value="365">
+                    {tt("editor.expiry.year")}
+                  </SelectItem>
+                  <SelectItem value="never">
+                    {tt("editor.expiry.never")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -137,10 +160,12 @@ export function PermissionsStep({
 
 function SummaryRow({
   label,
+  action,
   children,
   onClick,
 }: {
   label: string;
+  action: string;
   children: React.ReactNode;
   onClick: () => void;
 }) {
@@ -148,7 +173,7 @@ function SummaryRow({
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Change ${label.toLowerCase()}`}
+      aria-label={action}
       className="flex w-full cursor-pointer items-center gap-3 p-3 text-left transition-colors hover:bg-accent"
     >
       <span className="shrink-0 text-sm text-muted-foreground">{label}</span>

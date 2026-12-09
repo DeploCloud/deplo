@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 import { ArrowLeft } from "lucide-react";
 import { isInstanceAdmin, requireActiveTeamId } from "@/lib/membership";
@@ -8,7 +9,13 @@ import { PageHeader } from "@/components/shared/page-header";
 import { TokenEditor } from "@/components/settings/tokens/token-editor";
 import { instancePublicBaseUrl } from "@/lib/data/instance-settings/settings-store";
 
-export const metadata = { title: "Settings · New API token" };
+export async function generateMetadata() {
+  const [nav, t] = await Promise.all([
+    getTranslations("shell.nav"),
+    getTranslations("tokens.page"),
+  ]);
+  return { title: nav("group.settingsSection", { section: t("newTitle") }) };
+}
 
 export default async function NewTokenPage(
   props: PageProps<"/[team]/settings/tokens/new">,
@@ -21,6 +28,7 @@ export default async function NewTokenPage(
     requireActiveTeamId(),
   ]);
   const preset = wanted ? tokenPreset(wanted) : null;
+  const t = await getTranslations("tokens");
 
   return (
     <div className="space-y-6">
@@ -30,15 +38,17 @@ export default async function NewTokenPage(
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
-          All tokens
+          {t("page.allTokens")}
         </Link>
         <PageHeader
           docs="tokens.overview"
-          title="New API token"
+          title={t("page.newTitle")}
           description={
             preset
-              ? `Starting from ${preset.name}. Change anything you like before creating it.`
-              : "Pick exactly what this token should be able to do. Nothing is granted by default."
+              ? t("page.fromPreset", {
+                  preset: t(`presets.${preset.id}.name`),
+                })
+              : t("page.blank")
           }
         />
       </div>

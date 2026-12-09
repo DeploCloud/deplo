@@ -1,9 +1,10 @@
 /** Expiry choices for a token, shared by the editor and the reroll dialog. */
+// `key` names the label under tokens.editor.expiry.
 export const TOKEN_EXPIRY_CHOICES = [
-  { value: "30", label: "In 30 days" },
-  { value: "90", label: "In 90 days" },
-  { value: "365", label: "In a year" },
-  { value: "never", label: "Never" },
+  { value: "30", key: "days30" },
+  { value: "90", key: "days90" },
+  { value: "365", key: "year" },
+  { value: "never", key: "never" },
 ] as const;
 
 /** Matches DEFAULT_TOKEN_DAYS on the server. */

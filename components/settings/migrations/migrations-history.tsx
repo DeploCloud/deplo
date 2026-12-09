@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { TeamAvatar } from "@/components/shared/user-avatar";
@@ -22,6 +23,7 @@ function day(iso: string): string {
 }
 
 export function MigrationsHistory({ runs }: { runs: ImportRun[] }) {
+  const t = useTranslations("migrations.steps");
   const [open, setOpen] = React.useState<ImportRun | null>(null);
   // The viewer's locale and year, not the server's.
   const hydrated = useHydrated();
@@ -30,7 +32,7 @@ export function MigrationsHistory({ runs }: { runs: ImportRun[] }) {
     <>
       <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {runs.map((r) => {
-          const outcome = runOutcome(r);
+          const outcome = runOutcome(t, r);
           return (
             <button
               key={r.id}

@@ -1,4 +1,12 @@
+import type { createTranslator } from "next-intl";
+
 import type { WizardStep } from "@/components/shared/wizard-stepper";
+import type { Messages } from "@/lib/i18n/catalog";
+
+// migrations.steps, from useTranslations or a test's createTranslator.
+export type StepWords = ReturnType<
+  typeof createTranslator<Messages, "migrations.steps">
+>;
 
 export type StepId =
   | "source"
@@ -15,18 +23,8 @@ export type TakeoverMode = "migrate" | "clean";
 // Teams come over from a panel, or a whole Deplo moves here.
 export type MigrationPath = "import" | "move";
 
-const STEP_LABEL: Record<StepId, string> = {
-  source: "Source",
-  choose: "Choose",
-  connect: "Connect",
-  install: "Install",
-  review: "Review",
-  people: "People",
-  takeover: "Take over",
-  done: "Done",
-};
-
 export function stepsFor(
+  t: StepWords,
   showPeople: boolean,
   canTakeOver: boolean,
   mode: TakeoverMode | null = "migrate",
@@ -45,7 +43,7 @@ export function stepsFor(
     : mode === "clean"
       ? ["takeover", "done"]
       : [...middle, "takeover", "done"];
-  return ids.map((id) => ({ id, label: STEP_LABEL[id] }));
+  return ids.map((id) => ({ id, label: t(`label.${id}`) }));
 }
 
 export interface StepProgress {
@@ -110,8 +108,8 @@ export function stepAfterScan(plans: { servers: unknown[] }[]): StepId {
   return plans.some((p) => p.servers.length > 0) ? "install" : "review";
 }
 
-export function needsYou(n: number): string {
-  return `${n} need${n === 1 ? "s" : ""} you`;
+export function needsYou(t: StepWords, n: number): string {
+  return t("badge.blocking", { count: n });
 }
 
 export interface ReportCounts {
@@ -123,7 +121,10 @@ export interface ReportCounts {
 }
 
 // "Needs you" is only what keeps an app from running; `manual` is information.
-export function reportBadges(r: ReportCounts): {
+export function reportBadges(
+  t: StepWords,
+  r: ReportCounts,
+): {
   key: string;
   label: string;
   variant: "warning" | "destructive" | "success" | "secondary" | "outline";
@@ -131,50 +132,61 @@ export function reportBadges(r: ReportCounts): {
   return [
     r.blocking > 0 && {
       key: "blocking",
-      label: needsYou(r.blocking),
+      label: needsYou(t, r.blocking),
       variant: "warning" as const,
     },
     r.failed > 0 && {
       key: "failed",
-      label: `${r.failed} failed`,
+      label: t("badge.failed", { count: r.failed }),
       variant: "destructive" as const,
     },
     {
       key: "created",
-      label: `${r.created} created`,
+      label: t("badge.created", { count: r.created }),
       variant: "success" as const,
     },
     r.skipped > 0 && {
       key: "skipped",
-      label: `${r.skipped} already here`,
+      label: t("badge.skipped", { count: r.skipped }),
       variant: "secondary" as const,
     },
     r.manual > 0 && {
       key: "manual",
-      label: `${r.manual} note${r.manual === 1 ? "" : "s"}`,
+      label: t("badge.manual", { count: r.manual }),
       variant: "outline" as const,
     },
   ].filter((b) => b !== false);
 }
 
 // The one state a past run shows in the history: the worst thing about it, else Done.
-export function runOutcome(r: {
-  status: string;
-  blocking: number;
-  failed: number;
-}): {
+export function runOutcome(
+  t: StepWords,
+  r: {
+    status: string;
+    blocking: number;
+    failed: number;
+  },
+): {
   label: string;
   variant: "info" | "warning" | "destructive" | "outline" | "success";
 } {
-  if (r.status === "running") return { label: "Running", variant: "info" };
+  if (r.status === "running")
+    return { label: t("outcome.running"), variant: "info" };
   // Undone removed everything it made, so nothing left needs a look.
-  if (r.status === "reverted") return { label: "Undone", variant: "outline" };
-  if (r.blocking > 0) return { label: "Needs you", variant: "warning" };
+  if (r.status === "reverted")
+    return { label: t("outcome.reverted"), variant: "outline" };
+  if (r.blocking > 0)
+    return { label: t("outcome.blocking"), variant: "warning" };
   if (r.failed > 0)
-    return { label: `${r.failed} failed`, variant: "destructive" };
-  if (r.status === "failed") return { label: "Failed", variant: "destructive" };
-  if (r.status === "stopped") return { label: "Stopped", variant: "outline" };
-  return { label: "Done", variant: "success" };
+    return {
+      label: t("badge.failed", { count: r.failed }),
+      variant: "destructive",
+    };
+  if (r.status === "failed")
+    return { label: t("outcome.failed"), variant: "destructive" };
+  if (r.status === "stopped")
+    return { label: t("outcome.stopped"), variant: "outline" };
+  return { label: t("outcome.done"), variant: "success" };
 }
 
 export const REPORT_LEVELS = [
