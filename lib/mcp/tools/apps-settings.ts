@@ -339,7 +339,7 @@ export const APPS_SETTINGS: McpToolDef[] = [
     name: "set_env",
     title: "Replace an app's environment variables",
     description:
-      "Rewrite the app's whole variable list at once: what is not in the list is removed. Use set_env_var to change one.",
+      "Rewrite the app's whole variable list at once: a plain variable not in the list is removed, and a secret is always kept as it is. Use set_env_var to change one.",
     group: "Environment",
     requires: "manage_env",
     idempotent: true,

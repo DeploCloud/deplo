@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray } from "drizzle-orm";
 
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import {
@@ -167,6 +167,68 @@ export async function listAllAppEnv(): Promise<AppEnvGroup[]> {
   }));
 }
 
+async function writeEnvVar(
+  tx: DbTx,
+  userId: string,
+  input: {
+    appId: string;
+    key: string;
+    value: string;
+    targets: EnvTarget[] | null;
+    type: "plain" | "secret";
+    note: string | null | undefined;
+  },
+): Promise<void> {
+  const { appId, key, note, targets } = input;
+  const existing = await tx
+    .select({ id: envVarsTable.id, type: envVarsTable.type })
+    .from(envVarsTable)
+    .where(and(eq(envVarsTable.appId, appId), eq(envVarsTable.key, key)))
+    .limit(1);
+  if (existing.length > 0) {
+    if (existing[0]!.type === "secret")
+      throw userError("env.secretImmutable", { key });
+    const varId = existing[0]!.id;
+    await tx
+      .update(envVarsTable)
+      .set({
+        valueEnc: encryptSecret(input.value),
+        type: input.type,
+        ...(note !== undefined && { note }),
+        databaseId: null,
+        updatedByUserId: userId,
+        updatedAt: nowIso(),
+      })
+      .where(eq(envVarsTable.id, varId));
+    if (targets) {
+      await tx
+        .delete(envVarTargetsTable)
+        .where(eq(envVarTargetsTable.envVarId, varId));
+      await tx
+        .insert(envVarTargetsTable)
+        .values(targets.map((target) => ({ envVarId: varId, target })));
+    }
+  } else {
+    await insertEnvVars(tx, [
+      {
+        id: newId("env"),
+        appId,
+        key,
+        valueEnc: encryptSecret(input.value),
+        targets: targets ?? [...ALL_ENV_TARGETS],
+        type: input.type,
+        note: note ?? null,
+        databaseId: null,
+        databaseUnlinked: false,
+        createdByUserId: userId,
+        updatedByUserId: userId,
+        createdAt: nowIso(),
+        updatedAt: nowIso(),
+      },
+    ]);
+  }
+}
+
 export async function upsertEnv(input: {
   appId: string;
   key: string;
@@ -183,57 +245,9 @@ export async function upsertEnv(input: {
   const note = input.note === undefined ? undefined : noteInput(input.note);
   const targets = input.targets?.length ? sanitizeTargets(input.targets) : null;
 
-  await getDb().transaction(async (tx) => {
-    const existing = await tx
-      .select({ id: envVarsTable.id, type: envVarsTable.type })
-      .from(envVarsTable)
-      .where(
-        and(eq(envVarsTable.appId, input.appId), eq(envVarsTable.key, key)),
-      )
-      .limit(1);
-    if (existing.length > 0) {
-      if (existing[0]!.type === "secret")
-        throw userError("env.secretImmutable", { key });
-      const varId = existing[0]!.id;
-      await tx
-        .update(envVarsTable)
-        .set({
-          valueEnc: encryptSecret(input.value),
-          type: input.type,
-          ...(note !== undefined && { note }),
-          databaseId: null,
-          updatedByUserId: userId,
-          updatedAt: nowIso(),
-        })
-        .where(eq(envVarsTable.id, varId));
-      if (targets) {
-        await tx
-          .delete(envVarTargetsTable)
-          .where(eq(envVarTargetsTable.envVarId, varId));
-        await tx
-          .insert(envVarTargetsTable)
-          .values(targets.map((target) => ({ envVarId: varId, target })));
-      }
-    } else {
-      await insertEnvVars(tx, [
-        {
-          id: newId("env"),
-          appId: input.appId,
-          key,
-          valueEnc: encryptSecret(input.value),
-          targets: targets ?? [...ALL_ENV_TARGETS],
-          type: input.type,
-          note: note ?? null,
-          databaseId: null,
-          databaseUnlinked: false,
-          createdByUserId: userId,
-          updatedByUserId: userId,
-          createdAt: nowIso(),
-          updatedAt: nowIso(),
-        },
-      ]);
-    }
-  });
+  await getDb().transaction((tx) =>
+    writeEnvVar(tx, userId, { ...input, key, note, targets }),
+  );
   await markPendingChanges([input.appId]);
   await recordActivity(
     "env",
@@ -302,40 +316,56 @@ export async function addEnv(
   entries: EnvEntryInput[],
   targets?: EnvTarget[],
 ): Promise<EnvAddResult> {
-  await requireAppCapability(appId, "manage_env");
-  const secretKeys = new Set(
-    (
-      await getDb()
-        .select({ key: envVarsTable.key })
-        .from(envVarsTable)
-        .where(
-          and(eq(envVarsTable.appId, appId), eq(envVarsTable.type, "secret")),
-        )
-    ).map((r) => r.key),
-  );
-  let added = 0;
+  const { userId } = await requireAppCapability(appId, "manage_env");
+  const user = (await getCurrentUser())!;
+  const sanitized = targets?.length ? sanitizeTargets(targets) : null;
+  const written: string[] = [];
   let skippedSecrets = 0;
-  const autoLinked: AutoLink[] = [];
-  for (const entry of entries) {
-    const key = entry.key.trim();
-    if (!KEY_RE.test(key)) continue;
-    if (secretKeys.has(key)) {
-      skippedSecrets++;
-      continue;
-    }
-    autoLinked.push(
-      ...(await upsertEnv({
+  await getDb().transaction(async (tx) => {
+    const secretKeys = new Set(
+      (
+        await tx
+          .select({ key: envVarsTable.key })
+          .from(envVarsTable)
+          .where(
+            and(eq(envVarsTable.appId, appId), eq(envVarsTable.type, "secret")),
+          )
+      ).map((r) => r.key),
+    );
+    for (const entry of entries) {
+      const key = entry.key.trim();
+      if (!KEY_RE.test(key)) continue;
+      if (secretKeys.has(key)) {
+        skippedSecrets++;
+        continue;
+      }
+      const type = entry.secret ? "secret" : "plain";
+      await writeEnvVar(tx, userId, {
         appId,
         key,
         value: entry.value,
-        targets,
-        type: entry.secret ? "secret" : "plain",
-        note: entry.note ?? undefined,
-      })),
+        targets: sanitized,
+        type,
+        note: entry.note == null ? undefined : noteInput(entry.note),
+      });
+      if (type === "secret") secretKeys.add(key);
+      written.push(key);
+    }
+  });
+  if (written.length === 0) return { added: 0, skippedSecrets, autoLinked: [] };
+  await markPendingChanges([appId]);
+  for (const key of written)
+    await recordActivity(
+      "env",
+      activityText("env.updated", { key }),
+      user.name,
+      appId,
     );
-    added++;
-  }
-  return { added, skippedSecrets, autoLinked };
+  return {
+    added: written.length,
+    skippedSecrets,
+    autoLinked: await autoLinkAppEnv(appId),
+  };
 }
 
 export async function setAppEnv(
@@ -361,7 +391,7 @@ export async function setAppEnv(
     });
   }
 
-  await getDb().transaction(async (tx) => {
+  const count = await getDb().transaction(async (tx) => {
     const existing = await loadEnvVarsForApp(appId, tx);
     const byKey = new Map(existing.map((e) => [e.key, e] as const));
     const created: EnvVar[] = [];
@@ -398,9 +428,16 @@ export async function setAppEnv(
       }
     }
     if (created.length > 0) await insertEnvVars(tx, created);
-    const removed = existing.filter((e) => !wanted.has(e.key)).map((e) => e.id);
+    // A secret can't be read back into the list, so leaving it out never removes it.
+    const removed = existing
+      .filter(
+        (e) =>
+          !wanted.has(e.key) && (e.type !== "secret" || opts?.overwriteSecrets),
+      )
+      .map((e) => e.id);
     if (removed.length > 0)
       await tx.delete(envVarsTable).where(inArray(envVarsTable.id, removed));
+    return existing.length + created.length - removed.length;
   });
   await markPendingChanges([appId]);
   await recordActivity(
@@ -410,7 +447,7 @@ export async function setAppEnv(
     appId,
   );
   await autoLinkAppEnv(appId);
-  return wanted.size;
+  return count;
 }
 
 export async function deleteEnv(id: string): Promise<void> {

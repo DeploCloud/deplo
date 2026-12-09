@@ -24,7 +24,7 @@ import {
   addEnv,
   setEnvNote,
 } from "./env";
-import { parseEnvFile } from "../env-file";
+import { NOTE_MAX, parseEnvFile } from "../env-file";
 
 const pasteEnv = (appId: string, blob: string) =>
   addEnv(appId, parseEnvFile(blob));
@@ -215,6 +215,18 @@ test("addEnv stores typed values as they are, hash and quotes included", async (
       ["QUOTED", '"kept"'],
     ],
   );
+});
+
+test("addEnv writes every entry or none of them", async () => {
+  await assert.rejects(
+    asUser1(() =>
+      addEnv("app_web", [
+        { key: "FIRST", value: "1" },
+        { key: "SECOND", value: "2", note: "x".repeat(NOTE_MAX + 1) },
+      ]),
+    ),
+  );
+  assert.deepEqual(await asUser1(() => listEnv("app_web")), []);
 });
 
 test("a note travels with the variable and a line without one keeps it", async () => {

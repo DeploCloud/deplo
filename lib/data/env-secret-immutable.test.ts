@@ -165,6 +165,20 @@ test("setAppEnv leaves a secret alone whatever value arrives", async () => {
   );
 });
 
+test("setAppEnv keeps a secret left out of the list and removes a plain one", async () => {
+  await seedSecret();
+  await as1(() =>
+    upsertEnv({ appId: APP, key: "OLD", value: "x", type: "plain" }),
+  );
+  const count = await as1(() =>
+    setAppEnv(APP, [{ key: "PORT", value: "3000" }]),
+  );
+  const list = await as1(() => listEnv(APP));
+  assert.deepEqual(list.map((v) => v.key).sort(), ["API_KEY", "PORT"]);
+  assert.equal(count, 2, "the resulting count includes the kept secret");
+  assert.equal(await storedValue("API_KEY"), "s3cr3t");
+});
+
 const sharedSecret = () =>
   as1(() =>
     saveSharedVar({
