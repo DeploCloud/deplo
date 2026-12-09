@@ -30,6 +30,7 @@ AGENT_BIN="/usr/local/bin/deplo-agent"
 AGENT_DATA="/var/lib/deplo-agent"
 UNIT="/etc/systemd/system/deplo-agent.service"
 TRAEFIK_DIR="$AGENT_DATA/traefik"
+STACKS_DIR="/data/stacks"
 
 # Containers Deplo names explicitly (they carry no deplo.managed label, so the
 # label sweep below would miss them): the reverse proxy and the legacy SSH
@@ -51,6 +52,8 @@ takeover_state() { [ -f "$CP_STATE" ] && sed -n "s/^takeover=//p" "$CP_STATE" | 
 takeover_platform() { [ -f "$CP_STATE" ] && sed -n "s/^takeover_platform=//p" "$CP_STATE" | tail -n1 || true; }
 TAKEOVER="$(takeover_platform)"
 TAKEOVER_STATE="$(takeover_state)"
+# Its worker reruns install.sh at every boot until the cutover ends: left behind, Deplo comes back.
+TAKEOVER_UNIT="/etc/systemd/system/deplo-takeover.service"
 
 UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-uninstall.log}"
 UI_ACTION="uninstall"
@@ -402,6 +405,22 @@ run() {
 HAVE_DOCKER=false
 command -v docker >/dev/null 2>&1 && HAVE_DOCKER=true
 
+# A volume is Deplo's by its compose project (deplo-<slug>, read off the containers it
+# labelled and the stacks the agent keeps) or by a name the agent gave it (deplo-<slug>-*,
+# deplo-<slug>_*), never by a prefix alone. $1 adds the panel's own volume by name.
+deplo_volumes() {
+  local projects
+  projects="$({
+    docker ps -a --filter label=deplo.managed=true --format '{{.Label "com.docker.compose.project"}}'
+    for f in "$STACKS_DIR"/*.yml; do [ ! -f "$f" ] || printf 'deplo-%s\n' "$(basename "$f" .yml)"; done
+  } 2>/dev/null | grep -E '^deplo-.' | sort -u | tr '\n' ' ' || true)"
+  docker volume ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}' 2>/dev/null |
+    awk -v own="$projects" -v cp="${1:-}" '
+      BEGIN { n = split(own, p, " "); for (i = 1; i <= n; i++) is[p[i]] = 1 }
+      $1 == cp || ($2 in is) { print $1; next }
+      { for (k in is) if (index($1, k "-") == 1 || index($1, k "_") == 1) { print $1; next } }' || true
+}
+
 if [ "$AGENT_ONLY" = true ]; then
   ui_title "Deplo Uninstaller - this host's agent only" \
     "Removes this host's Deplo agent and what it runs. The dashboard is left alone."
@@ -433,9 +452,15 @@ if [ "$INV_AGENT" = true ]; then ok "Deplo server agent" "$AGENT_DATA"; else ski
 
 MANAGED_N=0
 VOL_N=0
+VOLS=""
 if [ "$HAVE_DOCKER" = true ]; then
   MANAGED_N="$(docker ps -aq --filter label=deplo.managed=true 2>/dev/null | wc -l | tr -d ' ' || true)"
-  VOL_N="$(docker volume ls -q 2>/dev/null | grep -cE '^deplo' || true)"
+  # Read now: the containers naming the stacks are gone by the purge. `compose down -v`
+  # takes the panel's own volume, so it is named here only when its compose file is gone.
+  CP_VOLUME=""
+  [ "$AGENT_ONLY" = true ] || [ -f "$CP_COMPOSE" ] || CP_VOLUME="deplo_deplo-postgres"
+  VOLS="$(deplo_volumes "$CP_VOLUME")"
+  VOL_N="$(printf '%s' "$VOLS" | grep -c . || true)"
   if [ "${MANAGED_N:-0}" -gt 0 ]; then ok "$MANAGED_N container(s) Deplo deployed here"; else skip "No containers Deplo deployed here"; fi
   if [ "${VOL_N:-0}" -gt 0 ]; then ok "$VOL_N Deplo volume(s)" "your apps' and databases' data"; fi
 else
@@ -467,6 +492,14 @@ fi
 # Postgres must be stopped before Traefik and the `deplo` network go away under
 # them. Skipped entirely with --agent-only.
 phase "Control plane"
+
+if [ "$AGENT_ONLY" != true ] && [ -f "$TAKEOVER_UNIT" ]; then
+  step "Removing deplo-takeover.service"
+  run systemctl disable --now deplo-takeover
+  run rm -f "$TAKEOVER_UNIT"
+  run systemctl daemon-reload
+  applied "Takeover service removed"
+fi
 
 if [ "$AGENT_ONLY" = true ]; then
   if [ -f "$CP_COMPOSE" ]; then
@@ -682,15 +715,8 @@ if [ "$PURGE" = true ]; then
     err "without it no backup artifact of this instance can ever be decrypted."
   fi
   if [ "$HAVE_DOCKER" = true ]; then
-    if [ "$AGENT_ONLY" = true ]; then
-      # `deplo_` (underscore) is the control plane's own compose project, and
-      # deplo_deplo-postgres is the panel's DATABASE. An agent-only uninstall
-      # leaves the panel running, so its volumes are not ours to delete. Apps and
-      # databases are named `deplo-<slug>-<volume>`, which the hyphen keeps.
-      VOLS="$(docker volume ls -q 2>/dev/null | grep -E '^deplo-' || true)"
-    else
-      VOLS="$(docker volume ls -q 2>/dev/null | grep -E '^deplo' || true)"
-    fi
+    # Read before the containers went. An agent-only uninstall leaves the panel
+    # running, so deplo_deplo-postgres, its DATABASE, is never among them.
     if [ -n "$VOLS" ]; then
       step "Removing $(printf '%s\n' "$VOLS" | wc -l | tr -d ' ') Deplo volume(s)"
       # shellcheck disable=SC2086
@@ -706,7 +732,7 @@ if [ "$PURGE" = true ]; then
     fi
   fi
   step "Removing the stacks and dev directories"
-  run rm -rf /data/stacks /data/dev
+  run rm -rf "$STACKS_DIR" /data/dev
   if [ "$AGENT_ONLY" != true ] && [ -d "$DEPLO_DIR" ]; then
     step "Removing $DEPLO_DIR (.env with DEPLO_SECRET, the panel's data, acme.json)"
     run rm -rf "$DEPLO_DIR"

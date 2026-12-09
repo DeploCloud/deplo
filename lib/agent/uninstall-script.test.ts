@@ -1,8 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { renderUninstallScript } from "./uninstall-script";
 import { uninstallCommand } from "./bootstrap";
+import { bash, shellFn } from "./install-script/install-script-test-helpers";
 
 test("the uninstall command is a copy-and-run one-liner that only asks for --yes", () => {
   assert.equal(
@@ -89,11 +93,64 @@ test("is a dry run unless --yes, and never deletes data without --purge-data", a
 test("--agent-only leaves the control plane's own volumes and directory alone", async () => {
   const script = await renderUninstallScript();
 
-  assert.match(script, /grep -E '\^deplo-'/);
-  assert.match(script, /grep -E '\^deplo'/);
+  assert.match(
+    script,
+    /\[ "\$AGENT_ONLY" = true \] \|\| \[ -f "\$CP_COMPOSE" \] \|\| CP_VOLUME="deplo_deplo-postgres"/,
+  );
   assert.match(
     script,
     /\[ "\$AGENT_ONLY" != true \] && \[ -d "\$DEPLO_DIR" \]/,
+  );
+});
+
+test("--purge-data takes only the volumes of Deplo's own stacks", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-uninstall-"));
+  try {
+    await mkdir(join(dir, "bin"));
+    await mkdir(join(dir, "stacks"));
+    await writeFile(join(dir, "stacks", "old.yml"), "");
+    await writeFile(
+      join(dir, "bin", "docker"),
+      `#!/bin/bash
+case "$1 $2" in
+  "ps -a") printf 'deplo-web\\ndeplo-db\\n' ;;
+  "volume ls") printf '%s\\n' "deplo-web_data deplo-web" "deplo-web-uploads " \\
+    "deplo-db_db-data deplo-db" "deplo-old-files " "deplo-myproject_data deplo-myproject" \\
+    "deplo-myproject-x " "deplo_deplo-postgres deplo" "other_data other" ;;
+esac
+`,
+      { mode: 0o755 },
+    );
+    const out = await bash(
+      `set -Eeuo pipefail
+STACKS_DIR=${dir}/stacks
+${await shellFn("uninstall.sh", "deplo_volumes")}
+echo "agent: $(deplo_volumes | tr '\\n' ' ')"
+echo "full: $(deplo_volumes deplo_deplo-postgres | tr '\\n' ' ')"`,
+      join(dir, "bin"),
+    );
+    assert.equal(
+      out,
+      "agent: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files \n" +
+        "full: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo_deplo-postgres \n",
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("takes the takeover's worker away, or it brings Deplo back at boot", async () => {
+  const script = await renderUninstallScript();
+  const at = script.indexOf(
+    'if [ "$AGENT_ONLY" != true ] && [ -f "$TAKEOVER_UNIT" ]; then',
+  );
+  assert.ok(at > 0, "the takeover unit is removed outside --agent-only");
+  const block = script.slice(at, script.indexOf("\nfi\n", at));
+  assert.match(block, /run systemctl disable --now deplo-takeover/);
+  assert.match(block, /run rm -f "\$TAKEOVER_UNIT"/);
+  assert.match(
+    script,
+    /TAKEOVER_UNIT="\/etc\/systemd\/system\/deplo-takeover\.service"/,
   );
 });
 
