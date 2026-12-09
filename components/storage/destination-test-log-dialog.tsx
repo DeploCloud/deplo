@@ -183,7 +183,7 @@ function Verdict({ report }: { report: S3TestReportView }) {
       label: t("took"),
       value: report.durationMs
         ? `${f.fixed(report.durationMs / 1000, 2)}s`
-        : "—",
+        : "-",
     },
   ];
   return (

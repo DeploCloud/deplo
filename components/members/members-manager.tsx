@@ -277,7 +277,7 @@ function MemberTableRow({
         )}
       </TableCell>
       <TableCell className="text-muted-foreground">
-        {member.name && member.name !== member.username ? member.name : "—"}
+        {member.name && member.name !== member.username ? member.name : "-"}
       </TableCell>
       <TableCell>
         {member.isPrimaryOwner ? (

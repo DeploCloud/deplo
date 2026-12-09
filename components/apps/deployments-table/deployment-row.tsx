@@ -202,7 +202,7 @@ export function DeploymentTableRow({
               </span>
             </SimpleTooltip>
           ) : (
-            <span className="text-muted-foreground">—</span>
+            <span className="text-muted-foreground">-</span>
           )}
         </TableCell>
       )}

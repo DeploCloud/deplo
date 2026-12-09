@@ -4,7 +4,7 @@ import type { VarAuthor } from "@/lib/types/identity";
 
 export function EnvAuthorCell({ author }: { author: VarAuthor | null }) {
   if (!author) {
-    return <span className="text-xs text-muted-foreground">—</span>;
+    return <span className="text-xs text-muted-foreground">-</span>;
   }
   const name = author.name.trim();
   return (

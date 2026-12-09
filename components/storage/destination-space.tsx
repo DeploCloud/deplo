@@ -131,7 +131,7 @@ export function DestinationSpaceCell({ dest }: { dest: DestinationCardView }) {
   if (dest.kind !== "server")
     return (
       <span className="text-muted-foreground">
-        {dest.storedCount === 0 ? "—" : f.bytes(dest.storedBytes)}
+        {dest.storedCount === 0 ? "-" : f.bytes(dest.storedBytes)}
       </span>
     );
   if (!measured(dest))

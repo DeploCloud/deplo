@@ -408,7 +408,7 @@ export function TokenEditor({
                   {loading && mode === "edit" ? (
                     <Bone>{t("tokenName")}</Bone>
                   ) : (
-                    name.trim() || "—"
+                    name.trim() || "-"
                   )}
                 </dd>
               </div>

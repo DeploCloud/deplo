@@ -230,7 +230,7 @@ function DatabaseCardGrid({
           <ConnectionChip db={db} canReveal={canReveal} />
           <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
             <ServerIcon className="size-3.5 shrink-0" />
-            <span className="min-w-0 truncate">{serverName ?? "—"}</span>
+            <span className="min-w-0 truncate">{serverName ?? "-"}</span>
             <span className="shrink-0 text-muted-foreground/40">·</span>
             <Reach db={db} />
           </div>
@@ -271,7 +271,7 @@ function DatabaseCardList({
         </span>
         <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
           <ServerIcon className="size-3.5 shrink-0" />
-          <span className="max-w-32 truncate">{serverName ?? "—"}</span>
+          <span className="max-w-32 truncate">{serverName ?? "-"}</span>
         </span>
       </div>
       {db.securityUpdates && <SecurityShield {...db.securityUpdates} />}

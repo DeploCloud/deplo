@@ -587,7 +587,7 @@ export function TimeSeriesChart({
                   <span className="font-medium whitespace-nowrap text-popover-foreground tabular-nums">
                     {v != null && Number.isFinite(v)
                       ? fmtValue(f, v, unit)
-                      : "—"}
+                      : "-"}
                   </span>
                 </div>
               );

@@ -661,7 +661,7 @@ function UserRow({
             </button>
           </TableCell>
           <TableCell className="text-muted-foreground">
-            {user.name && user.name !== user.username ? user.name : "—"}
+            {user.name && user.name !== user.username ? user.name : "-"}
           </TableCell>
           <TableCell className="tabular-nums">{user.teamCount}</TableCell>
           <TableCell className="text-muted-foreground">

@@ -84,7 +84,7 @@ export function AccountMeta({
       <div className="grid grid-cols-3 gap-2 rounded-xl border border-border p-3">
         <Meta
           label={tm("joined")}
-          value={createdAt ? f.timeAgo(createdAt) : "—"}
+          value={createdAt ? f.timeAgo(createdAt) : "-"}
         />
         <Meta label={tm("teams")} value={String(teamCount)} />
         <Meta

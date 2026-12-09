@@ -34,7 +34,7 @@ export function BuildDuration({
       ? formatBuildDuration(buildDurationMs)
       : running
         ? formatBuildDuration(now - Date.parse(startedAt!))
-        : "—";
+        : "-";
 
   return (
     <span className={className} suppressHydrationWarning>

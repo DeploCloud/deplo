@@ -251,7 +251,7 @@ test("a credential from before authorship tracking is never attributed to anyone
     .where(eq(appBasicAuthUsers.id, added.id));
 
   const [row] = await as(OWNER_A, TEAM_A, () => listBasicAuthUsers(APP_A));
-  assert.equal(row.createdBy, null, "the UI renders “—”, not a guess");
+  assert.equal(row.createdBy, null, "the UI renders “-”, not a guess");
   assert.equal(row.updatedBy, null);
 });
 
