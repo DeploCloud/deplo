@@ -35,6 +35,7 @@ export interface SearchData {
       name: string;
       slug: string;
       logo: string | null;
+      logoTone: "dark" | "light" | null;
       team: HitTeam;
     }[];
     databases: {
@@ -78,7 +79,12 @@ export interface SearchData {
       targetName: string;
       team: HitTeam;
     }[];
-    templates: { slug: string; name: string; logo: string | null }[];
+    templates: {
+      slug: string;
+      name: string;
+      logo: string | null;
+      logoTone: "dark" | "light" | null;
+    }[];
   };
 }
 
@@ -90,7 +96,7 @@ export interface Hit {
   href: string;
   team: HitTeam | null;
   logo?:
-    | { kind: "app"; logo: string | null }
+    | { kind: "app"; logo: string | null; tone?: "dark" | "light" | null }
     | { kind: "database"; logo: string | null; type: DatabaseType }
     | { kind: "person"; name: string; avatarUrl: string | null }
     | { kind: "team"; name: string; avatarUrl: string | null };
@@ -120,7 +126,7 @@ export function toHits(data: SearchData, ctx: HitContext, t: HitWords): Hit[] {
       group: t("apps"),
       href: at(a.team, `/apps/${a.slug}`),
       team: a.team,
-      logo: { kind: "app" as const, logo: a.logo },
+      logo: { kind: "app" as const, logo: a.logo, tone: a.logoTone },
     })),
     ...s.databases.map((d) => ({
       id: `db:${d.id}`,
@@ -224,6 +230,9 @@ export function toHits(data: SearchData, ctx: HitContext, t: HitWords): Hit[] {
       group: t("templates"),
       href: templateHref(tpl.slug),
       team: null,
+      logo: t.logo
+        ? { kind: "app" as const, logo: t.logo, tone: t.logoTone }
+        : undefined,
       icon: LayoutTemplate,
     })),
   ];

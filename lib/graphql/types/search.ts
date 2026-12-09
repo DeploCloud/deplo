@@ -52,6 +52,9 @@ const SearchTeamRef = builder.objectRef<SearchTeam>("SearchTeam").implement({
   }),
 });
 
+const LOGO_TONE =
+  "`dark` or `light` when the logo is a single flat tone that needs a contrasting plate behind it.";
+
 const SearchAppRef = builder.objectRef<SearchApp>("SearchApp").implement({
   description:
     "An app a search matched. Deliberately small: enough to recognise it and " +
@@ -61,6 +64,10 @@ const SearchAppRef = builder.objectRef<SearchApp>("SearchApp").implement({
     name: t.exposeString("name"),
     slug: t.exposeString("slug"),
     logo: t.exposeString("logo", { nullable: true }),
+    logoTone: t.exposeString("logoTone", {
+      nullable: true,
+      description: LOGO_TONE,
+    }),
     status: t.field({ type: AppStatusEnum, resolve: (a) => a.status }),
     productionUrl: t.exposeString("productionUrl", { nullable: true }),
     team: t.field({ type: SearchTeamRef, resolve: (a) => a.team }),
@@ -211,6 +218,10 @@ const SearchTemplateRef = builder
       slug: t.exposeString("slug"),
       name: t.exposeString("name"),
       logo: t.exposeString("logo", { nullable: true }),
+      logoTone: t.exposeString("logoTone", {
+        nullable: true,
+        description: LOGO_TONE,
+      }),
     }),
   });
 

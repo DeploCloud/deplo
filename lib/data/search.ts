@@ -38,6 +38,7 @@ export interface SearchApp {
   name: string;
   slug: string;
   logo: string | null;
+  logoTone: "dark" | "light" | null;
   status: AppStatus;
   productionUrl: string | null;
   team: SearchTeam;
@@ -126,6 +127,7 @@ export interface SearchTemplate {
   slug: string;
   name: string;
   logo: string | null;
+  logoTone: "dark" | "light" | null;
 }
 
 export interface SearchResults {
@@ -302,6 +304,7 @@ export async function search(
             name: a.name,
             slug: a.slug,
             logo: a.logo,
+            logoTone: a.logoTone,
             status: a.status,
             productionUrl: a.productionUrl,
             team,
@@ -431,7 +434,12 @@ export async function search(
     ? rank(
         await listCatalog().catch(() => []),
         (c) => [c.name, c.slug],
-        (c) => ({ slug: c.slug, name: c.name, logo: c.logo }),
+        (c) => ({
+          slug: c.slug,
+          name: c.name,
+          logo: c.logo,
+          logoTone: c.accent && "tone" in c.accent ? c.accent.tone : null,
+        }),
         query,
         0,
       )

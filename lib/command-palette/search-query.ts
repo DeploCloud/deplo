@@ -6,6 +6,7 @@ export const SEARCH_QUERY = /* GraphQL */ `
         name
         slug
         logo
+        logoTone
         team {
           id
           name
@@ -115,6 +116,7 @@ export const SEARCH_QUERY = /* GraphQL */ `
         slug
         name
         logo
+        logoTone
       }
     }
   }

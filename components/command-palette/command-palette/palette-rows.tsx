@@ -108,7 +108,7 @@ export function HitRow({
   return (
     <CommandItem value={hit.id} onSelect={() => onChoose(hit)}>
       {hit.logo?.kind === "app" ? (
-        <AppLogo logo={hit.logo.logo} size={20} />
+        <AppLogo logo={hit.logo.logo} tone={hit.logo.tone} size={20} />
       ) : hit.logo?.kind === "database" ? (
         <DatabaseLogo type={hit.logo.type} logo={hit.logo.logo} size={20} />
       ) : hit.logo?.kind === "person" ? (

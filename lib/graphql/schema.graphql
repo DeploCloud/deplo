@@ -6836,6 +6836,11 @@ An app a search matched. Deliberately small: enough to recognise it and to read 
 type SearchApp {
   id: ID!
   logo: String
+
+  """
+  `dark` or `light` when the logo is a single flat tone that needs a contrasting plate behind it.
+  """
+  logoTone: String
   name: String
   productionUrl: String
   slug: String
@@ -6978,6 +6983,11 @@ type SearchTeam {
 """A catalogue template a search matched. Public, so it names no team."""
 type SearchTemplate {
   logo: String
+
+  """
+  `dark` or `light` when the logo is a single flat tone that needs a contrasting plate behind it.
+  """
+  logoTone: String
   name: String
   slug: String
 }

@@ -11,7 +11,16 @@ const beta = { id: "t_b", name: "Beta", slug: "beta", avatarUrl: null };
 
 const data: SearchData = {
   search: {
-    apps: [{ id: "prj_1", name: "Web", slug: "web", logo: null, team: beta }],
+    apps: [
+      {
+        id: "prj_1",
+        name: "Web",
+        slug: "web",
+        logo: null,
+        logoTone: null,
+        team: beta,
+      },
+    ],
     databases: [
       { id: "db_1", name: "Main", logo: null, type: "postgres", team: beta },
     ],
@@ -65,7 +74,10 @@ const data: SearchData = {
         team: beta,
       },
     ],
-    templates: [{ slug: "ghost", name: "Ghost", logo: null }],
+    templates: [
+      { slug: "ghost", name: "Ghost", logo: "/ghost.svg", logoTone: "dark" },
+      { slug: "plain", name: "Plain", logo: null, logoTone: null },
+    ],
   },
 };
 
@@ -112,4 +124,16 @@ test("a member opens where the viewer can actually read them", () => {
 test("servers are offered only to the instance admin who has their pages", () => {
   assert.equal(hrefs()["server:srv_1"], "/settings/servers/srv_1");
   assert.equal(hrefs({ ...ctx, isAdmin: false })["server:srv_1"], undefined);
+});
+
+test("a template shows its own logo, on a plate when it is one flat tone", () => {
+  const hits = toHits(data, ctx);
+  const ghost = hits.find((h) => h.id === "template:ghost");
+  assert.deepEqual(ghost?.logo, {
+    kind: "app",
+    logo: "/ghost.svg",
+    tone: "dark",
+  });
+  const plain = hits.find((h) => h.id === "template:plain");
+  assert.equal(plain?.logo, undefined, "no logo falls back to the icon");
 });
