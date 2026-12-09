@@ -46,7 +46,6 @@ export default function Loading() {
           appId=""
           slug=""
           build={BUILD}
-          lastBuiltWith="railpack"
           framework={null}
           frameworkOverride={null}
           autoDeploy

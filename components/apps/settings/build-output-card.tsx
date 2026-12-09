@@ -21,16 +21,11 @@ import {
   methodChoice,
   withMethodChoice,
 } from "@/lib/apps/build-method";
-import type {
-  BuildConfig,
-  BuildMethod,
-  BuildMethodSettings,
-} from "@/lib/types/build";
+import type { BuildConfig, BuildMethodSettings } from "@/lib/types/build";
 
 export function BuildOutputCard({
   build,
   onBuildChange,
-  lastBuiltWith,
   framework,
   detectedFramework,
   onFrameworkChange,
@@ -38,7 +33,6 @@ export function BuildOutputCard({
 }: {
   build: BuildConfig;
   onBuildChange: (next: BuildConfig) => void;
-  lastBuiltWith: BuildMethod | null;
   framework: string | null;
   detectedFramework: string | null;
   onFrameworkChange: (id: string | null) => void;
@@ -120,7 +114,6 @@ export function BuildOutputCard({
             settings={build.methodSettings}
             onMethodChange={onMethodChange}
             onSettingsChange={onSettingsChange}
-            lastBuiltWith={lastBuiltWith}
             framework={framework}
             detectedFramework={detectedFramework}
             onFrameworkChange={pickFramework}

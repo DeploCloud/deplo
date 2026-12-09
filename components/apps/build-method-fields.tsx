@@ -22,12 +22,11 @@ import {
   type FrameworkId,
 } from "@/lib/apps/framework-catalog";
 import {
-  BUILD_METHOD_NAMES,
   buildsWithRailpack,
   type BuildMethodChoice,
 } from "@/lib/apps/build-method";
 import { cn } from "@/lib/utils";
-import type { BuildMethod, BuildMethodSettings } from "@/lib/types/build";
+import type { BuildMethodSettings } from "@/lib/types/build";
 
 // Railpack has no tab of its own: it is Automatic with the file check off (RailpackOptions).
 const METHOD_TABS = [
@@ -41,7 +40,6 @@ export function BuildMethodFields({
   settings,
   onMethodChange,
   onSettingsChange,
-  lastBuiltWith,
   framework,
   detectedFramework,
   onFrameworkChange,
@@ -51,7 +49,6 @@ export function BuildMethodFields({
   settings: BuildMethodSettings;
   onMethodChange: (m: BuildMethodChoice) => void;
   onSettingsChange: (patch: Partial<BuildMethodSettings>) => void;
-  lastBuiltWith?: BuildMethod | null;
   framework?: string | null;
   detectedFramework?: string | null;
   onFrameworkChange?: (id: string | null) => void;
@@ -136,18 +133,6 @@ export function BuildMethodFields({
             ))}
           </SegmentedTabsList>
         </Tabs>
-        <p className="text-xs text-muted-foreground">
-          {t(`lines.${method}`)}
-          {method === "auto" && lastBuiltWith && (
-            <>
-              {" "}
-              {t.rich("lastDeploy", {
-                method: BUILD_METHOD_NAMES[lastBuiltWith],
-                name: (c) => <span className="text-foreground">{c}</span>,
-              })}
-            </>
-          )}
-        </p>
       </div>
 
       {hasFields && <div className="grid gap-4 sm:grid-cols-2">{fields}</div>}

@@ -22,7 +22,7 @@ import type {
   GitWebhookStatus,
 } from "@/lib/data/git-connections";
 import type { DeploySource } from "@/lib/types/app";
-import type { BuildConfig, BuildMethod, GitRepo } from "@/lib/types/build";
+import type { BuildConfig, GitRepo } from "@/lib/types/build";
 import type { GitProviderChoice } from "@/lib/types/git";
 import { deploySourceEnumName } from "@/lib/types/app";
 import { methodChoice } from "@/lib/apps/build-method";
@@ -38,8 +38,6 @@ export type DeploymentSettingsProps = {
   appId: string;
   slug: string;
   build: BuildConfig;
-  // What Detect automatically resolved to on the last deploy; null before one, or when a method is picked.
-  lastBuiltWith: BuildMethod | null;
   framework: string | null;
   frameworkOverride: string | null;
   autoDeploy: boolean;

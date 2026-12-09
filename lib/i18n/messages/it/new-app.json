@@ -210,13 +210,6 @@
       "dockerfile": "Dockerfile",
       "compose": "Compose"
     },
-    "lines": {
-      "auto": "Usa il tuo Dockerfile o file Compose se ne hai uno, altrimenti fa la build direttamente dal codice.",
-      "railpack": "Fa la build direttamente dal codice, anche se contiene un Dockerfile o un file Compose.",
-      "dockerfile": "Fa la build dal Dockerfile nel tuo codice.",
-      "compose": "Esegue i servizi del tuo file Compose."
-    },
-    "lastDeploy": "Ultimo deploy: <name>{method}</name>.",
     "dockerfilePath": "Percorso del Dockerfile",
     "dockerfilePathPlaceholder": "Dockerfile",
     "dockerfilePathHelp": "Relativo alla radice del repository.",
