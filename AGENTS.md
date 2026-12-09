@@ -525,6 +525,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   (`lib/templates/from-url.ts`, every redirect hop re-checked) are all on it; reaching inside the
   deployment is an `allowPrivateEndpoint` flag gated on `requireInstanceAdmin`, never on a team
   capability. A new `fetch` to an address a user typed is a hole until it is on this list.
+  Such an address is dialed with `fetchPublic` (or `publicOnlyDispatcher` / `publicOnlyHttpsAgent` for a
+  client that takes its own), which checks the address again at connect time, so DNS that turns
+  private after the first check, or a redirect, cannot reach inside.
   **Exactly one exemption**, named in that file: `probePanel` (`lib/data/instance-settings/panel-probe.ts`)
   dials the panel's OWN address, which is legitimately private on plenty of installs, so it asserts
   `requireInstanceAdmin` at the dialer instead. There is no second exemption.
