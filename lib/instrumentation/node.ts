@@ -31,12 +31,6 @@ export async function register(): Promise<void> {
     );
   }
   try {
-    const { startTraefikPin } = await import("@/lib/data/servers/traefik-pin");
-    startTraefikPin();
-  } catch (e) {
-    console.error("[deplo] Traefik could not be kept on its pin:", e);
-  }
-  try {
     const { startCertificateSync } =
       await import("@/lib/data/certificates/sync");
     startCertificateSync();
@@ -109,22 +103,27 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the takeover this install is:", e);
   }
+  // Skipped while a move has this Deplo paused; the move picks them up when it ends (ADR-0035).
+  const frozenAtBoot = await import("@/lib/data/deplo-move/freeze")
+    .then((m) => m.instanceFrozen())
+    .catch(() => null);
   try {
     const { reconcileInFlightDeployments } =
       await import("@/lib/deploy/build/deployment-state");
     const { startDeployQueue } = await import("@/lib/deploy/deploy-queue");
-    void reconcileInFlightDeployments()
-      .then(() => startDeployQueue())
-      .catch((e) =>
-        console.error("[deplo] deployment reconcile/redrain failed:", e),
-      );
+    if (!frozenAtBoot)
+      void reconcileInFlightDeployments()
+        .then(() => startDeployQueue())
+        .catch((e) =>
+          console.error("[deplo] deployment reconcile/redrain failed:", e),
+        );
   } catch (e) {
     console.error("[deplo] deployment reconcile/redrain failed to start:", e);
   }
   try {
     const { reconcileInFlightBackupRuns } =
       await import("@/lib/data/backups/orphan-sweep");
-    await reconcileInFlightBackupRuns();
+    if (!frozenAtBoot) await reconcileInFlightBackupRuns();
     const { startBackupScheduler } = await import("@/lib/backups/scheduler");
     startBackupScheduler();
   } catch (e) {
@@ -133,7 +132,7 @@ export async function register(): Promise<void> {
   try {
     const { reconcileInFlightCleanupRuns } =
       await import("@/lib/data/docker-cleanup/run-history");
-    await reconcileInFlightCleanupRuns();
+    if (!frozenAtBoot) await reconcileInFlightCleanupRuns();
     const { startDockerCleanupScheduler } =
       await import("@/lib/docker-cleanup/scheduler");
     startDockerCleanupScheduler();
@@ -143,10 +142,6 @@ export async function register(): Promise<void> {
       e,
     );
   }
-  // Skipped while a move has this Deplo paused; the move picks them up when it ends (ADR-0035).
-  const frozenAtBoot = await import("@/lib/data/deplo-move/freeze")
-    .then((m) => m.instanceFrozen())
-    .catch(() => null);
   if (!frozenAtBoot)
     void import("@/lib/data/activity-backfill")
       .then((m) => m.backfillActivityKeys())
@@ -295,7 +290,7 @@ export async function register(): Promise<void> {
     }
   }
   const { holdExitUntil } = await import("@/lib/hold-exit");
-  const { stopAcquiringLeases } = await import("@/lib/backups/lease");
+  const { stopAcquiringLeases } = await import("@/lib/scheduler/lease");
   for (const sig of ["SIGTERM", "SIGINT"] as const) {
     process.once(sig, () => {
       // A recreated container has a new hostname, so a lease left behind blocks its successor for 2h.

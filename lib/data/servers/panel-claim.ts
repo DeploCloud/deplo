@@ -1,18 +1,13 @@
 import "server-only";
 
-import { acmeAuthority, withAcmeAuthority } from "../../deploy/acme-authority";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { PANEL_CLAIM_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
-import {
-  applyTraefikConfig,
-  fetchHostInfo,
-  withTraefikStackLock,
-} from "../../infra/agent-client/host-ops";
 import { onAgentLink } from "../../infra/agent-link/registry";
 import { messageOf } from "../../utils";
 import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { getServerById } from "./roster";
+import { bringTraefikToPin } from "./traefik-pin";
 
 // A server belongs to this Deplo only: on every link it hears which certificate authority is this Deplo's, and sets
 // aside what another Deplo left. https://deplo.build/docs/operations/servers/add-a-server
@@ -99,29 +94,6 @@ async function reconcile(serverId: string, claim: boolean): Promise<void> {
       });
     else claims.last.delete(serverId);
   }
-  await pointProxyAtAuthority(serverId, server.name);
-}
-
-/** The proxy orders from this Deplo's authority, whatever its file said before. */
-async function pointProxyAtAuthority(
-  serverId: string,
-  name: string,
-): Promise<void> {
-  const authority = acmeAuthority();
-  const res = await withTraefikStackLock(serverId, async () => {
-    // Empty: Deplo did not install this server's Traefik, so it is not Deplo's to change.
-    const yaml = (await fetchHostInfo(serverId)).traefikComposeYaml;
-    if (!yaml) return null;
-    const next = withAcmeAuthority(yaml, authority);
-    return next ? applyTraefikConfig(serverId, { composeYaml: next }) : null;
-  });
-  if (!res) return;
-  const who = authority.directory ?? "Let's Encrypt";
-  await recordActivity(
-    "server",
-    res.ok
-      ? `The proxy on ${name} now gets its certificates from ${who}`
-      : `Could not point the proxy on ${name} at ${who}: ${res.error || "it did not restart"}. Deplo retries when the server reconnects.`,
-    "Deplo",
-  );
+  // After the claim, and the only rewrite a link brings: one Traefik restart, not one per change.
+  await bringTraefikToPin(serverId);
 }

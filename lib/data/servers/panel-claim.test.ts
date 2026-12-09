@@ -6,6 +6,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
+import { TRAEFIK_IMAGE } from "../../deploy/traefik-stack";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import type {
@@ -119,6 +120,7 @@ test("a server another Deplo ran sets the rest aside, and orders from Let's Encr
     setAsideAt: new Date(1795370000000).toISOString(),
     left,
   });
+  // The pin, ECDSA keys and the authority land in one rewrite: Traefik restarts once.
   assert.equal(host.applied, 1);
   assert.doesNotMatch(
     host.yaml,
@@ -126,12 +128,15 @@ test("a server another Deplo ran sets the rest aside, and orders from Let's Encr
   );
   assert.match(host.yaml, /LEGO_CA_SYSTEM_CERT_POOL=true/);
   assert.match(host.yaml, /\/var\/lib\/deplo-agent\/traefik\/acme:\/acme/);
+  assert.match(host.yaml, new RegExp(`image: ${TRAEFIK_IMAGE}\\n`));
+  assert.match(host.yaml, /acme\.keytype=EC256/);
 
   // Settled: a relink changes nothing.
   await claimServer("srv_eu1");
   assert.equal(host.applied, 1);
   assert.deepEqual(await trail(), [
     "Setting aside what another Deplo left on eu-1",
+    `Updated Traefik on eu-1 to ${TRAEFIK_IMAGE.split(":")[1]}`,
     "The proxy on eu-1 now gets its certificates from Let's Encrypt",
   ]);
 });
