@@ -1,10 +1,10 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, notExists, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
+import { noDeployInFlight } from "../data/restart-loop-guard";
 import { dispatchAlert } from "./dispatch";
 import { localized } from "./text";
 import { shouldFire } from "./cooldown";
@@ -126,17 +126,7 @@ async function appRows(serverId: string, ids: string[]) {
         inArray(appsTable.id, ids),
         eq(appsTable.serverId, serverId),
         isNull(appsTable.migrateFromServerId),
-        notExists(
-          getDb()
-            .select({ one: sql`1` })
-            .from(deploymentsTable)
-            .where(
-              and(
-                eq(deploymentsTable.appId, appsTable.id),
-                inArray(deploymentsTable.status, ["queued", "building"]),
-              ),
-            ),
-        ),
+        noDeployInFlight(),
       ),
     );
 }

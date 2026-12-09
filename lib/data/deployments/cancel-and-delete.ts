@@ -35,7 +35,7 @@ export async function cancelDeployment(id: string): Promise<boolean> {
       and(
         eq(deploymentsTable.id, id),
         // Part of the WHERE, not a pre-check: a build that finished since the read must not be flipped to canceled.
-        inArray(deploymentsTable.status, ["queued", "building"]),
+        inArray(deploymentsTable.status, IN_PROGRESS),
       ),
     )
     .returning({ id: deploymentsTable.id });

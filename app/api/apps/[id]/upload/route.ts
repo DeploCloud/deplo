@@ -1,10 +1,8 @@
 import { type NextRequest } from "next/server";
-import { and, eq, inArray } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { getDb } from "@/lib/db/client";
-import { deployments as deploymentsTable } from "@/lib/db/schema/control-plane/deployments";
 import { getAppById } from "@/lib/data/apps/listing";
 import { setAppUpload } from "@/lib/data/apps/settings";
+import { appDeployInFlight } from "@/lib/data/deployments/deployment-queries";
 import { requireAppCapability } from "@/lib/data/node-access";
 import {
   storeUpload,
@@ -50,17 +48,7 @@ export const POST = withRequestLocale(async function POST(
     return Response.json({ error: message }, { status: 403 });
   }
 
-  const inFlightRows = await getDb()
-    .select({ id: deploymentsTable.id })
-    .from(deploymentsTable)
-    .where(
-      and(
-        eq(deploymentsTable.appId, appId),
-        inArray(deploymentsTable.status, ["queued", "building"]),
-      ),
-    )
-    .limit(1);
-  if (inFlightRows.length > 0) {
+  if (await appDeployInFlight(appId)) {
     return errorResponse("routes.deployRunning", 409);
   }
 

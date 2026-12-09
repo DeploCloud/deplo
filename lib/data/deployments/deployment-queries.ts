@@ -289,6 +289,24 @@ export async function isFirstDeployment(dep: Deployment): Promise<boolean> {
   return oldest?.id === dep.id;
 }
 
+/** A deployment of this active-team App is queued or building. */
+export async function appDeployInFlight(appId: string): Promise<boolean> {
+  const teamId = await requireActiveTeamId();
+  const rows = await getDb()
+    .select({ id: deploymentsTable.id })
+    .from(deploymentsTable)
+    .innerJoin(appsTable, eq(appsTable.id, deploymentsTable.appId))
+    .where(
+      and(
+        eq(deploymentsTable.appId, appId),
+        eq(appsTable.teamId, teamId),
+        inArray(deploymentsTable.status, IN_PROGRESS),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function countActiveDeploymentsForTeam(
   teamId: string,
   userId: string,

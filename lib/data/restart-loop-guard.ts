@@ -182,7 +182,8 @@ async function servicesFor(
   }
 }
 
-function noDeployInFlight() {
+/** The app on the row has no deployment queued or building. */
+export function noDeployInFlight() {
   return notExists(
     getDb()
       .select({ one: sql`1` })
