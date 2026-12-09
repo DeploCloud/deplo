@@ -22,7 +22,8 @@
     "gone": "{kind, select, app {Cette App n'est plus} database {Cette base de données n'est plus} other {Cette destination n'est plus}} sur ce serveur.",
     "deploHost": "{server} est l'hôte sur lequel tourne {brand} - il ne peut pas être retiré, car ce tableau de bord serait coupé de son propre serveur.",
     "failed": "Impossible de retirer {server} (sa confiance a été rétablie) : {error}",
-    "notMigrationSource": "{server} est un serveur de votre flotte, pas une source de migration. Retirez-le depuis sa propre page si vous voulez le supprimer."
+    "notMigrationSource": "{server} est un serveur de votre flotte, pas une source de migration. Retirez-le depuis sa propre page si vous voulez le supprimer.",
+    "stranded": "{names}{more, plural, =0 {} one { et # autre} other { et # autres}} {count, plural, one {était} other {étaient}} en cours de déplacement depuis {server} : les données sont encore sur ce serveur et {brand} vient d'oublier où. Copiez-les ailleurs avant de désinstaller avec --purge-data."
   },
   "teamAccess": {
     "stillUsed": "Ces équipes ont encore des Apps, des bases de données ou des destinations des sauvegardes sur ce serveur : {teams}. Déplacez-les ou supprimez-les avant de retirer l'accès de l'équipe."

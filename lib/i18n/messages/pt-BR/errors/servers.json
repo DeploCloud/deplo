@@ -22,7 +22,8 @@
     "gone": "{kind, select, app {Essa App não está mais} database {Esse banco de dados não está mais} other {Esse destino não está mais}} neste servidor.",
     "deploHost": "{server} é o host onde o {brand} roda - ele não pode ser removido, porque isso deixaria este painel sem o próprio servidor.",
     "failed": "Não foi possível remover {server} (a confiança dele foi restaurada): {error}",
-    "notMigrationSource": "{server} é um servidor da sua frota, não uma origem de migração. Remova-o na página dele se quiser excluí-lo."
+    "notMigrationSource": "{server} é um servidor da sua frota, não uma origem de migração. Remova-o na página dele se quiser excluí-lo.",
+    "stranded": "{names}{more, plural, =0 {} one { e mais uma} other { e mais #}} {count, plural, one {estava} other {estavam}} no meio de uma mudança de {server}: os dados ainda estão nesse servidor e o {brand} acabou de esquecer onde. Copie-os para outro lugar antes de desinstalar com --purge-data."
   },
   "teamAccess": {
     "stillUsed": "Estas equipes ainda têm Apps, bancos de dados ou destinos dos backups neste servidor: {teams}. Mova ou exclua tudo isso antes de revogar o acesso da equipe."

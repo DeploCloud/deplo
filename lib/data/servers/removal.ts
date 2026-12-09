@@ -15,7 +15,13 @@ import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
 import { getServerById, serverRole } from "./roster";
 import { blockingRows } from "./removal-blockers";
 import { dropDestination, removalImpactIn } from "../destinations/removal";
-import { errorParam, userError, type UserError } from "../../i18n/user-error";
+import { currentLocale } from "../../i18n/request-locale";
+import {
+  errorParam,
+  translateError,
+  userError,
+  type UserError,
+} from "../../i18n/user-error";
 
 export interface ServerRemoval {
   uninstallCommand: string;
@@ -156,9 +162,11 @@ async function removeServerRow(
 
   const warning =
     stranded.length > 0
-      ? `${nameList(stranded.map((a) => a.slug))} ${stranded.length === 1 ? "was" : "were"} ` +
-        `mid-move off ${server.name}: the data volumes still live on that host and Deplo ` +
-        `has just forgotten where. Copy them off before you uninstall with --purge-data.`
+      ? translateError(currentLocale(), "servers.removal.stranded", {
+          ...nameList(stranded.map((a) => a.slug)),
+          count: stranded.length,
+          server: server.name,
+        })
       : null;
 
   return {

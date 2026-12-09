@@ -22,7 +22,8 @@
     "gone": "{kind, select, app {Diese App ist} database {Diese Datenbank ist} other {Dieses Ziel ist}} nicht mehr auf diesem Server.",
     "deploHost": "{server} ist der Host, auf dem {brand} selbst läuft - er kann nicht entfernt werden, weil dieses Dashboard sonst von seinem eigenen Server abgeschnitten wäre.",
     "failed": "{server} konnte nicht entfernt werden (sein Vertrauen wurde wiederhergestellt): {error}",
-    "notMigrationSource": "{server} ist ein Server deiner Flotte, keine Migrationsquelle. Entferne ihn auf seiner eigenen Seite, wenn er weg soll."
+    "notMigrationSource": "{server} ist ein Server deiner Flotte, keine Migrationsquelle. Entferne ihn auf seiner eigenen Seite, wenn er weg soll.",
+    "stranded": "{names}{more, plural, =0 {} one { und eine weitere} other { und # weitere}} {count, plural, one {wurde} other {wurden}} gerade von {server} verschoben: Die Daten liegen noch auf diesem Server, und {brand} hat gerade vergessen, wo. Kopiere sie weg, bevor du mit --purge-data deinstallierst."
   },
   "teamAccess": {
     "stillUsed": "Diese Teams haben noch Apps, Datenbanken oder Backup-Ziele auf diesem Server: {teams}. Verschiebe oder lösche sie, bevor du dem Team den Zugriff entziehst."

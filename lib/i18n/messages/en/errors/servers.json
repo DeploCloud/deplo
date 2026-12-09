@@ -22,7 +22,8 @@
     "gone": "That {kind, select, app {app} database {database} other {destination}} is not on this server any more.",
     "deploHost": "{server} is the host running {brand} itself - it can't be removed, because doing so would cut this dashboard off from its own server.",
     "failed": "Could not remove {server} (its trust was restored): {error}",
-    "notMigrationSource": "{server} is a server in your fleet, not a migration source. Remove it from its own page if you want it gone."
+    "notMigrationSource": "{server} is a server in your fleet, not a migration source. Remove it from its own page if you want it gone.",
+    "stranded": "{names}{more, plural, =0 {} other { …and # more}} {count, plural, one {was} other {were}} mid-move off {server}: the data volumes still live on that host and {brand} has just forgotten where. Copy them off before you uninstall with --purge-data."
   },
   "teamAccess": {
     "stillUsed": "These teams still have apps, databases or backup destinations on this server: {teams}. Move or delete them before revoking the team's access."
