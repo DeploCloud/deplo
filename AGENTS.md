@@ -594,12 +594,14 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 ## Vocabulary discipline
 
 **The product is written `Deplo`, with a capital D - always, everywhere prose is read.** Docs,
-comments, commit messages, UI copy, error strings, issue templates, log-facing sentences: capital D,
-no exceptions. Lowercase `deplo` survives only where it is a MACHINE token that something matches on
+comments, commit messages, issue templates, log-facing sentences: capital D, no exceptions.
+**In text a USER reads (UI copy, error strings, emails) the name is the instance's brand**, `{brand}`
+in a message (ADR-0056): "Deplo" stays only in Updates, Version, About, the usage statistics card and
+the machine tokens below. Lowercase `deplo` survives only where it is a MACHINE token that something matches on
 
 - the npm package name, the `deplo` Docker network and compose key, the `deplo-agent` binary, the
   `deplo_` id prefix and `deplo.*` labels, the `deplo` Postgres role, `deplo.build`, `DeploCloud/deplo`,
-  the `[deplo]` log prefix, the WebAuthn `rpName` / TOTP issuer, and paths like `/opt/deplo`. If
+  the `[deplo]` log prefix, and paths like `/opt/deplo` (the WebAuthn `rpName` and TOTP issuer take the brand). If
   changing the case would change what a program does, it stays lowercase; if a person reads it as a
   sentence, it is `Deplo`.
 
