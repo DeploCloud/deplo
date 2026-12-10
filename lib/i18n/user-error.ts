@@ -14,21 +14,23 @@ export type ErrorParams = Record<
   string | number | Date | ((locale: Locale) => string)
 >;
 
-const translators = new Map<Locale, Translator>();
+// Keyed by the filled messages, so a new brand name gets a translator of its own.
+const translators = new WeakMap<Messages, Translator>();
 
 export function translateError(
   locale: Locale,
   key: ErrorKey,
   params?: ErrorParams,
 ): string {
-  let t = translators.get(locale);
+  const messages = messagesFor(locale);
+  let t = translators.get(messages);
   if (!t) {
     t = createTranslator({
       locale,
-      messages: messagesFor(locale),
+      messages,
       namespace: "errors",
     });
-    translators.set(locale, t);
+    translators.set(messages, t);
   }
   const values =
     params &&

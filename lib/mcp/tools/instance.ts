@@ -6,7 +6,7 @@ export const INSTANCE: McpToolDef[] = [
     name: "get_instance",
     title: "Read this Deplo's own settings",
     description:
-      "The panel's address, version, log range, history kept, and what Update installs: the newest release, or an update stop it has to pass first, with why. Also the last update rolled back, and why.",
+      "The panel's address, version, log range, history kept, its brand (graphql_mutate updateInstanceBranding sets it), and what Update installs: the newest release or an update stop, with why.",
     group: "Instance",
     requires: "instanceAdmin",
     readOnly: true,
@@ -25,6 +25,21 @@ export const INSTANCE: McpToolDef[] = [
           activityKeepDays
           deploHostName
           deploHostIp
+          branding {
+            name
+            customName
+            logoLight
+            logoDark
+            icon
+            senderName
+            senderAddress
+            supportUrl
+            privacyUrl
+            termsUrl
+            poweredBy
+            docsLinks
+            whiteLabeled
+          }
         }
         updateInfo {
           current

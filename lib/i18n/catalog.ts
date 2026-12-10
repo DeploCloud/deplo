@@ -6,7 +6,8 @@ import es from "./messages/es";
 import fr from "./messages/fr";
 import it from "./messages/it";
 import ptBR from "./messages/pt-BR";
-import { BRAND, type Locale } from "./locales";
+import { brandName } from "../branding/current";
+import type { Locale } from "./locales";
 
 export type Messages = typeof en;
 export type Area = keyof Messages;
@@ -60,25 +61,32 @@ export const CLIENT_AREAS = [
   "tokens",
 ] as const satisfies readonly Area[];
 
-function fill(base: Tree, over: Tree | undefined): Tree {
+function fill(base: Tree, over: Tree | undefined, brand: string): Tree {
   const out: Tree = {};
   for (const [key, value] of Object.entries(base)) {
     const mine = over?.[key];
     out[key] =
       typeof value === "string"
-        ? (typeof mine === "string" ? mine : value).replaceAll("{brand}", BRAND)
-        : fill(value, typeof mine === "object" ? mine : undefined);
+        ? (typeof mine === "string" ? mine : value).replaceAll("{brand}", brand)
+        : fill(value, typeof mine === "object" ? mine : undefined, brand);
   }
   return out;
 }
 
+// Filled for one brand at a time: a new name (DEP-303) empties it.
 const filled = new Map<Locale, Messages>();
+let filledFor = "";
 
 // English fills every key a language does not have yet, so a gap shows English, never a key.
 export function messagesFor(locale: Locale): Messages {
+  const brand = brandName();
+  if (brand !== filledFor) {
+    filled.clear();
+    filledFor = brand;
+  }
   let messages = filled.get(locale);
   if (!messages) {
-    messages = fill(RAW.en, RAW[locale]) as Messages;
+    messages = fill(RAW.en, RAW[locale], brand) as Messages;
     filled.set(locale, messages);
   }
   return messages;

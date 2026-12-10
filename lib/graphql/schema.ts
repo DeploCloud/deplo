@@ -9,6 +9,7 @@ import "./types/activity";
 import "./types/auth";
 import "./types/backup";
 import "./types/basic-auth";
+import "./types/branding";
 import "./types/certificates";
 import "./types/cleanup";
 import "./types/clone";

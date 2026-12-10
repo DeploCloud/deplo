@@ -3,6 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 import { IntlErrorCode } from "next-intl";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { refreshBrand } from "@/lib/data/branding/store";
 import { instanceDefaultLocale } from "@/lib/data/instance-settings/settings-store";
 import { cache } from "@/lib/request-cache";
 import { messagesFor } from "./catalog";
@@ -53,7 +54,7 @@ export function errorResponse(key: ErrorKey, status: number): Response {
 }
 
 export default getRequestConfig(async () => {
-  const locale = await requestLocale();
+  const [locale] = await Promise.all([requestLocale(), refreshBrand()]);
   return {
     locale,
     messages: messagesFor(locale),

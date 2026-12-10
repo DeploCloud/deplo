@@ -1,6 +1,7 @@
 {
   "instance": {
-    "dropped": "{count, plural, one {# voce di attività non è stata registrata su questa istanza} other {# voci di attività non sono state registrate su questa istanza}}"
+    "dropped": "{count, plural, one {# voce di attività non è stata registrata su questa istanza} other {# voci di attività non sono state registrate su questa istanza}}",
+    "branding": "Marchio aggiornato"
   },
   "apps": {
     "movedDomains": "{count, plural, one {Spostato # dominio} other {Spostati # domini}} sulla porta {port}",

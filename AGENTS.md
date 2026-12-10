@@ -311,6 +311,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     reads nothing - onboarding shows the picker before an account exists. Its styles and presets
     are a FIXED list (`lib/apps/avatar-shared.ts`): four packs plus `initials`, each preset one
     of DiceBear's own published option sets - never a free-form option, never a style off the list.
+    `brand/[image]` serves the instance's logo and icon (ADR-0056): the login and the emails
+    show them before any session; an SVG answers under the same sandbox CSP as `logo/[kind]/[id]`.
     Also the GETs that serve files a stranger must read: `app/(scripts)/*` (the install and
     uninstall scripts and the agent binary) and `app/.well-known/*` (OAuth and MCP discovery).
     A write never joins them.

@@ -47,7 +47,7 @@ const PanelUrlSourceEnum = builder.enumType("PanelUrlSource", {
   values: ["stored", "environment", "request"] as const,
 });
 
-const InstanceSettingsRef = builder
+export const InstanceSettingsRef = builder
   .objectRef<InstanceSettings>("InstanceSettings")
   .implement({
     description:

@@ -3402,6 +3402,69 @@ type HostnameCertificate {
 }
 
 """
+The name, images and links this instance shows instead of Deplo's own (white-label). One brand per instance.
+"""
+type InstanceBranding {
+  """The name set here, null while the instance is called Deplo."""
+  customName: String
+
+  """
+  Show the "Learn more" links to Deplo's manual. Off hides every one; they never point anywhere else.
+  """
+  docsLinks: Boolean
+
+  """One text under every instance email, the same in every language."""
+  emailSignature: String
+
+  """Where the square icon loads from (browser tab, home screen), or null."""
+  icon: String
+
+  """Where the logo for dark backgrounds loads from, or null."""
+  logoDark: String
+
+  """Where the logo for light backgrounds loads from, or null."""
+  logoLight: String
+
+  """
+  The name every page, email and message uses: the custom name, or Deplo.
+  """
+  name: String
+
+  """
+  Show "Powered by Deplo" under the login, the sidebar and instance email. On by default; turning it off is free.
+  """
+  poweredBy: Boolean
+  privacyUrl: String
+
+  """The address instance email is sent from."""
+  senderAddress: String
+  senderName: String
+  supportUrl: String
+  termsUrl: String
+
+  """True when the instance has a name of its own or "Powered by" is off."""
+  whiteLabeled: Boolean
+}
+
+"""
+Only the fields given change; null or an empty string clears one. An image is a base64 data URI.
+"""
+input InstanceBrandingInput {
+  docsLinks: Boolean
+  emailSignature: String
+  icon: String
+  logoDark: String
+  logoLight: String
+  name: String
+  poweredBy: Boolean
+  privacyUrl: String
+  senderAddress: String
+  senderName: String
+  supportUrl: String
+  termsUrl: String
+}
+
+"""
 Settings that belong to this Deplo instance rather than to a team or a host: the address the panel answers on, and what version it runs.
 """
 type InstanceSettings {
@@ -3409,6 +3472,9 @@ type InstanceSettings {
   How many days an Activity entry is kept before the automatic cleanup removes it, in every team.
   """
   activityKeepDays: Int
+
+  """The brand this instance shows: name, images, links and switches."""
+  branding: InstanceBranding
 
   """
   The running build as the update log names it: v1.2.3, or v1.2.3 (dev abc1234) when developer mode built it.
@@ -5501,6 +5567,11 @@ type Mutation {
   """Experimental: Rename a git connection or rotate its token."""
   updateGitConnection(id: ID!, input: UpdateGitConnectionInput!): GitConnection
 
+  """
+  Change the instance's brand. Takes effect at once for every page, email and message, and is recorded in Activity.
+  """
+  updateInstanceBranding(input: InstanceBrandingInput!): InstanceBranding
+
   """Change a member's role and/or capabilities."""
   updateMember(input: UpdateMemberInput!): Member
 
@@ -6332,6 +6403,9 @@ type Query {
   Which of these host ports are already taken on a server - both by something listening right now and by a database that has reserved one. For a screen that has to say so before anything is created, such as the import review. `checked` is false when the server agent could not answer (too old, or unreachable); the reason says which. Requires `canExposePorts`.
   """
   hostPortsInUse(ports: [Int!]!, serverId: ID!): HostPortCheck
+
+  """This instance's brand, as set under Settings, Platform, Branding."""
+  instanceBranding: InstanceBranding
 
   """
   This instance's own settings. A plain database read: it never dials a server, so it answers even when the fleet is down.

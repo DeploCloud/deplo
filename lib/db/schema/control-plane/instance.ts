@@ -77,6 +77,32 @@ export const instanceSettings = pgTable("instance_settings", {
   experimentTunnels: boolean("experiment_tunnels").notNull().default(true),
   // The English Activity catalog old entries were last keyed against (lib/data/activity-backfill.ts).
   activityKeysCatalog: text("activity_keys_catalog"),
+  // DEP-305: the zone generated App addresses are named in; null is deplo.site.
+  generatedDomainZone: text("generated_domain_zone"),
+  // DEP-299: how the instance's own mail leaves; null provider sends none.
+  emailProvider: text("email_provider"),
+  emailSmtpHost: text("email_smtp_host"),
+  emailSmtpPort: integer("email_smtp_port"),
+  emailSmtpUser: text("email_smtp_user"),
+  emailSecretEnc: text("email_secret_enc"),
+  updatedAt: isoTimestamptz("updated_at").notNull(),
+});
+
+// ADR-0056: one brand per instance; images are data URIs, like an App logo. Null name is Deplo.
+export const instanceBranding = pgTable("instance_branding", {
+  id: text("id").primaryKey().default("default"),
+  name: text("name"),
+  logoLight: text("logo_light"),
+  logoDark: text("logo_dark"),
+  icon: text("icon"),
+  senderName: text("sender_name"),
+  senderAddress: text("sender_address"),
+  emailSignature: text("email_signature"),
+  supportUrl: text("support_url"),
+  privacyUrl: text("privacy_url"),
+  termsUrl: text("terms_url"),
+  poweredBy: boolean("powered_by").notNull().default(true),
+  docsLinks: boolean("docs_links").notNull().default(true),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

@@ -132,11 +132,14 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   // Read again from the new Deplo's own servers (ADR-0038).
   image_inventories: { kind: "skip" },
   image_inventory_packages: { kind: "skip" },
+  // ADR-0056: the brand moves with the instance.
+  instance_branding: COPY,
   instance_settings: {
     kind: "copy",
     rekey: {
       vapid_private_key_enc: SECRET,
       panel_tunnel_api_token_enc: SECRET,
+      email_secret_enc: SECRET,
     },
     // What describes this machine, this install and its own servers: the old fleet stays with the old Deplo.
     keepTarget: [

@@ -1,6 +1,7 @@
 {
   "instance": {
-    "dropped": "{count, plural, one {# activity entry could not be recorded on this instance} other {# activity entries could not be recorded on this instance}}"
+    "dropped": "{count, plural, one {# activity entry could not be recorded on this instance} other {# activity entries could not be recorded on this instance}}",
+    "branding": "Updated the branding"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",

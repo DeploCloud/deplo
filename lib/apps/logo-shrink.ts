@@ -15,7 +15,10 @@ function loadSharp(): Promise<Sharp | null> {
 }
 
 /** The logo at the size it is ever shown (128 px WebP), or unchanged when that would not make it smaller. */
-export async function shrinkLogo(logo: string): Promise<string> {
+export async function shrinkLogo(
+  logo: string,
+  edgePx = EDGE_PX,
+): Promise<string> {
   const m = DATA_URI.exec(logo);
   if (!m) return logo;
   const type = m[1]!;
@@ -33,10 +36,10 @@ export async function shrinkLogo(logo: string): Promise<string> {
     // Already its final shape: encoding it again would only lose quality.
     if (type === "image/webp") {
       const { width = 0, height = 0 } = await sharp(bytes).metadata();
-      if (width <= EDGE_PX && height <= EDGE_PX) return logo;
+      if (width <= edgePx && height <= edgePx) return logo;
     }
     const out = await sharp(bytes, svg ? { density: 300 } : undefined)
-      .resize(EDGE_PX, EDGE_PX, { fit: "inside", withoutEnlargement: !svg })
+      .resize(edgePx, edgePx, { fit: "inside", withoutEnlargement: !svg })
       .webp({ quality: 90 })
       .toBuffer();
     return out.length < bytes.length

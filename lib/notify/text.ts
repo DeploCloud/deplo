@@ -13,21 +13,23 @@ type Translator = ReturnType<typeof createTranslator<Messages, "notify">>;
 export type NotifyKey = Parameters<Translator>[0];
 type Values = Record<string, string | number>;
 
-const translators = new Map<Locale, Translator>();
+// Keyed by the filled messages, so a new brand name gets a translator of its own.
+const translators = new WeakMap<Messages, Translator>();
 
 export function notifyText(
   locale: Locale,
   key: NotifyKey,
   values?: Values,
 ): string {
-  let t = translators.get(locale);
+  const messages = messagesFor(locale);
+  let t = translators.get(messages);
   if (!t) {
     t = createTranslator({
       locale,
-      messages: messagesFor(locale),
+      messages,
       namespace: "notify",
     });
-    translators.set(locale, t);
+    translators.set(messages, t);
   }
   return t(key, values as never);
 }

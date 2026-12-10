@@ -13,6 +13,13 @@ export async function register(): Promise<void> {
       );
     throw e;
   }
+  // Before any message is written: every one names the instance's brand.
+  try {
+    const { loadBrand } = await import("@/lib/data/branding/store");
+    await loadBrand();
+  } catch (e) {
+    console.error("[deplo] could not read the instance's brand:", e);
+  }
   // Before the door opens, so server status hears every link come and go.
   try {
     const { startServerLinkStatus } = await import("@/lib/data/server-health");

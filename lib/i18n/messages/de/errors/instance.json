@@ -52,5 +52,13 @@
   "autoUpdates": {
     "hour": "Wähle eine Stunde von 00:00 bis 23:00.",
     "nothingToPostpone": "Es gibt kein Update zum Verschieben."
+  },
+  "branding": {
+    "nameTooLong": "Der Name darf höchstens {max} Zeichen haben",
+    "textTooLong": "Dieses Feld darf höchstens {max} Zeichen haben",
+    "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen haben",
+    "badUrl": "\"{url}\" ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
+    "badAddress": "\"{address}\" ist keine E-Mail-Adresse",
+    "imageUnsupported": "Lade ein PNG-, JPEG-, WebP-, SVG-, GIF- oder ICO-Bild bis 2 MB hoch"
   }
 }

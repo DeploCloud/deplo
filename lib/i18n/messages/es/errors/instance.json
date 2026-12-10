@@ -52,5 +52,13 @@
   "autoUpdates": {
     "hour": "Elige una hora entre las 00:00 y las 23:00.",
     "nothingToPostpone": "No hay ninguna actualización que posponer."
+  },
+  "branding": {
+    "nameTooLong": "El nombre puede tener como máximo {max} caracteres",
+    "textTooLong": "Este campo puede tener como máximo {max} caracteres",
+    "signatureTooLong": "La firma puede tener como máximo {max} caracteres",
+    "badUrl": "\"{url}\" no es un enlace. Usa uno que empiece por https://, http:// o mailto:",
+    "badAddress": "\"{address}\" no es una dirección de correo",
+    "imageUnsupported": "Sube una imagen PNG, JPEG, WebP, SVG, GIF o ICO de 2 MB como máximo"
   }
 }

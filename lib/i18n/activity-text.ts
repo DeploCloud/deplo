@@ -62,20 +62,22 @@ export function activityText(
   return new ActivityText(key, params);
 }
 
-const translators = new Map<Locale, Translator>();
+// Keyed by the filled messages, so a new brand name gets a translator of its own.
+const translators = new WeakMap<Messages, Translator>();
 
 function translator(locale: Locale): Translator {
-  let t = translators.get(locale);
+  const messages = messagesFor(locale);
+  let t = translators.get(messages);
   if (!t) {
     t = createTranslator({
       locale,
-      messages: messagesFor(locale),
+      messages,
       namespace: "activity",
       onError: (e) => {
         throw e;
       },
     });
-    translators.set(locale, t);
+    translators.set(messages, t);
   }
   return t;
 }
