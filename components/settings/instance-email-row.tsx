@@ -95,6 +95,7 @@ export function InstanceEmailRow({ email }: { email: InstanceEmailDraft }) {
       title={t("title")}
       htmlFor="instance-email-provider"
       info={t("info")}
+      docs="branding.email"
       description={t("description")}
       control={
         <Select

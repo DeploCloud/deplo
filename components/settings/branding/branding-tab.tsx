@@ -15,6 +15,7 @@ import {
 import { BrandLogo, BrandMark } from "@/components/brand/brand-logo";
 import { Collapse } from "@/components/shared/collapse";
 import { Button } from "@/components/ui/button";
+import { DocsLink } from "@/components/ui/docs-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -165,7 +166,12 @@ export function BrandingTab({ branding }: { branding: BrandingDraft }) {
           icon={Type}
           title={t("name.title")}
           htmlFor="branding-name"
-          description={t("name.description", { product: PRODUCT })}
+          description={
+            <>
+              {t("name.description", { product: PRODUCT })}{" "}
+              <DocsLink topic="branding.overview" />
+            </>
+          }
           control={field(
             "name",
             <Input
@@ -210,7 +216,12 @@ export function BrandingTab({ branding }: { branding: BrandingDraft }) {
           icon={Mail}
           title={t("senderAddress.title")}
           htmlFor="branding-senderAddress"
-          description={t("senderAddress.description")}
+          description={
+            <>
+              {t("senderAddress.description")}{" "}
+              <DocsLink topic="branding.email" />
+            </>
+          }
           control={text("senderAddress", "email")}
         />
         <SettingItem
@@ -245,7 +256,11 @@ export function BrandingTab({ branding }: { branding: BrandingDraft }) {
           icon={Sparkles}
           title={t("poweredBy.title", { product: PRODUCT })}
           htmlFor="branding-powered-by"
-          description={t("poweredBy.description")}
+          description={
+            <>
+              {t("poweredBy.description")} <DocsLink topic="branding.hide" />
+            </>
+          }
           control={
             <Switch
               id="branding-powered-by"

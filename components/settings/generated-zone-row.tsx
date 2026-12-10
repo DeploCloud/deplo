@@ -29,6 +29,7 @@ export function GeneratedZoneRow({ zone }: { zone: string | null }) {
       title={t("title")}
       htmlFor="generated-zone"
       info={t("info")}
+      docs="instance.appAddresses"
       description={t("description")}
       control={
         <Input

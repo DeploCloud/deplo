@@ -236,6 +236,11 @@ export const DOCS = {
   "panel.https":
     "operations/panel-address-and-certificates#panel-access-settings",
   "panel.tunnel": "operations/cloudflare-tunnel",
+  "branding.overview": "operations/branding#put-your-brand-on-the-panel",
+  "branding.email": "operations/branding#send-the-instances-email",
+  "branding.hide": "operations/branding#hide-deplo",
+  "instance.appAddresses":
+    "guides/networking/domains-and-https#app-addresses-on-your-own-domain",
   "upgrade.overview": "operations/update",
   "upgrade.releases": "operations/update#update-now",
   "upgrade.canary": "operations/update#stable-or-canary-releases",
