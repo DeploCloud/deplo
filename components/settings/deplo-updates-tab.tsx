@@ -265,8 +265,10 @@ export function DeploUpdatesTab({
     info?.updateAvailable && info.next && info.manualUpdate
       ? { version: info.next, reason: info.manualUpdate }
       : null;
+  // curl installs a release, never the commit a failed developer-mode build wanted.
+  const manualCommand = manual !== null && !updating && !devTarget;
   const extras =
-    (manual && !updating) ||
+    manualCommand ||
     refused !== null ||
     readFirst !== null ||
     fleet.behind.length > 0 ||
@@ -346,7 +348,7 @@ export function DeploUpdatesTab({
           <div className="space-y-3 border-t border-border p-5">
             {readFirst && <ReadFirstNotice {...readFirst} />}
             {refused && <RefusedUpdateNotice refused={refused} />}
-            {manual && !updating && <ManualUpdate />}
+            {manualCommand && <ManualUpdate />}
             <FleetBehind fleet={fleet} onSettled={refreshFleet} />
           </div>
         )}
