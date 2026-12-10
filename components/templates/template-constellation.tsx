@@ -276,9 +276,10 @@ export function TemplateConstellation({
                 transition={FADE}
                 className="absolute inset-0 flex items-center justify-center bg-card"
               >
+                {/* 40 minus LogoImage's p-1 is the 32px the silhouette fills. */}
                 <LogoImage
                   src={t.logo}
-                  size={32}
+                  size={40}
                   className={cn(
                     "tpl-logo max-sm:scale-75",
                     plateClass(t.accent),
