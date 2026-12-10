@@ -21,8 +21,8 @@ import { useUrlStep } from "@/lib/wizard-step";
 import { ErrorBanner } from "@/components/auth/error-banner";
 import { SoftIn } from "@/components/motion/stagger";
 import { SoftSwap } from "@/components/motion/step-swap";
-import { Button } from "@/components/ui/button";
-import { gql, gqlAction, GraphQLRequestError } from "@/lib/graphql-client";
+import { SignOutButton } from "./sign-out-button";
+import { gql, GraphQLRequestError } from "@/lib/graphql-client";
 import { PRODUCT } from "@/lib/branding/current";
 
 const COMPLETE_SETUP = /* GraphQL */ `
@@ -193,20 +193,7 @@ export function OnboardingWizard({
             ]}
             current={step}
           />
-          {finishEmail && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="mt-4 w-full"
-              onClick={async () => {
-                await gqlAction(`mutation { logout }`, {});
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the signed-out session's cached pages
-                window.location.assign("/login");
-              }}
-            >
-              {tc("signOut")}
-            </Button>
-          )}
+          {finishEmail && <SignOutButton className="mt-4" />}
         </div>
       )}
     </>

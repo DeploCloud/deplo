@@ -15,7 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { TwoFactorWizard } from "./two-factor-wizard";
-import { gqlAction } from "@/lib/graphql-client";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { DocsLink } from "@/components/ui/docs-link";
 
 export function TwoFactorLockScreen({
@@ -33,7 +33,6 @@ export function TwoFactorLockScreen({
   hasPasskey?: boolean;
 }) {
   const t = useTranslations("security.lock");
-  const tc = useTranslations("common");
   const [wizard, setWizard] = React.useState(false);
 
   return (
@@ -91,18 +90,7 @@ export function TwoFactorLockScreen({
           )}
 
           <div className="border-t border-border pt-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full"
-              onClick={async () => {
-                await gqlAction(`mutation { logout }`, {});
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the signed-out session's cached pages
-                window.location.assign("/login");
-              }}
-            >
-              {tc("signOut")}
-            </Button>
+            <SignOutButton />
           </div>
         </CardContent>
       </Card>
