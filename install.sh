@@ -724,9 +724,10 @@ keep_ra_route() {
 
 # Docker gives a network IPv6 only when asked. Every network gets a /64 from a
 # private /48, sent out through the host the same way IPv4 is.
+# The route is kept on an IPv4 install too: any IPv6 network turns forwarding on.
 configure_docker_ipv6() {
-  [ "$IP_FAMILY" = ipv6 ] || return 0
   keep_ra_route
+  [ "$IP_FAMILY" = ipv6 ] || return 0
   local cfg=/etc/docker/daemon.json tmp major ula running
   if [ -f "$cfg" ] && grep -q '"com.docker.network.enable_ipv6"' "$cfg" 2>/dev/null; then
     ok "Docker networks already get IPv6"
