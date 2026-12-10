@@ -500,7 +500,14 @@
     },
     "upload": "Importer",
     "replace": "Remplacer",
-    "remove": "Retirer"
+    "remove": "Retirer",
+    "problem": {
+      "nameTooLong": "Le nom peut contenir au plus {max} caractères",
+      "textTooLong": "Ce champ peut contenir au plus {max} caractères",
+      "signatureTooLong": "La signature peut contenir au plus {max} caractères",
+      "badUrl": "« {url} » n'est pas un lien. Utilisez un lien qui commence par https://, http:// ou mailto:",
+      "badAddress": "« {address} » n'est pas une adresse e-mail"
+    }
   },
   "generatedZone": {
     "title": "Adresses des App",

@@ -500,7 +500,14 @@
     },
     "upload": "Subir",
     "replace": "Reemplazar",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "problem": {
+      "nameTooLong": "El nombre puede tener como máximo {max} caracteres",
+      "textTooLong": "Este campo puede tener como máximo {max} caracteres",
+      "signatureTooLong": "La firma puede tener como máximo {max} caracteres",
+      "badUrl": "\"{url}\" no es un enlace. Usa uno que empiece por https://, http:// o mailto:",
+      "badAddress": "\"{address}\" no es una dirección de correo"
+    }
   },
   "generatedZone": {
     "title": "Direcciones de las App",

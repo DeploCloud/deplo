@@ -3,13 +3,22 @@
 import { useTranslations } from "next-intl";
 
 import { DeploLogo, DeploMark } from "@/components/logo";
-import { PRODUCT } from "@/lib/branding/current";
+import { PRODUCT, type PublicBrand } from "@/lib/branding/current";
 import { cn } from "@/lib/utils";
 import { useBrand } from "./brand-provider";
 
-// The instance's wordmark: its uploaded logo, its name, or Deplo's own.
-export function BrandLogo({ className }: { className?: string }) {
-  const { name, logoLight, logoDark } = useBrand();
+type Shown = Pick<PublicBrand, "name" | "logoLight" | "logoDark" | "icon">;
+
+// The instance's wordmark: its uploaded logo, its name, or Deplo's own. `brand` previews a draft.
+export function BrandLogo({
+  className,
+  brand,
+}: {
+  className?: string;
+  brand?: Shown;
+}) {
+  const live = useBrand();
+  const { name, logoLight, logoDark } = brand ?? live;
   if (logoLight || logoDark) {
     const img = (src: string, theme: string) => (
       // eslint-disable-next-line @next/next/no-img-element
@@ -45,11 +54,14 @@ export function BrandLogo({ className }: { className?: string }) {
 export function BrandMark({
   className,
   size = 20,
+  brand,
 }: {
   className?: string;
   size?: number;
+  brand?: Shown;
 }) {
-  const { name, icon } = useBrand();
+  const live = useBrand();
+  const { name, icon } = brand ?? live;
   if (icon)
     return (
       // eslint-disable-next-line @next/next/no-img-element

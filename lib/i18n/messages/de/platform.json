@@ -500,7 +500,14 @@
     },
     "upload": "Hochladen",
     "replace": "Ersetzen",
-    "remove": "Entfernen"
+    "remove": "Entfernen",
+    "problem": {
+      "nameTooLong": "Der Name darf höchstens {max} Zeichen haben",
+      "textTooLong": "Dieses Feld darf höchstens {max} Zeichen haben",
+      "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen haben",
+      "badUrl": "\"{url}\" ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
+      "badAddress": "\"{address}\" ist keine E-Mail-Adresse"
+    }
   },
   "generatedZone": {
     "title": "Adressen der Apps",

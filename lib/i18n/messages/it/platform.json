@@ -500,7 +500,14 @@
     },
     "upload": "Carica",
     "replace": "Sostituisci",
-    "remove": "Rimuovi"
+    "remove": "Rimuovi",
+    "problem": {
+      "nameTooLong": "Il nome può avere al massimo {max} caratteri",
+      "textTooLong": "Questo campo può avere al massimo {max} caratteri",
+      "signatureTooLong": "La firma può avere al massimo {max} caratteri",
+      "badUrl": "\"{url}\" non è un link. Usane uno che inizia con https://, http:// o mailto:",
+      "badAddress": "\"{address}\" non è un indirizzo email"
+    }
   },
   "generatedZone": {
     "title": "Indirizzi delle App",

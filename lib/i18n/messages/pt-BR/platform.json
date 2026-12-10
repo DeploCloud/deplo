@@ -500,7 +500,14 @@
     },
     "upload": "Enviar",
     "replace": "Substituir",
-    "remove": "Remover"
+    "remove": "Remover",
+    "problem": {
+      "nameTooLong": "O nome pode ter no máximo {max} caracteres",
+      "textTooLong": "Este campo pode ter no máximo {max} caracteres",
+      "signatureTooLong": "A assinatura pode ter no máximo {max} caracteres",
+      "badUrl": "\"{url}\" não é um link. Use um que comece com https://, http:// ou mailto:",
+      "badAddress": "\"{address}\" não é um endereço de e-mail"
+    }
   },
   "generatedZone": {
     "title": "Endereços das App",

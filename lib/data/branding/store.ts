@@ -16,6 +16,11 @@ import {
   type BrandState,
   type PublicBrand,
 } from "../../branding/current";
+import {
+  BRAND_LIMITS,
+  isBrandAddress,
+  isBrandUrl,
+} from "../../branding/fields";
 
 export type { PublicBrand };
 import { getDb } from "../../db/client";
@@ -34,11 +39,6 @@ export type BrandImage = (typeof BRAND_IMAGES)[number];
 
 // Big enough for a wordmark on a retina login, an Apple icon and the installed app's 512 px icon.
 const IMAGE_EDGE_PX = 512;
-const NAME_MAX = 40;
-const TEXT_MAX = 80;
-const SIGNATURE_MAX = 1000;
-const URL_MAX = 500;
-const ADDRESS_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 const DATA_URI_TYPE = /^data:(image\/[a-z0-9.+-]+);base64,/;
 
 type Row = typeof instanceBranding.$inferSelect;
@@ -198,18 +198,8 @@ function cleanUrl(value: string | null | undefined): string | null | undefined {
   if (value === undefined) return undefined;
   const v = value?.trim() ?? "";
   if (!v) return null;
-  let url: URL;
-  try {
-    url = new URL(v);
-  } catch {
-    throw userError("instance.branding.badUrl", { url: v });
-  }
-  if (
-    v.length > URL_MAX ||
-    !["https:", "http:", "mailto:"].includes(url.protocol)
-  )
-    throw userError("instance.branding.badUrl", { url: v });
-  return url.toString();
+  if (!isBrandUrl(v)) throw userError("instance.branding.badUrl", { url: v });
+  return new URL(v).toString();
 }
 
 async function cleanImage(
@@ -235,20 +225,24 @@ export async function updateInstanceBranding(
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
   const user = (await getCurrentUser())!;
-  const senderAddress = cleanText(input.senderAddress, TEXT_MAX, "textTooLong");
-  if (senderAddress && !ADDRESS_RE.test(senderAddress))
+  const senderAddress = cleanText(
+    input.senderAddress,
+    BRAND_LIMITS.text,
+    "textTooLong",
+  );
+  if (senderAddress && !isBrandAddress(senderAddress))
     throw userError("instance.branding.badAddress", { address: senderAddress });
   const set = Object.fromEntries(
     Object.entries({
-      name: cleanText(input.name, NAME_MAX, "nameTooLong"),
+      name: cleanText(input.name, BRAND_LIMITS.name, "nameTooLong"),
       logoLight: await cleanImage(input.logoLight),
       logoDark: await cleanImage(input.logoDark),
       icon: await cleanImage(input.icon),
-      senderName: cleanText(input.senderName, TEXT_MAX, "textTooLong"),
+      senderName: cleanText(input.senderName, BRAND_LIMITS.text, "textTooLong"),
       senderAddress,
       emailSignature: cleanText(
         input.emailSignature,
-        SIGNATURE_MAX,
+        BRAND_LIMITS.signature,
         "signatureTooLong",
       ),
       supportUrl: cleanUrl(input.supportUrl),
