@@ -178,7 +178,8 @@ const DialogContent = React.forwardRef<
                 {!hideClose && (
                   <DialogPrimitive.Close
                     type="button"
-                    className="absolute top-4 right-4 cursor-pointer rounded-md opacity-60 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:outline-none max-md:sr-only"
+                    data-overlay-close=""
+                    className="absolute top-4 right-4 cursor-pointer rounded-md opacity-60 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:sr-only"
                   >
                     <X className="size-4" />
                     <span className="sr-only">{t("close")}</span>

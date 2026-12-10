@@ -9,7 +9,11 @@ export function isOverlayAutoFocusing(): boolean {
   return autoFocusing;
 }
 
-// Radix focuses the first tabbable on open and Chrome carries :focus-visible over, so a hint icon would open its own tooltip.
+// Never the first thing focused: a hint icon would open its own tooltip, and the close X would show its ring.
+const passedOver = (el: HTMLElement) =>
+  el.hasAttribute("data-hint-trigger") || el.hasAttribute("data-overlay-close");
+
+// Radix focuses the first tabbable on open and Chrome carries :focus-visible over.
 export function overlayAutoFocus(event: Event, content: HTMLElement | null) {
   autoFocusing = true;
   setTimeout(() => {
@@ -20,9 +24,7 @@ export function overlayAutoFocus(event: Event, content: HTMLElement | null) {
   const tabbables = content
     ? [...content.querySelectorAll<HTMLElement>(TABBABLE)]
     : [];
-  if (!tabbables[0]?.hasAttribute("data-hint-trigger")) return;
+  if (!tabbables[0] || !passedOver(tabbables[0])) return;
   event.preventDefault();
-  (
-    tabbables.find((el) => !el.hasAttribute("data-hint-trigger")) ?? content
-  )?.focus();
+  (tabbables.find((el) => !passedOver(el)) ?? content)?.focus();
 }
