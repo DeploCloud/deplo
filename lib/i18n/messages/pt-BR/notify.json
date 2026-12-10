@@ -213,11 +213,13 @@
   "offlinePage": {
     "stopped": {
       "title": "Este site não está no ar",
-      "body": "A App por trás deste endereço não está em execução agora. Se ela for sua, abra o {brand} e veja o último deploy dela."
+      "body": "A App por trás deste endereço não está em execução agora. Se ela for sua, abra o {brand} e veja o último deploy dela.",
+      "neutral": "A App por trás deste endereço não está em execução agora. Se ela for sua, veja o último deploy dela."
     },
     "unknown": {
       "title": "Nada é servido aqui",
-      "body": "Nenhuma App neste {brand} responde por este endereço. Se ele for seu, adicione-o como domínio à sua App."
+      "body": "Nenhuma App neste {brand} responde por este endereço. Se ele for seu, adicione-o como domínio à sua App.",
+      "neutral": "Nenhuma App aqui responde por este endereço. Se ele for seu, adicione-o como domínio à sua App."
     }
   }
 }

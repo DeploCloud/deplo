@@ -1,6 +1,8 @@
 import { hostnameIsServedHere } from "@/lib/data/domains/hostname-claim";
 import { OFFLINE_PAGE_HEADER } from "@/lib/deploy/cloudflare";
 import { negotiateLocale, type Locale } from "@/lib/i18n/locales";
+import { whiteLabeled } from "@/lib/branding/current";
+import { refreshBrand } from "@/lib/data/branding/store";
 import { instanceLocale, notifyText } from "@/lib/notify/text";
 
 // The proxy's last-resort route: every address Deplo holds lands here when no app's
@@ -13,7 +15,9 @@ export async function GET(request: Request) {
   const locale =
     negotiateLocale(request.headers.get("accept-language")) ??
     (await instanceLocale());
-  return new Response(page(served, locale), {
+  // DEP-301: a white-labelled instance names neither itself nor Deplo on its customers' domains.
+  await refreshBrand();
+  return new Response(page(served, locale, whiteLabeled()), {
     status: served ? 503 : 404,
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -27,10 +31,10 @@ export async function GET(request: Request) {
 
 export { GET as POST, GET as PUT, GET as PATCH, GET as DELETE };
 
-function page(served: boolean, locale: Locale): string {
+function page(served: boolean, locale: Locale, neutral: boolean): string {
   const copy = served ? "offlinePage.stopped" : "offlinePage.unknown";
   const title = notifyText(locale, `${copy}.title`);
-  const body = notifyText(locale, `${copy}.body`);
+  const body = notifyText(locale, `${copy}.${neutral ? "neutral" : "body"}`);
   return `<!doctype html>
 <html lang="${locale}">
 <head>

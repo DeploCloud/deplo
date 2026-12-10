@@ -213,11 +213,13 @@
   "offlinePage": {
     "stopped": {
       "title": "Diese Seite läuft gerade nicht",
-      "body": "Die App hinter dieser Adresse läuft gerade nicht. Wenn sie dir gehört, öffne {brand} und sieh dir ihr letztes Deployment an."
+      "body": "Die App hinter dieser Adresse läuft gerade nicht. Wenn sie dir gehört, öffne {brand} und sieh dir ihr letztes Deployment an.",
+      "neutral": "Die App hinter dieser Adresse läuft gerade nicht. Wenn sie dir gehört, sieh dir ihr letztes Deployment an."
     },
     "unknown": {
       "title": "Hier wird nichts bereitgestellt",
-      "body": "Keine App auf diesem {brand} antwortet für diese Adresse. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
+      "body": "Keine App auf diesem {brand} antwortet für diese Adresse. Wenn sie dir gehört, füge sie deiner App als Domain hinzu.",
+      "neutral": "Keine App hier antwortet für diese Adresse. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
     }
   }
 }

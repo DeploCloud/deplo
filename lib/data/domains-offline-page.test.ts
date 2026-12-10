@@ -10,6 +10,11 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { nowIso } from "../ids";
+import {
+  DEFAULT_BRAND,
+  setCurrentBrand,
+  __resetBrandForTest,
+} from "../branding/current";
 import { seedIdentity, TEAM_A } from "./identity-test-helpers";
 import {
   seedApp,
@@ -29,6 +34,7 @@ before(async () => {
 });
 
 after(async () => {
+  __resetBrandForTest();
   __resetTestDb();
   await pg.close();
 });
@@ -91,4 +97,22 @@ test("a visitor reads the page in their browser's language, English when it is n
     await visit("it-IT,it;q=0.9"),
     /<html lang="it">[\s\S]*Questo sito non è attivo/,
   );
+});
+
+test("a white-labelled instance names neither itself nor Deplo on a customer's address", async () => {
+  for (const brand of [
+    { ...DEFAULT_BRAND, name: "Acme Cloud" },
+    { ...DEFAULT_BRAND, poweredBy: false },
+  ]) {
+    setCurrentBrand(brand);
+    for (const host of ["web.acme.com", "stranger.example.com"]) {
+      const html = await (await answer(host)).text();
+      assert.match(html, /<p>[^<]+<\/p>/);
+      assert.doesNotMatch(html, /Deplo|Acme Cloud/);
+    }
+  }
+  __resetBrandForTest();
+  setCurrentBrand(DEFAULT_BRAND);
+  assert.match(await (await answer("web.acme.com")).text(), /open Deplo/);
+  __resetBrandForTest();
 });

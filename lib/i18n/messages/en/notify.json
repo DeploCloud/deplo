@@ -213,11 +213,13 @@
   "offlinePage": {
     "stopped": {
       "title": "This site is not running",
-      "body": "The app behind this address is not running right now. If it is yours, open {brand} and look at its latest deployment."
+      "body": "The app behind this address is not running right now. If it is yours, open {brand} and look at its latest deployment.",
+      "neutral": "The app behind this address is not running right now. If it is yours, look at its latest deployment."
     },
     "unknown": {
       "title": "Nothing is served here",
-      "body": "No app on this {brand} answers for this address. If it is yours, add it as a domain to your app."
+      "body": "No app on this {brand} answers for this address. If it is yours, add it as a domain to your app.",
+      "neutral": "No app here answers for this address. If it is yours, add it as a domain to your app."
     }
   }
 }

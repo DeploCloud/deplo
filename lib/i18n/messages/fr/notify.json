@@ -213,11 +213,13 @@
   "offlinePage": {
     "stopped": {
       "title": "Ce site ne tourne pas",
-      "body": "L'App derrière cette adresse ne tourne pas en ce moment. Si elle est à vous, ouvrez {brand} et regardez son dernier deploy."
+      "body": "L'App derrière cette adresse ne tourne pas en ce moment. Si elle est à vous, ouvrez {brand} et regardez son dernier deploy.",
+      "neutral": "L'App derrière cette adresse ne tourne pas en ce moment. Si elle est à vous, regardez son dernier deploy."
     },
     "unknown": {
       "title": "Rien n'est servi ici",
-      "body": "Aucune App de ce {brand} ne répond pour cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App."
+      "body": "Aucune App de ce {brand} ne répond pour cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App.",
+      "neutral": "Aucune App ici ne répond pour cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App."
     }
   }
 }
