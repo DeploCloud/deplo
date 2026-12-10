@@ -6,7 +6,7 @@ import { ArrowUpRight, BookOpen, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 
-import { DeploLogo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { ChannelMark } from "@/components/settings/channel-brand";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
 import { Button } from "@/components/ui/button";
@@ -70,7 +70,7 @@ export function WelcomeCelebration({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader className="items-center text-center">
-            <DeploLogo className="mb-3 text-3xl" />
+            <BrandLogo className="mb-3 text-3xl" />
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription className="text-balance">
               {t("description")}

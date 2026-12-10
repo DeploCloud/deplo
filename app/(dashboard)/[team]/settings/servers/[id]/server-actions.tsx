@@ -32,7 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DeploMark } from "@/components/logo";
+import { BrandMark } from "@/components/brand/brand-logo";
 import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
 import { ServerReadinessDialog } from "@/components/servers/server-readiness-dialog";
@@ -166,7 +166,7 @@ export function ServerActions({ server }: { server: ServerSummary }) {
           </DropdownMenuItem>
           {server.isDeploHost && (
             <DropdownMenuItem onSelect={() => ask("panel")} disabled={pending}>
-              <DeploMark size={16} className="text-current" />
+              <BrandMark size={16} className="text-current" />
               {t("restartPanel")}
             </DropdownMenuItem>
           )}

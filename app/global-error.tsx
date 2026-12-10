@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
-import { PRODUCT } from "@/lib/branding/current";
+import { lastBrandName } from "@/components/brand/brand-provider";
 import {
   DEFAULT_LOCALE,
   negotiateLocale,
@@ -73,7 +73,7 @@ export default function GlobalError({
             }}
           />
           <h1 style={{ fontSize: "1.25rem", fontWeight: 600, margin: 0 }}>
-            {text.title.replace("{brand}", PRODUCT)}
+            {text.title.replace("{brand}", lastBrandName())}
           </h1>
           <p
             style={{

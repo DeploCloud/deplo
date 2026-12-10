@@ -1,4 +1,4 @@
-export const TABS = ["updates", "general", "migrations"] as const;
+export const TABS = ["updates", "general", "branding", "migrations"] as const;
 export type TabId = (typeof TABS)[number];
 
 // Experiments, About and Advanced were tabs once: their old links land where each went.

@@ -2,7 +2,8 @@
   "tabs": {
     "updates": "Aggiornamenti",
     "general": "Generali",
-    "migrations": "Migrazioni"
+    "migrations": "Migrazioni",
+    "branding": "Marchio"
   },
   "header": {
     "about": "Informazioni"
@@ -387,7 +388,8 @@
       "instanceId": "Id dell'istanza:",
       "assigned": "assegnato al primo invio",
       "building": "Preparazione del report"
-    }
+    },
+    "recipient": "Le statistiche di utilizzo anonime vanno a {product}, il software su cui gira questa piattaforma."
   },
   "securityUpdates": {
     "title": "Aggiornamenti di sicurezza",
@@ -437,5 +439,67 @@
     "title": "Suggerisci nuovi repository",
     "onlyYou": "Solo per te",
     "description": "Mostra nella Panoramica i repository creati negli ultimi 7 giorni, pronti per il deploy."
+  },
+  "branding": {
+    "identity": "Nome e immagini",
+    "links": "Link",
+    "email": "Email",
+    "name": {
+      "title": "Nome",
+      "description": "Nei titoli delle pagine, nelle email e in ogni messaggio. Vuoto resta {product}."
+    },
+    "logoLight": {
+      "title": "Logo su sfondo chiaro",
+      "description": "La barra laterale e il login nel tema chiaro, e le email."
+    },
+    "logoDark": {
+      "title": "Logo su sfondo scuro",
+      "description": "La barra laterale e il login nel tema scuro. Se manca, si vede quello chiaro."
+    },
+    "icon": {
+      "title": "Icona",
+      "description": "Quadrata: la scheda del browser, la schermata Home e l'app installata."
+    },
+    "supportUrl": {
+      "title": "Assistenza",
+      "description": "Dove chiedere aiuto, dal login e dal menu dell'account.",
+      "placeholder": "https://support.example.com"
+    },
+    "privacyUrl": {
+      "title": "Informativa sulla privacy",
+      "description": "Collegata dal login e dal menu dell'account.",
+      "placeholder": "https://example.com/privacy"
+    },
+    "termsUrl": {
+      "title": "Termini di servizio",
+      "description": "Collegati dal login e dal menu dell'account.",
+      "placeholder": "https://example.com/terms"
+    },
+    "senderName": {
+      "title": "Nome del mittente",
+      "description": "Il nome da cui arrivano le email dell'istanza. Vuoto usa il nome qui sopra.",
+      "placeholder": "Acme Cloud"
+    },
+    "senderAddress": {
+      "title": "Indirizzo del mittente",
+      "description": "L'indirizzo da cui arrivano le email dell'istanza. Il tuo provider email deve consentirlo.",
+      "placeholder": "no-reply@example.com"
+    },
+    "signature": {
+      "title": "Firma",
+      "description": "In fondo a ogni email dell'istanza. Un testo solo, uguale in tutte le lingue.",
+      "placeholder": "Il team di Acme Cloud"
+    },
+    "poweredBy": {
+      "title": "Powered by {product}",
+      "description": "Sotto il login, la barra laterale e le email dell'istanza, accanto al tuo nome o logo."
+    },
+    "docsLinks": {
+      "title": "Link al manuale",
+      "description": "Ogni “Scopri di più” apre il manuale di {product}. Spento li nasconde tutti."
+    },
+    "upload": "Carica",
+    "replace": "Sostituisci",
+    "remove": "Rimuovi"
   }
 }

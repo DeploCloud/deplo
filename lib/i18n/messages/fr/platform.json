@@ -2,7 +2,8 @@
   "tabs": {
     "updates": "Mises à jour",
     "general": "Général",
-    "migrations": "Migrations"
+    "migrations": "Migrations",
+    "branding": "Image de marque"
   },
   "header": {
     "about": "À propos"
@@ -387,7 +388,8 @@
       "instanceId": "Id de l'instance :",
       "assigned": "attribué au premier envoi",
       "building": "Préparation du rapport"
-    }
+    },
+    "recipient": "Les statistiques d'utilisation anonymes vont à {product}, le logiciel sur lequel tourne cette plateforme."
   },
   "securityUpdates": {
     "title": "Mises à jour de sécurité",
@@ -437,5 +439,67 @@
     "title": "Suggérer les nouveaux dépôts",
     "onlyYou": "Rien que pour vous",
     "description": "Affiche dans la Vue d'ensemble les dépôts créés ces 7 derniers jours, prêts pour un deploy."
+  },
+  "branding": {
+    "identity": "Nom et images",
+    "links": "Liens",
+    "email": "E-mail",
+    "name": {
+      "title": "Nom",
+      "description": "Dans les titres des pages, les e-mails et chaque message. Vide, il reste {product}."
+    },
+    "logoLight": {
+      "title": "Logo sur fond clair",
+      "description": "La barre latérale et la connexion en thème clair, et les e-mails."
+    },
+    "logoDark": {
+      "title": "Logo sur fond sombre",
+      "description": "La barre latérale et la connexion en thème sombre. Sans lui, le logo clair s'affiche."
+    },
+    "icon": {
+      "title": "Icône",
+      "description": "Carrée : l'onglet du navigateur, l'écran d'accueil et l'app installée."
+    },
+    "supportUrl": {
+      "title": "Assistance",
+      "description": "Où demander de l'aide, depuis la connexion et le menu du compte.",
+      "placeholder": "https://support.example.com"
+    },
+    "privacyUrl": {
+      "title": "Politique de confidentialité",
+      "description": "Liée depuis la connexion et le menu du compte.",
+      "placeholder": "https://example.com/privacy"
+    },
+    "termsUrl": {
+      "title": "Conditions d'utilisation",
+      "description": "Liées depuis la connexion et le menu du compte.",
+      "placeholder": "https://example.com/terms"
+    },
+    "senderName": {
+      "title": "Nom de l'expéditeur",
+      "description": "Le nom d'où viennent les e-mails de l'instance. Vide, il prend le nom ci-dessus.",
+      "placeholder": "Acme Cloud"
+    },
+    "senderAddress": {
+      "title": "Adresse de l'expéditeur",
+      "description": "L'adresse d'où viennent les e-mails de l'instance. Votre fournisseur d'e-mail doit l'autoriser.",
+      "placeholder": "no-reply@example.com"
+    },
+    "signature": {
+      "title": "Signature",
+      "description": "Sous chaque e-mail de l'instance. Un seul texte, le même dans toutes les langues.",
+      "placeholder": "L'équipe Acme Cloud"
+    },
+    "poweredBy": {
+      "title": "Propulsé par {product}",
+      "description": "Sous la connexion, la barre latérale et les e-mails de l'instance, à côté de votre nom ou logo."
+    },
+    "docsLinks": {
+      "title": "Liens vers le manuel",
+      "description": "Chaque « En savoir plus » ouvre le manuel de {product}. Désactivé, ils sont tous masqués."
+    },
+    "upload": "Importer",
+    "replace": "Remplacer",
+    "remove": "Retirer"
   }
 }

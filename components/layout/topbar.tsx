@@ -6,7 +6,7 @@ import { Search, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import Link from "@/components/ui/link";
-import { DeploMark } from "@/components/logo";
+import { BrandMark } from "@/components/brand/brand-logo";
 import { MigrationChip } from "./migration-activity";
 import { UpdateChip } from "./update-chip";
 import { SecurityAlertPill } from "@/components/security-updates/security-alert-pill";
@@ -47,7 +47,7 @@ export function Topbar({
         aria-label={nav("label.overview")}
         className="-ml-2 grid size-11 place-items-center text-foreground md:hidden"
       >
-        <DeploMark size={19} />
+        <BrandMark size={19} />
       </Link>
       <span className="-mx-1 text-xl text-ring md:hidden" aria-hidden>
         /

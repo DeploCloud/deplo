@@ -6,6 +6,7 @@ import { aboutOpen, tabOf } from "./tabs";
 test("every tab opens by name, anything else lands on Updates", () => {
   assert.equal(tabOf("migrations"), "migrations");
   assert.equal(tabOf("general"), "general");
+  assert.equal(tabOf("branding"), "branding");
   assert.equal(tabOf(null), "updates");
   assert.equal(tabOf("nope"), "updates");
 });

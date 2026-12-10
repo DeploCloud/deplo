@@ -2,7 +2,8 @@
   "tabs": {
     "updates": "Actualizaciones",
     "general": "General",
-    "migrations": "Migraciones"
+    "migrations": "Migraciones",
+    "branding": "Marca"
   },
   "header": {
     "about": "Acerca de"
@@ -387,7 +388,8 @@
       "instanceId": "Id de la instancia:",
       "assigned": "se asigna en el primer envío",
       "building": "Preparando el informe"
-    }
+    },
+    "recipient": "Las estadísticas de uso anónimas van a {product}, el software sobre el que funciona esta plataforma."
   },
   "securityUpdates": {
     "title": "Actualizaciones de seguridad",
@@ -437,5 +439,67 @@
     "title": "Sugerir repositorios nuevos",
     "onlyYou": "Solo para ti",
     "description": "Muestra en el Resumen los repositorios creados en los últimos 7 días, listos para hacer deploy."
+  },
+  "branding": {
+    "identity": "Nombre e imágenes",
+    "links": "Enlaces",
+    "email": "Correo",
+    "name": {
+      "title": "Nombre",
+      "description": "En los títulos de las páginas, los correos y cada mensaje. Vacío se queda en {product}."
+    },
+    "logoLight": {
+      "title": "Logo sobre fondo claro",
+      "description": "La barra lateral y el inicio de sesión en el tema claro, y los correos."
+    },
+    "logoDark": {
+      "title": "Logo sobre fondo oscuro",
+      "description": "La barra lateral y el inicio de sesión en el tema oscuro. Sin él, se ve el claro."
+    },
+    "icon": {
+      "title": "Icono",
+      "description": "Cuadrado: la pestaña del navegador, la pantalla de inicio y la app instalada."
+    },
+    "supportUrl": {
+      "title": "Soporte",
+      "description": "Dónde pedir ayuda, desde el inicio de sesión y el menú de la cuenta.",
+      "placeholder": "https://support.example.com"
+    },
+    "privacyUrl": {
+      "title": "Política de privacidad",
+      "description": "Enlazada desde el inicio de sesión y el menú de la cuenta.",
+      "placeholder": "https://example.com/privacy"
+    },
+    "termsUrl": {
+      "title": "Términos del servicio",
+      "description": "Enlazados desde el inicio de sesión y el menú de la cuenta.",
+      "placeholder": "https://example.com/terms"
+    },
+    "senderName": {
+      "title": "Nombre del remitente",
+      "description": "El nombre del que llegan los correos de la instancia. Vacío usa el nombre de arriba.",
+      "placeholder": "Acme Cloud"
+    },
+    "senderAddress": {
+      "title": "Dirección del remitente",
+      "description": "La dirección de la que llegan los correos de la instancia. Tu proveedor de correo tiene que permitirla.",
+      "placeholder": "no-reply@example.com"
+    },
+    "signature": {
+      "title": "Firma",
+      "description": "Al pie de cada correo de la instancia. Un solo texto, igual en todos los idiomas.",
+      "placeholder": "El equipo de Acme Cloud"
+    },
+    "poweredBy": {
+      "title": "Con la tecnología de {product}",
+      "description": "Bajo el inicio de sesión, la barra lateral y los correos de la instancia, junto a tu nombre o logo."
+    },
+    "docsLinks": {
+      "title": "Enlaces al manual",
+      "description": "Cada “Más información” abre el manual de {product}. Apagado los oculta todos."
+    },
+    "upload": "Subir",
+    "replace": "Reemplazar",
+    "remove": "Quitar"
   }
 }

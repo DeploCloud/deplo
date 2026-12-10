@@ -12,6 +12,9 @@ import {
   ExternalLink,
   Info,
   SlidersHorizontal,
+  LifeBuoy,
+  Shield,
+  ScrollText,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -25,6 +28,7 @@ import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
 import { gqlAction } from "@/lib/graphql-client";
 import { DISCORD_URL, GITHUB_URL } from "@/lib/links";
 import { docsUrl } from "@/lib/docs";
+import { useBrand } from "@/components/brand/brand-provider";
 import type { PublicUser } from "@/lib/types/identity";
 import type { NavLabel } from "./nav-config/nav-item";
 
@@ -49,8 +53,17 @@ const EXTERNAL_LINKS = [
   { href: GITHUB_URL, icon: GitHubIcon, label: "github" },
 ] as const;
 
+// The instance's own pages (DEP-298), shown once set under Platform, Branding.
+const BRAND_LINKS = [
+  { key: "support", icon: LifeBuoy },
+  { key: "privacy", icon: Shield },
+  { key: "terms", icon: ScrollText },
+] as const;
+
 export function UserMenu({ user }: { user: PublicUser }) {
   const t = useTranslations("shell.userMenu");
+  const tb = useTranslations("shell.brandLinks");
+  const brand = useBrand();
   const locale = useLocale();
   const nav = useTranslations("shell.nav");
   async function handleLogout() {
@@ -104,8 +117,16 @@ export function UserMenu({ user }: { user: PublicUser }) {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        {EXTERNAL_LINKS.map(({ href, icon: Icon, label }) => (
-          <DropdownMenuItem key={label} asChild>
+        {[
+          ...EXTERNAL_LINKS.filter(({ href }) =>
+            href ? !brand.whiteLabeled : brand.docsLinks,
+          ).map(({ href, icon, label }) => ({ href, icon, text: t(label) })),
+          ...BRAND_LINKS.flatMap(({ key, icon }) => {
+            const href = brand[`${key}Url`];
+            return href ? [{ href, icon, text: tb(key) }] : [];
+          }),
+        ].map(({ href, icon: Icon, text }) => (
+          <DropdownMenuItem key={text} asChild>
             <a
               href={href ?? docsUrl("docs.home", locale)}
               target="_blank"
@@ -113,7 +134,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
               className="cursor-pointer"
             >
               <Icon className="size-4" />
-              {t(label)}
+              {text}
               <ExternalLink className="ml-auto size-4 text-muted-foreground" />
             </a>
           </DropdownMenuItem>

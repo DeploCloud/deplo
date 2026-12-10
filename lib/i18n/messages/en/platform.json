@@ -2,7 +2,8 @@
   "tabs": {
     "updates": "Updates",
     "general": "General",
-    "migrations": "Migrations"
+    "migrations": "Migrations",
+    "branding": "Branding"
   },
   "header": {
     "about": "About"
@@ -387,7 +388,8 @@
       "instanceId": "Instance id:",
       "assigned": "assigned on the first send",
       "building": "Building the report"
-    }
+    },
+    "recipient": "Anonymous usage statistics go to {product}, the software this platform runs on."
   },
   "securityUpdates": {
     "title": "Security updates",
@@ -437,5 +439,67 @@
     "title": "Suggest new repositories",
     "onlyYou": "Only for you",
     "description": "Show repositories created in the last 7 days on the Overview, ready to deploy."
+  },
+  "branding": {
+    "identity": "Name and images",
+    "links": "Links",
+    "email": "Email",
+    "name": {
+      "title": "Name",
+      "description": "In page titles, emails and every message. Empty keeps {product}."
+    },
+    "logoLight": {
+      "title": "Logo on light backgrounds",
+      "description": "The sidebar and the login in the light theme, and emails."
+    },
+    "logoDark": {
+      "title": "Logo on dark backgrounds",
+      "description": "The sidebar and the login in the dark theme. Without one, the light logo shows."
+    },
+    "icon": {
+      "title": "Icon",
+      "description": "Square: the browser tab, the home screen and the installed app."
+    },
+    "supportUrl": {
+      "title": "Support",
+      "description": "Where people ask for help, from the login and the account menu.",
+      "placeholder": "https://support.example.com"
+    },
+    "privacyUrl": {
+      "title": "Privacy policy",
+      "description": "Linked from the login and the account menu.",
+      "placeholder": "https://example.com/privacy"
+    },
+    "termsUrl": {
+      "title": "Terms of service",
+      "description": "Linked from the login and the account menu.",
+      "placeholder": "https://example.com/terms"
+    },
+    "senderName": {
+      "title": "Sender name",
+      "description": "The name the instance's emails come from. Empty uses the name above.",
+      "placeholder": "Acme Cloud"
+    },
+    "senderAddress": {
+      "title": "Sender address",
+      "description": "The address the instance's emails come from. Your email provider has to allow it.",
+      "placeholder": "no-reply@example.com"
+    },
+    "signature": {
+      "title": "Signature",
+      "description": "Under every email of the instance. One text, the same in every language.",
+      "placeholder": "The Acme Cloud team"
+    },
+    "poweredBy": {
+      "title": "Powered by {product}",
+      "description": "Under the login, the sidebar and the instance's emails, beside your own name or logo."
+    },
+    "docsLinks": {
+      "title": "Links to the manual",
+      "description": "Every “Learn more” opens the {product} manual. Off hides them all."
+    },
+    "upload": "Upload",
+    "replace": "Replace",
+    "remove": "Remove"
   }
 }

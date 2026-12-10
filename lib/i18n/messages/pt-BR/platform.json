@@ -2,7 +2,8 @@
   "tabs": {
     "updates": "Atualizações",
     "general": "Geral",
-    "migrations": "Migrações"
+    "migrations": "Migrações",
+    "branding": "Marca"
   },
   "header": {
     "about": "Sobre"
@@ -387,7 +388,8 @@
       "instanceId": "Id da instância:",
       "assigned": "atribuído no primeiro envio",
       "building": "Montando o relatório"
-    }
+    },
+    "recipient": "As estatísticas de uso anônimas vão para {product}, o software em que esta plataforma roda."
   },
   "securityUpdates": {
     "title": "Atualizações de segurança",
@@ -437,5 +439,67 @@
     "title": "Sugerir novos repositórios",
     "onlyYou": "Só para você",
     "description": "Mostra na Visão geral os repositórios criados nos últimos 7 dias, prontos para o deploy."
+  },
+  "branding": {
+    "identity": "Nome e imagens",
+    "links": "Links",
+    "email": "E-mail",
+    "name": {
+      "title": "Nome",
+      "description": "Nos títulos das páginas, nos e-mails e em cada mensagem. Vazio continua {product}."
+    },
+    "logoLight": {
+      "title": "Logo em fundo claro",
+      "description": "A barra lateral e o login no tema claro, e os e-mails."
+    },
+    "logoDark": {
+      "title": "Logo em fundo escuro",
+      "description": "A barra lateral e o login no tema escuro. Sem ele, aparece o claro."
+    },
+    "icon": {
+      "title": "Ícone",
+      "description": "Quadrado: a aba do navegador, a tela inicial e o app instalado."
+    },
+    "supportUrl": {
+      "title": "Suporte",
+      "description": "Onde pedir ajuda, a partir do login e do menu da conta.",
+      "placeholder": "https://support.example.com"
+    },
+    "privacyUrl": {
+      "title": "Política de privacidade",
+      "description": "Com link no login e no menu da conta.",
+      "placeholder": "https://example.com/privacy"
+    },
+    "termsUrl": {
+      "title": "Termos de serviço",
+      "description": "Com link no login e no menu da conta.",
+      "placeholder": "https://example.com/terms"
+    },
+    "senderName": {
+      "title": "Nome do remetente",
+      "description": "O nome de quem os e-mails da instância vêm. Vazio usa o nome acima.",
+      "placeholder": "Acme Cloud"
+    },
+    "senderAddress": {
+      "title": "Endereço do remetente",
+      "description": "O endereço de onde os e-mails da instância vêm. Seu provedor de e-mail precisa permitir.",
+      "placeholder": "no-reply@example.com"
+    },
+    "signature": {
+      "title": "Assinatura",
+      "description": "No fim de cada e-mail da instância. Um texto só, igual em todos os idiomas.",
+      "placeholder": "A equipe da Acme Cloud"
+    },
+    "poweredBy": {
+      "title": "Com tecnologia {product}",
+      "description": "Sob o login, a barra lateral e os e-mails da instância, ao lado do seu nome ou logo."
+    },
+    "docsLinks": {
+      "title": "Links para o manual",
+      "description": "Cada “Saiba mais” abre o manual do {product}. Desligado esconde todos."
+    },
+    "upload": "Enviar",
+    "replace": "Substituir",
+    "remove": "Remover"
   }
 }

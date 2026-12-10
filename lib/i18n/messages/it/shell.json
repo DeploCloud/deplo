@@ -271,5 +271,11 @@
     "bringing": "{actor} sta portando una piattaforma in questo team.",
     "finished": "Migrazione completata",
     "openReport": "{counts} Apri il report; chiudendolo questo avviso sparisce."
+  },
+  "poweredBy": "Powered by {product}",
+  "brandLinks": {
+    "support": "Assistenza",
+    "privacy": "Privacy",
+    "terms": "Termini"
   }
 }

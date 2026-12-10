@@ -14,8 +14,12 @@ import {
   showsPoweredBy,
   whiteLabeled,
   type BrandState,
+  type PublicBrand,
 } from "../../branding/current";
+
+export type { PublicBrand };
 import { getDb } from "../../db/client";
+import { cache } from "../../request-cache";
 import { instanceBranding } from "../../db/schema/control-plane/instance";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
@@ -38,20 +42,6 @@ const ADDRESS_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 const DATA_URI_TYPE = /^data:(image\/[a-z0-9.+-]+);base64,/;
 
 type Row = typeof instanceBranding.$inferSelect;
-
-/** What every page may know, signed in or not: the login shows it before a session exists. */
-export interface PublicBrand {
-  name: string;
-  logoLight: string | null;
-  logoDark: string | null;
-  icon: string | null;
-  supportUrl: string | null;
-  privacyUrl: string | null;
-  termsUrl: string | null;
-  showPoweredBy: boolean;
-  docsLinks: boolean;
-  whiteLabeled: boolean;
-}
 
 export interface InstanceBranding extends PublicBrand {
   customName: string | null;
@@ -129,11 +119,12 @@ export async function refreshBrand(): Promise<void> {
   await loadBrand().catch(() => undefined);
 }
 
-export async function getPublicBrand(): Promise<PublicBrand> {
+// Once per request: the root layout and its metadata both read it.
+export const getPublicBrand = cache(async (): Promise<PublicBrand> => {
   const row = await readRow().catch(() => null);
   setCurrentBrand(stateOf(row));
   return publicOf(row);
-}
+});
 
 export async function getInstanceBranding(): Promise<InstanceBranding> {
   await requireInstanceAdmin();

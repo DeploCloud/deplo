@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { moveStatus } from "@/lib/data/deplo-move/target-status";
 import { AuthChrome } from "@/components/auth/auth-chrome";
-import { DeploLogo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import {
   MoveProgress,
   type MoveView,
@@ -27,7 +27,7 @@ export default async function MovingPage(props: PageProps<"/moving/[id]">) {
       <div className="deplo-grid-bg pointer-events-none absolute inset-0" />
       <AuthChrome />
       <header className="relative z-10 px-6 py-5">
-        <DeploLogo />
+        <BrandLogo />
       </header>
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 pt-8 pb-16">
         <div className="w-full max-w-xl">

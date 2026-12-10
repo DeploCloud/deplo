@@ -1,5 +1,5 @@
 import Link from "@/components/ui/link";
-import { DeploLogo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand/brand-logo";
 
 export function ConsentShell({ children }: { children: React.ReactNode }) {
   return (
@@ -8,7 +8,7 @@ export function ConsentShell({ children }: { children: React.ReactNode }) {
       <div className="relative z-10 w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Link href="/" className="cursor-pointer">
-            <DeploLogo className="text-3xl" />
+            <BrandLogo className="text-3xl" />
           </Link>
         </div>
         {children}

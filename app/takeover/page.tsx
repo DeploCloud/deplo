@@ -26,7 +26,7 @@ import { MigrationWizard } from "@/components/settings/migrations/migration-wiza
 import { TakeoverCancel } from "@/components/takeover/takeover-actions";
 import { TakeoverPreflight } from "@/components/takeover/takeover-preflight";
 import { sourceCopy } from "@/components/settings/migrations/sources";
-import { DeploLogo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { formatHostPort } from "@/lib/host-address";
 
@@ -116,7 +116,7 @@ function Screen({
       <div className="deplo-grid-bg pointer-events-none absolute inset-0" />
       <AuthChrome />
       <header className="relative z-10 px-6 py-5">
-        <DeploLogo />
+        <BrandLogo />
       </header>
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8">
         <div className="w-full max-w-3xl space-y-6">{children}</div>

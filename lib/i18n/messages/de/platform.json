@@ -2,7 +2,8 @@
   "tabs": {
     "updates": "Updates",
     "general": "Allgemein",
-    "migrations": "Migrationen"
+    "migrations": "Migrationen",
+    "branding": "Branding"
   },
   "header": {
     "about": "Über"
@@ -387,7 +388,8 @@
       "instanceId": "Instanz-ID:",
       "assigned": "wird beim ersten Senden vergeben",
       "building": "Bericht wird erstellt"
-    }
+    },
+    "recipient": "Anonyme Nutzungsstatistiken gehen an {product}, die Software, auf der diese Plattform läuft."
   },
   "securityUpdates": {
     "title": "Sicherheitsupdates",
@@ -437,5 +439,67 @@
     "title": "Neue Repositorys vorschlagen",
     "onlyYou": "Nur für dich",
     "description": "Zeigt in der Übersicht Repositorys, die in den letzten 7 Tagen erstellt wurden, bereit zum Deployen."
+  },
+  "branding": {
+    "identity": "Name und Bilder",
+    "links": "Links",
+    "email": "E-Mail",
+    "name": {
+      "title": "Name",
+      "description": "In Seitentiteln, E-Mails und jeder Meldung. Leer bleibt es {product}."
+    },
+    "logoLight": {
+      "title": "Logo auf hellem Hintergrund",
+      "description": "Seitenleiste und Anmeldung im hellen Design, und E-Mails."
+    },
+    "logoDark": {
+      "title": "Logo auf dunklem Hintergrund",
+      "description": "Seitenleiste und Anmeldung im dunklen Design. Ohne eins erscheint das helle."
+    },
+    "icon": {
+      "title": "Symbol",
+      "description": "Quadratisch: der Browser-Tab, der Startbildschirm und die installierte App."
+    },
+    "supportUrl": {
+      "title": "Support",
+      "description": "Wo man Hilfe bekommt, verlinkt bei der Anmeldung und im Kontomenü.",
+      "placeholder": "https://support.example.com"
+    },
+    "privacyUrl": {
+      "title": "Datenschutzerklärung",
+      "description": "Verlinkt bei der Anmeldung und im Kontomenü.",
+      "placeholder": "https://example.com/privacy"
+    },
+    "termsUrl": {
+      "title": "Nutzungsbedingungen",
+      "description": "Verlinkt bei der Anmeldung und im Kontomenü.",
+      "placeholder": "https://example.com/terms"
+    },
+    "senderName": {
+      "title": "Absendername",
+      "description": "Der Name, von dem die E-Mails der Instanz kommen. Leer nimmt den Namen oben.",
+      "placeholder": "Acme Cloud"
+    },
+    "senderAddress": {
+      "title": "Absenderadresse",
+      "description": "Die Adresse, von der die E-Mails der Instanz kommen. Dein E-Mail-Anbieter muss sie erlauben.",
+      "placeholder": "no-reply@example.com"
+    },
+    "signature": {
+      "title": "Signatur",
+      "description": "Unter jeder E-Mail der Instanz. Ein Text, gleich in jeder Sprache.",
+      "placeholder": "Das Acme-Cloud-Team"
+    },
+    "poweredBy": {
+      "title": "Powered by {product}",
+      "description": "Unter der Anmeldung, der Seitenleiste und den E-Mails der Instanz, neben deinem Namen oder Logo."
+    },
+    "docsLinks": {
+      "title": "Links zum Handbuch",
+      "description": "Jedes „Mehr erfahren“ öffnet das Handbuch von {product}. Aus blendet alle aus."
+    },
+    "upload": "Hochladen",
+    "replace": "Ersetzen",
+    "remove": "Entfernen"
   }
 }

@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Bone } from "@/components/ui/skeleton";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { DeploMark } from "@/components/logo";
+import { BrandMark } from "@/components/brand/brand-logo";
 import type { ListView } from "@/components/shared/view-toggle";
 import { ServerUseBadge } from "@/components/servers/server-role-badge";
 import type { ServerFilterFields } from "@/components/servers/servers-toolbar";
@@ -90,7 +90,7 @@ function useServerBadgeItems(server: ServerCardData): RowItem[] {
       key: "host",
       node: (
         <Badge className="gap-1" title={t("card.hostTitle")}>
-          <DeploMark size={12} className="text-current" />
+          <BrandMark size={12} className="text-current" />
           {tr("host")}
         </Badge>
       ),
@@ -194,7 +194,7 @@ export function ServerCard({
   const tile = (
     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
       {server.isDeploHost ? (
-        <DeploMark size={18} className="text-current" />
+        <BrandMark size={18} className="text-current" />
       ) : (
         <ServerIcon className="size-4.5" />
       )}

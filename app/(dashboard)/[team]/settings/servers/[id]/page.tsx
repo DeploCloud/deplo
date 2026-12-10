@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { DeploMark } from "@/components/logo";
+import { BrandMark } from "@/components/brand/brand-logo";
 import { Badge } from "@/components/ui/badge";
 import { getServerById, serverRole } from "@/lib/data/servers/roster";
 import { getServerTeamIds } from "@/lib/data/servers/team-access";
@@ -135,7 +135,7 @@ export default async function ServerDetailPage(
           <ServerDetailHeader
             icon={
               isDeploHost ? (
-                <DeploMark size={18} className="text-current" />
+                <BrandMark size={18} className="text-current" />
               ) : (
                 <ServerIcon className="size-4.5" />
               )
@@ -164,7 +164,7 @@ export default async function ServerDetailPage(
                 )}
                 {isDeploHost && (
                   <Badge className="shrink-0 gap-1 whitespace-nowrap">
-                    <DeploMark size={12} className="text-current" />
+                    <BrandMark size={12} className="text-current" />
                     {tr("host")}
                   </Badge>
                 )}

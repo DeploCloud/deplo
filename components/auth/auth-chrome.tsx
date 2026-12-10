@@ -5,7 +5,9 @@ import { BookOpen } from "lucide-react";
 import { motion, useReducedMotionConfig } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { DeploLogo } from "@/components/logo";
+import { BrandLogo, PoweredBy } from "@/components/brand/brand-logo";
+import { BrandLinks } from "@/components/brand/brand-links";
+import { useBrand } from "@/components/brand/brand-provider";
 import { EASE_SHEET } from "@/components/motion/presets";
 import { BLUR_IN } from "@/components/motion/stagger";
 import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
@@ -137,7 +139,7 @@ export function LogoIntro({ phase }: { phase: IntroPhase }) {
                 }
           }
         >
-          <DeploLogo className="text-4xl sm:text-5xl" />
+          <BrandLogo className="text-4xl sm:text-5xl" />
         </motion.div>
       </div>
     </>
@@ -154,14 +156,19 @@ const LINKS = [
 export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
   const t = useTranslations("auth.chrome");
   const locale = useLocale();
+  const brand = useBrand();
   if (hidden) return null;
+  // Deplo's community links go with a brand of the instance's own; the docs follow their switch.
+  const icons = LINKS.filter(({ href }) =>
+    href ? !brand.whiteLabeled : brand.docsLinks,
+  );
   return (
-    <>
-      <motion.div
-        {...BLUR_IN}
-        className="absolute inset-x-0 bottom-4 z-30 flex items-center justify-center gap-3 text-xs text-muted-foreground"
-      >
-        {LINKS.map(({ href, Icon, name }) => {
+    <motion.div
+      {...BLUR_IN}
+      className="absolute inset-x-0 bottom-4 z-30 flex flex-col items-center gap-2 px-4 text-xs text-muted-foreground"
+    >
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {icons.map(({ href, Icon, name }) => {
           const label = name ?? t("documentation");
           return (
             <a
@@ -177,8 +184,10 @@ export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
             </a>
           );
         })}
+        <BrandLinks className="transition-colors hover:text-foreground" />
         <LocaleSwitcher />
-      </motion.div>
-    </>
+      </div>
+      <PoweredBy />
+    </motion.div>
   );
 }

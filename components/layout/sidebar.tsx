@@ -7,7 +7,7 @@ import { useFlatPathname } from "@/lib/nav";
 import { PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
-import { DeploLogo, DeploMark } from "@/components/logo";
+import { BrandLogo, BrandMark, PoweredBy } from "@/components/brand/brand-logo";
 import { sidebarMenuFor } from "@/components/layout/nav-config/active-route";
 import { NavLabel, SidebarNav, SubmenuChevron } from "./sidebar-nav";
 import { SidebarTips } from "./sidebar-tips";
@@ -103,14 +103,14 @@ export function Sidebar({
             aria-label={t("home")}
           >
             <motion.span {...railFade(rail)}>
-              <DeploLogo />
+              <BrandLogo />
             </motion.span>
             {/* Centred in the rail, 2px left of the wordmark's edge. */}
             <motion.span
               className="absolute top-1/2 -left-0.5 flex -translate-y-1/2"
               {...railFade(!rail)}
             >
-              <DeploMark />
+              <BrandMark />
             </motion.span>
           </Link>
         </div>
@@ -207,6 +207,12 @@ export function Sidebar({
               </kbd>
             </TooltipContent>
           </Tooltip>
+          <PoweredBy
+            className={cn(
+              "block truncate px-3 pt-1.5 pb-0.5",
+              rail && "invisible",
+            )}
+          />
         </div>
       </motion.div>
 

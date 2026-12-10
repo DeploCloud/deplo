@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isSetupNeeded } from "@/lib/auth/setup";
 import { AuthChrome } from "@/components/auth/auth-chrome";
-import { DeploLogo } from "@/components/logo";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { AuthFrame } from "@/components/auth/auth-frame";
 import { SoftIn } from "@/components/motion/stagger";
 
@@ -22,7 +22,7 @@ export default async function AuthLayout({
       <div className="relative z-10 w-full max-w-sm">
         <SoftIn className="mb-8 flex justify-center">
           <Link href="/" className="cursor-pointer">
-            <DeploLogo className="text-3xl" />
+            <BrandLogo className="text-3xl" />
           </Link>
         </SoftIn>
         {children}

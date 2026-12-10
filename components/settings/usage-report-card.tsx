@@ -21,6 +21,8 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { useHydrated } from "@/components/shared/use-hydrated";
 import { useFormats } from "@/lib/i18n/format";
+import { useBrand } from "@/components/brand/brand-provider";
+import { PRODUCT } from "@/lib/branding/current";
 
 export function UsageReportCard({
   enabled,
@@ -32,6 +34,7 @@ export function UsageReportCard({
   lastSentAt: string | null;
 }) {
   const t = useTranslations("platform.usage");
+  const { whiteLabeled } = useBrand();
   const f = useFormats();
   // The server's clock is not the viewer's, so the time waits for hydration.
   const hydrated = useHydrated();
@@ -92,6 +95,9 @@ export function UsageReportCard({
           <p>
             {t("description")} <DocsLink topic="instance.usageReports" />
           </p>
+          {whiteLabeled && (
+            <p className="mt-1">{t("recipient", { product: PRODUCT })}</p>
+          )}
           <p className="mt-1 text-xs">
             {forcedOff
               ? t("forcedOff")

@@ -10,6 +10,8 @@ import { ServerConnectionGuard } from "@/components/layout/server-connection-gua
 import { clientMessages } from "@/lib/i18n/catalog";
 import { I18nProvider } from "@/components/i18n-provider";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { BrandProvider } from "@/components/brand/brand-provider";
+import { getPublicBrand } from "@/lib/data/branding/store";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,14 +24,23 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("shell.nav.label");
+  const [t, brand] = await Promise.all([
+    getTranslations("shell.nav.label"),
+    getPublicBrand(),
+  ]);
   return {
     title: {
-      default: `${t("overview")} - Deplo`,
-      template: "%s - Deplo",
+      default: `${t("overview")} - ${brand.name}`,
+      template: `%s - ${brand.name}`,
     },
-    icons: { icon: "/favicon.ico", apple: "/apple-icon.png" },
-    appleWebApp: { capable: true, title: "Deplo", statusBarStyle: "black" },
+    icons: brand.icon
+      ? { icon: brand.icon, apple: brand.icon }
+      : { icon: "/favicon.ico", apple: "/apple-icon.png" },
+    appleWebApp: {
+      capable: true,
+      title: brand.name,
+      statusBarStyle: "black",
+    },
     robots: {
       index: false,
       follow: false,
@@ -55,7 +66,7 @@ export default async function RootLayout({
   // No inline bootstrap script: React 19.2 refuses to run scripts rendered through React, so the theme rides this cookie.
   const stored = (await cookies()).get("theme")?.value;
   const theme = stored === "light" ? "light" : "dark";
-  const locale = await getLocale();
+  const [locale, brand] = await Promise.all([getLocale(), getPublicBrand()]);
 
   return (
     <html
@@ -66,19 +77,21 @@ export default async function RootLayout({
     >
       <body className="min-h-full bg-background text-foreground antialiased">
         <I18nProvider locale={locale} messages={clientMessages(locale)}>
-          <ThemeProvider defaultTheme={theme}>
-            <MotionProvider>
-              <TooltipProvider delayDuration={200}>
-                {children}
-                <Toaster
-                  position="bottom-right"
-                  offset={{ bottom: "var(--toast-bottom, 24px)" }}
-                  mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
-                />
-                <ServerConnectionGuard />
-              </TooltipProvider>
-            </MotionProvider>
-          </ThemeProvider>
+          <BrandProvider brand={brand}>
+            <ThemeProvider defaultTheme={theme}>
+              <MotionProvider>
+                <TooltipProvider delayDuration={200}>
+                  {children}
+                  <Toaster
+                    position="bottom-right"
+                    offset={{ bottom: "var(--toast-bottom, 24px)" }}
+                    mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }}
+                  />
+                  <ServerConnectionGuard />
+                </TooltipProvider>
+              </MotionProvider>
+            </ThemeProvider>
+          </BrandProvider>
         </I18nProvider>
       </body>
     </html>

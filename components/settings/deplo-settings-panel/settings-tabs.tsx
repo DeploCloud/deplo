@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
-import { Cable, CircleFadingArrowUp, Globe } from "lucide-react";
+import { Cable, CircleFadingArrowUp, Globe, Palette } from "lucide-react";
 
 import {
   Tabs,
@@ -52,6 +52,11 @@ import {
   type MigrationsTabData,
 } from "@/components/settings/migrations/migrations-tab";
 import { aboutOpen, tabOf } from "./tabs";
+import {
+  BrandingSkeleton,
+  BrandingTab,
+  type BrandingDraft,
+} from "@/components/settings/branding/branding-tab";
 import { shownVersion } from "@/components/settings/deplo-about-dialog";
 
 export function DeploSettingsPanel({
@@ -66,7 +71,9 @@ export function DeploSettingsPanel({
   developerMode,
   experimentalFeatures,
   migrations,
+  branding,
 }: {
+  branding: BrandingDraft | null;
   developerMode: DeveloperMode;
   experimentalFeatures: ExperimentalFeaturesState;
   migrations: MigrationsTabData;
@@ -107,7 +114,7 @@ export function DeploSettingsPanel({
 
   return (
     <Tabs value={active} onValueChange={selectTab} className="space-y-3">
-      <TabBar />
+      <TabBar branding={branding != null} />
 
       <TabsContent
         value="updates"
@@ -169,6 +176,12 @@ export function DeploSettingsPanel({
         </GeneralLayout>
       </TabsContent>
 
+      {branding && (
+        <TabsContent value="branding">
+          <BrandingTab branding={branding} />
+        </TabsContent>
+      )}
+
       {migrationsSeen && (
         <TabsContent
           value="migrations"
@@ -197,7 +210,7 @@ function GeneralLayout({
   );
 }
 
-function TabBar() {
+function TabBar({ branding }: { branding: boolean }) {
   const t = useTranslations("platform.tabs");
   return (
     <UnderlineTabsList>
@@ -209,6 +222,12 @@ function TabBar() {
         <Globe className="size-4" />
         {t("general")}
       </UnderlineTabsTrigger>
+      {branding && (
+        <UnderlineTabsTrigger value="branding">
+          <Palette className="size-4" />
+          {t("branding")}
+        </UnderlineTabsTrigger>
+      )}
       <UnderlineTabsTrigger value="migrations">
         <Cable className="size-4" />
         {t("migrations")}
@@ -288,7 +307,7 @@ export function DeploSettingsPanelSkeleton() {
   const active = tabOf(useSearchParams().get("tab"));
   return (
     <Tabs value={active} className="space-y-3">
-      <TabBar />
+      <TabBar branding />
       <TabsContent value="updates">
         <UpdatesSkeleton />
       </TabsContent>
@@ -297,6 +316,9 @@ export function DeploSettingsPanelSkeleton() {
           <PanelAccessSkeleton />
           <UpdatePrefsSkeleton />
         </GeneralLayout>
+      </TabsContent>
+      <TabsContent value="branding">
+        <BrandingSkeleton />
       </TabsContent>
       <TabsContent value="migrations">
         <MigrationsTabSkeleton />

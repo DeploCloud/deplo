@@ -9,6 +9,20 @@ export interface BrandState {
   hasImage: boolean;
 }
 
+/** What every page may know, signed in or not: the login shows it before a session exists. */
+export interface PublicBrand {
+  name: string;
+  logoLight: string | null;
+  logoDark: string | null;
+  icon: string | null;
+  supportUrl: string | null;
+  privacyUrl: string | null;
+  termsUrl: string | null;
+  showPoweredBy: boolean;
+  docsLinks: boolean;
+  whiteLabeled: boolean;
+}
+
 export const DEFAULT_BRAND: BrandState = {
   name: PRODUCT,
   poweredBy: true,
