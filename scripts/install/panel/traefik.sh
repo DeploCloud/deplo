@@ -12,6 +12,15 @@ write_traefik_compose() {
   traefik_compose /opt/deplo/acme | sed '/^$/d' > "$TRAEFIK_COMPOSE"
 }
 
+# Compose never looks inside an inline config, so a panel moved to a new host kept the old one.
+traefik_configs() { [ -f "$TRAEFIK_COMPOSE" ] && sed -n '/^configs:$/,/^networks:$/p' "$TRAEFIK_COMPOSE"; return 0; }
+traefik_up() { # $1 the configs before this run rendered the stack
+  local changed=""
+  [ -z "$1" ] || [ "$1" = "$(traefik_configs)" ] || changed=1
+  docker compose -f "$TRAEFIK_COMPOSE" --env-file "$ENV_FILE" up -d ${changed:+--force-recreate} >&9 2>&9 </dev/null
+  reconnect_proxy_networks
+}
+
 # A recreated proxy is off every Environment's network, and only a deploy puts it
 # back: until then every app on one answers nothing. The agent's rule, verbatim.
 reconnect_proxy_networks() {
@@ -50,11 +59,11 @@ takeover_repick_ports() {
   render_traefik_panel_config
 }
 takeover_repick_ports
+TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"
 spin_start "Starting Traefik and its socket proxy"
-docker compose -f "$TRAEFIK_COMPOSE" --env-file "$ENV_FILE" up -d >&9 2>&9 </dev/null
-reconnect_proxy_networks
+traefik_up "$TRAEFIK_CONFIGS"
 spin_ok "Traefik running" "$TRAEFIK_NOTE"
 
 # The server agent manages the proxy at $AGENT_DATA/traefik - that is the one

@@ -14,9 +14,19 @@ ensure_default_cert || warn "Could not mint the fallback certificate; Traefik wi
 
 # The contact is editable from the panel, which writes it into the proxy's command
 # line: read it back, or an update resets it to admin@<host> behind the operator.
+# The admin@<old host> Deplo made up is dropped, so it follows the panel to a new host.
+live_acme_contact() {
+  local email old
+  email="$(live_acme_email)"
+  [ -n "$email" ] || email="$(grep '^ACME_EMAIL=' "$ENV_FILE" | cut -d= -f2- || true)"
+  for old in "$(live_panel_route | cut -d' ' -f1)" "$(live_panel_fallback)" \
+    "$(grep '^DEPLO_DOMAIN=' "$ENV_FILE" | cut -d= -f2- || true)"; do
+    [ -n "$old" ] && [ "$email" = "admin@$old" ] && return 0
+  done
+  printf '%s' "$email"
+}
 if [ -z "${ACME_EMAIL:-}" ] && [ -f "$ENV_FILE" ]; then
-  ACME_EMAIL="$(live_acme_email)"
-  [ -n "$ACME_EMAIL" ] || ACME_EMAIL="$(grep '^ACME_EMAIL=' "$ENV_FILE" | cut -d= -f2- || true)"
+  ACME_EMAIL="$(live_acme_contact)"
 fi
 
 # Let's Encrypt sends expiry notices here, so admin@<the panel's own host> beats

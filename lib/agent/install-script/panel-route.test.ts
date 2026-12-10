@@ -229,3 +229,54 @@ test("the backup address is named again only when it no longer names this machin
     "a first install names it",
   );
 });
+
+test("a re-run recreates the proxy when its panel config changed, and only then", async () => {
+  const dir = await updatedHost();
+  try {
+    const up = async (body: string) =>
+      bash(`exec 9>&1
+TRAEFIK_COMPOSE=${dir}/docker-compose.yml ENV_FILE=${dir}/.env
+docker() { echo "docker $*"; }
+reconnect_proxy_networks() { :; }
+${await shellFn("install.sh", "traefik_configs")}
+${await shellFn("install.sh", "traefik_up")}
+before="$(traefik_configs)"
+${body}`);
+    const recreate = /up -d --force-recreate/;
+    assert.match(
+      await up(`traefik_configs`),
+      /^configs:\n[\s\S]*Host\(`panel\.acme\.com`\)/,
+    );
+    assert.doesNotMatch(await up(`traefik_up "$before"`), recreate);
+    assert.doesNotMatch(await up(`traefik_up ""`), recreate, "a first install");
+    assert.match(
+      await up(
+        `sed -i 's/panel.acme.com/new.acme.com/' "$TRAEFIK_COMPOSE"; traefik_up "$before"`,
+      ),
+      recreate,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("the certificate contact Deplo made up follows the panel to its new host", async () => {
+  const contact = async (email: string, domain = "") => {
+    const dir = await updatedHost(LIVE_STACK.replace("ops@acme.com", email));
+    try {
+      return await bash(`TRAEFIK_COMPOSE=${dir}/docker-compose.yml ENV_FILE=${dir}/.env
+sed -i 's/^DEPLO_DOMAIN=.*/DEPLO_DOMAIN=${domain}/' "$ENV_FILE"
+${await shellFn("install.sh", "live_acme_email")}
+${await shellFn("install.sh", "live_panel_route")}
+${await shellFn("install.sh", "live_panel_fallback")}
+${await shellFn("install.sh", "live_acme_contact")}
+echo "[$(live_acme_contact)]"`);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  };
+  assert.equal(await contact("ops@acme.com"), "[ops@acme.com]\n");
+  assert.equal(await contact("admin@panel.acme.com"), "[]\n");
+  assert.equal(await contact("admin@deplo-cb00710b.deplo.site"), "[]\n");
+  assert.equal(await contact("admin@old.example", "old.example"), "[]\n");
+});
