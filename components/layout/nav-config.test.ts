@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { Layers } from "lucide-react";
 
-import { sidebarMenuFor } from "./nav-config/active-route";
+import { segmentLabelKey, sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
 import { SETTINGS_NAV } from "./nav-config/settings-nav";
@@ -201,4 +201,11 @@ test("Migrations is a tab of the Platform page, not a page of its own", () => {
     (i) => i.href === "/settings/platform",
   );
   assert.equal(deplo?.requiresAdmin, true);
+});
+
+test("a kebab-case page names its camelCase nav label in the breadcrumb", () => {
+  assert.equal(segmentLabelKey("instance-roles"), "instanceRoles");
+  assert.equal(segmentLabelKey("agents"), "aiAgents");
+  assert.equal(segmentLabelKey("platform"), "instance");
+  assert.equal(segmentLabelKey("servers"), "servers");
 });

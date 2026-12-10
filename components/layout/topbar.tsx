@@ -14,7 +14,7 @@ import { UserMenu } from "./user-menu";
 import { openPalette } from "@/components/command-palette/palette-open";
 import { TeamSwitcher } from "./team-switcher";
 import { Breadcrumbs } from "./breadcrumbs";
-import { isNonTeamSettings } from "./nav-config/active-route";
+import { isNonTeamSettings, segmentLabelKey } from "./nav-config/active-route";
 import type { NavLabel } from "./nav-config/nav-item";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
 import type { PublicUser } from "@/lib/types/identity";
@@ -100,13 +100,6 @@ export function Topbar({
   );
 }
 
-const SEGMENT_LABELS: Record<string, NavLabel> = {
-  agents: "aiAgents",
-  tokens: "apiTokens",
-  deplo: "instance",
-  platform: "instance",
-};
-
 function breadcrumb(
   pathname: string,
   t: ReturnType<typeof useTranslations<"shell.nav">>,
@@ -115,6 +108,8 @@ function breadcrumb(
   const segs = pathname.split("/").filter(Boolean);
   const seg =
     segs[0] === "settings" && segs.length > 1 ? segs[1] : (segs[0] ?? "");
-  const key = `label.${SEGMENT_LABELS[seg] ?? seg}` as `label.${NavLabel}`;
-  return t.has(key) ? t(key) : seg.charAt(0).toUpperCase() + seg.slice(1);
+  const key = `label.${segmentLabelKey(seg)}` as `label.${NavLabel}`;
+  if (t.has(key)) return t(key);
+  const words = seg.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
