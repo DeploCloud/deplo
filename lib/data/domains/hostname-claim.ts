@@ -15,6 +15,7 @@ import {
   wildcardEmbeddedIp,
 } from "../../deploy/domains";
 import { publicBaseUrl } from "../../public-url";
+import { generatedDomainZone } from "../instance-settings/generated-zone";
 import { assertCertificateGranted } from "../certificates/coverage";
 
 export const DOMAIN_RE = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)+[a-zA-Z]{2,}$/;
@@ -183,11 +184,17 @@ export async function uniqueAutoDomainName(
   label: string,
   ip: string,
 ): Promise<string> {
+  const zone = await generatedDomainZone();
   for (let attempt = 0; attempt < 20; attempt++) {
-    const candidate = wildcardDomain(label, randomWord(), ip);
+    const candidate = wildcardDomain(label, randomWord(), ip, zone);
     if (!(await domainNameExists(candidate))) return candidate;
   }
-  return wildcardDomain(label, `${randomWord()}-${newId("").slice(1, 5)}`, ip);
+  return wildcardDomain(
+    label,
+    `${randomWord()}-${newId("").slice(1, 5)}`,
+    ip,
+    zone,
+  );
 }
 
 /** Does any app here answer for this hostname? Unscoped on purpose: the caller is the public page a stopped app is served with. */

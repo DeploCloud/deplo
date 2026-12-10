@@ -501,5 +501,10 @@
     "upload": "Hochladen",
     "replace": "Ersetzen",
     "remove": "Entfernen"
+  },
+  "generatedZone": {
+    "title": "Adressen der Apps",
+    "description": "Die Domain, auf der neue Apps ihre Adresse bekommen. Leer lassen, um deplo.site zu nutzen, das keine Einrichtung braucht.",
+    "info": "Richte zuerst einen Wildcard-Eintrag (*.deine-domain) auf deinen Server. Apps, die schon eine Adresse haben, behalten sie."
   }
 }

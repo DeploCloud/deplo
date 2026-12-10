@@ -1,7 +1,9 @@
 {
   "instance": {
     "dropped": "{count, plural, one {# activity entry could not be recorded on this instance} other {# activity entries could not be recorded on this instance}}",
-    "branding": "Updated the branding"
+    "branding": "Updated the branding",
+    "generatedZone": "New Apps now get their address on {zone}",
+    "generatedZoneDefault": "New Apps now get their address on deplo.site"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",

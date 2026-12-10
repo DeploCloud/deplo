@@ -501,5 +501,10 @@
     "upload": "Carica",
     "replace": "Sostituisci",
     "remove": "Rimuovi"
+  },
+  "generatedZone": {
+    "title": "Indirizzi delle App",
+    "description": "Il dominio su cui le nuove App ricevono il loro indirizzo. Lascialo vuoto per usare deplo.site, che non richiede configurazione.",
+    "info": "Prima punta un record wildcard (*.tuo-dominio) al tuo server. Le App che hanno già un indirizzo lo tengono."
   }
 }

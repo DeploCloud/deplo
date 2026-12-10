@@ -25,6 +25,7 @@ import { gitProviderChoices } from "@/lib/git/provider-choices";
 import { listSharedVars } from "@/lib/data/shared-vars/team-view";
 import { resolveOverviewPlacement } from "@/lib/data/placement";
 import { instanceHost, productionDomain } from "@/lib/deploy/domains";
+import { generatedDomainZone } from "@/lib/data/instance-settings/generated-zone";
 import {
   placementFromSearchParams,
   placementHref,
@@ -207,7 +208,9 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
           config: imported.config,
         }
       : null);
-  const autoDomain = spec ? productionDomain(spec.slug, instanceHost()) : null;
+  const autoDomain = spec
+    ? productionDomain(spec.slug, instanceHost(), await generatedDomainZone())
+    : null;
   const blueprint = spec
     ? getTemplateBlueprint(spec, { domain: autoDomain ?? undefined })
     : null;

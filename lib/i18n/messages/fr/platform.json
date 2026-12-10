@@ -501,5 +501,10 @@
     "upload": "Importer",
     "replace": "Remplacer",
     "remove": "Retirer"
+  },
+  "generatedZone": {
+    "title": "Adresses des App",
+    "description": "Le domaine sur lequel les nouvelles App reçoivent leur adresse. Laissez-le vide pour utiliser deplo.site, qui ne demande aucune configuration.",
+    "info": "Faites d'abord pointer un enregistrement générique (*.votre-domaine) vers votre serveur. Les App qui ont déjà une adresse la gardent."
   }
 }

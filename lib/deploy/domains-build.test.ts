@@ -152,3 +152,21 @@ test("a preview base domain must be a plain dotted hostname", () => {
   assert.equal(isValidPreviewBaseDomain("bad_underscore.com"), false);
   assert.equal(isValidPreviewBaseDomain("-lead.example.com"), false);
 });
+
+test("the instance's own zone names an App without an address, and a preview asks for a certificate", () => {
+  const host = wildcardDomain("My App", "bold-lynx", IP, "apps.acme.com");
+  assert.equal(host, "my-app-bold-lynx.apps.acme.com");
+  assert.equal(wildcardEmbeddedIp(host), null);
+  assert.ok(
+    wildcardDomain("a".repeat(80), "otter", IP, "z.io").split(".")[0].length <=
+      63,
+  );
+  const preview = previewHost({
+    appId: "prj_1",
+    slug: "web",
+    prNumber: 7,
+    zone: "apps.acme.com",
+  });
+  assert.match(preview.host, /^web-pr-7-[0-9a-z]{6}\.apps\.acme\.com$/);
+  assert.equal(preview.certProvider, "letsencrypt");
+});

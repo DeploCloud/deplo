@@ -90,6 +90,7 @@ import {
   scopeRepoCredentials,
 } from "./source-guards";
 import { userError } from "../../i18n/user-error";
+import { generatedDomainZone } from "../instance-settings/generated-zone";
 
 function isUniqueViolation(err: unknown, constraint: string): boolean {
   for (let e: unknown = err; e; e = (e as { cause?: unknown }).cause) {
@@ -629,7 +630,11 @@ export async function createAppFromTemplate(
   );
   if (!template) throw userError("apps.templateUnavailable");
 
-  const autoDomain = productionDomain(template.slug, instanceHost());
+  const autoDomain = productionDomain(
+    template.slug,
+    instanceHost(),
+    await generatedDomainZone(),
+  );
   const blueprint = getTemplateBlueprint(template, { domain: autoDomain });
   const logo = await templateLogoDataUri(template.variant.logo);
 

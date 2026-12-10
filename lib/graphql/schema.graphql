@@ -3497,6 +3497,11 @@ type InstanceSettings {
   deploymentsKept: Int
 
   """
+  The domain new generated App addresses are named in (`<app>-<words>.<zone>`), behind a wildcard DNS record the instance's owner points at its server. Null is deplo.site, which needs no DNS. The panel's own backup address stays on deplo.site either way.
+  """
+  generatedDomainZone: String
+
+  """
   How far back the log viewer's time range may reach, in days. Instance-wide because the logs live on the host, which several teams share. It bounds what may be ASKED for and nothing else: docker rotates its json-file logs by size, so no setting here makes the host actually hold that much.
   """
   logMaxDays: Int
@@ -5213,6 +5218,11 @@ type Mutation {
   Set a folder's accent colour (hex, e.g. #3b82f6), or clear it back to the default when color is omitted/null.
   """
   setFolderColor(color: String, id: ID!): Boolean
+
+  """
+  Name new generated App addresses in this domain instead of deplo.site: `<app>-<words>.<zone>`, each with its own Let's Encrypt certificate. Point a wildcard record (`*.<zone>`) at the server first. Null, an empty string or deplo.site goes back to the default. Addresses already given keep their name.
+  """
+  setGeneratedDomainZone(zone: String): InstanceSettings
 
   """
   Set how much history the automatic cleanup keeps: deployments per App (10 to 1000) and days of Activity (30 to 3650). An omitted argument keeps its value; one outside the bounds is clamped. Recorded in Activity.

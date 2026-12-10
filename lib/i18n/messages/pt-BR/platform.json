@@ -501,5 +501,10 @@
     "upload": "Enviar",
     "replace": "Substituir",
     "remove": "Remover"
+  },
+  "generatedZone": {
+    "title": "Endereços das App",
+    "description": "O domínio em que as novas App recebem o endereço. Deixe vazio para usar deplo.site, que não precisa de configuração.",
+    "info": "Primeiro aponte um registro curinga (*.seu-dominio) para o seu servidor. As App que já têm um endereço ficam com ele."
   }
 }

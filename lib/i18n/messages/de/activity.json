@@ -1,7 +1,9 @@
 {
   "instance": {
     "dropped": "{count, plural, one {# Aktivitätseintrag konnte auf dieser Instanz nicht erfasst werden} other {# Aktivitätseinträge konnten auf dieser Instanz nicht erfasst werden}}",
-    "branding": "Branding aktualisiert"
+    "branding": "Branding aktualisiert",
+    "generatedZone": "Neue Apps bekommen ihre Adresse jetzt auf {zone}",
+    "generatedZoneDefault": "Neue Apps bekommen ihre Adresse jetzt auf deplo.site"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# Domain} other {# Domains}} auf Port {port} verschoben",

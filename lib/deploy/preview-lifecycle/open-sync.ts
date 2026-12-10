@@ -18,6 +18,7 @@ import { forkPolicyOf, previewSettings } from "./settings";
 import { evictToFit, hasStack } from "./slots";
 import { stopPreview } from "./stack-teardown";
 import { translateError, userError } from "../../i18n/user-error";
+import { generatedDomainZone } from "../../data/instance-settings/generated-zone";
 
 export interface PullRequestFacts {
   number: number;
@@ -123,10 +124,12 @@ export async function openOrSyncPreview(
       }
     } else {
       const server = await getServerById(settings.serverId ?? app.serverId);
-      const ip = settings.baseDomain?.trim()
-        ? null
-        : await serverWildcardIp(server);
-      if (!settings.baseDomain?.trim() && !ip)
+      const zone = await generatedDomainZone();
+      const ip =
+        settings.baseDomain?.trim() || zone
+          ? null
+          : await serverWildcardIp(server);
+      if (!settings.baseDomain?.trim() && !zone && !ip)
         throw userError("deployments.preview.needsDomain", {
           server:
             server?.name ??
@@ -139,6 +142,7 @@ export async function openOrSyncPreview(
         baseDomain: settings.baseDomain,
         https: settings.https,
         ip: ip ?? undefined,
+        zone,
       });
       previewId = newId("prv");
       await getDb()

@@ -36,12 +36,20 @@ import {
   certProviderWithinQuota,
 } from "./letsencrypt-quota";
 import { composeServiceNames, normalizePath } from "./route-config";
+import { generatedDomainZone } from "../instance-settings/generated-zone";
 
-const bornCertProvider = (name: string, asked?: CertProvider): CertProvider =>
-  temporaryAddressTls(name, {
+// A name in the instance's own zone is a real domain, so it asks for a certificate like a typed one.
+const bornCertProvider = async (
+  name: string,
+  asked?: CertProvider,
+): Promise<CertProvider> => {
+  const zone = await generatedDomainZone();
+  if (zone && name.endsWith(`.${zone}`)) return asked ?? "letsencrypt";
+  return temporaryAddressTls(name, {
     certProvider: asked ?? "none",
     entrypoint: "websecure",
   }).certProvider;
+};
 
 /** The preferred host an App's address takes, or null when it falls back to a generated one; refused if not the team's to take. */
 export async function claimPreferredAutoDomain(
@@ -121,7 +129,7 @@ export async function ensureAutoDomain(
     status,
     await certProviderWithinQuota(
       teamId,
-      bornCertProvider(name, opts.certProvider),
+      await bornCertProvider(name, opts.certProvider),
     ),
   );
   const domain: Domain = {
@@ -196,7 +204,7 @@ export async function ensureExtraDomain(
       );
   const certProvider = await certProviderWithinQuota(
     teamId,
-    bornCertProvider(name, route.certProvider),
+    await bornCertProvider(name, route.certProvider),
   );
   const domain: Domain = {
     id: newId("dom"),

@@ -501,5 +501,10 @@
     "upload": "Upload",
     "replace": "Replace",
     "remove": "Remove"
+  },
+  "generatedZone": {
+    "title": "App addresses",
+    "description": "The domain new Apps get their address on. Leave it empty to use deplo.site, which needs no setup.",
+    "info": "Point a wildcard record (*.your-domain) at your server first. Apps that already have an address keep it."
   }
 }

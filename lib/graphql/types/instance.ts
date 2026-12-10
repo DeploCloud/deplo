@@ -35,6 +35,7 @@ import {
   type InstanceSettings,
 } from "@/lib/data/instance-settings/settings-store";
 import { markWelcomeSeen } from "@/lib/data/instance-owner";
+import { setGeneratedDomainZone } from "@/lib/data/instance-settings/generated-zone";
 import {
   previewUsageReport,
   type UsageReportPreview,
@@ -62,6 +63,11 @@ export const InstanceSettingsRef = builder
         description:
           "The language of everyone who has not chosen one, of pages outside login, and of the team's notification channels.",
         resolve: (x) => x.defaultLocale,
+      }),
+      generatedDomainZone: t.exposeString("generatedDomainZone", {
+        nullable: true,
+        description:
+          "The domain new generated App addresses are named in (`<app>-<words>.<zone>`), behind a wildcard DNS record the instance's owner points at its server. Null is deplo.site, which needs no DNS. The panel's own backup address stays on deplo.site either way.",
       }),
       logMaxDays: t.exposeInt("logMaxDays", {
         description:
@@ -368,6 +374,14 @@ builder.mutationFields((t) => ({
       "Set the instance's default language: what the panel speaks to everyone who has not chosen one and whose browser asks for none it has, and what team notifications are written in. Only a published language is accepted. Recorded in Activity.",
     args: { locale: t.arg({ type: LocaleEnum, required: true }) },
     resolve: (_r, { locale }) => setDefaultLocale(locale),
+  }),
+  setGeneratedDomainZone: t.field({
+    type: InstanceSettingsRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Name new generated App addresses in this domain instead of deplo.site: `<app>-<words>.<zone>`, each with its own Let's Encrypt certificate. Point a wildcard record (`*.<zone>`) at the server first. Null, an empty string or deplo.site goes back to the default. Addresses already given keep their name.",
+    args: { zone: t.arg.string({ required: false }) },
+    resolve: (_r, { zone }) => setGeneratedDomainZone(zone ?? null),
   }),
   setLogMaxDays: t.field({
     type: InstanceSettingsRef,

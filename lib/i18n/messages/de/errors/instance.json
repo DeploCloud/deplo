@@ -60,5 +60,6 @@
     "badUrl": "\"{url}\" ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
     "badAddress": "\"{address}\" ist keine E-Mail-Adresse",
     "imageUnsupported": "Lade ein PNG-, JPEG-, WebP-, SVG-, GIF- oder ICO-Bild bis 2 MB hoch"
-  }
+  },
+  "zoneInvalid": "Gib eine Domain wie apps.example.com ein."
 }

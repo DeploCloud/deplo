@@ -476,12 +476,21 @@ export function wildcardDomain(
   label: string,
   words: string,
   ip = instanceHost(),
+  zone?: string | null,
 ): string {
   const clean = (s: string): string =>
     s
       .toLowerCase()
       .replace(/[^a-z0-9-]/g, "-")
       .replace(/^-+|-+$/g, "");
+  // The instance's own zone: its wildcard record already names the server, so the label carries no address.
+  if (zone) {
+    const said = clean(words).slice(0, 40).replace(/-+$/, "");
+    const head = clean(label)
+      .slice(0, Math.max(1, 62 - said.length))
+      .replace(/-+$/, "");
+    return `${head}-${said}.${zone}`;
+  }
   const addr = ipLabel(ip);
   // An IPv6 label is long; the words give way first so the whole name stays one 63-character label.
   const said = clean(words)
@@ -494,8 +503,12 @@ export function wildcardDomain(
   return `${head}-${tail}.${WILDCARD_DOMAIN}`;
 }
 
-export function productionDomain(slug: string, ip = instanceHost()): string {
-  return wildcardDomain(slug, randomWord(), ip);
+export function productionDomain(
+  slug: string,
+  ip = instanceHost(),
+  zone?: string | null,
+): string {
+  return wildcardDomain(slug, randomWord(), ip, zone);
 }
 
 export function previewHost(opts: {
@@ -505,6 +518,7 @@ export function previewHost(opts: {
   baseDomain?: string | null;
   https?: boolean;
   ip?: string;
+  zone?: string | null;
 }): { host: string; certProvider: CertProvider } {
   const label = `${opts.slug}-pr-${opts.prNumber}`;
   const base = (opts.baseDomain ?? "").trim().replace(/^\.+|\.+$/g, "");
@@ -519,8 +533,9 @@ export function previewHost(opts: {
       label,
       hash6(`${opts.appId}:${opts.prNumber}`),
       opts.ip,
+      opts.zone,
     ),
-    certProvider: "none",
+    certProvider: opts.zone ? "letsencrypt" : "none",
   };
 }
 

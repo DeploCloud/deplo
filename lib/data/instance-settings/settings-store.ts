@@ -76,6 +76,8 @@ export type InstanceSettings = {
   deploHostId: string | null;
   deploHostName: string | null;
   ownerName: string | null;
+  /** The zone new generated App addresses are named in; null is deplo.site. */
+  generatedDomainZone: string | null;
 };
 
 export const loadSettings = cache(
@@ -85,6 +87,7 @@ export const loadSettings = cache(
       logMaxDays: number;
       panelFallbackDisabled: boolean;
       defaultLocale: string;
+      generatedDomainZone: string | null;
     } & HistoryRetention
   > => {
     const [row] = await getDb()
@@ -95,6 +98,7 @@ export const loadSettings = cache(
         activityKeepDays: instanceSettings.activityKeepDays,
         panelFallbackDisabled: instanceSettings.panelFallbackDisabled,
         defaultLocale: instanceSettings.defaultLocale,
+        generatedDomainZone: instanceSettings.generatedDomainZone,
       })
       .from(instanceSettings)
       .where(eq(instanceSettings.id, SETTINGS_ID));
@@ -102,6 +106,7 @@ export const loadSettings = cache(
       panelUrl: row?.panelUrl ?? null,
       panelFallbackDisabled: row?.panelFallbackDisabled ?? false,
       defaultLocale: row?.defaultLocale ?? DEFAULT_LOCALE,
+      generatedDomainZone: row?.generatedDomainZone ?? null,
       logMaxDays: row?.logMaxDays ?? DEFAULT_LOG_RANGE_DAYS,
       ...clampHistoryRetention({
         deploymentsKept: row?.deploymentsKept ?? DEFAULT_DEPLOYMENTS_KEPT,
@@ -384,6 +389,7 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
     deploymentsKept,
     activityKeepDays,
     defaultLocale,
+    generatedDomainZone,
   } = await loadSettings();
   const [host, ownerName, usage, tunnelHostname] = await Promise.all([
     deploHostServer(),
@@ -419,6 +425,7 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
     deploHostId: host?.id ?? null,
     deploHostName: host ? serverLabel(host) : null,
     ownerName,
+    generatedDomainZone,
   };
 }
 
