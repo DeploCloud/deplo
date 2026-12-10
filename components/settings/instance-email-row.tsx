@@ -115,72 +115,75 @@ export function InstanceEmailRow({ email }: { email: InstanceEmailDraft }) {
         </Select>
       }
     >
-      <Collapse open={d.provider !== "off"}>
-        <div className="grid gap-3 pt-1 sm:grid-cols-2">
-          {d.provider === "smtp" ? (
-            <>
-              <Field id="email-host" label={tc("smtpHost")}>
+      {/* The padding inside the Collapse is the room a field's focus ring draws in. */}
+      <div className="-mx-1">
+        <Collapse open={d.provider !== "off"} className="px-1 pb-1">
+          <div className="grid gap-3 pt-1 sm:grid-cols-2">
+            {d.provider === "smtp" ? (
+              <>
+                <Field id="email-host" label={tc("smtpHost")}>
+                  <Input
+                    id="email-host"
+                    value={d.host}
+                    onChange={(e) => edit({ host: e.target.value })}
+                    placeholder={SMTP_EXAMPLE}
+                    autoComplete="off"
+                  />
+                </Field>
+                <Field id="email-port" label={tc("port")}>
+                  <Input
+                    id="email-port"
+                    inputMode="numeric"
+                    value={d.port}
+                    onChange={(e) => edit({ port: e.target.value })}
+                  />
+                </Field>
+                <Field id="email-user" label={tc("username")}>
+                  <Input
+                    id="email-user"
+                    value={d.user}
+                    onChange={(e) => edit({ user: e.target.value })}
+                    autoComplete="off"
+                  />
+                </Field>
+                <Field id="email-secret" label={tc("smtpPassword")}>
+                  <Input
+                    id="email-secret"
+                    type="password"
+                    value={d.secret}
+                    onChange={(e) => edit({ secret: e.target.value })}
+                    placeholder={keep}
+                    autoComplete="new-password"
+                  />
+                </Field>
+              </>
+            ) : (
+              <Field id="email-key" label={tc("resendKey")}>
                 <Input
-                  id="email-host"
-                  value={d.host}
-                  onChange={(e) => edit({ host: e.target.value })}
-                  placeholder={SMTP_EXAMPLE}
-                  autoComplete="off"
-                />
-              </Field>
-              <Field id="email-port" label={tc("port")}>
-                <Input
-                  id="email-port"
-                  inputMode="numeric"
-                  value={d.port}
-                  onChange={(e) => edit({ port: e.target.value })}
-                />
-              </Field>
-              <Field id="email-user" label={tc("username")}>
-                <Input
-                  id="email-user"
-                  value={d.user}
-                  onChange={(e) => edit({ user: e.target.value })}
-                  autoComplete="off"
-                />
-              </Field>
-              <Field id="email-secret" label={tc("smtpPassword")}>
-                <Input
-                  id="email-secret"
+                  id="email-key"
                   type="password"
                   value={d.secret}
                   onChange={(e) => edit({ secret: e.target.value })}
-                  placeholder={keep}
+                  placeholder={keep ?? tc("resendKeyPlaceholder")}
                   autoComplete="new-password"
                 />
               </Field>
-            </>
-          ) : (
-            <Field id="email-key" label={tc("resendKey")}>
-              <Input
-                id="email-key"
-                type="password"
-                value={d.secret}
-                onChange={(e) => edit({ secret: e.target.value })}
-                placeholder={keep ?? tc("resendKeyPlaceholder")}
-                autoComplete="new-password"
-              />
-            </Field>
-          )}
-        </div>
-        {email.provider && (
-          <div className="flex justify-end pt-3">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={draft.dirty || sending}
-              onClick={sendTest}
-            >
-              {t("test")}
-            </Button>
+            )}
           </div>
-        )}
-      </Collapse>
+          {email.provider && (
+            <div className="flex justify-end pt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={draft.dirty || sending}
+                onClick={sendTest}
+              >
+                {t("test")}
+              </Button>
+            </div>
+          )}
+        </Collapse>
+      </div>
     </SettingItem>
   );
 }
