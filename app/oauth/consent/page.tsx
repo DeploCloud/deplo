@@ -12,6 +12,11 @@ import { publicBaseUrl } from "@/lib/public-url";
 import { ConsentForm } from "@/components/oauth/consent-form";
 import { ConsentRefusal } from "@/components/oauth/consent-refusal";
 
+export async function generateMetadata() {
+  const t = await getTranslations("oauth.consent");
+  return { title: t("authorize") };
+}
+
 export default async function OAuthConsentPage(props: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
