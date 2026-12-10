@@ -1,5 +1,7 @@
 name: CLA
 
+# GitHub blocks pull_request_target on public repos unless an Actions policy allows it:
+# Settings -> Actions -> Policies has one scoped to this file and its two events.
 on:
   issue_comment:
     types: [created]
