@@ -37,6 +37,13 @@ describe("save bar draft model", () => {
     );
   });
 
+  test("a section with several bad fields counts each of them", () => {
+    assert.deepEqual(
+      summarize([{ dirty: true, problem: ["too long", "not a link"] }]),
+      { count: 1, problems: 2 },
+    );
+  });
+
   test("a failed or throwing section does not stop the others", async () => {
     const order: string[] = [];
     const errors: unknown[] = [];

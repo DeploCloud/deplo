@@ -177,7 +177,7 @@ export function useSavedDraft<T>(
   server: T,
   opts: {
     save: (value: T) => Promise<ActionResult<unknown> | null>;
-    problem?: (value: T) => string | null;
+    problem?: (value: T) => string | string[] | null;
     anchor?: string;
   },
 ) {
@@ -185,7 +185,8 @@ export function useSavedDraft<T>(
   const current = rebaseDraft(state, server);
   if (current !== state) setState(current);
   const dirty = !same(current.value, current.saved);
-  const problem = dirty ? (opts.problem?.(current.value) ?? null) : null;
+  const found = dirty ? (opts.problem?.(current.value) ?? null) : null;
+  const problem = Array.isArray(found) && found.length === 0 ? null : found;
 
   const set = React.useCallback(
     (next: T | ((prev: T) => T)) =>
@@ -215,7 +216,13 @@ export function useSavedDraft<T>(
     discard: () => setState((s) => ({ ...s, value: s.saved })),
   });
 
-  return { value: current.value, saved: current.saved, set, dirty, problem };
+  return {
+    value: current.value,
+    saved: current.saved,
+    set,
+    dirty,
+    problem: Array.isArray(problem) ? problem[0] : problem,
+  };
 }
 
 /** Holds a section's save on a confirm dialog: `ask()` resolves once the user answers. */

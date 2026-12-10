@@ -89,10 +89,7 @@ export function BrandingTab({ branding }: { branding: BrandingDraft }) {
   };
   const draft = useSavedDraft(branding, {
     anchor: "branding",
-    problem: (value) => {
-      const first = Object.values(brandingProblems(value))[0];
-      return first ? say(first) : null;
-    },
+    problem: (value) => Object.values(brandingProblems(value)).map(say),
     save: async (value) => {
       const res = await gqlAction(SAVE, {
         input: brandingChanges(saved.current, value),
@@ -299,7 +296,7 @@ function InUse({ slot, draft }: { slot: ImageField; draft: BrandingDraft }) {
     <BrandLogo
       brand={brand}
       className={cn(
-        "max-w-full",
+        "max-w-full px-2 text-sm",
         slot === "logoDark" ? "text-white" : "text-black",
       )}
     />

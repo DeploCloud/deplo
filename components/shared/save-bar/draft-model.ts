@@ -16,7 +16,11 @@ export function rebaseDraft<T>(state: DraftState<T>, server: T): DraftState<T> {
   return { server, saved: server, value: untouched ? server : state.value };
 }
 
-export type SectionFlags = { dirty: boolean; problem?: string | null };
+// A list is one problem per field, so the bar counts fields rather than sections.
+export type SectionFlags = {
+  dirty: boolean;
+  problem?: string | string[] | null;
+};
 
 export function summarize(sections: Iterable<SectionFlags>) {
   let count = 0;
@@ -24,7 +28,7 @@ export function summarize(sections: Iterable<SectionFlags>) {
   for (const s of sections) {
     if (!s.dirty) continue;
     count++;
-    if (s.problem) problems++;
+    if (s.problem) problems += Array.isArray(s.problem) ? s.problem.length : 1;
   }
   return { count, problems };
 }
