@@ -12,6 +12,7 @@ import { GithubLimitedError } from "../github/limit";
 import { githubFullName } from "../github/repo-id";
 import { PUBLIC_URL_PLACEHOLDER, resolveManifestBaseUrl } from "../public-url";
 import { withTeam } from "../team-path";
+import { brandName } from "../branding/current";
 
 const MARKER = "<!-- deplo-preview -->";
 
@@ -57,17 +58,15 @@ export function previewCommentBody(input: {
       break;
     case "awaiting-approval":
       table = row("Waiting for approval", "Not deployed");
-      note =
-        "This pull request comes from a fork, so a maintainer has to approve it in Deplo before a preview is built.";
+      note = `This pull request comes from a fork, so a maintainer has to approve it in ${brandName()} before a preview is built.`;
       break;
     case "evicted":
       table = row("Stopped", "Not deployed");
-      note = `Stopped to stay within the app's limit of ${input.state.max} live previews. Redeploy it from Deplo to bring the same address back.`;
+      note = `Stopped to stay within the app's limit of ${input.state.max} live previews. Redeploy it from ${brandName()} to bring the same address back.`;
       break;
     case "moved":
       table = row("Stopped", "Not deployed");
-      note =
-        "Stopped because this app's previews moved to another server. Redeploy it from Deplo to build it there.";
+      note = `Stopped because this app's previews moved to another server. Redeploy it from ${brandName()} to build it there.`;
       break;
     case "refused":
       table = row("Not built", "Not deployed");
@@ -75,7 +74,7 @@ export function previewCommentBody(input: {
       break;
   }
 
-  const parts = [MARKER, "### Deplo preview", "", table];
+  const parts = [MARKER, `### ${brandName()} preview`, "", table];
   if (note) parts.push("", note);
   if (input.buildLogUrl) parts.push("", `[Build logs](${input.buildLogUrl})`);
   return parts.join("\n") + "\n";

@@ -20,6 +20,7 @@ import {
   seedServer,
 } from "./app-graph-test-helpers";
 import { seedDatabase } from "./backup-test-helpers";
+import { DEFAULT_BRAND, setCurrentBrand } from "../branding/current";
 import {
   ACTOR_SYSTEM,
   listActivity,
@@ -345,4 +346,23 @@ test("a line no team owns goes to the oldest team, the lower id on a tie", async
     .from(activitiesTable)
     .where(eq(activitiesTable.message, "Cluster eu: a line for everyone"));
   assert.equal(row?.teamId, TEAM_A);
+});
+
+test("what the platform did on its own reads as the instance's brand", async () => {
+  await seedActivity(db, { id: "act_sys", teamId: TEAM_A, actor: "Deplo" });
+  await seedActivity(db, {
+    id: "act_git",
+    teamId: TEAM_A,
+    actor: "Deplo",
+    actorProvider: "github",
+  });
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud" });
+  try {
+    const rows = await asUser1(() => listActivity(10));
+    const actor = (id: string) => rows.find((r) => r.id === id)?.actor;
+    assert.equal(actor("act_sys"), "Acme Cloud");
+    assert.equal(actor("act_git"), "Deplo");
+  } finally {
+    setCurrentBrand(DEFAULT_BRAND);
+  }
 });

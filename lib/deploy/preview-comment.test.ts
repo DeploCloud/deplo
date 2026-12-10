@@ -34,6 +34,7 @@ import {
   syncPreviewComment,
 } from "./preview-comment";
 import { TransientGithubError } from "../github/app";
+import { DEFAULT_BRAND, setCurrentBrand } from "../branding/current";
 
 const at = {
   url: "http://blog-pr-42-abc123-0a000001.deplo.site",
@@ -56,6 +57,24 @@ test("ready is the only state that links the preview", () => {
     const body = previewCommentBody({ state, ...at });
     assert.ok(!body.includes(at.url), `${state.kind} must not link a dead URL`);
     assert.ok(body.includes("Not deployed") || body.includes("Waiting for"));
+  }
+});
+
+test("the comment names the instance's brand, never Deplo", () => {
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud" });
+  try {
+    for (const state of [
+      { kind: "ready" as const },
+      { kind: "awaiting-approval" as const },
+      { kind: "evicted" as const, max: 3 },
+      { kind: "moved" as const },
+    ]) {
+      const body = previewCommentBody({ state, ...at });
+      assert.ok(body.includes("### Acme Cloud preview"));
+      assert.ok(!/\bDeplo\b/.test(body), body);
+    }
+  } finally {
+    setCurrentBrand(DEFAULT_BRAND);
   }
 });
 

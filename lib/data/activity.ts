@@ -51,6 +51,7 @@ import { narrowedScope } from "../auth/request-context";
 import { dispatchAlert } from "../notify/dispatch";
 import { notifyText } from "../notify/text";
 import type { Activity, ActivityType } from "../types/activity";
+import { PRODUCT, brandName } from "../branding/current";
 import type { VarAuthor } from "../types/identity";
 import type { AlertKey } from "../types/notification";
 
@@ -171,6 +172,10 @@ async function queryActivity(
   ]);
   return rows.map((row) => ({
     ...assembleActivity(row),
+    // What the platform did on its own was written as "Deplo": it reads as the instance's brand.
+    ...(row.actorUserId == null && !row.actorProvider && row.actor === PRODUCT
+      ? { actor: brandName() }
+      : {}),
     params: decodeActivityParams(params.get(row.id) ?? []),
     actorUser: authorOf(row.actorUserId, authors),
   }));
