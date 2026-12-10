@@ -1,7 +1,7 @@
-import { test, before, after, beforeEach, describe } from "node:test";
+import { test, before, after, beforeEach, describe, mock } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import os, { tmpdir } from "node:os";
 import path from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
@@ -140,6 +140,37 @@ describe("developer mode builds the server agent", () => {
       assert.equal(devAgentFile("../../etc/passwd"), null);
     } finally {
       capture.restore();
+    }
+  });
+
+  test("a server short of memory builds no agent and fills no Activity", async () => {
+    const freemem = mock.method(os, "freemem", () => 512 << 20);
+    const logged = mock.method(console, "error", () => {});
+    const activities = async () =>
+      (
+        await pg.query<{ n: number }>(
+          "select count(*)::int as n from activities",
+        )
+      ).rows[0].n;
+    const earlier = await activities();
+    const capture = captureFetch(github("main"));
+    try {
+      assert.equal(await fleetAgentRelease(), null);
+      for (let i = 0; i < 100 && logged.mock.callCount() === 0; i++)
+        await new Promise((res) => setTimeout(res, 5));
+      assert.match(
+        String(logged.mock.calls[0]?.arguments[0]),
+        /short of free memory/,
+      );
+      assert.equal(await fleetAgentRelease(), null);
+      assert.ok(
+        !capture.calls.some((c) => c.url.includes("codeload.github.com")),
+      );
+      assert.equal(await activities(), earlier);
+    } finally {
+      capture.restore();
+      logged.mock.restore();
+      freemem.mock.restore();
     }
   });
 

@@ -2,6 +2,7 @@ import "server-only";
 
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
+import os from "node:os";
 import {
   access,
   mkdir,
@@ -32,6 +33,8 @@ const ARCHES = ["amd64", "arm64"] as const;
 type Arch = (typeof ARCHES)[number];
 const RETRY_MS = 15 * 60_000;
 const SERVED = /^deplo-agent-linux-(amd64|arm64)$/;
+const GO_BUILD_MEMORY = 1 << 30;
+const SHORT_OF_MEMORY = "this server is short of free memory right now";
 
 /** A build of one commit: `git describe` form, which every agent and Deplo rank equal to the pin. */
 export function devAgentVersion(sha: string): string {
@@ -70,11 +73,13 @@ export async function fleetAgentRelease(): Promise<AgentRelease | null> {
   state.pending ??= buildNewest(mode.branch).catch(async (e: unknown) => {
     const why = e instanceof Error ? e.message : String(e);
     console.error(`[deplo] could not build the server agent: ${why}`);
-    await recordActivity(
-      "server",
-      `Could not build the server agent from ${mode.branch}: ${why}`,
-      "Deplo",
-    ).catch(() => {});
+    // It tries again in 15 minutes: a busy server would fill the Activity with this.
+    if (why !== SHORT_OF_MEMORY)
+      await recordActivity(
+        "server",
+        `Could not build the server agent from ${mode.branch}: ${why}`,
+        "Deplo",
+      ).catch(() => {});
     setTimeout(() => (state.pending = null), RETRY_MS).unref?.();
   });
   if (!state.built) return null;
@@ -133,6 +138,10 @@ async function buildNewest(branch: string): Promise<void> {
 }
 
 async function build(sha: string, out: string): Promise<Record<Arch, string>> {
+  // The apps keep the same reserve a build of Deplo leaves them on the server agent.
+  const reserve = Math.max(os.totalmem() / 10, 1 << 30);
+  if (os.freemem() - reserve < GO_BUILD_MEMORY)
+    throw new Error(SHORT_OF_MEMORY);
   await access(GO).catch(() => {
     throw new Error("this build of Deplo has no Go toolchain");
   });
@@ -167,7 +176,8 @@ async function build(sha: string, out: string): Promise<Record<Arch, string>> {
     GOPATH: path.join(cache, "path"),
     GOCACHE: path.join(cache, "build"),
     GOTOOLCHAIN: "auto",
-    GOFLAGS: "-p=2",
+    GOFLAGS: os.availableParallelism() <= 2 ? "-p=1" : "-p=2",
+    GOMEMLIMIT: "1GiB",
     CGO_ENABLED: "0",
     GOOS: "linux",
   };
