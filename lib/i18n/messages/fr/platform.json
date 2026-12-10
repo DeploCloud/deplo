@@ -441,20 +441,9 @@
     "description": "Affiche dans la Vue d'ensemble les dépôts créés ces 7 derniers jours, prêts pour un deploy."
   },
   "branding": {
-    "identity": "Nom et images",
-    "links": "Liens",
-    "email": "E-mail",
     "name": {
       "title": "Nom",
       "description": "Dans les titres des pages, les e-mails et chaque message. Vide, il reste {product}."
-    },
-    "logoLight": {
-      "title": "Logo sur fond clair",
-      "description": "La barre latérale et la connexion en thème clair, et les e-mails."
-    },
-    "logoDark": {
-      "title": "Logo sur fond sombre",
-      "description": "La barre latérale et la connexion en thème sombre. Sans lui, le logo clair s'affiche."
     },
     "icon": {
       "title": "Icône",
@@ -462,22 +451,18 @@
     },
     "supportUrl": {
       "title": "Assistance",
-      "description": "Où demander de l'aide, depuis la connexion et le menu du compte.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Politique de confidentialité",
-      "description": "Liée depuis la connexion et le menu du compte.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Conditions d'utilisation",
-      "description": "Liées depuis la connexion et le menu du compte.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
       "title": "Nom de l'expéditeur",
-      "description": "Le nom d'où viennent les e-mails de l'instance. Vide, il prend le nom ci-dessus.",
       "placeholder": "Acme Cloud"
     },
     "senderAddress": {
@@ -507,6 +492,46 @@
       "signatureTooLong": "La signature peut contenir au plus {max} caractères",
       "badUrl": "« {url} » n'est pas un lien. Utilisez un lien qui commence par https://, http:// ou mailto:",
       "badAddress": "« {address} » n'est pas une adresse e-mail"
+    },
+    "card": {
+      "title": "Marque",
+      "description": "Voyez le panneau, la page de connexion et les e-mails de l'instance tels qu'ils apparaîtront, et modifiez-les là où ils s'affichent.",
+      "edit": "Modifier l'image de marque"
+    },
+    "editor": {
+      "title": "Image de marque",
+      "surface": {
+        "label": "Aperçu",
+        "panel": "Panneau",
+        "signIn": "Connexion",
+        "email": "E-mail"
+      },
+      "inbox": "Boîte de réception",
+      "themeLight": "Aperçu en thème clair",
+      "themeDark": "Aperçu en thème sombre",
+      "spot": {
+        "tab": "Nom et icône",
+        "logo": "Logo",
+        "links": "Liens",
+        "poweredBy": "Propulsé par {product}",
+        "sender": "Expéditeur",
+        "signature": "Signature"
+      },
+      "edit": "Modifier : {spot}",
+      "darkLogo": "Autre logo en thème sombre",
+      "darkLogoHint": "Pour le thème sombre. Sans lui, le logo ci-dessus s'y affiche aussi.",
+      "reset": "Rétablir la valeur par défaut",
+      "to": "À",
+      "noAddress": "Pas encore d'adresse d'expéditeur",
+      "poweredByWaits": "S'affiche dès que la marque a un nom ou un logo à elle.",
+      "summary": {
+        "default": "Par défaut",
+        "custom": "Personnalisé",
+        "on": "Activé",
+        "off": "Désactivé",
+        "none": "Aucune",
+        "links": "{count, plural, =0 {Aucun} one {# lien} other {# liens}}"
+      }
     }
   },
   "generatedZone": {

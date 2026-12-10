@@ -441,20 +441,9 @@
     "description": "Muestra en el Resumen los repositorios creados en los últimos 7 días, listos para hacer deploy."
   },
   "branding": {
-    "identity": "Nombre e imágenes",
-    "links": "Enlaces",
-    "email": "Correo",
     "name": {
       "title": "Nombre",
       "description": "En los títulos de las páginas, los correos y cada mensaje. Vacío se queda en {product}."
-    },
-    "logoLight": {
-      "title": "Logo sobre fondo claro",
-      "description": "La barra lateral y el inicio de sesión en el tema claro, y los correos."
-    },
-    "logoDark": {
-      "title": "Logo sobre fondo oscuro",
-      "description": "La barra lateral y el inicio de sesión en el tema oscuro. Sin él, se ve el claro."
     },
     "icon": {
       "title": "Icono",
@@ -462,22 +451,18 @@
     },
     "supportUrl": {
       "title": "Soporte",
-      "description": "Dónde pedir ayuda, desde el inicio de sesión y el menú de la cuenta.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Política de privacidad",
-      "description": "Enlazada desde el inicio de sesión y el menú de la cuenta.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Términos del servicio",
-      "description": "Enlazados desde el inicio de sesión y el menú de la cuenta.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
       "title": "Nombre del remitente",
-      "description": "El nombre del que llegan los correos de la instancia. Vacío usa el nombre de arriba.",
       "placeholder": "Acme Cloud"
     },
     "senderAddress": {
@@ -507,6 +492,46 @@
       "signatureTooLong": "La firma puede tener como máximo {max} caracteres",
       "badUrl": "\"{url}\" no es un enlace. Usa uno que empiece por https://, http:// o mailto:",
       "badAddress": "\"{address}\" no es una dirección de correo"
+    },
+    "card": {
+      "title": "Marca",
+      "description": "Mira el panel, la página de inicio de sesión y los correos de la instancia como se verán, y cámbialos justo donde aparecen.",
+      "edit": "Editar la marca"
+    },
+    "editor": {
+      "title": "Marca",
+      "surface": {
+        "label": "Vista previa",
+        "panel": "Panel",
+        "signIn": "Inicio de sesión",
+        "email": "Correo"
+      },
+      "inbox": "Bandeja de entrada",
+      "themeLight": "Vista previa en el tema claro",
+      "themeDark": "Vista previa en el tema oscuro",
+      "spot": {
+        "tab": "Nombre e icono",
+        "logo": "Logo",
+        "links": "Enlaces",
+        "poweredBy": "Con la tecnología de {product}",
+        "sender": "Remitente",
+        "signature": "Firma"
+      },
+      "edit": "Editar {spot}",
+      "darkLogo": "Otro logo en el tema oscuro",
+      "darkLogoHint": "Para el tema oscuro. Sin él, ahí también se ve el logo de arriba.",
+      "reset": "Restablecer el predeterminado",
+      "to": "Para",
+      "noAddress": "Aún no hay dirección de remitente",
+      "poweredByWaits": "Aparece cuando la marca tiene un nombre o un logo propio.",
+      "summary": {
+        "default": "Predeterminado",
+        "custom": "Propio",
+        "on": "Activado",
+        "off": "Desactivado",
+        "none": "Ninguna",
+        "links": "{count, plural, =0 {Ninguno} one {# enlace} other {# enlaces}}"
+      }
     }
   },
   "generatedZone": {

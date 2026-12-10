@@ -198,23 +198,19 @@ export function useSavedDraft<T>(
     [],
   );
 
-  useSaveBarSection({
-    dirty,
-    problem,
-    anchor: opts.anchor,
-    save: async () => {
-      const value = current.value;
-      const res = await opts.save(value);
-      if (!res) return false;
-      if (!res.ok) {
-        toast.error(res.error);
-        return false;
-      }
-      setState((s) => ({ ...s, saved: value }));
-      return true;
-    },
-    discard: () => setState((s) => ({ ...s, value: s.saved })),
-  });
+  const save = async () => {
+    const value = current.value;
+    const res = await opts.save(value);
+    if (!res) return false;
+    if (!res.ok) {
+      toast.error(res.error);
+      return false;
+    }
+    setState((s) => ({ ...s, saved: value }));
+    return true;
+  };
+  const discard = () => setState((s) => ({ ...s, value: s.saved }));
+  useSaveBarSection({ dirty, problem, anchor: opts.anchor, save, discard });
 
   return {
     value: current.value,
@@ -222,6 +218,9 @@ export function useSavedDraft<T>(
     set,
     dirty,
     problem: Array.isArray(problem) ? problem[0] : problem,
+    // For a page with its own Save, outside any save bar.
+    save,
+    discard,
   };
 }
 

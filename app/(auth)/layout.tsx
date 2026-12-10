@@ -1,11 +1,7 @@
-import Link from "@/components/ui/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isSetupNeeded } from "@/lib/auth/setup";
-import { AuthChrome } from "@/components/auth/auth-chrome";
-import { BrandLogo } from "@/components/brand/brand-logo";
-import { AuthFrame } from "@/components/auth/auth-frame";
-import { SoftIn } from "@/components/motion/stagger";
+import { AuthShell } from "@/components/auth/auth-frame";
 
 export default async function AuthLayout({
   children,
@@ -16,17 +12,5 @@ export default async function AuthLayout({
   if (user) redirect("/");
   if (await isSetupNeeded()) redirect("/setup");
 
-  return (
-    <AuthFrame>
-      <AuthChrome />
-      <div className="relative z-10 w-full max-w-sm">
-        <SoftIn className="mb-8 flex justify-center">
-          <Link href="/" className="cursor-pointer">
-            <BrandLogo className="text-3xl" />
-          </Link>
-        </SoftIn>
-        {children}
-      </div>
-    </AuthFrame>
-  );
+  return <AuthShell>{children}</AuthShell>;
 }

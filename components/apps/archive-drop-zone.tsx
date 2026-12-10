@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/lib/nav";
+import { useInPreview, useRouter } from "@/lib/nav";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 
@@ -20,8 +20,10 @@ export function ArchiveDropZone({
   const router = useRouter();
   const [over, setOver] = React.useState(false);
   const depth = React.useRef(0);
+  const preview = useInPreview();
 
   React.useEffect(() => {
+    if (preview) return;
     function carriesFiles(e: DragEvent): boolean {
       return Array.from(e.dataTransfer?.types ?? []).includes("Files");
     }
@@ -68,7 +70,7 @@ export function ArchiveDropZone({
       window.removeEventListener("dragleave", onLeave);
       window.removeEventListener("drop", onDrop);
     };
-  }, [href, onFile, router]);
+  }, [href, onFile, router, preview]);
 
   if (!over) return null;
   return (

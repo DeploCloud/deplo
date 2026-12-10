@@ -20,8 +20,26 @@ export function useTeamSlug(): string | null {
   return teamSlugFromPath(useNextPathname());
 }
 
+// The branding editor draws the shell as if it stood on this page; side effects check it too.
+const PreviewPathContext = React.createContext<string | null>(null);
+
+export function PreviewPath({
+  path,
+  children,
+}: {
+  path: string;
+  children: React.ReactNode;
+}) {
+  return React.createElement(PreviewPathContext, { value: path }, children);
+}
+
+/** True inside the branding editor's preview: nothing there may navigate, write or listen globally. */
+export const useInPreview = () => React.useContext(PreviewPathContext) !== null;
+
 export function useFlatPathname(): string {
-  return flatPath(useNextPathname());
+  const preview = React.useContext(PreviewPathContext);
+  const real = flatPath(useNextPathname());
+  return preview ?? real;
 }
 
 let localRefreshAt = 0;

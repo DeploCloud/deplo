@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { PRODUCT, type PublicBrand } from "@/lib/branding/current";
+import { useInPreview } from "@/lib/nav";
 
 export const DEFAULT_PUBLIC_BRAND: PublicBrand = {
   name: PRODUCT,
@@ -30,9 +31,10 @@ export function BrandProvider({
   brand: PublicBrand;
   children?: React.ReactNode;
 }) {
+  const preview = useInPreview();
   React.useEffect(() => {
-    lastName = brand.name;
-  }, [brand.name]);
+    if (!preview) lastName = brand.name;
+  }, [brand.name, preview]);
   return <BrandContext value={brand}>{children}</BrandContext>;
 }
 

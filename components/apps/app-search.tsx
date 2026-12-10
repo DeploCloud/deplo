@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/lib/nav";
+import { useInPreview, useRouter } from "@/lib/nav";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ViewToggle, type ListView } from "@/components/shared/view-toggle";
@@ -30,6 +30,7 @@ export function AppSearch({
 }) {
   const t = useTranslations("overview.search");
   const router = useRouter();
+  const preview = useInPreview();
   const [q, setQ] = React.useState(initialQuery);
   const { view, setView } = useOverviewView(initialView);
 
@@ -56,6 +57,7 @@ export function AppSearch({
     viewRef.current = view;
   }, [view]);
   React.useEffect(() => {
+    if (preview) return;
     const id = setTimeout(() => {
       router.replace(buildHref(q, viewRef.current));
     }, 250);

@@ -441,20 +441,9 @@
     "description": "Zeigt in der Übersicht Repositorys, die in den letzten 7 Tagen erstellt wurden, bereit zum Deployen."
   },
   "branding": {
-    "identity": "Name und Bilder",
-    "links": "Links",
-    "email": "E-Mail",
     "name": {
       "title": "Name",
       "description": "In Seitentiteln, E-Mails und jeder Meldung. Leer bleibt es {product}."
-    },
-    "logoLight": {
-      "title": "Logo auf hellem Hintergrund",
-      "description": "Seitenleiste und Anmeldung im hellen Design, und E-Mails."
-    },
-    "logoDark": {
-      "title": "Logo auf dunklem Hintergrund",
-      "description": "Seitenleiste und Anmeldung im dunklen Design. Ohne eins erscheint das helle."
     },
     "icon": {
       "title": "Symbol",
@@ -462,22 +451,18 @@
     },
     "supportUrl": {
       "title": "Support",
-      "description": "Wo man Hilfe bekommt, verlinkt bei der Anmeldung und im Kontomenü.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Datenschutzerklärung",
-      "description": "Verlinkt bei der Anmeldung und im Kontomenü.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Nutzungsbedingungen",
-      "description": "Verlinkt bei der Anmeldung und im Kontomenü.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
       "title": "Absendername",
-      "description": "Der Name, von dem die E-Mails der Instanz kommen. Leer nimmt den Namen oben.",
       "placeholder": "Acme Cloud"
     },
     "senderAddress": {
@@ -507,6 +492,46 @@
       "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen haben",
       "badUrl": "\"{url}\" ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
       "badAddress": "\"{address}\" ist keine E-Mail-Adresse"
+    },
+    "card": {
+      "title": "Marke",
+      "description": "Sieh dir das Panel, die Anmeldeseite und die E-Mails der Instanz so an, wie sie aussehen werden, und ändere sie direkt dort.",
+      "edit": "Branding bearbeiten"
+    },
+    "editor": {
+      "title": "Branding",
+      "surface": {
+        "label": "Vorschau",
+        "panel": "Panel",
+        "signIn": "Anmeldung",
+        "email": "E-Mail"
+      },
+      "inbox": "Posteingang",
+      "themeLight": "Vorschau im hellen Design",
+      "themeDark": "Vorschau im dunklen Design",
+      "spot": {
+        "tab": "Name und Symbol",
+        "logo": "Logo",
+        "links": "Links",
+        "poweredBy": "Powered by {product}",
+        "sender": "Absender",
+        "signature": "Signatur"
+      },
+      "edit": "{spot} bearbeiten",
+      "darkLogo": "Anderes Logo im dunklen Design",
+      "darkLogoHint": "Für das dunkle Design. Ohne eins erscheint dort auch das Logo oben.",
+      "reset": "Auf Standard zurücksetzen",
+      "to": "An",
+      "noAddress": "Noch keine Absenderadresse",
+      "poweredByWaits": "Erscheint, sobald die Marke einen eigenen Namen oder ein eigenes Logo hat.",
+      "summary": {
+        "default": "Standard",
+        "custom": "Eigenes",
+        "on": "An",
+        "off": "Aus",
+        "none": "Keine",
+        "links": "{count, plural, =0 {Keine} one {# Link} other {# Links}}"
+      }
     }
   },
   "generatedZone": {

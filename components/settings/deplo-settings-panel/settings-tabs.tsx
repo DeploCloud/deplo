@@ -60,8 +60,8 @@ import { aboutOpen, tabOf } from "./tabs";
 import {
   BrandingSkeleton,
   BrandingTab,
-  type BrandingDraft,
 } from "@/components/settings/branding/branding-tab";
+import type { BrandingDraft } from "@/components/settings/branding/draft";
 import { shownVersion } from "@/components/settings/deplo-about-dialog";
 
 export function DeploSettingsPanel({

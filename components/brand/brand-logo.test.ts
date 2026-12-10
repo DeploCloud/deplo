@@ -12,7 +12,7 @@ import { BrandLinks } from "./brand-links";
 import {
   brandingChanges,
   type BrandingDraft,
-} from "../settings/branding/branding-tab";
+} from "../settings/branding/draft";
 
 const draw = (node: ReactNode, over: Partial<PublicBrand> = {}) =>
   renderToStaticMarkup(

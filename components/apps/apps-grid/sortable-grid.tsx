@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useInPreview } from "@/lib/nav";
 import {
   DndContext,
   DragOverlay,
@@ -210,7 +211,9 @@ export function SortableGrid({
     setCreateFolderOpen(true);
   }
 
+  const preview = useInPreview();
   React.useEffect(() => {
+    if (preview) return;
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
       if (
@@ -232,7 +235,7 @@ export function SortableGrid({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectionCount, selectAll, clearSelection, canDeleteSelection]);
+  }, [selectionCount, selectAll, clearSelection, canDeleteSelection, preview]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),

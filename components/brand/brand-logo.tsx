@@ -4,8 +4,12 @@ import { useTranslations } from "next-intl";
 
 import { DeploLogo, DeploMark } from "@/components/logo";
 import { PRODUCT, type PublicBrand } from "@/lib/branding/current";
+import { useInPreview } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { useBrand } from "./brand-provider";
+
+// Where the branding editor pins its dots.
+const spot = (name: string) => ({ "data-brand-spot": name });
 
 type Shown = Pick<PublicBrand, "name" | "logoLight" | "logoDark" | "icon">;
 
@@ -30,7 +34,10 @@ export function BrandLogo({
       />
     );
     return (
-      <span className={cn("inline-flex items-center", className)}>
+      <span
+        {...spot("logo")}
+        className={cn("inline-flex items-center", className)}
+      >
         {img(logoLight ?? logoDark!, logoDark ? "dark:hidden" : "")}
         {logoDark && img(logoDark, "hidden dark:block")}
       </span>
@@ -39,6 +46,7 @@ export function BrandLogo({
   if (name !== PRODUCT)
     return (
       <span
+        {...spot("logo")}
         className={cn(
           "inline-block max-w-[12em] truncate text-[1.1em] leading-[1.4em] font-semibold tracking-tight text-foreground",
           className,
@@ -47,7 +55,7 @@ export function BrandLogo({
         {name}
       </span>
     );
-  return <DeploLogo className={className} />;
+  return <DeploLogo {...spot("logo")} className={className} />;
 }
 
 // The square mark: the uploaded icon, the name's first letter, or Deplo's.
@@ -95,15 +103,20 @@ export function BrandMark({
 export function PoweredBy({ className }: { className?: string }) {
   const t = useTranslations("shell");
   const { showPoweredBy } = useBrand();
-  if (!showPoweredBy) return null;
+  // The editor keeps its place while off, so the dot does not jump.
+  const preview = useInPreview();
+  if (!showPoweredBy && !preview) return null;
   return (
     <a
+      {...spot("powered-by")}
+      aria-hidden={!showPoweredBy || undefined}
       href="https://deplo.build"
       target="_blank"
       rel="noreferrer"
       className={cn(
         "text-xs whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
         className,
+        !showPoweredBy && "invisible",
       )}
     >
       {t("poweredBy", { product: PRODUCT })}
