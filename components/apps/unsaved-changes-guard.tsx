@@ -94,7 +94,7 @@ export function UnsavedChangesGuard({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title ?? t("title")}</DialogTitle>
-          <DialogDescription className="text-balance">
+          <DialogDescription>
             {description ?? t("description")}
           </DialogDescription>
         </DialogHeader>

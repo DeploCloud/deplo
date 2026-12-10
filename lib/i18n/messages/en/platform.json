@@ -441,9 +441,20 @@
     "description": "Show repositories created in the last 7 days on the Overview, ready to deploy."
   },
   "branding": {
+    "identity": "Name and images",
+    "links": "Links",
+    "email": "Email",
     "name": {
       "title": "Name",
       "description": "In page titles, emails and every message. Empty keeps {product}."
+    },
+    "logoLight": {
+      "title": "Logo on light backgrounds",
+      "description": "The sidebar and the login in the light theme, and emails."
+    },
+    "logoDark": {
+      "title": "Logo on dark backgrounds",
+      "description": "The sidebar and the login in the dark theme. Without one, the light logo shows."
     },
     "icon": {
       "title": "Icon",
@@ -451,18 +462,22 @@
     },
     "supportUrl": {
       "title": "Support",
+      "description": "Where people ask for help, from the login and the account menu.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Privacy policy",
+      "description": "Linked from the login and the account menu.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Terms of service",
+      "description": "Linked from the login and the account menu.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
       "title": "Sender name",
+      "description": "The name the instance's emails come from. Empty uses the name above.",
       "placeholder": "Acme Cloud"
     },
     "senderAddress": {
@@ -492,46 +507,6 @@
       "signatureTooLong": "The signature can be at most {max} characters",
       "badUrl": "\"{url}\" is not a link. Use one that starts with https://, http:// or mailto:",
       "badAddress": "\"{address}\" is not an email address"
-    },
-    "card": {
-      "title": "Brand",
-      "description": "See the panel, the sign-in page and the instance's emails as they will look, and change them right where they show.",
-      "edit": "Edit branding"
-    },
-    "editor": {
-      "title": "Branding",
-      "surface": {
-        "label": "Preview",
-        "panel": "Panel",
-        "signIn": "Sign-in",
-        "email": "Email"
-      },
-      "inbox": "Inbox",
-      "themeLight": "Preview the light theme",
-      "themeDark": "Preview the dark theme",
-      "spot": {
-        "tab": "Name and icon",
-        "logo": "Logo",
-        "links": "Links",
-        "poweredBy": "Powered by {product}",
-        "sender": "Sender",
-        "signature": "Signature"
-      },
-      "edit": "Edit {spot}",
-      "darkLogo": "Different logo on dark",
-      "darkLogoHint": "For the dark theme. Without one, the logo above shows there too.",
-      "reset": "Reset to default",
-      "to": "To",
-      "noAddress": "No sender address yet",
-      "poweredByWaits": "Shows once the brand has a name or a logo of its own.",
-      "summary": {
-        "default": "Default",
-        "custom": "Your own",
-        "on": "On",
-        "off": "Off",
-        "none": "None",
-        "links": "{count, plural, =0 {None} one {# link} other {# links}}"
-      }
     }
   },
   "generatedZone": {

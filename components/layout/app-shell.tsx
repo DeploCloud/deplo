@@ -28,7 +28,6 @@ export function AppShell({
   isAdmin,
   hasPasskey = false,
   banner,
-  preview = false,
   children,
 }: {
   user: PublicUser;
@@ -41,19 +40,15 @@ export function AppShell({
   hasPasskey?: boolean;
   // Shown between the top bar and the page, e.g. while a Deplo move pauses changes.
   banner?: React.ReactNode;
-  // The branding editor's Overview (inside a PreviewPath): the shell minus what reaches past it.
-  preview?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <SidebarProvider>
       <LogsDisplayVars />
-      {!preview && (
-        <React.Suspense fallback={null}>
-          <NavProgress />
-          <ScrollToTop />
-        </React.Suspense>
-      )}
+      <React.Suspense fallback={null}>
+        <NavProgress />
+        <ScrollToTop />
+      </React.Suspense>
       <TeamPulseProvider key={team.id} userId={user.id}>
         <DeployActivityProvider key={team.id}>
           <MigrationActivityProvider key={team.id}>
@@ -64,8 +59,8 @@ export function AppShell({
                   banner={banner}
                   sidebar={
                     <>
-                      {!preview && <NavigationHistoryTracker />}
-                      {!preview && <GitConnectToast />}
+                      <NavigationHistoryTracker />
+                      <GitConnectToast />
                       <Sidebar
                         capabilities={capabilities}
                         isAdmin={isAdmin}
@@ -86,26 +81,22 @@ export function AppShell({
                 >
                   {children}
                 </ShellFrame>
-                {!preview && (
-                  <MobileNav
-                    user={user}
-                    team={team}
-                    teams={teams}
-                    capabilities={capabilities}
-                    isAdmin={isAdmin}
-                    hasSecondFactor={user.twoFactorEnabled || hasPasskey}
-                  />
-                )}
-                {!preview && (
-                  <CommandPalette
-                    userId={user.id}
-                    team={team}
-                    teams={teams}
-                    breadcrumb={breadcrumb}
-                    capabilities={capabilities}
-                    isAdmin={isAdmin}
-                  />
-                )}
+                <MobileNav
+                  user={user}
+                  team={team}
+                  teams={teams}
+                  capabilities={capabilities}
+                  isAdmin={isAdmin}
+                  hasSecondFactor={user.twoFactorEnabled || hasPasskey}
+                />
+                <CommandPalette
+                  userId={user.id}
+                  team={team}
+                  teams={teams}
+                  breadcrumb={breadcrumb}
+                  capabilities={capabilities}
+                  isAdmin={isAdmin}
+                />
               </SaveBarProvider>
             </UpdateProvider>
           </MigrationActivityProvider>

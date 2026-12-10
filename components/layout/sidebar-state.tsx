@@ -2,8 +2,6 @@
 
 import * as React from "react";
 
-import { useInPreview } from "@/lib/nav";
-
 const COLLAPSE_KEY = "deplo:sidebar-collapsed";
 const WIDTH_KEY = "deplo:sidebar-width";
 const MAX_WIDTH = 420;
@@ -87,18 +85,14 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     snapping: false,
   });
   const widthRef = React.useRef(DEFAULT_WIDTH);
-  // The branding editor shows the logo, whatever this browser last chose.
-  const preview = useInPreview();
 
   React.useEffect(() => {
     let storedMode: SidebarMode = "expanded";
     let storedWidth = DEFAULT_WIDTH;
     try {
-      if (!preview) {
-        storedMode = parseMode(window.localStorage.getItem(COLLAPSE_KEY));
-        const w = Number(window.localStorage.getItem(WIDTH_KEY));
-        if (Number.isFinite(w) && w > 0) storedWidth = clampWidth(w);
-      }
+      storedMode = parseMode(window.localStorage.getItem(COLLAPSE_KEY));
+      const w = Number(window.localStorage.getItem(WIDTH_KEY));
+      if (Number.isFinite(w) && w > 0) storedWidth = clampWidth(w);
     } catch {}
     widthRef.current = storedWidth;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- apply persisted UI preference after mount
@@ -107,7 +101,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
       hydrated: true,
       width: storedWidth,
     });
-  }, [preview]);
+  }, []);
 
   const toggle = React.useCallback(() => {
     setState((prev) => {
@@ -179,7 +173,6 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => () => endResize.current?.(), []);
 
   React.useEffect(() => {
-    if (preview) return;
     function onKey(e: KeyboardEvent) {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -189,7 +182,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle, preview]);
+  }, [toggle]);
 
   const value = React.useMemo<SidebarState>(
     () => ({

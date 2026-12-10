@@ -441,9 +441,20 @@
     "description": "Mostra nella Panoramica i repository creati negli ultimi 7 giorni, pronti per il deploy."
   },
   "branding": {
+    "identity": "Nome e immagini",
+    "links": "Link",
+    "email": "Email",
     "name": {
       "title": "Nome",
       "description": "Nei titoli delle pagine, nelle email e in ogni messaggio. Vuoto resta {product}."
+    },
+    "logoLight": {
+      "title": "Logo su sfondo chiaro",
+      "description": "La barra laterale e il login nel tema chiaro, e le email."
+    },
+    "logoDark": {
+      "title": "Logo su sfondo scuro",
+      "description": "La barra laterale e il login nel tema scuro. Se manca, si vede quello chiaro."
     },
     "icon": {
       "title": "Icona",
@@ -451,18 +462,22 @@
     },
     "supportUrl": {
       "title": "Assistenza",
+      "description": "Dove chiedere aiuto, dal login e dal menu dell'account.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Informativa sulla privacy",
+      "description": "Collegata dal login e dal menu dell'account.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Termini di servizio",
+      "description": "Collegati dal login e dal menu dell'account.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
       "title": "Nome del mittente",
+      "description": "Il nome da cui arrivano le email dell'istanza. Vuoto usa il nome qui sopra.",
       "placeholder": "Acme Cloud"
     },
     "senderAddress": {
@@ -492,46 +507,6 @@
       "signatureTooLong": "La firma può avere al massimo {max} caratteri",
       "badUrl": "\"{url}\" non è un link. Usane uno che inizia con https://, http:// o mailto:",
       "badAddress": "\"{address}\" non è un indirizzo email"
-    },
-    "card": {
-      "title": "Marchio",
-      "description": "Guarda il pannello, la pagina di accesso e le email dell'istanza come appariranno, e modificali proprio dove si vedono.",
-      "edit": "Modifica il marchio"
-    },
-    "editor": {
-      "title": "Marchio",
-      "surface": {
-        "label": "Anteprima",
-        "panel": "Pannello",
-        "signIn": "Accesso",
-        "email": "Email"
-      },
-      "inbox": "Posta in arrivo",
-      "themeLight": "Anteprima con il tema chiaro",
-      "themeDark": "Anteprima con il tema scuro",
-      "spot": {
-        "tab": "Nome e icona",
-        "logo": "Logo",
-        "links": "Link",
-        "poweredBy": "Powered by {product}",
-        "sender": "Mittente",
-        "signature": "Firma"
-      },
-      "edit": "Modifica {spot}",
-      "darkLogo": "Logo diverso sul tema scuro",
-      "darkLogoHint": "Per il tema scuro. Senza, anche lì si vede il logo qui sopra.",
-      "reset": "Ripristina il predefinito",
-      "to": "A",
-      "noAddress": "Ancora nessun indirizzo del mittente",
-      "poweredByWaits": "Compare quando il marchio ha un nome o un logo suo.",
-      "summary": {
-        "default": "Predefinito",
-        "custom": "Tuo",
-        "on": "Attivo",
-        "off": "Disattivo",
-        "none": "Nessuna",
-        "links": "{count, plural, =0 {Nessuno} one {# link} other {# link}}"
-      }
     }
   },
   "generatedZone": {

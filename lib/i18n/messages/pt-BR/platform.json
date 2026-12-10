@@ -441,9 +441,20 @@
     "description": "Mostra na Visão geral os repositórios criados nos últimos 7 dias, prontos para o deploy."
   },
   "branding": {
+    "identity": "Nome e imagens",
+    "links": "Links",
+    "email": "E-mail",
     "name": {
       "title": "Nome",
       "description": "Nos títulos das páginas, nos e-mails e em cada mensagem. Vazio continua {product}."
+    },
+    "logoLight": {
+      "title": "Logo em fundo claro",
+      "description": "A barra lateral e o login no tema claro, e os e-mails."
+    },
+    "logoDark": {
+      "title": "Logo em fundo escuro",
+      "description": "A barra lateral e o login no tema escuro. Sem ele, aparece o claro."
     },
     "icon": {
       "title": "Ícone",
@@ -451,18 +462,22 @@
     },
     "supportUrl": {
       "title": "Suporte",
+      "description": "Onde pedir ajuda, a partir do login e do menu da conta.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Política de privacidade",
+      "description": "Com link no login e no menu da conta.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Termos de serviço",
+      "description": "Com link no login e no menu da conta.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
       "title": "Nome do remetente",
+      "description": "O nome de quem os e-mails da instância vêm. Vazio usa o nome acima.",
       "placeholder": "Acme Cloud"
     },
     "senderAddress": {
@@ -492,46 +507,6 @@
       "signatureTooLong": "A assinatura pode ter no máximo {max} caracteres",
       "badUrl": "\"{url}\" não é um link. Use um que comece com https://, http:// ou mailto:",
       "badAddress": "\"{address}\" não é um endereço de e-mail"
-    },
-    "card": {
-      "title": "Marca",
-      "description": "Veja o painel, a página de login e os e-mails da instância como vão ficar, e mude tudo ali mesmo onde aparecem.",
-      "edit": "Editar a marca"
-    },
-    "editor": {
-      "title": "Marca",
-      "surface": {
-        "label": "Prévia",
-        "panel": "Painel",
-        "signIn": "Login",
-        "email": "E-mail"
-      },
-      "inbox": "Caixa de entrada",
-      "themeLight": "Prévia no tema claro",
-      "themeDark": "Prévia no tema escuro",
-      "spot": {
-        "tab": "Nome e ícone",
-        "logo": "Logo",
-        "links": "Links",
-        "poweredBy": "Com tecnologia {product}",
-        "sender": "Remetente",
-        "signature": "Assinatura"
-      },
-      "edit": "Editar {spot}",
-      "darkLogo": "Outro logo no tema escuro",
-      "darkLogoHint": "Para o tema escuro. Sem ele, o logo acima aparece lá também.",
-      "reset": "Restaurar o padrão",
-      "to": "Para",
-      "noAddress": "Ainda sem endereço de remetente",
-      "poweredByWaits": "Aparece quando a marca tem um nome ou um logo próprio.",
-      "summary": {
-        "default": "Padrão",
-        "custom": "Próprio",
-        "on": "Ativado",
-        "off": "Desativado",
-        "none": "Nenhuma",
-        "links": "{count, plural, =0 {Nenhum} one {# link} other {# links}}"
-      }
     }
   },
   "generatedZone": {

@@ -1,13 +1,12 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *):not(:is(.force-light *)));
+@custom-variant dark (&:is(.dark *));
 
 /*
   Deplo design system - black & white (shadcn tokens).
   Light + dark. App defaults to dark (see <html class="dark">).
 */
-:root,
-.force-light {
+:root {
   --radius: 0.625rem;
 
   --background: #ffffff;
@@ -638,8 +637,7 @@ html body[data-scroll-locked] {
 
 /* A violet-pink-blue brand sweep, brand artwork rather than UI colour. Two
    sets: a sweep bright enough for the dark theme washes out on the light one. */
-:root,
-.force-light {
+:root {
   --deplo-migrate-g1: #7c3aed;
   --deplo-migrate-g2: #db2777;
   --deplo-migrate-g3: #2563eb;

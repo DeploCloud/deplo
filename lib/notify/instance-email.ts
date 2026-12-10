@@ -1,3 +1,5 @@
+import "server-only";
+
 import { showsPoweredBy, type BrandState } from "../branding/current";
 import type { EmailMessage } from "./email";
 

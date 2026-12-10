@@ -96,32 +96,3 @@ export function clientMessages(locale: Locale): Partial<Messages> {
   const all = messagesFor(locale);
   return Object.fromEntries(CLIENT_AREAS.map((a) => [a, all[a]]));
 }
-
-/** Every client string that names the brand, unfilled: the branding editor writes them with its draft. */
-export function brandedStrings(locale: Locale): Record<string, string> {
-  const out: Record<string, string> = {};
-  const walk = (base: Tree, over: Tree | undefined, path: string) => {
-    for (const [key, value] of Object.entries(base)) {
-      const mine = over?.[key];
-      const at = `${path}.${key}`;
-      if (typeof value !== "string")
-        walk(value, typeof mine === "object" ? mine : undefined, at);
-      else if ((typeof mine === "string" ? mine : value).includes("{brand}"))
-        out[at] = typeof mine === "string" ? mine : value;
-    }
-  };
-  for (const a of CLIENT_AREAS)
-    walk(RAW.en[a] as Tree, RAW[locale][a] as Tree | undefined, a);
-  return out;
-}
-
-/** One message as written, `{brand}` still in it: the language's own, else English. */
-export function rawMessage(locale: Locale, path: string): string {
-  const pick = (tree: Tree | undefined) => {
-    let node: string | Tree | undefined = tree;
-    for (const k of path.split("."))
-      node = typeof node === "object" ? node[k] : undefined;
-    return typeof node === "string" ? node : undefined;
-  };
-  return pick(RAW[locale]) ?? pick(RAW.en) ?? path;
-}

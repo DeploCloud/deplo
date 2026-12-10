@@ -167,10 +167,7 @@ export function AuthChrome({ hidden = false }: { hidden?: boolean }) {
       {...BLUR_IN}
       className="absolute inset-x-0 bottom-4 z-30 flex flex-col items-center gap-2 px-4 text-xs text-muted-foreground"
     >
-      <div
-        data-brand-spot="links"
-        className="flex flex-wrap items-center justify-center gap-3"
-      >
+      <div className="flex flex-wrap items-center justify-center gap-3">
         {icons.map(({ href, Icon, name }) => {
           const label = name ?? t("documentation");
           return (

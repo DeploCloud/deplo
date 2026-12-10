@@ -36,8 +36,28 @@ import {
   moveStatus,
 } from "@/lib/data/deplo-move/target-status";
 import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
-import { getInstanceBranding } from "@/lib/data/branding/store";
-import { draftOf } from "@/components/settings/branding/draft";
+import {
+  getInstanceBranding,
+  type InstanceBranding,
+} from "@/lib/data/branding/store";
+import type { BrandingDraft } from "@/components/settings/branding/branding-tab";
+
+function brandingDraft(b: InstanceBranding): BrandingDraft {
+  return {
+    name: b.customName ?? "",
+    logoLight: b.logoLight,
+    logoDark: b.logoDark,
+    icon: b.icon,
+    supportUrl: b.supportUrl ?? "",
+    privacyUrl: b.privacyUrl ?? "",
+    termsUrl: b.termsUrl ?? "",
+    senderName: b.senderName ?? "",
+    senderAddress: b.senderAddress ?? "",
+    emailSignature: b.emailSignature ?? "",
+    poweredBy: b.poweredBy,
+    docsLinks: b.docsLinks,
+  };
+}
 
 export async function generateMetadata() {
   const t = await getTranslations("shell.nav");
@@ -48,7 +68,7 @@ export async function generateMetadata() {
 
 export default async function DeploSettingsPage() {
   if (!(await isInstanceAdmin())) notFound();
-  const branding = draftOf(await getInstanceBranding());
+  const branding = brandingDraft(await getInstanceBranding());
   const [
     settings,
     viewerIsOwner,

@@ -79,7 +79,6 @@ export function UserMenu({ user }: { user: PublicUser }) {
           type="button"
           className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:grid max-md:size-11 max-md:place-items-center"
           aria-label={t("label")}
-          data-brand-spot="links"
         >
           <UserAvatar
             name={user.name}

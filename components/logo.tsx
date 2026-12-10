@@ -1,5 +1,3 @@
-import type { SVGAttributes } from "react";
-
 import { LogoCursor } from "@/components/motion/logo-cursor";
 import { cn } from "@/lib/utils";
 
@@ -47,13 +45,9 @@ export function deploMarkDataUri(): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-export function DeploLogo({
-  className,
-  ...rest
-}: SVGAttributes<SVGSVGElement>) {
+export function DeploLogo({ className }: { className?: string }) {
   return (
     <svg
-      {...rest}
       viewBox={FULL_VIEWBOX}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

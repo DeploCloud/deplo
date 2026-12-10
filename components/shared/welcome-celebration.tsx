@@ -22,7 +22,6 @@ import { docsUrl } from "@/lib/docs";
 import { useBrand } from "@/components/brand/brand-provider";
 import { gqlAction } from "@/lib/graphql-client";
 import { DISCORD_URL } from "@/lib/links";
-import { useInPreview } from "@/lib/nav";
 
 const SHOW_MS = 4000;
 
@@ -42,12 +41,9 @@ export function WelcomeCelebration({
   const t = useTranslations("shared.welcome");
   const locale = useLocale();
   const { docsLinks } = useBrand();
-  // The branding editor's preview must not use up the welcome.
-  const preview = useInPreview();
-  const live = show && !preview;
-  const [armed] = React.useState(live);
-  const [open, setOpen] = React.useState(live);
-  const [confetti, setConfetti] = React.useState(live);
+  const [armed] = React.useState(show);
+  const [open, setOpen] = React.useState(show);
+  const [confetti, setConfetti] = React.useState(show);
 
   React.useEffect(() => {
     if (!armed) return;
