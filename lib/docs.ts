@@ -163,6 +163,8 @@ export const DOCS = {
   "capabilities.reference": "reference/capabilities",
 
   "troubleshooting.deploys": "troubleshooting/deploys-and-builds",
+  "troubleshooting.appUnread":
+    "troubleshooting/deploys-and-builds#the-app-page-says-it-could-not-check",
   "troubleshooting.backups":
     "troubleshooting/databases-and-backups#a-backup-fails",
   "troubleshooting.dns":

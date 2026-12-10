@@ -6,6 +6,7 @@ import { Boxes, ChevronRight, CircleAlert, Globe, Logs } from "lucide-react";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DocsLink } from "@/components/ui/docs-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
@@ -49,7 +50,9 @@ export function AppContainers({
         className="flex items-start gap-1.5 text-sm text-balance text-muted-foreground"
       >
         <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
-        {t("summary.unread")}
+        <span>
+          {t("summary.unread")} <DocsLink topic="troubleshooting.appUnread" />
+        </span>
       </p>
     );
   if (!runtime) return <Skeleton className="h-6 w-28" />;
