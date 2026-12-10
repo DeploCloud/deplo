@@ -176,7 +176,7 @@ export function SidebarNav({
                 ? t("deploying", { count: deploying })
                 : null;
             const updateTip =
-              upstream?.target && item.href === "/settings/deplo"
+              upstream?.target && item.href === "/settings/platform"
                 ? tu("available", {
                     product: "Deplo",
                     version: upstream.target,

@@ -160,7 +160,7 @@ export function MigrationChip({ canOpen }: { canOpen: boolean }) {
             asChild
             className="relative h-7 gap-1.5 overflow-hidden"
           >
-            <Link href="/settings/deplo?tab=migrations" aria-label={label}>
+            <Link href="/settings/platform?tab=migrations" aria-label={label}>
               {body}
             </Link>
           </Badge>
@@ -211,7 +211,7 @@ function FinishedChip({
       <TooltipTrigger asChild>
         {canOpen ? (
           <Badge variant="success" asChild className="h-7 gap-1.5">
-            <Link href="/settings/deplo?tab=migrations" aria-label={label}>
+            <Link href="/settings/platform?tab=migrations" aria-label={label}>
               {body}
             </Link>
           </Badge>

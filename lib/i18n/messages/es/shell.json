@@ -34,7 +34,7 @@
       "servers": "Servidores",
       "certificates": "Certificados",
       "users": "Usuarios",
-      "instance": "{brand}",
+      "instance": "Plataforma",
       "more": "Más",
       "backToOverview": "Volver al resumen",
       "backToApp": "Volver a la App",
@@ -99,7 +99,7 @@
       "servers": "Los servidores donde se ejecutan tus Apps",
       "certificates": "Tus propios certificados, instalados donde se sirven sus dominios",
       "users": "Administración de usuarios de toda la instancia",
-      "instance": "Esta instancia: su dirección, actualizaciones y migraciones"
+      "instance": "Esta instancia: su dirección, actualizaciones, marca y migraciones"
     },
     "section": {
       "team": "Equipo",
@@ -130,7 +130,7 @@
       "about": "Acerca de {product}",
       "accountSecurity": "Seguridad de la cuenta",
       "yourAccount": "Tu cuenta",
-      "instance": "{brand}",
+      "instance": "Plataforma",
       "newApp": "Nueva App"
     },
     "commandK": "Comando K",
@@ -259,7 +259,7 @@
   },
   "migrationNotice": {
     "title": "Una migración todavía lo está trayendo",
-    "description": "No se puede cambiar nada aquí hasta que termine, en Configuración → {brand} → Migraciones."
+    "description": "No se puede cambiar nada aquí hasta que termine, en Configuración → Plataforma → Migraciones."
   },
   "migration": {
     "waiting": "Migración en espera",

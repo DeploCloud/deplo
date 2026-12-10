@@ -101,7 +101,7 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "/settings/certificates": "tls ssl https wildcard pem custom certificate",
   "/settings/roles": "permission permissions capability access",
   "/settings/tokens": "apikey bearer cli automation",
-  "/settings/deplo": "version update upgrade",
+  "/settings/platform": "version update upgrade",
   "/deployments": "rollback release build history",
 };
 
@@ -183,7 +183,7 @@ const SETTINGS_EXTRAS = [
     key: "migrations",
     hint: "instance",
     icon: Cable,
-    href: "/settings/deplo?tab=migrations",
+    href: "/settings/platform?tab=migrations",
     requiresAdmin: true,
   },
   {
@@ -192,7 +192,7 @@ const SETTINGS_EXTRAS = [
     key: "about",
     hint: "instance",
     icon: Info,
-    href: "/settings/deplo?view=about",
+    href: "/settings/platform?view=about",
     requiresAdmin: true,
   },
 ] as const;

@@ -135,7 +135,7 @@ export function OverviewEmpty({
               )}
               {isAdmin && (
                 <Link
-                  href="/settings/deplo?tab=migrations"
+                  href="/settings/platform?tab=migrations"
                   className="text-sm text-balance text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
                   {t("migrate")}

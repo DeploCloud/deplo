@@ -34,7 +34,7 @@
       "servers": "Servers",
       "certificates": "Certificates",
       "users": "Users",
-      "instance": "{brand}",
+      "instance": "Platform",
       "more": "More",
       "backToOverview": "Back to overview",
       "backToApp": "Back to app",
@@ -99,7 +99,7 @@
       "servers": "The servers your apps run on",
       "certificates": "Your own certificates, installed where their domains are served",
       "users": "Instance-wide user administration",
-      "instance": "This instance: its address, updates and migrations"
+      "instance": "This instance: its address, updates, branding and migrations"
     },
     "section": {
       "team": "Team",
@@ -130,7 +130,7 @@
       "about": "About {product}",
       "accountSecurity": "Account security",
       "yourAccount": "Your account",
-      "instance": "{brand}",
+      "instance": "Platform",
       "newApp": "New app"
     },
     "commandK": "Command K",
@@ -259,7 +259,7 @@
   },
   "migrationNotice": {
     "title": "Still being brought over by a migration",
-    "description": "Nothing here can be changed until the run finishes, in Settings → {brand} → Migrations."
+    "description": "Nothing here can be changed until the run finishes, in Settings → Platform → Migrations."
   },
   "migration": {
     "waiting": "Migration waiting",

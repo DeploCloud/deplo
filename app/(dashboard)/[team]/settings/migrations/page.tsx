@@ -6,5 +6,5 @@ export default async function MigrationsRedirect(
   const { team } = await props.params;
   const { tab } = await props.searchParams;
   const view = tab === "move" ? "&view=move" : "";
-  redirect(`/${team}/settings/deplo?tab=migrations${view}`);
+  redirect(`/${team}/settings/platform?tab=migrations${view}`);
 }

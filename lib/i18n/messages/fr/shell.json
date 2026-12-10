@@ -34,7 +34,7 @@
       "servers": "Serveurs",
       "certificates": "Certificats",
       "users": "Utilisateurs",
-      "instance": "{brand}",
+      "instance": "Plateforme",
       "more": "Plus",
       "backToOverview": "Retour à la vue d'ensemble",
       "backToApp": "Retour à l'App",
@@ -99,7 +99,7 @@
       "servers": "Les serveurs où tournent vos Apps",
       "certificates": "Vos propres certificats, installés là où leurs domaines sont servis",
       "users": "Administration des utilisateurs de l'instance",
-      "instance": "Cette instance : son adresse, ses mises à jour et ses migrations"
+      "instance": "Cette instance : son adresse, ses mises à jour, son image de marque et ses migrations"
     },
     "section": {
       "team": "Équipe",
@@ -130,7 +130,7 @@
       "about": "À propos de {product}",
       "accountSecurity": "Sécurité du compte",
       "yourAccount": "Votre compte",
-      "instance": "{brand}",
+      "instance": "Plateforme",
       "newApp": "Nouvelle App"
     },
     "commandK": "Commande K",
@@ -259,7 +259,7 @@
   },
   "migrationNotice": {
     "title": "Encore en cours d'import par une migration",
-    "description": "Rien ici ne peut être modifié avant la fin de l'exécution, dans Paramètres → {brand} → Migrations."
+    "description": "Rien ici ne peut être modifié avant la fin de l'exécution, dans Paramètres → Plateforme → Migrations."
   },
   "migration": {
     "waiting": "Migration en attente",

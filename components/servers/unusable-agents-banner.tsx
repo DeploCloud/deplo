@@ -13,7 +13,7 @@ export async function UnusableAgentsBanner() {
   // An update is followed on the Updates tab; anything else starts on the server's own page.
   const updating = servers.some((s) => s.reach === "updatable");
   const [href, label] = updating
-    ? ["/settings/deplo?tab=updates", t("banner.openUpdates")]
+    ? ["/settings/platform?tab=updates", t("banner.openUpdates")]
     : servers.length === 1
       ? [`/settings/servers/${servers[0].id}`, t("banner.openServer")]
       : ["/settings/servers", t("banner.openServers")];

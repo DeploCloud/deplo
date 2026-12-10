@@ -17,7 +17,7 @@ import {
 } from "./update-state";
 import { Spinner } from "@/components/ui/spinner";
 
-const UPDATES = "/settings/deplo?tab=updates";
+const UPDATES = "/settings/platform?tab=updates";
 
 export function UpdateChip() {
   const t = useTranslations("shell.update");

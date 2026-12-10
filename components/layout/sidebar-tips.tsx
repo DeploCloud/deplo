@@ -55,7 +55,7 @@ export const SIDEBAR_TIPS: SidebarTip[] = [
     id: "automatic-updates",
     key: "automaticUpdates",
     icon: CircleFadingArrowUp,
-    href: "/settings/deplo?tab=general#update-prefs",
+    href: "/settings/platform?tab=general#update-prefs",
     when: (ctx) => ctx.autoUpdates === true,
   },
 ];
@@ -107,7 +107,7 @@ export function SidebarTips(ctx: SidebarTipContext) {
         })}
         cta={{
           label: t("securityFix.cta"),
-          href: "/settings/deplo?tab=updates",
+          href: "/settings/platform?tab=updates",
         }}
       />
     );

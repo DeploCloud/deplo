@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { DeploMark } from "@/components/logo";
+import { Layers } from "lucide-react";
 
 import { sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
@@ -184,17 +184,17 @@ test("System closes on Deplo, wearing the mark", () => {
       "/settings/servers",
       "/settings/certificates",
       "/settings/users",
-      "/settings/deplo",
+      "/settings/platform",
     ],
   );
-  assert.equal(system.items.at(-1)?.icon, DeploMark);
+  assert.equal(system.items.at(-1)?.icon, Layers);
 });
 
-test("Migrations is a tab of the Deplo page, not a page of its own", () => {
+test("Migrations is a tab of the Platform page, not a page of its own", () => {
   const hrefs = SETTINGS_NAV.flatMap((s) => s.items.map((i) => i.href));
   assert.ok(!hrefs.includes("/settings/migrations"));
   const deplo = SETTINGS_NAV.flatMap((s) => s.items).find(
-    (i) => i.href === "/settings/deplo",
+    (i) => i.href === "/settings/platform",
   );
   assert.equal(deplo?.requiresAdmin, true);
 });

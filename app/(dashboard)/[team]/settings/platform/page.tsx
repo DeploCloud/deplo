@@ -1,0 +1,162 @@
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+
+import {
+  DeploSettingsHeader,
+  DeploSettingsPanel,
+} from "@/components/settings/deplo-settings-panel/settings-tabs";
+import { getInstanceSettings } from "@/lib/data/instance-settings/settings-store";
+import { viewerIsInstanceOwner } from "@/lib/data/instance-owner";
+import { listAllUsers } from "@/lib/data/members/instance-users";
+import { listAllServers } from "@/lib/data/servers/roster";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { canExposePorts, isInstanceAdmin } from "@/lib/membership";
+import { reportedAgentVersion } from "@/lib/version";
+import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
+import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
+import { canaryReleasesEnabled } from "@/lib/data/release-channel";
+import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
+import { experimentalFeaturesState } from "@/lib/data/experimental-features/settings";
+import { getTeamIdentity } from "@/lib/data/teams";
+import {
+  listBuildServerChoices,
+  listServerChoices,
+} from "@/lib/data/servers/roster";
+import { listMigrationTargetTeams } from "@/lib/data/migration-import/gates";
+import {
+  listAllMigrationRuns,
+  resumableMigrationAnywhere,
+} from "@/lib/data/migration-import/run-queries";
+import { isDeploHostServer, sameMachineHost } from "@/lib/deploy/domains";
+import { sourceMoveStatus } from "@/lib/data/deplo-move/source";
+import { targetMoveReadiness } from "@/lib/data/deplo-move/target-connect";
+import {
+  currentTargetMove,
+  moveStatus,
+} from "@/lib/data/deplo-move/target-status";
+import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
+
+export async function generateMetadata() {
+  const t = await getTranslations("shell.nav");
+  return {
+    title: t("group.settingsSection", { section: t("label.instance") }),
+  };
+}
+
+export default async function DeploSettingsPage() {
+  if (!(await isInstanceAdmin())) notFound();
+  const [
+    settings,
+    viewerIsOwner,
+    users,
+    servers,
+    fleet,
+    viewer,
+    security,
+    developerMode,
+    migrations,
+    canary,
+    experimentalFeatures,
+  ] = await Promise.all([
+    getInstanceSettings(),
+    viewerIsInstanceOwner(),
+    listAllUsers(),
+    listAllServers(),
+    fleetAgentStatus(),
+    getCurrentUser(),
+    securityUpdatesStatus(),
+    readDeveloperMode(),
+    migrationsTab(),
+    canaryReleasesEnabled(),
+    experimentalFeaturesState(),
+  ]);
+
+  const ownerCandidates = users
+    .filter((u) => u.isInstanceAdmin && !u.isInstanceOwner && !u.suspended)
+    .map((u) => ({
+      userId: u.userId,
+      username: u.username,
+      avatarColor: u.avatarColor,
+      avatarUrl: u.avatarUrl,
+    }));
+
+  const owner = users.find((u) => u.isInstanceOwner);
+
+  const hosts = servers
+    .filter((s) => !s.importOnly)
+    .map((s) => ({
+      name: s.name,
+      deploHost: isDeploHostServer(s),
+      agentVersion: reportedAgentVersion(s),
+      dockerVersion: s.dockerVersion,
+      hostArch: s.hostArch,
+    }));
+
+  return (
+    <div className="space-y-3">
+      <DeploSettingsHeader
+        version={settings.version}
+        developerMode={{
+          canary,
+          enabled: developerMode.enabled,
+        }}
+      />
+      <DeploSettingsPanel
+        settings={settings}
+        viewerIsOwner={viewerIsOwner}
+        viewerTwoFactorEnabled={viewer?.twoFactorEnabled ?? false}
+        ownerCandidates={ownerCandidates}
+        ownerAvatarUrl={owner?.avatarUrl ?? null}
+        fleet={fleet}
+        hosts={hosts}
+        security={security}
+        developerMode={developerMode}
+        experimentalFeatures={experimentalFeatures}
+        migrations={migrations}
+      />
+    </div>
+  );
+}
+
+async function migrationsTab(): Promise<MigrationsTabData> {
+  const [
+    team,
+    targetTeams,
+    servers,
+    buildServers,
+    runs,
+    resumable,
+    mayExpose,
+    source,
+    targetId,
+    readiness,
+  ] = await Promise.all([
+    getTeamIdentity(),
+    listMigrationTargetTeams(),
+    listServerChoices(),
+    listBuildServerChoices(),
+    listAllMigrationRuns(),
+    resumableMigrationAnywhere(),
+    canExposePorts(),
+    sourceMoveStatus(),
+    currentTargetMove(),
+    targetMoveReadiness(),
+  ]);
+  // A connected move has not started: connecting again picks it up, so it shows as the form.
+  const target = targetId ? await moveStatus(targetId) : null;
+  return {
+    teamId: team.id,
+    targetTeams,
+    servers,
+    buildServers,
+    runs,
+    resumable,
+    sameMachineHost: sameMachineHost(),
+    canExposePorts: mayExpose,
+    move: {
+      source,
+      activeTargetId: target && target.state !== "connected" ? target.id : null,
+      readiness,
+    },
+  };
+}

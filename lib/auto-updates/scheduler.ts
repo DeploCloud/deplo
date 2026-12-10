@@ -135,7 +135,7 @@ export async function workInProgress(): Promise<string | null> {
 }
 
 function announcement(e: UpdateLogEntry) {
-  const path = "/settings/deplo?tab=updates&view=log";
+  const path = "/settings/platform?tab=updates&view=log";
   if (e.outcome === "updated")
     return {
       key: "deplo_auto_updated" as const,
@@ -158,7 +158,7 @@ function announcement(e: UpdateLogEntry) {
         }),
         body: e.reason ?? t("updates.held.body"),
       })),
-      path: "/settings/deplo?tab=updates",
+      path: "/settings/platform?tab=updates",
     };
   return {
     key: "deplo_auto_update_stopped" as const,

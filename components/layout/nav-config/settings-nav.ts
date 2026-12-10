@@ -12,9 +12,8 @@ import {
   Bot,
   FileLock2,
   SlidersHorizontal,
+  Layers,
 } from "lucide-react";
-
-import { DeploMark } from "@/components/logo";
 
 import { backSection, type NavSection } from "./nav-item";
 
@@ -126,8 +125,8 @@ export const SETTINGS_NAV: NavSection[] = [
       },
       {
         label: "instance",
-        href: "/settings/deplo",
-        icon: DeploMark,
+        href: "/settings/platform",
+        icon: Layers,
         tooltip: "instance",
         requiresAdmin: true,
       },

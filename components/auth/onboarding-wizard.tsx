@@ -23,6 +23,7 @@ import { SoftIn } from "@/components/motion/stagger";
 import { SoftSwap } from "@/components/motion/step-swap";
 import { Button } from "@/components/ui/button";
 import { gql, gqlAction, GraphQLRequestError } from "@/lib/graphql-client";
+import { PRODUCT } from "@/lib/branding/current";
 
 const COMPLETE_SETUP = /* GraphQL */ `
   mutation CompleteSetup(
@@ -178,7 +179,7 @@ export function OnboardingWizard({
                 pending={pending}
                 note={
                   <p className="text-xs text-muted-foreground">
-                    {t("usageNote")}
+                    {t("usageNote", { product: PRODUCT })}
                   </p>
                 }
                 onSubmit={submit}

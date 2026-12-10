@@ -104,6 +104,7 @@ const SEGMENT_LABELS: Record<string, NavLabel> = {
   agents: "aiAgents",
   tokens: "apiTokens",
   deplo: "instance",
+  platform: "instance",
 };
 
 function breadcrumb(

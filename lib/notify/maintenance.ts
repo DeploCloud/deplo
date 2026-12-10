@@ -131,7 +131,7 @@ export function deploUpdateAlert(info: UpdateInfo, installsItself = false) {
         }),
         body: t("updates.securityFix.body", { current }),
       })),
-      path: "/settings/deplo?tab=updates",
+      path: "/settings/platform?tab=updates",
     };
   // The automatic updates announce what they install once it is in.
   if (!next || installsItself) return null;
@@ -145,7 +145,7 @@ export function deploUpdateAlert(info: UpdateInfo, installsItself = false) {
           ? stop.reason
           : t("updates.available.body", { current }),
     })),
-    path: "/settings/deplo?tab=updates",
+    path: "/settings/platform?tab=updates",
   };
 }
 
