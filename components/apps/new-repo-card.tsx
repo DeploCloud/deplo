@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { GitProviderMark } from "@/components/shared/brand-icons";
 import { docsUrl } from "@/lib/docs";
+import { useBrand } from "@/components/brand/brand-provider";
 import { newAppHref } from "@/lib/overview-links";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
@@ -70,6 +71,7 @@ export function NewRepoCard({
 }) {
   const t = useTranslations("newApp");
   const locale = useLocale();
+  const { docsLinks } = useBrand();
   const tc = useTranslations("common");
   const router = useRouter();
   const { view } = useOverviewView(initialView);
@@ -151,16 +153,20 @@ export function NewRepoCard({
           <DropdownMenuItem onSelect={() => void stopSuggesting()}>
             {t("newRepos.stop")}
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <a
-              href={docsUrl("deploy.newRepos", locale)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {tc("learnMore")}
-            </a>
-          </DropdownMenuItem>
+          {docsLinks && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <a
+                  href={docsUrl("deploy.newRepos", locale)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {tc("learnMore")}
+                </a>
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { SELF_PANEL_REFUSAL } from "@/lib/migration/self";
 import { docsUrl } from "@/lib/docs";
+import { useBrand } from "@/components/brand/brand-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BetaChip } from "@/components/shared/beta-chip";
@@ -106,6 +107,7 @@ export function ConnectStep({
 }) {
   const t = useTranslations("migrations.connect");
   const locale = useLocale();
+  const { docsLinks } = useBrand();
   const tc = useTranslations("common");
   const ts = useTranslations("migrations.source");
   const copy = useSourceCopy(kind);
@@ -273,20 +275,22 @@ export function ConnectStep({
                   {t("takeoverHint", { name: copy.name })}
                 </p>
               </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="shrink-0"
-                asChild
-              >
-                <a
-                  href={docsUrl("migration.takeover", locale)}
-                  target="_blank"
-                  rel="noreferrer"
+              {docsLinks && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="shrink-0"
+                  asChild
                 >
-                  {t("readDocs")}
-                </a>
-              </Button>
+                  <a
+                    href={docsUrl("migration.takeover", locale)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t("readDocs")}
+                  </a>
+                </Button>
+              )}
             </div>
           )}
 

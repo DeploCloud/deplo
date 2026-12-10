@@ -1,4 +1,8 @@
+"use client";
+
 import { useLocale, useTranslations } from "next-intl";
+
+import { useBrand } from "@/components/brand/brand-provider";
 
 import { cn } from "@/lib/utils";
 import { docsUrl, type DocsTopic } from "@/lib/docs";
@@ -14,6 +18,8 @@ export function DocsLink({
 }) {
   const t = useTranslations("common");
   const locale = useLocale();
+  // DEP-302: one switch hides every "Learn more"; it never points at another manual.
+  if (!useBrand().docsLinks) return null;
   return (
     <a
       href={docsUrl(topic, locale)}

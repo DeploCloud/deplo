@@ -6,6 +6,7 @@ import { noteBrowserReached } from "@/lib/data/takeover";
 import { InvalidLink } from "@/components/auth/invalid-link";
 import { OnboardingWizard } from "@/components/auth/onboarding-wizard";
 import { docsUrl } from "@/lib/docs";
+import { currentBrand } from "@/lib/branding/current";
 import { AuthFrame } from "@/components/auth/auth-frame";
 
 export async function generateMetadata() {
@@ -33,9 +34,14 @@ export default async function SetupPage(props: PageProps<"/setup">) {
             title={state === "missing" ? t("missingTitle") : t("invalidTitle")}
             body={state === "missing" ? t("missingBody") : t("invalidBody")}
             action={
-              <Link href={docsUrl("install.overview", locale)} target="_blank">
-                {t("readDocs")}
-              </Link>
+              currentBrand().docsLinks && (
+                <Link
+                  href={docsUrl("install.overview", locale)}
+                  target="_blank"
+                >
+                  {t("readDocs")}
+                </Link>
+              )
             }
           />
         )}

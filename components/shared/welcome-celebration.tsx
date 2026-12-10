@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { docsUrl } from "@/lib/docs";
+import { useBrand } from "@/components/brand/brand-provider";
 import { gqlAction } from "@/lib/graphql-client";
 import { DISCORD_URL } from "@/lib/links";
 
@@ -39,6 +40,7 @@ export function WelcomeCelebration({
 }) {
   const t = useTranslations("shared.welcome");
   const locale = useLocale();
+  const { docsLinks } = useBrand();
   const [armed] = React.useState(show);
   const [open, setOpen] = React.useState(show);
   const [confetti, setConfetti] = React.useState(show);
@@ -107,16 +109,18 @@ export function WelcomeCelebration({
                 </span>
               </Link>
             </div>
-            <a
-              href={docsUrl("docs.home", locale)}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm transition-colors hover:bg-accent"
-            >
-              <BookOpen className="size-4 text-muted-foreground" />
-              {t("docs")}
-              <ArrowUpRight className="ml-auto size-4 text-muted-foreground" />
-            </a>
+            {docsLinks && (
+              <a
+                href={docsUrl("docs.home", locale)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm transition-colors hover:bg-accent"
+              >
+                <BookOpen className="size-4 text-muted-foreground" />
+                {t("docs")}
+                <ArrowUpRight className="ml-auto size-4 text-muted-foreground" />
+              </a>
+            )}
           </div>
           <DialogFooter>
             <Button onClick={() => setOpen(false)}>{t("start")}</Button>

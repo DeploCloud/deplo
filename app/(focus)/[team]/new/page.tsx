@@ -44,6 +44,7 @@ import { listCloneDestinations } from "@/lib/data/clone-repository";
 import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import type { WizardClone } from "@/components/apps/new-app-wizard/types";
 import { docsUrl } from "@/lib/docs";
+import { currentBrand } from "@/lib/branding/current";
 import type { DeploySource } from "@/lib/types/app";
 import { CantCreateAppsArt } from "@/components/art/access";
 import {
@@ -304,7 +305,9 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                     {
                       type: "warning",
                       message: t("page.importedWarning"),
-                      link: docsUrl("deploy.button", locale),
+                      link: currentBrand().docsLinks
+                        ? docsUrl("deploy.button", locale)
+                        : undefined,
                     },
                   ],
                   logo,

@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EXPAND } from "@/components/motion/presets";
 import type { Entry } from "@/lib/command-palette/entries";
 import { docsUrl } from "@/lib/docs";
+import { useBrand } from "@/components/brand/brand-provider";
 import { PaletteKbd } from "../palette-kbd";
 import { closePalette } from "../palette-open";
 import { useRecents } from "../use-recents";
@@ -61,6 +62,7 @@ export function PaletteBody({
 }: CommandPaletteProps) {
   const t = useTranslations("shell");
   const locale = useLocale();
+  const { docsLinks } = useBrand();
   const router = useRouter();
   const [query, setQuery] = React.useState("");
   const { recents, remember } = useRecents(userId, team.id);
@@ -280,7 +282,7 @@ export function PaletteBody({
           </p>
         )}
 
-        {showDocs && (
+        {showDocs && docsLinks && (
           <CommandGroup heading={t("palette.docs")}>
             <CommandItem
               value={DOCS_ROW}

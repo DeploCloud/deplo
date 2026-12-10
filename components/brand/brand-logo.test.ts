@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { PublicBrand } from "@/lib/branding/current";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
+import { DocsLink } from "@/components/ui/docs-link";
 import { BrandLogo, BrandMark, PoweredBy } from "./brand-logo";
 import { BrandProvider, DEFAULT_PUBLIC_BRAND } from "./brand-provider";
 import { BrandLinks } from "./brand-links";
@@ -80,4 +81,13 @@ test("a save sends only what changed", () => {
     brandingChanges(saved, { ...saved, name: "Acme", logoLight: null }),
     { name: "Acme", logoLight: null },
   );
+});
+
+test("the docs switch hides every Learn more (DEP-302)", () => {
+  const link = createElement(DocsLink, { topic: "docs.home" });
+  assert.match(
+    draw(link),
+    /href="https:\/\/deplo.build\/docs[^"]*"[^>]*>Learn more</,
+  );
+  assert.equal(draw(link, { docsLinks: false }), "");
 });

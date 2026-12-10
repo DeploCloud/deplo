@@ -28,7 +28,7 @@ export function BrandProvider({
   children,
 }: {
   brand: PublicBrand;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   React.useEffect(() => {
     lastName = brand.name;
