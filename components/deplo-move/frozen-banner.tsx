@@ -25,19 +25,21 @@ export function Strip({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-warning/40 bg-warning-wash px-4 py-2 text-sm text-warning sm:px-6 lg:px-8"
+      className="flex items-start gap-2 border-b border-warning/40 bg-warning-wash px-4 py-2 text-sm text-warning sm:px-6 lg:px-8"
     >
-      <Icon className="size-4 shrink-0" aria-hidden />
-      <span className="min-w-0">{message}</span>
-      {progressHref && (
-        <Link
-          href={progressHref}
-          className="font-medium underline underline-offset-2 hover:no-underline"
-        >
-          {linkLabel ?? t("showProgress")}
-        </Link>
-      )}
-      {action}
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="min-w-0 text-balance">{message}</span>
+        {progressHref && (
+          <Link
+            href={progressHref}
+            className="font-medium underline underline-offset-2 hover:no-underline"
+          >
+            {linkLabel ?? t("showProgress")}
+          </Link>
+        )}
+        {action}
+      </div>
     </div>
   );
 }
