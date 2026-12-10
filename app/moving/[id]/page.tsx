@@ -11,7 +11,8 @@ import {
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.moving");
-  return { title: t("metaTitle") };
+  // The title names the brand already, so it skips the "- <brand>" suffix.
+  return { title: { absolute: t("metaTitle") } };
 }
 
 // Public on purpose: the id is unguessable, and the copy signs everyone out (ADR-0035).

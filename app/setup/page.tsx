@@ -11,7 +11,8 @@ import { AuthFrame } from "@/components/auth/auth-frame";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.setup");
-  return { title: t("metaTitle") };
+  // The title names the brand already, so it skips the "- <brand>" suffix.
+  return { title: { absolute: t("metaTitle") } };
 }
 
 export default async function SetupPage(props: PageProps<"/setup">) {

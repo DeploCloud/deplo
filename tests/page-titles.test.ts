@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import en from "@/lib/i18n/messages/en";
 
 // A page outside the dashboard names itself in the tab, or it shows the root's "Overview - <brand>".
 const NAMES_ITSELF =
@@ -33,4 +34,23 @@ test("every sign-in, setup and other standalone page has a tab title of its own"
     (p) => !REDIRECT_ONLY.has(p) && !titled(p),
   );
   assert.deepEqual(untitled, []);
+});
+
+// Read the English message `ns.key` names, or "" when there is none.
+function message(ns: string, key: string): string {
+  let v: unknown = en;
+  for (const k of [...ns.split("."), ...key.split(".")])
+    v = (v as Record<string, unknown> | undefined)?.[k];
+  return typeof v === "string" ? v : "";
+}
+
+test("a tab title that names the brand already is not suffixed with it again", () => {
+  const doubled = pages("app").filter((p) => {
+    const m =
+      /getTranslations\("([^"]+)"\);\s*return \{ title: t\("([^"]+)"\)/.exec(
+        readFileSync(p, "utf8"),
+      );
+    return m != null && message(m[1], m[2]).includes("{brand}");
+  });
+  assert.deepEqual(doubled, []);
 });
