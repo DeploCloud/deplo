@@ -31,6 +31,7 @@ import "./types/git";
 import "./types/github";
 import "./types/health-check";
 import "./types/instance";
+import "./types/instance-email";
 import "./types/mcp";
 import "./types/member";
 import "./types/migration/active-run-feed";

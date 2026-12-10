@@ -221,5 +221,12 @@
       "body": "No app on this {brand} answers for this address. If it is yours, add it as a domain to your app.",
       "neutral": "No app here answers for this address. If it is yours, add it as a domain to your app."
     }
+  },
+  "instanceEmail": {
+    "poweredBy": "Powered by {product}",
+    "test": {
+      "subject": "Test email from {brand}",
+      "body": "This is a test from {brand}. If you are reading it, its email settings work."
+    }
   }
 }

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
+import { WILDCARD_DOMAIN } from "@/lib/wildcard-dns";
 
 export function GeneratedZoneRow({ zone }: { zone: string | null }) {
   const t = useTranslations("platform.generatedZone");
@@ -34,7 +35,7 @@ export function GeneratedZoneRow({ zone }: { zone: string | null }) {
           id="generated-zone"
           value={draft.value}
           onChange={(e) => draft.set(e.target.value)}
-          placeholder="deplo.site"
+          placeholder={WILDCARD_DOMAIN}
           autoComplete="off"
           spellCheck={false}
           className="w-full sm:w-56"

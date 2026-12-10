@@ -61,5 +61,13 @@
     "badAddress": "\"{address}\" não é um endereço de e-mail",
     "imageUnsupported": "Envie uma imagem PNG, JPEG, WebP, SVG, GIF ou ICO de até 2 MB"
   },
-  "zoneInvalid": "Digite um domínio como apps.example.com."
+  "zoneInvalid": "Digite um domínio como apps.example.com.",
+  "email": {
+    "hostMissing": "Adicione o endereço do servidor SMTP",
+    "portInvalid": "A porta é um número de 1 a 65535",
+    "keyMissing": "Adicione a chave de API do Resend",
+    "off": "O envio de e-mail está desligado. Escolha como {brand} envia e-mails em Configurações → Plataforma.",
+    "senderMissing": "Primeiro adicione o endereço do remetente na aba Marca",
+    "noAddress": "Sua conta não tem um endereço de e-mail para receber o teste"
+  }
 }

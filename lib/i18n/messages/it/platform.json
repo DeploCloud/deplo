@@ -506,5 +506,13 @@
     "title": "Indirizzi delle App",
     "description": "Il dominio su cui le nuove App ricevono il loro indirizzo. Lascialo vuoto per usare deplo.site, che non richiede configurazione.",
     "info": "Prima punta un record wildcard (*.tuo-dominio) al tuo server. Le App che hanno già un indirizzo lo tengono."
+  },
+  "email": {
+    "title": "Invio delle email",
+    "description": "Come {brand} invia le sue email. Mittente, firma e logo sono nella scheda Marchio.",
+    "info": "I team tengono i loro avvisi via email. Questo è l'indirizzo da cui scrive la piattaforma stessa.",
+    "off": "Spento",
+    "test": "Invia un'email di prova",
+    "testSent": "Email di prova inviata a {email}"
   }
 }

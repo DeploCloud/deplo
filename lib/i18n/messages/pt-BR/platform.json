@@ -506,5 +506,13 @@
     "title": "Endereços das App",
     "description": "O domínio em que as novas App recebem o endereço. Deixe vazio para usar deplo.site, que não precisa de configuração.",
     "info": "Primeiro aponte um registro curinga (*.seu-dominio) para o seu servidor. As App que já têm um endereço ficam com ele."
+  },
+  "email": {
+    "title": "Envio de e-mail",
+    "description": "Como {brand} envia os próprios e-mails. O remetente, a assinatura e o logo ficam na aba Marca.",
+    "info": "Os times mantêm os próprios alertas por e-mail. Este é o endereço de onde a própria plataforma escreve.",
+    "off": "Desligado",
+    "test": "Enviar um e-mail de teste",
+    "testSent": "E-mail de teste enviado para {email}"
   }
 }

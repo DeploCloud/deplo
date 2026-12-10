@@ -506,5 +506,13 @@
     "title": "Adressen der Apps",
     "description": "Die Domain, auf der neue Apps ihre Adresse bekommen. Leer lassen, um deplo.site zu nutzen, das keine Einrichtung braucht.",
     "info": "Richte zuerst einen Wildcard-Eintrag (*.deine-domain) auf deinen Server. Apps, die schon eine Adresse haben, behalten sie."
+  },
+  "email": {
+    "title": "E-Mail-Versand",
+    "description": "Wie {brand} eigene E-Mails verschickt. Absender, Signatur und Logo stehen im Tab Branding.",
+    "info": "Teams behalten ihre eigenen E-Mail-Benachrichtigungen. Von hier schreibt die Plattform selbst.",
+    "off": "Aus",
+    "test": "Test-E-Mail senden",
+    "testSent": "Test-E-Mail an {email} gesendet"
   }
 }

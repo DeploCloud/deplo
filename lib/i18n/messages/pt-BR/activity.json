@@ -3,7 +3,9 @@
     "dropped": "{count, plural, one {# registro de atividade não pôde ser gravado nesta instância} other {# registros de atividade não puderam ser gravados nesta instância}}",
     "branding": "Marca atualizada",
     "generatedZone": "As novas App agora recebem o endereço em {zone}",
-    "generatedZoneDefault": "As novas App agora recebem o endereço em deplo.site"
+    "generatedZoneDefault": "As novas App agora recebem o endereço em deplo.site",
+    "email": "Os e-mails da plataforma agora saem por {provider}",
+    "emailOff": "Os e-mails da plataforma foram desligados"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domínio movido} other {# domínios movidos}} para a porta {port}",

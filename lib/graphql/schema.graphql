@@ -3465,6 +3465,42 @@ input InstanceBrandingInput {
 }
 
 """
+How the instance sends its own email. The sender's name and address, the signature and the logo come from the brand (InstanceBranding).
+"""
+type InstanceEmail {
+  """Null: the instance sends no email of its own."""
+  provider: InstanceEmailProvider
+
+  """
+  Whether a password or API key is stored. It is write-only: nothing reads it back.
+  """
+  secretSet: Boolean
+  smtpHost: String
+  smtpPort: Int
+  smtpUser: String
+}
+
+input InstanceEmailInput {
+  """Null turns the instance's email off and forgets the secret."""
+  provider: InstanceEmailProvider
+
+  """
+  The SMTP password or the Resend API key. Omit it to keep the stored one; a new provider or host needs it again.
+  """
+  secret: String
+  smtpHost: String
+
+  """Defaults to 587."""
+  smtpPort: Int
+  smtpUser: String
+}
+
+enum InstanceEmailProvider {
+  resend
+  smtp
+}
+
+"""
 Settings that belong to this Deplo instance rather than to a team or a host: the address the panel answers on, and what version it runs.
 """
 type InstanceSettings {
@@ -3495,6 +3531,9 @@ type InstanceSettings {
   How many deployments of each App the automatic cleanup keeps, with their build logs and pictures. Never removes the live deployment, one still running, or one a rollback can go back to.
   """
   deploymentsKept: Int
+
+  """How the instance sends its own email."""
+  email: InstanceEmail
 
   """
   The domain new generated App addresses are named in (`<app>-<words>.<zone>`), behind a wildcard DNS record the instance's owner points at its server. Null is deplo.site, which needs no DNS. The panel's own backup address stays on deplo.site either way.
@@ -5116,6 +5155,11 @@ type Mutation {
   ): MigrationPlan
 
   """
+  Send a test email from the instance to the caller's own address, which it returns.
+  """
+  sendInstanceTestEmail: String
+
+  """
   Replace an app's whole env set from the .env editor (upsert the given entries, delete the rest). New vars default to plain; existing secrets are left untouched. Returns the resulting variable count.
   """
   setAppEnv(defaultTargets: [EnvTarget!], entries: [EnvEntryInput!]!, id: ID!): Int
@@ -5581,6 +5625,11 @@ type Mutation {
   Change the instance's brand. Takes effect at once for every page, email and message, and is recorded in Activity.
   """
   updateInstanceBranding(input: InstanceBrandingInput!): InstanceBranding
+
+  """
+  Choose how the instance sends its own email: an SMTP server or a Resend key, or null for none. The sender comes from the brand.
+  """
+  updateInstanceEmail(input: InstanceEmailInput!): InstanceEmail
 
   """Change a member's role and/or capabilities."""
   updateMember(input: UpdateMemberInput!): Member

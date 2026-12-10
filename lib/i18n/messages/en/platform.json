@@ -506,5 +506,13 @@
     "title": "App addresses",
     "description": "The domain new Apps get their address on. Leave it empty to use deplo.site, which needs no setup.",
     "info": "Point a wildcard record (*.your-domain) at your server first. Apps that already have an address keep it."
+  },
+  "email": {
+    "title": "Email sending",
+    "description": "How {brand} sends its own email. The sender, the signature and the logo are on the Branding tab.",
+    "info": "Teams keep their own email alerts. This is the address the platform itself writes from.",
+    "off": "Off",
+    "test": "Send a test email",
+    "testSent": "Test email sent to {email}"
   }
 }

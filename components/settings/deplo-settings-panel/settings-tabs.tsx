@@ -26,6 +26,10 @@ import {
 } from "@/components/settings/instance-facts-card";
 import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
 import { GeneratedZoneRow } from "@/components/settings/generated-zone-row";
+import {
+  InstanceEmailRow,
+  type InstanceEmailDraft,
+} from "@/components/settings/instance-email-row";
 import { DefaultLanguageRow } from "@/components/settings/language-select";
 import { HistoryRetentionDrawer } from "@/components/settings/history-retention-drawer";
 import { UsageReportCard } from "@/components/settings/usage-report-card";
@@ -73,8 +77,10 @@ export function DeploSettingsPanel({
   experimentalFeatures,
   migrations,
   branding,
+  email,
 }: {
   branding: BrandingDraft | null;
+  email: InstanceEmailDraft;
   developerMode: DeveloperMode;
   experimentalFeatures: ExperimentalFeaturesState;
   migrations: MigrationsTabData;
@@ -160,6 +166,7 @@ export function DeploSettingsPanel({
           <SettingCard title={t("general.instance")}>
             <DefaultLanguageRow locale={settings.defaultLocale} />
             <GeneratedZoneRow zone={settings.generatedDomainZone} />
+            <InstanceEmailRow email={email} />
             <LogsRetentionCard logMaxDays={settings.logMaxDays} />
             <SecurityUpdatesCard status={security} />
             <UsageReportCard

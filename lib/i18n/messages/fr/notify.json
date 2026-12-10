@@ -221,5 +221,12 @@
       "body": "Aucune App de ce {brand} ne répond pour cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App.",
       "neutral": "Aucune App ici ne répond pour cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App."
     }
+  },
+  "instanceEmail": {
+    "poweredBy": "Propulsé par {product}",
+    "test": {
+      "subject": "E-mail de test de {brand}",
+      "body": "Ceci est un test de {brand}. Si vous le lisez, ses réglages d'e-mail fonctionnent."
+    }
   }
 }

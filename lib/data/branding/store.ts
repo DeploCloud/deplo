@@ -162,7 +162,9 @@ export async function brandForEmail(): Promise<{
     senderName: row?.senderName ?? null,
     senderAddress: row?.senderAddress ?? null,
     signature: row?.emailSignature ?? null,
-    logo: imageUrl("logo-light", row?.logoLight ?? row?.logoDark),
+    logo: row?.logoLight
+      ? imageUrl("logo-light", row.logoLight)
+      : imageUrl("logo-dark", row?.logoDark),
   };
 }
 

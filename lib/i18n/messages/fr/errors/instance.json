@@ -61,5 +61,13 @@
     "badAddress": "« {address} » n'est pas une adresse e-mail",
     "imageUnsupported": "Importez une image PNG, JPEG, WebP, SVG, GIF ou ICO de 2 Mo au plus"
   },
-  "zoneInvalid": "Saisissez un domaine comme apps.example.com."
+  "zoneInvalid": "Saisissez un domaine comme apps.example.com.",
+  "email": {
+    "hostMissing": "Ajoutez l'adresse du serveur SMTP",
+    "portInvalid": "Le port est un nombre de 1 à 65535",
+    "keyMissing": "Ajoutez la clé d'API Resend",
+    "off": "L'envoi des e-mails est désactivé. Choisissez comment {brand} envoie ses e-mails dans Paramètres → Plateforme.",
+    "senderMissing": "Ajoutez d'abord l'adresse de l'expéditeur dans l'onglet Image de marque",
+    "noAddress": "Votre compte n'a pas d'adresse e-mail où envoyer le test"
+  }
 }

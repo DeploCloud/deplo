@@ -61,5 +61,13 @@
     "badAddress": "\"{address}\" is not an email address",
     "imageUnsupported": "Upload a PNG, JPEG, WebP, SVG, GIF or ICO image of 2 MB or less"
   },
-  "zoneInvalid": "Type a domain like apps.example.com."
+  "zoneInvalid": "Type a domain like apps.example.com.",
+  "email": {
+    "hostMissing": "Add the SMTP server's address",
+    "portInvalid": "The port is a number from 1 to 65535",
+    "keyMissing": "Add the Resend API key",
+    "off": "Email sending is off. Choose how {brand} sends email in Settings → Platform.",
+    "senderMissing": "Add the sender's address on the Branding tab first",
+    "noAddress": "Your account has no email address to send the test to"
+  }
 }

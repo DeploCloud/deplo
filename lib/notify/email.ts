@@ -20,6 +20,7 @@ export interface EmailMessage {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 }
 
 export function smtpSecure(port: number): boolean {
@@ -43,6 +44,7 @@ export async function sendEmail(
         to: [msg.to],
         subject: msg.subject,
         text: msg.text,
+        ...(msg.html ? { html: msg.html } : {}),
       }),
       signal,
     });
@@ -67,6 +69,7 @@ export async function sendEmail(
       to: msg.to,
       subject: msg.subject,
       text: msg.text,
+      ...(msg.html ? { html: msg.html } : {}),
     });
   } catch (e) {
     throw e instanceof Error

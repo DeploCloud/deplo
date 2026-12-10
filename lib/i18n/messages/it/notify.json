@@ -221,5 +221,12 @@
       "body": "Nessuna App su questo {brand} risponde a questo indirizzo. Se è tuo, aggiungilo come dominio alla tua App.",
       "neutral": "Nessuna App qui risponde a questo indirizzo. Se è tuo, aggiungilo come dominio alla tua App."
     }
+  },
+  "instanceEmail": {
+    "poweredBy": "Powered by {product}",
+    "test": {
+      "subject": "Email di prova da {brand}",
+      "body": "Questa è una prova da {brand}. Se la stai leggendo, le impostazioni email funzionano."
+    }
   }
 }

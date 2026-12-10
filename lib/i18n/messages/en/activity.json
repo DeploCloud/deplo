@@ -3,7 +3,9 @@
     "dropped": "{count, plural, one {# activity entry could not be recorded on this instance} other {# activity entries could not be recorded on this instance}}",
     "branding": "Updated the branding",
     "generatedZone": "New Apps now get their address on {zone}",
-    "generatedZoneDefault": "New Apps now get their address on deplo.site"
+    "generatedZoneDefault": "New Apps now get their address on deplo.site",
+    "email": "Email from the platform now goes through {provider}",
+    "emailOff": "Turned off email from the platform"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",

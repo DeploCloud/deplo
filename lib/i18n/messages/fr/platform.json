@@ -506,5 +506,13 @@
     "title": "Adresses des App",
     "description": "Le domaine sur lequel les nouvelles App reçoivent leur adresse. Laissez-le vide pour utiliser deplo.site, qui ne demande aucune configuration.",
     "info": "Faites d'abord pointer un enregistrement générique (*.votre-domaine) vers votre serveur. Les App qui ont déjà une adresse la gardent."
+  },
+  "email": {
+    "title": "Envoi des e-mails",
+    "description": "Comment {brand} envoie ses propres e-mails. L'expéditeur, la signature et le logo sont dans l'onglet Image de marque.",
+    "info": "Les équipes gardent leurs propres alertes par e-mail. C'est l'adresse depuis laquelle la plateforme écrit elle-même.",
+    "off": "Désactivé",
+    "test": "Envoyer un e-mail de test",
+    "testSent": "E-mail de test envoyé à {email}"
   }
 }

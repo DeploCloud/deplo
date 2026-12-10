@@ -26,6 +26,13 @@ export const INSTANCE: McpToolDef[] = [
           deploHostName
           deploHostIp
           generatedDomainZone
+          email {
+            provider
+            smtpHost
+            smtpPort
+            smtpUser
+            secretSet
+          }
           branding {
             name
             customName

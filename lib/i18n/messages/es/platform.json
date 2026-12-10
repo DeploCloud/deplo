@@ -506,5 +506,13 @@
     "title": "Direcciones de las App",
     "description": "El dominio en el que las nuevas App reciben su dirección. Déjalo vacío para usar deplo.site, que no necesita configuración.",
     "info": "Primero apunta un registro comodín (*.tu-dominio) a tu servidor. Las App que ya tienen una dirección la conservan."
+  },
+  "email": {
+    "title": "Envío de correo",
+    "description": "Cómo envía {brand} su propio correo. El remitente, la firma y el logo están en la pestaña Marca.",
+    "info": "Los equipos mantienen sus propias alertas por correo. Esta es la dirección desde la que escribe la propia plataforma.",
+    "off": "Desactivado",
+    "test": "Enviar un correo de prueba",
+    "testSent": "Correo de prueba enviado a {email}"
   }
 }

@@ -61,5 +61,13 @@
     "badAddress": "\"{address}\" ist keine E-Mail-Adresse",
     "imageUnsupported": "Lade ein PNG-, JPEG-, WebP-, SVG-, GIF- oder ICO-Bild bis 2 MB hoch"
   },
-  "zoneInvalid": "Gib eine Domain wie apps.example.com ein."
+  "zoneInvalid": "Gib eine Domain wie apps.example.com ein.",
+  "email": {
+    "hostMissing": "Gib die Adresse des SMTP-Servers an",
+    "portInvalid": "Der Port ist eine Zahl von 1 bis 65535",
+    "keyMissing": "Gib den Resend-API-Schlüssel an",
+    "off": "Der E-Mail-Versand ist aus. Lege unter Einstellungen → Plattform fest, wie {brand} E-Mails verschickt.",
+    "senderMissing": "Gib zuerst im Tab Branding die Absenderadresse an",
+    "noAddress": "Dein Konto hat keine E-Mail-Adresse für den Test"
+  }
 }

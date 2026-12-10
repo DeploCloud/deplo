@@ -6,6 +6,7 @@ import {
   DeploSettingsPanel,
 } from "@/components/settings/deplo-settings-panel/settings-tabs";
 import { getInstanceSettings } from "@/lib/data/instance-settings/settings-store";
+import { getInstanceEmail } from "@/lib/data/instance-settings/instance-email";
 import { viewerIsInstanceOwner } from "@/lib/data/instance-owner";
 import { listAllUsers } from "@/lib/data/members/instance-users";
 import { listAllServers } from "@/lib/data/servers/roster";
@@ -80,6 +81,7 @@ export default async function DeploSettingsPage() {
     migrations,
     canary,
     experimentalFeatures,
+    email,
   ] = await Promise.all([
     getInstanceSettings(),
     viewerIsInstanceOwner(),
@@ -92,6 +94,7 @@ export default async function DeploSettingsPage() {
     migrationsTab(),
     canaryReleasesEnabled(),
     experimentalFeaturesState(),
+    getInstanceEmail(),
   ]);
 
   const ownerCandidates = users
@@ -137,6 +140,7 @@ export default async function DeploSettingsPage() {
         experimentalFeatures={experimentalFeatures}
         migrations={migrations}
         branding={branding}
+        email={email}
       />
     </div>
   );
