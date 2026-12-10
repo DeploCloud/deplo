@@ -26,6 +26,11 @@ import {
   startTwoFactorEnrolment,
 } from "./two-factor";
 import { resetUserTwoFactor } from "./members/instance-users";
+import {
+  DEFAULT_BRAND,
+  setCurrentBrand,
+  __resetBrandForTest,
+} from "../branding/current";
 
 let db: TestDb;
 let pg: PGlite;
@@ -103,6 +108,19 @@ test("the gate leaves the rest of Better Auth alone", async () => {
     new Request("http://localhost/api/auth/get-session", { method: "GET" }),
   );
   assert.notEqual(res.status, 403, "get-session still reaches its own handler");
+});
+
+test("the authenticator app and the passkey carry the brand, not Deplo", async () => {
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud" });
+  try {
+    const { options } = requireAuth();
+    assert.equal(options.appName, "Acme Cloud", "the TOTP issuer");
+    const passkey = options.plugins?.find((p) => p.id === "passkey") as
+      { options?: { rpName?: string } } | undefined;
+    assert.equal(passkey?.options?.rpName, "Acme Cloud");
+  } finally {
+    __resetBrandForTest();
+  }
 });
 
 test("enrolment is refused when two-factor is already on", async () => {

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/server";
 import { DEPLO_VERSION } from "../version";
 import { DOCS_BASE } from "../docs";
+import { brandName, currentBrand } from "../branding/current";
 import { runWithIdentity } from "../auth/request-context";
 import type { Capability } from "../types/identity";
 import type { GraphQLContext } from "../graphql/context";
@@ -75,7 +76,9 @@ function failure(message: string) {
   };
 }
 
-const instructions = `Deplo is a deploy platform that runs on servers its users choose: it turns repositories, Docker images and Compose files into containers fronted by Traefik, on servers this instance manages.
+const instructions = (
+  brand: string,
+) => `${brand} is a deploy platform that runs on servers its users choose: it turns repositories, Docker images and Compose files into containers fronted by Traefik, on servers this instance manages.
 
 Its vocabulary, which the tools use literally:
 - App: the deployable unit. Never call it a service or a project.
@@ -87,16 +90,19 @@ How to work here:
 - Every call runs in ONE team. \`whoami\` names the default; \`list_teams\` names every team this connection can act in. To work in another team, pass its id or slug as the \`team\` argument of any tool - there is no "switch team" step, the argument IS the switch. \`find\` searches every team at once and says which team each hit is in.
 - What you may do is exactly the token's Capabilities, clamped to what its owner holds in each team. A refusal is an answer, not something to retry another way.
 - Secret variables are write-only: nothing reveals a secret's value, by design.
-- A compose app's YAML is the user's to edit, in full: \`get_app\` returns it, \`update_app_compose\` replaces it. Only the editor's own checks apply (host access needs an admin grant; Deplo's own names are reserved), nothing else is off limits.
+- A compose app's YAML is the user's to edit, in full: \`get_app\` returns it, \`update_app_compose\` replaces it. Only the editor's own checks apply (host access needs an admin grant; the platform's own names are reserved), nothing else is off limits.`;
 
-The user manual is at ${DOCS_BASE} - read it there when you need to explain how something works.`;
+const manualLine = `\n\nThe user manual is at ${DOCS_BASE} - read it there when you need to explain how something works.`;
 
 export function buildMcpServer(principal: McpPrincipal): McpServer {
   const server = new McpServer(
-    { name: "deplo", version: DEPLO_VERSION },
+    // `name` is the machine id clients key on; `title` is the name a person reads.
+    { name: "deplo", title: brandName(), version: DEPLO_VERSION },
     {
       capabilities: { tools: {} },
-      instructions,
+      instructions:
+        instructions(brandName()) +
+        (currentBrand().docsLinks ? manualLine : ""),
     },
   );
 

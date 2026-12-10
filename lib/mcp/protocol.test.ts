@@ -5,11 +5,17 @@ import {
   createMcpHandler,
   PROTOCOL_VERSION_META_KEY,
   CLIENT_CAPABILITIES_META_KEY,
+  SERVER_INFO_META_KEY,
 } from "@modelcontextprotocol/server";
 
 import { buildMcpServer, type McpPrincipal } from "./server";
 import { MCP_TOOLS } from "./tools/catalog";
 import type { Capability } from "../types/identity";
+import {
+  DEFAULT_BRAND,
+  setCurrentBrand,
+  __resetBrandForTest,
+} from "../branding/current";
 
 const PROTOCOL = "2026-07-28";
 
@@ -98,6 +104,21 @@ test("discovery carries the instructions, with the link to the manual", async ()
   const instructions = json.result.instructions as string;
   assert.match(instructions, /https:\/\/deplo\.build\/docs/);
   assert.match(instructions, /App: the deployable unit/);
+});
+
+test("a white-labelled instance names itself, and its manual only while docs links are on", async () => {
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud", docsLinks: false });
+  try {
+    const { json } = await rpc("server/discover", principal(["view"]));
+    const instructions = json.result.instructions as string;
+    assert.match(instructions, /^Acme Cloud is a deploy platform/);
+    assert.doesNotMatch(instructions, /Deplo|deplo\.build/);
+    const info = json.result._meta[SERVER_INFO_META_KEY];
+    assert.equal(info.title, "Acme Cloud");
+    assert.equal(info.name, "deplo");
+  } finally {
+    __resetBrandForTest();
+  }
 });
 
 test("tools/list answers, and every tool survives JSON Schema conversion", async () => {

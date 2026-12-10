@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 
 import { buildManifest } from "../github/manifest";
 import {
+  DEFAULT_BRAND,
+  setCurrentBrand,
+  __resetBrandForTest,
+} from "../branding/current";
+import {
   githubGranted,
   githubManifestAccess,
   gitlabGranted,
@@ -78,6 +83,20 @@ test("the manifest asks for exactly what the check requires", () => {
     ),
     [],
   );
+});
+
+test("a new GitHub App is named after the brand, within GitHub's 34 characters", () => {
+  assert.match(
+    buildManifest("https://deplo.example.com").name,
+    /^Deplo [0-9a-f]{6}$/,
+  );
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "A".repeat(40) });
+  try {
+    const { name } = buildManifest("https://deplo.example.com");
+    assert.ok(name.startsWith("AAAA") && name.length <= 34, name);
+  } finally {
+    __resetBrandForTest();
+  }
 });
 
 test("the connect dialog's scopes line is the requirement list", () => {

@@ -7,6 +7,7 @@ import { sendWebPushTo } from "./web-push";
 import type { AlertKey } from "../types/notification";
 import { userError } from "../i18n/user-error";
 import { messagesFor } from "../i18n/catalog";
+import { brandName } from "../branding/current";
 import type { Locale } from "../i18n/locales";
 import {
   emailLocale,
@@ -61,7 +62,10 @@ export async function sendToChannel(
       await postJson(
         channel.webhookUrl,
         "Slack webhook URL",
-        { text: `*${msg.title}*\n${msg.body}${linkLine(msg)}` },
+        {
+          username: brandName(),
+          text: `*${msg.title}*\n${msg.body}${linkLine(msg)}`,
+        },
         signal,
       );
       return;
@@ -136,6 +140,7 @@ function discordPayload(msg: AlertMessage, locale: Locale) {
   const alerts = messagesFor(locale).integrations.alerts;
   const category = ALERT_CATEGORIES.find((c) => c.alerts.includes(msg.key));
   return {
+    username: brandName(),
     embeds: [
       {
         author: {

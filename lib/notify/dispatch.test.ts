@@ -125,7 +125,9 @@ test("one alert reaches every enabled channel, in each one's own shape", async (
     color: 0xff5c5c,
     fields: [{ name: "Event", value: "Deployment failed", inline: true }],
   });
+  assert.equal((by("discord").body as { username: string }).username, "Deplo");
   assert.deepEqual(by("slack").body, {
+    username: "Deplo",
     text: `*api failed to deploy*\n${body}\n${link}`,
   });
   assert.deepEqual(by("msteams").body, {

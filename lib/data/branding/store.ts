@@ -267,9 +267,6 @@ export async function updateInstanceBranding(
     .returning();
   const state = stateOf(row ?? null);
   setCurrentBrand(state);
-  // The passkey name and the TOTP issuer are read when Better Auth is built.
-  const { resetAuth } = await import("../../auth/better-auth");
-  resetAuth();
   await recordActivity(
     "instance",
     activityText("instance.branding"),

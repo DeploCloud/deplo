@@ -21,6 +21,7 @@ import { PWNED_PASSWORD_MESSAGE } from "@/lib/pwned-password";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { translateError } from "@/lib/i18n/user-error";
 import { newId } from "@/lib/ids";
+import { brandName } from "@/lib/branding/current";
 import {
   cookiesAreSecure,
   passkeyRelyingParty,
@@ -183,7 +184,7 @@ function passkeyOptions() {
   const rp = passkeyRelyingParty();
   return {
     rpID: rp?.rpId ?? "localhost",
-    rpName: "deplo",
+    rpName: brandName(),
     origin: rp?.origin ?? null,
     authenticatorSelection: {
       residentKey: "required" as const,
@@ -199,7 +200,7 @@ function passkeyOptions() {
 
 function createAuth(db: DrizzleClient) {
   return betterAuth({
-    appName: "Deplo",
+    appName: brandName(),
     secret: deriveKey("better-auth").toString("hex"),
     baseURL: publicBaseUrl() ?? undefined,
     database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -234,7 +235,8 @@ function createAuth(db: DrizzleClient) {
     },
     hooks: { before: authorizeGates },
     plugins: [
-      twoFactor({ issuer: "deplo" }),
+      // No issuer of its own: the authenticator app names the entry after appName, the brand.
+      twoFactor(),
       haveIBeenPwned({
         customPasswordCompromisedMessage: PWNED_PASSWORD_MESSAGE,
       }),
@@ -249,6 +251,8 @@ function createAuth(db: DrizzleClient) {
 let instance: ReturnType<typeof createAuth> | null = null;
 let instanceDb: DrizzleClient | null = null;
 let instanceEpoch = -1;
+// The passkey name and the TOTP issuer are read when Better Auth is built, so a new brand builds it again.
+let instanceBrand = "";
 
 const EPOCH_KEY = Symbol.for("deplo.auth.epoch");
 const ge = globalThis as unknown as { [EPOCH_KEY]?: number };
@@ -257,9 +261,15 @@ export function getAuth(): ReturnType<typeof createAuth> | null {
   if (!isPostgresEnabled() && !hasTestDb()) return null;
   const db = getDb();
   const epoch = ge[EPOCH_KEY] ?? 0;
-  if (!instance || instanceDb !== db || instanceEpoch !== epoch) {
+  if (
+    !instance ||
+    instanceDb !== db ||
+    instanceEpoch !== epoch ||
+    instanceBrand !== brandName()
+  ) {
     instanceDb = db;
     instanceEpoch = epoch;
+    instanceBrand = brandName();
     instance = createAuth(db);
   }
   return instance;

@@ -7,6 +7,7 @@ import { githubManifestAccess } from "@/lib/git/provider-access";
 import { ANON, githubRequest } from "./limit";
 import { safeReturnPath } from "@/lib/utils";
 import { userError } from "../i18n/user-error";
+import { brandName } from "../branding/current";
 
 export interface AppManifest {
   name: string;
@@ -34,7 +35,8 @@ export function buildManifest(publicUrl: string): AppManifest {
   const suffix = randomBytes(3).toString("hex");
   const access = githubManifestAccess();
   return {
-    name: `Deplo ${suffix}`,
+    // GitHub caps an App's name at 34 characters, and the suffix keeps it unique there.
+    name: `${brandName().slice(0, 27).trim()} ${suffix}`,
     url: base,
     hook_attributes: { url: `${base}/api/github/webhook`, active: true },
     redirect_url: `${base}/api/github/callback`,
