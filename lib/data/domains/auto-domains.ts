@@ -38,13 +38,14 @@ import {
 import { composeServiceNames, normalizePath } from "./route-config";
 import { generatedDomainZone } from "../instance-settings/generated-zone";
 
-// A name in the instance's own zone is a real domain, so it asks for a certificate like a typed one.
+// A name in the instance's own zone is a real domain: a blueprint's "none" is no request, it gets a certificate.
 const bornCertProvider = async (
   name: string,
   asked?: CertProvider,
 ): Promise<CertProvider> => {
   const zone = await generatedDomainZone();
-  if (zone && name.endsWith(`.${zone}`)) return asked ?? "letsencrypt";
+  if (zone && name.endsWith(`.${zone}`))
+    return asked === "custom" || asked === "cloudflare" ? asked : "letsencrypt";
   return temporaryAddressTls(name, {
     certProvider: asked ?? "none",
     entrypoint: "websecure",

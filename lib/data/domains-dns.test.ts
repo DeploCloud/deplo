@@ -43,6 +43,7 @@ import {
   __setDnsLookupForTest,
 } from "../outbound-url";
 import { activities as activityTable } from "../db/schema/control-plane/activity";
+import { instanceSettings } from "../db/schema/control-plane/instance";
 
 const SERVER_IP = "10.0.0.1";
 const CLOUDFLARE_IP = "104.16.1.1";
@@ -548,4 +549,29 @@ test("renaming to a generated address preserves routing settings and existing re
     (row) => row.name === "www.example.com",
   );
   assert.equal(redirect?.redirectTo, name);
+});
+
+test("an auto name in the instance's zone is born with a certificate, even when none was asked (WL-15)", async () => {
+  await db.insert(instanceSettings).values({
+    id: "default",
+    generatedDomainZone: "apps.acme.com",
+    updatedAt: "2026-12-10T00:00:00.000Z",
+  });
+  try {
+    __setDnsResolve4ForTest(async () => [SERVER_IP]);
+    const name = await asUser1(() =>
+      ensureAutoDomain("prj_1", {
+        slug: "shop",
+        ip: SERVER_IP,
+        defaultPort: 3000,
+        certProvider: "none",
+      }),
+    );
+    assert.match(name ?? "", /\.apps\.acme\.com$/);
+    const [dom] = await db.select().from(domainsTable);
+    assert.equal(dom.certProvider, "letsencrypt");
+    assert.equal(dom.ssl, true);
+  } finally {
+    await db.delete(instanceSettings);
+  }
 });
