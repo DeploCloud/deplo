@@ -34,6 +34,7 @@ import { mintMcpConnection } from "../data/mcp-clients";
 import { revokeToken } from "../data/tokens/revoke";
 import { buildContext } from "../graphql/context";
 import { POST, GET, OPTIONS } from "@/app/api/mcp/route";
+import { DEFAULT_BRAND, setCurrentBrand } from "../branding/current";
 import { GET as PROTECTED_RESOURCE } from "@/app/.well-known/oauth-protected-resource/api/mcp/route";
 import type { Capability } from "../types/identity";
 
@@ -436,6 +437,21 @@ test("the 401 carries a resource_metadata URL that actually resolves", async () 
     match![1],
     `https://deplo.test/.well-known/oauth-protected-resource/api/mcp`,
   );
+});
+
+test("the 401 and the GET name the instance's brand, never Deplo", async () => {
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud" });
+  try {
+    const res = await mcp(null);
+    assert.equal(res.status, 401);
+    assert.match(String(res.body.error), /an API token from Acme Cloud as/);
+    assert.match(String(res.body.error), /Bearer deplo_/);
+    const get = (await (await GET()).json()) as { detail: string };
+    assert.match(get.detail, /^This is Acme Cloud's MCP endpoint/);
+    assert.doesNotMatch(`${res.body.error} ${get.detail}`, /Deplo/);
+  } finally {
+    setCurrentBrand(DEFAULT_BRAND);
+  }
 });
 
 test("the challenge names no team, user or token", async () => {

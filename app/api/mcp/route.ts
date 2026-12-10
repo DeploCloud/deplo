@@ -18,6 +18,7 @@ import {
   resourceMetadataUrl,
 } from "@/lib/auth/oauth-metadata";
 import { buildMcpServer, type McpPrincipal } from "@/lib/mcp/server";
+import { brandName } from "@/lib/branding/current";
 import { agentFromClientName, type McpAgentId } from "@/lib/mcp/agent-ids";
 
 export const runtime = "nodejs";
@@ -142,7 +143,7 @@ export async function POST(request: Request) {
   if (!raw)
     return refuse(
       request,
-      "Authenticate first. A web AI client should follow the OAuth challenge on this response; a terminal agent sends a Deplo API token as `Authorization: Bearer deplo_…`, created under Settings → API tokens.",
+      `Authenticate first. A web AI client should follow the OAuth challenge on this response; a terminal agent sends an API token from ${brandName()} as \`Authorization: Bearer deplo_…\`, created under Settings → API tokens.`,
     );
 
   const hint = request.headers.get(TEAM_HEADER);
@@ -261,8 +262,7 @@ export async function GET() {
   return Response.json(
     {
       error: "Method not allowed",
-      detail:
-        "This is Deplo's MCP endpoint. Paste this URL into a web AI client and sign in when asked, or point a terminal agent at it over POST with `Authorization: Bearer deplo_…`.",
+      detail: `This is ${brandName()}'s MCP endpoint. Paste this URL into a web AI client and sign in when asked, or point a terminal agent at it over POST with \`Authorization: Bearer deplo_…\`.`,
       protocolVersion: "2026-07-28",
     },
     { status: 405, headers: { ...OAUTH_CORS_HEADERS, allow: "POST" } },
