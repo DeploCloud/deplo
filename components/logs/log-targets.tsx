@@ -170,7 +170,7 @@ export function LogChooser({
             </p>
           </div>
           {loading ? (
-            <Bone box className="mt-6 w-full">
+            <Bone box className="relative z-10 mt-6 w-full">
               <LogTreePicker
                 rows={[]}
                 value=""
@@ -184,7 +184,7 @@ export function LogChooser({
               value=""
               onChange={(key) => router.push(logTargetHref(key))}
               autoFocus
-              className="mt-6"
+              className="relative z-10 mt-6"
             />
           )}
         </div>

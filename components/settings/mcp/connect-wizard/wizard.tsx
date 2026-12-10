@@ -444,7 +444,7 @@ function WizardFrame({
       <div className="relative order-first flex justify-center pt-2 xl:sticky xl:top-24 xl:order-last xl:self-start xl:pt-16">
         {graphic}
       </div>
-      {children}
+      <div className="relative z-10 min-w-0">{children}</div>
     </div>
   );
 }

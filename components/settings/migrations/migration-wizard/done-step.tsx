@@ -56,7 +56,7 @@ export function DoneStep({
         className="h-auto w-full max-w-md"
       />
 
-      <div className="w-full max-w-xl min-w-0">
+      <div className="relative z-10 w-full max-w-xl min-w-0">
         <StepShell
           hero
           title={panelUrl ? t("takenOverTitle") : t("title")}

@@ -422,7 +422,7 @@ export function MigrationWizard({
 
           <div
             className={cn(
-              "w-full min-w-0",
+              "relative z-10 w-full min-w-0",
               step === "people" ? "max-w-3xl" : "max-w-xl",
             )}
           >
@@ -666,7 +666,7 @@ export function MigrationWizardSkeleton() {
         grid
         className="h-auto w-full max-w-md"
       />
-      <div inert className="w-full max-w-xl min-w-0">
+      <div inert className="relative z-10 w-full max-w-xl min-w-0">
         <AnimatedHeight scroll={false} className="space-y-6">
           <div>
             <SourceStep

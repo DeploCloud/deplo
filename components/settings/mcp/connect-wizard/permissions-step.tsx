@@ -92,7 +92,7 @@ export function PermissionsStep({
           />
         </div>
 
-        <div className="divide-y divide-border rounded-lg border border-border">
+        <div className="divide-y divide-border rounded-lg border border-border backdrop-blur-lg">
           <SummaryRow
             label={tt("editor.permissions")}
             action={t("changePermissions")}

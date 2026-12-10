@@ -262,7 +262,7 @@ export function ConnectStep({
           )}
 
           {!takeover && kind !== "deplo" && (
-            <div className="flex items-center justify-between gap-4 rounded-xl border p-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl border p-3 backdrop-blur-lg">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <ServerIcon className="size-4 text-muted-foreground" />

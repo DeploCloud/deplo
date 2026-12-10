@@ -101,7 +101,7 @@ export function Changelog({
       <Accordion
         type="multiple"
         defaultValue={[releases[open].tag]}
-        className="rounded-xl border border-border px-4"
+        className="rounded-xl border border-border px-4 backdrop-blur-lg"
       >
         {shown.map((r) => (
           <AccordionItem key={r.tag} value={r.tag} className="last:border-b-0">
@@ -151,7 +151,7 @@ const SKELETON_GROUPS = [
 
 export function ChangelogSkeleton() {
   return (
-    <div className="rounded-xl border border-border px-4">
+    <div className="rounded-xl border border-border px-4 backdrop-blur-lg">
       {SKELETON_ROWS.map(([tag, date, badge], i) => (
         <div key={i} className="border-b border-border last:border-b-0">
           <div className="flex items-center justify-between py-4">

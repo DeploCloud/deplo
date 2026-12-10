@@ -115,11 +115,11 @@ export function MigrationTree({
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground backdrop-blur-lg">
           {t("noMatch", { query })}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-lg border border-border backdrop-blur-lg">
           <div className="min-w-[32rem]">
             <div className="max-h-[28rem] divide-y divide-border/60 overflow-y-auto">
               {rows.map((p) => {
