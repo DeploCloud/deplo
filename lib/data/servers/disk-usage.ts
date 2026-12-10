@@ -105,14 +105,18 @@ async function cleanableBytes(serverId: string): Promise<number | null> {
 async function measure(serverId: string): Promise<Measured | null> {
   const workloads = await listServerWorkloads(serverId);
   const volumes = await volumeNamesOf(workloads);
-  const conn = await connectAgent(serverId);
-  let usage: Map<string, number>;
-  try {
-    const hello = await conn.hello();
-    if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return null;
-    usage = await conn.volumeUsage([...new Set([...volumes.values()].flat())]);
-  } finally {
-    conn.close();
+  const names = [...new Set([...volumes.values()].flat())];
+  // No volume is an answer (nothing on disk), not a failure to measure.
+  let usage = new Map<string, number>();
+  if (names.length) {
+    const conn = await connectAgent(serverId);
+    try {
+      const hello = await conn.hello();
+      if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return null;
+      usage = await conn.volumeUsage(names);
+    } finally {
+      conn.close();
+    }
   }
   return {
     bytes: bytesByWorkload(volumes, usage),
