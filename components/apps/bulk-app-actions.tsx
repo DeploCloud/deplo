@@ -4,12 +4,14 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Layers, Play, RefreshCw, RotateCw, Square } from "lucide-react";
+import { Play, Power, RefreshCw, RotateCw, Square } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { MenuSubTooltip, SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
 import type { MenuKit } from "@/components/apps/menu-kit";
+
+export const BulkActionsIcon = Power;
 
 type BulkAction = "start" | "stop" | "restart" | "redeploy";
 
@@ -126,7 +128,7 @@ export function useBulkAppActions({
       content={t("menuTip", { count: appCount })}
       trigger={
         <>
-          <Layers className="size-4" />
+          <BulkActionsIcon className="size-4" />
           {t("actions")}
         </>
       }

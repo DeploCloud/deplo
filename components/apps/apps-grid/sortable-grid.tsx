@@ -352,7 +352,6 @@ export function SortableGrid({
     count: selectionCount,
     appCount: selectedAppIds.length,
     canDelete: canDeleteSelection,
-    onSelectAll: selectAll,
     onClear: clearSelection,
     onDelete: () => setBulkDeleteOpen(true),
     onNewFolderWithSelection: () => openNewFolder(true),

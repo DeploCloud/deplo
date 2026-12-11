@@ -3,15 +3,7 @@
 import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { FLOATING_BAR } from "@/components/shared/floating-bar";
-import {
-  ChevronDown,
-  FolderPlus,
-  FolderInput,
-  Layers,
-  MousePointerSquareDashed,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ChevronDown, FolderPlus, FolderInput, Trash2, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,13 +14,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DROPDOWN_KIT, type MenuKit } from "../menu-kit";
+import { BulkActionsIcon } from "../bulk-app-actions";
 import type { FolderRef } from "./grid-contract";
 
 export interface SelectionBulk {
   count: number;
   appCount: number;
   canDelete: boolean;
-  onSelectAll: () => void;
   onClear: () => void;
   onDelete: () => void;
   onNewFolderWithSelection: () => void;
@@ -60,7 +52,8 @@ function PillMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="top"
-        align="center"
+        align="start"
+        sideOffset={12}
         className={contentClassName}
       >
         {children}
@@ -90,7 +83,11 @@ export function SelectionActionBar({
         </span>
         <span className="mx-1.5 h-5 w-px bg-border" />
         {selection.appActions && (
-          <PillMenu icon={Layers} label={tb("actions")} contentClassName="w-44">
+          <PillMenu
+            icon={BulkActionsIcon}
+            label={tb("actions")}
+            contentClassName="w-44"
+          >
             {selection.appActions(DROPDOWN_KIT)}
           </PillMenu>
         )}
@@ -136,10 +133,6 @@ export function SelectionActionBar({
           </Button>
         )}
         <span className="mx-1.5 h-5 w-px bg-border" />
-        <Button variant="ghost" size="sm" onClick={selection.onSelectAll}>
-          <MousePointerSquareDashed className="size-4" />
-          {ts("selectAll")}
-        </Button>
         <Button
           variant="ghost"
           className="rounded-full!"

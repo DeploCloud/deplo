@@ -109,7 +109,9 @@ export function ConfirmAction({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription className="text-balance">
+            {description}
+          </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           {consequence && <ConsequenceNote>{consequence}</ConsequenceNote>}
