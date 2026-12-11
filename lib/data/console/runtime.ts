@@ -47,10 +47,17 @@ export async function getAppRuntime(appId: string): Promise<AppRuntime | null> {
   if (!p || !(await hasAppCapability(appId, "view"))) return null;
 
   const hit = runtimeCache.get(p.id);
-  if (hit && Date.now() - hit.at < RUNTIME_TTL_MS) return hit.value;
+  // A reading from before the App's last change (a start, a stop) is not its state now.
+  if (
+    hit &&
+    Date.now() - hit.at < RUNTIME_TTL_MS &&
+    hit.at >= Date.parse(p.updatedAt)
+  )
+    return hit.value;
 
+  const at = Date.now();
   const value = await probeRuntime(p);
-  runtimeCache.set(p.id, { at: Date.now(), value });
+  runtimeCache.set(p.id, { at, value });
   sweepStale(runtimeCache, (e) => e.at, RUNTIME_TTL_MS);
   return value;
 }

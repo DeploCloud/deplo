@@ -41,6 +41,8 @@ type RuntimeProbe = (appId: string) => Promise<AppRuntime>;
 
 interface FallbackEntry {
   value: AppRuntime;
+  // When the probe was asked, so a reading started before the App's last change never stands for it.
+  at: number;
   refreshAt: number;
   intervalMs: number;
 }
@@ -71,12 +73,14 @@ const fallback: FallbackState = (globalFallback[FALLBACK_KEY] ??= {
 
 const PROBE_CONCURRENCY = 4;
 
+/** The latest sample, unless it is older than `since`: a sample from before a start says the App is down. */
 export function fromTelemetry(
   appId: string,
   now: number,
+  since: number,
 ): OverviewRuntime | null {
   const sample = latestContainerSample(appId);
-  if (!sample || now - sample.ts > GAP_MS) return null;
+  if (!sample || now - sample.ts > GAP_MS || sample.ts < since) return null;
 
   const instances = latestContainerInstances(appId);
   const unhealthy = instances.filter(
@@ -162,12 +166,14 @@ function pump(): void {
     const job = fallback.queue.shift()!;
     fallback.queued.delete(job.appId);
     fallback.running.add(job.appId);
+    const at = Date.now();
     void job
       .probe(job.appId)
       .then(
         (value) => {
           fallback.cache.set(job.appId, {
             value,
+            at,
             refreshAt: Date.now() + job.intervalMs,
             intervalMs: job.intervalMs,
           });
@@ -262,6 +268,7 @@ export async function loadOverviewAppStates(
       healthCheckEnabled: appsTable.healthCheckEnabled,
       healthCheckType: appsTable.healthCheckType,
       healthCheckIntervalS: appsTable.healthCheckIntervalS,
+      updatedAt: appsTable.updatedAt,
     })
     .from(appsTable)
     .where(
@@ -283,10 +290,18 @@ export async function loadOverviewAppStates(
     visible.filter((row) => row.status === "active").map((row) => row.id),
   );
   const now = Date.now();
+  for (const row of visible) {
+    const hit = fallback.cache.get(row.id);
+    if (hit && hit.at < Date.parse(row.updatedAt))
+      fallback.cache.delete(row.id);
+  }
   const telemetry = new Map(
     visible
       .filter((row) => row.status === "active")
-      .map((row) => [row.id, fromTelemetry(row.id, now)]),
+      .map((row) => [
+        row.id,
+        fromTelemetry(row.id, now, Date.parse(row.updatedAt)),
+      ]),
   );
   const fallbackIds = new Set(
     visible

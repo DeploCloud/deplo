@@ -57,20 +57,26 @@ const { Share, useShared } = sharedPoll<AppRuntimeView>(
 export function AppRuntimeShare({
   appId,
   seed,
+  status,
   children,
 }: {
   appId: string;
   seed: AppRuntimeView | null | undefined;
+  status: string;
   children: React.ReactNode;
 }) {
-  return React.createElement(Share, { id: appId, seed }, children);
+  return React.createElement(
+    Share,
+    { id: appId, seed, epoch: status },
+    children,
+  );
 }
 
-/** The App's live state while `enabled`; nothing while its last read failed, and `failed` says so. */
+/** The App's live state while `enabled`; nothing while its last read failed, and `failed` says so. `current` is false until a read after the App's status last moved. */
 export function useAppRuntime(
   appId: string,
   { enabled = true }: { enabled?: boolean } = {},
-): { runtime: AppRuntimeView | null; failed: boolean } {
-  const { value, failed } = useShared(appId, { enabled });
-  return { runtime: failed ? null : value, failed };
+): { runtime: AppRuntimeView | null; failed: boolean; current: boolean } {
+  const { value, failed, current } = useShared(appId, { enabled });
+  return { runtime: failed ? null : value, failed, current };
 }

@@ -61,11 +61,16 @@ const DATABASE_STATUS: Record<DatabaseStatus, AppStatus> = {
 };
 
 // ponytail: stream telemetry only; the overview's probe fallback (old agents, http checks) is skipped.
-function live(id: string, status: AppStatus, neverDeployed: boolean) {
+function live(
+  id: string,
+  status: AppStatus,
+  neverDeployed: boolean,
+  since: number,
+) {
   const now = Date.now();
   const sample = latestContainerSample(id);
   const fresh = sample != null && now - sample.ts <= GAP_MS;
-  const runtime = status === "active" ? fromTelemetry(id, now) : null;
+  const runtime = status === "active" ? fromTelemetry(id, now, since) : null;
   const containers = fresh
     ? latestContainerInstances(id).map((c) => ({
         name: c.name,
@@ -109,6 +114,7 @@ export async function listServerWorkloads(
         logoTone: appsTable.logoTone,
         status: appsTable.status,
         latestDeploymentId: appsTable.latestDeploymentId,
+        updatedAt: appsTable.updatedAt,
         teamId: teamsTable.id,
         teamName: teamsTable.name,
         teamSlug: teamsTable.slug,
@@ -175,6 +181,7 @@ export async function listServerWorkloads(
         a.id,
         a.status as AppStatus,
         a.status === "idle" && a.latestDeploymentId == null,
+        Date.parse(a.updatedAt),
       ),
     })),
     ...databases.map((d) => ({
@@ -194,6 +201,7 @@ export async function listServerWorkloads(
         d.id,
         DATABASE_STATUS[d.status as DatabaseStatus] ?? "error",
         false,
+        0,
       ),
     })),
   ];

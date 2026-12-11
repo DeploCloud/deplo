@@ -3,8 +3,12 @@
 import * as React from "react";
 import { usePoll } from "@/components/shared/use-poll";
 
-/** The last answer, and whether the last read failed (the poll keeps trying). */
-export type SharedRead<T> = { value: T | null; failed: boolean };
+/** The last answer, whether the last read failed (the poll keeps trying), and whether it was read since the share's `epoch` last changed. */
+export type SharedRead<T> = {
+  value: T | null;
+  failed: boolean;
+  current: boolean;
+};
 
 type Share<T> = SharedRead<T> & { id: string; want: () => () => void };
 
@@ -18,29 +22,39 @@ export function sharedPoll<T>(
   function Share({
     id,
     seed,
+    epoch = "",
     children,
   }: {
     id: string;
     seed?: T | null;
+    /** A change reads again at once; until then the last answer is not `current`. */
+    epoch?: string;
     children?: React.ReactNode;
   }) {
     // Undefined until the first poll answers; until then the server's own fresh read, never a stored status.
-    const [polled, setPolled] = React.useState<T | null>();
+    const [polled, setPolled] = React.useState<{
+      epoch: string;
+      value: T | null;
+    }>();
     const [wanted, setWanted] = React.useState(0);
     const want = React.useCallback(() => {
       setWanted((n) => n + 1);
       return () => setWanted((n) => n - 1);
     }, []);
     const { error } = usePoll(
-      async (signal) => setPolled(await read(id, signal)),
+      async (signal) => {
+        const value = await read(id, signal);
+        setPolled({ epoch, value });
+      },
       every,
-      { enabled: wanted > 0, key: id },
+      { enabled: wanted > 0, key: `${id}\0${epoch}` },
     );
-    const value = polled !== undefined ? polled : (seed ?? null);
+    const value = polled !== undefined ? polled.value : (seed ?? null);
+    const current = polled === undefined || polled.epoch === epoch;
     const failed = error != null;
     const share = React.useMemo(
-      () => ({ id, value, failed, want }),
-      [id, value, failed, want],
+      () => ({ id, value, failed, current, want }),
+      [id, value, failed, current, want],
     );
     return React.createElement(Context.Provider, { value: share }, children);
   }
@@ -66,10 +80,10 @@ export function sharedPoll<T>(
       { enabled: enabled && !shared, key: id },
     );
 
-    if (!enabled) return { value: null, failed: false };
+    if (!enabled) return { value: null, failed: false, current: true };
     return shared
-      ? { value: shared.value, failed: shared.failed }
-      : { value: own, failed: error != null };
+      ? { value: shared.value, failed: shared.failed, current: shared.current }
+      : { value: own, failed: error != null, current: true };
   }
 
   return { Share, useShared };

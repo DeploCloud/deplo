@@ -124,7 +124,11 @@ export function AppLiveStatusProvider({
 
   return (
     <LiveAppContext.Provider value={live}>
-      <AppRuntimeShare appId={live.id} seed={live.runtime?.value}>
+      <AppRuntimeShare
+        appId={live.id}
+        seed={live.runtime?.value}
+        status={live.status}
+      >
         {children}
       </AppRuntimeShare>
     </LiveAppContext.Provider>
