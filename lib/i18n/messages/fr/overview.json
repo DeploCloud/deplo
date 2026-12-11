@@ -142,7 +142,8 @@
     "name": "Nom du Project",
     "namePlaceholder": "ex. Acme Platform",
     "creating": "Création",
-    "create": "Créer le Project"
+    "create": "Créer le Project",
+    "withSelection": "Créez un Project et déplacez-y {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}."
   },
   "createFolder": {
     "created": "Dossier créé",
@@ -242,7 +243,9 @@
     "dropHere": "déposez ici pour sortir"
   },
   "selection": {
-    "newFolder": "Nouveau dossier",
+    "new": "Nouveau",
+    "folder": "Dossier",
+    "project": "Project",
     "moveTo": "Déplacer vers",
     "ungrouped": "Sans dossier",
     "delete": "Supprimer",

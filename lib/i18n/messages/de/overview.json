@@ -142,7 +142,8 @@
     "name": "Project-Name",
     "namePlaceholder": "z. B. Acme Platform",
     "creating": "Wird erstellt",
-    "create": "Project erstellen"
+    "create": "Project erstellen",
+    "withSelection": "{count, plural, one {Erstelle ein Project und verschiebe die ausgewählte App hinein.} other {Erstelle ein Project und verschiebe die # ausgewählten Apps hinein.}}"
   },
   "createFolder": {
     "created": "Ordner erstellt",
@@ -242,7 +243,9 @@
     "dropHere": "zum Herausschieben hier ablegen"
   },
   "selection": {
-    "newFolder": "Neuer Ordner",
+    "new": "Neu",
+    "folder": "Ordner",
+    "project": "Project",
     "moveTo": "Verschieben nach",
     "ungrouped": "Ohne Gruppe",
     "delete": "Löschen",

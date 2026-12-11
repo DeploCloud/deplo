@@ -4,8 +4,8 @@ import type { ProjectCardData } from "../project-container-card";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import type { OverviewAppStateView } from "./overview-state";
 
-export type FolderRef = { id: string; name: string };
-export type ProjectRef = { id: string; name: string };
+export type FolderRef = { id: string; name: string; color?: string | null };
+export type ProjectRef = FolderRef;
 
 export type TrailSeg = { id: string; name: string; href?: string };
 
@@ -15,6 +15,7 @@ export interface AppsGridProps {
   folders: FolderCardData[];
   projects: ProjectCardData[];
   allFolders: FolderRef[];
+  allProjects: ProjectRef[];
   openFolder: (FolderRef & { parentId: string | null }) | null;
   openProject: ProjectRef | null;
   folderPath: TrailSeg[];
@@ -22,6 +23,7 @@ export interface AppsGridProps {
   canReorder: boolean;
   canMoveApps: boolean;
   canCreateFolder: boolean;
+  canCreateProject: boolean;
   canManageAllFolders: boolean;
   canManageProjects: boolean;
   environments?: { id: string; name: string }[];

@@ -142,7 +142,8 @@
     "name": "Project name",
     "namePlaceholder": "e.g. Acme Platform",
     "creating": "Creating",
-    "create": "Create project"
+    "create": "Create project",
+    "withSelection": "{count, plural, one {Create a project and move the selected app into it.} other {Create a project and move the # selected apps into it.}}"
   },
   "createFolder": {
     "created": "Folder created",
@@ -242,7 +243,9 @@
     "dropHere": "drop here to move out"
   },
   "selection": {
-    "newFolder": "New folder",
+    "new": "New",
+    "folder": "Folder",
+    "project": "Project",
     "moveTo": "Move to",
     "ungrouped": "Ungrouped",
     "delete": "Delete",

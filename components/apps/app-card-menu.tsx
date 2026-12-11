@@ -15,6 +15,7 @@ import {
   Square,
   RefreshCw,
   FolderInput,
+  FolderOutput,
   Boxes,
   Pencil,
 } from "lucide-react";
@@ -34,6 +35,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { gqlAction } from "@/lib/graphql-client";
 import { useAction } from "@/lib/use-graphql";
 import type { AppSummary } from "@/lib/data/apps/summary";
+import { GroupIcon } from "./group-icon";
+import type { FolderRef } from "./apps-grid/grid-contract";
 import type { AppStatus } from "@/lib/types/app";
 import type { Capability } from "@/lib/types/identity";
 
@@ -53,7 +56,7 @@ export function AppCardMenu({
   project: AppSummary;
   status: AppStatus;
   neverDeployed: boolean;
-  folders?: { id: string; name: string }[];
+  folders?: FolderRef[];
   canMoveApps: boolean;
   environments?: { id: string; name: string }[];
   onRename: () => void;
@@ -295,6 +298,7 @@ export function AppCardMenu({
                     onSelect={() => moveTo(null)}
                     disabled={!can("move_apps")}
                   >
+                    <FolderOutput className="size-4" />
                     {t("ungrouped")}
                   </DropdownMenuItem>
                 </SimpleTooltip>
@@ -311,6 +315,7 @@ export function AppCardMenu({
                   onSelect={() => moveTo(f.id)}
                   disabled={!can("move_apps") || f.id === project.folderId}
                 >
+                  <GroupIcon color={f.color} />
                   {f.name}
                 </DropdownMenuItem>
               </SimpleTooltip>

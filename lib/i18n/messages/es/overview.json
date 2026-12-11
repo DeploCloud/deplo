@@ -142,7 +142,8 @@
     "name": "Nombre del Project",
     "namePlaceholder": "p. ej. Acme Platform",
     "creating": "Creando",
-    "create": "Crear Project"
+    "create": "Crear Project",
+    "withSelection": "{count, plural, one {Crea un Project y mueve a él la App seleccionada.} other {Crea un Project y mueve a él las # Apps seleccionadas.}}"
   },
   "createFolder": {
     "created": "Carpeta creada",
@@ -242,7 +243,9 @@
     "dropHere": "suelta aquí para subir un nivel"
   },
   "selection": {
-    "newFolder": "Nueva carpeta",
+    "new": "Nuevo",
+    "folder": "Carpeta",
+    "project": "Project",
     "moveTo": "Mover a",
     "ungrouped": "Sin agrupar",
     "delete": "Eliminar",

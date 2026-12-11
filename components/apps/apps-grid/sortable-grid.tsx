@@ -27,9 +27,13 @@ import { AppCard } from "../app-card";
 import { FolderCard } from "../folder-card";
 import { ProjectContainerCard } from "../project-container-card";
 import { CreateFolderDialog } from "../create-folder-dialog";
+import { CreateProjectDialog } from "../create-project-dialog";
 import { useBulkAppActions } from "../bulk-app-actions";
 import { useCardSelection } from "@/components/shared/use-card-selection";
-import { MARQUEE_BOX } from "@/components/shared/card-selection";
+import {
+  MARQUEE_BOX,
+  SELECTION_KEYS_OFF,
+} from "@/components/shared/card-selection";
 import { DragStack, DRAG_DROP_ANIMATION } from "@/components/shared/drag-stack";
 import { motion } from "motion/react";
 import { EXPAND } from "@/components/motion/presets";
@@ -47,6 +51,7 @@ export function SortableGrid({
   folders,
   projects,
   allFolders,
+  allProjects,
   openFolder,
   openProject,
   folderPath,
@@ -54,6 +59,7 @@ export function SortableGrid({
   canReorder,
   canMoveApps,
   canCreateFolder,
+  canCreateProject,
   canManageAllFolders,
   canManageProjects,
   environments,
@@ -63,6 +69,7 @@ export function SortableGrid({
   leading,
 }: GridProps) {
   const t = useTranslations("overview.createFolder");
+  const tp = useTranslations("overview.createProject");
   const arrangement = useGridArrangement({
     services,
     allAppIds,
@@ -131,6 +138,7 @@ export function SortableGrid({
   const selectionCount = effectiveSelected.length;
 
   const [createFolderOpen, setCreateFolderOpen] = React.useState(false);
+  const [createProjectOpen, setCreateProjectOpen] = React.useState(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
   const [bulkDeleteApps, setBulkDeleteApps] = React.useState(false);
   const [folderTakesSelection, setFolderTakesSelection] = React.useState(false);
@@ -196,6 +204,7 @@ export function SortableGrid({
   const {
     bulkMoveTo,
     moveSelectionInto,
+    moveSelectionIntoProject,
     bulkDelete,
     moveApp,
     moveFoldersOut,
@@ -224,10 +233,7 @@ export function SortableGrid({
   React.useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
-      if (
-        t?.closest("input, textarea, [contenteditable='true'], [role='dialog']")
-      )
-        return;
+      if (t?.closest(SELECTION_KEYS_OFF)) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
         e.preventDefault();
         selectAll();
@@ -355,8 +361,12 @@ export function SortableGrid({
     onClear: clearSelection,
     onDelete: () => setBulkDeleteOpen(true),
     onNewFolderWithSelection: () => openNewFolder(true),
+    onNewProjectWithSelection: () => setCreateProjectOpen(true),
     moveTargets: allFolders,
     onMoveTo: bulkMoveTo,
+    projectTargets: allProjects.filter((p) => p.id !== openProject?.id),
+    onMoveToProject: (projectId) =>
+      moveAppsToProject(selectedAppIds, projectId),
     appActions: appActions.available ? appActions.entries : null,
   };
   const activeGroup = activeId ? dragGroup(activeId) : [];
@@ -496,6 +506,7 @@ export function SortableGrid({
         <SelectionActionBar
           selection={bulkSelection}
           canCreateFolder={canCreateFolder}
+          canCreateProject={canCreateProject}
           canMoveApps={canMoveApps}
         />
       </>
@@ -553,6 +564,12 @@ export function SortableGrid({
             ? t("withSelection", { count: selectedAppIds.length })
             : undefined
         }
+      />
+      <CreateProjectDialog
+        open={createProjectOpen}
+        onOpenChange={setCreateProjectOpen}
+        onCreated={moveSelectionIntoProject}
+        description={tp("withSelection", { count: selectedAppIds.length })}
       />
       <BulkDeleteConfirm
         open={bulkDeleteOpen}

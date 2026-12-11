@@ -11,6 +11,10 @@ import type { CardSelection } from "@/components/shared/use-card-selection";
 export const MARQUEE_BOX =
   "pointer-events-none absolute z-10 hidden rounded-xl border-2 border-primary";
 
+// Keys typed here belong to the field, dialog or open menu, not to the selection.
+export const SELECTION_KEYS_OFF =
+  "input, textarea, [contenteditable='true'], [role='dialog'], [role='menu']";
+
 // A selected card grows its ring instead of snapping one on: the zero-spread
 // base is what lets the box-shadow interpolate, and it paints nothing until
 // something is picked.
@@ -157,10 +161,7 @@ export function useSelectionShortcuts({
   React.useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
-      if (
-        t?.closest("input, textarea, [contenteditable='true'], [role='dialog']")
-      )
-        return;
+      if (t?.closest(SELECTION_KEYS_OFF)) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
         e.preventDefault();
         selectAll();

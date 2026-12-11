@@ -28,6 +28,7 @@ import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useFormats } from "@/lib/i18n/format";
 import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
 import { Pulse } from "@/components/motion/pulse";
+import type { FolderRef } from "./apps-grid/grid-contract";
 
 function cardStatus(project: AppSummary, liveState?: OverviewAppStateView) {
   return {
@@ -86,7 +87,7 @@ export function AppCard({
   view?: "grid" | "list";
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
-  folders?: { id: string; name: string }[];
+  folders?: FolderRef[];
   canMoveApps?: boolean;
   environments?: { id: string; name: string }[];
   onDeleted?: () => void;

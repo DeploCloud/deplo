@@ -228,7 +228,16 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     </Suspense>
   );
 
-  const allFolders = folders.map((f) => ({ id: f.id, name: f.name }));
+  const allFolders = folders.map((f) => ({
+    id: f.id,
+    name: f.name,
+    color: f.color,
+  }));
+  const allProjects = projects.map((p) => ({
+    id: p.id,
+    name: p.name,
+    color: p.color,
+  }));
   const allAppIds = services.map((p) => p.id);
 
   const canReorder = canManageOrder && !query;
@@ -385,6 +394,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
               folders={enrichedFolders}
               projects={enrichedProjects}
               allFolders={allFolders}
+              allProjects={allProjects}
               openFolder={
                 openFolder
                   ? {
@@ -404,6 +414,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
               canReorder={canReorder}
               canMoveApps={canMoveApps}
               canCreateFolder={canCreateFolder}
+              canCreateProject={canCreateProject}
               canManageAllFolders={canManageAllFolders}
               canManageProjects={isAdmin || canDeploy}
               environments={

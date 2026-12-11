@@ -9,6 +9,7 @@ import {
   CircleAlert,
   Folder,
   FolderOpen,
+  FolderOutput,
   FolderInput,
   MoreHorizontal,
   Palette,
@@ -16,6 +17,8 @@ import {
   Share2,
   Trash2,
 } from "lucide-react";
+import { GroupIcon } from "./group-icon";
+import type { FolderRef } from "./apps-grid/grid-contract";
 import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -70,7 +73,7 @@ export function FolderCard({
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
   dropActive?: boolean;
-  folders?: { id: string; name: string }[];
+  folders?: FolderRef[];
   onDeleted?: () => void;
   onRestored?: () => void;
 }) {
@@ -192,6 +195,7 @@ export function FolderCard({
                   <>
                     <SimpleTooltip content={t("topLevelTip")} side="left">
                       <K.Item onSelect={() => moveTo(null)} disabled={pending}>
+                        <FolderOutput className="size-4" />
                         {t("topLevel")}
                       </K.Item>
                     </SimpleTooltip>
@@ -210,6 +214,7 @@ export function FolderCard({
                         onSelect={() => moveTo(f.id)}
                         disabled={pending || f.id === folder.parentId}
                       >
+                        <GroupIcon color={f.color} />
                         {f.name}
                       </K.Item>
                     </SimpleTooltip>

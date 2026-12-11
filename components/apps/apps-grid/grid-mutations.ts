@@ -75,6 +75,15 @@ export function useGridMutations({
     clearSelection();
   }
 
+  async function moveSelectionIntoProject(projectId: string) {
+    await Promise.all(
+      selectedAppIds.map((appId) =>
+        gqlAction(MOVE_SERVICE_TO_PROJECT, { appId, projectId }),
+      ),
+    );
+    clearSelection();
+  }
+
   async function bulkDelete() {
     const appIds = selectedAppIds;
     const folderIds = selectedFolderIds;
@@ -256,6 +265,7 @@ export function useGridMutations({
   return {
     bulkMoveTo,
     moveSelectionInto,
+    moveSelectionIntoProject,
     bulkDelete,
     moveApp,
     moveFoldersOut,

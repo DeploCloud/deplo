@@ -22,9 +22,13 @@ import { DocsLink } from "@/components/ui/docs-link";
 export function CreateProjectDialog({
   open,
   onOpenChange,
+  onCreated,
+  description,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  onCreated?: (projectId: string) => Promise<void>;
+  description?: React.ReactNode;
 }) {
   const t = useTranslations("overview.createProject");
   const tc = useTranslations("common");
@@ -51,6 +55,7 @@ export function CreateProjectDialog({
         setName("");
         setColor(null);
         const created = res.data?.createProject.id;
+        if (created && onCreated) await onCreated(created);
         if (created) router.push(`/?project=${created}`);
         router.refresh();
       } else toast.error(res.error);
@@ -72,7 +77,10 @@ export function CreateProjectDialog({
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            {t.rich("description", { strong: (c) => <strong>{c}</strong> })}{" "}
+            {description ??
+              t.rich("description", {
+                strong: (c) => <strong>{c}</strong>,
+              })}{" "}
             <DocsLink topic="projects.overview" />
           </DialogDescription>
         </DialogHeader>

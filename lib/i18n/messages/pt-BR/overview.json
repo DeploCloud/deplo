@@ -142,7 +142,8 @@
     "name": "Nome do Project",
     "namePlaceholder": "ex.: Acme Platform",
     "creating": "Criando",
-    "create": "Criar Project"
+    "create": "Criar Project",
+    "withSelection": "{count, plural, one {Criar um Project e mover para ele a App selecionada.} other {Criar um Project e mover para ele as # Apps selecionadas.}}"
   },
   "createFolder": {
     "created": "Pasta criada",
@@ -242,7 +243,9 @@
     "dropHere": "solte aqui para sair"
   },
   "selection": {
-    "newFolder": "Nova pasta",
+    "new": "Novo",
+    "folder": "Pasta",
+    "project": "Project",
     "moveTo": "Mover para",
     "ungrouped": "Sem pasta",
     "delete": "Excluir",

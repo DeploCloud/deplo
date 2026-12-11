@@ -3,7 +3,16 @@
 import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { FLOATING_BAR } from "@/components/shared/floating-bar";
-import { ChevronDown, FolderPlus, FolderInput, Trash2, X } from "lucide-react";
+import {
+  Boxes,
+  ChevronDown,
+  Folder,
+  FolderInput,
+  FolderOutput,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,11 +20,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DROPDOWN_KIT, type MenuKit } from "../menu-kit";
 import { BulkActionsIcon } from "../bulk-app-actions";
-import type { FolderRef } from "./grid-contract";
+import { GroupIcon } from "../group-icon";
+import type { FolderRef, ProjectRef } from "./grid-contract";
 
 export interface SelectionBulk {
   count: number;
@@ -24,8 +37,11 @@ export interface SelectionBulk {
   onClear: () => void;
   onDelete: () => void;
   onNewFolderWithSelection: () => void;
+  onNewProjectWithSelection: () => void;
   moveTargets: FolderRef[];
   onMoveTo: (folderId: string | null) => void;
+  projectTargets: ProjectRef[];
+  onMoveToProject: (projectId: string) => void;
   /** Start, stop, restart and redeploy, offered only when the selection is all apps. */
   appActions: ((K: MenuKit) => React.ReactNode) | null;
 }
@@ -65,16 +81,34 @@ function PillMenu({
 export function SelectionActionBar({
   selection,
   canCreateFolder,
+  canCreateProject,
   canMoveApps,
 }: {
   selection: SelectionBulk;
   canCreateFolder: boolean;
+  canCreateProject: boolean;
   canMoveApps: boolean;
 }) {
   const t = useTranslations("overview.selection");
   const ts = useTranslations("shared.selection");
   const tb = useTranslations("overview.bulkActions");
   if (selection.count === 0) return null;
+  const listClass = "max-h-72 w-52 overflow-y-auto";
+  const folderItems = (
+    <>
+      <DropdownMenuItem onSelect={() => selection.onMoveTo(null)}>
+        <FolderOutput className="size-4" />
+        {t("ungrouped")}
+      </DropdownMenuItem>
+      {selection.moveTargets.length > 0 && <DropdownMenuSeparator />}
+      {selection.moveTargets.map((f) => (
+        <DropdownMenuItem key={f.id} onSelect={() => selection.onMoveTo(f.id)}>
+          <GroupIcon color={f.color} />
+          {f.name}
+        </DropdownMenuItem>
+      ))}
+    </>
+  );
   return (
     <div data-selection-bar="" className={FLOATING_BAR}>
       <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80">
@@ -91,34 +125,62 @@ export function SelectionActionBar({
             {selection.appActions(DROPDOWN_KIT)}
           </PillMenu>
         )}
-        {canCreateFolder && selection.appCount > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={selection.onNewFolderWithSelection}
-          >
-            <FolderPlus className="size-4" />
-            {t("newFolder")}
-          </Button>
+        {selection.appCount > 0 && (canCreateFolder || canCreateProject) && (
+          <PillMenu icon={Plus} label={t("new")} contentClassName="w-44">
+            {canCreateFolder && (
+              <DropdownMenuItem onSelect={selection.onNewFolderWithSelection}>
+                <Folder className="size-4" />
+                {t("folder")}
+              </DropdownMenuItem>
+            )}
+            {canCreateProject && (
+              <DropdownMenuItem onSelect={selection.onNewProjectWithSelection}>
+                <Boxes className="size-4" />
+                {t("project")}
+              </DropdownMenuItem>
+            )}
+          </PillMenu>
         )}
         {canMoveApps && selection.appCount > 0 && (
           <PillMenu
             icon={FolderInput}
             label={t("moveTo")}
-            contentClassName="max-h-72 w-52 overflow-y-auto"
+            contentClassName={
+              selection.projectTargets.length > 0 ? "w-44" : listClass
+            }
           >
-            <DropdownMenuItem onSelect={() => selection.onMoveTo(null)}>
-              {t("ungrouped")}
-            </DropdownMenuItem>
-            {selection.moveTargets.length > 0 && <DropdownMenuSeparator />}
-            {selection.moveTargets.map((f) => (
-              <DropdownMenuItem
-                key={f.id}
-                onSelect={() => selection.onMoveTo(f.id)}
-              >
-                {f.name}
-              </DropdownMenuItem>
-            ))}
+            {selection.projectTargets.length > 0 ? (
+              <>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Folder className="size-4" />
+                    {t("folder")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className={listClass}>
+                    {folderItems}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Boxes className="size-4" />
+                    {t("project")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className={listClass}>
+                    {selection.projectTargets.map((p) => (
+                      <DropdownMenuItem
+                        key={p.id}
+                        onSelect={() => selection.onMoveToProject(p.id)}
+                      >
+                        <GroupIcon color={p.color} />
+                        {p.name}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              </>
+            ) : (
+              folderItems
+            )}
           </PillMenu>
         )}
         {selection.canDelete && (
