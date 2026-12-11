@@ -15,7 +15,11 @@ import { startAppsDelete } from "./delete";
 import { errMsg, startApp, stopApp } from "./lifecycle";
 import { userError } from "../../i18n/user-error";
 
-export type AppScope = { folderId?: string | null; projectId?: string | null };
+export type AppScope = {
+  folderId?: string | null;
+  projectId?: string | null;
+  appIds?: string[] | null;
+};
 
 async function appsInScope(
   teamId: string,
@@ -28,6 +32,20 @@ async function appsInScope(
     environmentId: string | null;
   }[]
 > {
+  const cols = {
+    id: appsTable.id,
+    folderId: appsTable.folderId,
+    projectId: appsTable.projectId,
+    environmentId: appsTable.environmentId,
+  };
+  if (scope.appIds?.length) {
+    return getDb()
+      .select(cols)
+      .from(appsTable)
+      .where(
+        and(eq(appsTable.teamId, teamId), inArray(appsTable.id, scope.appIds)),
+      );
+  }
   if (!scope.folderId && !scope.projectId) throw userError("apps.pickScope");
   const tree = await getDb()
     .select({
@@ -44,12 +62,7 @@ async function appsInScope(
         .filter((f) => f.projectId === scope.projectId)
         .flatMap((f) => [...descendantFolderIds(f.id, tree)]);
   return getDb()
-    .select({
-      id: appsTable.id,
-      folderId: appsTable.folderId,
-      projectId: appsTable.projectId,
-      environmentId: appsTable.environmentId,
-    })
+    .select(cols)
     .from(appsTable)
     .where(
       and(

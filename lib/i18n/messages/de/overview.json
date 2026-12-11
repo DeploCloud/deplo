@@ -269,33 +269,37 @@
     "noneYours": "Keine dieser Apps darfst du bedienen.",
     "start": {
       "label": "Starten",
-      "title": "Alle Apps starten?",
+      "title": "{count, plural, one {# App} other {# Apps}} starten?",
       "confirm": "Apps starten",
       "description": "Startet {count, plural, one {die # App} other {alle # Apps}} in {name}. Laufende bleiben, wie sie sind.",
+      "selected": "Startet {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}}. Laufende bleiben, wie sie sind.",
       "done": "{count, plural, one {# App gestartet} other {# Apps gestartet}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} gestartet - {error}"
     },
     "stop": {
       "label": "Stoppen",
-      "title": "Alle Apps stoppen?",
+      "title": "{count, plural, one {# App} other {# Apps}} stoppen?",
       "confirm": "Apps stoppen",
       "description": "Stoppt {count, plural, one {die # App} other {alle # Apps}} in {name}. Ihre Seiten sind offline, bis du sie wieder startest.",
+      "selected": "Stoppt {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}}. Ihre Seiten sind offline, bis du sie wieder startest.",
       "done": "{count, plural, one {# App gestoppt} other {# Apps gestoppt}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} gestoppt - {error}"
     },
     "restart": {
       "label": "Neu starten",
-      "title": "Alle Apps neu starten?",
+      "title": "{count, plural, one {# App} other {# Apps}} neu starten?",
       "confirm": "Apps neu starten",
       "description": "Stoppt und startet {count, plural, one {die # App} other {alle # Apps}} in {name}. Ihre Seiten sind kurz offline.",
+      "selected": "Stoppt und startet {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}}. Ihre Seiten sind kurz offline.",
       "done": "{count, plural, one {# App neu gestartet} other {# Apps neu gestartet}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} neu gestartet - {error}"
     },
     "redeploy": {
       "label": "Erneut deployen",
-      "title": "Alle Apps erneut deployen?",
+      "title": "{count, plural, one {# App} other {# Apps}} erneut deployen?",
       "confirm": "Apps erneut deployen",
       "description": "Deployt {count, plural, one {die # App} other {alle # Apps}} in {name} erneut. Jede wird aus ihrer eigenen Quelle neu deployt.",
+      "selected": "Deployt {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}} erneut. Jede wird aus ihrer eigenen Quelle neu deployt.",
       "done": "{count, plural, one {# App wird erneut deployt} other {# Apps werden erneut deployt}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} werden erneut deployt - {error}"
     }

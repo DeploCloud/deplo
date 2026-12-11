@@ -269,33 +269,37 @@
     "noneYours": "No puedes actuar sobre ninguna de estas Apps.",
     "start": {
       "label": "Iniciar",
-      "title": "¿Iniciar todas las Apps?",
+      "title": "¿Iniciar {count, plural, one {# App} other {# Apps}}?",
       "confirm": "Iniciar Apps",
       "description": "Inicia {count, plural, one {la App} other {las # Apps}} de {name}. Las que ya están en ejecución siguen igual.",
+      "selected": "Inicia {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Las que ya están en ejecución siguen igual.",
       "done": "{count, plural, one {# App iniciada} other {# Apps iniciadas}}",
       "partial": "Iniciadas {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
     },
     "stop": {
       "label": "Detener",
-      "title": "¿Detener todas las Apps?",
+      "title": "¿Detener {count, plural, one {# App} other {# Apps}}?",
       "confirm": "Detener Apps",
       "description": "Detiene {count, plural, one {la App} other {las # Apps}} de {name}. Sus sitios quedan sin conexión hasta que las vuelvas a iniciar.",
+      "selected": "Detiene {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Sus sitios quedan sin conexión hasta que las vuelvas a iniciar.",
       "done": "{count, plural, one {# App detenida} other {# Apps detenidas}}",
       "partial": "Detenidas {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
     },
     "restart": {
       "label": "Reiniciar",
-      "title": "¿Reiniciar todas las Apps?",
+      "title": "¿Reiniciar {count, plural, one {# App} other {# Apps}}?",
       "confirm": "Reiniciar Apps",
       "description": "Detiene e inicia {count, plural, one {la App} other {las # Apps}} de {name}. Sus sitios quedan sin conexión un momento.",
+      "selected": "Detiene e inicia {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Sus sitios quedan sin conexión un momento.",
       "done": "{count, plural, one {# App reiniciada} other {# Apps reiniciadas}}",
       "partial": "Reiniciadas {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
     },
     "redeploy": {
       "label": "Volver a hacer deploy",
-      "title": "¿Volver a hacer deploy de todas las Apps?",
+      "title": "¿Volver a hacer deploy de {count, plural, one {# App} other {# Apps}}?",
       "confirm": "Volver a hacer deploy",
       "description": "Vuelve a hacer deploy de {count, plural, one {la App} other {las # Apps}} de {name}. Cada una vuelve a hacer deploy desde su propio origen.",
+      "selected": "Vuelve a hacer deploy de {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Cada una vuelve a hacer deploy desde su propio origen.",
       "done": "Nuevo deploy de {count, plural, one {# App} other {# Apps}}",
       "partial": "Nuevo deploy de {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
     }

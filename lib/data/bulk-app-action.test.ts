@@ -115,6 +115,24 @@ test("a project acts on every environment, and on nothing outside it", async () 
   });
 });
 
+test("a selection acts on exactly those apps, never on another team's", async () => {
+  for (const id of ["svc_a", "svc_b", "svc_c"]) {
+    await seedApp(db, { id, teamId: TEAM_A, status: "idle" });
+  }
+  await seedApp(db, { id: "svc_beta", teamId: TEAM_B, status: "idle" });
+
+  await asOwner(async () => {
+    const res = await bulkAppAction("stop", {
+      appIds: ["svc_a", "svc_c", "svc_beta"],
+    });
+    assert.equal(res.failed, 2, "the other team's app is not counted");
+  });
+  assert.deepEqual(await touched(["svc_a", "svc_b", "svc_c", "svc_beta"]), [
+    "svc_a",
+    "svc_c",
+  ]);
+});
+
 test("another team's folder is empty, not an error", async () => {
   const foreign = "fld_beta";
   await db.insert(foldersTable).values({

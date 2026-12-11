@@ -269,33 +269,37 @@
     "noneYours": "Aucune de ces Apps ne relève de vous.",
     "start": {
       "label": "Démarrer",
-      "title": "Démarrer toutes les Apps ?",
+      "title": "Démarrer {count, plural, one {# App} other {# Apps}} ?",
       "confirm": "Démarrer les Apps",
       "description": "Démarre {count, plural, one {l'App} other {les # Apps}} de {name}. Celles déjà en cours restent telles quelles.",
+      "selected": "Démarre {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}. Celles déjà en cours restent telles quelles.",
       "done": "{count, plural, one {# App démarrée} other {# Apps démarrées}}",
       "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} démarrées - {error}"
     },
     "stop": {
       "label": "Arrêter",
-      "title": "Arrêter toutes les Apps ?",
+      "title": "Arrêter {count, plural, one {# App} other {# Apps}} ?",
       "confirm": "Arrêter les Apps",
       "description": "Arrête {count, plural, one {l'App} other {les # Apps}} de {name}. Leurs sites restent hors ligne jusqu'à leur redémarrage.",
+      "selected": "Arrête {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}. Leurs sites restent hors ligne jusqu'à leur redémarrage.",
       "done": "{count, plural, one {# App arrêtée} other {# Apps arrêtées}}",
       "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} arrêtées - {error}"
     },
     "restart": {
       "label": "Redémarrer",
-      "title": "Redémarrer toutes les Apps ?",
+      "title": "Redémarrer {count, plural, one {# App} other {# Apps}} ?",
       "confirm": "Redémarrer les Apps",
       "description": "Arrête et redémarre {count, plural, one {l'App} other {les # Apps}} de {name}. Leurs sites sont hors ligne un instant.",
+      "selected": "Arrête et redémarre {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}. Leurs sites sont hors ligne un instant.",
       "done": "{count, plural, one {# App redémarrée} other {# Apps redémarrées}}",
       "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} redémarrées - {error}"
     },
     "redeploy": {
       "label": "Refaire le deploy",
-      "title": "Refaire le deploy de toutes les Apps ?",
+      "title": "Refaire le deploy de {count, plural, one {# App} other {# Apps}} ?",
       "confirm": "Refaire le deploy des Apps",
       "description": "Refait le deploy de {count, plural, one {l'App} other {les # Apps}} de {name}. Chacune repart de sa propre source.",
+      "selected": "Refait le deploy {count, plural, one {de l'App sélectionnée} other {des # Apps sélectionnées}}. Chacune repart de sa propre source.",
       "done": "Nouveau deploy de {count, plural, one {# App} other {# Apps}}",
       "partial": "Nouveau deploy de {ok} sur {count, plural, one {# App} other {# Apps}} - {error}"
     }

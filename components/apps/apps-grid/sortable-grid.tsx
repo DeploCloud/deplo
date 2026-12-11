@@ -27,6 +27,7 @@ import { AppCard } from "../app-card";
 import { FolderCard } from "../folder-card";
 import { ProjectContainerCard } from "../project-container-card";
 import { CreateFolderDialog } from "../create-folder-dialog";
+import { useBulkAppActions } from "../bulk-app-actions";
 import { useCardSelection } from "@/components/shared/use-card-selection";
 import { MARQUEE_BOX } from "@/components/shared/card-selection";
 import { DragStack, DRAG_DROP_ANIMATION } from "@/components/shared/drag-stack";
@@ -173,6 +174,16 @@ export function SortableGrid({
     (selectedProjectIds.length === 0 || canManageProjects) &&
     (selectedAppIds.length + selectedFolderIds.length === 0 ||
       canManageAllFolders);
+
+  const selectionCan = (cap: "control_apps" | "deploy_apps") =>
+    selectedAppIds.some((id) => byId.get(id)?.capabilities?.includes(cap));
+  const appActions = useBulkAppActions({
+    scope: { appIds: selectedAppIds },
+    appCount:
+      selectedAppIds.length === selectionCount ? selectedAppIds.length : 0,
+    canControl: selectionCan("control_apps"),
+    canDeploy: selectionCan("deploy_apps"),
+  });
 
   const selectionHasNestedApps =
     folderItems.some(
@@ -347,6 +358,7 @@ export function SortableGrid({
     onNewFolderWithSelection: () => openNewFolder(true),
     moveTargets: allFolders,
     onMoveTo: bulkMoveTo,
+    appActions: appActions.available ? appActions.entries : null,
   };
   const activeGroup = activeId ? dragGroup(activeId) : [];
   const groupDragIds = new Set(activeGroup.length >= 2 ? activeGroup : []);
@@ -558,6 +570,7 @@ export function SortableGrid({
         hasNestedApps={selectionHasNestedApps}
         onConfirm={bulkDelete}
       />
+      {appActions.dialog}
     </DndContext>
   );
 }

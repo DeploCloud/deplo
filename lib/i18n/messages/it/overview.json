@@ -269,33 +269,37 @@
     "noneYours": "Nessuna di queste App è tua da gestire.",
     "start": {
       "label": "Avvia",
-      "title": "Avviare tutte le App?",
+      "title": "Avviare {count, plural, other {# App}}?",
       "confirm": "Avvia le App",
       "description": "Avvia {count, plural, one {l'App} other {tutte le # App}} in {name}. Quelle già in esecuzione restano come sono.",
+      "selected": "Avvia {count, plural, one {l'App selezionata} other {le # App selezionate}}. Quelle già in esecuzione restano come sono.",
       "done": "{count, plural, one {# App avviata} other {# App avviate}}",
       "partial": "Avviate {ok} di {count, plural, one {# App} other {# App}} - {error}"
     },
     "stop": {
       "label": "Ferma",
-      "title": "Fermare tutte le App?",
+      "title": "Fermare {count, plural, other {# App}}?",
       "confirm": "Ferma le App",
       "description": "Ferma {count, plural, one {l'App} other {tutte le # App}} in {name}. I loro siti restano offline finché non le riavvii.",
+      "selected": "Ferma {count, plural, one {l'App selezionata} other {le # App selezionate}}. I loro siti restano offline finché non le riavvii.",
       "done": "{count, plural, one {# App fermata} other {# App fermate}}",
       "partial": "Fermate {ok} di {count, plural, one {# App} other {# App}} - {error}"
     },
     "restart": {
       "label": "Riavvia",
-      "title": "Riavviare tutte le App?",
+      "title": "Riavviare {count, plural, other {# App}}?",
       "confirm": "Riavvia le App",
       "description": "Ferma e riavvia {count, plural, one {l'App} other {tutte le # App}} in {name}. I loro siti vanno offline per un momento.",
+      "selected": "Ferma e riavvia {count, plural, one {l'App selezionata} other {le # App selezionate}}. I loro siti vanno offline per un momento.",
       "done": "{count, plural, one {# App riavviata} other {# App riavviate}}",
       "partial": "Riavviate {ok} di {count, plural, one {# App} other {# App}} - {error}"
     },
     "redeploy": {
       "label": "Rifai il deploy",
-      "title": "Rifare il deploy di tutte le App?",
+      "title": "Rifare il deploy di {count, plural, other {# App}}?",
       "confirm": "Rifai il deploy delle App",
       "description": "Rifà il deploy di {count, plural, one {l'App} other {tutte le # App}} in {name}. Ognuna riparte dalla propria sorgente.",
+      "selected": "Rifà il deploy {count, plural, one {dell'App selezionata} other {delle # App selezionate}}. Ognuna riparte dalla propria sorgente.",
       "done": "Nuovo deploy di {count, plural, one {# App} other {# App}}",
       "partial": "Nuovo deploy di {ok} su {count, plural, one {# App} other {# App}} - {error}"
     }

@@ -120,19 +120,21 @@ builder.mutationFields((t) => ({
     type: BulkAppActionResultRef,
     authScopes: { capability: "control_apps" },
     description:
-      "Start, stop or restart EVERY app in one folder (its whole subtree) or " +
-      "one project (every environment). Gated again per app, so it only " +
-      "touches the ones the caller may control; one failure never stops the " +
-      "rest. Give exactly one of folderId / projectId.",
+      "Start, stop or restart EVERY app in one folder (its whole subtree), " +
+      "one project (every environment) or a list of apps. Gated again per " +
+      "app, so it only touches the ones the caller may control; one failure " +
+      "never stops the rest. Give exactly one of folderId / projectId / appIds.",
     args: {
       action: t.arg({ type: BulkAppActionEnum, required: true }),
       folderId: t.arg.id({ required: false }),
       projectId: t.arg.id({ required: false }),
+      appIds: t.arg.idList({ required: false }),
     },
-    resolve: (_r, { action, folderId, projectId }) =>
+    resolve: (_r, { action, folderId, projectId, appIds }) =>
       bulkAppAction(action, {
         folderId: folderId ? String(folderId) : null,
         projectId: projectId ? String(projectId) : null,
+        appIds: appIds?.map(String) ?? null,
       }),
   }),
   bulkRedeployApps: t.field({
@@ -141,17 +143,19 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t redeploy these Apps with your role in this team. Ask a team admin for the Deploy apps permission.",
     description:
-      "Redeploy EVERY app in one folder (its whole subtree) or one project " +
-      "(every environment): the bulk twin of `redeploy`. Give exactly one " +
-      "of folderId / projectId.",
+      "Redeploy EVERY app in one folder (its whole subtree), one project " +
+      "(every environment) or a list of apps: the bulk twin of `redeploy`. " +
+      "Give exactly one of folderId / projectId / appIds.",
     args: {
       folderId: t.arg.id({ required: false }),
       projectId: t.arg.id({ required: false }),
+      appIds: t.arg.idList({ required: false }),
     },
-    resolve: (_r, { folderId, projectId }) =>
+    resolve: (_r, { folderId, projectId, appIds }) =>
       bulkAppAction("redeploy", {
         folderId: folderId ? String(folderId) : null,
         projectId: projectId ? String(projectId) : null,
+        appIds: appIds?.map(String) ?? null,
       }),
   }),
 }));

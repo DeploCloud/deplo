@@ -269,33 +269,37 @@
     "noneYours": "None of these apps are yours to act on.",
     "start": {
       "label": "Start",
-      "title": "Start all apps?",
+      "title": "Start {count, plural, one {# app} other {# apps}}?",
       "confirm": "Start apps",
       "description": "Starts all {count, plural, one {# app} other {# apps}} in {name}. Ones already running stay as they are.",
+      "selected": "Starts the {count, plural, one {# selected app} other {# selected apps}}. Ones already running stay as they are.",
       "done": "Started {count, plural, one {# app} other {# apps}}",
       "partial": "Started {ok} of {count, plural, one {# app} other {# apps}} - {error}"
     },
     "stop": {
       "label": "Stop",
-      "title": "Stop all apps?",
+      "title": "Stop {count, plural, one {# app} other {# apps}}?",
       "confirm": "Stop apps",
       "description": "Stops all {count, plural, one {# app} other {# apps}} in {name}. Their sites go offline until you start them again.",
+      "selected": "Stops the {count, plural, one {# selected app} other {# selected apps}}. Their sites go offline until you start them again.",
       "done": "Stopped {count, plural, one {# app} other {# apps}}",
       "partial": "Stopped {ok} of {count, plural, one {# app} other {# apps}} - {error}"
     },
     "restart": {
       "label": "Restart",
-      "title": "Restart all apps?",
+      "title": "Restart {count, plural, one {# app} other {# apps}}?",
       "confirm": "Restart apps",
       "description": "Stops and starts all {count, plural, one {# app} other {# apps}} in {name}. Their sites are offline for a moment.",
+      "selected": "Stops and starts the {count, plural, one {# selected app} other {# selected apps}}. Their sites are offline for a moment.",
       "done": "Restarted {count, plural, one {# app} other {# apps}}",
       "partial": "Restarted {ok} of {count, plural, one {# app} other {# apps}} - {error}"
     },
     "redeploy": {
       "label": "Redeploy",
-      "title": "Redeploy all apps?",
+      "title": "Redeploy {count, plural, one {# app} other {# apps}}?",
       "confirm": "Redeploy apps",
       "description": "Redeploys all {count, plural, one {# app} other {# apps}} in {name}. Each one deploys again from its own source.",
+      "selected": "Redeploys the {count, plural, one {# selected app} other {# selected apps}}. Each one deploys again from its own source.",
       "done": "Redeploying {count, plural, one {# app} other {# apps}}",
       "partial": "Redeploying {ok} of {count, plural, one {# app} other {# apps}} - {error}"
     }

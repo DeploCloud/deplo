@@ -4297,14 +4297,14 @@ type Mutation {
   beginMigration(kind: MigrationPlatform, orgName: String, url: String!): String
 
   """
-  Start, stop or restart EVERY app in one folder (its whole subtree) or one project (every environment). Gated again per app, so it only touches the ones the caller may control; one failure never stops the rest. Give exactly one of folderId / projectId.
+  Start, stop or restart EVERY app in one folder (its whole subtree), one project (every environment) or a list of apps. Gated again per app, so it only touches the ones the caller may control; one failure never stops the rest. Give exactly one of folderId / projectId / appIds.
   """
-  bulkAppAction(action: BulkAppAction!, folderId: ID, projectId: ID): BulkAppActionResult
+  bulkAppAction(action: BulkAppAction!, appIds: [ID!], folderId: ID, projectId: ID): BulkAppActionResult
 
   """
-  Redeploy EVERY app in one folder (its whole subtree) or one project (every environment): the bulk twin of `redeploy`. Give exactly one of folderId / projectId.
+  Redeploy EVERY app in one folder (its whole subtree), one project (every environment) or a list of apps: the bulk twin of `redeploy`. Give exactly one of folderId / projectId / appIds.
   """
-  bulkRedeployApps(folderId: ID, projectId: ID): BulkAppActionResult
+  bulkRedeployApps(appIds: [ID!], folderId: ID, projectId: ID): BulkAppActionResult
 
   """
   Cancel every in-progress deployment (queued/building) for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. Terminal deployments are left. Returns how many builds were stopped.
