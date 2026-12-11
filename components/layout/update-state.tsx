@@ -125,6 +125,13 @@ export function UpdateProvider({
     immediate: false,
   });
 
+  // The run this admin started closes when Deplo boots again: load the panel it booted.
+  const mine = React.useRef(false);
+  React.useEffect(() => {
+    if (running?.mine && !running.stalled) mine.current = true;
+    else if (!running && mine.current) window.location.reload();
+  }, [running]);
+
   const runningValue = React.useMemo(
     () => ({ running, refresh }),
     [running, refresh],

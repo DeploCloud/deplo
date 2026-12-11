@@ -18,7 +18,6 @@ import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
 import { useCooldown, useNow } from "@/components/shared/live-state";
 import { usePoll } from "@/components/shared/use-poll";
-import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
 import { gqlAction } from "@/lib/graphql-client";
@@ -26,6 +25,7 @@ import { useSearchParams } from "@/lib/nav";
 import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
 import { UpdateLogDialog } from "./update-log-dialog";
+import { UpdateDeploConfirm } from "./update-deplo-confirm";
 import { useRunningUpdate } from "@/components/layout/update-state";
 import { UpdateGraphic } from "@/components/settings/update-graphic";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
@@ -128,12 +128,9 @@ export function DeploUpdatesTab({
   const [releases, setReleases] = React.useState<Release[] | null>(null);
   const [listError, setListError] = React.useState<string | null>(null);
   const [checking, setChecking] = React.useState(false);
-  const { running: updating, refresh: refreshRunning } = useRunningUpdate();
+  const { running: updating } = useRunningUpdate();
   // Developer mode's commit, when Update installs it instead of a release.
   const devTarget = info?.dev && !info.dev.blocked ? info.dev : null;
-  const target = devTarget
-    ? t("commitTarget", { sha: devTarget.sha.slice(0, 7) })
-    : (info?.next ?? null);
   const stalled = updating?.stalled ?? false;
   // Someone else's update: this page only waits for it.
   const waitOnly = updating !== null && !stalled && !updating.mine;
@@ -216,30 +213,6 @@ export function DeploUpdatesTab({
     else if (!updating && waited.current) window.location.reload();
   }, [updating, stalled]);
 
-  async function startUpdate() {
-    setManual(null);
-    const commit = devTarget?.sha;
-    const res = await gqlAction<
-      { updateDeplo: { version: string; logPath: string } },
-      { version: string; logPath: string }
-    >(
-      /* GraphQL */ `
-        mutation UpdateDeplo($commit: String) {
-          updateDeplo(commit: $commit) {
-            version
-            logPath
-          }
-        }
-      `,
-      { commit: commit ?? null },
-      (d) => d.updateDeplo,
-    );
-    if (!res.ok) setManual(res.error);
-    // Also when refused: another admin's update may be the reason.
-    await refreshRunning();
-    return res;
-  }
-
   const checkNow = (
     <CheckNowButton
       checking={checking}
@@ -307,37 +280,17 @@ export function DeploUpdatesTab({
           </div>
           {(!updating || stalled) && (
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {info?.updateAvailable && target && (
-                <ConfirmAction
-                  variant="default"
-                  title={
-                    fleet.total > 0
-                      ? t("confirmTitleFleet", {
-                          product: PRODUCT,
-                          target,
-                          count: fleet.total,
-                        })
-                      : t("confirmTitle", { product: PRODUCT, target })
-                  }
-                  description={t.rich(
-                    devTarget ? "confirmDev" : "confirmRelease",
-                    {
-                      product: PRODUCT,
-                      strong: (c) => <strong>{c}</strong>,
-                    },
-                  )}
-                  consequence={t("confirmConsequence")}
-                  extra={
-                    <StrandedServers servers={info.strandedServers ?? []} />
-                  }
-                  confirmLabel={t("update")}
+              {info && (
+                <UpdateDeploConfirm
+                  offer={info}
+                  fleetTotal={fleet.total}
                   trigger={
                     <Button size="sm">
                       <CircleFadingArrowUp className="size-4" />
                       {t("update")}
                     </Button>
                   }
-                  onConfirm={startUpdate}
+                  onDone={(res) => setManual(res.ok ? null : res.error)}
                 />
               )}
               {checkNow}
@@ -541,37 +494,6 @@ export function UpdatesSkeleton() {
         <ChangelogSkeleton />
       </section>
     </UpdatesLayout>
-  );
-}
-
-// Offline servers the new version refuses: they cannot update until they come back.
-function StrandedServers({
-  servers,
-}: {
-  servers: NonNullable<UpdateInfo["strandedServers"]>;
-}) {
-  const t = useTranslations("platform.updates");
-  if (servers.length === 0) return null;
-  return (
-    <ul className="space-y-1 text-sm">
-      {servers.map((s) => (
-        <li key={s.id} className="flex items-start gap-1.5">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--warning)]" />
-          <span>
-            {s.version
-              ? t.rich("strandedOn", {
-                  name: s.name,
-                  version: s.version,
-                  strong: (c) => <strong>{c}</strong>,
-                })
-              : t.rich("stranded", {
-                  name: s.name,
-                  strong: (c) => <strong>{c}</strong>,
-                })}
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
