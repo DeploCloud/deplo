@@ -34,6 +34,9 @@ import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { displayStatus } from "../apps/display-status";
 import { getAppRuntime } from "./console";
 import { loadOverviewAppStates } from "./console/overview-app-states";
+import { eq } from "drizzle-orm";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { nowIso } from "../ids";
 
 let db: TestDb;
 let pg: PGlite;
@@ -279,4 +282,24 @@ test("an App with replicas has no container the page calls missing: its service 
   );
   const rt = await runtimeOf(id);
   assert.deepEqual([rt?.total, rt?.running, rt?.missing], [3, 3, []]);
+});
+
+test("a reading from before the App last changed is not served again", async () => {
+  const appId = await freshApp();
+  let up = false;
+  agentReporting(() => [
+    instance({ running: up, state: up ? "running" : "exited" }),
+  ]);
+  assert.equal((await runtimeOf(appId))?.running, 0);
+
+  up = true;
+  assert.equal((await runtimeOf(appId))?.running, 0, "cached");
+
+  // A start writes the App's row once its containers are up.
+  await new Promise((r) => setTimeout(r, 5));
+  await db
+    .update(appsTable)
+    .set({ status: "active", updatedAt: nowIso() })
+    .where(eq(appsTable.id, appId));
+  assert.equal((await runtimeOf(appId))?.running, 1);
 });
