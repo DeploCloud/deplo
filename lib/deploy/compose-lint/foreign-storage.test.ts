@@ -9,6 +9,7 @@ import {
 test("composeMountsForeignStorage: an external volume is foreign", () => {
   for (const decl of [
     "    external: true",
+    '    external: "${E:-true}"',
     "    external: true\n    name: deplo_deplo-postgres",
     "    external:\n      name: deplo-victim-data",
     "    name: deplo-victim-data",

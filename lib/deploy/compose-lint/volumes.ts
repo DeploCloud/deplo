@@ -15,8 +15,11 @@ export function volumeSource(v: unknown): string | null {
   if (v && typeof v === "object") {
     const rec = v as Record<string, unknown>;
     if (typeof rec.source !== "string") return null;
+    // Only a literal non-bind type is safe to skip: `type: ${T}` is a bind once compose interpolates it.
+    const named =
+      typeof rec.type === "string" && NON_BIND_TYPES.has(rec.type.trim());
     if (
-      rec.type === "bind" ||
+      (rec.type !== undefined && !named) ||
       rec.source.includes("/") ||
       interpolates(rec.source)
     )
@@ -24,6 +27,14 @@ export function volumeSource(v: unknown): string | null {
   }
   return null;
 }
+
+const NON_BIND_TYPES = new Set([
+  "volume",
+  "tmpfs",
+  "image",
+  "npipe",
+  "cluster",
+]);
 
 export function isFilesConventionSource(src: string): boolean {
   return /^\.(?:\/|$)/.test(src) && !isEscapingSource(src);
@@ -109,10 +120,9 @@ export function foreignVolumeKeys(volumes: Record<string, unknown>): string[] {
   for (const [key, raw] of Object.entries(volumes)) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
     const v = raw as Record<string, unknown>;
-    const external = v.external;
+    // Anything but a literal false: `external: ${E:-true}` is true once compose interpolates it.
     const pinned =
-      (typeof external === "object" && external !== null) ||
-      composeTruthy(external) ||
+      (v.external != null && v.external !== false) ||
       (typeof v.name === "string" && v.name.trim() !== "") ||
       // `driver_opts: {type: none, device: /, o: bind}` is a host bind declared one level up.
       (v.driver_opts != null &&
