@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { composeClaimedNames, composeClaimsReservedName } from "./networks";
+import {
+  composeClaimedNames,
+  composeClaimsReservedName,
+  inheritExtendedHostnames,
+} from "./networks";
 
 test("composeClaimsReservedName: only when it joins the shared network", () => {
   const onShared = `services:
@@ -64,4 +68,20 @@ test("composeClaimedNames lists service names AND hostnames, lowercased", () => 
     ).sort(),
     ["api", "db-main", "worker"],
   );
+});
+
+test("inheritExtendedHostnames follows a same-file extends chain and stops on a cycle", () => {
+  const services: Record<string, Record<string, unknown>> = {
+    a: { image: "x", hostname: "deplo" },
+    b: { extends: "a" },
+    c: { extends: { service: "b" } },
+    d: { extends: { file: "other.yml", service: "a" } },
+    e: { extends: "f" },
+    f: { extends: "e" },
+  };
+  inheritExtendedHostnames(services);
+  assert.equal(services.b.hostname, "deplo");
+  assert.equal(services.c.hostname, "deplo");
+  assert.equal(services.d.hostname, undefined);
+  assert.equal(services.e.hostname, undefined);
 });

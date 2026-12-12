@@ -181,3 +181,22 @@ test("an unclaimed name still joins, so nothing is held back for nothing", () =>
   assert.deepEqual(doc.services.web.networks, ["deplo"]);
   assert.deepEqual(doc.services.cache.networks, ["deplo"]);
 });
+
+test("a hostname inherited through extends is kept off the shared network like a written one", () => {
+  const doc = buildDoc(
+    `services:
+  base:
+    image: alpine
+    hostname: deplo
+  web:
+    extends: base
+    image: nginx
+`,
+    { domainRoutes: [] },
+  );
+  assert.equal((doc.services.web as { hostname?: unknown }).hostname, "deplo");
+  assert.ok(
+    !(doc.services.web.networks as string[] | undefined)?.includes("deplo"),
+    "the child joined the network under a reserved name",
+  );
+});

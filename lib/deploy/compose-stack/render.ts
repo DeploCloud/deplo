@@ -6,6 +6,7 @@ import {
   type TraefikLabel,
 } from "../traefik-overrides";
 import { labelEntries } from "../compose-lint/traefik-labels";
+import { inheritExtendedHostnames } from "../compose-lint/networks";
 import "server-only";
 
 import yaml from "../../yaml";
@@ -94,6 +95,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     doc.services,
   );
   doc.services = services;
+  inheritExtendedHostnames(services);
   const named = serviceDeploImage(services);
   if (named)
     throw userError(
