@@ -160,7 +160,7 @@ test("a clean removal deletes the row and returns the host-side uninstall comman
   assert.equal(result.warning, null);
   assert.equal(
     result.uninstallCommand,
-    "curl -fsSL 'https://deplo.test/uninstall.sh' --output /tmp/deplo-uninstall.sh && sudo bash /tmp/deplo-uninstall.sh --yes --agent-only",
+    "curl -fsSL 'https://deplo.test/uninstall.sh' --output ~/deplo-uninstall.sh && sudo bash ~/deplo-uninstall.sh --yes --agent-only",
   );
 });
 

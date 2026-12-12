@@ -11,7 +11,7 @@ import { bash, shellFn } from "./install-script/install-script-test-helpers";
 test("the uninstall command is a copy-and-run one-liner that only asks for --yes", () => {
   assert.equal(
     uninstallCommand({ baseUrl: "https://deplo.example" }),
-    "curl -fsSL 'https://deplo.example/uninstall.sh' --output /tmp/deplo-uninstall.sh && sudo bash /tmp/deplo-uninstall.sh --yes --agent-only",
+    "curl -fsSL 'https://deplo.example/uninstall.sh' --output ~/deplo-uninstall.sh && sudo bash ~/deplo-uninstall.sh --yes --agent-only",
   );
   assert.doesNotMatch(uninstallCommand({ baseUrl: "https://x" }), /purge-data/);
   assert.match(uninstallCommand({ baseUrl: "https://x" }), /--agent-only/);

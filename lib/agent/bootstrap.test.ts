@@ -101,7 +101,7 @@ test("the one-liners download first and run second, so a failed download fails",
   assert.doesNotMatch(cmd, /curl[^&]*\|/, "the download is never piped");
   assert.match(
     cmd,
-    /--output \/tmp\/deplo-agent-install\.sh && echo 't' \| sudo bash \/tmp\/deplo-agent-install\.sh - 'https:\/\/deplo\.example\.com' 'f'$/,
+    /--output ~\/deplo-agent-install\.sh && echo 't' \| sudo bash ~\/deplo-agent-install\.sh - 'https:\/\/deplo\.example\.com' 'f'$/,
   );
   assert.match(
     installCommand({
@@ -110,13 +110,13 @@ test("the one-liners download first and run second, so a failed download fails",
       fingerprint: "",
       importOnly: true,
     }),
-    /\| sudo DEPLO_IMPORT_ONLY=1 bash \/tmp\/deplo-agent-install\.sh - 'http:\/\/10\.0\.0\.5:3000'$/,
+    /\| sudo DEPLO_IMPORT_ONLY=1 bash ~\/deplo-agent-install\.sh - 'http:\/\/10\.0\.0\.5:3000'$/,
   );
   const un = uninstallCommand({ baseUrl: "https://deplo.example.com" });
   assert.doesNotMatch(un, /\| *sudo/);
   assert.match(
     un,
-    /--output \/tmp\/deplo-uninstall\.sh && sudo bash \/tmp\/deplo-uninstall\.sh --yes --agent-only$/,
+    /--output ~\/deplo-uninstall\.sh && sudo bash ~\/deplo-uninstall\.sh --yes --agent-only$/,
   );
 });
 
