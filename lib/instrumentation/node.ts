@@ -324,6 +324,9 @@ export async function register(): Promise<void> {
         import("@/lib/auto-updates/scheduler").then(
           ({ releaseAutoUpdateLease }) => releaseAutoUpdateLease(),
         ),
+        import("@/lib/notify/maintenance").then(({ releaseMaintenanceLease }) =>
+          releaseMaintenanceLease(),
+        ),
         import("@/lib/data/migration-runner/run-loop").then(
           ({ releaseMigrationRunnerLease }) => releaseMigrationRunnerLease(),
         ),

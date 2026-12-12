@@ -68,6 +68,8 @@ services:
   deplo:
     image: $DEPLO_IMAGE
     restart: unless-stopped
+    # Fixed, so a recreated container still owns the scheduler leases its predecessor held.
+    hostname: deplo
     logging:
       driver: local
       options:

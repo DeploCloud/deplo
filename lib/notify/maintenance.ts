@@ -51,16 +51,25 @@ import {
   releaseLease,
 } from "../scheduler/lease";
 
+let sweeping: string | null = null;
+
 export async function runMaintenanceSweep(): Promise<void> {
   if (await instanceFrozen()) return;
   // One owner per run: a second instance, or a tick that overlaps a slow one, finds it held.
   const owner = `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
   if (!(await acquireLease(MAINTENANCE_SWEEP_LEASE, owner))) return;
+  sweeping = owner;
   try {
     await sweepAll();
   } finally {
+    if (sweeping === owner) sweeping = null;
     await releaseLease(MAINTENANCE_SWEEP_LEASE, owner);
   }
+}
+
+// On shutdown mid-sweep: left held, the lease would skip the next start's sweep.
+export async function releaseMaintenanceLease(): Promise<void> {
+  if (sweeping) await releaseLease(MAINTENANCE_SWEEP_LEASE, sweeping);
 }
 
 async function sweepAll(): Promise<void> {
