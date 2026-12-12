@@ -218,12 +218,6 @@ export async function deleteDatabase(
   const { membership } = await requireCapability("delete_databases");
   const user = (await getCurrentUser())!;
   const db = await requireDatabase(id, membership.teamId);
-  // A backup that cannot be deleted keeps the database; forced, the orphan sweep reclaims it later.
-  await deleteBackupsWithTarget({ kind: "database", targetId: id }).catch(
-    (e) => {
-      if (!opts.force) throw e;
-    },
-  );
   const server = await getServerById(db.serverId);
   const where = server ? server.name : "its server";
   await withKeyedLock(id, async () => {
@@ -271,6 +265,13 @@ export async function deleteDatabase(
         },
       ]);
     }
+    // Only once the database is gone: a teardown that fails keeps it, and it keeps its backups too.
+    // One that cannot be deleted keeps the row; forced, the orphan sweep reclaims it later.
+    await deleteBackupsWithTarget({ kind: "database", targetId: id }).catch(
+      (e) => {
+        if (!opts.force) throw e;
+      },
+    );
     await getDb().delete(databasesTable).where(eq(databasesTable.id, id));
     publishDatabaseChanged(id);
     await recordActivity(
