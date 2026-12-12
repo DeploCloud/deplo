@@ -58,3 +58,38 @@ services:
     "deplo.service=web",
   ]);
 });
+
+test("a hand-written deplo.* label never reaches the container", () => {
+  const doc = buildDoc(`
+services:
+  web:
+    image: nginx
+    labels:
+      - deplo.app=prj_other
+      - Deplo.Preview=1
+      - com.example.keep=yes
+`) as { services: Record<string, { labels: string[] }> };
+
+  const labels = doc.services.web.labels;
+  assert.ok(labels.includes("com.example.keep=yes"));
+  assert.ok(!labels.some((l) => /^deplo\.app=/i.test(l)));
+  assert.ok(!labels.some((l) => /^deplo\.preview=/i.test(l)));
+  assert.ok(labels.includes("deplo.managed=true"));
+});
+
+test("a hand-written deplo.* build label never reaches the image", () => {
+  const doc = buildDoc(`
+services:
+  web:
+    build:
+      context: .
+      labels:
+        deplo.app: prj_other
+`) as { services: Record<string, BuildSvc> };
+
+  const build = doc.services.web.build;
+  assert.ok(build && typeof build === "object");
+  assert.ok(
+    !(build.labels as string[]).some((l) => l.startsWith("deplo.app=")),
+  );
+});

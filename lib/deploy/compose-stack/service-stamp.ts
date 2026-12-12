@@ -7,17 +7,25 @@ export function deploLabels(appId: string, slug: string): string[] {
   return ["deplo.managed=true", `deplo.project=${appId}`, `deplo.slug=${slug}`];
 }
 
-function mergeLabelEntries(labels: unknown, add: string[]): string[] {
+// On the first stamp every deplo.* label goes: a hand-written deplo.app would file the container under another App.
+function mergeLabelEntries(
+  labels: unknown,
+  add: string[],
+  dropDeplo = false,
+): string[] {
   const keyOf = (l: string): string => l.split("=")[0];
   const incoming = new Set(add.map(keyOf));
+  const keep = (key: string) =>
+    !incoming.has(key) &&
+    !(dropDeplo && key.trim().toLowerCase().startsWith("deplo."));
   const existing: string[] = [];
   if (Array.isArray(labels)) {
     for (const l of labels) {
-      if (typeof l === "string" && !incoming.has(keyOf(l))) existing.push(l);
+      if (typeof l === "string" && keep(keyOf(l))) existing.push(l);
     }
   } else if (labels && typeof labels === "object") {
     for (const [k, v] of Object.entries(labels as Record<string, unknown>)) {
-      if (!incoming.has(k)) existing.push(`${k}=${String(v)}`);
+      if (keep(k)) existing.push(`${k}=${String(v)}`);
     }
   }
   return [...existing, ...add];
@@ -48,8 +56,8 @@ export function takeTraefikLabels(
   return { middlewares, ignored };
 }
 
-export function mergeLabels(svc: App, add: string[]): void {
-  svc.labels = mergeLabelEntries(svc.labels, add);
+export function mergeLabels(svc: App, add: string[], dropDeplo = false): void {
+  svc.labels = mergeLabelEntries(svc.labels, add, dropDeplo);
 }
 
 export function mergeBuildLabels(
@@ -61,10 +69,11 @@ export function mergeBuildLabels(
   if (b === undefined || b === null) return;
   const build: Record<string, unknown> =
     typeof b === "string" ? { context: b } : (b as Record<string, unknown>);
-  build.labels = mergeLabelEntries(build.labels, [
-    ...tracking,
-    `deplo.service=${service}`,
-  ]);
+  build.labels = mergeLabelEntries(
+    build.labels,
+    [...tracking, `deplo.service=${service}`],
+    true,
+  );
   (svc as Record<string, unknown>).build = build;
 }
 
