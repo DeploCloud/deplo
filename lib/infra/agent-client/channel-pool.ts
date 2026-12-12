@@ -26,8 +26,9 @@ const pool = new Map<string, PooledChannel>();
 export async function serverChannel(
   serverId: string,
   pinnedFingerprint: string,
+  repin?: () => Promise<string>,
 ): Promise<AgentChannel> {
-  const link = await linkFor(serverId, pinnedFingerprint);
+  const link = await linkFor(serverId, pinnedFingerprint, repin);
   let shared = pool.get(serverId);
   if (shared && (shared.linkId !== link.id || broken(shared.channel)))
     shared = undefined;
@@ -54,20 +55,26 @@ export function dropAgentChannel(serverId: string): void {
 async function linkFor(
   serverId: string,
   pinnedFingerprint: string,
+  repin?: () => Promise<string>,
 ): Promise<AgentLink> {
+  // A pin read just before the door promoted the next key is stale, not a reason to revoke: read it again.
+  const trusted = async (l: AgentLink) =>
+    l.pinnedFingerprint === pinnedFingerprint ||
+    (repin !== undefined && (await repin()) === l.pinnedFingerprint);
   let link = currentLink(serverId);
-  if (link && link.pinnedFingerprint !== pinnedFingerprint) {
+  if (link && !(await trusted(link))) {
     // Verified against a certificate Deplo no longer pins.
     revokeAgentLink(serverId);
     link = undefined;
   }
-  if (link) return link;
+  if (link && !connectionBroken(link.client)) return link;
   // Silent for longer than the wait itself, its link is not about to come back: every call waited it out in turn.
   const heard = lastHeardAt(serverId);
   const gone = heard !== null && Date.now() - heard > LINK_WAIT_MS;
   const wait = gone ? GONE_LINK_WAIT_MS : LINK_WAIT_MS;
-  link = (await waitForLink(serverId, wait)) ?? undefined;
-  if (link?.pinnedFingerprint === pinnedFingerprint) return link;
+  // A link whose connection broke never recovers: wait for the one that replaces it.
+  const next = await waitForLink(serverId, wait, undefined, link?.id);
+  if (next && (await trusted(next))) return next;
   throw new AgentOfflineError(serverId);
 }
 
@@ -113,7 +120,13 @@ function watchingHello(
 
 // A link whose connection failed is on its way out of the registry; never hand it to a new call.
 function broken(channel: AgentChannel): boolean {
-  const state = channel.client.getChannel().getConnectivityState(false);
+  return connectionBroken(channel.client);
+}
+
+function connectionBroken(client: AgentChannel["client"]): boolean {
+  // A test's stand-in client has no HTTP/2 channel to judge.
+  if (typeof client.getChannel !== "function") return false;
+  const state = client.getChannel().getConnectivityState(false);
   return (
     state === connectivityState.TRANSIENT_FAILURE ||
     state === connectivityState.SHUTDOWN
