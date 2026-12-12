@@ -558,6 +558,7 @@ export async function userMayConfigureTraefik(
 }
 
 export async function canConfigureTraefik(): Promise<boolean> {
+  if (narrowedScope()) return false;
   const user = await getCurrentUser();
   return Boolean(
     user && (await userMayConfigureTraefik(user.id, tokenHoldsInstanceAdmin())),

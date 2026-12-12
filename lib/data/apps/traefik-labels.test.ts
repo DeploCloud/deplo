@@ -7,6 +7,7 @@ import { __setTestDb, __resetTestDb } from "../../db/client";
 import { users } from "../../db/schema/control-plane/identity";
 import { apps, appTraefikLabels } from "../../db/schema/control-plane/apps";
 import { runWithIdentity } from "../../auth/request-context";
+import { ALL_CAPABILITIES } from "../../types/identity";
 import { seedIdentity, USER_1, TEAM_A, TEAM_B } from "../identity-test-helpers";
 import { seedServer, seedApp } from "../app-graph-test-helpers";
 import {
@@ -112,6 +113,30 @@ test("revocation, suspension and deletion invalidate background routing authoriz
   await assert.rejects(appTraefikOverrides("app1"), /no longer/);
   await db.delete(users).where(eq(users.id, USER_1));
   await assert.rejects(appTraefikOverrides("app1"), /no longer/);
+});
+
+test("a token narrowed to some projects cannot configure proxy labels", async () => {
+  await db
+    .update(users)
+    .set({ canConfigureTraefik: true })
+    .where(eq(users.id, USER_1));
+  const token = {
+    id: "tok_test",
+    capabilities: [...ALL_CAPABILITIES],
+    scope: {
+      teamIds: [TEAM_A],
+      wholeTeamIds: [],
+      projectIds: ["prc_x"],
+      folderIds: [],
+      appIds: ["app1"],
+      appProjectIds: [],
+    },
+    instanceAdmin: false,
+  };
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A, token }, () =>
+    assert.rejects(setAppTraefikLabels("app1", [label]), /Configure Traefik/),
+  );
+  assert.equal((await db.select().from(appTraefikLabels)).length, 0);
 });
 
 test("previews never inherit custom routing", async () => {
