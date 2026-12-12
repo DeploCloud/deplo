@@ -96,6 +96,15 @@ async function runMigration(
       serverName(deployedOn),
       serverName(to),
     ]);
+    // A build that finished on the old server: its volumes are what the next deploy copies.
+    if (deployedOn === from) {
+      emit(
+        "warn",
+        `This deploy ran on ${here}, but the app has since been moved to ${there}. ` +
+          `The next deploy on ${there} copies its data from ${here}.`,
+      );
+      return "nothing";
+    }
     emit(
       "warn",
       `This deploy ran on ${here}, but the app has since been moved to ${there}. ` +

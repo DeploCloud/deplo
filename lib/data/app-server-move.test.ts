@@ -558,6 +558,22 @@ test("a deploy that lands on a server the app has since left removes its stray s
   );
 });
 
+test("a deploy that finishes on the old server after the move keeps the data the move will copy", async () => {
+  await pendingMove();
+  const A = host({
+    stackYaml: SINGLE_YAML,
+    running: true,
+    volumes: new Map([[VOL, REAL]]),
+  });
+  const B = host();
+  fleet({ [SRV_A]: A, [SRV_B]: B });
+  const outcome = await completePendingAppMigration(APP, SRV_A, quiet);
+  assert.equal(outcome, "nothing");
+  assert.ok(A.volumes.get(VOL)?.equals(REAL), "the old host keeps its data");
+  assert.notEqual(A.stackYaml, null, "the old stack is left for the copy");
+  assert.equal((await row()).migrateFromServerId, SRV_A);
+});
+
 test("an app that never ran on the old server moves without stopping anything", async () => {
   await pendingMove();
   const A = host();
