@@ -103,6 +103,7 @@
     "stopped": "Build gestoppt",
     "alreadyFinished": "Dieser Build ist schon fertig",
     "lines": "{count, plural, one {# Zeile} other {# Zeilen}}",
+    "hiddenLines": "{count, plural, one {# frühere Zeile wird} other {# frühere Zeilen werden}} hier nicht angezeigt. Lade das Log herunter, um alles zu lesen.",
     "live": "Live",
     "stop": "Build stoppen",
     "copy": "Logs kopieren",

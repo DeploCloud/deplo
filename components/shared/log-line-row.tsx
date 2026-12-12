@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { FileSearch } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -120,7 +121,7 @@ export function LogLinesNoMatch() {
   );
 }
 
-export function LogRow({
+export const LogRow = memo(function LogRow({
   level,
   text,
   time,
@@ -188,7 +189,7 @@ export function LogRow({
       </span>
     </div>
   );
-}
+});
 
 const SKELETON_WIDTHS = [
   "w-[38%]",

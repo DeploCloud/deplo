@@ -41,6 +41,8 @@ import type {
 
 const POLL_MS = 500;
 const BOTTOM_THRESHOLD = 24;
+// Copy and Download keep the whole log; the pane draws its tail.
+const MAX_RENDER_LINES = 5_000;
 
 const DEPLOYMENT_LOGS_QUERY = /* GraphQL */ `
   query DeploymentLogs($id: ID!, $after: Int!) {
@@ -191,6 +193,7 @@ export function BuildLogStream({
   }
 
   const filters = useLogFilters(logs, BUILD_LEVELS);
+  const hidden = Math.max(0, filters.shown.length - MAX_RENDER_LINES);
   const [appliedFilter, setAppliedFilter] = React.useState(levelFilter);
   if (levelFilter !== appliedFilter) {
     setAppliedFilter(levelFilter);
@@ -274,9 +277,14 @@ export function BuildLogStream({
           </div>
         </div>
         <LogLines ref={scrollRef} onScroll={onScroll} className="h-120 text-xs">
-          {filters.shown.map((l, i) => (
+          {hidden > 0 && (
+            <p className="px-3 py-1 text-zinc-500">
+              {t("hiddenLines", { count: hidden })}
+            </p>
+          )}
+          {filters.shown.slice(hidden).map((l, i) => (
             <LogRow
-              key={i}
+              key={hidden + i}
               level={l.level}
               text={l.text}
               time={formatClockTime(l.ts)}
