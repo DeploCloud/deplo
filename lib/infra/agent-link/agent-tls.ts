@@ -54,14 +54,19 @@ export function agentTls(
   lapsed = false,
 ): Promise<tls.TLSSocket> {
   const ca = new X509Certificate(creds.caPem);
-  // Node destroys a session it refuses; across this pair that never reaches the link, which the caller closes with a reason.
+  // The caller closes the link with a reason; duplexPair carries no destroy across, so each side is ended here.
   const [inner, outer] = duplexPair();
   stream.pipe(outer, { end: false });
   outer.pipe(stream, { end: false });
   outer.on("error", () => {});
-  stream.once("close", () => outer.destroy());
+  let session: tls.TLSSocket | null = null;
+  stream.once("close", () => {
+    outer.destroy();
+    inner.destroy();
+    session?.destroy();
+  });
   return new Promise((resolve, reject) => {
-    const sock = tls.connect({
+    const sock = (session = tls.connect({
       socket: inner,
       servername: "localhost",
       ca: creds.caPem,
@@ -75,11 +80,12 @@ export function agentTls(
         keyFingerprint(new X509Certificate(cert.raw)) === pinnedKey
           ? undefined
           : new AgentTrustError("its key is not the one Deplo pinned"),
-    });
-    // The caller closes the link with a reason; that ends this session with it.
+    }));
     const fail = (e: Error) => {
       clearTimeout(timer);
       sock.on("error", () => {});
+      sock.destroy();
+      inner.destroy();
       reject(e);
     };
     const timer = setTimeout(

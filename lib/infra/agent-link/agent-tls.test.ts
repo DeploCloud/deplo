@@ -1,13 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { X509Certificate } from "node:crypto";
+import { Duplex } from "node:stream";
+import tls from "node:tls";
 
 import {
   caCertPem,
   issueAgentServerCert,
   issueControlPlaneClientCert,
 } from "../../agent/pki";
-import { agentCertProblem, certLapsed, keyFingerprint } from "./agent-tls";
+import {
+  agentCertProblem,
+  agentTls,
+  certLapsed,
+  keyFingerprint,
+} from "./agent-tls";
 
 // ADR-0050: the CA's signature and the pinned key decide; a certificate's dates never do.
 const day = 24 * 3_600_000;
@@ -57,3 +64,28 @@ test("anything else is refused, with the reason", async () => {
     "its certificate is not a server agent's",
   );
 });
+
+test("a refused handshake ends its TLS session, not only the promise", async () => {
+  const connect = tls.connect;
+  let session: tls.TLSSocket | null = null;
+  tls.connect = ((...args: Parameters<typeof tls.connect>) =>
+    (session = connect(...args))) as typeof tls.connect;
+  try {
+    const creds = {
+      ...(await issueControlPlaneClientCert()),
+      caPem: await caCertPem(),
+    };
+    await assert.rejects(
+      agentTls(silentPeer(), "f".repeat(64), creds, 50),
+      /timed out/,
+    );
+  } finally {
+    tls.connect = connect;
+  }
+  assert.equal(session!.destroyed, true);
+});
+
+// Takes the handshake in and never answers it.
+function silentPeer(): Duplex {
+  return new Duplex({ read() {}, write: (_chunk, _enc, done) => done() });
+}
