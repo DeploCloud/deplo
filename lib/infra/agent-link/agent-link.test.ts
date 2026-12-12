@@ -433,6 +433,36 @@ test("a renewed key keeps the link it ran over, and the next link proves the new
   assert.equal(agent.connections().opened, 0, "it never dialed the agent");
 });
 
+test("a staged key the agent may hold is never replaced, and a link on the current key clears it", async () => {
+  let up = linkUp();
+  const link = await agent.link(door);
+  await up;
+  await db
+    .update(servers)
+    .set({ agentNextCertPem: "staged", agentNextCertFingerprint: "fp-staged" })
+    .where(eq(servers.id, SERVER));
+  const staged = async () =>
+    (
+      await db
+        .select({ next: servers.agentNextCertFingerprint })
+        .from(servers)
+        .where(eq(servers.id, SERVER))
+    )[0]?.next;
+
+  const r = await renewAgentCertIfDue(SERVER, { now: true });
+  assert.equal(r.renewed, false);
+  assert.match(r.reason, /^waiting for/);
+  assert.equal(await staged(), "fp-staged");
+
+  const down = linkDown();
+  link.drop();
+  await down;
+  up = linkUp();
+  assert.equal((await agent.link(door)).status, 101);
+  await up;
+  assert.equal(await staged(), null);
+});
+
 test("enrolling a server again closes the link of the agent it replaces", async () => {
   const up = linkUp();
   const link = await agent.link(door);

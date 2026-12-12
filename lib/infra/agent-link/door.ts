@@ -13,6 +13,7 @@ import {
 import { recordFirstLink } from "../../data/servers/agent-handshake";
 import {
   claimedIdentity,
+  clearNextCert,
   identityCopied,
   promoteNextCert,
   recordLinkOrigin,
@@ -174,6 +175,10 @@ async function holdLink(
     }
     if (ws.readyState !== ws.OPEN) return;
     if (still.kind === "next") await promoteNextCert(serverId, fingerprint);
+    else if (
+      !(await import("../../agent/cert-renewal")).rotationInFlight(serverId)
+    )
+      await clearNextCert(serverId);
     // As the door admits it, before anyone hears it come up (ADR-0041).
     await recordFirstLink(serverId);
     await recordLinkOrigin(

@@ -67,6 +67,10 @@ export function renewAgentCertIfDue(
   return run;
 }
 
+export function rotationInFlight(serverId: string): boolean {
+  return renewing.has(serverId);
+}
+
 const lockedOut = new Map<string, number>();
 
 /** A copy was caught: the server that kept its link gets a new key now, so the copy is refused for good (ADR-0050). */
@@ -86,11 +90,15 @@ async function renewNow(serverId: string, now: boolean): Promise<Renewal> {
       host: serversTable.host,
       certPem: serversTable.agentCertPem,
       fingerprint: serversTable.agentCertFingerprint,
+      staged: serversTable.agentNextCertFingerprint,
     })
     .from(serversTable)
     .where(eq(serversTable.id, serverId))
     .limit(1);
   if (!row?.certPem) return { renewed: false, reason: "no stored agent cert" };
+  // The agent may already hold it: replacing it here would leave that key unknown at its next link.
+  if (row.staged)
+    return { renewed: false, reason: "waiting for its staged key to link" };
   const due = rotationDue(row.certPem);
   if (due === null)
     return { renewed: false, reason: "unparseable stored cert" };
