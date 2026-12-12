@@ -1,0 +1,1 @@
+CREATE INDEX "domains_name_lower_idx" ON "domains" USING btree (lower("name"));

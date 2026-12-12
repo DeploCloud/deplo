@@ -209,12 +209,17 @@ export async function hostnameIsServedHere(raw: string): Promise<boolean> {
     .limit(1);
   if (claimed.length > 0) return true;
   // A preview host never enters `domains`: it is built straight into a router under the app's base.
-  const bases = await getDb()
-    .select({ base: appsTable.previewBaseDomain })
+  const base = sql`lower(trim(${appsTable.previewBaseDomain}))`;
+  const preview = await getDb()
+    .select({ id: appsTable.id })
     .from(appsTable)
-    .where(isNotNull(appsTable.previewBaseDomain));
-  return bases.some(({ base }) => {
-    const b = (base ?? "").trim().toLowerCase();
-    return b !== "" && (host === b || host.endsWith(`.${b}`));
-  });
+    .where(
+      and(
+        isNotNull(appsTable.previewBaseDomain),
+        sql`${base} <> ''`,
+        sql`(${host} = ${base} or right(${host}, length(${base}) + 1) = '.' || ${base})`,
+      ),
+    )
+    .limit(1);
+  return preview.length > 0;
 }

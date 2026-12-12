@@ -2143,6 +2143,13 @@
       "when": 1797115523138,
       "tag": "0316_team_and_fk_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 317,
+      "version": "7",
+      "when": 1797117368377,
+      "tag": "0317_domains_name_lower_idx",
+      "breakpoints": true
     }
   ]
 }
