@@ -13,6 +13,7 @@ let db: TestDb;
 let pg: PGlite;
 let dials = 0;
 let reattaches = 0;
+const cancels: string[] = [];
 
 const helloOk = async () => ({
   contractVersion: 1,
@@ -21,22 +22,28 @@ const helloOk = async () => ({
   capabilities: ["deploy.build-only"],
 });
 
-// The preflight and the first stream reach the agent; then it goes dark.
+// The preflight and the first stream reach the agent; then it goes dark until the reattaches are spent.
 const fakeAgent = () => {
   dials++;
-  const alive = dials <= 2;
+  const back = dials > 7;
+  const alive = dials <= 2 || back;
   return {
-    hello: alive
-      ? helloOk
-      : async () => {
-          throw new Error("4 DEADLINE_EXCEEDED: Waiting for LB pick");
-        },
+    hello: back
+      ? async () => ({ ...(await helloOk()), capabilities: ["deploy.cancel"] })
+      : alive
+        ? helloOk
+        : async () => {
+            throw new Error("4 DEADLINE_EXCEEDED: Waiting for LB pick");
+          },
     deploy: async function* () {
       yield { log: { level: "info", text: "building" }, seq: 1 };
       throw new Error("14 UNAVAILABLE: Connection dropped");
     },
     reattach: async function* () {
       reattaches++;
+    },
+    cancelDeploy: async (id: string) => {
+      cancels.push(id);
     },
     close: () => {},
   } as unknown as AgentConnection;
@@ -78,5 +85,6 @@ describe("reattaching to a deploy whose agent went dark", () => {
     }
     assert.deepEqual(await run, { ready: false, commitSha: "" });
     assert.equal(reattaches, 0);
+    assert.deepEqual(cancels, ["dpl_dark"], "the deploy it lost is stopped");
   });
 });

@@ -415,6 +415,8 @@ async function deployOnAgent(opts: {
     "error",
     "Could not reconnect to the agent to follow the deploy.",
   );
+  // The slot frees on return: an agent still deploying would overlap the next one.
+  await cancelAgentDeploys(opts.deployId);
   return { ready: false, commitSha: "" };
 }
 
