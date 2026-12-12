@@ -65,6 +65,14 @@ function RepoVisibilityMark({ private: isPrivate }: { private: boolean }) {
   );
 }
 
+function latest(
+  ref: React.MutableRefObject<AbortController | null>,
+): AbortController {
+  ref.current?.abort();
+  ref.current = new AbortController();
+  return ref.current;
+}
+
 const REPO_SKELETON_WIDTHS = [
   "w-1/2",
   "w-2/3",
@@ -115,15 +123,23 @@ export function RepoBrowser({
   React.useEffect(() => {
     initialRef.current = initial;
   });
+  // Only the latest answer counts: an older one landing last would pick a branch of another repo.
+  const reposCall = React.useRef<AbortController | null>(null);
+  const branchesCall = React.useRef<AbortController | null>(null);
 
   const fetchBranches = React.useCallback(
-    async (id: string, fullName: string): Promise<string[]> => {
+    async (
+      id: string,
+      fullName: string,
+      signal: AbortSignal,
+    ): Promise<string[]> => {
       const res = await gqlAction<{ gitBranches: string[] }, string[]>(
         `query($connectionId: ID!, $fullName: String!) {
           gitBranches(connectionId: $connectionId, fullName: $fullName)
         }`,
         { connectionId: id, fullName },
         (d) => d.gitBranches,
+        { signal },
       );
       return res.ok && res.data ? res.data : [];
     },
@@ -132,8 +148,9 @@ export function RepoBrowser({
 
   const hydrateBranches = React.useCallback(
     async (id: string, repo: RepoSummary, preferred?: string) => {
-      const names = await fetchBranches(id, repo.fullName);
-      if (!names.length) return;
+      const call = latest(branchesCall);
+      const names = await fetchBranches(id, repo.fullName, call.signal);
+      if (call.signal.aborted || !names.length) return;
       setBranches(names);
       const want = preferred && names.includes(preferred) ? preferred : null;
       setBranch(
@@ -147,6 +164,8 @@ export function RepoBrowser({
   const loadRepos = React.useCallback(
     async (id: string) => {
       if (!id) return;
+      const call = latest(reposCall);
+      branchesCall.current?.abort();
       setLoadingRepos(true);
       setSelected(null);
       setBranches([]);
@@ -160,7 +179,9 @@ export function RepoBrowser({
         }`,
         { connectionId: id },
         (d) => d.gitRepos,
+        { signal: call.signal },
       );
+      if (call.signal.aborted) return;
       setLoadingRepos(false);
       setLoadedOnce(true);
       noteWait(res.ok ? null : res);
