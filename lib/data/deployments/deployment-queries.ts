@@ -29,7 +29,7 @@ import { authorOf, loadUserIdentities } from "../user-identity";
 import {
   appCapabilities,
   appCapabilitiesForTeam,
-  nodeCapabilitiesFor,
+  memberAppCapabilities,
 } from "../node-access";
 import {
   rollbackModeFor,
@@ -312,7 +312,12 @@ export async function countActiveDeploymentsForTeam(
   userId: string,
 ): Promise<number> {
   const rows = await getDb()
-    .select({ appId: deploymentsTable.appId })
+    .select({
+      id: deploymentsTable.appId,
+      folderId: appsTable.folderId,
+      projectId: appsTable.projectId,
+      environmentId: appsTable.environmentId,
+    })
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(deploymentsTable.appId, appsTable.id))
     .where(
@@ -322,21 +327,6 @@ export async function countActiveDeploymentsForTeam(
         inArray(deploymentsTable.status, IN_PROGRESS),
       ),
     );
-  const reachable = new Map<string, boolean>();
-  let count = 0;
-  for (const row of rows) {
-    let ok = reachable.get(row.appId);
-    if (ok === undefined) {
-      ok =
-        (
-          await nodeCapabilitiesFor(userId, teamId, {
-            kind: "app",
-            id: row.appId,
-          })
-        ).length > 0;
-      reachable.set(row.appId, ok);
-    }
-    if (ok) count++;
-  }
-  return count;
+  const caps = await memberAppCapabilities(userId, teamId, rows);
+  return rows.filter((r) => (caps.get(r.id)?.length ?? 0) > 0).length;
 }
