@@ -129,7 +129,7 @@ export async function dropDestination(
       const creds = await getDestinationWithSecretsForTeam(teamId, id);
       const via =
         destinationServerId(creds.destination, "") ||
-        (await anyBackupCapableServer());
+        (await anyBackupCapableServer(teamId));
       if (!via) throw userError("backups.destination.noServerReaches");
       const results = await deleteManyFromDestination(creds, via, keys);
       const failed = results.filter((r) => !r.ok);

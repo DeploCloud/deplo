@@ -78,7 +78,7 @@ export async function failEmptyAppBackups(): Promise<number> {
       );
       const via =
         destinationServerId(creds.destination, app.serverId) ||
-        (await anyBackupCapableServer());
+        (await anyBackupCapableServer(r.teamId));
       if (!via) continue;
       const holds = await archiveHoldsData(
         creds,

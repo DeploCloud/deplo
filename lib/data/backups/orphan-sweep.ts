@@ -87,7 +87,7 @@ export async function sweepOrphanedBackupArtifacts(): Promise<number> {
           destinationId,
         );
         const via =
-          creds.destination.serverId ?? (await anyBackupCapableServer());
+          creds.destination.serverId ?? (await anyBackupCapableServer(teamId));
         if (!via) {
           console.warn(
             `[backups] orphan sweep found no server able to reach destination ` +

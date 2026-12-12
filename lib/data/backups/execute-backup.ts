@@ -435,7 +435,7 @@ async function removeLanded(
   try {
     const via =
       destinationServerId(creds.destination, targetServerId) ||
-      (await anyBackupCapableServer());
+      (await anyBackupCapableServer(creds.destination.teamId));
     if (via) await deleteFromDestination(creds, via, objectKey);
   } catch (e) {
     console.warn(

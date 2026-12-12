@@ -54,7 +54,7 @@ export async function downloadBackupArtifact(runId: string): Promise<{
 
   const via =
     destinationServerId(creds.destination, target.serverId ?? "") ||
-    (await anyBackupCapableServer());
+    (await anyBackupCapableServer(teamId));
   if (!via) throw userError("backups.noServerReaches");
   const opened = await openArtifactDownload(
     creds,

@@ -60,7 +60,7 @@ export async function deleteBackupRun(runId: string): Promise<void> {
     );
     const via =
       destinationServerId(creds.destination, target.serverId ?? "") ||
-      (await anyBackupCapableServer());
+      (await anyBackupCapableServer(teamId));
     if (!via) throw userError("backups.noServerReaches");
     // Artifact first, record second, or the object outlives everything that could name it.
     const res = await deleteFromDestination(creds, via, run.objectKey);

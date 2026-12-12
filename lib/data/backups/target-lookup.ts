@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -9,9 +9,9 @@ import {
   backupDestination as destinationTable,
 } from "../../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { assembleBackup } from "../backup-rows";
 import { loadAppGraph } from "../app-graph-load";
+import { listServersForTeam } from "../servers/roster";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";
 import type { DatabaseType } from "../../types/database";
 
@@ -119,16 +119,12 @@ export function runTargetWhere(kind: BackupTargetKind, targetId: string) {
   )!;
 }
 
-export async function anyBackupCapableServer(): Promise<string | null> {
-  const rows = await getDb()
-    .select({ id: serversTable.id })
-    .from(serversTable)
-    .where(
-      and(
-        isNotNull(serversTable.agentCertFingerprint),
-        eq(serversTable.importOnly, false),
-      ),
-    )
-    .limit(1);
-  return rows[0]?.id ?? null;
+// Destination credentials go to this server, so it must be one the team may use, and one that answers.
+export async function anyBackupCapableServer(
+  teamId: string,
+): Promise<string | null> {
+  const usable = (await listServersForTeam(teamId)).filter(
+    (s) => s.agent?.certFingerprint && !s.importOnly && s.status !== "offline",
+  );
+  return (usable.find((s) => s.deploHost) ?? usable[0])?.id ?? null;
 }
