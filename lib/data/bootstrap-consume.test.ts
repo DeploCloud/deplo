@@ -272,3 +272,20 @@ test("a proof is bound to its CSR: sent with another one it proves nothing", asy
   assert.equal(JSON.parse(raw).error, "unknown-token");
   assert.equal((await getServerById("srv_p"))!.bootstrap?.usedAt, null);
 });
+
+test("a database failure answers a generic error, never the query", async () => {
+  const { stored } = mintBootstrap();
+  await seedProvisioning(stored.tokenHash, stored.expiresAt);
+  const csrPem = await makeCsr();
+  await pg.exec(`alter table servers rename to servers_away`);
+  try {
+    const { res, raw } = await proveHome(
+      csrPem,
+      bootstrapProof(stored.tokenHash, csrPem),
+    );
+    assert.equal(res.status, 409);
+    assert.doesNotMatch(JSON.parse(raw).error, /select|servers/i);
+  } finally {
+    await pg.exec(`alter table servers_away rename to servers`);
+  }
+});

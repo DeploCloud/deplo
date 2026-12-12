@@ -1,4 +1,5 @@
 import { completeBootstrap } from "@/lib/data/servers/agent-handshake";
+import { safeMessage } from "@/lib/graphql/mask-error";
 import { signResponse, BootstrapError } from "@/lib/agent/bootstrap";
 import { readTextCapped } from "@/lib/http/body-cap";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
@@ -55,9 +56,6 @@ export async function POST(request: Request) {
     if (e instanceof BootstrapError) {
       return Response.json({ error: e.reason }, { status: 401 });
     }
-    return Response.json(
-      { error: e instanceof Error ? e.message : "bootstrap failed" },
-      { status: 409 },
-    );
+    return Response.json({ error: safeMessage(e) }, { status: 409 });
   }
 }

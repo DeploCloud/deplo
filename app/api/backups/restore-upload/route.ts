@@ -6,7 +6,7 @@ import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { prepareUploadRestore } from "@/lib/data/backups/upload-restore";
 import { statusForBackupError } from "@/lib/backups/http-status";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
-import { userFacingMessage } from "@/lib/graphql/mask-error";
+import { safeMessage } from "@/lib/graphql/mask-error";
 import { currentLocale } from "@/lib/i18n/request-locale";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 
@@ -42,7 +42,7 @@ export const POST = withRequestLocale(async function POST(
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return Response.json(
-      { error: userFacingMessage(e) ?? message },
+      { error: safeMessage(e) },
       { status: statusForBackupError(message) },
     );
   }
