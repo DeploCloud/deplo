@@ -93,6 +93,17 @@ test("a host no resolver can read is refused, not waved through", async () => {
   await assertSafeOutboundHost("smtp.例え.jp", "SMTP host");
 });
 
+test("the check answers the address it judged", async () => {
+  assert.equal(
+    await assertSafeOutboundHost("smtp.example", "SMTP host"),
+    "93.184.216.34",
+  );
+  assert.equal(
+    await assertSafeOutboundHost(" 8.8.8.8 ", "SMTP host"),
+    "8.8.8.8",
+  );
+});
+
 test("a name no resolver answers for is refused, not waved through", async () => {
   await assert.rejects(
     () => assertSafeOutboundUrl("https://nxdomain.example/hook", "Webhook"),

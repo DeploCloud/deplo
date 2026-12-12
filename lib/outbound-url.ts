@@ -44,10 +44,11 @@ export async function assertSafeOutboundUrl(
   await assertSafeOutboundHost(url.hostname.replace(/^\[|\]$/g, ""), label);
 }
 
+// Answers the address it judged, so a caller can dial that one instead of resolving again.
 export async function assertSafeOutboundHost(
   raw: string,
   label: string,
-): Promise<void> {
+): Promise<string> {
   const host = raw
     .trim()
     .toLowerCase()
@@ -69,14 +70,14 @@ export async function assertSafeOutboundHost(
     }
     if (canon === null) throw refuseError();
     if (isInternalHost(canon)) refuse();
-    return;
+    return canon;
   }
-  if (isIP(host) === 4) return;
+  if (isIP(host) === 4) return host;
   const ascii = domainToASCII(host);
   if (!ascii) throw userError("domains.address.invalidHost", { label });
   if (isIP(ascii) === 4) {
     if (isInternalHost(ascii)) refuse();
-    return;
+    return ascii;
   }
   let addresses: { address: string }[];
   try {
@@ -85,6 +86,8 @@ export async function assertSafeOutboundHost(
     throw userError("domains.address.unresolved", { label });
   }
   if (addresses.some((a) => isInternalHost(a.address.toLowerCase()))) refuse();
+  if (!addresses[0]) throw userError("domains.address.unresolved", { label });
+  return addresses[0].address;
 }
 
 // The check above runs before the request; this one runs where the socket opens, so a name cannot answer

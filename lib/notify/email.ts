@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isIP } from "node:net";
 import { assertSafeOutboundHost } from "../outbound-url";
 import { userError } from "../i18n/user-error";
 
@@ -53,11 +54,14 @@ export async function sendEmail(
   }
 
   // Without this, SMTP is the one channel that can dial the control plane's own network.
-  await assertSafeOutboundHost(cfg.host, "SMTP host");
+  const address = await assertSafeOutboundHost(cfg.host, "SMTP host");
+  const name = cfg.host.trim();
   const { createTransport } = await import("nodemailer");
   try {
     await createTransport({
-      host: cfg.host,
+      // The vetted address, not the name: nodemailer would resolve it again and could get another answer.
+      host: address,
+      servername: isIP(name) ? undefined : name,
       port: cfg.port,
       secure: smtpSecure(cfg.port),
       auth: cfg.user ? { user: cfg.user, pass: cfg.password } : undefined,
