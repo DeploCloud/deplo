@@ -1,0 +1,69 @@
+{
+  "title": "Template",
+  "template": "Template",
+  "lead": "<n>{count, number}</n> App, database e servizi, ognuno con un clic.",
+  "allTemplates": "Tutti i template <muted>{count, number}</muted>",
+  "aToZ": "Dalla A alla Z",
+  "browseByCategory": "Sfoglia per categoria",
+  "results": "{count, plural, one {# template} other {# template}}",
+  "showMore": "Mostra altri {count, number}",
+  "all": "Tutti",
+  "more": "Altro",
+  "scrollLeft": "Scorri a sinistra",
+  "scrollRight": "Scorri a destra",
+  "deploy": "Deploy",
+  "related": "Correlati",
+  "noMatch": {
+    "title": "Nessun template corrisponde",
+    "description": "Prova un'altra parola, oppure scegli un'altra categoria."
+  },
+  "offline": {
+    "title": "Il catalogo dei template non è raggiungibile",
+    "description": "{brand} non è riuscito a raggiungere il servizio dei template. Controlla l'accesso a internet di questo server e riprova."
+  },
+  "gone": {
+    "title": "Questo template non è disponibile",
+    "description": "Potrebbe essere stato rinominato o rimosso dal catalogo, oppure il catalogo non era raggiungibile.",
+    "back": "Torna ai template"
+  },
+  "search": {
+    "label": "Cerca template",
+    "submit": "Mostra i risultati",
+    "found": "{found, number} su {total, number}"
+  },
+  "variant": {
+    "label": "Variante",
+    "placeholder": "Scegli una variante"
+  },
+  "details": {
+    "category": "Categoria",
+    "developedBy": "Sviluppato da",
+    "submittedBy": "Proposto da",
+    "sourceCode": "Codice sorgente",
+    "website": "Sito web",
+    "documentation": "Documentazione"
+  },
+  "trademarks": {
+    "title": "Marchi",
+    "body": "I nomi e i loghi dei prodotti appartengono ai rispettivi proprietari. {brand} li mostra per identificare il software, il che non è un'affiliazione né un'approvazione."
+  },
+  "newMenu": {
+    "new": "Nuovo",
+    "compose": "File compose",
+    "composeLink": "File compose da un link",
+    "submit": "Proponi un template"
+  },
+  "composeLink": {
+    "title": "Fai il deploy di un file compose da un link",
+    "description": "Si apre la procedura della nuova App con il file, così puoi leggerlo prima che parta.",
+    "label": "Link",
+    "invalid": "Questo non è un link https a un file compose."
+  },
+  "skeleton": {
+    "name": "Nome del template",
+    "description": "Una breve descrizione di cosa avvia questo template.",
+    "value": "Segnaposto",
+    "about": "Un servizio completo di cui puoi fare il deploy con un clic, con lo spazio dati e l'indirizzo già pronti. Parte con impostazioni sensate, conserva i dati tra un deploy e l'altro e si aggiorna quando lo decidi tu. Tutto ciò che gli serve è descritto nel template, quindi ogni deploy dà lo stesso risultato.",
+    "setup": "Aprilo quando è online per completare la prima configurazione."
+  }
+}

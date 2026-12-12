@@ -1,0 +1,69 @@
+{
+  "title": "Vorlagen",
+  "template": "Vorlage",
+  "lead": "<n>{count, number}</n> Apps, Datenbanken und Dienste, jeweils mit einem Klick.",
+  "allTemplates": "Alle Vorlagen <muted>{count, number}</muted>",
+  "aToZ": "Von A bis Z",
+  "browseByCategory": "Nach Kategorie durchsuchen",
+  "results": "{count, plural, one {# Vorlage} other {# Vorlagen}}",
+  "showMore": "{count, number} weitere anzeigen",
+  "all": "Alle",
+  "more": "Mehr",
+  "scrollLeft": "Nach links scrollen",
+  "scrollRight": "Nach rechts scrollen",
+  "deploy": "Deployen",
+  "related": "Ähnliche",
+  "noMatch": {
+    "title": "Keine Vorlage passt",
+    "description": "Versuche ein anderes Wort oder wähle eine andere Kategorie."
+  },
+  "offline": {
+    "title": "Der Vorlagenkatalog ist nicht erreichbar",
+    "description": "{brand} konnte den Vorlagendienst nicht erreichen. Prüfe den Internetzugang dieses Servers und versuche es erneut."
+  },
+  "gone": {
+    "title": "Diese Vorlage ist nicht verfügbar",
+    "description": "Sie wurde vielleicht umbenannt oder aus dem Katalog entfernt, oder der Katalog war nicht erreichbar.",
+    "back": "Zurück zu den Vorlagen"
+  },
+  "search": {
+    "label": "Vorlagen durchsuchen",
+    "submit": "Ergebnisse anzeigen",
+    "found": "{found, number} von {total, number}"
+  },
+  "variant": {
+    "label": "Variante",
+    "placeholder": "Variante wählen"
+  },
+  "details": {
+    "category": "Kategorie",
+    "developedBy": "Entwickelt von",
+    "submittedBy": "Eingereicht von",
+    "sourceCode": "Quellcode",
+    "website": "Website",
+    "documentation": "Dokumentation"
+  },
+  "trademarks": {
+    "title": "Marken",
+    "body": "Produktnamen und Logos gehören ihren jeweiligen Inhabern. {brand} zeigt sie, um die Software zu kennzeichnen; das ist weder eine Verbindung noch eine Empfehlung."
+  },
+  "newMenu": {
+    "new": "Neu",
+    "compose": "Compose-Datei",
+    "composeLink": "Compose-Datei über einen Link",
+    "submit": "Vorlage einreichen"
+  },
+  "composeLink": {
+    "title": "Eine Compose-Datei über einen Link deployen",
+    "description": "Der Assistent für eine neue App öffnet sich damit, sodass du sie lesen kannst, bevor sie läuft.",
+    "label": "Link",
+    "invalid": "Das ist kein https-Link zu einer Compose-Datei."
+  },
+  "skeleton": {
+    "name": "Name der Vorlage",
+    "description": "Eine kurze Beschreibung dessen, was diese Vorlage ausführt.",
+    "value": "Platzhalter",
+    "about": "Ein eigenständiger Dienst, den du mit einem Klick deployen kannst, mit fertig eingerichtetem Speicher und eigener Adresse. Er startet mit sinnvollen Standardwerten, behält seine Daten über Deployments hinweg und aktualisiert sich, wann du willst. Alles, was er braucht, steht in der Vorlage, also liefert jedes Deployment dasselbe Ergebnis.",
+    "setup": "Öffne ihn, sobald er läuft, um die Ersteinrichtung abzuschließen."
+  }
+}

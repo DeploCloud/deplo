@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, Check, LayoutGrid } from "lucide-react";
 import {
   DropdownMenu,
@@ -37,6 +38,7 @@ export function CategoryChips({
 }) {
   const rowRef = React.useRef<HTMLDivElement>(null);
   const moreRef = React.useRef<HTMLButtonElement>(null);
+  const t = useTranslations("templates");
   const widths = React.useRef<number[] | null>(null);
   const [fits, setFits] = React.useState<number | null>(null);
 
@@ -122,7 +124,7 @@ export function CategoryChips({
         data-all-chip
         active={!active}
         onClick={() => onSelect("")}
-        label="All"
+        label={t("all")}
         icon={<LayoutGrid className="size-3.5 shrink-0" />}
       />
       {shown.map((c) => (
@@ -144,7 +146,7 @@ export function CategoryChips({
               type="button"
               className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
-              More
+              {t("more")}
               <ChevronDown className="size-3.5 shrink-0 opacity-70" />
             </button>
           </DropdownMenuTrigger>

@@ -1,0 +1,69 @@
+{
+  "title": "Modelos",
+  "template": "Modelo",
+  "lead": "<n>{count, number}</n> Apps, bancos de dados e serviços, com um clique cada.",
+  "allTemplates": "Todos os modelos <muted>{count, number}</muted>",
+  "aToZ": "De A a Z",
+  "browseByCategory": "Navegar por categoria",
+  "results": "{count, plural, one {# modelo} other {# modelos}}",
+  "showMore": "Mostrar mais {count, number}",
+  "all": "Todos",
+  "more": "Mais",
+  "scrollLeft": "Rolar para a esquerda",
+  "scrollRight": "Rolar para a direita",
+  "deploy": "Fazer deploy",
+  "related": "Relacionados",
+  "noMatch": {
+    "title": "Nenhum modelo corresponde",
+    "description": "Tente outra palavra ou escolha outra categoria."
+  },
+  "offline": {
+    "title": "O catálogo de modelos está inacessível",
+    "description": "{brand} não conseguiu acessar o serviço de modelos. Verifique o acesso à internet deste servidor e tente de novo."
+  },
+  "gone": {
+    "title": "Esse modelo não está disponível",
+    "description": "Ele pode ter sido renomeado ou removido do catálogo, ou o catálogo não pôde ser acessado.",
+    "back": "Voltar aos modelos"
+  },
+  "search": {
+    "label": "Buscar modelos",
+    "submit": "Ver resultados",
+    "found": "{found, number} de {total, number}"
+  },
+  "variant": {
+    "label": "Variante",
+    "placeholder": "Escolha uma variante"
+  },
+  "details": {
+    "category": "Categoria",
+    "developedBy": "Desenvolvido por",
+    "submittedBy": "Enviado por",
+    "sourceCode": "Código-fonte",
+    "website": "Site",
+    "documentation": "Documentação"
+  },
+  "trademarks": {
+    "title": "Marcas",
+    "body": "Os nomes e logotipos dos produtos pertencem aos seus respectivos donos. {brand} os mostra para identificar o software, o que não é uma afiliação nem um endosso."
+  },
+  "newMenu": {
+    "new": "Novo",
+    "compose": "Arquivo compose",
+    "composeLink": "Arquivo compose a partir de um link",
+    "submit": "Enviar um modelo"
+  },
+  "composeLink": {
+    "title": "Fazer deploy de um arquivo compose a partir de um link",
+    "description": "O assistente de novo App abre com ele, para você ler antes de ele rodar.",
+    "label": "Link",
+    "invalid": "Isso não é um link https para um arquivo compose."
+  },
+  "skeleton": {
+    "name": "Nome do modelo",
+    "description": "Uma breve descrição do que este modelo executa.",
+    "value": "Espaço reservado",
+    "about": "Um serviço completo que você pode colocar no ar com um clique, com armazenamento e endereço já configurados. Ele começa com padrões sensatos, mantém os dados entre deploys e se atualiza quando você decidir. Tudo de que ele precisa está descrito no modelo, então cada deploy dá o mesmo resultado.",
+    "setup": "Abra-o quando estiver no ar para concluir a configuração inicial."
+  }
+}

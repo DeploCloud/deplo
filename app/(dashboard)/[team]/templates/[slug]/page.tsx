@@ -1,4 +1,5 @@
 import Link from "@/components/ui/link";
+import { getTranslations } from "next-intl/server";
 import { BookOpen, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -42,7 +43,8 @@ export async function generateMetadata(
 ) {
   const { slug } = await props.params;
   const template = await getTemplate(slug).catch(() => null);
-  return { title: template ? template.name : "Template" };
+  const t = await getTranslations("templates");
+  return { title: template ? template.name : t("template") };
 }
 
 export default async function TemplatePage(
@@ -58,6 +60,7 @@ export default async function TemplatePage(
     hasCapability("create_apps"),
     getTemplate(slug).catch(() => null),
   ]);
+  const tr = await getTranslations("templates");
 
   if (!template)
     return (
@@ -65,11 +68,11 @@ export default async function TemplatePage(
         <TopBar placement={placement} />
         <EmptyState
           graphic={<TemplateGoneArt />}
-          title="That template isn't available"
-          description="It may have been renamed or removed from the catalog, or the catalog could not be reached."
+          title={tr("gone.title")}
+          description={tr("gone.description")}
           action={
             <Button asChild size="sm">
-              <Link href={templatesHref(placement)}>Back to templates</Link>
+              <Link href={templatesHref(placement)}>{tr("gone.back")}</Link>
             </Button>
           }
         />
@@ -143,7 +146,7 @@ export default async function TemplatePage(
       <RemoteMarkdown source={variant.description} />
 
       <dl className="grid gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
-        <Row label="Category">
+        <Row label={tr("details.category")}>
           <span className="flex items-center gap-1.5">
             <CategoryIcon
               icon={variant.category.icon}
@@ -152,20 +155,20 @@ export default async function TemplatePage(
             {variant.category.name}
           </span>
         </Row>
-        <Row label="Developed by">
+        <Row label={tr("details.developedBy")}>
           <ExternalLink
             href={variant.developedBy.url}
             label={variant.developedBy.label}
           />
         </Row>
-        <Row label="Submitted by">
+        <Row label={tr("details.submittedBy")}>
           <ExternalLink
             href={variant.submittedBy.url}
             label={variant.submittedBy.label}
           />
         </Row>
         {variant.links.github && (
-          <Row label="Source code">
+          <Row label={tr("details.sourceCode")}>
             <ExternalLink
               href={variant.links.github}
               label="GitHub"
@@ -174,7 +177,7 @@ export default async function TemplatePage(
           </Row>
         )}
         {variant.links.website && (
-          <Row label="Website">
+          <Row label={tr("details.website")}>
             <ExternalLink
               href={variant.links.website}
               label={hostOf(variant.links.website)}
@@ -183,7 +186,7 @@ export default async function TemplatePage(
           </Row>
         )}
         {variant.links.docs?.map((url) => (
-          <Row key={url} label="Documentation">
+          <Row key={url} label={tr("details.documentation")}>
             <ExternalLink
               href={url}
               label={hostOf(url)}
@@ -195,7 +198,7 @@ export default async function TemplatePage(
 
       {related.length > 0 && (
         <div className="border-t border-border pt-6">
-          <TemplateRail title="Related">
+          <TemplateRail title={tr("related")}>
             {related.map((t) => (
               <TemplateCard
                 key={t.slug}

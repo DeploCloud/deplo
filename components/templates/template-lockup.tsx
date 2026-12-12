@@ -1,4 +1,5 @@
 import Link from "@/components/ui/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { LogoTile } from "@/components/templates/logo-tile";
 import type { StoreTemplate } from "@/components/templates/template-card";
@@ -35,6 +36,7 @@ export function TemplateLockup({
   canDeploy: boolean;
   divider: boolean;
 }) {
+  const t = useTranslations("templates");
   return (
     <div className="group relative flex min-w-0 snap-start items-center gap-3 rounded-xl px-2 transition-colors focus-within:bg-accent hover:bg-accent">
       <LogoTile
@@ -70,7 +72,7 @@ export function TemplateLockup({
             size="sm"
             className={cn("relative z-10 h-7 rounded-full px-3.5", REVEAL)}
           >
-            <Link href={deployHref(template, placement)}>Deploy</Link>
+            <Link href={deployHref(template, placement)}>{t("deploy")}</Link>
           </Button>
         )}
       </div>

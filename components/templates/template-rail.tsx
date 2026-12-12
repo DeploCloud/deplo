@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { titleClass } from "@/components/shared/page-header";
@@ -112,13 +113,14 @@ function RailArrow({
   enabled: boolean;
   onClick: () => void;
 }) {
+  const t = useTranslations("templates");
   const Icon = direction === -1 ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={!enabled}
-      aria-label={direction === -1 ? "Scroll left" : "Scroll right"}
+      aria-label={direction === -1 ? t("scrollLeft") : t("scrollRight")}
       className={cn(
         "flex size-8 items-center justify-center rounded-md border border-border text-muted-foreground transition",
         "hover:text-foreground focus-visible:opacity-100",

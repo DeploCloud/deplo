@@ -58,6 +58,7 @@ import settings from "./settings.json";
 import shared from "./shared.json";
 import shell from "./shell.json";
 import takeover from "./takeover.json";
+import templates from "./templates.json";
 import teams from "./teams.json";
 import tokens from "./tokens.json";
 
@@ -124,6 +125,7 @@ const messages = {
   shared,
   shell,
   takeover,
+  templates,
   teams,
   tokens,
 };

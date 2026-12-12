@@ -57,6 +57,7 @@ export const CLIENT_AREAS = [
   "shared",
   "shell",
   "takeover",
+  "templates",
   "teams",
   "tokens",
 ] as const satisfies readonly Area[];

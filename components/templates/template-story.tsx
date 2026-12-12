@@ -1,5 +1,6 @@
 import { ArrowUpRight, Package } from "lucide-react";
 import Link from "@/components/ui/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/templates/category-icon";
 import { LogoImage } from "@/components/shared/project-logo";
@@ -30,6 +31,7 @@ export function TemplateStory({
   /** The theme's colours swapped, so the lead cover stands apart from the rest of the page. */
   inverted?: boolean;
 }) {
+  const t = useTranslations("templates");
   const muted = inverted
     ? "text-primary-foreground/70"
     : "text-muted-foreground";
@@ -105,7 +107,7 @@ export function TemplateStory({
           className={cn("absolute right-6 bottom-6 z-10", REVEAL)}
         >
           <Link href={deployHref(template, placement)}>
-            Deploy
+            {t("deploy")}
             <ArrowUpRight className="size-4" />
           </Link>
         </Button>

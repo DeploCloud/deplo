@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ArrowRight, Search } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "@/components/ui/link";
@@ -107,6 +108,7 @@ export function TemplateConstellation({
 }) {
   const field = React.useRef<HTMLDivElement>(null);
   const bar = React.useRef<HTMLFormElement>(null);
+  const t = useTranslations("templates.search");
   const [focused, setFocused] = React.useState(false);
   const [geometry, setGeometry] = React.useState<{
     width: number;
@@ -317,8 +319,8 @@ export function TemplateConstellation({
             onChange={(e) => onQuery(e.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            aria-label="Search templates"
-            placeholder={focused ? "Search templates" : ""}
+            aria-label={t("label")}
+            placeholder={focused ? t("label") : ""}
             className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-lg [&::-webkit-search-cancel-button]:hidden"
           />
           {!query && !focused && (
@@ -332,12 +334,12 @@ export function TemplateConstellation({
         </div>
         {typed && (
           <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-            {found.toLocaleString("en-US")} of {total.toLocaleString("en-US")}
+            {t("found", { found, total })}
           </span>
         )}
         <button
           type="submit"
-          aria-label="Show results"
+          aria-label={t("submit")}
           className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-10"
         >
           <ArrowRight className="size-4.5" />
