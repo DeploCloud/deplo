@@ -1,4 +1,6 @@
 import { userError } from "../i18n/user-error";
+import { isInstanceAdmin } from "../membership";
+import { fetchPublic } from "../outbound-url";
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -12,14 +14,30 @@ export type FetchLike = (
   init?: RequestInit,
 ) => Promise<Response>;
 
-let doFetch: FetchLike = (input, init) => fetch(input, init);
+let testFetch: FetchLike | null = null;
 
 export function __setMigrationFetchForTest(fn: FetchLike): void {
-  doFetch = fn;
+  testFetch = fn;
 }
 
 export function __resetMigrationFetchForTest(): void {
-  doFetch = (input, init) => fetch(input, init);
+  testFetch = null;
+}
+
+// Only an instance admin may reach inside; anyone else is held to public addresses at connect time too.
+async function doFetch(
+  input: string,
+  init: RequestInit,
+  privateOk: boolean,
+): Promise<Response> {
+  if (testFetch) return testFetch(input, init);
+  const inside = privateOk || (await isInstanceAdmin().catch(() => false));
+  return inside ? fetch(input, init) : fetchPublic(input, init);
+}
+
+function retrySignal(caller: AbortSignal | null | undefined): AbortSignal {
+  const fresh = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  return caller && !caller.aborted ? AbortSignal.any([caller, fresh]) : fresh;
 }
 
 function isBareIpHttps(baseUrl: string): boolean {
@@ -148,20 +166,23 @@ export async function sendRequest(
   url: string,
   init: RequestInit,
   panel: PanelIdentity,
+  privateOk = false,
 ): Promise<Response> {
   let last: unknown;
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await doFetch(
         url,
-        attempt === 0
-          ? init
-          : { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+        attempt === 0 ? init : { ...init, signal: retrySignal(init.signal) },
+        privateOk,
       );
       refuseGateway(res, baseUrl);
       return res;
     } catch (e) {
       if (e instanceof PanelUnreachableError) throw e;
+      // The caller cancelled: no retry outlives that.
+      if (init.signal?.aborted && init.signal.reason?.name !== "TimeoutError")
+        throw e;
       last = e;
       if (attempt >= RETRY_DELAYS_MS.length || !isTransient(e)) break;
       await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
@@ -176,9 +197,10 @@ export async function openStream(
   url: string,
   init: RequestInit,
   panel: PanelIdentity,
+  privateOk = false,
 ): Promise<Response> {
   try {
-    const res = await doFetch(url, init);
+    const res = await doFetch(url, init, privateOk);
     refuseGateway(res, baseUrl);
     return res;
   } catch (e) {

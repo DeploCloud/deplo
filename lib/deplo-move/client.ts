@@ -41,6 +41,7 @@ export class MoveRefusedError extends Error {
   }
 }
 
+// An instance admin named the other Deplo, so a private address is theirs to choose.
 const PANEL: PanelIdentity = { name: "Deplo", portHint: ":3000" };
 
 // The old Deplo dials its server agents to answer these, so they get longer than a plain request.
@@ -129,6 +130,7 @@ async function call<T>(
         signal: deadline(timeoutMs, signal),
       },
       PANEL,
+      true,
     );
   } catch (e) {
     signal?.throwIfAborted();
@@ -256,6 +258,7 @@ async function openData(
           signal: aborter.signal,
         },
         PANEL,
+        true,
       );
     } catch (e) {
       signal?.throwIfAborted();
@@ -400,6 +403,7 @@ export function dump(
             signal: aborter.signal,
           },
           PANEL,
+          true,
         );
       } catch (e) {
         signal?.throwIfAborted();
