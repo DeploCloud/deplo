@@ -209,3 +209,51 @@ test("a folder or pinned volume an app from another server already brought here 
     refused,
   );
 });
+
+test("a folder inside one another app from another server already brought here is refused", async () => {
+  old.hello = twoOldServers(2, 0);
+  old.workloads = {
+    prj_a: workloadInfo({
+      kind: "app",
+      id: "prj_a",
+      slug: "a",
+      hostPaths: [{ path: "/srv/data", allowFile: true }],
+    }),
+    prj_b: workloadInfo({
+      kind: "app",
+      id: "prj_b",
+      slug: "b",
+      serverId: "srv_two",
+      hostPaths: [{ path: "/srv/data/y", allowFile: true }],
+    }),
+  };
+  old.data = {
+    "hostpath:/srv/data": tarGz("a.txt", "a"),
+    "hostpath:/srv/data/y": tarGz("b.txt", "b"),
+  };
+  restoreOnly(async (serverOf) => {
+    for (const [id, slug, from] of [
+      ["prj_a", "a", "srv_web"],
+      ["prj_b", "b", "srv_two"],
+    ])
+      await seedApp(db, {
+        id,
+        slug,
+        teamId: "team_src1",
+        serverId: serverOf(from),
+      });
+  });
+  const id = await startedMove();
+
+  assert.deepEqual(
+    (await moveStatus(id))?.workloads.map((w) => [w.id, w.state, w.error]),
+    [
+      ["prj_a", "done", ""],
+      [
+        "prj_b",
+        "failed",
+        "prj_a, from another server, already uses the folder /srv/data/y on this-machine.",
+      ],
+    ],
+  );
+});
