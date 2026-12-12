@@ -16,7 +16,7 @@ import {
   isValidExposePort,
 } from "../../databases/ports";
 import { MAX_PUBLISHED_PORTS } from "../../types/container";
-import { hostPortClaimed } from "../host-ports";
+import { hostPortClaimed, lockHostPorts } from "../host-ports";
 import { portsToRows } from "../app-graph-rows/app";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
@@ -75,12 +75,12 @@ export async function setAppPorts(
 
   // ponytail: rows only, no agent probe - a port something OUTSIDE Deplo holds
   // surfaces as docker's own refusal on the deploy, like a compose stack's does.
-  for (const p of validated)
-    // A host port is a singleton on a shared machine: the row that would collide can belong to another team.
-    if (await hostPortClaimed(app.serverId, p.published, { appId: id }))
-      throw userError("apps.ports.taken", { port: p.published });
-
   await getDb().transaction(async (tx) => {
+    await lockHostPorts(tx, app.serverId);
+    for (const p of validated)
+      // A host port is a singleton on a shared machine: the row that would collide can belong to another team.
+      if (await hostPortClaimed(app.serverId, p.published, { appId: id }, tx))
+        throw userError("apps.ports.taken", { port: p.published });
     await tx.delete(appPortsTable).where(eq(appPortsTable.appId, id));
     const rows = portsToRows(id, validated);
     if (rows.length > 0) await tx.insert(appPortsTable).values(rows);

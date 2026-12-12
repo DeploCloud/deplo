@@ -175,3 +175,18 @@ test("a port another APP publishes is refused, and its own is not", async () => 
   );
   await asOwner(() => setAppPorts("prj_1", [port(16379, 6380)]));
 });
+
+test("two teams saving the same port at once: one gets it, the other is refused", async () => {
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  await seedApp(db, { id: "prj_2", teamId: TEAM_B, slug: "two" });
+  const results = await Promise.allSettled([
+    asOwner(() => setAppPorts("prj_1", [port(17000, 80)])),
+    runWithIdentity({ userId: "user_2", teamId: TEAM_B }, () =>
+      setAppPorts("prj_2", [port(17000, 80)]),
+    ),
+  ]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [
+    "fulfilled",
+    "rejected",
+  ]);
+});
