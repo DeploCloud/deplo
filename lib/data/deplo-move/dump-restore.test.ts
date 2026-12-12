@@ -694,6 +694,23 @@ describe("Deplo move: dump and restore", () => {
     assert.deepEqual(await snapshotAll(), mine);
   });
 
+  test("the copy's last writes commit with it: one that fails takes the whole copy back", async () => {
+    await seedOldDeplo();
+    const lines = await collect(dumpInstance());
+    await becomeNewDeplo();
+    const mine = await snapshotAll();
+    await assert.rejects(
+      restoreInstance(replay(lines), {
+        ...OPTS,
+        commit: async () => {
+          throw new Error("the move row could not be written");
+        },
+      }),
+      /could not be written/,
+    );
+    assert.deepEqual(await snapshotAll(), mine);
+  });
+
   test("a copy from another version is refused before anything is read past it", async () => {
     await seedOldDeplo();
     const lines = await collect(dumpInstance());

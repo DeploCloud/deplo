@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, gt, inArray, isNotNull } from "drizzle-orm";
 
 import { decryptSecretOrThrow } from "../../crypto";
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
@@ -259,67 +259,11 @@ async function copyEverything(
     throw new Error(
       "Another Deplo answers at the old address now: cancel this move and start a new one.",
     );
-  const copied = await restorer(moveClient.dump(c, signal), {
+  await restorer(moveClient.dump(c, signal), {
     serverMap,
     peerUrl: row.peerUrl ?? "",
-  });
-  const workloads = await workloadsToCopy();
-  const now = nowIso();
-  await getDb().transaction(async (tx) => {
-    await tx
-      .delete(deploMoveWorkloads)
-      .where(eq(deploMoveWorkloads.moveId, row.id));
-    if (workloads.length)
-      await tx.insert(deploMoveWorkloads).values(
-        workloads.map((w, position) => ({
-          moveId: row.id,
-          kind: w.kind,
-          workloadId: w.id,
-          name: w.name,
-          position,
-          state: "waiting" satisfies MoveWorkloadState,
-          error: "",
-          updatedAt: now,
-        })),
-      );
-    // A deploy the old Deplo had in flight belongs to its servers; the move deploys each app here itself.
-    await tx
-      .update(deploymentsTable)
-      .set({ status: "canceled" })
-      .where(inArray(deploymentsTable.status, ["queued", "building"]));
-    // Its migrations too: driven from here as well, every import would run twice.
-    await tx
-      .update(migrationRuns)
-      .set({
-        status: "stopped",
-        error: MIGRATION_STOPPED_NOTE,
-        finishedAt: now,
-        phase: "done",
-        apiKeyEnc: null,
-        runnerOwner: null,
-      })
-      .where(inArray(migrationRuns.status, ["queued", "running"]));
-    for (const table of [
-      appsTable,
-      databasesTable,
-      projectsTable,
-      environmentsTable,
-    ])
-      await tx
-        .update(table)
-        .set({ migrationRunId: null })
-        .where(isNotNull(table.migrationRunId));
-    await tx
-      .update(deploMoves)
-      .set({
-        state: "deploying" satisfies TargetMoveState,
-        rowsCopied: copied.rows,
-        unreadable: copied.unreadable,
-        schedulesPaused: true,
-        error: "",
-        updatedAt: now,
-      })
-      .where(eq(deploMoves.id, row.id));
+    // Inside the copy's transaction: committed apart, a failure here would leave a copied Deplo unfrozen.
+    commit: (tx, copied) => recordCopy(tx, row.id, copied),
   });
   invalidateFrozen();
   invalidateSchedulesPaused();
@@ -336,21 +280,82 @@ async function copyEverything(
   );
 }
 
+async function recordCopy(
+  tx: DbTx,
+  moveId: string,
+  copied: { rows: number; unreadable: number },
+): Promise<void> {
+  const workloads = await workloadsToCopy(tx);
+  const now = nowIso();
+  await tx
+    .delete(deploMoveWorkloads)
+    .where(eq(deploMoveWorkloads.moveId, moveId));
+  if (workloads.length)
+    await tx.insert(deploMoveWorkloads).values(
+      workloads.map((w, position) => ({
+        moveId,
+        kind: w.kind,
+        workloadId: w.id,
+        name: w.name,
+        position,
+        state: "waiting" satisfies MoveWorkloadState,
+        error: "",
+        updatedAt: now,
+      })),
+    );
+  // A deploy the old Deplo had in flight belongs to its servers; the move deploys each app here itself.
+  await tx
+    .update(deploymentsTable)
+    .set({ status: "canceled" })
+    .where(inArray(deploymentsTable.status, ["queued", "building"]));
+  // Its migrations too: driven from here as well, every import would run twice.
+  await tx
+    .update(migrationRuns)
+    .set({
+      status: "stopped",
+      error: MIGRATION_STOPPED_NOTE,
+      finishedAt: now,
+      phase: "done",
+      apiKeyEnc: null,
+      runnerOwner: null,
+    })
+    .where(inArray(migrationRuns.status, ["queued", "running"]));
+  for (const table of [
+    appsTable,
+    databasesTable,
+    projectsTable,
+    environmentsTable,
+  ])
+    await tx
+      .update(table)
+      .set({ migrationRunId: null })
+      .where(isNotNull(table.migrationRunId));
+  await tx
+    .update(deploMoves)
+    .set({
+      state: "deploying" satisfies TargetMoveState,
+      rowsCopied: copied.rows,
+      unreadable: copied.unreadable,
+      schedulesPaused: true,
+      error: "",
+      updatedAt: now,
+    })
+    .where(eq(deploMoves.id, moveId));
+}
+
 // Databases first, so an app that starts here finds its database already filled.
-async function workloadsToCopy(): Promise<
-  { kind: WorkloadKind; id: string; name: string }[]
-> {
-  const db = getDb();
-  const [dbs, apps] = await Promise.all([
-    db
-      .select({ id: databasesTable.id, name: databasesTable.name })
-      .from(databasesTable)
-      .orderBy(asc(databasesTable.createdAt), asc(databasesTable.id)),
-    db
-      .select({ id: appsTable.id, name: appsTable.name })
-      .from(appsTable)
-      .orderBy(asc(appsTable.createdAt), asc(appsTable.id)),
-  ]);
+async function workloadsToCopy(
+  db: DbTx,
+): Promise<{ kind: WorkloadKind; id: string; name: string }[]> {
+  // One after the other: queries in one transaction share its connection.
+  const dbs = await db
+    .select({ id: databasesTable.id, name: databasesTable.name })
+    .from(databasesTable)
+    .orderBy(asc(databasesTable.createdAt), asc(databasesTable.id));
+  const apps = await db
+    .select({ id: appsTable.id, name: appsTable.name })
+    .from(appsTable)
+    .orderBy(asc(appsTable.createdAt), asc(appsTable.id));
   return [
     ...dbs.map((d) => ({ kind: "database" as const, ...d })),
     ...apps.map((a) => ({ kind: "app" as const, ...a })),

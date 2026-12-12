@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 
 import { runWithIdentity } from "../../auth/request-context";
+import { getDb } from "../../db/client";
 import type { TestDb } from "../../db/test-harness";
 import type { MoveWorkloadInfo } from "../../deplo-move/protocol";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
@@ -155,7 +156,9 @@ async function sourceRestore(
       upload_id = 'upl_abc', upload_filename = 'site.tar.gz',
       upload_path = '${UPLOAD_PATH}' where id = 'prj_site';`);
   await afterRestore(opts);
-  return { rows: 12, unreadable: 0 };
+  const copied = { rows: 12, unreadable: 0 };
+  await getDb().transaction((tx) => opts.commit!(tx, copied));
+  return copied;
 }
 
 // Each runner test file's beforeEach: this Deplo empty, the old one faked, agents and deploys stubbed.

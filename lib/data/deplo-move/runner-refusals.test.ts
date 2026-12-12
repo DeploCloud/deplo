@@ -8,7 +8,7 @@ import type { PGlite } from "@electric-sql/pglite";
 
 process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-move-"));
 
-import { __resetTestDb, __setTestDb } from "../../db/client";
+import { __resetTestDb, __setTestDb, getDb } from "../../db/client";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { seedApp } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
@@ -71,7 +71,9 @@ function restoreOnly(
       users: [{ id: "user_src", teamId: "team_src1", role: "owner" }],
     });
     await seed((from) => opts.serverMap.get(from)!);
-    return { rows: 6, unreadable: 0 };
+    const copied = { rows: 6, unreadable: 0 };
+    await getDb().transaction((tx) => opts.commit!(tx, copied));
+    return copied;
   });
 }
 

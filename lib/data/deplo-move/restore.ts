@@ -42,6 +42,8 @@ export interface RestoreOptions {
   peerUrl: string;
   // Runs inside the open transaction: never await a write to this database from it.
   onRows?: (rows: number) => void;
+  // The last writes of the copy, committed with it or not at all.
+  commit?: (tx: DbTx, copied: RestoreResult) => Promise<void>;
 }
 
 // One of this Deplo's servers: every one survives the wipe.
@@ -170,6 +172,7 @@ export async function restoreInstance(
       await applyServerAccess(tx, copy);
       await rehostGeneratedNames(tx, copy);
       await restartSequences(tx, order);
+      await opts.commit?.(tx, { rows, unreadable });
       return { rows, unreadable };
     });
   } finally {
