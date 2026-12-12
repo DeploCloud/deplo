@@ -22,7 +22,12 @@ import {
   probeEverySecondWhileStarting,
   supportsHealthStartInterval,
 } from "../health-check";
-import { injectAppVolumes, rewriteAppVolumes } from "./app-volumes";
+import {
+  injectAppVolumes,
+  keepWinningAccessMode,
+  rewriteAppVolumes,
+} from "./app-volumes";
+import { swappableEnvFile } from "../build/source-compose";
 import { wireDomainRoutes } from "./domain-routers";
 import {
   assertHostnameIsWritten,
@@ -97,6 +102,8 @@ export function buildComposeStack(input: ComposeStackInput): string {
         : "apps.compose.deploVariable",
       { service: named.service, image: named.image },
     );
+  const swap = swappableEnvFile(services);
+  if (swap) throw userError("apps.compose.swappableEnvFile", { ...swap });
   // A build tags no name another App or database could run.
   nameBuiltImages(services, (service, image) =>
     isSourceBuiltImage(image, deployKey, service)
@@ -120,6 +127,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
       assertHostnameIsWritten(serviceName, (svc as App).hostname);
       delete (svc as App).container_name;
       if (input.stripPublishedPorts) delete (svc as App).ports;
+      keepWinningAccessMode(svc as App);
       if (input.filesDir) rewriteAppVolumes(svc as App, input.filesDir);
       if (input.allowTraefikLabels) {
         const labels = validateTraefikLabels(traefikLabelsFrom(svc.labels));

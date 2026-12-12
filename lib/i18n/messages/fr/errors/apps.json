@@ -86,7 +86,8 @@
     "deploVariable": "Le service `{service}` tire le nom de son image d'une variable, donc {brand} ne peut pas savoir si c'est l'une des images que {brand} compile pour les Apps (sous `deplo/`). Écrivez le nom de l'image en entier ; une variable dans le tag ne pose pas de problème.",
     "externalMerge": "`{key}` fusionne la configuration d'un autre fichier, que {brand} ne peut pas vérifier avant le deploy - il pourrait faire passer un accès au serveur ou le nom d'hôte d'une autre équipe au-delà des contrôles. Intégrez plutôt ce dont vous avez besoin dans ce fichier compose.",
     "reservedName": "`{name}` est un nom auquel répond l'infrastructure de {brand}, et le proxy le résout depuis votre réseau - deux services portant le même nom se partagent le trafic. Renommez le service, ou son `hostname:` si c'est lui qui porte ce nom.",
-    "hostnameFromVariable": "`hostname` du service `{service}` vient d'une variable, donc {brand} ne peut pas savoir à quel nom il répond sur son réseau. Écrivez la valeur dans le fichier compose."
+    "hostnameFromVariable": "`hostname` du service `{service}` vient d'une variable, donc {brand} ne peut pas savoir à quel nom il répond sur son réseau. Écrivez la valeur dans le fichier compose.",
+    "swappableEnvFile": "Le service `{service}` lit son fichier de variables `{file}` depuis `./{folder}`, où le service `{writer}` peut écrire : un conteneur pourrait remplacer ce fichier par un lien vers un secret du serveur. Montez ce dossier en lecture seule (`:ro`), ou gardez le fichier de variables en dehors."
   },
   "composeArgs": {
     "tooMany": "Cela fait {count} arguments - {max} est le maximum pour un démarrage.",

@@ -86,7 +86,8 @@
     "deploVariable": "Der Dienst `{service}` bezieht seinen Image-Namen aus einer Variable, daher kann {brand} nicht erkennen, ob es eines der Images ist, die {brand} für Apps baut (unter `deplo/`). Schreib den Image-Namen aus; eine Variable im Tag ist in Ordnung.",
     "externalMerge": "`{key}` übernimmt Konfiguration aus einer anderen Datei, die {brand} vor dem Deployment nicht prüfen kann - so könnten Serverzugriff oder der Hostname eines anderen Teams an den Prüfungen vorbeigelangen. Übernimm stattdessen, was du brauchst, direkt in diese Compose-Datei.",
     "reservedName": "`{name}` ist ein Name, auf den {brand}s eigene Infrastruktur antwortet, und der Proxy löst ihn innerhalb deines Netzwerks auf - zwei Dienste mit demselben Namen teilen sich den Datenverkehr. Benenne den Dienst um oder seinen `hostname:`, falls dieser den Namen vergibt.",
-    "hostnameFromVariable": "`hostname` des Dienstes `{service}` kommt aus einer Variable, daher kann {brand} nicht erkennen, auf welchen Namen er in seinem Netzwerk antwortet. Schreib den Wert in die Compose-Datei."
+    "hostnameFromVariable": "`hostname` des Dienstes `{service}` kommt aus einer Variable, daher kann {brand} nicht erkennen, auf welchen Namen er in seinem Netzwerk antwortet. Schreib den Wert in die Compose-Datei.",
+    "swappableEnvFile": "Der Dienst `{service}` liest seine Env-Datei `{file}` aus `./{folder}`, in das der Dienst `{writer}` schreiben kann. Ein Container könnte die Datei also durch einen Link auf ein Geheimnis des Servers ersetzen. Binde den Ordner schreibgeschützt ein (`:ro`) oder leg die Env-Datei außerhalb ab."
   },
   "composeArgs": {
     "tooMany": "Das sind {count} Argumente - {max} ist das Maximum für einen Start.",

@@ -28,7 +28,7 @@ export function volumeSource(v: unknown): string | null {
   return null;
 }
 
-const NON_BIND_TYPES = new Set([
+export const NON_BIND_TYPES = new Set([
   "volume",
   "tmpfs",
   "image",
