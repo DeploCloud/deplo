@@ -34,6 +34,7 @@ import {
   assertHostnameIsWritten,
   assertNetworkModeIsNotANetwork,
   collapseOntoStackNetwork,
+  dropSharedBridgeMode,
   createAppWiring,
   joinEveryService,
 } from "./stack-network";
@@ -96,6 +97,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
   );
   doc.services = services;
   inheritExtendedHostnames(services);
+  dropSharedBridgeMode(services);
   const named = serviceDeploImage(services);
   if (named)
     throw userError(

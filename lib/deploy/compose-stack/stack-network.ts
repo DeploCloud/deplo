@@ -44,6 +44,19 @@ export function internalNetworkKeys(doc: ComposeDoc): Set<string> {
   );
 }
 
+// `default` is docker's shared bridge, not the stack's network: dropped, the service joins its Environment.
+export function dropSharedBridgeMode(services: Record<string, unknown>): void {
+  for (const svc of Object.values(services))
+    if (
+      svc &&
+      typeof svc === "object" &&
+      typeof (svc as { network_mode?: unknown }).network_mode === "string" &&
+      (svc as { network_mode: string }).network_mode.trim().toLowerCase() ===
+        "default"
+    )
+      delete (svc as { network_mode?: unknown }).network_mode;
+}
+
 export function assertNetworkModeIsNotANetwork(
   service: string,
   mode: unknown,

@@ -153,3 +153,17 @@ test("a refused network_mode reads in the panel's language and keeps English as 
     ),
   );
 });
+
+test("network_mode: default is docker's shared bridge, so the service joins its Environment instead", () => {
+  const doc = buildDoc(`
+services:
+  worker:
+    image: alpine
+    network_mode: " Default "
+`);
+  assert.equal(
+    (doc.services.worker as { network_mode?: unknown }).network_mode,
+    undefined,
+  );
+  assert.ok((doc.services.worker.networks as string[]).includes("deplo"));
+});
