@@ -42,7 +42,12 @@ const NAMED: Record<string, Rule> = {
 // The routing Deplo renders itself; any other label value may hold a credential.
 const VISIBLE_LABEL =
   /^(deplo\.[\w.-]+|traefik\.(enable|docker\.network|http\.routers\.[\w-]+\.(rule|entrypoints|service|middlewares|priority|tls|tls\.certresolver)|http\.services\.[\w-]+\.loadbalancer\.server\.port|http\.middlewares\.[\w-]+\.(stripprefix\.prefixes|redirectregex\.(regex|replacement|permanent)|headers\.(contenttypenosniff|customframeoptionsvalue|referrerpolicy|accesscontrol\w+|addvaryheader))))$/i;
-const URL_PASSWORD = /(\b[a-z][\w+.-]*:\/\/[^\s/:@]*:)[^\s/@]+@/gi;
+// The whole userinfo when it has no password part: `https://ghp_x@github.com` is a token on its own.
+const URL_USERINFO = /(\b[a-z][\w+.-]*:\/\/)([^\s/@]+)@/gi;
+const maskUserinfo = (_: string, scheme: string, info: string): string => {
+  const colon = info.indexOf(":");
+  return `${scheme}${colon < 0 ? MASKED : `${info.slice(0, colon)}:${MASKED}`}@`;
+};
 
 // Served below configure_apps: every value that may be a secret is masked on the parsed YAML, anchors followed.
 export function redactComposeForDisplay(yaml: string): string {
@@ -134,7 +139,7 @@ export function redactComposeForDisplay(yaml: string): string {
       if (n.comment || n.commentBefore) changed = true;
       n.comment = n.commentBefore = undefined;
       if (isScalar(n) && typeof n.value === "string") {
-        const value = n.value.replace(URL_PASSWORD, `$1${MASKED}@`);
+        const value = n.value.replace(URL_USERINFO, maskUserinfo);
         if (value !== n.value) set(n, value);
       }
     },
