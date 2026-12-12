@@ -106,3 +106,13 @@ test("rotationExecCommand: mariadb is driven by the mariadb client, mysql by mys
     assert.match(cmd, /FLUSH PRIVILEGES/);
   }
 });
+
+test("rotateDatabasePassword: a stored password that will not open is refused, not rotated from blank", async () => {
+  await seedDatabase(db, { id: "db_junk", name: "junk", status: "running" });
+  await pg.exec(
+    `update databases set connection_string_enc = 'junk' where id = 'db_junk'`,
+  );
+  await asUser1(() =>
+    assert.rejects(rotateDatabasePassword("db_junk"), /could not be decrypted/),
+  );
+});
