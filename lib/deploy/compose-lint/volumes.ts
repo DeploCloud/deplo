@@ -120,9 +120,9 @@ export function foreignVolumeKeys(volumes: Record<string, unknown>): string[] {
   for (const [key, raw] of Object.entries(volumes)) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
     const v = raw as Record<string, unknown>;
-    // Anything but a literal false: `external: ${E:-true}` is true once compose interpolates it.
+    // Anything but a written false: `external: ${E:-true}` is true once compose interpolates it.
     const pinned =
-      (v.external != null && v.external !== false) ||
+      (v.external != null && !composeFalsy(v.external)) ||
       (typeof v.name === "string" && v.name.trim() !== "") ||
       // `driver_opts: {type: none, device: /, o: bind}` is a host bind declared one level up.
       (v.driver_opts != null &&
@@ -131,6 +131,11 @@ export function foreignVolumeKeys(volumes: Record<string, unknown>): string[] {
     if (pinned) out.push(key);
   }
   return out;
+}
+
+function composeFalsy(v: unknown): boolean {
+  if (v === false || v === 0) return true;
+  return typeof v === "string" && /^(n|no|false|off|0)$/i.test(v.trim());
 }
 
 export function fileSourcedKeys(entries: Record<string, unknown>): string[] {
