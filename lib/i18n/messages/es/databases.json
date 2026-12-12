@@ -289,6 +289,7 @@
     "title": "¿Eliminar la base de datos?",
     "description": "{name} se detiene, y todos sus datos y cada copia que ha guardado se destruyen para siempre.",
     "consequence": "{apps} también {count, plural, one {pierde su} other {pierden su}} conexión con ella.",
+    "consequenceUnknown": "No se pudo comprobar qué Apps están conectadas. Cualquier App conectada también pierde su conexión con ella.",
     "confirm": "Eliminar base de datos",
     "deleted": "Base de datos eliminada",
     "forceLabel": "Eliminarla de {brand} de todos modos",

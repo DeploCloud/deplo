@@ -20,6 +20,7 @@ export function DeleteDatabaseDialog({
 }) {
   const t = useTranslations("databases.delete");
   const connected = useConnectedApps(open ? databaseId : null);
+  const names = Array.isArray(connected) ? connected : [];
   return (
     <DeleteWithArtifacts
       open={open}
@@ -28,13 +29,13 @@ export function DeleteDatabaseDialog({
       title={t("title")}
       description={t("description", { name: databaseName })}
       consequence={
-        connected.length > 0
-          ? t("consequence", {
-              apps: connected.join(", "),
-              count: connected.length,
-            })
-          : undefined
+        connected === "failed"
+          ? t("consequenceUnknown")
+          : names.length > 0
+            ? t("consequence", { apps: names.join(", "), count: names.length })
+            : undefined
       }
+      confirmDisabled={connected === null}
       confirmLabel={t("confirm")}
       successMessage={t("deleted")}
       forceRetry={{
@@ -55,8 +56,14 @@ export function DeleteDatabaseDialog({
 }
 
 // Read when the dialog opens: the card and menu callers have no links of their own.
-function useConnectedApps(databaseId: string | null): string[] {
-  const [names, setNames] = React.useState<string[]>([]);
+// null while loading: the delete waits for the warning it would otherwise skip.
+function useConnectedApps(
+  databaseId: string | null,
+): string[] | "failed" | null {
+  const [read, setRead] = React.useState<{
+    id: string;
+    names: string[] | "failed";
+  } | null>(null);
   React.useEffect(() => {
     if (!databaseId) return;
     let alive = true;
@@ -74,12 +81,14 @@ function useConnectedApps(databaseId: string | null): string[] {
     )
       .then((d) => {
         const all = d.databaseAppLinks?.links.map((l) => l.appName) ?? [];
-        if (alive) setNames([...new Set(all)]);
+        if (alive) setRead({ id: databaseId, names: [...new Set(all)] });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (alive) setRead({ id: databaseId, names: "failed" });
+      });
     return () => {
       alive = false;
     };
   }, [databaseId]);
-  return names;
+  return read && read.id === databaseId ? read.names : null;
 }

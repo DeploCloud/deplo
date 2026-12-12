@@ -289,6 +289,7 @@
     "title": "Delete database?",
     "description": "{name} is stopped, and all its data and every backup it has stored are permanently destroyed.",
     "consequence": "{apps} also {count, plural, one {loses its} other {lose their}} connection to it.",
+    "consequenceUnknown": "Could not check which apps are connected to it. Any connected app loses its connection too.",
     "confirm": "Delete database",
     "deleted": "Database deleted",
     "forceLabel": "Delete it from {brand} anyway",

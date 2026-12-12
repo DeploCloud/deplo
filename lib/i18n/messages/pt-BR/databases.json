@@ -289,6 +289,7 @@
     "title": "Excluir banco de dados?",
     "description": "{name} é parado, e todos os dados dele e cada backup guardado são destruídos permanentemente.",
     "consequence": "{apps} também {count, plural, one {perde a} other {perdem a}} conexão com ele.",
+    "consequenceUnknown": "Não foi possível verificar quais Apps estão conectadas. Qualquer App conectada também perde a conexão com ele.",
     "confirm": "Excluir banco de dados",
     "deleted": "Banco de dados excluído",
     "forceLabel": "Excluir do {brand} mesmo assim",

@@ -289,6 +289,7 @@
     "title": "Supprimer la base de données ?",
     "description": "{name} est arrêtée, et toutes ses données ainsi que chaque sauvegarde stockée sont détruites définitivement.",
     "consequence": "{apps} {count, plural, one {perd aussi sa} other {perdent aussi leur}} connexion à elle.",
+    "consequenceUnknown": "Impossible de vérifier quelles Apps y sont connectées. Toute App connectée perd aussi sa connexion à elle.",
     "confirm": "Supprimer la base de données",
     "deleted": "Base de données supprimée",
     "forceLabel": "La supprimer quand même de {brand}",
