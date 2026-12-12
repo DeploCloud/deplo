@@ -2136,6 +2136,13 @@
       "when": 1797016397102,
       "tag": "0315_drop_unused_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 316,
+      "version": "7",
+      "when": 1797115523138,
+      "tag": "0316_team_and_fk_indexes",
+      "breakpoints": true
     }
   ]
 }

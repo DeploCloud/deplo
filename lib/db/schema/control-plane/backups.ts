@@ -106,6 +106,7 @@ export const backups = pgTable(
     createdAt: isoTimestamptz("created_at").notNull(),
   },
   (t) => [
+    index("backups_team_idx").on(t.teamId),
     check(
       "backups_target_kind_xor",
       sql`(${t.targetKind} = 'database' and ${t.databaseId} is not null and ${t.appId} is null)
@@ -160,6 +161,7 @@ export const backupRuns = pgTable(
     index("backup_runs_running_idx")
       .on(t.status)
       .where(sql`${t.status} = 'running'`),
+    index("backup_runs_backup_idx").on(t.backupId),
     index("backup_runs_app_idx").on(t.appId),
     index("backup_runs_database_idx").on(t.databaseId),
     index("backup_runs_destination_idx").on(t.destinationId),

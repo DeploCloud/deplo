@@ -11,7 +11,12 @@ import {
   gitConnections as gitConnectionsTable,
   githubApps as githubAppsTable,
 } from "../db/schema/control-plane/integrations";
-import { oauthClient, oauthConsent, verification } from "../db/schema/auth";
+import {
+  oauthClient,
+  oauthConsent,
+  session,
+  verification,
+} from "../db/schema/auth";
 import { decryptSecretOrThrow } from "../crypto";
 import { nowIso } from "../ids";
 import { sweepRateLimits } from "../security";
@@ -87,11 +92,16 @@ async function sweepAll(): Promise<void> {
   await settle("database links", autoLinkAllEnv);
   await settle("oauth clients", sweepAbandonedOauthClients);
   await settle("expired challenges", sweepExpiredVerifications);
+  await settle("expired sessions", sweepExpiredSessions);
   await settle("update log", () => sweepUpdateLog());
   await settle("old history", () => sweepOldHistory());
   await settle("usage report", async () => {
     await sendUsageReport();
   });
+}
+
+export async function sweepExpiredSessions(): Promise<void> {
+  await getDb().delete(session).where(lt(session.expiresAt, new Date()));
 }
 
 async function sweepExpiredVerifications(): Promise<void> {

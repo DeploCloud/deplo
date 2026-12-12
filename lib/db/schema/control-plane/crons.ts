@@ -122,5 +122,6 @@ export const cronRuns = pgTable(
       .on(t.status)
       .where(sql`${t.status} = 'running'`),
     index("cron_runs_job_seq_idx").on(t.jobId, t.seq.desc()),
+    index("cron_runs_team_idx").on(t.teamId),
   ],
 );
