@@ -256,6 +256,7 @@ export async function executeBackup(
           teamId,
           target,
           creds.destination.id,
+          opts.backupId,
           opts.backupId ? opts.retentionCount : MAX_RUNS_PER_TARGET,
         );
       } catch (e) {
