@@ -131,6 +131,19 @@ test("a due, enabled schedule fires exactly once per tick", async () => {
   assert.equal(runs[0]!.teamId, TEAM_A);
 });
 
+test("a tick that fails is caught up by the next one, so a nightly backup is not skipped", async () => {
+  await seedDue("bkp_nightly", { schedule: "0 3 * * *" });
+  await tick(new Date("2026-06-23T02:59:00Z"));
+  await pg.exec("alter table backups rename to backups_away");
+  try {
+    await assert.rejects(tick(new Date("2026-06-23T03:00:00Z")));
+  } finally {
+    await pg.exec("alter table backups_away rename to backups");
+  }
+  await tick(new Date("2026-06-23T03:01:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 1);
+});
+
 test("a disabled schedule and a non-due schedule do not fire", async () => {
   await seedDue("disabled", { enabled: false });
   await seedDue("notDue", { schedule: "0 3 * * *" });

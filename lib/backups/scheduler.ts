@@ -68,6 +68,7 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
   if (await instanceFrozen()) return;
   if (state.ticking) return;
   state.ticking = true;
+  let failed = false;
   try {
     // Paused after a Deplo move: the tick still moves lastTickAt on, so turning it on replays nothing.
     if (await schedulesPaused()) return;
@@ -147,8 +148,12 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
         ),
       );
     }
+  } catch (e) {
+    failed = true;
+    throw e;
   } finally {
-    state.lastTickAt = now;
+    // A failed tick leaves its minutes for the next one, or a blip at 03:00 skips the nightly backup.
+    if (!failed) state.lastTickAt = now;
     state.ticking = false;
   }
 }
