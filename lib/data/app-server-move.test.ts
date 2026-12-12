@@ -38,6 +38,7 @@ import { withRevokeBeforeTransaction } from "./servers/revoke-test-helpers";
 import { completePendingAppMigration } from "./app-migration";
 import { acceptDataCopyLoss } from "./data-copy";
 import { startDeployment } from "../deploy/build/deploy-start";
+import { holdKeyedLock } from "./keyed-mutex";
 import {
   __setRunnerForTest,
   __resetQueueForTest,
@@ -87,6 +88,7 @@ interface Host {
   files: Buffer | null;
   running: boolean;
   calls: string[];
+  onImport?: () => Promise<void>;
   fail: Partial<
     Record<"stop" | "start" | "destroy" | "read" | "import" | "dial", string>
   >;
@@ -165,6 +167,7 @@ function fleet(hosts: Record<string, Host>) {
         chunks: AsyncIterable<Buffer>,
       ) => {
         h.calls.push(`import:${name}`);
+        await h.onImport?.();
         const parts: Buffer[] = [];
         for await (const c of chunks) parts.push(Buffer.from(c));
         if (h.fail.import)
@@ -572,6 +575,50 @@ test("a deploy that finishes on the old server after the move keeps the data the
   assert.ok(A.volumes.get(VOL)?.equals(REAL), "the old host keeps its data");
   assert.notEqual(A.stackYaml, null, "the old stack is left for the copy");
   assert.equal((await row()).migrateFromServerId, SRV_A);
+});
+
+test("a move re-targeted while its data copies keeps the old server's data and stack", async () => {
+  await pendingMove();
+  const A = host({
+    stackYaml: SINGLE_YAML,
+    running: true,
+    volumes: new Map([[VOL, REAL]]),
+  });
+  const B = host({
+    stackYaml: SINGLE_YAML,
+    running: true,
+    onImport: async () => {
+      await db
+        .update(appsTable)
+        .set({ serverId: SRV_C })
+        .where(eq(appsTable.id, APP));
+    },
+  });
+  fleet({ [SRV_A]: A, [SRV_B]: B, [SRV_C]: host() });
+  const lines: string[] = [];
+  const outcome = await completePendingAppMigration(APP, SRV_B, collect(lines));
+  assert.equal(outcome, "nothing");
+  assert.ok(A.volumes.get(VOL)?.equals(REAL), "the old host keeps its data");
+  assert.notEqual(A.stackYaml, null, "the old stack stays for the next copy");
+  assert.equal(A.running, true, "and runs until then");
+  assert.equal(B.calls.includes(`start:${SLUG}`), false, B.calls.join());
+  assert.equal((await row()).migrateFromServerId, SRV_A);
+  assert.ok(
+    lines.some((l) => /moved again/.test(l)),
+    lines.join("\n"),
+  );
+});
+
+test("a server move is refused while a deploy, copy or restore holds the app", async () => {
+  await seedMovable();
+  fleet({ [SRV_A]: host(), [SRV_B]: host() });
+  const release = await holdKeyedLock(`app-lifecycle:${APP}`);
+  try {
+    await assert.rejects(move(SRV_B), /busy with a deploy/);
+  } finally {
+    release();
+  }
+  assert.equal((await row()).serverId, SRV_A);
 });
 
 test("an app that never ran on the old server moves without stopping anything", async () => {

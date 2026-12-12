@@ -72,6 +72,7 @@
     "composeMissing": "Incolla il file compose che questa App esegue.",
     "composeFilePath": "Il file compose deve essere un percorso dentro il repository, come docker-compose.yml o deploy/compose.yaml",
     "dataNotCopied": "I dati di {app} non sono arrivati dalla migrazione - copiali di nuovo, o scegli “Fai comunque il deploy” nella sua pagina, prima di spostarla.",
+    "moveWhileBusy": "{app} è occupata con un deploy, una copia dei dati o un ripristino. Aspetta che finisca, poi spostala sull'altro server.",
     "portTaken": "La porta {port} è già pubblicata su {server}. Cambiala prima in Porte pubblicate, o scegli un altro server.",
     "thatServer": "quel server",
     "moveDeployFailed": "Lo spostamento è stato salvato, ma l'avvio del primo deploy sul nuovo server non è riuscito ({error}). Avvia un deploy di produzione per completare lo spostamento e migrare i dati."

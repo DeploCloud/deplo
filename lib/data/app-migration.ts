@@ -215,6 +215,17 @@ async function runMigration(
         `Its volumes there are kept, in case the app was running with data under another name.`,
     );
 
+  const now = await loadAppGraph(appId);
+  if (now?.serverId !== to || now?.migrateFromServerId !== from) {
+    if (oldStopped && now) await startStackOn(from, slug).catch(() => {});
+    await teardownOrQueue(strayEntry(app, to)).catch(() => {});
+    emit(
+      "warn",
+      `${app.name} was moved again while its data was copying, so the data on ${fromName} is kept.`,
+    );
+    return "nothing";
+  }
+
   let newUp = true;
   try {
     await startStackOn(to, slug);
