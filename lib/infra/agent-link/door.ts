@@ -11,6 +11,7 @@ import {
 } from "ws";
 
 import { recordFirstLink } from "../../data/servers/agent-handshake";
+import { withKeyedLock } from "../../data/keyed-mutex";
 import {
   claimedIdentity,
   clearNextCert,
@@ -164,48 +165,61 @@ async function holdLink(
       !linkAdmissible(serverId, generation)
     )
       return void ws.close(LINK_CLOSE.revoked, "trust revoked");
-    // One identity, one live link: a second machine holding the key is refused while the first answers.
-    const open = currentLink(serverId);
-    if (open && (await answers(open))) {
-      identityCopied(claimed, "both-answer");
-      void import("../../agent/cert-renewal").then((m) =>
-        m.rotateAfterCopy(serverId),
-      );
-      return void ws.close(LINK_CLOSE.copied, "identity in use");
-    }
-    if (ws.readyState !== ws.OPEN) return;
-    if (still.kind === "next") await promoteNextCert(serverId, fingerprint);
-    else if (
-      !(await import("../../agent/cert-renewal")).rotationInFlight(serverId)
-    )
-      await clearNextCert(serverId);
-    // As the door admits it, before anyone hears it come up (ADR-0041).
-    await recordFirstLink(serverId);
-    await recordLinkOrigin(
-      serverId,
-      from,
-      hello.capabilities?.includes(HOST_ADDRESSES_CAPABILITY)
-        ? hello.publicAddresses
-        : [],
-    );
-    if (ws.readyState !== ws.OPEN) return;
-    const verified: AgentLink = {
-      id,
-      serverId,
-      pinnedFingerprint: fingerprint,
-      client: channel.client,
-      hello,
-      openedAt,
-      heardAt: () => heard,
-      close(code, reason) {
-        linkEnded(verified, reason);
-        ws.close(code, reason);
-        bridge.close();
+    const client = channel.client;
+    // One at a time per server: two copies arriving together would each find no open link and both get in.
+    const verified = await withKeyedLock(
+      `agent-link:${serverId}`,
+      async (): Promise<AgentLink | null> => {
+        // One identity, one live link: a second machine holding the key is refused while the first answers.
+        const open = currentLink(serverId);
+        if (open && (await answers(open))) {
+          identityCopied(claimed, "both-answer");
+          void import("../../agent/cert-renewal").then((m) =>
+            m.rotateAfterCopy(serverId),
+          );
+          ws.close(LINK_CLOSE.copied, "identity in use");
+          return null;
+        }
+        if (ws.readyState !== ws.OPEN) return null;
+        if (still.kind === "next") await promoteNextCert(serverId, fingerprint);
+        else if (
+          !(await import("../../agent/cert-renewal")).rotationInFlight(serverId)
+        )
+          await clearNextCert(serverId);
+        // As the door admits it, before anyone hears it come up (ADR-0041).
+        await recordFirstLink(serverId);
+        await recordLinkOrigin(
+          serverId,
+          from,
+          hello.capabilities?.includes(HOST_ADDRESSES_CAPABILITY)
+            ? hello.publicAddresses
+            : [],
+        );
+        if (ws.readyState !== ws.OPEN) return null;
+        const made: AgentLink = {
+          id,
+          serverId,
+          pinnedFingerprint: fingerprint,
+          client,
+          hello,
+          openedAt,
+          heardAt: () => heard,
+          close(code, reason) {
+            linkEnded(made, reason);
+            ws.close(code, reason);
+            bridge.close();
+          },
+        };
+        if (!admitLink(made, generation)) {
+          ws.close(LINK_CLOSE.revoked, "trust revoked");
+          return null;
+        }
+        // Set with the admit, so a close landing right after it still ends this link.
+        link = made;
+        return made;
       },
-    };
-    if (!admitLink(verified, generation))
-      return void ws.close(LINK_CLOSE.revoked, "trust revoked");
-    link = verified;
+    );
+    if (!verified) return;
     void rotateIfDue(serverId);
   } catch (e) {
     if (ws.readyState !== ws.OPEN) return;

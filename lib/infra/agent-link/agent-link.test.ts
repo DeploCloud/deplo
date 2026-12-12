@@ -233,6 +233,14 @@ test("a call to a server whose agent links in rides the link", async () => {
   assert.equal(agent.connections().opened, 0, "nothing dialed the agent");
 });
 
+test("two links with one identity arriving together: one is admitted, the other refused as a copy", async () => {
+  captureAlerts();
+  const [a, b] = await Promise.all([agent.link(door), agent.link(door)]);
+  assert.equal(await Promise.race([a.closed, b.closed]), LINK_CLOSE.copied);
+  const states = [await stillOpen(a), await stillOpen(b)];
+  assert.equal(states.filter((s) => s === "open").length, 1);
+});
+
 test("a second link with the same identity is refused while the first answers, and the alert fires", async () => {
   const alerts = captureAlerts();
   let up = linkUp();
