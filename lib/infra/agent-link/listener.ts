@@ -35,6 +35,33 @@ export function startAgentLinkListener(
   return g[KEY].then(({ port }) => ({ port }));
 }
 
+// Boot's entry: a door that does not open keeps being retried, or every server stays offline until a restart.
+export async function keepAgentLinkListenerUp(
+  opts: Parameters<typeof startAgentLinkListener>[0] = {},
+  sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
+): Promise<void> {
+  try {
+    await startAgentLinkListener(opts);
+    return;
+  } catch (e) {
+    console.error("[deplo] agent link listener could not start:", e);
+  }
+  void (async () => {
+    for (let wait = 1_000; ; wait = Math.min(wait * 2, 60_000)) {
+      await sleep(wait);
+      try {
+        await startAgentLinkListener(opts);
+        console.log("[deplo] agent link listener started");
+        return;
+      } catch (e) {
+        console.error(
+          `[deplo] agent link listener still down: ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
+    }
+  })();
+}
+
 export async function stopAgentLinkListener(): Promise<void> {
   const running = g[KEY];
   g[KEY] = undefined;
