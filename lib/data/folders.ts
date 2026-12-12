@@ -455,6 +455,8 @@ export async function moveAppToFolder(
     });
   } else {
     if (p.folderId == null) return;
+    // Out of a folder lands at the team level, whose own permission decides.
+    await requireCapability("move_apps");
     msg = activityText("folders.appMovedOut", { app: p.name });
   }
   const lostNotice = await lostNeighboursNotice([appId], {

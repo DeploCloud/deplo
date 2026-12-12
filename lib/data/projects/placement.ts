@@ -10,7 +10,7 @@ import {
 } from "../../db/schema/control-plane/projects";
 import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
-import { currentMemberScope } from "../../membership";
+import { currentMemberScope, requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
@@ -22,7 +22,7 @@ import {
 } from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
-import { requireAppCapability } from "../node-access";
+import { requireAppCapability, requireNodeCapability } from "../node-access";
 import { inProjectScope } from "../../auth/request-context";
 import { appInScope } from "../node-scope";
 import { assertContainerNotMigrating } from "../migration-guard";
@@ -94,6 +94,12 @@ export async function moveAppToProject(
     await assertContainerNotMigrating("project", projectId);
     const env = await defaultEnvironmentFor(projectId);
     environmentId = env?.id ?? null;
+    await requireNodeCapability(
+      env
+        ? { kind: "environment", id: env.id }
+        : { kind: "project", id: projectId },
+      "move_apps",
+    );
     msg = env
       ? activityText("projects.movedInto", {
           app: s.name,
@@ -105,6 +111,7 @@ export async function moveAppToProject(
           project: p.name,
         });
   } else {
+    await requireCapability("move_apps");
     msg = activityText("projects.movedOut", { app: s.name });
   }
   const lostNotice = await lostNeighboursNotice([appId], {
@@ -176,6 +183,8 @@ export async function moveAppToEnvironment(
     })
   )
     throw userError("projects.environment.notFound");
+  // Moving in is placing an App there: the destination's own grants decide, not only the source's.
+  await requireNodeCapability({ kind: "environment", id: env.id }, "move_apps");
   await assertContainerNotMigrating("environment", environmentId);
   const lostNotice = await lostNeighboursNotice([appId], {
     teamId,
