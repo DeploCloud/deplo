@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
+import { hasPendingLock } from "../keyed-mutex";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -72,8 +73,9 @@ export const backupRunsInFlight = (inFlight[IN_FLIGHT_KEY] ??= new Map<
 export async function assertNotAlreadyBackingUp(
   teamId: string,
   targetId: string,
+  db: DbTx | ReturnType<typeof getDb> = getDb(),
 ): Promise<void> {
-  const [busy] = await getDb()
+  const [busy] = await db
     .select({ id: backupRunsTable.id })
     .from(backupRunsTable)
     .where(
@@ -112,6 +114,9 @@ export async function executeBackup(
   const targetKey =
     (opts.kind === "database" ? opts.databaseId : opts.appId) ?? "";
   if (targetKey) await assertNotAlreadyBackingUp(teamId, targetKey);
+  // A backup taken mid-restore would keep half of each.
+  if (targetKey && hasPendingLock(`restore:${targetKey}`))
+    throw userError("backups.restore.running", { kind: opts.kind });
   // Only the copy that runs is backed up: a stopped or stale one is skipped, never kept (c43: 398 B of memos).
   const said = {
     appId: opts.kind === "app" ? opts.appId : null,
@@ -144,6 +149,13 @@ export async function executeBackup(
     finishedAt: null,
   };
   const before = await getDb().transaction(async (tx) => {
+    if (targetKey) {
+      // Two runs that both passed the check above meet here, and the second finds the first's row.
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${`backup:${targetKey}`}))`,
+      );
+      await assertNotAlreadyBackingUp(teamId, targetKey, tx);
+    }
     await tx.insert(backupRunsTable).values(backupRunToRow(run));
     if (opts.backupId) {
       const [prev] = await tx

@@ -20,6 +20,8 @@ import {
   projects as projectsTable,
 } from "../db/schema/control-plane/projects";
 import { restoreBackup } from "./backups/restore";
+import { executeBackup } from "./backups/execute-backup";
+import { holdKeyedLock } from "./keyed-mutex";
 
 let db: TestDb;
 let pg: PGlite;
@@ -167,4 +169,49 @@ test("a failed restore does not reroute", async () => {
     ),
   );
   assert.equal(calls.filter((c) => c.m === "reroute").length, 0);
+});
+
+test("a restore and a backup of the same app never run at once", async () => {
+  await seedApp(db, { id: "prj_a", slug: "a" });
+  const dest = await seedS3(db, { id: "dst_1" });
+  await seedRun(db, {
+    id: "run_1",
+    destinationId: dest,
+    targetKind: "app",
+    appId: "prj_a",
+    status: "success",
+  });
+  await seedRun(db, {
+    id: "run_live",
+    destinationId: dest,
+    targetKind: "app",
+    appId: "prj_a",
+    status: "running",
+    startedAt: new Date().toISOString(),
+  });
+  await assert.rejects(
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      restoreBackup("run_1"),
+    ),
+    /A backup of this one is already running/,
+  );
+  assert.equal(calls.length, 0, "the restore never reached the server");
+
+  await pg.exec(`delete from backup_runs where id = 'run_live'`);
+  const release = await holdKeyedLock("restore:prj_a");
+  try {
+    await assert.rejects(
+      executeBackup(TEAM_A, "Ada", {
+        backupId: null,
+        kind: "app",
+        databaseId: null,
+        appId: "prj_a",
+        destinationId: dest,
+        retentionCount: 7,
+      }),
+      /A restore is already running/,
+    );
+  } finally {
+    release();
+  }
 });

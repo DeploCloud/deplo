@@ -9,6 +9,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
+import { assertNotAlreadyBackingUp } from "./execute-backup";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
@@ -41,17 +42,22 @@ export async function restoreBackup(runId: string): Promise<void> {
   if (run.targetKind === "database" && run.databaseId)
     await assertNotPausedForMove("database", run.databaseId);
 
+  if (run.targetId) await assertNotAlreadyBackingUp(teamId, run.targetId);
+
   const creds = await getDestinationWithSecretsForTeam(
     teamId,
     run.destinationId,
   );
   let failure: string | null = null;
-  const withLifecycleLock = async <T>(fn: () => Promise<T>): Promise<T> =>
+  const lifecycle = async <T>(fn: () => Promise<T>): Promise<T> =>
     run.targetKind === "app" && run.appId
       ? withKeyedLock(`app-lifecycle:${run.appId}`, fn)
       : run.databaseId
         ? withKeyedLock(run.databaseId, fn)
         : fn();
+  // Held so a backup of the same target refuses to start until it is done.
+  const withLifecycleLock = <T>(fn: () => Promise<T>): Promise<T> =>
+    withKeyedLock(`restore:${run.targetId}`, () => lifecycle(fn));
   let target!: Awaited<ReturnType<typeof resolveTarget>>;
   await withLifecycleLock(async () => {
     target = await resolveTarget(
