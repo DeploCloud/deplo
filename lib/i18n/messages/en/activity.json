@@ -173,5 +173,15 @@
     "netApplied": "Network isolation applied: every app and database is on its own environment's network",
     "netAppliedPartly": "Network isolation applied, {count, plural, one {# stack} other {# stacks}} stayed on the old network - a stopped one moves when it next starts",
     "netDatabaseShared": "Network isolation: {host} is used from more than one place, so it stayed at the team's top level - apps inside an environment will no longer reach it by name. Move it, or the database, to put them together."
+  },
+  "backups": {
+    "paused": "Paused backup schedule {name}",
+    "resumed": "Resumed backup schedule {name}",
+    "deleted": "Deleted backup schedule {name}"
+  },
+  "notifications": {
+    "created": "Added notification channel {name}",
+    "updated": "Updated notification channel {name}",
+    "deleted": "Removed notification channel {name}"
   }
 }

@@ -181,6 +181,14 @@ test("toggleBackup / updateBackup / deleteBackup", async () => {
 
   await asUser1(() => deleteBackup("bkp_1"));
   assert.equal((await db.select().from(backupsTable)).length, 0);
+  assert.deepEqual(
+    (
+      await pg.query<{ message_key: string }>(
+        `select message_key from activities where message_key like 'backups.%' order by seq`,
+      )
+    ).rows.map((r) => r.message_key),
+    ["backups.paused", "backups.deleted"],
+  );
 });
 
 test("a backup schedule fires at most every 15 minutes", async () => {

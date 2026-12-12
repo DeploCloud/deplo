@@ -32,6 +32,9 @@ import {
 } from "../notify/web-push";
 import { assertSafeOutboundHost, assertSafeOutboundUrl } from "../outbound-url";
 import { rateLimit } from "../security";
+import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
+import { actorName } from "./members/activity-actor";
 import { ALL_ALERTS, ALL_CHANNELS } from "../types/notification";
 import type {
   AlertKey,
@@ -257,6 +260,15 @@ export async function saveNotificationChannel(
     );
   });
 
+  await recordActivity(
+    "integration",
+    activityText(prev ? "notifications.updated" : "notifications.created", {
+      name: row.name,
+    }),
+    await actorName(),
+    null,
+    teamId,
+  );
   return rowToInstance(row, [...next.alerts]);
 }
 
@@ -283,8 +295,18 @@ export async function deleteNotificationChannel(id: string): Promise<void> {
         eq(notificationChannels.teamId, teamId),
       ),
     )
-    .returning({ id: notificationChannels.id });
+    .returning({
+      id: notificationChannels.id,
+      name: notificationChannels.name,
+    });
   if (gone.length === 0) throw userError("integrations.notifications.notFound");
+  await recordActivity(
+    "integration",
+    activityText("notifications.deleted", { name: gone[0]!.name }),
+    await actorName(),
+    null,
+    teamId,
+  );
 }
 
 function channelFor(

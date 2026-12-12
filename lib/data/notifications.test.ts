@@ -47,7 +47,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(
-    `truncate table notification_alerts, notification_channels, push_subscriptions, users, teams restart identity cascade;`,
+    `truncate table activities, notification_alerts, notification_channels, push_subscriptions, users, teams restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [
@@ -168,6 +168,14 @@ test("deleting a channel takes its alert rows with it", async () => {
       .id;
     await deleteNotificationChannel(a.id);
   });
+  assert.deepEqual(
+    (
+      await pg.query<{ message_key: string }>(
+        `select message_key from activities where message_key like 'notifications.%' order by seq`,
+      )
+    ).rows.map((r) => r.message_key),
+    ["notifications.created", "notifications.created", "notifications.deleted"],
+  );
   const rows = await db.select().from(notificationAlerts);
   assert.equal(rows.length, ALL_ALERTS.length);
   assert.ok(
