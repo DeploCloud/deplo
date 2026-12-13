@@ -143,6 +143,7 @@ export interface AgentConnection {
   ): Promise<ContainerStat[]>;
   streamMetrics(
     req: MetricsStreamRequest,
+    signal?: AbortSignal,
   ): AsyncGenerator<MetricsSample, void, unknown>;
   deploy(req: DeployRequest): AsyncGenerator<DeployEvent, void, unknown>;
   // Needs the `deploy.context_stream` capability; the context goes up in chunks.

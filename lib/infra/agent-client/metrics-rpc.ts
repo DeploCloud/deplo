@@ -45,12 +45,16 @@ export function metricsRpc(
         );
       });
     },
-    streamMetrics(req: MetricsStreamRequest) {
+    streamMetrics(req: MetricsStreamRequest, signal?: AbortSignal) {
       return streamEvents(
         client.streamMetrics(req, {
           deadline: new Date(Date.now() + METRICS_STREAM_DEADLINE_MS),
         }),
-        { maxQueued: METRICS_STREAM_MAX_QUEUED, normalise: toAgentError },
+        {
+          maxQueued: METRICS_STREAM_MAX_QUEUED,
+          normalise: toAgentError,
+          signal,
+        },
       );
     },
   };

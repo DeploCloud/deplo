@@ -230,9 +230,6 @@ async function runStreamLoop(
   while (!signal.aborted && !state.stopping) {
     let conn: AgentConnection | null = null;
     let openedAt: number | null = null;
-    // streamMetrics takes no AbortSignal (the RPC deadline is the contract's only cancel), so abort closes the channel.
-    const onAbort = () => conn?.close();
-    signal.addEventListener("abort", onAbort, { once: true });
     try {
       const opened = await connector(serverId);
       conn = opened.conn;
@@ -269,11 +266,14 @@ async function runStreamLoop(
           new Date().toISOString(),
         );
 
-      for await (const frame of conn.streamMetrics({
-        dataDir: "",
-        intervalMs: STREAM_INTERVAL_MS,
-        includeContainers: true,
-      })) {
+      for await (const frame of conn.streamMetrics(
+        {
+          dataDir: "",
+          intervalMs: STREAM_INTERVAL_MS,
+          includeContainers: true,
+        },
+        signal,
+      )) {
         if (signal.aborted || state.stopping) break;
         // Only a received frame resets it: resetting at connect re-dialled hot forever when a stream died at the dial.
         attempt = 0;
@@ -352,7 +352,6 @@ async function runStreamLoop(
         await backoff(serverId, delay, signal);
       }
     } finally {
-      signal.removeEventListener("abort", onAbort);
       conn?.close();
     }
   }
